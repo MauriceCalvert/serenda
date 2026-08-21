@@ -93,45 +93,33 @@ def _prep_stamps(
     *,
     zone: list[int],
     protos: list[_Proto],
-    by_window: dict[tuple[Fraction, Fraction], int],
     cadence: CadenceSpec,
     is_final: bool,
     bl: Fraction,
 ) -> list[tuple[int, _Proto]]:
     """(index, replacement) pairs stamping *zone* to the V prolongation.
 
-    The final cadence's earliest prep bar carries the V/V (#0049); it
-    resolves into the following V (the second prep bar, or the cadence
-    approach's dominant when the zone is one bar). Intermediate cadences
-    stay diatonic -- plain V only."""
+    The final cadence's earliest prep bar carries the V/V (#0049); it resolves into the
+    following V (the second prep bar, or the cadence approach's dominant when the zone is one
+    bar). Intermediate cadences stay diatonic -- plain V only.
+
+    A prep bar owned by an episode now holds TWO half-bar protos (its moving-bass progression);
+    EVERY proto within the bar is stamped to the one dominant function, so the cadence approach
+    is a dominant prolongation exactly as before the episode split (a figuration prep bar still
+    has its single whole-bar proto -- one index)."""
     c: CadenceSpec = cadence
     stamps: list[tuple[int, _Proto]] = []
     for j, bar in enumerate(zone):
-        window: tuple[Fraction, Fraction] = _bar_window(bar=bar, bl=bl)
-        assert window in by_window, (
-            f"dominant prep bar {bar} has no whole-bar proto "
-            f"(episode bars are whole-bar slots)"
-        )
-        idx: int = by_window[window]
-        is_vv: bool = is_final and j == 0
-        if is_vv:
+        lo, hi = _bar_window(bar=bar, bl=bl)
+        idxs: list[int] = [i for i, p in enumerate(protos) if lo <= p.start < hi]
+        assert idxs, f"dominant prep bar {bar} has no proto covering it"
+        vv: bool = is_final and j == 0
+        for idx in idxs:
             stamps.append((idx, replace(
-                protos[idx],
-                local_key=c.local_key,
-                root_degree=5,
-                force_dominant=False,
-                secondary_target=dominant(key=c.local_key),
-                numeral_override="V/V",
-                is_dominant_prep=True,
-            )))
-        else:
-            stamps.append((idx, replace(
-                protos[idx],
-                local_key=c.local_key,
-                root_degree=5,
-                force_dominant=True,
-                secondary_target=None,
-                numeral_override=None,
+                protos[idx], local_key=c.local_key, root_degree=5,
+                force_dominant=not vv,
+                secondary_target=dominant(key=c.local_key) if vv else None,
+                numeral_override="V/V" if vv else None,
                 is_dominant_prep=True,
             )))
     return stamps
@@ -151,9 +139,6 @@ def _apply_dominant_prep(
     bar of V. Bars owned by entries are never overridden (the subject
     statement takes precedence); a cadence with no episode bar before
     it gets no prep, and the skip is traced."""
-    by_window: dict[tuple[Fraction, Fraction], int] = {
-        (p.start, p.end): i for i, p in enumerate(protos)
-    }
     out: list[_Proto] = list(protos)
     for c in sorted(cadences, key=lambda c: c.bar):
         if c.bars != 2:
@@ -163,7 +148,7 @@ def _apply_dominant_prep(
             cadence=c, is_final=is_final, owner=owner, tracer=tracer,
         )
         stamps: list[tuple[int, _Proto]] = _prep_stamps(
-            zone=zone, protos=protos, by_window=by_window,
+            zone=zone, protos=protos,
             cadence=c, is_final=is_final, bl=bl,
         )
         for idx, proto in stamps:

@@ -20,9 +20,14 @@ V resolves down a fifth into a tonic) is assigned downstream by
 harmonic_planner._resolve, so the shape is mode-agnostic here.
 """
 
+from typing import TYPE_CHECKING
+
 from common.constants import DESCENDING_FIFTHS_DEGREE_CYCLE
 from planner.harmonic_grammar import plan_grammar_progression
 from rng import RngSource
+
+if TYPE_CHECKING:
+    from common.domain import EpisodeSpec
 
 # The grammar walks DEGREES, and its class weights are read off the diatonic scale, so it needs a
 # key to know which degree-steps are steps and which are thirds. Major and minor differ only in
@@ -87,6 +92,61 @@ def plan_figuration_progression(
     if span_bars >= 3:
         degrees[-2] = 5   # ... approached by its dominant (a real V -> I)
     return tuple(degrees)
+
+
+def assign_episode_progressions(
+    episodes: list["EpisodeSpec"], *, seed: int,
+) -> list["EpisodeSpec"]:
+    """Give every episode its moving-bass harmony (`EpisodeSpec.harmonic_progression`).
+
+    Called by the imitative model right after `plan_episodes`, from ABOVE both the planner and
+    episode layers so it may reach the grammar walker the episode layer must not import (planner
+    already imports episode -- the reverse would cycle). Each episode draws its own stream, salted
+    by its index, so a piece's several episodes sequence independently (A005: RNG in the planner)."""
+    from dataclasses import replace as _replace
+    from random import Random
+
+    from common.constants import SEED_EPISODE_HARMONY_SALT
+
+    return [
+        _replace(ep, harmonic_progression=plan_episode_progression(
+            bars=ep.bars, key=ep.from_key,
+            rng=Random(seed + SEED_EPISODE_HARMONY_SALT + i),
+        ))
+        for i, ep in enumerate(episodes)
+    ]
+
+
+def plan_episode_progression(
+    *, bars: int, key: str, rng: "RngSource",
+) -> tuple[int, ...]:
+    """One episode span's moving-bass harmony: a root DEGREE per HALF-bar, so the
+    returned tuple is ``2 * bars`` degrees in *key*.
+
+    The imitative episode was a single held transposition-root triad for its whole
+    span (`harmonic_planner_lines._episode_bar_proto`, now retired): a non-modulating
+    gap has zero transposition, so the chord-tone figure saw one chord across the bar
+    and TILED it (`prize_C_7_21` bars 7/19-20; operator ruling 2026-08-21 -- episodes
+    need real harmonic motion). This gives the span a real SEQUENCE over a moving bass
+    instead.
+
+    The walk is the SAME mined, genre-invariant root-motion grammar the figuration path
+    draws (`planner.harmonic_grammar`; A002 -- one walker, not two), measured not fitted
+    (`constants_harmonic_grammar`). Two departures from the figuration call, both because
+    the episode is a MID-piece span whose figure tiles one cell per chord:
+
+      * ``max_root_run=1`` -- the harmony must move every half-bar, exactly the
+        device-schedule body's contract (`harmonic_grammar_sampler._forbidden_next`): the
+        spun/tiling figure has no cross-bar variation, so a held root renders as a repeated
+        cell. This also switches the grammar's `same` (prolongation) OFF, which is right
+        here: a held chord is the very tile we are removing.
+      * ``close=()`` -- an OPEN walk. The episode hands to the next entry or to a cadence
+        span, both of which establish their own harmony; it must not resolve itself home
+        (that is the cadence's job, and a self-resolved episode would double the arrival)."""
+    assert bars >= 1, f"an episode span must have >= 1 bar, got {bars}"
+    return plan_grammar_progression(
+        bars=2 * bars, key=key, rng=rng, close=(), max_root_run=1,
+    )
 
 
 # The WTC prelude's single tonic-anchored harmonic arc (846 architecture;

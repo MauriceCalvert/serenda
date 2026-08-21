@@ -47,6 +47,7 @@ from planner.entry_planner_octaves import seam_octave_shift
 from planner.journey_mode_balance import draw_mode_balanced_route
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
+from planner.progression_planner import assign_episode_progressions
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from tracer import NULL_TRACER, Tracer
@@ -312,16 +313,24 @@ class ImitativeModel(CompositionModel):
             # planner, replayed in the executor). round_robin ignores it.
             lead_rng=random.Random(brief.seed + SEED_FORM_LEAD_SALT),
         )
-        episodes = plan_episodes(
-            entries=entries,
-            cadences=cadences,
-            key_journey=key_journey,
-            pair=pair,
-            voice_count=brief.voice_count,
-            total_bars=total_bars,
-            arc=arc,
-            scoring=scoring,
-            scope=brief.scope,
+        # assign_episode_progressions gives every episode a moving-bass harmony (one root per
+        # half-bar) so its tiling chord-tone figure stops re-stating a single held chord across
+        # the bar (operator ruling 2026-08-21). Wrapped around plan_episodes -- above both the
+        # planner and episode layers -- so it can call the mined grammar walker the episode layer
+        # must not import (planner already imports episode).
+        episodes = assign_episode_progressions(
+            plan_episodes(
+                entries=entries,
+                cadences=cadences,
+                key_journey=key_journey,
+                pair=pair,
+                voice_count=brief.voice_count,
+                total_bars=total_bars,
+                arc=arc,
+                scoring=scoring,
+                scope=brief.scope,
+            ),
+            seed=brief.seed,
         )
         validate_plan_invariants(
             entries=entries,

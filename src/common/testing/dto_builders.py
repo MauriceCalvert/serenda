@@ -168,8 +168,16 @@ def a_episode_spec(
     opening_octave: dict[int, int] | None = None,
     pl_offset: int = 0, exchange_at: int | None = None,
     target_pitch_level: tuple[int, int] | None = None,
+    harmonic_progression: tuple[int, ...] | None = None,
 ) -> EpisodeSpec:
     """A two-bar sequential episode C->G over the default skeleton."""
+    # A valid moving half-bar progression (one root per half-bar, 2 per bar): the grid
+    # builder asserts len == 2 * bars and never falls back to a held chord, so a test spec
+    # must carry one. A non-repeating cycle stands in for the mined walk.
+    progression: tuple[int, ...] = (
+        harmonic_progression if harmonic_progression is not None
+        else tuple((1, 4, 5, 2)[i % 4] for i in range(2 * bars))
+    )
     return EpisodeSpec(
         start_bar=start_bar, bars=bars, from_key=from_key, to_key=to_key,
         lead_voice=lead_voice,
@@ -183,6 +191,7 @@ def a_episode_spec(
         opening_octave=opening_octave if opening_octave is not None else {0: 5, 1: 3},
         pl_offset=pl_offset, exchange_at=exchange_at,
         target_pitch_level=target_pitch_level,
+        harmonic_progression=progression,
     )
 
 

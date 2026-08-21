@@ -72,8 +72,7 @@ bar has exactly one owner). Per bar:
 | cadence, resolution bar (HC) | true V (whole bar — the half cadence arrives on the dominant) |
 | cadence, HC approach bar | half-bar T then half-bar PD |
 | entry | best-fit chord of the LEAD LINE's strong-beat degrees in the bar (treatment-transformed: inversions are mirrored first; v1.3 item 5 — replaced the tonic-half/dominant-half guess that declared dominants over content outlining nothing of the kind, #0014); falls back to the old convention when the line ends before the bar |
-| episode, inside repetitions | root = wrap(1 + transposition_interval * rep + pl_offset) — the root the voices actually sound |
-| episode, free tail | PD (IV) — the pre-cadential zone |
+| episode (whole span) | a MOVING-bass progression: one root per HALF-bar (two slots per bar) from `episode.harmonic_progression` — a mined grammar walk (`plan_episode_progression`, `max_root_run=1`, open close). Replaced the single held transposition-root triad `root = wrap(1 + transposition_interval * rep + pl_offset)`, which held one chord across the bar on a non-modulating gap (every gap is single-key, so transposition is 0) and let the chord-tone figure TILE it (operator ruling 2026-08-21, episodes need real harmonic motion). ~2 root-changes/bar; no whole-bar-static chord |
 
 An entry's bars are all keyed in the entry's OWN `local_key`, never the
 journey key at each bar. Key arrivals are placed by proportion (`key_planner`),

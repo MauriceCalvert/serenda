@@ -15,9 +15,11 @@ Slot assignment by bar owner:
 - entry bars: tonic for the first half of the entry, dominant-rooted
   for the second (the convention the subject generator's own
   harmonic_annotation heuristic states).
-- episode bars: the sounding repetition root (transposition_interval
-  * repetition + pl_offset), the same root the voices are transposed
-  by; free-tail bars are pre-dominant (PD).
+- episode bars: a MOVING-bass progression, one root per HALF-bar
+  (episode.harmonic_progression, a mined grammar walk; plan_episode_progression).
+  Replaces the former single held transposition-root triad, which let the chord-tone
+  figure tile one chord across the bar on a non-modulating gap (operator ruling
+  2026-08-21). Each episode bar therefore contributes TWO half-bar protos.
 - dominant preparation (item 4): episode bars immediately before a
   full cadence are overridden to a V prolongation; the final close
   gets V/V then V (secondary dominant), intermediate PACs one bar
@@ -62,7 +64,7 @@ from planner.harmonic_planner_dominant import (
 from planner.harmonic_planner_seam import _apply_seam_applied_dominant
 from planner.harmonic_planner_lines import (
     _entry_bar_proto,
-    _episode_bar_proto,
+    _episode_bar_protos,
     _figuration_bar_proto,
 )
 from planner.harmonic_planner_proto import _Proto, _bar_window
@@ -109,7 +111,7 @@ def _validate(
 
 def _bar_protos(
     kind: str, spec: object, *,
-    bar: int, key: str, bl: Fraction, metre: tuple[int, int],
+    bar: int, key: str, bl: Fraction,
     pair: GeneratedSubjectPair | None,
     is_key_arrival: bool = False,
 ) -> list[_Proto]:
@@ -142,7 +144,7 @@ def _bar_protos(
         assert isinstance(spec, FigurationSpec)
         return [_figuration_bar_proto(bar=bar, figuration=spec, key=key, bl=bl)]
     assert isinstance(spec, EpisodeSpec)
-    return [_episode_bar_proto(bar=bar, episode=spec, key=key, bl=bl, metre=metre)]
+    return _episode_bar_protos(bar=bar, episode=spec, key=key, bl=bl)
 
 
 def _apply_harmony_passes(
@@ -271,7 +273,7 @@ def plan_harmonic_grid(
         key: str = key_at_bar(key_journey=key_journey, bar=bar)
         kind, spec = owner[bar]
         protos.extend(_bar_protos(
-            kind=kind, spec=spec, bar=bar, key=key, bl=bl, metre=metre, pair=pair,
+            kind=kind, spec=spec, bar=bar, key=key, bl=bl, pair=pair,
             is_key_arrival=bar in key_arrival_bars,
         ))
 

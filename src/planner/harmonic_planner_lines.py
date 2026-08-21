@@ -1,9 +1,11 @@
 """Per-bar harmony prototypes derived from the sounding line.
 
 Entry bars take the best-fit chord of the lead voice's strong-beat degrees;
-episode bars take the sounding repetition root (PD in the free tail);
-figuration bars take the span's through-composed progression degree. Hoisted
-out of harmonic_planner (M008); each builder emits one whole-bar _Proto.
+episode bars take a moving-bass progression, one root per HALF-bar (two _Proto per
+bar), so the chord-tone figure stops tiling one held chord across the bar (operator
+ruling 2026-08-21); figuration bars take the span's through-composed progression
+degree. Hoisted out of harmonic_planner (M008); the entry/figuration builders emit
+one whole-bar _Proto, the episode builder two half-bar protos.
 """
 
 from fractions import Fraction
@@ -14,9 +16,7 @@ from common.domain import (
     FigurationSpec,
     GeneratedSubjectPair,
 )
-from episode.episode_planner import _statement_span
 from planner.harmonic_planner_proto import _Proto, _bar_window
-from theory.harmony import wrap_degree
 
 # Tie-break preference for best-fit roots: tonic first, then the
 # functional anchors (D, PD), then the substitutes.
@@ -108,60 +108,49 @@ def _entry_bar_proto(
     )
 
 
-def _episode_repetition_starts(
-    episode: EpisodeSpec,
-    metre: tuple[int, int],
-) -> list[Fraction]:
-    """Onset of each repetition relative to the episode start.
-
-    Mirrors episode_planner._compute_total_planned: a repetition
-    advances one statement span, augmented transforms two."""
-    span: Fraction = _statement_span(skeleton=episode.skeleton, metre=metre)
-    starts: list[Fraction] = []
-    t: Fraction = Fraction(0)
-    for r in range(episode.repetition_count):
-        starts.append(t)
-        if episode.transform_schedule[r].startswith("augment"):
-            t += span * 2
-        else:
-            t += span
-    return starts
-
-
-def _episode_bar_proto(
+def _episode_bar_protos(
     bar: int,
     episode: EpisodeSpec,
     key: str,
     bl: Fraction,
-    metre: tuple[int, int],
-) -> _Proto:
-    """Root of the repetition sounding at the bar start; PD in the tail."""
+) -> list[_Proto]:
+    """The two HALF-bar harmony prototypes for one episode bar -- a moving bass.
+
+    Reads `episode.harmonic_progression`, one root DEGREE per half-bar over the whole
+    span (`plan_episode_progression`; populated by the imitative model). The former
+    `_episode_bar_proto` emitted ONE whole-bar triad at the sounding repetition root, so a
+    non-modulating gap (every episode is single-key -- gaps split at key seams -- hence zero
+    transposition) held one chord across the bar and the chord-tone figure TILED it. Two
+    half-bar slots give that figure fresh chord tones mid-bar, so the span reads as a sequence
+    over a moving bass rather than a tiled statement (operator ruling 2026-08-21).
+
+    No held-chord fallback (L021): the progression MUST be present and cover the span; a bare
+    spec that never went through the imitative populate step is a construction bug, asserted
+    here rather than silently defaulted."""
+    prog: tuple[int, ...] = episode.harmonic_progression
+    assert prog, (
+        f"episode at bar {episode.start_bar} carries no harmonic_progression; the imitative "
+        f"model must populate it after plan_episodes (plan_episode_progression)"
+    )
+    assert len(prog) == 2 * episode.bars, (
+        f"episode at bar {episode.start_bar} has {len(prog)} progression degrees for "
+        f"{episode.bars} bars; plan_episode_progression emits 2 per bar (one per half-bar)"
+    )
+    i: int = bar - episode.start_bar
+    assert 0 <= i < episode.bars, (
+        f"bar {bar} outside episode span "
+        f"[{episode.start_bar}, {episode.start_bar + episode.bars})"
+    )
     start, end = _bar_window(bar=bar, bl=bl)
-    offset: Fraction = start - (episode.start_bar - 1) * bl
-    starts: list[Fraction] = _episode_repetition_starts(
-        episode=episode, metre=metre,
-    )
-    span: Fraction = _statement_span(skeleton=episode.skeleton, metre=metre)
-    last_end: Fraction = starts[-1] + (
-        span * 2 if episode.transform_schedule[-1].startswith("augment")
-        else span
-    )
-    if offset >= last_end:
-        # Free tail: directed motion toward the next span (PD zone).
-        root: int = 4
-    else:
-        rep: int = 0
-        for r, s in enumerate(starts):
-            if s <= offset:
-                rep = r
-        root = wrap_degree(
-            d=1 + episode.transposition_interval * rep + episode.pl_offset
+    mid: Fraction = start + bl / 2
+    return [
+        _Proto(
+            start=lo, end=hi, local_key=key, root_degree=prog[2 * i + h],
+            force_dominant=False, secondary_target=None,
+            numeral_override=None, is_dominant_prep=False,
         )
-    return _Proto(
-        start=start, end=end, local_key=key, root_degree=root,
-        force_dominant=False, secondary_target=None,
-        numeral_override=None, is_dominant_prep=False,
-    )
+        for h, (lo, hi) in enumerate(((start, mid), (mid, end)))
+    ]
 
 
 def _figuration_bar_proto(
@@ -175,8 +164,7 @@ def _figuration_bar_proto(
     The root is the bar's degree of the span's through-composed
     progression (the model-supplied descending circle of fifths,
     progression_planner) -- goal-directed functional harmony that moves
-    every bar, NOT the old four-chord bar-loop nor the subject-fragment
-    transposition sequence _episode_bar_proto replays (#0061). The
+    every bar, NOT the old four-chord bar-loop (#0061). The
     dominant-prep override (below) still supplies the cadential V at span
     ends; the progression is tonic-resolved so the handoff does not
     retrogress (#0053)."""

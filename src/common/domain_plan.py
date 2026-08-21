@@ -87,6 +87,15 @@ class EpisodeSpec:
     pl_offset:              int = 0                       # diatonic shift applied to all PLs (register drift)
     exchange_at:            int | None = None             # rep index where voices swap material; None = no exchange
     target_pitch_level:     tuple[int, int] | None = None  # (upper_pl, lower_pl) endpoint for free passage
+    # The moving-bass HARMONY under the episode: one root DEGREE (in from_key) per HALF-bar,
+    # so `len == 2 * bars`. A grammar walk (planner.progression_planner.plan_episode_progression)
+    # gives the span a real descending sequence instead of one held transposition-root triad, so the
+    # tiling chord-tone figure sees fresh chord tones every half-bar and stops re-stating one chord
+    # across the bar (operator ruling 2026-08-21: episodes need real harmonic motion). Populated by
+    # the imitative model AFTER plan_episodes (it lives above both the planner and episode layers, so
+    # it can call the grammar walker the episode layer must not import). Empty only on a bare test DTO;
+    # the grid builder ASSERTS it present -- there is no held-chord fallback (L021).
+    harmonic_progression:   tuple[int, ...] = ()
 
 @dataclass(frozen=True)
 class GaitVariant:

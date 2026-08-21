@@ -3,6 +3,7 @@
 Scenarios are hand-built plans satisfying the ownership invariant the
 formal planner guarantees (every bar owned by exactly one span)."""
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import (
@@ -107,7 +108,18 @@ def check_entry_bar_proto_forces_tonic_at_a_key_arrival() -> None:
     assert arrival.root_degree == 1, "a key arrival must be the tonic (root position)"
 
 
-def _episode(start_bar: int, bars: int, key: str, reps: int) -> EpisodeSpec:
+def _episode(
+    start_bar: int, bars: int, key: str, reps: int,
+    harmonic_progression: tuple[int, ...] | None = None,
+) -> EpisodeSpec:
+    # One root DEGREE per half-bar (2 per bar): a moving-bass progression, the shape
+    # plan_episode_progression draws for real. A non-repeating cycle stands in so the grid
+    # slots are predictable in the tests; every episode bar therefore splits into two
+    # differing half-bar slots (no held whole-bar chord for the figure to tile).
+    prog: tuple[int, ...] = (
+        harmonic_progression if harmonic_progression is not None
+        else tuple((1, 4, 5, 2)[i % 4] for i in range(2 * bars))
+    )
     return EpisodeSpec(
         start_bar=start_bar, bars=bars, from_key=key, to_key=key,
         lead_voice=0, skeleton=_skeleton(), transposition_interval=-1,
@@ -117,6 +129,7 @@ def _episode(start_bar: int, bars: int, key: str, reps: int) -> EpisodeSpec:
         follower_transform_schedule=tuple(["original"] * reps),
         register={0: (60, 84), 1: (40, 64)},
         opening_octave={0: 5, 1: 4},
+        harmonic_progression=prog,
     )
 
 
@@ -358,17 +371,55 @@ def check_deceptive_resolution_lands_on_the_submediant() -> None:
     assert prep.numeral == "V" and prep.is_dominant_prep
 
 
-def check_episode_bars_follow_the_sounding_repetition_roots() -> None:
+def check_episode_bars_split_into_two_moving_half_bar_slots() -> None:
+    # The episode harmony MOVES every half-bar (its harmonic_progression), replacing the
+    # former single held transposition-root triad that let the chord-tone figure tile one
+    # chord across the bar (operator ruling 2026-08-21). _major_plan_grid's episode carries
+    # the (1,4,5,2)-cycle progression, so bar 3 (episode index 0) is I | IV and bar 4 is V | ii.
     grid: HarmonicGrid = _major_plan_grid()
-    # Episode starts bar 3; statement span is half a bar, so bar 4
-    # starts at repetition 2: root = wrap(1 + (-1)*2) = 6 -> vi.
-    bar3: HarmonicSlot = slot_at(grid=grid, onset=2 * BL)
-    bar4: HarmonicSlot = slot_at(grid=grid, onset=3 * BL)
-    assert bar3.numeral == "I"
-    assert bar4.numeral == "vi" and bar4.function == "T"
-    # Reps end mid bar 4; tail bars are pre-dominant.
-    bar5: HarmonicSlot = slot_at(grid=grid, onset=4 * BL)
-    assert bar5.numeral == "IV" and bar5.function == "PD"
+    bar3_h1: HarmonicSlot = slot_at(grid=grid, onset=2 * BL)
+    bar3_h2: HarmonicSlot = slot_at(grid=grid, onset=2 * BL + BL / 2)
+    bar4_h1: HarmonicSlot = slot_at(grid=grid, onset=3 * BL)
+    bar4_h2: HarmonicSlot = slot_at(grid=grid, onset=3 * BL + BL / 2)
+    assert bar3_h1.numeral == "I" and bar3_h2.numeral == "IV"
+    assert bar4_h1.numeral == "V" and bar4_h2.numeral == "ii"
+    # The anti-tile property: no episode bar holds one chord across the whole bar.
+    assert bar3_h1.root_pc != bar3_h2.root_pc
+    assert bar4_h1.root_pc != bar4_h2.root_pc
+
+
+def check_episode_progression_never_repeats_a_root_adjacently() -> None:
+    # The moving-bass contract (max_root_run=1): a held root is a re-stated chord, which the
+    # tiling figure renders as a repeated bar -- so the walk forbids ANY two adjacent half-bars
+    # on one root. Falsifiable: a walker that admitted `same` would repeat a degree here.
+    import random as _random
+
+    from planner.progression_planner import plan_episode_progression
+
+    for seed in range(20):
+        prog: tuple[int, ...] = plan_episode_progression(
+            bars=4, key="C", rng=_random.Random(seed),
+        )
+        assert len(prog) == 8, prog
+        assert all(a != b for a, b in zip(prog, prog[1:])), (
+            f"seed {seed}: adjacent half-bars share a root {prog} -- the figure would tile it"
+        )
+
+
+def check_episode_bar_proto_rejects_a_missing_progression() -> None:
+    # No held-chord fallback (L021): a bare episode spec that never went through the imitative
+    # populate step is a construction bug, asserted -- never silently defaulted to a static root.
+    from planner.harmonic_planner_lines import _episode_bar_protos
+
+    bare: EpisodeSpec = replace(
+        _episode(start_bar=3, bars=2, key="C", reps=2), harmonic_progression=(),
+    )
+    try:  # lawcheck: L001 asserting the falsifiable rejection of a spec with no progression
+        _episode_bar_protos(bar=3, episode=bare, key="C", bl=BL)
+        raised = False
+    except AssertionError:
+        raised = True
+    assert raised, "a missing harmonic_progression must be rejected, not defaulted"
 
 
 def _minor_v_slot() -> HarmonicSlot:
