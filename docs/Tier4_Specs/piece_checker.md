@@ -259,8 +259,17 @@ downstream repairs.
 ### `chord_not_stated`
 
 Every pitch class of `slot.chord_pcs` must **sound** somewhere in
-`[slot.start, slot.end)`. Sounding means overlapping the window — attacked
-inside it *or* sustained across it — because that is what the ear has.
+`[slot.start, slot.end)`, **save the omissible perfect fifth**. Sounding means
+overlapping the window — attacked inside it *or* sustained across it — because
+that is what the ear has.
+
+The **perfect fifth** (`root_pc + 7`) is redundant over the root: a root+third
+dyad fixes the chord's identity *and* its quality, so an absent perfect fifth is
+not a hole — it is how a two-voice line states a triad without spelling it whole.
+The fault fires only when a tone **other** than that fifth is missing, so a bare
+fifth (the third absent), a rootless voicing, or an unstated seventh still fault.
+A **diminished** (`root+6`) or **augmented** (`root+8`) fifth is not at `root+7`,
+so it stays essential — it is the tone that names that chord's quality.
 
 Read over the **whole slot, never the downbeat**: two voices cannot sound four
 tones at once, so a seventh spread across the bar is stated. Any stricter read

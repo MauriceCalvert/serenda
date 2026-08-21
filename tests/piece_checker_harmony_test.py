@@ -77,6 +77,30 @@ def check_a_two_note_oscillation_is_rejected() -> None:
     assert "but D# G A never sound" in faults[0].detail, faults[0].detail
 
 
+def check_an_omitted_perfect_fifth_is_forgiven() -> None:
+    """POSITIVE MUSICAL: root + third with no fifth -- C and E, never G -- states
+    C major outright. The perfect fifth is redundant over the root, so a two-voice
+    line spells a triad without sounding all three: an omitted fifth is no fault.
+    This is the invention bar (i of A minor, root+third, fifth absent) that fired
+    spuriously before the carve-out."""
+    grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),))
+    notes = _bar(60, 64, 60, 64)                      # C E C E -- G never sounds
+    assert harmony.check_chord_stated(notes=notes, grid=grid, metre=_METRE) == []
+
+
+def check_a_bare_fifth_missing_the_third_still_faults() -> None:
+    """NEGATIVE MUSICAL: the carve-out forgives ONLY the fifth. A bare fifth --
+    C and G, never E -- leaves major/minor undefined, so the missing THIRD is an
+    essential hole and still faults by name. (Falsifies 'forgive the fifth' into
+    'forgive everything'.)"""
+    grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),))
+    faults = harmony.check_chord_stated(
+        notes=_bar(60, 67, 60, 67), grid=grid, metre=_METRE)   # C G C G -- E absent
+    assert len(faults) == 1
+    assert faults[0].kind == "chord_not_stated"
+    assert "but E never sounds" in faults[0].detail, faults[0].detail
+
+
 # --- a structural arrival must be ROOTED ----------------------------------
 
 

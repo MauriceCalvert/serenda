@@ -11,9 +11,12 @@ ruling, 2026-08-07, on the seed-1000 prelude).
 Two rules close it.
 
   * **The chord is STATED** -- every pitch class the planner put in the slot
-    must actually sound in it. This is what makes #0291 falsifiable: a drawn
-    seventh that never reaches the page is an error on every run, not a defect
-    found by hand-diffing bytes.
+    must actually sound in it, save the omissible PERFECT fifth. The fifth is
+    redundant over the root (a root+third dyad fixes identity and quality), so a
+    two-voice line states a triad without spelling it whole; a bare fifth (third
+    absent) or a rootless voicing still faults. This is what makes #0291
+    falsifiable: a drawn seventh that never reaches the page is an error on every
+    run, not a defect found by hand-diffing bytes.
   * **The arrival is ROOTED** -- at a structural moment (the piece's first
     sonority, each key arrival, each cadence) the lowest sounding note carries
     the slot's root. Operator ruling 2026-08-07: hard at structural points
@@ -56,17 +59,34 @@ def _missing(slot: HarmonicSlot, notes: list[Note]) -> frozenset[int]:
     return slot.chord_pcs - heard
 
 
+def _omissible_fifth(slot: HarmonicSlot) -> int:
+    """The pitch class a PERFECT fifth above the root -- the one triad tone the
+    ear supplies for free. It is redundant over the root: a root+third dyad
+    already fixes the chord's identity AND its quality, so an absent perfect
+    fifth is not a hole (this is how a two-voice texture states a triad -- bare
+    fifths and rootless voicings still fault, an omitted fifth does not). A
+    diminished (root+6) or augmented (root+8) fifth is NOT at root+7, so it never
+    matches here and stays essential -- it is the very tone that names that
+    chord's quality."""
+    return (slot.root_pc + 7) % 12  # lawcheck: L028 pitch-class wrap -- an identity, not a clock
+
+
 def check_chord_stated(
     *, notes: list[Note], grid: HarmonicGrid, metre: tuple[int, int],
 ) -> list[PieceFault]:
-    """Every pitch class of `slot.chord_pcs` must sound within the slot.
+    """Every pitch class of `slot.chord_pcs` must sound within the slot, save the
+    omissible perfect fifth (`_omissible_fifth`): the fault fires only when a tone
+    OTHER than that fifth is absent.
 
     *metre* is the piece's, and buys the REPORT only: it turns the slot window into
     the bars the operator reads (piece_checker_render), and reaches no decision."""
     faults: list[PieceFault] = []
     for slot in grid.slots:
         gap: frozenset[int] = _missing(slot, notes)
-        if not gap:
+        # A missing perfect fifth alone is no fault -- root + third state the chord.
+        # Any OTHER absent tone (third, root, seventh) is, so gate on the gap with
+        # the fifth removed; the report still names every missing tone in `gap`.
+        if not (gap - {_omissible_fifth(slot)}):
             continue
         faults.append(PieceFault(
             kind="chord_not_stated", onset=slot.start, voices=(),
