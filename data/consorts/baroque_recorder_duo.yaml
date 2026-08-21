@@ -22,7 +22,7 @@
 # §5.2): the treble forward (drier), the bass floor a touch further back. Ear-tuned.
 voices:
   - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, pan: -0.2, send: 0.15}
-  - {index: 1, instrument: recorder_bass, profile: recorder_alto, mix: recorder_bass, pan:  0.2, send: 0.22}
+  - {index: 1, instrument: recorder_bass, profile: recorder_alto, mix: recorder_bass, pan:  0.2, send: 0.22, level_db: -7.0}
 
 balance:
   ramp_ms: 120.0
@@ -31,6 +31,6 @@ balance:
   duck:
     level_db: -5.0
     velocity_trim: 6
-    default_fill: 1.02
+    default_fill: 0.62
     articulation:
       staccato: {fill: 0.55}
