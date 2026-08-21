@@ -191,17 +191,6 @@ def _run_batch(
     ]
     requested: int = args.workers if args.workers > 0 else len(tasks)
     workers: int = max(1, min(requested, len(tasks), os.cpu_count() or 1))
-    # Each seed-process fans its countersubject solves out over its own thread
-    # pool (countersubject._shared_cs_pool). Left unbounded, every process would
-    # size that pool to the full core count and the `workers` processes together
-    # would oversubscribe the machine many times over. Divide the cores across
-    # the processes so the CS pools sum to roughly the core count. The child reads
-    # it when it BUILDS its pool, at its first solve (#0233) -- it used to read at
-    # import, so this write could not affect the PARENT process at all (line 20's
-    # top-level `from driver import compose` had already imported the engine) and
-    # reached children only because Windows `spawn` snapshots os.environ.
-    cores: int = os.cpu_count() or 1
-    os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // workers))
     results: list[_SeedResult] = []
     with ProcessPoolExecutor(max_workers=workers) as pool:
         pending = [(task, pool.submit(_compose_seed, task)) for task in tasks]

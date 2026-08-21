@@ -7,7 +7,6 @@ these. A008/A009: the imperative shell (process pool, file IO) lives here and
 in subject_dcp_run, never in the pure search/certify core.
 """
 import logging
-import os
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -64,17 +63,6 @@ def _worker_log_init(log_file: Path | None) -> None:
     progress lines reach the console and the --log-file too. (Positional
     parameter: ProcessPoolExecutor initargs is positional by mechanism.)"""
     configure_logging(log_file=log_file)
-
-
-def set_solve_parallelism(*, workers: int) -> None:
-    """Divide the cores across the worker processes so each worker's CP-SAT
-    thread pool (solve_pool.solve_workers) sizes to cores/workers, not the full
-    core count -- the fix for the 384-thread oversubscription that OOM'd the
-    first sweep. Set in the PARENT before the pool spawns; the child reads it when
-    it BUILDS its pool, at its first solve (#0233), so the write no longer has to
-    beat an import to be seen (mirrors compose_run/genresamples)."""
-    cores: int = os.cpu_count() or 1
-    os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // max(1, workers)))
 
 
 def search_one(

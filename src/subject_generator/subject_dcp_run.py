@@ -16,7 +16,6 @@ from subject_generator.subject_dcp_pool import (
     enumerate_sweep_skeletons,
     run_pool,
     search_one,
-    set_solve_parallelism,
 )
 from subject_generator.subject_dcp_frame import MANIFEST_NAME
 from subject_generator.subject_dcp_output import clean_output_dir, write_top_n
@@ -89,7 +88,6 @@ def run_search(
         metre=metre, harmonic_rhythm=harmonic_rhythm,
         seeds_arg=seeds, seed_base=seed_base, max_units=max_units,
     )
-    set_solve_parallelism(workers=workers)
     out.mkdir(parents=True, exist_ok=True)
     # Clear any prior sweep's files first, so a smaller re-run cannot leave higher-index
     # orphans that make the directory misrepresent this run's result (file count > prizes).

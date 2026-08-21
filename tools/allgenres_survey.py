@@ -127,7 +127,6 @@ def run_survey(tasks: list[Task]) -> list[Outcome]:
     progress is logged as each genre completes."""
     for var in _BLAS_THREAD_VARS:
         os.environ.setdefault(var, "1")
-    os.environ["SERENDA_CS_SOLVE_WORKERS"] = "1"
     outcomes: list[Outcome] = []
     with ProcessPoolExecutor(max_workers=_MAX_WORKERS) as pool:
         pending = [(t, pool.submit(run_genre, t)) for t in tasks]

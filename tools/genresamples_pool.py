@@ -111,10 +111,6 @@ def run_pool(*, tasks: list[ComboTask], workers_req: int) -> dict[Combo, Outcome
     # thread-buffer blow-up. setdefault so an operator's own override wins.
     for var in _BLAS_THREAD_VARS:
         os.environ.setdefault(var, "1")
-    # Each seed-process fans its countersubject solves out over its own thread
-    # pool; divide the cores across the worker processes so they sum to roughly
-    # the core count instead of each sizing to the full count (see compose.py).
-    os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // workers))
 
     outcomes: dict[Combo, Outcome] = {}
     with ProcessPoolExecutor(max_workers=workers) as pool:
