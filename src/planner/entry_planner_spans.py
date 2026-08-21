@@ -38,10 +38,12 @@ def _on_structural_arrival(
     key_journey: list[tuple[int, str]], cadence_bars: set[int],
 ) -> bool:
     """Whether an entry spanning [bar, bar+entry_bars) covers a STRUCTURAL ARRIVAL
-    -- a key-area start or a cadence bar (the checker's arrival set,
-    checker.piece_checker_harmony._arrival_onsets: piece start, each key arrival,
-    each cadence). At such a moment the lowest voice must plant the slot root, so a
-    stretto (subject in both voices, no independent bass) must not be proposed
+    -- a key-area start or a cadence bar. This is BROADER than the checker's
+    rooting-arrival set (checker.piece_checker_harmony._arrival_onsets = piece
+    start + cadences only; a bare key change is not a rooted-arrival, corpus
+    revision 2026-08-22): a modulation onset need not plant the root in the bass,
+    but a stretto (subject in both voices, no independent bass) is still
+    contrapuntally unwelcome exactly at a key seam, so it must not be proposed
     there (entry_planner_lines.treatment_for). The harmonic grid is planned AFTER
     entries, so the arrival's chord root is unknown here -- the bar is the signal."""
     key_starts: set[int] = {b for b, _ in key_journey}

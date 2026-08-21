@@ -96,6 +96,7 @@ def check_piece(
     voice_bodies: dict[int, str] | None = None,
     voice_max_leap: dict[int, int | None] | None = None,
     cadence_onsets: tuple[Fraction, ...] | None = None,
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
 
@@ -118,10 +119,14 @@ def check_piece(
     None) skips the check, so partial fixtures and instruments that declare no
     ceiling are unchanged.
     cadence_onsets: the cadence bars as absolute onsets. Structural arrivals
-    must be ROOTED (piece_checker_harmony); the piece start and the key arrivals
-    are read off the grid, but a cadence is not derivable from it, so the driver
-    passes them. None means cadences are not checked for rooting -- the piece
-    start and key arrivals still are.
+    must be ROOTED (piece_checker_harmony); the piece start is read off the grid,
+    but a cadence is not derivable from it, so the driver passes them. None means
+    cadences are not checked for rooting -- the piece start still is. (A bare key
+    change is NOT an arrival -- corpus revision, piece_checker_harmony docstring.)
+    retrieved_spans: [lo, hi) onset ranges owned by a verbatim retrieved cadence
+    gesture. chord_not_stated and unrooted_arrival are scoped OUT of these spans --
+    a transplanted real-Bach gesture is not generated harmony to police
+    (piece_checker_harmony._in_spans). Default () exempts nothing.
     """
     assert len(notes) > 0, "check_piece: empty note list"
     assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
@@ -185,10 +190,12 @@ def check_piece(
         # ones that read the CHORD (operator ruling 2026-08-07).
         faults.extend(check_chord_stated(
             notes=notes, grid=harmonic_grid, metre=metre,
+            retrieved_spans=retrieved_spans,
         ))
         faults.extend(check_rooted_arrivals(
             notes=notes, grid=harmonic_grid,
             cadences=cadence_onsets if cadence_onsets is not None else (),
+            retrieved_spans=retrieved_spans,
         ))
     faults.extend(_check_voice_crossing(
         by_voice=by_voice,

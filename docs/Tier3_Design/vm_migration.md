@@ -257,7 +257,9 @@ the root defect — is reached by exactly one live genre.
 (`checker/piece_checker_harmony.py:64,106`): **`chord_not_stated`** — every pitch class of the slot
 must sound in it — and **`unrooted_arrival`** — the lowest note at the piece start, each key arrival
 and each cadence must be the root. On prelude/C/1000 they report **21 errors where there were 0**, and
-the missing tone is nearly always the seventh.
+the missing tone is nearly always the seventh. (Superseded 2026-08-22: the key-arrival clause was
+retired as a corpus-measured over-fire; the arrival set is now piece start + cadences only — see
+`docs/Tier4_Specs/piece_checker.md` § `unrooted_arrival`.)
 
 **This is the falsifiable gate for every step below.** If a VM change is supposed to make the figure
 honour the planned chord and `chord_not_stated` does not fall, the change did not reach the notes.

@@ -101,6 +101,26 @@ def check_a_bare_fifth_missing_the_third_still_faults() -> None:
     assert "but E never sounds" in faults[0].detail, faults[0].detail
 
 
+def check_a_retrieved_span_is_exempt_from_chord_statement() -> None:
+    """POSITIVE MUSICAL: a bar owned by a verbatim retrieved cadence gesture is real
+    Bach, not generated harmony, so chord_not_stated is scoped out of it. The SAME
+    bare-fifth bar that faults untouched (check_a_bare_fifth_missing_the_third_still_faults)
+    is forgiven when its onset lies in a retrieved span -- and a bar OUTSIDE the span
+    still faults, so the exemption is a scope, not a blanket relaxation."""
+    grid = a_grid(slots=(
+        a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),
+        a_slot(start=_f(1), end=_f(2), chord_pcs=_C_MAJ, root_pc=0),
+    ))
+    notes = _bar(60, 67, 60, 67) + [                     # slot 0: C G C G -- E absent
+        a_note(pitch=p, onset=_f(1) + _f(i, 4), duration=_f(1, 4), voice=0)
+        for i, p in enumerate((60, 67, 60, 67))]         # slot 1: same, E absent
+    # Only slot 1 is inside the retrieved span; slot 0 still faults.
+    faults = harmony.check_chord_stated(
+        notes=notes, grid=grid, metre=_METRE, retrieved_spans=((_f(1), _f(2)),))
+    assert [f.onset for f in faults] == [_f(0)], (
+        "the retrieved slot is exempt; the ordinary slot still faults")
+
+
 # --- a structural arrival must be ROOTED ----------------------------------
 
 
@@ -139,26 +159,52 @@ def check_an_interior_inversion_is_left_alone() -> None:
     assert harmony.check_rooted_arrivals(notes=rooted + inverted, grid=grid) == []
 
 
-def check_a_key_arrival_and_a_cadence_are_both_checked() -> None:
-    """NEGATIVE TECHNICAL: the three structural kinds. The piece start and the
-    key arrival come off the grid; a cadence is not derivable from it, so the
-    driver names it -- and without that argument the cadence goes unchecked."""
+def check_a_retrieved_span_is_exempt_from_rooting() -> None:
+    """POSITIVE MUSICAL: an inverted arrival inside a retrieved-gesture span is not
+    faulted -- the gesture's bass is real Bach's, seated on a grounded low tonic, not
+    a rooting this engine chose. The piece START (also an arrival) is outside the span
+    and its inverted bass still faults, proving the scope."""
+    grid = a_grid(slots=(
+        a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0, local_key="C"),
+        a_slot(start=_f(1), end=_f(2), chord_pcs=_C_MAJ, root_pc=0, local_key="C"),
+    ))
+    # both slots open on the third E in the bass (inverted)
+    notes: list = []
+    for i in (0, 1):
+        notes.append(a_note(pitch=52, onset=_f(i), duration=_f(1), voice=1))
+        notes.append(a_note(pitch=76, onset=_f(i), duration=_f(1), voice=0))
+    faults = harmony.check_rooted_arrivals(
+        notes=notes, grid=grid, cadences=(_f(1),), retrieved_spans=((_f(1), _f(2)),))
+    assert {f.onset for f in faults} == {_f(0)}, (
+        "the piece start still faults; the retrieved cadence at 1 is exempt")
+
+
+def check_a_key_change_onset_is_not_an_arrival() -> None:
+    """NEGATIVE TECHNICAL: the arrival set is the piece START plus the caller-named
+    CADENCES -- a bare local_key change is NOT an arrival. Corpus (canonical.db
+    BWV 772-786): a structural tonicisation onset plants the tonic in the bass only
+    8% of the time; the key is confirmed rooted by its cadence, not its onset. So an
+    inverted key-change onset must NOT fault, while the piece start and a NAMED
+    cadence must. Falsifies the retired 'each key arrival' clause of 2026-08-07."""
     grid = a_grid(slots=(
         a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0, local_key="C"),
         a_slot(start=_f(1), end=_f(2), chord_pcs=frozenset({7, 11, 2}), root_pc=7, local_key="G"),
         a_slot(start=_f(2), end=_f(3), chord_pcs=_C_MAJ, root_pc=0, local_key="C"),
     ))
-    # every slot opens on its THIRD in the bass
+    # every slot opens on its THIRD in the bass (all inverted)
     notes: list = []
     for i, third in enumerate((52, 59, 52)):
         notes.append(a_note(pitch=third, onset=_f(i), duration=_f(1), voice=1))
         notes.append(a_note(pitch=76, onset=_f(i), duration=_f(1), voice=0))
 
+    # Without named cadences only the piece START is an arrival; the two key-change
+    # onsets (to G at 1, back to C at 2) are NOT faulted despite their inverted bass.
     without = harmony.check_rooted_arrivals(notes=notes, grid=grid)
-    assert {f.onset for f in without} == {_f(0), _f(1), _f(2)}, (
-        "piece start, key arrival to G, and key arrival back to C"
+    assert {f.onset for f in without} == {_f(0)}, (
+        "only the piece start is an arrival; key-change onsets are not"
     )
-    # The middle slot is a key arrival already; naming it as a cadence too must
-    # not double-report it -- the arrival set is a set.
+    # Naming the G onset as a cadence makes it -- and only it, plus the start -- fire.
     with_cad = harmony.check_rooted_arrivals(notes=notes, grid=grid, cadences=(_f(1),))
-    assert len(with_cad) == len(without)
+    assert {f.onset for f in with_cad} == {_f(0), _f(1)}, (
+        "piece start plus the named cadence, not the un-named key change at 2"
+    )

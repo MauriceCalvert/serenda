@@ -18,10 +18,17 @@ Two rules close it.
     falsifiable: a drawn seventh that never reaches the page is an error on every
     run, not a defect found by hand-diffing bytes.
   * **The arrival is ROOTED** -- at a structural moment (the piece's first
-    sonority, each key arrival, each cadence) the lowest sounding note carries
-    the slot's root. Operator ruling 2026-08-07: hard at structural points
-    ONLY, so an interior inversion stays legal -- 100% root position measured
-    worse (campaign S5.15).
+    sonority and each cadence) the lowest sounding note carries the slot's
+    root. Operator ruling 2026-08-07: hard at structural points ONLY, so an
+    interior inversion stays legal -- 100% root position measured worse
+    (campaign S5.15). A tonicisation ONSET is NOT such a point: measured on the
+    15 two-part inventions (canonical.db BWV 772-786), the first sonority of a
+    structural key area (>= 6 bars) plants the new tonic in the bass in only
+    2/26 = 8% of modulations -- the root is planted by the CONFIRMING cadence,
+    not by the first note in the new key (finals: 15/15 = 100% rooted). So the
+    arrival set is the piece start plus the caller-named cadences ONLY; a bare
+    `local_key` change is not an arrival (was over-firing; corpus revision of
+    the 2026-08-07 "each key arrival" clause).
 
 Both are errors that LOG AND CONTINUE (D015). The cure is in the generator,
 never here (D010: guards detect, generators prevent).
@@ -59,6 +66,19 @@ def _missing(slot: HarmonicSlot, notes: list[Note]) -> frozenset[int]:
     return slot.chord_pcs - heard
 
 
+def _in_spans(onset: Fraction, spans: tuple[tuple[Fraction, Fraction], ...]) -> bool:
+    """Whether *onset* falls in any half-open [lo, hi) span. The spans name bars
+    owned by a RETRIEVED cadence gesture -- a verbatim real-Bach final transplanted
+    whole (cadence_gesture_render.render_retrieved), not harmony this engine
+    generated. `check_chord_stated` and `check_rooted_arrivals` exist to catch a
+    GENERATOR fabricating a chord it never sounds (D010: guards detect, generators
+    prevent); a transplanted gesture fabricates nothing, so over its span the stamped
+    grid is a functional annotation, not a plan to police, and these two checks are
+    scoped out. Every OTHER check (parallels, crossing, exposed seconds, masked
+    resolution, leaps, range, chromatic warrant) still runs over the gesture."""
+    return any(lo <= onset < hi for lo, hi in spans)
+
+
 def _omissible_fifth(slot: HarmonicSlot) -> int:
     """The pitch class a PERFECT fifth above the root -- the one triad tone the
     ear supplies for free. It is redundant over the root: a root+third dyad
@@ -73,15 +93,21 @@ def _omissible_fifth(slot: HarmonicSlot) -> int:
 
 def check_chord_stated(
     *, notes: list[Note], grid: HarmonicGrid, metre: tuple[int, int],
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
     """Every pitch class of `slot.chord_pcs` must sound within the slot, save the
     omissible perfect fifth (`_omissible_fifth`): the fault fires only when a tone
     OTHER than that fifth is absent.
 
     *metre* is the piece's, and buys the REPORT only: it turns the slot window into
-    the bars the operator reads (piece_checker_render), and reaches no decision."""
+    the bars the operator reads (piece_checker_render), and reaches no decision.
+
+    *retrieved_spans* names bars owned by a verbatim retrieved cadence gesture, which
+    is not generated harmony and is scoped out (`_in_spans`)."""
     faults: list[PieceFault] = []
     for slot in grid.slots:
+        if _in_spans(slot.start, retrieved_spans):
+            continue
         gap: frozenset[int] = _missing(slot, notes)
         # A missing perfect fifth alone is no fault -- root + third state the chord.
         # Any OTHER absent tone (third, root, seventh) is, so gate on the gap with
@@ -102,25 +128,27 @@ def check_chord_stated(
 
 
 def _arrival_onsets(grid: HarmonicGrid, cadences: tuple[Fraction, ...]) -> frozenset[Fraction]:
-    """The structural moments: the piece's start, each key arrival (the first
-    slot of a run sharing a `local_key`), and each cadence the caller names."""
-    onsets: set[Fraction] = {grid.slots[0].start}
-    previous: str = grid.slots[0].local_key
-    for slot in grid.slots[1:]:
-        if slot.local_key != previous:
-            onsets.add(slot.start)
-            previous = slot.local_key
-    return frozenset(onsets | set(cadences))
+    """The structural moments: the piece's start and each cadence the caller
+    names. A bare `local_key` change is deliberately NOT here -- a tonicisation
+    onset is inverted in the bass 92% of the time in real inventions (module
+    docstring); the key is confirmed rooted by its cadence, which the caller
+    passes in `cadences`, not by the first note in the new key."""
+    return frozenset({grid.slots[0].start} | set(cadences))
 
 
 def check_rooted_arrivals(
     *, notes: list[Note], grid: HarmonicGrid, cadences: tuple[Fraction, ...] = (),
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
-    """At each structural onset the lowest sounding note must be the root."""
+    """At each structural onset the lowest sounding note must be the root. A
+    retrieved-gesture span is scoped out (`_in_spans`): its bass is real Bach's,
+    seated on a grounded low tonic, not a rooting this engine chose."""
     arrivals: frozenset[Fraction] = _arrival_onsets(grid, cadences)
     faults: list[PieceFault] = []
     for slot in grid.slots:
         if slot.start not in arrivals:
+            continue
+        if _in_spans(slot.start, retrieved_spans):
             continue
         # What is sounding AT the arrival instant -- the sonority the ear meets.
         # A note attacked later in the slot does not plant the arrival.

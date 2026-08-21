@@ -71,13 +71,14 @@ def _entry_bar_proto(
     opening, dominant close) when the line has ended before the bar.
 
     A KEY ARRIVAL (the piece start or a key-area start) is the exception:
-    it ESTABLISHES its key, so the arrival bar is the tonic in root
-    position -- the entering subject states the tonic on the downbeat, so
-    the tonic bass roots it (checker.piece_checker_harmony.check_rooted_arrivals).
-    Best-fit would otherwise label it a non-tonic chord the tonic bass
-    cannot root: a subject whose beat-3 degree is 4 makes IV cover more
-    strong beats than I, so the opening C-major statement was tagged IV
-    -- an unrooted IV arrival the ear hears as plain tonic C."""
+    it ESTABLISHES its key, so the arrival bar is labelled the tonic in root
+    position -- the entering subject states the tonic on the downbeat. (The
+    checker enforces a rooted bass only at the piece start and cadences, not at
+    a bare key-area onset -- corpus revision 2026-08-22; but labelling the
+    arrival bar tonic keeps its numeral honest regardless.) Best-fit would
+    otherwise label it a non-tonic chord: a subject whose beat-3 degree is 4
+    makes IV cover more strong beats than I, so the opening C-major statement
+    was tagged IV -- an inverted-IV label the ear hears as plain tonic C."""
     start, end = _bar_window(bar=bar, bl=bl)
     if is_key_arrival:
         return _Proto(

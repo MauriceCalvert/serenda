@@ -224,6 +224,15 @@ def _gate_and_score(
         # A cadence is not derivable from the grid, so the rooting check is told
         # where they are (bar -> absolute onset, a same-unit conversion).
         cadence_onsets=tuple((c.bar - 1) * bl for c in plan.cadences),
+        # Bars owned by a VERBATIM retrieved final are scoped out of the two
+        # "planned chord" checks: the transplanted gesture is real Bach, not
+        # harmony this engine generated (piece_checker_harmony._in_spans). A
+        # cadence owns bars [bar - bars + 1, bar]; its onset span is
+        # [(bar - bars) * bl, bar * bl).
+        retrieved_spans=tuple(
+            ((c.bar - c.bars) * bl, c.bar * bl)
+            for c in plan.cadences if c.retrieved is not None
+        ),
     )
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre,

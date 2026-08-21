@@ -290,15 +290,22 @@ writing states a seventh literally against implying it.
 ### `unrooted_arrival`
 
 At a **structural** onset the lowest note sounding **at that instant** must
-carry `slot.root_pc`. The three structural kinds:
+carry `slot.root_pc`. The two structural kinds:
 
 | kind | source |
 |---|---|
 | the piece's first sonority | `grid.slots[0]` |
-| each key arrival | the first slot of each run sharing a `local_key` |
 | each cadence | `cadence_onsets`, passed by the driver — **not derivable from the grid** |
 
-Omitting `cadence_onsets` leaves the first two checked and cadences unchecked.
+Omitting `cadence_onsets` leaves only the piece start checked.
+
+A bare **key change is NOT an arrival** (corpus revision of the 2026-08-07 "each
+key arrival" clause). Measured on the 15 two-part inventions (canonical.db
+BWV 772-786): the first sonority of a structural key area (≥ 6 bars) plants the
+new tonic in the bass in only **2/26 = 8%** of modulations — a tonicisation
+onset is inverted 92% of the time. The root is planted by the **confirming
+cadence** (finals 15/15 = 100% rooted), which the driver already names in
+`cadence_onsets`. Demanding a rooted bass at the bare key-change onset over-fired.
 
 **Structural points ONLY** (operator ruling 2026-08-07). An interior inversion
 stays legal: campaign §5.15 measured that 100% root position is worse than
