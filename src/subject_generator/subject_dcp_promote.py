@@ -7,7 +7,8 @@ beside a `provenance.json` and the per-subject demos (.mid/.note/.pdf/.yaml/
 .stats.txt), so the composer (`DcpSubjectSource`) draws from a tracked artifact
 present in every checkout -- not the gitignored scratch -- and the rendered demos
 travel with it. No curation: the search already ranks and caps its survivors, and
-the committed copy is that search's own record.
+the committed copy is that search's own record. A `_readme.csv` prize index
+(subject_dcp_readme) is written beside them so the library is browsable at a glance.
 """
 import json
 import shutil
@@ -16,6 +17,7 @@ from pathlib import Path
 import yaml
 
 from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
+from subject_generator.subject_dcp_readme import write_frame_readme
 
 PROVENANCE_NAME: str = "provenance.json"
 # Per-subject demonstration files the sweep renders beside the manifest; mirrored
@@ -57,6 +59,7 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     (dest / PROVENANCE_NAME).write_text(
         json.dumps(provenance, indent=2), encoding="utf-8")
     _copy_demos(src_dir=src.parent, dest=dest)
+    write_frame_readme(frame_dir=dest)  # the browsable prize index, kept in step
     return frame_dir
 
 

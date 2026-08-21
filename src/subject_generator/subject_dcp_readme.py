@@ -1,0 +1,125 @@
+"""Build the per-frame `_readme.csv` index of the committed DCP subject library.
+
+The committed store `data/counterpoint/subjects/<frame>/` holds the sweep's
+manifest (`dcp_subjects.yaml`) beside the rendered PRIZE demos. This module writes,
+in the same directory, a `_readme.csv` -- one row per prize (the named, rendered
+subjects; non-prize `subjects` rows carry no stem) -- summarising each subject's
+shape and its double-counterpoint capabilities at a glance, so the library is
+browsable without opening the YAML.
+
+Purely derived from the manifest, no engine import: it runs both at promotion
+time (subject_dcp_promote) and standalone (tools/dcp_subject_readme.py).
+"""
+import csv
+from fractions import Fraction
+from pathlib import Path
+
+import yaml
+
+from subject_generator.subject_dcp_frame import MANIFEST_NAME
+
+# The index filename written beside the manifest and prize demos.
+README_CSV_NAME: str = "_readme.csv"
+
+# CSV precision for the (already-rounded) stretto richness figure, matching the
+# manifest's own (subject_dcp_report_survivor._MANIFEST_PRECISION).
+_RICHNESS_PRECISION: int = 2
+
+# Diatonic step-distances (0-based intervals): a 3rd spans 2 scale steps, a 5th
+# spans 4. A leap is classified by its diatonic step-distance between consecutive
+# pitch levels: `leap3` = a 3rd or 4th (>= a 3rd, < a 5th), `leap5` = a 5th or wider.
+_THIRD_STEPS: int = 2
+_FIFTH_STEPS: int = 4
+
+# Column order, verbatim, of the emitted `_readme.csv` header.
+_COLUMNS: tuple[str, ...] = (
+    "name", "notes", "csnotes", "ambitus", "leap3", "leap5",
+    "shortest", "longest", "inv8", "inv10", "inv12",
+    "strettos", "stretto_richness", "inversions",
+)
+
+
+def _diatonic_leaps(pitch_levels: list[int]) -> tuple[int, int]:
+    """Count melodic leaps by diatonic step-distance between consecutive pitch
+    levels: (`leap3` = a 3rd up to but not a 5th, `leap5` = a 5th or wider)."""
+    leap3: int = 0
+    leap5: int = 0
+    for prev, cur in zip(pitch_levels, pitch_levels[1:]):
+        step: int = abs(cur - prev)
+        if step >= _FIFTH_STEPS:
+            leap5 += 1
+        elif step >= _THIRD_STEPS:
+            leap3 += 1
+    return leap3, leap5
+
+
+def _duration_span(durations: list[str]) -> tuple[Fraction, Fraction]:
+    """The (shortest, longest) note value across *durations*, as whole-note
+    fractions -- the raw manifest strings ('1/16', '3/16', '1')."""
+    assert durations, "a voice with no durations cannot be summarised"
+    values: list[Fraction] = [Fraction(d) for d in durations]
+    return min(values), max(values)
+
+
+def _row_for_prize(prize: dict) -> dict[str, object]:
+    """One `_readme.csv` row summarising a single prize row of the manifest."""
+    stem = prize.get("stem")
+    assert stem, (
+        "a prize row carries no stem -- only named prizes are indexed; the "
+        "manifest's `prizes:` list is the wrong source if this trips"
+    )
+    subject_degrees: list = prize["subject_degrees"]
+    subject_durations: list[str] = prize["subject_durations"]
+    subject_levels: list[int] = prize["subject_pitch_levels"]
+    cs_degrees: list = prize["cs_degrees"]
+    cs_durations: list[str] = prize["cs_durations"]
+    assert subject_levels, f"{stem}: subject has no pitch levels"
+    leap3, leap5 = _diatonic_leaps(subject_levels)
+    # Shortest/longest span BOTH voices: the liveliest and slowest note anywhere
+    # in the combination (a slow countersubject sets the longest even when the
+    # subject runs in sixteenths).
+    shortest, longest = _duration_span(subject_durations + cs_durations)
+    invertible: set[int] = {int(x) for x in (prize.get("invertible_at") or [])}
+    return {
+        "name": stem,
+        "notes": len(subject_degrees),
+        "csnotes": len(cs_degrees),
+        "ambitus": max(subject_levels) - min(subject_levels),
+        "leap3": leap3,
+        "leap5": leap5,
+        "shortest": str(shortest),
+        "longest": str(longest),
+        "inv8": int(8 in invertible),
+        "inv10": int(10 in invertible),
+        "inv12": int(12 in invertible),
+        "strettos": len(prize.get("stretto_offsets") or []),
+        "stretto_richness": round(
+            float(prize.get("stretto_richness", 0.0)), _RICHNESS_PRECISION),
+        "inversions": len(prize.get("inversion_stretto_offsets") or []),
+    }
+
+
+def build_rows(manifest: dict) -> list[dict[str, object]]:
+    """Every prize of *manifest*, as a `_readme.csv` row, in manifest (ranked)
+    order. A prize-less frame (empty grail stratum) is legitimate -- it yields a
+    header-only index, not an error."""
+    prizes: list = manifest.get("prizes", [])
+    return [_row_for_prize(p) for p in prizes]
+
+
+def write_frame_readme(*, frame_dir: Path) -> int:
+    """Read *frame_dir*/`dcp_subjects.yaml`, write *frame_dir*/`_readme.csv` (one
+    row per prize), and return the row count. LF-terminated to match the repo's
+    normalised text blobs."""
+    manifest_path: Path = frame_dir / MANIFEST_NAME
+    assert manifest_path.is_file(), (
+        f"no manifest to index at {manifest_path} -- promote the frame first"
+    )
+    manifest: dict = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    rows: list[dict[str, object]] = build_rows(manifest)
+    with (frame_dir / README_CSV_NAME).open(
+        "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=_COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    return len(rows)

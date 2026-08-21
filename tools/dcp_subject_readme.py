@@ -1,0 +1,52 @@
+"""Write the per-frame `_readme.csv` index for committed DCP subject frames.
+
+    .venv/Scripts/python tools/dcp_subject_readme.py \
+        [--dest data/counterpoint/subjects] [--frame 4-4_1bar_bar]
+
+For each frame directory under --dest that holds a `dcp_subjects.yaml` manifest,
+writes a `_readme.csv` beside it -- one row per prize, columns:
+name, notes, csnotes, ambitus, leap3, leap5, shortest, longest,
+inv8, inv10, inv12, strettos, stretto_richness, inversions.
+
+Promotion (tools/dcp_promote_subjects.py) already regenerates this on every
+promote; this thin facade re-indexes an already-committed library in place
+without re-promoting. The curation/serialisation lives in
+subject_generator.subject_dcp_readme so it is importable and tested.
+"""
+import argparse
+from pathlib import Path
+
+from subject_generator.subject_dcp_frame import MANIFEST_NAME
+from subject_generator.subject_dcp_readme import write_frame_readme
+
+_ROOT: Path = Path(__file__).resolve().parent.parent
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Write _readme.csv for committed DCP subject frames")
+    parser.add_argument("--dest", type=Path,
+                        default=_ROOT / "data" / "counterpoint" / "subjects",
+                        help="committed library root "
+                             "(default: data/counterpoint/subjects)")
+    parser.add_argument("--frame", type=str, default=None,
+                        help="only this frame subfolder (default: every frame "
+                             "with a manifest)")
+    args = parser.parse_args()
+
+    if args.frame is not None:
+        frames: list[Path] = [args.dest / args.frame]
+    else:
+        frames = sorted(
+            m.parent for m in args.dest.glob(f"*/{MANIFEST_NAME}"))
+    assert frames, (
+        f"no {args.dest}/*/{MANIFEST_NAME} to index -- promote a frame first "
+        f"(tools/dcp_promote_subjects.py)"
+    )
+    for frame_dir in frames:
+        count: int = write_frame_readme(frame_dir=frame_dir)
+        print(f"indexed {count} prizes -> {frame_dir / '_readme.csv'}")
+
+
+if __name__ == "__main__":
+    main()
