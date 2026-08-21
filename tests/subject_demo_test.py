@@ -88,3 +88,14 @@ def check_seat_section_splits_a_duet_across_the_staves() -> None:
            (Fraction(0), Fraction(1, 4), 48, 1, 50)]   # channel 1 lower
     clef, _shift = seat_section(raw)
     assert clef == {0: "treble", 1: "bass"}, clef
+
+
+def check_seat_section_breaks_a_median_tie_without_dropping_a_voice() -> None:
+    """Two voices sharing a median (e.g. a subject vs its mirror inversion at the same
+    octave, as a mirror stretto seats) must still land on two DISTINCT clefs. The tie is
+    broken by channel number -- lower channel to bass. A max/min-by-median seater picks
+    the same channel for both, collapsing the clef map and raising KeyError on the other."""
+    raw = [(Fraction(0), Fraction(1, 4), 62, 0, 60),   # channel 0, median 62
+           (Fraction(0), Fraction(1, 4), 62, 1, 58)]   # channel 1, same median
+    clef, _shift = seat_section(raw)
+    assert clef == {1: "treble", 0: "bass"}, clef

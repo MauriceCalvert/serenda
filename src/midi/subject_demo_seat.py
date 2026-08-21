@@ -57,8 +57,11 @@ def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], int]:
         return 12 * k, cost
 
     if len(chans) == 2:
-        hi: int = max(chans, key=lambda c: _median(pitches[c]))
-        lo: int = min(chans, key=lambda c: _median(pitches[c]))
+        # Sort the two DISTINCT channels by median, tie-broken by channel number, so
+        # hi != lo even when both voices share a median (e.g. a subject vs its mirror
+        # inversion at the same octave). max/min by median alone both pick chans[0] on a
+        # tie, collapsing the clef map to one entry and dropping the other channel.
+        lo, hi = sorted(chans, key=lambda c: (_median(pitches[c]), c))
         clef: dict[int, str] = {hi: "treble", lo: "bass"}
         centres: list[tuple[int, int]] = [
             (m, TREBLE_CENTRE if clef[c] == "treble" else BASS_CENTRE)
