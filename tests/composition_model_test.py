@@ -22,7 +22,7 @@ from composition_model import (
 
 def check_get_model_returns_the_named_strategy() -> None:
     assert get_model("imitative").name == "imitative"
-    assert get_model("figuration").name == "figuration"
+    assert get_model("prelude_arch").name == "prelude_arch"
 
 
 def check_get_model_unknown_rejected() -> None:

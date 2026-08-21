@@ -8,7 +8,6 @@ behaviour that used to live behind `is_imitative` in brief_resolver,
 formal_planner and driver.
 """
 
-import itertools
 import logging
 import random
 from dataclasses import replace
@@ -45,6 +44,7 @@ from exordium.exordium_span import render_exordium
 from entry.entry_renderer import render_entry
 from planner import entry_planner, key_journey_resolver
 from planner.entry_planner_octaves import seam_octave_shift
+from planner.journey_mode_balance import draw_mode_balanced_route
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
 from rng import RngSource
@@ -215,25 +215,23 @@ class ImitativeModel(CompositionModel):
         dev_journey = key_journey_resolver.truncate_journey(
             journey=dev_journey, scope=scope,
         )
-        # v1.3 item 1 (OD-1 tier 1): the development ROUTE is a seed choice
-        # from the genre pool -- the full pool or any order-preserving subset
-        # one key shorter. Two seeds stop travelling the same road.
-        if len(dev_journey) >= 3:
-            variants: list[list[str]] = [list(dev_journey)]
-            for combo in itertools.combinations(
-                range(len(dev_journey)), len(dev_journey) - 1,
-            ):
-                variants.append([dev_journey[i] for i in combo])
-            dev_journey = random.Random(
-                seed + SEED_FORM_JOURNEY_SALT,
-            ).choice(variants)
-
         # Mode-aware tonic labels (#0012): "I" (major) vs "i" (minor).
         if answer_interval == 5:
             exposition_labels: list[str] = [tonic, dominant_label]
         else:
             exposition_labels = [tonic, tonic]
-        return exposition_labels + dev_journey + [tonic]
+        # v1.3 item 1 (OD-1 tier 1): the development ROUTE is a seed choice from
+        # the genre pool -- the full pool or a one-shorter order-preserving
+        # subset -- restricted to routes that keep the HOME MODE dominant
+        # (operator ruling 2026-08-21; planner.journey_mode_balance).
+        return draw_mode_balanced_route(
+            exposition_labels=exposition_labels,
+            dev_journey=dev_journey,
+            tonic=tonic,
+            home_mode=mode_key,
+            seed=seed,
+            salt=SEED_FORM_JOURNEY_SALT,
+        )
 
     def emit_warnings(
         self, *, merged: dict, stretto: str, archetype: str,

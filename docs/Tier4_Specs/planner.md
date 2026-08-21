@@ -29,7 +29,13 @@ Calls sub-planners in this fixed order:
    behind `SEED_FORM_VARIES_*` constants, frozen False. Traced as
    `L1 SeedForm: ...`; the journey ROUTE itself is a seed choice in
    the brief resolver (full genre pool or a one-shorter
-   order-preserving subset).
+   order-preserving subset) drawn only from routes that keep the HOME
+   MODE dominant — opposite-mode (major<->minor) excursions are a
+   strict minority, capped at Bach's measured ceiling (operator ruling
+   2026-08-21; `planner.journey_mode_balance`, canonical.db 15
+   inventions: non-home-mode bar fraction max 0.44, median 0.238). A
+   route that strands the home mode in the minority is refused at the
+   draw, never repaired; if the genre pool offers none, the draw throws.
 2. `key_journey = key_planner.allocate_key_bars(brief.subject_key_path, total_bars, jitter_rng)` —
    with jitter armed, every arrival after the first shifts by a draw
    in [-2, +2], re-clamped to strictly ascending with at least
