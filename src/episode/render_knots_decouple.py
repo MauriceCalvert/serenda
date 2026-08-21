@@ -15,6 +15,7 @@ from fractions import Fraction
 
 from common.domain import HarmonicGrid, HarmonicSlot
 from episode.episode_solver import EpisodeKnot, classify_beat
+from episode.render_knots_complete import complete_understated_slots
 from episode.render_knots_context import _slot_root_third_degrees
 from episode.render_knots_decouple_rules import (
     _dominant_offset,
@@ -234,7 +235,15 @@ def _decouple_locked_knots(
     knots afterwards (the leader itself riding the chord), the knot
     mask is thinned to strong beats plus the structural endpoints so
     the solver can move contrarily between them. Deterministic and
-    traced."""
+    traced.
+
+    Two passes, in order: (1) `_lock_rederive` -- the contour-lock re-derivation
+    above, a no-op when the follower is not locked; (2) `complete_understated_slots`
+    -- breach-only chord completion that runs REGARDLESS of the lock, retargeting one
+    follower knot onto a slot's missing root/third where neither voice states it (the
+    lock gate was too narrow: a follower off the leader's contour but still on a
+    non-chord tone left the chord unstated). Completion touches only under-stated
+    slots, so a stated episode is byte-identical (render_knots_complete)."""
     onset_to_idx: dict[Fraction, int] = {
         onset: i for i, (onset, _d) in enumerate(f_grid.positions)
     }
@@ -242,13 +251,6 @@ def _decouple_locked_knots(
     scale: tuple[int, ...] = (
         MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     )
-    offset, count = _dominant_offset(
-        knots=f_knots, onset_to_idx=onset_to_idx, leader_pls=leader_pls,
-    )
-    if count * 2 <= len(f_knots):
-        return f_knots
-
-    bar: int = int(rep_onset / bar_length) + 1
     ctx: _DecoupleContext = _DecoupleContext(
         leader_pls=leader_pls, leader_degrees=leader_degrees,
         lower_opening=lower_opening, pl_low=pl_low, pl_high=pl_high,
@@ -257,6 +259,41 @@ def _decouple_locked_knots(
         scale=scale, first_grid_onset=f_grid.positions[0][0],
         start_seam=start_seam,
     )
+    knots: list[EpisodeKnot] = _lock_rederive(
+        f_knots=f_knots, onset_to_idx=onset_to_idx, leader_pls=leader_pls,
+        ctx=ctx, f_grid=f_grid, metre=metre, rep_onset=rep_onset,
+        bar_length=bar_length, tracer=tracer,
+    )
+    # Breach-only chord completion, regardless of the lock: a follower NOT locked to
+    # the leader's contour but still on a non-chord tone left the slot's third (or root)
+    # unsounded and the lock re-derivation above never ran. Touches only under-stated
+    # slots, so a stated episode is byte-identical (render_knots_complete).
+    return complete_understated_slots(knots=knots, f_grid=f_grid, ctx=ctx)
+
+
+def _lock_rederive(
+    *,
+    f_knots: list[EpisodeKnot],
+    onset_to_idx: dict[Fraction, int],
+    leader_pls: tuple[int, ...],
+    ctx: "_DecoupleContext",
+    f_grid: TransformedGrid,
+    metre: tuple[int, int],
+    rep_onset: Fraction,
+    bar_length: Fraction,
+    tracer: Tracer,
+) -> list[EpisodeKnot]:
+    """The #0017 contour-lock re-derivation: when > half the follower knots sit at one
+    offset from the resampled leader, re-derive every knot from its slot's chord tones,
+    thinning to strong beats if the lock persists. Returns *f_knots* unchanged when the
+    follower is not locked. Hoisted from `_decouple_locked_knots` so completion runs
+    after it on both the locked and the not-locked path."""
+    offset, count = _dominant_offset(
+        knots=f_knots, onset_to_idx=onset_to_idx, leader_pls=leader_pls,
+    )
+    if count * 2 <= len(f_knots):
+        return f_knots
+    bar: int = int(rep_onset / bar_length) + 1
     rederived: list[EpisodeKnot] = _rederive_knots(
         f_knots=f_knots, onset_to_idx=onset_to_idx, ctx=ctx,
     )
@@ -265,7 +302,6 @@ def _decouple_locked_knots(
         f"leader (offset {offset}, {count}/{len(f_knots)}); knots "
         f"re-derived from slot chord tones (#0017)"
     )
-
     offset2, count2 = _dominant_offset(
         knots=rederived, onset_to_idx=onset_to_idx, leader_pls=leader_pls,
     )
