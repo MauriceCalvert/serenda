@@ -25,6 +25,11 @@ README_CSV_NAME: str = "_readme.csv"
 # manifest's own (subject_dcp_report_survivor._MANIFEST_PRECISION).
 _RICHNESS_PRECISION: int = 2
 
+# Decimal places for a note value expressed as a fraction of a whole note. Six covers
+# the coarsest non-dyadic value the grid admits (a triplet, denominator 12 -> 0.083333)
+# while dyadic values (1/16 = 0.0625) stay exact.
+_DURATION_DECIMALS: int = 6
+
 # Diatonic step-distances (0-based intervals): a 3rd spans 2 scale steps, a 5th
 # spans 4. A leap is classified by its diatonic step-distance between consecutive
 # pitch levels: `leap3` = a 3rd or 4th (>= a 3rd, < a 5th), `leap5` = a 5th or wider.
@@ -61,6 +66,13 @@ def _duration_span(durations: list[str]) -> tuple[Fraction, Fraction]:
     return min(values), max(values)
 
 
+def _whole_note_decimal(value: Fraction) -> float:
+    """A note value as a DECIMAL of a whole note (1/16 -> 0.0625). Emitted instead of
+    the '1/16' fraction string because a spreadsheet reads 'm/d' as a date; rounded
+    to cover the coarsest non-dyadic values (triplets) without float noise."""
+    return round(float(value), _DURATION_DECIMALS)
+
+
 def _row_for_prize(prize: dict) -> dict[str, object]:
     """One `_readme.csv` row summarising a single prize row of the manifest."""
     stem = prize.get("stem")
@@ -87,8 +99,8 @@ def _row_for_prize(prize: dict) -> dict[str, object]:
         "ambitus": max(subject_levels) - min(subject_levels),
         "leap3": leap3,
         "leap5": leap5,
-        "shortest": str(shortest),
-        "longest": str(longest),
+        "shortest": _whole_note_decimal(shortest),
+        "longest": _whole_note_decimal(longest),
         "inv8": int(8 in invertible),
         "inv10": int(10 in invertible),
         "inv12": int(12 in invertible),

@@ -48,8 +48,8 @@ def check_columns_derived_from_a_prize() -> None:
         "ambitus": 7,        # max(0,5,4,7,0) - min = 7
         "leap3": 1,          # diffs |5|,|1|,|3|,|7| -> one 3rd/4th (the 3)
         "leap5": 2,          # ...and two >= a 5th (the 5 and 7)
-        "shortest": "1/16",  # over BOTH voices
-        "longest": "1",      # the whole-note countersubject
+        "shortest": 0.0625,  # 1/16 over BOTH voices, as a whole-note decimal
+        "longest": 1.0,      # the whole-note countersubject
         "inv8": 1, "inv10": 1, "inv12": 1,
         "strettos": 1, "stretto_richness": 0.51, "inversions": 1,
     }
@@ -88,7 +88,8 @@ def check_write_reads_manifest_and_round_trips(tmp_path: Path) -> None:
     assert "\r" not in raw   # LF blob, per repo .gitattributes
     read_back: list[dict] = list(csv.DictReader(raw.splitlines()))
     assert read_back[0]["name"] == "prize_C_37_00"
-    assert read_back[0]["longest"] == "1"
+    assert read_back[0]["longest"] == "1.0"   # decimal, not "1/16"-style (Excel dates)
+    assert read_back[0]["shortest"] == "0.0625"
 
 
 def check_rejects_prize_without_stem() -> None:
