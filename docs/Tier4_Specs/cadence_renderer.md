@@ -7,6 +7,13 @@ stamps; v1 has no separate closing generator. (An earlier revision of
 this spec deferred to `formal_section_generators.md`, which was never
 written; that supersession is void.)
 
+**Exception — the RETRIEVED running final (operator ruling 2026-08-21,
+`cadence_redesign.md` §11).** When `spec.retrieved` is set (a running genre's
+final), `render_cadence` branches to `cadence_gesture_render.render_retrieved`
+before any template machinery: the close is a real Bach gesture transposed and
+octave-seated, not a degree-spelled stamp. `spec.template`/`octaves`/`weight`
+are unused on that path.
+
 **File:** `src/cadence/cadence_renderer.py`
 **Data:** `data/cadences/templates.yaml`
 **Tests:** `tests/cadence_renderer_test.py`

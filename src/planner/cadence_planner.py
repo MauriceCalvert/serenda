@@ -17,6 +17,7 @@ here so the public surface resolves unchanged.
 """
 
 import logging
+from fractions import Fraction
 from pathlib import Path
 
 from cadence.cadence_grammar import (
@@ -27,6 +28,7 @@ from cadence.cadence_grammar import (
 )
 from cadence.cadence_policy import assign_slot
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
+from cadence.cadence_retrieval import draw_retrieved_final
 from cadence.cadence_select import CadenceDraw, draw_final, draw_interior
 from common.constants import (
     CADENCE_FINAL_FAMILY_PATH,
@@ -116,6 +118,28 @@ def _tells_for(*, draw: CadenceDraw, weight_model: WeightModel, is_triple: bool,
     return tuple(tells)
 
 
+def _retrieved_final_spec(
+    *, bar: int, slot: str, local_key: str, metre: tuple[int, int],
+    running_subdivision: Fraction, variant: int,
+) -> CadenceSpec:
+    """The FINAL as a real Bach gesture drawn from the corpus vocabulary
+    (operator ruling 2026-08-21): appropriate to the piece's mode/metre/motion,
+    seed-picked among the fit. No template, octaves or tells -- the gesture
+    carries its own; the renderer takes the retrieved path. Its span sets the
+    cadence's bar count (a two-bar window closes in two bars, occasionally three)."""
+    mode: str = "minor" if not is_major(key=local_key) else "major"
+    retrieved = draw_retrieved_final(
+        mode=mode, metre=metre, subdivision=running_subdivision, variant=variant)
+    assert retrieved.bars in (2, 3), f"retrieved final spans {retrieved.bars} bars"
+    return CadenceSpec(
+        bar=bar, cadence_type="PAC", local_key=local_key, suspension=None,
+        bars=retrieved.bars, octaves={}, template=None, slot=slot,
+        strength=_STRENGTH_FINAL, tells=(), weight=None,
+        soprano_close=None, voicing="octave", third_quality=None,
+        retrieved=retrieved,
+    )
+
+
 def build_cadence_spec(
     *,
     bar: int,
@@ -131,6 +155,7 @@ def build_cadence_spec(
     cadence_rng: RngSource,
     final_family: str = DEFAULT_FINAL_FAMILY,
     force_template: str | None = None,
+    running_subdivision: Fraction | None = None,
 ) -> CadenceSpec:
     """The canonical per-cadence pipeline shared by every composition_model:
     slot -> family draw -> (type, template, weight, voicing, third) -> tells ->
@@ -153,6 +178,15 @@ def build_cadence_spec(
     weight_model: WeightModel = load_weight_model(CADENCE_WEIGHT_PATH)
     available: frozenset[str] = templates_for_metre(templates_path, metre)
     variant: int = cadence_rng.randint(0, _VARIANT_MAX)
+
+    # A running FINAL draws a real Bach gesture instead of a stamped clausula
+    # (operator ruling 2026-08-21): the retrieval is appropriate to the piece and
+    # seed-picked among the fit, so the close matches the running texture. A
+    # forced template (a pinned model final, #0148) still wins.
+    if is_final and running_subdivision is not None and force_template is None:
+        return _retrieved_final_spec(
+            bar=bar, slot=slot, local_key=local_key, metre=metre,
+            running_subdivision=running_subdivision, variant=variant)
 
     draw: CadenceDraw = (
         _forced_draw(force_template=force_template, templates_path=templates_path, metre=metre)
@@ -217,6 +251,7 @@ def plan_cadences(
     cadence_rng: RngSource,
     continuous: bool = False,
     final_family: str = DEFAULT_FINAL_FAMILY,
+    running_subdivision: Fraction | None = None,
     tracer: Tracer = NULL_TRACER,
 ) -> list[CadenceSpec]:
     """One cadence per key arrival WITHIN THE BUDGET plus the final close at
@@ -264,6 +299,7 @@ def plan_cadences(
         arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
         templates_path=templates_path, inversion_interval=inversion_interval,
         cadence_rng=cadence_rng, final_family=final_family,
+        running_subdivision=running_subdivision,
     ))
 
     specs = resolve_overlaps(specs=specs)

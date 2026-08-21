@@ -43,6 +43,10 @@ from planner.key_planner import allocate_key_bars
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
+# The perpetual-motion rhythmic archetype (brief_resolver_affect.VALID_RHYTHMIC_ARCH):
+# the one whose final must keep running, so it draws a retrieved gesture.
+_RHYTHMIC_RUNNING: str = "running"
+
 
 @dataclass(frozen=True)
 class ModelKnobs:
@@ -178,6 +182,13 @@ class CompositionModel(ABC):
             total_bars=total_bars,
             jitter_rng=jitter_rng,
         )
+        # A running piece draws its FINAL from Bach's real finals so the close
+        # keeps the surface motion (operator ruling 2026-08-21); a non-running
+        # archetype passes None and keeps the stamped clausula.
+        running_subdivision: "Fraction | None" = (
+            Fraction(1, brief.base_subdivision)
+            if brief.rhythmic_archetype == _RHYTHMIC_RUNNING else None
+        )
         cadences: list[CadenceSpec] = plan_cadences(
             key_journey=key_journey,
             arc=arc,
@@ -189,6 +200,7 @@ class CompositionModel(ABC):
             cadence_rng=cadence_rng,
             continuous=brief.continuous_flow,
             final_family=brief.final_family,
+            running_subdivision=running_subdivision,
             tracer=tracer,
         )
         return key_journey, cadences

@@ -7,6 +7,23 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
+
+@dataclass(frozen=True)
+class RetrievedFinal:
+    """A real Bach final drawn from the corpus vocabulary (operator ruling
+    2026-08-21): the two outer voices of a movement's closing window, kept as
+    absolute MIDI pitches beside the source tonic so a consumer transposes by a
+    pitch-class delta and octave-seats the whole gesture as one -- Bach's own
+    spacing and internal (chromatic) intervals preserved. `hi`/`lo` are
+    (onset, duration, midi) in whole-note units, onset relative to the gesture
+    start. This replaces the stamped clausula for a running final."""
+    bwv:            str
+    source_tonic_pc: int
+    bars:           int   # bars the gesture occupies (the extraction window)
+    hi:             tuple[tuple[Fraction, Fraction, int], ...]
+    lo:             tuple[tuple[Fraction, Fraction, int], ...]
+
+
 @dataclass(frozen=True)
 class CadenceSpec:
     bar:          int        # resolution bar, 1-based
@@ -28,6 +45,10 @@ class CadenceSpec:
     soprano_close: str | None = None            # neighbour | turn | descent | grand | tenth
     voicing:       str | None = None            # octave | tenth (the 2-voice final sonority)
     third_quality: str | None = None            # major | minor -- the Picardy draw (minor tenths)
+    # A running final draws a REAL Bach gesture instead of a stamped clausula
+    # (operator ruling 2026-08-21). When set, the renderer takes the retrieved
+    # path and ignores template/octaves/soprano_close above.
+    retrieved:     "RetrievedFinal | None" = None
 
 @dataclass(frozen=True)
 class DramaturgicArc:

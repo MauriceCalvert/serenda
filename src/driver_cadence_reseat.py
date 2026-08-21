@@ -96,6 +96,11 @@ def reseat_cadence_seams(
     # zero-shared-cadence compose, e.g. compose_fortspinnung).
     if not plan.cadences:
         return
+    # A retrieved final self-grounds its own register (cadence_gesture_render seats
+    # the whole gesture as one, bass on a low tonic) and carries no octave table to
+    # re-seat -- the #0150 reachable-octave search does not apply. Leave it be.
+    if max(plan.cadences, key=lambda c: c.bar).retrieved is not None:
+        return
     voice_max_leap: dict[int, int | None] = {
         v: cap.max_leap for v, cap in scoring.voice_capabilities().items()
     }

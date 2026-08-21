@@ -643,6 +643,48 @@ In the same commit as the code:
 
 ---
 
+## 11. The RUNNING final is a retrieved Bach gesture (operator ruling 2026-08-21)
+
+The family engine of §7 stamps a hand-written homophonic clausula (`cadenza_finale`,
+`cadenza_piana`, `cadenza_grande`) and picks *which* by a salted seed (`cadence_rng`,
+`variant % N`) with no reference to the piece. On a **running** invention this failed
+twice, both audited by the operator: the close has **little correspondence** to the
+music (seed-picked, not piece-determined), and the slow half-note clausula **ruptures
+the perpetual-16th texture** — 32 bars of running counterpoint then three bars of
+homophonic descent. Corpus: 14/15 two-voice inventions end on a bare octave with the
+16ths running to the last bar (median note value unchanged into the penultimate bar).
+
+**The decision.** For a running final the writer draws a **real Bach final** from a
+corpus vocabulary, filtered to the ones appropriate for the piece's last bars and
+seed-picked among the survivors — seed demoted to a tiebreak over an already-fitting
+set. This keeps the engine separate; the **planner** tells it what is acceptable.
+
+- **Vocabulary** — `data/cadences/bach_finals.json`, built once by
+  `tools/extract_bach_finals.py` from `canonical.db`'s `is_final` cadences (checked in
+  so compose never reads the gitignored corpus DB). Each entry is the **outer-voice
+  framework** (lowest + highest sounding line) of the movement's last two bars, kept as
+  absolute MIDI beside the source tonic, with `mode`, `metre`, `subdivision`,
+  `distinctness`, `hi_range`, and the final outer pitch classes.
+- **Appropriateness** (`cadence_retrieval.draw_retrieved_final`): mode == , metre == ,
+  surface rhythm ≤ the piece's × tolerance (keeps the running motion), rooted **and**
+  octave-closed (both outer voices land on the tonic), distinct (a real two-line
+  clausula), and soprano-ambit-bounded (drops thick-texture reductions whose HI line
+  plunges onto inner voices). **No fallback (L030):** an unsatisfiable request throws.
+- **Selection** — the planner (`cadence_planner._retrieved_final_spec`, gated by
+  `base.plan_spine` on `rhythmic_archetype == running`) attaches the drawn gesture to a
+  `CadenceSpec.retrieved`; `weight`/`octaves`/`template` are unused on that path.
+- **Render** — `cadence_gesture_render.render_retrieved`: transpose by a pitch-class
+  delta and octave-seat the whole gesture as one (bass grounded at the compass floor),
+  Bach's own spacing and internal chromaticism preserved; the resolving note of each
+  voice is held to the barline. `render_cadence` branches to it when `spec.retrieved`
+  is set, before any template machinery; the #0150 reseat skips it (it self-grounds).
+
+Non-running genres are untouched: with `running_subdivision=None` the stamped family of
+§7 is unchanged. **Open:** whether to extend retrieval past the running archetype, and
+whether to bound the seam voice-leading beyond octave-seating (ear-gated, operator).
+
+---
+
 ## 9. Sources
 
 - **Corpus:** `bach.db` (1883 Bach-family keyboard pieces), read via

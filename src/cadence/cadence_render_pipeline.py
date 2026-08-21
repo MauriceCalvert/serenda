@@ -284,6 +284,11 @@ def render_cadence(
     filled by `layer_interior_voice` against the frozen outer pair, so a
     three-voice cadence sounds three voices instead of leaving the tenor
     silent. Two-voice genres pass no extra voice and stay byte-identical.
+
+    A RETRIEVED final (operator ruling 2026-08-21) is NOT rendered here: the
+    facade (cadence_renderer.render_cadence) dispatches it to
+    cadence_gesture_render before this template path is reached. This function
+    only ever sees a template stamp.
     """
     _validate_render_spec(spec=spec)
 

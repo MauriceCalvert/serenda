@@ -34,6 +34,29 @@ CADENCE_TEMPLATES_PATH: Path = _ROOT / "data" / "cadences" / "templates.yaml"
 CADENCE_FINAL_FAMILY_PATH: Path = _ROOT / "data" / "cadences" / "final_family.yaml"
 CADENCE_WEIGHT_PATH: Path = _ROOT / "data" / "cadences" / "weight.yaml"
 
+# The corpus final-cadence vocabulary (operator ruling 2026-08-21): real Bach
+# finals extracted by tools/extract_bach_finals.py, from which a running final
+# draws a gesture appropriate to the piece's last bars. Checked in so compose
+# never touches the gitignored corpus DB.
+CADENCE_BACH_FINALS_PATH: Path = _ROOT / "data" / "cadences" / "bach_finals.json"
+
+# A running final's gesture must share the piece's surface motion, or the close
+# ruptures the texture (the cadenza_grande failure): the drawn gesture's median
+# note is admitted only up to this multiple of the piece's own subdivision.
+CADENCE_RUNNING_SUBDIVISION_TOLERANCE: float = 1.5
+
+# A drawn final must be a genuine two-line clausula, not an outer slice of a
+# thicker texture that happens to coincide: at least this fraction of its frames
+# must sound two distinct pitches.
+CADENCE_RETRIEVAL_MIN_DISTINCTNESS: float = 0.6
+
+# ...and its SOPRANO must move within this ambit (semitones, under two octaves).
+# A reduction of a thick texture leaves the HI line plunging onto inner voices
+# wherever the true top voice rests (a soprano lurching to G1); a genuine
+# perpetual-motion clausula keeps its top voice in a soprano ambit. Caps that
+# contamination out without penalising a wide but legitimate soprano-bass spacing.
+CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES: int = 22
+
 # Realisation weight (cadence_redesign.md sec 6.1): the ordinal that grades the
 # GESTURE breadth, replacing the overloaded 1-5 strength scalar. comma/light are the
 # interior breaths (1 bar); full is the standard 2-bar close; grand the 3-bar

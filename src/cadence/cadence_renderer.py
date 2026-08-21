@@ -19,6 +19,11 @@ external caller resolves the same module path unchanged.
 Spec: docs/Tier4_Specs/cadence_renderer.md.
 """
 
+from pathlib import Path
+
+from common.domain import CadenceSpec, HarmonicGrid, Note, Scoring
+
+from cadence.cadence_gesture_render import render_retrieved
 from cadence.cadence_template import (
     CadenceTemplate,
     CadenceVoiceLine,
@@ -32,5 +37,29 @@ from cadence.cadence_voice_geometry import (
 )
 from cadence.cadence_render_pipeline import (
     CADENCE_MIN_OCTAVE,
-    render_cadence,
+    render_cadence as _render_template_cadence,
 )
+
+
+def render_cadence(
+    spec: CadenceSpec,
+    metre: tuple[int, int],
+    templates_path: Path,
+    harmonic_grid: HarmonicGrid | None = None,
+    scoring: Scoring | None = None,
+) -> list[Note]:
+    """Render a CadenceSpec into absolute-time Notes.
+
+    A RETRIEVED running final (operator ruling 2026-08-21, cadence_redesign.md
+    sec 11) is a real Bach gesture -- it dispatches to cadence_gesture_render,
+    bypassing the template machinery. Every other cadence is a template stamp
+    rendered by cadence_render_pipeline. This dispatch is the single public
+    entry every caller resolves through the facade."""
+    if spec.retrieved is not None:
+        assert scoring is not None, (
+            "a retrieved final needs scoring to seat its register")
+        return render_retrieved(spec=spec, metre=metre, scoring=scoring)
+    return _render_template_cadence(
+        spec=spec, metre=metre, templates_path=templates_path,
+        harmonic_grid=harmonic_grid, scoring=scoring,
+    )

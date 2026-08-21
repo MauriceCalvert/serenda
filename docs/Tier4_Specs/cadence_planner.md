@@ -7,6 +7,15 @@ the TYPE follows the structural slot, not a raw-tension table, and the
 realisation follows the period tells and a seeded variant. All cadences
 are rendered as stamps by `cadence_renderer.py`.
 
+**Exception — the RUNNING final (operator ruling 2026-08-21,
+`cadence_redesign.md` §11).** When `plan_cadences` is given a
+`running_subdivision` (the piece is `rhythmic_archetype == running`), the FINAL
+is not a stamped clausula: `_retrieved_final_spec` draws a real Bach final from
+`data/cadences/bach_finals.json` (`cadence_retrieval`) appropriate to the piece
+and seed-picked among the fit, and attaches it to `CadenceSpec.retrieved`. The
+seed is thereby demoted to a tiebreak over an already-fitting set. No fallback
+(L030). Interior cadences and non-running genres are unchanged.
+
 This replaced the old `cadence_type_for` tension type-table and the
 tension-only `template_for` (both removed): outside the imitative genres
 every cadence used to collapse to PAC, and the dominant type realised as
