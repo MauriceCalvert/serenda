@@ -1,18 +1,19 @@
 """Transform back-off + joint-solve loop for the episode renderer (M008 split).
 
 The rep's solve cascade: for each of the two transform pairs, realise the leader
-line, then either take the dominant-prep pedal win, the joint pair-solve win
-(#0057 with soft-knot window escalation #0054), or carry on -- remembering the
-guaranteed-feasible organum fallback (#0069) so a statement-clean but
-episode-infeasible subject still renders for diagnosis (D015). `_run_transform_loop`
-holds the `for`/`break` skeleton; `_transform_iteration` returns the `_LoopStep`
-verdict it acts on. Pure value transforms moved verbatim from the original single
-function, so the realised music stays byte-identical.
+line, then either take the dominant-prep pedal win or the joint pair-solve win
+(#0057 with soft-knot window escalation #0054), or carry on to the next transform.
+If NO transform pair yields a clean win, the rep cannot be realised as a clean
+two-voice texture under the full sanctioned relaxation, so `_run_transform_loop`
+THROWS -- the piece is rejected, never rendered in a degraded organum mode
+(L030, no degrade-and-continue; the #0069 organum shadow is deleted).
+`_run_transform_loop` holds the `for`/`break` skeleton; `_transform_iteration`
+returns the `_LoopStep` verdict it acts on.
 """
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass
+from typing import NoReturn
 
 from common.constants import (
     EPISODE_SOFT_KNOT_PULL,
@@ -31,7 +32,6 @@ from episode.render_knots import (
     _figure_targets,
     _grid_chord_context,
 )
-from episode.render_follower import _organum_follower
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_repetition_lines import (
     _LeaderLine,
@@ -47,8 +47,6 @@ from episode.rhythm_transform import (
 )
 from tracer import Tracer
 
-solve_logger: logging.Logger = logging.getLogger(__name__)
-
 
 @dataclass(frozen=True)
 class _LoopWin:
@@ -63,19 +61,15 @@ class _LoopWin:
     pedal_opening: tuple[int, int] | None
 
 
-_Organum = tuple[SolverResult, SolverResult, TransformedGrid, TransformedGrid]
-
-
 @dataclass(frozen=True)
 class _LoopStep:
     """One transform iteration's verdict for the facade loop. `kind` is
     "continue" (leader infeasible -- try the next transform), "break" (a win --
     stop with `win`), or "carry" (this pair failed the joint solve -- keep
-    looping, `organum` may now hold the once-captured fallback)."""
+    looping). No transform winning is a rejection, thrown by the facade (L030)."""
     kind: str
     win: _LoopWin | None
     leader_seat: int
-    organum: _Organum | None
 
 
 def _prep_pedal_win(
@@ -180,43 +174,6 @@ def _joint_solve(
     return pair
 
 
-def _remember_organum(
-    *,
-    ctx: _EpisodeContext,
-    frame: _RepFrame,
-    sl: _RepSlice,
-    lead: _LeaderLine,
-    f_grid: TransformedGrid,
-    f_knots: object,
-    f_chord: object,
-    f_fig: object,
-    resampled_degs: tuple[int, ...],
-    resampled_pls: tuple[int, ...],
-    organum: _Organum | None,
-) -> _Organum | None:
-    """Capture the guaranteed-feasible organum fallback once (#0069): the first
-    pair with a feasible leader whose joint solve failed at every window. A
-    clean joint solve on a later transform still overrides it."""
-    if organum is not None:
-        return organum
-    f_solo: SolverResult | None = _organum_follower(
-        f_grid=f_grid, f_knots=f_knots,
-        resampled_degs=resampled_degs,
-        resampled_pls=resampled_pls,
-        leader_opening=sl.upper_opening,
-        leader_is_above=(frame.leader_voice == ctx.top_voice),
-        lower_opening=sl.lower_opening,
-        pl_low=sl.pl_low_lower, pl_high=sl.pl_high_lower,
-        f_chord=f_chord, f_fig=f_fig,
-        metre=ctx.metre, mode=ctx.mode,
-        phrase_start=sl.phrase_start, phrase_end=sl.phrase_end,
-        solver=ctx.solver, config=ctx.config,
-    )
-    if f_solo is not None:
-        return (lead.result, f_solo, lead.grid, f_grid)
-    return organum
-
-
 def _transform_iteration(
     *,
     ctx: _EpisodeContext,
@@ -226,34 +183,29 @@ def _transform_iteration(
     l_t: TransformSpec,
     f_t: TransformSpec,
     boundary: PairBoundary | None,
-    organum: _Organum | None,
     figure_history: dict[int, list[str]],
     tracer: Tracer,
 ) -> _LoopStep:
     """One transform pair of the back-off: solve the leader, then either take
-    the prep-pedal win, the joint-solve win, or carry on (remembering the
-    organum). Returns the verdict the facade loop acts on."""
+    the prep-pedal win, the joint-solve win, or carry on to the next transform.
+    Returns the verdict the facade loop acts on."""
     lead: _LeaderLine = _leader_line(
         ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t,
         figure_history=figure_history, tracer=tracer,
     )
     if lead.result is None:
-        return _LoopStep(
-            kind="continue", win=None, leader_seat=lead.seat, organum=organum,
-        )
+        return _LoopStep(kind="continue", win=None, leader_seat=lead.seat)
     if frame.is_prep_rep:
         win: _LoopWin = _prep_pedal_win(
             ctx=ctx, r=r, frame=frame, lead=lead, tracer=tracer,
         )
-        return _LoopStep(
-            kind="break", win=win, leader_seat=lead.seat, organum=organum,
-        )
+        return _LoopStep(kind="break", win=win, leader_seat=lead.seat)
     f_grid: TransformedGrid = _follower_rep_grid(
         base_durations=sl.lower_dur, transform=f_t,
         rep_onset=frame.rep_onset, rep_end=frame.rep_end,
         extend=frame.is_last_rep and not frame.has_free_tail, metre=ctx.metre,
     )
-    f_knots, resampled_degs, resampled_pls = _follower_knots(
+    f_knots, _resampled_degs, _resampled_pls = _follower_knots(
         ctx=ctx, frame=frame, sl=sl, lead=lead, f_grid=f_grid, tracer=tracer,
     )
     f_seat, f_comp_lo, f_comp_hi, f_allowed = seat_voice(
@@ -284,18 +236,8 @@ def _transform_iteration(
             leader_grid=lead.grid, follower_grid=f_grid,
             leader_seat=lead.seat, follower_seat=f_seat, pedal_opening=None,
         )
-        return _LoopStep(
-            kind="break", win=win, leader_seat=lead.seat, organum=organum,
-        )
-    next_organum: _Organum | None = _remember_organum(
-        ctx=ctx, frame=frame, sl=sl, lead=lead, f_grid=f_grid, f_knots=f_knots,
-        f_chord=f_chord, f_fig=f_fig,
-        resampled_degs=resampled_degs, resampled_pls=resampled_pls,
-        organum=organum,
-    )
-    return _LoopStep(
-        kind="carry", win=None, leader_seat=lead.seat, organum=next_organum,
-    )
+        return _LoopStep(kind="break", win=win, leader_seat=lead.seat)
+    return _LoopStep(kind="carry", win=None, leader_seat=lead.seat)
 
 
 def _run_transform_loop(
@@ -308,64 +250,46 @@ def _run_transform_loop(
     figure_history: dict[int, list[str]],
     tracer: Tracer,
 ) -> _LoopWin:
-    """The transform back-off (#0069): try each transform pair, taking the first
-    clean win. If none wins, fall back to the leader-aware organum captured
-    along the way (asserting the leader solved at least once)."""
-    organum: _Organum | None = None
+    """The transform back-off: try each transform pair, taking the first clean
+    win. If NO pair yields a clean win, the rep cannot be realised as a clean
+    two-voice texture under the full sanctioned relaxation -- so throw and reject
+    the piece (L030). The degraded organum shadow that used to render here is
+    deleted: a degrade-and-continue is forbidden, and the infeasibility is fixed
+    at source (subject draw / register seat), not papered over in the render."""
     for l_t, f_t in sl.transform_pairs:
         step: _LoopStep = _transform_iteration(
             ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t, f_t=f_t,
-            boundary=boundary, organum=organum,
-            figure_history=figure_history, tracer=tracer,
+            boundary=boundary, figure_history=figure_history, tracer=tracer,
         )
-        organum = step.organum
         if step.kind == "break":
             assert step.win is not None
             return step.win
-    return _organum_win(
-        ctx=ctx, r=r, frame=frame, organum=organum, tracer=tracer,
-    )
+    _reject_infeasible_rep(ctx=ctx, r=r, frame=frame)
 
 
-def _organum_win(
-    *,
-    ctx: _EpisodeContext,
-    r: int,
-    frame: _RepFrame,
-    organum: _Organum | None,
-    tracer: Tracer,
-) -> _LoopWin:
-    """Realise the organum fallback as a `_LoopWin` (#0069/#0054, D015),
-    logging the degradation as a first-class ERROR (operator ruling
-    2026-07-19: a degrading fallback is not silenced and not cleaned -- it
-    surfaces as an explained error so the infeasibility is fixed at source,
-    finding 0172). Asserts a leader solved (else the solve state is unstable,
-    not a feasibility fault)."""
-    assert organum is not None, (
-        f"Episode rep {r}: the leader solo solve failed for every "
-        f"transform, so there is no leader to anchor a follower against "
-        f"-- an unstable solve state, not a feasibility fault (#0069)."
-    )
-    leader_result, follower_result, leader_grid, follower_grid = organum
+def _reject_infeasible_rep(
+    *, ctx: _EpisodeContext, r: int, frame: _RepFrame,
+) -> NoReturn:
+    """Reject a rep no transform could realise cleanly (L030, no degrade-and-
+    continue). Every transform either left the leader solo infeasible or failed
+    the joint pair solve at every soft-knot window, so no constraint-respecting
+    two-voice realisation of the developed subject exists at this bar. This is a
+    PLANNER defect (#0054): the subject is certified clean only at its home
+    register, and the episode deploys it at a developed configuration
+    (fragment x transform x transposition x register) it was never certified at,
+    the re-seated knots forming an illegal vertical no fill repairs. Fixed at
+    source, never in the render."""
     bar_no: int = int(frame.rep_onset / ctx.bar_length) + 1
-    fallback_msg: str = (
-        f"Episode bar {bar_no}: could not be realised as a clean two-voice "
-        f"texture. No rhythmic transform of the subject -- even with the "
-        f"follower's structural tones free to move a full diatonic octave -- "
-        f"could seat the follower against the pinned leader without a "
-        f"parallel-perfect or an unprepared strong-beat dissonance. Root "
-        f"cause: the subject fragment developed at this bar is not "
-        f"two-voice-developable against its own leader at this register; "
-        f"fix at source (subject generation / register seat), not in the "
-        f"episode renderer. The follower was rendered as a leader-shadowing "
-        f"organum line so the piece still renders for audition (D015); any "
-        f"residual parallel is reported separately by the checker "
-        f"(#0069/#0054)."
-    )
-    solve_logger.error(fallback_msg)
-    tracer.trace_decision(f"L2e {fallback_msg}")
-    return _LoopWin(
-        leader_result=leader_result, follower_result=follower_result,
-        leader_grid=leader_grid, follower_grid=follower_grid,
-        leader_seat=0, follower_seat=0, pedal_opening=None,
+    assert False, (
+        f"Episode bar {bar_no} (rep {r}): the developed subject could not be "
+        f"realised as a clean two-voice texture against its pinned leader -- the "
+        f"joint pair solve was infeasible for every rhythm transform, even with "
+        f"the follower's structural tones free to move a full diatonic octave. "
+        f"The subject fragment developed at this bar is not two-voice-developable "
+        f"at its seated register. The episode is NOT rendered as a degraded "
+        f"organum shadow: a degrade-and-continue is forbidden (L030), so the "
+        f"piece is REJECTED. Fix the co-design at source: draw a "
+        f"two-voice-developable subject (the S12 intricacy ladder), or re-seat "
+        f"the register counterpoint-aware (episode_planner_build._compute_octaves "
+        f"seats blind today, #0054) -- and re-audition."
     )

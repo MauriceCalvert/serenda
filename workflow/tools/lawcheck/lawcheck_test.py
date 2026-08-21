@@ -21,6 +21,7 @@ import check_l018
 import check_l025
 import check_l028
 import check_l029
+import check_l030
 import check_m006
 import check_m008
 import check_no_print
@@ -77,6 +78,56 @@ def check_l029_exempts_test_code() -> None:
     """A test builder constructs fixtures with literal fields -- not the law's target."""
     src = "k = ModelKnobs(subject_length_bars=1)\n"
     assert check_l029.check(path="tests/dto_builders_test.py", source=src) == []
+
+
+# ---- L030: no degrade-and-continue (hard_constraints=False) -----------------
+# The falsifiable half: a solver call passing hard_constraints=False is the one
+# syntactic signal every degrade path (organum follower, leader-aware solo, free
+# tail) routed through. Whether a throw fires for a genuinely-infeasible config
+# is a review-gate.
+
+def check_l030_rejects_hard_constraints_off_call() -> None:
+    """THE reject fixture: the organum-follower shape -- a solo solve with the
+    counterpoint hard constraints turned off, so a parallel line always renders."""
+    src = "r = solver.solve_voice(knots=f_knots, hard_constraints=False)\n"
+    vs = check_l030.check(path="src/episode/render_follower.py", source=src)
+    assert [v.law for v in vs] == ["L030"], vs
+    assert vs[0].line == 1, vs
+
+
+def check_l030_passes_a_strict_solve() -> None:
+    """The clean call: no relax keyword, or the keyword left at its True default."""
+    strict = "r = solver.solve_voice(knots=f_knots)\n"
+    explicit = "r = solver.solve_voice(knots=f_knots, hard_constraints=True)\n"
+    assert check_l030.check(path="src/episode/render_follower.py", source=strict) == []
+    assert check_l030.check(path="src/episode/render_follower.py", source=explicit) == []
+
+
+def check_l030_exempts_test_code() -> None:
+    """A test may construct the forbidden call as a reject fixture (this suite does).
+    Falsifiable: the SAME call fires on a src/ path and is silent on the two test
+    paths -- drop the pathroot.is_test gate and the two test paths start reporting."""
+    src = "r = solver.solve_voice(hard_constraints=False)\n"
+    assert [v.law for v in check_l030.check(path="src/x.py", source=src)] == ["L030"]
+    assert check_l030.check(path="tests/episode_solver_test.py", source=src) == []
+    assert check_l030.check(
+        path="workflow/tools/lawcheck/lawcheck_test.py", source=src) == []
+
+
+def check_l030_holds_across_the_source_tree() -> None:
+    """The no-fallback build removed every production hard_constraints=False; the
+    whole src/ tree must be clean under L030. The reject fixture above proves the
+    checker fires; this proves nothing was left behind (and blocks a reintroduction)."""
+    from pathlib import Path
+    src_root = Path(lawcheck_run.__file__).parents[3] / "src"
+    if not src_root.exists():
+        return
+    offenders: list[str] = []
+    for module in sorted(src_root.rglob("*.py")):
+        source = module.read_text(encoding="utf-8")
+        offenders.extend(v.format() for v in check_l030.check(
+            path=str(module), source=source))
+    assert offenders == [], "\n".join(offenders)
 
 
 # ---- L001: no try unless justified ------------------------------------------

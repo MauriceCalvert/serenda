@@ -177,7 +177,6 @@ def transition_cost(
     opening_degree: int,
     leader_opening_degree: int,
     config: SolverConfig,
-    hard_constraints: bool = True,
     has_leader: bool = True,
     is_above: bool = False,
 ) -> tuple[float, dict[str, float]]:
@@ -188,30 +187,29 @@ def transition_cost(
 
     breakdown: dict[str, float] = {}
 
-    # Hard constraints (pairwise ones only when leader exists)
-    suspension_chain: float = 0.0
-    if hard_constraints:
-        veto, suspension_chain = _transition_hard_veto(
-            prev_prev_pl=prev_prev_pl,
-            prev_pl=prev_pl,
-            curr_pl=curr_pl,
-            leader_prev_pl=leader_prev_pl,
-            leader_curr_pl=leader_curr_pl,
-            prev_beat_strength=prev_beat_strength,
-            curr_beat_strength=curr_beat_strength,
-            prev_prev_beat_strength=prev_prev_beat_strength,
-            phrase_position=phrase_position,
-            prev_degree=prev_degree,
-            curr_degree=curr_degree,
-            leader_prev_degree=leader_prev_degree,
-            leader_curr_degree=leader_curr_degree,
-            opening_degree=opening_degree,
-            mode=mode,
-            has_leader=has_leader,
-            config=config,
-        )
-        if veto is not None:
-            return (INF, veto)
+    # Hard constraints (pairwise ones only when leader exists). Always applied:
+    # the former hard_constraints=False relaxation is deleted (L030).
+    veto, suspension_chain = _transition_hard_veto(
+        prev_prev_pl=prev_prev_pl,
+        prev_pl=prev_pl,
+        curr_pl=curr_pl,
+        leader_prev_pl=leader_prev_pl,
+        leader_curr_pl=leader_curr_pl,
+        prev_beat_strength=prev_beat_strength,
+        curr_beat_strength=curr_beat_strength,
+        prev_prev_beat_strength=prev_prev_beat_strength,
+        phrase_position=phrase_position,
+        prev_degree=prev_degree,
+        curr_degree=curr_degree,
+        leader_prev_degree=leader_prev_degree,
+        leader_curr_degree=leader_curr_degree,
+        opening_degree=opening_degree,
+        mode=mode,
+        has_leader=has_leader,
+        config=config,
+    )
+    if veto is not None:
+        return (INF, veto)
 
     total: float = 0.0
 

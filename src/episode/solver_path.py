@@ -75,7 +75,6 @@ def _find_path(
     phrase_end: float,
     final_pl: int | None,
     config: SolverConfig,
-    hard_constraints: bool,
     soft_last_window: int = 0,
     soft_last_pull: float = 0.0,
     oriented_intervals: bool = False,
@@ -332,159 +331,158 @@ def _find_path(
 
                 # === HARD CONSTRAINTS ===
                 chain_reward: float = 0.0
-                if hard_constraints:
-                    # HC1 with suspension license (v1.1 item 1; v1.2
-                    # item 7 adds the pre-cadential zone gate and the
-                    # chain reward): a repeat is admitted ONLY as a
-                    # suspension preparation -- into a strong beat that
-                    # is dissonant against the leader, never twice in a
-                    # row, and only at phrase positions past the
-                    # suspension zone onset. The existing dissonance
-                    # machinery then rewards the prepared dissonance
-                    # (cfg_susp at the departure evaluation) and the
-                    # resolution rule below forces the step down. A
-                    # preparation that IS the previous resolution (prev
-                    # reached by step down) is a 7-6 chain link.
-                    if pv == cpl:
-                        # The held pitch must be dissonant against AT LEAST
-                        # ONE neighbour to be a suspension preparation; with a
-                        # single neighbour this is exactly the old test.
-                        diss_any: bool = False
-                        for j in range(n_nb):
-                            ld_j: int = lcd[j]
-                            if oriented_intervals and nb_above[j]:
-                                iv_susp: int = (ld_j - curr_deg) % 7
-                            else:
-                                iv_susp = (curr_deg - ld_j) % 7
-                            if (
-                                _tri_lookup[curr_deg][ld_j]
-                                or iv_susp not in CONSONANT_INTERVAL_CLASSES
-                            ):
-                                diss_any = True
-                                break
-                        licensed: bool = (
-                            has_leader
-                            and curr_bi == 2
-                            and phrase_frac >= cfg_susp_zone
-                            and (t < 2 or pp_val != pv)
-                            and diss_any
-                        )
-                        if not licensed:
-                            continue
-                        if t >= 2 and pp_val == pv + 1:
-                            chain_reward = cfg_susp_chain
-                    # Suspension resolution: after a licensed repeat the
-                    # only legal move is a step down (R015: suspensions
-                    # resolve downward by step, no exception).
-                    if t >= 2 and pp_val == pv and cpl != pv - 1:
+                # HC1 with suspension license (v1.1 item 1; v1.2
+                # item 7 adds the pre-cadential zone gate and the
+                # chain reward): a repeat is admitted ONLY as a
+                # suspension preparation -- into a strong beat that
+                # is dissonant against the leader, never twice in a
+                # row, and only at phrase positions past the
+                # suspension zone onset. The existing dissonance
+                # machinery then rewards the prepared dissonance
+                # (cfg_susp at the departure evaluation) and the
+                # resolution rule below forces the step down. A
+                # preparation that IS the previous resolution (prev
+                # reached by step down) is a 7-6 chain link.
+                if pv == cpl:
+                    # The held pitch must be dissonant against AT LEAST
+                    # ONE neighbour to be a suspension preparation; with a
+                    # single neighbour this is exactly the old test.
+                    diss_any: bool = False
+                    for j in range(n_nb):
+                        ld_j: int = lcd[j]
+                        if oriented_intervals and nb_above[j]:
+                            iv_susp: int = (ld_j - curr_deg) % 7
+                        else:
+                            iv_susp = (curr_deg - ld_j) % 7
+                        if (
+                            _tri_lookup[curr_deg][ld_j]
+                            or iv_susp not in CONSONANT_INTERVAL_CLASSES
+                        ):
+                            diss_any = True
+                            break
+                    licensed: bool = (
+                        has_leader
+                        and curr_bi == 2
+                        and phrase_frac >= cfg_susp_zone
+                        and (t < 2 or pp_val != pv)
+                        and diss_any
+                    )
+                    if not licensed:
                         continue
+                    if t >= 2 and pp_val == pv + 1:
+                        chain_reward = cfg_susp_chain
+                # Suspension resolution: after a licensed repeat the
+                # only legal move is a step down (R015: suspensions
+                # resolve downward by step, no exception).
+                if t >= 2 and pp_val == pv and cpl != pv - 1:
+                    continue
 
-                    if has_leader and pv != cpl:
-                        # Hard vetoes folded over every frozen neighbour: a
-                        # move forbidden against ANY of them is infeasible. For
-                        # a single neighbour this is exactly the old block.
-                        f_dir: int = diff
-                        vetoed: bool = False
-                        for j in range(n_nb):
-                            # HC2: spacing ceiling (realised frame, #0059).
-                            sp_dist: int = cpl - lreg[j]
-                            if sp_dist < 0:
-                                sp_dist = -sp_dist
-                            if sp_dist > cfg_max_spacing:
-                                vetoed = True
-                                break
+                if has_leader and pv != cpl:
+                    # Hard vetoes folded over every frozen neighbour: a
+                    # move forbidden against ANY of them is infeasible. For
+                    # a single neighbour this is exactly the old block.
+                    f_dir: int = diff
+                    vetoed: bool = False
+                    for j in range(n_nb):
+                        # HC2: spacing ceiling (realised frame, #0059).
+                        sp_dist: int = cpl - lreg[j]
+                        if sp_dist < 0:
+                            sp_dist = -sp_dist
+                        if sp_dist > cfg_max_spacing:
+                            vetoed = True
+                            break
 
-                            # HC3: parallel perfects. The "previous" neighbour
-                            # vertical is taken at the common offset just
-                            # before this attack (lpar), so a neighbour move
-                            # landing during this voice's sustain is seen
-                            # (#0023 realised-parallel leak).
-                            l_dir: int = lcv[j] - lpar[j]
-                            if f_dir != 0 and l_dir != 0:
-                                if oriented_intervals and nb_above[j]:
-                                    prev_iv: int = (lpard[j] - prev_deg) % 7
-                                    curr_iv: int = (lcd[j] - curr_deg) % 7
-                                else:
-                                    prev_iv = (prev_deg - lpard[j]) % 7
-                                    curr_iv = (curr_deg - lcd[j]) % 7
-                                if (
-                                    prev_iv in PERFECT_INTERVAL_CLASSES
-                                    and curr_iv in PERFECT_INTERVAL_CLASSES
-                                ):
-                                    if prev_iv == curr_iv and (f_dir > 0) == (l_dir > 0):
+                        # HC3: parallel perfects. The "previous" neighbour
+                        # vertical is taken at the common offset just
+                        # before this attack (lpar), so a neighbour move
+                        # landing during this voice's sustain is seen
+                        # (#0023 realised-parallel leak).
+                        l_dir: int = lcv[j] - lpar[j]
+                        if f_dir != 0 and l_dir != 0:
+                            if oriented_intervals and nb_above[j]:
+                                prev_iv: int = (lpard[j] - prev_deg) % 7
+                                curr_iv: int = (lcd[j] - curr_deg) % 7
+                            else:
+                                prev_iv = (prev_deg - lpard[j]) % 7
+                                curr_iv = (curr_deg - lcd[j]) % 7
+                            if (
+                                prev_iv in PERFECT_INTERVAL_CLASSES
+                                and curr_iv in PERFECT_INTERVAL_CLASSES
+                            ):
+                                if prev_iv == curr_iv and (f_dir > 0) == (l_dir > 0):
+                                    vetoed = True
+                                    break
+
+                            # HC6: similar-motion leaps into perfect consonance
+                            if (f_dir > 0) == (l_dir > 0):
+                                f_step: int = f_dir if f_dir > 0 else -f_dir
+                                l_step: int = l_dir if l_dir > 0 else -l_dir
+                                if f_step >= 2 and l_step >= 2:
+                                    curr_iv2 = curr_iv
+                                    if curr_iv2 in PERFECT_INTERVAL_CLASSES:
                                         vetoed = True
                                         break
+                    if vetoed:
+                        continue
 
-                                # HC6: similar-motion leaps into perfect consonance
-                                if (f_dir > 0) == (l_dir > 0):
-                                    f_step: int = f_dir if f_dir > 0 else -f_dir
-                                    l_step: int = l_dir if l_dir > 0 else -l_dir
-                                    if f_step >= 2 and l_step >= 2:
-                                        curr_iv2 = curr_iv
-                                        if curr_iv2 in PERFECT_INTERVAL_CLASSES:
-                                            vetoed = True
-                                            break
-                        if vetoed:
-                            continue
-
-                    # HARD: cadence-zone strong-beat dissonance (R015, D012
-                    # cadence-scoped). The single-voice analogue of the joint
-                    # solve's veto (solver_pair): a free interior layered against
-                    # frozen outers only PRICED an unprepared strong-beat
-                    # dissonance against an upper neighbour, so a cadence-stamp
-                    # downbeat fourth under the soprano slipped past as a soft
-                    # cost (#0100). Mirror the joint guarantee here for the
-                    # cadence/entry interior (cadence_strong_consonance): the
-                    # DEPARTED vertical (prev) must be consonant against every
-                    # neighbour, or treated by THIS voice -- a suspension (held
-                    # from the approach, resolving down by step) or an accented
-                    # passing tone (step in, step out). The interior is the only
-                    # mover, so "provably unprepared" is just: its approach is
-                    # known (t >= 2) and it does not treat the clash. Gated on
-                    # the cadence zone (phrase_frac_prev) so the veto matches the
-                    # checker's D012 cadence-bar error scope. Off by default, so
-                    # every other _find_path caller is byte-identical.
-                    if (
-                        cadence_strong_consonance
-                        and prev_bi == 2
-                        and t >= 2
-                        and pp_pl is not None
-                    ):
-                        phrase_frac_prev: float = (
-                            phrase_start
-                            + (phrase_end - phrase_start) * ((t - 1) / n_minus1)
+                # HARD: cadence-zone strong-beat dissonance (R015, D012
+                # cadence-scoped). The single-voice analogue of the joint
+                # solve's veto (solver_pair): a free interior layered against
+                # frozen outers only PRICED an unprepared strong-beat
+                # dissonance against an upper neighbour, so a cadence-stamp
+                # downbeat fourth under the soprano slipped past as a soft
+                # cost (#0100). Mirror the joint guarantee here for the
+                # cadence/entry interior (cadence_strong_consonance): the
+                # DEPARTED vertical (prev) must be consonant against every
+                # neighbour, or treated by THIS voice -- a suspension (held
+                # from the approach, resolving down by step) or an accented
+                # passing tone (step in, step out). The interior is the only
+                # mover, so "provably unprepared" is just: its approach is
+                # known (t >= 2) and it does not treat the clash. Gated on
+                # the cadence zone (phrase_frac_prev) so the veto matches the
+                # checker's D012 cadence-bar error scope. Off by default, so
+                # every other _find_path caller is byte-identical.
+                if (
+                    cadence_strong_consonance
+                    and prev_bi == 2
+                    and t >= 2
+                    and pp_pl is not None
+                ):
+                    phrase_frac_prev: float = (
+                        phrase_start
+                        + (phrase_end - phrase_start) * ((t - 1) / n_minus1)
+                    )
+                    if phrase_frac_prev >= cfg_cadence_onset:
+                        treated_susp: bool = (
+                            pp_pl == pv and cpl == pv - 1
                         )
-                        if phrase_frac_prev >= cfg_cadence_onset:
-                            treated_susp: bool = (
-                                pp_pl == pv and cpl == pv - 1
-                            )
-                            a_step_c: int = pv - pp_pl
-                            d_step_c: int = cpl - pv
-                            treated_apt: bool = (
-                                a_step_c != 0 and d_step_c != 0
-                                and (a_step_c if a_step_c > 0 else -a_step_c) == 1
-                                and (d_step_c if d_step_c > 0 else -d_step_c) == 1
-                                and (a_step_c > 0) == (d_step_c > 0)
-                            )
-                            if not (treated_susp or treated_apt):
-                                cad_vetoed: bool = False
-                                for j in range(n_nb):
-                                    lpd_v: int = lpd[j]
-                                    if oriented_intervals and nb_above[j]:
-                                        up_v: int = lpd_v
-                                        lo_v: int = prev_deg
-                                    else:
-                                        up_v = prev_deg
-                                        lo_v = lpd_v
-                                    iv_v: int = (up_v - lo_v) % 7
-                                    if (
-                                        _tri_lookup[prev_deg][lpd_v]
-                                        or iv_v not in CONSONANT_INTERVAL_CLASSES
-                                    ):
-                                        cad_vetoed = True
-                                        break
-                                if cad_vetoed:
-                                    continue
+                        a_step_c: int = pv - pp_pl
+                        d_step_c: int = cpl - pv
+                        treated_apt: bool = (
+                            a_step_c != 0 and d_step_c != 0
+                            and (a_step_c if a_step_c > 0 else -a_step_c) == 1
+                            and (d_step_c if d_step_c > 0 else -d_step_c) == 1
+                            and (a_step_c > 0) == (d_step_c > 0)
+                        )
+                        if not (treated_susp or treated_apt):
+                            cad_vetoed: bool = False
+                            for j in range(n_nb):
+                                lpd_v: int = lpd[j]
+                                if oriented_intervals and nb_above[j]:
+                                    up_v: int = lpd_v
+                                    lo_v: int = prev_deg
+                                else:
+                                    up_v = prev_deg
+                                    lo_v = lpd_v
+                                iv_v: int = (up_v - lo_v) % 7
+                                if (
+                                    _tri_lookup[prev_deg][lpd_v]
+                                    or iv_v not in CONSONANT_INTERVAL_CLASSES
+                                ):
+                                    cad_vetoed = True
+                                    break
+                            if cad_vetoed:
+                                continue
 
                 # === SOFT COSTS ===
                 total_c: float = chain_reward
@@ -796,7 +794,6 @@ def solve_episode_voice(
     contour_apex: int = 4,
     contour_apex_pos: float = 0.65,
     config: SolverConfig | None = None,
-    hard_constraints: bool = True,
     frozen_neighbours: tuple[FrozenNeighbour, ...] | None = None,
     soft_last_window: int = 0,
     soft_last_pull: float = 0.0,
@@ -818,11 +815,10 @@ def solve_episode_voice(
     pl set), so an out-of-compass figure is never produced (D010 prevent).
     comp_pl_low None = no capability threaded (a direct fixture) -> inert.
 
-    hard_constraints=False is the renderer's leader-aware FALLBACK
-    mode (v1.3, #0008 class 4): pairwise blocks cannot fail the
-    solve, but the soft costs (direct perfects, motion, dissonance,
-    spacing) still steer away from octave-locking -- a leaderless
-    fallback used to copy the leader's contour as organum.
+    The hard constraints always apply: the former `hard_constraints=False`
+    leader-aware organum fallback mode is deleted (L030, no degrade-and-continue).
+    A voice that cannot be solved under the hard constraints returns None and the
+    caller rejects the rep at source, never solving with the blocks turned off.
 
     `frozen_neighbours` (three_voice_texture.md T1b sub-step 2) solves this
     voice against an ordered tuple of frozen neighbours -- the middle voice of
@@ -970,7 +966,6 @@ def solve_episode_voice(
         phrase_end=phrase_position_end,
         final_pl=final_pl,
         config=cfg,
-        hard_constraints=hard_constraints,
         soft_last_window=soft_last_window,
         soft_last_pull=soft_last_pull,
         oriented_intervals=oriented_intervals,

@@ -3,10 +3,11 @@
 The leader is seated once on its endpoint knots and figured against the tiled
 tail grid; the follower is a dominant pedal when the whole tail lies inside a
 prep zone (Phase H item 4), else co-optimised with the leader via the joint
-pair solve (#0057), with a leader-aware organum fallback (#0069) so the tail
-always renders for diagnosis instead of aborting (D015). These helpers are
-pure -- values in by keyword, realised voices out -- so the facade keeps the
-single function's exact control flow and evaluation order.
+pair solve (#0057). When that solve is infeasible even at a full-octave follower
+window the tail cannot be realised cleanly, so it is REJECTED (thrown) -- the
+former leader-aware organum fallback (#0069) is deleted, a degrade-and-continue
+being forbidden (L030). These helpers are pure -- values in by keyword, realised
+voices out -- so the facade keeps the single function's exact control flow.
 """
 from __future__ import annotations
 
@@ -17,8 +18,7 @@ from common.constants import EPISODE_SOFT_KNOT_PULL
 from common.domain import EpisodeSpec, HarmonicGrid, Scoring
 from counterpoint_solver import CounterpointSolver
 from episode.episode_solver import EpisodeKnot, PairVoiceInput, SolverResult
-from episode.render_follower import _organum_follower
-from episode.render_grids import _resample_to_grid, seat_voice
+from episode.render_grids import seat_voice
 from episode.render_knots import _figure_targets, _grid_leading_tone_context
 from episode.render_seams import _pedal_follower
 from episode.render_solve import _solve_with_window_escalation
@@ -26,9 +26,6 @@ from episode.rhythm_transform import TransformSpec, TransformedGrid
 from episode.solver_types import SolverConfig
 from common.constants import TAIL_FIGURE_PHRASE_END, TAIL_FIGURE_PHRASE_START
 from tracer import NULL_TRACER, Tracer
-import logging
-
-logger: logging.Logger = logging.getLogger(__name__)
 
 # The free tail's directed phrase window: the tail decorates the approach to
 # the episode joint, so every solve runs at the phrase's end (0.8 -> 1.0).
@@ -272,98 +269,6 @@ def _free_tail_follower_setup(
     )
 
 
-def _free_tail_pair_fallback(
-    ctx_solver: CounterpointSolver,
-    ctx_config: SolverConfig,
-    leader: _FreeTailLeader,
-    follower: _FreeTailFollowerFrame,
-    leader_free_grid: TransformedGrid,
-    follower_free_grid: TransformedGrid,
-    leader_voice: int,
-    top_voice: int,
-    key: str,
-    mode: str,
-    metre: tuple[int, int],
-    upper_open: int,
-    lower_open: int,
-    pl_lo_u: int,
-    pl_hi_u: int,
-    pl_lo_l: int,
-    pl_hi_l: int,
-    tail_onset: Fraction,
-    bar_length: Fraction,
-    tracer: Tracer = NULL_TRACER,
-) -> tuple[SolverResult, SolverResult]:
-    """#0069 fallback when no clean joint tail solve exists even at a
-    full-octave follower window: solve the leader solo (relaxing hard blocks
-    only if the strict solo also fails), then the follower as leader-aware
-    organum (hard blocks off). Residual verticals are the checker's (D015)."""
-    ft_leader_fb: SolverResult | None = ctx_solver.solve_voice(
-        config=ctx_config,
-        rhythm_grid=list(leader_free_grid.positions),
-        knots=leader.ft_l_knots, existing_voice=None,
-        pl_low=pl_lo_u, pl_high=pl_hi_u, opening_degree=upper_open,
-        metre=metre, mode=mode, leading_tone_per_beat=leader.ft_l_lt,
-        figure_targets=leader.ft_l_fig,
-        phrase_position_start=_TAIL_PHRASE_START,
-        phrase_position_end=_TAIL_PHRASE_END,
-        comp_pl_low=leader.ftl_comp_lo, comp_pl_high=leader.ftl_comp_hi,
-        allowed_pls=leader.ftl_allowed,
-    )
-    if ft_leader_fb is None:
-        ft_leader_fb = ctx_solver.solve_voice(
-            config=ctx_config,
-            rhythm_grid=list(leader_free_grid.positions),
-            knots=leader.ft_l_knots, existing_voice=None,
-            pl_low=pl_lo_u, pl_high=pl_hi_u,
-            opening_degree=upper_open,
-            metre=metre, mode=mode, leading_tone_per_beat=leader.ft_l_lt,
-            figure_targets=leader.ft_l_fig,
-            phrase_position_start=_TAIL_PHRASE_START,
-            phrase_position_end=_TAIL_PHRASE_END,
-            hard_constraints=False,
-            comp_pl_low=leader.ftl_comp_lo, comp_pl_high=leader.ftl_comp_hi,
-            allowed_pls=leader.ftl_allowed,
-        )
-    assert ft_leader_fb is not None, (
-        "Episode free-tail leader solve failed even with hard "
-        "blocks off -- an unstable single-voice solve, not a "
-        "feasibility fault (#0069)."
-    )
-    ft_resamp_degs, ft_resamp_pls = _resample_to_grid(
-        result=ft_leader_fb,
-        source_grid=list(leader_free_grid.positions),
-        target_grid=list(follower_free_grid.positions),
-    )
-    ft_follower_fb: SolverResult | None = _organum_follower(
-        f_grid=follower_free_grid, f_knots=follower.ft_f_knots,
-        resampled_degs=ft_resamp_degs,
-        resampled_pls=ft_resamp_pls,
-        leader_opening=upper_open,
-        leader_is_above=(leader_voice == top_voice),
-        lower_opening=lower_open,
-        pl_low=pl_lo_l, pl_high=pl_hi_l,
-        f_chord=None, f_fig=follower.ft_f_fig,
-        metre=metre, mode=mode,
-        phrase_start=_TAIL_PHRASE_START, phrase_end=_TAIL_PHRASE_END,
-        solver=ctx_solver, config=ctx_config,
-    )
-    assert ft_follower_fb is not None, (
-        "Episode free-tail organum follower solve failed even "
-        "with hard blocks off (#0069)."
-    )
-    tail_fallback_msg: str = (
-        f"Episode bar {int(tail_onset / bar_length) + 1}: free "
-        f"tail joint solve infeasible even at a full-octave "
-        f"follower window; fell back to leader-aware organum "
-        f"(solo follower, hard blocks off). Residual verticals are "
-        f"left to the checker (#0069/#0054, D015)."
-    )
-    logger.warning(tail_fallback_msg)
-    tracer.trace_decision(f"L2e {tail_fallback_msg}")
-    return ft_leader_fb, ft_follower_fb
-
-
 def _free_tail_pair_voices(
     ctx_solver: CounterpointSolver,
     ctx_config: SolverConfig,
@@ -433,17 +338,13 @@ def _free_tail_pair_voices(
     ft_pair: tuple[SolverResult, SolverResult] | None = (
         escalated_tail[0] if escalated_tail is not None else None
     )
-    if ft_pair is None:
-        return _free_tail_pair_fallback(
-            ctx_solver=ctx_solver, ctx_config=ctx_config,
-            leader=leader, follower=follower,
-            leader_free_grid=leader_free_grid,
-            follower_free_grid=follower_free_grid,
-            leader_voice=leader_voice, top_voice=top_voice,
-            key=key, mode=mode, metre=metre,
-            upper_open=upper_open, lower_open=lower_open,
-            pl_lo_u=pl_lo_u, pl_hi_u=pl_hi_u,
-            pl_lo_l=pl_lo_l, pl_hi_l=pl_hi_l,
-            tail_onset=tail_onset, bar_length=bar_length, tracer=tracer,
-        )
+    assert ft_pair is not None, (
+        f"Episode free tail at bar {int(tail_onset / bar_length) + 1}: the "
+        f"directed tail could not be co-optimised as a clean two-voice texture "
+        f"-- the joint pair solve was infeasible even at a full-octave follower "
+        f"knot window. The tail is NOT rendered as a degraded leader-aware "
+        f"organum: a degrade-and-continue is forbidden (L030), so the piece is "
+        f"REJECTED. Fix at source (subject draw / register seat), not in the "
+        f"render -- and re-audition."
+    )
     return ft_pair

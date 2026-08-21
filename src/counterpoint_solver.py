@@ -58,7 +58,6 @@ class CounterpointSolver(typing.Protocol):
         final_pl: int | None = None,
         contour_apex: int = 4,
         contour_apex_pos: float = 0.65,
-        hard_constraints: bool = True,
         frozen_neighbours: tuple[FrozenNeighbour, ...] | None = None,
         soft_last_window: int = 0,
         soft_last_pull: float = 0.0,

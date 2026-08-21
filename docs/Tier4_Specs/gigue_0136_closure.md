@@ -177,8 +177,9 @@ vertical in an imitative piece.** Specifically:
   `solver_pair.py:467-476`), the documented #0023/#0028 leak class; **seams** —
   `render_seams.py:150-156` and `render_free_tail_seam.py:145-156` return an unresolved
   parallel "left to the checker" (the free-tail pedal branch is structurally
-  unresolvable, so it *always* ships); and the **D015 organum fallback**
-  (`render_repetition_solve.py:330-361`) which disables hard blocks and ships residue.
+  unresolvable, so it *always* ships); and the former **D015 organum fallback**
+  (`render_repetition_solve.py`) which disabled hard blocks and shipped residue --
+  DELETED 2026-08-21 (L030): that path now throws/rejects instead of shipping organum.
 
 6/8 doesn't cause the leak; its staggered-eighth running texture produces far more
 attack-vs-sustain straddles (the kernel's blind spot) than coincident-attack 4/4

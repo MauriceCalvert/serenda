@@ -1,11 +1,12 @@
 """Leader / follower line realisation for the episode renderer (M008 split).
 
 For one transform pair the back-off first realises the leader (grid, tail knot,
-seat, per-gap context, solo solve with the #0069 hard-blocks-off relaxation),
+seat, per-gap context, STRICT solo solve -- infeasible means skip this transform),
 then -- for a non-prep rep -- builds the follower knots against the pinned
-leader (resample, seed-uncross, end-seam veto). These helpers are pure value
-transforms moved verbatim from the original single function, so the realised
-music stays byte-identical.
+leader (resample, seed-uncross, end-seam veto). The former #0069 hard-blocks-off
+relaxation is deleted (L030): a leader that cannot be solved strictly does not
+anchor an organum, it drops the transform, and a rep no transform admits is
+rejected.
 """
 from __future__ import annotations
 
@@ -54,8 +55,8 @@ from theory.harmony import (
 class _LeaderLine:
     """The leader's realised line for one transform pair, plus the per-gap
     context the follower selection and joint solve read back. `result` is None
-    only when even the hard-blocks-off solo solve is infeasible (the caller then
-    skips this transform)."""
+    when the STRICT solo solve is infeasible (the caller then skips this
+    transform)."""
     result: SolverResult | None
     grid: TransformedGrid
     knots: object
@@ -175,8 +176,8 @@ def _leader_line(
     tracer: Tracer,
 ) -> _LeaderLine:
     """Realise the leader for one transform pair: build its grid and tail knot,
-    seat it, gather its per-gap context, and solo-solve (relaxing hard blocks
-    off, #0069, when the strict solve is infeasible so an organum can follow)."""
+    seat it, gather its per-gap context, and STRICT solo-solve (None means this
+    transform is infeasible and is skipped -- no organum follows, L030)."""
     l_grid: TransformedGrid = apply_transform(
         base_durations=sl.upper_dur, transform=l_t,
         onset_offset=frame.rep_onset,
@@ -237,24 +238,11 @@ def _solve_leader(
     l_comp_hi: int | None,
     l_allowed: frozenset[int] | None,
 ) -> SolverResult | None:
-    """The leader solo solve (#0069): strict first, then hard-blocks-off so an
-    infeasible leader can still anchor the organum fallback."""
-    l_result: SolverResult | None = ctx.solver.solve_voice(
-        config=ctx.config,
-        rhythm_grid=list(l_grid.positions),
-        knots=l_knots, existing_voice=None,
-        pl_low=sl.pl_low_upper, pl_high=sl.pl_high_upper,
-        opening_degree=sl.upper_opening,
-        metre=ctx.metre, mode=ctx.mode,
-        chord_tones_per_beat=l_chord,
-        leading_tone_per_beat=l_lt,
-        figure_targets=l_fig,
-        phrase_position_start=sl.phrase_start,
-        phrase_position_end=sl.phrase_end,
-        comp_pl_low=l_comp_lo, comp_pl_high=l_comp_hi, allowed_pls=l_allowed,
-    )
-    if l_result is not None:
-        return l_result
+    """The leader solo solve, STRICT (hard constraints on). None when the leader
+    itself is infeasible for this transform -- the caller then skips to the next
+    transform, and if none admits a clean two-voice realisation the rep is
+    rejected (L030). The former hard-blocks-off relaxation, which let an
+    infeasible leader anchor the organum fallback, is deleted."""
     return ctx.solver.solve_voice(
         config=ctx.config,
         rhythm_grid=list(l_grid.positions),
@@ -267,7 +255,6 @@ def _solve_leader(
         figure_targets=l_fig,
         phrase_position_start=sl.phrase_start,
         phrase_position_end=sl.phrase_end,
-        hard_constraints=False,
         comp_pl_low=l_comp_lo, comp_pl_high=l_comp_hi, allowed_pls=l_allowed,
     )
 

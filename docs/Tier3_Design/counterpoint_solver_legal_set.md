@@ -807,6 +807,17 @@ to whole statements.
 
 ## 13. The episode realiser is the LEGACY approximate solver — #0312/#0313 fold into D3 (2026-08-19)
 
+> **LANDED 2026-08-21 (L030, no degrade-and-continue).** The **#0312 organum fallback is DELETED**,
+> not merely retired-in-plan. `render_repetition_solve._organum_win` / `_remember_organum`,
+> `render_follower._organum_follower`, the `render_repetition_lines` leader hard-blocks-off relaxation,
+> and the `render_free_tail_voices` free-tail organum are gone; the whole `hard_constraints=False` relax
+> mode is removed from the solver (`solver_path`, `counterpoint_solver`, `solver_constraints_transition`).
+> When no rhythm transform admits a clean joint solve the rep is now **REJECTED (thrown)** at source
+> (`_reject_infeasible_rep`, the L021 assert idiom) — the no-candidate case is the surfaced infeasibility
+> the S18/S19 design below anticipated, now the ONLY outcome. A degrade-and-continue is forbidden by law;
+> the residual defect is the counterpoint-blind register re-seat (`episode_planner_build._compute_octaves`,
+> #0054), fixed at draw / seat in a separate build. The narrative below is kept as the measurement log.
+
 Operator ruling 2026-08-19: findings **#0312** (organum fallback renders locked/parallel rhythm)
 and **#0313** (an episode weak-beat minor-2nd passes `check_piece` but the ear rejects it) are
 **one root cause** and are **folded into D3** — not fixed in isolation. Both are marked

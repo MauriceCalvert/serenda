@@ -1,47 +1,38 @@
 ```
-ERROR episode.render_repetition_solve: Episode bar 23: could not be realised as
-a clean two-voice texture. No rhythmic transform of the subject -- even with the
-follower's structural tones free to move a full diatonic octave -- could seat the
-follower against the pinned leader without a parallel-perfect or an unprepared
-strong-beat dissonance. Root cause: the subject fragment developed at this bar is
-not two-voice-developable against its own leader at this register; fix at source
-(subject generation / register seat), not in the episode renderer. The follower
-was rendered as a leader-shadowing organum line so the piece still renders for
-audition (D015); any residual parallel is reported separately by the checker
-(#0069/#0054).
+AssertionError: Episode bar 17 (rep 2): the developed subject could not be
+realised as a clean two-voice texture against its pinned leader -- the joint pair
+solve was infeasible for every rhythm transform, even with the follower's
+structural tones free to move a full diatonic octave. The subject fragment
+developed at this bar is not two-voice-developable at its seated register. The
+episode is NOT rendered as a degraded organum shadow: a degrade-and-continue is
+forbidden (L030), so the piece is REJECTED. Fix the co-design at source: draw a
+two-voice-developable subject (the S12 intricacy ladder), or re-seat the register
+counterpoint-aware (episode_planner_build._compute_octaves seats blind today,
+#0054) -- and re-audition.
 ```
 
 ---
 
 **Q. What is this?**
-It's the episode renderer telling you that bar 23 could not be written as two independent voices. One line prints per degraded bar.
+The episode renderer telling you that bar 17 could not be written as two independent voices, so it **rejected the whole piece** rather than render it degraded. This seed produces no `.note` and no audio; the compose exits with a failure status (a seed sweep isolates it and carries on with the other seeds).
+
+**Q. Why does it REJECT now — didn't it used to still give me audio?**
+It used to. When no clean two-voice placement existed, the old renderer fell back to **organum** — a shadow line tracking the leader's shape — so the piece still played, with the parallel baked in. Operator ruling 2026-08-21 (law **L030**) forbids that: a degrade-and-continue path (rendering knowingly-degraded output to avoid failing) is not allowed. A piece that cannot be realised cleanly is rejected, never fabricated in a degraded mode. So you get a loud, explained failure instead of quietly-degraded audio.
 
 **Q. "Clean two-voice texture" — meaning?**
-Two lines (an upper "leader" and a lower "follower") that sound independent and obey the counterpoint rules. "Not clean" means the renderer couldn't keep them independent here without breaking a rule.
+Two lines (an upper "leader" and a lower "follower") that sound independent and obey the counterpoint rules. "Not clean" means the renderer couldn't keep them independent here without breaking a hard rule (a parallel-perfect or an unprepared strong-beat dissonance).
 
-**Q. "No rhythmic transform … even with the follower's structural tones free to move a full diatonic octave" — what was tried?**
-The renderer didn't give up on the first attempt. It tried each rhythmic variant of the subject, and it let the follower's anchor notes slide up or down by as much as a whole octave to find a fit. Every one of those attempts still broke a rule. So this isn't "it didn't try hard enough" — the options were genuinely exhausted.
+**Q. "The joint pair solve was infeasible for every rhythm transform … even with the follower's structural tones free to move a full diatonic octave" — what was tried?**
+The renderer didn't give up on the first attempt. It tried each rhythmic variant of the subject, and it let the follower's anchor notes slide up or down by as much as a whole octave to find a fit. Every attempt still broke a hard rule. This isn't "it didn't try hard enough" — the sanctioned options were genuinely exhausted, so the developed subject is not two-voice-developable at this register.
 
-**Q. "Seat the follower against the pinned leader"?**
-The leader line is fixed first ("pinned"). "Seating the follower" is placing the second voice underneath it. The complaint is that no placement of the second voice worked.
+**Q. The "Root cause" — what's it actually telling me?**
+That the problem is *not* in the renderer. A subject is certified two-voice-clean at its home register when it is generated, but the episode DEPLOYS it at a *developed* configuration (a fragment, a rhythm transform, a transposition, a re-seated register) it was never certified at. The register re-seat (`episode_planner_build._compute_octaves`) is counterpoint-blind today (#0054), so the re-seated structural notes can form an illegal vertical no fill repairs. The renderer is downstream; it can only place notes, not redesign or re-seat the theme.
 
-**Q. "Parallel-perfect or unprepared strong-beat dissonance" — the two things it couldn't avoid?**
-- *Parallel-perfect*: both voices moving in lockstep an octave (or fifth) apart — they briefly collapse into sounding like one voice, which is what you'll hear at bar 23.
-- *Unprepared strong-beat dissonance*: a harsh clash landing on a strong beat without being eased in — a jarring bump.
+**Q. "Fix at source" — where do I look?**
+Upstream, at either (1) how the subject is drawn — pick a two-voice-developable subject (the S12 intricacy ladder), or (2) the register it's seated in — re-seat it counterpoint-aware. The message names both so the next fix goes to the real cause instead of patching the renderer.
 
-Every candidate placement forced one or the other.
-
-**Q. The "Root cause" line — what's it actually telling me?**
-That the problem is *not* in the renderer. The subject (the little theme) simply cannot be developed against a copy of itself at this pitch height. The renderer is downstream; it can only place notes, not redesign the theme.
-
-**Q. So "fix at source (subject generation / register seat)" — where do I look?**
-Upstream, at either (1) how the subject is generated, or (2) the register it's placed in. The message names those two so the next fix goes to the real cause instead of patching the renderer. That's the whole point of making it loud and explained.
-
-**Q. If it failed, why did I still get audio?**
-Because a hard crash gives you nothing to listen to. Instead the follower was rendered as **organum** — a shadow line tracking the leader's shape — so the piece still plays and you can audition it. That fallback is *why* the parallel exists; it's honest, not hidden.
-
-**Q. "Residual parallel reported separately by the checker (#0069/#0054)"?**
-The renderer flags *why* the bar degraded (this ERROR); the checker separately flags the *audible consequence* (the parallel octave) as its own counted error. Two different jobs — the checker stays the single authority on what's actually wrong in the notes. The tags are the internal issue references.
+**Q. A seed sweep now yields fewer pieces. Is that a bug?**
+No — that is L030 working as intended. A seed whose only prior realisation was degraded organum now rejects; a genuinely clean seed still composes. Fewer, honestly-clean pieces is the point.
 
 **Q. Bottom line — what do I do with it?**
-Treat it as a pointer, not a patch site: a degraded bar means that subject can't develop cleanly here, so the fix belongs upstream (regenerate/reshape the subject, or re-seat its register), and the renderer stops pretending everything was fine.
+Treat it as a pointer, not a patch site: this subject can't develop cleanly at this bar/register, so the fix belongs upstream (redraw/reshape the subject, or re-seat its register), and the renderer refuses to pretend everything was fine.

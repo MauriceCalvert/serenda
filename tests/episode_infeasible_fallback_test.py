@@ -1,28 +1,24 @@
-"""#0069: a statement-clean but episode-infeasible subject must NOT abort
-the compose. When no transform pair admits a clean JOINT solve against the
-pinned leader (even at a full-octave follower window), the renderer falls
-back to leader-aware organum (solo follower, hard blocks off) and renders
-the full output for diagnosis (D015), signalling the degradation as a
-first-class ERROR (operator ruling 2026-07-19, finding 0172: the degrade is
-neither silenced nor cleaned -- it surfaces as an explained error) -- it
-never asserts on a feasibility fault.
+"""L030 (operator ruling 2026-08-21): a statement-clean but episode-infeasible
+subject is REJECTED, not rendered in a degraded organum mode. When no transform
+pair admits a clean JOINT solve against the pinned leader (even at a full-octave
+follower window), the renderer THROWS at source -- the former #0069 leader-aware
+organum fallback (solo follower, hard blocks off) is deleted. A degrade-and-
+continue is forbidden; the piece fails loudly so the infeasibility is fixed at
+source (subject draw / register seat), never papered over in the render.
 
-Falsifiable: with the pre-#0069 fatal assert, forcing every joint solve to
-fail raises AssertionError and this test fails; and if the degradation drops
-back to a silent WARNING (or is not logged) the ERROR assertion below fails."""
+Falsifiable: if the organum fallback were reinstated, forcing every joint solve
+to fail would render a full (degraded) episode and no exception would be raised,
+so the pytest.raises below would fail."""
 
-import logging
 from fractions import Fraction
 
 import pytest
 
 import episode.episode_renderer as er
-import episode.render_repetition as rr
 from common.domain import (
     EpisodeSpec,
     HarmonicGrid,
     HarmonicSlot,
-    Note,
     PairedSkeleton,
 )
 from common.testing.service_fakes import RaisingCounterpointSolver
@@ -79,11 +75,11 @@ def _spec() -> EpisodeSpec:
     )
 
 
-class _ForceOrganumSolver:
+class _ForceInfeasibleSolver:
     """The soft-cost solver for every SINGLE voice, but the JOINT pair solve
-    always infeasible -- reproducing the #0069 'leader fine, follower
-    joint-infeasible' pathology THROUGH the injected CounterpointSolver port
-    (replacing the old monkeypatch of the module-level solve_episode_pair)."""
+    always infeasible -- reproducing the 'leader fine, follower joint-infeasible'
+    pathology THROUGH the injected CounterpointSolver port. Under L030 this must
+    now REJECT (throw), where it once fell back to organum."""
 
     def solve_voice(
         self, *, config: SolverConfig, **kw: object,
@@ -96,49 +92,21 @@ class _ForceOrganumSolver:
         return None
 
 
-def check_infeasible_joint_solve_falls_back_to_organum_not_abort(caplog) -> None:
-    """Forcing every JOINT solve to fail (the #0069 pathology) must yield a
-    rendered episode with both voices carried to the boundary plus a
-    first-class ERROR explaining the degradation -- not an AssertionError, and
-    not a silent warning (operator ruling 2026-07-19, finding 0172).
-
-    The joint failure is forced by INJECTING a CounterpointSolver whose
-    solve_pair always returns None (solve_voice stays the real soft-cost solve).
-    Because every episode solve now routes through the injected port, this
-    replaces the former monkeypatch of the module-level solve_episode_pair -- and
-    it doubles as proof that solve_pair reaches the injected solver."""
-    with caplog.at_level(logging.ERROR, logger=rr.logger.name):
-        notes: list[Note] = er.render_episode(
+def check_infeasible_joint_solve_rejects_not_organum() -> None:
+    """Forcing every JOINT solve to fail must REJECT the piece with an explained
+    throw (L030) -- not render a degraded organum. The joint failure is forced by
+    INJECTING a CounterpointSolver whose solve_pair always returns None
+    (solve_voice stays the real soft-cost solve). The message names the
+    infeasibility and points the fix at source."""
+    with pytest.raises(AssertionError, match="REJECTED"):
+        er.render_episode(
             spec=_spec(),
             scoring=keyboard_scoring("harpsichord"),
             bar_length=BL,
             metre=METRE,
             harmonic_grid=_grid(end=Fraction(4)),
-            solver=_ForceOrganumSolver(),
+            solver=_ForceInfeasibleSolver(),
         )
-
-    episode_end: Fraction = Fraction(4)
-    for voice in (0, 1):
-        vnotes: list[Note] = [n for n in notes if n.voice == voice]
-        assert vnotes, (
-            f"voice {voice} produced no notes -- the organum fallback did "
-            f"not render this voice (#0069)"
-        )
-        last_end: Fraction = max(n.onset + n.duration for n in vnotes)
-        assert episode_end - last_end <= Fraction(1, 4), (
-            f"voice {voice} falls silent at {last_end}; the organum fallback "
-            f"must carry both voices to the boundary (#0069)"
-        )
-
-    assert any(
-        rec.levelno == logging.ERROR
-        and "organum" in rec.message and "#0069" in rec.message
-        for rec in caplog.records
-    ), (
-        "the organum fallback must be a NON-SILENT first-class ERROR that "
-        "explains the infeasibility (operator ruling 2026-07-19, finding "
-        "0172): no #0069 organum ERROR was logged"
-    )
 
 
 def check_render_episode_routes_solves_through_the_injected_solver() -> None:

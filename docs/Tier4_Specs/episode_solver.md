@@ -711,9 +711,11 @@ def transition_cost(
     opening_degree: int,
     leader_opening_degree: int,
     config: SolverConfig,
-    hard_constraints: bool = True,
 ) -> tuple[float, dict[str, float]]:
 ```
+
+(The former `hard_constraints: bool` toggle was removed 2026-08-21, L030: the
+hard constraints always apply; there is no hard-blocks-off relaxation mode.)
 
 Derives degrees from pitch levels:
 ```python
