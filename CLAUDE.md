@@ -100,6 +100,15 @@ resuming**. The list must be empty at the commit gate.
 - Log with `log.cmd "Short title"` (body on stdin) — one file per entry, never hand-edited.
   Read with `completed.cmd`.
 
+## Environment / Shell
+
+The operator runs **Windows**. His interactive shell is **PowerShell** (`.cmd` wrappers run
+under `cmd.exe`). **`rm` does not exist** as a command he can run — never hand him `rm`,
+`rm -rf`, or any POSIX-only command in copy-paste / Run-button text. Use Windows-native forms:
+`Remove-Item -Recurse -Force <path>` (PowerShell) or `rmdir /s /q <path>` (cmd). Write
+user-facing paths with `\`, not `/`. (The Bash *tool* still uses POSIX syntax internally; this
+rule governs commands handed to the operator to run.)
+
 ## Communication
 
 - Verdict first, rationale second
