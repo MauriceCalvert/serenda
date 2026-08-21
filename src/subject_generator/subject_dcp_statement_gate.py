@@ -10,6 +10,7 @@ importing the OLD generator; the OLD ``generate`` facade re-imports these names 
 every existing caller resolves them unchanged.
 """
 
+from common.constants_piece import PAIR_GATE_HARD_KINDS
 from common.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
@@ -17,16 +18,17 @@ from common.domain import (
 from theory.sg_constants import LINE_SPAN_SAFETY_CEILING
 
 
-# The octave-invariant hard faults the statement walk always rejects on:
-# parallels survive any octave anchoring, an unprepared dissonance is a
-# clang at any transposition. A crossed minor 2nd is NOT here -- check_piece
-# does not emit it (the clash is stepwise, so #0062's leap-isolation test
-# never fires), and a crossing's quality (major vs minor 2nd) is mode-
-# dependent, so unlike these it is NOT judged across every journey mode but
-# in the home key alone (see _attempt_pair, #0067).
-_PAIR_GATE_HARD_KINDS: tuple[str, ...] = (
-    "parallel_perfect", "unprepared_dissonance",
-)
+# The hard faults the statement walk rejects on: the shared DCP pair gate
+# (common.constants_piece.PAIR_GATE_HARD_KINDS) -- the two-voice piece error standard PLUS
+# the unconditional unprepared_dissonance. Aligned to the piece standard (2026-08-21, was the
+# narrow parallels + unprepared pair) so an exposed 2nd over a sustain -- the struck m2 the
+# ear rejects -- fails here, and shared with counterpoint.certify via common.
+# A crossed minor 2nd is judged SEPARATELY below (mode-dependent, home key alone, #0067).
+
+# The two-voice combination is register-ABSTRACT (invertibility is register-invariant), so
+# the register-absolute `range` kind is suppressed here by the unbounded compass; the seat
+# gate keeps `range` because it judges concrete seated MIDI (certify_slice).
+_UNBOUNDED_RANGE: dict[int, tuple[int, int]] = {0: (0, 127), 1: (0, 127)}
 
 
 def _realise_statement_notes(
@@ -128,8 +130,8 @@ def _statement_hard_faults(
         cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
         key=key, metre=metre,
     )
-    return [f for f in check_piece(notes=notes, metre=metre)
-            if f.kind in _PAIR_GATE_HARD_KINDS]
+    return [f for f in check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_RANGE)
+            if f.kind in PAIR_GATE_HARD_KINDS]
 
 
 def _pair_statement_faults(

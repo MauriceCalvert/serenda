@@ -1,0 +1,90 @@
+"""Tests for the default subject DEMONSTRATION renderer (midi.subject_demo).
+
+build_demo must lay out one section per capability the pair carries (subject / CS /
+upright / an EXCHANGE per certified interval / a direct stretto per viable offset /
+the inverted subject), render every note in the accidental-free canonical key of the
+pair's mode (all white notes), and seat each section for tessitura.
+"""
+import dataclasses
+from fractions import Fraction
+
+from common.domain import GeneratedSubjectPair, SubjectZones
+from common.testing.dto_builders import a_brief
+from midi.subject_demo import build_demo, canonical_key
+from midi.subject_demo_seat import seat_section
+
+_WHITE: frozenset[int] = frozenset({0, 2, 4, 5, 7, 9, 11})
+
+
+def _pair(*, home_key: str = "C") -> GeneratedSubjectPair:
+    """A small, self-consistent pair invertible at 8/10/12 with one viable stretto."""
+    deg = [1, 2, 3, 4, 5, 4, 3, 2]
+    dur = [Fraction(1, 8)] * len(deg)
+    pl = [d - deg[0] for d in deg]
+    cs_deg = [3, 4, 5, 4, 3, 2, 3, 4]
+    cs_pl = [d - cs_deg[0] for d in cs_deg]
+    return GeneratedSubjectPair(
+        subject_degrees=deg, subject_durations=dur,
+        answer_degrees=deg, answer_durations=dur, answer_type="real",
+        cs1_degrees=cs_deg, cs1_durations=dur,
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=pl, cs1_pitch_levels=cs_pl, cs2_pitch_levels=None,
+        zones=SubjectZones(kopfmotiv_end=3, fortspinnung_end=len(deg),
+                           kadenz_end=len(deg), codetta_end=None),
+        home_key=home_key, metre=(4, 4), cs1_transform="counterpoint_solver",
+        invertible_at=(8, 10, 12),
+        inversion_shifts=((8, 14), (10, 16), (12, 18)),
+        stretto_offsets=((Fraction(1, 8), 0.5, 0.8),),
+    )
+
+
+def check_canonical_key_is_mode_not_key() -> None:
+    assert canonical_key("C") == "C" and canonical_key("Eb") == "C"      # any major -> C
+    assert canonical_key("Cm") == "Am" and canonical_key("F#m") == "Am"  # any minor -> A minor
+
+
+def check_build_demo_lays_out_every_capability() -> None:
+    labels = [lab for _pos, lab in build_demo(_pair(), a_brief(seed=0)).markers]
+    assert labels[0] == "1. Subject", labels
+    assert any(l.split(". ", 1)[1] == "Countersubject" for l in labels), labels
+    assert any("Upright" in l for l in labels), labels
+    for iv in (8, 10, 12):                       # one exchange per certified interval
+        assert any(f"Invertible @ {iv} " in l for l in labels), (iv, labels)
+    assert any("Direct stretto @ 1/8" in l for l in labels), labels   # from the offset given
+    assert labels[-1].endswith("Subject inverted (mirror)"), labels   # the inverted theme, last
+
+
+def check_a_10_12_only_pair_skips_the_octave_exchange() -> None:
+    """A grail need not invert at the octave; the demo renders only the CERTIFIED
+    intervals, so a 10th-&-12th pair has no `Invertible @ 8` section."""
+    pair = dataclasses.replace(_pair(), invertible_at=(10, 12),
+                               inversion_shifts=((10, 16), (12, 18)))
+    labels = [lab for _pos, lab in build_demo(pair, a_brief(seed=0)).markers]
+    assert not any("Invertible @ 8 " in l for l in labels), labels
+    assert any("Invertible @ 10 " in l for l in labels), labels
+
+
+def check_demo_pitches_are_white_notes_in_the_canonical_key() -> None:
+    for home in ("C", "Cm"):        # major -> C, minor -> A minor; both all-white
+        tl = build_demo(_pair(home_key=home), a_brief(seed=0))
+        bad = [e.pitch for e in tl.events if e.pitch % 12 not in _WHITE]
+        assert not bad, (home, bad)
+
+
+def check_seat_section_pulls_a_high_solo_into_compass() -> None:
+    """A solo far too high is shifted DOWN by whole octaves into a normal compass
+    (which clef wins is whichever centres it best -- not asserted here)."""
+    raw = [(Fraction(0), Fraction(1, 4), 100, 0, 60),
+           (Fraction(1, 4), Fraction(1, 4), 103, 0, 60)]   # ~E7/G7, far too high
+    clef, shift = seat_section(raw)
+    assert len(clef) == 1, clef                            # a solo seats to one staff
+    assert shift < 0, shift                                # pulled down
+    assert all(40 <= 100 + shift and 103 + shift <= 85 for _ in (0,)), shift
+
+
+def check_seat_section_splits_a_duet_across_the_staves() -> None:
+    """Two voices -> higher median to treble, lower to bass."""
+    raw = [(Fraction(0), Fraction(1, 4), 72, 0, 60),   # channel 0 higher
+           (Fraction(0), Fraction(1, 4), 48, 1, 50)]   # channel 1 lower
+    clef, _shift = seat_section(raw)
+    assert clef == {0: "treble", 1: "bass"}, clef

@@ -25,6 +25,7 @@ canonical `home_key` alone -- one representative per mode is exact.
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants_piece import PAIR_GATE_HARD_KINDS
 from common.domain import GeneratedSubjectPair
 
 # The three inversion distances of classical double counterpoint, in diatonic
@@ -34,11 +35,12 @@ from common.domain import GeneratedSubjectPair
 DCP_DISTANCES: tuple[int, ...] = (7, 9, 11)
 INTERVAL_NUMBER: dict[int, int] = {7: 8, 9: 10, 11: 12}
 
-# The octave-invariant hard faults an inversion is judged on: parallels survive
-# any octave anchoring, an unprepared dissonance clangs at any transposition
-# (subject_dcp_statement_gate._PAIR_GATE_HARD_KINDS -- copied, not imported: the
-# counterpoint package never imports the doomed subject_generator, design S8).
-_PAIR_GATE_HARD_KINDS: tuple[str, ...] = ("parallel_perfect", "unprepared_dissonance")
+# The hard faults an inversion is judged on: the shared DCP pair gate (PAIR_GATE_HARD_KINDS)
+# -- the two-voice piece error standard PLUS the unconditional unprepared_dissonance
+# invertibility needs. Aligned to the piece standard (2026-08-21, was the narrow parallels +
+# unprepared pair) so an exposed 2nd over a sustain is caught here too, and shared with
+# subject_dcp_statement_gate via common (no longer hand-copied: the constant lives in common,
+# which counterpoint already imports, design S8).
 
 # Realisation anchors for the synthetic derivative (subject lower, CS lifted above
 # it). Seated LOW (subject octave 3, CS octave 2) so the CS -- lifted up to ~2.5
@@ -112,7 +114,7 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
         key=pair.home_key, metre=pair.metre,
     )
     return [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
-            if f.kind in _PAIR_GATE_HARD_KINDS]
+            if f.kind in PAIR_GATE_HARD_KINDS]
 
 
 def invertibility_profile(pair: GeneratedSubjectPair) -> InvertibilityProfile:

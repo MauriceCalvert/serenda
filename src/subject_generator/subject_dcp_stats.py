@@ -28,12 +28,13 @@ def _capability(result: DcpSubjectResult, prefix: str, distance: int) -> str:
     return f"  {prefix}YES (CS exchange shift {cert.shift_at(distance)} diatonic steps)"
 
 
-def _stretto_lines(result: DcpSubjectResult) -> list[str]:
-    if not result.stretto_offsets:
-        return ["Valid strettos (overlap >= 50%): none"]
-    span: Fraction = sum(result.pair.subject_durations, Fraction(0))
-    lines: list[str] = ["Valid strettos (overlap >= 50%):"]
-    for r in result.stretto_offsets:
+def _stretto_lines(*, offsets, span: Fraction, label: str) -> list[str]:
+    """One labelled stretto block: the header *label*, then a line per viable delay,
+    or a single `<label>: none`. Shared by the self-stretto and the mirror stretto."""
+    if not offsets:
+        return [f"{label}: none"]
+    lines: list[str] = [f"{label}:"]
+    for r in offsets:
         overlap: int = round(float(1 - r.offset / span) * _PERCENT)
         quality: float = round(float(r.quality), _QUALITY_PRECISION)
         lines.append(
@@ -44,14 +45,20 @@ def _stretto_lines(result: DcpSubjectResult) -> list[str]:
 
 
 def dcp_summary_lines(result: DcpSubjectResult) -> list[str]:
-    """The human-readable DCP capability + stretto + CS-rhythm block."""
+    """The human-readable DCP capability + stretto + CS-rhythm block. Reports BOTH
+    strettos: vs a delayed copy of itself, and the MIRROR stretto vs its melodic
+    inversion -- a grail subject supports both."""
+    span: Fraction = sum(result.pair.subject_durations, Fraction(0))
     return [
         _RULE,
         "Double counterpoint -- this subject is invertible at:",
         _capability(result, "octave  (8):  ", 7),
         _capability(result, "tenth   (10): ", 9),
         _capability(result, "twelfth (12): ", 11),
-        *_stretto_lines(result),
+        *_stretto_lines(offsets=result.stretto_offsets, span=span,
+                        label="Valid strettos vs self (overlap >= 50%)"),
+        *_stretto_lines(offsets=result.inversion_stretto_offsets, span=span,
+                        label="Valid strettos vs inversion (the mirror stretto)"),
         f"Countersubject rhythm: {result.cs_rhythm_changes} rhythm changes, "
         f"dovetail {result.cs_dovetail} (higher = livelier, more interlocked)",
         _RULE,

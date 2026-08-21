@@ -97,11 +97,15 @@ def pair_from_survivor(
 def render_survivor(
     *, row: dict, frame: dict, out_dir: Path, stem: str, tempo: int,
 ) -> list[Path]:
-    """Write the row's audition .mid and .note under *out_dir*; return the paths."""
+    """Write the row's demonstration .mid / .note / .pdf under *out_dir*; return the
+    paths written (the .pdf is omitted when LilyPond is absent -- best-effort)."""
+    from output.subject_demo_pdf import write_demo_pdf
     pair, brief = pair_from_survivor(row=row, frame=frame)
     out_dir.mkdir(parents=True, exist_ok=True)
     mid: Path = out_dir / f"{stem}.mid"
     note: Path = out_dir / f"{stem}.note"
     write_mid(pair=pair, brief=brief, path=mid, tempo_bpm=tempo)
     write_note(pair=pair, brief=brief, path=note)
-    return [mid, note]
+    pdf: Path | None = write_demo_pdf(
+        pair=pair, brief=brief, pdf_path=out_dir / f"{stem}.pdf", stem=stem)
+    return [mid, note] + ([pdf] if pdf is not None else [])

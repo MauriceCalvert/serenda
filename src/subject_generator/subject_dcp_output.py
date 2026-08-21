@@ -11,27 +11,19 @@ from subject_generator.subject_dcp_entry import CatalogueEntry, format_entry
 from subject_generator.subject_dcp_search import DcpSubjectResult
 from subject_generator.subject_dcp_stats import prepend_dcp_summary
 from midi.subject_writer_midi import write_mid, write_note
+from output.subject_demo_pdf import write_demo_pdf
 
 
 def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
     """Build a CatalogueEntry from a DcpSubjectResult and write the lean file.
-    The inversion-stretto offsets are (re)derived here -- cheap, and not worth
-    persisting on the result. The harmonic skeleton is the REAL one the unit solved
-    over (result.skeleton), never the writer's per-bar heuristic annotation."""
-    from subject_generator.subject_dcp_stretto_offsets import viable_inversion_stretto_offsets
-    from theory.harmony import melodic_inversion
+    The mirror (inversion) stretto is READ off the result -- the sweep measures it
+    once for the grail gate and rank (subject_dcp_search.evaluate_pair), so the lean
+    entry and the manifest report the identical offsets. The harmonic skeleton is the
+    REAL one the unit solved over (result.skeleton), never a per-bar heuristic."""
     pair = result.pair
     brief = result.brief
     cert = result.certification
-    inv_degrees, _ = melodic_inversion(
-        degrees=pair.subject_degrees, pitch_levels=pair.subject_pitch_levels,
-        opening_degree=pair.subject_degrees[0],
-    )
-    inv_stretto = viable_inversion_stretto_offsets(
-        subject_degrees=pair.subject_degrees,
-        subject_durations=list(pair.subject_durations),
-        inversion_degrees=inv_degrees, metre=pair.metre, key=pair.home_key,
-    )
+    inv_stretto = result.inversion_stretto_offsets
     entry = CatalogueEntry(
         metre=pair.metre, bars=brief.subject_length_bars,
         harmonic_rhythm=brief.harmonic_rhythm, mode=brief.mode,
@@ -67,12 +59,17 @@ def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
 def _write_survivor(
     *, result: DcpSubjectResult, stem: str, out: Path, tempo: int,
 ) -> None:
-    """One survivor's catalogue output: audition .mid/.note, the LEAN catalogue
-    .yaml (primary material + verdicts; the derived cell/chaining/vertical tables
-    are rebuilt at instantiation, not stored), and the DCP verdict .stats.txt."""
+    """One survivor's catalogue output: the demonstration .mid/.note and .pdf (the
+    default subject renderer, subject_demo), the LEAN catalogue .yaml (primary material
+    + verdicts; the derived tables rebuilt at instantiation), and the DCP verdict
+    .stats.txt."""
     write_mid(pair=result.pair, brief=result.brief,
               path=out / f"{stem}.mid", tempo_bpm=tempo)
     write_note(pair=result.pair, brief=result.brief, path=out / f"{stem}.note")
+    # The engraved demonstration score; best-effort (skipped, .ly kept, if LilyPond is
+    # absent) so a headless batch never fails for want of the engraver.
+    write_demo_pdf(pair=result.pair, brief=result.brief,
+                   pdf_path=out / f"{stem}.pdf", stem=stem)
     write_entry(result=result, path=out / f"{stem}.yaml")
     # The .stats.txt is the human DCP verdict alone (octave/tenth/twelfth + the
     # exchange shifts + valid strettos); prepend_dcp_summary writes it standalone

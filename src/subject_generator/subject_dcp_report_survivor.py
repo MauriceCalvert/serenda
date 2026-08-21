@@ -38,18 +38,32 @@ def _emit_inversion_shifts(*, lines: list[str], result: DcpSubjectResult) -> Non
            f"diatonic_shift: {cert.shift_at(d)}}}")
 
 
-def _emit_offsets(*, lines: list[str], result: DcpSubjectResult) -> None:
+def _emit_offset_block(
+    *, lines: list[str], header: str, offsets, span: Fraction,
+) -> None:
+    """One `<header>:` block of viable stretto offsets (offset, overlap, quality),
+    or `<header>: []` when there are none. Shared by the self- and mirror-stretto
+    blocks so they format identically."""
     _w = lines.append
-    if not result.stretto_offsets:
-        _w("    stretto_offsets: []")
+    if not offsets:
+        _w(f"    {header}: []")
         return
-    span: Fraction = sum(result.pair.subject_durations, Fraction(0))
-    _w("    stretto_offsets:")
-    for r in result.stretto_offsets:
+    _w(f"    {header}:")
+    for r in offsets:
         overlap: float = round(float(1 - r.offset / span), _MANIFEST_PRECISION)
         quality: float = round(float(r.quality), _MANIFEST_PRECISION)
         _w(f"      - {{offset: '{r.offset}', overlap: {overlap}, "
            f"quality: {quality}}}")
+
+
+def _emit_offsets(*, lines: list[str], result: DcpSubjectResult) -> None:
+    """The self-stretto and the mirror (inversion) stretto blocks. A grail subject
+    carries both; either may be empty for a non-grail survivor."""
+    span: Fraction = sum(result.pair.subject_durations, Fraction(0))
+    _emit_offset_block(lines=lines, header="stretto_offsets",
+                       offsets=result.stretto_offsets, span=span)
+    _emit_offset_block(lines=lines, header="inversion_stretto_offsets",
+                       offsets=result.inversion_stretto_offsets, span=span)
 
 
 def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> None:

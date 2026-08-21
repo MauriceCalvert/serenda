@@ -9,6 +9,7 @@ import logging
 from functools import partial
 from pathlib import Path
 
+from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
 from subject_generator.subject_dcp_pool import (
     capability_counts,
     configure_logging,
@@ -74,6 +75,7 @@ def run_search(
     harmonic_rhythm: str, seeds: int, seed_base: int,
     n: int, tempo: int, out: Path, workers: int, log_file: Path | None,
     skeletons: bool, max_units: int, manifest_limit: int,
+    per_mode_limit: int = PER_MODE_LIMIT,
     setup_logging: bool = True,
 ) -> None:
     """Run the whole sweep: build units, stream the pool with incremental
@@ -104,7 +106,7 @@ def run_search(
         )
 
     task = partial(search_one, length_bars=length_bars, metre=metre,
-                   harmonic_rhythm=harmonic_rhythm)
+                   harmonic_rhythm=harmonic_rhythm, per_mode_limit=per_mode_limit)
     pairs_collected, ranked = run_pool(
         seeds=unit_seeds, unit_args=unit_args, task=task,
         workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
@@ -116,9 +118,11 @@ def run_search(
         skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
     )
     tenth, twelfth, stretto = capability_counts(ranked)
+    mirror: int = sum(1 for r in ranked if r.inversion_stretto_offsets)
     prizes: int = sum(1 for r in ranked if r.is_prize)
     _logger.info(
         "DONE: %d pairs collected, %d invertible (%d @tenth, %d @twelfth, "
-        "%d stretto, %d PRIZE {10&12}+stretto), demos written to %s",
-        pairs_collected, len(ranked), tenth, twelfth, stretto, prizes, out,
+        "%d self-stretto, %d mirror-stretto, %d GRAIL {10&12}+self+mirror stretto), "
+        "demos written to %s",
+        pairs_collected, len(ranked), tenth, twelfth, stretto, mirror, prizes, out,
     )

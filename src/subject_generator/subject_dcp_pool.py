@@ -14,9 +14,10 @@ from pathlib import Path
 
 from subject_generator.subject_dcp_progress import ProgressMeter
 from subject_generator.subject_dcp_report import write_dcp_manifest
+from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
+from subject_generator.subject_dcp_result_rank import rank_results
 from subject_generator.subject_dcp_search import (
     DcpSubjectResult,
-    rank_results,
     search_seed,
 )
 
@@ -79,12 +80,14 @@ def set_solve_parallelism(*, workers: int) -> None:
 def search_one(
     seed: int, unit: tuple[str, tuple[str, ...] | None], *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
+    per_mode_limit: int = PER_MODE_LIMIT,
 ) -> _UnitResult:
     """Build the genre-free frame for one sweep unit and run its exhaustive
     search (process-pool task; the brief builds inside the worker). *unit* is
     (mode, skeleton): mode is major|minor, and skeleton pins the harmonic
     skeleton (--skeletons mode) or is None to draw it from the seed.
-    (seed/unit are positional: the pool feeds them.)"""
+    *per_mode_limit* is the per-mode sample budget (design S7). (seed/unit are
+    positional: the pool feeds them.)"""
     from subject_generator.subject_dcp_brief import build_search_brief
     mode, skeleton = unit
     brief = build_search_brief(
@@ -94,6 +97,7 @@ def search_one(
     return search_seed(
         brief=brief, seed=seed,
         harmonic_slots=list(skeleton) if skeleton is not None else None,
+        per_mode_limit=per_mode_limit,
     )
 
 

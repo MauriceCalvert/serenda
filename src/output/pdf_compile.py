@@ -28,8 +28,10 @@ _LILYPOND_GLOBS: tuple[str, ...] = (
 )
 
 
-def find_lilypond() -> Path:
-    """Locate the LilyPond binary: PATH first, then the standard install glob."""
+def lilypond_path() -> Path | None:
+    """The LilyPond binary if installed (PATH first, then the standard glob), else
+    None -- the non-raising probe a best-effort caller uses to skip the PDF when
+    LilyPond is absent rather than fail the whole render."""
     on_path: str | None = shutil.which("lilypond")
     if on_path is not None:
         return Path(on_path)
@@ -37,6 +39,14 @@ def find_lilypond() -> Path:
         hits: list[str] = sorted(glob.glob(pattern))
         if hits:
             return Path(hits[-1])
+    return None
+
+
+def find_lilypond() -> Path:
+    """Locate the LilyPond binary: PATH first, then the standard install glob."""
+    found: Path | None = lilypond_path()
+    if found is not None:
+        return found
     raise AssertionError(
         "LilyPond not found: put lilypond(.exe) on PATH or install it under "
         r"'C:\Program Files\lilypond-*' (the PDF step needs it). Pass --no-pdf "

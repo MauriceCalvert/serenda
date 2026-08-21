@@ -3,16 +3,19 @@
 Under the OR criterion (operator ruling 2026-07-20) rank_results must order
 by DCP CAPABILITY first -- twelfth-capable, then tenth-capable, then breadth --
 then CS rhythmic life, then stretto and richness, and dedupe identical pair
-content across seeds. is_prize marks the {tenth & twelfth} AND stretto find --
-the octave dropped from the requirement (settled 2026-08-19). (The manifest
-writer is tested in subject_dcp_report_test.)
+content across seeds. is_prize marks THE GRAIL -- {tenth & twelfth} AND self-stretto
+AND mirror (inversion) stretto (the octave dropped from the requirement, settled
+2026-08-19; the mirror stretto added to the gate 2026-08-21) -- and grail subjects
+lead the ranking by joint stretto quality. (The manifest writer is tested in
+subject_dcp_report_test.)
 """
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, SubjectZones
 from common.testing.dto_builders import a_brief
 from subject_generator.subject_dcp_certify import DcpCertification
-from subject_generator.subject_dcp_search import DcpSubjectResult, rank_results
+from subject_generator.subject_dcp_result_rank import rank_results
+from subject_generator.subject_dcp_search import DcpSubjectResult
 from subject_generator.subject_dcp_stretto import OffsetResult
 
 
@@ -54,13 +57,16 @@ def _offset(*, offset: Fraction, quality: Fraction) -> OffsetResult:
 def _result(
     *, degrees: list[int], seed: int, richness: float,
     offsets: tuple[OffsetResult, ...] = (),
+    inversion_offsets: tuple[OffsetResult, ...] = (),
+    inversion_richness: float = 0.0,
     certified: tuple[int, ...] = (7, 9, 11),
     cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
 ) -> DcpSubjectResult:
     return DcpSubjectResult(
         pair=_pair(degrees=degrees), brief=a_brief(seed=seed), seed=seed,
         certification=_cert(*certified), stretto_offsets=offsets,
-        richness=richness, cs_dovetail=cs_dovetail,
+        richness=richness, inversion_stretto_offsets=inversion_offsets,
+        inversion_richness=inversion_richness, cs_dovetail=cs_dovetail,
         cs_rhythm_changes=cs_rhythm_changes,
     )
 
@@ -154,24 +160,50 @@ def check_rank_dedupes_identical_pair_content_across_seeds() -> None:
     assert {r.seed for r in ranked} == {1, 2}, ranked
 
 
-def check_is_prize_requires_tenth_twelfth_and_stretto() -> None:
-    """The prize is {tenth & twelfth} AND stretto; the OCTAVE is not required
-    (settled 2026-08-19). Missing the tenth, the twelfth, or the stretto is not a
-    prize; a {10,12}-without-octave pair with a stretto IS one."""
+def check_is_prize_requires_tenth_twelfth_and_both_strettos() -> None:
+    """THE GRAIL: {tenth & twelfth} AND self-stretto AND mirror (inversion) stretto;
+    the OCTAVE is not required (settled 2026-08-19). Missing ANY of the four is not a
+    grail -- in particular the mirror stretto is now a hard requirement, the property
+    the grail gate added (2026-08-21)."""
     off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
-    # tenth & twelfth WITHOUT the octave, plus a stretto -> a prize (the re-frame).
-    assert _result(degrees=[1, 2, 3], seed=0, richness=0.0,
-                   certified=(9, 11), offsets=off).is_prize
+    inv = (_offset(offset=Fraction(1, 4), quality=Fraction(4, 5)),)
+    # 10th & 12th + BOTH strettos (no octave) -> a grail.
+    assert _result(degrees=[1, 2, 3], seed=0, richness=0.5, certified=(9, 11),
+                   offsets=off, inversion_offsets=inv).is_prize
     # all-three still qualifies (the octave is not disqualifying).
-    assert _result(degrees=[1, 2, 3], seed=0, richness=0.0,
-                   certified=(7, 9, 11), offsets=off).is_prize
-    # missing the stretto is not a prize.
-    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.0,
-                       certified=(9, 11)).is_prize
-    # missing the twelfth is not a prize.
-    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.0,
-                       certified=(7, 9), offsets=off).is_prize
-    # octave-only WITH a stretto is NOT a prize -- the octave-invertible-but-not-
-    # 10th/12th falsifier the re-frame names.
-    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.0,
-                       certified=(7,), offsets=off).is_prize
+    assert _result(degrees=[1, 2, 3], seed=0, richness=0.5, certified=(7, 9, 11),
+                   offsets=off, inversion_offsets=inv).is_prize
+    # self-stretto but NO mirror stretto -> NOT a grail (the new falsifier).
+    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.5,
+                       certified=(9, 11), offsets=off).is_prize
+    # mirror stretto but NO self-stretto -> not a grail.
+    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.5,
+                       certified=(9, 11), inversion_offsets=inv).is_prize
+    # missing the twelfth is not a grail even with both strettos.
+    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.5, certified=(7, 9),
+                       offsets=off, inversion_offsets=inv).is_prize
+    # octave-only with both strettos is NOT a grail.
+    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.5, certified=(7,),
+                       offsets=off, inversion_offsets=inv).is_prize
+
+
+def check_grail_leads_and_is_ranked_by_joint_quality() -> None:
+    """Grail subjects lead the manifest, ordered by JOINT quality = the weaker of the
+    two stretto richnesses. A grail whose weaker mirror is stronger outranks one whose
+    self-stretto is huge but whose mirror is weak; both outrank a non-grail that is
+    twelfth-capable."""
+    off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    inv = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    # grail A: balanced, weaker link 0.7.
+    grail_balanced = _result(degrees=[1, 2, 3], seed=0, richness=0.8,
+                             inversion_richness=0.7, certified=(9, 11),
+                             offsets=off, inversion_offsets=inv)
+    # grail B: lopsided, huge self but weak mirror -> joint (min) 0.3 < 0.7.
+    grail_lopsided = _result(degrees=[3, 2, 1], seed=1, richness=0.99,
+                             inversion_richness=0.3, certified=(9, 11),
+                             offsets=off, inversion_offsets=inv)
+    # non-grail: twelfth-capable, self-stretto only -> never leads a grail.
+    non_grail = _result(degrees=[1, 3, 5], seed=2, richness=0.99,
+                        certified=(7, 9, 11), offsets=off)
+    ranked = rank_results(results=[non_grail, grail_lopsided, grail_balanced])
+    assert [r.seed for r in ranked] == [0, 1, 2], [r.seed for r in ranked]

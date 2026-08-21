@@ -123,6 +123,51 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
                         # never a gate (the spine's max-2 invariant, ruling 2026-08-14)
 })
 
+# --- Two-voice hard-fault standards (ONE home; were four hand-kept copies) ----------
+# Error kinds a bare TWO-VOICE combination cannot own, so they are excluded when a
+# two-voice gate aligns to the piece error standard: the per-bar harmonic-plan errors
+# (chord_not_stated / unrooted_arrival -- there is no third voice or planned chord to
+# state), the R016 structural span (span_boundary), and single-key spelling
+# (unwarranted_chromatic -- an abstract pair realises in one key). Register-absolute
+# `range` is NOT excluded here: it is suppressed at the CALL (voice_ranges) by the
+# register-abstract gates, so the seat gate on concrete seated MIDI still keeps it.
+TWO_VOICE_NON_ERROR_KINDS: frozenset[str] = frozenset({
+    "chord_not_stated", "unrooted_arrival", "span_boundary", "unwarranted_chromatic",
+})
+
+# THE two-voice piece standard: a pair is refused iff it would be a check_piece ERROR in
+# the finished piece (PIECE_ERROR_KINDS minus the kinds a bare pair cannot own). The
+# SINGLE definition shared by the episode SEAT gate (counterpoint.certify_slice), the DCP
+# invertibility certifier (counterpoint.certify) and the DCP statement gate
+# (subject_generator.subject_dcp_statement_gate) -- aligning the DCP gates to the piece
+# standard is what stops a subject with an exposed 2nd over a sustain (a struck m2 the ear
+# rejects) being crowned a grail (2026-08-21).
+TWO_VOICE_HARD_ERROR_KINDS: tuple[str, ...] = tuple(sorted(
+    PIECE_ERROR_KINDS - TWO_VOICE_NON_ERROR_KINDS
+))
+
+# THE DCP subject-pair gate: what the invertibility certifier (counterpoint.certify) and the
+# statement gate (subject_dcp_statement_gate) reject a pair / its derivatives on. The two
+# were identical hand-kept copies; merged here. It is the two-voice piece standard PLUS
+# `unprepared_dissonance` -- which the piece standard drops as CONTEXTUAL (an error only in a
+# cadence's bars, a warning elsewhere), but invertibility judges interval classes
+# UNCONDITIONALLY: a struck fourth derived at the octave is a strong-beat dissonance whether
+# or not it sits at a cadence, so a subject pair must reject it everywhere. Adding the piece
+# ERROR kinds (exposed_second_over_sustain, masked_resolution, ...) is the 2026-08-21
+# alignment that stops an exposed 2nd over a sustain being crowned a grail.
+PAIR_GATE_HARD_KINDS: tuple[str, ...] = tuple(sorted(
+    set(TWO_VOICE_HARD_ERROR_KINDS) | {"unprepared_dissonance"}
+))
+
+# The stricter SUBJECT-class bar (counterpoint.certify_slice.slice_faults / is_clean): a
+# subject is the piece's DNA, so its abstract-anchor class check also rejects the warning-
+# level clashes a transient episode tolerates -- the non-cadence unprepared dissonance and
+# the #0062 exposed 2nd. Distinct from the piece standard above (which the episode SEAT gate
+# uses); kept verbatim, relocated here so every two-voice fault-kind set lives in one home.
+SUBJECT_CLASS_HARD_KINDS: tuple[str, ...] = (
+    "parallel_perfect", "unprepared_dissonance", "exposed_second",
+)
+
 # Voice crossing is a fault only when PERSISTENT: voice 0 sounding
 # below voice 1 for at least this fraction of a bar (a passing moment
 # of crossing is ordinary two-voice writing).

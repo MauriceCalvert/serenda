@@ -24,36 +24,21 @@ from fractions import Fraction
 
 from common.domain import Note
 
-from common.constants_piece import PIECE_ERROR_KINDS
+from common.constants_piece import SUBJECT_CLASS_HARD_KINDS, TWO_VOICE_HARD_ERROR_KINDS
 from checker.piece_checker_exposed_sustain import exposed_second_over_sustain
 from checker.piece_checker_faults import PieceFault
 
-# The octave-invariant hard kinds the SUBJECT class gate is judged on -- certify's
-# _PAIR_GATE_HARD_KINDS plus check_piece's own weak-beat exposed 2nd. This is the STRICTER
-# two-voice SUBJECT standard (S4): a subject is heard as the piece's DNA, so it is held to a
-# stricter bar than a transient episode. `slice_faults` / `is_clean` (the abstract-anchor
-# class check) keep it; the episode SEAT gate below does NOT (S18). (voice_crossing: S15 step 2.)
-_HARD_KINDS: tuple[str, ...] = (
-    "parallel_perfect", "unprepared_dissonance", "exposed_second",
-)
+# The stricter SUBJECT-class bar (S4): `slice_faults` / `is_clean` (the abstract-anchor
+# class check) keep it; the episode SEAT gate below does NOT (S18). One definition now in
+# common.constants_piece (was hand-kept here). (voice_crossing: S15 step 2.)
+_HARD_KINDS: tuple[str, ...] = SUBJECT_CLASS_HARD_KINDS
 
 # The episode SEAT gate is the PIECE's own error standard, NOT the stricter subject gate
 # (design S18): a candidate is refused iff it would be a check_piece ERROR in the finished
-# piece. This is the fix that unblocked S15 step 3. Episode reps are non-cadence, where
-# `unprepared_dissonance` is only a WARNING (never gated -- `piece_checker_spans._assign_
-# severities`), and `exposed_second` is a warning that "never gates" (#0062) -- the subject
-# gate's `_HARD_KINDS` over-reject both, which stalled the certified deployment on reps the
-# joint solve seats fine. So the seat gate is derived from PIECE_ERROR_KINDS, minus the kinds
-# a two-voice SLICE cannot own: the per-bar harmonic errors (chord_not_stated / unrooted_
-# arrival, the S1 two-voice non-issues), the R016 span_boundary, and unwarranted_chromatic
-# (the slice realises in one key -- the S15/S10 spelling deferral). What remains -- parallel_
-# perfect / range / literal_repeat / physical_leap / masked_resolution (S16.4) / exposed_
-# second_over_sustain (#0313) -- are exactly the register-dependent, ear-rejected clashes the
-# certified development must avoid at source, decided on the concrete seated MIDI.
-_SEAT_NON_SLICE_ERRORS: frozenset[str] = frozenset({
-    "chord_not_stated", "unrooted_arrival", "span_boundary", "unwarranted_chromatic",
-})
-_SEAT_HARD_KINDS: tuple[str, ...] = tuple(sorted(PIECE_ERROR_KINDS - _SEAT_NON_SLICE_ERRORS))
+# piece. This is the fix that unblocked S15 step 3. Now the shared two-voice piece standard
+# (common.constants_piece.TWO_VOICE_HARD_ERROR_KINDS) -- the SAME set the DCP gates use,
+# defined once: PIECE_ERROR_KINDS minus the kinds a bare pair cannot own.
+_SEAT_HARD_KINDS: tuple[str, ...] = TWO_VOICE_HARD_ERROR_KINDS
 
 # One line for realise_statement_voices: (degrees, durations, pitch_levels, anchor_octave).
 SliceVoice = tuple[list[int], list[Fraction], list[int], int]

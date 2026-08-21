@@ -1,9 +1,10 @@
 """Tests for the DCP sweep manifest writer (subject_dcp_report).
 
 The manifest must label each survivor by interval name (8/10/12, not steps),
-report CS-rhythm + capability tallies, surface the PRIZE ({tenth & twelfth} AND
-stretto) in its own span with a count, cap the listing without capping the tallies,
-and reject a non-parallel results/stems pair (the falsifiable input guard).
+report CS-rhythm + capability tallies (including with_inversion_stretto), emit BOTH
+the self- and mirror-stretto offset blocks per row, surface the GRAIL ({tenth &
+twelfth} AND self-stretto AND mirror stretto) in its own span with a count, cap the
+listing without capping the tallies, and reject a non-parallel results/stems pair.
 """
 from fractions import Fraction
 from pathlib import Path
@@ -54,11 +55,13 @@ def _offset(*, offset: Fraction, quality: Fraction) -> OffsetResult:
 def _result(
     *, degrees: list[int], seed: int, certified: tuple[int, ...] = (7, 9, 11),
     offsets: tuple[OffsetResult, ...] = (),
+    inversion_offsets: tuple[OffsetResult, ...] = (),
     cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
 ) -> DcpSubjectResult:
     return DcpSubjectResult(
         pair=_pair(degrees=degrees), brief=a_brief(seed=seed), seed=seed,
         certification=_cert(*certified), stretto_offsets=offsets, richness=0.0,
+        inversion_stretto_offsets=inversion_offsets,
         cs_dovetail=cs_dovetail, cs_rhythm_changes=cs_rhythm_changes,
     )
 
@@ -88,6 +91,8 @@ def check_manifest_reports_overlap_capability_and_tallies(tmp_path: Path) -> Non
     assert "invertible_octave: 2" in text, text
     assert "invertible_tenth: 1" in text, text
     assert "with_stretto: 1" in text, text
+    assert "with_inversion_stretto: 0" in text, text          # neither row has a mirror stretto
+    assert "inversion_stretto_offsets: []" in text, text      # the empty mirror block is emitted
 
 
 def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
@@ -108,20 +113,29 @@ def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
 
 
 def check_manifest_prizes_span(tmp_path: Path) -> None:
-    """A prize ({tenth & twelfth} AND stretto) is listed in the `prizes:` span, above
-    the ranked body, and counted. The prize here inverts at the tenth and twelfth but
-    NOT the octave (certified=(9, 11)) -- proving the octave is not required."""
-    prize: DcpSubjectResult = _result(
+    """A GRAIL ({tenth & twelfth} AND self-stretto AND mirror stretto) is listed in the
+    `prizes:` span, above the ranked body, and counted. The grail here inverts at the
+    tenth and twelfth but NOT the octave (certified=(9, 11)) -- proving the octave is
+    not required -- and carries BOTH strettos. A pair with only the self-stretto (plain)
+    is NOT a grail: the mirror-stretto requirement is the falsifier."""
+    grail: DcpSubjectResult = _result(
         degrees=[1, 2, 3], seed=0, certified=(9, 11),
         offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),
+        inversion_offsets=(_offset(offset=Fraction(3, 8), quality=Fraction(4, 5)),),
     )
-    plain: DcpSubjectResult = _result(degrees=[3, 2, 1], seed=1, certified=(7, 9, 11))
+    plain: DcpSubjectResult = _result(
+        degrees=[3, 2, 1], seed=1, certified=(7, 9, 11),
+        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),  # self only, no mirror
+    )
     path: Path = tmp_path / "m.yaml"
-    write_dcp_manifest(results=[prize, plain], stems=["prize_C_0_00", ""],
+    write_dcp_manifest(results=[grail, plain], stems=["prize_C_0_00", ""],
                        seeds=[0, 1], pairs_collected=9, path=path)
     text: str = path.read_text(encoding="ascii")
-    assert "prize_count: 1" in text, text
-    assert "prizes:  # {tenth & twelfth}" in text, text
+    assert "prize_count: 1" in text, text                     # only the grail, not plain
+    assert "with_stretto: 2" in text, text                    # both self-stretto
+    assert "with_inversion_stretto: 1" in text, text          # only the grail has the mirror
+    assert "prizes:  # GRAIL:" in text, text
+    assert "inversion_stretto_offsets:" in text, text
     # Line-anchored ("subjects:" is also a substring of "invertible_subjects:").
     assert text.index("\nprizes:") < text.index("\nsubjects:"), text
 

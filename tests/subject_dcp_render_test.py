@@ -48,11 +48,16 @@ def check_alterations_survive_when_present() -> None:
 
 
 def check_render_writes_the_audition_files(tmp_path: Path) -> None:
+    from output.pdf_compile import lilypond_path
     paths = render_survivor(
         row=_row(), frame=_FRAME, out_dir=tmp_path, stem="prize00_C_s42", tempo=110,
     )
     assert all(p.exists() and p.stat().st_size > 0 for p in paths), paths
-    assert {p.suffix for p in paths} == {".mid", ".note"}
+    suffixes = {p.suffix for p in paths}
+    # The demonstration .mid/.note are always written; the engraved .pdf is best-effort
+    # -- present iff LilyPond is installed, omitted (not failed) when it is absent.
+    assert {".mid", ".note"} <= suffixes, suffixes
+    assert (".pdf" in suffixes) == (lilypond_path() is not None), suffixes
 
 
 def check_dcp_certifications_are_carried_when_present() -> None:

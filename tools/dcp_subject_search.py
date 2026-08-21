@@ -45,6 +45,7 @@ and testable, and the engine imports stay behind the BLAS cap below.
 """
 import argparse
 import os
+import time
 from pathlib import Path
 
 # Cap BLAS threading BEFORE the engine (numpy/OpenBLAS) loads, exactly as the
@@ -61,6 +62,7 @@ for _var in _BLAS_THREAD_VARS:
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
+from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_run import run_search
 
@@ -122,25 +124,38 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--manifest-limit", type=int, default=_MANIFEST_LIST_DEFAULT,
                         help="Max survivors listed in full in the manifest "
                              "(0 = all); tallies always cover all")
+    parser.add_argument("--per-mode-limit", type=int, default=PER_MODE_LIMIT,
+                        help=f"Sample budget per invertibility mode per unit "
+                             f"(default: {PER_MODE_LIMIT}). Design S7 is COVERAGE, not "
+                             f"exhaustion: the solver draws this many rhythm templates per "
+                             f"mode, spread over the head pool. Raise it to hunt the rare "
+                             f"grail deeper -- cost scales ~linearly with it")
     return parser
 
 
 def main() -> None:
     args = _build_parser().parse_args()
+    start: float = time.perf_counter()
     if args.configs is not None:
         run_campaign(
             configs=load_frame_configs(args.configs), out=args.out, n=args.n,
             tempo=args.tempo, workers=args.workers, log_file=args.log_file,
             max_units=args.max_units, manifest_limit=args.manifest_limit,
+            per_mode_limit=args.per_mode_limit,
         )
-        return
-    run_search(
-        mode=args.mode, length_bars=args.length_bars, metre=args.metre,
-        harmonic_rhythm=args.harmonic_rhythm, seeds=args.seeds,
-        seed_base=args.seed_base, n=args.n, tempo=args.tempo, out=args.out,
-        workers=args.workers, log_file=args.log_file, skeletons=args.skeletons,
-        max_units=args.max_units, manifest_limit=args.manifest_limit,
-    )
+    else:
+        run_search(
+            mode=args.mode, length_bars=args.length_bars, metre=args.metre,
+            harmonic_rhythm=args.harmonic_rhythm, seeds=args.seeds,
+            seed_base=args.seed_base, n=args.n, tempo=args.tempo, out=args.out,
+            workers=args.workers, log_file=args.log_file, skeletons=args.skeletons,
+            max_units=args.max_units, manifest_limit=args.manifest_limit,
+            per_mode_limit=args.per_mode_limit,
+        )
+    # L016 sanctioned: a CLI's closing wall-clock summary (deliberate stdout report).
+    elapsed: float = time.perf_counter() - start
+    print(f"run time: {elapsed:.1f} s ({elapsed / 60:.2f} min), "
+          f"per_mode_limit={args.per_mode_limit}")
 
 
 if __name__ == "__main__":

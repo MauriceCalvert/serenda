@@ -97,6 +97,17 @@ real law is only enforced *post-solve* by `_cs_realised_clean` / `statement_pair
 than guide — so the solver still wastes its search on unclean regions and the accepted subset is
 not the clean set.
 
+> **Update 2026-08-21 — DCP subject gate aligned to the piece standard.** The post-solve pair
+> gate (`subject_dcp_statement_gate.statement_pair_faults`) and the invertibility certifier
+> (`counterpoint.certify._derived_faults`) no longer keep only `parallel_perfect` +
+> `unprepared_dissonance`: they now reject the whole two-voice PIECE error standard —
+> `common.constants_piece.PAIR_GATE_HARD_KINDS` (`PIECE_ERROR_KINDS` minus the harmonic-plan /
+> span / spelling kinds a bare pair cannot own, **plus** the unconditional `unprepared_dissonance`
+> invertibility needs at any transposition). This stops a subject with an `exposed_second_over_
+> sustain` (a struck 2nd over a sustain — the ear's "ghastly" clash) being certified a grail. The
+> four hand-kept gate copies (here, `certify`, `certify_slice._SEAT_HARD_KINDS`) are merged into
+> that one shared constant; `certify_slice`'s stricter `_HARD_KINDS` subject-class set is unchanged.
+
 **Out of scope by ruling:** `chord_not_stated` (chord coverage) and `unrooted_arrival` (rooted
 arrivals) — the two laws that read `slot.chord_pcs`/`slot.root_pc` — are **not** subject laws. A
 two-voice subject implies its harmony; it is not required to sound every chord tone or plant every

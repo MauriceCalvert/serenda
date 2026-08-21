@@ -17,8 +17,12 @@ is the OffsetResult.quality field (consonant/total), which is serenda's explicit
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
+from theory.harmony_degrees import melodic_inversion
 from subject_generator.subject_dcp_stretto import OffsetResult
-from subject_generator.subject_dcp_stretto_offsets import viable_stretto_offsets
+from subject_generator.subject_dcp_stretto_offsets import (
+    viable_inversion_stretto_offsets,
+    viable_stretto_offsets,
+)
 
 # The stretto strengths whose subject is chosen by RANKING full-subject stretto
 # richness rather than first-passing: "required" (fugue) and "expected"
@@ -93,3 +97,32 @@ def subject_stretto_richness(pair: GeneratedSubjectPair) -> float:
         key=pair.home_key,
     )
     return _blend_richness(offsets=offsets, span=span)
+
+
+def inversion_stretto_offsets(pair: GeneratedSubjectPair) -> list[OffsetResult]:
+    """The delays at which the subject strettos viably against its own MELODIC
+    INVERSION (the mirror stretto) -- the counterpart of viable_stretto_offsets for
+    an inverted follower. Pure; the melodic inversion is a transform of the subject's
+    own explicit pitch levels (theory.harmony_degrees.melodic_inversion)."""
+    inv_degrees, _ = melodic_inversion(
+        degrees=pair.subject_degrees, pitch_levels=pair.subject_pitch_levels,
+        opening_degree=pair.subject_degrees[0],
+    )
+    return viable_inversion_stretto_offsets(
+        subject_degrees=list(pair.subject_degrees),
+        subject_durations=list(pair.subject_durations),
+        inversion_degrees=inv_degrees, metre=pair.metre, key=pair.home_key,
+    )
+
+
+def subject_inversion_stretto_richness(pair: GeneratedSubjectPair) -> float:
+    """How strettoable the subject is against its own MELODIC INVERSION, in [0, 1]:
+    the same andante 50/30/20 blend (`_blend_richness`) `subject_stretto_richness`
+    uses for the self-stretto, so the two are directly comparable. 0.0 when the
+    subject strettos against its inversion at no viable delay."""
+    span: Fraction = sum(pair.subject_durations, Fraction(0))
+    assert span > 0, (
+        f"subject span must be positive to score inversion-stretto richness, got "
+        f"{span} for degrees {pair.subject_degrees}"
+    )
+    return _blend_richness(offsets=inversion_stretto_offsets(pair=pair), span=span)

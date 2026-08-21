@@ -1,0 +1,109 @@
+"""The subject DEMONSTRATION renderer -- the default per-subject demo layout.
+
+``build_demo`` lays out the subject and everything it can DO, one labelled section per
+capability: the subject alone, the countersubject alone, the UPRIGHT pair, the double-
+counterpoint EXCHANGE at each certified interval (8ve / 10th / 12th -- the CS lifted by
+its certified diatonic shift so it crosses above the subject, exactly
+``counterpoint.certify``'s derivative), the DIRECT stretto at each viable delay, the
+MIRROR stretto (subject vs its own melodic inversion) at each viable delay, and the
+inverted subject alone. Every section is auto-seated for tessitura (subject_demo_seat).
+
+This is the ONE source of the section layout: the MIDI/note writers
+(``subject_writer_events._build_events``) take its events, the score writer
+(``output.subject_demo_pdf``) takes its per-section clefs and labels.
+"""
+from fractions import Fraction
+
+from common.domain import GeneratedSubjectPair, ResolvedBrief
+from midi.subject_demo_seat import (
+    CS_ANCHOR_OCT,
+    SUBJECT_ANCHOR_OCT,
+    V_FOLLOW,
+    V_LEAD,
+    canonical_key,
+)
+from midi.subject_demo_timeline import DemoTimeline
+from subject_generator.subject_dcp_stretto_offsets import viable_inversion_stretto_offsets
+from theory.harmony import melodic_inversion
+from theory.harmony_realise import realise_statement_voices
+
+# re-exported so callers reach the layout, its timeline and its seater from one name.
+__all__ = ["DemoTimeline", "build_demo", "canonical_key"]
+
+
+def _emit_developments(
+    tl: DemoTimeline, *, key: str, metre: tuple[int, int], n: int,
+    s_deg: list[int], s_dur: list[Fraction], s_pl: list[int],
+    c_deg: list[int], c_dur: list[Fraction], c_pl: list[int],
+    inv_deg: list[int], inv_pl: list[int],
+    shifts: dict[int, int], strettos: list[tuple[Fraction, float]],
+) -> None:
+    """The invertibility EXCHANGES (one per certified interval), the direct stretto(s),
+    the mirror stretto(s) and the inverted-subject solo -- numbered from *n*."""
+    for interval in sorted(shifts):
+        shift: int = shifts[interval]
+        base: int = CS_ANCHOR_OCT * 7 + (c_deg[0] - 1) + shift
+        cs_shifted: list[int] = [((d - 1 + shift) % 7) + 1 for d in c_deg]
+        deriv = realise_statement_voices(voices=[
+            (cs_shifted, c_dur, c_pl, base // 7),               # CS now on top
+            (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT),           # subject below
+        ], key=key, metre=metre)
+        tl.realised(f"{n}. Invertible @ {interval} (CS over S, shift {shift})",
+                    deriv, chan_by_voice={0: 1, 1: 0},
+                    vel_by_voice={0: V_FOLLOW, 1: V_LEAD})
+        n += 1
+    for off, q in strettos:
+        tl.pair_lines(f"{n}. Direct stretto @ {off} (q={round(float(q), 2)})", lines=[
+            dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
+                 opening_octave=SUBJECT_ANCHOR_OCT, channel=0, velocity=V_LEAD),
+            dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
+                 opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=1, velocity=V_FOLLOW,
+                 offset=off)])
+        n += 1
+    for r in sorted(viable_inversion_stretto_offsets(
+        subject_degrees=s_deg, subject_durations=s_dur,
+        inversion_degrees=inv_deg, metre=metre, key=key), key=lambda o: o.offset):
+        tl.pair_lines(
+            f"{n}. Mirror stretto @ {r.offset} (q={round(float(r.quality), 2)})", lines=[
+                dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
+                     opening_octave=SUBJECT_ANCHOR_OCT, channel=0, velocity=V_LEAD),
+                dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
+                     opening_octave=SUBJECT_ANCHOR_OCT, channel=1, velocity=V_FOLLOW,
+                     offset=r.offset)])
+        n += 1
+    tl.solo(f"{n}. Subject inverted (mirror)", degrees=inv_deg, durations=s_dur,
+            pitch_levels=inv_pl, opening_octave=SUBJECT_ANCHOR_OCT,
+            channel=0, velocity=V_LEAD)
+
+
+def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline:
+    """Lay out the full subject demonstration for *pair*. *brief* is accepted for a
+    stable signature with the old writer, but the layout is a pure function of the pair
+    (its lines, its certified invertibility shifts and stretto offsets)."""
+    _ = brief  # the demo is a function of the pair alone; kept for signature parity
+    key: str = canonical_key(pair.home_key)
+    metre: tuple[int, int] = tuple(pair.metre)
+    s_deg, s_pl = list(pair.subject_degrees), list(pair.subject_pitch_levels)
+    s_dur = list(pair.subject_durations)
+    c_deg, c_pl = list(pair.cs1_degrees), list(pair.cs1_pitch_levels)
+    c_dur = list(pair.cs1_durations)
+    shifts: dict[int, int] = {int(iv): int(sh) for iv, sh in pair.inversion_shifts}
+    strettos: list[tuple[Fraction, float]] = [(o, q) for o, _ov, q in pair.stretto_offsets]
+    inv_deg, inv_pl = melodic_inversion(degrees=s_deg, pitch_levels=s_pl,
+                                        opening_degree=s_deg[0])
+    tl = DemoTimeline(home_key=key, metre=metre)
+
+    tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
+            opening_octave=SUBJECT_ANCHOR_OCT, channel=0, velocity=V_LEAD)
+    tl.solo("2. Countersubject", degrees=c_deg, durations=c_dur, pitch_levels=c_pl,
+            opening_octave=CS_ANCHOR_OCT, channel=1, velocity=V_FOLLOW)
+    upright = realise_statement_voices(voices=[
+        (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT),
+        (c_deg, c_dur, c_pl, CS_ANCHOR_OCT)], key=key, metre=metre)
+    tl.realised("3. Upright (S over CS)", upright,
+                chan_by_voice={0: 0, 1: 1}, vel_by_voice={0: V_LEAD, 1: V_FOLLOW})
+    _emit_developments(
+        tl, key=key, metre=metre, n=4, s_deg=s_deg, s_dur=s_dur, s_pl=s_pl,
+        c_deg=c_deg, c_dur=c_dur, c_pl=c_pl, inv_deg=inv_deg, inv_pl=inv_pl,
+        shifts=shifts, strettos=strettos)
+    return tl

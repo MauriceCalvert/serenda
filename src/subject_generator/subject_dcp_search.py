@@ -34,9 +34,13 @@ from subject_generator.subject_dcp_statement_gate import (
     MAX_LINE_SPAN_DIATONIC,
     statement_pair_faults,
 )
-from subject_generator.subject_dcp_stretto_rank import subject_stretto_richness
+from subject_generator.subject_dcp_stretto_rank import (
+    inversion_stretto_offsets,
+    subject_inversion_stretto_richness,
+    subject_stretto_richness,
+)
 from subject_generator.subject_dcp_fixedvoice import FixedVoice
-from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
+from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT, collect_pairs_via_solver
 from subject_generator.subject_dcp_certify import DcpCertification
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import viable_stretto_offsets
@@ -57,6 +61,11 @@ class DcpSubjectResult:
     certification: DcpCertification
     stretto_offsets: tuple[OffsetResult, ...]
     richness: float
+    # The mirror stretto: the delays at which the subject strettos against its own
+    # melodic inversion, and the same 50/30/20 richness over them. Default empty/0 so
+    # test fixtures need not set them; a grail subject needs BOTH strettos.
+    inversion_stretto_offsets: tuple[OffsetResult, ...] = ()
+    inversion_richness: float = 0.0
     cs_dovetail: int = 0
     cs_rhythm_changes: int = 0
     subject_interest: float = 0.0   # selection-layer memorability (counterpoint.select)
@@ -78,17 +87,31 @@ class DcpSubjectResult:
 
     @property
     def is_prize(self) -> bool:
-        """THE PRIZE: invertible at the TENTH AND TWELFTH (the valuable, voice-
-        generating invertibilities) AND carrying a viable stretto -- the rarest,
-        most valuable find (settled 2026-08-19). The OCTAVE is dropped from the
-        requirement: ANDing it in clamps the two-voice span to an octave and bans
-        the strong-beat perfect 5th, impoverishing the counterpoint for nothing a
-        fugal composer uses -- a pair that ALSO happens to be octave-invertible is
-        not disqualified, it simply is not required to be. Surfaced in its own
-        manifest span and always rendered as a demo regardless of rank, so it can
-        never be buried below the top-N."""
+        """THE GRAIL: invertible at the TENTH AND TWELFTH (the valuable, voice-
+        generating invertibilities) AND strettable against BOTH itself AND its
+        melodic inversion -- the four properties at once (the holy grail of
+        double counterpoint; grail gate added 2026-08-21). The OCTAVE stays dropped
+        from the requirement (settled 2026-08-19): ANDing it in clamps the two-voice
+        span to an octave and bans the strong-beat perfect 5th for nothing a fugal
+        composer uses; a pair that also happens to be octave-invertible is not
+        disqualified, merely not required. Surfaced in its own manifest span and
+        always rendered as a demo regardless of rank, so it can never be buried."""
         certified: tuple[int, ...] = self.certification.certified_distances
-        return 9 in certified and 11 in certified and bool(self.stretto_offsets)
+        return (
+            9 in certified and 11 in certified
+            and bool(self.stretto_offsets)
+            and bool(self.inversion_stretto_offsets)
+        )
+
+    @property
+    def grail_quality(self) -> float:
+        """Joint quality of the two strettos for a grail subject, in [0, 1]: the
+        WEAKER of the self- and inversion-stretto richness (a grail is only as good
+        as its weaker mirror), the value the prize stratum ranks on. 0.0 when either
+        stretto is absent -- the grail is only reached with both."""
+        if not (self.stretto_offsets and self.inversion_stretto_offsets):
+            return 0.0
+        return min(self.richness, self.inversion_richness)
 
 
 def cs_rhythm_life_metrics(pair: GeneratedSubjectPair) -> tuple[int, int]:
@@ -109,12 +132,6 @@ def cs_rhythm_life_metrics(pair: GeneratedSubjectPair) -> tuple[int, int]:
     )
     changes: int = count_rhythm_changes(cs_durations=list(pair.cs1_durations))
     return dovetail, changes
-
-
-def _dedup_key(pair: GeneratedSubjectPair) -> tuple:
-    """Dedup by the SUBJECT (the head) alone -- distinct heads, not distinct pairs: the
-    solver yields many CS for one subject, and the catalogue wants one entry per head."""
-    return (tuple(pair.subject_degrees), tuple(pair.subject_durations))
 
 
 def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
@@ -140,15 +157,18 @@ def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> boo
 def collect_pairs(
     *, brief: ResolvedBrief, seed: int,
     harmonic_slots: list[str] | None = None,
+    per_mode_limit: int = PER_MODE_LIMIT,
 ) -> tuple[list[GeneratedSubjectPair], list[str]]:
     """Every clean pair the COUNTERPOINT SOLVER yields for this unit's frame,
     invertibility-stratified (design S8: the solver replaces the kopfmotiv/continuation
     cascade). *harmonic_slots* pins the skeleton (the exhaustive skeleton sweep); None
-    draws it from the seed exactly as the old cascade did. The pairs flow unchanged into
-    evaluate_pair, which certifies + strettos each. Returns (pairs, the skeleton the
-    unit solved over) so the catalogue can record the real harmony."""
+    draws it from the seed exactly as the old cascade did. *per_mode_limit* is the sample
+    budget per invertibility mode (design S7: coverage, not exhaustion) -- raise it to
+    hunt the rare grail deeper. The pairs flow unchanged into evaluate_pair, which
+    certifies + strettos each. Returns (pairs, the skeleton the unit solved over)."""
     collected, skeleton = collect_pairs_via_solver(
         brief=brief, seed=seed, harmonic_slots=harmonic_slots,
+        per_mode_limit=per_mode_limit,
     )
     _logger.info("seed %d: solver yielded %d legal pairs", seed, len(collected))
     return collected, skeleton
@@ -182,6 +202,10 @@ def evaluate_pair(
         metre=pair.metre,
         key=pair.home_key,
     )
+    # The mirror stretto (subject vs its own melodic inversion): a grail subject
+    # strettos against BOTH. Measured here so the prize gate and the joint-quality
+    # rank see it, not just the demo writer.
+    inv_offsets: list[OffsetResult] = inversion_stretto_offsets(pair=pair)
     # Only announce the noteworthy survivors (invertible beyond the octave) at
     # INFO -- octave-only double counterpoint is the baseline and would flood
     # the console; it is still kept and counted, logged at DEBUG.
@@ -199,6 +223,8 @@ def evaluate_pair(
         pair=pair, brief=brief, seed=seed, certification=certification,
         stretto_offsets=tuple(sorted(offsets, key=lambda r: r.offset)),
         richness=subject_stretto_richness(pair=pair),
+        inversion_stretto_offsets=tuple(sorted(inv_offsets, key=lambda r: r.offset)),
+        inversion_richness=subject_inversion_stretto_richness(pair=pair),
         cs_dovetail=dovetail, cs_rhythm_changes=changes,
         subject_interest=_head_interest(pair=pair, brief=brief),
     )
@@ -217,13 +243,15 @@ def _head_interest(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> float
 def search_seed(
     *, brief: ResolvedBrief, seed: int,
     harmonic_slots: list[str] | None = None,
+    per_mode_limit: int = PER_MODE_LIMIT,
 ) -> tuple[int, list[DcpSubjectResult]]:
     """One sweep unit (a seed, or a pinned skeleton with a deterministic
-    seed): collect everything, gate everything. Returns the collected-pair
-    count (for the manifest tally) and the survivors, each stamped with the
-    skeleton the unit solved over."""
+    seed): collect everything, gate everything. *per_mode_limit* is the per-mode
+    sample budget (design S7). Returns the collected-pair count (for the manifest
+    tally) and the survivors, each stamped with the skeleton the unit solved over."""
     collected, skeleton = collect_pairs(
         brief=brief, seed=seed, harmonic_slots=harmonic_slots,
+        per_mode_limit=per_mode_limit,
     )
     survivors: list[DcpSubjectResult] = []
     for pair in collected:
@@ -243,38 +271,5 @@ def search_seed(
     return len(collected), survivors
 
 
-def _rank_key(result: DcpSubjectResult) -> tuple:
-    """Rank by DCP capability first, then SUBJECT MEMORABILITY, then countersubject
-    rhythmic life, then stretto: the twelfth is rarest and prized highest, then the
-    tenth, then breadth (all three). The solver's feasible=legal set is dominated by
-    static subjects (a repeated degree is trivially legal), so within a capability tier
-    the melodic-interest score (counterpoint.select) surfaces the memorable subjects
-    ahead of the dull ones -- the selection layer the design moved melodic taste into.
-    Then the liveliest CS, any viable stretto, stretto richness; the seed breaks ties
-    deterministically (A005)."""
-    certified: tuple[int, ...] = result.certification.certified_distances
-    return (
-        -int(11 in certified),          # twelfth-capable first (rarest)
-        -int(9 in certified),           # then tenth-capable
-        -len(certified),                # then breadth (all three > two > one)
-        -round(result.subject_interest, 4),  # then the most memorable subject line
-        -result.cs_rhythm_life,         # then the liveliest countersubject
-        -int(bool(result.stretto_offsets)),
-        -result.richness,
-        result.seed,
-    )
-
-
-def rank_results(*, results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
-    """Dedupe by pair content, then rank by DCP capability (twelfth, then tenth,
-    then breadth), then CS rhythmic life, then stretto -- so the noteworthy,
-    liveliest-CS subjects lead."""
-    seen: set[tuple] = set()
-    unique: list[DcpSubjectResult] = []
-    for r in results:
-        key: tuple = _dedup_key(r.pair)
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(r)
-    return sorted(unique, key=_rank_key)
+# The dedup + ranking (rank_results / _rank_key / _dedup_key) live in
+# subject_dcp_result_rank -- split out under M008; the pool imports them from there.
