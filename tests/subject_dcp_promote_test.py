@@ -58,6 +58,33 @@ def check_promote_copies_manifest_verbatim_with_provenance(tmp_path: Path) -> No
     assert prov["sweep_counts"]["pairs_collected"] == 42
 
 
+def check_promote_mirrors_demos_and_clears_stale(tmp_path: Path) -> None:
+    """The per-subject demo files travel with the manifest into dest/<frame>/; a prior
+    promotion's demos there are cleared first (no orphans), a non-demo sibling is left
+    behind, and the manifest/provenance are never mistaken for demos despite the shared
+    .yaml suffix."""
+    src: Path = tmp_path / "dcp_subjects.yaml"
+    src.write_text(yaml.safe_dump(
+        {"frame": _FRAME, "subjects": [_row(seed=0, home_key="C")]}), "utf-8")
+    for name in ("prize_C_0_00.mid", "prize_C_0_00.note", "prize_C_0_00.pdf",
+                 "prize_C_0_00.yaml", "prize_C_0_00.stats.txt"):
+        (tmp_path / name).write_text("demo", encoding="utf-8")
+    (tmp_path / "sweep.log").write_text("noise", encoding="utf-8")  # not a demo suffix
+    dest_root: Path = tmp_path / "committed"
+    frame_path: Path = dest_root / "4-4_1bar_bar"
+    frame_path.mkdir(parents=True)
+    (frame_path / "prize_STALE.note").write_text("orphan", encoding="utf-8")
+
+    promote_manifest(src=src, dest_root=dest_root, git_rev="x")
+
+    present: set = {p.name for p in frame_path.iterdir()}
+    assert {"prize_C_0_00.mid", "prize_C_0_00.note", "prize_C_0_00.pdf",
+            "prize_C_0_00.yaml", "prize_C_0_00.stats.txt"} <= present  # every kind copied
+    assert "prize_STALE.note" not in present   # stale demo cleared, no orphan
+    assert "sweep.log" not in present          # non-demo suffix not copied
+    assert {"dcp_subjects.yaml", "provenance.json"} <= present  # not treated as demos
+
+
 def check_promote_rejects_frameless_manifest(tmp_path: Path) -> None:
     """FALSIFIABLE: a manifest with no frame header is refused, not guessed."""
     src: Path = tmp_path / "dcp_subjects.yaml"

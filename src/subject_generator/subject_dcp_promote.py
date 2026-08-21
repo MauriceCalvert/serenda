@@ -1,13 +1,16 @@
 """Promote a certified DCP search manifest into the committed subject library.
 
 The sweep (tools/dcp_subject_search.py) certifies its survivors and writes a
-manifest. Promotion copies that manifest VERBATIM into the committed, versioned
-store `data/counterpoint/subjects/<frame>/`, beside a `provenance.json`, so the
-composer (`DcpSubjectSource`) draws from a tracked artifact present in every
-checkout -- not the gitignored scratch. No curation: the search already ranks
-and caps its survivors, and the committed copy is that search's own record.
+manifest plus the per-subject demonstration files. Promotion copies that manifest
+VERBATIM into the committed, versioned store `data/counterpoint/subjects/<frame>/`,
+beside a `provenance.json` and the per-subject demos (.mid/.note/.pdf/.yaml/
+.stats.txt), so the composer (`DcpSubjectSource`) draws from a tracked artifact
+present in every checkout -- not the gitignored scratch -- and the rendered demos
+travel with it. No curation: the search already ranks and caps its survivors, and
+the committed copy is that search's own record.
 """
 import json
+import shutil
 from pathlib import Path
 
 import yaml
@@ -15,6 +18,10 @@ import yaml
 from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
 
 PROVENANCE_NAME: str = "provenance.json"
+# Per-subject demonstration files the sweep renders beside the manifest; mirrored
+# into the committed store so the rendered demos travel with the subjects. `.yaml`
+# is a demo's own row-file -- the manifest (also .yaml) is excluded by name.
+_DEMO_SUFFIXES: tuple[str, ...] = (".mid", ".note", ".pdf", ".yaml", ".stats.txt")
 _SWEEP_COUNT_KEYS: tuple[str, ...] = (
     "pairs_collected", "invertible_all_three", "with_stretto",
     "prize_count", "listed_in_manifest",
@@ -49,7 +56,32 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     }
     (dest / PROVENANCE_NAME).write_text(
         json.dumps(provenance, indent=2), encoding="utf-8")
+    _copy_demos(src_dir=src.parent, dest=dest)
     return frame_dir
+
+
+def _is_demo(path: Path) -> bool:
+    """A per-subject demonstration file beside the manifest -- never the manifest or
+    the provenance stamp themselves (both would otherwise match a demo suffix)."""
+    if path.name in (MANIFEST_NAME, PROVENANCE_NAME):
+        return False
+    return any(path.name.endswith(sfx) for sfx in _DEMO_SUFFIXES)
+
+
+def _copy_demos(*, src_dir: Path, dest: Path) -> int:
+    """Mirror the sweep's per-subject demo files from *src_dir* into *dest*, clearing
+    any prior promotion's demos first so a smaller re-promote leaves no orphaned
+    higher-index files (the misrepresentation clean_output_dir guards against on the
+    sweep side). Returns the count copied."""
+    for old in dest.iterdir():
+        if old.is_file() and _is_demo(old):
+            old.unlink()
+    copied: int = 0
+    for f in sorted(src_dir.iterdir()):
+        if f.is_file() and _is_demo(f):
+            shutil.copy2(f, dest / f.name)
+            copied += 1
+    return copied
 
 
 def discover_manifests(src_root: Path) -> list[Path]:

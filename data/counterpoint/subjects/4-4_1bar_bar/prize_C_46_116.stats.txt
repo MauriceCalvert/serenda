@@ -1,0 +1,12 @@
+============================================
+Double counterpoint -- this subject is invertible at:
+  octave  (8):  YES (CS exchange shift 14 diatonic steps)
+  tenth   (10): YES (CS exchange shift 9 diatonic steps)
+  twelfth (12): YES (CS exchange shift 11 diatonic steps)
+Valid strettos vs self (overlap >= 50%):
+  - entry delay 1/2 whole-note(s): overlap 50%, quality 0.6
+Valid strettos vs inversion (the mirror stretto):
+  - entry delay 1/2 whole-note(s): overlap 50%, quality 0.6
+Countersubject rhythm: 4 rhythm changes, dovetail 6 (higher = livelier, more interlocked)
+============================================
+
