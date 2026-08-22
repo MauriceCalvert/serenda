@@ -238,15 +238,22 @@ python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --publish
 - `--reverb`/`--no-reverb`, `--pdf`/`--no-pdf` apply.
 - The genre must **bind an ensemble** to be publishable (publishing renders through
   the ensemble's Sforzando fx_sources; there is no default render).
+- **Publish REFUSES an error-carrying piece (E010).** `publish_piece` gates on the
+  checker before it renders: any checker **error** throws (naming the fault) and no
+  bundle is written — a piece with errors is not fit for audition. Drive `error_count`
+  to zero first; a diagnostic compose to `--out` still renders the faulty surface
+  (D015). Warnings do not gate.
 - `publish/` is gitignored (generated, like `/output/`).
 
 ---
 
 ## 5. Audition delivery SOP (the full end-to-end)
 
-**Gate before presenting:** get ALL-CLEAN from **Bob** (perceptual read of the
-`.note`) AND **Chaz** (architectural read of the `.trace` + code). Iterate the
-generation/fix until both are clean — never present a piece either persona faults.
+**Gate before presenting:** the **checker must be clean first (E010)** — a piece
+carrying any checker error is not fit for audition and never reaches the ear (the
+publish path enforces this). Only then get ALL-CLEAN from **Bob** (perceptual read of
+the `.note`) AND **Chaz** (architectural read of the `.trace` + code). Iterate the
+generation/fix until all three are clean — never present a piece either persona faults.
 
 **Deliver to `d:/downloads/serenda/<stem>/`** (where `<stem>` = `<genre>_<home_key>_<seed>`).
 The delivery channel IS this folder — **not** a chat attachment / `SendUserFile`.

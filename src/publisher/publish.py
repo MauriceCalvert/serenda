@@ -19,6 +19,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+from checker.audition_gate import assert_audition_clean, error_faults
 from common.constants import HUMANISATION_DEFAULT_PROFILE
 from common.domain import ResolvedBrief
 from driver import ComposeResult, compose
@@ -134,6 +135,12 @@ def publish_piece(
         brief = result.brief
         trace_name: str = f"{brief.genre}_{brief.home_key}_{brief.seed}"
 
+        # E010: a piece with errors is not fit for audition. Publish is the audition
+        # deliverable, so gate BEFORE the expensive FLAC/PDF render and the bundle --
+        # an error-carrying piece is refused here, not rendered and shipped. (A
+        # diagnostic compose to --out still renders the faulty surface, D015.)
+        assert_audition_clean(faults=result.faults, context=f"{trace_name} (seed {seed})")
+
         brief_dump.dump_brief(brief, staging / f"{trace_name}.brief")
         staged_flac: Path = staging / f"{trace_name}.flac"
         assert brief.consort is not None, (
@@ -168,7 +175,7 @@ def publish_piece(
         _idx, bundle = _allocate_bundle(brief, publish_dir, index=index)
         _rehome(staging, bundle, trace_name, bundle.name)
 
-    errors: int = sum(1 for f in result.faults if f.severity == "error")
+    errors: int = len(error_faults(faults=result.faults))   # 0 by the E010 gate above
     warnings: int = len(result.faults) - errors
     _logger.info(
         "published %s: %d bars, %d notes, %d error(s), %d warning(s)",

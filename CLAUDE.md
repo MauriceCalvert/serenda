@@ -144,13 +144,17 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
 
 1. **Run the pipeline yourself** — it is not a test suite; evaluate by reading the generated
    output files.
-2. **Run the Bob → Chaz checkpoint.** Bob first (perceptual only), then Chaz (architectural
-   only). Never mix the two vocabularies. If Bob is not happy it is not fit to audition — fix
-   and iterate.
-3. **Log it** with `log.cmd`.
-4. **If it closes a finding**, flip `disposition` to `implemented` and append `## Resolution`
+2. **Gate on the checker first (E010).** A piece the checker reports **any error** on is not fit
+   for audition — drive `error_count` to zero before anything else. Only an error-clean surface
+   proceeds. (The generator still renders a faulty surface for *diagnosis* per D015/L030; rendering
+   it is not auditioning it.)
+3. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob first (perceptual only), then
+   Chaz (architectural only). Never mix the two vocabularies. If Bob is not happy it is not fit to
+   audition — fix and iterate.
+4. **Log it** with `log.cmd`.
+5. **If it closes a finding**, flip `disposition` to `implemented` and append `## Resolution`
    in the same commit.
-5. **Ask the operator for approval to commit.**
+6. **Ask the operator for approval to commit.**
 
 ## Coding
 

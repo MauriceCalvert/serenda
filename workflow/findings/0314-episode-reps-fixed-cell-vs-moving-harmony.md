@@ -76,7 +76,13 @@ tiling.
 
 ## Bob (blind, isolated) on the 15-fault seed-1000 output
 
-Verdict: **fit to audition**, with reservations. No parallel octaves/fifths at any beat;
+**VOID by E010 (operator ruling 2026-08-22): a piece with errors is not fit for audition.** The
+15-fault surface below carries checker ERRORS, so it never reaches the ear — Bob's read is a proxy
+consulted only on an error-clean piece. The "fit to audition, with reservations" verdict is retired;
+the diagnosis it contains (family 1 is the perceptually urgent defect) stands as *diagnosis*, but it
+does not license auditioning this surface. The gate is now: drive the 15 to zero, then audition.
+
+Verdict (superseded): ~~**fit to audition**, with reservations.~~ No parallel octaves/fifths at any beat;
 every accented dissonance resolves by step. The audible core defect is exactly family 1 —
 the descending tetrachord run as a literal ostinato (bar 7 x4, bars 32-33 x7 over the
 pedal) and the stuttering repeated-note cadence (bar 34) — "filler-by-repetition rather
