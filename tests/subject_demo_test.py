@@ -74,13 +74,29 @@ def check_demo_pitches_are_white_notes_in_the_canonical_key() -> None:
 def check_seat_section_pulls_a_high_solo_into_compass() -> None:
     """A solo far too high is shifted DOWN by whole octaves into a normal compass
     (the clef is role-fixed -- a lead solo on channel 0 seats to treble -- and only the
-    octave shift is fitted)."""
+    octave shift is fitted). The shift is returned per channel."""
     raw = [(Fraction(0), Fraction(1, 4), 100, 0, 60),
            (Fraction(1, 4), Fraction(1, 4), 103, 0, 60)]   # ~E7/G7, far too high
     clef, shift = seat_section(raw)
     assert len(clef) == 1, clef                            # a solo seats to one staff
-    assert shift < 0, shift                                # pulled down
-    assert all(40 <= 100 + shift and 103 + shift <= 85 for _ in (0,)), shift
+    assert shift[0] < 0, shift                             # pulled down
+    assert 40 <= 100 + shift[0] and 103 + shift[0] <= 85, shift
+
+
+def check_seat_section_octave_separates_overlapping_voices() -> None:
+    """Two voices written in the SAME register (e.g. a subject vs its mirror inversion)
+    must not overlap in tessitura: the treble voice is octave-transposed UP until its
+    lowest note clears the bass voice's highest. Falsifier for the mirror-stretto muddle."""
+    raw = [(Fraction(0), Fraction(1, 4), 60, 0, 72),   # channel 0: C4..G4
+           (Fraction(1, 4), Fraction(1, 4), 67, 0, 72),
+           (Fraction(0), Fraction(1, 4), 59, 1, 58),   # channel 1: B3..F4 -- overlaps ch0
+           (Fraction(1, 4), Fraction(1, 4), 65, 1, 58)]
+    clef, shift = seat_section(raw)
+    hi = next(c for c, name in clef.items() if name == "treble")
+    lo = next(c for c, name in clef.items() if name == "bass")
+    hi_pitches = [p + shift[hi] for _o, _d, p, c, _v in raw if c == hi]
+    lo_pitches = [p + shift[lo] for _o, _d, p, c, _v in raw if c == lo]
+    assert min(hi_pitches) > max(lo_pitches), (clef, shift, hi_pitches, lo_pitches)
 
 
 def check_seat_section_seats_a_solo_by_role_not_pitch() -> None:

@@ -26,7 +26,9 @@ class DemoTimeline:
     pos: Fraction = Fraction(0)
 
     def commit(self, label: str, raw: list[RawEvent]) -> None:
-        """Seat *raw* (LOCAL onsets from 0), then place it at self.pos and advance."""
+        """Seat *raw* (LOCAL onsets from 0), then place it at self.pos and advance.
+        The shift is PER CHANNEL: a duet's treble voice may be octave-transposed clear
+        of its partner so the two tessituras never overlap (seat_section)."""
         assert raw, f"demo section {label!r} has no notes"
         clef, shift = seat_section(raw)
         self.markers.append((self.pos, label))
@@ -34,7 +36,7 @@ class DemoTimeline:
         end: Fraction = self.pos
         for onset, dur, midi, chan, vel in raw:
             self.events.append(NoteEvent(
-                onset=self.pos + onset, duration=dur, pitch=midi + shift,
+                onset=self.pos + onset, duration=dur, pitch=midi + shift[chan],
                 channel=chan, velocity=vel))
             end = max(end, self.pos + onset + dur)
         self.pos = end + _bar_length(metre=self.metre) * GAP_BARS

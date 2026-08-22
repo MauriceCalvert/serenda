@@ -51,22 +51,21 @@ def _median(xs: list[int]) -> float:
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2  # lawcheck: L028 mean of two MIDI pitches, same unit
 
 
-def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], int]:
-    """Assign each channel to a clef and choose ONE whole-octave shift for the section
-    that best centres every voice on its clef (least-squares -> nearest octave). Returns
-    (clef_by_channel, shift_semitones). Duet: higher-median voice -> treble, lower ->
-    bass. Solo: by ROLE -- the LEAD_CHANNEL (subject) to treble, its partner to bass --
-    so a voice keeps the clef it holds in the upright pair rather than jumping staves
-    between its solo and the pair (the clef is role-fixed; only the octave shift is
-    fitted, so the line still centres on its staff)."""
+def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], dict[int, int]]:
+    """Assign each channel a clef and a whole-octave shift, as (clef_by_channel,
+    shift_by_channel). Duet: higher-median voice -> treble, lower -> bass, both centred
+    by ONE group shift, THEN the treble voice raised by whole octaves until its lowest
+    note clears the bass voice's highest -- the two tessituras never overlap (octave
+    transpose), so the two lines stay legible even where they were written in the same
+    register (e.g. a subject vs its mirror inversion). Solo: by ROLE -- the LEAD_CHANNEL
+    (subject) to treble, its partner to bass -- so a voice keeps the clef it holds in the
+    upright pair rather than jumping staves between its solo and the pair."""
     chans: list[int] = sorted({e[3] for e in raw})
     pitches: dict[int, list[int]] = {c: [e[2] for e in raw if e[3] == c] for c in chans}
 
-    def best_shift(centres: list[tuple[int, int]]) -> tuple[int, float]:
+    def best_shift(centres: list[tuple[int, int]]) -> int:
         s: float = sum(centre - m for m, centre in centres) / len(centres)
-        k: int = round(s / 12)
-        cost: float = sum((m + 12 * k - centre) ** 2 for m, centre in centres)
-        return 12 * k, cost
+        return 12 * round(s / 12)
 
     if len(chans) == 2:
         # Sort the two DISTINCT channels by median, tie-broken by channel number, so
@@ -79,8 +78,15 @@ def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], int]:
             (m, TREBLE_CENTRE if clef[c] == "treble" else BASS_CENTRE)
             for c in chans for m in pitches[c]
         ]
-        return clef, best_shift(centres)[0]
+        shift: int = best_shift(centres)
+        shift_by: dict[int, int] = {hi: shift, lo: shift}
+        # Octave-transpose the treble voice up until it clears the bass voice: no
+        # tessitura overlap. (The group shift cancels, so the raw ranges decide.)
+        overlap: int = max(pitches[lo]) - min(pitches[hi])
+        if overlap >= 0:
+            shift_by[hi] = shift + 12 * (overlap // 12 + 1)
+        return clef, shift_by
     c0: int = chans[0]
     name: str = "treble" if c0 == LEAD_CHANNEL else "bass"
     centre: int = TREBLE_CENTRE if name == "treble" else BASS_CENTRE
-    return {c0: name}, best_shift([(m, centre) for m in pitches[c0]])[0]
+    return {c0: name}, {c0: best_shift([(m, centre) for m in pitches[c0]])}
