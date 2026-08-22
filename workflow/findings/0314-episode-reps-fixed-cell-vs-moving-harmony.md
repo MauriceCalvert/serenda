@@ -48,6 +48,41 @@ RESIDUAL (seed 1000, 6 err) -- three scoped sub-problems, NOT the core arpeggio:
 Bob's verdict on the whole piece: "Fit," praising the invertible-counterpoint exchange; the weak link
 is the ending, not the arpeggio episodes.
 
+## UPDATE 2026-08-22 (5) — arpeggio-over-pedal cleared the ending (6 -> 2 err); Bob "fit to audition"
+
+The dominant-PREP rep is the BWV 779 b12 case: the prep swap already moves the bass to the follower
+to HOLD its pedal, so the top arpeggiates the prep chord (V/V) over it. Included prep reps in the
+arpeggio dispatch and forced the arpeggio into the leader/top (`render_repetition`,
+`render_certified_arpeggio`). The held bass carries no natural leading-tone, so spell_lines does not
+suppress the arpeggio's raised third -- V/V's F# now sounds and the soprano stops looping. seed 1000:
+6 -> 2 err (V/V chord_not_stated x2 + soprano literal_repeat + a cadence masked_resolution all cleared).
+Committed c1d9ef73 (integrated).
+
+Bob (blind, held+prep version): **"Fit to audition. Send it to the ear."** Praises the subject's
+character and that it genuinely passes between the hands (real invention), the developing modulating
+middle, and the bar-24 antiphonal exchange ("the best bar"). RESERVATIONS that converge with the
+checker + open the remaining decisions:
+  * RESIDUAL 2 err = fall-through literal_repeat at the ENTRY->episode seam (bars 6-8) = Bob's
+    "both voices run ~15 sixteenths simultaneously" thickening. The hard CORE of this finding: at
+    the seam the entry STATES the scale subject, then the episode reuses subject material and repeats
+    it; every arpeggio AND dovetail candidate for those reps raises a cross-rep masked_resolution
+    (arpeggio leaps) or literal_repeat (subject-run matches the entry), so the rep falls to the joint
+    path, which loops. NOT knob-fixable (register + pattern sweeps both regressed; a dovetail
+    fall-back also failed to seat). Needs a chord-statement-aware selection, a non-looping joint
+    fallback, or the episode drawing NON-subject figuration right after an entry.
+  * bar 10 stutter (an arpeggio cell restated) -- the cross-rep dedup is whole-pair, blind to a
+    single-voice carrier repeat.
+  * bar 34 cadence -- hammered repeated-note approach + bare-octave close ("hollow, no third"): a
+    cadence-selection/taste question (operator vs Bob; #0310/retrieved-final surface).
+
+OPEN OPERATOR DECISIONS (need his ear; delivered to d:/downloads/serenda/prize_Cm_45_45):
+  1. HELD vs RUNNING support (I reversed his "running scale" choice on Bob's busywork flag; running
+     is easily restored).
+  2. Is the arpeggio's leapier texture wanted (smoothness/stepwise metric dropped ~0.7 -> ~0.35)?
+  3. The cadence close (bare octave, Bob "hollow").
+  4. Seed variance: seed 1000 = 2 err but others 4-15 -- the arpeggio is not uniformly clean; more
+     work needed for zero across a variety (Task 3).
+
 Driving `invention --home-key C --seed 1000 --bars 30 --subject prize_Cm_45_45` to zero
 faults got it from 21 -> 15 (this session: cadence-grid exemption, key-change-arrival
 retirement, and a breach-only follower chord-completion — all landed). The residual 15
