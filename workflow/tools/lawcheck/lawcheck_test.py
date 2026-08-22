@@ -191,6 +191,16 @@ def check_no_try_justification_does_not_leak_to_the_next_block() -> None:
     assert vs[0].line == 7, vs
 
 
+def check_no_try_exempts_test_code() -> None:
+    """Operator ruling 2026-08-22: test code is exempt (pathroot.is_test), like M008
+    and L028. The very block x.py is rejected for passes under a *_test.py name and
+    under tests/."""
+    src = "def check_f():\n    try:\n        g()\n    except ValueError:\n        pass\n"
+    assert [v.law for v in check_no_try.check(path="x.py", source=src)] == ["L001"]
+    assert check_no_try.check(path="foo_test.py", source=src) == []
+    assert check_no_try.check(path="tests/foo.py", source=src) == []
+
+
 # ---- L019: ASCII only -------------------------------------------------------
 
 def check_ascii_rejects_non_ascii_comment() -> None:

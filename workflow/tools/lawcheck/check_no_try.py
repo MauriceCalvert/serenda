@@ -22,9 +22,16 @@ a comment may follow `try:` on its line -- so no anchoring dance is needed.
 
 A malformed source raises SyntaxError from ast.parse; that is an unrecoverable
 input error, so it propagates (no try block here either, per L001/D015).
+
+Test code is EXEMPT (operator ruling 2026-08-22), the exemption M008 and L028
+already carry and for the same reason: a test legitimately reaches for try/except
+as its own control flow (drive an input, tolerate the throw it provokes), which the
+"fix at source" of a production law does not govern. The boundary is
+`pathroot.is_test`, shared with those two laws so all three agree on where tests live.
 """
 import ast
 
+import pathroot
 from violation import Violation
 
 _LAW = "L001"
@@ -41,7 +48,10 @@ def _justification(*, lines: list[str], lineno: int) -> str:
 
 
 def check(*, path: str, source: str) -> list[Violation]:
-    """Return one violation per UNJUSTIFIED try/except/finally block."""
+    """Return one violation per UNJUSTIFIED try/except/finally block (none in test
+    code, which the law does not govern -- see the module docstring)."""
+    if pathroot.is_test(path=path):
+        return []
     tree = ast.parse(source, filename=path)
     lines: list[str] = source.splitlines()
     out: list[Violation] = []

@@ -67,7 +67,7 @@ _TEST_SUFFIX = "_test.py"
 
 
 def is_test(*, path: str) -> bool:
-    """True for test code, exempt from the laws that do not govern it (M008; L028).
+    """True for test code, exempt from the laws that do not govern it (M008; L028; L001).
 
     TWO clauses because the tree has test code in two places: everything under `tests/`,
     INCLUDING support modules like `tests/annotation_fixtures.py` that carry no `_test`
