@@ -21,6 +21,7 @@ is a property of the PAIR interval anyway, so it is certified post-hoc.
 import dataclasses
 import logging
 from dataclasses import dataclass
+from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.select import kopfmotiv_interest
@@ -218,6 +219,17 @@ def evaluate_pair(
         seed, pair.subject_degrees, list(certification.certified_distances),
         f" ({len(offsets)} stretto)" if offsets else "",
     )
+    # Stamp the viable direct-stretto delays onto the PAIR as (offset, overlap, quality)
+    # triples -- the same shape pair_from_survivor rebuilds from the manifest -- so a LIVE
+    # sweep pair carries them too. Without this the demo of a streamed/top-N (live) pair
+    # silently drops its Direct-stretto section (build_demo reads pair.stretto_offsets),
+    # while a render-from-manifest pair shows it. The DcpSubjectResult keeps the richer
+    # OffsetResult tuple the manifest/rank read.
+    span: Fraction = sum(pair.subject_durations, Fraction(0))
+    pair = dataclasses.replace(pair, stretto_offsets=tuple(
+        (o.offset, float(1 - o.offset / span), float(o.quality))
+        for o in sorted(offsets, key=lambda r: r.offset)
+    ))
     dovetail, changes = cs_rhythm_life_metrics(pair=pair)
     return DcpSubjectResult(
         pair=pair, brief=brief, seed=seed, certification=certification,

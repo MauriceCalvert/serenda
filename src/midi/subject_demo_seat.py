@@ -53,18 +53,18 @@ def _median(xs: list[int]) -> float:
 
 def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], dict[int, int]]:
     """Assign each channel a clef and a whole-octave shift, as (clef_by_channel,
-    shift_by_channel). Duet: higher-median voice -> treble, lower -> bass, both centred
-    by ONE group shift, THEN the treble voice raised by whole octaves until its lowest
-    note clears the bass voice's highest -- the two tessituras never overlap (octave
-    transpose), so the two lines stay legible even where they were written in the same
-    register (e.g. a subject vs its mirror inversion). Solo: by ROLE -- the LEAD_CHANNEL
-    (subject) to treble, its partner to bass -- so a voice keeps the clef it holds in the
-    upright pair rather than jumping staves between its solo and the pair."""
+    shift_by_channel). Duet: higher-median voice -> treble, lower -> bass, and EACH voice
+    is centred on ITS OWN clef (not the pair as a group), so the two tessituras always sit
+    a clear register apart -- they never overlap or crowd, and each role keeps a stable
+    register across every section (the subject does not hop octaves from one exchange to
+    the next). A voice wider than the treble/bass gap is octave-transposed further until
+    it clears. Solo: by ROLE -- the LEAD_CHANNEL (subject) to treble, its partner to bass
+    -- so a voice keeps the clef it holds in the upright pair."""
     chans: list[int] = sorted({e[3] for e in raw})
     pitches: dict[int, list[int]] = {c: [e[2] for e in raw if e[3] == c] for c in chans}
 
-    def best_shift(centres: list[tuple[int, int]]) -> int:
-        s: float = sum(centre - m for m, centre in centres) / len(centres)
+    def best_shift(pl: list[int], centre: int) -> int:
+        s: float = sum(centre - m for m in pl) / len(pl)
         return 12 * round(s / 12)
 
     if len(chans) == 2:
@@ -74,19 +74,17 @@ def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], dict[int, int]]:
         # tie, collapsing the clef map to one entry and dropping the other channel.
         lo, hi = sorted(chans, key=lambda c: (_median(pitches[c]), c))
         clef: dict[int, str] = {hi: "treble", lo: "bass"}
-        centres: list[tuple[int, int]] = [
-            (m, TREBLE_CENTRE if clef[c] == "treble" else BASS_CENTRE)
-            for c in chans for m in pitches[c]
-        ]
-        shift: int = best_shift(centres)
-        shift_by: dict[int, int] = {hi: shift, lo: shift}
-        # Octave-transpose the treble voice up until it clears the bass voice: no
-        # tessitura overlap. (The group shift cancels, so the raw ranges decide.)
-        overlap: int = max(pitches[lo]) - min(pitches[hi])
+        shift_by: dict[int, int] = {
+            hi: best_shift(pitches[hi], TREBLE_CENTRE),
+            lo: best_shift(pitches[lo], BASS_CENTRE),
+        }
+        # Guarantee separation even for a voice wider than the clef gap: raise the treble
+        # voice by whole octaves until its lowest note clears the bass voice's highest.
+        overlap: int = (max(pitches[lo]) + shift_by[lo]) - (min(pitches[hi]) + shift_by[hi])
         if overlap >= 0:
-            shift_by[hi] = shift + 12 * (overlap // 12 + 1)
+            shift_by[hi] += 12 * (overlap // 12 + 1)
         return clef, shift_by
     c0: int = chans[0]
     name: str = "treble" if c0 == LEAD_CHANNEL else "bass"
     centre: int = TREBLE_CENTRE if name == "treble" else BASS_CENTRE
-    return {c0: name}, {c0: best_shift([(m, centre) for m in pitches[c0]])}
+    return {c0: name}, {c0: best_shift(pitches[c0], centre)}

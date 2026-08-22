@@ -20,9 +20,12 @@ Every field that is NOT the frame is set to one of two things:
     this sweep never drives. (genre, affect, scope, exordium, archetype,
     sequenceability_weight; verified against the pair-path field audit.)
 
-Key is fixed to C for OUTPUT SPELLING only: a pair clean at the twelfth in C is
-clean at the twelfth in any key, so C costs nothing; a minor sweep spells in C
-minor ("Cm", uppercase root + "m" per theory.harmony_scale.parse_key).
+Key is fixed for OUTPUT SPELLING only: a pair clean at the twelfth in one key is
+clean at the twelfth in any key, so the key costs nothing. A subject is a MODE, not a
+key, so it is spelled in the ACCIDENTAL-FREE canonical key of its mode -- C major for a
+major sweep, A MINOR for a minor sweep ("Am", uppercase root + "m" per
+theory.harmony_scale.parse_key), the same no-signature keys the demo renders in
+(midi.subject_demo_seat.canonical_key). C minor (three flats) was the old spelling.
 """
 from common.domain import ResolvedBrief
 from common.domain_instrument import IntervalVocabulary
@@ -36,7 +39,7 @@ _VOICE_COUNT: int = 2
 # is a PAIR property, not a per-voice generation constraint.
 _INVERSION_DISTANCES: tuple[int, ...] = (7,)
 _MAJOR_KEY: str = "C"
-_MINOR_KEY: str = "Cm"
+_MINOR_KEY: str = "Am"
 _OPENING_DEGREE: int = 1          # subjects open on the tonic degree
 _OPENING_OCTAVE: int = 4
 _ANSWER_INTERVAL: int = 8         # inert: no answer/exposition is assembled here

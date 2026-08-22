@@ -26,6 +26,7 @@ from subject_generator.subject_dcp_output import (
     stream_unit_prizes,
     write_top_n,
 )
+from subject_generator.subject_dcp_readme import write_frame_readme
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
@@ -113,6 +114,7 @@ def run_search(
             pairs_collected=pairs, path=manifest_path,
             skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
         )
+        write_frame_readme(frame_dir=out)   # the browsable prize index, alongside every rewrite
 
     def _stream(unit_results: list[DcpSubjectResult]) -> None:
         streamed: int = stream_unit_prizes(results=unit_results, out=out, tempo=tempo)
@@ -133,6 +135,7 @@ def run_search(
         pairs_collected=pairs_collected, path=manifest_path,
         skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
     )
+    write_frame_readme(frame_dir=out)   # final index, now with the rendered prize stems
     tenth, twelfth, stretto = capability_counts(ranked)
     mirror: int = sum(1 for r in ranked if r.inversion_stretto_offsets)
     prizes: int = sum(1 for r in ranked if r.is_prize)

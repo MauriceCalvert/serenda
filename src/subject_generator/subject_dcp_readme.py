@@ -79,12 +79,12 @@ def _whole_note_decimal(value: Fraction) -> float:
 
 
 def _row_for_prize(prize: dict) -> dict[str, object]:
-    """One `_readme.csv` row summarising a single prize row of the manifest."""
-    stem = prize.get("stem")
-    assert stem, (
-        "a prize row carries no stem -- only named prizes are indexed; the "
-        "manifest's `prizes:` list is the wrong source if this trips"
-    )
+    """One `_readme.csv` row summarising a single prize row of the manifest. The stem
+    names the rendered demo; a live sweep's prize rows are not stem-named until the end
+    (write_top_n assigns stems), so an unnamed prize falls back to its identity
+    (`<key>_<seed>`) -- the CSV can then be written alongside EVERY manifest rewrite,
+    matching the manifest's own killed-run durability."""
+    stem = prize.get("stem") or f"{prize['home_key']}_{prize['seed']}"
     subject_degrees: list = prize["subject_degrees"]
     subject_durations: list[str] = prize["subject_durations"]
     subject_levels: list[int] = prize["subject_pitch_levels"]

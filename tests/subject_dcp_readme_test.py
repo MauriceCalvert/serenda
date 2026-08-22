@@ -22,6 +22,7 @@ def _prize(**over: object) -> dict:
     """A minimal prize row; keyword args override individual fields."""
     base: dict = {
         "stem": "prize_C_37_00",
+        "home_key": "C", "seed": 37,
         "subject_degrees": [1, 6, 5, 1, 1],
         "subject_durations": ["1/4", "3/16", "1/16", "1/4", "1/4"],
         "subject_pitch_levels": [0, 5, 4, 7, 0],
@@ -110,11 +111,12 @@ def check_write_reads_manifest_and_round_trips(tmp_path: Path) -> None:
     assert read_back[0]["shortest"] == "0.0625"
 
 
-def check_rejects_prize_without_stem() -> None:
-    """FALSIFIABLE: a stem-less row (a non-prize subject) is refused -- only
-    named prizes are indexed."""
-    with pytest.raises(AssertionError, match="no stem"):
-        build_rows({"prizes": [_prize(stem=None)]})
+def check_stemless_prize_uses_its_identity_name() -> None:
+    """A live sweep's prize row is not stem-named until the end (write_top_n assigns
+    stems), so the CSV falls back to the prize's identity `<key>_<seed>` -- letting the
+    index be written alongside EVERY manifest rewrite, not just the final one."""
+    row: dict = build_rows({"prizes": [_prize(stem=None)]})[0]
+    assert row["name"] == "C_37", row
 
 
 def check_rejects_prize_without_pitch_levels() -> None:

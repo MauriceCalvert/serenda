@@ -187,6 +187,46 @@ def check_is_prize_requires_tenth_twelfth_and_both_strettos() -> None:
                        offsets=off, inversion_offsets=inv).is_prize
 
 
+def _seed2_pair() -> GeneratedSubjectPair:
+    """A real certified prize (sweep seed 2, C major): invertible at 8/10/12 with a
+    viable direct stretto at 1/4. Used to exercise evaluate_pair end to end."""
+    e, s, x = Fraction(1, 8), Fraction(1, 16), Fraction(1, 4)
+    return GeneratedSubjectPair(
+        subject_degrees=[1, 4, 7, 6, 5, 6, 7, 1, 2],
+        subject_durations=[x, e, e, e, e, s, s, s, s],
+        answer_degrees=[5, 1, 4, 3, 2, 3, 4, 5, 6],
+        answer_durations=[x, e, e, e, e, s, s, s, s], answer_type="real",
+        cs1_degrees=[3, 2, 1, 7, 1, 2, 3, 2, 1],
+        cs1_durations=[x, s, s, e, e, s, e, e, s],
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=[0, -4, -1, -2, -3, -2, -1, 0, 1],
+        cs1_pitch_levels=[0, -1, -2, -3, -2, -1, 0, -1, -2], cs2_pitch_levels=None,
+        zones=SubjectZones(kopfmotiv_end=3, fortspinnung_end=9, kadenz_end=9,
+                           codetta_end=None),
+        home_key="C", metre=(4, 4), cs1_transform="counterpoint_solver",
+        invertible_at=(8, 10, 12), inversion_shifts=((8, 14), (10, 16), (12, 11)))
+
+
+def check_evaluate_pair_stamps_stretto_offsets_onto_the_pair() -> None:
+    """evaluate_pair carries the viable direct-stretto delays onto the PAIR itself (as
+    (offset, overlap, quality) triples), not only onto the result -- so a LIVE sweep
+    pair renders its Direct-stretto demo section, matching a render-from-manifest pair.
+    The bug this falsifies: the live pair's stretto_offsets stayed empty, so build_demo
+    silently dropped the section."""
+    from subject_generator.subject_dcp_brief import build_search_brief
+    from subject_generator.subject_dcp_search import evaluate_pair
+    pair: GeneratedSubjectPair = _seed2_pair()
+    assert pair.stretto_offsets == (), "the raw solver pair carries no stretto yet"
+    brief = build_search_brief(mode="major", seed=2, length_bars=1,
+                               metre=(4, 4), harmonic_rhythm="bar")
+    result = evaluate_pair(pair=pair, brief=brief, seed=2)
+    assert result is not None and result.stretto_offsets, "seed 2 has a viable stretto"
+    assert result.pair.stretto_offsets, "the LIVE pair must now carry the stretto"
+    assert [t[0] for t in result.pair.stretto_offsets] == [
+        o.offset for o in result.stretto_offsets], "same offsets, stamped as triples"
+    assert all(len(t) == 3 for t in result.pair.stretto_offsets), "(offset, overlap, quality)"
+
+
 def check_grail_leads_and_is_ranked_by_joint_quality() -> None:
     """Grail subjects lead the manifest, ordered by JOINT quality = the weaker of the
     two stretto richnesses. A grail whose weaker mirror is stronger outranks one whose
