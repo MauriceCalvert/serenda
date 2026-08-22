@@ -57,12 +57,16 @@ def _result(
     offsets: tuple[OffsetResult, ...] = (),
     inversion_offsets: tuple[OffsetResult, ...] = (),
     cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
+    richness: float = 0.0, inversion_richness: float = 0.0,
+    subject_interest: float = 0.0, skeleton: tuple[str, ...] = (),
 ) -> DcpSubjectResult:
     return DcpSubjectResult(
         pair=_pair(degrees=degrees), brief=a_brief(seed=seed), seed=seed,
-        certification=_cert(*certified), stretto_offsets=offsets, richness=0.0,
-        inversion_stretto_offsets=inversion_offsets,
+        certification=_cert(*certified), stretto_offsets=offsets,
+        richness=richness, inversion_stretto_offsets=inversion_offsets,
+        inversion_richness=inversion_richness,
         cs_dovetail=cs_dovetail, cs_rhythm_changes=cs_rhythm_changes,
+        subject_interest=subject_interest, skeleton=skeleton,
     )
 
 
@@ -110,6 +114,29 @@ def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
     assert "subject_pitch_levels: [0, 1, 2]" in text, text
     assert "cs_pitch_levels:" in text, text
     assert "kopfmotiv_notes: 3" in text, text
+
+
+def check_manifest_carries_quality_and_skeleton(tmp_path: Path) -> None:
+    """Each row carries the harmonic skeleton (the lossless-render datum) and the
+    three subject-quality figures the rank orders on: both stretto richnesses, the
+    grail quality (= the weaker of the two, here min(0.6, 0.4)) and the head interest
+    at 4-dp granularity."""
+    grail: DcpSubjectResult = _result(
+        degrees=[1, 2, 3], seed=0, certified=(9, 11),
+        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),
+        inversion_offsets=(_offset(offset=Fraction(3, 8), quality=Fraction(4, 5)),),
+        richness=0.6, inversion_richness=0.4, subject_interest=0.1234,
+        skeleton=("i", "V", "i"),
+    )
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(results=[grail], stems=["prize_C_0_00"], seeds=[0],
+                       pairs_collected=1, path=path)
+    text: str = path.read_text(encoding="ascii")
+    assert "harmonic_skeleton: ['i', 'V', 'i']" in text, text
+    assert "stretto_richness: 0.6" in text, text
+    assert "inversion_richness: 0.4" in text, text
+    assert "grail_quality: 0.4" in text, text          # min(0.6, 0.4), the weaker mirror
+    assert "subject_interest: 0.1234" in text, text
 
 
 def check_manifest_prizes_span(tmp_path: Path) -> None:

@@ -1,15 +1,15 @@
 """Per-survivor output family for the DCP catalogue (tools/dcp_subject_search.py).
 
-One survivor's files: the audition .mid/.note, the LEAN .yaml (subject_dcp_entry
--- primary material + verdicts; derived tables rebuilt at instantiation), and the
-DCP-verdict .stats.txt. Split from subject_dcp_run under M008; the sweep
-orchestration lives there and calls write_top_n.
+One survivor's files: the audition .mid/.note, the demo .pdf, and the LEAN .yaml
+(subject_dcp_entry -- primary material + verdicts; derived tables rebuilt at
+instantiation). Split from subject_dcp_run under M008; the sweep orchestration
+lives there and calls write_top_n. (The DCP-verdict .stats.txt was retired -- its
+capability figures are the manifest row and the `_readme.csv` now.)
 """
 from pathlib import Path
 
 from subject_generator.subject_dcp_entry import CatalogueEntry, format_entry
 from subject_generator.subject_dcp_search import DcpSubjectResult
-from subject_generator.subject_dcp_stats import prepend_dcp_summary
 from midi.subject_writer_midi import write_mid, write_note
 from output.subject_demo_pdf import write_demo_pdf
 
@@ -18,6 +18,16 @@ from output.subject_demo_pdf import write_demo_pdf
 # OWNS exactly the files under these two globs -- survivor demos and the manifest alike.
 PRIZE_STEM_PREFIX: str = "prize"
 DCP_STEM_PREFIX: str = "dcp"
+
+# The streamed-prize safety net: as each sweep UNIT completes, its grail survivors are
+# written here IMMEDIATELY (subject_dcp_pool.run_pool), so a killed long hunt keeps its
+# rendered grails without a re-render pass. This is a RAW per-unit dump -- NOT deduped
+# by subject head, NOT rank-ordered; the authoritative deduped, rank-ordered catalogue
+# is the top-level prize_/dcp_ files + the manifest, written once at the end. It lives
+# in a SUBDIR so promotion never picks it up (_copy_demos mirrors top-level files only)
+# and so it is cleared as a unit, per sweep.
+STREAM_DIRNAME: str = "prizes_streamed"
+STREAM_STEM_PREFIX: str = "stream"
 
 
 def clean_output_dir(out: Path) -> None:
@@ -30,6 +40,38 @@ def clean_output_dir(out: Path) -> None:
         for path in out.glob(f"{prefix}_*"):
             if path.is_file():
                 path.unlink()
+
+
+def clean_stream_dir(out: Path) -> None:
+    """Clear the prior sweep's streamed-prize safety-net subdir, so a smaller re-run
+    leaves no orphaned streamed grails. Absent subdir is fine (first run)."""
+    stream_dir: Path = out / STREAM_DIRNAME
+    if not stream_dir.is_dir():
+        return
+    for path in stream_dir.iterdir():
+        if path.is_file():
+            path.unlink()
+
+
+def stream_unit_prizes(
+    *, results: list[DcpSubjectResult], out: Path, tempo: int,
+) -> int:
+    """Stream every PRIZE among ONE completed sweep unit's *results* to the safety-net
+    subdir at once -- the full demo family (.mid/.note/.pdf/.yaml) per prize -- so a
+    killed hunt keeps its grails rendered. Stems are `stream_<key>_<seed>_<j>`, keyed by
+    the pair's key + seed and the prize's index WITHIN the unit; a unit's results are
+    deterministic, so the stems do not depend on pool completion order. A raw dump:
+    duplicate heads across units are expected -- the deduped, ranked catalogue is
+    written at the end by write_top_n. Returns the count streamed."""
+    prizes: list[DcpSubjectResult] = [r for r in results if r.is_prize]
+    if not prizes:
+        return 0
+    stream_dir: Path = out / STREAM_DIRNAME
+    stream_dir.mkdir(parents=True, exist_ok=True)
+    for j, result in enumerate(prizes):
+        stem: str = f"{STREAM_STEM_PREFIX}_{result.pair.home_key}_{result.seed}_{j:02d}"
+        _write_survivor(result=result, stem=stem, out=stream_dir, tempo=tempo)
+    return len(prizes)
 
 
 def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
@@ -78,9 +120,10 @@ def _write_survivor(
     *, result: DcpSubjectResult, stem: str, out: Path, tempo: int,
 ) -> None:
     """One survivor's catalogue output: the demonstration .mid/.note and .pdf (the
-    default subject renderer, subject_demo), the LEAN catalogue .yaml (primary material
-    + verdicts; the derived tables rebuilt at instantiation), and the DCP verdict
-    .stats.txt."""
+    default subject renderer, subject_demo) and the LEAN catalogue .yaml (primary
+    material + verdicts; the derived tables rebuilt at instantiation). The DCP
+    capability verdict now lives in the manifest row and the `_readme.csv`; the
+    former per-subject .stats.txt was redundant and was retired."""
     write_mid(pair=result.pair, brief=result.brief,
               path=out / f"{stem}.mid", tempo_bpm=tempo)
     write_note(pair=result.pair, brief=result.brief, path=out / f"{stem}.note")
@@ -89,10 +132,6 @@ def _write_survivor(
     write_demo_pdf(pair=result.pair, brief=result.brief,
                    pdf_path=out / f"{stem}.pdf", stem=stem)
     write_entry(result=result, path=out / f"{stem}.yaml")
-    # The .stats.txt is the human DCP verdict alone (octave/tenth/twelfth + the
-    # exchange shifts + valid strettos); prepend_dcp_summary writes it standalone
-    # when there is no prior file.
-    prepend_dcp_summary(result=result, stats_path=out / f"{stem}.stats.txt")
 
 
 def write_top_n(

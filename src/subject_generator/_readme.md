@@ -16,8 +16,8 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
   `subject_dcp_entry.py`, `subject_dcp_campaign.py` — certify pairs at the octave/tenth/twelfth,
   derive the answer, and promote survivors into the committed library.
 - `subject_dcp_output.py`, `subject_dcp_render.py`, `subject_dcp_report*.py`,
-  `subject_dcp_progress.py`, `subject_dcp_stats.py` — serialisation, rendering, and the sweep
-  manifest / reports.
+  `subject_dcp_progress.py` — serialisation, rendering (incl. the streamed-prize safety
+  net and lossless row->result rebuild), and the sweep manifest / reports.
 
 **Keep-modules (relocated from the old engine, Phase 2)**
 

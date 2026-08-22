@@ -1,12 +1,17 @@
 """The manifest render path (subject_dcp_render): a survivor row round-trips back to
-the pair the sweep held -- degrees, contour, rhythm, alterations -- and renders to
-.mid/.note without a solve; a pre-fields manifest row is refused, never guessed."""
+the pair the sweep held -- degrees, contour, rhythm, alterations -- and, when the row
+carries the harmonic skeleton, to the whole DcpSubjectResult, so the full demo family
+(.mid/.note/.pdf/.yaml) regenerates without a solve. A pre-fields manifest row is
+refused, never guessed; a skeleton-less (older) row still renders the audio/engraving
+but skips the .yaml, which cannot be rebuilt losslessly."""
 from fractions import Fraction
 from pathlib import Path
 
 import pytest
 
-from subject_generator.subject_dcp_render import pair_from_survivor, render_survivor
+from subject_generator.subject_dcp_render import (
+    pair_from_survivor, render_survivor, result_from_survivor,
+)
 
 _FRAME: dict = {"metre": [4, 4], "bars": 2, "harmonic_rhythm": "bar"}
 
@@ -21,9 +26,27 @@ def _row(**over) -> dict:
         cs_durations=["1/4"] * 8,
         cs_pitch_levels=[0, -1, -2, -3, -4, -5, -6, -7],
         kopfmotiv_notes=5,
+        harmonic_skeleton=["I", "V"],
     )
     base.update(over)
     return base
+
+
+def _certified_row(**over) -> dict:
+    """A row with the full DCP verdict + quality figures a lossless reconstruction
+    reads: invertibility, both stretto blocks and the three quality scores."""
+    return _row(
+        invertible_at=[10, 12],
+        inversion_shifts=[
+            {"distance": 10, "diatonic_shift": 16},
+            {"distance": 12, "diatonic_shift": 11},
+        ],
+        stretto_offsets=[{"offset": "1/4", "overlap": 0.75, "quality": 0.8}],
+        inversion_stretto_offsets=[{"offset": "3/8", "overlap": 0.62, "quality": 0.6}],
+        stretto_richness=0.6, inversion_richness=0.4,
+        grail_quality=0.4, subject_interest=0.1234,
+        **over,
+    )
 
 
 def check_row_round_trips_to_the_pair() -> None:
@@ -54,10 +77,65 @@ def check_render_writes_the_audition_files(tmp_path: Path) -> None:
     )
     assert all(p.exists() and p.stat().st_size > 0 for p in paths), paths
     suffixes = {p.suffix for p in paths}
-    # The demonstration .mid/.note are always written; the engraved .pdf is best-effort
-    # -- present iff LilyPond is installed, omitted (not failed) when it is absent.
-    assert {".mid", ".note"} <= suffixes, suffixes
+    # The demonstration .mid/.note and the lean .yaml are always written (the row
+    # carries the skeleton); the engraved .pdf is best-effort -- present iff LilyPond
+    # is installed, omitted (not failed) when it is absent.
+    assert {".mid", ".note", ".yaml"} <= suffixes, suffixes
     assert (".pdf" in suffixes) == (lilypond_path() is not None), suffixes
+
+
+def check_render_skips_yaml_for_skeletonless_row(tmp_path: Path) -> None:
+    """A legacy row (with the realisable lines but no harmonic_skeleton) still renders
+    the audio/engraving family; the .yaml is skipped rather than guessed, since its
+    real solved skeleton is gone."""
+    row = _row()
+    del row["harmonic_skeleton"]
+    paths = render_survivor(
+        row=row, frame=_FRAME, out_dir=tmp_path, stem="dcp00_C_s42", tempo=110,
+    )
+    suffixes = {p.suffix for p in paths}
+    assert {".mid", ".note"} <= suffixes, suffixes
+    assert ".yaml" not in suffixes, "the .yaml cannot be rebuilt without the skeleton"
+
+
+def check_result_reconstructs_losslessly() -> None:
+    """result_from_survivor rebuilds the quality figures, the skeleton and the certified
+    distances a row carries -- the manifest alone rebuilds the result the .yaml needs."""
+    result = result_from_survivor(row=_certified_row(), frame=_FRAME)
+    assert result.skeleton == ("I", "V")
+    assert result.richness == 0.6
+    assert result.inversion_richness == 0.4
+    assert result.subject_interest == 0.1234
+    assert result.grail_quality == 0.4                  # recomputed min(0.6, 0.4)
+    assert result.certification.certified_distances == (9, 11)  # interval names -> steps
+    assert result.certification.shift_at(9) == 16
+    assert [(o.offset, o.quality) for o in result.stretto_offsets] == [
+        (Fraction(1, 4), Fraction(4, 5))]               # quality 0.8 == 4/5, exact at 2 dp
+    assert [(o.offset, o.quality) for o in result.inversion_stretto_offsets] == [
+        (Fraction(3, 8), Fraction(3, 5))]               # quality 0.6 == 3/5
+
+
+def check_reconstructed_result_writes_the_yaml() -> None:
+    from subject_generator.subject_dcp_entry import CatalogueEntry  # noqa: F401
+    from subject_generator.subject_dcp_output import write_entry
+    import tempfile
+    result = result_from_survivor(row=_certified_row(), frame=_FRAME)
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / "prize_C_42_00.yaml"
+        write_entry(result=result, path=out)
+        text = out.read_text(encoding="ascii")
+    assert "harmonic_skeleton: ['I', 'V']" in text, text
+    assert "invertible_at: [10, 12]" in text, text
+    assert "  degrees: [1, 5, 4, 3, 2, 1, 7, 1]" in text, text
+
+
+def check_reconstruct_refuses_skeletonless_row() -> None:
+    """FALSIFIABLE: a legacy row without harmonic_skeleton cannot rebuild the result
+    losslessly, so result_from_survivor refuses it rather than guessing an empty one."""
+    row = _certified_row()
+    del row["harmonic_skeleton"]
+    with pytest.raises(AssertionError, match="harmonic_skeleton"):
+        result_from_survivor(row=row, frame=_FRAME)
 
 
 def check_dcp_certifications_are_carried_when_present() -> None:

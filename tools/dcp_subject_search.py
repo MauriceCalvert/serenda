@@ -14,9 +14,12 @@ continuation is walked, and every cascade-clean pair is collected, gated by
 the production statement walk, then certified for DCP at 7/9/11 directly on
 the realised derivative combinations. Survivors are ranked twelfth-capable
 first, then tenth-capable, then breadth, then stretto, and written like
-subject_writer.py: <out>/<stem>.mid / .note / .yaml / .stats.txt, plus a sweep
+subject_writer.py: <out>/<stem>.mid / .note / .pdf / .yaml, plus a sweep
 manifest <out>/dcp_subjects.yaml, rewritten after every unit so it is the
-live, durable record (a killed run keeps every survivor found so far).
+live, durable record (a killed run keeps every survivor found so far). Each unit's
+GRAILS are ALSO streamed to <out>/prizes_streamed/ the instant the unit lands -- a
+raw safety-net dump (un-deduped, discovery-order) so a killed hunt keeps its rare
+grails rendered; the deduped, ranked catalogue above is written at the end.
 
 This is a MECHANICAL search: it needs no genre, affect or key. Invertible
 double counterpoint is a transposition-invariant interval property, so the tool

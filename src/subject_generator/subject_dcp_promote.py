@@ -3,8 +3,8 @@
 The sweep (tools/dcp_subject_search.py) certifies its survivors and writes a
 manifest plus the per-subject demonstration files. Promotion copies that manifest
 VERBATIM into the committed, versioned store `data/counterpoint/subjects/<frame>/`,
-beside a `provenance.json` and the per-subject demos (.mid/.note/.pdf/.yaml/
-.stats.txt), so the composer (`DcpSubjectSource`) draws from a tracked artifact
+beside a `provenance.json` and the per-subject demos (.mid/.note/.pdf/.yaml),
+so the composer (`DcpSubjectSource`) draws from a tracked artifact
 present in every checkout -- not the gitignored scratch -- and the rendered demos
 travel with it. No curation: the search already ranks and caps its survivors, and
 the committed copy is that search's own record. A `_readme.csv` prize index
@@ -23,7 +23,7 @@ PROVENANCE_NAME: str = "provenance.json"
 # Per-subject demonstration files the sweep renders beside the manifest; mirrored
 # into the committed store so the rendered demos travel with the subjects. `.yaml`
 # is a demo's own row-file -- the manifest (also .yaml) is excluded by name.
-_DEMO_SUFFIXES: tuple[str, ...] = (".mid", ".note", ".pdf", ".yaml", ".stats.txt")
+_DEMO_SUFFIXES: tuple[str, ...] = (".mid", ".note", ".pdf", ".yaml")
 _SWEEP_COUNT_KEYS: tuple[str, ...] = (
     "pairs_collected", "invertible_all_three", "with_stretto",
     "prize_count", "listed_in_manifest",

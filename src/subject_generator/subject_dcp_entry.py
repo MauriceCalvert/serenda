@@ -19,7 +19,7 @@ from fractions import Fraction
 from subject_generator.subject_dcp_answer import OptimalAnswer, optimal_answer
 from subject_generator.subject_dcp_certify import INTERVAL_NUMBER
 
-# Two-place human-readable quality/overlap, matching the manifest and .stats.
+# Two-place human-readable quality/overlap, matching the manifest and the CSV.
 _PRECISION: int = 2
 
 _Offset = tuple[str, float]  # (offset as a Fraction string, quality)

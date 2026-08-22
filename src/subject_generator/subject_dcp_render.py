@@ -4,14 +4,24 @@
 """Render a DCP manifest row to audition files WITHOUT re-solving.
 
 The manifest is the sweep's durable record; since it carries the realisable lines
-(degrees + pitch levels + alterations + head length) and the sweep frame, any row --
-including one from a killed or in-flight run -- reconstructs its GeneratedSubjectPair
-directly and renders through the standard demo writer. Before these fields existed,
-rendering one row meant deterministically re-solving its whole unit (~200 optimisation
-solves); a manifest predating them is REFUSED with the fix named, never guessed at
-(degrees wrap mod 7, so a contour cannot be recovered from them).
+(degrees + pitch levels + alterations + head length), the harmonic skeleton and the
+sweep frame, any row -- including one from a killed or in-flight run -- reconstructs
+its GeneratedSubjectPair (and, when the row carries the skeleton, the whole
+DcpSubjectResult) directly and rebuilds the full demo family (.mid/.note/.pdf/.yaml)
+through the standard writers. Before these fields existed, rendering one row meant
+deterministically re-solving its whole unit (~200 optimisation solves); a manifest
+predating the realisable lines is REFUSED with the fix named, never guessed at
+(degrees wrap mod 7, so a contour cannot be recovered from them). A manifest that
+predates the skeleton field only (older, but with the realisable lines) still renders
+.mid/.note/.pdf; the .yaml is skipped with a warning, since it cannot be rebuilt
+losslessly without the real solved skeleton.
+
+The heavy imports (subject_dcp_search / _output, which drag the solver) are function-
+scoped: subject_source_dcp imports THIS module for pair_from_survivor on the compose
+path and must not pull the solver in transitively.
 """
 
+import logging
 from fractions import Fraction
 from pathlib import Path
 
@@ -21,6 +31,8 @@ from counterpoint.pair_export import subject_zones
 
 from subject_generator.subject_dcp_brief import build_search_brief
 from midi.subject_writer_midi import write_mid, write_note
+
+_logger: logging.Logger = logging.getLogger(__name__)
 
 _REQUIRED: tuple[str, ...] = (
     "seed", "home_key", "subject_degrees", "subject_durations",
@@ -94,13 +106,72 @@ def pair_from_survivor(
     return pair, brief
 
 
+def result_from_survivor(*, row: dict, frame: dict):
+    """A survivor's manifest row + frame header back to the DcpSubjectResult the
+    catalogue writer (subject_dcp_output.write_entry) consumes, so the lean .yaml
+    regenerates from the manifest ALONE -- losslessly, since the row now carries the
+    harmonic skeleton, the two stretto richnesses and the head interest. The stretto
+    OffsetResults keep only (offset, quality): the consonant/total counts and the
+    dissonance cost are solve-time detail no output file reads, and the sweep records
+    only VIABLE offsets, so `viable` is True by construction.
+
+    Heavy imports are function-scoped (see the module docstring)."""
+    from subject_generator.subject_dcp_search import DcpSubjectResult
+    from subject_generator.subject_dcp_certify import DcpCertification
+    from subject_generator.subject_dcp_stretto import OffsetResult
+    assert "harmonic_skeleton" in row, (
+        f"manifest row (seed {row.get('seed')}) lacks harmonic_skeleton: the manifest "
+        f"predates the lossless-render fields, so the .yaml's real solved skeleton "
+        f"cannot be recovered. Re-run the sweep, or read the committed per-subject "
+        f".yaml directly."
+    )
+    pair, brief = pair_from_survivor(row=row, frame=frame)
+
+    def _offsets(key: str) -> tuple[OffsetResult, ...]:
+        return tuple(
+            OffsetResult(
+                offset=Fraction(str(o["offset"])), viable=True,
+                consonant_count=0, total_count=0, dissonance_cost=0,
+                quality=Fraction(str(o["quality"])),
+            )
+            for o in (row.get(key) or [])
+        )
+
+    return DcpSubjectResult(
+        pair=pair, brief=brief, seed=int(row["seed"]),
+        certification=DcpCertification.from_pair(pair),
+        stretto_offsets=_offsets("stretto_offsets"),
+        richness=float(row.get("stretto_richness", 0.0)),
+        inversion_stretto_offsets=_offsets("inversion_stretto_offsets"),
+        inversion_richness=float(row.get("inversion_richness", 0.0)),
+        cs_dovetail=int(row.get("cs_dovetail", 0)),
+        cs_rhythm_changes=int(row.get("cs_rhythm_changes", 0)),
+        subject_interest=float(row.get("subject_interest", 0.0)),
+        skeleton=tuple(row["harmonic_skeleton"]),
+    )
+
+
 def render_survivor(
     *, row: dict, frame: dict, out_dir: Path, stem: str, tempo: int,
 ) -> list[Path]:
-    """Write the row's demonstration .mid / .note / .pdf under *out_dir*; return the
-    paths written (the .pdf is omitted when LilyPond is absent -- best-effort)."""
+    """Write the row's demo family (.mid / .note / .pdf / .yaml) under *out_dir*;
+    return the paths written. The .pdf is omitted when LilyPond is absent
+    (best-effort); the .yaml -- the same lean CatalogueEntry the sweep writes -- is
+    omitted (with a warning) only for a legacy row that predates the harmonic_skeleton
+    field, which cannot be rebuilt losslessly."""
     from output.subject_demo_pdf import write_demo_pdf
-    pair, brief = pair_from_survivor(row=row, frame=frame)
+    from subject_generator.subject_dcp_output import write_entry
+    has_skeleton: bool = "harmonic_skeleton" in row
+    if has_skeleton:
+        result = result_from_survivor(row=row, frame=frame)
+        pair, brief = result.pair, result.brief
+    else:
+        pair, brief = pair_from_survivor(row=row, frame=frame)
+        _logger.warning(
+            "row seed %s predates harmonic_skeleton: rendering .mid/.note/.pdf but "
+            "skipping the .yaml (re-run the sweep for a lossless manifest)",
+            row.get("seed"),
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
     mid: Path = out_dir / f"{stem}.mid"
     note: Path = out_dir / f"{stem}.note"
@@ -108,4 +179,9 @@ def render_survivor(
     write_note(pair=pair, brief=brief, path=note)
     pdf: Path | None = write_demo_pdf(
         pair=pair, brief=brief, pdf_path=out_dir / f"{stem}.pdf", stem=stem)
-    return [mid, note] + ([pdf] if pdf is not None else [])
+    written: list[Path] = [mid, note] + ([pdf] if pdf is not None else [])
+    if has_skeleton:
+        yaml_path: Path = out_dir / f"{stem}.yaml"
+        write_entry(result=result, path=yaml_path)
+        written.append(yaml_path)
+    return written

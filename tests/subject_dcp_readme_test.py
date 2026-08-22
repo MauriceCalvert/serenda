@@ -30,6 +30,9 @@ def _prize(**over: object) -> dict:
         "cs_pitch_levels": [0],
         "invertible_at": [8, 10, 12],
         "stretto_richness": 0.51,
+        "inversion_richness": 0.44,
+        "grail_quality": 0.44,
+        "subject_interest": 0.1234,
         "stretto_offsets": [{"offset": "1/4", "overlap": 0.75, "quality": 1.0}],
         "inversion_stretto_offsets": [{"offset": "1/4", "quality": 1.0}],
     }
@@ -51,7 +54,8 @@ def check_columns_derived_from_a_prize() -> None:
         "shortest": 0.0625,  # 1/16 over BOTH voices, as a whole-note decimal
         "longest": 1.0,      # the whole-note countersubject
         "inv8": 1, "inv10": 1, "inv12": 1,
-        "strettos": 1, "stretto_richness": 0.51, "inversions": 1,
+        "strettos": 1, "stretto_richness": 0.51, "grail_quality": 0.44,
+        "inversions": 1, "subject_interest": 0.1234,
     }
 
 
@@ -63,6 +67,20 @@ def check_capability_flags_and_counts_reflect_absence() -> None:
         stretto_richness=0.0)]})[0]
     assert (row["inv8"], row["inv10"], row["inv12"]) == (1, 0, 0)
     assert (row["strettos"], row["inversions"]) == (0, 0)
+    assert row["stretto_richness"] == 0.0
+
+
+def check_quality_columns_default_when_absent() -> None:
+    """A legacy manifest row without the quality figures (pre-field sweep) is
+    summarised with 0.0 in those columns, not refused -- the CSV is written from
+    whatever the committed manifest carries."""
+    legacy: dict = _prize()
+    for k in ("grail_quality", "subject_interest", "stretto_richness",
+              "inversion_richness"):
+        legacy.pop(k, None)
+    row: dict = build_rows({"prizes": [legacy]})[0]
+    assert row["grail_quality"] == 0.0
+    assert row["subject_interest"] == 0.0
     assert row["stretto_richness"] == 0.0
 
 

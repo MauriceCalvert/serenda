@@ -1,9 +1,11 @@
-"""Render DCP sweep manifest rows to .mid/.note WITHOUT re-solving.
+"""Render DCP sweep manifest rows to the demo family (.mid/.note/.pdf/.yaml)
+WITHOUT re-solving.
 
-Any manifest written by the current sweep (it carries the realisable lines and the
-frame header) can be rendered row-by-row in a second per file -- including a killed
-or still-running run's manifest. A manifest predating those fields is refused with
-the fix named.
+Any manifest written by the current sweep (it carries the realisable lines, the
+harmonic skeleton and the frame header) can be rendered row-by-row in a second per
+file -- including a killed or still-running run's manifest. A manifest predating the
+realisable lines is refused with the fix named; one predating only the skeleton field
+still renders .mid/.note/.pdf, skipping the .yaml with a warning.
 
 Usage (from the repo root, with the checkout's .venv python):
     .venv/Scripts/python tools/dcp_render_entry.py output/subjects_dcp/dcp_subjects.yaml --prizes 10

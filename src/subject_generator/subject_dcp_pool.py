@@ -116,19 +116,18 @@ def capability_counts(results: list[DcpSubjectResult]) -> tuple[int, int, int]:
 
 
 def _absorb_unit(
-    *, future, unit_seed: int, accumulated: list[DcpSubjectResult],
-) -> int:
-    """Absorb one completed unit into *accumulated*; return its collected-pair
-    count (0 on a worker crash, logged and swallowed via future.exception() --
-    no try/except, L001)."""
+    *, future, unit_seed: int,
+) -> tuple[int, list[DcpSubjectResult]]:
+    """Absorb one completed unit: return (collected-pair count, its survivors). A
+    worker crash yields (0, []) -- logged and swallowed via future.exception() (no
+    try/except, L001). The caller owns accumulation and the per-unit prize stream."""
     failure: BaseException | None = future.exception()
     if failure is not None:
         _logger.error("unit %d FAILED (%s: %s); continuing",
                       unit_seed, type(failure).__name__, failure)
-        return 0
+        return 0, []
     n_collected, results = future.result()
-    accumulated.extend(results)
-    return n_collected
+    return n_collected, results
 
 
 def run_pool(
@@ -136,11 +135,13 @@ def run_pool(
     unit_args: list[tuple[str, tuple[str, ...] | None]],
     task: Callable[..., _UnitResult], workers: int, log_file: Path | None,
     rewrite_manifest: Callable[[list[DcpSubjectResult], int], None],
+    stream_prizes: Callable[[list[DcpSubjectResult]], None],
 ) -> tuple[int, list[DcpSubjectResult]]:
     """Stream units on a process pool: as each completes its survivors are
-    absorbed, re-ranked, and *rewrite_manifest(ranked, pairs_collected)* is
-    called, so output is durable and visible during the long run. Per-unit
-    fault isolation via future.exception() (L001)."""
+    absorbed, its GRAILS streamed to the safety net via *stream_prizes(unit_results)*,
+    then the accumulated set re-ranked and *rewrite_manifest(ranked, pairs_collected)*
+    called, so output is durable and visible during the long run. Per-unit fault
+    isolation via future.exception() (L001)."""
     accumulated: list[DcpSubjectResult] = []
     pairs_collected: int = 0
     total: int = len(seeds)
@@ -162,10 +163,14 @@ def run_pool(
             pool.submit(task, s, ua): s for s, ua in zip(seeds, unit_args)
         }
         for done, future in enumerate(as_completed(fut_to_seed), start=1):
-            pairs_collected += _absorb_unit(
+            n_collected, unit_results = _absorb_unit(
                 future=future, unit_seed=fut_to_seed[future],
-                accumulated=accumulated,
             )
+            pairs_collected += n_collected
+            accumulated.extend(unit_results)
+            # Safety net FIRST: a grail is on disk the instant its unit lands, before
+            # the (heavier) re-rank + manifest rewrite, so a kill in between loses none.
+            stream_prizes(unit_results)
             ranked: list[DcpSubjectResult] = rank_results(results=accumulated)
             rewrite_manifest(ranked, pairs_collected)
             tenth, twelfth, stretto = capability_counts(ranked)

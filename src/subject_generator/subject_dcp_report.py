@@ -4,13 +4,14 @@ One file summarising the whole sweep: the criteria, the capability tallies and
 the ranked survivors, each labelled with which of the octave/tenth/twelfth it
 is invertible at and its viable stretto offsets (offset, overlap fraction,
 quality). Hand-emitted lines in the compact style of subject_writer_yaml;
-ASCII, LF. The per-subject .mid/.note/.yaml/.stats.txt alongside are written
+ASCII, LF. The per-subject .mid/.note/.pdf/.yaml alongside are written
 by the subject_writer family -- this manifest is the sweep-level index and the
-durable record (a killed run keeps every survivor found so far), and it is
-RENDERABLE: every row carries the realisable lines and the header the sweep
-frame, so tools/dcp_render_entry.py turns any row into .mid/.note without
-re-solving (the gap that made rendering a killed run's prizes an hour of
-deterministic re-solves, 2026-08-18).
+durable record (a killed run keeps every survivor found so far), and it is a
+LOSSLESS render source: every row carries the realisable lines, the harmonic
+skeleton and the header sweep frame, so tools/dcp_render_entry.py rebuilds the
+full demo family (.mid/.note/.pdf/.yaml) from any row without re-solving (the
+gap that made rendering a killed run's prizes an hour of deterministic
+re-solves, 2026-08-18).
 """
 from pathlib import Path
 

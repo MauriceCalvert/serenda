@@ -1,9 +1,11 @@
 """Orchestrator for the DCP subject sweep (tools/dcp_subject_search.py facade).
 
 Builds the sweep units (seeds or enumerated skeletons), runs the streaming
-pool with an incremental manifest rewrite, writes the top-N demo files and the
-final manifest, and logs the capability summary. Split out of the CLI facade
-under M008; the pool executor lives in subject_dcp_pool.
+pool with an incremental manifest rewrite AND a per-unit grail safety net (each
+unit's prizes are rendered to `<out>/prizes_streamed/` the instant it lands, so a
+killed long hunt keeps its grails without a re-render pass), writes the top-N demo
+files and the final manifest, and logs the capability summary. Split out of the CLI
+facade under M008; the pool executor lives in subject_dcp_pool.
 """
 import logging
 from functools import partial
@@ -18,7 +20,12 @@ from subject_generator.subject_dcp_pool import (
     search_one,
 )
 from subject_generator.subject_dcp_frame import MANIFEST_NAME
-from subject_generator.subject_dcp_output import clean_output_dir, write_top_n
+from subject_generator.subject_dcp_output import (
+    clean_output_dir,
+    clean_stream_dir,
+    stream_unit_prizes,
+    write_top_n,
+)
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
@@ -92,6 +99,7 @@ def run_search(
     # Clear any prior sweep's files first, so a smaller re-run cannot leave higher-index
     # orphans that make the directory misrepresent this run's result (file count > prizes).
     clean_output_dir(out)
+    clean_stream_dir(out)   # and the streamed-prize safety-net subdir
     manifest_path: Path = out / MANIFEST_NAME
     # The sweep frame, recorded in the manifest so any row is renderable from the
     # file alone (dcp_render_entry) -- including from a killed run's manifest.
@@ -106,11 +114,18 @@ def run_search(
             skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
         )
 
+    def _stream(unit_results: list[DcpSubjectResult]) -> None:
+        streamed: int = stream_unit_prizes(results=unit_results, out=out, tempo=tempo)
+        if streamed:
+            _logger.info("streamed %d grail(s) to the safety net (%s/)",
+                         streamed, out.name + "/prizes_streamed")
+
     task = partial(search_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm, per_mode_limit=per_mode_limit)
     pairs_collected, ranked = run_pool(
         seeds=unit_seeds, unit_args=unit_args, task=task,
         workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
+        stream_prizes=_stream,
     )
     stems: list[str] = write_top_n(ranked=ranked, n=n, out=out, tempo=tempo)
     write_dcp_manifest(
