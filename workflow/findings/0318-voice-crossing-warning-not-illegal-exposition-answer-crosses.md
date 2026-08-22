@@ -1,0 +1,86 @@
+---
+id: 0318
+slug: voice-crossing-warning-not-illegal-exposition-answer-crosses
+severity: high
+disposition: open
+scope: src/checker/piece_checker_crossing.py, src/common/constants_piece.py, src/exordium/exordium_span_octave.py, src/exordium/exordium_safe_octave.py, src/exordium/exordium_span.py
+rules: [D012, D010, L004, E010]
+blocked_by: []
+---
+
+# Voice-crossing is a warning, not illegal; the exposition answer crosses above the upper voice
+
+Operator ruling (re-stated 2026-08-22): **voice-crossing must be ILLEGAL unless PLANNED** ("we decided
+this long ago"). The current implementation VIOLATES that ruling on two counts, and a concrete defect
+slips through both. **Fix the CHECKER first (make it enforce the law), then fix the sources.**
+
+## The defect the operator pinpointed
+
+`invention --home-key C --seed 1000 --subject prize_Cm_45_45`, engraved **bar 2** (compose offset 1):
+the subject is a leap-head (bar 1, voice 0: `C5-G5-E5...`, a leap UP a fifth then a scalar tumble).
+The ANSWER enters in the LOWER voice (voice 1) as `G4-D5-B4-C5` -- that ascending-fifth head climbs to
+**D5 (74)** while the upper voice's counterpoint has descended to **E4-D4 (64-62)**. So the lower voice
+sits ABOVE the upper voice for the first half-bar (engraver puts the lower stave in treble clef). It
+recurs at engraved bars 12/18/24 -- but those are lower-voice-led DEVELOPMENT entries, DELIBERATELY
+crossing-exempt as L004 invertible counterpoint (do NOT touch them). Only **bar 2 (the exposition
+answer)** is the in-scope, non-idiomatic defect.
+
+## Corpus verdict (canonical.db, all 15 two-part Inventions BWV 772-786)
+
+A lower-voice leap-head answer climbing above the upper voice is **NOT idiomatic Bach -- it is a
+defect.** At the answer entry the two voices occupy DISJOINT registers: Bach seats the lower-voice
+answer a full OCTAVE (BWV 772/773/774/775/779/783: exactly -12st) to a 12th (BWV 781: -17st) below the
+SUBJECT's original register, and layers the tonal 4th/5th transposition ON TOP of that octave-down
+seat. Direct analogues (leap-head, answer in lower voice): BWV 779 answer `F3-A3-F3-C4` (octave below;
+min gap to the upper counterpoint +9st, stays strictly below); BWV 781 answer `D3-F#3-A3` (a 12th
+below; min gap +17st). The generator applied only the ~fifth tonal shift WITHIN the subject's octave
+(`C5-G5 -> G4-D5`), OMITTING the octave-down seat.
+
+## Why the checker does not enforce the ruling (verified in source)
+
+`_check_voice_crossing` (`piece_checker_crossing.py:24-132`) DOES detect it (`na.pitch < nb.pitch` at
+:69, `na` = upper-staff/lower-index voice). It fails to enforce for THREE compounding reasons:
+1. **WARNING, not ERROR.** `voice_crossing` is in `PIECE_WARNING_KINDS` (`constants_piece.py:120`),
+   never `PIECE_ERROR_KINDS`. Warnings drop to DEBUG and never gate the audition (E010 gates ERRORS;
+   `driver_pipeline.py:210-211`). **This is the primary violation of the ruling.**
+2. **Persistence threshold** `VOICE_CROSSING_MIN_BAR_FRACTION = 1/2` bar (`constants_piece.py:171-174`,
+   `piece_checker_crossing.py:44,61`). The bar-2 crossing lasts ~half a bar, right at/under the
+   threshold, so **0 warnings are even emitted** for it. Reconsider this threshold against the corpus
+   (a passing crossing is idiomatic and must stay legal; an ANSWER entering above the upper voice is a
+   structural crossing, not a passing one -- the ruling wants THAT illegal).
+3. **crossing_exempt** for planned crossings (`driver_spans.py:34-41`, predicate
+   `idx >= exposition_count and lead_voice == 1`) -- this IS the "unless planned" exemption and is
+   correct; the bar-2 exposition answer (idx=1 < exposition_count=2) is NOT exempt. KEEP this.
+
+## Why the source seats the crossing (verified)
+
+The exposition answer octave is seated by the EXORDIUM, not the entry planner. `render_exordium`
+(`exordium_span.py:82-126`) seats per-event: `choose_octave` (`exordium_span_octave.py:39-64`) blind-
+stacks the 2nd voice exactly ONE octave below the first (`:51-56`; a keyboard shares one body so the
+raw stack is returned unchanged). `dodge_octave` (`:67-112`) re-prices ONLY on an OVERLAP with an
+already-rendered other-voice event. The crossing charge (`_CROSSING_PENALTY=500`) lives in
+`exordium_safe_octave._score_octave_penalty:29-88` but is gated on `voice_below`, which is NEVER passed
+on the live path -- **dead code**. An attempt to activate it (derive `voice_below` in `dodge_octave`
+and pass it) had NO effect on bar 2: the answer's octave was unchanged, most likely because voice 0's
+bar-2 counterpoint is not yet rendered when voice 1's answer is seated (no overlap seen at seat time),
+and/or dropping the answer an octave lands D4-vs-D4 unison collisions the scorer prices as worse. So a
+real cure needs the answer octave and the counterpoint contour seated JOINTLY (Bach seats the answer an
+octave+ below AND the counterpoint high), not a single dead-flag toggle.
+
+## Direction (checker FIRST, per the operator)
+
+1. **Checker (do first):** make `voice_crossing` an ERROR for non-exempt spans (move it to the piece +
+   two-voice error kinds), keep the `crossing_exempt` exemption, and reconsider `VOICE_CROSSING_MIN_BAR_FRACTION`
+   against the corpus so a structural entry-crossing is caught while a passing crossing stays legal.
+   Ship falsifiable fixtures (a crossing it MUST flag; an exempt/planned crossing it must NOT; a
+   momentary passing crossing per whatever the corpus says). Then compose a seed variety -- the errors
+   surface everywhere the generator crosses.
+2. **Sources (after the law bites):** the EXPOSITION answer seat (exordium) -- seat the lower-voice
+   leap-head answer an octave+ below, disjoint from the upper counterpoint, seating answer octave and
+   counterpoint register JOINTLY (Bach's rule). Fix any other crossings the checker now surfaces.
+
+## Provenance
+
+Surfaced 2026-08-22 when the operator auditioned the finding-0314 delivery (`prize_Cm` seed 1000) and
+pinpointed bar 2. PRE-EXISTING (the exposition register seat; independent of the 0314 arpeggio/cadence
+work). Diagnosed by a 3-reader workflow (entry register seat, checker guard, Bach corpus).
