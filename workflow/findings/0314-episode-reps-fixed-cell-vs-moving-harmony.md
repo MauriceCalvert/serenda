@@ -10,6 +10,44 @@ blocked_by: []
 
 # Episode repetition plays a fixed cell against a moving harmony
 
+## UPDATE 2026-08-22 (4) — DIVISION-OF-LABOUR ARPEGGIO landed (seed 1000: 15 -> 6 err); residual scoped
+
+The operator-settled design (2026-08-22): a static two-voice episode states its half-bar-moving
+harmony by DIVISION OF LABOUR (BWV 779), a CARRIER voice arpeggiating the local chord while the
+SUPPORT keeps the subject, roles trading per bar. Architecture map (5-reader sweep) CORRECTED the
+premise: the "co-plan" (episode proposes a root/half-bar sequence that BECOMES the grid) is ALREADY
+BUILT (`assign_episode_progressions` before `plan_harmonic_grid`, the moving-bass @13fcc3f0), and
+`chord_not_stated` is pure note/grid disagreement at the piece gate. So NO harmony-planner/checker/
+seat-gate change was needed -- only a RENDER-layer carrier that outlines `slot.chord_pcs`.
+
+Landed (`s/0314b-figure`): `counterpoint/arpeggiate.py` -- a chord-outlining broken-triad carrier
+(`_arpeggio_line`, patterns ~1-3-1-5-1) re-rooted onto each half-bar grid slot (states root+third+
+fifth BY CONSTRUCTION); `arpeggio_dovetail_candidates` pairs it with a HELD support; a new dispatch
+branch (`render_certified_arpeggio._certified_arpeggio_output`, routed for static two-voice episodes
+in `render_repetition`) that reuses the certified seat/seam machinery (`rank_seated`/`_clears_seams`/
+`clears_cross_rep`), None -> fall through (additive net, no degrade L030). `tests/episode_arpeggio_test.py`.
+
+SUPPORT = HELD, not running (a REVERSAL of the operator's "running scale" choice, pending his ear):
+Bob (blind) flagged the running-scale support as bars-7-8 BUSYWORK ("the bottom voice chatters as
+fast as the top and loops"), and it independently caused the two-16th weak-beat clashes AND the
+chromatic false relation (its natural leading-tone passing suppresses the carrier's raise via
+spell_lines "one mode per slot"). A HELD support (BWV 779 b12) removes all three: seed 1000 running
+9 err -> held 6 err. The running variant is retired in code, easily restored if the operator prefers it.
+
+RESIDUAL (seed 1000, 6 err) -- three scoped sub-problems, NOT the core arpeggio:
+  * dominant-PEDAL PREP (bars 32-33, 3 err: chord_not_stated V/V + soprano literal_repeat) -- the
+    prep is EXCLUDED from the arpeggio path (`not is_prep_rep`); it is the BWV 779 b12 case (arpeggio
+    over a held pedal) and wants the arpeggio extended to prep reps. Bob's #1 complaint ("the ending
+    abdicates").
+  * FALL-THROUGH literal_repeat (bars 6-8, 2 err) -- a few reps where every arpeggio candidate trips
+    the cross-rep boundary check, so the rep falls to the joint path, which loops the subject cell.
+    More candidate diversity did NOT help (a register sweep regressed 6->7, coupled-space) -- needs a
+    chord-statement-aware selection or a non-looping joint fallback, not more knobs.
+  * cadence masked_resolution + bare-octave close (bar 33-34, 1 err + Bob "hollow, no third") -- the
+    retrieved running final; a cadence-selection/taste question (operator vs Bob), separate surface.
+Bob's verdict on the whole piece: "Fit," praising the invertible-counterpoint exchange; the weak link
+is the ending, not the arpeggio episodes.
+
 Driving `invention --home-key C --seed 1000 --bars 30 --subject prize_Cm_45_45` to zero
 faults got it from 21 -> 15 (this session: cadence-grid exemption, key-change-arrival
 retirement, and a breach-only follower chord-completion — all landed). The residual 15

@@ -19,6 +19,7 @@ from __future__ import annotations
 import logging
 from fractions import Fraction
 
+from episode.render_certified_arpeggio import _certified_arpeggio_output
 from episode.render_certified_exchange import _certified_exchange_output
 from episode.render_repetition_boundary import (  # noqa: F401
     _cross_rep_boundary,
@@ -40,6 +41,15 @@ from episode.render_types import (
 from tracer import NULL_TRACER, Tracer
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+
+def _arpeggio_mode(ctx: _EpisodeContext) -> bool:
+    """A STATIC two-voice episode -- the case finding 0314 addresses: one running scale-subject
+    voice cannot state a half-bar-moving triad, so the carrier arpeggiates the chord while the
+    support runs the subject (division of labour). A modulating episode (transposition_interval
+    != 0) already moves the register window onto the harmony; a >2-voice texture layers its
+    middle voice separately and states the chord that way."""
+    return ctx.spec.transposition_interval == 0 and len(ctx.scoring.assignments) == 2
 
 
 def _render_repetition(
@@ -85,6 +95,20 @@ def _render_repetition(
             f"remainder to the directed free tail, never a short last statement."
         )
     sl = _build_rep_slice(ctx=ctx, r=r, frame=frame)
+    # Finding 0314: a STATIC two-voice episode states its moving half-bar harmony by DIVISION OF
+    # LABOUR -- one voice arpeggiates the grid chord (root/third/fifth), the other runs the subject
+    # as a scale, the roles trading hand-to-hand each bar (BWV 779). Tried FIRST, because the
+    # stepwise certified/joint paths below leave a scale subject's moving-chord third silent
+    # (chord_not_stated). None -> fall through to the existing paths (the additive net); never a
+    # degrade (L030).
+    if _arpeggio_mode(ctx) and not frame.is_prep_rep:
+        arped = _certified_arpeggio_output(
+            ctx=ctx, frame=frame, sl=sl, r=r, prev_close=prev_close,
+            prev_exchange_sig=prev_exchange_sig,
+            prior_notes=prior_notes if prior_notes is not None else [],
+        )
+        if arped is not None:
+            return arped
     # D3 (S15 step 3): develop EVERY non-prep rep of an exchange episode from CERTIFIED,
     # dovetailed material -- not only the r >= exchange_at trade reps. The frame's leader voice
     # already encodes the arrangement (plain statement at the home lead, voices exchanged when
