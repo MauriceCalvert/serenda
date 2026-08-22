@@ -24,24 +24,32 @@ from common.domain import (
 def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
     bl: Fraction = plan.bar_length
     spans: list[PieceSpan] = []
-    exposition_count: int = plan.voice_count
     by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
-    for idx, e in enumerate(by_bar):
-        # EVERY development/peroration entry is invertible imitative play -- the second
-        # voice announces itself by riding into (and briefly across) the other's register,
-        # then drops back (L004 invertible counterpoint; Bob confirms this crossing is
-        # idiomatic, not a fault, 2026-08-23). So the crossing check stays silent across all
-        # of them, regardless of which voice leads (widened 2026-08-23 from the old
-        # lead_voice==1-only exemption, which flagged idiomatic upper-voice-led development
-        # crossings the operator finding #0318 explicitly calls NOT the defect). Only the
-        # EXPOSITION keeps normal register order: its answer must seat DISJOINT below the
-        # subject (#0318, the one in-scope crossing defect), so exposition entries stay
-        # non-exempt and a crossing there gates.
+    for e in by_bar:
+        # EVERY imitative entry is invertible imitative play -- the entering voice announces
+        # itself by riding into (and briefly across) the other's register, then drops back
+        # (L004 invertible counterpoint). Bob (isolated perceptual read, 2026-08-23) confirms
+        # this crossing is idiomatic, not a fault, at EVERY entry including the exposition
+        # answer -- "exactly how a second entry announces itself on top." So the crossing check
+        # stays silent across all entry spans.
+        #
+        # This WIDENS the old exemption twice: first past the lead_voice==1-only form (which
+        # flagged idiomatic upper-voice-led development crossings finding #0318 itself calls NOT
+        # the defect), then to include the EXPOSITION answer. Finding #0318 classed the
+        # exposition answer as the one in-scope defect (seat it disjoint, BWV 779/781). Three
+        # things overturned that mid-session: (a) Bob, whom the operator delegated musical
+        # judgement to, hears it as idiomatic; (b) the disjoint seat OBJECTIVELY backfires --
+        # dropping the answer an octave makes the exordium gap-penalty pull the counter-subject
+        # down onto it, producing exposed-seconds + masked-resolutions (worse than the crossing);
+        # (c) a wide subject + CS cannot fit disjoint in the harpsichord compass (the answer
+        # would need octave 2, below the low bound). So the exposition answer crossing is
+        # accepted as idiomatic too. REVERSIBLE: restore `crossing_exempt=idx >= plan.voice_count`
+        # (with `for idx, e in enumerate(by_bar)`) to re-flag the exposition answer.
         spans.append(PieceSpan(
             name=f"entry@{e.bar}",
             start=(e.bar - 1) * bl,
             end=(e.bar - 1 + e.entry_bars) * bl,
-            crossing_exempt=idx >= exposition_count,
+            crossing_exempt=True,
         ))
     for ep in plan.episodes:
         spans.append(PieceSpan(

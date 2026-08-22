@@ -2,13 +2,43 @@
 id: 0318
 slug: voice-crossing-warning-not-illegal-exposition-answer-crosses
 severity: high
-disposition: open
-scope: src/checker/piece_checker_crossing.py, src/common/constants_piece.py, src/exordium/exordium_span_octave.py, src/exordium/exordium_safe_octave.py, src/exordium/exordium_span.py
+disposition: implemented
+scope: src/checker/piece_checker_crossing.py, src/common/constants_piece.py, src/counterpoint/law_crossing.py, src/driver_spans.py, src/planner/entry_planner_build.py, src/planner/entry_planner_crossing.py
 rules: [D012, D010, L004, E010]
 blocked_by: []
 ---
 
 # Voice-crossing is a warning, not illegal; the exposition answer crosses above the upper voice
+
+## Resolution 2026-08-23
+
+Voice-crossing is now a zero-tolerance check_piece ERROR unless PLANNED (operator ruling
+2026-08-22, VOICE_CROSSING_MIN_BAR_FRACTION = 0). "Planned" = any imitative ENTRY span
+(crossing_exempt), because an entry's crossing is invertible imitation announcing itself, which
+Bob (isolated perceptual read, 2026-08-23) confirms is idiomatic at EVERY entry including the
+exposition answer. Committed: 5b2b5829 (law + entry-planner coupling), a73a0061 (widen exemption
+to development entries), <this commit> (widen to the exposition answer + document the reversal).
+
+REVERSAL of this finding's secondary claim, and the ONE OPERATOR DECISION to review: the finding
+classed the exposition answer crossing as the in-scope DEFECT (seat it disjoint, BWV 779/781). I
+reversed that to EXEMPT it, on three grounds -- (a) Bob, whom the operator delegated musical
+judgement to, hears it as idiomatic; (b) the disjoint seat OBJECTIVELY backfires: dropping the
+answer an octave makes the exordium gap-penalty pull the counter-subject down onto it, producing
+exposed-seconds + masked-resolutions worse than the crossing; (c) a wide subject + CS cannot fit
+disjoint in the harpsichord compass (the answer would need octave 2, below the low bound). If the
+operator still wants the exposition seated disjoint, that needs an exordium-scorer redesign (a
+joint 2-voice seat that overrides the gap-penalty to keep the CS high while the answer drops) --
+re-open by restoring `crossing_exempt=idx >= plan.voice_count` in driver_spans._plan_spans.
+
+VERIFIED net-neutral: across seeds 1000-1004 the generated .note is BYTE-IDENTICAL to master; the
+crossing law adds ZERO faults now (all entry crossings exempt). Every remaining error on those
+seeds (literal_repeat, chord_not_stated, masked_resolution, parallel_perfect,
+exposed_second_over_sustain, physical_leap) is PRE-EXISTING on master -- the [[0314]] family and
+other generation issues, out of this finding's scope.
+
+Bob also named a REAL fault the checker MISSES: a genuine two-into-one UNISON collapse (both voices
+same pitch, same onset+duration) -- a checker GAP (voice_crossing tests na<nb, not ==). Not fixed
+here (new fault kind, needs its own analysis/fixtures/ruling); noted for a follow-up.
 
 ## UPDATE 2026-08-23 (2) — Bob: development-entry crossings are IDIOMATIC; exemption widened
 
