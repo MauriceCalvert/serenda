@@ -1,9 +1,10 @@
-"""L004 persistent voice-crossing check for the piece checker.
+"""L004 voice-crossing check for the piece checker.
 
-The lower-index voice sounding below the higher-index voice for at least
-half a bar, outside crossing_exempt spans and scoped to shared-body
-voice pairs (#0103). Split out of piece_checker (M008); re-exported from
-checker.piece_checker.
+The lower-index voice sounding below the higher-index voice for ANY duration
+(VOICE_CROSSING_MIN_BAR_FRACTION = 0 since the operator ruling 2026-08-22: any
+UNPLANNED crossing is illegal), outside crossing_exempt spans and scoped to
+shared-body voice pairs (#0103). An ERROR, not a warning. Split out of
+piece_checker (M008); re-exported from checker.piece_checker.
 """
 
 from collections.abc import Callable
@@ -27,10 +28,10 @@ def _check_voice_crossing(
     spans: list[PieceSpan] | None,
     voice_bodies: dict[int, str] | None = None,
 ) -> list[PieceFault]:
-    """L004 (v1_3_plan item 7): persistent crossing -- the lower-index
-    voice sounding BELOW the higher-index voice for at least half a
-    bar -- outside crossing_exempt spans (intentional invertible
-    counterpoint). The #0015 interlocked-register class.
+    """L004 (v1_3_plan item 7): crossing -- the lower-index voice sounding
+    BELOW the higher-index voice for ANY duration (operator ruling 2026-08-22,
+    VOICE_CROSSING_MIN_BAR_FRACTION = 0) -- outside crossing_exempt spans
+    (intentional invertible counterpoint). The #0015 interlocked-register class.
 
     Topology-scoped (#0103, FD-12): crossing is a fault only between two
     voices that ride the SAME physical body (a keyboard's two hands lose
@@ -127,6 +128,6 @@ def _crossing_fault(
         detail=(
             f"the {voice_full(va)} sounds below the {voice_full(vb)} from "
             f"{at(onset=start, metre=metre)} to {at(onset=end, metre=metre)} "
-            f"(persistent crossing, L004; hand identity lost, #0015)"
+            f"(unplanned crossing, L004; hand identity lost, #0015)"
         ),
     )

@@ -102,6 +102,13 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "span_boundary",
     "unwarranted_chromatic",
     "physical_leap",    # a leap the carrying actuator cannot make is unplayable
+    # An UNPLANNED voice crossing is illegal, not merely unlovely (operator ruling
+    # 2026-08-22, restating a long-standing decision). Promoted from warning: the lower-
+    # index voice sounding below the higher, of ANY duration (VOICE_CROSSING_MIN_BAR_FRACTION
+    # is now 0), outside a crossing_exempt (PLANNED, L004 invertible) span, gates the piece.
+    # NOTE it is ALSO in TWO_VOICE_NON_ERROR_KINDS below: it gates the PIECE (which has the
+    # span/body context) but NOT the context-free two-voice pair gates.
+    "voice_crossing",
     # Errors, not warnings (operator ruling 2026-08-07): a piece whose notes do not
     # realise its own harmonic plan is wrong, not merely unlovely. They gate.
     "chord_not_stated",
@@ -117,22 +124,31 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
 })
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "cross_relation",   # R014 class 4 (v1_3_plan item 6)
-    "voice_crossing",   # L004 outside intentional contexts (item 7)
     "exposed_second",   # #0062: never a gate -- informs and steers the generators
     "bar_shape_repeat", # a single voice's shape unvaried past a transposed repeat -- monotony,
                         # never a gate (the spine's max-2 invariant, ruling 2026-08-14)
 })
 
 # --- Two-voice hard-fault standards (ONE home; were four hand-kept copies) ----------
-# Error kinds a bare TWO-VOICE combination cannot own, so they are excluded when a
-# two-voice gate aligns to the piece error standard: the per-bar harmonic-plan errors
-# (chord_not_stated / unrooted_arrival -- there is no third voice or planned chord to
-# state), the R016 structural span (span_boundary), and single-key spelling
-# (unwarranted_chromatic -- an abstract pair realises in one key). Register-absolute
-# `range` is NOT excluded here: it is suppressed at the CALL (voice_ranges) by the
-# register-abstract gates, so the seat gate on concrete seated MIDI still keeps it.
+# Piece-error kinds EXCLUDED when a two-voice gate aligns to the piece error standard.
+# Two distinct reasons live here:
+#   (1) kinds a bare TWO-VOICE combination cannot own: the per-bar harmonic-plan errors
+#       (chord_not_stated / unrooted_arrival -- there is no third voice or planned chord to
+#       state), the R016 structural span (span_boundary), and single-key spelling
+#       (unwarranted_chromatic -- an abstract pair realises in one key);
+#   (2) voice_crossing -- a bare pair CAN cross, but the context-free two-voice gates
+#       (certify_slice.seat_faults, counterpoint.certify, subject_dcp_statement_gate) call
+#       check_piece with NO spans and NO voice_bodies, so they cannot tell a PLANNED
+#       (crossing_exempt, L004 invertible) crossing from an unplanned one. The crossing law
+#       therefore bites at the PIECE level (span-aware, driver-supplied spans) and in the
+#       subject SOLVE (counterpoint.law_crossing), never here -- exactly the deferral
+#       certify_slice's docstring already states (S15 step 2). Excluding it keeps every
+#       two-voice / DCP gate byte-identical after the warning->error promotion.
+# Register-absolute `range` is NOT excluded here: it is suppressed at the CALL (voice_ranges)
+# by the register-abstract gates, so the seat gate on concrete seated MIDI still keeps it.
 TWO_VOICE_NON_ERROR_KINDS: frozenset[str] = frozenset({
     "chord_not_stated", "unrooted_arrival", "span_boundary", "unwarranted_chromatic",
+    "voice_crossing",
 })
 
 # THE two-voice piece standard: a pair is refused iff it would be a check_piece ERROR in
@@ -168,10 +184,17 @@ SUBJECT_CLASS_HARD_KINDS: tuple[str, ...] = (
     "parallel_perfect", "unprepared_dissonance", "exposed_second",
 )
 
-# Voice crossing is a fault only when PERSISTENT: voice 0 sounding
-# below voice 1 for at least this fraction of a bar (a passing moment
-# of crossing is ordinary two-voice writing).
-VOICE_CROSSING_MIN_BAR_FRACTION: Fraction = Fraction(1, 2)
+# ANY unplanned voice crossing is a fault (operator ruling 2026-08-22, restating a
+# long-standing decision -- "we decided this long ago"): the lower-index voice sounding
+# below the higher, of ANY duration, outside a crossing_exempt (PLANNED, L004 invertible)
+# span, is illegal. The tolerance is therefore ZERO -- a passing moment of crossing is no
+# longer excused. Read two ways off this one constant:
+#   * the CHECKER (piece_checker_crossing) reads min_span = bar_length * fraction = 0, so a
+#     crossing run of any length flags;
+#   * the subject SOLVE (counterpoint.law_crossing) reads it as "forbid any crossed cell"
+#     -- crossing_run_threshold clamps to >= 1 cell so a fraction of 0 never degenerates
+#     into an empty CP-SAT clause (which would make every solve infeasible).
+VOICE_CROSSING_MIN_BAR_FRACTION: Fraction = Fraction(0)
 
 # Bounded coupling for pl-anchored octave assignment (item 7, OD-4):
 # a vertical anchor target may pull a voice's opening pitch at most

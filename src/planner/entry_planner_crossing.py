@@ -37,3 +37,25 @@ def muddy_crossing_count(
         1 for vp in verticals
         if -MUDDY_INVERSION_LIMIT < (vp.na.pitch - vp.nb.pitch) < MUDDY_MIN_SEPARATION
     )
+
+
+def crossing_vertical_count(
+    *, notes: list[Note], lead_voice: int, cs_voice: int,
+) -> int:
+    """Common offsets where the upper-role voice (lower index) sounds strictly BELOW the
+    lower-role voice -- a true voice crossing of ANY width, including a clean octave. The
+    entry-selection crossing-SEVERITY tiebreaker (0318): since VOICE_CROSSING_MIN_BAR_FRACTION
+    became 0 an unplanned crossing is a binary check_piece ERROR (one fault per run), which
+    can no longer tell a brief tail-dip from a sustained inversion -- so the register grid
+    collapsed to a tie and the first (worse) candidate won. This per-vertical count restores
+    the gradient: prefer the register that crosses LEAST. Unlike `muddy_crossing_count` it does
+    NOT excuse a clean octave crossing -- for a NON-exempt entry (its caller's guard) an octave
+    crossing is still an unplanned crossing the ruling forbids."""
+    upper: int = min(lead_voice, cs_voice)
+    lower: int = max(lead_voice, cs_voice)
+    verticals = _verticals_for_pair(
+        va=upper, vb=lower,
+        a_notes=[n for n in notes if n.voice == upper],
+        b_notes=[n for n in notes if n.voice == lower],
+    )
+    return sum(1 for vp in verticals if vp.na.pitch < vp.nb.pitch)

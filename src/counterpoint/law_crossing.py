@@ -2,15 +2,18 @@
 
 """voice_crossing as a realised-grid hard constraint (design S4).
 
-`_check_voice_crossing`: the lower-index voice sounding below the higher for a run of at
-least half a bar. On the gapless grid the run length in whole-note units equals exactly
-(#consecutive crossed cells) * unit -- because the run ends precisely when a voice
-re-attacks to un-cross, so `min(end_a, end_b)` at the last crossed cell is that cell's
-end (proof in design S5 / the module history). So the detector's `run >= bar/2` is
-`#crossed cells >= ceil((bar/2)/unit)`: forbid that many consecutive crossed cells.
+`_check_voice_crossing`: the lower-index voice sounding below the higher. Since the operator
+ruling of 2026-08-22 (VOICE_CROSSING_MIN_BAR_FRACTION = 0) ANY unplanned crossing is a fault,
+so the subject solve forbids ANY crossed cell (crossing_run_threshold floors at 1). On the
+gapless grid a run's length in whole-note units equals (#consecutive crossed cells) * unit --
+the run ends precisely when a voice re-attacks to un-cross, so `min(end_a, end_b)` at the last
+crossed cell is that cell's end (proof in design S5 / the module history). With a non-zero
+fraction the detector's `run >= bar*fraction` would be `#crossed cells >= ceil((bar*fraction)/
+unit)`; at fraction 0 that ceil is 0 and the floor of 1 forbids every crossed cell.
 
-Hard for a subject (the whole-piece "warning" tiering does not apply). The invertibility
-modes additionally forbid ALL crossing (a bounded-interval constraint, invertibility.py).
+Hard for a subject (the whole-piece tiering, now an ERROR, is stricter still). The
+invertibility modes have always forbidden ALL crossing (a bounded-interval constraint,
+invertibility.py); the base subject law now matches them.
 """
 
 import math
@@ -23,9 +26,16 @@ from counterpoint.vertical import Verticals
 
 
 def crossing_run_threshold(gm: GridModel) -> int:
-    """Consecutive crossed cells that make a persistent-crossing fault."""
+    """Consecutive crossed cells that make a persistent-crossing fault.
+
+    Clamped to a floor of 1: VOICE_CROSSING_MIN_BAR_FRACTION is now 0 (any unplanned
+    crossing is illegal, operator ruling 2026-08-22), which makes min_span 0 and the raw
+    ceil 0. A threshold of 0 would emit an EMPTY `add_bool_or([])` in add_voice_crossing --
+    an always-false clause that makes every solve infeasible. A fraction of 0 means "no
+    crossed cell at all", which is exactly a threshold of 1 (forbid any run of one crossed
+    cell). So the floor is the correct reading of the ruling, not a workaround."""
     min_span = gm.frame.bar_length * VOICE_CROSSING_MIN_BAR_FRACTION
-    return math.ceil(min_span / gm.geom.unit)
+    return max(1, math.ceil(min_span / gm.geom.unit))
 
 
 def add_voice_crossing(gm: GridModel, vt: Verticals) -> None:

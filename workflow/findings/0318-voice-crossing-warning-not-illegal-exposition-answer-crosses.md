@@ -10,6 +10,54 @@ blocked_by: []
 
 # Voice-crossing is a warning, not illegal; the exposition answer crosses above the upper voice
 
+## UPDATE 2026-08-22 (1) — CHECKER LAW LANDED (zero tolerance), entry-planner coupling neutralised
+
+Operator ruling (2026-08-22, mid-session): **`VOICE_CROSSING_MIN_BAR_FRACTION` = 0** -- ANY unplanned
+crossing is an error, no duration excuse. The threshold question is settled by fiat (no corpus
+measurement needed): the distinction is purely PLANNED (crossing_exempt span) vs not.
+
+LANDED (branch `s/0318-voice-crossing`):
+* `common/constants_piece.py`: `voice_crossing` moved PIECE_WARNING_KINDS -> PIECE_ERROR_KINDS;
+  `VOICE_CROSSING_MIN_BAR_FRACTION` -> `Fraction(0)`; `voice_crossing` ADDED to
+  TWO_VOICE_NON_ERROR_KINDS so it does NOT enter TWO_VOICE_HARD_ERROR_KINDS / PAIR_GATE_HARD_KINDS
+  (a bare pair lacks the span/body context to tell planned from unplanned -- the crossing law bites
+  at the PIECE level and in the subject SOLVE, exactly the deferral certify_slice already documents).
+  This keeps the episode seat gate / DCP invertibility certifier / subject statement gate byte-identical.
+* `counterpoint/law_crossing.crossing_run_threshold`: floored to `max(1, ceil(...))` -- a fraction of
+  0 means "forbid ANY crossed cell" (thresh 1), never an empty `add_bool_or([])` (which would make
+  every subject solve infeasible). The base subject solve now forbids ALL crossing, matching the modes.
+* Falsifiable fixtures (tests/piece_checker_test.py): `check_persistent_crossing_flagged` (now asserts
+  severity=error), `check_momentary_crossing_flagged` (a SINGLE crotchet crossing now flags -- the
+  inversion of the retired `_not_flagged`), `check_momentary_crossing_in_exempt_span_silent` (planned
+  crossing stays silent). Checker + counterpoint conformance suites: 128 passed.
+
+COUPLING SURFACED + FIXED (the confirming compose was a full stop -- the piece CHANGED, not just its
+verdict): `planner/entry_planner_build._search_anchor_grid` ranks entry-register candidates by
+check_piece severities, called CONTEXT-FREE (no spans, no voice_bodies). Promoting crossing to an error
+(a) blocked the "statement is fault-free" fast path and (b) collapsed the register gradient -- the
+per-vertical crossing detail the planner used (at threshold 1/2 a short tail-dip was 0 warnings, a
+sustained inversion 1+) became one binary error per run, so ties broke to the FIRST (worse) candidate,
+sending voice 1 up an octave into voice 0 and cascading parallels/masked (seed 1000: 2 -> 16 err).
+Fix: (1) drop `voice_crossing` from the entry gate's tally for a PLANNED crossing --
+`crossing_planned = lead_voice == 1 or treatment == "stretto"` (mirrors driver_spans crossing_exempt;
+plan_entry builds development/peroration only, so idx>=exposition_count holds); (2) a crossing-SEVERITY
+tiebreaker `crossing_vertical_count` (entry_planner_crossing.py) so among non-planned candidates the
+LEAST-crossing register wins. seed 1000: 16 -> 10 err (cascade gone, bar-3 crossing shrank to a tail-dip).
+
+RESIDUAL (seed 1000, 10 err) -- ALL genuine source register-seating problems, the register grid too
+narrow to seat this wide subject DISJOINT (Bach's octave-to-12th separation):
+* bar 2 (2.1 crossing): the EXORDIUM exposition-answer seat -- the ORIGINAL 0318 defect. Task 2.
+* bar 3 (3.4 crossing, tail-dip) + bars 9/21 (parallel_perfect): development entries where every grid
+  register forces a crossing OR a parallel; baseline picked a short (sub-threshold, then-legal) crossing.
+* bars 27/31 (stretto voice 0 crossings): the canon device crosses; the entry gate does not second-
+  guess it (crossing_planned includes stretto) so these surface at the final gate -- OPEN QUESTION:
+  should stretto spans be crossing_exempt in the checker? (needs operator/Bob).
+* bars 6/7 literal_repeat: the [[0314]] residual, unchanged.
+
+PRE-EXISTING (not mine, out of scope): `formal_planner_test.check_plan_octaves_present_for_active_voices`
+fails on clean master (cadence octaves empty) -- unrelated to crossing.
+
+
 Operator ruling (re-stated 2026-08-22): **voice-crossing must be ILLEGAL unless PLANNED** ("we decided
 this long ago"). The current implementation VIOLATES that ruling on two counts, and a concrete defect
 slips through both. **Fix the CHECKER first (make it enforce the law), then fix the sources.**

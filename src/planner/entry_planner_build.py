@@ -19,7 +19,7 @@ from common.domain import (
     Note,
     Scoring,
 )
-from planner.entry_planner_crossing import muddy_crossing_count
+from planner.entry_planner_crossing import crossing_vertical_count, muddy_crossing_count
 from planner.entry_planner_lines import _fit_and_assign, certified_stretto_delays
 from planner.entry_planner_registers import _registers_for_entry
 from planner.entry_planner_seam import _new_faults
@@ -184,9 +184,20 @@ def _search_anchor_grid(
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
+    # Crossing is PLANNED here -- so the entry gate neither counts it as an error nor optimises
+    # it away (0318). Two cases: (1) lead_voice == 1 -- a development/peroration entry led by the
+    # lower voice is invertible counterpoint, crossing_exempt at the final gate
+    # (driver_spans._plan_spans; plan_entry builds development/peroration entries ONLY, so the
+    # predicate's `idx >= exposition_count` always holds and reduces to lead_voice == 1); (2) a
+    # STRETTO, whose vertical is the canon's fixed pitch/time DEVICE, not a free register choice
+    # (the same reason muddy already exempts it). For an ordinary (non-planned) entry an unplanned
+    # crossing IS a check_piece error (VOICE_CROSSING_MIN_BAR_FRACTION = 0), and the crossing
+    # severity below breaks ties the now-binary error cannot.
+    crossing_planned: bool = lead_voice == 1 or treatment == "stretto"
+
     best_spec: EntrySpec | None = None
     best_errors: list | None = None
-    best_key: tuple[int, int, int] | None = None
+    best_key: tuple[int, int, int, int] | None = None
     for delay in delay_candidates:
         for lead_drop in (0, 12, 5, 17):
             for delta in CS_ANCHOR_CANDIDATES:
@@ -223,27 +234,43 @@ def _search_anchor_grid(
                     ),
                     baseline=baseline,
                 )
+                # A PLANNED crossing (crossing_planned above) is exempt at the final gate / is the
+                # canon's device, so it is not a fault this gate answers for. The entry gate has no
+                # span/body context to apply the checker's crossing_exempt itself, so it drops the
+                # kind here (0318). An ordinary entry keeps it: an unplanned crossing gates.
+                if crossing_planned:
+                    all_faults = [f for f in all_faults if f.kind != "voice_crossing"]
                 errors = [f for f in all_faults if f.severity == "error"]
                 warning_count: int = len(all_faults) - len(errors)
-                # Register-collision tiebreaker (report 2026-07-18): among candidates
-                # equal on faults, prefer the one whose two voices do not smear --
-                # the bass kept clear below the soprano, the answer's CS above a
-                # bass-led subject. Ranked AFTER errors/warnings so it never trades a
-                # clean vertical for a fault. STRETTO is exempt: its vertical is the
-                # canon's DEVICE (a fixed pitch/time interval), not a free register
-                # choice, so optimising its separation would second-guess the canon
-                # and drive the follower to a register extreme that breaks the
-                # (episode-planned-later, so grid-invisible) entry seam -- the ricercar
-                # Dm 1000 bar-22 physical_leap regression.
+                # Crossing SEVERITY, then register collision -- both tiebreakers AFTER errors and
+                # warnings, so neither trades a clean vertical for a fault.
+                # crossing (0318): with VOICE_CROSSING_MIN_BAR_FRACTION = 0 an unplanned crossing is
+                # a single binary error per run, which can no longer rank two crossing registers;
+                # this per-vertical count restores the gradient so the least-crossing register wins
+                # (the seat that keeps voice 0 above voice 1). Zero for a planned crossing.
+                # muddy (report 2026-07-18): among candidates equal on faults prefer the one whose
+                # voices do not smear. STRETTO is exempt from both: its vertical is the canon's
+                # DEVICE, not a free register choice, so optimising its separation would second-
+                # guess the canon and drive the follower to a register extreme that breaks the
+                # (episode-planned-later, so grid-invisible) entry seam -- the ricercar Dm 1000
+                # bar-22 physical_leap regression.
+                crossing: int = (
+                    0 if crossing_planned
+                    else crossing_vertical_count(
+                        notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                    )
+                )
                 muddy: int = (
                     muddy_crossing_count(
                         notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
                     )
                     if treatment != "stretto" else 0
                 )
-                if not errors and warning_count == 0 and muddy == 0:
+                if not errors and warning_count == 0 and crossing == 0 and muddy == 0:
                     return candidate, []
-                key: tuple[int, int, int] = (len(errors), warning_count, muddy)
+                key: tuple[int, int, int, int] = (
+                    len(errors), warning_count, crossing, muddy,
+                )
                 if best_key is None or key < best_key:
                     best_key = key
                     best_spec = candidate

@@ -749,7 +749,8 @@ def check_no_cross_relation_when_voices_agree() -> None:
 
 
 def check_persistent_crossing_flagged() -> None:
-    """Voice 0 a third BELOW voice 1 for a whole bar (#0015)."""
+    """Voice 0 a third BELOW voice 1 for a whole bar (#0015). An ERROR since the
+    operator ruling 2026-08-22 (was a warning): any unplanned crossing gates."""
     notes: list[Note] = [
         _n(60, Fraction(0), H, 0), _n(62, H, H, 0),      # C4 D4
         _n(64, Fraction(0), H, 1), _n(65, H, H, 1),      # E4 F4 above
@@ -757,17 +758,48 @@ def check_persistent_crossing_flagged() -> None:
     faults = _check_piece(notes=notes, metre=METRE)
     assert "voice_crossing" in _kinds(faults)
     vc = [f for f in faults if f.kind == "voice_crossing"]
-    assert all(f.severity == "warning" for f in vc)
+    assert all(f.severity == "error" for f in vc), (
+        f"unplanned crossing must be an ERROR (ruling 2026-08-22): {vc}"
+    )
 
 
-def check_momentary_crossing_not_flagged() -> None:
-    """A single crotchet of crossing is ordinary writing."""
+def check_momentary_crossing_flagged() -> None:
+    """A SINGLE crotchet of crossing is now an error (operator ruling 2026-08-22,
+    VOICE_CROSSING_MIN_BAR_FRACTION = 0): any unplanned crossing is illegal, no
+    duration excuse. Falsifiable inversion of the retired
+    check_momentary_crossing_not_flagged, which passed the same notes when a
+    passing crossing was tolerated."""
     notes: list[Note] = [
-        _n(60, Fraction(0), Q, 0), _n(72, Q, Q * 3, 0),  # dips then up
-        _n(64, Fraction(0), Q, 1), _n(60, Q, Q * 3, 1),
+        _n(60, Fraction(0), Q, 0), _n(72, Q, Q * 3, 0),  # C4 (below) then C5 (above)
+        _n(64, Fraction(0), Q, 1), _n(60, Q, Q * 3, 1),  # E4 above C4 for one crotchet
     ]
     faults = _check_piece(notes=notes, metre=METRE)
-    assert "voice_crossing" not in _kinds(faults)
+    assert "voice_crossing" in _kinds(faults), (
+        f"a single crotchet of crossing must now flag (ruling 2026-08-22): {faults}"
+    )
+    vc = [f for f in faults if f.kind == "voice_crossing"]
+    assert all(f.severity == "error" for f in vc), vc
+
+
+def check_momentary_crossing_in_exempt_span_silent() -> None:
+    """The SAME one-crotchet crossing as check_momentary_crossing_flagged, inside a
+    crossing_exempt (PLANNED, L004 invertible) span, must stay SILENT -- the ruling
+    forbids UNPLANNED crossing, not planned invertible counterpoint. Falsifiable
+    contrast: identical notes, only the exempt span differs, and it flips the verdict."""
+    notes: list[Note] = [
+        _n(60, Fraction(0), Q, 0), _n(72, Q, Q * 3, 0),
+        _n(64, Fraction(0), Q, 1), _n(60, Q, Q * 3, 1),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        spans=[PieceSpan(
+            name="entry@1", start=Fraction(0), end=Fraction(1),
+            crossing_exempt=True,
+        )],
+    )
+    assert "voice_crossing" not in _kinds(faults), (
+        f"a planned (exempt) crossing must stay silent: {faults}"
+    )
 
 
 def check_crossing_exempt_span_stays_silent() -> None:
