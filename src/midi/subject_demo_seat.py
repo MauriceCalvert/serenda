@@ -22,6 +22,15 @@ BASS_CENTRE: int = 50
 V_LEAD: int = 72
 V_FOLLOW: int = 58
 
+# The demo assigns each section's LEAD line (the subject, or the reference voice of a
+# transform) to channel 0 and its partner (the countersubject / follower) to channel 1,
+# in every section (build_demo). A SOLO is therefore seated by ROLE, not by its own
+# tessitura: the lead to treble, the partner to bass, so a voice keeps the SAME clef in
+# its solo as in the upright pair (subject over CS) -- the ear tracks the subject in one
+# register instead of watching it jump staves between the intro and the pair.
+LEAD_CHANNEL: int = 0
+FOLLOW_CHANNEL: int = 1
+
 GAP_BARS: int = 1        # one bar of rest between sections, for the ear to segment them
 
 # A raw demo event before seating: (onset, duration, midi, channel, velocity).
@@ -46,7 +55,10 @@ def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], int]:
     """Assign each channel to a clef and choose ONE whole-octave shift for the section
     that best centres every voice on its clef (least-squares -> nearest octave). Returns
     (clef_by_channel, shift_semitones). Duet: higher-median voice -> treble, lower ->
-    bass. Solo: the clef+shift with the smaller residual."""
+    bass. Solo: by ROLE -- the LEAD_CHANNEL (subject) to treble, its partner to bass --
+    so a voice keeps the clef it holds in the upright pair rather than jumping staves
+    between its solo and the pair (the clef is role-fixed; only the octave shift is
+    fitted, so the line still centres on its staff)."""
     chans: list[int] = sorted({e[3] for e in raw})
     pitches: dict[int, list[int]] = {c: [e[2] for e in raw if e[3] == c] for c in chans}
 
@@ -69,9 +81,6 @@ def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], int]:
         ]
         return clef, best_shift(centres)[0]
     c0: int = chans[0]
-    options: list[tuple[float, str, int]] = []
-    for name, centre in (("treble", TREBLE_CENTRE), ("bass", BASS_CENTRE)):
-        shift, cost = best_shift([(m, centre) for m in pitches[c0]])
-        options.append((cost, name, shift))
-    _, name, shift = min(options, key=lambda o: o[0])
-    return {c0: name}, shift
+    name: str = "treble" if c0 == LEAD_CHANNEL else "bass"
+    centre: int = TREBLE_CENTRE if name == "treble" else BASS_CENTRE
+    return {c0: name}, best_shift([(m, centre) for m in pitches[c0]])[0]

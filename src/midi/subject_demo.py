@@ -17,6 +17,8 @@ from fractions import Fraction
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from midi.subject_demo_seat import (
     CS_ANCHOR_OCT,
+    FOLLOW_CHANNEL,
+    LEAD_CHANNEL,
     SUBJECT_ANCHOR_OCT,
     V_FOLLOW,
     V_LEAD,
@@ -55,9 +57,9 @@ def _emit_developments(
     for off, q in strettos:
         tl.pair_lines(f"{n}. Direct stretto @ {off} (q={round(float(q), 2)})", lines=[
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-                 opening_octave=SUBJECT_ANCHOR_OCT, channel=0, velocity=V_LEAD),
+                 opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-                 opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=1, velocity=V_FOLLOW,
+                 opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
                  offset=off)])
         n += 1
     for r in sorted(viable_inversion_stretto_offsets(
@@ -66,14 +68,14 @@ def _emit_developments(
         tl.pair_lines(
             f"{n}. Mirror stretto @ {r.offset} (q={round(float(r.quality), 2)})", lines=[
                 dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-                     opening_octave=SUBJECT_ANCHOR_OCT, channel=0, velocity=V_LEAD),
+                     opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
                 dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
-                     opening_octave=SUBJECT_ANCHOR_OCT, channel=1, velocity=V_FOLLOW,
+                     opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
                      offset=r.offset)])
         n += 1
     tl.solo(f"{n}. Subject inverted (mirror)", degrees=inv_deg, durations=s_dur,
             pitch_levels=inv_pl, opening_octave=SUBJECT_ANCHOR_OCT,
-            channel=0, velocity=V_LEAD)
+            channel=LEAD_CHANNEL, velocity=V_LEAD)
 
 
 def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline:
@@ -94,9 +96,9 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
     tl = DemoTimeline(home_key=key, metre=metre)
 
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-            opening_octave=SUBJECT_ANCHOR_OCT, channel=0, velocity=V_LEAD)
+            opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD)
     tl.solo("2. Countersubject", degrees=c_deg, durations=c_dur, pitch_levels=c_pl,
-            opening_octave=CS_ANCHOR_OCT, channel=1, velocity=V_FOLLOW)
+            opening_octave=CS_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW)
     upright = realise_statement_voices(voices=[
         (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT),
         (c_deg, c_dur, c_pl, CS_ANCHOR_OCT)], key=key, metre=metre)

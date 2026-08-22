@@ -73,13 +73,30 @@ def check_demo_pitches_are_white_notes_in_the_canonical_key() -> None:
 
 def check_seat_section_pulls_a_high_solo_into_compass() -> None:
     """A solo far too high is shifted DOWN by whole octaves into a normal compass
-    (which clef wins is whichever centres it best -- not asserted here)."""
+    (the clef is role-fixed -- a lead solo on channel 0 seats to treble -- and only the
+    octave shift is fitted)."""
     raw = [(Fraction(0), Fraction(1, 4), 100, 0, 60),
            (Fraction(1, 4), Fraction(1, 4), 103, 0, 60)]   # ~E7/G7, far too high
     clef, shift = seat_section(raw)
     assert len(clef) == 1, clef                            # a solo seats to one staff
     assert shift < 0, shift                                # pulled down
     assert all(40 <= 100 + shift and 103 + shift <= 85 for _ in (0,)), shift
+
+
+def check_seat_section_seats_a_solo_by_role_not_pitch() -> None:
+    """A SOLO takes the clef of its ROLE, not its tessitura, so a voice keeps the clef it
+    holds in the upright pair: the lead (channel 0 = subject) to treble even when its line
+    sits low, its partner (channel 1) to bass even when its line sits high. This is the
+    fix for the subject burying itself in the bass for its own solo while the CS floated
+    up in the treble for hers."""
+    low_lead = [(Fraction(0), Fraction(1, 4), 45, 0, 72),   # channel 0, A2 -- low
+                (Fraction(1, 4), Fraction(1, 4), 48, 0, 72)]
+    clef, _shift = seat_section(low_lead)
+    assert clef == {0: "treble"}, clef                      # role wins over its low pitch
+    high_follow = [(Fraction(0), Fraction(1, 4), 81, 1, 58),  # channel 1, A5 -- high
+                   (Fraction(1, 4), Fraction(1, 4), 84, 1, 58)]
+    clef, _shift = seat_section(high_follow)
+    assert clef == {1: "bass"}, clef                        # role wins over its high pitch
 
 
 def check_seat_section_splits_a_duet_across_the_staves() -> None:
