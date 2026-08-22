@@ -40,8 +40,10 @@ from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_types import _EpisodeContext, _RepetitionOutput
 from theory.grid_harmony import natural_scale_pcs, slot_at
 
-# Arpeggio candidate variants (pattern x support-run direction); each yields a run and a held
-# support, so rank_seated always has a collision-free option. Matches the diminution count.
+# Arpeggio candidate count per rep: the broken-triad shapes rank_seated + the cross-rep boundary
+# check choose among. All four start on the ROOT so a short rep always states it; adding shapes
+# that open on the third/fifth regressed chord-statement (rank_seated is grid-blind, cannot prefer
+# a root-stating figure), so the set stays root-anchored.
 _ARPEGGIO_VARIANTS: int = 4
 
 
@@ -79,9 +81,11 @@ def _arpeggio_candidate_pairs(
 
     lead_oct: int = ctx.spec.opening_octave[frame.leader_voice]
     foll_oct: int = ctx.spec.opening_octave[frame.follower_voice]
-    # Per-bar role exchange (BWV 779): the leader voice carries the arpeggio on even bars, the
-    # follower on odd. start // bar_length is a same-unit coordinate conversion (a bar index).
-    arpeggiate_leader: bool = int(start // ctx.bar_length) % 2 == 0
+    # Per-bar role exchange (BWV 779 b13-14): the leader carries the arpeggio on even bars, the
+    # follower on odd (start // bar_length is a same-unit coordinate conversion, a bar index). A
+    # dominant-PREP rep is the b12 case -- the bass has already been swapped to the follower to
+    # hold its pedal, so the arpeggio always rides the LEADER (top) there, never the pedal voice.
+    arpeggiate_leader: bool = frame.is_prep_rep or int(start // ctx.bar_length) % 2 == 0
     subject: SliceVoice = (list(sl.upper_deg_t), list(sl.upper_dur), list(sl.upper_pls_t), lead_oct)
     return arpeggio_dovetail_candidates(
         subject, span, default_window(), CORPUS_NOTE_VALUE_SHARE,

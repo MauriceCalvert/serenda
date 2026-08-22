@@ -96,12 +96,13 @@ def _render_repetition(
         )
     sl = _build_rep_slice(ctx=ctx, r=r, frame=frame)
     # Finding 0314: a STATIC two-voice episode states its moving half-bar harmony by DIVISION OF
-    # LABOUR -- one voice arpeggiates the grid chord (root/third/fifth), the other runs the subject
-    # as a scale, the roles trading hand-to-hand each bar (BWV 779). Tried FIRST, because the
-    # stepwise certified/joint paths below leave a scale subject's moving-chord third silent
-    # (chord_not_stated). None -> fall through to the existing paths (the additive net); never a
-    # degrade (L030).
-    if _arpeggio_mode(ctx) and not frame.is_prep_rep:
+    # LABOUR -- one voice arpeggiates the grid chord (root/third/fifth), the other holds, the roles
+    # trading each bar (BWV 779 b13-14). A dominant-PREP rep is the b12 case: the arpeggio rides the
+    # top while the bass HOLDS its pedal (so the prep states its V/V instead of looping a cell).
+    # Tried FIRST, because the stepwise certified/joint paths below leave a scale subject's
+    # moving-chord third silent. None -> fall through to the existing paths (the additive net);
+    # never a degrade (L030).
+    if _arpeggio_mode(ctx):
         arped = _certified_arpeggio_output(
             ctx=ctx, frame=frame, sl=sl, r=r, prev_close=prev_close,
             prev_exchange_sig=prev_exchange_sig,
