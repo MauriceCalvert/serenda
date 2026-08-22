@@ -16,11 +16,14 @@ _SIXTEENTH: Fraction = Fraction(1, 16)
 
 def _entry(**over: object) -> dict:
     """A minimal appropriate 4/4-major-running entry; override one field to make
-    it inappropriate."""
+    it inappropriate. The default hi/lo are grid-clean half-note pairs closing on
+    the tonic (pc 0)."""
     base: dict = {
         "mode": "major", "metre": [4, 4], "subdivision": 0.0625,
         "tonic_pc": 0, "final_pc_lo": 0, "final_pc_hi": 0,
         "distinctness": 1.0, "hi_range": 14,
+        "hi": [[0.0, 0.5, 72], [0.5, 0.5, 72]],
+        "lo": [[0.0, 0.5, 48], [0.5, 0.5, 48]],
     }
     base.update(over)
     return base
@@ -68,6 +71,24 @@ def check_plunging_soprano_rejected() -> None:
     assert not cr._appropriate(_entry(hi_range=40), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
+def check_offgrid_ornament_note_not_stampable_but_appropriate() -> None:
+    """A final carrying a sub-1/32 note (a written-out trill at 1/64) is APPROPRIATE
+    (right mode/metre/rhythm/close) yet not STAMPABLE on the 1/32 grid -- the two are
+    separate (D008/L006). This is the Am seed-1004 crash: a corpus final whose
+    leading-tone trill sits on a 1/64 lattice, stamped verbatim, tripped
+    score_source._validate. The draw passes over it; `_appropriate` still accepts it."""
+    offgrid = _entry(hi=[[0.0, Fraction(1, 64), 72], [Fraction(1, 64), 0.5 - Fraction(1, 64), 72], [0.5, 0.5, 72]])
+    assert not cr._composable_on_grid(offgrid)
+    assert cr._appropriate(offgrid, mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
+
+
+def check_offgrid_onset_not_stampable() -> None:
+    """An on-grid duration but an off-grid ONSET (1/64) is not stampable either:
+    _validate asserts both onset and duration on the grid."""
+    offgrid = _entry(lo=[[0.0, 0.5, 48], [Fraction(1, 64), 0.5, 48]])
+    assert not cr._composable_on_grid(offgrid)
+
+
 # --- the draw over the real vocabulary -------------------------------------
 
 
@@ -90,3 +111,51 @@ def check_no_fitting_final_throws() -> None:
     """No fallback (L030): an unsatisfiable request throws, never degrades."""
     with pytest.raises(AssertionError):
         cr.draw_retrieved_final(mode="major", metre=(5, 4), subdivision=_SIXTEENTH, variant=0)
+
+
+def check_draw_never_returns_offgrid_final() -> None:
+    """Vocabulary invariant over the real data: for the Am seed-1004 slice
+    (minor, 4/4, 1/16 -- the crash repro), the draw returns a final whose every
+    onset and duration lands on the 1/32 grid, for every variant. The off-grid
+    movement 1643 (a 1/64 leading-tone trill) is never chosen."""
+    from common.constants_duration import COMPOSED_GRID
+    for variant in range(40):
+        final = cr.draw_retrieved_final(
+            mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=variant)
+        for onset, dur, _m in (*final.hi, *final.lo):
+            assert (onset / COMPOSED_GRID).denominator == 1, (onset, variant)
+            assert (dur / COMPOSED_GRID).denominator == 1, (dur, variant)
+
+
+def check_vocabulary_has_appropriate_offgrid_finals() -> None:
+    """The skip is EXERCISED, not dead code: the committed vocabulary contains at
+    least one final that is appropriate for its own slice yet not stampable (a
+    written-out ornament finer than 1/32). If this ever hits zero the skip is
+    vacuous and the crash it guards can no longer occur -- but the guard stays."""
+    offgrid_appropriate = [
+        e for e in cr._library()
+        if not cr._composable_on_grid(e)
+        and cr._appropriate(
+            e, mode=e["mode"], metre=tuple(e["metre"]),
+            subdivision=cr._frac(e["subdivision"]),
+        )
+    ]
+    assert offgrid_appropriate, "no appropriate-but-off-grid final -- skip is vacuous"
+
+
+def check_draw_skips_offgrid_across_every_slice() -> None:
+    """Vocabulary invariant: over every (mode, metre) slice present in the data, no
+    variant ever draws an off-grid final -- the walk always lands on a stampable one
+    (or the slice throws, never returns off-grid)."""
+    from common.constants_duration import COMPOSED_GRID
+    slices = {(e["mode"], tuple(e["metre"])) for e in cr._library()}
+    for mode, metre in slices:
+        for variant in range(0, 30, 7):
+            try:
+                final = cr.draw_retrieved_final(
+                    mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant)
+            except AssertionError:
+                continue  # no stampable fit for this slice -- a throw, not an off-grid draw
+            for onset, dur, _m in (*final.hi, *final.lo):
+                assert (onset / COMPOSED_GRID).denominator == 1, (mode, metre, onset)
+                assert (dur / COMPOSED_GRID).denominator == 1, (mode, metre, dur)

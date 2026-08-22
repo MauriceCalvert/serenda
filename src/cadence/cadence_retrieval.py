@@ -16,8 +16,21 @@ Appropriateness, in order (the filters the operator agreed 2026-08-21):
   * soprano ambit  -- the top voice stays in a soprano range, not a reduction of a
                       thick texture whose HI line plunges onto inner voices.
 
-No fallback (L030): if nothing fits, that is a gap in the vocabulary or the
-brief, surfaced by a throw -- never a silent degrade to a stamped clausula.
+STAMPABILITY (separate from appropriateness). render_retrieved stamps the gesture
+verbatim, and output.score_source._validate asserts every onset and duration on the
+1/32 composition grid (D008/L006, never quantised downstream). A final carrying a
+sub-grid ornament note -- a written-out trill or a finer run, a 4.6% minority of the
+vocabulary -- is a real, appropriate Bach final but not COMPOSABLE here: its ornament
+detail is a sign / humanisation-layer value, not composed notes (constants_duration).
+So the seeded draw walks from its index to the first STAMPABLE survivor, passing over
+the unstampable ones. This is a representation constraint, not a musical filter, and
+kept OUT of `_appropriate` deliberately: it leaves the seed->final map stable, so a
+piece that already drew a stampable final is unchanged and only a would-be off-grid
+draw is redirected (the Am seed-1004 crash: movement 1643's 1/64 leading-tone trill).
+
+No fallback (L030): the skip chooses a different real, appropriate final, never a
+degrade; if NO survivor is stampable (a gap in the vocabulary or the brief), that is
+surfaced by a throw -- never a silent quantise or a stamped-clausula fallback.
 """
 
 import json
@@ -31,6 +44,7 @@ from common.constants import (
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
     CADENCE_RUNNING_SUBDIVISION_TOLERANCE,
 )
+from common.constants_duration import COMPOSED_GRID
 from common.domain import RetrievedFinal
 
 # The onset/duration grid the stored floats round to: musical durations are
@@ -51,6 +65,22 @@ def _library(path: Path = CADENCE_BACH_FINALS_PATH) -> tuple[dict, ...]:
 def _frac(x: float) -> Fraction:
     """Recover the exact musical Fraction from a stored rounded decimal."""
     return Fraction(x).limit_denominator(_DURATION_GRID)
+
+
+def _composable_on_grid(entry: dict) -> bool:
+    """True when every stored onset AND duration of both voices lands on the 1/32
+    composition grid (COMPOSED_GRID). render_retrieved stamps the gesture verbatim,
+    and output.score_source._validate asserts both onset and duration on that grid
+    (D008/L006), so a final with a sub-grid ornament note (a written-out trill or a
+    finer run) is not STAMPABLE and is passed over at the draw -- never quantised
+    downstream. This is a representation constraint, kept out of `_appropriate`
+    (see the module docstring, STAMPABILITY)."""
+    return all(
+        (_frac(onset) / COMPOSED_GRID).denominator == 1
+        and (_frac(dur) / COMPOSED_GRID).denominator == 1
+        for line in ("hi", "lo")
+        for onset, dur, _midi in entry[line]
+    )
 
 
 def _appropriate(
@@ -84,7 +114,9 @@ def draw_retrieved_final(
     *subdivision* is the piece's own surface note value (whole-note units); the
     gesture must move at least as fast. *variant* is the planner's seeded draw,
     taken modulo the survivor count so the same brief always draws the same
-    final and different seeds vary it."""
+    final and different seeds vary it. The draw starts at that seeded index and
+    walks to the first STAMPABLE survivor (module docstring, STAMPABILITY), so the
+    seed->final map is stable and only a would-be off-grid draw is redirected."""
     survivors: list[dict] = sorted(
         (e for e in _library()
          if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision)),
@@ -96,8 +128,19 @@ def draw_retrieved_final(
         f"(rooted, distinct): the vocabulary or the brief needs widening -- "
         f"no fallback (L030)"
     )
-    idx: int = variant % len(survivors)  # lawcheck: L028 plain counts -- an index, not a musical quantity
-    chosen: dict = survivors[idx]
+    count: int = len(survivors)
+    start: int = variant % count  # lawcheck: L028 plain counts -- an index, not a musical quantity
+    chosen: dict | None = next(
+        (cand for step in range(count)
+         if _composable_on_grid(cand := survivors[(start + step) % count])),  # lawcheck: L028 plain survivor-list indices, not a musical quantity
+        None,
+    )
+    assert chosen is not None, (
+        f"no STAMPABLE Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
+        f"all {count} appropriate finals carry sub-1/32 ornament detail that cannot "
+        f"sit on the composition grid -- the vocabulary or the brief needs widening "
+        f"(no fallback, L030)"
+    )
     return RetrievedFinal(
         bwv=chosen["bwv"],
         source_tonic_pc=chosen["tonic_pc"],

@@ -68,8 +68,35 @@ fallback is a sin, L030); the extended-grid tail RESOLVES onto an actual chord t
 `tests/episode_tail_knot_test.py`. The reject message + archived #0054 are corrected (the register
 misattribution). This UN-BLOCKS the episode path; the 15 chord_not_stated faults (the figure
 redesign) are still OUTSTANDING. It also un-masked a SEPARATE pre-existing crash on Am seed 1004 (a
-1/64-duration note off the 1/32 grid, D008, at bar 29) -- a distinct diminution/grid defect, not
-caused by the tail fix (A/B-confirmed); PAUSED by the operator, not yet a finding.
+1/64-duration note off the 1/32 grid, D008, at bar 29), not caused by the tail fix (A/B-confirmed).
+
+## UPDATE 2026-08-22 (3) — the Am seed-1004 crash was the RETRIEVED-FINAL draw, not diminution; FIXED
+
+The "distinct diminution/grid defect" guess above was WRONG. Root-caused (seam-confirmed by a debug
+print at the draw): the running-final cadence retrieval (`cadence.cadence_retrieval.draw_retrieved_final`)
+drew Bach final **movement 1643**, whose written-out leading-tone TRILL is notated on a 1/64 lattice
+(onsets .../64, durations 1/64). `cadence_gesture_render.render_retrieved` stamps the retrieved
+`(onset, dur, midi)` rows VERBATIM, so those sub-1/32 values reach a Note and trip
+`output.score_source._validate` (D008/L006). The draw's `_appropriate` filter bounds mode/metre/
+rhythm/rooted/distinctness/ambit but had NO floor at the composition grid; only 28/607 finals carry
+off-grid ornament detail, and `variant % 9` happened to land on the one off-grid survivor for Am 1004's
+slice (minor, 4/4, subdiv 1/16; 8 of 9 survivors grid-clean).
+
+FIXED (`s/0314b-figure`): STAMPABILITY is a representation constraint distinct from appropriateness.
+`draw_retrieved_final` now walks from the seeded index to the first STAMPABLE survivor (`_composable_on_grid`:
+every stored onset+duration on the 1/32 grid), passing over off-grid finals; if NONE is stampable it
+THROWS (L030), never quantises. Kept OUT of `_appropriate` deliberately, so the seed->final map stays
+stable: a piece that already drew a stampable final is byte-identical (seed 1000 stays 15 err), and only
+a would-be off-grid draw is redirected. Am 1004 now renders; 96-piece sweep (6 keys x 16 seeds) shows
+zero crashes / zero throws. `tests/cadence_retrieval_test.py` (+4). NOT a filed finding (operator paused
+it as a crash sub-task of this work).
+
+Discovered in passing (NOT this fix's cause, both PRE-EXISTING, filed for their own sessions):
+finding **0316** (retrieved-final register SEAM leap -- `render_retrieved._octave_shift` anchors the
+gesture's lowest note to the bass floor, blind to the preceding voice's register, so the running soprano
+plummets into the gesture; Am 1004 bar 29: B4 -> D2, physical_leap) and finding **0317**
+(`tests/cadence_renderer_test.py::check_render_suspension_is_checker_clean` fails on master @18b160d2 --
+the suspended-PAC TEMPLATE cadence carries a masked_resolution the checker flags; unrelated to retrieval).
 
 Everything below is the ORIGINAL analysis, kept for the record. Its "family 1" seam
 (`render_repetition_frame.py`) is now the DISPROVEN route; families 2/3 stand as written but are
