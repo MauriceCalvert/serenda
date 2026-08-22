@@ -10,6 +10,27 @@ blocked_by: []
 
 # Episode repetition plays a fixed cell against a moving harmony
 
+## UPDATE 2026-08-23 (7) — the loop is the ENTRY->EPISODE SEAM across MULTIPLE render paths (scope confirmed)
+
+Tried direction 2 (a "non-looping joint fallback"): a SOFT preference in `_run_transform_loop` for a
+transform whose joint-solve win adds no cross-rep masked/literal vs `prior_notes` (reusing
+`render_certified_context.cross_rep_fault_count`), with a looping win kept as an L030-safe fallback.
+Confirmed the seam with a debug print, then one compose + a 5-seed sweep: **NO effect (byte-identical)**.
+
+Why (VERIFIED by the debug): on seed 1000 the joint solve seats only bar-7 r=2 and bar-8 r=5 -- but the
+`literal_repeat` bass cell (D3-C3-B2-A2) loops across FIVE rep positions (offsets 6.0, 6.25, 7.0, 7.25,
+7.75) spanning bars 6-8. Most looping reps are seated by the ARPEGGIO / CERTIFIED paths, and the loop
+STARTS in the bar-6 ENTRY (the subject's descending-scale tail), which the episode-scoped `prior_notes`
+never contains. So an episode-internal, single-path anti-repetition can't see it. This CONFIRMS the loop
+is the entry->episode SEAM across multiple render paths + the entry -- exactly direction 3 ("the episode
+drawing NON-subject figuration right after an entry"), the reserved redesign. Reverted (no benefit).
+
+Net for the session: FOUR skeleton/knob routes disproven (register sweep, pattern sweep, renderer
+skeleton-nudge, planner transposition-window) + the episode-scoped joint-preference has no reach. The
+remaining routes all act at a layer that only the operator's design + ear can settle: (a) the entry-seam
+material draw (non-subject figuration post-entry, a planner change touching episode material selection);
+(b) a cross-rep constraint spanning the entry + all render paths in `solve_pair` (deep CP-SAT, L030 risk).
+
 ## UPDATE 2026-08-23 (6) — the PLANNER transposition-window (Option A) is ALSO disproven
 
 Attempted the handoff's PLANNER path (`workflow/prompts/0314_episode_planner.md`, Option A): a per-rep
