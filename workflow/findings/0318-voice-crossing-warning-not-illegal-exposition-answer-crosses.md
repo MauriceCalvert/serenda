@@ -10,6 +10,34 @@ blocked_by: []
 
 # Voice-crossing is a warning, not illegal; the exposition answer crosses above the upper voice
 
+## UPDATE 2026-08-23 (2) — Bob: development-entry crossings are IDIOMATIC; exemption widened
+
+Consulted Bob (isolated, .note only) on seed 1000. His verdict: the imitative-ENTRY crossings are
+IDIOMATIC and NOT faults ("exactly how a second entry announces itself on top") -- confined to entries,
+same gesture each time, the lines differ in rhythm/contour so the ear tracks them apart. This matches
+this finding's own text: "Only bar 2 (the exposition answer) is the in-scope defect." The checker LAW
+(UPDATE 1) therefore OVER-FIRED: the `crossing_exempt` predicate was too narrow (`idx >= exposition_count
+AND lead_voice == 1`), so it flagged idiomatic UPPER-voice-led development crossings (bars 3, 27, 31) and,
+via the entry planner avoiding them, forced parallels (bars 9, 21).
+
+FIX (landed): `driver_spans._plan_spans` -- `crossing_exempt = idx >= exposition_count` (drop the
+lead_voice condition): EVERY development/peroration entry is invertible imitative play, exempt regardless
+of which voice leads; only the EXPOSITION stays non-exempt (its answer must seat disjoint -- the one
+defect). `entry_planner_build`: since the entry planner builds development/peroration entries ONLY, all
+its entries are exempt -- drop voice_crossing from the tally unconditionally; keep crossing_vertical_count
+as a register-OVERLAP tiebreaker (too much overlap risks real parallels/masked in surrounding bars),
+stretto exempt from it. RESULT seed 1000: 10 -> 3 err, and the .note is now BYTE-IDENTICAL to the
+pre-law baseline (the good Bob-approved texture) -- the checker now flags exactly: bar 2 (exposition
+answer, the operator defect) + bars 6/7 literal_repeat ([[0314]]). No false positives, no cascade.
+Targeted tests: 86 passed (1 pre-existing unrelated cadence-octaves failure on master).
+
+Bob also named REAL faults the checker does NOT flag: a genuine two-into-one UNISON collapse at bar 15
+beat 4.75 (both voices strike B4, same onset+duration -- a checker GAP, voice_crossing is na<nb not ==),
+the verbatim bars 6=30 / 12=18 ([[0314]]), and the inert hammered-C5 bar-34 cadence. CONFLICT to surface:
+Bob calls bar 2 idiomatic TOO; the operator ruling says it is the defect. Respecting the operator (bar 2
+stays non-exempt / flagged); the exposition disjoint-seat is the remaining crossing fix (hard -- circular
+greedy-seat dependency, needs a joint 2-voice seat; see scratchpad).
+
 ## UPDATE 2026-08-22 (1) — CHECKER LAW LANDED (zero tolerance), entry-planner coupling neutralised
 
 Operator ruling (2026-08-22, mid-session): **`VOICE_CROSSING_MIN_BAR_FRACTION` = 0** -- ANY unplanned

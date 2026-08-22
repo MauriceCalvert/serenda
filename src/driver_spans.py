@@ -27,17 +27,21 @@ def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
     exposition_count: int = plan.voice_count
     by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
     for idx, e in enumerate(by_bar):
-        # Development/peroration entries led by the LOWER voice invert
-        # the registers intentionally (the CS anchors below the lead's
-        # subject -- invertible counterpoint, L004): the crossing check
-        # stays silent there. Exposition entries keep normal order.
+        # EVERY development/peroration entry is invertible imitative play -- the second
+        # voice announces itself by riding into (and briefly across) the other's register,
+        # then drops back (L004 invertible counterpoint; Bob confirms this crossing is
+        # idiomatic, not a fault, 2026-08-23). So the crossing check stays silent across all
+        # of them, regardless of which voice leads (widened 2026-08-23 from the old
+        # lead_voice==1-only exemption, which flagged idiomatic upper-voice-led development
+        # crossings the operator finding #0318 explicitly calls NOT the defect). Only the
+        # EXPOSITION keeps normal register order: its answer must seat DISJOINT below the
+        # subject (#0318, the one in-scope crossing defect), so exposition entries stay
+        # non-exempt and a crossing there gates.
         spans.append(PieceSpan(
             name=f"entry@{e.bar}",
             start=(e.bar - 1) * bl,
             end=(e.bar - 1 + e.entry_bars) * bl,
-            crossing_exempt=(
-                idx >= exposition_count and e.lead_voice == 1
-            ),
+            crossing_exempt=idx >= exposition_count,
         ))
     for ep in plan.episodes:
         spans.append(PieceSpan(
