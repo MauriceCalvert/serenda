@@ -12,7 +12,7 @@ otherwise the opening is free (the pure legal set).
 
 from counterpoint.frame import VOICE_SUBJECT
 from counterpoint.model_grid import GridModel
-from counterpoint.spelling import _POS_SCAN_HI, _POS_SCAN_LO
+from counterpoint.counterpoint_spelling import _POS_SCAN_HI, _POS_SCAN_LO
 
 
 def add_opening_degree(gm: GridModel, degree: int) -> None:

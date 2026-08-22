@@ -2,7 +2,7 @@
 id: 0304
 slug: m006-duplicate-basenames-red-project-wide
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/analysis/device, src/analysis/proof, tools/analysis, src/realizer, src/subject_generator
 rules: [M006, E007]
 blocked_by: []
@@ -76,3 +76,19 @@ Hit 2026-08-15 while integrating the humanisation playability guard: the branch'
 lawcheck was clean (`--new-only` subtracts the parent baseline) but the project-wide sweep
 in `lawcheck_test.py` was red on these six files, all inherited. Not caused by that work,
 out of its scope, filed rather than carried.
+
+## Resolution
+
+`check_m006_holds_across_the_project` is green. The collision set had shifted since filing:
+`spun_cell.py` was already resolved upstream (the `src/subject_generator/` copy is gone), and
+a NEW pair `spelling.py` (`src/counterpoint/` vs `src/output/`) had appeared. Renamed with
+descriptive suffixes, updating every importer and usage string in the same commit:
+
+- `tools/analysis/detect_eval.py` → `detect_eval_workset.py` (the workset runner; a CLI entry
+  with zero code importers). Two prose mentions in `analysis_engine.py` updated.
+- `tools/analysis/roundtrip.py` → `roundtrip_cli.py` (the tool that calls the `analysis.proof`
+  judgement; CLI entry, zero code importers). The `analysis.proof.roundtrip` gate keeps its
+  name, so the specs citing `analysis/proof/roundtrip.py` are untouched.
+- `src/counterpoint/spelling.py` → `counterpoint_spelling.py` (renamed this half rather than
+  `output/spelling.py`, which is cited in `laws.md` L026 and several specs — renaming it would
+  churn normative docs). Four importers updated.

@@ -230,9 +230,8 @@ def a_variant(
     *, motif_rank: int = 0, secondary_rank: int = 0, rhythm_plan_rank: int = 0,
     cadence_rank: int = 0, peak_fraction: Fraction = Fraction(1, 2),
     peak_steps: int = 3, head_name: str = "", head_intervals: tuple[int, ...] = (),
-    head_durations: tuple[Fraction, ...] = (), contour: str = "arch",
-    register_offset: int = 0, register_targets: tuple[int, ...] = (),
-    bass_targets: tuple[int, ...] = (), density: int = 0,
+    head_durations: tuple[Fraction, ...] = (),
+    register_targets: tuple[int, ...] = (), bass_targets: tuple[int, ...] = (),
 ) -> GaitVariant:
     """The legacy-gait variant (empty head selects the legacy path)."""
     return GaitVariant(
@@ -240,9 +239,7 @@ def a_variant(
         rhythm_plan_rank=rhythm_plan_rank, cadence_rank=cadence_rank,
         peak_fraction=peak_fraction, peak_steps=peak_steps, head_name=head_name,
         head_intervals=head_intervals, head_durations=head_durations,
-        contour=contour, register_offset=register_offset,
         register_targets=register_targets, bass_targets=bass_targets,
-        density=density,
     )
 
 

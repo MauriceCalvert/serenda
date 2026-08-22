@@ -21,7 +21,7 @@ from ortools.sat.python import cp_model
 
 from counterpoint.frame import SolveFrame
 from counterpoint.geometry import CellGeometry, cell_geometry
-from counterpoint.spelling import _POS_SCAN_HI, _POS_SCAN_LO, cell_pos_midi_table
+from counterpoint.counterpoint_spelling import _POS_SCAN_HI, _POS_SCAN_LO, cell_pos_midi_table
 
 
 @dataclass  # L022-exempt: the model accumulator, mutated in place (mirrors solver BuildState)

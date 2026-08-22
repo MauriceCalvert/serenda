@@ -27,7 +27,6 @@ from common.domain import (
 )
 from common import voice_layout
 from register.skeleton import key_pos_midi, voice_base_pos
-from register.melody_contour import plan_register_trajectory
 from theory.grid_harmony import slot_at
 
 # Diatonic-step headroom beyond the head's bare reach for the chord-tone snap,
@@ -37,8 +36,8 @@ _SNAP_CUSHION: int = 3
 
 def head_reach(*, intervals: tuple[int, ...]) -> tuple[int, int]:
     """The head's (up, down) diatonic reach from its anchor -- the headroom the
-    realised line needs around each bar's planned register base. The contour now
-    lives in the planned base (plan_register_trajectory); only the head sequences
+    realised line needs around each bar's planned register base. The register
+    trajectory lives in the planned base (register_targets); only the head sequences
     off it, so the per-bar reserve is the head's reach alone."""
     prefix: int = 0
     up: int = 0

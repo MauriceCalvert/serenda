@@ -4,7 +4,7 @@ The JUDGEMENT moved to `analysis.proof.roundtrip` (plan stage 5) so a gate can c
 a test can run it; what is left here is argv parsing and the PASS/FAIL ledger, which is the
 only thing that should print (L016).
 
-    tools\analysis\roundtrip.py <out.note>
+    tools\analysis\roundtrip_cli.py <out.note>
 
 Run the executor first -- `tools/analysis/grammar_executor.py <grammar.yaml> <out.note>` --
 or run both through `tests/analysis/roundtrip_gate_test.py`, which is the gate proper.

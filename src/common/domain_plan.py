@@ -53,8 +53,12 @@ class LeadSchedule:
         assert self.order, "LeadSchedule.order must be non-empty"
 
     def lead_for(self, index: int) -> int:
-        """The lead voice for the index-th rotating entry."""
-        return self.order[index % len(self.order)]
+        """The lead voice for the index-th rotating entry.
+
+        The modulus is a cyclic index into the lead-voice rotation -- an identity
+        (like degree % 7), not a bar-clock deriving a quantity in the wrong unit.
+        """
+        return self.order[index % len(self.order)]  # lawcheck: L028 cyclic index into the voice rotation, not cross-unit arithmetic
 
 @dataclass(frozen=True)
 class PairedSkeleton:
@@ -122,22 +126,11 @@ class GaitVariant:
     head_name:       str = ""                       # "" = no head chosen
     head_intervals:  tuple[int, ...] = ()           # the head's signed diatonic intervals
     head_durations:  tuple[Fraction, ...] = ()      # the head's coupled rhythm
-    # The piece's seed-drawn melodic-CONTOUR shape (melody core): "arch" (the
-    # legacy rise-fall), "rising", "falling", "valley". Architecture-level variety
-    # so two seeds trace different overall shapes, not all the same arch -- the
-    # contour must depend on the RNG (operator 2026-06-29).
-    contour:         str = "arch"
-    # The piece's seed-drawn register placement (semitones), shifting the global
-    # contour trajectory within the band. 0 = centred.
-    register_offset: int = 0
     # The PLANNER's per-bar register targets (concert MIDI), one per bar of the
-    # WHOLE piece, tracing the global contour -- set up front so each bar's
-    # register base follows the piece's overall shape rather than being re-pinned
-    # to a fixed centre every bar (the return-to-norm fix). Empty = legacy gait.
+    # WHOLE piece, tracing the global register trajectory -- set up front so each
+    # bar's register base follows the piece's overall shape rather than being
+    # re-pinned to a fixed centre every bar (the return-to-norm fix). Empty = legacy
+    # gait. Produced by figure_register_trajectory.plan_figure_register.
     register_targets: tuple[int, ...] = ()   # melody voice
-    bass_targets:     tuple[int, ...] = ()   # bass voice (same contour, its band)
-    # The piece's seed-drawn rhythmic DENSITY (target notes per bar): the melody
-    # core selects statement cells of this note count, so two seeds differ sparse-
-    # vs-busy. 0 = legacy (no density bias, the gait's variety-ranked pick).
-    density:          int = 0
+    bass_targets:     tuple[int, ...] = ()   # bass voice (same trajectory, its band)
 

@@ -2,7 +2,7 @@
 id: 0250
 slug: domain-plan-breaches-m008-and-lawcheck-is-red-on-master
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/common/domain_plan.py, workflow/tools/lawcheck
 rules: [M008, L028, L029, E007]
 blocked_by: []
@@ -90,3 +90,25 @@ Found 2026-08-01 during the findings drain, by linting the paths a change touche
 run showed `figuration_pedal.py` pushed from clean to 82 by that session's own change, which
 was fixed at source in the same commit (the surface dispatch moved to the module that owns
 the branch) rather than filed.
+
+## Resolution
+
+`lawcheck_run.py src/common/domain_plan.py` now reports zero (was three laws).
+
+- **M008** — already resolved before this session by the `domain_plan_figuration.py`
+  split (the finding's proposed fix; `FigurationSpec` moved to its own module), which is
+  why M008 no longer fired. Confirmed under cap and not baseline-grandfathered.
+- **L028 (line 57, `lead_for`)** — justified with a trailing `# lawcheck: L028`: the
+  `index % len(self.order)` is a cyclic index into the lead-voice rotation (an identity
+  like `degree % 7`), not a bar-clock deriving a quantity in the wrong unit. The first
+  reading in the finding's widening.
+- **L029 (contour, density)** — the third reading held: production *never* drew them
+  (`periodic.py` and `figure_register_trajectory.py` both omit them → always `"arch"`/`0`);
+  `GaitVariant.contour` was entirely unread and `density` read only by a branch never taken.
+  Both were vestiges of the melody core deleted under `vm_implementation.md` D3. Removed the
+  whole orphaned cluster at source (operator ruling: remove, not restore): the `contour`,
+  `register_offset`, and `density` fields; the dead `density > 0` branch in `gait/rhythm.py`;
+  the never-called `register/melody_contour.py` module (`plan_register_trajectory`); and the
+  dead `GAIT_CONTOURS` / `GAIT_REGISTER_OFFSETS` constants. `register_targets` / `bass_targets`
+  are live and kept. Restoring seed-drawn contour/density variety, if wanted, is deferred as
+  its own auditioned feature.

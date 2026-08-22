@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from common.domain import Note
 from counterpoint.model_grid import GridModel
-from counterpoint.spelling import natural_midi, tonic_and_mode
+from counterpoint.counterpoint_spelling import natural_midi, tonic_and_mode
 
 
 @dataclass(frozen=True)

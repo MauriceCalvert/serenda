@@ -124,18 +124,11 @@ def _phrase_rhythm(
     guarantee is untouched. A degenerate plan (or secondary == primary) collapses
     to the single-motif phrase, which stays legal.
 
-    ``count_range`` widens the cell-count band for the melody core. When the
-    variant carries a non-zero ``density`` (the core's seed-drawn notes-per-bar),
-    the cells are restricted to that note count, so two seeds differ sparse-vs-busy;
-    the legacy gait (density 0) keeps the variety-ranked pick."""
+    ``count_range`` widens the cell-count band for the melody core."""
     stmt: list[list[Fraction]] = _statement_candidates(
         bar_length, metre, count_range=count_range)
-    pool: list[list[Fraction]] = stmt
-    if variant.density > 0:
-        matched: list[list[Fraction]] = [p for p in stmt if len(p) == variant.density]
-        pool = matched if matched else stmt
-    primary: list[Fraction] = pool[variant.motif_rank % len(pool)]
-    secondary: list[Fraction] = pool[variant.secondary_rank % len(pool)]
+    primary: list[Fraction] = stmt[variant.motif_rank % len(stmt)]
+    secondary: list[Fraction] = stmt[variant.secondary_rank % len(stmt)]
     plan: tuple[int, ...] = GAIT_RHYTHM_PLANS[
         variant.rhythm_plan_rank % len(GAIT_RHYTHM_PLANS)
     ]

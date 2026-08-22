@@ -10,7 +10,7 @@ Both inputs are REQUIRED. They used to be resolved from a `--workset` name again
 `analysis/discovery/<workset>/` tree, which was deleted with the corpus rebuild (bach.db piece
 ids), so a name-shaped default could only ever name a path that does not exist (L021).
 
-  python tools/analysis/detect_eval.py --discovery <discovery.json> --decorated <dir>
+  python tools/analysis/detect_eval_workset.py --discovery <discovery.json> --decorated <dir>
 """
 from __future__ import annotations
 

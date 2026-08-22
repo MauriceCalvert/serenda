@@ -279,14 +279,6 @@ FIGURATION_FIGURE_TRADING_DEFAULT: bool = False
 # walk machinery at a calmer note budget. All deterministic (A005); the motif
 # rhythm is COMPUTED from the partition engine, not predefined (#0073 lesson).
 GAIT_MELODY_TARGET_MIDI: int = 67        # ~G4 -- the tune sings above the bass
-# Seed-drawn melodic-contour shapes for the melody core: the overall direction a
-# phrase traces. Architecture-level variety (the contour must depend on the RNG) so
-# two seeds are not both the same rise-fall arch. Realised in melody_skeleton.
-GAIT_CONTOURS: tuple[str, ...] = ("arch", "rising", "falling", "valley")
-# Seed-drawn register placements (semitones) shifting the global contour trajectory
-# within the comfortable band, so two seeds with the same contour still sit at
-# different heights. Clamped into the band by plan_register_trajectory.
-GAIT_REGISTER_OFFSETS: tuple[int, ...] = (-8, -4, 0, 4, 8)
 # The phrase arch -- the melody's per-bar anchor chord tone climbs above its
 # register base to a peak near the phrase middle, then falls to the cadence (a
 # tune rises and returns, it does not wander). Seed-driven melodic variety (M2

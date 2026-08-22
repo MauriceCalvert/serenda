@@ -173,7 +173,7 @@ TABLE_READS: tuple[tuple[str, str], ...] = (
     ("tHarmony", ""),        # phase 5b -- counted, never dumped
     ("tNoteDeco",
      "the per-note Tier-1 decoration. The device leg builds its OWN labels from the notes "
-     "(device_labels), deliberately: detect_eval runs the same detector over the DB-free "
+     "(device_labels), deliberately: detect_eval_workset runs the same detector over the DB-free "
      "decorated .txt route with no connection, so a detector reading this table could not "
      "be evaluated on the route it is evaluated on."),
     ("tNoteRole", "see tNoteDeco -- the same leg, the same route constraint."),
@@ -193,7 +193,7 @@ TABLE_READS: tuple[tuple[str, str], ...] = (
     ("tDurHist", "phase-8 duration histogram, superseded by Feat.dur_profile."),
     ("tFigureShape", "the corpus's own figure shapes. The figure leg RUNS now (phase 11) but "
                      "does not read this: it mines from the decorated .txt set phase 9 writes, "
-                     "the same DB-free route detect_eval evaluates it on."),
+                     "the same DB-free route detect_eval_workset evaluates it on."),
     ("tSequenceCand", "phase-8 sequence candidates; same leg, same reason."),
 )
 

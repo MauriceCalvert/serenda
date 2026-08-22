@@ -21,7 +21,7 @@ from counterpoint.duration_window import DurationWindow
 from counterpoint.laws import build_legal_model
 from counterpoint.solve import enumerate_model
 from tests.counterpoint.support import SUBJECT_HARD_KINDS, make_frame, tonic_slot
-from counterpoint.spelling import cell_pos_midi_table
+from counterpoint.counterpoint_spelling import cell_pos_midi_table
 
 _METRE: tuple[int, int] = (2, 4)
 _WINDOW: DurationWindow = DurationWindow(longest=Fraction(1, 4), ratiospan=Fraction(1, 2))
