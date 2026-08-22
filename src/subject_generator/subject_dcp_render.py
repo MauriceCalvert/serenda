@@ -35,7 +35,7 @@ from midi.subject_writer_midi import write_mid, write_note
 _logger: logging.Logger = logging.getLogger(__name__)
 
 _REQUIRED: tuple[str, ...] = (
-    "seed", "home_key", "subject_degrees", "subject_durations",
+    "seed", "home_mode", "subject_degrees", "subject_durations",
     "subject_pitch_levels", "cs_degrees", "cs_durations", "cs_pitch_levels",
     "kopfmotiv_notes",
 )
@@ -56,12 +56,14 @@ def pair_from_survivor(
         "manifest carries no `frame:` header (metre/bars/harmonic_rhythm), so the "
         "sweep context cannot be rebuilt -- re-run the sweep with the current writer"
     )
-    home_key: str = str(row["home_key"])
+    # The subject is keyless -- the row records its MODE; build_search_brief spells that
+    # mode in its accidental-free canonical key (C major / A minor) for rendering the demo.
     brief: ResolvedBrief = build_search_brief(
-        mode="minor" if home_key.endswith("m") else "major",
+        mode=str(row["home_mode"]),
         seed=int(row["seed"]), length_bars=int(frame["bars"]),
         metre=tuple(frame["metre"]), harmonic_rhythm=str(frame["harmonic_rhythm"]),
     )
+    home_key: str = brief.home_key
     subj_deg: list[int] = [int(d) for d in row["subject_degrees"]]
     subj_dur: list[Fraction] = [Fraction(s) for s in row["subject_durations"]]
     opening: int = 5 if subj_deg[0] == 5 else 1

@@ -18,10 +18,10 @@ from subject_generator.subject_dcp_promote import (
 _FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
 
 
-def _row(*, seed: int, home_key: str) -> dict:
+def _row(*, seed: int, home_mode: str) -> dict:
     """A minimal renderable survivor row (the fields DcpSubjectSource needs)."""
     return {
-        "seed": seed, "home_key": home_key,
+        "seed": seed, "home_mode": home_mode,
         "subject_degrees": [1, 4, 2, 3, 5], "subject_durations": ["1/4"] * 5,
         "subject_pitch_levels": [0, 3, 1, 2, -3],
         "cs_degrees": [6, 7, 6, 5, 4], "cs_durations": ["1/4"] * 5,
@@ -36,8 +36,8 @@ def check_promote_copies_manifest_verbatim_with_provenance(tmp_path: Path) -> No
     src: Path = tmp_path / "dcp_subjects.yaml"
     manifest: dict = {
         "frame": _FRAME, "pairs_collected": 42,
-        "subjects": [_row(seed=0, home_key="C"), _row(seed=1, home_key="Cm"),
-                     _row(seed=2, home_key="C")],
+        "subjects": [_row(seed=0, home_mode="major"), _row(seed=1, home_mode="minor"),
+                     _row(seed=2, home_mode="major")],
     }
     src.write_text(yaml.safe_dump(manifest), encoding="utf-8")
     dest_root: Path = tmp_path / "committed"
@@ -65,7 +65,7 @@ def check_promote_mirrors_demos_and_clears_stale(tmp_path: Path) -> None:
     .yaml suffix."""
     src: Path = tmp_path / "dcp_subjects.yaml"
     src.write_text(yaml.safe_dump(
-        {"frame": _FRAME, "subjects": [_row(seed=0, home_key="C")]}), "utf-8")
+        {"frame": _FRAME, "subjects": [_row(seed=0, home_mode="major")]}), "utf-8")
     for name in ("prize_C_0_00.mid", "prize_C_0_00.note", "prize_C_0_00.pdf",
                  "prize_C_0_00.yaml"):
         (tmp_path / name).write_text("demo", encoding="utf-8")
@@ -89,7 +89,7 @@ def check_promote_rejects_frameless_manifest(tmp_path: Path) -> None:
     """FALSIFIABLE: a manifest with no frame header is refused, not guessed."""
     src: Path = tmp_path / "dcp_subjects.yaml"
     src.write_text(yaml.safe_dump(
-        {"subjects": [_row(seed=0, home_key="C")]}), encoding="utf-8")
+        {"subjects": [_row(seed=0, home_mode="major")]}), encoding="utf-8")
     with pytest.raises(AssertionError, match="frame header"):
         promote_manifest(src=src, dest_root=tmp_path / "d", git_rev="x")
 

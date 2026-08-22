@@ -61,9 +61,10 @@ def _result(
     inversion_richness: float = 0.0,
     certified: tuple[int, ...] = (7, 9, 11),
     cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
+    mode: str = "major",
 ) -> DcpSubjectResult:
     return DcpSubjectResult(
-        pair=_pair(degrees=degrees), brief=a_brief(seed=seed), seed=seed,
+        pair=_pair(degrees=degrees), brief=a_brief(seed=seed, mode=mode), seed=seed,
         certification=_cert(*certified), stretto_offsets=offsets,
         richness=richness, inversion_stretto_offsets=inversion_offsets,
         inversion_richness=inversion_richness, cs_dovetail=cs_dovetail,
@@ -158,6 +159,18 @@ def check_rank_dedupes_identical_pair_content_across_seeds() -> None:
     ranked = rank_results(results=[first, duplicate, other])
     assert len(ranked) == 2, ranked
     assert {r.seed for r in ranked} == {1, 2}, ranked
+
+
+def check_rank_keeps_the_same_contour_in_both_modes() -> None:
+    """MODE is part of a subject's identity: a minor and a major subject with the SAME
+    degree-contour are distinct subjects, both kept. The bug this falsifies: dedup keyed
+    on (degrees, durations) alone dropped every minor subject against the major one
+    collected first, wiping minor from a --mode both sweep once major saturated the space."""
+    major: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=0, richness=0.5, mode="major")
+    minor: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=0, richness=0.5, mode="minor")
+    ranked = rank_results(results=[major, minor])
+    assert len(ranked) == 2, "a minor and a major subject of the same contour are distinct"
+    assert {r.brief.mode for r in ranked} == {"major", "minor"}, ranked
 
 
 def check_is_prize_requires_tenth_twelfth_and_both_strettos() -> None:
