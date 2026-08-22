@@ -53,6 +53,16 @@ by whole octaves only if it is breached, as the deceptive-6 fit already does). T
 register-continuity constraint at the retrieved-cadence boundary. Predict against a working
 join and audition -- the seat is a musical choice, not just a checker pacifier.
 
+## UPDATE 2026-08-23 — a BASS/pedal-seam variant (not just the soprano)
+
+Surfaced again during the #0318 crossing sweep: `invention --home-key C --seed 1002 --subject
+prize_Cm_45_45` -- `36.3: physical_leap (bass) -- leap G1 -> C4 = 29 semitones`. Here the seam is on
+the LOWER voice: a dominant PEDAL sits on G1 (31) through bars 34-36, then the retrieved final's bass
+opens on C4 (60). Same root as the soprano case (the retrieved gesture is octave-seated blind to the
+preceding register -- here the pedal's), just the other voice. The register-continuity constraint in
+Direction must read BOTH seam voices (the outgoing soprano AND the outgoing bass/pedal), not the
+soprano alone. Still ear-gated (the finding's own note); untouched pending operator direction.
+
 ## Provenance
 
 Surfaced 2026-08-22 during the Am seed-1004 crash fix (finding 0314 UPDATE (3),
