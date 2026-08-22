@@ -3,8 +3,8 @@ id: 0314
 slug: episode-reps-fixed-cell-vs-moving-harmony
 severity: medium
 disposition: open
-scope: src/episode/render_repetition_frame.py, src/episode/render_certified_exchange.py, src/episode/solver_pair.py, src/episode/render_knots_complete.py
-rules: [D010, L030]
+scope: src/episode/episode_planner_transposition.py, src/episode/episode_planner_build.py, src/episode/render_repetition_frame.py, src/episode/render_certified_exchange.py, src/episode/solver_pair.py, src/episode/render_knots_complete.py
+rules: [D010, L028, L030]
 blocked_by: []
 ---
 
@@ -17,6 +17,41 @@ retirement, and a breach-only follower chord-completion — all landed). The res
 +1 warning) share ONE deep root the individual checker faults hide: the episode repetition
 renderer realises a **fixed melodic cell against a half-bar-moving harmony, with no joint
 per-half-bar guarantee that the two voices state each chord.**
+
+## UPDATE 2026-08-22 — family-1 RENDERER prescription DISPROVEN; go via the PLANNER
+
+The "family 1" prescription below (align the leader cell to its slot's chord root/third **in
+`_build_rep_slice`**) was implemented and **falsified by one confirming compose: 15 -> 18
+errors**, with follow-on faults. literal_repeat 2->0 and exposed 1->0 (good) and the 4 diatonic
+chord_not_stated it targeted cleared — but **8 NEW chord_not_stated appeared in previously-clean
+episodes** (bars 4/11/13/14/16/17/25), masked 4->5, and a NEW parallel_perfect. Coupled-space
+collateral; the design is wrong.
+
+**Verified root of the surprise** (trace bar 13, I of G, needs G/B/D): the rule targeted the
+leader's opening on the ROOT G; the seat placed **C4·B3·A3 — G never sounds.** Therefore the
+skeleton opening-degree is only a **register anchor** (`_compute_pl_range`); the sounding
+pitches are chosen downstream by the diminution + objective ranking (certified path) or the
+joint solve. **Chord statement is a POST-SEAT property the skeleton target does not control** —
+nudging it only perturbs (breaking literal loops AND already-clean slots, indiscriminately; it
+is not breach-only). This also refutes any PLANNER variant that merely emits a per-rep
+transposition **scalar/vector expecting the skeleton to carry through**: the seat reinterprets
+it regardless.
+
+**Operator ruling (2026-08-22): fix it in the PLANNER, not the renderer skeleton-nudge and NOT
+by more post-seat completion** ("post-seat feels like a hack" — the existing breach-only
+follower completion STAYS as the safety net, it is not the primary fix). The legitimate planner
+mechanism: turn a static (same-key) episode into an effectively *modulating-like* **harmonic
+sequence** — a coherent per-rep transposition that TRACKS the local chord-root grid and so moves
+the register WINDOW per rep (which the seat DOES honor, exactly as a working modulating episode
+already states its harmony). Must NOT reintroduce the monotone per-rep drift `transposition_for`
+deliberately removed. The full go-forward — verified seams, the two ruled-out routes, the
+planner design forks (data model, grid access into `transposition_for`, track-vs-co-plan,
+follower/pedal), and first moves — is the handoff prompt
+`workflow/prompts/0314_episode_planner.md`.
+
+Everything below is the ORIGINAL analysis, kept for the record. Its "family 1" seam
+(`render_repetition_frame.py`) is now the DISPROVEN route; families 2/3 stand as written but are
+now the safety net / lowest priority, not the primary plan.
 
 ## Root cause (verified against the running trace, not inferred)
 
