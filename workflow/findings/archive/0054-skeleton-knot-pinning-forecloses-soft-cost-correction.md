@@ -84,6 +84,20 @@ level — with a companion fixture proving a legal subject is left
 untouched (the constraint must not over-fire and distort clean
 skeletons).
 
+## Note (2026-08-22) -- the episode-reject message misattributed to this finding
+
+`render_repetition_solve._reject_infeasible_rep` long told the reader an episode reject was a
+register-blind planner seat, citing this finding (`_compute_octaves seats blind, #0054`). That was
+a MISATTRIBUTION. Measured across the seed sweep (reject rate ~3/16, seed 1004 in all keys), the
+common cause was octave-INVARIANT: an extended-grid leader whose fabricated tail knot REPEATED the
+last skeleton pitch (`_build_knots` padded the mandatory last knot with `pitch_levels[-1]`), a
+forbidden cantus repeat that failed the LEADER SOLO solve for every transform -- before the pair
+solve or any register question. Fixed at source by deleting that fallback (it now asserts) and
+resolving the extended-grid tail onto a real chord tone (`render_knots_context.chord_resolving_tail`,
+both voices; a genuine sequence keeps its directional tail). The reject message is reworded to name
+the leader-solo cause and drop the register misattribution. This finding's own subject (a hard-pinned
+knot forecloses soft-cost correction) stays resolved as below; it was never the reject's cause.
+
 ## Resolution (2026-06-19)
 
 Resolved as part of the episode joint pair solve (#0057). The finding's

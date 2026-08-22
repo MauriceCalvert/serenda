@@ -20,9 +20,11 @@ from episode.render_knots import (
     _build_knots,
     _decouple_locked_knots,
     _octave_shift_if_needed,
+    chord_resolving_tail,
 )
 from episode.render_types import StartSeam
 from episode.rhythm_transform import TransformedGrid
+from theory.harmony import wrap_degree
 from tracer import NULL_TRACER, Tracer
 
 
@@ -41,6 +43,7 @@ def _prepare_follower(
     metre: tuple[int, int],
     rep_onset: Fraction,
     bar_length: Fraction,
+    transposition_interval: int,
     start_seam: StartSeam | None = None,
     tracer: Tracer = NULL_TRACER,
 ) -> tuple[list[EpisodeKnot], tuple[int, ...], tuple[int, ...]]:
@@ -50,8 +53,23 @@ def _prepare_follower(
     candidates that complete a seam parallel when a start_seam is
     given (#0008). Shared by the repetition and free-tail follower
     paths -- the lock pathology is the same in both (M005)."""
+    # An extended follower grid needs a directional tail knot (the solver anchors both endpoints).
+    # A genuine sequence continues it; a same-key extension RESOLVES onto a chord tone -- never the
+    # illegal repeat-fallback _build_knots used to pad with (fallback is a sin, L030).
+    f_tail_deg: int | None = None
+    f_tail_pl: int | None = None
+    if len(f_grid.positions) > len(lower_pls_t):
+        if transposition_interval != 0:
+            f_tail_deg = wrap_degree(d=lower_deg_t[-1] + transposition_interval)
+            f_tail_pl = lower_pls_t[-1] + transposition_interval
+        else:
+            f_tail_deg, f_tail_pl = chord_resolving_tail(
+                harmonic_grid=harmonic_grid, onset=f_grid.positions[-1][0],
+                frame_key=key, last_degree=lower_deg_t[-1], last_pl=lower_pls_t[-1],
+            )
     f_knots: list[EpisodeKnot] = _build_knots(
         degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
+        final_degree=f_tail_deg, final_pl=f_tail_pl,
     )
     _, f_knots = _octave_shift_if_needed(
         pitch_levels=lower_pls_t, knots=f_knots,

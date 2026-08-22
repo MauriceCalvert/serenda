@@ -26,9 +26,48 @@ from theory.grid_harmony import (
     chord_degrees_in_frame,
     leading_tone_context_at_onsets,
     natural_scale_pcs,
+    slot_at,
 )
 from tracer import NULL_TRACER, Tracer
 from theory.harmony import wrap_degree
+
+
+def chord_resolving_tail(
+    *,
+    harmonic_grid: HarmonicGrid,
+    onset: Fraction,
+    frame_key: str,
+    last_degree: int,
+    last_pl: int,
+) -> tuple[int, int]:
+    """A directional tail knot (degree, pitch-level) for a grid extended past its skeleton.
+
+    The extended line RESOLVES onto an ACTUAL chord tone of the slot sounding at *onset* -- the
+    corpus fortspinnung endpoint -- rather than padding the extension by repeating the last skeleton
+    pitch (the former `_build_knots` fallback: illegal for the strict leader, and fallback is a sin,
+    L030). The chord-tone degrees are those whose sounding pitch is in `slot.chord_pcs`: a natural
+    chord member, or a WARRANTED raised one (a chromatic third, `slot.raised_natural_pcs`, raised at
+    emission by spell_line). This is deliberately NOT `chord_degrees_in_frame`, which also carries a
+    leading-tone degree for the solver's soft bias (raised only when warranted) -- on a plain tonic
+    that set includes degree 7 (its raise B#=C is a chord pc), and an unraised degree 7 sounds B, a
+    non-chord tone. Returns the chord tone NEAREST *last_pl* whose degree differs from *last_degree*
+    (never a repeat); its own degree only if it is the sole chord tone (degenerate)."""
+    slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=onset)
+    pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
+    chord_tones: frozenset[int] = frozenset(
+        d for d in range(1, 8)
+        if pcs[d - 1] in slot.chord_pcs
+        or (pcs[d - 1] in slot.raised_natural_pcs
+            and (pcs[d - 1] + 1) % 12 in slot.chord_pcs)  # lawcheck: L028 +1 raises a natural pc a semitone; %12 wraps the pc octave
+    )
+    assert chord_tones, f"slot at {slot.start} yields no chord tone in frame {frame_key!r}"
+    targets: frozenset[int] = (
+        frozenset(d for d in chord_tones if d != last_degree) or chord_tones
+    )
+    for delta in (1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 0):
+        if wrap_degree(d=last_degree + delta) in targets:  # lawcheck: L028 delta is a diatonic step (+1 step == +1 degree)
+            return wrap_degree(d=last_degree + delta), last_pl + delta  # lawcheck: L028 delta advances degree and pitch level alike
+    assert False, "unreachable: a chord tone recurs within an octave"
 
 
 def _slot_root_third_degrees(

@@ -27,6 +27,7 @@ from episode.render_knots import (
     _grid_leading_tone_context,
     _octave_shift_if_needed,
     _uncrossed_span_knots,
+    chord_resolving_tail,
 )
 from episode.render_follower import _prepare_follower
 from episode.render_repetition_boundary import _start_seam_for
@@ -84,10 +85,20 @@ def _leader_tail_knot(
     spec = ctx.spec
     if len(l_grid.positions) <= len(sl.upper_dur):
         return None, None
-    tail_deg: int | None = wrap_degree(
-        d=sl.upper_deg_t[-1] + spec.transposition_interval,
-    )
-    tail_pl: int | None = sl.upper_pls_t[-1] + spec.transposition_interval
+    tail_deg: int | None
+    tail_pl: int | None
+    if spec.transposition_interval != 0:
+        # A genuine sequence: the tail continues it (a real directional step, never a repeat).
+        tail_deg = wrap_degree(d=sl.upper_deg_t[-1] + spec.transposition_interval)
+        tail_pl = sl.upper_pls_t[-1] + spec.transposition_interval
+    else:
+        # A same-key extension has no sequence direction; the running figure RESOLVES onto a chord
+        # tone of its final slot (never a repeat -- the strict leader admits none, and the old
+        # repeat-fallback was the #0054 reject misread as a blind register seat).
+        tail_deg, tail_pl = chord_resolving_tail(
+            harmonic_grid=ctx.harmonic_grid, onset=l_grid.positions[-1][0],
+            frame_key=ctx.key, last_degree=sl.upper_deg_t[-1], last_pl=sl.upper_pls_t[-1],
+        )
     if not (
         frame.is_prep_rep and frame.is_last_rep and not frame.has_free_tail
         and ctx.next_seam is not None
@@ -280,6 +291,7 @@ def _follower_knots(
         harmonic_grid=ctx.harmonic_grid,
         key=ctx.key, metre=ctx.metre, rep_onset=frame.rep_onset,
         bar_length=ctx.bar_length,
+        transposition_interval=ctx.spec.transposition_interval,
         start_seam=_start_seam_for(
             ctx=ctx, frame=frame, sl=sl, leader_res=lead.result,
         ),

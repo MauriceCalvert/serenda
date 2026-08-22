@@ -28,11 +28,15 @@ def _build_knots(
 
     Iterates through grid.knot_mask.  For each True position, uses the
     next skeleton degree/pl.  Ensures first and last grid positions are
-    always knots.
+    always knots (the solver anchors its DP at both endpoints).
 
-    If final_degree/final_pl are provided, the last grid position uses
-    those instead of repeating the last skeleton degree.  This gives the
-    solver a directional target for extended grids.
+    The last grid position takes a directional final (final_degree/final_pl)
+    when supplied, else the next unused skeleton note. When the grid extends
+    PAST the skeleton and no final is supplied there is no legal pitch, so
+    this ASSERTS: repeating the last skeleton pitch to pad the extension is a
+    fallback, and fallback is a sin (L030). The caller must supply a
+    non-repeating directional tail (`chord_resolving_tail`) for an extended
+    grid.
     """
     knots: list[EpisodeKnot] = []
     skel_idx: int = 0
@@ -57,15 +61,21 @@ def _build_knots(
             pitch_level=pitch_levels[0],
         ))
 
-    # Ensure last position is a knot
+    # Ensure the last position is a knot -- with a directional final, or the next unused skeleton
+    # note, but NEVER a fabricated repeat of the last skeleton pitch. An extended grid with no
+    # final has no legal default here (fallback is a sin, L030); the caller supplies a
+    # chord-resolving tail.
     last_onset: Fraction = grid.positions[-1][0]
     if knots[-1].onset != last_onset:
-        end_deg: int = final_degree if final_degree is not None else (
-            degrees[-1] if skel_idx >= len(degrees) else degrees[skel_idx]
-        )
-        end_pl: int = final_pl if final_pl is not None else (
-            pitch_levels[-1] if skel_idx >= len(pitch_levels) else pitch_levels[skel_idx]
-        )
+        if final_degree is None or final_pl is None:
+            assert skel_idx < len(degrees), (
+                f"_build_knots: the grid extends past the skeleton ({len(degrees)} notes) and "
+                f"needs a last knot at {last_onset}, but no directional final was supplied. "
+                f"Repeating the last skeleton pitch is an illegal fallback; the caller must pass "
+                f"a non-repeating tail (chord_resolving_tail)."
+            )
+        end_deg: int = final_degree if final_degree is not None else degrees[skel_idx]
+        end_pl: int = final_pl if final_pl is not None else pitch_levels[skel_idx]
         knots.append(EpisodeKnot(
             onset=last_onset,
             degree=end_deg,

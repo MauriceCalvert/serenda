@@ -49,6 +49,28 @@ planner design forks (data model, grid access into `transposition_for`, track-vs
 follower/pedal), and first moves — is the handoff prompt
 `workflow/prompts/0314_episode_planner.md`.
 
+## UPDATE 2026-08-22 (2) — the episode REJECT blocker was a tail-knot repeat, not a register seat
+
+Pursuing the planner path surfaced that any move to the episode pitches tripped an L030 whole-piece
+REJECT the reject message blamed on a register-blind seat (`_compute_octaves`, #0054). Investigated
+and DISPROVEN: the baseline reject (rate ~3/16 on the C sweep; seed 1004 in all keys) is octave-
+INVARIANT. When a rep's fragment is shorter than its grid, the grid extends and `_build_knots`
+padded the mandatory last knot by REPEATING the last skeleton pitch (`pitch_levels[-1]` fallback) --
+a forbidden cantus repeat that failed the LEADER SOLO solve for every transform, before the pair
+solve. VERIFIED by debug (bar 27.5: struct pl(0,-1), tail pl -1 = duplicate, leader_result=None)
+and by A/B.
+
+FIXED (landed this session): the `_build_knots` repeat-fallback is deleted (it now asserts --
+fallback is a sin, L030); the extended-grid tail RESOLVES onto an actual chord tone of its slot
+(`render_knots_context.chord_resolving_tail`; both leader `_leader_tail_knot` and follower
+`_prepare_follower`; a genuine sequence keeps its directional tail). Result: C-sweep rejects 3/16 ->
+0, G/D seed-1004 also render, seed 1000 unchanged (15), 4 seeds improved, none regress;
+`tests/episode_tail_knot_test.py`. The reject message + archived #0054 are corrected (the register
+misattribution). This UN-BLOCKS the episode path; the 15 chord_not_stated faults (the figure
+redesign) are still OUTSTANDING. It also un-masked a SEPARATE pre-existing crash on Am seed 1004 (a
+1/64-duration note off the 1/32 grid, D008, at bar 29) -- a distinct diminution/grid defect, not
+caused by the tail fix (A/B-confirmed); PAUSED by the operator, not yet a finding.
+
 Everything below is the ORIGINAL analysis, kept for the record. Its "family 1" seam
 (`render_repetition_frame.py`) is now the DISPROVEN route; families 2/3 stand as written but are
 now the safety net / lowest priority, not the primary plan.

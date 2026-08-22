@@ -271,25 +271,24 @@ def _reject_infeasible_rep(
     *, ctx: _EpisodeContext, r: int, frame: _RepFrame,
 ) -> NoReturn:
     """Reject a rep no transform could realise cleanly (L030, no degrade-and-
-    continue). Every transform either left the leader solo infeasible or failed
-    the joint pair solve at every soft-knot window, so no constraint-respecting
-    two-voice realisation of the developed subject exists at this bar. This is a
-    PLANNER defect (#0054): the subject is certified clean only at its home
-    register, and the episode deploys it at a developed configuration
-    (fragment x transform x transposition x register) it was never certified at,
-    the re-seated knots forming an illegal vertical no fill repairs. Fixed at
-    source, never in the render."""
+    continue). Every transform either left the LEADER solo solve infeasible or
+    failed the joint pair solve at every soft-knot window, so no constraint-
+    respecting two-voice realisation of the developed subject exists at this bar.
+    A common leader-solo cause -- an extended grid whose fabricated tail REPEATED
+    the last skeleton pitch (a forbidden cantus repeat, the reject long
+    misattributed to a register-blind seat) -- was fixed at source 2026-08-22
+    (`chord_resolving_tail`); a reject that survives it is a genuine infeasibility
+    of the developed configuration (fragment x transform x transposition x
+    register). Fixed at source, never in the render."""
     bar_no: int = int(frame.rep_onset / ctx.bar_length) + 1
     assert False, (
-        f"Episode bar {bar_no} (rep {r}): the developed subject could not be "
-        f"realised as a clean two-voice texture against its pinned leader -- the "
-        f"joint pair solve was infeasible for every rhythm transform, even with "
-        f"the follower's structural tones free to move a full diatonic octave. "
-        f"The subject fragment developed at this bar is not two-voice-developable "
-        f"at its seated register. The episode is NOT rendered as a degraded "
-        f"organum shadow: a degrade-and-continue is forbidden (L030), so the "
-        f"piece is REJECTED. Fix the co-design at source: draw a "
-        f"two-voice-developable subject (the S12 intricacy ladder), or re-seat "
-        f"the register counterpoint-aware (episode_planner_build._compute_octaves "
-        f"seats blind today, #0054) -- and re-audition."
+        f"Episode bar {bar_no} (rep {r}): no rhythm transform yields a clean "
+        f"two-voice texture -- the leader solo solve was infeasible, or the joint "
+        f"pair solve failed at every soft-knot window (the follower free to move a "
+        f"full diatonic octave). The developed subject is not two-voice-developable "
+        f"at this seated configuration. It is NOT rendered as a degraded organum "
+        f"shadow: a degrade-and-continue is forbidden (L030), so the piece is "
+        f"REJECTED. Fix at source: draw a two-voice-developable subject (the S12 "
+        f"intricacy ladder), or re-examine the developed configuration (fragment x "
+        f"transform x transposition x register) -- and re-audition."
     )

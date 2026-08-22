@@ -25,6 +25,7 @@ from episode.render_knots_context import (  # noqa: F401
     _grid_chord_context,
     _grid_leading_tone_context,
     _slot_root_third_degrees,
+    chord_resolving_tail,
 )
 from episode.render_knots_decouple import (  # noqa: F401
     _decouple_locked_knots,
