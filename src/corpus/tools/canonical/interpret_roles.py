@@ -34,8 +34,8 @@ _INSERT = ("INSERT INTO tNoteRole (note_id, movement, role, confidence, flagged,
            "local_degree, local_inflection, method, run_date) VALUES (?,?,?,?,?,?,?,?,?,?)")
 # The suspension pass needs a bar length to ask "does this bass tone sound a whole bar?". It comes
 # from the movement's own metre map -- the SAME authority that assigned bar/beat (A007) -- and a
-# movement whose metre was refused never reaches here.
-_FALLBACK_BAR = 1.0
+# movement whose metre was refused never reaches here: _bar_length asserts that invariant rather
+# than falling back to a default bar (L021, fallback is a sin).
 
 
 def build_roles(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
@@ -165,6 +165,9 @@ def _bar_length(conn: sqlite3.Connection, movement: int) -> float:
     a full bar, and a pickup movement lists its tiny anacrusis metre first.
     """
     metre = movement_metre(conn, movement)
-    if not metre.usable:
-        return _FALLBACK_BAR
+    assert metre.usable, (
+        f"movement {movement} reached _bar_length with an unusable metre; a movement whose "
+        f"metre was refused must never reach the role pass (A007) -- fix the upstream refusal, "
+        f"never fall back to a default bar length"
+    )
     return max(seg.num / seg.den for seg in metre.segments)

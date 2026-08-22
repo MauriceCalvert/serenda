@@ -25,22 +25,6 @@ _BASS_CHORD_OFFSETS: tuple[int, ...] = (0, 2, 4)
 _CONSONANT_ABOVE_BASS: frozenset[int] = PIECE_CONSONANT_SEMITONE_CLASSES
 
 
-def _gait_bass_fallback(
-    bass_base_pos: int, inst_low: int, mel_midi: int, pos_midi,
-) -> list[tuple[int, int, int]]:
-    """Last resort: the nearest consonant chord tones below the melody, ignoring
-    the parallel/imperfect preferences (the checker will log the rare residue
-    rather than the compose crashing). Returns (pos, midi, offset) triples."""
-    legal: list[tuple[int, int, int]] = []
-    for o in _BASS_CHORD_OFFSETS:
-        for oc in range(-3, 3):
-            pos: int = bass_base_pos + o + 7 * oc
-            m: int = pos_midi(pos)
-            if inst_low <= m < mel_midi and (mel_midi - m) % 12 in _CONSONANT_ABOVE_BASS:
-                legal.append((pos, m, o))
-    return legal
-
-
 def _gait_bass_pos(
     prev_pos: int | None,
     prev_bass_midi: int | None,
@@ -62,9 +46,11 @@ def _gait_bass_pos(
     last at its close (which may be a weak note under the held last bass, not the
     note on this bass's own onset). The bass is then forced imperfect under that
     seam note (no octave/fifth), so neither span seam can complete a parallel
-    perfect into the abutting cadence stamp. None off the seam. Falls back to the
-    nearest consonant tone if the stepwise/parallel preferences cannot all be
-    met."""
+    perfect into the abutting cadence stamp. None off the seam. No fallback
+    (L021, D008/D010): if no parallel-clean, seam-imperfect chord tone fits, this
+    raises rather than degrading to a parallel or dissonant bass -- the same
+    hard-stop the realizer took at #0278, surfacing the register/planner problem
+    instead of deferring the fault to the checker."""
     target: int = prev_bass_midi if prev_bass_midi is not None else FIGURATION_LOWER_TARGET_MIDI
     legal: list[tuple[int, int, int]] = []  # (pos, midi, interval_class)
     for o in _BASS_CHORD_OFFSETS:
@@ -91,16 +77,13 @@ def _gait_bass_pos(
             ):
                 continue
             legal.append((pos, m, o))
-    assert legal or prev_pos is not None, (
-        f"no consonant bass tone fits below melody {mel_midi} in "
+    assert legal, (
+        f"no parallel-clean consonant chord-tone bass fits below melody {mel_midi} in "
         f"[{inst_low}, {inst_high}]"
+        + (f", imperfect under the seam pitch {seam_mel_midi}" if seam_mel_midi is not None else "")
+        + " -- widen the register or revisit the melody; never degrade to a parallel or "
+        "dissonant bass (L021, fallback is a sin)"
     )
-    if not legal:
-        legal = _gait_bass_fallback(
-            bass_base_pos=bass_base_pos, inst_low=inst_low,
-            mel_midi=mel_midi, pos_midi=pos_midi,
-        )
-        assert legal, f"no consonant bass tone below melody {mel_midi} at all"
     # Prefer the root, then the nearest to the previous bass (stepwise), then
     # an imperfect interval (richer than a bare octave/fifth).
     return min(
@@ -122,15 +105,20 @@ def _seam_bass_position(
     nearest *near*. The span's opening and closing verticals are pinned here so
     neither can complete a parallel perfect into the abutting cadence stamp --
     the solver cannot see the next span, so the seam is forced imperfect at
-    source, exactly as the gait bass does. Falls back to the nearest in-range
-    chord tone below the melody if no imperfect one fits (the checker logs the
-    rare residue rather than the compose aborting)."""
-    below: list[int] = [
+    source, exactly as the gait bass does. No fallback (L021, D008/D010): if no
+    imperfect chord tone fits below the melody, this raises rather than degrading
+    to a perfect or non-chord-tone seam bass -- the #0278 hard-stop, surfacing the
+    register/planner problem instead of deferring the fault to the checker."""
+    imperfect: list[int] = [
         p for p in range(pl_low, pl_high + 1)
-        if p < mel_pos and ((p % 7) + 1) in chord_degrees
+        if p < mel_pos
+        and ((p % 7) + 1) in chord_degrees
+        and (mel_pos - p) % 7 in (2, 5)
     ]
-    if not below:
-        below = [p for p in range(pl_low, pl_high + 1) if p < mel_pos] or [pl_low]
-    imperfect: list[int] = [p for p in below if (mel_pos - p) % 7 in (2, 5)]
-    pool: list[int] = imperfect if imperfect else below
-    return min(pool, key=lambda p: abs(p - near))
+    assert imperfect, (
+        f"no imperfect chord-tone bass (a third or sixth) fits below seam melody position "
+        f"{mel_pos} in [{pl_low}, {pl_high}] for chord {sorted(chord_degrees)} -- widen the "
+        f"register or revisit the melody; never degrade to a perfect or non-chord-tone seam "
+        f"bass (L021, fallback is a sin)"
+    )
+    return min(imperfect, key=lambda p: abs(p - near))

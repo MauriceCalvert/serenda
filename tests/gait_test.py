@@ -4,10 +4,14 @@ docs/Tier3_Design/periodic_probe.md."""
 
 from fractions import Fraction
 
+import pytest
+
 from driver import compose
 from gait.renderer import (
     _attacks_all_strong_beats,
+    _gait_bass_pos,
     _gait_motif,
+    _seam_bass_position,
     _strong_beat_offsets,
 )
 
@@ -171,3 +175,42 @@ def check_gait_motif_attacks_every_strong_beat() -> None:
     assert _attacks_all_strong_beats(cadence, strong)
     # The falsifier: a cell that attacks only the downbeat must be rejected.
     assert not _attacks_all_strong_beats([bar_length], strong)
+
+
+# --- No-fallback hard-stops (L021, #0278 model): a degrade-free bass raises
+# rather than emitting a parallel/dissonant/non-chord-tone bass. Each fixture is
+# one the OLD fallback silently accepted and the raise must now reject. ---
+
+def check_gait_bass_raises_when_no_consonant_tone_fits() -> None:
+    """When the instrument floor sits at or above the melody, no chord tone can
+    sound consonantly below it. The former `_gait_bass_fallback` degraded here;
+    the fix hard-stops. Falsifiable: a surviving fallback would return an int."""
+    with pytest.raises(AssertionError):
+        _gait_bass_pos(
+            prev_pos=40, prev_bass_midi=40, prev_mel_midi=60,
+            mel_midi=60, bass_base_pos=60,
+            inst_low=61, inst_high=80,      # floor above the melody: nothing fits
+            seam_mel_midi=None, pos_midi=lambda pos: pos,
+        )
+
+
+def check_seam_bass_raises_when_only_perfect_tone_fits() -> None:
+    """The only chord tone below the seam melody is a perfect octave (root-only
+    chord, one octave down). The former code returned it (a parallel-perfect
+    hazard into the cadence); the fix hard-stops. Falsifiable: a surviving
+    fallback would return position 0."""
+    with pytest.raises(AssertionError):
+        _seam_bass_position(
+            mel_pos=7, chord_degrees=frozenset({1}),  # only degree 1 -> only p=0, an octave
+            near=0, pl_low=0, pl_high=7,
+        )
+
+
+def check_seam_bass_returns_the_imperfect_tone_when_one_fits() -> None:
+    """The positive case: with a full triad an imperfect chord tone (a sixth)
+    sits below the seam melody and is returned, no raise."""
+    got: int = _seam_bass_position(
+        mel_pos=7, chord_degrees=frozenset({1, 3, 5}),
+        near=2, pl_low=0, pl_high=7,
+    )
+    assert got == 2 and (7 - got) % 7 == 5  # a sixth below the melody
