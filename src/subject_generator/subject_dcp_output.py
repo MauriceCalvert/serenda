@@ -19,16 +19,6 @@ from output.subject_demo_pdf import write_demo_pdf
 PRIZE_STEM_PREFIX: str = "prize"
 DCP_STEM_PREFIX: str = "dcp"
 
-# The streamed-prize safety net: as each sweep UNIT completes, its grail survivors are
-# written here IMMEDIATELY (subject_dcp_pool.run_pool), so a killed long hunt keeps its
-# rendered grails without a re-render pass. This is a RAW per-unit dump -- NOT deduped
-# by subject head, NOT rank-ordered; the authoritative deduped, rank-ordered catalogue
-# is the top-level prize_/dcp_ files + the manifest, written once at the end. It lives
-# in a SUBDIR so promotion never picks it up (_copy_demos mirrors top-level files only)
-# and so it is cleared as a unit, per sweep.
-STREAM_DIRNAME: str = "prizes_streamed"
-STREAM_STEM_PREFIX: str = "stream"
-
 
 def clean_output_dir(out: Path) -> None:
     """Delete every file a prior sweep left in *out* -- both stem families and the
@@ -40,38 +30,6 @@ def clean_output_dir(out: Path) -> None:
         for path in out.glob(f"{prefix}_*"):
             if path.is_file():
                 path.unlink()
-
-
-def clean_stream_dir(out: Path) -> None:
-    """Clear the prior sweep's streamed-prize safety-net subdir, so a smaller re-run
-    leaves no orphaned streamed grails. Absent subdir is fine (first run)."""
-    stream_dir: Path = out / STREAM_DIRNAME
-    if not stream_dir.is_dir():
-        return
-    for path in stream_dir.iterdir():
-        if path.is_file():
-            path.unlink()
-
-
-def stream_unit_prizes(
-    *, results: list[DcpSubjectResult], out: Path, tempo: int,
-) -> int:
-    """Stream every PRIZE among ONE completed sweep unit's *results* to the safety-net
-    subdir at once -- the full demo family (.mid/.note/.pdf/.yaml) per prize -- so a
-    killed hunt keeps its grails rendered. Stems are `stream_<key>_<seed>_<j>`, keyed by
-    the pair's key + seed and the prize's index WITHIN the unit; a unit's results are
-    deterministic, so the stems do not depend on pool completion order. A raw dump:
-    duplicate heads across units are expected -- the deduped, ranked catalogue is
-    written at the end by write_top_n. Returns the count streamed."""
-    prizes: list[DcpSubjectResult] = [r for r in results if r.is_prize]
-    if not prizes:
-        return 0
-    stream_dir: Path = out / STREAM_DIRNAME
-    stream_dir.mkdir(parents=True, exist_ok=True)
-    for j, result in enumerate(prizes):
-        stem: str = f"{STREAM_STEM_PREFIX}_{result.pair.home_key}_{result.seed}_{j:02d}"
-        _write_survivor(result=result, stem=stem, out=stream_dir, tempo=tempo)
-    return len(prizes)
 
 
 def write_entry(*, result: DcpSubjectResult, path: Path) -> None:

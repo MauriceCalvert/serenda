@@ -135,13 +135,12 @@ def run_pool(
     unit_args: list[tuple[str, tuple[str, ...] | None]],
     task: Callable[..., _UnitResult], workers: int, log_file: Path | None,
     rewrite_manifest: Callable[[list[DcpSubjectResult], int], None],
-    stream_prizes: Callable[[list[DcpSubjectResult]], None],
 ) -> tuple[int, list[DcpSubjectResult]]:
     """Stream units on a process pool: as each completes its survivors are
-    absorbed, its GRAILS streamed to the safety net via *stream_prizes(unit_results)*,
-    then the accumulated set re-ranked and *rewrite_manifest(ranked, pairs_collected)*
-    called, so output is durable and visible during the long run. Per-unit fault
-    isolation via future.exception() (L001)."""
+    absorbed, then the accumulated set re-ranked and
+    *rewrite_manifest(ranked, pairs_collected)* called, so output is durable and
+    visible during the long run. Per-unit fault isolation via future.exception()
+    (L001)."""
     accumulated: list[DcpSubjectResult] = []
     pairs_collected: int = 0
     total: int = len(seeds)
@@ -168,9 +167,6 @@ def run_pool(
             )
             pairs_collected += n_collected
             accumulated.extend(unit_results)
-            # Safety net FIRST: a grail is on disk the instant its unit lands, before
-            # the (heavier) re-rank + manifest rewrite, so a kill in between loses none.
-            stream_prizes(unit_results)
             ranked: list[DcpSubjectResult] = rank_results(results=accumulated)
             rewrite_manifest(ranked, pairs_collected)
             tenth, twelfth, stretto = capability_counts(ranked)
