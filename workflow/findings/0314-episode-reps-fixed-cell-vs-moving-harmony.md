@@ -10,6 +10,34 @@ blocked_by: []
 
 # Episode repetition plays a fixed cell against a moving harmony
 
+## UPDATE 2026-08-23 (6) — the PLANNER transposition-window (Option A) is ALSO disproven
+
+Attempted the handoff's PLANNER path (`workflow/prompts/0314_episode_planner.md`, Option A): a per-rep
+diatonic transposition that TRACKS the chord-root grid, so a static two-voice non-prep episode
+sequences its module with the half-bar harmony instead of replaying a fixed cell. Implemented in
+`render_repetition_frame._build_rep_slice` (`_grid_tracking_trans`: shift = local-degree distance from
+the episode's opening slot root to the slot root at each rep; same-slot reps pair, changing slots move
+the register window). Confirmed the grid seam first (seed 1000 bars 7-8 = slots I ii iii ii, 2 reps
+each, so the window vector is [0,0,+1,+1,+2,+2,+1,+1]).
+
+ONE confirming compose (seed 1000): **2 -> 12 errors. HARD STOP** (revert). It cleared the target
+bar-7->8 loop but flooded the SAME way the renderer skeleton-nudge did (UPDATE below): +6
+chord_not_stated in previously-CLEAN episodes (bars 11/17/19/20/23/28), +2 range (the window shifted
+the soprano to G6/F#6, ABOVE the F6 compass), +2 masked_resolution, +1 voice_crossing, and one
+literal_repeat (the bar-6->7 ENTRY-seam one) still remained.
+
+ROOT (confirms the handoff's own caution "the SEAT reinterprets whatever the planner emits"): a
+register-window shift is NOT cleanly honoured. Moving the whole module (a) states the WRONG chord
+where the shifted window's reachable tones miss the slot chord (the seat's chord-targeting does not
+recover it -> chord_not_stated in slots that were clean at trans=0), and (b) drives the window out of
+compass on higher-degree slots (range). So BOTH skeleton-transform routes -- the renderer opening-
+degree nudge AND the planner transposition-window -- backfire the same way. **The bottleneck is the
+SEAT's post-hoc chord statement, which no pre-seat skeleton transform controls.** A real fix must act
+where the sounding pitches are chosen (the diminution/objective ranking or the joint solve's
+chord-tone targeting), not on the skeleton's register. This is an operator-direction + ear-gated
+design call, not a further pre-seat tweak. Left untouched; #0318 crossing work is the committed
+deliverable.
+
 ## UPDATE 2026-08-22 (4) — DIVISION-OF-LABOUR ARPEGGIO landed (seed 1000: 15 -> 6 err); residual scoped
 
 The operator-settled design (2026-08-22): a static two-voice episode states its half-bar-moving
