@@ -652,3 +652,32 @@ ONE carrier at ONE form point (the modulating far point of preludes); inventions
 mid-piece `calm`-curve peak is untouched. But the central claim of this finding -- that the arc can be
 made audible on the objective without a fake win -- is now demonstrated, and gated by the operator's ear
 on audio (renders presented 2026-08-14).
+
+## 2026-08-23 -- OPERATOR EAR on the re-rendered 2026-08-14 win: STILL FLAT
+
+Re-rendered the 2026-08-14 descending-fifths far-point sweep at the audition condition
+(harpsichord, Werckmeister III / A4=415, reverb; `prelude_{C,G,D,Am,Em,Bm}_{1000,1001}`
+b60 -> `d:\downloads\serenda\prelude_*`). Operator verdict, unprompted and blind to the
+number: **"flat as a board, no arc, not bad, just goes from start to finish."**
+
+This OVERTURNS the 2026-08-14 "LANDED" claim as a perceptual result. The landing was real on
+the OBJECTIVE (`tension_dtw` -0.356, 11/12 improved) and on Bob's blind NOTE-LEVEL read ("four
+distinct bars ... an arriving climax"), but the operator's ear on the rendered AUDIO hears no
+arc at all. So `tension_dtw` moving is NOT sufficient for a perceived arc, and the note-level
+"arriving climax" Bob reported at the far point does not add up to a piece-scale shape a
+listener registers. The metric is not the goal (way_of_working: optimising a proxy the ear
+cannot confirm). The code stays (it is clean and improves the number), but phase 2 is NOT
+perceptually solved and this finding's "central claim demonstrated" line is withdrawn.
+
+Two structural reasons the far-point fix cannot carry the arc, both already measured in the
+notes above, now confirmed by ear:
+1. It is a LOCAL ~4-bar busier patch at the far point, not a build sustained across the whole
+   approach to the climax. A listener registers a piece-scale rise, not a 4-bar eddy near the end.
+2. The single most legible arc cue for most listeners -- getting LOUDER into the climax -- is
+   **unavailable on the harpsichord** (plucked, velocity-only, no crescendo). So the arc must
+   be carried entirely by register + density + harmonic tension, and the prior notes measured
+   each of those as individually weak/capped (register compass-hostage, density-relief tiny).
+
+Phase 2 remains the project's central unsolved problem; it needs an operator design ruling on a
+PIECE-SCALE carrier (not another far-point local lever), and possibly on whether the harpsichord
+is the right instrument to judge an arc on at all. Disposition stays **open**.
