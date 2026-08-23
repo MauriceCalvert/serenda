@@ -737,3 +737,31 @@ therefore not "raise the register" -- it is: hold a dominant pedal at the climax
 figure's top note through a chromatic step (raised 4/leading-tone-of-the-dominant) into the apex,
 then release. This is the specific, corpus-grounded, ear-confirmed form of the phase-2 carrier.
 Ear-gated build; awaiting operator go. Disposition stays **open**.
+
+## 2026-08-23 -- rubato measured (BWV846 raw MIDI) + dance-vs-prelude gather verified (corpus)
+
+**Rubato (E:\Music\midi\Bach\bwv0846_01.mid, the raw performance -- the corpus DB drops tempo,
+so read the MIDI).** Local tempo per bar from the tempo map: FLAT 76.6 bpm through bars 2-31,
+then a final ritardando bars 32-36: 69 -> 72 -> 69 -> 53 -> 40 bpm (~0.53x = 47% slowing over
+the last ~5 bars); bar 1 opens slightly slow (62). **There is NO accelerando into the climax.**
+The "speeds up to the peak" the operator heard is the chromatic+registral arc perceived as
+forward push, not a tempo event -- which endorses the gather (tension reads as accel) but is not
+a rubato to implement.
+
+The final ritardando IS real and universal, and humanisation ALREADY models it
+(`timing_offsets._tempo_multiplier`: a per-phrase arch, gentle push to `rubato_peak_position`
+then relax to `rubato_max_decel` at the phrase end). But it is FAR too weak and wrongly scoped:
+harpsichord `rubato_max_decel = 0.95` (5% slowing) vs the measured ~0.53 (47%), and applied to
+EVERY phrase rather than as one big PIECE-FINAL gesture. Actionable (universal, ear-gated):
+strengthen the piece-final ritardando toward the measured ~halving over the last few bars,
+distinct from the gentle interior-phrase breath. Do NOT add a climax accelerando.
+
+**Dance-vs-prelude gather (canonical.db).** Proxy for a pre-cadential pedal gather: the bass
+holds one pitch across >=3 of the last 4 barred bars. Incidence by genre: toccata 20%, fantasia
+20%, PRELUDE 14%, aria 15%; vs dances -- gavotte 9%, allemande/gigue 6%, courante/sarabande 3%,
+bourree/menuet 0%; fugue 7%, invention 7%, baseline ~5%. So the pedal gather is idiomatic to the
+FREE KEYBOARD genres (prelude/toccata/fantasia) and rare-to-absent in dances -- scoping the
+gather to preludes is corpus-warranted. Nuance: even preludes are only ~14%, so the gather is a
+DEPLOYABLE device where appropriate, not a mandatory ending -- it must be seed-drawn / conditional,
+not stamped on every prelude. (Proxy caveat: held-bass of ANY degree, not specifically the
+dominant; the RELATIVE prelude>>dance signal is the robust result.)
