@@ -107,6 +107,16 @@ station whose `span_bars` is in the recipe, so the total is one clean sum over t
 chain. `_MIN_TOTAL_BARS` (a small floor) is the only surviving constant, and it bites only when
 R → 0 yields a single station too short to cadence.
 
+**Prelude arc gather (#0207).** On the prelude family only, `_plan_devices` post-processes the
+walked chain: with a per-seed **~14%** draw it replaces the pre-cadence device with a `D.pedal` (the
+held-dominant gather), and `tiled_blocks` widens it to three bars (`device_schedule_gather`). Both
+run inside the SHARED derivation, so every seam re-derives the same chain. `build_spans` then
+overrides the gather bars' grid slots so the arpeggio summit traces **4 → #4 → 5** into a cadential
+i(6/4) apex (`device_schedule_gather_harmony`), the #4 a declared `raised_natural_pcs` alteration;
+`FigurationSpec.summit_headroom` reserves that raised semitone so the gather re-octaves down in
+compass at source. A no-op off the prelude family / unselected seeds, so every other piece is
+byte-identical. See finding 0207.
+
 ---
 
 ## 2. The data — `base_recipes.yaml` (shared vocabulary, A003)

@@ -118,6 +118,7 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
     slot, fig_base_pos, _walk = _bar_base_positions(
         bar=bar, roles=sc.roles, scoring=sc.scoring, bar_length=sc.bar_length,
         harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=max_offset,
+        summit_headroom=sc.spec.summit_headroom,
     )
     recipe = sc.recipes[sc.recipe_bars.figure_bars[bar_idx]]
     drive = bar_idx == sc.spec.bars - 1        # the gather's final bar drives into the close (16ths)
