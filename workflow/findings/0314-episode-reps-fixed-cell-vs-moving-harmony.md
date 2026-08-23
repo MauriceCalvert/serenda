@@ -443,3 +443,24 @@ checker judges per slot. Reverted. CONFIRMED: the modulating-episode fix needs a
 carrier (spell/derive each slot's chord in `slot.local_key`, not `ctx.key`) -- a change to the
 arpeggio's single-key pitch/degree model, not a routing tweak. Net for the two extension variants
 (both-tiers, fallback-only): both a wash (help 1004, regress 1007) for the same carrier-key reason.
+
+## UPDATE 2026-08-23 (13) — WHY the arpeggio does not seat in a modulating episode (precise blocker for the redesign)
+
+Instrumented `_certified_arpeggio_output` with the arpeggio enabled for modulating episodes
+(seed 1004 bars 22-24, Am->C). The fell-through reps show `rank_seated` returning **n=0** -- ALL
+arpeggio pairs filtered. `rank_seated` filters by `seat_faults([subject, cs], key, metre,
+voice_ranges)` (range / physical_leap / exposed-second on the concrete seated MIDI). So in a
+modulating episode every arpeggio pair carries a seat fault: the carrier is built at the FIXED
+`opening_octave` (`_arpeggio_candidate_pairs` reads `ctx.spec.opening_octave`), but the rep is
+TRANSPOSED (`transposition_interval * r`) to a different register, so the carrier re-rooted onto the
+modulating grid lands out of the seated compass / makes an exposed second against the transposed
+partner. Integer-bar reps seat; the transposed ones do not.
+
+So the modulating-episode fix is NOT a routing gate (all three variants disproven, UPDATEs 9-12) but
+a REDESIGN reconciling the arpeggio with the transposition: build the carrier/support at the rep's
+TRANSPOSED register (offset `arp_oct`/`supp_oct` by the rep transposition, not the fixed opening
+octave) AND spell each slot in `slot.local_key` (the raise-modulation chromatic, UPDATE 12), then
+gate the chord_pcs-diatonic check on modulating episodes ONLY (a plain chord_pcs check regresses the
+static seeds -- it excludes minor-V slots the static arpeggio handles). All three needed together;
+each is a change to the arpeggio's single-key, fixed-register model. Ear-gated (the modulating
+episodes become arpeggio-textured), corpus-wide -- an operator-directed redesign, not overnight work.
