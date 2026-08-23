@@ -10,6 +10,44 @@ blocked_by: []
 
 # Episode repetition plays a fixed cell against a moving harmony
 
+## UPDATE 2026-08-23 (9) — SEQUENCED SUBJECT-FRAGMENT support DEVELOPS the lower voice (Bob: 8 inert -> 2); render-layer fix EXISTS
+
+UPDATE 8 concluded "all render routes closed"; that was WRONG. A render-layer support that actually
+DEVELOPS exists, and Bob (blind, 3 reads) tracks its progress cleanly. The fix has two parts:
+
+  * **SEQUENCED SUBJECT-FRAGMENT support** (`arpeggiate.arpeggio_dovetail_candidates`): the support
+    voice is the SUBJECT's head contour (`subject_pls[:_HEAD_NOTES]` as offsets) re-rooted DESCENDING
+    onto each grid slot (`_arpeggio_line(descend=True)` + `_pl_for_degree_descending`, root at-or-
+    below the previous note) at a SPARSE rhythm (`_SUPPORT_SPARSE_MIX`, quaver/crotchet, never the
+    carrier's 1/16). So the lower voice SEQUENCES a fragment of the subject down the chain (a fonte)
+    and breathes under the carrier -- exactly Bob's twice-stated prescription.
+  * **Offered ALONE, not beside the held line.** The shared seat objective (`rank_seated`) is not
+    development-aware: when the held subject-keeping line is also offered it WINS and LOOPS 8/10
+    episodes (Bob e314f: 1 develop / 1 bass / 8 inert). Dropping the held line so only the sequence
+    is offered flips that to **1 / 7 / 2** (Bob e314g): the 8 loops become functional harmonic
+    basses + the one developing line, only 2 inert left.
+
+Bob's blind arc, same seed-1000 piece, same a/b/c question each time: held-root 0/3/7 (PACIFIER,
+UPDATE 8) -> generic-cell 0/4/6 -> subject-fragment held+seq 1/1/8 -> subject-fragment **SEQ-ONLY
+1/7/2**. This is NOT a pacifier: Bob independently counts fewer inert episodes and names the
+developing ones (bars 13-14, 25-26 descend as real lines; the 7 basses "state harmony / drive the
+cadence"). Checker: seed 1000 2->0 (via development), 5-seed sweep -13 vs HEAD, no L030 reject,
+tests (`episode_arpeggio_test` +3 falsifiable fixtures) + lawcheck green.
+
+RESIDUAL (Bob's remaining complaints, now the scoped next work):
+  * **2 inert episodes.** Bars 19-20 (a regular static G episode -- the seq oscillates HIGH there,
+    E4-D4-E4-D4); bars 32-33 (the dominant PREP -- the seq oscillates; hold-for-prep was TRIED and
+    is WORSE: it re-loops D-C-B-A and regressed seeds 1003/1004, so seq-only stands). The prep wants
+    a real held DOMINANT PEDAL, not the subject-hold or the descending seq.
+  * **Only 1 truly (a) developing** -- most episodes are functional (b) harmonic bass (Bob accepts
+    these, but the ceiling is a true developing partner every episode).
+  * **Still relentless** -- the CARRIER runs perpetual 1/16 throughout; the sparse support helps but
+    does not make the whole texture breathe. Thinning the carrier is a separate density dimension
+    (risks chord_not_stated).
+  * PRE-EXISTING, separate: raised-LT `chord_not_stated` at minor-key V (family 2b, carrier uses the
+    natural scale); cadence `physical_leap`+bare-octave `parallel_perfect` (#0316); modulating-episode
+    family-3 masked/exposed (seed 1004).
+
 ## UPDATE 2026-08-23 (8) — HELD-ROOT was a CHECKER-PACIFIER (Bob blind: no perceptual change); REVERTED. Real fix = HARMONIC-SEQUENCE episodes
 
 Tried the last render-layer route: a **held bass-ROOT support** (one sustained note per half-bar slot
