@@ -14,7 +14,7 @@ import yaml
 
 from common.constants import _ROOT
 from common.testing.dto_builders import (
-    a_brief, a_entry_spec, a_episode_spec, a_note, a_plan,
+    a_brief, a_entry_spec, a_episode_spec, a_grid, a_note, a_plan, a_slot,
 )
 from theory.harmony_degrees import melodic_inversion
 
@@ -188,3 +188,117 @@ def check_attestation_holds_on_a_real_mirror_stretto() -> None:
     ]
     verdict = attest_duetto(brief=brief, plan=plan, notes=notes)
     assert verdict.holds, f"a genuine mirror stretto was refused: {[v.reason for v in verdict.failures]}"
+
+
+# --- Device D: the pseudo-third voice (S3.3a) -------------------------------------------------
+# The checker tolerates the double-stop by reading its head; the double is certified clean at
+# GENERATION (parallels dropped); and the double is a diatonic third above the subject.
+
+def check_split_by_voice_collapses_a_chord_to_its_head() -> None:
+    """A co-onset equal-duration double-stop (Device D) collapses to its LOWEST member -- the head
+    the checker reads -- so every vertical check sees the subject line, not the added third."""
+    from checker.piece_checker_timeline import _split_by_voice
+    notes = [
+        a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=0),   # subject (head)
+        a_note(pitch=64, onset=Fraction(0), duration=_Q, voice=0),   # the pseudo-third, a 3rd above
+        a_note(pitch=48, onset=Fraction(0), duration=_Q, voice=1),
+    ]
+    by_voice = _split_by_voice(notes)
+    assert [n.pitch for n in by_voice[0]] == [60], "the chord did not collapse to its head"
+    assert [n.pitch for n in by_voice[1]] == [48]
+
+
+def check_split_by_voice_rejects_a_partial_overlap() -> None:
+    """The chord tolerance is NARROW: only an equal-duration co-onset pair is a chord. A partial
+    overlap (distinct onsets, durations overlapping) is still the D008 renderer bug the assert names."""
+    from checker.piece_checker_timeline import _split_by_voice
+    notes = [
+        a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=0),       # 0 .. 1/4
+        a_note(pitch=64, onset=Fraction(1, 8), duration=_Q, voice=0),    # 1/8 .. 3/8 -- overlaps
+    ]
+    with pytest.raises(AssertionError, match="overlapping notes|monophonic"):
+        _split_by_voice(notes)
+
+
+def check_split_by_voice_rejects_an_unequal_duration_simultaneity() -> None:
+    """A co-onset pair of UNEQUAL duration is a partial overlap, not a chord -- still refused (D008)."""
+    from checker.piece_checker_timeline import _split_by_voice
+    notes = [
+        a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=0),
+        a_note(pitch=64, onset=Fraction(0), duration=Fraction(1, 8), voice=0),
+    ]
+    with pytest.raises(AssertionError, match="unequal duration|monophonic"):
+        _split_by_voice(notes)
+
+
+def check_pseudo_third_drops_a_double_that_parallels_the_bass() -> None:
+    """Certify-at-generation (S3.3a): a double moving in parallel OCTAVES with a real voice is
+    DROPPED (the texture recedes to two lines), so the piece never ships the parallel perfect."""
+    from episode.pseudo_third import _drop_parallels
+    # double 72->74 over bass 60->62: an octave, both rising a tone -> parallel octaves.
+    double = [
+        a_note(pitch=72, onset=Fraction(0), duration=_Q, voice=0),
+        a_note(pitch=74, onset=_Q, duration=_Q, voice=0),
+    ]
+    bass = [
+        a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=1),
+        a_note(pitch=62, onset=_Q, duration=_Q, voice=1),
+    ]
+    kept = _drop_parallels(candidates=double, real_notes=bass)
+    assert _Q not in [n.onset for n in kept], "the parallel-octave double was not dropped"
+
+
+def check_pseudo_third_holds_a_clean_double() -> None:
+    """The converse: a double in parallel SIXTHS (an imperfect consonance) is legal and is kept --
+    the certify drops only the perfect-parallel doubles, never a clean one."""
+    from episode.pseudo_third import _drop_parallels
+    # double 69->71 over bass 60->62: a major sixth throughout -> imperfect, legal.
+    double = [
+        a_note(pitch=69, onset=Fraction(0), duration=_Q, voice=0),
+        a_note(pitch=71, onset=_Q, duration=_Q, voice=0),
+    ]
+    bass = [
+        a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=1),
+        a_note(pitch=62, onset=_Q, duration=_Q, voice=1),
+    ]
+    kept = _drop_parallels(candidates=double, real_notes=bass)
+    assert len(kept) == 2, "a clean parallel-sixths double was dropped"
+
+
+def check_pseudo_third_double_is_a_diatonic_tenth_above_the_lower_line() -> None:
+    """The double is a diatonic TENTH above the lower line, in that line's OWN voice (a double-stop),
+    spelled in-key -- Fux's third part in tenths, the certified invertible interval (S3.3a)."""
+    from episode.pseudo_third import _candidates_from_seeds
+    from episode.render_grids_pitch import _pl_to_midi
+    from theory.harmony import MAJOR_SCALE_ST, parse_key
+    root_pc, _mode = parse_key(key="C")
+    base_pos, pl, lv = 35, 0, 0
+    _d, _o, low_midi = _pl_to_midi(pl=pl, base_pos=base_pos, root_pc=root_pc, scale=MAJOR_SCALE_ST)
+    _sd, _o2, exp_midi = _pl_to_midi(pl=pl + 9, base_pos=base_pos, root_pc=root_pc, scale=MAJOR_SCALE_ST)
+    grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),))
+    doubles = _candidates_from_seeds(
+        seeds=[(Fraction(0), _Q, pl, base_pos, lv)],
+        key="C", harmonic_grid=grid, register={0: (29, 100), 1: (29, 100)},
+    )
+    assert len(doubles) == 1, "the clean double was not emitted"
+    got = doubles[0]
+    assert got.voice == lv, "the double is not in the doubled line's own voice"
+    assert got.pitch == exp_midi, f"the double {got.pitch} is not the diatonic tenth above {low_midi}"
+    assert 15 <= got.pitch - low_midi <= 16, "the double is not a diatonic tenth above the lower line"
+
+
+def check_pseudo_third_respects_the_compass_cap() -> None:
+    """A double that would overflow the leader's own range is dropped, not shipped out of compass."""
+    from episode.pseudo_third import _candidates_from_seeds
+    from episode.render_grids_pitch import _pl_to_midi
+    from theory.harmony import MAJOR_SCALE_ST, parse_key
+    root_pc, _mode = parse_key(key="C")
+    base_pos, pl, lv = 35, 0, 0
+    _sd, _o, subj_midi = _pl_to_midi(pl=pl, base_pos=base_pos, root_pc=root_pc, scale=MAJOR_SCALE_ST)
+    grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),))
+    # A ceiling one below the subject forces the third above out of compass -> dropped.
+    doubles = _candidates_from_seeds(
+        seeds=[(Fraction(0), _Q, pl, base_pos, lv)],
+        key="C", harmonic_grid=grid, register={0: (29, subj_midi - 1)},
+    )
+    assert doubles == [], "an out-of-compass double was not dropped"

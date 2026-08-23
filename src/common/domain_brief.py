@@ -332,3 +332,7 @@ class ResolvedBrief:
     # `pseudo_third_voice`: swell to a near-three-voice texture over the 10th-exchange span by
     # doubling one line in parallel 3rds/10ths (the 10th-invertibility's own gift, Fux). False = off.
     pseudo_third_voice:     bool = False
+    # `implied_polyphony`: write a development episode's running voice as a two-band compound melody
+    # (a chord-tone axis alternating with a chord tone a fifth away -- Bach's signature "one line
+    # implies several", D5) so the two real voices imply a third (Device E, S3.3b). False = off.
+    implied_polyphony:      bool = False

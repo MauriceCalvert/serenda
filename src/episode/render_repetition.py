@@ -127,6 +127,20 @@ def _render_repetition(
         if developed is not None:
             return developed
     if _arpeggio_mode(ctx):
+        # Device E (bicinium_genre.md S3.3b): a scheduled compound episode tries the two-band
+        # compound-melody carrier FIRST -- one line implies two, the pair reads near-three-voice.
+        # It recedes to the plain arpeggio below where it cannot seat (a clean chord-stating texture,
+        # not a degrade -- L030). ctx.spec.implied_polyphony is False for every other episode of every
+        # genre, so that path is byte-identical.
+        if ctx.spec.implied_polyphony:
+            compounded = _certified_arpeggio_output(
+                ctx=ctx, frame=frame, sl=sl, r=r, prev_close=prev_close,
+                prev_exchange_sig=prev_exchange_sig,
+                prior_notes=prior_notes if prior_notes is not None else [],
+                compound=True,
+            )
+            if compounded is not None:
+                return compounded
         arped = _certified_arpeggio_output(
             ctx=ctx, frame=frame, sl=sl, r=r, prev_close=prev_close,
             prev_exchange_sig=prev_exchange_sig,

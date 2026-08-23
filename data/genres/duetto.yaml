@@ -64,4 +64,5 @@ duetto:
   deploy_exchange:        [8, 10, 12]   # ALL certified exchanges (octave, tenth, twelfth), in build order
   deploy_mirror_stretto:  true          # stage the mirror-stretto (subject vs its own inversion) at the climax
   pseudo_third_voice:     true          # swell to near-3-voice (parallel 3rds/10ths) at the 10th-exchange; SPARING
+  implied_polyphony:      true          # compound-melody episodes (Device E): one line implies two, near-3-voice
   # self-stretto needs no knob: the imitative treatment scheduler already deploys it (S0.1)

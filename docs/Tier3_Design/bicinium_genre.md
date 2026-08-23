@@ -786,3 +786,61 @@ fights genre-wide — two-voice episode development, cross-rep seam crossing, th
 the composing seeds carry the pre-existing thin-two-part `chord_not_stated`. So an **E010-clean
 audition awaits the #0314 thin-harmony / episode-development / crossing workstreams**; the device
 engine itself deploys and sounds, additively.
+
+---
+
+## 9 · Follow-up session (2026-08-24, branch `s/duetto-scope`) — scope, Device D, Device E
+
+The three §8 divergences resolved, plus a new device, all operator-ruled and ear-gated.
+
+### 9.1 Scope → compact exhibition (§8 divergence 1 closed)
+`GENRE_BARS_RANGE["duetto"] = (44, 50)` in `planner/formal_planner.py` — a body range giving a PIECE
+of ~46–54 bars (operator ruling 2026-08-24: ~90 bars was too long; each technique shown ~once reads
+better than a padded exhibition). This is the sanctioned AUTHORED length route — the duetto is the one
+genre that MUST be authored here (no corpus twin to mine a CDF from, §2.4), respecting the "two routes,
+no third state" invariant (S4.2a). Byte-neutral: a new dict key no other genre's lookup reads.
+
+### 9.2 Device D — the pseudo-third voice, built as a fauxbourdon (§8 divergence 3 closed)
+Built in `episode/pseudo_third.py`: over a 10th-exchange episode's exchanged reps the LOWER-seated
+line is doubled a diatonic **TENTH** above, as an equal-duration chord member in its own voice (a
+double-stop; `voice_count` stays 2). The tenth — not a bare third — is the certified invertible
+interval itself (Fux §8: invertible-at-the-10th makes the tenth-transposition consonant by
+construction) AND lifts the double clear of the bass into audible register. Realised as a **fauxbourdon
+burst capped to ≤3 beats** (Kirnberger II.6: parallel thirds >3 beats is a fault; the figure is the
+"sweetness" fauxbourdon, `rhetoric/figurae.yaml`), then recedes. Certified clean AT GENERATION
+(parallels dropped via `find_pair_parallels`; the piece checker reads the chord HEAD via a chord-tolerant
+`_split_by_voice`, so the real two voices stay byte-identical). The humaniser gains a chord-onset
+alignment pass (`humanisation/chords.py`) so a double-stop performs as one struck gesture. **§4.1
+deploy-or-throw stays GRACEFUL** (recedes to the plain surface, not a throw) pending #0314 — §8
+divergence 2 stands, as ruled.
+
+### 9.3 Device E — implied polyphony / compound melody (NEW, the operator's chosen near-3-voice engine)
+The operator chose **implied polyphony** over the literal fauxbourdon as the real near-3-voice answer
+(2026-08-24). Grounded: corpus (canonical.db) shows it is Bach's pervasive two-part signature in two
+anti-correlated flavors — a running two-band zig-zag (≥5th leaps) and a motivic broken-third — in both
+voices, ~15–25% wide-leap density; the treatises reward it highest (D5 compound-melody, reward −25/−30).
+
+**Realisation (a GESTURE, not a scoring term):** the compound two-band carrier is the arpeggio
+generator (`episode/render_certified_arpeggio.py`) with a **compound pattern set** (`_COMPOUND_PATTERNS`
+in `counterpoint/arpeggiate.py`: a chord-tone line swinging root↔fifth, so one line splits into two
+register bands) — reusing the arpeggio's entire certified seating machinery. Because it seats through
+that path, the episode figure-solver's anti-compound costs (`zigzag_cost`, `pitch_return_cost`,
+`is_smooth`) **never run on it** — nothing gated, inverted, or restructured. Flavor A (wide reach) on
+running episodes is Phase 1; flavor B (the subject/CS, offline) is Phase 2, DEFERRED (a DCP-sweep lever,
+guarded against a compound-dense ∩ grail-seating library deadlock — carry pervasiveness via a compound
+CS, not the subject pick).
+
+**Scheduling (interleave):** `episode/episode_planner_build._exchange_and_compound` — when
+`implied_polyphony` is scheduled, ODD-index gaps carry the compound texture (Device E, no exchange) and
+EVEN-index gaps exhibit an exchange (Device B). No episode is both; the near-3-voice texture interleaves
+with the exchange displays, and the exchange count thins toward "each roughly once" (the operator's
+density note). Gated additively via the `pseudo_third`/`implied_polyphony` flag pattern on
+`brief`/`DeviceSchedule`/`EpisodeSpec` — every non-duetto genre byte-identical (invention/prelude/minuet
+proven by fresh pristine-baseline diff). Confirmed: seed 1003 → 46 bars, **~14–18% wide-leap density in
+BOTH voices**, distributed across the movement (the operator's chosen TEMPORAL rotation — one implied
+voice at a time). Operator ear-approved the sound 2026-08-24; residual is +2 `chord_not_stated` where
+the carrier misses the third at a sparse slot — the orthogonal #0314 family.
+
+**Device D relationship: COMPLEMENT** — the fauxbourdon stays the sparing 10th-exchange sweetener on
+the exchange episodes; Device E is the primary near-3-voice engine on the compound episodes (they never
+overlap — different episodes).

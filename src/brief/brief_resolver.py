@@ -59,15 +59,16 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool]:
 _DEPLOY_EXCHANGE_INTERVALS: frozenset[int] = frozenset({8, 10, 12})
 
 
-def _resolve_duetto_schedule(merged: dict) -> tuple[tuple[int, ...], bool, bool]:
+def _resolve_duetto_schedule(merged: dict) -> tuple[tuple[int, ...], bool, bool, bool]:
     """The duetto/bicinium device-schedule knobs from the genre YAML's nested `duetto:`
     block (bicinium_genre.md S1.2): (deploy_exchange, deploy_mirror_stretto,
-    pseudo_third_voice). An absent block -> byte-neutral defaults ((), False, False), so
-    every non-duetto genre is unaffected (additive proof S1.5). Defensive: the block is
-    external data -- a malformed knob throws with the fix named, never a truthy accident."""
+    pseudo_third_voice, implied_polyphony). An absent block -> byte-neutral defaults
+    ((), False, False, False), so every non-duetto genre is unaffected (additive proof S1.5).
+    Defensive: the block is external data -- a malformed knob throws with the fix named,
+    never a truthy accident."""
     block: object = merged.get("duetto")
     if block is None:
-        return (), False, False
+        return (), False, False, False
     assert isinstance(block, dict), (
         f"genre `duetto:` block must be a mapping of device knobs, got "
         f"{type(block).__name__}; fix the genre file"
@@ -87,7 +88,11 @@ def _resolve_duetto_schedule(merged: dict) -> tuple[tuple[int, ...], bool, bool]
     assert isinstance(pseudo, bool), (
         f"duetto.pseudo_third_voice must be a boolean (true/false), got {pseudo!r}"
     )
-    return tuple(raw_exchange), deploy_mirror, pseudo
+    implied: object = block.get("implied_polyphony", False)
+    assert isinstance(implied, bool), (
+        f"duetto.implied_polyphony must be a boolean (true/false), got {implied!r}"
+    )
+    return tuple(raw_exchange), deploy_mirror, pseudo, implied
 
 
 def resolve(
@@ -119,7 +124,8 @@ def resolve(
     continuous_flow, final_family, da_capo, bass_idiom, bass_drone = _resolve_flow_knobs(merged)
     # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
     # every genre without a `duetto:` block.
-    deploy_exchange, deploy_mirror_stretto, pseudo_third_voice = _resolve_duetto_schedule(merged)
+    deploy_exchange, deploy_mirror_stretto, pseudo_third_voice, implied_polyphony = (
+        _resolve_duetto_schedule(merged))
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -262,6 +268,7 @@ def resolve(
         deploy_exchange=deploy_exchange,
         deploy_mirror_stretto=deploy_mirror_stretto,
         pseudo_third_voice=pseudo_third_voice,
+        implied_polyphony=implied_polyphony,
     )
 
 

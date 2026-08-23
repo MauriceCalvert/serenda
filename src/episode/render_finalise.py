@@ -21,6 +21,7 @@ from common.domain import (
 )
 from common import voice_layout
 from common.voice_layout import VoiceLayout
+from episode import pseudo_third
 from episode.render_grids import _pl_to_midi
 from episode.render_types import RepetitionResult
 from theory.grid_harmony import spell_lines
@@ -184,6 +185,16 @@ def _finalise_notes(
     # renderers use, so every realised surface agrees.
     from theory.harmony import tie_suspensions
     notes = tie_suspensions(notes=notes, metre=metre)
+
+    # Device D (bicinium_genre.md S3.3a): the pseudo-third swell rides ON the finalised two-voice
+    # surface (tie included, so the real voices are untouched). The double is certified clean against
+    # the real voices at its producing seat (episode.pseudo_third), so the piece checker never has to;
+    # empty unless THIS episode schedules it, so every other episode of every genre is byte-identical.
+    notes = notes + pseudo_third.doubled_notes(
+        results=results, spec=spec, key=key, episode_end=episode_end,
+        leader_voices=leader_voices, harmonic_grid=harmonic_grid,
+        real_notes=notes, metre=metre,
+    )
 
     # R016 assertion
     for n in notes:

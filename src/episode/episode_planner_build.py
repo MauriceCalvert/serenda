@@ -122,6 +122,45 @@ def _fill_schedule(
     return n_reps, frag_schedule, transform_schedule, drift_capped
 
 
+def _exchange_and_compound(
+    *,
+    schedule: DeviceSchedule | None,
+    pair: GeneratedSubjectPair,
+    gap_idx: int,
+    n_reps: int,
+    skeleton: PairedSkeleton,
+    register: dict[int, tuple[int, int]],
+) -> tuple[int | None, int | None, bool]:
+    """(exchange_interval, exchange_at, compound_episode) for one gap.
+
+    The duetto EXHIBITS a certified double-counterpoint interval (bicinium_genre.md Device B),
+    cycling the scheduled 8/10/12 across the EXCHANGE episodes and FORCING the exchange (dropping the
+    ambitus `voice_exchange_viable` gate -- the certified interval lift, not a register swap, makes it
+    clean). Device E interleave (S3.3b): when implied polyphony is scheduled, ODD-index gaps carry the
+    compound two-band texture (no exchange) and EVEN-index gaps exhibit an exchange -- so no episode is
+    both, the near-3-voice texture interleaves with the exchange displays, and the exchange count thins
+    toward "each roughly once" (operator 2026-08-24). Every non-duetto genre has no schedule, so it
+    takes the generic ambitus-chosen exchange, byte-identical."""
+    certified_intervals: tuple[int, ...] = (
+        tuple(i for i in schedule.deploy_exchange if i in pair.invertible_at)
+        if schedule is not None else ()
+    )
+    schedule_compound: bool = schedule is not None and schedule.implied_polyphony
+    if schedule_compound and gap_idx % 2 == 1:  # lawcheck: L028 gap-index parity (odd/even), an identity, not cross-unit arithmetic
+        return None, None, True
+    if certified_intervals:
+        # Two plain indices selecting an interval: exch_ord is the gap's position among the exchange
+        # episodes (every 2nd gap when compound is interleaved), then a cyclic index into the list.
+        exch_ord: int = gap_idx // 2 if schedule_compound else gap_idx  # lawcheck: L028 gap-index step, an identity like degree % 7, not cross-unit arithmetic
+        return certified_intervals[exch_ord % len(certified_intervals)], n_reps // 2, False  # lawcheck: L028 cyclic index into the certified-interval list, not cross-unit arithmetic
+    exchange: int | None = (
+        n_reps // 2
+        if n_reps >= 3 and voice_exchange_viable(skeleton=skeleton, register=register)
+        else None
+    )
+    return None, exchange, False
+
+
 def _plan_one_episode(
     gap_idx: int,
     gap_start: int,
@@ -202,27 +241,10 @@ def _plan_one_episode(
     # The planner should eventually choose complementary transforms.
     follower_schedule: tuple[str, ...] = transform_schedule
 
-    # The duetto EXHIBITS a certified double-counterpoint interval on every episode it can
-    # (bicinium_genre.md Device B), cycling the scheduled intervals (8/10/12) across episodes so the
-    # tour shows each in turn. It FORCES the exchange (dropping the ambitus `voice_exchange_viable`
-    # gate: the certified interval lift, not a register swap, is what makes it clean) and records the
-    # interval so the seat exhibits it. Every non-duetto genre keeps the generic ambitus-chosen
-    # exchange below, byte-identical.
-    certified_intervals: tuple[int, ...] = (
-        tuple(i for i in schedule.deploy_exchange if i in pair.invertible_at)
-        if schedule is not None else ()
+    exchange_interval, exchange, compound_episode = _exchange_and_compound(
+        schedule=schedule, pair=pair, gap_idx=gap_idx, n_reps=n_reps,
+        skeleton=skeleton, register=register,
     )
-    exchange_interval: int | None = None
-    if certified_intervals:
-        idx: int = gap_idx % len(certified_intervals)  # lawcheck: L028 cyclic index into the certified-interval list (an identity like degree % 7), not cross-unit arithmetic
-        exchange_interval = certified_intervals[idx]
-        exchange: int | None = n_reps // 2
-    else:
-        exchange = (
-            n_reps // 2
-            if n_reps >= 3 and voice_exchange_viable(skeleton=skeleton, register=register)
-            else None
-        )
 
     opening_oct: dict[int, int] = {
         v: octaves[v][0] for v in octaves
@@ -244,6 +266,16 @@ def _plan_one_episode(
         opening_octave=opening_oct,
         exchange_at=exchange,
         exchange_interval=exchange_interval,
+        # Device D (bicinium_genre.md S3.3a): the pseudo-third-voice swell rides the 10th-exchange
+        # episode -- double counterpoint at the tenth is what licenses the added third-in-thirds
+        # (Fux). Gated to interval==10 (the 12th gives a different, non-3rd doubling) and to the
+        # duetto's own knob, so it never fires for another genre or another interval.
+        pseudo_third_voice=(
+            schedule is not None
+            and schedule.pseudo_third_voice
+            and exchange_interval == 10
+        ),
+        implied_polyphony=compound_episode,
         # Drift-capped episodes end in a directed free tail that
         # settles near the final statement's own anchor (the next
         # span re-anchors independently).

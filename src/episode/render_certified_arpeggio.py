@@ -22,7 +22,11 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import HarmonicGrid, Note
-from counterpoint.arpeggiate import arpeggio_dovetail_candidates
+from counterpoint.arpeggiate import (
+    _ARPEGGIO_PATTERNS,
+    _COMPOUND_PATTERNS,
+    arpeggio_dovetail_candidates,
+)
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import rank_seated
@@ -100,7 +104,7 @@ def _fit_octave(
 
 
 def _arpeggio_candidate_pairs(
-    *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, r: int,
+    *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, r: int, compound: bool = False,
 ) -> tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]] | None:
     """The two candidate tiers (primary sequenced-support, fallback root-support) for this rep, or
     None when the rep's grid span carries a non-diatonic (borrowed) root the arpeggio cannot spell --
@@ -147,6 +151,10 @@ def _arpeggio_candidate_pairs(
         _slice_token(frame=frame, sl=sl, key=ctx.key), _ARPEGGIO_VARIANTS,
         chord_at=_chord_at, start_onset=start, lead_oct=lead_oct, foll_oct=foll_oct,
         arpeggiate_leader=arpeggiate_leader, rep_index=r,
+        # Device E (S3.3b): a compound episode swaps the compact broken-triad carrier for the wide
+        # two-band compound-melody shapes; the seat machinery below is identical (both are chord-tone
+        # carriers). Off compound -> the arpeggio patterns, byte-identical.
+        carrier_patterns=_COMPOUND_PATTERNS if compound else _ARPEGGIO_PATTERNS,
     )
     # Octave-fit EVERY rep's candidate pool to its carrying voice's compass. This was formerly
     # MODULATING-only (`transposition_interval != 0`): a static rep was assumed already in range,
@@ -176,13 +184,16 @@ def _arpeggio_candidate_pairs(
 def _certified_arpeggio_output(
     *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, r: int,
     prev_close: _Vertical | None, prev_exchange_sig: tuple | None,
-    prior_notes: list[Note],
+    prior_notes: list[Note], compound: bool = False,
 ) -> _RepetitionOutput | None:
     """Seat the best chord-outlining arpeggio/held-support pair for this rep, clean at its seated
     register and in context, or None to fall through. The carrier states the moving grid chord by
-    construction; which voice carries is fixed by bar parity (the per-bar exchange)."""
+    construction; which voice carries is fixed by bar parity (the per-bar exchange). *compound*
+    (Device E, S3.3b) swaps the compact arpeggio carrier for the wide two-band compound-melody
+    carrier -- same seat machinery, so a compound rep that cannot seat recedes to the plain arpeggio
+    (a clean chord-stating texture, not a degrade -- L030)."""
     tiers: tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]] | None = (
-        _arpeggio_candidate_pairs(ctx=ctx, frame=frame, sl=sl, r=r)
+        _arpeggio_candidate_pairs(ctx=ctx, frame=frame, sl=sl, r=r, compound=compound)
     )
     if tiers is None:
         return None

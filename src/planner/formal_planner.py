@@ -82,6 +82,15 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "invention":    (30, 40),
     "prelude":      (30, 40),
     "minuet":       (16, 16),
+    # duetto -- the authored display genre (bicinium_genre.md S2.3). It is the ONE genre
+    # whose length MUST be authored here rather than mined: it has no large corpus twin to
+    # mine a CDF from (the S2.4 fork -- ~7 display movements, not a mineable slice), so the
+    # mined route (draw_debt_body_bars) can never own it and the authored route is the only
+    # legal home for its length ("two routes, no third state", S4.2a). A BODY range (the close
+    # appends on top): (44, 50) yields a PIECE of ~46-54 bars -- COMPACT exhibition, each
+    # counterpoint technique shown once (operator ruling 2026-08-24: ~90 bars was too long; a
+    # tighter demonstration reads better than a padded one). Ear-gated proportion (S7 item 1).
+    "duetto":       (44, 50),
 }
 
 # Models that do NOT yet derive their length from their spans (S4.2 case (b)). Each

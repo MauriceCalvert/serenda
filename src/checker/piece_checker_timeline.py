@@ -11,19 +11,55 @@ from fractions import Fraction
 from common.domain import Note
 
 
+def _chord_head(group: list[Note], voice: int) -> Note:
+    """The melodic representative of a co-onset group: its lowest-pitch member,
+    the same head convention the engraver uses (output.chord_group). A one-note
+    group returns that note unchanged -- so a piece with no chords is byte-identical.
+
+    A genuine chord (a double-stop -- the duetto's pseudo-third voice, bicinium_genre.md
+    S3.3a) is co-onset AND equal-duration; the assert keeps a co-onset group with UNEQUAL
+    durations loud, because that is a partial-overlap renderer bug (D008), not a chord. The
+    added upper members are certified clean at the producing seat (episode.pseudo_third) and
+    are deliberately invisible to the vertical checks here -- the head IS the real line."""
+    dur: Fraction = group[0].duration
+    assert all(n.duration == dur for n in group), (
+        f"check_piece: voice {voice} has co-onset notes of unequal duration at "
+        f"onset {group[0].onset} -- that is a partial overlap, not a chord; a voice "
+        f"is monophonic apart from an equal-duration double-stop; fix the renderer (D008)"
+    )
+    return min(group, key=lambda n: n.pitch)
+
+
 def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:
-    """Group notes by voice, sorted by onset; reject overlapping notes."""
-    by_voice: dict[int, list[Note]] = {}
+    """Group notes by voice, sorted by onset; collapse each co-onset chord to its
+    head; reject the remaining overlaps.
+
+    A voice is monophonic EXCEPT for an equal-duration double-stop (a chord -- the
+    duetto's pseudo-third voice). Co-onset equal-duration notes collapse to the melodic
+    head (`_chord_head`); everything downstream then reads one line per voice exactly as
+    before. Any residual overlap (distinct onsets, durations overlapping) is still the
+    D008 renderer bug the assert names -- a chord is the ONE tolerated simultaneity."""
+    grouped: dict[int, list[Note]] = {}
     for n in notes:
-        by_voice.setdefault(n.voice, []).append(n)
-    for voice, vnotes in by_voice.items():
-        vnotes.sort(key=lambda n: n.onset)
-        for i in range(len(vnotes) - 1):
-            assert vnotes[i].onset + vnotes[i].duration <= vnotes[i + 1].onset, (
+        grouped.setdefault(n.voice, []).append(n)
+    by_voice: dict[int, list[Note]] = {}
+    for voice, vnotes in grouped.items():
+        vnotes.sort(key=lambda n: (n.onset, n.pitch))
+        heads: list[Note] = []
+        i: int = 0
+        while i < len(vnotes):
+            j: int = i
+            while j < len(vnotes) and vnotes[j].onset == vnotes[i].onset:
+                j += 1
+            heads.append(_chord_head(group=vnotes[i:j], voice=voice))
+            i = j
+        for k in range(len(heads) - 1):
+            assert heads[k].onset + heads[k].duration <= heads[k + 1].onset, (
                 f"check_piece: overlapping notes in voice {voice} at onsets "
-                f"{vnotes[i].onset} and {vnotes[i + 1].onset} -- a voice is "
+                f"{heads[k].onset} and {heads[k + 1].onset} -- a voice is "
                 f"monophonic; fix the renderer (D008)"
             )
+        by_voice[voice] = heads
     return by_voice
 
 

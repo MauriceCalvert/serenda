@@ -23,6 +23,7 @@ from common.constants import (
 )
 from humanisation.analysis import NoteContext, PerfNote, PhraseSpan, build_contexts
 from humanisation.articulation import apply_articulation, articulation_label
+from humanisation.chords import snap_chord_onsets
 from humanisation.dynamics import apply_dynamics
 from humanisation.performable import assert_performable
 from humanisation.profile import HumanisationProfile
@@ -169,6 +170,10 @@ def humanise_with_labels(
     perf: list[PerfNote] = base_perf
     if "timing" in enabled:
         perf = apply_timing(perf, contexts, profile, tempo_bpm, intensity)
+    # A double-stop (Device D, S3.3a) is one struck gesture: re-unite its members' onsets, which
+    # the timing stage displaced independently, BEFORE articulation reads the gap to the next
+    # attack. A chordless surface is untouched (every group is a single note).
+    perf = snap_chord_onsets(perf, base_perf)
     if "dynamics" in enabled:
         perf = apply_dynamics(perf, contexts, profile, intensity)
     if "articulation" in enabled:

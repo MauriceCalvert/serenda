@@ -45,6 +45,7 @@ class DeviceSchedule:
     deploy_exchange:        tuple[int, ...] = ()   # certified interval numbers to exchange, build order
     deploy_mirror_stretto:  bool = False           # stage the mirror stretto at the climax
     pseudo_third_voice:     bool = False            # parallel-3rd/10th swell over the 10th-exchange span
+    implied_polyphony:      bool = False            # two-band compound-melody episodes (Device E, S3.3b)
 
     @property
     def any_scheduled(self) -> bool:
@@ -55,6 +56,7 @@ class DeviceSchedule:
             bool(self.deploy_exchange)
             or self.deploy_mirror_stretto
             or self.pseudo_third_voice
+            or self.implied_polyphony
         )
 
     @classmethod
@@ -65,6 +67,7 @@ class DeviceSchedule:
             deploy_exchange=brief.deploy_exchange,
             deploy_mirror_stretto=brief.deploy_mirror_stretto,
             pseudo_third_voice=brief.pseudo_third_voice,
+            implied_polyphony=brief.implied_polyphony,
         )
 
 @dataclass(frozen=True)
@@ -141,6 +144,17 @@ class EpisodeSpec:
     # genuine 10th/12th above the subject (AoF Canon alla Decima/Duodecima), not a generic swap.
     # None = the invention's generic ambitus-chosen exchange (byte-identical for every other genre).
     exchange_interval:      int | None = None
+    # Device D (bicinium_genre.md S3.3a): swell to a near-three-voice texture over THIS episode by
+    # doubling the subject (the upper/leader line) a diatonic 3rd above as a chord member in its own
+    # voice -- Fux's "third part in thirds", the 10th-invertibility's own gift. Set True only on the
+    # duetto's 10th-exchange episodes (schedule.pseudo_third_voice and exchange_interval == 10);
+    # False for every other episode of every genre, so the emit is byte-identical off the device.
+    pseudo_third_voice:     bool = False
+    # Device E (bicinium_genre.md S3.3b): realise THIS development episode's running voice as a
+    # two-band COMPOUND MELODY (a chord-tone axis alternating with a chord tone a fifth away), so one
+    # line implies two and the pair reads near-three-voice. Set True only on the duetto's non-exchange
+    # running episodes; False everywhere else, so every other episode of every genre is byte-identical.
+    implied_polyphony:      bool = False
     target_pitch_level:     tuple[int, int] | None = None  # (upper_pl, lower_pl) endpoint for free passage
     # The moving-bass HARMONY under the episode: one root DEGREE (in from_key) per HALF-bar,
     # so `len == 2 * bars`. A grammar walk (planner.progression_planner.plan_episode_progression)
