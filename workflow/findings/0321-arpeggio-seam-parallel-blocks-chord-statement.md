@@ -2,7 +2,7 @@
 id: 0321
 slug: arpeggio-seam-parallel-blocks-chord-statement
 severity: low
-disposition: open
+disposition: implemented
 scope: src/counterpoint/arpeggiate.py, src/episode/render_certified_arpeggio.py, src/episode/render_certified_exchange.py, src/checker/piece_checker_harmony.py
 rules: [E010]
 blocked_by: []
@@ -54,3 +54,18 @@ distinct seam-vs-statement constraint.
   regression risk across every static episode, and needs a full seed re-sweep.
 
 Recommend (A) pending the corpus check.
+
+## Resolution
+
+**Premise overturned -- not an inherent conflict.** It assumed no chord-stating,
+seam-clean, non-crossing variant existed. False: one exists in the EXCHANGE pool
+(distinct from the arpeggio pool, whose openings all root-double). The concurrent
+master work #3ff19bbe (`certified-exchange seat states the episode grid chord`)
+added a `_states_grid_chords` gate to the exchange path; merged with this branch's
+`clears_crossing` gate, the exchange now selects a variant that STATES the ii chord
+AND clears the seam AND does not cross -- exactly the variant the pre-merge exchange
+left unselected (it was free to leave the root implicit). Neither resolution path
+(A checker-scope, B seam-aware arpeggio) is needed.
+
+Verified: `invention --home-key Am --seed 1000 --subject prize_Am_985_00` is now
+error-clean (16 -> 0). No generation knob touched; no checker scope changed.
