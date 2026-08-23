@@ -45,10 +45,10 @@ def main() -> None:
     jobs: list[tuple[str, dict]] = []
     prizes: list[dict] = data.get("prizes") or []
     for i, row in enumerate(prizes[:args.prizes]):
-        jobs.append((f"prize{i:02d}_{row['home_key']}_s{row['seed']}", row))
+        jobs.append((f"prize{i:02d}_{row['home_mode']}_s{row['seed']}", row))
     subjects: list[dict] = data.get("subjects") or []
     for i, row in enumerate(subjects[:args.ranked]):
-        jobs.append((f"rank{i:02d}_{row['home_key']}_s{row['seed']}", row))
+        jobs.append((f"rank{i:02d}_{row['home_mode']}_s{row['seed']}", row))
     assert jobs, "the manifest has no rows in the selected spans"
     for stem, row in jobs:
         paths = render_survivor(row=row, frame=frame, out_dir=out,

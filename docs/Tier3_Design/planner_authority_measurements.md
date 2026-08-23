@@ -749,6 +749,77 @@ a note released early reads as sounding to the next onset, which is the same con
 the chord; and `inversion` is the bass at the span's first instant, so a seventh reaching the bass
 later is outside the 19.3%.
 
+### 8.11 Chord-tone statement per BEAT WINDOW, by role, function and window size (2026-08-23)
+
+**Occasion.** The thin-two-part task (`thin_two_part_prompt.md`) — drive `chord_not_stated` to
+zero the RIGHT way — asks per recurring shape: is the checker OVER-firing on Bach's own two-voice
+thinness, or is the generator dropping a structural tone? The triage needs the omission rate at the
+grain the checker actually reads: the harmony WINDOW, not the whole chord span (§8.10's unit). This
+measures it directly, replicating the checker's `_missing` (`piece_checker_harmony._missing`): a
+tone is STATED iff a note overlaps `[onset, onset+span)`.
+
+**Instrument.** Over the strict-2-voice slice (`tMovement.preferred=1` AND actuator count = 2 —
+**294 movements, 23,470 `tHarmony` windows**, the same 23,470 the overnight #0314 pass measured).
+For each window, chord tones = `quality_pcs(root_pc, quality)`; heard = `{midi%12}` of `tNote`
+overlapping the window (junk excluded). Role of each tone by its interval above the root. Regenerable
+(read-only over `canonical.db` from the main checkout):
+
+```python
+# per window: cpcs = quality_pcs(root_pc, quality); heard = {n%12 for notes overlapping [onset,onset+span)}
+# role(pc) = 0 root | 3,4 third | 7 p5 | 6,8 dim/aug5 | 9,10,11 seventh ; tally missing = cpcs - heard
+```
+
+**Omission rate by role (n windows per role differ — a triad has no seventh):**
+
+| role | omitted | n | droppable? |
+|---|---|---|---|
+| **root** | **0.0%** | 23,470 | never — 0 exceptions, every function |
+| dim/aug 5th | 0.0% | 3,657 | never — it names the quality |
+| seventh | 0.0% | 12,496 | never |
+| **third** | **17.6%** | 23,470 | yes, window-size dependent (below) |
+| perfect 5th | 15.6% | 19,813 | yes — already omissible in the checker |
+
+**Third omission by FUNCTION** (root 0.0% under every one): tonic 16.6%, predominant 20.1%,
+dominant 17.2%, tonicisation 26.8%, other 15.0%. Weakly function-dependent; no function protects the
+third.
+
+**Omission by WINDOW SIZE — the load-bearing breakdown** (span in whole-notes):
+
+| bucket | root | third | p5 |
+|---|---|---|---|
+| fast (< 0.25) | 0.0% | **37.9%** | 23.5% |
+| beat (0.25–0.49) | 0.0% | **13.7%** | 16.9% |
+| sustained (≥ 0.5) | 0.0% | **4.7%** | 4.9% |
+
+The third is dropped freely in fast figuration and rarely once a window is sustained. §8.10's
+chord-SPAN instrument reads the third present 92% and the fifth 100% over whole triad spans — i.e.
+over the LONGER span the tones are far likelier present than in any single beat inside it, so **these
+per-window rates are an UPPER bound relative to a half-bar slot**. The generator's episode slots are
+half-bar (`beats 3-4`), so the **4.7% sustained** rate is the comparator, not the 17.6% pooled.
+
+**Caveat, stated so it is not over-read.** `tHarmony` is identified FROM the notes
+(`method=beatwindow+keyarea`), so "root present 100%" is partly definitional — the identifier
+prefers a root-present reading. It is not vacuous (an inverted/rootless window is a legal reading the
+identifier could return and never does here), and §8.10's independent chord-SPAN instrument
+corroborates root 100% present in triad AND seventh spans. What it licenses is narrow and exactly
+what the triage needs: **when Bach commits a two-voice window to a harmony, the ROOT sounds — always;
+the third usually, the more so the longer the window.**
+
+**Verdict for the task.** The checker's current calibration — root/dim-fifth/seventh essential, the
+perfect fifth omissible, the third omissible only inside a directed free-tail span — MATCHES this
+corpus exactly. **No checker-narrowing is corpus-warranted.** Firing the current rule over Bach
+itself (no free-tail exemption, which the corpus has no analogue for) flags 17.6% of windows, ALL of
+them third-only (0 root) — the residual the free-tail exemption exists to absorb.
+
+**The sweep it explains.** `invention --home-key {Am+prize_Am_985_00, C, Cm} --seed 1000..1005`
+(8 pieces) emits **38 `chord_not_stated`**: 19 root-inclusive (Bach 0% → unarguable generator gaps),
+19 third-only, of which 2 are the #0314 tile (V/V whole-chord-absent beside a `literal_repeat`). All
+36 non-tile faults are EPISODE-internal: the episode figure (a transposed skeleton) does not state
+the deliberately-moving half-bar grid (the 2026-08-21 mined-bass walk, §harmonic_planner). These
+episodes render with NO free tail (the tail-span list comes back empty), so the third-omissible
+exemption is inert for them. Verdict: **generation, not checker** — the fix is a per-slot
+chord-statement in the episode solver (operator ruling 2026-08-23), not a rule relaxation.
+
 
 ---
 

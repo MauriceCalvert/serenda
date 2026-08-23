@@ -44,6 +44,7 @@ from counterpoint.duration_window import (
     default_window,
 )
 from counterpoint.episode_exchange import rank_seated
+from episode.render_certified_chord import _slot_stated, _states_grid_chords  # noqa: F401
 from episode.render_certified_context import (
     clears_cross_rep, clears_crossing, cross_rep_fault_count,
 )
@@ -195,12 +196,16 @@ def _certified_exchange_output(
     subject in the leader voice and the CS in the follower voice, each at its own opening octave
     (S16.1), and certified at that seated register (`rank_seated`, by the PIECE's own error
     standard -- S18). The best ranked candidate is seated that ALSO (a) is not IDENTICAL to the
-    previous exchange rep, (b) clears both rep seams (parallels), and (c) introduces NO new
+    previous exchange rep, (b) clears both rep seams (parallels), (c) introduces NO new
     cross-rep masked_resolution or literal_repeat against the reps already placed and the forward
     seam (design S18b) -- the two hard faults the isolated seat gate is blind to (a leap-resolution
-    undercut across the boundary; a support cell looped across a dense non-modulating bar). The
-    context check reorders the SAME candidate set, so it selects a carrier-role / diminution
-    variant that breaks the loop rather than degrading the seat."""
+    undercut across the boundary; a support cell looped across a dense non-modulating bar) -- and
+    (d) STATES every covered half-bar slot's chord (`_states_grid_chords`): `rank_seated` is blind
+    to the episode grid, so without this a clean development can leave a moving slot's root or third
+    silent (chord_not_stated; finding 0314 / thin-two-part). The context check reorders the SAME
+    candidate set, so it selects a carrier-role / diminution variant that breaks the loop or states
+    the harmony rather than degrading the seat; when none qualifies the caller falls through to the
+    joint solve (no fabrication, L030)."""
     window = default_window()
     span: Fraction = ctx.statement_span
     token: str = _slice_token(frame=frame, sl=sl, key=ctx.key)
@@ -219,12 +224,16 @@ def _certified_exchange_output(
         if sig == prev_exchange_sig:
             continue
         result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
-        if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
-            continue
+        # One acceptance gate, short-circuit in cost order: clears both rep seams, introduces no
+        # cross-rep masked_resolution / literal_repeat, states every covered slot's chord, AND never
+        # crosses the two voices (the temporal non-crossing invariant, L004/#0318).
         if not (
-            clears_cross_rep(
+            _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
+            and clears_cross_rep(
                 result=result, frame=frame, ctx=ctx, boundary=boundary,
                 prior_notes=prior_notes, base_count=base_cross_rep)
+            and _states_grid_chords(
+                result=result, ctx=ctx, frame=frame, prior_notes=prior_notes)
             and clears_crossing(result=result, frame=frame, ctx=ctx)
         ):
             continue
