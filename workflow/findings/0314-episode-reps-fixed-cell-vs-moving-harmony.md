@@ -10,6 +10,56 @@ blocked_by: []
 
 # Episode repetition plays a fixed cell against a moving harmony
 
+## UPDATE 2026-08-23 (8) — HELD-ROOT was a CHECKER-PACIFIER (Bob blind: no perceptual change); REVERTED. Real fix = HARMONIC-SEQUENCE episodes
+
+Tried the last render-layer route: a **held bass-ROOT support** (one sustained note per half-bar slot
+on the slot root, `arpeggiate.held_root_support`, offered beside the subject-keeping `support_line`)
+plus **entry-seam SEEDING** (`render_episode(preceding_notes=<2-bar window>)`, fed by
+`driver_pipeline._render_episodes`) so the episode's cross-rep view sees the ENTRY it follows. The
+held-root never loops (one held note/slot, 2x < the 3x literal_repeat threshold), so where a rep's
+subject support would loop, the held-root seats instead.
+
+CHECKER result looked great: seed 1000 **2 -> 0 err (checker-clean)**; 5-seed sweep 1001 4->1, 1002
+12->8, 1003 5->1, 1004 15->13; every static-episode literal_repeat cleared, no backfire, no L030
+reject, tests + lawcheck green.
+
+**But it is a PACIFIER, and Bob (blind, isolated, e314d) proves it.** Given the held-root version and
+asked to classify each episode's lower voice as (a) developing / (b) harmonic bass / (c) inert loop,
+he counts **0 (a), 3 (b), 7 (c)** and hears bars 7-8 STILL as "a descending tetrachord repeated ~3x."
+The held-root drops the literal_repeat COUNT below the checker's 3x threshold (3x -> 2x) **without
+changing what the ear hears** -- a 2x loop is still an inert loop. Worse, the 3 (b) episodes he
+praises as "breathing, an honest harmonic floor" (Eps D 13-14, H 25-26, coda 32-34) are the
+PRE-EXISTING held-SUBJECT support (melodic held descents D-C-B / A-G-F), NOT the held-root; the
+held-root's own audible contribution is negligible. This is textbook surface-variety-not-real-variety:
+clearing a checker proxy without touching the perceived defect. **REVERTED** (code back to HEAD; the
+finding + #0319 kept). The checker's `literal_repeat` 3x threshold is itself too lenient here (a 2x
+loop is inert) -- a checker-tuning note, secondary to the real fix.
+
+**Bob's REAL diagnosis (correctness, not taste) -- the clearest yet.** The piece is "a real two-part
+invention, good bones"; subject-writing + imitative frame + tonal plan pass. The defect is that the
+episodes are **harmonically near-static two-bar islands** -- "travel happens only at the entries...
+the bass repeats where it should modulate." Prescription: a Bach invention episode **SEQUENCES a
+subject/CS fragment through a chain (often circle-of-fifths) that carries the ear somewhere**. So the
+fix is to make a static episode's HARMONY TRAVEL across its reps (a descending-fifths / fonte grid),
+and let the fragment sequence with it -- the lower voice then DEVELOPS by construction.
+
+This is a HARMONIC-PLANNER change, and it closes the loop with every earlier disproof: `transposition_for`
+is 0 for a static `from_key == to_key` episode, so the grid RETURNS each rep and the content repeats;
+the render-layer routes to fake travel over a returning grid all failed (register/pattern sweeps,
+skeleton-nudge, Option-A transposition-window that shifts the window over the SAME grid -> the seat
+reinterprets, UPDATE 6; held-root pacifier here). The legitimate mechanism is to give the static
+episode a genuinely MOVING grid (a real short sequence in `assign_episode_progressions` /
+`progression_planner`), NOT to fake motion at render time over a static grid. That is a compositional
+design decision (which sequence, how far it travels, how it rejoins the plan) = the OPERATOR's
+ear-gated call; Bob supplies the correctness target (it must sequence), the operator the taste.
+
+**Residual fault map once episodes are set aside** (from the held-root sweep, but these are separate
+from the episode loop): CADENCE region -- retrieved-final register seam leap (bar 36 bass G1->C4
+= 29 st, **#0316**) + bare-octave close (parallel octaves) + approach chord_not_stated + one
+unprepared_dissonance (seeds 1001/1002); MODULATING episode + stretto family-3 masked/exposed/chord on
+the `transposition_interval != 0` path (seed 1004 bars 22-24 Am->C); weak-beat masked_resolution Bob
+does not hear (seed 1003, likely checker over-fire). None is the static-episode loop.
+
 ## UPDATE 2026-08-23 (7) — the loop is the ENTRY->EPISODE SEAM across MULTIPLE render paths (scope confirmed)
 
 Tried direction 2 (a "non-looping joint fallback"): a SOFT preference in `_run_transform_loop` for a
