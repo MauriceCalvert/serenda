@@ -417,3 +417,17 @@ weigh family 3's L030-throw risk against its low perceptual weight before hard-v
   fiction", handled by exemption for the retrieved gesture and by grid-repair for the stamped one.
 - #0313 (episode semitone passes checker, fails ear), #0246 (pedal abandons surface / bare octave),
   #0312 (episode organum fallback) — all in the same episode surface.
+
+## UPDATE 2026-08-23 (11) — family-3 veto extension DISPROVEN (no-op); it is not the departed-dissonance shape
+
+Attempted the finding's own family-3 prescription (extend the `solver_pair.py` departed-dissonance
+veto from strong+cadence to any beat for the leap band > a fourth). Result: **no-op** -- seed 1004
+unchanged (10), seed 1002 unchanged (4), no rejections. Verified by a path debug that the faulting
+reps (seed 1004 bar 23) ARE in the joint solve (`solve_episode_pair`), so the path was right, but the
+veto never fires there because (a) those reps have `approach_known == False` (cross-boundary
+preparation -- the veto deliberately does not fire on a not-provably-unprepared vertical, to avoid
+over-veto), and (b) the checker's `masked_resolution` ("resolution masked by a NEARER voice") and
+`exposed_second_over_sustain` ("2nd over a SUSTAIN") are DISTINCT shapes from "untreated departed
+dissonance + leap." Reverted. A real family-3 fix must re-implement those two specific shapes in the
+CP-SAT with careful cross-boundary approach handling -- high L030 risk, and Bob-inaudible payoff. This
+narrows the family-3 route: it is not a scope-widening of the existing veto.
