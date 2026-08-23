@@ -89,6 +89,18 @@ def check_unplayable_internal_leap_final_is_unfit() -> None:
     assert not cr._two_voice_fit(_entry(lo=[[0.0, 0.5, 41], [0.5, 0.5, 70]]))
 
 
+def check_unwarranted_chromatic_final_is_unfit() -> None:
+    """A tone non-diatonic to the final's key that does NOT resolve by semitone is an unwarranted
+    chromatic against the piece grid (#0310-class) -- rejected at the draw. F#5 (pc 6, chromatic to
+    C major) leaping to C5 has no semitone resolution."""
+    assert not cr._two_voice_fit(_entry(hi=[[0.0, 0.25, 66], [0.25, 0.25, 72], [0.5, 0.5, 72]]))
+
+
+def check_figural_chromatic_final_is_fit() -> None:
+    """A non-diatonic tone that RESOLVES by semitone is figural and kept: F#5 stepping to G5."""
+    assert cr._two_voice_fit(_entry(hi=[[0.0, 0.25, 66], [0.25, 0.25, 67], [0.5, 0.5, 72]]))
+
+
 def check_offgrid_ornament_note_not_stampable_but_appropriate() -> None:
     """A final carrying a sub-1/32 note (a written-out trill at 1/64) is APPROPRIATE
     (right mode/metre/rhythm/close) yet not STAMPABLE on the 1/32 grid -- the two are

@@ -118,8 +118,14 @@ _MIN_UNISON_RUN_REJECTED: int = 2      # two consecutive simultaneous unisons al
 
 
 def _two_voice_fit(entry: dict) -> bool:
-    """False for a degenerate retrieved final: voices that collapse to a unison run, or a voice with
-    an unplayable internal leap. See `_MAX_GESTURE_INTERNAL_LEAP` above."""
+    """False for a degenerate retrieved final: voices that collapse to a unison run, a voice with an
+    unplayable internal leap, or an UNWARRANTED interior chromatic. See `_MAX_GESTURE_INTERNAL_LEAP`.
+
+    The chromatic test: a tone non-diatonic to the final's OWN key that does NOT resolve by semitone
+    within its voice is figural in the source's harmony but reads as an `unwarranted_chromatic` once
+    the gesture is stamped against the piece's simpler cadence grid (#0310-class). A minor final's
+    raised 6/7 (melodic minor) is diatonic-in-context and kept."""
+    from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST
     hi: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["hi"])
     lo: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["lo"])
     for line in (hi, lo):
@@ -131,6 +137,22 @@ def _two_voice_fit(entry: dict) -> bool:
     for onset, _d, m in hi:
         run = run + 1 if lo_at.get(onset) == m else 0
         if run >= _MIN_UNISON_RUN_REJECTED:
+            return False
+    tonic: int = entry["tonic_pc"]
+    diatonic: frozenset[int] = frozenset(
+        MAJOR_SCALE_ST if entry["mode"] == "major" else MINOR_SCALE_ST
+    )
+    # Minor: the raised 6 and 7 (melodic-minor ascending) are idiomatic, not chromatic.
+    allowed: frozenset[int] = diatonic | (
+        frozenset({9, 11}) if entry["mode"] == "minor" else frozenset()
+    )
+    for line in (hi, lo):
+        for i, (_o, _d, m) in enumerate(line):
+            rel: int = (m - tonic) % 12  # lawcheck: L028 midi minus tonic pc, mod 12 = the note's pc relative to the tonic
+            if rel in allowed:
+                continue
+            if i + 1 < len(line) and abs(line[i + 1][2] - m) == 1:
+                continue  # figural: resolves by semitone
             return False
     return True
 

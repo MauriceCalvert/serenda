@@ -93,3 +93,16 @@ class), not this leap.
 **#0316's CORE stands and is untouched:** the soprano-seam plummet (the Am/1004 repro, B4->D2) is a
 FIT final octave-seated blind to the preceding register. That is the register-aware-seating work;
 this fix only removes the degenerate-final subclass that masqueraded as it on seed 1002.
+
+## UPDATE 2026-08-23 (3) — draw filter now also rejects UNWARRANTED-CHROMATIC finals (the replacement's #0310 residual)
+
+UPDATE 2's degenerate-final filter cleared seed 1002's unison/leap final but its REPLACEMENT carried
+an `unwarranted_chromatic` (F#3 in the IV slot of C -- a source-figural chromatic that does not resolve
+by semitone once stamped against the piece's simpler cadence grid, #0310-class). Extended
+`cadence_retrieval._two_voice_fit`: a final is unfit if a voice carries a tone non-diatonic to the
+final's OWN key that does NOT resolve by semitone within its line (a minor final's melodic raised 6/7
+are kept). seed 1002 4 -> 3 (the chromatic cleared, NO new fault -- the next fit final is fully clean,
+unlike the earlier opening-dissonance filter which was a net-zero swap); all other C seeds
+byte-identical; no throws across C/G/D/Am/Em/Gm/Dm/Fm; `tests/cadence_retrieval_test.py` +2 fixtures
+(one reject: leap-away chromatic; one keep: semitone-resolving figural chromatic); lawcheck clean.
+seed 1002's CADENCE is now fully clean; its residual 3 are the modulating episode (finding 0314).
