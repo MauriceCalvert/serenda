@@ -2,7 +2,7 @@
 id: 0303
 slug: publish-bundle-ships-the-reaper-rpp
 severity: low
-disposition: open
+disposition: implemented
 scope: src/publisher/publish.py, src/publisher/render.py, workflow/runbook.md
 rules: []
 blocked_by: []
@@ -43,3 +43,20 @@ allow-list above.
 
 Found while fixing the "clipped note" render bug (log 20260815-151338712340); out of scope
 there, and it needs a decision on the bundle's contents rather than a patch.
+
+## Resolution
+
+`publish._rehome` moved every `{trace_name}.*` file with a glob, so `render.render_flac`'s
+build-intermediate `.rpp` (absolute machine paths to the fx_source project and reverb IR)
+rode into the bundle. Replaced the glob with a declared allow-list `_BUNDLE_SUFFIXES` =
+`.brief .note .mid .human.mid .trace .flac .mxl .pdf`; a suffix not in it is left behind in
+staging, so no present-or-future intermediate can silently join the bundle. The foreign-file
+guard (trace-name prefix assertion) stays. Falsifiable tests added
+(`check_rehome_moves_deliverables_and_drops_the_rpp`, `check_rehome_rejects_a_foreign_file`).
+
+Bundle decision (the finding's open question): CODE WINS (CLAUDE.md § Documentation). The
+publisher's bundle IS the eight-file set above, matching its module docstring — it keeps the
+`.human.mid` and `.mxl`. This is deliberately distinct from §5's manual six-file audition
+bundle (rendered via `reaper_render`, which drops the `.human.mid` since the `.flac`
+supersedes it, and produces no `.mxl`). `runbook.md` §4 was stale (it listed six and omitted
+`.human.mid`/`.mxl`); updated to the eight-file allow-list in the same commit.
