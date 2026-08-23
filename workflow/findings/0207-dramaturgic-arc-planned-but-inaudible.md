@@ -713,3 +713,27 @@ timing carry the accel/rit. `scorer.tension_measure` already weighs registral as
 upper-envelope arch should move `tension_dtw` AND be audible (the two disagreed before because the
 levers tried did not move the top-note line). Ear-gated: build -> audition. Awaiting operator go.
 Disposition stays **open**.
+
+### Sharpened (operator, same session): the decisive event is THE CHROMATIC STEP over a dominant pedal
+
+The apex is not a diatonic register rise -- it is a CHROMATIC STEP in the upper envelope, and that
+is the strongest indicator. Confirmed in `canonical.db` (movement 1525, bars 27-29, all over a
+sustained G dominant pedal, low G2 throughout):
+
+```
+bar 27  G7  (G B D F)              top F natural
+bar 28  dim7 (D# F# A C / G pedal) top F#      <- the chromatic step: F -> F#, tension spike
+bar 29  C   (C E G   / G pedal)    top G       <- apex, resolves up
+```
+
+So the mechanism, fully distilled: **a dominant pedal + the top voice stepping F->F#->G**, where the
+F->F# is a chromatic passing tone that raises a diminished-7th -- a HARMONIC-tension event the ear
+reads as the climax. `scorer.tension_measure` weighs dissonance/chromatic fraction, so this is a
+carrier the objective already sees.
+
+**Why Serenda reads flat, precisely:** its figuration rises diatonically and by octave-SEAT and
+never leans a CHROMATIC passing tone into the apex over a held dominant. The phase-2 lever is
+therefore not "raise the register" -- it is: hold a dominant pedal at the climax and drive the
+figure's top note through a chromatic step (raised 4/leading-tone-of-the-dominant) into the apex,
+then release. This is the specific, corpus-grounded, ear-confirmed form of the phase-2 carrier.
+Ear-gated build; awaiting operator go. Disposition stays **open**.
