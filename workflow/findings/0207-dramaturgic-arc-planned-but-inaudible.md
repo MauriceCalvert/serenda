@@ -681,3 +681,35 @@ notes above, now confirmed by ear:
 Phase 2 remains the project's central unsolved problem; it needs an operator design ruling on a
 PIECE-SCALE carrier (not another far-point local lever), and possibly on whether the harpsichord
 is the right instrument to judge an arc on at all. Disposition stays **open**.
+
+## 2026-08-23 -- the arc mechanism, from the operator's ear + confirmed in the corpus: a MELODIC UPPER-ENVELOPE apex
+
+After hearing BWV846 (the prelude_arch source) the operator located the arc precisely and by ear:
+"the arc is melodic -- the last (top) note of each arpeggio rises from ~D4 to G4 into the climax,
+then winds down; the player speeds up into the peak and slows after." Measured against the FULL
+movement in `canonical.db` (movement 1525, the C-major prelude, 35 bars) -- the per-bar upper
+envelope (max midiNote) confirms it almost to the bar:
+
+```
+bar 19 E4 | 20 E4 | 21 E4 | 22 D#4 | 23 D4(trough) | 24 D4 | 25 E4 | 26 F4 | 27 F4 |
+28 F#4 | 29 G4(APEX) | 30 F4 | 31 F4 | 32 E4        [then the coda leaps F5 at bar 34]
+```
+
+The top of the figuration traces a directed STEPWISE line D4->E4->F4->F#4->G4 to an apex at
+bar 29, then descends -- a melodic arch hidden in the top notes of the arpeggios, reinforced by
+tempo rubato (accel into the peak, rit after). THAT is the perceived arc.
+
+**Why this reframes phase 2.** Every measured-and-reverted 2026-08-14 lever drove the wrong
+carrier: density-relief, the octave register-SEAT (compass-hostage, octave-granular), far-point
+harmonic motion. The arc BWV846 actually uses is the figure's UPPER ENVELOPE moving by STEP
+(a tone/semitone at a time) WITHIN a roughly constant octave seat -- not an octave transposition,
+so the compass ceiling that killed the register-octave-event attempt does not bind it. It is a
+per-bar melodic contour across the whole approach to the climax, not a 4-bar far-point patch.
+
+**The Serenda lever this implies (untried):** shape the running figure's PEAK note to trace a
+directed stepwise line to an apex at `climax_bar`, then descend -- i.e. choose which chord/passing
+tone tops each bar's figure so the top-note sequence is a melodic arch, and let humanisation's
+timing carry the accel/rit. `scorer.tension_measure` already weighs registral ascent, so a real
+upper-envelope arch should move `tension_dtw` AND be audible (the two disagreed before because the
+levers tried did not move the top-note line). Ear-gated: build -> audition. Awaiting operator go.
+Disposition stays **open**.
