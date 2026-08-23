@@ -42,8 +42,8 @@ from pathlib import Path
 
 from brief.legality_matrix import Legality, load_legality
 from common.constants import HUMANISATION_DEFAULT_PROFILE
-from theory.harmony_scale import KEY_PC  # the accepted key roots
 
+from compose_brief_args import _assert_home_key   # single home for the entry-point key guard (#0305)
 from genresamples_combo import Combo, ComboTask, Outcome, partition, slug, valid_combos
 from genresamples_pool import run_pool
 
@@ -57,17 +57,6 @@ _DEFAULT_OUT: Path = Path("D:/downloads/genresamples")
 # One fixed seed keeps the survey reproducible; the Idiom is pinned per triple so
 # no seed-draw enters (this is a coverage survey, not a variety sweep).
 _DEFAULT_SEED: int = 42
-
-
-def _assert_home_key(key: str) -> None:
-    """Reject a malformed --home-key up front with a message that names the rule
-    (matches tools/compose.py): MAJOR is the bare note (C, Eb, F#), MINOR appends
-    'm'; sharps and flats both resolve. Fail once here, not once per combo."""
-    root: str = key[:-1] if (key.endswith("m") and len(key) > 1) else key
-    assert root in KEY_PC, (
-        f"--home-key {key!r} is not a key. MAJOR = the bare note (C, Eb, F#); "
-        f"MINOR = append 'm' (Am, Ebm, F#m). Valid roots: {', '.join(sorted(KEY_PC))}"
-    )
 
 
 def _build_parser() -> argparse.ArgumentParser:

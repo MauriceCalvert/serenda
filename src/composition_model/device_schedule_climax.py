@@ -9,16 +9,16 @@ it is a pure function of the tiling, the drawn cell and the planned roots (A005)
 """
 from __future__ import annotations
 
+from common.constants import DESCENDING_FIFTH_STEP, DIATONIC_DEGREE_COUNT
 from common.domain import GestureCell
 from planner.cell_transforms import augment_cell, can_augment, can_diminish, diminish_cell
 from planner.climax_placement import climax_block, liquidation_block, widen_climax_panel
 
-# Degree step of ONE descending fifth on the 7-note diatonic circle, in 1-based degree space:
-# next = ((degree - 1 + 3) % 7) + 1, so I->IV->vii->iii->vi->ii->V->I. It is the falling-fifths
-# root motion `D.sequence.down` states as its identity, applied here to the widened climax panel's
-# progression so the far-point harmony genuinely MOVES rather than holding the arrival key.
-_DESCENDING_FIFTH_STEP: int = 3
-_DIATONIC_DEGREES: int = 7
+# ONE descending fifth on the 7-note diatonic circle, in 1-based degree space:
+# next = ((degree - 1 + STEP) % DEGREES) + 1, so I->IV->vii->iii->vi->ii->V->I. It is the
+# falling-fifths root motion `D.sequence.down` states as its identity, applied here to the
+# widened climax panel's progression so the far-point harmony genuinely MOVES rather than
+# holding the arrival key. The step is the shared descending-fifths primitive (finding 0305).
 
 
 def transform_block_cell(
@@ -56,7 +56,7 @@ def transform_block_cell(
 
 def _descending_fifth(*, degree: int) -> int:
     """The diatonic degree one fifth below *degree* (1-based), the falling-fifths circle step."""
-    return ((degree - 1 + _DESCENDING_FIFTH_STEP) % _DIATONIC_DEGREES) + 1
+    return ((degree - 1 + DESCENDING_FIFTH_STEP) % DIATONIC_DEGREE_COUNT) + 1
 
 
 def _sequence_climax_panel(

@@ -2,7 +2,7 @@
 id: 0305
 slug: one-idea-defined-in-several-files
 severity: medium
-disposition: open
+disposition: implemented
 scope: tools, src/common, src/composition_model
 rules: [L002, A007]
 blocked_by: []
@@ -104,3 +104,25 @@ device is most likely to add, because there is no single obvious place to reach 
 Instance 2 is a prerequisite for nothing, but a session restoring `prelude_arch` will touch
 `constants_prelude.py` and should not do this at the same time — it would confound an
 ear-gated change with a refactor.
+
+## Resolution
+
+Both instances closed; both byte-neutral (verified).
+
+**Instance 1 -- `_assert_home_key`.** Deleted the copies in `tools/allgenres.py` and
+`tools/genresamples.py` (and their now-dead `KEY_PC` imports); both import the single home
+`compose_brief_args._assert_home_key`. NOTE the three copies were NOT byte-identical as the
+finding assumed: the `compose_brief_args` version also early-returns on `--home-key auto`.
+Adopting it is a strict superset -- `auto` is a valid home-key on the compose path these tools
+feed, and neither tool defaulted to or documented `auto`, so nothing relied on rejecting it.
+
+**Instance 2 -- the descending-fifths circle.** Named the primitive STEP
+(`DESCENDING_FIFTH_STEP = 3`, `DIATONIC_DEGREE_COUNT = 7`) beside the cycle in
+`constants_figuration` (its established home, re-exported through `common.constants`; a
+circular import forbids putting it in `constants.py` itself, which aggregates that sub-module).
+`DESCENDING_FIFTHS_DEGREE_CYCLE` is now derived from the step; `constants_prelude.STATIONS_SPIN`
+is `DESCENDING_FIFTHS_DEGREE_CYCLE[1:-1]`; `device_schedule_climax` imports the step (its local
+`_DESCENDING_FIFTH_STEP`/`_DIATONIC_DEGREES` deleted). The equals-today gate ships FIRST as
+`check_descending_fifths_circle_derivations` (all derivations == the old literals), and the four
+names joined the `theory_constant_single_home_test` guard so a re-typed copy trips. The retired-
+cycle comments at `harmonic_grammar.py` / `device_isa.py` were left as history, per the finding.
