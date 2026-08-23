@@ -95,3 +95,44 @@ def check_suspension_still_accepted() -> None:
     lower = [_n(64, k * _Q, _Q, 1) for k in range(4)]  # E4 re-struck each beat
     faults = _check_strong_beat_dissonance(by_voice={0: upper, 1: lower}, metre=(4, 4))
     assert faults == [], f"downward-step suspension must be accepted, got {faults}"
+
+
+# --- retrieved-gesture interior exemption (finding 0314 / #0310) -----------
+
+
+def check_retrieved_interior_dissonance_is_exempt() -> None:
+    # The same unresolved leap-in/leap-out 7th as check_unresolved_leap_clash_still_flagged,
+    # but BOTH members are attacked INSIDE a retrieved cadence span (onsets 0 and, being the
+    # downbeat vertical, both in [0,1/2)). A retrieved final is verbatim Bach seated by ONE
+    # rigid transpose, so its interior spacing is Bach's own (a running final's dominant root
+    # over its seventh, BWV606), not a generator-chosen clash -- R015 is scoped out.
+    upper = [_n(72, Fraction(0), _Q, 0), _n(79, _Q, _Q, 0)]   # C5 -> G5 (leap up)
+    lower = [_n(62, Fraction(0), _Q, 1), _n(55, _Q, _Q, 1)]   # D4 -> G3 (leap down)
+    faults = _check_strong_beat_dissonance(
+        by_voice={0: upper, 1: lower}, metre=(4, 4),
+        retrieved_spans=((Fraction(0), Fraction(1, 2)),))
+    assert faults == [], f"a retrieved gesture's interior vertical must be exempt, got {faults}"
+
+
+def check_retrieved_seam_dissonance_still_flagged() -> None:
+    # A seam collision: a GENERATED upper C#5 attacked BEFORE the span (onset -1/4) and
+    # sustained across the downbeat clashes a m2 with the transplant's C5 at onset 0. One
+    # member's onset is out-of-span, so this is a bad SEATING at the join, not the
+    # transplant's interior -- R015 MUST still fire (exactly the defect the guard keeps).
+    upper = [_n(73, Fraction(-1, 4), Fraction(1, 2), 0)]        # C#5, generated, held across seam
+    lower = [_n(72, Fraction(0), _Q, 1), _n(67, _Q, _Q, 1)]     # C5 (transplant) -> G4 (leap, no resolve)
+    faults = _check_strong_beat_dissonance(
+        by_voice={0: upper, 1: lower}, metre=(4, 4),
+        retrieved_spans=((Fraction(0), Fraction(1, 2)),))
+    assert len(faults) == 1, f"a seam clash (one note pre-span) must still fire, got {faults}"
+    assert faults[0].kind == "unprepared_dissonance"
+
+
+def check_body_dissonance_unaffected_by_retrieved_scope() -> None:
+    # No retrieved span at all: the unresolved leap clash in generated body still fires,
+    # exactly as before -- the scoping changes nothing off a retrieved span.
+    upper = [_n(72, Fraction(0), _Q, 0), _n(79, _Q, _Q, 0)]
+    lower = [_n(62, Fraction(0), _Q, 1), _n(55, _Q, _Q, 1)]
+    faults = _check_strong_beat_dissonance(
+        by_voice={0: upper, 1: lower}, metre=(4, 4), retrieved_spans=())
+    assert len(faults) == 1, f"generated-body clash with no span must still fire, got {faults}"

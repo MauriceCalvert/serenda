@@ -121,6 +121,73 @@ def check_a_retrieved_span_is_exempt_from_chord_statement() -> None:
         "the retrieved slot is exempt; the ordinary slot still faults")
 
 
+# --- a directed free tail forgives the implied third (finding 0314) --------
+
+_D_DIM: frozenset[int] = frozenset({2, 5, 8})   # D dim: D F Ab (root + min3 + dim5)
+
+
+def check_a_free_tail_slot_forgives_the_missing_third() -> None:
+    """POSITIVE MUSICAL: over a directed free tail the chordal THIRD is omissible too --
+    a 2-voice directed line implies its harmony (corpus 2026-08-23: Bach omits the third
+    ~11-18% of strict-2-voice windows, the root 0%). The SAME bare-fifth bar (C G C G, E
+    absent) that faults untouched is forgiven when its onset lies in a free_tail_span; a
+    bar OUTSIDE the span still faults, so the exemption is a scope, not a blanket."""
+    grid = a_grid(slots=(
+        a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),
+        a_slot(start=_f(1), end=_f(2), chord_pcs=_C_MAJ, root_pc=0),
+    ))
+    notes = _bar(60, 67, 60, 67) + [                     # slot 0: C G C G -- E absent
+        a_note(pitch=p, onset=_f(1) + _f(i, 4), duration=_f(1, 4), voice=0)
+        for i, p in enumerate((60, 67, 60, 67))]         # slot 1: same, E absent
+    faults = harmony.check_chord_stated(
+        notes=notes, grid=grid, metre=_METRE, free_tail_spans=((_f(1), _f(2)),))
+    assert [f.onset for f in faults] == [_f(0)], (
+        "the free-tail slot forgives the third; the ordinary slot still faults")
+
+
+def check_a_free_tail_slot_still_faults_a_missing_root() -> None:
+    """NEGATIVE MUSICAL: the free-tail exemption spares the THIRD, never the ROOT. A
+    rootless run -- E G E G, C absent -- still faults inside a free_tail_span (Bach omits
+    the root 0% of the time; a rootless tail is not idiomatic)."""
+    grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),))
+    faults = harmony.check_chord_stated(
+        notes=_bar(64, 67, 64, 67), grid=grid, metre=_METRE,   # E G E G -- C absent
+        free_tail_spans=((_f(0), _f(1)),))
+    assert len(faults) == 1
+    assert "but C never sounds" in faults[0].detail, faults[0].detail
+
+
+def check_a_free_tail_dim_chord_still_faults_a_missing_dim_fifth() -> None:
+    """NEGATIVE MUSICAL: only the PERFECT fifth and (in-tail) the major/minor third are
+    implied. A diminished chord's dim fifth NAMES its quality, so a free-tail slot
+    sounding root+third but not the dim fifth still faults -- the exemption is at
+    root+3/4, never root+6."""
+    grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_D_DIM, root_pc=2),))
+    faults = harmony.check_chord_stated(
+        notes=_bar(62, 65, 62, 65), grid=grid, metre=_METRE,   # D F D F -- Ab (dim5) absent
+        free_tail_spans=((_f(0), _f(1)),))
+    assert len(faults) == 1
+    assert faults[0].kind == "chord_not_stated"
+    assert "G#" in faults[0].detail, faults[0].detail
+
+
+def check_a_non_tail_slot_third_is_not_forgiven_by_a_tail_span() -> None:
+    """NEGATIVE MUSICAL: the third exemption touches ONLY slots inside a free_tail_span. A
+    non-tail bare-fifth bar (C G C G, E absent) still faults even when a free_tail_span is
+    present on a DIFFERENT slot -- the exemption is span-scoped, not global."""
+    grid = a_grid(slots=(
+        a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),
+        a_slot(start=_f(1), end=_f(2), chord_pcs=_C_MAJ, root_pc=0),
+    ))
+    notes = _bar(60, 67, 60, 67) + [                     # slot 0 (non-tail): C G C G
+        a_note(pitch=p, onset=_f(1) + _f(i, 4), duration=_f(1, 4), voice=0)
+        for i, p in enumerate((60, 64, 60, 64))]         # slot 1 (tail): C E, fully stated
+    faults = harmony.check_chord_stated(
+        notes=notes, grid=grid, metre=_METRE, free_tail_spans=((_f(1), _f(2)),))
+    assert [f.onset for f in faults] == [_f(0)], (
+        "the non-tail slot's missing third still faults; the tail span does not reach it")
+
+
 # --- a structural arrival must be ROOTED ----------------------------------
 
 

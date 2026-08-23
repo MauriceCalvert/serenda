@@ -269,7 +269,7 @@ def compose(
         spans=spans, total_whole=plan.total_bars * bl,
     )
 
-    _render_episodes(
+    free_tail_spans = _render_episodes(
         plan=plan, spans=spans, brief=brief, scoring=scoring,
         bl=bl, all_notes=all_notes, tracer=tracer,
     )
@@ -298,7 +298,7 @@ def compose(
 
     faults, scores = _gate_and_score(
         all_notes=all_notes, brief=brief, scoring=scoring, plan=plan,
-        spans=spans, bl=bl, tracer=tracer,
+        spans=spans, bl=bl, tracer=tracer, free_tail_spans=free_tail_spans,
     )
 
     paths: _OutputPaths = _OutputPaths()

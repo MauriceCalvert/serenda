@@ -97,6 +97,7 @@ def check_piece(
     voice_max_leap: dict[int, int | None] | None = None,
     cadence_onsets: tuple[Fraction, ...] | None = None,
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
 
@@ -126,7 +127,14 @@ def check_piece(
     retrieved_spans: [lo, hi) onset ranges owned by a verbatim retrieved cadence
     gesture. chord_not_stated and unrooted_arrival are scoped OUT of these spans --
     a transplanted real-Bach gesture is not generated harmony to police
-    (piece_checker_harmony._in_spans). Default () exempts nothing.
+    (piece_checker_harmony._in_spans); unprepared_dissonance is scoped out for
+    verticals INTERNAL to a span (Bach's own spacing, seated by a rigid transpose),
+    but kept at the seam. Default () exempts nothing.
+    free_tail_spans: [lo, hi) onset ranges owned by an episode's directed FREE TAIL
+    (finding 0314). Over these the chordal THIRD is omissible in check_chord_stated
+    (alongside the omissible perfect fifth) -- a directed 2-voice transition implies
+    its harmony (corpus: Bach omits the third ~11-18% of 2-voice windows, root 0%).
+    The root and a diminished fifth stay essential. Default () exempts nothing.
     """
     assert len(notes) > 0, "check_piece: empty note list"
     assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
@@ -162,6 +170,7 @@ def check_piece(
     faults.extend(_check_strong_beat_dissonance(
         by_voice=by_voice,
         metre=metre,
+        retrieved_spans=retrieved_spans,
     ))
     faults.extend(_check_exposed_seconds(
         by_voice=by_voice,
@@ -190,7 +199,7 @@ def check_piece(
         # ones that read the CHORD (operator ruling 2026-08-07).
         faults.extend(check_chord_stated(
             notes=notes, grid=harmonic_grid, metre=metre,
-            retrieved_spans=retrieved_spans,
+            retrieved_spans=retrieved_spans, free_tail_spans=free_tail_spans,
         ))
         faults.extend(check_rooted_arrivals(
             notes=notes, grid=harmonic_grid,

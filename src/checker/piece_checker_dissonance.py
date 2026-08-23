@@ -16,6 +16,7 @@ from common.domain import Note
 from theory.metre import bar_length, is_strong_beat_onset
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import (
     _is_pedal_at,
@@ -34,6 +35,7 @@ _TRITONE_CLASS: int = 6
 def _check_strong_beat_dissonance(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
     faults: list[PieceFault] = []
     voices: list[int] = sorted(by_voice.keys())
@@ -45,6 +47,7 @@ def _check_strong_beat_dissonance(
                 a_notes=by_voice[va],
                 b_notes=by_voice[vb],
                 metre=metre,
+                retrieved_spans=retrieved_spans,
             ))
     return faults
 
@@ -55,6 +58,7 @@ def _check_pair_dissonance(
     a_notes: list[Note],
     b_notes: list[Note],
     metre: tuple[int, int],
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
     faults: list[PieceFault] = []
     bl: Fraction = bar_length(metre=metre)
@@ -65,6 +69,21 @@ def _check_pair_dissonance(
         na: Note | None = _note_sounding_at(vnotes=a_notes, position=t)
         nb: Note | None = _note_sounding_at(vnotes=b_notes, position=t)
         assert na is not None and nb is not None, "common offset lost a note"
+        # Verbatim retrieved-gesture INTERIOR: both members attacked inside the same
+        # retrieved cadence span. The gesture is real Bach seated by ONE rigid whole-
+        # gesture transpose, so no internal vertical can be a seating collision -- the
+        # dissonance is Bach's own spacing (a running final's dominant root over its
+        # own seventh, BWV606: G5/F3 a compound 9th), not a generator-chosen unprepared
+        # clash. R015 polices GENERATED dissonance; keep it at the SEAM (where a member's
+        # onset precedes the span, failing this test) and across all generated body,
+        # but skip the transplant's own interior (corpus: 3-5% of Bach's finals open on
+        # a strong-beat 2nd/9th; measured 2026-08-23).
+        if (
+            _in_spans(t, retrieved_spans)
+            and _in_spans(na.onset, retrieved_spans)
+            and _in_spans(nb.onset, retrieved_spans)
+        ):
+            continue
         iv: int = abs(na.pitch - nb.pitch) % 12
         if iv in PIECE_CONSONANT_SEMITONE_CLASSES:
             continue

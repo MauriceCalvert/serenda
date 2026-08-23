@@ -586,3 +586,41 @@ regressions; one bonus improvement. Tests + lawcheck green; module 63/80.
 
 LESSON (recorded): verify a coupled generator change across MORE than the target sweep before trusting it --
 the reg_start attempt's 1010 regression (UPDATE 14) and this 1007 one both lived outside 1000-1004.
+
+## UPDATE 2026-08-23 (19) — corpus-warranted CHECKER over-fire corrections: sweep 4 -> 1
+
+A triage workflow (3 corpus-warrant investigators + a blind perceptual panel + synthesis) classified the
+4 residual faults. Two were corpus-warranted checker OVER-FIRES with verifiably-safe scoped fixes; landed
+autonomously (the unrooted_arrival-retirement precedent). Two are the operator's.
+
+FIX A -- free-tail `chord_not_stated` (1002 30.3, 1004 24.3). DIRECT corpus measurement over 504 strict-
+2-voice movements / 23,470 tHarmony windows: Bach omits the ROOT 0.00% but the chordal THIRD 17.6% (11%
+in fast/running windows), root present 100% of third-absent windows. So in 2-voice the third is as implied
+as the perfect fifth -- the omissible-fifth exemption was incomplete for directed spans. Fix: `_omissible_
+third` + `check_chord_stated(free_tail_spans=)` makes the THIRD omissible ONLY inside a directed free-tail
+span (root and diminished-fifth stay essential everywhere). Plumbing: `render_episode(tail_span_out=)`
+surfaces [tail_onset, episode_end); `_render_episodes` returns the spans; `driver` threads them to
+`_gate_and_score` -> `check_piece(free_tail_spans=)`, mirroring `retrieved_spans`. 4 must-reject fixtures
+(rootless tail, non-tail third, dim-fifth, span-scope). Ear panel: both tails "clean and idiomatic"
+(parallel sixths).
+
+FIX B -- retrieved-final `unprepared_dissonance` (1001 34.1). The final is VERBATIM BWV 606, seated by ONE
+rigid whole-gesture transpose, so its opening G5/F3 compound-9th is Bach's own spacing (3-5% of the stored
+finals open on a strong-beat 2nd/9th), not a seating artefact. Fix: `_check_pair_dissonance(retrieved_
+spans=)` skips a vertical whose BOTH members are internal to a retrieved span; the SEAM (a member's onset
+before the span) still fires. Provably safe: a rigid transpose cannot alter an internal interval. 3
+must-reject fixtures (interior exempt, seam fires, body fires). Ear: "bright cadential launch."
+
+FAULTS 3 & 4 -- masked_resolution / exposed_second_over_sustain (1004 24.5): OPERATOR. The workflow
+FALSIFIED the memory's "Bach produces ~0" claim -- running the checker verbatim over Bach's gold-standard
+2-voice writing (Goldberg a-2, Art of Fugue canons, Clavierubung-III duetti) gives masked_resolution
+~4.7/movement in 63% of genuinely-monophonic 2-voice movements (exposed ~0.4/mov, 12%). So they are
+idiomatic Bach, NOT un-Bachian as UPDATE 15 assumed -- which strengthens the case to DEMOTE. BUT this is a
+frequency proxy for a question the operator ruled on PERCEPTUALLY (2026-08-19) and folded into the DCP
+subject/seat gates (2026-08-21, via shared PIECE_ERROR_KINDS); a fresh taste ruling is not overturned on a
+proxy. Staged fix for the operator: remove from PIECE_ERROR_KINDS + cadence-scope in
+`piece_checker_spans._assign_severities` like unprepared_dissonance, AND decouple the DCP gates.
+
+RESULT: sweep 1000-1004 = 0/0/0/0/1 = **4 -> 1** (only 1004 24.5 masked remains, the operator's tiering
+call). Zero regressions across 1000-1013 (seed 1013 3 -> 2, a bonus over-fire cleared). Static seeds
+byte-identical. 73 + 77 tests pass incl. all must-reject fixtures; lawcheck + M008 clean.

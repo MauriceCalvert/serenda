@@ -159,12 +159,18 @@ def _render_episodes(
     bl: Fraction,
     all_notes: list[Note],
     tracer: object,
-) -> None:
+) -> tuple[tuple[Fraction, Fraction], ...]:
     """Render episodes in TIME order -- the only adaptive renderer, so by the
     time an episode renders, everything before it (stamps plus earlier episodes)
     is real sounded music. Each receives the previous music's closing vertical
     and, when the next span is a stamp, that stamp's opening vertical
-    (render-ahead). Extends `all_notes` in place, exactly as the inline loop did."""
+    (render-ahead). Extends `all_notes` in place, exactly as the inline loop did.
+
+    Returns the directed FREE-TAIL spans [tail_onset, episode_end) of every episode
+    that renders one (finding 0314): the gate makes the chordal third omissible over
+    these spans, since a directed 2-voice transition implies its harmony rather than
+    stating it -- mirroring the retrieved-cadence span exemption."""
+    free_tail_spans: list[tuple[Fraction, Fraction]] = []
     for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
         ep_start: Fraction = (ep.start_bar - 1) * bl
         ep_end: Fraction = ep_start + ep.bars * bl
@@ -189,9 +195,11 @@ def _render_episodes(
                 if next_stamp is not None else None
             ),
             tracer=tracer,
+            tail_span_out=free_tail_spans,
         )
         all_notes.extend(episode_notes)
         tracer.trace_render_span(spec=ep, notes=episode_notes, plan=plan)
+    return tuple(free_tail_spans)
 
 
 def _gate_and_score(
@@ -203,6 +211,7 @@ def _gate_and_score(
     spans: list[PieceSpan],
     bl: Fraction,
     tracer: object,
+    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> tuple[list[PieceFault], PieceScores]:
     """The piece-level hard-fault gate (acceptance criterion 2) and the
     evaluation scorer (ruling 7: dashboard, not gate). Hard range = each voice
@@ -233,6 +242,10 @@ def _gate_and_score(
             ((c.bar - c.bars) * bl, c.bar * bl)
             for c in plan.cadences if c.retrieved is not None
         ),
+        # Directed free-tail spans (finding 0314): over an episode's transition to the
+        # next entry the chordal THIRD is omissible (root + quality stay essential), a
+        # 2-voice directed line implying rather than stating its harmony (corpus-measured).
+        free_tail_spans=free_tail_spans,
     )
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre,

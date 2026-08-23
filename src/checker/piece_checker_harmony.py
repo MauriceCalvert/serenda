@@ -91,9 +91,24 @@ def _omissible_fifth(slot: HarmonicSlot) -> int:
     return (slot.root_pc + 7) % 12  # lawcheck: L028 pitch-class wrap -- an identity, not a clock
 
 
+def _omissible_third(slot: HarmonicSlot) -> int | None:
+    """The pitch class a MAJOR or MINOR third above the root -- omissible ONLY within a
+    directed free-tail span. A 2-voice directed transition implies rather than states
+    its harmony: Bach omits the chordal third in ~11-18% of strict-2-voice windows (the
+    root 0%, measured 2026-08-23), so over a free tail the third is as implied as the
+    perfect fifth. A DIMINISHED (root+6) or augmented (root+8) third-above is not at
+    root+3/4, so it never matches here and stays essential -- as with the fifth, only the
+    perfect interval that names no quality is spared. None when the chord has no such tone."""
+    return next(
+        (pc for pc in slot.chord_pcs if (pc - slot.root_pc) % 12 in (3, 4)),  # lawcheck: L028 pitch-class wrap -- an identity, not a clock
+        None,
+    )
+
+
 def check_chord_stated(
     *, notes: list[Note], grid: HarmonicGrid, metre: tuple[int, int],
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
     """Every pitch class of `slot.chord_pcs` must sound within the slot, save the
     omissible perfect fifth (`_omissible_fifth`): the fault fires only when a tone
@@ -103,7 +118,12 @@ def check_chord_stated(
     the bars the operator reads (piece_checker_render), and reaches no decision.
 
     *retrieved_spans* names bars owned by a verbatim retrieved cadence gesture, which
-    is not generated harmony and is scoped out (`_in_spans`)."""
+    is not generated harmony and is scoped out (`_in_spans`).
+
+    *free_tail_spans* names an episode's directed free tail: over it the chordal THIRD
+    is ALSO omissible (`_omissible_third`), a directed 2-voice line implying rather than
+    stating its harmony. The ROOT and a diminished fifth stay essential everywhere, so a
+    rootless or wrong-quality tail still faults (finding 0314)."""
     faults: list[PieceFault] = []
     for slot in grid.slots:
         if _in_spans(slot.start, retrieved_spans):
@@ -111,8 +131,14 @@ def check_chord_stated(
         gap: frozenset[int] = _missing(slot, notes)
         # A missing perfect fifth alone is no fault -- root + third state the chord.
         # Any OTHER absent tone (third, root, seventh) is, so gate on the gap with
-        # the fifth removed; the report still names every missing tone in `gap`.
-        if not (gap - {_omissible_fifth(slot)}):
+        # the fifth removed; the report still names every missing tone in `gap`. In a
+        # directed free tail the chordal third is omissible too (corpus: implied by the
+        # line), but the root and a diminished fifth stay essential.
+        omissible: set[int] = {_omissible_fifth(slot)}
+        third: int | None = _omissible_third(slot)
+        if third is not None and _in_spans(slot.start, free_tail_spans):
+            omissible.add(third)
+        if not (gap - omissible):
             continue
         faults.append(PieceFault(
             kind="chord_not_stated", onset=slot.start, voices=(),

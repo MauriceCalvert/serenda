@@ -127,6 +127,7 @@ def render_episode(
     next_seam: dict[int, int] | None = None,
     solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
     tracer: Tracer = NULL_TRACER,
+    tail_span_out: list[tuple[Fraction, Fraction]] | None = None,
 ) -> list[Note]:
     """Render a complete episode to Note objects.
 
@@ -204,6 +205,12 @@ def render_episode(
     if tail_out is not None:
         results.append(tail_out)
         leader_voices.append(leader_voices[-1])
+        # Surface the directed free-tail span [tail_onset, episode_end) for the caller
+        # (finding 0314): the checker makes the chordal THIRD omissible over this span,
+        # since a directed 2-voice transition implies rather than states its harmony
+        # (corpus: Bach omits the third ~11-18% of 2-voice windows, the root 0%).
+        if tail_span_out is not None:
+            tail_span_out.append((tail_out.onset_offset, episode_end))
 
     # Register continuity across the repetition seams (#0159): a voice that
     # alternates leader (high) and uncross-shifted follower (low) via the
