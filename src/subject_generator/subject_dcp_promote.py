@@ -53,7 +53,7 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     provenance: dict = {
         "source": str(src), "git_rev": git_rev, "frame": frame,
         "subjects": len(subjects),
-        "minor": sum(1 for r in subjects if str(r["home_key"]).endswith("m")),
+        "minor": sum(1 for r in subjects if r["home_mode"] == "minor"),
         "sweep_counts": {k: manifest.get(k) for k in _SWEEP_COUNT_KEYS},
     }
     (dest / PROVENANCE_NAME).write_text(

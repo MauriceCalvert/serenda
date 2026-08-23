@@ -20,10 +20,10 @@ from subject_source_dcp import DcpSubjectSource
 _FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
 
 
-def _row(*, seed: int, home_key: str, degrees: list[int]) -> dict:
+def _row(*, seed: int, home_mode: str, degrees: list[int]) -> dict:
     n: int = len(degrees)
     return {
-        "seed": seed, "home_key": home_key, "subject_degrees": degrees,
+        "seed": seed, "home_mode": home_mode, "subject_degrees": degrees,
         "subject_durations": ["1/4"] * n,
         "subject_pitch_levels": list(range(n)),
         "cs_degrees": [((d + 2 - 1) % 7) + 1 for d in degrees],
@@ -32,9 +32,9 @@ def _row(*, seed: int, home_key: str, degrees: list[int]) -> dict:
     }
 
 
-_MAJ_A: dict = _row(seed=0, home_key="C", degrees=[1, 4, 2, 3, 5])
-_MAJ_B: dict = _row(seed=1, home_key="C", degrees=[1, 2, 3, 4])
-_MIN_C: dict = _row(seed=0, home_key="Am", degrees=[1, 3, 5, 3])
+_MAJ_A: dict = _row(seed=0, home_mode="major", degrees=[1, 4, 2, 3, 5])
+_MAJ_B: dict = _row(seed=1, home_mode="major", degrees=[1, 2, 3, 4])
+_MIN_C: dict = _row(seed=0, home_mode="minor", degrees=[1, 3, 5, 3])
 
 
 def _library(tmp_path: Path, rows: list[dict], frame: dict = _FRAME) -> Path:
@@ -138,7 +138,7 @@ def _prof_row(
 ) -> dict:
     """A major row stamped with an invertibility profile (and matching exchange shifts,
     which pair_from_survivor requires) and an optional viable stretto."""
-    r: dict = _row(seed=seed, home_key="C", degrees=degrees)
+    r: dict = _row(seed=seed, home_mode="major", degrees=degrees)
     r["invertible_at"] = list(invertible_at)
     r["inversion_shifts"] = [{"distance": d, "diatonic_shift": 14} for d in invertible_at]
     r["stretto_offsets"] = (

@@ -9,8 +9,9 @@ brief's INTRICACY rung (a query over each row's stamped invertibility profile:
 ordinary any / rich {tenth & twelfth} / tour_de_force + a viable stretto), picks one
 by seed (or exactly the row a `brief.subject_stem` pins), and realises it to the
 brief's key.
-DCP subjects are key/mode-free -- the contour lives in the committed pitch
-levels, not the key -- so "realise to key" is a `home_key` relabel, nothing
+A DCP subject carries a MODE, not a key -- the contour lives in the committed pitch
+levels, keyless, so the row records `home_mode` (major/minor) and the draw matches it
+to the brief's mode; "realise to key" then stamps the brief's key on the pair, nothing
 transposed.
 
 `pair_from_survivor` (the row->pair reconstruction) is lazy-imported inside
@@ -75,10 +76,9 @@ def _select_row(
             f"the frame so it lists that subject."
         )
         return named[0]
-    want_minor: bool = brief.mode == "minor"
     by_mode: list[dict] = [
         row for row in manifest.get("subjects", [])
-        if str(row["home_key"]).endswith("m") == want_minor
+        if row["home_mode"] == brief.mode
     ]
     assert by_mode, (
         f"committed frame {frame_dir!r} has no {brief.mode} subject: re-sweep the "

@@ -10,15 +10,16 @@ import pytest
 from subject_generator.subject_dcp_brief import build_search_brief
 
 
-def check_minor_mode_keys_in_c_minor() -> None:
-    """A minor sweep spells in C minor -- uppercase root + 'm' (parse_key)."""
+def check_minor_mode_keys_in_a_minor() -> None:
+    """A minor sweep spells in A minor -- the accidental-free canonical minor
+    (uppercase root + 'm' per parse_key); C minor (three flats) was the old spelling."""
     b = build_search_brief(
         mode="minor", seed=0, length_bars=2, metre=(4, 4),
         harmonic_rhythm="half_bar",
     )
     assert b.mode == "minor"
-    assert b.home_key == "Cm"
-    assert b.subject_key_path == ["Cm"]
+    assert b.home_key == "Am"
+    assert b.subject_key_path == ["Am"]
 
 
 def check_major_mode_keys_in_c_major() -> None:

@@ -18,7 +18,7 @@ _FRAME: dict = {"metre": [4, 4], "bars": 2, "harmonic_rhythm": "bar"}
 
 def _row(**over) -> dict:
     base = dict(
-        seed=42, home_key="C",
+        seed=42, home_mode="major",
         subject_degrees=[1, 5, 4, 3, 2, 1, 7, 1],
         subject_durations=["1/4"] * 8,
         subject_pitch_levels=[0, -3, -4, -5, -6, -7, -8, -7],
@@ -64,10 +64,10 @@ def check_row_round_trips_to_the_pair() -> None:
 
 def check_alterations_survive_when_present() -> None:
     pair, _ = pair_from_survivor(
-        row=_row(home_key="Am", cs_alteration=[0, 0, 0, 1, 0, 0, 0, 0]), frame=_FRAME,
+        row=_row(home_mode="minor", cs_alteration=[0, 0, 0, 1, 0, 0, 0, 0]), frame=_FRAME,
     )
     assert pair.cs1_alteration == [0, 0, 0, 1, 0, 0, 0, 0]
-    assert pair.home_key == "Am"
+    assert pair.home_key == "Am"  # minor spelled in its canonical key for rendering
 
 
 def check_render_writes_the_audition_files(tmp_path: Path) -> None:

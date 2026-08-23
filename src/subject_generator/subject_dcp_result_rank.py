@@ -2,16 +2,21 @@
 
 Grail subjects lead the manifest, ordered by JOINT stretto quality; the rest follow by
 DCP capability, subject memorability, countersubject rhythmic life and stretto. Dedup is
-by the SUBJECT (the head) alone -- the solver yields many CS for one subject and the
-catalogue wants one entry per head.
+by the SUBJECT -- its MODE and head -- since the solver yields many CS for one subject and
+the catalogue wants one entry per subject; mode is part of the identity so a minor and a
+major subject of the same degree-contour are kept as the distinct subjects they are.
 """
-from common.domain import GeneratedSubjectPair
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
 
-def _dedup_key(pair: GeneratedSubjectPair) -> tuple:
-    """Dedup by the SUBJECT (the head) alone -- distinct heads, not distinct pairs."""
-    return (tuple(pair.subject_degrees), tuple(pair.subject_durations))
+def _dedup_key(result: DcpSubjectResult) -> tuple:
+    """Dedup by the SUBJECT alone -- distinct subjects, not distinct pairs (the solver
+    yields many CS per subject). MODE leads the key: a minor and a major subject sharing a
+    degree-contour are DIFFERENT subjects (the degrees are mode-relative), so without mode
+    a --mode both sweep dedups every minor subject against the major one collected first
+    and loses minor entirely once major coverage saturates the contour space."""
+    pair = result.pair
+    return (result.brief.mode, tuple(pair.subject_degrees), tuple(pair.subject_durations))
 
 
 def _rank_key(result: DcpSubjectResult) -> tuple:
@@ -50,7 +55,7 @@ def rank_results(*, results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
     seen: set[tuple] = set()
     unique: list[DcpSubjectResult] = []
     for r in results:
-        key: tuple = _dedup_key(r.pair)
+        key: tuple = _dedup_key(r)
         if key in seen:
             continue
         seen.add(key)

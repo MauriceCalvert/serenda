@@ -81,7 +81,11 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     # manifest (the search found it) but no demo files were written.
     _w(f"  - stem: {stem if stem else 'null'}")
     _w(f"    seed: {result.seed}")
-    _w(f"    home_key: {pair.home_key}")
+    # A DCP subject carries a MODE, not a key -- its contour lives in the pitch levels,
+    # keyless; the composer realises it to the brief's key. The row records the mode so
+    # the draw and the dedup are mode-aware (a minor and a major subject of the same
+    # degree-contour are DISTINCT subjects, not duplicates).
+    _w(f"    home_mode: {result.brief.mode}")
     _w(f"    invertible_at: {_interval_numbers(result.certification.certified_distances)}")
     _emit_inversion_shifts(lines=lines, result=result)
     _w(f"    subject_degrees: {list(pair.subject_degrees)}")

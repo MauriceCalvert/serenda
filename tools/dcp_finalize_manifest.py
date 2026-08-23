@@ -1,0 +1,49 @@
+"""Finalize a killed-run DCP sweep manifest: render its prize demos, stamp the
+canonical stems back into the manifest and (re)write the `_readme.csv` index --
+all from the manifest alone, no re-solve.
+
+A sweep killed before its final stage leaves a manifest with `stem: null` rows and
+no demo files (the demos + stems + csv are written once, at the end). This completes
+it so the frame can be promoted (tools/dcp_promote_subjects.py) with matching demo
+filenames and index.
+
+Usage (from the repo root, with the checkout's .venv python):
+    .venv/Scripts/python tools/dcp_finalize_manifest.py output/subjects_dcp/4-4_1bar_bar
+    .venv/Scripts/python tools/dcp_finalize_manifest.py <manifest-or-frame-dir> --tempo 110
+
+Thin CLI facade: the render/stamp/index logic lives in
+subject_generator.subject_dcp_finalize so it is importable and tested. Engine imports
+stay behind the BLAS cap below, as every sibling tool does.
+"""
+import argparse
+import os
+from pathlib import Path
+
+for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+             "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Finalize a killed-run DCP manifest (render prizes, stamp stems, index)")
+    parser.add_argument(
+        "target", type=Path,
+        help="the frame dir holding dcp_subjects.yaml, or the manifest file itself")
+    parser.add_argument("--tempo", type=int, default=110, help="Demo tempo BPM")
+    args = parser.parse_args()
+
+    from subject_generator.subject_dcp_frame import MANIFEST_NAME
+    from subject_generator.subject_dcp_finalize import finalize_manifest
+    manifest_path: Path = (
+        args.target if args.target.is_file() else args.target / MANIFEST_NAME)
+    assert manifest_path.is_file(), (
+        f"no manifest at {manifest_path} -- pass a frame dir or the "
+        f"{MANIFEST_NAME} file (run tools/dcp_subject_search.py first)"
+    )
+    count: int = finalize_manifest(manifest_path=manifest_path, tempo=args.tempo)
+    print(f"finalized {count} prize(s) -> {manifest_path.parent}")
+
+
+if __name__ == "__main__":
+    main()

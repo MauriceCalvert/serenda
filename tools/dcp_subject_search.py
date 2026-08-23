@@ -16,10 +16,10 @@ the realised derivative combinations. Survivors are ranked twelfth-capable
 first, then tenth-capable, then breadth, then stretto, and written like
 subject_writer.py: <out>/<stem>.mid / .note / .pdf / .yaml, plus a sweep
 manifest <out>/dcp_subjects.yaml, rewritten after every unit so it is the
-live, durable record (a killed run keeps every survivor found so far). Each unit's
-GRAILS are ALSO streamed to <out>/prizes_streamed/ the instant the unit lands -- a
-raw safety-net dump (un-deduped, discovery-order) so a killed hunt keeps its rare
-grails rendered; the deduped, ranked catalogue above is written at the end.
+live, durable record (a killed run keeps every survivor found so far). The demo
+files and the `_readme.csv` index are written once, at the end, over the deduped
+ranked catalogue -- a killed run keeps the manifest, from which any row is
+re-renderable via tools/dcp_render_entry.py.
 
 This is a MECHANICAL search: it needs no genre, affect or key. Invertible
 double counterpoint is a transposition-invariant interval property, so the tool
