@@ -42,9 +42,9 @@ from episode.episode_planner import plan_episodes
 from exordium.exordium_recipe import load_recipe
 from exordium.exordium_span import render_exordium
 from entry.entry_renderer import render_entry
-from planner import entry_planner, key_journey_resolver
+from planner import entry_planner
 from planner.entry_planner_octaves import seam_octave_shift
-from planner.journey_mode_balance import draw_mode_balanced_route
+from planner.invention_journey import draw_route, invention_dwell
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
 from planner.progression_planner import assign_episode_progressions
@@ -212,24 +212,24 @@ class ImitativeModel(CompositionModel):
         seed: int,
         scope: str,
     ) -> list[str]:
-        dev_journey: list[str] = merged[f"development_journey_{mode_key}"]
-        dev_journey = key_journey_resolver.truncate_journey(
-            journey=dev_journey, scope=scope,
-        )
         # Mode-aware tonic labels (#0012): "I" (major) vs "i" (minor).
         if answer_interval == 5:
             exposition_labels: list[str] = [tonic, dominant_label]
         else:
             exposition_labels = [tonic, tonic]
-        # v1.3 item 1 (OD-1 tier 1): the development ROUTE is a seed choice from
-        # the genre pool -- the full pool or a one-shorter order-preserving
-        # subset -- restricted to routes that keep the HOME MODE dominant
-        # (operator ruling 2026-08-21; planner.journey_mode_balance).
-        return draw_mode_balanced_route(
-            exposition_labels=exposition_labels,
-            dev_journey=dev_journey,
-            tonic=tonic,
+        # The development ROUTE is a dwell-weighted draw from the corpus-mined
+        # per-mode key-area alphabet (data/mined/inventions/invention_journey.yaml),
+        # not a hardcoded genre list: the visited keys track Bach's rate while the
+        # 0.44 opposite-mode guard keeps the home mode dominant and the no-fallback
+        # law throws if no route qualifies (planner.invention_journey; the retired
+        # development_journey_{mode} lists mis-served the relative major / bVII).
+        # `scope` no longer bounds length here -- the mined route length is fixed at
+        # the corpus-typical (planner.invention_journey._ROUTE_LEN).
+        return draw_route(
+            dwell=invention_dwell(),
             home_mode=mode_key,
+            exposition_labels=exposition_labels,
+            tonic=tonic,
             seed=seed,
             salt=SEED_FORM_JOURNEY_SALT,
         )

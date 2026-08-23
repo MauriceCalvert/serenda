@@ -1,0 +1,61 @@
+# D:/projects/Barok/barok/source/serenda-wt/journey-calibration/data/mined/inventions/invention_journey.yaml
+# The KEY-AREA JOURNEY alphabet of the Bach two-part inventions, PER HOME MODE, for the
+# invention route (composition_model.imitative.journey_labels). Regenerable:
+#   python tools/mine_invention_journey.py --slice inventions
+#
+# key_area tokens are HOME-RELATIVE romans (home = the FIRST key area), cased by the
+# area's own mode; consecutive duplicates run-length-collapsed with bars summed. 'share'
+# is the bars-weighted dwell within the home mode's movements. The invention route can
+# only realise tokens in planner.key_journey_resolver.ROMAN_OFFSETS; tokens outside it
+# (e.g. a major supertonic 'II') are mined and shown for honesty but the draw skips them.
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
+population:
+  slice:            inventions
+  works_in_slice:   15
+  mined:            15
+  major_movements:  8
+  minor_movements:  7
+skipped_movements: []
+# bars-weighted dwell per home-relative key-area token, split by home mode.
+key_area_dwell:
+  major:
+    "I": {bars: 130, share: 0.4305}
+    "V": {bars: 74, share: 0.2450}
+    "vi": {bars: 36, share: 0.1192}
+    "ii": {bars: 21, share: 0.0695}
+    "iii": {bars: 17, share: 0.0563}
+    "IV": {bars: 13, share: 0.0430}
+    "II": {bars: 5, share: 0.0166}
+    "v": {bars: 3, share: 0.0099}
+    "VI": {bars: 1, share: 0.0033}
+    "VII": {bars: 1, share: 0.0033}
+    "III": {bars: 1, share: 0.0033}
+  minor:
+    "i": {bars: 95, share: 0.4612}
+    "v": {bars: 49, share: 0.2379}
+    "VII": {bars: 31, share: 0.1505}
+    "III": {bars: 22, share: 0.1068}
+    "II": {bars: 3, share: 0.0146}
+    "iv": {bars: 3, share: 0.0146}
+    "I": {bars: 2, share: 0.0097}
+    "IV": {bars: 1, share: 0.0049}
+# every mined movement: home key + its collapsed key-area itinerary [token, bars].
+movements:
+  "BWV 772": {home: "C major", mode: major, itinerary: [["I", 2], ["V", 7], ["ii", 2], ["vi", 1], ["II", 1], ["ii", 2], ["I", 1], ["IV", 2], ["I", 4]]}
+  "BWV 773": {home: "C minor", mode: minor, itinerary: [["i", 4], ["III", 5], ["v", 6], ["VII", 6], ["i", 6]]}
+  "BWV 774": {home: "D major", mode: major, itinerary: [["I", 4], ["V", 10], ["II", 2], ["VI", 1], ["vi", 9], ["I", 1], ["IV", 1], ["iii", 5], ["V", 5], ["I", 22]]}
+  "BWV 775": {home: "D minor", mode: minor, itinerary: [["i", 7], ["VII", 1], ["i", 1], ["VII", 2], ["III", 5], ["VII", 7], ["III", 1], ["i", 1], ["v", 3], ["II", 1], ["v", 1], ["II", 2], ["v", 5], ["I", 1], ["v", 2], ["IV", 1], ["VII", 2], ["i", 9]]}
+  "BWV 776": {home: "D# major", mode: major, itinerary: [["I", 5], ["V", 1], ["I", 4], ["vi", 3], ["ii", 3], ["V", 1], ["v", 3], ["ii", 4], ["IV", 2], ["I", 6]]}
+  "BWV 777": {home: "E major", mode: major, itinerary: [["I", 7], ["vi", 1], ["V", 1], ["I", 1], ["vi", 1], ["V", 2], ["vi", 2], ["V", 12], ["iii", 3], ["VII", 1], ["III", 1], ["iii", 1], ["V", 1], ["vi", 1], ["iii", 1], ["vi", 1], ["iii", 1], ["vi", 1], ["iii", 1], ["vi", 1], ["iii", 3], ["I", 8], ["ii", 1], ["I", 1], ["vi", 1], ["ii", 2], ["I", 5]]}
+  "BWV 778": {home: "E minor", mode: minor, itinerary: [["i", 4], ["III", 2], ["VII", 4], ["v", 5], ["i", 8]]}
+  "BWV 779": {home: "F major", mode: major, itinerary: [["I", 7], ["V", 8], ["ii", 4], ["vi", 7], ["IV", 3], ["I", 5]]}
+  "BWV 780": {home: "F minor", mode: minor, itinerary: [["i", 9], ["v", 10], ["I", 1], ["VII", 3], ["III", 2], ["i", 9]]}
+  "BWV 781": {home: "G major", mode: major, itinerary: [["I", 3], ["V", 1], ["I", 1], ["V", 1], ["I", 1], ["V", 1], ["I", 1], ["V", 7], ["I", 9], ["V", 3], ["I", 4]]}
+  "BWV 782": {home: "G minor", mode: minor, itinerary: [["i", 3], ["v", 9], ["iv", 3], ["i", 8]]}
+  "BWV 783": {home: "A major", mode: major, itinerary: [["I", 1], ["V", 1], ["I", 1], ["V", 3], ["I", 1], ["vi", 4], ["iii", 1], ["I", 9]]}
+  "BWV 784": {home: "A minor", mode: minor, itinerary: [["i", 4], ["III", 1], ["VII", 1], ["III", 1], ["VII", 1], ["v", 8], ["i", 9]]}
+  "BWV 785": {home: "A# major", mode: major, itinerary: [["I", 4], ["IV", 1], ["I", 1], ["V", 9], ["II", 2], ["iii", 1], ["vi", 3], ["ii", 2], ["I", 3], ["IV", 2], ["ii", 1], ["I", 5], ["IV", 2], ["I", 3]]}
+  "BWV 786": {home: "B minor", mode: minor, itinerary: [["i", 7], ["III", 5], ["VII", 4], ["i", 6]]}

@@ -7,12 +7,23 @@ reject, so the guard is falsifiable.
 """
 import pytest
 
+from collections import Counter
+
+from planner.invention_journey import draw_route
 from planner.journey_mode_balance import (
     MODE_EXCURSION_BAR_FRACTION_MAX,
-    draw_mode_balanced_route,
     keeps_home_mode_dominant,
     non_home_mode_bar_fraction,
 )
+
+# A stand-in mined dwell (shape of data/mined/inventions/invention_journey.yaml): the draw is
+# hermetic in the alphabet, so the tests do not read the mined file. Weights mirror the corpus
+# order -- major led by V (same mode), minor by v (same mode), with the relative minor/major
+# family as the opposite-mode excursions.
+_DWELL: dict[str, dict[str, float]] = {
+    "major": {"V": 0.245, "vi": 0.119, "ii": 0.070, "iii": 0.056, "IV": 0.043},
+    "minor": {"v": 0.238, "VII": 0.150, "III": 0.107, "iv": 0.015},
+}
 
 
 # ---------------------------------------------------------------------------
@@ -86,27 +97,61 @@ def check_unknown_home_mode_rejected() -> None:
 
 
 # ---------------------------------------------------------------------------
-# draw_mode_balanced_route -- the seed draw never strands the home mode
+# draw_route -- the dwell-weighted draw never strands the home mode
 # ---------------------------------------------------------------------------
 
-def check_draw_never_strands_home_mode_over_all_seeds() -> None:
-    # The C-major invention route [V, vi, ii]: every seed must keep C major
-    # dominant, and none may draw the [vi, ii] (C-Am-Dm-C) minority route.
-    forbidden = ["I", "I", "vi", "ii", "I"]
-    for seed in range(200):
-        route = draw_mode_balanced_route(
-            exposition_labels=["I", "I"], dev_journey=["V", "vi", "ii"],
-            tonic="I", home_mode="major", seed=seed, salt=0,
-        )
-        assert keeps_home_mode_dominant(journey_labels=route, home_mode="major"), route
-        assert route != forbidden, f"seed {seed} drew the mode-minority route"
+def check_draw_route_never_strands_home_mode_over_all_seeds() -> None:
+    # Every seed, both modes: the drawn route must keep the home mode dominant --
+    # the drawer only ever returns guard-passing routes, by construction.
+    for home_mode, tonic, exposition in (
+        ("major", "I", ["I", "I"]),
+        ("minor", "i", ["i", "i"]),
+    ):
+        for seed in range(200):
+            route = draw_route(
+                dwell=_DWELL, home_mode=home_mode, exposition_labels=exposition,
+                tonic=tonic, seed=seed, salt=2,
+            )
+            assert keeps_home_mode_dominant(
+                journey_labels=route, home_mode=home_mode), (home_mode, seed, route)
 
 
-def check_draw_throws_when_no_route_keeps_home_dominant() -> None:
-    # A pathological pool whose every option is opposite-mode: no admissible
-    # route exists -> throw, never fall back.
+def check_draw_route_throws_when_alphabet_admits_no_route() -> None:
+    # A minor alphabet of only opposite-mode (major) areas: every route strands
+    # the home mode -> throw, never fall back (L030).
+    all_opposite: dict[str, dict[str, float]] = {
+        "major": {"V": 0.5}, "minor": {"III": 0.4, "VII": 0.3, "IV": 0.3},
+    }
     with pytest.raises(AssertionError):
-        draw_mode_balanced_route(
-            exposition_labels=["I"], dev_journey=["vi", "ii", "iii"],
-            tonic="I", home_mode="major", seed=1, salt=0,
+        draw_route(
+            dwell=all_opposite, home_mode="minor", exposition_labels=["i", "i"],
+            tonic="i", seed=1, salt=2,
         )
+
+
+def check_minor_draw_visits_relative_major_and_bVII_not_a_coin_flip() -> None:
+    # The calibration goal: the relative major (III) and the natural bVII (VII) are
+    # the corpus's chief minor excursions and must appear across seeds -- unlike the
+    # retired [III, v, iv] list, where VII was absent and III a seed-lottery.
+    seen: Counter = Counter()
+    for seed in range(200):
+        route = draw_route(
+            dwell=_DWELL, home_mode="minor", exposition_labels=["i", "i"],
+            tonic="i", seed=seed, salt=2,
+        )
+        seen.update(set(route))
+    assert seen["III"] > 0 and seen["VII"] > 0, seen
+
+
+def check_draw_route_is_deterministic_per_seed() -> None:
+    # A005: the draw is a pure function of the seed.
+    for seed in (0, 1, 42, 1000):
+        first = draw_route(
+            dwell=_DWELL, home_mode="major", exposition_labels=["I", "I"],
+            tonic="I", seed=seed, salt=2,
+        )
+        again = draw_route(
+            dwell=_DWELL, home_mode="major", exposition_labels=["I", "I"],
+            tonic="I", seed=seed, salt=2,
+        )
+        assert first == again, (seed, first, again)

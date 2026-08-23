@@ -3215,6 +3215,62 @@ double its true rate. §5.17's falsifier was stated for "the seat" without namin
 right for one of them.
 ---
 
+### 5.27 · Invention key-journey calibrated to the mined per-mode dwell (2026-08-23, LANDED)
+
+The invention development journey was a hardcoded genre list (`data/genres/invention.yaml`:
+`development_journey_major: [V, vi, ii]`, `development_journey_minor: [III, v, iv]`), drawn
+through `draw_mode_balanced_route`'s full-or-one-shorter subset. Measured against the 15 Two-Part
+Inventions it was miscalibrated: minor's `iv` appeared in 1 of 15 movements yet the natural `bVII`
+was omitted and the relative major `III` was a seed-lottery; major missed `IV` and `iii`.
+
+**The mine.** `tools/mine_invention_journey.py` (reusing the `journey_mine` pure core:
+`key_area_itinerary` over `tKeyArea`, per home mode) emits `data/mined/inventions/invention_journey.yaml`
+— the bars-weighted dwell per home-relative key area, split by home mode. Validated on ONE movement
+before the batch: BWV 775 (D minor) reproduces its tier-2 digest itinerary byte-for-byte, including
+the `II` (E major) the resolver cannot express. Mined non-tonic dwell (bars):
+
+| home | resolvable non-tonic areas, by dwell |
+|---|---|
+| major (8 mvts, 302 bars) | V 74 · vi 36 · ii 21 · iii 17 · IV 13 · v 3 · (VI/VII/III 1 each) |
+| minor (7 mvts, 206 bars) | v 49 · VII 31 · III 22 · iv 3 · IV 1 |
+
+(`II`, the major supertonic — Cm→D, Dm→E — dwells 3–5 bars per mode but is not in
+`ROMAN_OFFSETS`, so the draw skips it. Recorded for honesty; a route cannot state a key it
+cannot spell.)
+
+**The draw.** `planner.invention_journey.draw_route` replaces the hardcoded list with a
+dwell-weighted draw over the mined alphabet: enumerate every guard-passing development route of
+length 3 and 2, weight each by the PRODUCT of its tokens' dwell (weighted-sampling-without-
+replacement restricted to the admissible set), and seed-pick. The **0.44 opposite-mode guard**
+(`journey_mode_balance.keeps_home_mode_dominant`, operator ruling 2026-08-21) is kept and is the
+sole admissibility test; **no-fallback** (L030) throws if the alphabet admits no route. Length is
+out of scope — a `_LONG_ROUTE_PROB` prior holds the retired ~25–33% full-route rate so the
+product weighting (which favours shorter routes) does not collapse the journey to two areas.
+
+**Sweep (`invention --home-key {Am,Cm,C,G} --seed 1000..1005`), drawn-route distribution over 100
+seeds vs the mined dwell:**
+
+| home | drawn dev-area share | tracks corpus? |
+|---|---|---|
+| minor | v 40% · III 30% · VII 24% · iv 5% · IV 0% | yes — `III`/`VII` restored (were dropped/omitted); `iv` now rare |
+| major | V 34% · vi 22% · IV 18% · ii 15% · iii 7% | yes — `IV`/`iii` now visited (were absent) |
+
+Opposite-mode bar fraction: minor mean 0.238 / max 0.30, major mean 0.193 / max 0.30 — at the
+corpus mean 0.255 and under the 0.44 cap. In the actual pieces the retired minor journey went to
+`iv` (Cm→Fm, Am→Dm); the calibrated one goes to `III`/`VII` (Cm→Eb/Bb, Am→C/G).
+
+**Ear-gate (Bob, blind).** The changed journeys read as *"directed, not arbitrary … goes somewhere
+and comes home"* (Cm) and *"a coherent tonal argument, not a wander"* (G). Every fault Bob named —
+verbatim episode bars, the two-pitch peer, the compound-sixth shadow, the final-bar unison
+collapse — is an OPEN defect already recorded in §8 (#5–#8) or the thin-2-part residual (#0314),
+in layers the journey does not touch. **Checker-safe:** the sweep introduces no new fault kind and
+the raw fault stream is net-lower (6611 vs 6813 over 24 pieces); the +13 gated errors are all the
+pre-existing `chord_not_stated` thin-harmony family, shifted by visiting new areas.
+
+**Scope.** Only the alphabet (which keys, at what dwell). NOT journey order, length, the 35%/80%
+placement shape, thin harmony, voice-leading, or the episode cell — those are separate.
+---
+
 ## 6. The checks at every step
 
 Each is falsifiable, fails today, and ships with the fixture it must reject (E007).

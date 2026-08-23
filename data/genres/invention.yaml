@@ -43,7 +43,12 @@ opening_octave:      4
 answer_interval:     8
 exordium:            standard_exposition
 
-development_journey_major: [V, vi, ii]
-development_journey_minor: [III, v, iv]
+# The development key journey is NO LONGER a hardcoded list. It is a dwell-weighted draw from
+# the corpus-mined per-mode key-area alphabet (data/mined/inventions/invention_journey.yaml,
+# from tools/mine_invention_journey.py), composed and mode-balance-guarded in
+# planner.invention_journey.draw_route. The retired lists ([V, vi, ii] major, [III, v, iv]
+# minor) mis-served the corpus: minor's iv appeared in 1 of 15 movements while the natural bVII
+# (VII, 31 bars) was omitted and the relative major III (22 bars) was a seed-lottery; major
+# missed IV and iii. See docs/Tier3_Design/harmonic_grammar_campaign.md (journey calibration).
 
 archetype_bias: [scalar, sequence, triadic, compound]
