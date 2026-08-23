@@ -340,3 +340,35 @@ def check_flag_contributions_add_only_when_predicate_holds() -> None:
     assert sum_flag_contributions(ctx=both, rules=rules) == 12.0
     neither = _flag_ctx(is_downbeat=False, is_melody=False)
     assert sum_flag_contributions(ctx=neither, rules=rules) == 0
+
+
+def check_final_ritardando_slows_only_the_closing_bars() -> None:
+    """The piece-final ritardando (#0207) pushes the closing notes later (a
+    deceleration) and leaves notes before the window untouched; a deeper decel slows
+    the end more. Falsifiable: a broken model that nudges every note, or none, fails."""
+    import dataclasses as _dc
+    from humanisation.analysis import PerfNote
+    from humanisation.profile_model import _DEFAULT_TIMING
+    from humanisation.timing_final_rit import _final_ritardando_offsets
+
+    # 12 whole-notes of evenly spaced quarter notes (onset step 0.25 whole).
+    notes = [PerfNote(index=i, pitch=60, onset=i * 0.25, duration=0.25,
+                      voice=0, velocity=80, is_thematic=False) for i in range(48)]
+    prof = _DEFAULT_TIMING  # final_decel 0.5, window 4.0 whole-notes; end = 12.0
+    off = _final_ritardando_offsets(notes, tempo_bpm=60, profile=prof)
+
+    end = max(n.onset + n.duration for n in notes)          # 12.0
+    win_start = end - prof.rubato_final_window_whole         # 8.0
+    # Notes entirely before the window are unmoved.
+    assert all(o == 0.0 for n, o in zip(notes, off) if n.onset <= win_start)
+    # Inside the window the deceleration accumulates and never runs backwards.
+    assert off == sorted(off)
+    assert off[-1] > 0.0                                     # the last note is pushed later
+    # A deeper decel slows the close more.
+    deep = _final_ritardando_offsets(
+        notes, tempo_bpm=60, profile=_dc.replace(prof, rubato_final_decel=0.3))
+    assert deep[-1] > off[-1]
+    # No window -> no ritardando (the guard).
+    none = _final_ritardando_offsets(
+        notes, tempo_bpm=60, profile=_dc.replace(prof, rubato_final_window_whole=0.0))
+    assert all(o == 0.0 for o in none)

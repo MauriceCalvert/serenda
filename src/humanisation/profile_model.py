@@ -29,6 +29,18 @@ class TimingProfile:
     # a schema change.
     stochastic_sigma: float
     stochastic_theta: float
+    # The PIECE-FINAL ritardando (#0207): the closing bars slow markedly, the way a
+    # Baroque performer marks the end (measured on BWV846: the last ~5 bars drop from
+    # 76 to 40 bpm, ~0.53x). Distinct from -- and much stronger than -- the gentle
+    # per-phrase `rubato_max_decel` breath: applied ONCE, over the last
+    # `rubato_final_window_whole` whole-notes of the WHOLE piece (absolute, not
+    # per-phrase), easing the tempo to `rubato_final_decel` at the final note. Defaulted
+    # (last, so the frozen schema's non-default fields keep their order) so an
+    # unspecified profile still closes with a ritardando.
+    # 0.75 = a 25% slowing at the close: operator-eartuned 2026-08-23 (0.5 read as "too
+    # much, halve strength"; 1 - 0.5 = 0.5 slowdown halved to 0.25 -> decel 0.75).
+    rubato_final_decel: float = 0.75        # tempo multiplier at the very last note
+    rubato_final_window_whole: float = 4.0  # whole-notes over which the final rit ramps
 
 
 @dataclass(frozen=True)

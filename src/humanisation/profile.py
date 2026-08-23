@@ -82,6 +82,10 @@ def _timing(data: dict[str, Any]) -> TimingProfile:
             "rubato_cadence_start", base.rubato_cadence_start),
         motor_interval_coef=data.get(
             "motor_interval_coef", base.motor_interval_coef),
+        rubato_final_decel=data.get(
+            "rubato_final_decel", base.rubato_final_decel),
+        rubato_final_window_whole=data.get(
+            "rubato_final_window_whole", base.rubato_final_window_whole),
         stochastic_sigma=data.get("stochastic_sigma", base.stochastic_sigma),
         stochastic_theta=data.get("stochastic_theta", base.stochastic_theta),
     )

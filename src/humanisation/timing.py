@@ -4,6 +4,7 @@ that notes inegales implies).
 Four additive models emit an offset in **seconds** per note --
 
   rubato        -- phrase-level ritardando into a cadence (cumulative)
+  final_rit     -- the PIECE-FINAL ritardando: the closing bars slow markedly (#0207)
   agogic        -- a lean onto downbeats, peaks; anticipation of syncopes
   melodic_lead  -- the melody arrives fractionally before the bass
   motor         -- large reaches cost time; fast repeats rush
@@ -31,6 +32,7 @@ from common.constants import (
 from humanisation.analysis import NoteContext, PerfNote
 from humanisation.profile import HumanisationProfile, TimingProfile
 from humanisation.timing_inegales import _Inegales, _inegales
+from humanisation.timing_final_rit import _final_ritardando_offsets
 from humanisation.timing_offsets import (
     _agogic_offsets,
     _melodic_lead_offsets,
@@ -57,6 +59,7 @@ def apply_timing(notes: list[PerfNote], contexts: list[NoteContext],
     [0, 1] scales the whole shaping toward the mechanical original."""
     timing: TimingProfile = profile.timing
     rubato: list[float] = _rubato_offsets(contexts, tempo_bpm, timing)
+    final_rit: list[float] = _final_ritardando_offsets(notes, tempo_bpm, timing)
     agogic: list[float] = _agogic_offsets(contexts, timing)
     lead: list[float] = _melodic_lead_offsets(contexts, timing)
     motor: list[float] = _motor_offsets(notes, contexts, timing)
@@ -64,7 +67,8 @@ def apply_timing(notes: list[PerfNote], contexts: list[NoteContext],
 
     result: list[PerfNote] = []
     for i, note in enumerate(notes):
-        seconds: float = (rubato[i] + agogic[i] + lead[i] + motor[i]) * intensity
+        seconds: float = (
+            rubato[i] + final_rit[i] + agogic[i] + lead[i] + motor[i]) * intensity
         whole: float = _seconds_to_whole(seconds, tempo_bpm)
         adj: _Inegales = inegales.get(i, _Inegales(0.0, 0.0))
         onset_delta: float = whole + adj.onset_delta * intensity
