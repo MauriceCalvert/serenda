@@ -565,3 +565,24 @@ half-bar transition to the next entry, e.g. bar 24 beats 3-4 -> bar 25 entry), r
 path (Phase F: turn_down / cambiata_down / bass_scalar_up_16th), which does not state the last chord.
 Making the free tail state its chord is a SEPARATE mechanism (the tail figure selection), the next
 bounded lever. The other two: 1004 24.5 masked (family-3, tiering) + 1001 retrieved-final (finding 0316).
+
+## UPDATE 2026-08-23 (18) — BEYOND-SWEEP robustness check caught + fixed a chromatic regression (1007 8->11->7)
+
+The sweep (1000-1004) is not the whole population. Composed 1005-1013 at HEAD vs the pre-change tip
+(97ffd3f0, the two changed files checked out): every seed matched EXCEPT seed 1007, which the modulating
+arpeggio had REGRESSED 8 -> 11 (+3 unwarranted_chromatic at bar 27). Root cause: the carrier spells every
+slot in ONE frame key (`ctx.key`, the from key). Harmless for Am->C (relative major/minor share a scale --
+why the sweep was clean), but seed 1007 is Dm->C: D-minor's scale has Bb, so the C-major V slot (G-B-D) was
+spelled G-Bb-D -> the A#/Bb chromatic. The `_all_slots_diatonic` gate checked the ROOT only (G is in D
+minor), missing that the chord's B is not. The seat gate cannot catch it (`unwarranted_chromatic` is in
+TWO_VOICE_NON_ERROR_KINDS -- single-key-blind by design).
+
+Fix: `_all_slots_diatonic(whole_chord=...)` -- a MODULATING rep (transposition != 0) now requires the whole
+`chord_pcs` to lie in the frame scale, not just the root, so a to-key chord the from key cannot spell falls
+through instead of fabricating a chromatic. STATIC reps keep the root-only gate (byte-identical). Verified
+1000-1013: sweep still 4, and seed 1007 8 -> 7 (the fix removed the chromatic AND the spellable Dm slots
+still arpeggiate, clearing a chord_not_stated below baseline); every other seed identical to 97ffd3f0. No
+regressions; one bonus improvement. Tests + lawcheck green; module 63/80.
+
+LESSON (recorded): verify a coupled generator change across MORE than the target sweep before trusting it --
+the reg_start attempt's 1010 regression (UPDATE 14) and this 1007 one both lived outside 1000-1004.

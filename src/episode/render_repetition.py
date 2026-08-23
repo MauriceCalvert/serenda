@@ -49,10 +49,11 @@ def _arpeggio_mode(ctx: _EpisodeContext) -> bool:
     runs the subject (division of labour). This covers a MODULATING episode too (Am->C and the
     like): its descending half-bar chords are the very case that most needs the third stated, and
     the sequenced-support fonte (a re-rooted subject fragment stepping down the chain) is the
-    idiomatic descending-sequence line. The arpeggio spells only DIATONIC-to-frame roots
-    (`_all_slots_diatonic` gates the try); a modulation whose roots leave the frame scale falls
-    through untouched, so no chromatic is fabricated. A >2-voice texture layers its middle voice
-    separately and states the chord that way, so it is not this path's business."""
+    idiomatic descending-sequence line. The carrier spells every slot in ONE frame key, so a
+    modulating episode only arpeggiates a slot whose WHOLE chord is frame-diatonic (`_all_slots_
+    diatonic(whole_chord=True)`); a to-key chord the from key cannot spell (Dm->C's G-B-D) falls
+    through rather than fabricate a chromatic. A >2-voice texture layers its middle voice separately
+    and states the chord that way, so it is not this path's business."""
     return len(ctx.scoring.assignments) == 2
 
 
@@ -102,9 +103,9 @@ def _render_repetition(
     # Finding 0314: a two-voice episode states its moving half-bar harmony by DIVISION OF LABOUR --
     # one voice arpeggiates the grid chord (root/third/fifth), the other develops a line, the roles
     # trading each bar (BWV 779 b13-14). This covers a MODULATING episode too (Am->C and the like),
-    # whose descending chords most need the third stated; the arpeggio path only spells diatonic-to-
-    # frame roots (`_all_slots_diatonic` gates it), so a modulation off the frame scale falls through
-    # rather than fabricate a chromatic. A dominant-PREP rep is the b12 case: the arpeggio rides the
+    # whose descending chords most need the third stated; the arpeggio spells in one frame key, so a
+    # modulating rep only takes a slot whose WHOLE chord is frame-diatonic (`_all_slots_diatonic`),
+    # else it falls through rather than fabricate a chromatic. A dominant-PREP rep is the b12 case: the arpeggio rides the
     # top while the bass HOLDS its pedal (so the prep states its V/V instead of looping a cell).
     # Tried FIRST, because the stepwise certified/joint paths below leave a scale subject's
     # moving-chord third silent. None -> fall through to the existing paths (the additive net);

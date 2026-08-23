@@ -50,14 +50,24 @@ _ARPEGGIO_VARIANTS: int = 4
 
 def _all_slots_diatonic(
     grid: HarmonicGrid, scale: tuple[int, ...], start: Fraction, end: Fraction,
+    *, whole_chord: bool,
 ) -> bool:
-    """Every grid slot the window [start, end) touches is rooted on a diatonic degree of the
-    frame. A borrowed/secondary root has no plain scale degree to arpeggiate from, so the
-    arpeggio path does not apply there (the caller falls through) -- decided, not defaulted."""
+    """Every grid slot the window [start, end) touches is spellable in the frame scale. A
+    borrowed/secondary root has no plain scale degree to arpeggiate from, so the arpeggio path does
+    not apply there (the caller falls through) -- decided, not defaulted.
+
+    *whole_chord* gates the STRICTNESS. The carrier spells each slot's triad in ONE frame key
+    (`ctx.key`); when the episode does not modulate that key IS every slot's key, so the root being
+    diatonic suffices (a diatonic root's frame-scale third/fifth is the chord). A MODULATING episode
+    spells its TO-key slots in the FROM key: harmless when the two share a scale (Am/C), but a Dm->C
+    episode would spell the C-major V (G-B-D) as G-Bb-D and fabricate an unwarranted_chromatic (the
+    seat gate is single-key-blind, TWO_VOICE_NON_ERROR_KINDS). So a modulating rep requires the whole
+    `chord_pcs` to lie in the frame scale -- a slot the frame key cannot spell falls through."""
+    scale_set: frozenset[int] = frozenset(scale)
     onset: Fraction = start
     while onset < end:
         slot = slot_at(grid=grid, onset=onset)
-        if slot.root_pc not in scale:
+        if not (slot.chord_pcs <= scale_set if whole_chord else slot.root_pc in scale_set):
             return False
         onset = slot.end
     return True
@@ -101,7 +111,12 @@ def _arpeggio_candidate_pairs(
     span: Fraction = ctx.statement_span
     start: Fraction = frame.rep_onset
     scale: tuple[int, ...] = natural_scale_pcs(key=ctx.key)
-    if not _all_slots_diatonic(grid=grid, scale=scale, start=start, end=start + span):
+    # A modulating episode spells its to-key slots in the from key, so it needs the whole chord (not
+    # just the root) to be frame-diatonic or it fabricates a chromatic (seed 1007 Dm->C: G-B-D -> G-Bb-D).
+    if not _all_slots_diatonic(
+        grid=grid, scale=scale, start=start, end=start + span,
+        whole_chord=ctx.spec.transposition_interval != 0,
+    ):
         return None
 
     def _chord_at(onset: Fraction) -> tuple[int, Fraction]:
