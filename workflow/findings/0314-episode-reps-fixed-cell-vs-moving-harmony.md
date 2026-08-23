@@ -464,3 +464,26 @@ gate the chord_pcs-diatonic check on modulating episodes ONLY (a plain chord_pcs
 static seeds -- it excludes minor-V slots the static arpeggio handles). All three needed together;
 each is a change to the arpeggio's single-key, fixed-register model. Ear-gated (the modulating
 episodes become arpeggio-textured), corpus-wide -- an operator-directed redesign, not overnight work.
+
+## UPDATE 2026-08-23 (14) — modulating fix implemented to depth: register-seeding CLEARS the range, but the arpeggio then varies (wash); reverted
+
+Implemented the UPDATE-13 prescription in full: (1) `_arpeggio_line(reg_start=)` seeds the re-rooting
+register with the rep transposition (`transposition_interval * r + pl_offset`), so the seated MIDI
+lands in the transposed rep's compass; (2) `_all_slots_diatonic(strict=)` uses the whole `chord_pcs`
+for a MODULATING episode (excludes raise-modulations -> no unwarranted_chromatic) while keeping the
+root test for STATIC (a plain chord_pcs check regresses the clean static seeds); (3) `_arpeggio_mode`
+enabled for modulating.
+
+Measured: the reg_start CLEARS the range seat-fault (UPDATE 13 diagnosis CONFIRMED) -- seed 1004
+10 -> 7, seed 1007 8 -> 7. BUT it is a WASH with variance: seed 1010 9 -> 12 (the modulating arpeggio,
+once it seats, produces `masked_resolution` x6 + a `voice_crossing` + a `physical_leap` -- cross-rep /
+seam clashes that the slice-local `seat_faults` does not catch but `check_piece` does). Net across
+1000-1011: ~-1 with a real +3 regression on 1010. Reverted (tree back to HEAD; static + cadence
+fixes stand).
+
+So the modulating episode needs MORE than register + spelling: the arpeggio's cross-rep/seam
+behaviour must be reconciled too (the seated pairs pass the slice gate but clash across the modulating
+reps -- the same family-3 the certified path has). That is the deeper redesign; the register-seeding
+(`reg_start`) and the strict/root split are the proven building blocks for it, recorded here for the
+next session. Not landable as a bounded change (variance + a regression), so held for operator
+direction with the ear.
