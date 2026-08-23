@@ -542,3 +542,26 @@ question, UPDATE 15). 1002's lone residual is a tail dropped-third (30.3 IV, A n
 the retrieved-final seam (finding 0316), not an episode. NEXT (ear-gated, for the operator's audition of
 the branch): bar-24 role-swap coherence (suppress the per-bar exchange for a modulating descent?) + the
 24.3 support octave-vault.
+
+## UPDATE 2026-08-23 (17) — consistent carrier for modulating episodes (no per-bar swap): 5 -> 4, bar-24 pinch GONE
+
+Bob's bar-24 diagnosis (UPDATE 16) was right: the per-bar hand-exchange swaps the arpeggio into the
+lower voice mid-descent, which then vaults an octave to grab the next chord (the pinch). Fix in
+`_arpeggio_candidate_pairs`: a MODULATING episode is a single line, not a hand-to-hand antiphon, so the
+LEADER carries the arpeggio throughout it (`arpeggiate_leader = ... or transposition_interval != 0`);
+static episodes keep the per-bar parity. Measured: seed 1004 3 -> 2 (the 24.3 exposed_second +
+masked_resolution x2 pinch cleared; residual = a chord_not_stated at 24.3 + one masked at 24.5), sweep
+5 -> 4, static byte-identical. Bob (blind, 4th read): "the two named bar-24 defects are GONE... bar 24
+reads as one continuous idea, registers cleanly separated"; overall "clean, coherent, idiomatic."
+CONTOUR NOTE (operator taste fork, both Bob-idiomatic): the consistent carrier reads as a RISING
+semiquaver sweep to a D6 plateau, where the per-bar version (UPDATE 16, committed @3befe803) was a
+"coherent descending arc" with the bar-24 pinch. Committed the consistent carrier as checker-best +
+bar-24-clean; the per-bar descending-arc is one line away if the operator prefers the descent on audition.
+
+RESIDUAL 4, characterised: the two tail dropped-thirds (1004 24.3 IV, 1002 30.3 IV) are NOT hard reps
+-- with the consistent carrier ALL arpeggio reps SEAT (no fall-through; verified: `_certified_arpeggio_
+output` never returns None on a modulating rep). Those bars are the episode FREE TAIL (the directed
+half-bar transition to the next entry, e.g. bar 24 beats 3-4 -> bar 25 entry), rendered by the FIGURE
+path (Phase F: turn_down / cambiata_down / bass_scalar_up_16th), which does not state the last chord.
+Making the free tail state its chord is a SEPARATE mechanism (the tail figure selection), the next
+bounded lever. The other two: 1004 24.5 masked (family-3, tiering) + 1001 retrieved-final (finding 0316).

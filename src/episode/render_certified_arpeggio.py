@@ -114,7 +114,15 @@ def _arpeggio_candidate_pairs(
     # follower on odd (start // bar_length is a same-unit coordinate conversion, a bar index). A
     # dominant-PREP rep is the b12 case -- the bass has already been swapped to the follower to
     # hold its pedal, so the arpeggio always rides the LEADER (top) there, never the pedal voice.
-    arpeggiate_leader: bool = frame.is_prep_rep or int(start // ctx.bar_length) % 2 == 0
+    # A MODULATING episode is a single DESCENDING line, not a hand-to-hand antiphon: swapping the
+    # carrier mid-descent reads as a character-break and vaults the follower an octave to grab the
+    # next chord (the bar-24 pinch, finding 0314). So the leader carries the arpeggio throughout a
+    # modulating episode -- one continuous descending arc, the smooth support always below it.
+    arpeggiate_leader: bool = (
+        frame.is_prep_rep
+        or ctx.spec.transposition_interval != 0
+        or int(start // ctx.bar_length) % 2 == 0
+    )
     subject: SliceVoice = (list(sl.upper_deg_t), list(sl.upper_dur), list(sl.upper_pls_t), lead_oct)
     primary, fallback = arpeggio_dovetail_candidates(
         subject, span, default_window(), CORPUS_NOTE_VALUE_SHARE,
