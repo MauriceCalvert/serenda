@@ -624,3 +624,24 @@ proxy. Staged fix for the operator: remove from PIECE_ERROR_KINDS + cadence-scop
 RESULT: sweep 1000-1004 = 0/0/0/0/1 = **4 -> 1** (only 1004 24.5 masked remains, the operator's tiering
 call). Zero regressions across 1000-1013 (seed 1013 3 -> 2, a bonus over-fire cleared). Static seeds
 byte-identical. 73 + 77 tests pass incl. all must-reject fixtures; lawcheck + M008 clean.
+
+## UPDATE 2026-08-23 (20) — trigger-specific blind read COMPLETES the family-3 evidence (the last fault)
+
+The triage workflow's one gap: its ear panel read the tails and the R015 leap, never the EXACT 1004 24.5
+masked_resolution trigger. Filled it (blind read, bob.md + README + the .note only). Verdict: **"Not an
+audible blemish -- it sounds right."** Mechanism, read off the file: the B4-F4 dissonance is a TRITONE
+held for a single 1/16, then both voices leap into the barline (B4 down a fifth to E4, F4 down a fourth to
+C4) landing cleanly on C major. "The B4 is buried inside fast oscillating passagework, so it carries almost
+no leading-tone pull; running figuration routinely sheds its leading tones by leap, and Bach does exactly
+this. The masked resolution is a paper artefact of the voices swapping their resolution tones; to the ear
+it is clean fast passagework landing squarely on the tonic."
+
+So the family-3 evidence for 1004 24.5 is now COMPLETE and every premise of the 2026-08-19 ERROR ruling is
+refuted: (corpus) Bach produces masked_resolution ~4.7/movement in 2-voice; (Bob, general) family-3 weak-
+beat masked inaudible; (Bob, trigger-specific) the exact 24.5 masked "sounds right", a fast-figuration
+leading-tone-shed Bach writes routinely. The fault sits in the directed FREE TAIL -- the same fast-running
+context whose chord_not_stated was scoped in UPDATE 19 -- so a FREE-TAIL-SCOPED masked exemption (parallel
+to `check_chord_stated(free_tail_spans=)`, leaving masked a global ERROR elsewhere + the DCP gate untouched)
+would clear it without the global demotion. STILL HELD: masked_resolution carries an EXPLICIT operator
+ruling (2026-08-19), so narrowing it -- even scoped -- is the operator's revision, not an autonomous one.
+The evidence is now maximally complete for a one-pass decision.
