@@ -487,3 +487,21 @@ reps -- the same family-3 the certified path has). That is the deeper redesign; 
 (`reg_start`) and the strict/root split are the proven building blocks for it, recorded here for the
 next session. Not landable as a bounded change (variance + a regression), so held for operator
 direction with the ear.
+
+## UPDATE 2026-08-23 (15) — family-3 joint veto CONFIRMED L030-risky AND ineffective; the fix is the tiering ruling, not the generator
+
+Implemented the finding's own family-3 prescription properly this time: veto a departed dissonance
+whose resolving voice LEAPS away (no approach-gate -- a leap-away is provably untreated), in
+`solver_pair.solve_episode_pair`. Band > 1 pl (catch the third-leaps seed 1004 actually shows):
+seeds 1004 AND 1006 FAILED to compose ("no rhythm transform yields a clean two-voice statement") --
+a hard L030 piece rejection, because the vetoed reps have NO clean stepwise alternative (the finding's
+caution, now proven). AND it left the other seeds' family-3 UNCHANGED (1002 4->4): those masked reps
+are in the CERTIFIED-EXCHANGE path, not the joint solve the veto touches. Band > 3 (a fourth) would
+avoid some rejections but misses seed 1004's third-leaps entirely. Reverted.
+
+CONCLUSION (both veto attempts, UPDATE 11 + this): a generator veto for family-3 either no-ops
+(approach-gated / wrong path) or forces L030 rejections without clearing the faults. Combined with
+Bob's consistent "I do not hear these," the correct resolution is the OPERATOR's normative tiering
+decision (weak-beat masked_resolution / exposed_second_over_sustain: ERROR vs warning) -- NOT a
+generator change, which degrades (rejections) to erase inaudible faults. This is the single lever for
+~half the residual 15; it is Tier-1 normative and pending the operator.
