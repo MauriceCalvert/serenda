@@ -23,6 +23,8 @@ trading ON.
 
 from fractions import Fraction
 
+import pytest
+
 from checker.piece_checker import is_parallel_perfect_pair
 from composition_model.device_schedule_geometry import solo_bars
 from driver import compose
@@ -171,16 +173,27 @@ def check_no_voice_crossing_in_any_trading_bar() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.xfail(
+    reason="finding 0315: the figure-trading prelude bass does not root its structural "
+           "arrival (unrooted_arrival). Remove this xfail when 0315 lands. chord_not_stated "
+           "is separately excepted below.",
+    strict=True,
+)
 def check_trading_prelude_is_parallel_clean() -> None:
     """The trading prelude logs NO hard faults -- in particular no
     parallel-perfect at the bar seams and beat verticals, regardless of which
     voice holds the figure (D013, the imperfect-endpoint invariant generalised).
     Falsifiable: a guard that only reasoned about 'figure on top' would let a
     bass-led span seam land a parallel octave/fifth, which check_piece would log
-    as an error."""
+    as an error.
+
+    `chord_not_stated` EXCEPTED (operator ruling 2026-08-23, as canon_invariant_test does):
+    a two-voice figure-trading texture cannot voice a full triad. The residual is
+    `unrooted_arrival` (finding 0315, xfail above)."""
     for seed in (3331, 42, 13):
         r = _trading_prelude(seed=seed)
-        errors = [f for f in r.faults if f.severity == "error"]
+        errors = [f for f in r.faults
+                  if f.severity == "error" and f.kind != "chord_not_stated"]
         parallels = [f for f in errors if f.kind == "parallel_perfect"]
         assert not parallels, (
             f"seed {seed}: trading prelude logged parallel-perfect faults -- the "

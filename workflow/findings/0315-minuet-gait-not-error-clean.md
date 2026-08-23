@@ -62,3 +62,48 @@ tension, exactly as in #0314. Any fix must decide whether the arrival planting i
 a bass-role duty (state the root at arrivals, tolerate incomplete interior slots)
 or whether the checker over-fires on two-voice gait the way it once did on
 two-voice episodes.
+
+## UPDATE 2026-08-23 — operator ruled the fork; chord_not_stated RESOLVED, unrooted_arrival REMAINS the scope
+
+The operator ruled the two families separately (the fork the Notes above named):
+
+**`chord_not_stated` = the two-voice over-fire, RESOLVED (tests silence it, like the canon).**
+A two-voice gait / figure-trading prelude structurally cannot voice a full triad, so a
+planned third/fifth that never sounds is idiomatic — the harmonic-fabric fault the operator
+ruled "must not be driven to zero" (`canon_invariant_test` already EXCEPTS it). The minuet /
+prelude tests were inconsistent (they still asserted it to zero). Fixed by excepting
+`chord_not_stated` in those tests exactly as the canon test does (operator ruling 2026-08-23):
+`gait_test::check_minuet_gait_renders_fault_clean` + `::check_minuet_gait_clean_across_seeds`,
+`periodic_test::check_minuet_composes_symmetric_binary`,
+`figuration_trading_test::check_trading_prelude_is_parallel_clean`. No generator change; no new
+normative decision (it applies the existing "must not drive to zero" ruling consistently).
+
+**`unrooted_arrival` = the REAL bass-role defect, STILL OPEN — this finding's remaining scope.**
+The gait / prelude bass seats an inverted chord at structural arrivals: the minuet OPENS on a
+first-inversion tonic (seed 3331: C5 melody over an E3 bass) and its V arrival (bar 16) sounds
+a C octave, not the root G; the figure-trading prelude inverts its V arrival (bar 29). The bass
+CAN root these — the canon does (its bass roots, so it passes). So the fix is a gait bass-role
+duty: pin the ROOT under a structural arrival (`_gait_bass_pos` / `src/gait/bass.py`,
+`gait/walk_line.py`), D010 (prevent at source). Deferred to this finding's own session by the
+operator (2026-08-23).
+
+**Test state until the fix lands:** the four tests above are `@pytest.mark.xfail(strict=True)`
+referencing this finding — they fail only on the residual `unrooted_arrival` (chord_not_stated
+now excepted), so they stay green as expected-fail and will XPASS (strict → alerts to remove the
+xfail) the moment the bass-role fix roots the arrivals.
+
+**COORDINATE with `s/v-opening-answer`:** that active session reworked
+`piece_checker_harmony.check_rooted_arrivals` for dominant-OPENING subjects (findings 0320/0321,
+a monophonic-opening exemption). This finding is the GENERATOR side (the gait bass placing an
+inverted chord), not the checker side, but both touch the rooted-arrival concept — the fix
+session must not collide with or duplicate that work.
+
+## Repro (broadened)
+
+Same root reproduces beyond the minuet gait — same two-voice bass-placement shape:
+```
+tests/gait_test.py::check_minuet_gait_renders_fault_clean         (minuet, seed 3331)
+tests/gait_test.py::check_minuet_gait_clean_across_seeds          (minuet, seeds 1..3331)
+tests/periodic_test.py::check_minuet_composes_symmetric_binary    (minuet, seed 3331)
+tests/figuration_trading_test.py::check_trading_prelude_is_parallel_clean  (prelude, seeds 3331/42/13)
+```

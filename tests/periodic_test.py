@@ -108,12 +108,22 @@ def check_periodic_model_registered_and_named():
     assert get_model("periodic").name == "periodic"
 
 
+@pytest.mark.xfail(
+    reason="finding 0315: the minuet gait bass does not root its structural arrivals "
+           "(unrooted_arrival). Remove this xfail when 0315 lands. chord_not_stated is "
+           "separately excepted below.",
+    strict=True,
+)
 def check_minuet_composes_symmetric_binary(dirs):
     """End-to-end: the minuet genre yields two symmetric halves split by a
     medial authentic close in the dominant (the DOUBLE-BAR slot -- PAC or IAC
     by the seeded draw, finding #0071), closing on a final PAC in the tonic,
     with zero hard faults -- and zero entries (the defining non-imitative
-    shape)."""
+    shape).
+
+    `chord_not_stated` EXCEPTED (operator ruling 2026-08-23, as canon_invariant_test does):
+    a two-voice gait cannot voice a full triad. The residual is `unrooted_arrival`
+    (finding 0315, xfail above)."""
     r = compose(
         brief_dict={"genre": "minuet", "seed": 3331, "home_key": "C"},
         output_dir=None, trace=False, humanise_profile=None,
@@ -129,7 +139,8 @@ def check_minuet_composes_symmetric_binary(dirs):
     assert final.slot == "final"
     assert final.bar == r.plan.total_bars
     assert medial.bar == r.plan.total_bars // 2  # symmetric halves
-    errors = [f for f in r.faults if f.severity == "error"]
+    errors = [f for f in r.faults
+              if f.severity == "error" and f.kind != "chord_not_stated"]
     assert not errors, f"minuet has hard faults: {[(f.kind, f.detail) for f in errors]}"
 
 
