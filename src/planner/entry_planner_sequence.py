@@ -12,6 +12,7 @@ import logging
 from common.constants import LEAD_STRATEGY_DEFAULT
 from common.domain import (
     CadenceSpec,
+    DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
     GeneratedSubjectPair,
@@ -87,8 +88,10 @@ def plan_entries(
     entry_voice_order: list[int] | None = None,
     lead_strategy: str = LEAD_STRATEGY_DEFAULT,
     lead_rng: "RngSource | None" = None,
+    schedule: DeviceSchedule | None = None,
 ) -> list[EntrySpec]:
-    """Entries for exposition, development, and peroration."""
+    """Entries for exposition, development, and peroration. `schedule` carries the duetto's
+    device exhibition (bicinium_genre.md S3); None for every other genre (byte-identical)."""
     # Two-voice keyboard or three-voice consort (three_voice_texture.md,
     # TV-1/TV-3). The exposition, development and peroration layout below is
     # written over entry_voice_order / range(voice_count), so it carries N
@@ -144,6 +147,7 @@ def plan_entries(
         scoring=scoring,
         pair=pair,
         voice_count=voice_count,
+        schedule=schedule,
     )
     _append_peroration_entry(
         entries=entries,
@@ -158,5 +162,6 @@ def plan_entries(
         scoring=scoring,
         pair=pair,
         voice_count=voice_count,
+        schedule=schedule,
     )
     return _dedup_entries(entries=entries)

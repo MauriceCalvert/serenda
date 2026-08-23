@@ -145,6 +145,64 @@ class SeatedExchange:
     score: int
 
 
+# The octave band searched for a clean minimal interval-lift seating -- low enough to bring the
+# abstract-anchor lift (~2 octaves too high) down into a real keyboard compass, high enough for a
+# soprano follower. certify_slice.seat_faults is the real gate; this only bounds the search.
+_LIFT_SEAT_OCTAVES: tuple[int, ...] = (2, 3, 4, 5, 6)
+
+
+def seated_at_interval(
+    subject: SliceVoice, cs: SliceVoice, interval: int,
+    key: str, metre: tuple[int, int], voice_ranges: dict[int, tuple[int, int]],
+) -> SliceVoice | None:
+    """The CS lifted to a genuine voice EXCHANGE at *interval* (8/10/12) and seated in the follower
+    compass, or None when the interval does not seat clean on this pairing (bicinium_genre.md Device
+    B). Its degrees are shifted by the certified diatonic exchange shift (`exchange_shift`), so the
+    verticals become the interval's own invertible classes; the abstract-anchor lift is then dropped
+    to the LOWEST octave in the follower compass at which the subject+CS certify clean by the piece's
+    own error standard (`seat_faults` on the concrete MIDI). The interval CLASS is octave-invariant
+    (certify S5), so dropping octaves preserves the certified consonance while bringing the wide lift
+    into range; `seat_faults` self-selects the direction (a lift that lands the CS outside the
+    follower compass -- e.g. when the follower is the bass -- faults on `range` and is skipped)."""
+    s_deg, s_dur, s_pls, _s_oct = subject
+    c_deg, c_dur, c_pls, _c_oct = cs
+    step: int = _STEP[interval]
+    shift: int = exchange_shift(
+        subject_degrees=s_deg, subject_pitch_levels=s_pls,
+        cs_degrees=c_deg, cs_pitch_levels=c_pls, distance=step,
+    )
+    lifted_deg: list[int] = [((d - 1 + shift) % 7) + 1 for d in c_deg]
+    for cs_oct in _LIFT_SEAT_OCTAVES:
+        lifted: SliceVoice = (lifted_deg, list(c_dur), list(c_pls), cs_oct)
+        # seat_faults gates range/parallels/masked etc. but NOT voice_crossing (it is deferred to
+        # the episode integration, certify_slice S15). The interval lift must ALSO keep the CS
+        # strictly ABOVE the subject everywhere -- else a lift that seats clean by range still dips
+        # below the subject at a tail and the by-construction crossing gate throws downstream. So the
+        # non-crossing check is explicit here (fix at source, L004/#0318).
+        if (
+            not seat_faults([subject, lifted], key, metre, voice_ranges)
+            and _lifted_stays_above(subject=subject, lifted=lifted, key=key, metre=metre)
+        ):
+            return lifted
+    return None
+
+
+def _lifted_stays_above(
+    *, subject: SliceVoice, lifted: SliceVoice, key: str, metre: tuple[int, int],
+) -> bool:
+    """True iff the lifted line sounds strictly above the subject at every point they overlap --
+    the non-crossing half of a genuine voice exchange (the subject stays the LOWER voice). Realises
+    both and reads check_piece's own voice_crossing verdict with the lifted line as the upper voice
+    (index 0), so the test matches exactly the fault the downstream by-construction gate raises."""
+    from checker.piece_checker import check_piece
+    from theory.harmony import realise_statement_voices
+    notes = realise_statement_voices(voices=[lifted, subject], key=key, metre=metre)
+    return not any(
+        f.kind == "voice_crossing"
+        for f in check_piece(notes=notes, metre=metre, voice_ranges=None)
+    )
+
+
 def rank_seated(
     pairs: list[tuple[SliceVoice, SliceVoice]],
     key: str, metre: tuple[int, int], voice_ranges: dict[int, tuple[int, int]],

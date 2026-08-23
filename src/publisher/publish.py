@@ -141,6 +141,22 @@ def publish_piece(
         # diagnostic compose to --out still renders the faulty surface, D015.)
         assert_audition_clean(faults=result.faults, context=f"{trace_name} (seed {seed})")
 
+        # The duetto DEVICE ATTESTATION (bicinium_genre.md S4.2): a genre-scoped gate that recovers
+        # each scheduled grail device from the notes and REFUSES -- before the render, exactly like
+        # E010 -- a duetto whose grail did not sound. It fires only when the brief carries a device
+        # schedule, so no other genre's publish is touched.
+        assert brief is not None
+        if brief.deploy_exchange or brief.deploy_mirror_stretto or brief.pseudo_third_voice:
+            from checker.duetto_attest import attest_duetto
+            attestation = attest_duetto(brief=brief, plan=result.plan, notes=result.notes)
+            assert attestation.holds, (
+                f"{trace_name} (seed {seed}): the duetto device attestation REFUSES -- a scheduled "
+                f"grail device did not sound in the notes: "
+                f"{[f'{v.device}: {v.reason}' for v in attestation.failures]} (bicinium_genre.md "
+                f"S4.2). The device was scheduled but its signature is absent -- fix the seat or the "
+                f"draw; a duetto whose grail is silent is not fit for audition."
+            )
+
         brief_dump.dump_brief(brief, staging / f"{trace_name}.brief")
         staged_flac: Path = staging / f"{trace_name}.flac"
         assert brief.consort is not None, (

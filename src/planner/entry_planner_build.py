@@ -13,14 +13,21 @@ from fractions import Fraction
 
 from common.constants import STRETTO_MIN_OVERLAP_FRACTION
 from common.domain import (
+    DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
     GeneratedSubjectPair,
+    GRAIL_DEVICE_TREATMENTS,
     Note,
     Scoring,
 )
 from planner.entry_planner_crossing import crossing_vertical_count, muddy_crossing_count
 from planner.entry_planner_lines import _fit_and_assign, certified_stretto_delays
+from planner.entry_planner_mirror import (
+    device_proposals,
+    is_scheduled_device,
+    mirror_stretto_delay_candidates,
+)
 from planner.entry_planner_registers import _registers_for_entry
 from planner.entry_planner_seam import _new_faults
 
@@ -45,6 +52,7 @@ def _build_entry(
     total_bars: int,
     voice_count: int,
     context_notes: list[Note] | None = None,
+    schedule: DeviceSchedule | None = None,
 ) -> EntrySpec:
     """Build a development/peroration entry.
 
@@ -67,10 +75,18 @@ def _build_entry(
     only the faults the candidate adds -- the cross-seam D013 walk then
     rejects seam parallels at selection time.
     """
-    proposals: list[str] = [treatment]
-    for fallback in ("statement", "inversion"):
-        if fallback not in proposals:
-            proposals.append(fallback)
+    # Deploy-WITHOUT-degrading (bicinium_genre.md S4.1, L030): for the duetto a SCHEDULED grail
+    # device (self- or mirror-stretto) IS the genre contract, not optional decoration -- a device
+    # that quietly became a plain statement is a FAILED piece. So its proposal list carries NO
+    # fallback chain: the entry always renders AS the device (its treatment field is never rewritten
+    # to statement), so the device provably SOUNDS -- which the S4.2 attestation gate then verifies
+    # from the notes, and E010 gates any residual fault (a faulty device surface still renders for
+    # DIAGNOSIS, D015/L030 -- it is not auditioned). The design's stronger "assert on failure" is
+    # deferred: while thin-two-part chord_not_stated is an open problem (#0314) a device entry may
+    # carry that pre-existing harmony error, which is E010's business, not a device-seat failure to
+    # throw on. Off the schedule (every invention entry) the fallback chain is intact -> byte-identical.
+    scheduled_device: bool = is_scheduled_device(schedule, treatment)
+    proposals: list[str] = device_proposals(treatment, scheduled_device)
 
     best_spec: EntrySpec | None = None
     best_faults: list | None = None
@@ -101,10 +117,13 @@ def _build_entry(
 
     assert best_spec is not None and best_faults is not None
     _logger.warning(
-        "entry at bar %d (%s, %s): no treatment/anchor candidate is "
-        "fault-free; keeping the least-faulty (%d fault(s): %s)",
-        bar, best_spec.treatment, local_key, len(best_faults),
-        sorted({f.kind for f in best_faults}),
+        "entry at bar %d (%s, %s): no %s candidate is fault-free; keeping the least-faulty "
+        "(%d fault(s): %s)%s",
+        bar, best_spec.treatment, local_key,
+        "device" if scheduled_device else "treatment/anchor",
+        len(best_faults), sorted({f.kind for f in best_faults}),
+        " -- scheduled grail device kept AS the device (no degrade to statement, S4.1); "
+        "E010 gates the residual fault" if scheduled_device else "",
     )
     return best_spec
 
@@ -242,8 +261,12 @@ def _search_anchor_grid(
                 # separation would second-guess the canon and drive the follower to a register extreme
                 # that breaks the (episode-planned-later, so grid-invisible) entry seam -- the ricercar
                 # Dm 1000 bar-22 physical_leap regression.
+                # STRETTO and MIRROR_STRETTO are both self-imitation DEVICES: the vertical is the
+                # device (the canon's own relationship), not a free register choice, so optimising
+                # separation would second-guess the certified offset. Both are exempt from the
+                # crossing/muddy tiebreakers (GRAIL_DEVICE_TREATMENTS).
                 crossing: int = (
-                    0 if treatment == "stretto"
+                    0 if treatment in GRAIL_DEVICE_TREATMENTS
                     else crossing_vertical_count(
                         notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
                     )
@@ -252,7 +275,7 @@ def _search_anchor_grid(
                     muddy_crossing_count(
                         notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
                     )
-                    if treatment != "stretto" else 0
+                    if treatment not in GRAIL_DEVICE_TREATMENTS else 0
                 )
                 if not errors and warning_count == 0 and crossing == 0 and muddy == 0:
                     return candidate, []
@@ -330,6 +353,10 @@ def _best_candidate_for_treatment(
                 subject_durations=pair.subject_durations,
                 metre=pair.metre,
             )
+    elif treatment == "mirror_stretto":
+        # The MIRROR stretto seeds the grid from the certified inversion-stretto offsets, exactly
+        # as the self-stretto does -- each a proven invertible-consonant mirror stretto (Device C).
+        delay_candidates = mirror_stretto_delay_candidates(pair)
 
     bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
     # Hard range for candidate evaluation = each voice's PER-BODY compass

@@ -15,6 +15,7 @@ from fractions import Fraction
 
 from common.domain import (
     CadenceSpec,
+    DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
     EpisodeSpec,
@@ -88,11 +89,13 @@ def plan_episodes(
     arc: DramaturgicArc,
     scoring: Scoring,
     scope: str,
+    schedule: DeviceSchedule | None = None,
 ) -> list[EpisodeSpec]:
     """Return EpisodeSpecs filling every gap between entries and cadences.
 
     A gap is a contiguous bar range not covered by any EntrySpec or
-    CadenceSpec.  Zero-bar gaps produce no episode.
+    CadenceSpec.  Zero-bar gaps produce no episode. `schedule` carries the duetto's
+    device exhibition (bicinium_genre.md Device B); None for every other genre.
     """
     assert len(key_journey) >= 1, "key_journey must have at least one entry"
     assert total_bars >= 1, f"total_bars must be >= 1, got {total_bars}"
@@ -119,6 +122,7 @@ def plan_episodes(
             key_journey=key_journey, skeletons=skeletons, pair=pair,
             voice_count=voice_count, total_bars=total_bars, arc=arc,
             scoring=scoring, scope=scope, bl=bl, transforms=transforms,
+            schedule=schedule,
         )
         if episode is not None:
             episodes.append(episode)

@@ -43,10 +43,12 @@ from common.domain_arioso import AriosoPlan
 from common.domain_canon import CanonLock
 from common.domain_surface import SurfaceRecipe
 from common.domain_plan import (
+    DeviceSchedule,
     EntrySpec,
     EpisodeSpec,
     FigurationSpec,
     GaitVariant,
+    GRAIL_DEVICE_TREATMENTS,
     LeadSchedule,
     PairedSkeleton,
     TREATMENT_VOCABULARY,

@@ -724,3 +724,65 @@ existing display movements plus theory, and the dramaturgy is honestly labelled 
 **Next:** build the four devices (§3) + the two gates (§4) + `duetto.yaml` (§1) + the `grail`
 intricacy rung, run the pipeline, gate on the checker (E010) and the attestation, then put the one
 confirming compose (§5) to the operator's ear.
+
+---
+
+## 8 · Implementation status (build session 2026-08-23, branch `s/duetto-engine`)
+
+The engine build. What LANDED and was CONFIRMED by compose, and where reality diverged from the
+design above (the divergences are the honest record CLAUDE.md doc-drift requires).
+
+**Built + confirmed (compose exhibits them):**
+- **Device A** — `GeneratedSubjectPair.inversion_stretto_offsets`, populated in `pair_from_survivor`
+  and stamped on the live-sweep pair. Confirmed: the grail draw carries the mirror-stretto offsets.
+- **Device C** — the `mirror_stretto` entry treatment. Confirmed sounding (seed 1003 bar 21, delay
+  5/8). **Correctness note:** the follower renders the certified `melodic_inversion` (pitch-level
+  based), NOT the geometric `_inverted_degrees` the plain `inversion` treatment uses — the two
+  DIVERGE for any subject with a leap ≥ a fifth, and only the pitch-level form matches what the
+  sweep certified (§3.3's "reuse the `_inversion_octaves` geometry" was wrong on this point).
+- **Device B** — the certified 10th/12th exchange. `EpisodeSpec.exchange_interval`; the duetto forces
+  the exchange + picks the interval from `deploy_exchange ∩ invertible_at`, cycling across episodes;
+  `episode_exchange.seated_at_interval` lifts the CS by the certified shift and drops it to the
+  lowest clean octave in the follower compass (the interval CLASS is octave-invariant), with an
+  explicit non-crossing guard (`seat_faults` excludes `voice_crossing`); the seat takes priority over
+  the finding-0314 arpeggio. **Confirmed: exchange@8, @10 AND @12 all fire** (seed 1003 bars 8, 11,
+  12, 15, 19, 20, 24, 27). The design's "replace `rank_seated` with the dead interval-lifted
+  derivative" under-specified the SEAT: the abstract-anchor lift seats ~2 octaves too high (range
+  faults) and the naive close seating hits `masked_resolution`; the working form is the
+  octave-invariant re-seat above.
+- **`grail` intricacy rung**, `duetto.yaml`, `data/taxonomy/legality.yaml` (occasion `duetto`), the
+  `DeviceSchedule` carrier threaded to the entry and episode planners.
+- **Spec invariants** — `StrettoIffDelay` WIDENED (a mirror_stretto entry carries a delay too),
+  `MirrorStrettoIffOffset`, `ExchangeIffShift`; mirrored in `validation/formal_plan.als`.
+- **§4.2 attestation** — `analysis.proof.duetto_attest`, a genre-scoped publish gate that recovers
+  each scheduled device from the notes (the delayed inverted follower; the certified interval class)
+  and refuses vacuously. Wired beside E010 in `publish_piece`.
+- **Additive proof (§1.5)** — the invention is **byte-identical** (pristine-baseline vs branch
+  `.note` diff, seed 1000). Must-reject fixtures: `tests/duetto_devices_test.py` (8, green).
+
+**Divergences from the design, for the operator to rule on:**
+- **`scope: extended`, not `long`.** `long` is NOT in the valid set `{short, medium, extended}`;
+  `extended` is the longest. It yields **~34 bars**, not the design's ~90–110. The eight-section
+  exhibition is therefore COMPRESSED; the exchanges ride the development episodes and the strettos the
+  entries (a device schedule over the imitative spans, §1.1 — there is no bespoke 8-section
+  sequencer, as §2.2 intends). Reaching ~100 bars needs a longer length band the engine does not
+  expose yet — an ear-gated proportion decision (§7 open item 1).
+- **§4.1 deploy-or-throw made GRACEFUL, not a throw.** The entry path removes the fallback (the device
+  never degrades to a plain statement — the design's core intent) but SHIPS the device even when it
+  carries a fault, rather than asserting: while thin-two-part `chord_not_stated` is an open problem
+  (#0314) a device entry routinely carries that pre-existing harmony error, and a throw there both
+  breaks the D015 diagnostic render and is the wrong gate (E010 + the §4.2 attestation are). The
+  episode exchange likewise falls through gracefully. Restore the strict throw once thin-harmony lands.
+- **Device D (pseudo-third voice) NOT built.** §3.3a's premise that the `parallel_10ths` pairing is
+  "already modelled on the imitative path" is **false** — the only parallel-shadow code lives on the
+  figuration engine (a hardcoded 6th) and never meets the imitative path. A genuine pseudo-voice adds
+  a doubled line to a two-voice stream, which needs double-stop / third-voice handling in the
+  note/scoring/engraver model — a careful integration of its own, deferred for the operator's ear on
+  whether the near-3-voice swell is wanted as built.
+
+**Gated by orthogonal open work.** The duetto composes for ~60% of seeds (seed 1008: 2 errors, 1003:
+3) and exhibits the full grail device set; the rest FAIL on PRE-EXISTING hard problems the engine
+fights genre-wide — two-voice episode development, cross-rep seam crossing, the free-tail solve — and
+the composing seeds carry the pre-existing thin-two-part `chord_not_stated`. So an **E010-clean
+audition awaits the #0314 thin-harmony / episode-development / crossing workstreams**; the device
+engine itself deploys and sounds, additively.

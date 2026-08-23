@@ -177,9 +177,14 @@ TRIPLE_INVERSION_WARNING: str = (
 INTRICACY_ORDINARY: str = "ordinary"
 INTRICACY_RICH: str = "rich"
 INTRICACY_TOUR_DE_FORCE: str = "tour_de_force"
+# The GRAIL rung (bicinium_genre.md S1.4): the tour-de-force AND a viable MIRROR stretto
+# (the subject strettos against its own melodic inversion) -- the FULL four-capability grail
+# (10th & 12th invertible, self-strettable, mirror-strettable). Above tour_de_force; the duetto
+# genre draws it, so its mirror-stretto climax always has a subject that certifies one.
+INTRICACY_GRAIL: str = "grail"
 INTRICACY_DEFAULT: str = INTRICACY_ORDINARY
 INTRICACY_LEVELS: tuple[str, ...] = (
-    INTRICACY_ORDINARY, INTRICACY_RICH, INTRICACY_TOUR_DE_FORCE,
+    INTRICACY_ORDINARY, INTRICACY_RICH, INTRICACY_TOUR_DE_FORCE, INTRICACY_GRAIL,
 )
 
 # The chromatic family (S5.2: a REAL chromatic exemplar, not scalar-vs-triadic):

@@ -72,6 +72,7 @@ TREATMENT_SURFACE: dict[str, str] = {
     "fragmentation":   "fragmentation",
     "head_sequence":   "fragmentation",
     "stretto":         "stretto",
+    "mirror_stretto":  "mirror stretto",
     "retrograde":      "retrograde",
     "voice_exchange":  "voice exchange",
 }

@@ -110,6 +110,22 @@ def _render_repetition(
     # Tried FIRST, because the stepwise certified/joint paths below leave a scale subject's
     # moving-chord third silent. None -> fall through to the existing paths (the additive net);
     # never a degrade (L030).
+    # The duetto's SCHEDULED certified interval exchange (bicinium_genre.md Device B) is the
+    # episode's whole PURPOSE -- exhibiting double counterpoint at the 10th/12th -- so it takes
+    # PRIORITY over the finding-0314 arpeggio here (which merely states the moving chord). For every
+    # other genre `exchange_interval` is None, so this branch never fires and the arpeggio-first
+    # order below is byte-identical. When the scheduled interval cannot seat on this rep the caller
+    # falls through exactly as the generic exchange does (graceful, never a throw).
+    tried_exchange: bool = False
+    if ctx.spec.exchange_interval is not None and not frame.is_prep_rep:
+        developed = _certified_exchange_output(
+            ctx=ctx, frame=frame, sl=sl, prev_close=prev_close,
+            prev_exchange_sig=prev_exchange_sig,
+            prior_notes=prior_notes if prior_notes is not None else [],
+        )
+        tried_exchange = True
+        if developed is not None:
+            return developed
     if _arpeggio_mode(ctx):
         arped = _certified_arpeggio_output(
             ctx=ctx, frame=frame, sl=sl, r=r, prev_close=prev_close,
@@ -129,7 +145,7 @@ def _render_repetition(
     # would carry a check_piece ERROR. Left on the joint solve: prep reps (a held dominant pedal,
     # not a developed CS) and non-exchange episodes (spec.exchange_at is None -- other genres, S15
     # step 4).
-    if ctx.spec.exchange_at is not None and not frame.is_prep_rep:
+    if ctx.spec.exchange_at is not None and not frame.is_prep_rep and not tried_exchange:
         developed = _certified_exchange_output(
             ctx=ctx, frame=frame, sl=sl, prev_close=prev_close,
             prev_exchange_sig=prev_exchange_sig,

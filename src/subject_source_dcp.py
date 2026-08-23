@@ -27,9 +27,11 @@ import yaml
 
 from common.constants import (
     _ROOT,
+    INTRICACY_GRAIL,
     INTRICACY_LEVELS,
     INTRICACY_ORDINARY,
     INTRICACY_RICH,
+    INTRICACY_TOUR_DE_FORCE,
 )
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
@@ -46,7 +48,9 @@ def _meets_intricacy(*, row: dict, level: str) -> bool:
     """Does the committed *row* satisfy intricacy *level*? An ORDERED rung over the row's
     stamped invertibility profile: `ordinary` admits any legal subject; `rich` requires
     double counterpoint at the tenth AND twelfth; `tour_de_force` requires that AND a
-    viable stretto (the prize). The prize is thus a QUERY over the profile, not a stored
+    viable stretto (the prize); `grail` requires that AND a viable MIRROR stretto (the
+    subject strettos against its own melodic inversion -- the full four-capability grail,
+    bicinium_genre.md S1.4). The prize/grail is thus a QUERY over the profile, not a stored
     list (settled 2026-08-19), so the draw needs no re-sweep."""
     assert level in INTRICACY_LEVELS, (
         f"unknown intricacy level {level!r}; expected one of {list(INTRICACY_LEVELS)}"
@@ -58,7 +62,12 @@ def _meets_intricacy(*, row: dict, level: str) -> bool:
         return False
     if level == INTRICACY_RICH:
         return True
-    return bool(row.get("stretto_offsets"))   # tour_de_force: also a viable stretto
+    if not row.get("stretto_offsets"):        # tour_de_force and grail: a viable stretto
+        return False
+    if level == INTRICACY_TOUR_DE_FORCE:
+        return True
+    # grail: also a viable mirror stretto (the fourth capability)
+    return bool(row.get("inversion_stretto_offsets"))
 
 
 def _select_row(

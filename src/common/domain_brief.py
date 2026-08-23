@@ -308,9 +308,27 @@ class ResolvedBrief:
     # the movement is a tour-de-force and otherwise it is not. `ordinary` (default) draws
     # from any legal subject; `rich` requires double counterpoint at the tenth AND twelfth
     # (the valuable, voice-generating invertibilities); `tour_de_force` requires that AND a
-    # viable stretto (the prize). The OCTAVE is a measured capability, never a rung
-    # requirement. Read from the genre YAML `intricacy:` or the `--intricacy` CLI flag and
-    # consumed by DcpSubjectSource, which filters the seed-indexed draw to the chosen
-    # stratum. Default `ordinary`, so intricacy is OPT-IN and every existing brief is
-    # unaffected. Inert when a `subject_stem` pin names one exact row.
+    # viable stretto (the prize); `grail` requires that AND a viable MIRROR stretto (the full
+    # four-capability grail -- the duetto genre draws it, bicinium_genre.md S1.4). The OCTAVE
+    # is a measured capability, never a rung requirement. Read from the genre YAML `intricacy:`
+    # or the `--intricacy` CLI flag and consumed by DcpSubjectSource, which filters the
+    # seed-indexed draw to the chosen stratum. Default `ordinary`, so intricacy is OPT-IN and
+    # every existing brief is unaffected. Inert when a `subject_stem` pin names one exact row.
     intricacy:              str = INTRICACY_DEFAULT
+
+    # --- The duetto/bicinium device schedule (bicinium_genre.md S1.2-1.3) -------------
+    # The DISPLAY genre's identity: it EXHIBITS a grail subject's certified double-counterpoint
+    # capabilities as an ordered build. These three knobs are OFF by default everywhere else, so
+    # every non-duetto genre plans identically (additive proof S1.5). Read from the genre YAML's
+    # nested `duetto:` block; each guards a device branch in the entry/episode planners.
+    #
+    # `deploy_exchange`: the certified double-counterpoint interval NUMBERS (8/10/12) whose voice
+    # EXCHANGE the piece stages, in build order (octave, then tenth, then twelfth). Empty = no
+    # scheduled exchange (the invention's generic ambitus swap is untouched).
+    deploy_exchange:        tuple[int, ...] = ()
+    # `deploy_mirror_stretto`: stage the mirror-stretto (subject vs its own melodic inversion) at
+    # the climax when the pair certifies one (pair.inversion_stretto_offsets). False = never.
+    deploy_mirror_stretto:  bool = False
+    # `pseudo_third_voice`: swell to a near-three-voice texture over the 10th-exchange span by
+    # doubling one line in parallel 3rds/10ths (the 10th-invertibility's own gift, Fux). False = off.
+    pseudo_third_voice:     bool = False

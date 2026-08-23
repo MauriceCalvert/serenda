@@ -17,6 +17,7 @@ from common.constants import (
 )
 from common.domain import (
     CadenceSpec,
+    DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
     GeneratedSubjectPair,
@@ -153,6 +154,7 @@ def _append_development_entries(
     scoring: Scoring,
     pair: GeneratedSubjectPair,
     voice_count: int,
+    schedule: DeviceSchedule | None = None,
 ) -> int:
     """Development: the subject RE-ENTERS on a density grid across the whole
     development span -- one statement every (entry_bars +
@@ -209,6 +211,7 @@ def _append_development_entries(
                 bar=bar, entry_bars=entry_bars,
                 key_journey=key_journey, cadence_bars=cadence_bars,
             ),
+            schedule=schedule,
         )
         entries.append(_build_entry(
             bar=bar,
@@ -226,6 +229,7 @@ def _append_development_entries(
                 planned_entries=entries, exposition_count=voice_count,
                 pair=pair,
             ),
+            schedule=schedule,
         ))
         taken.update(bars_used)
         dev_index += 1
@@ -248,6 +252,7 @@ def _append_peroration_entry(
     scoring: Scoring,
     pair: GeneratedSubjectPair,
     voice_count: int,
+    schedule: DeviceSchedule | None = None,
 ) -> None:
     """Peroration: one entry ending DOMINANT_PREP_BARS_FINAL bars
     before the final cadence begins, leaving an episode gap the
@@ -303,6 +308,7 @@ def _append_peroration_entry(
             bar=pero_bar, entry_bars=entry_bars,
             key_journey=key_journey, cadence_bars=cadence_bars,
         ),
+        schedule=schedule,
     )
     entries.append(_build_entry(
         bar=pero_bar,
@@ -320,4 +326,5 @@ def _append_peroration_entry(
             planned_entries=entries, exposition_count=voice_count,
             pair=pair,
         ),
+        schedule=schedule,
     ))

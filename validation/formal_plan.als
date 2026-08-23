@@ -39,7 +39,9 @@ open util/integer
 -- ─────────────────────────── treatment kinds ───────────────────────────
 
 abstract sig Treatment {}
-one sig Statement, Imitation, Stretto, Inversion,
+-- MirrorStretto (bicinium_genre.md Device C): the duetto's subject-vs-its-inversion stretto.
+-- Like Stretto it is a DELAY-bearing device treatment (MirrorStrettoIffOffset).
+one sig Statement, Imitation, Stretto, MirrorStretto, Inversion,
         Augmentation, Diminution, Fragmentation, DialogueInvert
     extends Treatment {}
 
@@ -63,10 +65,13 @@ sig EntrySpec {
 }
 
 -- Episode: occupies bars [ep_start, ep_start + ep_span - 1].
+-- ep_exchange is lone (0 or 1 value): the certified double-counterpoint interval this episode
+-- EXHIBITS (8/10/12), present only on a duetto exchange episode (bicinium_genre.md Device B).
 sig EpisodeSpec {
-    ep_start : one Int,
-    ep_span  : one Int,
-    ep_lead  : one Int
+    ep_start    : one Int,
+    ep_span     : one Int,
+    ep_lead     : one Int,
+    ep_exchange : lone Int
 }
 
 -- Cadence: occupies bars [c_end - c_span + 1, c_end].
@@ -123,7 +128,9 @@ pred wf_entry[e : EntrySpec, p : FormalPlan] {
     plus[e.e_start, e.e_span] > 0               -- anti-overflow guard
     e.e_voice >= 0
     e.e_voice <  p.fp_voices
-    (e.e_treat = Stretto) iff (one e.e_delay)
+    -- StrettoIffDelay widened for MirrorStretto (bicinium_genre.md S3.4): the two grail device
+    -- treatments are exactly the delay-bearing ones; every other treatment states its line whole.
+    (e.e_treat = Stretto or e.e_treat = MirrorStretto) iff (one e.e_delay)
 }
 
 pred wf_episode[ep : EpisodeSpec, p : FormalPlan] {
@@ -134,6 +141,10 @@ pred wf_episode[ep : EpisodeSpec, p : FormalPlan] {
     plus[ep.ep_start, ep.ep_span] > 0           -- anti-overflow guard
     ep.ep_lead >= 0
     ep.ep_lead <  p.fp_voices
+    -- ExchangeIffShift (bicinium_genre.md S3.4): a scheduled exchange names a certified DCP
+    -- interval (octave/tenth/twelfth = 8/10/12, the values invertible_at carries).
+    (some ep.ep_exchange) implies
+        (ep.ep_exchange = 8 or ep.ep_exchange = 10 or ep.ep_exchange = 12)
 }
 
 -- PAC, IAC, DC always consume exactly 2 bars (domain.md CadenceSpec.bars).
@@ -310,10 +321,31 @@ assert EpisodeStartInBounds {
     }
 }
 
--- (12) Stretto entries have a delay; all other treatments do not.
+-- (12) Stretto / mirror-stretto entries have a delay; all other treatments do not
+-- (StrettoIffDelay widened for the duetto's mirror stretto, bicinium_genre.md S3.4).
 assert StrettoIffDelay {
     all p : FormalPlan | valid[p] implies {
-        all e : p.fp_entries | (e.e_treat = Stretto) iff (one e.e_delay)
+        all e : p.fp_entries |
+            (e.e_treat = Stretto or e.e_treat = MirrorStretto) iff (one e.e_delay)
+    }
+}
+
+-- (12b) MirrorStrettoIffOffset (bicinium_genre.md S3.4): a mirror stretto entry carries a delay
+-- (its follower enters at the certified offset), and a delay-bearing entry is a stretto or a
+-- mirror stretto. Redundant with the widened StrettoIffDelay above -- stated separately to name
+-- the device-specific half the runtime invariant names.
+assert MirrorStrettoIffOffset {
+    all p : FormalPlan | valid[p] implies {
+        all e : p.fp_entries | (e.e_treat = MirrorStretto) implies (one e.e_delay)
+    }
+}
+
+-- (12c) ExchangeIffShift (bicinium_genre.md S3.4): every scheduled voice exchange names a
+-- certified double-counterpoint interval (8/10/12).
+assert ExchangeIffShift {
+    all p : FormalPlan | valid[p] implies {
+        all ep : p.fp_episodes | (some ep.ep_exchange) implies
+            (ep.ep_exchange = 8 or ep.ep_exchange = 10 or ep.ep_exchange = 12)
     }
 }
 
@@ -445,6 +477,8 @@ check CadenceStartInBounds    for 5 but 6 Int
 check EntryStartInBounds      for 5 but 6 Int
 check EpisodeStartInBounds    for 5 but 6 Int
 check StrettoIffDelay         for 5 but 6 Int
+check MirrorStrettoIffOffset  for 5 but 6 Int
+check ExchangeIffShift        for 5 but 6 Int
 check PAC_SpanTwoOrThree      for 5 but 6 Int
 check IAC_DC_SpanTwo          for 5 but 6 Int
 check HCSpanOneOrTwo          for 5 but 6 Int

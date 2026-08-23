@@ -28,6 +28,7 @@ from common.constants import (
 )
 from common.domain import (
     CadenceSpec,
+    DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
     FormalPlan,
@@ -299,6 +300,10 @@ class ImitativeModel(CompositionModel):
                 brief.seed + SEED_FORM_TIER2_SALT,
             ).choice([[0, 1], [1, 0]])
 
+        # The duetto device schedule (bicinium_genre.md S3): threaded (via DeviceSchedule.from_brief)
+        # to the entry and episode planners so the grail's certified devices deploy over the imitative
+        # spans. Every other genre leaves the brief knobs at their byte-neutral defaults, so
+        # `any_scheduled` is False and the planners behave exactly as today (additive proof S1.5).
         entries: list[EntrySpec] = entry_planner.plan_entries(
             key_journey=key_journey,
             cadences=cadences,
@@ -312,6 +317,7 @@ class ImitativeModel(CompositionModel):
             # The woven lead schedule is seed-varied (A005: drawn in the
             # planner, replayed in the executor). round_robin ignores it.
             lead_rng=random.Random(brief.seed + SEED_FORM_LEAD_SALT),
+            schedule=DeviceSchedule.from_brief(brief),
         )
         # assign_episode_progressions gives every episode a moving-bass harmony (one root per
         # half-bar) so its tiling chord-tone figure stops re-stating a single held chord across
@@ -331,6 +337,7 @@ class ImitativeModel(CompositionModel):
                 arc=arc,
                 scoring=scoring,
                 scope=brief.scope,
+                schedule=DeviceSchedule.from_brief(brief),
             ),
             seed=brief.seed,
             voice_count=brief.voice_count,

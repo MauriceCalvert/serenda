@@ -44,6 +44,7 @@ from counterpoint.duration_window import (
     default_window,
 )
 from counterpoint.episode_exchange import rank_seated
+from episode.render_exchange_interval import exchange_cs_options
 from episode.render_certified_chord import _slot_stated, _states_grid_chords  # noqa: F401
 from episode.render_certified_context import (
     clears_cross_rep, clears_crossing, cross_rep_fault_count,
@@ -219,30 +220,38 @@ def _certified_exchange_output(
     ranges: dict[int, tuple[int, int]] = _voice_ranges(ctx=ctx, frame=frame)
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     base_cross_rep: int = cross_rep_fault_count(notes=prior_notes, metre=ctx.metre)
+    # The duetto's scheduled CERTIFIED interval (8/10/12) this episode exhibits (bicinium_genre.md
+    # Device B); None for every other genre -> the generic swap alone, byte-identical.
+    interval: int | None = ctx.spec.exchange_interval
     for seated in rank_seated(pairs, ctx.key, ctx.metre, ranges):
-        sig: tuple = _sig(seated.subject, seated.cs)
-        if sig == prev_exchange_sig:
-            continue
-        result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
-        # One acceptance gate, short-circuit in cost order: clears both rep seams, introduces no
-        # cross-rep masked_resolution / literal_repeat, states every covered slot's chord, AND never
-        # crosses the two voices (the temporal non-crossing invariant, L004/#0318).
-        if not (
-            _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
-            and clears_cross_rep(
-                result=result, frame=frame, ctx=ctx, boundary=boundary,
-                prior_notes=prior_notes, base_count=base_cross_rep)
-            and _states_grid_chords(
-                result=result, ctx=ctx, frame=frame, prior_notes=prior_notes)
-            and clears_crossing(result=result, frame=frame, ctx=ctx)
+        for cs_voice in exchange_cs_options(
+            interval=interval, subject=seated.subject, cs=seated.cs,
+            key=ctx.key, metre=ctx.metre, ranges=ranges,
         ):
-            continue
-        logger.info(
-            "certified development at bar %d (leader voice %d)",
-            int(frame.rep_onset / ctx.bar_length) + 1, frame.leader_voice,
-        )
-        return _RepetitionOutput(
-            result=result, leader_voice=frame.leader_voice, advance=ctx.statement_span,
-            exchange_sig=sig,
-        )
+            sig: tuple = _sig(seated.subject, cs_voice)
+            if sig == prev_exchange_sig:
+                continue
+            result = _seat(subject=seated.subject, cs=cs_voice, frame=frame)
+            # One acceptance gate, short-circuit in cost order: clears both rep seams, introduces no
+            # cross-rep masked_resolution / literal_repeat, states every covered slot's chord, AND
+            # never crosses the two voices (the temporal non-crossing invariant, L004/#0318).
+            if not (
+                _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
+                and clears_cross_rep(
+                    result=result, frame=frame, ctx=ctx, boundary=boundary,
+                    prior_notes=prior_notes, base_count=base_cross_rep)
+                and _states_grid_chords(
+                    result=result, ctx=ctx, frame=frame, prior_notes=prior_notes)
+                and clears_crossing(result=result, frame=frame, ctx=ctx)
+            ):
+                continue
+            logger.info(
+                "certified development at bar %d (leader voice %d)%s",
+                int(frame.rep_onset / ctx.bar_length) + 1, frame.leader_voice,
+                f" -- exchange@{interval}" if cs_voice is not seated.cs else "",
+            )
+            return _RepetitionOutput(
+                result=result, leader_voice=frame.leader_voice, advance=ctx.statement_span,
+                exchange_sig=sig,
+            )
     return None

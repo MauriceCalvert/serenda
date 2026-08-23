@@ -53,6 +53,43 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool]:
     return continuous_flow, final_family, da_capo, bass_idiom, bass_drone
 
 
+# The certified double-counterpoint interval NUMBERS an exchange may be staged at (octave,
+# tenth, twelfth) -- the values `invertible_at` carries. Module-private: only the duetto
+# schedule reader validates against it (certify.py's diatonic DCP_DISTANCES 7/9/11 map here).
+_DEPLOY_EXCHANGE_INTERVALS: frozenset[int] = frozenset({8, 10, 12})
+
+
+def _resolve_duetto_schedule(merged: dict) -> tuple[tuple[int, ...], bool, bool]:
+    """The duetto/bicinium device-schedule knobs from the genre YAML's nested `duetto:`
+    block (bicinium_genre.md S1.2): (deploy_exchange, deploy_mirror_stretto,
+    pseudo_third_voice). An absent block -> byte-neutral defaults ((), False, False), so
+    every non-duetto genre is unaffected (additive proof S1.5). Defensive: the block is
+    external data -- a malformed knob throws with the fix named, never a truthy accident."""
+    block: object = merged.get("duetto")
+    if block is None:
+        return (), False, False
+    assert isinstance(block, dict), (
+        f"genre `duetto:` block must be a mapping of device knobs, got "
+        f"{type(block).__name__}; fix the genre file"
+    )
+    raw_exchange: object = block.get("deploy_exchange", [])
+    assert isinstance(raw_exchange, list) and all(
+        isinstance(d, int) and d in _DEPLOY_EXCHANGE_INTERVALS for d in raw_exchange
+    ), (
+        f"duetto.deploy_exchange must be a list of certified interval numbers in "
+        f"{sorted(_DEPLOY_EXCHANGE_INTERVALS)} (octave/tenth/twelfth), got {raw_exchange!r}"
+    )
+    deploy_mirror: object = block.get("deploy_mirror_stretto", False)
+    assert isinstance(deploy_mirror, bool), (
+        f"duetto.deploy_mirror_stretto must be a boolean (true/false), got {deploy_mirror!r}"
+    )
+    pseudo: object = block.get("pseudo_third_voice", False)
+    assert isinstance(pseudo, bool), (
+        f"duetto.pseudo_third_voice must be a boolean (true/false), got {pseudo!r}"
+    )
+    return tuple(raw_exchange), deploy_mirror, pseudo
+
+
 def resolve(
     genres_dir: Path,
     affects_dir: Path,
@@ -80,6 +117,9 @@ def resolve(
     # The cadence / dance flow knobs (continuous_flow, final_family, da_capo,
     # bass_idiom, bass_drone) -- read defensively off the merged genre.
     continuous_flow, final_family, da_capo, bass_idiom, bass_drone = _resolve_flow_knobs(merged)
+    # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
+    # every genre without a `duetto:` block.
+    deploy_exchange, deploy_mirror_stretto, pseudo_third_voice = _resolve_duetto_schedule(merged)
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -219,6 +259,9 @@ def resolve(
         # through to DcpSubjectSource. None (the default) for every normal brief.
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
         intricacy=intricacy,
+        deploy_exchange=deploy_exchange,
+        deploy_mirror_stretto=deploy_mirror_stretto,
+        pseudo_third_voice=pseudo_third_voice,
     )
 
 

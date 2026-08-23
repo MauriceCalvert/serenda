@@ -251,6 +251,12 @@ def _emit_treatment(
             spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
             key=key, start=start, end=end,
         )
+    if spec.treatment == "mirror_stretto":
+        from entry.entry_renderer_mirror import _emit_mirror_stretto
+        return _emit_mirror_stretto(
+            spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
+            key=key, start=start, end=end,
+        )
     if spec.treatment == "fragmentation":
         return _emit_fragmentation(
             spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
@@ -259,5 +265,5 @@ def _emit_treatment(
     assert False, (
         f"Treatment {spec.treatment!r} is not renderable in v1; "
         f"the entry planner only emits statement/inversion/stretto/"
-        f"fragmentation"
+        f"mirror_stretto/fragmentation"
     )

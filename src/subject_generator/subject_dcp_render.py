@@ -94,6 +94,13 @@ def pair_from_survivor(
         (Fraction(so["offset"]), float(so["overlap"]), float(so["quality"]))
         for so in (row.get("stretto_offsets") or [])
     )
+    # The mirror stretto (subject vs its own melodic inversion) -- verbatim parallel to the
+    # direct stretto above; the grail manifest rows carry the same (offset, overlap, quality)
+    # triple. Empty when the row certifies no mirror stretto (bicinium_genre.md Device A).
+    inversion_stretto_offsets: tuple[tuple[Fraction, float, float], ...] = tuple(
+        (Fraction(so["offset"]), float(so["overlap"]), float(so["quality"]))
+        for so in (row.get("inversion_stretto_offsets") or [])
+    )
     pair = GeneratedSubjectPair(
         subject_degrees=subj_deg, subject_durations=subj_dur,
         answer_degrees=answer_deg, answer_durations=answer_dur, answer_type=answer_type,
@@ -111,6 +118,7 @@ def pair_from_survivor(
         invertible_at=invertible_at,
         inversion_shifts=inversion_shifts,
         stretto_offsets=stretto_offsets,
+        inversion_stretto_offsets=inversion_stretto_offsets,
     )
     return pair, brief
 

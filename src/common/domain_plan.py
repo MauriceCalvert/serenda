@@ -6,6 +6,10 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from common.domain_brief import ResolvedBrief
 # FigurationSpec lives in its own module now (M008 / finding #0250); re-exported here
 # so importers are unchanged.
 from common.domain_plan_figuration import FigurationSpec as FigurationSpec
@@ -19,7 +23,49 @@ TREATMENT_VOCABULARY: frozenset[str] = frozenset({
     "diminution",
     "fragmentation",
     "dialogue_invert",
+    # The duetto's mirror stretto (bicinium_genre.md Device C): the leader states the prime
+    # subject, the follower its own MELODIC INVERSION at a certified delay -- the subject against
+    # its reflection. Proposed only under the duetto device schedule (off by default everywhere).
+    "mirror_stretto",
 })
+
+# The grail DEVICE treatments (bicinium_genre.md S3): the certified two-voice techniques the
+# duetto exhibits. They share the self-imitation vertical exemptions (their vertical is the
+# device, not a free register choice) and the deploy-or-throw contract (S4.1) -- a scheduled one
+# that cannot seat throws, never silently degrading to a statement.
+GRAIL_DEVICE_TREATMENTS: frozenset[str] = frozenset({"stretto", "mirror_stretto"})
+
+
+@dataclass(frozen=True)
+class DeviceSchedule:
+    """The duetto's device-exhibition schedule (bicinium_genre.md S3), threaded from the brief
+    to the entry and episode planners so the display devices deploy over the existing imitative
+    spans (S1.1). Every non-duetto genre builds none (the planners receive None), so their
+    planning is byte-identical (additive proof S1.5)."""
+    deploy_exchange:        tuple[int, ...] = ()   # certified interval numbers to exchange, build order
+    deploy_mirror_stretto:  bool = False           # stage the mirror stretto at the climax
+    pseudo_third_voice:     bool = False            # parallel-3rd/10th swell over the 10th-exchange span
+
+    @property
+    def any_scheduled(self) -> bool:
+        """Whether this genre schedules ANY grail device -- the deploy-or-throw switch (S4.1):
+        a scheduled device that cannot seat throws instead of silently degrading to a plain
+        invention. False for every genre without a device schedule."""
+        return (
+            bool(self.deploy_exchange)
+            or self.deploy_mirror_stretto
+            or self.pseudo_third_voice
+        )
+
+    @classmethod
+    def from_brief(cls, brief: "ResolvedBrief") -> "DeviceSchedule":
+        """The device schedule a resolved brief carries (bicinium_genre.md S3); all knobs at their
+        byte-neutral defaults for every non-duetto brief, so `any_scheduled` is False."""
+        return cls(
+            deploy_exchange=brief.deploy_exchange,
+            deploy_mirror_stretto=brief.deploy_mirror_stretto,
+            pseudo_third_voice=brief.pseudo_third_voice,
+        )
 
 @dataclass(frozen=True)
 class EntrySpec:
@@ -90,6 +136,11 @@ class EpisodeSpec:
     opening_octave:         dict[int, int]               # voice_index -> opening octave (planner decides)
     pl_offset:              int = 0                       # diatonic shift applied to all PLs (register drift)
     exchange_at:            int | None = None             # rep index where voices swap material; None = no exchange
+    # The CERTIFIED double-counterpoint interval this episode EXHIBITS (8/10/12), for the duetto's
+    # ordered display (bicinium_genre.md Device B). When set, the exchange reps seat the CS lifted a
+    # genuine 10th/12th above the subject (AoF Canon alla Decima/Duodecima), not a generic swap.
+    # None = the invention's generic ambitus-chosen exchange (byte-identical for every other genre).
+    exchange_interval:      int | None = None
     target_pitch_level:     tuple[int, int] | None = None  # (upper_pl, lower_pl) endpoint for free passage
     # The moving-bass HARMONY under the episode: one root DEGREE (in from_key) per HALF-bar,
     # so `len == 2 * bars`. A grammar walk (planner.progression_planner.plan_episode_progression)

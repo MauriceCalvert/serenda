@@ -8,12 +8,16 @@ active voice's register before assigning explicit octaves.
 
 from fractions import Fraction
 
-from common.domain import GeneratedSubjectPair, Scoring
+from common.domain import DeviceSchedule, GeneratedSubjectPair, Scoring
 from planner.entry_planner_octaves import (
     MIDI_OCTAVE_MAX,
     MIDI_OCTAVE_MIN,
     _degree_octave_midi,
     pl_anchored_octaves,
+)
+from planner.entry_planner_mirror import (
+    mirror_stretto_follower_line,
+    mirror_stretto_viable,
 )
 
 
@@ -55,6 +59,7 @@ def treatment_for(
     pair: GeneratedSubjectPair,
     dev_index: int = 0,
     on_structural_arrival: bool = False,
+    schedule: DeviceSchedule | None = None,
 ) -> str:
     """Select the contrapuntal DEVICE the subject enters under (entry_planner.md).
 
@@ -76,13 +81,27 @@ def treatment_for(
     device is admitted only if some anchor candidate renders fault-free, else the
     entry falls back to statement (v1.1 item 2, finding #0009)."""
     admits_stretto: bool = stretto_viable(pair) and not on_structural_arrival
+    # The duetto's mirror stretto (bicinium_genre.md Device C/S2.2): the leader states the prime
+    # subject, the follower its own melodic INVERSION at a certified delay -- the fourth grail
+    # capability, the dramatic apex. Deployed only under the device schedule and only when the pair
+    # certifies one; like the self-stretto it states the subject in both voices, so it is REFUSED on
+    # a rooting arrival (no independent bass to plant the chord root). Off the schedule this is False
+    # for every entry, so the invention's peak is byte-identical.
+    admits_mirror_stretto: bool = (
+        schedule is not None
+        and schedule.deploy_mirror_stretto
+        and mirror_stretto_viable(pair)
+        and not on_structural_arrival
+    )
     if span == "exposition":
         return "statement"
     if span == "development":
         if tension >= STRETTO_DEV_TENSION and voice_count >= 2:
-            # The peak deploys the tightest device: a stretto if the pair admits
-            # one (and the entry is not a rooting arrival), else the subject
-            # inverted against itself.
+            # The peak deploys the tightest device: the duetto's mirror stretto when scheduled,
+            # else a self-stretto if the pair admits one (and the entry is not a rooting arrival),
+            # else the subject inverted against itself.
+            if admits_mirror_stretto:
+                return "mirror_stretto"
             return "stretto" if admits_stretto else "inversion"
         if (
             voice_count >= 2
@@ -169,6 +188,9 @@ def _line_for_voice(
     parallels the pair never had."""
     if voice_is_lead or treatment == "stretto":
         return pair.subject_degrees, pair.subject_pitch_levels
+    if treatment == "mirror_stretto":
+        # The follower plays the subject's certified MELODIC inversion (entry_planner_mirror).
+        return mirror_stretto_follower_line(pair)
     return pair.cs1_degrees, pair.cs1_pitch_levels
 
 

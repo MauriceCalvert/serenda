@@ -226,10 +226,20 @@ def evaluate_pair(
     # while a render-from-manifest pair shows it. The DcpSubjectResult keeps the richer
     # OffsetResult tuple the manifest/rank read.
     span: Fraction = sum(pair.subject_durations, Fraction(0))
-    pair = dataclasses.replace(pair, stretto_offsets=tuple(
-        (o.offset, float(1 - o.offset / span), float(o.quality))
-        for o in sorted(offsets, key=lambda r: r.offset)
-    ))
+    pair = dataclasses.replace(
+        pair,
+        stretto_offsets=tuple(
+            (o.offset, float(1 - o.offset / span), float(o.quality))
+            for o in sorted(offsets, key=lambda r: r.offset)
+        ),
+        # The MIRROR stretto delays, stamped the same way so a LIVE (streamed/top-N) grail
+        # pair carries them too -- without this the mirror-stretto treatment (bicinium_genre.md
+        # Device A/C) would silently vanish on a pair that never round-trips through the manifest.
+        inversion_stretto_offsets=tuple(
+            (o.offset, float(1 - o.offset / span), float(o.quality))
+            for o in sorted(inv_offsets, key=lambda r: r.offset)
+        ),
+    )
     dovetail, changes = cs_rhythm_life_metrics(pair=pair)
     return DcpSubjectResult(
         pair=pair, brief=brief, seed=seed, certification=certification,

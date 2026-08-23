@@ -12,6 +12,7 @@ from fractions import Fraction
 
 from common.constants import EPISODE_DRIFT_CAP_DIATONIC
 from common.domain import (
+    DeviceSchedule,
     DramaturgicArc,
     EpisodeSpec,
     GeneratedSubjectPair,
@@ -135,8 +136,10 @@ def _plan_one_episode(
     scope: str,
     bl: Fraction,
     transforms: list[TransformSpec],
+    schedule: DeviceSchedule | None = None,
 ) -> EpisodeSpec | None:
-    """Plan one gap into an EpisodeSpec, or None for a zero-bar gap."""
+    """Plan one gap into an EpisodeSpec, or None for a zero-bar gap. `schedule` carries the
+    duetto's device exhibition (bicinium_genre.md Device B); None for every other genre."""
     if gap_bars <= 0:
         return None
 
@@ -199,11 +202,27 @@ def _plan_one_episode(
     # The planner should eventually choose complementary transforms.
     follower_schedule: tuple[str, ...] = transform_schedule
 
-    exchange: int | None = (
-        n_reps // 2
-        if n_reps >= 3 and voice_exchange_viable(skeleton=skeleton, register=register)
-        else None
+    # The duetto EXHIBITS a certified double-counterpoint interval on every episode it can
+    # (bicinium_genre.md Device B), cycling the scheduled intervals (8/10/12) across episodes so the
+    # tour shows each in turn. It FORCES the exchange (dropping the ambitus `voice_exchange_viable`
+    # gate: the certified interval lift, not a register swap, is what makes it clean) and records the
+    # interval so the seat exhibits it. Every non-duetto genre keeps the generic ambitus-chosen
+    # exchange below, byte-identical.
+    certified_intervals: tuple[int, ...] = (
+        tuple(i for i in schedule.deploy_exchange if i in pair.invertible_at)
+        if schedule is not None else ()
     )
+    exchange_interval: int | None = None
+    if certified_intervals:
+        idx: int = gap_idx % len(certified_intervals)  # lawcheck: L028 cyclic index into the certified-interval list (an identity like degree % 7), not cross-unit arithmetic
+        exchange_interval = certified_intervals[idx]
+        exchange: int | None = n_reps // 2
+    else:
+        exchange = (
+            n_reps // 2
+            if n_reps >= 3 and voice_exchange_viable(skeleton=skeleton, register=register)
+            else None
+        )
 
     opening_oct: dict[int, int] = {
         v: octaves[v][0] for v in octaves
@@ -224,6 +243,7 @@ def _plan_one_episode(
         register=register,
         opening_octave=opening_oct,
         exchange_at=exchange,
+        exchange_interval=exchange_interval,
         # Drift-capped episodes end in a directed free tail that
         # settles near the final statement's own anchor (the next
         # span re-anchors independently).

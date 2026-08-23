@@ -31,6 +31,7 @@ from planner.plan_invariants_checks import (
     assert_voice_coverage,
     build_plan_owners,
 )
+from planner.plan_invariants_device import validate_device_specs
 
 
 def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
@@ -114,13 +115,9 @@ def validate_plan_invariants(
     )
     assert_coverage(owners=owners, gap_label="Coverage", overlap_label="Span")
 
-    # Stretto iff delay.
-    for e in entries:
-        if (e.treatment == "stretto") != (e.delay is not None):
-            raise ValueError(
-                f"Entry at bar {e.bar}: treatment {e.treatment!r} with "
-                f"delay {e.delay!r} (formal_plan.als StrettoIffDelay)"
-            )
+    # The duetto device spec-invariants (StrettoIffDelay widened + MirrorStrettoIffOffset +
+    # ExchangeIffShift, bicinium_genre.md S3.4); vacuously true on every non-duetto plan.
+    validate_device_specs(entries=entries, episodes=episodes)
 
     validate_cadence_invariants(cadences=cadences)
 
