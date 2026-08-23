@@ -2,7 +2,7 @@
 id: 0302
 slug: pitch-class-spelling-is-implemented-twice
 severity: low
-disposition: open
+disposition: implemented
 scope: src/device_schedule/plan_tree_block.py, src/annotation/vocab.py
 rules: [A007]
 blocked_by: []
@@ -27,3 +27,18 @@ not a delete: whether `device_schedule` may import `annotation` (A009 permits it
 neither is a layer in `LAYER_MAP` — but the plan tree is a diagnostic surface and the
 edge should be a decision, not an accident), and what happens to the `pc{n}` sink,
 which is unreachable for a real pitch class and is a fallback (L021) if it ever is.
+
+## Resolution
+
+Deleted `device_schedule.plan_tree_block._pc_name`; `_chord_token` now spells the root
+through `annotation.vocab.pc_name`, the canonical surface-forms module the checker's report
+already reads -- one spelling authority, not two (A007). Verified byte-identical output for
+every real pitch class (0-11).
+
+The two settled questions:
+- **The annotation<-device_schedule edge is deliberate.** A009 permits it (neither is a
+  LAYER_MAP layer); the plan tree is a diagnostic surface and should name a root the same
+  way the checker does. Documented at the import.
+- **The `pc{n}` sink is gone, not ported.** It was unreachable for a real root_pc and was an
+  L021 fallback if ever hit; `pc_name` asserts `0 <= pc <= 11` instead -- fail loud, no
+  fallback. Strict improvement.
