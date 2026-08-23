@@ -71,3 +71,25 @@ changes WHICH grid-clean final is drawn, not how any final is octave-seated); th
 leap can occur for any retrieved final whose top line opens far from the running soprano.
 One of the ambient `physical_leap` / register faults the running-invention error-drive
 (finding 0314 Task 3) will keep meeting until the seat is register-aware.
+
+## UPDATE 2026-08-23 (2) — the seed-1002 bass leap was a DEGENERATE final, not the seating; FIXED at the draw
+
+The UPDATE above attributed `invention C seed 1002`'s `36.3 physical_leap (bass) G1 -> C4 = 29 st`
+to register-blind octave-seating. Verified by a debug of the raw drawn gesture: it is actually a
+DEGENERATE mined final. Its `hi` and `lo` TAILS are IDENTICAL (`[69,70,69,70]`) -- the two voices
+collapse to a UNISON trill at the close (the `parallel_perfect` run C4/C4->B3/B3), and the `lo` line
+itself runs from a low pedal UP to that high trill (the 29-st internal leap, which floor-grounding
+then exposes). This is not a proper two-voice final; the mining left a handful like it.
+
+FIXED at the DRAW, not the seat: `cadence_retrieval._two_voice_fit` rejects a final whose voices
+form a simultaneous-unison run or carry an internal leap wider than the actuator ceiling; the draw
+walks past it to the next appropriate + stampable + FIT final (throws if none -- no fallback, L030).
+seed 1002 8 -> 4 (the 4 parallel_perfect + the physical_leap cleared); seed 1005 8 -> 2; all other C
+seeds byte-identical (their finals were already fit); `tests/cadence_retrieval_test.py` +3 fixtures;
+no new throws on the C/G/D sweep. The REPLACEMENT final on seed 1002 carries its own
+`unwarranted_chromatic` (F#3 in IV, bar 35) -- a separate retrieved-final-vs-grid mismatch (#0310
+class), not this leap.
+
+**#0316's CORE stands and is untouched:** the soprano-seam plummet (the Am/1004 repro, B4->D2) is a
+FIT final octave-seated blind to the preceding register. That is the register-aware-seating work;
+this fix only removes the degenerate-final subclass that masqueraded as it on seed 1002.

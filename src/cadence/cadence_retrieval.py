@@ -106,6 +106,35 @@ def _to_voice(rows: list) -> tuple[tuple[Fraction, Fraction, int], ...]:
     return tuple((_frac(o), _frac(d), int(m)) for o, d, m in rows)
 
 
+# A retrieved final is only a proper TWO-VOICE gesture if its voices stay distinct and singable.
+# `_appropriate`'s `distinctness` is an aggregate and misses two local defects the mining left in a
+# few finals: a run of simultaneous UNISONS where hi and lo collapse to the same trill (-> a
+# parallel_perfect run of unisons -- distinct from the idiomatic tonic OCTAVE close), and an internal
+# leap wider than an actuator can play, which becomes a physical_leap once the gesture is floor-seated
+# (a low pedal jumping up to that unison trill). Both are rejected at the draw; a fit final is drawn
+# instead, or the draw throws (no fallback, L030).
+_MAX_GESTURE_INTERNAL_LEAP: int = 24   # semitones -- the default actuator physical ceiling
+_MIN_UNISON_RUN_REJECTED: int = 2      # two consecutive simultaneous unisons already read as parallel
+
+
+def _two_voice_fit(entry: dict) -> bool:
+    """False for a degenerate retrieved final: voices that collapse to a unison run, or a voice with
+    an unplayable internal leap. See `_MAX_GESTURE_INTERNAL_LEAP` above."""
+    hi: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["hi"])
+    lo: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["lo"])
+    for line in (hi, lo):
+        for (_o0, _d0, a), (_o1, _d1, b) in zip(line, line[1:]):
+            if abs(b - a) > _MAX_GESTURE_INTERNAL_LEAP:
+                return False
+    lo_at: dict[Fraction, int] = {onset: m for onset, _d, m in lo}
+    run: int = 0
+    for onset, _d, m in hi:
+        run = run + 1 if lo_at.get(onset) == m else 0
+        if run >= _MIN_UNISON_RUN_REJECTED:
+            return False
+    return True
+
+
 def draw_retrieved_final(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
 ) -> RetrievedFinal:
@@ -132,14 +161,15 @@ def draw_retrieved_final(
     start: int = variant % count  # lawcheck: L028 plain counts -- an index, not a musical quantity
     chosen: dict | None = next(
         (cand for step in range(count)
-         if _composable_on_grid(cand := survivors[(start + step) % count])),  # lawcheck: L028 plain survivor-list indices, not a musical quantity
+         if _composable_on_grid(cand := survivors[(start + step) % count])  # lawcheck: L028 plain survivor-list indices, not a musical quantity
+         and _two_voice_fit(cand)),
         None,
     )
     assert chosen is not None, (
-        f"no STAMPABLE Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
-        f"all {count} appropriate finals carry sub-1/32 ornament detail that cannot "
-        f"sit on the composition grid -- the vocabulary or the brief needs widening "
-        f"(no fallback, L030)"
+        f"no STAMPABLE, two-voice-FIT Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
+        f"all {count} appropriate finals carry sub-1/32 ornament detail that cannot sit on the "
+        f"composition grid, or collapse to a unison run / an unplayable internal leap -- the "
+        f"vocabulary or the brief needs widening (no fallback, L030)"
     )
     return RetrievedFinal(
         bwv=chosen["bwv"],

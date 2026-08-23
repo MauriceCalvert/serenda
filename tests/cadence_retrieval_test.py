@@ -71,6 +71,24 @@ def check_plunging_soprano_rejected() -> None:
     assert not cr._appropriate(_entry(hi_range=40), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
+def check_two_voice_fit_accepts_the_baseline_octave_close() -> None:
+    """POSITIVE: distinct voices an octave apart with no wild leap -- a proper two-voice final."""
+    assert cr._two_voice_fit(_entry())
+
+
+def check_unison_run_final_is_unfit() -> None:
+    """A final whose voices collapse to a UNISON run (hi == lo at the same onsets) is not a
+    two-voice gesture -- it renders as a parallel_perfect run of unisons."""
+    assert not cr._two_voice_fit(_entry(
+        hi=[[0.0, 0.5, 60], [0.5, 0.5, 59]], lo=[[0.0, 0.5, 60], [0.5, 0.5, 59]]))
+
+
+def check_unplayable_internal_leap_final_is_unfit() -> None:
+    """A voice with an internal leap wider than the actuator ceiling seats as a physical_leap
+    (a low pedal jumping to a high trill) -- rejected at the draw."""
+    assert not cr._two_voice_fit(_entry(lo=[[0.0, 0.5, 41], [0.5, 0.5, 70]]))
+
+
 def check_offgrid_ornament_note_not_stampable_but_appropriate() -> None:
     """A final carrying a sub-1/32 note (a written-out trill at 1/64) is APPROPRIATE
     (right mode/metre/rhythm/close) yet not STAMPABLE on the 1/32 grid -- the two are
