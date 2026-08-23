@@ -176,7 +176,9 @@ def check_piece(
         by_voice=by_voice,
         metre=metre,
     ))
-    faults.extend(_check_masked_resolutions(by_voice=by_voice))
+    faults.extend(_check_masked_resolutions(
+        by_voice=by_voice, free_tail_spans=free_tail_spans,
+    ))
     faults.extend(exposed_second_over_sustain(notes=notes, metre=metre))
     if spans is not None:
         faults.extend(_check_span_boundaries(

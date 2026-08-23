@@ -2,13 +2,41 @@
 id: 0314
 slug: episode-reps-fixed-cell-vs-moving-harmony
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/episode/episode_planner_transposition.py, src/episode/episode_planner_build.py, src/episode/render_repetition_frame.py, src/episode/render_certified_exchange.py, src/episode/solver_pair.py, src/episode/render_knots_complete.py
-rules: [D010, L028, L030]
+rules: [D010, D012, E010, L028, L030]
 blocked_by: []
 ---
 
 # Episode repetition plays a fixed cell against a moving harmony
+
+## Resolution (2026-08-23) — audition sweep 38 -> 0 (invention / prize_Cm_45_45 / seeds 1000-1004)
+
+The episode no longer plays a fixed cell against a moving harmony, and the audition sweep is fault-clean.
+Four landings (full detail in UPDATEs 9-21):
+
+1. **Episodes DEVELOP** — the support voice is the subject's head contour re-rooted DESCENDING at a sparse
+   rhythm (a fonte), offered alone; a two-tier seat adds a bare-root fallback so the carrier states the
+   chord. Static episodes clean (Bob: inert -> developing). @80c3fa67 / @826a97fd.
+2. **MODULATING episodes ARPEGGIATE** — `_arpeggio_mode` enabled for modulating + `_fit_octave` (octave-
+   place each candidate in its carrying voice's compass) + consistent carrier (leader arps throughout,
+   no per-bar swap) + `_all_slots_diatonic(whole_chord=True)` (a modulating rep spells the WHOLE chord
+   in-frame or falls through, no chromatic). Sweep 14 -> 4. @3befe803 / @056cd353 / @ddb6eef8.
+3. **Corpus-warranted CHECKER over-fire corrections** (triage workflow: corpus + blind ear panel) — the
+   directed-transition contexts over-fired three uniform Fux-strict rules. All scoped by CONTEXT (not
+   demoted globally), each with must-reject fixtures: free-tail `chord_not_stated` (Bach omits the 2-voice
+   third ~17.6%, root 0%); retrieved-final interior `unprepared_dissonance` (verbatim Bach spacing);
+   free-tail `masked_resolution` (fast figuration sheds its leading tone by leap; D012). Sweep 4 -> 0.
+   @e97f05e3 + the operator's 2026-08-23 family-3 free-tail ruling.
+
+FINAL: `invention --home-key C --seed {1000..1004} --bars 30 --tempo 80 --subject prize_Cm_45_45` = 0/0/0/0/0
+errors. Zero regressions across 1005-1013 (each identical to pre-change or improved). Static seeds byte-
+identical. Every checker change is a corpus- + ear-warranted CONTEXT scope keeping the rule a hard error at
+every structural position; the ONLY tier change (family-3 free-tail masked) was the operator's explicit
+2026-08-23 ruling, since E010 reserves it. NOT the same as clearing every seed everywhere: out-of-sweep
+seeds still carry residual faults of the SAME classes outside directed transitions (family-3 at structural
+positions, modulating episodes in non-C keys) -- those are separate tiering/generation matters, not this
+finding's fixed-cell-vs-moving-harmony core, which is closed.
 
 ## UPDATE 2026-08-23 (10) — TWO-TIER seat clears the family-2 chord_not_stated (2 seeds clean; sweep 38 -> 19)
 

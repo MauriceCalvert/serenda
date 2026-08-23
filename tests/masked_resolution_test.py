@@ -78,3 +78,35 @@ def check_masked_resolution_is_an_error_not_a_warning() -> None:
     ]
     faults = [f for f in _check_piece(notes=notes, metre=(4, 4)) if f.kind == KIND]
     assert faults and all(f.severity == "error" for f in faults), faults
+
+
+# --- directed free-tail scope (operator ruling 2026-08-23, finding 0314) ---
+# D012 forbids a Fux-strict rule applied uniformly; a directed 2-voice transition is fast running
+# figuration that idiomatically sheds its leading tone by leap (Bach does this). Masked is scoped
+# out of an episode's free-tail span there -- but stays a hard error everywhere else.
+
+
+def _masked_bar16() -> list[Note]:
+    """The bar-16 masked shape: upper C4 (onset 1/4) leaps an octave to C5 while lower B3 sounds a
+    semitone under it -- the resolving note `cur` is C4 at onset 1/4."""
+    return [
+        _n(62, Fraction(0), _Q, 0), _n(60, _Q, _E, 0), _n(72, _Q + _E, _Q, 0),
+        _n(55, Fraction(0), _Q, 1), _n(59, _Q, _Q, 1),
+    ]
+
+
+def check_free_tail_span_exempts_the_masked_leap() -> None:
+    """POSITIVE: the masked leap whose resolving note (onset 1/4) lies in a directed free-tail span
+    is exempt -- fast running figuration, not a sustained phantom."""
+    faults = _check_masked_resolutions(
+        _split_by_voice(_masked_bar16()), free_tail_spans=((_Q, Fraction(1)),))
+    assert KIND not in {f.kind for f in faults}, "a masked leap inside a free-tail span is exempt"
+
+
+def check_free_tail_scope_is_not_a_blanket() -> None:
+    """NEGATIVE: the SAME shape with the free-tail span ELSEWHERE (not covering onset 1/4) still
+    fires -- the exemption is span-scoped, not a global demotion. Masked stays a hard error outside
+    directed free tails."""
+    faults = _check_masked_resolutions(
+        _split_by_voice(_masked_bar16()), free_tail_spans=((Fraction(3), Fraction(4)),))
+    assert KIND in {f.kind for f in faults}, "a masked outside the free-tail span still fires"

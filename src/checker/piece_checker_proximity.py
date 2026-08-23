@@ -14,6 +14,14 @@ successor is more than a step away) is a violation when, at the instant it sound
 lies as close or CLOSER to it than that leap-resolution. An ERROR (it gates); fix upstream so it is
 never generated. In two voices this reduces to: the other voice's simultaneous pitch is <= the leap
 distance from a note it is dissonant with, which then leaps.
+
+SCOPE (operator ruling 2026-08-23, finding 0314; D012): the rule is scoped OUT of an episode's directed
+FREE TAIL (`_check_masked_resolutions(free_tail_spans=)`). D012 forbids a Fux-strict rule applied
+uniformly across all phrase positions; a directed 2-voice transition is fast running figuration that
+idiomatically sheds its leading tone by leap (Bach produces masked resolutions freely in 2-voice --
+~4.7/movement in the gold-standard corpus -- and a blind ear read heard no defect at the trigger). The
+phantom needs a sustained dissonant sonority; a glancing sixteenth in a run does not carry it. The rule
+stays a hard ERROR at every other position.
 """
 from __future__ import annotations
 
@@ -23,6 +31,7 @@ from common.constants import PIECE_CONSONANT_SEMITONE_CLASSES, PIECE_STEP_MAX_SE
 from common.domain import Note
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import _note_sounding_at
 
@@ -54,9 +63,21 @@ def _nearest_masker(
     return None
 
 
-def _check_masked_resolutions(by_voice: dict[int, list[Note]]) -> list[PieceFault]:
+def _check_masked_resolutions(
+    by_voice: dict[int, list[Note]],
+    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+) -> list[PieceFault]:
     """Every dissonance-resolved-by-leap whose resolution is undercut by a nearer voice (design
-    S16.4). An error: a leap-resolution the ear does not follow because a nearer pitch steals it."""
+    S16.4). An error: a leap-resolution the ear does not follow because a nearer pitch steals it.
+
+    *free_tail_spans* scopes the rule OUT of an episode's directed free tail (operator ruling
+    2026-08-23, finding 0314). D012 forbids applying a Fux-strict rule uniformly across all phrase
+    positions; a directed 2-voice transition is fast running figuration that idiomatically sheds its
+    leading tone by leap (Bach does this; a blind ear read of the trigger heard no defect, and the
+    corpus shows Bach produces masked resolutions freely in 2-voice). The phantom needs a sustained
+    dissonant sonority to arise; a glancing sixteenth in a run does not carry it. Default () exempts
+    nothing, so every other position -- and the episode-seat cross-rep check that passes no spans --
+    is unchanged."""
     faults: list[PieceFault] = []
     voices: list[int] = sorted(by_voice)
     for v in voices:
@@ -64,6 +85,8 @@ def _check_masked_resolutions(by_voice: dict[int, list[Note]]) -> list[PieceFaul
         vnotes: list[Note] = by_voice[v]
         for idx in range(len(vnotes) - 1):
             cur: Note = vnotes[idx]
+            if _in_spans(cur.onset, free_tail_spans):
+                continue                       # directed free tail: fast figuration, not a phantom
             nxt: Note = vnotes[idx + 1]
             if nxt.onset != cur.onset + cur.duration:
                 continue                       # a rest follows -- not a leap-resolution
