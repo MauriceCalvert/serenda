@@ -64,10 +64,10 @@ def _all_slots_diatonic(
 
 def _arpeggio_candidate_pairs(
     *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, r: int,
-) -> list[tuple[SliceVoice, SliceVoice]] | None:
-    """The chord-outlining arpeggio/held-support candidate pairs for this rep, or None when the
-    rep's grid span carries a non-diatonic (borrowed) root the arpeggio cannot spell -- then the
-    caller falls through to the existing paths (decided, not defaulted)."""
+) -> tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]] | None:
+    """The two candidate tiers (primary sequenced-support, fallback root-support) for this rep, or
+    None when the rep's grid span carries a non-diatonic (borrowed) root the arpeggio cannot spell --
+    then the caller falls through to the existing paths (decided, not defaulted)."""
     grid: HarmonicGrid = ctx.harmonic_grid
     span: Fraction = ctx.statement_span
     start: Fraction = frame.rep_onset
@@ -103,27 +103,32 @@ def _certified_arpeggio_output(
     """Seat the best chord-outlining arpeggio/held-support pair for this rep, clean at its seated
     register and in context, or None to fall through. The carrier states the moving grid chord by
     construction; which voice carries is fixed by bar parity (the per-bar exchange)."""
-    pairs: list[tuple[SliceVoice, SliceVoice]] | None = _arpeggio_candidate_pairs(
-        ctx=ctx, frame=frame, sl=sl, r=r)
-    if pairs is None:
+    tiers: tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]] | None = (
+        _arpeggio_candidate_pairs(ctx=ctx, frame=frame, sl=sl, r=r)
+    )
+    if tiers is None:
         return None
     ranges: dict[int, tuple[int, int]] = _voice_ranges(ctx=ctx, frame=frame)
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     base_cross_rep: int = cross_rep_fault_count(notes=prior_notes, metre=ctx.metre)
-    for seated in rank_seated(pairs, ctx.key, ctx.metre, ranges):
-        sig: tuple = _sig(seated.subject, seated.cs)
-        if sig == prev_exchange_sig:
-            continue
-        result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
-        if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
-            continue
-        if not clears_cross_rep(
-            result=result, frame=frame, ctx=ctx, boundary=boundary,
-            prior_notes=prior_notes, base_count=base_cross_rep,
-        ):
-            continue
-        return _RepetitionOutput(
-            result=result, leader_voice=frame.leader_voice, advance=ctx.statement_span,
-            exchange_sig=sig,
-        )
+    # Seat the developing PRIMARY tier if it survives; else the chord-stating FALLBACK tier (which
+    # keeps the carrier's chord statement); else None -> the joint path. Each tier is ranked on its
+    # own so the objective never picks the fallback over a clean sequence.
+    for tier in tiers:
+        for seated in rank_seated(tier, ctx.key, ctx.metre, ranges):
+            sig: tuple = _sig(seated.subject, seated.cs)
+            if sig == prev_exchange_sig:
+                continue
+            result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
+            if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
+                continue
+            if not clears_cross_rep(
+                result=result, frame=frame, ctx=ctx, boundary=boundary,
+                prior_notes=prior_notes, base_count=base_cross_rep,
+            ):
+                continue
+            return _RepetitionOutput(
+                result=result, leader_voice=frame.leader_voice, advance=ctx.statement_span,
+                exchange_sig=sig,
+            )
     return None

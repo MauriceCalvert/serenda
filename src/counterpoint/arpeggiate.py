@@ -118,7 +118,7 @@ def arpeggio_dovetail_candidates(
     sub_mix: dict[Fraction, float], token: str, count: int, *,
     chord_at: Callable[[Fraction], tuple[int, Fraction]], start_onset: Fraction,
     lead_oct: int, foll_oct: int, arpeggiate_leader: bool, rep_index: int,
-) -> list[tuple[SliceVoice, SliceVoice]]:
+) -> tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]]:
     """Division-of-labour (carrier, support) pairs for a static two-voice episode (finding 0314,
     BWV 779 model): the CARRIER voice arpeggiates the moving grid chord (states each half-bar's
     root+third+fifth) while the SUPPORT voice fills the other seat. *arpeggiate_leader* fixes which
@@ -126,15 +126,19 @@ def arpeggio_dovetail_candidates(
     *rep_index* rotates the arpeggio shape per repetition, so consecutive reps over the SAME chord
     differ (no carrier `literal_repeat`). The seated pair is (leader_line, follower_line).
 
-    The SUPPORT is a SEQUENCED SUBJECT-FRAGMENT line (Bob's two-read prescription, finding 0314):
-    the subject's head contour re-rooted DESCENDING onto each slot at a SPARSE (quaver/crotchet)
-    rhythm (`_arpeggio_line(descend=True)`). The lower voice DEVELOPS -- it sequences a fragment of
-    the subject down the chain and breathes under the carrier instead of chattering in sixteenths or
-    looping a fixed cell. It is the ONLY support offered: the shared seat objective is not
-    development-aware, so when a held subject-keeping line is also offered the seat prefers it and
-    loops (measured, Bob blind: held wins and loops 8/10 episodes; sequence-only leaves 2). A support
-    that would cross, clash or parallel the carrier is simply not seated (the caller falls through to
-    the joint path), never a degrade (L030)."""
+    Returns TWO TIERS the caller seats in order (`(primary, fallback)`), because the shared seat
+    objective is not development-aware -- offering both supports in one pool lets it pick the wrong one:
+      * PRIMARY -- a SEQUENCED SUBJECT-FRAGMENT support (Bob's two-read prescription): the subject's
+        head contour re-rooted DESCENDING onto each slot at a SPARSE (quaver/crotchet) rhythm, so the
+        lower voice DEVELOPS -- it sequences a fragment of the subject down the chain and breathes
+        under the carrier instead of looping a cell. Preferred wherever it seats clean (Bob blind,
+        seq-preferred: 8/10 formerly-inert episodes become developing/functional).
+      * FALLBACK -- a bare-ROOT support (one re-rooted root per slot, sparse). Where the leaping
+        sequence would cross/clash/parallel the carrier, this consonant root still lets the ARPEGGIO
+        seat, so the CARRIER states the chord by construction -- instead of the rep dropping to the
+        joint path, which does not guarantee chord statement (the family-2 `chord_not_stated`).
+    A rep where NEITHER tier seats falls through to the joint path (the additive net), never a degrade
+    (L030)."""
     base_degree: int = chord_at(start_onset)[0]
     arp_oct: int = lead_oct if arpeggiate_leader else foll_oct
     supp_oct: int = foll_oct if arpeggiate_leader else lead_oct
@@ -145,7 +149,8 @@ def arpeggio_dovetail_candidates(
     head_contour: tuple[int, ...] = tuple(
         p - subject_pls[0] for p in subject_pls[:_HEAD_NOTES]
     ) or (0,)
-    pairs: list[tuple[SliceVoice, SliceVoice]] = []
+    primary: list[tuple[SliceVoice, SliceVoice]] = []
+    fallback: list[tuple[SliceVoice, SliceVoice]] = []
     for j in range(count):
         # rep_index rotates the arpeggio shape so same-chord consecutive reps take a different
         # broken-triad figure (no carrier literal_repeat); j spreads the variants within a rep.
@@ -153,9 +158,13 @@ def arpeggio_dovetail_candidates(
         arp: SliceVoice = _arpeggio_line(
             arp_oct, span, window, sub_mix, f"{token}|arp{j}",
             chord_at=chord_at, start_onset=start_onset, base_degree=base_degree, pattern=pattern)
-        support: SliceVoice = _arpeggio_line(
+        seq: SliceVoice = _arpeggio_line(
             supp_oct, span, window, _SUPPORT_SPARSE_MIX, f"{token}|seq{j}",
             chord_at=chord_at, start_onset=start_onset, base_degree=base_degree,
             pattern=head_contour, descend=True)
-        pairs.append((arp, support) if arpeggiate_leader else (support, arp))
-    return pairs
+        root: SliceVoice = _arpeggio_line(
+            supp_oct, span, window, _SUPPORT_SPARSE_MIX, f"{token}|root{j}",
+            chord_at=chord_at, start_onset=start_onset, base_degree=base_degree, pattern=(0,))
+        primary.append((arp, seq) if arpeggiate_leader else (seq, arp))
+        fallback.append((arp, root) if arpeggiate_leader else (root, arp))
+    return primary, fallback

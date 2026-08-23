@@ -10,6 +10,29 @@ blocked_by: []
 
 # Episode repetition plays a fixed cell against a moving harmony
 
+## UPDATE 2026-08-23 (10) — TWO-TIER seat clears the family-2 chord_not_stated (2 seeds clean; sweep 38 -> 19)
+
+UPDATE 9's residual "family-2 chord_not_stated where the seq clashes -> joint" is now FIXED. The
+sequenced support sometimes crosses/clashes the carrier; offered alone, that rep fell through to the
+joint path, which does NOT guarantee chord statement (the carrier's by-construction statement was
+lost). Fix: `arpeggio_dovetail_candidates` returns TWO TIERS and `_certified_arpeggio_output` seats
+them in order:
+  * PRIMARY = the developing sequenced subject-fragment support (unchanged; all the development is
+    preserved -- it is tried first and seats wherever clean).
+  * FALLBACK = a bare-ROOT support (one re-rooted root per slot, sparse, consonant). Where the leaping
+    sequence would clash, the root still lets the ARPEGGIO seat, so the CARRIER states the chord --
+    instead of dropping to the joint's chord gap. Each tier is ranked on its own so the objective
+    never picks the fallback over a clean sequence.
+
+This is a CORRECTNESS fix (state the chord), Bob-neutral: it only replaces previously-joint reps with
+a clean functional bass, never touches a seq-developed rep. 5-seed sweep vs the seq-only commit:
+1000 0 (unchanged), 1001 3->1, 1002 10->8, **1003 1->0**, 1004 11->10. **seeds 1000 AND 1003 now
+checker-clean**; total across the sweep HEAD 38 -> 19. `episode_arpeggio_test` +1 fallback fixture;
+lawcheck clean. Remaining: seed 1001 unprepared_dissonance (bar 34); seed 1002 cadence #0316
+(parallel+phys) + 2 chord gaps; seed 1004 family-3 masked/exposed (modulating episode). Plus the Bob
+quality ceiling from UPDATE 9 (only 1 truly developing; carrier still perpetual-16ths; 2 seq reps
+oscillate at high-register static / prep slots).
+
 ## UPDATE 2026-08-23 (9) — SEQUENCED SUBJECT-FRAGMENT support DEVELOPS the lower voice (Bob: 8 inert -> 2); render-layer fix EXISTS
 
 UPDATE 8 concluded "all render routes closed"; that was WRONG. A render-layer support that actually

@@ -109,16 +109,32 @@ def check_sequenced_support_is_sparse_and_develops() -> None:
     re-roots the subject head across slots, so it is not a single held/looped pitch. Falsifiable: a
     full-density support would carry 1/16 notes; a held/drone support would be one pitch."""
     subject = ([1, 2, 3, 4], [Fraction(1, 16)] * 4, [0, 4, 2, 3], 4)  # head leaps then steps
-    pairs = arpeggio_dovetail_candidates(
+    primary, _fallback = arpeggio_dovetail_candidates(
         subject, _SPAN, default_window(), CORPUS_NOTE_VALUE_SHARE, "t", 1,
         chord_at=_two_slot_chord_at, start_onset=Fraction(0),
         lead_oct=4, foll_oct=2, arpeggiate_leader=True, rep_index=0,
     )
     # arpeggiate_leader=True -> pair is (carrier, support); the support is the follower (index 1).
-    _sd, supp_durs, supp_pls, _sa = pairs[0][1]
+    _sd, supp_durs, supp_pls, _sa = primary[0][1]
     assert supp_durs, "support must have notes"
     assert all(d >= Fraction(1, 8) for d in supp_durs), (supp_durs, "support must be sparse (no 1/16)")
     assert len(set(supp_pls)) > 1, (supp_pls, "support must develop, not hold one pitch")
+
+
+def check_fallback_support_states_only_the_roots() -> None:
+    """The FALLBACK tier's support is a bare-ROOT line: sparse, one re-rooted root per slot, so the
+    carrier+support still STATE the chord where the leaping sequence would clash (family-2
+    chord_not_stated). Falsifiable: its degrees are ONLY the slot roots (1, 2 on the two-slot grid),
+    never the head contour's leaps; and it is sparse (no 1/16)."""
+    subject = ([1, 2, 3, 4], [Fraction(1, 16)] * 4, [0, 4, 2, 3], 4)
+    _primary, fallback = arpeggio_dovetail_candidates(
+        subject, _SPAN, default_window(), CORPUS_NOTE_VALUE_SHARE, "t", 1,
+        chord_at=_two_slot_chord_at, start_onset=Fraction(0),
+        lead_oct=4, foll_oct=2, arpeggiate_leader=True, rep_index=0,
+    )
+    fb_degs, fb_durs, _p, _a = fallback[0][1]
+    assert all(d >= Fraction(1, 8) for d in fb_durs), (fb_durs, "fallback must be sparse (no 1/16)")
+    assert set(fb_degs) <= {1, 2}, (fb_degs, "fallback must sound only the slot roots")
 
 
 def check_sequenced_support_is_deterministic() -> None:
