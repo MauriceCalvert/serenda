@@ -1,0 +1,33 @@
+# DCP catalogue entry -- seed 599, Am. Derived tables (cells/chaining/vertical) are rebuilt at instantiation.
+frame: {metre: [4, 4], bars: 1, harmonic_rhythm: bar, mode: minor}
+home_key: Am
+seed: 599
+
+subject:
+  degrees: [1, 3, 5, 2, 6, 7, 1, 7, 1, 7, 6, 5]
+  durations: ['1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/8', '1/16', '1/16', '1/16']
+  pitch_levels: [0, -5, -3, -6, -2, -1, 0, -1, 0, -1, -2, -3]
+  kopfmotiv_notes: 5
+counter_subject:
+  degrees: [3, 2, 1, 7, 6, 2, 3]
+  durations: ['1/4', '1/8', '1/16', '1/4', '1/8', '1/8', '1/16']
+  pitch_levels: [0, -1, -2, -3, -4, -1, 0]
+  rhythm: {changes: 5, dovetail: 4}
+
+answer:
+  optimal: real
+  degrees: [5, 7, 2, 6, 3, 4, 5, 4, 5, 4, 3, 2]
+  mutations: []
+  alternative: tonal
+
+harmonic_skeleton: ['i']
+invertible_at: [8, 10, 12]
+inversion_shifts:
+  - {distance: 8, diatonic_shift: 14}
+  - {distance: 10, diatonic_shift: 16}
+  - {distance: 12, diatonic_shift: 11}
+stretto_offsets:
+  - {offset: '7/16', quality: 0.88}
+inversion_stretto_offsets:
+  - {offset: '3/8', quality: 0.7}
+  - {offset: '7/16', quality: 0.75}
