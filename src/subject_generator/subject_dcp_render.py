@@ -26,7 +26,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
-from counterpoint.answer import generate_answer
+from counterpoint.answer import derive_answer_type, generate_answer
 from counterpoint.pair_export import subject_zones
 
 from subject_generator.subject_dcp_brief import build_search_brief
@@ -56,20 +56,27 @@ def pair_from_survivor(
         "manifest carries no `frame:` header (metre/bars/harmonic_rhythm), so the "
         "sweep context cannot be rebuilt -- re-run the sweep with the current writer"
     )
+    subj_deg: list[int] = [int(d) for d in row["subject_degrees"]]
+    subj_dur: list[Fraction] = [Fraction(s) for s in row["subject_durations"]]
+    # The opening degree IS the subject's first degree (the law_opening contract);
+    # thread it into the rebuilt brief so brief.opening_degree matches the drawn
+    # subject (the .yaml regeneration reads it) rather than the sweep default.
+    opening: int = 5 if subj_deg[0] == 5 else 1
     # The subject is keyless -- the row records its MODE; build_search_brief spells that
     # mode in its accidental-free canonical key (C major / A minor) for rendering the demo.
     brief: ResolvedBrief = build_search_brief(
         mode=str(row["home_mode"]),
         seed=int(row["seed"]), length_bars=int(frame["bars"]),
         metre=tuple(frame["metre"]), harmonic_rhythm=str(frame["harmonic_rhythm"]),
+        opening_degree=opening,
     )
     home_key: str = brief.home_key
-    subj_deg: list[int] = [int(d) for d in row["subject_degrees"]]
-    subj_dur: list[Fraction] = [Fraction(s) for s in row["subject_durations"]]
-    opening: int = 5 if subj_deg[0] == 5 else 1
+    # The answer type is DERIVED from the subject on the compose path (tonal for a
+    # dominant-emphasising head, else real) -- a V-opening subject is answered tonally.
+    answer_type: str = derive_answer_type(subject_degrees=subj_deg, opening_degree=opening)
     answer_deg, answer_dur = generate_answer(
         subject_degrees=subj_deg, subject_durations=subj_dur,
-        answer_type="real", opening_degree=opening,
+        answer_type=answer_type, opening_degree=opening,
     )
     # DCP counterpoint certifications (absent on a pre-certification manifest -> empty).
     invertible_at: tuple[int, ...] = tuple(int(d) for d in (row.get("invertible_at") or []))
@@ -89,7 +96,7 @@ def pair_from_survivor(
     )
     pair = GeneratedSubjectPair(
         subject_degrees=subj_deg, subject_durations=subj_dur,
-        answer_degrees=answer_deg, answer_durations=answer_dur, answer_type="real",
+        answer_degrees=answer_deg, answer_durations=answer_dur, answer_type=answer_type,
         cs1_degrees=[int(d) for d in row["cs_degrees"]],
         cs1_durations=[Fraction(s) for s in row["cs_durations"]],
         cs2_degrees=None, cs2_durations=None,

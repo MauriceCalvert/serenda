@@ -66,21 +66,23 @@ def _worker_log_init(log_file: Path | None) -> None:
 
 
 def search_one(
-    seed: int, unit: tuple[str, tuple[str, ...] | None], *,
+    seed: int, unit: tuple[str, int, tuple[str, ...] | None], *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
     per_mode_limit: int = PER_MODE_LIMIT,
 ) -> _UnitResult:
     """Build the genre-free frame for one sweep unit and run its exhaustive
     search (process-pool task; the brief builds inside the worker). *unit* is
-    (mode, skeleton): mode is major|minor, and skeleton pins the harmonic
-    skeleton (--skeletons mode) or is None to draw it from the seed.
-    *per_mode_limit* is the per-mode sample budget (design S7). (seed/unit are
-    positional: the pool feeds them.)"""
+    (mode, opening_degree, skeleton): mode is major|minor, opening_degree is the
+    swept opening dimension (1 tonic | 5 dominant), and skeleton pins the harmonic
+    skeleton (--skeletons mode) or is None to draw it from the seed. *per_mode_limit*
+    is the per-mode sample budget (design S7). (seed/unit are positional: the pool
+    feeds them.)"""
     from subject_generator.subject_dcp_brief import build_search_brief
-    mode, skeleton = unit
+    mode, opening_degree, skeleton = unit
     brief = build_search_brief(
         mode=mode, seed=seed, length_bars=length_bars,
         metre=metre, harmonic_rhythm=harmonic_rhythm,
+        opening_degree=opening_degree,
     )
     return search_seed(
         brief=brief, seed=seed,
@@ -132,7 +134,7 @@ def _absorb_unit(
 
 def run_pool(
     *, seeds: list[int],
-    unit_args: list[tuple[str, tuple[str, ...] | None]],
+    unit_args: list[tuple[str, int, tuple[str, ...] | None]],
     task: Callable[..., _UnitResult], workers: int, log_file: Path | None,
     rewrite_manifest: Callable[[list[DcpSubjectResult], int], None],
 ) -> tuple[int, list[DcpSubjectResult]]:

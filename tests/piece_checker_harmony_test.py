@@ -199,6 +199,30 @@ def check_a_rooted_opening_passes() -> None:
     assert harmony.check_rooted_arrivals(notes=notes, grid=grid) == []
 
 
+def check_a_monophonic_dominant_opening_is_exempt() -> None:
+    """POSITIVE MUSICAL (finding 0320): a solo subject entry opening on the DOMINANT
+    (G alone, one voice) is not an unrooted arrival -- a single note is not a chord to
+    root or invert. The fugue/invention subject enters monophonically, and a V-opening
+    subject legitimately opens on the dominant; the tonic is planted by the cadence."""
+    grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),))
+    notes = _bar(67, 69, 62, 67, 64, 62, 60, 62)   # subject alone, opens on G4 (degree 5)
+    assert harmony.check_rooted_arrivals(notes=notes, grid=grid) == []
+
+
+def check_a_two_voice_dominant_bass_opening_still_faults() -> None:
+    """NEGATIVE MUSICAL (must-reject): the monophonic exemption is voice-count-gated,
+    NOT 'a dominant in the bass is fine'. Once a SECOND voice sounds at bar 1 the
+    opening is a real chord, and G in the bass under it is an inverted arrival that
+    still faults -- the exemption must not leak into genuine two-voice openings."""
+    grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),))
+    notes = _bar(72, 76, 79, 76) + _bar(55, 55, 55, 55, voice=1)   # bass G3 under the chord
+    faults = harmony.check_rooted_arrivals(notes=notes, grid=grid)
+    assert len(faults) == 1
+    assert faults[0].kind == "unrooted_arrival"
+    assert "the lowest sounding note is G, not the root C" in faults[0].detail, (
+        faults[0].detail)
+
+
 def check_the_third_in_the_bass_at_bar_one_is_rejected() -> None:
     """NEGATIVE MUSICAL: the operator's own case -- E3 under G4 opening a piece
     in C. The tonic is announced in first inversion and reads as its relative

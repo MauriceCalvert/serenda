@@ -70,3 +70,31 @@ def check_unknown_mode_is_refused() -> None:
             mode="dorian", seed=0, length_bars=2, metre=(4, 4),
             harmonic_rhythm="half_bar",
         )
+
+
+def check_opening_degree_defaults_to_tonic() -> None:
+    """A caller that does not sweep the opening degree gets the tonic (1)."""
+    b = build_search_brief(
+        mode="major", seed=0, length_bars=2, metre=(4, 4),
+        harmonic_rhythm="half_bar",
+    )
+    assert b.opening_degree == 1
+
+
+def check_opening_degree_threads_through() -> None:
+    """The swept dominant opening (5) reaches the brief verbatim."""
+    b = build_search_brief(
+        mode="major", seed=0, length_bars=2, metre=(4, 4),
+        harmonic_rhythm="half_bar", opening_degree=5,
+    )
+    assert b.opening_degree == 5
+
+
+def check_opening_degree_outside_one_or_five_is_refused() -> None:
+    """Only the tonic (1) and dominant (5) openings are swept; a third-opening is
+    refused loudly (must-reject)."""
+    with pytest.raises(AssertionError):
+        build_search_brief(
+            mode="major", seed=0, length_bars=2, metre=(4, 4),
+            harmonic_rhythm="half_bar", opening_degree=3,
+        )

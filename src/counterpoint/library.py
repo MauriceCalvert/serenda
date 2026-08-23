@@ -38,14 +38,14 @@ def fill_library(
     per_mode_limit: int,
     rng: random.Random,
     modes: tuple[str, ...] = INVERTIBILITY_MODES,
-    answer_type: str = "real",
 ) -> list[GeneratedSubjectPair]:
     """Fill the library by solving each invertibility mode and collecting its survivors,
     each carrying the invertibility profile pair_export stamped on it. The same pair
     content can be solved under several modes; it is kept once (dedup by content -- the
     profile is a function of the pitches, identical across the modes that yield it). Each
     mode contributes *per_mode_limit* corpus-rhythm draws (solve_drawn, deterministic in
-    *rng*), each solved to the objective's best pitches."""
+    *rng*), each solved to the objective's best pitches. The answer type is DERIVED per
+    pair inside to_generated_pair (tonal for a dominant-emphasising head, else real)."""
     seen: dict[tuple, GeneratedSubjectPair] = {}
     for mode in modes:
         frame: SolveFrame = frame_for_mode(mode)
@@ -53,6 +53,6 @@ def fill_library(
             f"frame_for_mode({mode!r}) returned a frame in mode {frame.invertibility!r}"
         )
         for solved in solve_drawn(frame=frame, limit=per_mode_limit, rng=rng):
-            pair: GeneratedSubjectPair = to_generated_pair(solved=solved, answer_type=answer_type)
+            pair: GeneratedSubjectPair = to_generated_pair(solved=solved)
             seen.setdefault(_dedup_key(pair), pair)
     return list(seen.values())

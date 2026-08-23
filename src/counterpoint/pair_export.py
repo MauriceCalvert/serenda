@@ -17,7 +17,7 @@ co-constrained one.
 import dataclasses
 
 from common.domain import GeneratedSubjectPair, SubjectZones
-from counterpoint.answer import generate_answer
+from counterpoint.answer import derive_answer_type, generate_answer
 from counterpoint.certify import invertibility_profile
 from counterpoint.extract import SolvedPair, VoiceLine
 
@@ -38,11 +38,17 @@ def _alteration(line: VoiceLine) -> list[int] | None:
     return list(line.alterations) if any(line.alterations) else None
 
 
-def to_generated_pair(solved: SolvedPair, answer_type: str = "real") -> GeneratedSubjectPair:
+def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
     subj: VoiceLine = solved.voices[0]
     cs: VoiceLine = solved.voices[1]
     head = solved.frame.head  # SolveFrame.head; None on a head-free solve
     opening_degree: int = 5 if subj.degrees[0] == 5 else 1
+    # The answer type is DERIVED from the subject (tonal when the head emphasises the
+    # dominant, else real), never a caller default -- a V-opening subject takes a tonal
+    # answer by construction.
+    answer_type: str = derive_answer_type(
+        subject_degrees=subj.degrees, opening_degree=opening_degree,
+    )
     answer_degrees, answer_durations = generate_answer(
         subject_degrees=subj.degrees, subject_durations=subj.durations,
         answer_type=answer_type, opening_degree=opening_degree,

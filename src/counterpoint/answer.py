@@ -16,6 +16,23 @@ _DOMINANT_STEP: int = 3    # a diatonic fourth up
 _TONIC_REGION: frozenset[int] = frozenset({1, 2, 3, 4})
 _DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
 ANSWER_TYPES: frozenset[str] = frozenset({"tonal", "real", "octave"})
+# The opening gesture is the first two notes: a dominant note reached later, in the
+# body of the subject, does NOT call for a tonal answer (mirror of the SG's
+# subject_dcp_answer._HEAD_LEN).
+_HEAD_LEN: int = 2
+
+
+def derive_answer_type(subject_degrees: list[int], opening_degree: int) -> str:
+    """The answer a subject calls for: "tonal" when its HEAD emphasises the dominant --
+    it opens on the dominant, or reaches the dominant region {5,6,7} within its first
+    two notes (the classical tonic<->dominant opening gesture) -- else "real".
+
+    Mirrors subject_generator.subject_dcp_answer._head_emphasises_dominant, recopied
+    here (like generate_answer itself) so counterpoint never imports the doomed SG."""
+    assert opening_degree in (1, 5), f"opening_degree {opening_degree} must be 1 or 5"
+    if opening_degree == 5:
+        return "tonal"
+    return "tonal" if any(d in _DOMINANT_REGION for d in subject_degrees[:_HEAD_LEN]) else "real"
 
 
 def generate_answer(

@@ -29,6 +29,13 @@ from subject_generator.subject_dcp_search import DcpSubjectResult
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 
+# The opening degree is swept exhaustively, like the invertibility modes: every frame
+# is mined for BOTH tonic-opening (1) and dominant-opening (5) subjects. It is a
+# search-DOMAIN dimension (which scale degree the subject opens on), not a style, so it
+# is not a per-frame config knob -- the library carries both, and the compose draw picks
+# among them. A dominant-opening subject is answered tonally (counterpoint.answer).
+_OPENING_DEGREES: tuple[int, ...] = (1, 5)
+
 
 def _modes_for(mode: str) -> list[str]:
     """The mode(s) a sweep runs: "both" walks major then minor (they enumerate
@@ -43,13 +50,16 @@ def _build_units(
     *, skeletons: bool, mode: str, length_bars: int,
     metre: tuple[int, int], harmonic_rhythm: str,
     seeds_arg: int, seed_base: int, max_units: int,
-) -> tuple[list[int], list[tuple[str, tuple[str, ...] | None]], int | None]:
-    """The sweep units: one per (mode, enumerated skeleton) in --skeletons
-    mode, else (mode, None) per seed. Returns (seeds, unit_args,
-    skeletons_enumerated); each unit_arg is (mode, skeleton). Capped to
+) -> tuple[list[int], list[tuple[str, int, tuple[str, ...] | None]], int | None]:
+    """The sweep units: one per (mode, opening_degree, enumerated skeleton) in
+    --skeletons mode, else (mode, opening_degree, None) per seed. The opening degree
+    is swept over _OPENING_DEGREES (tonic + dominant); the skeleton set is
+    opening-degree-independent (a harmonic progression), so it is enumerated once per
+    mode and paired with each opening degree. Returns (seeds, unit_args,
+    skeletons_enumerated); each unit_arg is (mode, opening_degree, skeleton). Capped to
     *max_units* when > 0."""
     seeds: list[int] = []
-    unit_args: list[tuple[str, tuple[str, ...] | None]] = []
+    unit_args: list[tuple[str, int, tuple[str, ...] | None]] = []
     if skeletons:
         for m in _modes_for(mode):
             skels: list[tuple[str, ...]] = enumerate_sweep_skeletons(
@@ -58,15 +68,17 @@ def _build_units(
             )
             _logger.info("skeleton mode %s: %d distinct harmonic skeletons",
                          m, len(skels))
-            for skel in skels:
-                seeds.append(len(seeds))
-                unit_args.append((m, skel))
+            for od in _OPENING_DEGREES:
+                for skel in skels:
+                    seeds.append(len(seeds))
+                    unit_args.append((m, od, skel))
         enumerated: int | None = len(unit_args)
     else:
         for m in _modes_for(mode):
-            for sv in range(seed_base, seed_base + seeds_arg):
-                seeds.append(sv)
-                unit_args.append((m, None))
+            for od in _OPENING_DEGREES:
+                for sv in range(seed_base, seed_base + seeds_arg):
+                    seeds.append(sv)
+                    unit_args.append((m, od, None))
         enumerated = None
     if max_units > 0:
         seeds, unit_args = seeds[:max_units], unit_args[:max_units]

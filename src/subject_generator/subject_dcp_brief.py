@@ -40,7 +40,12 @@ _VOICE_COUNT: int = 2
 _INVERSION_DISTANCES: tuple[int, ...] = (7,)
 _MAJOR_KEY: str = "C"
 _MINOR_KEY: str = "Am"
-_OPENING_DEGREE: int = 1          # subjects open on the tonic degree
+# The opening degree is a SWEPT dimension: the sweep runs both the tonic (1) and the
+# dominant (5) opening (subject_dcp_run._OPENING_DEGREES). This default is only for a
+# caller that does not sweep it (the render/compose path passes the drawn subject's own
+# first degree). A subject opens on exactly this degree (law_opening.add_opening_degree).
+_DEFAULT_OPENING_DEGREE: int = 1
+_VALID_OPENING_DEGREES: tuple[int, ...] = (1, 5)
 _OPENING_OCTAVE: int = 4
 _ANSWER_INTERVAL: int = 8         # inert: no answer/exposition is assembled here
 # No stretto CONSTRAINT on generation: countersubject.py pins the CS to a stretto
@@ -83,13 +88,19 @@ _VALID_MODES: tuple[str, ...] = ("major", "minor")
 def build_search_brief(
     *, mode: str, seed: int, length_bars: int,
     metre: tuple[int, int], harmonic_rhythm: str,
+    opening_degree: int = _DEFAULT_OPENING_DEGREE,
 ) -> ResolvedBrief:
     """The genre-free brief for one DCP sweep unit. *mode* is "major" or
     "minor" (a "both" sweep runs each in turn); *length_bars*, *metre* and
     *harmonic_rhythm* are the operator-owned frame; *seed* drives the per-unit
-    RNG. Every other field is the widest legal value or an inert placeholder --
-    the search is gated by invertibility, not by a genre, affect or key."""
+    RNG. *opening_degree* is the swept opening dimension -- the tonic (1) or the
+    dominant (5); the subject opens on exactly this degree. Every other field is the
+    widest legal value or an inert placeholder -- the search is gated by
+    invertibility, not by a genre, affect or key."""
     assert mode in _VALID_MODES, f"mode must be major|minor, got {mode!r}"
+    assert opening_degree in _VALID_OPENING_DEGREES, (
+        f"opening_degree must be in {_VALID_OPENING_DEGREES}, got {opening_degree!r}"
+    )
     home_key: str = _MAJOR_KEY if mode == "major" else _MINOR_KEY
     return ResolvedBrief(
         genre=_GENRE,
@@ -104,7 +115,7 @@ def build_search_brief(
         subject_length_bars=length_bars,
         inversion_distances=list(_INVERSION_DISTANCES),
         stretto=_STRETTO,
-        opening_degree=_OPENING_DEGREE,
+        opening_degree=opening_degree,
         harmonic_rhythm=harmonic_rhythm,
         scope=_SCOPE,
         opening_octave=_OPENING_OCTAVE,

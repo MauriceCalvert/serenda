@@ -28,7 +28,10 @@ Two rules close it.
     not by the first note in the new key (finals: 15/15 = 100% rooted). So the
     arrival set is the piece start plus the caller-named cadences ONLY; a bare
     `local_key` change is not an arrival (was over-firing; corpus revision of
-    the 2026-08-07 "each key arrival" clause).
+    the 2026-08-07 "each key arrival" clause). A MONOPHONIC arrival -- one voice
+    sounding, the universal solo subject entry, which may idiomatically open on
+    the dominant -- is exempt too: a single note is not a chord and cannot be
+    inverted, so rootedness is undefined (finding 0320).
 
 Both are errors that LOG AND CONTINUE (D015). The cure is in the generator,
 never here (D010: guards detect, generators prevent).
@@ -168,7 +171,10 @@ def check_rooted_arrivals(
 ) -> list[PieceFault]:
     """At each structural onset the lowest sounding note must be the root. A
     retrieved-gesture span is scoped out (`_in_spans`): its bass is real Bach's,
-    seated on a grounded low tonic, not a rooting this engine chose."""
+    seated on a grounded low tonic, not a rooting this engine chose. A MONOPHONIC
+    arrival (one voice sounding) is scoped out too: a single note is not a chord to
+    root or invert -- the solo subject entry, which may open on the dominant, is not
+    an unrooted arrival (finding 0320)."""
     arrivals: frozenset[Fraction] = _arrival_onsets(grid, cadences)
     faults: list[PieceFault] = []
     for slot in grid.slots:
@@ -182,6 +188,14 @@ def check_rooted_arrivals(
             n for n in notes if n.onset <= slot.start < _end(n)
         ]
         if not at_onset:
+            continue
+        # A single sounding voice is not a chord: a MONOPHONIC opening statement --
+        # the universal fugue/invention subject entry, which may idiomatically open on
+        # the dominant -- has no verticality to root or invert, so rootedness is
+        # undefined. The key is established across the opening and confirmed at its
+        # cadence (the same reason a tonicisation onset is exempt), not by the first
+        # note. Only a genuine chord (>= 2 voices sounding) can be an inverted arrival.
+        if len({n.voice for n in at_onset}) < 2:
             continue
         low: Note = min(at_onset, key=lambda n: n.pitch)
         if _pc(low) == slot.root_pc:

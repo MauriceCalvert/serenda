@@ -70,6 +70,29 @@ def check_alterations_survive_when_present() -> None:
     assert pair.home_key == "Am"  # minor spelled in its canonical key for rendering
 
 
+def check_dominant_opening_row_gets_a_tonal_answer() -> None:
+    """The compose path (pair_from_survivor) answers a V-opening subject TONALLY and
+    rebuilds a brief that opens on the dominant, matching the drawn subject -- not the
+    old hardcoded 'real' answer / default opening degree."""
+    pair, brief = pair_from_survivor(
+        row=_row(subject_degrees=[5, 4, 3, 2, 1, 7, 6, 5]), frame=_FRAME,
+    )
+    assert brief.opening_degree == 5
+    assert pair.answer_type == "tonal"
+    assert pair.answer_degrees[0] == 1  # a dominant subject is answered on the tonic
+
+
+def check_tonic_plain_head_row_gets_a_real_answer() -> None:
+    """A tonic-opening subject whose head stays in the tonic region is answered REALLY
+    (transposed up a diatonic fifth), the brief opening on the tonic."""
+    pair, brief = pair_from_survivor(
+        row=_row(subject_degrees=[1, 3, 2, 1, 2, 3, 4, 3]), frame=_FRAME,
+    )
+    assert brief.opening_degree == 1
+    assert pair.answer_type == "real"
+    assert pair.answer_degrees[0] == 5  # a tonic subject is answered on the dominant
+
+
 def check_render_writes_the_audition_files(tmp_path: Path) -> None:
     from output.pdf_compile import lilypond_path
     paths = render_survivor(
