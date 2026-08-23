@@ -1064,18 +1064,27 @@ class CheckSolveEpisodePair:
         differing only in the follower's anchor (`reg_off`) must differ in
         total cost by exactly the realised-frame spacing+crossing delta.
         FALSIFIES the #0059 fix: drop the offset and both solves read the raw
-        pl frame, the costs coincide, and this delta collapses to zero."""
+        pl frame, the costs coincide, and this delta collapses to zero.
+
+        The fixture pins the follower ABOVE the leader at the interior position
+        (a crossing), so both solves run with `enforce_no_cross=False`: the hard
+        temporal veto (L004/#0318) would otherwise make the crossed pair
+        infeasible, and `voice_crossing_cost` is exactly the consort-path
+        (enforce_no_cross=False) soft term this test measures in the realised
+        frame."""
         cfg: SolverConfig = load_solver_config()
         reg_off: int = 5
         out_off = solve_episode_pair(
             *self._reg_frame_pair(follower_base_pos=reg_off),
             metre=(4, 4), mode="major",
             phrase_position_start=0.0, phrase_position_end=0.0,
+            enforce_no_cross=False,
         )
         out_zero = solve_episode_pair(
             *self._reg_frame_pair(follower_base_pos=0),
             metre=(4, 4), mode="major",
             phrase_position_start=0.0, phrase_position_end=0.0,
+            enforce_no_cross=False,
         )
         assert out_off is not None and out_zero is not None
         lr_off, _fr_off = out_off

@@ -81,6 +81,7 @@ class CounterpointSolver(typing.Protocol):
         phrase_position_end: float = 1.0,
         boundary: PairBoundary | None = None,
         debug_label: str | None = None,
+        enforce_no_cross: bool = True,
     ) -> tuple[SolverResult, SolverResult] | None: ...
 
 

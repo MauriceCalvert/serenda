@@ -156,6 +156,7 @@ def _joint_solve(
             phrase_position_start=sl.phrase_start,
             phrase_position_end=sl.phrase_end,
             boundary=boundary,
+            enforce_no_cross=not sl.is_consort,
         )
 
     escalated_pair: tuple[

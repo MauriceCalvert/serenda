@@ -26,7 +26,9 @@ from counterpoint.arpeggiate import arpeggio_dovetail_candidates
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import rank_seated
-from episode.render_certified_context import clears_cross_rep, cross_rep_fault_count
+from episode.render_certified_context import (
+    clears_cross_rep, clears_crossing, cross_rep_fault_count,
+)
 from episode.render_certified_exchange import (
     _Vertical,
     _clears_seams,
@@ -102,11 +104,12 @@ def _arpeggio_candidate_pairs(
 ) -> tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]] | None:
     """The two candidate tiers (primary sequenced-support, fallback root-support) for this rep, or
     None when the rep's grid span carries a non-diatonic (borrowed) root the arpeggio cannot spell --
-    then the caller falls through to the existing paths (decided, not defaulted). Each candidate voice
-    is octave-fitted to its carrying voice's compass (`_fit_octave`): a static rep already in range is
-    unchanged, while a modulating descending rep -- whose lower chords overshoot the fixed opening
-    octave -- is placed in the octave that seats, so the whole episode arpeggiates consistently
-    instead of half-seating and half-falling-through (the patchy character-switch, finding 0314)."""
+    then the caller falls through to the existing paths (decided, not defaulted). EVERY candidate
+    voice is octave-fitted to its carrying voice's compass (`_fit_octave`): a rep already in range is
+    fitted to a no-op, while one whose chords overshoot the fixed opening octave -- a modulating
+    descending rep, OR a wide static subject (#0314) -- is placed in the octave that seats, so the
+    whole episode arpeggiates consistently instead of half-seating and half-falling-through to the
+    non-chord-stating exchange (the patchy character-switch, finding 0314)."""
     grid: HarmonicGrid = ctx.harmonic_grid
     span: Fraction = ctx.statement_span
     start: Fraction = frame.rep_onset
@@ -145,13 +148,15 @@ def _arpeggio_candidate_pairs(
         chord_at=_chord_at, start_onset=start, lead_oct=lead_oct, foll_oct=foll_oct,
         arpeggiate_leader=arpeggiate_leader, rep_index=r,
     )
-    # Octave-fit is a MODULATING-only placement: a static rep's arpeggio already sits in the opening
-    # octave, and re-placing its candidate pool there reshuffles what `rank_seated` picks (a shifted
-    # variant can outscore the built one and cross), so touching the static case is a regression, not
-    # a no-op. A modulating descending rep is the one whose lower chords overshoot the fixed opening
-    # octave; only it needs re-placement.
-    if ctx.spec.transposition_interval == 0:
-        return primary, fallback
+    # Octave-fit EVERY rep's candidate pool to its carrying voice's compass. This was formerly
+    # MODULATING-only (`transposition_interval != 0`): a static rep was assumed already in range,
+    # and fitting it was avoided because a re-placed variant could outscore the built one AND CROSS.
+    # Crossing is now forbidden by construction (the pair-solve veto + clears_crossing, L004/#0318),
+    # so that fear is void -- and the assumption is FALSE for a WIDE static subject (an ambitus of a
+    # 7th, e.g. prize_Am_985_00): its arpeggio overshoots the fixed opening octave, seating every
+    # candidate OUT of `range` so `rank_seated` rejects them all and the chord goes unstated, the
+    # non-chord-stating exchange path taking over (#0314). Fitting seats a static rep's arpeggio in
+    # range too, so the chord-stating path fires; a rep already in range is fitted to a no-op.
     # `_voice_ranges` is keyed by ROLE POSITION (0 = leader line, 1 = follower line), the same
     # convention `rank_seated`/`seat_faults` realise the pair under (subject -> voice 0, cs -> voice
     # 1). A pair here is (leader_line, follower_line), so index [0]/[1] -- NOT frame.leader_voice,
@@ -195,9 +200,11 @@ def _certified_arpeggio_output(
             result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
             if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
                 continue
-            if not clears_cross_rep(
-                result=result, frame=frame, ctx=ctx, boundary=boundary,
-                prior_notes=prior_notes, base_count=base_cross_rep,
+            if not (
+                clears_cross_rep(
+                    result=result, frame=frame, ctx=ctx, boundary=boundary,
+                    prior_notes=prior_notes, base_count=base_cross_rep)
+                and clears_crossing(result=result, frame=frame, ctx=ctx)
             ):
                 continue
             return _RepetitionOutput(

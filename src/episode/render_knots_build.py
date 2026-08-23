@@ -182,10 +182,12 @@ def _uncrossed_span_knots(
     the joint solve lays over these knots (#0018); a knot pushed to the hard
     sounding ceiling would let that figure squeak off the top of the
     instrument (the A6 over an F1-F6 harpsichord). When no octave shift
-    uncrosses the whole span AND stays in band, the knots are left as-is
-    (shift 0) so the soft crossing cost (#0059) absorbs the residual -- a
-    logged crossing is strictly less bad than an off-instrument hard range
-    error. Bounded to three octaves so a pathological inversion degrades
+    uncrosses the whole span AND stays in band, the knots are returned as-is
+    (shift 0): this is a PRE-SEAT that keeps the downstream pair solve feasible,
+    not a crossing safeguard on its own. The residual is NOT tolerated as a soft
+    cost (the #0059 accept-soft branch is gone, L030) -- the pair solve's hard
+    non-crossing veto refuses a crossed realisation, and the emit gate proves
+    none survives. Bounded to three octaves so a pathological inversion stops
     rather than looping. Returns the (possibly shifted) knots and the applied
     shift (0 when already uncrossed, or when every uncrossing shift breaches
     the band)."""

@@ -44,7 +44,9 @@ from counterpoint.duration_window import (
     default_window,
 )
 from counterpoint.episode_exchange import rank_seated
-from episode.render_certified_context import clears_cross_rep, cross_rep_fault_count
+from episode.render_certified_context import (
+    clears_cross_rep, clears_crossing, cross_rep_fault_count,
+)
 from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_types import RepetitionResult, _EpisodeContext, _RepetitionOutput
@@ -219,9 +221,11 @@ def _certified_exchange_output(
         result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
         if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
             continue
-        if not clears_cross_rep(
-            result=result, frame=frame, ctx=ctx, boundary=boundary,
-            prior_notes=prior_notes, base_count=base_cross_rep,
+        if not (
+            clears_cross_rep(
+                result=result, frame=frame, ctx=ctx, boundary=boundary,
+                prior_notes=prior_notes, base_count=base_cross_rep)
+            and clears_crossing(result=result, frame=frame, ctx=ctx)
         ):
             continue
         logger.info(

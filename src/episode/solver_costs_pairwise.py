@@ -174,6 +174,12 @@ def voice_crossing_cost(
     is_above: bool,
     config: SolverConfig,
 ) -> float:
+    # SUBSUMED, retained inert: since solve_episode_pair prunes every crossed
+    # vertical as an infeasible DP state (the hard non-crossing veto, L004/#0318),
+    # this soft term is provably 0 on every surviving state under the default
+    # enforce_no_cross=True. It stays as the consort path's (enforce_no_cross=False)
+    # soft discouragement and to keep the memoised cost tuple stable; removing it
+    # would perturb the tuning for no benefit.
     # `is_above` is the LEADER's side (the kernel's contract), so the FOLLOWER
     # is on the opposite side; a crossing is the follower landing on the wrong
     # side of the leader. The shared predicate decides crossing (#0090); the

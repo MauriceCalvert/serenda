@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from checker.piece_checker_crossing import _check_voice_crossing
 from checker.piece_checker_proximity import _check_masked_resolutions
 from checker.piece_checker_repetition import _check_literal_repeats
 from checker.piece_checker_timeline import _split_by_voice
@@ -101,3 +102,22 @@ def clears_cross_rep(
         prior_notes + cand + forward_seam_notes(boundary=boundary, frame=frame, after=seam_after)
     )
     return cross_rep_fault_count(notes=context, metre=ctx.metre) <= base_count
+
+
+def clears_crossing(
+    *, result: RepetitionResult, frame: _RepFrame, ctx: _EpisodeContext,
+) -> bool:
+    """True iff this seated candidate has NO voice-crossing between its two physical voices at
+    any simultaneity (the temporal invariant, L004/#0318): the upper-role voice never sounds
+    below the lower-role voice. Judged on the realised, role-correct concert MIDI (`result_notes`
+    -- actual seated octaves), body-scoped via `scoring.voice_bodies()` so a distinct-body consort
+    pair -- whose register inversion is idiomatic -- is never gated. Selection, never repair: a
+    crossed candidate is dropped so the ranker keeps a non-crossing seating (L030). `spans=None`:
+    no episode simultaneity is crossing_exempt (planned/invertible crossings are entries, a
+    separate render path)."""
+    cand: list[Note] = result_notes(result=result, leader_voice=frame.leader_voice, ctx=ctx)
+    by_voice: dict[int, list[Note]] = _split_by_voice(cand)
+    return not _check_voice_crossing(
+        by_voice=by_voice, metre=ctx.metre, spans=None,
+        voice_bodies=ctx.scoring.voice_bodies(),
+    )

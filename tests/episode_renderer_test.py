@@ -468,10 +468,13 @@ class CheckUncrossedOpeningKnots:
 
     def check_uncross_shift_breaching_ceiling_is_refused(self) -> None:
         """#0066: when the only uncrossing up-shift lands a knot above the
-        tessitura ceiling, the shift is REFUSED -- the seed is left crossed
-        (shift 0, knots unchanged) so the soft crossing cost absorbs it,
-        rather than emitting an off-instrument note. FALSIFIES the fix: the
-        pre-#0066 code took the +14 shift here regardless of the ceiling.
+        tessitura ceiling, the shift is REFUSED (shift 0, knots unchanged)
+        rather than emitting an off-instrument note. The unshifted knots are
+        then handed to the pair solve, whose hard temporal non-crossing veto
+        (L004/#0318) refuses a crossed realisation -- the residual is no longer
+        absorbed as a soft cost (that accept-soft branch is gone, L030).
+        FALSIFIES the fix: the pre-#0066 code took the +14 shift here regardless
+        of the ceiling.
 
         Same geometry as the shifted-up case (only +14 uncrosses), but the
         ceiling is set below the +14 knots' realised pitch (pos 34 -> MIDI

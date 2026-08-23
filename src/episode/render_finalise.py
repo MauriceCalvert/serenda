@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from checker.piece_checker_crossing import _check_voice_crossing
+from checker.piece_checker_faults import PieceFault
 from common.domain import (
     EpisodeSpec,
     HarmonicGrid,
@@ -29,6 +31,41 @@ from theory.harmony import (
 )
 
 
+def _assert_no_episode_crossing(
+    *,
+    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]],
+    metre: tuple[int, int],
+    scoring: Scoring,
+) -> None:
+    """Emit gate (L004/#0318, L030 proof): the by-construction non-crossing gates
+    (the pair-solve DP veto and the certified `clears_crossing`) must have
+    prevented every episode crossing. This is the ONE site all four seat paths'
+    realised notes coexist, so it is the falsifiable guarantee -- and the only
+    cover for the post-seat `reseat_rep_seams` / pedal reps that no by-construction
+    gate sees. Judge the natural-scale MIDI (`nat`): the invariant is diatonic, and
+    an enharmonic raise (<=1 st) must not split a diatonic unison into a throw.
+    Body-scoped via `voice_bodies` (a distinct-body consort is inert); `spans=None`
+    because no episode simultaneity is crossing_exempt (planned crossings are
+    entries, a separate render path). A breach is a producing-seat defect, never
+    repaired here."""
+    natural_by_voice: dict[int, list[Note]] = {
+        voice: [
+            Note(pitch=nat, onset=onset, duration=dur, voice=voice, degree=deg)
+            for onset, dur, deg, nat in items
+        ]
+        for voice, items in ordered
+    }
+    crossings: list[PieceFault] = _check_voice_crossing(
+        by_voice=natural_by_voice, metre=metre, spans=None,
+        voice_bodies=scoring.voice_bodies(),
+    )
+    assert not crossings, (
+        f"episode voice crossing survived the by-construction gates: {crossings} "
+        f"-- a seat produced a crossed vertical; fix at the producing seat, never "
+        f"by repair here (L004/#0318, L030)"
+    )
+
+
 def _degrees_to_notes(
     results: list[RepetitionResult],
     spec: EpisodeSpec,
@@ -37,6 +74,7 @@ def _degrees_to_notes(
     leader_voices: list[int],
     harmonic_grid: HarmonicGrid,
     scoring: Scoring,
+    metre: tuple[int, int],
 ) -> list[Note]:
     """Convert all repetition results to Note objects with MIDI pitches.
 
@@ -95,6 +133,9 @@ def _degrees_to_notes(
     )
     for _voice, items in ordered:
         items.sort(key=lambda t: t[0])
+
+    _assert_no_episode_crossing(ordered=ordered, metre=metre, scoring=scoring)
+
     spelled_lines: list[list[int]] = spell_lines(
         lines=[
             ([m for _o, _d, _g, m in items], [o for o, _d, _g, _m in items])
@@ -131,7 +172,7 @@ def _finalise_notes(
     notes: list[Note] = _degrees_to_notes(
         results=results, spec=spec, key=key,
         episode_end=episode_end, leader_voices=leader_voices,
-        harmonic_grid=harmonic_grid, scoring=scoring,
+        harmonic_grid=harmonic_grid, scoring=scoring, metre=metre,
     )
 
     # 17. Tie suspensions (v1.1 item 1): the solver's HC1 license only

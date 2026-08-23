@@ -290,12 +290,17 @@ def _free_tail_pair_voices(
     pl_hi_l: int,
     tail_onset: Fraction,
     bar_length: Fraction,
+    enforce_no_cross: bool = True,
     tracer: Tracer = NULL_TRACER,
 ) -> tuple[SolverResult, SolverResult]:
     """Co-optimise the leader and follower tails via the joint pair solve
     (#0057), escalating the follower's soft-knot window until feasible; on a
     full-octave miss fall back to leader-aware organum (#0069). Returns the
-    realised (leader, follower) results."""
+    realised (leader, follower) results.
+
+    `enforce_no_cross` (False for a distinct-body consort) hands the pair solve
+    its temporal non-crossing veto so the directed tail is steered around a
+    crossing rather than realised crossed."""
     def _solve_tail_pair(
         ft_window: int,
     ) -> tuple[SolverResult, SolverResult] | None:
@@ -330,6 +335,7 @@ def _free_tail_pair_voices(
             metre=metre, mode=mode,
             phrase_position_start=_TAIL_PHRASE_START,
             phrase_position_end=_TAIL_PHRASE_END,
+            enforce_no_cross=enforce_no_cross,
         )
 
     escalated_tail: tuple[

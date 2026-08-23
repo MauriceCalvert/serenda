@@ -44,7 +44,6 @@ from episode.rhythm_transform import (
     TransformedGrid,
     apply_transform,
 )
-from episode.voice_leading import is_crossed
 from tracer import Tracer
 from theory.harmony import (
     diatonic_pos_to_midi,
@@ -350,13 +349,12 @@ def _seed_uncross(
         target_grid=[(k.onset, k.onset) for k in f_knots],
     )
     leader_positions: list[int] = [sl.leader_base_pos + pl for pl in leader_pls]
-    was_crossed: bool = any(
-        is_crossed(
-            pos=sl.follower_base_pos + k.pitch_level, other_pos=lp,
-            pos_is_above=follower_is_above,
-        )
-        for k, lp in zip(f_knots, leader_positions)
-    )
+    # Whole-octave PRE-SEAT of the follower onto its side of the leader (a
+    # register move, not a repair): it keeps the downstream pair solve feasible
+    # so the DP's hard non-crossing veto rarely has to route around a crossing.
+    # A residual crossing at shift==0 is NOT accepted here (the #0059/#0066
+    # accept-soft branch is gone, L030): the pair solve's veto refuses a crossed
+    # realisation, and the emit gate proves none survives.
     f_knots, shift = _uncrossed_span_knots(
         f_knots=f_knots,
         leader_positions=leader_positions,
@@ -366,19 +364,11 @@ def _seed_uncross(
         ceiling_midi=follower_inst.planning_high(),
         floor_midi=follower_inst.planning_low(),
     )
-    bar_no: int = int(frame.rep_onset / ctx.bar_length) + 1
     if shift != 0:
+        bar_no: int = int(frame.rep_onset / ctx.bar_length) + 1
         tracer.trace_decision(
             f"L2e Episode bar {bar_no}: "
-            f"follower shifted {shift:+d} to uncross the rep span "
-            f"(upper-role voice not below lower at any knot, R014/#0060/#0144)"
-        )
-    elif was_crossed:
-        tracer.trace_decision(
-            f"L2e Episode bar {bar_no}: "
-            f"rep span left crossed -- every uncrossing octave "
-            f"shift would breach the follower tessitura ceiling "
-            f"({follower_inst.planning_high()}); accepting the soft "
-            f"crossing (#0059) over an off-instrument note (#0066)"
+            f"follower pre-seated {shift:+d} onto its side of the leader "
+            f"(register move upstream of the pair-solve veto, R014/#0060/#0144)"
         )
     return f_knots

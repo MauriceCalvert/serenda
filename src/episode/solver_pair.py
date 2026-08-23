@@ -20,6 +20,7 @@ from checker.piece_checker import is_parallel_perfect_pair
 from theory.harmony import diatonic_pos_to_midi
 from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
+from episode.voice_leading import is_crossed
 from episode.solver_constraints import (
     _dissonance_treated,
     _pair_dissonance_cost,
@@ -185,6 +186,7 @@ def solve_episode_pair(
     config: SolverConfig | None = None,
     boundary: PairBoundary | None = None,
     debug_label: str | None = None,
+    enforce_no_cross: bool = True,
 ) -> tuple[SolverResult, SolverResult] | None:
     """Co-optimise both episode voices on the merged grid.
 
@@ -199,6 +201,12 @@ def solve_episode_pair(
     dissonant strong beat that then resolves down by step); the leader, like
     a cantus, may never repeat. The dissonance at a departed vertical is
     attributed to whichever voice attacks next (the resolver).
+
+    `enforce_no_cross` (default True, keyboard) prunes every crossed vertical
+    as an infeasible DP state, so the co-solve routes to a non-crossing path
+    when one exists -- steering, not repair (L030). It is threaded False from a
+    distinct-body consort caller, where register inversion between independent
+    instruments is idiomatic and must not be vetoed.
     """
     cfg: SolverConfig = config if config is not None else load_solver_config()
 
@@ -415,10 +423,18 @@ def solve_episode_pair(
                 for f_c in f_cands:
                     f_dir: int = f_c - f_pv
 
-                    # --- HARD: spacing ceiling (HC2) ---
-                    # Register distance in the realised frame (#0059).
+                    # --- HARD: spacing ceiling (HC2, #0059) + temporal
+                    # non-crossing (L004/#0318). Register distance in the realised
+                    # frame; and a crossed vertical is infeasible on a shared-body
+                    # keyboard pair -- pruning the DP state lets the co-solve steer
+                    # to a non-crossing path if one exists (not repair, L030). The
+                    # crossing arm is inert for a consort (enforce_no_cross=False).
                     f_c_reg: int = f_c + reg_off
-                    if abs(l_c - f_c_reg) > cfg.max_spacing:
+                    if abs(l_c - f_c_reg) > cfg.max_spacing or (
+                        enforce_no_cross
+                        and is_crossed(pos=l_c, other_pos=f_c_reg,
+                                       pos_is_above=leader.is_above)
+                    ):
                         continue
 
                     f_c_deg: int = f_deg[f_c]
