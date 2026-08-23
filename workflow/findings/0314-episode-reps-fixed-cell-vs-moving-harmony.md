@@ -431,3 +431,15 @@ over-veto), and (b) the checker's `masked_resolution` ("resolution masked by a N
 dissonance + leap." Reverted. A real family-3 fix must re-implement those two specific shapes in the
 CP-SAT with careful cross-boundary approach handling -- high L030 risk, and Bob-inaudible payoff. This
 narrows the family-3 route: it is not a scope-widening of the existing veto.
+
+## UPDATE 2026-08-23 (12) — modulating-episode arpeggio: FALLBACK-ONLY also regresses; it is the CARRIER, not the seq
+
+Re-tested extending the arpeggio to modulating episodes with ONLY the chord-stating fallback tier
+(no descending sequence), to isolate the chromatic cause. Result: seed 1004 10 -> 7 (helped) but
+seed 1007 8 -> 12 -- still +3 `unwarranted_chromatic`. So the chromatic is the CARRIER's, not the
+sequence's: the arpeggio spells each slot's chord in the episode's single from-key (`ctx.key`), and
+across a modulation a from-key-diatonic tone is chromatic to the slot's own `local_key`, which the
+checker judges per slot. Reverted. CONFIRMED: the modulating-episode fix needs a MODULATION-AWARE
+carrier (spell/derive each slot's chord in `slot.local_key`, not `ctx.key`) -- a change to the
+arpeggio's single-key pitch/degree model, not a routing tweak. Net for the two extension variants
+(both-tiers, fallback-only): both a wash (help 1004, regress 1007) for the same carrier-key reason.
