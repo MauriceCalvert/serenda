@@ -645,3 +645,26 @@ to `check_chord_stated(free_tail_spans=)`, leaving masked a global ERROR elsewhe
 would clear it without the global demotion. STILL HELD: masked_resolution carries an EXPLICIT operator
 ruling (2026-08-19), so narrowing it -- even scoped -- is the operator's revision, not an autonomous one.
 The evidence is now maximally complete for a one-pass decision.
+
+## UPDATE 2026-08-23 (21) — the free-tail masked exemption is BLOCKED BY LAW E010 (not just deference)
+
+Nearly implemented the free-tail-scoped masked exemption (UPDATE 20's "minimal fix"), reframing it as
+D012 compliance (a Fux-strict rule shouldn't be a uniform ERROR). Read the Tier-1 laws first (mandatory
+before a Tier-1 change) and STOPPED -- correctly. Two provisions settle it:
+
+  * E010 (2026-08-22, the MOST RECENT law) lists `masked_resolution` in its D012-tier gating-error set
+    FLAT -- alongside chord_not_stated / parallels, NOT marked "cadence-scoped" the way it marks R015. So
+    the current Tier-1 law state IS uniform-masked-as-error; my "D012 mandates scoping" argument is
+    overridden by the more specific, more recent E010.
+  * E010 states verbatim: "Bob's read is a proxy consulted only AFTER the checker is clean, never a
+    licence to overrule a live error (an error-carrying #0314 verdict is void by this law)." The free-tail
+    exemption was justified LARGELY by Bob's trigger-specific "inaudible" read -- which E010 EXPLICITLY
+    forbids as a licence to overrule a live error, naming #0314 (this finding). So the fix would VIOLATE
+    E010, not comply with law.
+
+CONCLUSION: the masked at 1004 24.5 holds for a LAW reason, not mere taste-deference. Revising masked's
+tiering (free-tail scope OR cadence-scope OR global demote) means revising E010's tier list and/or the
+2026-08-19 ruling -- a Tier-1 normative change reserved to the operator. The corpus evidence (Bach
+~4.7/movement, the "Bach ~0" memory falsified) is a STRONG case FOR that revision and is surfaced for him,
+but under E010 it is his to make, not Bob's read nor mine. Nothing implemented; the near-miss is recorded
+so it is not re-litigated. This is the last fault, and it is definitively the operator's E010 call.
