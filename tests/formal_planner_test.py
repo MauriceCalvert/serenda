@@ -629,7 +629,15 @@ def check_plan_octaves_present_for_active_voices() -> None:
         assert e.lead_voice in e.octaves
         assert len(e.octaves[e.lead_voice]) > 0
     for c in plan.cadences:
-        assert sorted(c.octaves) == [0, 1]
+        # A TEMPLATE cadence carries a per-voice octave for both voices; a RETRIEVED
+        # final (template is None) draws its register from the mined Bach gesture, so
+        # its octaves are legitimately empty and it must instead carry the gesture it
+        # renders from (cadence-retrieval landing ffc2cbe4; finding 0319).
+        if c.template is None:
+            assert c.octaves == {}
+            assert c.retrieved is not None
+        else:
+            assert sorted(c.octaves) == [0, 1]
 
 
 def check_validate_invariants_rejects_gap() -> None:
