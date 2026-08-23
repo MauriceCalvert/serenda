@@ -17,6 +17,6 @@ balance:
   duck:
     level_db: -5.0
     velocity_trim: 6
-    default_fill: 1.02
+    default_fill: 0.7
     articulation:
-      staccato: {fill: 0.55}
+      staccato: {fill: 0.45}

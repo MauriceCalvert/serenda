@@ -18,3 +18,32 @@ Attribution (required by CC BY 4.0):
 
 Used in Serenda as the shared convolution room (ReaVerb aux bus;
 see docs/Tier4_Specs/render_mix.md section 5.4 and reaper.yaml reverb_bus).
+
+--------------------------------------------------------------------------
+
+Impulse response: Lady Chapel, St Albans Cathedral
+File: lady_chapel_stalbans_a_w.wav
+
+Source: OpenAIR - the Open Acoustic Impulse Response Library
+        https://www.openair.hosted.york.ac.uk/?page_id=595
+        Files served from
+        https://webfiles.york.ac.uk/OPENAIR/IRs/lady-chapel-st-albans-cathedral/
+Original: mono/stalbans_a_mono.wav
+          W-channel (omnidirectional) mono IR, source->receiver position A
+          (the drier of the two positions); T30 ~1.98 s broadband (measured);
+          44.1 kHz, 24-bit.
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+         https://creativecommons.org/licenses/by/4.0/
+
+Attribution (required by CC BY 4.0):
+    openairlib.net
+    Audiolab, University of York
+    (The OpenAIR project measured and published this response. The individual
+    contributor names are on the source page above, which was offline when this
+    file was committed; the source + institution + licence credit here satisfies
+    CC BY 4.0.)
+
+Used in Serenda as the ORGAN convolution room (ReaVerb aux bus
+reverb_bus_organ.rpp; see docs/Tier5_Guides/reverb_setup.md section 3.5,
+docs/Tier4_Specs/render_mix.md section 5.4, and reaper.yaml reverb_bus).
