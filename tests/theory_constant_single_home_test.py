@@ -29,6 +29,13 @@ _SINGLE_HOME_CONSTANTS: tuple[str, ...] = (
     "MINOR_SEMITONES",
     "MAJOR_SCALE_ST",
     "MINOR_SCALE_ST",
+    # The descending-fifths circle, consolidated to one primitive (finding 0305): the
+    # STEP is named once and the two "fifths" tuples are DERIVED from it (each still a
+    # single annotated definition, so this guard forbids a re-typed copy of any of them).
+    "DESCENDING_FIFTH_STEP",
+    "DIATONIC_DEGREE_COUNT",
+    "DESCENDING_FIFTHS_DEGREE_CYCLE",
+    "STATIONS_SPIN",
 )
 
 # An annotated module-level definition: NAME at column 0 followed by ': <type> ='.
@@ -80,6 +87,29 @@ def check_no_inline_perfect_class_literal_in_figure_renderers() -> None:
             f"{offenders}. Import PIECE_PERFECT_SEMITONE_CLASSES from "
             f"common.constants instead (#0088)."
         )
+
+
+def check_descending_fifths_circle_derivations() -> None:
+    """The gate #0305 ships: the derived "fifths" tuples must equal the literals they
+    replaced, so consolidating them to one STEP primitive did not rotate any ear-approved
+    music (the SPIN stations and the #0207 climax panel both run on these). A derivation
+    off by a rotation trips here before it can move a note."""
+    from common.constants import (
+        DESCENDING_FIFTH_STEP,
+        DESCENDING_FIFTHS_DEGREE_CYCLE,
+        DIATONIC_DEGREE_COUNT,
+    )
+    from common.constants_prelude import STATIONS_SPIN
+    from composition_model.device_schedule_climax import _descending_fifth
+
+    assert DESCENDING_FIFTH_STEP == 3
+    assert DIATONIC_DEGREE_COUNT == 7
+    assert DESCENDING_FIFTHS_DEGREE_CYCLE == (1, 4, 7, 3, 6, 2, 5)   # was the literal
+    assert STATIONS_SPIN == (4, 7, 3, 6, 2)                          # was the literal
+    # The climax panel's per-degree step chains through the same circle.
+    chain: tuple[int, ...] = tuple(
+        _descending_fifth(degree=d) for d in (1, 4, 7, 3, 6, 2))
+    assert chain == (4, 7, 3, 6, 2, 5)
 
 
 def check_detector_rejects_a_duplicate_definition() -> None:

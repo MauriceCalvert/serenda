@@ -102,7 +102,7 @@ def _faults_to_trace(
     for f in faults:
         bar, beat = bar_and_beat(onset=f.onset, metre=metre)
         out.append(Fault(
-            bar=bar, beat=float(beat), category=f.kind,
+            bar=bar, beat=beat, category=f.kind,      # beat is a Fraction; keep it exact (#0301)
             message=f"{voices_named(f.voices)}: {f.detail}",
             severity=f.severity,
         ))

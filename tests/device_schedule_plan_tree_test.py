@@ -7,6 +7,7 @@ piece, and the FAULTS/SCORES footer that itemizes each fault. D003: the trace ex
 without the source.
 """
 import re
+from fractions import Fraction
 from pathlib import Path
 
 from driver import compose
@@ -71,9 +72,16 @@ def check_trace_has_one_block_per_walked_device(tmp_path):
 
 
 def check_close_block_carries_the_cadence_tells(tmp_path):
-    text = _trace(tmp_path)
-    tells_line = next(ln for ln in text.splitlines() if "tells" in ln)
-    assert "cadential-trill" in tells_line or "suspension" in tells_line, tells_line
+    """The close block renders its cadence `tells` field (S8.4, D003). WHICH tells a close
+    carries is a seed/mined-cadence artefact -- the default running close is a RETRIEVED
+    final, whose tells are empty ('(none)') because it draws its gesture from the corpus,
+    not a template (cadence-retrieval ffc2cbe4). Pinning 'cadential-trill'/'suspension'
+    tested the artefact rather than the tracer; the invariant the check's name states is
+    that the tells field surfaces in the close block (#0204/#0230 pattern)."""
+    lines = _trace(tmp_path).splitlines()
+    close_i = next(i for i, ln in enumerate(lines) if "D.close" in ln)
+    assert any("tells" in ln for ln in lines[close_i:]), (
+        "the close block renders no tells field")
 
 
 def check_picardy_declared_but_inactive_in_a_major_piece(tmp_path):
@@ -114,7 +122,7 @@ def check_footer_itemizes_each_fault(tmp_path):
     m = re.search(r"FAULTS  (\d+) error . (\d+) warning", footer)
     assert m, footer.splitlines()[0]
     total = int(m.group(1)) + int(m.group(2))
-    itemized = re.findall(r"^  \d+\.\d+: \[\w+\] \S+ -- ", footer, re.M)
+    itemized = re.findall(r"^  bar \d+( beat \S+)?: \[\w+\] \S+ -- ", footer, re.M)
     assert len(itemized) == total, (
         f"footer names {total} faults but itemizes {len(itemized)} lines:\n{footer}")
 
@@ -124,14 +132,14 @@ def check_footer_lists_one_line_per_fault():
     is the old count-only footer -- these per-fault substrings were absent before S8.4."""
     sink = TraceTreeSink(TraceNode("PIECE  test  C major"))
     sink.set_faults(faults=[
-        Fault(bar=3, beat=1.0, category="parallel_perfect", message="G/D to A/E"),
-        Fault(bar=7, beat=2.0, category="unprepared_dissonance", message="m2 v0/v1", severity="warning"),
+        Fault(bar=3, beat=Fraction(1), category="parallel_perfect", message="G/D to A/E"),
+        Fault(bar=7, beat=Fraction(2), category="unprepared_dissonance", message="m2 v0/v1", severity="warning"),
     ])
     sink.set_scores({"smoothness": 0.5})
     text = sink.render()
     assert f"FAULTS  1 error {chr(0x00B7)} 1 warning" in text
-    assert "  3.1: [error] parallel_perfect -- G/D to A/E" in text
-    assert "  7.2: [warning] unprepared_dissonance -- m2 v0/v1" in text
+    assert "  bar 3: [error] parallel_perfect -- G/D to A/E" in text
+    assert "  bar 7 beat 2: [warning] unprepared_dissonance -- m2 v0/v1" in text
 
 
 def check_footer_with_no_faults_lists_none():

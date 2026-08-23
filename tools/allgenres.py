@@ -39,9 +39,9 @@ import sys
 from pathlib import Path
 
 from driver_scoring import GENRES_DIR
-from theory.harmony_scale import KEY_PC  # the accepted key roots
 
 from allgenres_survey import Outcome, Task, run_survey
+from compose_brief_args import _assert_home_key   # single home for the entry-point key guard (#0305)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("allgenres")
@@ -61,16 +61,6 @@ def _genre_names() -> list[str]:
     """Sorted genre-preset stems (data/genres/*.yaml). Sorted => a reproducible
     seed assignment (genre i gets --seed + i)."""
     return sorted(p.stem for p in GENRES_DIR.glob("*.yaml"))
-
-
-def _assert_home_key(key: str) -> None:
-    """Reject a malformed --home-key up front (matches tools/compose.py): MAJOR is
-    the bare note (C, Eb, F#), MINOR appends 'm'; sharps and flats both resolve."""
-    root: str = key[:-1] if (key.endswith("m") and len(key) > 1) else key
-    assert root in KEY_PC, (
-        f"--home-key {key!r} is not a key. MAJOR = the bare note (C, Eb, F#); "
-        f"MINOR = append 'm' (Am, Ebm, F#m). Valid roots: {', '.join(sorted(KEY_PC))}"
-    )
 
 
 def _summary(outcomes: list[Outcome], out: Path) -> str:

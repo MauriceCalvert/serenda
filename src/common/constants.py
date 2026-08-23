@@ -185,6 +185,8 @@ from common.constants_humanisation import (
 )
 
 from common.constants_figuration import (
+    DESCENDING_FIFTH_STEP,
+    DIATONIC_DEGREE_COUNT,
     DESCENDING_FIFTHS_DEGREE_CYCLE,
     HARMONIC_SHAPE_DEFAULT,
     VALID_HARMONIC_SHAPES,

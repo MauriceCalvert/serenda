@@ -230,9 +230,14 @@ python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --publish
 ```
 
 - Writes `publish/NNN_Title_Key_Mode_Ensemble/` (auto-indexed; `--index N` to force
-  a slot, refuses to overwrite). Bundle: `.note`, `.mid`, `.flac`
-  (Werckmeister-III/415, rendered through the ensemble), `.pdf`, resolved `.brief`,
-  `.trace`. The `.ly` is compiled but not kept.
+  a slot, refuses to overwrite). Bundle (eight files, a declared allow-list —
+  `publish._BUNDLE_SUFFIXES`): `.note`, `.mid`, `.human.mid`, `.flac`
+  (Werckmeister-III/415, rendered through the ensemble), `.mxl`, `.pdf`, resolved
+  `.brief`, `.trace`. The REAPER `.rpp` is a build intermediate carrying absolute
+  machine paths and is **never bundled** (unlike the manual audition path in §5, which
+  drops it by hand); the `.ly` is compiled but not kept. This differs from §5's manual
+  six-file audition bundle, which renders via `reaper_render` and keeps neither
+  `.human.mid` (the `.flac` supersedes it, §1) nor `.mxl`.
 - Annotate defaults **OFF** for publish (clean urtext); `--annotate` re-enables a
   self-describing published PDF.
 - `--reverb`/`--no-reverb`, `--pdf`/`--no-pdf` apply.

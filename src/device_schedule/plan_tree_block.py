@@ -9,11 +9,16 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+# The plan tree is a diagnostic surface; it spells a root through the canonical
+# surface-forms module (annotation.vocab.pc_name -- sharp default, definitions.md S9),
+# the SAME name the checker's report reads, so the two cannot disagree (A007). The
+# annotation<-device_schedule edge is A009-permitted (neither is a LAYER_MAP layer)
+# and deliberate: one spelling authority, not two (finding 0302).
+from annotation.vocab import pc_name
 from common.domain import FigurationSpec, HarmonicGrid
 from device_schedule.plan_tree_op import op_line
 from device_schedule.recipe_types import DeviceRecipe
 from device_schedule.figure_schedule import bar_figures
-from output.pitch_letters import LETTERS, NATURAL_PC
 from theory.grid_harmony import slot_at
 from tracer_tree import TraceNode
 
@@ -36,24 +41,11 @@ _GLOSS: dict[str, str] = {
 }
 
 
-def _pc_name(pc: int) -> str:
-    """A pitch class as a note letter, sharp-spelled (L026 internal default). Diatonic body roots
-    land on natural letters (C, F, B, ...); a raised root shows a '#'. Naturals are matched FIRST
-    across every letter, so pc 5 spells F (not E#, whose sharp check would otherwise win)."""
-    for letter in LETTERS:
-        if NATURAL_PC[letter] == pc:
-            return letter
-    for letter in LETTERS:
-        if (NATURAL_PC[letter] + 1) % 12 == pc:
-            return f"{letter}#"
-    return f"pc{pc}"
-
-
 def _chord_token(*, harmonic_grid: HarmonicGrid, onset: Fraction) -> str:
     """``local_key:<root-letter> <function>`` at *onset* -- the same source as the retired L2h
     Harmony lines, read at plan time (letter chord name, never a roman numeral)."""
     slot = slot_at(grid=harmonic_grid, onset=onset)
-    return f"{slot.local_key}:{_pc_name(slot.root_pc)} {slot.function}"
+    return f"{slot.local_key}:{pc_name(slot.root_pc)} {slot.function}"
 
 
 def _spec_at(specs: tuple[FigurationSpec, ...], bar: int) -> FigurationSpec:

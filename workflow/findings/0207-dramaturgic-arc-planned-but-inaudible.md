@@ -652,3 +652,88 @@ ONE carrier at ONE form point (the modulating far point of preludes); inventions
 mid-piece `calm`-curve peak is untouched. But the central claim of this finding -- that the arc can be
 made audible on the objective without a fake win -- is now demonstrated, and gated by the operator's ear
 on audio (renders presented 2026-08-14).
+
+## 2026-08-23 -- OPERATOR EAR on the re-rendered 2026-08-14 win: STILL FLAT
+
+Re-rendered the 2026-08-14 descending-fifths far-point sweep at the audition condition
+(harpsichord, Werckmeister III / A4=415, reverb; `prelude_{C,G,D,Am,Em,Bm}_{1000,1001}`
+b60 -> `d:\downloads\serenda\prelude_*`). Operator verdict, unprompted and blind to the
+number: **"flat as a board, no arc, not bad, just goes from start to finish."**
+
+This OVERTURNS the 2026-08-14 "LANDED" claim as a perceptual result. The landing was real on
+the OBJECTIVE (`tension_dtw` -0.356, 11/12 improved) and on Bob's blind NOTE-LEVEL read ("four
+distinct bars ... an arriving climax"), but the operator's ear on the rendered AUDIO hears no
+arc at all. So `tension_dtw` moving is NOT sufficient for a perceived arc, and the note-level
+"arriving climax" Bob reported at the far point does not add up to a piece-scale shape a
+listener registers. The metric is not the goal (way_of_working: optimising a proxy the ear
+cannot confirm). The code stays (it is clean and improves the number), but phase 2 is NOT
+perceptually solved and this finding's "central claim demonstrated" line is withdrawn.
+
+Two structural reasons the far-point fix cannot carry the arc, both already measured in the
+notes above, now confirmed by ear:
+1. It is a LOCAL ~4-bar busier patch at the far point, not a build sustained across the whole
+   approach to the climax. A listener registers a piece-scale rise, not a 4-bar eddy near the end.
+2. The single most legible arc cue for most listeners -- getting LOUDER into the climax -- is
+   **unavailable on the harpsichord** (plucked, velocity-only, no crescendo). So the arc must
+   be carried entirely by register + density + harmonic tension, and the prior notes measured
+   each of those as individually weak/capped (register compass-hostage, density-relief tiny).
+
+Phase 2 remains the project's central unsolved problem; it needs an operator design ruling on a
+PIECE-SCALE carrier (not another far-point local lever), and possibly on whether the harpsichord
+is the right instrument to judge an arc on at all. Disposition stays **open**.
+
+## 2026-08-23 -- the arc mechanism, from the operator's ear + confirmed in the corpus: a MELODIC UPPER-ENVELOPE apex
+
+After hearing BWV846 (the prelude_arch source) the operator located the arc precisely and by ear:
+"the arc is melodic -- the last (top) note of each arpeggio rises from ~D4 to G4 into the climax,
+then winds down; the player speeds up into the peak and slows after." Measured against the FULL
+movement in `canonical.db` (movement 1525, the C-major prelude, 35 bars) -- the per-bar upper
+envelope (max midiNote) confirms it almost to the bar:
+
+```
+bar 19 E4 | 20 E4 | 21 E4 | 22 D#4 | 23 D4(trough) | 24 D4 | 25 E4 | 26 F4 | 27 F4 |
+28 F#4 | 29 G4(APEX) | 30 F4 | 31 F4 | 32 E4        [then the coda leaps F5 at bar 34]
+```
+
+The top of the figuration traces a directed STEPWISE line D4->E4->F4->F#4->G4 to an apex at
+bar 29, then descends -- a melodic arch hidden in the top notes of the arpeggios, reinforced by
+tempo rubato (accel into the peak, rit after). THAT is the perceived arc.
+
+**Why this reframes phase 2.** Every measured-and-reverted 2026-08-14 lever drove the wrong
+carrier: density-relief, the octave register-SEAT (compass-hostage, octave-granular), far-point
+harmonic motion. The arc BWV846 actually uses is the figure's UPPER ENVELOPE moving by STEP
+(a tone/semitone at a time) WITHIN a roughly constant octave seat -- not an octave transposition,
+so the compass ceiling that killed the register-octave-event attempt does not bind it. It is a
+per-bar melodic contour across the whole approach to the climax, not a 4-bar far-point patch.
+
+**The Serenda lever this implies (untried):** shape the running figure's PEAK note to trace a
+directed stepwise line to an apex at `climax_bar`, then descend -- i.e. choose which chord/passing
+tone tops each bar's figure so the top-note sequence is a melodic arch, and let humanisation's
+timing carry the accel/rit. `scorer.tension_measure` already weighs registral ascent, so a real
+upper-envelope arch should move `tension_dtw` AND be audible (the two disagreed before because the
+levers tried did not move the top-note line). Ear-gated: build -> audition. Awaiting operator go.
+Disposition stays **open**.
+
+### Sharpened (operator, same session): the decisive event is THE CHROMATIC STEP over a dominant pedal
+
+The apex is not a diatonic register rise -- it is a CHROMATIC STEP in the upper envelope, and that
+is the strongest indicator. Confirmed in `canonical.db` (movement 1525, bars 27-29, all over a
+sustained G dominant pedal, low G2 throughout):
+
+```
+bar 27  G7  (G B D F)              top F natural
+bar 28  dim7 (D# F# A C / G pedal) top F#      <- the chromatic step: F -> F#, tension spike
+bar 29  C   (C E G   / G pedal)    top G       <- apex, resolves up
+```
+
+So the mechanism, fully distilled: **a dominant pedal + the top voice stepping F->F#->G**, where the
+F->F# is a chromatic passing tone that raises a diminished-7th -- a HARMONIC-tension event the ear
+reads as the climax. `scorer.tension_measure` weighs dissonance/chromatic fraction, so this is a
+carrier the objective already sees.
+
+**Why Serenda reads flat, precisely:** its figuration rises diatonically and by octave-SEAT and
+never leans a CHROMATIC passing tone into the apex over a held dominant. The phase-2 lever is
+therefore not "raise the register" -- it is: hold a dominant pedal at the climax and drive the
+figure's top note through a chromatic step (raised 4/leading-tone-of-the-dominant) into the apex,
+then release. This is the specific, corpus-grounded, ear-confirmed form of the phase-2 carrier.
+Ear-gated build; awaiting operator go. Disposition stays **open**.

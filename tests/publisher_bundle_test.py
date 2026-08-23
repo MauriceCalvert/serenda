@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from publisher import brief_dump, flac_tags, render
+from publisher import brief_dump, flac_tags, publish, render
 
 
 # --------------------------------------------------------------------------- #
@@ -34,7 +34,11 @@ def check_brief_dump_roundtrip(tmp_path: Path) -> None:
     loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
     assert loaded["genre"] == "prelude"
     assert loaded["home_key"] == "C"
-    assert loaded["metre"] == [4, 4]                 # tuple -> list
+    # tuple -> list on dump. Compare to the resolved brief's OWN metre, not a golden
+    # constant: prelude metre is seed-drawn ({2/4,3/4,4/4}), so a fixed [4,4] was
+    # stale (metre-seed-drawn landing 357bdde4).
+    assert loaded["metre"] == list(rb.metre)
+    assert isinstance(loaded["metre"], list) and len(loaded["metre"]) == 2
     assert loaded["seed"] == 42
 
 
@@ -105,3 +109,35 @@ def check_render_cmd_no_reverb_appends_the_dry_flag(tmp_path: Path) -> None:
         human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
         consort="harpsichord", reaper_config=None, reverb=False)
     assert "--no-reverb" in cmd                # reverb off: dry-render flag appended
+
+
+# --------------------------------------------------------------------------- #
+# Bundle rehome: deliverables move, build intermediates stay behind (#0303)
+# --------------------------------------------------------------------------- #
+def check_rehome_moves_deliverables_and_drops_the_rpp(tmp_path: Path) -> None:
+    staging = tmp_path / "staging"
+    bundle = tmp_path / "bundle"
+    staging.mkdir()
+    bundle.mkdir()
+    trace = "prelude_C_42"
+    # Every artifact compose+render writes into staging, deliverables and the
+    # build-intermediate .rpp alike, each trace-named.
+    for suffix in (".note", ".mid", ".human.mid", ".trace", ".flac", ".mxl",
+                   ".pdf", ".brief", ".rpp"):
+        (staging / f"{trace}{suffix}").write_text("x", encoding="utf-8")
+    publish._rehome(staging, bundle, trace, "001_Prelude_C_Major")
+    moved = {p.name for p in bundle.iterdir()}
+    assert "001_Prelude_C_Major.rpp" not in moved          # intermediate excluded
+    assert moved == {f"001_Prelude_C_Major{s}" for s in publish._BUNDLE_SUFFIXES}
+    assert (staging / f"{trace}.rpp").exists()             # left behind in staging
+
+
+def check_rehome_rejects_a_foreign_file(tmp_path: Path) -> None:
+    staging = tmp_path / "staging"
+    bundle = tmp_path / "bundle"
+    staging.mkdir()
+    bundle.mkdir()
+    (staging / "prelude_C_42.note").write_text("x", encoding="utf-8")
+    (staging / "stray.txt").write_text("x", encoding="utf-8")   # not trace-named
+    with pytest.raises(AssertionError, match="unexpected file"):
+        publish._rehome(staging, bundle, "prelude_C_42", "001_Prelude_C_Major")

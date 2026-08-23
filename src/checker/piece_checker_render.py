@@ -38,10 +38,18 @@ def _beat(beat: Fraction) -> str:
     return str(int(beat)) if beat.denominator == 1 else f"{float(beat):g}"
 
 
+def moment(*, bar: int, beat: Fraction) -> str:
+    """Name a moment from its bar/beat coordinates: 'bar 13' on a downbeat,
+    'bar 13 beat 2.5' off it. The single moment-naming authority -- `at` (from an
+    onset) and the tracer's fault stamp both render through this, so a fractional
+    beat is never rounded into a beat the bar does not have (finding 0301)."""
+    return f"bar {bar}" if beat == 1 else f"bar {bar} beat {_beat(beat)}"
+
+
 def at(*, onset: Fraction, metre: tuple[int, int]) -> str:
     """A moment: 'bar 13' on a downbeat, 'bar 13 beat 2.5' off it."""
     bar, beat = bar_and_beat(onset=onset, metre=metre)
-    return f"bar {bar}" if beat == 1 else f"bar {bar} beat {_beat(beat)}"
+    return moment(bar=bar, beat=beat)
 
 
 def window(*, start: Fraction, end: Fraction, metre: tuple[int, int]) -> str:

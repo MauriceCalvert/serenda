@@ -2,7 +2,7 @@
 id: 0319
 slug: cadence-octaves-test-stale-vs-retrieved-final
 severity: low
-disposition: open
+disposition: implemented
 scope: tests/formal_planner_test.py, src/planner/cadence_planner.py
 rules: [E008]
 blocked_by: []
@@ -61,3 +61,12 @@ retrieved-cadence discriminator before writing the guard; do not merely delete t
 Pre-existing on `master`; unrelated to the #0318 voice-crossing law or the #0314 episode work.
 Surfaced while running the episode/planner test subset at the #0314 gate. Filed, not fixed inline
 (separate concern, would bloat an unrelated change).
+
+## Resolution
+
+`check_plan_octaves_present_for_active_voices` now discriminates on `template is None`
+(the retrieved-cadence marker confirmed in `cadence_planner._retrieved_final_spec`, which
+builds the retrieved final with `octaves={}, template=None, retrieved=<gesture>`). Template
+cadences keep the `sorted(c.octaves) == [0, 1]` assertion; retrieved cadences assert
+`octaves == {}` **and** `retrieved is not None`, so the test still has teeth on the
+retrieval path rather than merely dropping the check. Test passes.

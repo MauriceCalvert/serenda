@@ -8,6 +8,8 @@ rather than inlined -- one definition, never a magic number duplicated at the ph
 budgets.
 """
 
+from common.constants_figuration import DESCENDING_FIFTHS_DEGREE_CYCLE
+
 HEAD_BARS: int = 4                          # STATE / HEAD: the tonic-prolongation span
 DOMINANT_PEDAL_BARS: int = 3                 # GATHER(dominant): the tension pedal (3-then-2)
 TONIC_PEDAL_BARS: int = 2                    # GATHER(tonic): the resolution pedal
@@ -19,7 +21,10 @@ MIN_SPIN_BARS: int = 4                       # the spin needs room to travel + c
 # round(spin_bars / this) near-equal segments (>= 2, so it always trades hands at least once).
 SPIN_SWAP_BARS: int = 3
 STATIONS_HEAD: tuple[int, ...] = (1, 2, 5, 1)        # HEAD progression: tonic prolongation I-ii-V-I
-STATIONS_SPIN: tuple[int, ...] = (4, 7, 3, 6, 2)     # SPIN/SWAP: descending fifths, tonic withheld
+# SPIN/SWAP: descending fifths, tonic withheld -- the full circle with its tonic ends dropped.
+# DERIVED, not a literal: one descending-fifths primitive (finding 0305); the derivation is
+# gated equal to the old literal (4, 7, 3, 6, 2) by check_descending_fifths_circle_derivations.
+STATIONS_SPIN: tuple[int, ...] = DESCENDING_FIFTHS_DEGREE_CYCLE[1:-1]
 # The CHANGING harmony the upper voice arpeggiates over a HELD pedal, so the pedal does not read as
 # one static block and its arpeggio peaks do not fixate on one top note (operator ear 2026-08-19).
 # Both are declared pedal-point devices (like the SPIN circle above), THREE-or-more chords so no top

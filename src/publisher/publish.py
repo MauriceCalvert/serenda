@@ -36,6 +36,16 @@ _logger: logging.Logger = logging.getLogger("publisher")
 _PUBLISH_HUMANISATION: float = 0.4
 _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII (L019)
 
+# The DELIVERABLE suffixes of a published bundle -- a declared allow-list, not a
+# glob. The staging dir also holds build intermediates (the REAPER `.rpp`, which
+# carries ABSOLUTE machine paths to the fx_source project and reverb IR and is
+# meaningless off this machine); an allow-list keeps every such intermediate --
+# present or future -- out of the bundle by construction (finding 0303). Kept in
+# sync with this module's docstring; the runbook's publish section mirrors it.
+_BUNDLE_SUFFIXES: frozenset[str] = frozenset({
+    ".brief", ".note", ".mid", ".human.mid", ".trace", ".flac", ".mxl", ".pdf",
+})
+
 
 @dataclasses.dataclass(frozen=True)
 class Published:
@@ -47,15 +57,18 @@ class Published:
 
 
 def _rehome(staging: Path, bundle: Path, trace_name: str, stem: str) -> None:
-    """Move every ``{trace_name}.*`` artifact compose wrote into ``bundle``,
-    renamed to the publish ``stem`` (e.g. prelude_C_42.human.mid ->
-    001_Prelude_C_Major.human.mid)."""
+    """Move every DELIVERABLE ``{trace_name}.*`` artifact compose wrote into
+    ``bundle``, renamed to the publish ``stem`` (e.g. prelude_C_42.human.mid ->
+    001_Prelude_C_Major.human.mid). A build intermediate whose suffix is not in
+    ``_BUNDLE_SUFFIXES`` (the REAPER ``.rpp``) is left behind in staging."""
     moved: int = 0
     for artifact in sorted(staging.iterdir()):
         assert artifact.name.startswith(trace_name), (
             f"unexpected file in staging: {artifact.name} (not {trace_name}.*)"
         )
         suffix: str = artifact.name[len(trace_name):]   # ".note", ".human.mid", ...
+        if suffix not in _BUNDLE_SUFFIXES:
+            continue                                     # build intermediate, not a deliverable
         # shutil.move (not Path.replace): staging is the system temp dir, which
         # may sit on a different drive than the publish tree.
         shutil.move(str(artifact), str(bundle / f"{stem}{suffix}"))

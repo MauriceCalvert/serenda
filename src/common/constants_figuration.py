@@ -17,16 +17,28 @@ from fractions import Fraction
 # indexed by the bar's position within the span. Goal-directed functional
 # The through-composed harmonic engine (progression_planner.py): the prelude
 # spine is a DESCENDING CIRCLE OF FIFTHS from the tonic -- the canonical
+# The descending-fifths root-motion circle as ONE primitive: the STEP on the 7-degree
+# diatonic circle (finding 0305). Every "fifths" tuple in the tree is a view of this step
+# -- the full cycle below, the prelude SPIN stations (constants_prelude.STATIONS_SPIN), and
+# the climax panel's progression (device_schedule_climax) -- so it is named once here and
+# the rest are derived. `next = ((degree - 1 + STEP) % DEGREES) + 1` in 1-based degree space.
+DESCENDING_FIFTH_STEP: int = 3
+DIATONIC_DEGREE_COUNT: int = 7
+
 # prelude backbone (WTC model). One full cycle of seven root degrees, each a
 # fifth below the last (I IV vii iii vi ii V); the eighth step returns to I.
-# This replaces the old (1, 4, 5, 1) bar-loop placeholder, whose four-chord
-# ostinato the operator's ear read as "a series of arpeggios, not a prelude"
-# (2026-06-22): a loop is not a progression. progression_planner anchors the
-# walk on the tonic at both ends so the sequence resolves home before the
-# cadence stamp takes over (no V -> IV retrogression into a self-prepared
-# cadence's pre-dominant, #0053). Degrees are diatonic in the span's local
-# key; chord quality per mode is assigned downstream by _resolve.
-DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = (1, 4, 7, 3, 6, 2, 5)
+# DERIVED from the step above (was the literal (1, 4, 7, 3, 6, 2, 5); the derivation is
+# gated equal to it by check_descending_fifths_circle_derivations). This replaces the old
+# (1, 4, 5, 1) bar-loop placeholder, whose four-chord ostinato the operator's ear read as
+# "a series of arpeggios, not a prelude" (2026-06-22): a loop is not a progression.
+# progression_planner anchors the walk on the tonic at both ends so the sequence resolves
+# home before the cadence stamp takes over (no V -> IV retrogression into a self-prepared
+# cadence's pre-dominant, #0053). Degrees are diatonic in the span's local key; chord
+# quality per mode is assigned downstream by _resolve.
+DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = tuple(
+    ((DESCENDING_FIFTH_STEP * i) % DIATONIC_DEGREE_COUNT) + 1
+    for i in range(DIATONIC_DEGREE_COUNT)
+)
 
 # Harmonic-shape selector for the figuration model (opt-in per genre YAML). "cycle"
 # (default) is the historical per-span descending-fifths walk (byte-identical); "wtc_arc"
