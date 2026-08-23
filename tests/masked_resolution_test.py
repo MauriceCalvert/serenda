@@ -7,7 +7,14 @@ leaps (not a dissonance). Also pins that it is an ERROR (it gates), not a warnin
 """
 from fractions import Fraction
 
+from common.constants import (
+    PAIR_GATE_HARD_KINDS,
+    PIECE_CADENCE_SCOPED_KINDS,
+    PIECE_ERROR_KINDS,
+    TWO_VOICE_HARD_ERROR_KINDS,
+)
 from common.domain import Note
+from checker.piece_checker import PieceSpan
 from checker.piece_checker import check_piece as _check_piece
 from checker.piece_checker_proximity import KIND, _check_masked_resolutions
 from checker.piece_checker_timeline import _split_by_voice
@@ -71,13 +78,36 @@ def check_spares_consonant_note_that_leaps() -> None:
     assert KIND not in _kinds(notes), "a consonant note that leaps is not a dissonance"
 
 
-def check_masked_resolution_is_an_error_not_a_warning() -> None:
-    notes = [
-        _n(62, Fraction(0), _Q, 0), _n(60, _Q, _E, 0), _n(72, _Q + _E, _Q, 0),
-        _n(55, Fraction(0), _Q, 1), _n(59, _Q, _Q, 1),
-    ]
-    faults = [f for f in _check_piece(notes=notes, metre=(4, 4)) if f.kind == KIND]
-    assert faults and all(f.severity == "error" for f in faults), faults
+def check_masked_resolution_severity_is_cadence_scoped() -> None:
+    """Cadence-scoped (D012, operator ruling 2026-08-23, revising the 2026-08-19 global-error
+    ruling): an error inside an authentic-cadence span, a warning elsewhere -- exactly like
+    unprepared_dissonance. The masked leap-resolution onset is 1/4, so a cadence span over it
+    makes it an error and an episode span a warning."""
+    notes = _masked_bar16()
+    in_cadence = [f for f in _check_piece(
+        notes=notes, metre=(4, 4),
+        spans=[PieceSpan(name="cadence@1", start=Fraction(0), end=Fraction(1))],
+    ) if f.kind == KIND]
+    off_cadence = [f for f in _check_piece(
+        notes=notes, metre=(4, 4),
+        spans=[PieceSpan(name="episode@1", start=Fraction(0), end=Fraction(1))],
+    ) if f.kind == KIND]
+    assert in_cadence and all(f.severity == "error" for f in in_cadence), in_cadence
+    assert off_cadence and all(f.severity == "warning" for f in off_cadence), off_cadence
+
+
+def check_masked_resolution_stays_hard_at_the_two_voice_gates() -> None:
+    """The piece-level severity is cadence-scoped, but the context-free two-voice subject/seat
+    gates (they pass NO spans and filter by KIND) must still refuse a masked resolution. The
+    whole gate invariant, falsifiable on any single membership flip."""
+    assert KIND not in PIECE_ERROR_KINDS
+    assert KIND in PIECE_CADENCE_SCOPED_KINDS
+    assert KIND in TWO_VOICE_HARD_ERROR_KINDS
+    assert KIND in PAIR_GATE_HARD_KINDS
+    # behavioural: with NO spans (the gate context) the fault still fires, so a gate reading
+    # these tuples rejects it regardless of the piece-audition demotion.
+    faults = [f for f in _check_piece(notes=_masked_bar16(), metre=(4, 4)) if f.kind == KIND]
+    assert faults, "masked must still fire with no spans (the gate context)"
 
 
 # --- directed free-tail scope (operator ruling 2026-08-23, finding 0314) ---

@@ -686,6 +686,25 @@ def check_error_kinds_carry_error_severity() -> None:
     assert par and all(f.severity == "error" for f in par)
 
 
+def check_masked_and_exposed_are_cadence_scoped_at_piece_but_hard_at_gates() -> None:
+    """Operator ruling 2026-08-23: masked_resolution and exposed_second_over_sustain are
+    cadence-scoped at the PIECE audition level (out of PIECE_ERROR_KINDS, tiered by cadence
+    window like unprepared_dissonance) but stay hard UNCONDITIONALLY at the context-free
+    two-voice subject/seat gates. The whole tiering invariant, falsifiable on any single
+    membership flip -- the coupling the ruling insists on getting right."""
+    from common.constants import (
+        PAIR_GATE_HARD_KINDS,
+        PIECE_CADENCE_SCOPED_KINDS,
+        PIECE_ERROR_KINDS,
+        TWO_VOICE_HARD_ERROR_KINDS,
+    )
+    for kind in ("masked_resolution", "exposed_second_over_sustain"):
+        assert kind not in PIECE_ERROR_KINDS, kind
+        assert kind in PIECE_CADENCE_SCOPED_KINDS, kind
+        assert kind in TWO_VOICE_HARD_ERROR_KINDS, kind
+        assert kind in PAIR_GATE_HARD_KINDS, kind
+
+
 def check_pedal_point_exempts_dissonance_above_it() -> None:
     """A fourth over a re-struck full-bar pedal is the cadential 6/4
     idiom, not a fault (R015 as amended)."""

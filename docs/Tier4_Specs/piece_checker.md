@@ -48,7 +48,7 @@ warnings stay on the dashboard/trace:
 |---|---|
 | parallel_perfect, range, span_boundary, unwarranted_chromatic | error |
 | spacing, cross_relation, voice_crossing | warning |
-| unprepared_dissonance | error inside a cadence section (name `cadence@...`); warning elsewhere; with no sections given (partial fixtures, the entry gate) always warning |
+| unprepared_dissonance, masked_resolution, exposed_second_over_sustain | cadence-scoped (D012): error inside a cadence section (name starts with `cadence`); warning elsewhere; with no sections given (partial fixtures, the entry gate, the context-free two-voice gates) always warning. masked_resolution and exposed_second_over_sustain were cadence-scoped by operator ruling 2026-08-23 (revising the 2026-08-19 uniform-error ruling); they stay hard UNCONDITIONALLY at the two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` / `PAIR_GATE_HARD_KINDS`) |
 
 ### `cross_relation` (R014 class 4; v1.3 item 6)
 

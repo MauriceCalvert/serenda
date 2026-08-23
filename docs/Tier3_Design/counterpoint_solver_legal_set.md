@@ -1431,3 +1431,22 @@ clashes (the hard reps still fall through, §19) — so the original "remove bar
 subjects whose hard-rep residual is inaudible, as `prize_C_0_236`'s is; and the bar-16 residual being
 inaudible is a datum that `masked_resolution` may over-flag some ear-acceptable instances (a possible
 future refinement of the §16.4 gate, not taken here — it is the operator's ruling to revisit).
+
+**Superseded 2026-08-23 — option (ii) TAKEN (masked/exposed cadence-scoped at the piece level).** The
+"future refinement" and the deferred (ii) above are now the ruling. Evidence completed under finding
+0314 (UPDATEs 19–21): the checker run VERBATIM over Bach's gold-standard strict-2-voice corpus
+(Goldberg a-2, Art of Fugue canons, Clavierübung-III duetti) gives `masked_resolution` ~4.7/movement
+in 63% of movements and `exposed_second_over_sustain` ~0.4/movement — so both are idiomatic Bach away
+from cadences, and the 2026-08-19 "global error, keep global" was the uniform application of a
+Fux-strict rule that **D012** always forbade. The operator (its E010 tier decision is his) ruled
+2026-08-23: `masked_resolution` and `exposed_second_over_sustain` are removed from `PIECE_ERROR_KINDS`
+and tiered by `piece_checker_spans._assign_severities` exactly like `unprepared_dissonance` — an error
+inside an authentic-cadence span, a warning elsewhere. They STAY hard UNCONDITIONALLY at the
+context-free two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` /
+`PAIR_GATE_HARD_KINDS`, via `TWO_VOICE_CADENCE_SCOPED_HARD_KINDS`), which is what keeps the DCP
+subject-pair gate and the episode seat gate byte-identical — an exposed 2nd over a sustain is still
+never crowned a grail (§ the 2026-08-21 alignment). This is a piece-AUDITION severity change only; the
+generator's seat/cross-rep decisions read these kinds by KIND, not severity, so composition output is
+unchanged. Laws.md **E010** updated to list them as cadence-scoped. The narrow free-tail masked
+exemption (`_check_masked_resolutions(free_tail_spans=)`, finding 0314) stands alongside this and
+composes with it (free-tail removes the fault; cadence-scope tiers what remains).

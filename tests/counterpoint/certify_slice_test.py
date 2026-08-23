@@ -7,7 +7,7 @@ the exposed_slice detector.
 """
 from fractions import Fraction
 
-from counterpoint.certify_slice import is_clean, slice_faults
+from counterpoint.certify_slice import is_clean, seat_faults, slice_faults
 from checker.piece_checker_exposed_sustain import KIND
 
 _METRE: tuple[int, int] = (4, 4)
@@ -53,4 +53,19 @@ def check_escape_over_sustain_is_caught() -> None:
         ([1, 7], [_Q, _Q], [0, 6], 3),
     ]
     kinds = {f.kind for f in slice_faults(voices, _KEY, _METRE)}
+    assert KIND in kinds, kinds
+
+
+def check_seat_gate_still_refuses_escape_over_sustain() -> None:
+    """The episode SEAT gate (seat_faults, _SEAT_HARD_KINDS = TWO_VOICE_HARD_ERROR_KINDS) must
+    still refuse an escape-over-sustain slice after masked/exposed became cadence-scoped at the
+    PIECE level (operator ruling 2026-08-23): the kind stays hard at this context-free gate (it
+    passes no spans). Falsifiable -- drop it from TWO_VOICE_CADENCE_SCOPED_HARD_KINDS and the
+    seat gate would admit the clash."""
+    voices = [
+        ([2, 1, 1], [_Q, _E, _E], [1, 0, 7], 4),
+        ([1, 7], [_Q, _Q], [0, 6], 3),
+    ]
+    ranges = {0: (36, 96), 1: (36, 96)}
+    kinds = {f.kind for f in seat_faults(voices, _KEY, _METRE, ranges)}
     assert KIND in kinds, kinds

@@ -9,7 +9,13 @@ weight), and a bar-long pedal partner (pedal exemption).
 """
 from fractions import Fraction
 
+from common.constants import (
+    PAIR_GATE_HARD_KINDS,
+    PIECE_ERROR_KINDS,
+    TWO_VOICE_HARD_ERROR_KINDS,
+)
 from common.domain import Note
+from checker.piece_checker import PieceSpan
 from checker.piece_checker import check_piece as _check_piece
 from checker.piece_checker_exposed_sustain import KIND, exposed_second_over_sustain
 
@@ -85,17 +91,41 @@ def check_spares_fleeting_second() -> None:
     assert exposed_second_over_sustain(notes=notes, metre=_METRE) == []
 
 
-def check_wired_into_check_piece_as_a_global_error() -> None:
-    # promoted from a D3-slice-only gate to a global check_piece ERROR (operator ruling
-    # 2026-08-19): the bar-16 audible clash -- C4 (1/8) over sustained B3, abandoned into a rest.
-    notes = [
+def _escape_over_sustain() -> list[Note]:
+    # the bar-16 audible clash: C4 (1/8) over sustained B3, abandoned into an eighth rest, onset 1/4.
+    return [
         _n(62, Fraction(0), _Q, 0),          # D4
         _n(60, _Q, _E, 0),                   # C4 over B3
         _n(72, _Q + _E + _E, _E, 0),         # C5 after an eighth rest (abandoned)
         _n(59, _Q, _Q, 1),                   # B3 sustains under C4
     ]
-    faults = [f for f in _check_piece(notes=notes, metre=_METRE) if f.kind == KIND]
-    assert faults and all(f.severity == "error" for f in faults), faults
+
+
+def check_wired_into_check_piece_as_a_cadence_scoped_error() -> None:
+    # Cadence-scoped (operator ruling 2026-08-23, revising the 2026-08-19 global-error ruling):
+    # an error inside an authentic-cadence span, a warning elsewhere -- like unprepared_dissonance.
+    notes = _escape_over_sustain()
+    in_cadence = [f for f in _check_piece(
+        notes=notes, metre=_METRE,
+        spans=[PieceSpan(name="cadence", start=Fraction(0), end=Fraction(1))]) if f.kind == KIND]
+    off_cadence = [f for f in _check_piece(
+        notes=notes, metre=_METRE,
+        spans=[PieceSpan(name="episode", start=Fraction(0), end=Fraction(1))]) if f.kind == KIND]
+    assert in_cadence and all(f.severity == "error" for f in in_cadence), in_cadence
+    assert off_cadence and all(f.severity == "warning" for f in off_cadence), off_cadence
+
+
+def check_stays_hard_at_the_two_voice_gates() -> None:
+    # The piece-level severity is cadence-scoped, but the DCP subject-pair gate and the episode
+    # seat gate (context-free, no spans, filter by KIND) must still REFUSE an exposed 2nd over a
+    # sustain -- the 2026-08-21 alignment (never crown such a pair a grail). Falsifiable: drop the
+    # kind from TWO_VOICE_CADENCE_SCOPED_HARD_KINDS and this fails.
+    assert KIND not in PIECE_ERROR_KINDS
+    assert KIND in TWO_VOICE_HARD_ERROR_KINDS
+    assert KIND in PAIR_GATE_HARD_KINDS
+    gate_faults = [f for f in _check_piece(notes=_escape_over_sustain(), metre=_METRE)
+                   if f.kind in PAIR_GATE_HARD_KINDS]
+    assert any(f.kind == KIND for f in gate_faults), gate_faults
 
 
 def check_spares_pedal_partner() -> None:

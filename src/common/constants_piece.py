@@ -91,10 +91,10 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
 # criterion-2 gate counts ERRORS only; warnings stay on the
-# dashboard. unprepared_dissonance is contextual -- an error inside a
-# cadence's bars (dissonance preparation is REQUIRED at authentic
-# cadences), a warning elsewhere (never apply Fux-strict rules
-# uniformly across all phrase positions).
+# dashboard. The kinds here gate UNCONDITIONALLY at the piece level; the
+# CADENCE-SCOPED kinds (PIECE_CADENCE_SCOPED_KINDS below) gate only inside
+# an authentic-cadence span (never apply Fux-strict rules uniformly across
+# all phrase positions -- D012).
 PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "parallel_perfect",
     "range",
@@ -113,13 +113,24 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     # realise its own harmonic plan is wrong, not merely unlovely. They gate.
     "chord_not_stated",
     "unrooted_arrival",
-    # A dissonance resolved by LEAP whose resolution is undercut by a nearer voice: the ear
-    # takes the nearer pitch (a phantom cross-voice resolution), so the notated resolution is
-    # perceptually broken -- an error (operator ruling 2026-08-19). Design S16.4.
+})
+
+# CADENCE-SCOPED piece faults (D012): an ERROR only when the fault onset lies inside an
+# authentic-cadence span, a warning elsewhere -- _assign_severities tiers them by cadence
+# window. They are NOT in PIECE_ERROR_KINDS (which gates unconditionally). D012 forbids
+# applying a Fux-strict rule uniformly across all phrase positions.
+#   * unprepared_dissonance (R015): dissonance preparation is REQUIRED at authentic cadences.
+#   * masked_resolution (S16.4) and exposed_second_over_sustain (#0313, S13/S16.4): fast 2-voice
+#     figuration idiomatically sheds a leading tone by leap / brushes a weak-beat 2nd, and Bach
+#     produces both freely away from cadences (~4.7 masked/movement in the gold-standard 2-voice
+#     corpus, ~0.4 exposed). Cadence-scoped by operator ruling 2026-08-23 (the E010 tier decision
+#     is his), revising the 2026-08-19 "global error, keep global" ruling that D012 always
+#     forbade for a Fux-strict rule. They STAY hard at the two-voice subject/seat gates
+#     (TWO_VOICE_HARD_ERROR_KINDS / PAIR_GATE_HARD_KINDS below), which are context-free and
+#     cannot tell a cadence from a non-cadence position.
+PIECE_CADENCE_SCOPED_KINDS: frozenset[str] = frozenset({
+    "unprepared_dissonance",
     "masked_resolution",
-    # #0313: a 2nd attacked over a SUSTAIN that does not resolve by step (leaps away, rests,
-    # holds). Was a D3-slice-only gate; promoted to a global error, kept global across genres
-    # (operator ruling 2026-08-19). Design S13/S16.4.
     "exposed_second_over_sustain",
 })
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
@@ -151,15 +162,30 @@ TWO_VOICE_NON_ERROR_KINDS: frozenset[str] = frozenset({
     "voice_crossing",
 })
 
-# THE two-voice piece standard: a pair is refused iff it would be a check_piece ERROR in
-# the finished piece (PIECE_ERROR_KINDS minus the kinds a bare pair cannot own). The
+# The cadence-scoped hard kinds a bare pair CAN own (masked_resolution,
+# exposed_second_over_sustain). They are cadence-scoped at the PIECE level
+# (PIECE_CADENCE_SCOPED_KINDS, operator ruling 2026-08-23) but a bare two-voice pair judges
+# them UNCONDITIONALLY: the context-free gates below pass NO spans, so they cannot tell a
+# cadence from a non-cadence position and must stay strict -- exactly the reason
+# unprepared_dissonance is re-added to PAIR_GATE_HARD_KINDS. (unprepared_dissonance itself a
+# bare pair CANNOT resolve here without a downbeat context, so it is added only at the DCP
+# pair gate, not here.)
+TWO_VOICE_CADENCE_SCOPED_HARD_KINDS: frozenset[str] = frozenset({
+    "masked_resolution", "exposed_second_over_sustain",
+})
+
+# THE two-voice piece standard: a pair is refused iff it would be a check_piece ERROR in the
+# finished piece -- the unconditional PIECE_ERROR_KINDS (minus the kinds a bare pair cannot own)
+# PLUS the cadence-scoped hard kinds a bare pair CAN own. Re-adding masked_resolution /
+# exposed_second_over_sustain here holds this set byte-identical across the 2026-08-23 tiering
+# change (they left PIECE_ERROR_KINDS when the piece-level severity became cadence-scoped): the
+# gates must stay strict so a subject with an exposed 2nd over a sustain (a struck m2 the ear
+# rejects) is never crowned a grail (2026-08-21) and the episode seat still refuses it. The
 # SINGLE definition shared by the episode SEAT gate (counterpoint.certify_slice), the DCP
 # invertibility certifier (counterpoint.certify) and the DCP statement gate
-# (subject_generator.subject_dcp_statement_gate) -- aligning the DCP gates to the piece
-# standard is what stops a subject with an exposed 2nd over a sustain (a struck m2 the ear
-# rejects) being crowned a grail (2026-08-21).
+# (subject_generator.subject_dcp_statement_gate).
 TWO_VOICE_HARD_ERROR_KINDS: tuple[str, ...] = tuple(sorted(
-    PIECE_ERROR_KINDS - TWO_VOICE_NON_ERROR_KINDS
+    (PIECE_ERROR_KINDS - TWO_VOICE_NON_ERROR_KINDS) | TWO_VOICE_CADENCE_SCOPED_HARD_KINDS
 ))
 
 # THE DCP subject-pair gate: what the invertibility certifier (counterpoint.certify) and the
@@ -168,9 +194,11 @@ TWO_VOICE_HARD_ERROR_KINDS: tuple[str, ...] = tuple(sorted(
 # `unprepared_dissonance` -- which the piece standard drops as CONTEXTUAL (an error only in a
 # cadence's bars, a warning elsewhere), but invertibility judges interval classes
 # UNCONDITIONALLY: a struck fourth derived at the octave is a strong-beat dissonance whether
-# or not it sits at a cadence, so a subject pair must reject it everywhere. Adding the piece
-# ERROR kinds (exposed_second_over_sustain, masked_resolution, ...) is the 2026-08-21
-# alignment that stops an exposed 2nd over a sustain being crowned a grail.
+# or not it sits at a cadence, so a subject pair must reject it everywhere. The two-voice hard
+# kinds it builds on already carry exposed_second_over_sustain and masked_resolution (via
+# TWO_VOICE_CADENCE_SCOPED_HARD_KINDS -- they are cadence-scoped at the PIECE level since
+# 2026-08-23 but hard here), the 2026-08-21 alignment that stops an exposed 2nd over a sustain
+# being crowned a grail.
 PAIR_GATE_HARD_KINDS: tuple[str, ...] = tuple(sorted(
     set(TWO_VOICE_HARD_ERROR_KINDS) | {"unprepared_dissonance"}
 ))

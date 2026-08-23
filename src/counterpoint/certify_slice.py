@@ -8,9 +8,10 @@ counterpoint_solver_legal_set.md S15). A deterministic check over concrete
 pitches -- realise the two lines through theory.harmony.realise_statement_voices
 and judge with the SAME authority certify uses (checker.piece_checker.check_piece),
 keeping the octave-invariant hard kinds plus the two-voice-strict exposed second
-over a sustain (checker.piece_checker_exposed_sustain, finding 0313 -- since
-2026-08-19 also a global check_piece error). No CP-SAT, no search: a verification
-the selection layer calls per candidate.
+over a sustain (checker.piece_checker_exposed_sustain, finding 0313 -- cadence-scoped
+at the PIECE level since 2026-08-23, but a hard fault at these context-free two-voice
+gates regardless). No CP-SAT, no search: a verification the selection layer calls per
+candidate.
 
 Two S15 deferrals are explicit, not silent: the slice's local spelling frame
 (the leading-tone warrant on a transposed non-tonic landing) -- this realises in
@@ -88,8 +89,10 @@ def seat_faults(
     range / physical_leap / literal_repeat) nor is refused for a fault the finished piece merely
     warns on (an off-cadence unprepared_dissonance, an exposed_second). This is the integration
     gate S15(A) deferred, now aligned to the piece (S18); the stricter subject standard stays in
-    `slice_faults`. `exposed_second_over_sustain` is in _SEAT_HARD_KINDS via PIECE_ERROR_KINDS
-    (check_piece emits it globally since S16.4), so no separate call is needed."""
+    `slice_faults`. `exposed_second_over_sustain` and `masked_resolution` are in _SEAT_HARD_KINDS
+    via TWO_VOICE_CADENCE_SCOPED_HARD_KINDS (they left PIECE_ERROR_KINDS when the piece-level
+    severity became cadence-scoped, 2026-08-23, but stay hard at this context-free gate);
+    check_piece emits them regardless of severity, so no separate call is needed."""
     from checker.piece_checker import check_piece
     from theory.harmony import realise_statement_voices
     notes: list[Note] = realise_statement_voices(voices=voices, key=key, metre=metre)

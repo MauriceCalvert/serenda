@@ -11,17 +11,23 @@ bass.
 
 RULE: a note that (a) is dissonant against another voice and (b) resolves by LEAP (its contiguous
 successor is more than a step away) is a violation when, at the instant it sounds, any other voice
-lies as close or CLOSER to it than that leap-resolution. An ERROR (it gates); fix upstream so it is
-never generated. In two voices this reduces to: the other voice's simultaneous pitch is <= the leap
-distance from a note it is dissonant with, which then leaps.
+lies as close or CLOSER to it than that leap-resolution. A CADENCE-SCOPED error (D012, operator
+ruling 2026-08-23): it gates the piece inside an authentic-cadence span, a warning elsewhere -- but
+stays a hard fault UNCONDITIONALLY at the context-free two-voice subject/seat gates
+(TWO_VOICE_HARD_ERROR_KINDS / PAIR_GATE_HARD_KINDS), which have no span context. Fix upstream so it is
+never generated where it gates. In two voices this reduces to: the other voice's simultaneous pitch is
+<= the leap distance from a note it is dissonant with, which then leaps.
 
 SCOPE (operator ruling 2026-08-23, finding 0314; D012): the rule is scoped OUT of an episode's directed
-FREE TAIL (`_check_masked_resolutions(free_tail_spans=)`). D012 forbids a Fux-strict rule applied
-uniformly across all phrase positions; a directed 2-voice transition is fast running figuration that
-idiomatically sheds its leading tone by leap (Bach produces masked resolutions freely in 2-voice --
-~4.7/movement in the gold-standard corpus -- and a blind ear read heard no defect at the trigger). The
-phantom needs a sustained dissonant sonority; a glancing sixteenth in a run does not carry it. The rule
-stays a hard ERROR at every other position.
+FREE TAIL (`_check_masked_resolutions(free_tail_spans=)`) -- there the fault is not PRODUCED at all.
+D012 forbids a Fux-strict rule applied uniformly across all phrase positions; a directed 2-voice
+transition is fast running figuration that idiomatically sheds its leading tone by leap (Bach produces
+masked resolutions freely in 2-voice -- ~4.7/movement in the gold-standard corpus -- and a blind ear
+read heard no defect at the trigger). The phantom needs a sustained dissonant sonority; a glancing
+sixteenth in a run does not carry it. Outside the free tail the fault is still produced at every
+position; its SEVERITY is then cadence-scoped (error at an authentic cadence, warning elsewhere) in
+`piece_checker_spans._assign_severities` -- the two scopes compose (free-tail removes the fault;
+cadence-scope tiers what remains).
 """
 from __future__ import annotations
 

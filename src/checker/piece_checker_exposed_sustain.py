@@ -3,9 +3,12 @@
 A voice ATTACKS a literal 2nd against a partner that SUSTAINS it, then does NOT resolve by step --
 it leaps away, rests, or holds -- an unresolved 2nd, exposed in bare texture. The strong-beat
 dissonance tier skips weak beats; the weak-beat `exposed_second` (#0062) forgives a step-approach
-(`_voice_leap_isolated`), so a note stepped in / abandoned over a sustain passes both. Promoted to a
-GLOBAL check_piece ERROR (operator ruling 2026-08-19, keep global): the two-voice-strict standard is
-applied to every genre. Design counterpoint_solver_legal_set.md S13/S16.4. Was
+(`_voice_leap_isolated`), so a note stepped in / abandoned over a sustain passes both. A check_piece
+fault, CADENCE-SCOPED at the piece level (error inside an authentic-cadence span, a warning elsewhere
+-- operator ruling 2026-08-23, revising the 2026-08-19 "global error, keep global" that D012 always
+forbade for a Fux-strict rule); it stays a hard fault UNCONDITIONALLY at the two-voice subject/seat
+gates (TWO_VOICE_HARD_ERROR_KINDS / PAIR_GATE_HARD_KINDS), which have no span context. Design
+counterpoint_solver_legal_set.md S13/S16.4. Was
 `counterpoint.exposed_slice`; moved here so `check_piece` can call it without a checker->counterpoint
 cycle. Reuses check_piece's realised timeline primitives -- the sanctioned detector reuse, never a
 re-implementation.

@@ -696,3 +696,43 @@ tiering (free-tail scope OR cadence-scope OR global demote) means revising E010'
 ~4.7/movement, the "Bach ~0" memory falsified) is a STRONG case FOR that revision and is surfaced for him,
 but under E010 it is his to make, not Bob's read nor mine. Nothing implemented; the near-miss is recorded
 so it is not re-litigated. This is the last fault, and it is definitively the operator's E010 call.
+
+## UPDATE 2026-08-23 (22) — the operator RULED: masked/exposed CADENCE-SCOPED at the piece level (the broad tiering), gates kept byte-identical
+
+The E010 tier decision UPDATE 21 reserved to the operator has been made. Operator ruling 2026-08-23:
+`masked_resolution` and `exposed_second_over_sustain` are the broader **cadence-scope** (not the narrow
+free-tail scope, which already landed @e047e141 and stands alongside this) -- an error only inside an
+authentic-cadence span, a warning elsewhere, exactly like `unprepared_dissonance`. This retires the
+2026-08-19 "global error, keep global" ruling, which was the uniform application of a Fux-strict rule
+that **D012** always forbade; the corpus evidence (Bach ~4.7 masked/movement, ~0.4 exposed) confirms
+they are idiomatic away from cadences.
+
+Landed (`s/masked-tiering`, one severity-level change with the coupling held byte-identical):
+  * `common.constants_piece`: masked/exposed REMOVED from `PIECE_ERROR_KINDS`; new
+    `PIECE_CADENCE_SCOPED_KINDS = {unprepared_dissonance, masked_resolution, exposed_second_over_sustain}`.
+  * `piece_checker_spans._assign_severities`: the cadence-window branch now tiers all of
+    `PIECE_CADENCE_SCOPED_KINDS` (was `unprepared_dissonance` only).
+  * THE COUPLING: `TWO_VOICE_CADENCE_SCOPED_HARD_KINDS = {masked_resolution, exposed_second_over_sustain}`
+    is folded back into `TWO_VOICE_HARD_ERROR_KINDS`, so it (the episode SEAT gate,
+    `certify_slice.seat_faults`) and `PAIR_GATE_HARD_KINDS` (the DCP invertibility certifier + statement
+    gate) are BYTE-IDENTICAL to before -- the tiering does NOT relax those gates (#0313: an exposed 2nd
+    over a sustain is still never crowned a grail). The gates filter by KIND, not severity, so the
+    piece-audition demotion cannot reach them.
+  * This is a piece-AUDITION severity change ONLY. The generator's seat / cross-rep decisions read these
+    kinds by KIND (`cross_rep_fault_count`, `seat_faults`), so composition output is UNCHANGED; what
+    changes is that a piece carrying an off-cadence masked/exposed now WARNS instead of erroring, so it
+    passes the E010 audition gate (previously blocked).
+  * Docs updated same commit (doc-drift): laws.md **E010** (masked/exposed listed as cadence-scoped);
+    Tier4 `piece_checker.md` severity table; `counterpoint_solver_legal_set.md` §16.4 (option (ii) TAKEN);
+    module docstrings in `piece_checker_proximity`, `piece_checker_exposed_sustain`, `certify_slice`.
+  * Tests (E007): the two fixtures that encoded the 2026-08-19 ruling
+    (`masked_resolution_test.check_masked_resolution_is_an_error_not_a_warning`,
+    `exposed_slice_test.check_wired_into_check_piece_as_a_global_error`) rewritten to the cadence-scoped
+    tiering (error at a cadence span, warning off-cadence); new gate-hardness fixtures prove the seat +
+    DCP gates still refuse the clashes and the constants invariant holds.
+
+This clears the STILL-OPEN operator item (1) in the memory ("the 2026-08-19 masked-global-ERROR fails
+~36 engine tests; cadence-scope (option B) would fix them"): the pre-existing engine-test failures from
+the uniform ruling (suspended PACs, minuet gaits, canons, figuration-trading, periodic) clear where the
+faults are off-cadence, and a genuine cadence-position fault (finding 0317's suspended-PAC stamp) is a
+separate concern that correctly remains.
