@@ -699,10 +699,10 @@ def check_tracer_plan_and_write(tmp_path: Path) -> None:
     t.trace_faults(faults=[])
     assert "Faults: 0 error(s), 0 warning(s)" in t.get_output()
     t.trace_faults(faults=[
-        Fault(bar=3, beat=1.0, category="parallel_perfect", message="G/D to A/E"),
+        Fault(bar=3, beat=Fraction(1), category="parallel_perfect", message="G/D to A/E"),
     ])
     assert "parallel_perfect" in t.get_output()
-    assert "3.1" in t.get_output()
+    assert "bar 3" in t.get_output()
     path = t.write(tmp_path)
     assert path is not None and path.exists()
     assert path.suffix == ".trace"
