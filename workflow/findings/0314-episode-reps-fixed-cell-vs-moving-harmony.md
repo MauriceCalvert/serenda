@@ -505,3 +505,40 @@ Bob's consistent "I do not hear these," the correct resolution is the OPERATOR's
 decision (weak-beat masked_resolution / exposed_second_over_sustain: ERROR vs warning) -- NOT a
 generator change, which degrades (rejections) to erase inaudible faults. This is the single lever for
 ~half the residual 15; it is Tier-1 normative and pending the operator.
+
+## UPDATE 2026-08-23 (16) — modulating arpeggio LANDS via OCTAVE-FIT (not reg_start): sweep 14 -> 5, static byte-identical
+
+The UPDATE-14 reg_start prescription was wrong-headed (seed the register from the rep transposition);
+it washed out with a +3 regression on 1010. The right lever is simpler and non-coupled: enable
+`_arpeggio_mode` for modulating episodes and OCTAVE-FIT each candidate voice to its carrying voice's
+compass. Two changes, both in the arpeggio path only:
+
+1. `render_repetition._arpeggio_mode` -- drop the `transposition_interval == 0` guard. Static reps are
+   unaffected (already eligible); a modulating rep newly TRIES the arpeggio and falls through to the
+   joint net exactly as before if it cannot seat. `_all_slots_diatonic` still gates, so a modulation
+   off the frame scale never fabricates a chromatic (kills the old UPDATE-14 1007 regression).
+2. `render_certified_arpeggio._fit_octave` -- shift a candidate's anchor by whole octaves (a diatonic
+   octave = exactly 12 st, so contour + pcs are preserved) so its realised MIDI fits the voice
+   compass, preferring the built anchor when it already fits. Applied ONLY when
+   `transposition_interval != 0` (a static rep's pool is untouched -> byte-identical) and keyed by ROLE
+   POSITION `ranges[0]/[1]` (the `seat_faults` convention: subject->voice 0, cs->voice 1), NOT
+   `frame.leader_voice` (the physical voice number, which swaps the compasses on an exchanged rep --
+   that indexing bug was the tenor blur Bob heard at the head of bar 22; fixing it took 1004 4 -> 3 and
+   1002 2 -> 1).
+
+WHY octave-fit and not reg_start: the modulating G-rooted reps (VII/V) failed `rank_seated` purely on
+`range` -- the fixed opening octave overshoots the compass. Placing the figure in the octave that seats
+is register PLACEMENT (a compositional decision at construction), not a repair; a mis-fit is still
+rejected downstream (no degrade, L030).
+
+Measured (repro `invention --home-key C --seed N --bars 30 --tempo 80 --subject prize_Cm_45_45`): 1000
+0, 1001 1, 1002 1, 1003 0, 1004 3 -- **sweep 14 -> 5**. Static 1000/1003 byte-identical. Bob (blind,
+three reads): the head-blur is GONE (bar 22 "two distinct voices, plainly separated"), bars 22-23 "ONE
+continuous sparkling idea... a coherent descending arc." RESIDUAL (Bob's third read): bar 24 still (a)
+SWAPS rhythmic roles at the downbeat (the per-bar hand-exchange reads as a character-switch in a
+descent) and (b) PINCHES to a whole-tone rub at 24.3 (the 3 remaining 1004 faults: exposed_second +
+masked_resolution x2 -- Bob's SECOND read called this "passing, not a fault"; the family-3 tiering
+question, UPDATE 15). 1002's lone residual is a tail dropped-third (30.3 IV, A never sounds); 1001's is
+the retrieved-final seam (finding 0316), not an episode. NEXT (ear-gated, for the operator's audition of
+the branch): bar-24 role-swap coherence (suppress the per-bar exchange for a modulating descent?) + the
+24.3 support octave-vault.

@@ -44,12 +44,16 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 
 def _arpeggio_mode(ctx: _EpisodeContext) -> bool:
-    """A STATIC two-voice episode -- the case finding 0314 addresses: one running scale-subject
-    voice cannot state a half-bar-moving triad, so the carrier arpeggiates the chord while the
-    support runs the subject (division of labour). A modulating episode (transposition_interval
-    != 0) already moves the register window onto the harmony; a >2-voice texture layers its
-    middle voice separately and states the chord that way."""
-    return ctx.spec.transposition_interval == 0 and len(ctx.scoring.assignments) == 2
+    """A two-voice episode -- the case finding 0314 addresses: one running scale-subject voice
+    cannot state a half-bar-moving triad, so the carrier arpeggiates the chord while the support
+    runs the subject (division of labour). This covers a MODULATING episode too (Am->C and the
+    like): its descending half-bar chords are the very case that most needs the third stated, and
+    the sequenced-support fonte (a re-rooted subject fragment stepping down the chain) is the
+    idiomatic descending-sequence line. The arpeggio spells only DIATONIC-to-frame roots
+    (`_all_slots_diatonic` gates the try); a modulation whose roots leave the frame scale falls
+    through untouched, so no chromatic is fabricated. A >2-voice texture layers its middle voice
+    separately and states the chord that way, so it is not this path's business."""
+    return len(ctx.scoring.assignments) == 2
 
 
 def _render_repetition(
@@ -95,9 +99,12 @@ def _render_repetition(
             f"remainder to the directed free tail, never a short last statement."
         )
     sl = _build_rep_slice(ctx=ctx, r=r, frame=frame)
-    # Finding 0314: a STATIC two-voice episode states its moving half-bar harmony by DIVISION OF
-    # LABOUR -- one voice arpeggiates the grid chord (root/third/fifth), the other holds, the roles
-    # trading each bar (BWV 779 b13-14). A dominant-PREP rep is the b12 case: the arpeggio rides the
+    # Finding 0314: a two-voice episode states its moving half-bar harmony by DIVISION OF LABOUR --
+    # one voice arpeggiates the grid chord (root/third/fifth), the other develops a line, the roles
+    # trading each bar (BWV 779 b13-14). This covers a MODULATING episode too (Am->C and the like),
+    # whose descending chords most need the third stated; the arpeggio path only spells diatonic-to-
+    # frame roots (`_all_slots_diatonic` gates it), so a modulation off the frame scale falls through
+    # rather than fabricate a chromatic. A dominant-PREP rep is the b12 case: the arpeggio rides the
     # top while the bass HOLDS its pedal (so the prep states its V/V instead of looping a cell).
     # Tried FIRST, because the stepwise certified/joint paths below leave a scale subject's
     # moving-chord third silent. None -> fall through to the existing paths (the additive net);

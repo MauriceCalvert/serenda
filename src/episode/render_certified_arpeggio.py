@@ -39,6 +39,7 @@ from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_types import _EpisodeContext, _RepetitionOutput
 from theory.grid_harmony import natural_scale_pcs, slot_at
+from theory.harmony import realise_statement_voices
 
 # Arpeggio candidate count per rep: the broken-triad shapes rank_seated + the cross-rep boundary
 # check choose among. All four start on the ROOT so a short rep always states it; adding shapes
@@ -62,12 +63,40 @@ def _all_slots_diatonic(
     return True
 
 
+def _fit_octave(
+    voice: SliceVoice, rng: tuple[int, int], key: str, metre: tuple[int, int],
+) -> SliceVoice:
+    """*voice* with its anchor octave shifted by whole octaves so its realised MIDI best fits the
+    voice compass *rng*, PREFERRING the built anchor when it already fits (so a static episode whose
+    arpeggio already sits in range is byte-identical -- no shift). A whole-octave anchor shift moves
+    every note by exactly 12 semitones (a diatonic octave), preserving the figure's contour and pitch
+    classes: this is register PLACEMENT of the figure (which octave the arpeggio sits in for the
+    carrying voice -- the choice a modulating descending sequence forces, where the fixed opening
+    octave overshoots the compass), not a repair. A candidate that still does not fit is left as
+    built and rejected downstream by `seat_faults`/`rank_seated` -- no degrade (L030)."""
+    degrees, durs, pls, anchor = voice
+    lo, hi = rng
+    notes = realise_statement_voices(voices=[voice], key=key, metre=metre)
+    midis: list[int] = [n.pitch for n in notes]
+    vmin, vmax = min(midis), max(midis)
+    shift: int = 0
+    while vmax + shift * 12 > hi and vmin + (shift - 1) * 12 >= lo:  # too high: drop an octave
+        shift -= 1
+    while vmin + shift * 12 < lo and vmax + (shift + 1) * 12 <= hi:  # too low: raise an octave
+        shift += 1
+    return (degrees, durs, pls, anchor + shift)
+
+
 def _arpeggio_candidate_pairs(
     *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, r: int,
 ) -> tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]] | None:
     """The two candidate tiers (primary sequenced-support, fallback root-support) for this rep, or
     None when the rep's grid span carries a non-diatonic (borrowed) root the arpeggio cannot spell --
-    then the caller falls through to the existing paths (decided, not defaulted)."""
+    then the caller falls through to the existing paths (decided, not defaulted). Each candidate voice
+    is octave-fitted to its carrying voice's compass (`_fit_octave`): a static rep already in range is
+    unchanged, while a modulating descending rep -- whose lower chords overshoot the fixed opening
+    octave -- is placed in the octave that seats, so the whole episode arpeggiates consistently
+    instead of half-seating and half-falling-through (the patchy character-switch, finding 0314)."""
     grid: HarmonicGrid = ctx.harmonic_grid
     span: Fraction = ctx.statement_span
     start: Fraction = frame.rep_onset
@@ -87,12 +116,33 @@ def _arpeggio_candidate_pairs(
     # hold its pedal, so the arpeggio always rides the LEADER (top) there, never the pedal voice.
     arpeggiate_leader: bool = frame.is_prep_rep or int(start // ctx.bar_length) % 2 == 0
     subject: SliceVoice = (list(sl.upper_deg_t), list(sl.upper_dur), list(sl.upper_pls_t), lead_oct)
-    return arpeggio_dovetail_candidates(
+    primary, fallback = arpeggio_dovetail_candidates(
         subject, span, default_window(), CORPUS_NOTE_VALUE_SHARE,
         _slice_token(frame=frame, sl=sl, key=ctx.key), _ARPEGGIO_VARIANTS,
         chord_at=_chord_at, start_onset=start, lead_oct=lead_oct, foll_oct=foll_oct,
         arpeggiate_leader=arpeggiate_leader, rep_index=r,
     )
+    # Octave-fit is a MODULATING-only placement: a static rep's arpeggio already sits in the opening
+    # octave, and re-placing its candidate pool there reshuffles what `rank_seated` picks (a shifted
+    # variant can outscore the built one and cross), so touching the static case is a regression, not
+    # a no-op. A modulating descending rep is the one whose lower chords overshoot the fixed opening
+    # octave; only it needs re-placement.
+    if ctx.spec.transposition_interval == 0:
+        return primary, fallback
+    # `_voice_ranges` is keyed by ROLE POSITION (0 = leader line, 1 = follower line), the same
+    # convention `rank_seated`/`seat_faults` realise the pair under (subject -> voice 0, cs -> voice
+    # 1). A pair here is (leader_line, follower_line), so index [0]/[1] -- NOT frame.leader_voice,
+    # the physical voice number, which would swap the compasses on an exchanged rep.
+    ranges: dict[int, tuple[int, int]] = _voice_ranges(ctx=ctx, frame=frame)
+
+    def _fit_pair(pair: tuple[SliceVoice, SliceVoice]) -> tuple[SliceVoice, SliceVoice]:
+        lead_line, foll_line = pair
+        return (
+            _fit_octave(lead_line, ranges[0], ctx.key, ctx.metre),
+            _fit_octave(foll_line, ranges[1], ctx.key, ctx.metre),
+        )
+
+    return [_fit_pair(p) for p in primary], [_fit_pair(p) for p in fallback]
 
 
 def _certified_arpeggio_output(
