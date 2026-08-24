@@ -33,7 +33,7 @@ from driver_scoring import (
     keyboard_scoring,
     scoring_from_consort,
     scoring_from_instrumentation,
-    _assert_profiles_match,
+    _effective_humanise_profile,
 )
 from driver_spans import (
     _first_vertical_within,
@@ -46,24 +46,31 @@ def _resolve_scoring(
     *,
     brief: ResolvedBrief,
     humanise_profile: str | None,
-) -> tuple[Scoring, ConsortMix | None]:
-    """Resolve the piece's Scoring and the optional render mix. The consort
-    SUPERSEDES instrumentation (operator ruling 2026-06-26): its planner-facing binding
-    drives the Scoring exactly as instrumentation does (byte-identical .note), while its
-    render-facing ConsortMix is carried to the writer. A `instrumentation:` genre or the
-    keyboard default carries no mix (None) -- the corpus render path is unchanged."""
+) -> tuple[Scoring, ConsortMix | None, str | None]:
+    """Resolve the piece's Scoring, the optional render mix, and the EFFECTIVE humanise
+    profile. The consort SUPERSEDES instrumentation (operator ruling 2026-06-26): its
+    planner-facing binding drives the Scoring exactly as instrumentation does (byte-identical
+    .note), while its render-facing ConsortMix is carried to the writer. A `instrumentation:`
+    genre or the keyboard default carries no mix (None) -- the corpus render path is unchanged.
+
+    The consort also DERIVES the humanise instrument (operator ruling 2026-08-24): its
+    per-voice `profile` is who plays, so the effective humanise profile is
+    `<consort profile>/<style>` -- the caller's `humanise_profile` supplies only the style.
+    A non-consort piece keeps the caller's `humanise_profile` verbatim."""
     consort_mix: ConsortMix | None = None
+    effective_profile: str | None = humanise_profile
     if brief.consort is not None:
         binding, consort_mix = load_consort(
             brief.consort, voice_count=brief.voice_count)
         scoring: Scoring = scoring_from_consort(binding)
-        _assert_profiles_match(consort_mix=consort_mix, profile=humanise_profile)
+        effective_profile = _effective_humanise_profile(
+            consort_mix=consort_mix, profile=humanise_profile)
     elif brief.instrumentation is not None:
         scoring = scoring_from_instrumentation(brief.instrumentation)
     else:
         scoring = keyboard_scoring("harpsichord", voice_count=brief.voice_count)
     _assert_compass_overlap(brief=brief, scoring=scoring)
-    return scoring, consort_mix
+    return scoring, consort_mix, effective_profile
 
 
 def _assert_compass_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:

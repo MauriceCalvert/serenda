@@ -10,6 +10,7 @@ from fractions import Fraction
 
 from common.constants import (
     PIECE_CADENCE_SCOPED_KINDS,
+    PIECE_CADENCE_SPAN_PREFIX,
     PIECE_ERROR_KINDS,
     PIECE_WARNING_KINDS,
 )
@@ -84,7 +85,7 @@ def _assign_severities(
     cadence_windows: list[tuple[Fraction, Fraction]] = [
         (s.start, s.end)
         for s in (spans or [])
-        if s.name.startswith("cadence")
+        if s.name.startswith(PIECE_CADENCE_SPAN_PREFIX)
     ]
 
     def severity_for(f: PieceFault) -> str:

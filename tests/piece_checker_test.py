@@ -877,6 +877,151 @@ def check_persistent_crossing_on_distinct_bodies_silent() -> None:
 
 
 # ---------------------------------------------------------------------------
+# voice_unison -- the two-voice collapse (#0325)
+# ---------------------------------------------------------------------------
+
+
+def check_unison_collapse_flagged() -> None:
+    """#0325: two INDEPENDENT voices land on the exact same pitch (G4) and hold it --
+    the two-voice frame folds into one audible line. An ERROR by parity with
+    voice_crossing (the L004 boundary: `==` where crossing reads `<`)."""
+    notes: list[Note] = [
+        _n(67, Fraction(0), Fraction(1), 0),   # G4, whole bar, voice 0
+        _n(67, Fraction(0), Fraction(1), 1),   # G4, whole bar, voice 1 -- a bare unison
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert "voice_unison" in _kinds(faults), (
+        f"a sustained unison between two voices must flag (#0325): {faults}"
+    )
+    vu = [f for f in faults if f.kind == "voice_unison"]
+    assert all(f.severity == "error" for f in vu), (
+        f"a unison collapse must be an ERROR (parity with voice_crossing): {vu}"
+    )
+
+
+def check_a_third_apart_is_not_a_unison() -> None:
+    """Falsifiable control: the SAME geometry a semitone... a THIRD apart is two
+    distinct pitches, not a collapse. Only exact equality fires."""
+    notes: list[Note] = [
+        _n(67, Fraction(0), Fraction(1), 0),   # G4
+        _n(64, Fraction(0), Fraction(1), 1),   # E4 -- a third below, not a unison
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert "voice_unison" not in _kinds(faults), (
+        f"a third is not a unison collapse: {faults}"
+    )
+
+
+def check_octave_is_not_a_unison() -> None:
+    """An OCTAVE (12 semitones) is two distinct pitches, not one folded line, so it
+    is not a unison collapse (`==` is exact, not pitch-class). Falsifiable: a check
+    that compared pitch classes would wrongly fire here."""
+    notes: list[Note] = [
+        _n(79, Fraction(0), Fraction(1), 0),   # G5
+        _n(67, Fraction(0), Fraction(1), 1),   # G4 -- an octave below, not a unison
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert "voice_unison" not in _kinds(faults), (
+        f"an octave is not a unison collapse: {faults}"
+    )
+
+
+def check_unison_in_exempt_span_silent() -> None:
+    """The SAME bare unison as check_unison_collapse_flagged, inside a crossing_exempt
+    (PLANNED, L004 invertible) span, stays SILENT -- the unison detector reuses the
+    crossing check's exemption. Falsifiable contrast: identical notes, only the exempt
+    span differs, and it flips the verdict."""
+    notes: list[Note] = [
+        _n(67, Fraction(0), Fraction(1), 0),
+        _n(67, Fraction(0), Fraction(1), 1),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        spans=[PieceSpan(
+            name="entry@1", start=Fraction(0), end=Fraction(1),
+            crossing_exempt=True,
+        )],
+    )
+    assert "voice_unison" not in _kinds(faults), (
+        f"a planned (exempt) unison must stay silent: {faults}"
+    )
+
+
+def check_unison_in_cadence_span_silent() -> None:
+    """A cadential unison is idiomatic, not a collapse: two voices converging on the
+    tonic at a cadence (the species rule permits a unison on the final note). The
+    unison detector EXEMPTS a cadence span (`name` starts with `cadence`), unlike the
+    crossing check. Falsifiable contrast: the SAME bare unison as
+    check_unison_collapse_flagged, only the cadence span differs, and it flips the
+    verdict to silent -- the fix for the PAC-renderer false positive (#0325)."""
+    notes: list[Note] = [
+        _n(67, Fraction(0), Fraction(1), 0),
+        _n(67, Fraction(0), Fraction(1), 1),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        spans=[PieceSpan(name="cadence@1", start=Fraction(0), end=Fraction(1))],
+    )
+    assert "voice_unison" not in _kinds(faults), (
+        f"a cadential unison must stay silent (#0325): {faults}"
+    )
+
+
+def check_mid_phrase_unison_outside_cadence_still_flagged() -> None:
+    """The cadence exemption must NOT gut the mid-phrase case: the SAME unison in a
+    NON-cadence span still fires (the duetto's collapses are mid-flow, not cadential).
+    Falsifiable contrast to check_unison_in_cadence_span_silent: only the span name
+    differs (`entry` vs `cadence`), and it flips the verdict back to flagged."""
+    notes: list[Note] = [
+        _n(67, Fraction(0), Fraction(1), 0),
+        _n(67, Fraction(0), Fraction(1), 1),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        spans=[PieceSpan(name="entry@1", start=Fraction(0), end=Fraction(1))],
+    )
+    assert "voice_unison" in _kinds(faults), (
+        f"a mid-phrase unison in a non-cadence span must still flag (#0325): {faults}"
+    )
+
+
+def check_unison_on_distinct_bodies_silent() -> None:
+    """#0103: the SAME unison that fires on a keyboard is SILENT on a consort. Two
+    voices on distinct physical bodies (recorder alto vs tenor) each ride their own
+    instrument; a momentary same-pitch coincidence there is not a shared-body texture
+    collapse. Falsifiable contrast: only the body topology differs from
+    check_unison_collapse_flagged, and it flips the verdict to silent."""
+    notes: list[Note] = [
+        _n(67, Fraction(0), Fraction(1), 0),
+        _n(67, Fraction(0), Fraction(1), 1),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        voice_bodies={0: "recorder_alto", 1: "recorder_tenor"},
+    )
+    assert "voice_unison" not in _kinds(faults), (
+        f"distinct-body (consort) unison must be silent (#0103): {faults}"
+    )
+
+
+def check_unison_on_shared_body_flagged() -> None:
+    """#0103: the same unison with both voices on ONE body (a keyboard's two hands)
+    still fires -- the shared-body scoping does not gut the keyboard case (the duetto,
+    which surfaced #0325, is a harpsichord)."""
+    notes: list[Note] = [
+        _n(67, Fraction(0), Fraction(1), 0),
+        _n(67, Fraction(0), Fraction(1), 1),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        voice_bodies={0: "harpsichord", 1: "harpsichord"},
+    )
+    assert "voice_unison" in _kinds(faults), (
+        f"shared-body unison must still be flagged: {faults}"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Physical leap: a move beyond the carrying actuator's max_leap is unplayable
 # ---------------------------------------------------------------------------
 

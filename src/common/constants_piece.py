@@ -79,6 +79,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
     "cross_relation",         # R014 class 4 (v1_3_plan item 6)
     "voice_crossing",         # L004, persistent, outside exemptions
+    "voice_unison",           # #0325: two independent voices collapse to one pitch (L004 boundary)
     "exposed_second",         # #0062: weak-beat vertical 2nd, a voice leap-isolated
     "physical_leap",          # melodic leap beyond the instrument's actuator max_leap
     # The notes against the PLANNED chord (operator ruling 2026-08-07). Every kind
@@ -109,6 +110,14 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     # NOTE it is ALSO in TWO_VOICE_NON_ERROR_KINDS below: it gates the PIECE (which has the
     # span/body context) but NOT the context-free two-voice pair gates.
     "voice_crossing",
+    # A UNISON collapse (#0325): two INDEPENDENT voices (distinct voice ids, a shared body,
+    # not a single voice's double-stop chord) sounding the SAME pitch is the boundary case of
+    # a crossing -- the two lines meet before they invert -- and folds the two-voice frame
+    # into one audible line. Gated by parity with voice_crossing (the same L004 spirit, the
+    # same zero-tolerance threshold and crossing_exempt/shared-body scoping), outside a
+    # crossing_exempt span. Like voice_crossing it is ALSO in TWO_VOICE_NON_ERROR_KINDS: it
+    # gates the span/body-aware PIECE, never the context-free two-voice pair gates.
+    "voice_unison",
     # Errors, not warnings (operator ruling 2026-08-07): a piece whose notes do not
     # realise its own harmonic plan is wrong, not merely unlovely. They gate.
     "chord_not_stated",
@@ -140,6 +149,14 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
                         # never a gate (the spine's max-2 invariant, ruling 2026-08-14)
 })
 
+# The span-name prefix that marks an authentic-cadence span. Read by two checker
+# modules (L002/L017: one home): `_assign_severities` tiers the CADENCE-SCOPED kinds
+# inside such a span, and the #0325 unison check EXEMPTS a unison there (a cadential
+# arrival where two voices converge on the tonic is idiomatic -- the species rule
+# permits a unison on the final note -- not a mid-phrase texture collapse). The driver
+# names its cadence spans with this prefix.
+PIECE_CADENCE_SPAN_PREFIX: str = "cadence"
+
 # --- Two-voice hard-fault standards (ONE home; were four hand-kept copies) ----------
 # Piece-error kinds EXCLUDED when a two-voice gate aligns to the piece error standard.
 # Two distinct reasons live here:
@@ -147,19 +164,20 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
 #       (chord_not_stated / unrooted_arrival -- there is no third voice or planned chord to
 #       state), the R016 structural span (span_boundary), and single-key spelling
 #       (unwarranted_chromatic -- an abstract pair realises in one key);
-#   (2) voice_crossing -- a bare pair CAN cross, but the context-free two-voice gates
-#       (certify_slice.seat_faults, counterpoint.certify, subject_dcp_statement_gate) call
-#       check_piece with NO spans and NO voice_bodies, so they cannot tell a PLANNED
-#       (crossing_exempt, L004 invertible) crossing from an unplanned one. The crossing law
-#       therefore bites at the PIECE level (span-aware, driver-supplied spans) and in the
-#       subject SOLVE (counterpoint.law_crossing), never here -- exactly the deferral
-#       certify_slice's docstring already states (S15 step 2). Excluding it keeps every
-#       two-voice / DCP gate byte-identical after the warning->error promotion.
+#   (2) voice_crossing and voice_unison (#0325) -- a bare pair CAN cross or meet at a unison,
+#       but the context-free two-voice gates (certify_slice.seat_faults, counterpoint.certify,
+#       subject_dcp_statement_gate) call check_piece with NO spans and NO voice_bodies, so they
+#       cannot tell a PLANNED (crossing_exempt, L004 invertible) meeting from an unplanned one.
+#       Both therefore bite at the PIECE level (span-aware, driver-supplied spans) and, for
+#       crossing, in the subject SOLVE (counterpoint.law_crossing), never here -- exactly the
+#       deferral certify_slice's docstring already states (S15 step 2). Excluding them keeps
+#       every two-voice / DCP gate byte-identical (voice_unison is a pure piece-level detector,
+#       #0325, adding no new pair-gate rejection).
 # Register-absolute `range` is NOT excluded here: it is suppressed at the CALL (voice_ranges)
 # by the register-abstract gates, so the seat gate on concrete seated MIDI still keeps it.
 TWO_VOICE_NON_ERROR_KINDS: frozenset[str] = frozenset({
     "chord_not_stated", "unrooted_arrival", "span_boundary", "unwarranted_chromatic",
-    "voice_crossing",
+    "voice_crossing", "voice_unison",
 })
 
 # The cadence-scoped hard kinds a bare pair CAN own (masked_resolution,

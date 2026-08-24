@@ -41,8 +41,10 @@ from checker.piece_checker_chromatic import (
 )
 from checker.piece_checker_crossing import (
     _check_voice_crossing,
+    _check_voice_unison,
     _crossing_fault,
     _shared_body_pair_selector,
+    _unison_fault,
 )
 from checker.piece_checker_dissonance import (
     _check_pair_dissonance,
@@ -209,6 +211,12 @@ def check_piece(
             retrieved_spans=retrieved_spans,
         ))
     faults.extend(_check_voice_crossing(
+        by_voice=by_voice,
+        metre=metre,
+        spans=spans,
+        voice_bodies=voice_bodies,
+    ))
+    faults.extend(_check_voice_unison(
         by_voice=by_voice,
         metre=metre,
         spans=spans,

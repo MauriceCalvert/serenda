@@ -51,7 +51,7 @@ from theory.metre import bar_length
 from driver_scoring import (
     AFFECTS_DIR,
     GENRES_DIR,
-    _assert_profiles_match,
+    _effective_humanise_profile,
     _capability_fields,
     _monophonic_instrument,
     keyboard_scoring,
@@ -179,7 +179,10 @@ def compose(
     )
     tempo: int = tempo_bpm if tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
-    scoring, consort_mix = _resolve_scoring(
+    # The consort resolution also DERIVES the effective humanise profile from the consort's
+    # own instrument (operator ruling 2026-08-24), so `--consort organ` humanises as organ
+    # with no matching --humanise; a non-consort piece keeps humanise_profile verbatim.
+    scoring, consort_mix, humanise_profile = _resolve_scoring(
         brief=brief, humanise_profile=humanise_profile,
     )
 

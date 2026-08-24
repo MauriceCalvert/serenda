@@ -52,14 +52,21 @@ fx_sources:
   # -- natural brass --
   horn_natural:     "src/publisher/fx_sources/horn_natural.rpp"     # VPO Brass/french-horn-SOLO-PERF (natural-horn proxy)
   trumpet_natural:  "src/publisher/fx_sources/trumpet_natural.rpp"  # VPO Brass/trumpet-SOLO-PERF (natural-trumpet proxy)
-# reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ). null disables
-# reverb (per-voice `send` is then ignored). A repo-relative path is resolved
-# against the repo root (like fx_sources, via reaper_render._resolve_fx); an
-# absolute path overrides per machine. The room is configured once, by hand --
-# see docs/Tier5_Guides/reverb_setup.md. (section 5.4)
+# reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ) -- the DEFAULT room,
+# used by any consort that names no `reverb_room:`. null disables reverb (per-voice
+# `send` is then ignored). A repo-relative path is resolved against the repo root
+# (like fx_sources, via reaper_render._resolve_fx); an absolute path overrides per
+# machine. The room is configured once, by hand -- see docs/Tier5_Guides/reverb_setup.md.
+# (section 5.4)
 reverb_bus:        "src/publisher/fx_sources/reverb_bus.rpp"   # St Margaret's Church (NCEM) IR -- chamber/consort room
-# Organ room alternate (Lady Chapel, St Albans Cathedral, T30 ~1.98 s): a larger
-# church tuned for a detached organ touch (reverb_setup.md section 3.5). Room
-# selection is a single global today, so switch by HAND for an organ render --
-# point reverb_bus at the line below (per-genre selection is finding 0323):
-# reverb_bus:      "src/publisher/fx_sources/reverb_bus_organ.rpp"   # Lady Chapel, St Albans IR -- organ room
+# reverb_rooms: named alternate rooms a consort SELECTS with its own `reverb_room:`
+# field (finding 0323), keyed by a logical room name -> committed bus .rpp, exactly as
+# fx_sources maps an instrument name -> its .rpp. Only the SELECTION of which saved bus
+# to clone is per-consort; the single-bus invariant (exactly one aux with sends, section
+# 5.4) is unaffected, and each room's absolute IR path stays machine-specific and baked
+# in its .rpp. The organ consort (data/consorts/organ.yaml) names `reverb_room: organ`;
+# every other consort omits the field and renders through reverb_bus (St Margaret's).
+reverb_rooms:
+  # Lady Chapel, St Albans Cathedral, T30 ~1.98 s: a larger church tuned for a detached
+  # organ touch (reverb_setup.md section 3.5).
+  organ:           "src/publisher/fx_sources/reverb_bus_organ.rpp"   # Lady Chapel, St Albans IR -- organ room

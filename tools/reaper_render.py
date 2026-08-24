@@ -763,21 +763,25 @@ def main() -> None:
             consort_name, voice_count=voice_count)
         specs, base_nodes = _consort_specs(
             host, consort_name, consort_mix, mid, args.voice)
-        if args.reverb and host.reverb_bus is not None:
-            # Resolve like fx_sources (repo-root-relative unless absolute), so a
-            # committed repo-relative reverb_bus travels with the repo and works
-            # from any cwd (render_mix S3.1); an absolute path overrides per machine.
-            reverb_rpp: Path = _resolve_fx(host.reverb_bus)
+        # Per-consort room SELECTION (finding 0323): the consort's reverb_room names
+        # its room; None resolves to the host default reverb_bus (St Margaret's
+        # chamber), which may itself be None (reverb disabled). The organ consort names
+        # `organ` -> the Lady Chapel bus. `_resolve_fx` handles repo-relative vs absolute
+        # exactly as for fx_sources, so a committed bus travels with the repo (S3.1).
+        if args.reverb and (
+                room_bus := host.reverb_room_for(consort_mix.reverb_room)) is not None:
+            reverb_rpp: Path = _resolve_fx(room_bus)
             assert reverb_rpp.exists(), (
-                f"reaper.yaml reverb_bus = {host.reverb_bus} -> {reverb_rpp}, but "
-                f"that file does not exist at render time; save the reverb-bus "
-                f"REAPER project there")
-            # The bus existing is not the same as its ROOM existing: ReaVerb's IR is
-            # an absolute path buried in the plugin's base64 state, and a missing one
-            # hangs a headless render on a modal dialog -- or renders silently dry
-            # past it (#0240). Read it and refuse here, before REAPER is invoked.
-            logger.info("reverb IR %s", assert_impulse_response_present(
-                rpp_path=reverb_rpp))
+                f"reaper.yaml reverb room "
+                f"{consort_mix.reverb_room or '(default reverb_bus)'} = {room_bus} "
+                f"-> {reverb_rpp}, but that file does not exist at render time; save "
+                f"the reverb-bus REAPER project there")
+            # The bus existing is not its ROOM existing: ReaVerb's IR is an absolute path
+            # buried in the plugin's base64 state, and a missing one hangs a headless
+            # render on a modal dialog -- or renders silently dry past it (#0240). Read it
+            # and refuse here, before REAPER is invoked.
+            logger.info("reverb IR %s (room %s)", assert_impulse_response_present(
+                rpp_path=reverb_rpp), consort_mix.reverb_room or "default")
             reverb_nodes = parse_rpp(reverb_rpp.read_text(encoding="utf-8"))
     else:
         assert args.template is not None and args.template.exists(), (

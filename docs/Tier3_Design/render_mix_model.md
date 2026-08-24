@@ -287,6 +287,15 @@ one reverb bus per render, every voice routed to it. The generator asserts it;
 the data cannot ask for a per-track room. Like the level ride, this is render-only
 (post-engraving) — it changes no notes.
 
+**Which** room that one bus is, is selected per consort (finding 0323): a consort
+names `reverb_room: <name>` and the host resolves it through `reaper.yaml`'s
+`reverb_rooms` map (name → committed bus `.rpp`), falling back to the default
+`reverb_bus` when it names none. The organ consort selects the Lady Chapel room; a
+chamber consort omits the field and gets St Margaret's. Only the SELECTION moves to
+the consort — the single-instance invariant above is untouched, and each room's IR
+path stays baked in its own saved bus (the configure-once boundary, §8.2). `reverb_room`
+is a whole-consort render field, so it rides `ConsortMix`, never `ConsortBinding`.
+
 ## 7. Determinism
 
 Every value is data and every input (the composition, the lead timeline) is

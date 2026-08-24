@@ -208,21 +208,29 @@ def scoring_from_consort(binding: ConsortBinding) -> Scoring:
     return scoring_from_instrumentation(instruments)
 
 
-def _assert_profiles_match(*, consort_mix: ConsortMix, profile: str | None) -> None:
-    """The consort's per-voice humanise `profile` (render_mix spec section 2) must
-    agree with the render's humanise profile. The humanisation pass takes ONE
-    'instrument/style' profile today, so every voice's consort profile must equal
-    that instrument -- a heterogeneous-profile consort is a separate future axis
-    (per-voice humanisation), thrown on here rather than silently ignored, so the
-    `profile` field is a load-bearing contract, not decoration. A None profile (a
-    mechanical render) has nothing to match."""
+def _effective_humanise_profile(
+    *, consort_mix: ConsortMix, profile: str | None
+) -> str | None:
+    """The humanise profile the consort actually renders through (operator ruling
+    2026-08-24). The consort's per-voice `profile` (render_mix spec section 2) IS the
+    humanise INSTRUMENT -- who plays determines how it is humanised -- so the instrument
+    is DERIVED from the consort and only the STYLE ('baroque', 'cantabile', ...) is kept
+    from the caller's `profile`. So `--consort organ` humanises as organ automatically,
+    with no matching `--humanise`: the consort is the single source of who plays, and the
+    two can no longer disagree (this REPLACES the former mismatch assertion).
+
+    A None `profile` is a mechanical render -- nothing to humanise, nothing to derive. The
+    consort must be SINGLE-profile (every voice the same instrument); a heterogeneous
+    consort is the per-voice-humanisation axis, not built, so it throws here rather than
+    silently picking one voice's instrument for all -- the `profile` field stays a
+    load-bearing contract, not decoration."""
     if profile is None:
-        return
-    instrument, _, _style = profile.partition("/")
-    mismatched: list[str] = sorted({p for p in consort_mix.profiles if p != instrument})
-    assert not mismatched, (
-        f"consort profiles {mismatched} do not match the humanise instrument "
-        f"{instrument!r} (from humanise_profile {profile!r}); the humanisation "
-        f"pass is single-profile, so every voice's consort profile must equal "
-        f"the humanise instrument (per-voice humanisation is a separate axis)"
+        return None
+    instruments: list[str] = sorted(set(consort_mix.profiles))
+    assert len(instruments) == 1, (
+        f"consort has heterogeneous humanise profiles {instruments}; the humanisation "
+        f"pass is single-profile, so every voice must share one instrument (per-voice "
+        f"humanisation is a separate axis, not yet built)"
     )
+    _, _, style = profile.partition("/")
+    return f"{consort_mix.profiles[0]}/{style}"

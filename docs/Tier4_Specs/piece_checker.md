@@ -46,8 +46,8 @@ warnings stay on the dashboard/trace:
 
 | kind | severity |
 |---|---|
-| parallel_perfect, range, span_boundary, unwarranted_chromatic | error |
-| spacing, cross_relation, voice_crossing | warning |
+| parallel_perfect, range, span_boundary, unwarranted_chromatic, voice_crossing, voice_unison | error |
+| spacing, cross_relation | warning |
 | unprepared_dissonance, masked_resolution, exposed_second_over_sustain | cadence-scoped (D012): error inside a cadence section (name starts with `cadence`); warning elsewhere; with no sections given (partial fixtures, the entry gate, the context-free two-voice gates) always warning. masked_resolution and exposed_second_over_sustain were cadence-scoped by operator ruling 2026-08-23 (revising the 2026-08-19 uniform-error ruling); they stay hard UNCONDITIONALLY at the two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` / `PAIR_GATE_HARD_KINDS`) |
 
 ### `cross_relation` (R014 class 4; v1.3 item 6)
@@ -60,13 +60,36 @@ prevents these (spell_lines coordination); the guard proves it.
 ### `voice_crossing` (L004; v1.3 item 7, #0015)
 
 The lower-index voice sounding BELOW the higher-index voice over a
-contiguous run of common offsets spanning at least
-`VOICE_CROSSING_MIN_BAR_FRACTION` (half) of a bar. Sections with
-`crossing_exempt=True` (the driver marks development/peroration
-entries led by voice 1 — intentional invertible counterpoint) are
-silent. The entry realisation gate prefers the fewest warnings among
-error-free anchor candidates, so huddling/crossing candidates lose
-deterministically.
+contiguous run of common offsets of ANY length
+(`VOICE_CROSSING_MIN_BAR_FRACTION = 0` since the operator ruling
+2026-08-22: any unplanned crossing is illegal — an ERROR, not a
+warning). Sections with `crossing_exempt=True` (the driver marks
+development/peroration entries led by voice 1 — intentional invertible
+counterpoint) are silent. The entry realisation gate prefers the fewest
+warnings among error-free anchor candidates, so huddling/crossing
+candidates lose deterministically.
+
+### `voice_unison` (L004 boundary; #0325)
+
+The BOUNDARY case of `voice_crossing`: two INDEPENDENT voices sounding
+the EXACT SAME pitch (`==` where crossing reads `<`) over a contiguous
+run of common offsets of any length. The two-voice frame folds into one
+audible line — a texture collapse, an ERROR by parity with crossing.
+Shares the crossing check's engine, its zero-tolerance threshold, and
+its shared-body topology scoping (#0103) — silent on distinct-body
+consorts, fired on a keyboard's two hands (the duetto, which surfaced
+#0325, is a harpsichord). It exempts a `crossing_exempt` span AND a
+CADENCE span (`name` starts with `cadence`): two voices converging on
+the tonic at a cadence is an idiomatic arrival (the species rule permits
+a unison on the final note), not a mid-phrase collapse — so mid-flow
+collapses fire while a cadential unison does not. A single
+voice's DOUBLE-STOP (the duetto's Device D) shares ONE voice id, so the
+simultaneous-pair applicator never pairs it against itself — a chord is
+not two voices colliding, and an OCTAVE (12 apart) is two distinct
+pitches, so neither fires. Detection only (D010: the checker detects);
+narrowing the generator so a bass voice cannot climb into the soprano's
+register is the ear-gated compass-calibration half, tracked in the
+finding, coordinating with #0074.
 
 Topology-scoped (#0103): the crossing prohibition is the keyboard
 hand-identity constraint (#0015) — it only applies between two voices on

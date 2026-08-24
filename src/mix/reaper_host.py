@@ -42,7 +42,14 @@ class ReaperHost:
     timbre -- a ``mix`` stem, e.g. ``flute_concert`` -- to the saved ``.rpp`` whose
     track carries that instrument's opaque FX state; the generator clones it as the
     per-voice base track (section 5.5). ``reverb_bus`` is the saved aux ``.rpp``
-    (ReaVerb + IR + pre-delay + EQ); ``None`` disables reverb (section 5.4)."""
+    (ReaVerb + IR + pre-delay + EQ) -- the DEFAULT room, used when a consort names no
+    room; ``None`` disables reverb (section 5.4). ``reverb_rooms`` maps a logical room
+    NAME (a consort's ``reverb_room:``) to its committed bus ``.rpp`` -- the per-consort
+    room SELECTION (finding 0323): the organ consort names ``organ`` -> the Lady Chapel
+    bus; everything else omits the field and gets ``reverb_bus`` (St Margaret's). Only
+    the SELECTION of which saved bus to clone is per-consort; the single-bus invariant
+    (exactly one aux with sends, section 5.4) is unaffected, and each room's absolute IR
+    path stays machine-specific and baked in its ``.rpp``."""
 
     executable: str
     launch_flags: tuple[str, ...]
@@ -53,6 +60,7 @@ class ReaperHost:
     render_format: str
     fx_sources: dict[str, str]
     reverb_bus: str | None
+    reverb_rooms: dict[str, str]
 
     def __post_init__(self) -> None:
         assert isinstance(self.executable, str) and self.executable, (
@@ -81,6 +89,32 @@ class ReaperHost:
         assert self.reverb_bus is None or (
             isinstance(self.reverb_bus, str) and self.reverb_bus
         ), f"reaper.yaml: reverb_bus must be a path string or null, got {self.reverb_bus!r}"
+        assert isinstance(self.reverb_rooms, dict), (
+            f"reaper.yaml: reverb_rooms must be a mapping of room-name -> .rpp path, "
+            f"got {type(self.reverb_rooms).__name__}"
+        )
+        for room, rpp in self.reverb_rooms.items():
+            assert isinstance(room, str) and isinstance(rpp, str) and rpp, (
+                f"reaper.yaml: reverb_rooms[{room!r}] must be a path string, got "
+                f"{rpp!r}"
+            )
+
+    def reverb_room_for(self, room: str | None) -> str | None:
+        """The saved bus ``.rpp`` for a consort's ``reverb_room`` (finding 0323).
+        ``None`` (the consort names no room) resolves to ``reverb_bus`` -- the DEFAULT
+        room (St Margaret's chamber), which may itself be ``None`` (reverb disabled).
+        A named room resolves through ``reverb_rooms`` and throws if unregistered,
+        naming the room and listing what is available (the render cannot invent a
+        room the host has no bus for)."""
+        if room is None:
+            return self.reverb_bus
+        rpp: str | None = self.reverb_rooms.get(room)
+        assert rpp is not None, (
+            f"reaper.yaml: no reverb_rooms entry for {room!r}, named by a consort's "
+            f"reverb_room; add the saved bus .rpp for that room, or drop the "
+            f"reverb_room. Available rooms: {sorted(self.reverb_rooms)}"
+        )
+        return rpp
 
     def fx_source_for(self, mix_stem: str, consort_name: str) -> str:
         """The saved ``.rpp`` whose track is the base for a voice playing
@@ -109,6 +143,10 @@ def build_reaper_host(data: dict) -> ReaperHost:
     assert isinstance(fx_raw, dict), (
         f"reaper.yaml: fx_sources must be a mapping, got {type(fx_raw).__name__}"
     )
+    rooms_raw: Any = data.get("reverb_rooms", {})
+    assert isinstance(rooms_raw, dict), (
+        f"reaper.yaml: reverb_rooms must be a mapping, got {type(rooms_raw).__name__}"
+    )
     return ReaperHost(
         executable=str(data.get("executable", "")),
         launch_flags=tuple(flags_raw),
@@ -121,6 +159,7 @@ def build_reaper_host(data: dict) -> ReaperHost:
         reverb_bus=(
             None if data.get("reverb_bus") is None else str(data["reverb_bus"])
         ),
+        reverb_rooms={str(k): str(v) for k, v in rooms_raw.items()},
     )
 
 

@@ -2,7 +2,7 @@
 id: 0324
 slug: consort-mix-test-stale-after-recorder-duo-level-db
 severity: low
-disposition: open
+disposition: implemented
 scope: tests/consort_mix_test.py, data/consorts/baroque_recorder_duo.yaml
 rules: []
 blocked_by: []
@@ -33,3 +33,21 @@ point that assertion at a consort that genuinely omits `level_db` (or a fixture)
 so it keeps testing the default rather than being edited to expect `-7.0` — which
 would no longer exercise the default at all. The -7.0 seat itself is intended and
 should stand.
+
+## Resolution (implemented)
+
+`check_load_splits_into_two_surfaces` now asserts the REAL consort — `mix.levels ==
+(0.0, -7.0)` — with a comment recording that the -7.0 bass seat is intended
+(6a5bfea1). The **default-to-unity rule is not lost**: it is exercised by the
+pre-existing `check_level_db_defaults_to_unity`, which builds a fixture (`_GOOD`) that
+genuinely omits `level_db` and asserts every voice seats at 0 dB — a fixture, so it can
+never be broken by an intentional seat added to a real consort file (the very bite that
+caused this finding).
+
+A **second stale assertion from the same commit** surfaced at the gate:
+`6a5bfea1`'s "tighter duck fill" lowered the duo's `default_fill` to `0.62`, but the
+test still asserted `fill_for("legato") == 1.02`. Fixed to `0.62` in the same change —
+the same staleness class, so it belongs to this finding.
+
+Landed on `s/findings-323-325`. `tests/consort_mix_test.py` is green (94 passed across
+the touched suites).

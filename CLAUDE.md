@@ -101,8 +101,10 @@ resuming**. The list must be empty at the commit gate.
   `implemented` finding needs a `## Resolution`.
 - `todo.cmd` prints the queue. Run `workflow/tools/validate.py` before every commit.
 - Loose items without a repro go in `workflow/todo.md`.
-- Log with `log.cmd "Short title"` (body on stdin) — one file per entry, never hand-edited.
-  Read with `completed.cmd`.
+- Log an entry (body on stdin) — one file per entry, never hand-edited. From a tool shell run the
+  `.py` directly, **not** the bare `.cmd` (Environment/Shell):
+  `.venv\Scripts\python.exe workflow\tools\log.py "Short title"`. Read the log with
+  `workflow\tools\completed.py`.
 
 ## Environment / Shell
 
@@ -112,6 +114,22 @@ under `cmd.exe`). **`rm` does not exist** as a command he can run — never hand
 `Remove-Item -Recurse -Force <path>` (PowerShell) or `rmdir /s /q <path>` (cmd). Write
 user-facing paths with `\`, not `/`. (The Bash *tool* still uses POSIX syntax internally; this
 rule governs commands handed to the operator to run.)
+
+**Never invoke a bare `.cmd` wrapper from a tool shell** (`log.cmd`, `todo.cmd`, `completed.cmd`,
+`wt.cmd`, `analyse.cmd`, …). A bare `log.cmd` is **not found**: the PowerShell tool does not search
+the current directory (`log.cmd` → *"not recognized"*), and `cmd //c log.cmd` from the Bash tool
+depends on the cwd — this is the recurring *"log.cmd wasn't found from cmd's context"* failure. Each
+wrapper is one line — `python "%~dp0workflow\tools\<name>.py" %*` — so **run that `.py` directly with
+the checkout's own venv python**; every tool anchors its own paths, so it is cwd- and shell-agnostic.
+Logging, for instance (body on stdin):
+
+```
+.venv\Scripts\python.exe workflow\tools\log.py "Short title"
+```
+
+(A path with a separator needs no `.\` prefix; the Bash *tool* writes it `.venv/Scripts/python.exe
+workflow/tools/log.py`.) The `.cmd` wrappers stay the **operator's** interactive convenience — when
+handing HIM one to run in PowerShell, prefix it `.\` (`.\log.cmd "…"`, `.\todo.cmd`).
 
 ## Communication
 
@@ -151,7 +169,8 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
 3. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob first (perceptual only), then
    Chaz (architectural only). Never mix the two vocabularies. If Bob is not happy it is not fit to
    audition — fix and iterate.
-4. **Log it** with `log.cmd`.
+4. **Log it** — `.venv\Scripts\python.exe workflow\tools\log.py "Short title"` (body on stdin), never
+   the bare `log.cmd` from a tool shell (Environment/Shell).
 5. **If it closes a finding**, flip `disposition` to `implemented` and append `## Resolution`
    in the same commit.
 6. **Ask the operator for approval to commit.**

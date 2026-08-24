@@ -90,9 +90,16 @@ class Consort:
     name: str
     voices: tuple[ConsortVoice, ...]
     balance: Balance
+    reverb_room: str | None = None
 
     def __post_init__(self) -> None:
         assert self.voices, f"consort {self.name!r}: must name at least one voice"
+        assert self.reverb_room is None or (
+            isinstance(self.reverb_room, str) and self.reverb_room
+        ), (
+            f"consort {self.name!r}: reverb_room must be a non-empty room name or "
+            f"absent, got {self.reverb_room!r}"
+        )
         indices: list[int] = [v.index for v in self.voices]
         expected: list[int] = list(range(len(self.voices)))
         assert sorted(indices) == expected, (
@@ -120,9 +127,14 @@ class ConsortBinding:
 @dataclass(frozen=True)
 class ConsortMix:
     """The ONLY thing the render layer receives (spec section 2.1): the per-voice
-    profiles / instrument mixes / pans / sends / static level seats and the
-    balance. No instrument-compass data -- those are the planner's, on
-    ``ConsortBinding``. All tuples are voice-index-ordered."""
+    profiles / instrument mixes / pans / sends / static level seats, the balance,
+    and the convolution ROOM selection. No instrument-compass data -- those are the
+    planner's, on ``ConsortBinding``. All tuples are voice-index-ordered.
+
+    ``reverb_room`` is the logical room NAME this consort renders through (finding
+    0323), or ``None`` for the host's default room (``reverb_bus``, St Margaret's).
+    A render field, so it sits here and never on ``ConsortBinding`` -- the room can
+    never perturb the engraved octave/compass (the A005 boundary)."""
 
     profiles: tuple[str, ...]
     mixes: tuple[InstrumentMix, ...]
@@ -130,6 +142,7 @@ class ConsortMix:
     sends: tuple[float, ...]
     levels: tuple[float, ...]
     balance: Balance
+    reverb_room: str | None = None
 
 
 def build_consort(data: dict, name: str) -> Consort:
@@ -166,8 +179,10 @@ def build_consort(data: dict, name: str) -> Consort:
             level_db=float(rv.get("level_db", 0.0)),
         ))
     voices.sort(key=lambda v: v.index)
+    raw_room: Any = data.get("reverb_room")
     return Consort(
         name=name,
         voices=tuple(voices),
         balance=_build_balance(data.get("balance", {}), name),
+        reverb_room=None if raw_room is None else str(raw_room),
     )

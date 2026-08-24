@@ -24,7 +24,7 @@ triple resolves fully against the genre file. --home-key takes a MAJOR key as th
 bare letter (C, Eb, F#) and a MINOR key with a trailing 'm' (Am, Ebm, F#m); sharp
 or flat spellings both resolve. --affect overrides the genre's `default_affect`,
 so one genre can be composed in any rhetorical character without a genre file per
-pairing. The brief-shaping flags (--form/--idiom/--home-key/--affect/--realizer/
+pairing. The brief-shaping flags (--form/--idiom/--home-key/--affect/--realizer/--consort/
 --borrow-mine) are INLINE ONLY and are REFUSED beside a brief file, which is the
 complete statement of its piece; --seed/--tempo/--bars/--humanise are run
 parameters and work with either source. --total-bars sizes the bar-planned genres;
@@ -146,6 +146,16 @@ def _build_parser() -> argparse.ArgumentParser:
         "--realizer", choices=("legacy", "vm"), default=None,
         help="figuration engine (device_schedule genres): 'vm' = the mined-grammar realizer "
              "(src/realizer/); default legacy. Overrides the genre YAML `realizer:`.",
+    )
+    parser.add_argument(
+        "--consort", default=None, metavar="NAME",
+        help="who plays what: a data/consorts/<NAME>.yaml binding (harpsichord, organ, "
+             "baroque_recorder_duo, ...), overriding the genre YAML `consort:`. It supersedes "
+             "instrumentation and feeds the scoring/compass, so it CHANGES the engraved piece "
+             "(not a render-only dial) -- audition a genre on a different instrument body. "
+             "Inline only, like --home-key. The humanisation follows automatically: the consort "
+             "IS who plays, so the humanise INSTRUMENT is derived from it -- --humanise then "
+             "only chooses the STYLE (baroque/cantabile), and no --humanise is needed at all.",
     )
     parser.add_argument(
         "--tempo", type=int, default=None,

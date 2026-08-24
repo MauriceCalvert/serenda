@@ -46,7 +46,43 @@ episodes):
 
 ## Disposition
 
-Open, its own thread (a checker capability + a scoring-compass calibration). Surfaced by the
-2026-08-24 Device E (implied polyphony) session (`s/duetto-scope`), where Bob validated the new device
-but named this pre-existing collapse as a blocker to "signing without the eyebrow". Coordinate with
-the register/compass work ([[finding 0074]] compass clamps) and the crossing law (#0318).
+Open — the DETECTION half (gap 1) is landed; the REGISTER half (gap 2) remains, ear-gated.
+Surfaced by the 2026-08-24 Device E (implied polyphony) session (`s/duetto-scope`), where Bob
+validated the new device but named this pre-existing collapse as a blocker to "signing without
+the eyebrow". Coordinate the remaining half with the register/compass work ([[finding 0074]]
+compass clamps) and the crossing law (#0318).
+
+## Detection landed (gap 1, checker capability) — `s/findings-323-325`
+
+`check_piece` no longer has the blind spot. A new `voice_unison` fault detects two INDEPENDENT
+voices (distinct voice ids, a shared body, not a single voice's double-stop) sounding the exact
+same pitch for any duration — the boundary case of `voice_crossing` (`==` where crossing reads
+`<`). It is a strict, non-guessed extension of the crossing law: it SHARES the crossing check's
+run-fold engine (`_persistent_relation_faults`, one engine, two detectors, L017), its
+zero-tolerance threshold (`VOICE_CROSSING_MIN_BAR_FRACTION = 0`, the 2026-08-22 ruling), its
+`crossing_exempt` exemption, and its shared-body (#0103) scoping. Device D's double-stop shares
+one voice id, so the simultaneous-pair applicator never pairs it against itself — a chord is not
+flagged; an octave (12 apart, two distinct pitches) is not flagged.
+
+It gates the PIECE only: `voice_unison` is in `TWO_VOICE_NON_ERROR_KINDS`, exactly like
+`voice_crossing`, so the context-free two-voice / DCP / subject / seat gates are byte-identical
+(no new pair-gate rejection, no perturbation of subject certification).
+
+**Verified by compose (predict → confirm, no surprise):**
+- `duetto --home-key C --seed 1003` → `voice_unison` errors fire on the real collapses (previously
+  SILENT). (Bars differ from the finding's 30/38 — this was filed on `s/duetto-scope`; `master`'s
+  duetto is a different piece — but the fault class is caught.) The duetto's unisons appear
+  WITHOUT crossings, i.e. exactly the blind spot named here.
+- `prelude`/`minuet` seed 1000 → **0** unison, 0 crossing (clean pieces stay clean — no flood).
+- `invention` seed 1000 → unisons correlate with its (pre-existing) crossings.
+
+**Two decisions left to the operator (E010 tier is his, per constants_piece.py):**
+1. **error vs warning.** Shipped as an ERROR by parity with `voice_crossing`. A collapsed piece is
+   now unfit for audition (E010) — which is the finding's intent ("a blocker to signing"). Flip is
+   one line (move `voice_unison` from `PIECE_ERROR_KINDS` to `PIECE_WARNING_KINDS`) if he wants it
+   to inform rather than gate.
+2. **gap 2 (the register/compass calibration).** NOT done here — narrowing the lower voice's
+   ceiling so it cannot climb into the soprano is a generation KNOB, an ear-gated change (a
+   way_of_working hard stop: do not reach for a clamp to make a fault go away). It is the
+   generator-prevents half of D010 and belongs with [[finding 0074]] compass work, ear-judged. The
+   detector makes the collapse impossible to audition unnoticed in the meantime.
