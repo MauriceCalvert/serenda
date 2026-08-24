@@ -13,6 +13,7 @@ from checker.piece_checker import (
     PieceFault,
     PieceSpan,
     check_piece,
+    report_faults,
 )
 from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import (
@@ -257,6 +258,9 @@ def _gate_and_score(
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre,
     ))
+    # The ONE console report, on the final accepted surface. check_piece no longer
+    # logs (it is an internal oracle called many times); this gate owns the display.
+    report_faults(faults=faults, metre=brief.metre)
     error_count: int = sum(1 for f in faults if f.severity == "error")
     scores: PieceScores = score_piece(
         notes=all_notes,

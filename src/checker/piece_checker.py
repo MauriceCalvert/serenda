@@ -225,18 +225,29 @@ def check_piece(
 
     faults = _assign_severities(faults=faults, spans=spans)
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
+    return faults
+
+
+def report_faults(*, faults: list[PieceFault], metre: tuple[int, int]) -> None:
+    """Log a FINAL, accepted fault list to the console for the operator.
+
+    check_piece is called many times per compose as an internal oracle (seat
+    ranking, cross-rep counting, the DCP certifier), so logging inside it floods
+    the console with transient faults from candidate surfaces that never reach the
+    piece. The checker therefore only RETURNS faults; the two genuine display sites
+    -- the compose gate (driver_pipeline._gate_and_score) and check_piece_cli --
+    call this once on the final surface.
+
+    ERRORS are the acceptance criterion (they gate and score); they go to the
+    console at INFO. WARNINGS never gate or score -- they only "stay in the trace"
+    -- so they drop to DEBUG: still emitted for a developer who asks, off the
+    default console (operator ruling 2026-07-06: a fault we act on, or we don't
+    show). Rendered as music, never in the checker's own units: the operator judges
+    by ear and reads bars and note names, so `at 12 voices=() ... [11] never sound
+    in [12, 13)` reported nothing he could act on (piece_checker_render).
+    """
     for f in faults:
-        # Display only faults we act on. ERRORS are the acceptance criterion
-        # (they gate and score, driver_pipeline._gate_and_score); WARNINGS never
-        # gate or score -- they only "stay in the trace" -- so surfacing them on
-        # the console is display-but-ignore noise. Warnings drop to DEBUG: still
-        # emitted for a developer who asks, still traced, but off the default
-        # console (operator ruling 2026-07-06: a fault we act on, or we don't show).
-        # Rendered as music, never in the checker's own units: the operator judges
-        # by ear and reads bars and note names, so `at 12 voices=() ... [11] never
-        # sound in [12, 13)` reported nothing he could act on (piece_checker_render).
         _logger.log(
             logging.INFO if f.severity == "error" else logging.DEBUG,
             "%s", line(fault=f, metre=metre),
         )
-    return faults
