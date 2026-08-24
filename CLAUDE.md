@@ -180,10 +180,11 @@ Quick fixes are forbidden — changes must be canonical and robust regardless of
 identify a problem, do **not** read the code first: do a root-cause analysis. No whack-a-mole.
 Don't show changes, make them.
 
-## API Discovery
+## Discovery
 
 Never write ad-hoc scripts to probe internal APIs. Read the source for signatures, return types
 and module structure before calling anything.
+Most folders contain a _readme.md - use them when searching.
 
 ## Designing
 
