@@ -90,7 +90,16 @@ Consort = frozen dataclass:
     name:    str
     voices:  tuple[ConsortVoice, ...]    # len == voice_count; index == position
     balance: Balance
+    reverb_room: str | None = None       # logical room NAME (§5.4); None = the host default room
 ```
+
+`reverb_room` is a whole-consort RENDER field (finding 0323): the name of the
+convolution room this consort renders through, resolved at render time through
+`reaper.yaml`'s `reverb_rooms` (§3, §5.4). `None` (the field absent) renders through
+the host's default `reverb_bus`. The organ consort names `reverb_room: organ` (the
+Lady Chapel room); every other consort omits it and gets St Margaret's. Being a
+render field it rides `ConsortMix`, never `ConsortBinding` — the room can never
+perturb the engraved octave/compass (the A005 boundary, §2.1).
 
 Constants (`common/constants.py` if they carry normative force across the loader
 and the resolver, else module-private): `DUCK_DB_MIN = -24.0`, `LEAD_DB_MAX = 6.0`,
@@ -106,7 +115,7 @@ ConsortBinding = frozen dataclass:        # the ONLY thing the planner receives
     instruments: tuple[str, ...]           # voice index -> instrument stem
 
 ConsortMix = frozen dataclass:                    # the ONLY thing the render layer receives
-    profiles, mixes, pans, sends, levels, balance  # no instrument-compass data
+    profiles, mixes, pans, sends, levels, balance, reverb_room  # no instrument-compass data
 ```
 
 - The planner-facing `ConsortBinding` carries **instrument stems only** — no
@@ -157,14 +166,23 @@ ReaperHost = frozen dataclass:
     tail_ms:            int = 1500     # >= 0
     render_format:      str            # "inherit" | "wav24" | "wav16"
     fx_sources:         dict[str, str] # instrument stem -> saved .rpp (opaque FX state)
-    reverb_bus:         str | None     # saved aux .rpp (ReaVerb+IR+pre-delay+EQ); None disables reverb
+    reverb_bus:         str | None     # DEFAULT room aux .rpp (ReaVerb+IR+pre-delay+EQ); None disables reverb
+    reverb_rooms:       dict[str, str] # room NAME -> saved bus .rpp; the per-consort room selection (§5.4)
 ```
+
+`reverb_room_for(room)` resolves the bus a render clones: `None` (the consort names
+no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself be
+`None`); a named room → `reverb_rooms[room]`, throwing if the host has no bus for it
+(finding 0323). A consort selects its room with its own `reverb_room:` field (§2).
 
 ### 3.1 Validation
 
-- `executable` and (when set) `reverb_bus` and every `fx_sources` value MUST be
-  existing files **at render time** (not load time — the descriptor may be
-  authored on another machine); a missing path throws naming it.
+- `executable` and (when set) `reverb_bus`, the SELECTED `reverb_rooms` value, and
+  every `fx_sources` value MUST be existing files **at render time** (not load time —
+  the descriptor may be authored on another machine); a missing path throws naming it.
+- each `reverb_rooms` value MUST be a non-empty path string (structure/ranges checked
+  at load; the file existence is the render-time check above, for the room actually
+  selected).
 - every `instrument` named by the active consort MUST have an `fx_sources` entry
   (else the host cannot realise that voice); a missing entry throws naming the
   instrument and the consort (§5.5, the per-voice base-track requirement).
@@ -328,16 +346,25 @@ seats the harpsichord's left hand `-2.5 dB` under the right.
 
 ### 5.4 The shared reverb bus (single-instance invariant)
 
-When `reverb_bus` is set, the generator (`reaper_render.py`):
+The render clones **one** reverb room, selected per consort (finding 0323): the
+generator resolves the bus `.rpp` via `ReaperHost.reverb_room_for(consort_mix.reverb_room)`
+— the consort's `reverb_room:` name through `reverb_rooms`, or `reverb_bus` (the
+default room) when it names none. Only the SELECTION is per-consort; the single-bus
+invariant below is unchanged (one room, fed by all voices — never per-track, which
+would be incompatible rooms). Each room's absolute IR path stays machine-specific and
+baked in its own `.rpp`.
 
-1. clones `reverb_bus` as **one** aux track (FX chain copied verbatim, identity
+When the resolved bus is set, the generator (`reaper_render.py`):
+
+1. clones the resolved bus as **one** aux track (FX chain copied verbatim, identity
    stripped — §5.5);
 2. emits one `AUXRECV` on that aux per voice track, referencing the voice's track
    index, with receive volume = the voice's `send` (linear `0..1`); dry stays on
    the voice track, wet lives only on the bus;
 3. **asserts exactly one reverb aux** for the render. The generator MUST reject
    any configuration that would produce a per-track reverb (design §6.3). A `send`
-   on a voice with `reverb_bus: None` is ignored (no aux to receive it).
+   with a resolved bus of `None` (`reverb_bus: None` and no named room) is ignored
+   (no aux to receive it).
 
 ### 5.5 Per-voice base tracks (supersedes clone-one)
 

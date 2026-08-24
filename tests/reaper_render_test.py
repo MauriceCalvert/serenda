@@ -217,6 +217,46 @@ def check_reaper_host_rejects_missing_fx_source() -> None:
         host.fx_source_for("oboe", "ens")
 
 
+# --- reverb room SELECTION (finding 0323) ----------------------------------
+
+
+def check_reverb_room_defaults_to_reverb_bus() -> None:
+    # A consort naming NO room (reverb_room None) renders through the default
+    # reverb_bus -- the pre-0323 behaviour, byte-identical. Falsifiable: a resolver
+    # that ignored reverb_bus for the default would return None here.
+    host = build_reaper_host(_host(reverb_bus="chamber.rpp"))
+    assert host.reverb_rooms == {}
+    assert host.reverb_room_for(None) == "chamber.rpp"
+
+
+def check_reverb_room_named_resolves_through_reverb_rooms() -> None:
+    # The organ consort names `organ` -> the reverb_rooms[organ] bus, NOT reverb_bus.
+    host = build_reaper_host(_host(
+        reverb_bus="chamber.rpp", reverb_rooms={"organ": "lady_chapel.rpp"}))
+    assert host.reverb_room_for("organ") == "lady_chapel.rpp"
+    assert host.reverb_room_for(None) == "chamber.rpp"
+
+
+def check_reverb_room_unknown_name_throws() -> None:
+    # A consort naming a room the host has no bus for is a render-time error, named.
+    # Falsifiable: without the assert, an unregistered room would resolve to None and
+    # the render would silently go dry.
+    host = build_reaper_host(_host(reverb_rooms={"organ": "lady_chapel.rpp"}))
+    with pytest.raises(AssertionError):
+        host.reverb_room_for("cathedral")
+
+
+def check_reverb_rooms_rejects_empty_path() -> None:
+    # A room with an empty bus path is an authoring slip, not a valid room.
+    with pytest.raises(AssertionError):
+        build_reaper_host(_host(reverb_rooms={"organ": ""}))
+
+
+def check_reverb_rooms_rejects_non_mapping() -> None:
+    with pytest.raises(AssertionError):
+        build_reaper_host(_host(reverb_rooms=["organ"]))
+
+
 # --- reverb_bus path resolution (repo-relative, like fx_sources) ------------
 
 

@@ -120,7 +120,8 @@ def check_binding_exposes_no_render_attribute() -> None:
         "would break the A005 boundary"
     )
     for forbidden in ("pan", "pans", "send", "sends", "level_db", "levels",
-                      "balance", "mix", "mixes", "profile", "profiles"):
+                      "balance", "mix", "mixes", "profile", "profiles",
+                      "reverb_room", "reverb_rooms"):
         assert not hasattr(ConsortBinding(instruments=("x",)), forbidden)
 
 
@@ -130,14 +131,47 @@ def check_load_splits_into_two_surfaces() -> None:
     assert binding.instruments == ("recorder_alto", "recorder_bass")
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
     assert mix.pans == (-0.2, 0.2)
-    # no level_db in the descriptor -> both voices seated at unity (0 dB)
-    assert mix.levels == (0.0, 0.0)
+    # voice 0 omits level_db (seats at unity); voice 1 carries level_db: -7.0 -- the
+    # bass recorder seated below the treble (commit 6a5bfea1, intentional). This
+    # assertion tracks the REAL consort; the default-to-unity rule itself is exercised
+    # separately by check_level_db_defaults_to_unity (a fixture that omits level_db),
+    # so pointing this at the real -7.0 seat does not lose the default coverage.
+    assert mix.levels == (0.0, -7.0)
     # the render surface carries the duck treatment (M3 re-apportioned: -5 dB level
-    # ride + a 6-velocity bite; the overlap-glide fills are the approved BFO accomp)
+    # ride + a 6-velocity bite; default_fill 0.62 is the tighter duck fill of commit
+    # 6a5bfea1, so a non-staccato ducked note fills 62% of its IOI -- a gentler accomp,
+    # not the old >1 overlap-glide. staccato keeps its own 0.55 from the articulation
+    # override). Stale-with-the-same-commit as the -7.0 seat above (finding 0324).
     assert mix.balance.duck.level_db == -5.0
     assert mix.balance.duck.velocity_trim == 6
     assert mix.balance.duck.fill_for("staccato", mix.mixes[1]) == Fraction(55, 100)
-    assert mix.balance.duck.fill_for("legato", mix.mixes[1]) == Fraction(102, 100)
+    assert mix.balance.duck.fill_for("legato", mix.mixes[1]) == Fraction(62, 100)
+    # a consort naming no room renders through the host default (reverb_room None)
+    assert mix.reverb_room is None
+
+
+# --- the per-consort reverb room (finding 0323) -----------------------------
+
+
+def check_reverb_room_defaults_to_none() -> None:
+    # A descriptor omitting reverb_room seats the render on the host's default room
+    # (the pre-0323 behaviour). Falsifiable: a parser that invented a room here would
+    # return a non-None value.
+    ens = build_consort(data=_GOOD, name="probe")
+    assert ens.reverb_room is None
+
+
+def check_reverb_room_is_carried_onto_the_render_surface() -> None:
+    # The organ consort names `reverb_room: organ`; it must reach the render-facing
+    # ConsortMix (never the planner-facing ConsortBinding, checked above). Falsifiable:
+    # drop `reverb_room: organ` from data/consorts/organ.yaml and this returns None.
+    _binding, mix = load_consort("organ", voice_count=2)
+    assert mix.reverb_room == "organ"
+
+
+def check_reverb_room_rejects_empty_name() -> None:
+    with pytest.raises(AssertionError):
+        _build({"reverb_room": ""})
 
 
 def check_harpsichord_seats_the_bass_below_the_treble() -> None:
