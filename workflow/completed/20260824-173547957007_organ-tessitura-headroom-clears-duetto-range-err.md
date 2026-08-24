@@ -1,0 +1,3 @@
+## 2026-08-24 (17:35) — Organ tessitura headroom clears duetto range errors
+
+Organ had no planning tessitura, so register planners budgeted every band flush against the hard C6/C2 compass, leaving figuration no headroom. Duetto seed 42 bar 13: an episode arpeggio seated at C5 vaulted to D6, one step over C6 -- 3 range errors, unseatable in compass (residual fault). Fix: give the organ the same figuration headroom the harpsichord's #0018 ruling gives -- right_hand tessitura_high 79 (G5, 5 st below the 84 ceiling), left_hand tessitura_low 41 (F2). Hard range untouched (checker's). Seed 42 recomposed same-seed: 3 errors -> 0, 13 warns -> 3, harm_q 0.502->0.612, key_corr 0.812->0.931; bar 13 soprano now tops D5 (74).
