@@ -4,8 +4,9 @@ Restores the capability commit 250dd269 removed (the old `annotation_mx.py`, ".l
 `<lyric>` sink broke the MuseScore import), now covering the keys/chords BANDS added since. A
 MuseScore import shows the tonal journey (keys band, above the treble), the harmonic grid's per-bar
 roman numerals (chords band, below the bass -- the seam pivots included) and the boundary marks.
-Everything is a `<direction>` -- a `rehearsal` for a boundary mark, `words` for the running text --
-never a `<lyric>`, so the import stays clean. Consumes the annotation read-only.
+Everything is a `<direction>` carrying left-aligned `words` -- a boundary mark bold, the running
+text plain -- never a boxed `<rehearsal>` (MuseScore frames and centres those, refused 2026-08-24)
+and never a `<lyric>`, so the import stays clean. Consumes the annotation read-only.
 """
 from __future__ import annotations
 
@@ -23,6 +24,14 @@ from output.mx_support import sub
 _KEY_STAFF: int = 1
 _CHORD_STAFF: int = 2
 _WORDS_SIZE: str = "8"
+# A boundary mark is a small bold heading, NOT a boxed rehearsal mark: MuseScore frames
+# a <rehearsal> and centres it, which the operator refused (boxes gone, smaller font,
+# left-aligned 2026-08-24). It reads as plain bold words a touch larger than the running text.
+_MARK_SIZE: str = "9"
+# Every running direction reads from its anchor rightward -- the label starts ABOVE the item
+# it names, never centred over the span (the MusicXML analogue of the .ly self-alignment-X=LEFT,
+# operator 2026-07-08/2026-08-24). justify sets multi-line justification, halign the anchor edge.
+_LEFT_ALIGN: dict[str, str] = {"justify": "left", "halign": "left"}
 
 
 def _bar_of(*, offset: Fraction, geometry: BarGeometry) -> int:
@@ -49,7 +58,7 @@ def _band_by_bar(bands: tuple, *, geometry: BarGeometry) -> dict[int, str]:
 def measure_directions(
     *, annotation: Annotation, geometry: BarGeometry, homes: dict[int, int],
 ) -> dict[int, list[tuple[str, int, str, bool]]]:
-    """`bar -> [(placement, staff, text, is_mark)]`: the boundary marks (rehearsal, above), the
+    """`bar -> [(placement, staff, text, is_mark)]`: the boundary marks (bold words, above), the
     keys band (above staff 1), the chords band (below staff 2) and each span at its start bar on
     its voice's home staff. Text is glyph-upgraded here (the IR stays ASCII, S6)."""
     out: dict[int, list[tuple[str, int, str, bool]]] = {}
@@ -83,15 +92,17 @@ def bar_directions(*, annotation: "Annotation | None", geometry: BarGeometry,
 def append_directions(
     *, measure: Element, entries: list[tuple[str, int, str, bool]], grand_staff: bool,
 ) -> None:
-    """Append one bar's `<direction>` elements to a measure: a `rehearsal` for a boundary mark,
-    else `words`. On a grand staff the `<staff>` selects treble (above) / bass (below); a
-    single-staff or per-voice part carries no `<staff>`."""
+    """Append one bar's `<direction>` elements to a measure. Every channel is a left-aligned
+    `<words>` so the label starts above the item it names: a boundary mark is bold at `_MARK_SIZE`
+    (no boxed/centred `<rehearsal>` -- operator 2026-08-24), the running text plain at `_WORDS_SIZE`.
+    On a grand staff the `<staff>` selects treble (above) / bass (below); a single-staff or
+    per-voice part carries no `<staff>`."""
     for placement, staff, text, is_mark in entries:
         direction: Element = SubElement(measure, "direction", {"placement": placement})
         dtype: Element = SubElement(direction, "direction-type")
         if is_mark:
-            sub(dtype, "rehearsal", text, **{"font-weight": "normal"})
+            sub(dtype, "words", text, **{"font-size": _MARK_SIZE, "font-weight": "bold", **_LEFT_ALIGN})
         else:
-            sub(dtype, "words", text, **{"font-size": _WORDS_SIZE})
+            sub(dtype, "words", text, **{"font-size": _WORDS_SIZE, **_LEFT_ALIGN})
         if grand_staff:
             sub(direction, "staff", str(staff))

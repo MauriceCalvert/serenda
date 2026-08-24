@@ -86,22 +86,28 @@ class CheckAnnotatedEngraving:
 
     def check_musicxml_carries_annotation_under_annotate(self, annotated, plain) -> None:
         # The .mxl now carries the analysis overlay for AUDITIONING (operator 2026-08-24,
-        # reversing the 2026-07-09 clean-.mxl policy): boundary MARKS as <rehearsal> and the
-        # tonal/chord BANDS as <words> <direction>s. It is emitted as <direction>, NEVER a
-        # <lyric> (the import-breaking sink that prompted the 2026-07-09 policy stays retired).
-        # The plain (annotate=False) .mxl stays clean urtext -- the falsifiable contrast.
+        # reversing the 2026-07-09 clean-.mxl policy): every channel -- boundary MARKS and the
+        # tonal/chord/span BANDS alike -- is a left-aligned <words> <direction> (no boxed/centred
+        # <rehearsal>: MuseScore frames those, refused 2026-08-24). It is emitted as <direction>,
+        # NEVER a <lyric> (the import-breaking sink that prompted the 2026-07-09 policy stays
+        # retired). The plain (annotate=False) .mxl stays clean urtext -- the falsifiable contrast.
         def _inner_xml(stem: Path) -> str:
             with zipfile.ZipFile(stem.with_suffix(".mxl")) as archive:
                 name = next(n for n in archive.namelist()
                             if n.endswith(("musicxml", ".xml")) and "META" not in n)
                 return archive.read(name).decode("utf-8")
         on: str = _inner_xml(annotated)
-        assert "<rehearsal" in on, "the annotated .mxl carries the boundary marks"
+        assert 'halign="left"' in on, (
+            "the annotated .mxl carries the analysis overlay as left-aligned <words> directions"
+        )
+        assert "<rehearsal" not in on, (
+            "boundary marks are plain bold <words>, never a boxed/centred <rehearsal> (2026-08-24)"
+        )
         assert '<lyric number="2"' not in on, (
             "annotation is a <direction>, never the retired <lyric> sink that broke the import"
         )
-        assert "<rehearsal" not in _inner_xml(plain), (
-            "the plain (annotate=False) .mxl stays clean urtext -- no boundary marks"
+        assert 'halign="left"' not in _inner_xml(plain), (
+            "the plain (annotate=False) .mxl stays clean urtext -- no annotation directions"
         )
 
     @pytest.mark.skipif(_find_lilypond() is None, reason="LilyPond not installed")

@@ -17,8 +17,10 @@ score), **OFF for `--publish`** (a clean urtext publication); an explicit
 toggled at `engrave_score` (`annotate_lilypond` + `annotate_musicxml`); by default the publish
 bundle ships a **clean urtext PDF and `.mxl`** (pass `--annotate` for a self-describing published
 score). **A plain compose now annotates BOTH backends** (operator ruling 2026-08-24): the `.mxl`
-carries the overlay as `<direction>` marks (boundary/`Mod` rehearsals, the keys/chords bands) so
-the auditioned MuseScore import shows the modulations. The 2026-07-09 retirement was of the
+carries the overlay as left-aligned `<words>` `<direction>`s (boundary/`Mod` marks bold, the
+keys/chords bands plain) so the auditioned MuseScore import shows the modulations. It never uses a
+`<rehearsal>` -- MuseScore frames and centres those, and the operator refused the boxes (2026-08-24,
+boxes gone, smaller font, left-aligned above the labelled item). The 2026-07-09 retirement was of the
 **`<lyric>`** sink specifically -- MuseScore choked on in-score analysis *lyrics*; a `<direction>`
 sink imports cleanly, which is why the capability could return.
 **Delivered:** the Tonal + Rhetorical rehearsal marks (§5 boundaries, `.ly`) and
