@@ -33,10 +33,16 @@ CadenceSpec. For each gap:
    the final exposition entry; episodes begin with that same voice
    continuing momentum from the exposition. The rule is: first episode
    lead = voice 1, subsequent episodes alternate (0, 1, 0, 1, ...).
-7. Derive `register` for both voices: for each active voice (lead and
-   imitating), call `arc_planner.register_target(arc, voice, start_bar,
-   scoring, total_bars)`. Set `spec.register` to the resulting dict
-   keyed by voice index.
+7. Derive `register` for both voices via
+   `episode_planner_register._compute_register`: interpolate each voice's band
+   between the instrument mid-register (low tension) and a wider apex band (high
+   tension) by the arc tension at this bar, then (a) proximity-couple adjacent
+   voices — compress them toward each other when their gap exceeds
+   `_PROXIMITY_GAP_MAX`, for imitative dialogue — and (b) enforce NON-OVERLAP —
+   push adjacent voices apart to a `_MIN_VOICE_GAP` when the tension-widened bands
+   would overlap, so the two lines cannot smear or collapse to a unison
+   (L004/#0325; the dual of the coupling, mirroring the entry planner's S10). Set
+   `spec.register` to the resulting dict keyed by voice index.
    Assign `spec.octaves`: for each active voice, call
    `entry_planner.assign_octaves(spec.fragment_degrees, spec.from_key, spec.register[voice])`.
    Set `spec.octaves[voice]` to the result. These are the base octaves

@@ -17,6 +17,17 @@ _MIN_REGISTER_WIDTH: int = 7
 # floor is within this many semitones of the lower register's ceiling.
 _PROXIMITY_GAP_MAX: int = 16
 
+# Non-overlap floor: the upper voice's register floor must stay at least this
+# many semitones ABOVE the lower voice's ceiling, so the two bands never overlap.
+# The tension term in _voice_register WIDENS both bands toward the climax (unlike
+# the entry planner's register_target, which narrows them), so at high tension the
+# bands grow into each other and the free episode figuration collides -- a smeared
+# sustained 2nd/3rd or an outright unison (#0325), the texture Bach's two-part
+# writing never produces (finding 0169: the hands "sit a median octave-plus apart
+# and never smear"). The entry planner enforces the same non-overlap via S10; the
+# episode planner did not, until here.
+_MIN_VOICE_GAP: int = 3
+
 
 def _voice_register(
     inst: Instrument,
@@ -94,6 +105,38 @@ def _couple_adjacent_registers(
             gap = register[hi_v][0] - register[lo_v][1]
 
 
+def _separate_overlapping_registers(
+    register: dict[int, tuple[int, int]],
+) -> None:
+    """Push adjacent voices' bands apart in place until they no longer overlap.
+
+    The dual of _couple_adjacent_registers (which compresses a pair that is too FAR
+    apart): this lifts the upper voice's floor and drops the lower voice's ceiling to
+    a boundary between their two centres, so the bands keep at least _MIN_VOICE_GAP
+    semitones of clear air and the two lines cannot collapse to a sustained unison
+    (#0325). Never narrows a band below _MIN_REGISTER_WIDTH; where the split cannot
+    honour both the gap and the width (a compass too tight to seat two voices apart)
+    it leaves the pair untouched -- the seat gate then rejects a colliding candidate.
+    """
+    voices_sorted: list[int] = sorted(register)  # voice 0 (top) .. bass last
+    for hi_v, lo_v in zip(voices_sorted, voices_sorted[1:]):
+        hi_lo, hi_hi = register[hi_v]
+        lo_lo, lo_hi = register[lo_v]
+        if hi_lo - lo_hi >= _MIN_VOICE_GAP:
+            continue
+        # Boundary = midpoint of the two band centres; split symmetrically about it.
+        centre_mid: int = (hi_lo + hi_hi + lo_lo + lo_hi) // 4
+        half_gap: int = (_MIN_VOICE_GAP + 1) // 2
+        new_hi: tuple[int, int] = (centre_mid + half_gap, hi_hi)
+        new_lo: tuple[int, int] = (lo_lo, centre_mid - half_gap)
+        if (
+            new_hi[1] - new_hi[0] >= _MIN_REGISTER_WIDTH
+            and new_lo[1] - new_lo[0] >= _MIN_REGISTER_WIDTH
+        ):
+            register[hi_v] = new_hi
+            register[lo_v] = new_lo
+
+
 def _compute_register(
     arc: DramaturgicArc,
     scoring: Scoring,
@@ -132,5 +175,10 @@ def _compute_register(
     # Proximity coupling (entry_planner S11, register level): compress
     # adjacent voices toward each other.
     _couple_adjacent_registers(register=register)
+
+    # Non-overlap floor (the dual of the coupling): the tension term above widens
+    # both bands toward the climax, so at high tension they grow into each other;
+    # push them back apart so the two lines cannot smear or collapse to a unison.
+    _separate_overlapping_registers(register=register)
 
     return register

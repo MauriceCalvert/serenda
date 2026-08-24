@@ -424,16 +424,24 @@ def solve_episode_pair(
                     f_dir: int = f_c - f_pv
 
                     # --- HARD: spacing ceiling (HC2, #0059) + temporal
-                    # non-crossing (L004/#0318). Register distance in the realised
-                    # frame; and a crossed vertical is infeasible on a shared-body
-                    # keyboard pair -- pruning the DP state lets the co-solve steer
-                    # to a non-crossing path if one exists (not repair, L030). The
-                    # crossing arm is inert for a consort (enforce_no_cross=False).
+                    # non-crossing (L004/#0318) + non-UNISON (L004/#0325). Register
+                    # distance in the realised frame; a crossed OR unison vertical is
+                    # infeasible on a shared-body keyboard pair -- pruning the DP
+                    # state lets the co-solve steer to a separated path if one exists
+                    # (not repair, L030). is_crossed excludes equality by design, so
+                    # a bare unison (l_c == f_c_reg) survives it and is pruned here in
+                    # its own right: the two voices collapsing onto one pitch is the
+                    # same two-voice-texture loss the crossing veto forbids. Both arms
+                    # are inert for a consort (enforce_no_cross=False), matching the
+                    # body-scoped checker (a distinct-body unison is not gated).
                     f_c_reg: int = f_c + reg_off
                     if abs(l_c - f_c_reg) > cfg.max_spacing or (
                         enforce_no_cross
-                        and is_crossed(pos=l_c, other_pos=f_c_reg,
-                                       pos_is_above=leader.is_above)
+                        and (
+                            l_c == f_c_reg
+                            or is_crossed(pos=l_c, other_pos=f_c_reg,
+                                          pos_is_above=leader.is_above)
+                        )
                     ):
                         continue
 

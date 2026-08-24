@@ -47,7 +47,7 @@ from counterpoint.episode_exchange import rank_seated
 from episode.render_exchange_interval import exchange_cs_options
 from episode.render_certified_chord import _slot_stated, _states_grid_chords  # noqa: F401
 from episode.render_certified_context import (
-    clears_cross_rep, clears_crossing, cross_rep_fault_count,
+    clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
 )
 from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
@@ -243,6 +243,7 @@ def _certified_exchange_output(
                 and _states_grid_chords(
                     result=result, ctx=ctx, frame=frame, prior_notes=prior_notes)
                 and clears_crossing(result=result, frame=frame, ctx=ctx)
+                and clears_unison(result=result, frame=frame, ctx=ctx)
             ):
                 continue
             logger.info(

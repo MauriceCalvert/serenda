@@ -2,13 +2,47 @@
 id: 0325
 slug: unison-collapse-in-two-voice-texture-undetected
 severity: medium
-disposition: open
-scope: src/checker/piece_checker_crossing.py, src/common/domain_scoring.py
-rules: [D012, L004]
+disposition: implemented
+scope: src/checker/piece_checker_crossing.py, src/common/domain_scoring.py, src/episode/episode_planner_register.py, src/episode/solver_pair.py, src/episode/render_certified_context.py, src/episode/render_certified_exchange.py, src/episode/render_certified_arpeggio.py
+rules: [D010, D012, L004]
 blocked_by: []
 ---
 
 # The lower voice collapses to a unison with the upper, and the checker detects nothing
+
+## Resolution (2026-08-24) — gap 2 (generator-prevents) landed; both halves now done
+
+The REGISTER half (gap 2) is fixed at its three real sources -- not by the forbidden
+"clamp the compass to hide the fault" knob the finding warned against, but by the same
+structural invariant the entry planner and the crossing law (#0318) already carry, extended
+to the episode paths that lacked it:
+
+1. **Episode register enforces NON-OVERLAP** (`episode_planner_register._separate_overlapping_
+   registers`). The episode register interpolant WIDENS both voices' bands toward the climax
+   (unlike the entry planner's `register_target`, which narrows), so at high tension the two
+   bands grew into each other and the free figuration collided. A new floor -- the dual of the
+   existing proximity coupling -- pushes adjacent voices apart to a `_MIN_VOICE_GAP` whenever
+   the bands would overlap, mirroring the entry planner's S10 non-overlap. This is the ROOT:
+   it also cleared the two `physical_leap`s that came from the soprano sinking into the bass
+   register and then leaping octaves up to the next entry (organ's 24-st ceiling).
+2. **Joint-solve DP prunes the unison vertical** (`solver_pair.solve_episode_pair`). The
+   crossing veto (`is_crossed`) excludes equality by design, so a bare unison survived it; the
+   DP now prunes `l_c == f_c_reg` too, keyboard-scoped (`enforce_no_cross`), selection-not-repair
+   exactly like the crossing prune (falls through if genuinely infeasible, L030).
+3. **Certified render gates drop unison candidates** (`render_certified_context.clears_unison`,
+   wired into the exchange and arpeggio gates beside `clears_crossing`). The sibling of the
+   #0318 crossing gate: a seated development/arpeggio that collides to a unison is dropped so
+   the ranker keeps a separated seating.
+
+Verified (predict -> confirm): `duetto --consort organ --home-key C --seed 42` (the operator's
+piece): voice_unison **32 -> 0**, physical_leap **2 -> 0**, total **40 -> 4** (the 4 residual are
+`chord_not_stated`, the separate #0314 fall-through-chord-statement work). Cross-genre sweep, no
+regressions and broad improvement: duetto organ 41 5->3, 43 13->9; invention seeds 1000 2->2,
+1001 9->7, 1002 10->2. 136 targeted tests pass; lawcheck --new-only clean. The RESULTING texture
+is still the operator's to audition (E010) -- the collapse is gone, whether the wider separation
+sounds right is his ear.
+
+
 
 ## Symptom
 
@@ -46,11 +80,12 @@ episodes):
 
 ## Disposition
 
-Open — the DETECTION half (gap 1) is landed; the REGISTER half (gap 2) remains, ear-gated.
-Surfaced by the 2026-08-24 Device E (implied polyphony) session (`s/duetto-scope`), where Bob
-validated the new device but named this pre-existing collapse as a blocker to "signing without
-the eyebrow". Coordinate the remaining half with the register/compass work ([[finding 0074]]
-compass clamps) and the crossing law (#0318).
+Implemented — the DETECTION half (gap 1) landed on `s/findings-323-325`; the REGISTER /
+generator-prevents half (gap 2) landed 2026-08-24 (see ## Resolution above). Surfaced by the
+2026-08-24 Device E (implied polyphony) session (`s/duetto-scope`), where Bob validated the new
+device but named this pre-existing collapse as a blocker to "signing without the eyebrow". The
+resulting wider two-voice separation is ear-gated (E010) — the collapse is eliminated; the
+operator judges whether the texture sounds right on audition.
 
 ## Detection landed (gap 1, checker capability) — `s/findings-323-325`
 

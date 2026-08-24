@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from checker.piece_checker_crossing import _check_voice_crossing
+from checker.piece_checker_crossing import _check_voice_crossing, _check_voice_unison
 from checker.piece_checker_proximity import _check_masked_resolutions
 from checker.piece_checker_repetition import _check_literal_repeats
 from checker.piece_checker_timeline import _split_by_voice
@@ -118,6 +118,25 @@ def clears_crossing(
     cand: list[Note] = result_notes(result=result, leader_voice=frame.leader_voice, ctx=ctx)
     by_voice: dict[int, list[Note]] = _split_by_voice(cand)
     return not _check_voice_crossing(
+        by_voice=by_voice, metre=ctx.metre, spans=None,
+        voice_bodies=ctx.scoring.voice_bodies(),
+    )
+
+
+def clears_unison(
+    *, result: RepetitionResult, frame: _RepFrame, ctx: _EpisodeContext,
+) -> bool:
+    """True iff this seated candidate has NO voice UNISON between its two physical
+    voices at any simultaneity (L004/#0325): the two lines never collapse onto the
+    exact same pitch, folding the two-voice texture into one. The boundary sibling of
+    clears_crossing (crossing reads `<`, unison reads `==`), judged on the same
+    realised, role-correct concert MIDI and body-scoped via `scoring.voice_bodies()`
+    so a distinct-body consort pair is never gated. Selection, never repair: a
+    unison-colliding candidate is dropped so the ranker keeps a separated seating
+    (L030). `spans=None`: no episode simultaneity is exempt."""
+    cand: list[Note] = result_notes(result=result, leader_voice=frame.leader_voice, ctx=ctx)
+    by_voice: dict[int, list[Note]] = _split_by_voice(cand)
+    return not _check_voice_unison(
         by_voice=by_voice, metre=ctx.metre, spans=None,
         voice_bodies=ctx.scoring.voice_bodies(),
     )

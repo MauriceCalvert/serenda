@@ -31,7 +31,7 @@ from counterpoint.certify_slice import SliceVoice
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import rank_seated
 from episode.render_certified_context import (
-    clears_cross_rep, clears_crossing, cross_rep_fault_count,
+    clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
 )
 from episode.render_certified_exchange import (
     _Vertical,
@@ -216,6 +216,7 @@ def _certified_arpeggio_output(
                     result=result, frame=frame, ctx=ctx, boundary=boundary,
                     prior_notes=prior_notes, base_count=base_cross_rep)
                 and clears_crossing(result=result, frame=frame, ctx=ctx)
+                and clears_unison(result=result, frame=frame, ctx=ctx)
             ):
                 continue
             return _RepetitionOutput(
