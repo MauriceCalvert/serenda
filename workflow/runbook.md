@@ -331,9 +331,13 @@ that produced the piece.
 ## 7. Log the work
 
 After the pipeline + Bob/Chaz checkpoint, write ONE activity-log entry (body on
-stdin — never hand-edit the log; `log.cmd` stamps a unique filename so parallel
-branches never conflict):
+stdin — never hand-edit the log; `log.py` stamps a unique filename so parallel
+branches never conflict). Call the tool's `.py` directly with the checkout's venv
+python — a bare/`cmd //c` `.cmd` is not found from a tool shell (CLAUDE.md
+Environment/Shell):
 
 ```bash
-echo "what changed, what was auditioned, the verdict" | cmd //c log.cmd "Short title"
+echo "what changed, what was auditioned, the verdict" | .venv/Scripts/python.exe workflow/tools/log.py "Short title"
 ```
+
+(The `.cmd` wrapper — `.\log.cmd "Short title"` — is the operator's interactive form.)
