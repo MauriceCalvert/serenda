@@ -57,4 +57,9 @@ fx_sources:
 # against the repo root (like fx_sources, via reaper_render._resolve_fx); an
 # absolute path overrides per machine. The room is configured once, by hand --
 # see docs/Tier5_Guides/reverb_setup.md. (section 5.4)
-reverb_bus:        "src/publisher/fx_sources/reverb_bus.rpp"   # St Margaret's Church (NCEM) IR
+reverb_bus:        "src/publisher/fx_sources/reverb_bus.rpp"   # St Margaret's Church (NCEM) IR -- chamber/consort room
+# Organ room alternate (Lady Chapel, St Albans Cathedral, T30 ~1.98 s): a larger
+# church tuned for a detached organ touch (reverb_setup.md section 3.5). Room
+# selection is a single global today, so switch by HAND for an organ render --
+# point reverb_bus at the line below (per-genre selection is finding 0323):
+# reverb_bus:      "src/publisher/fx_sources/reverb_bus_organ.rpp"   # Lady Chapel, St Albans IR -- organ room

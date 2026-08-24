@@ -59,6 +59,7 @@ from composition_model.device_schedule_spine import (
     has_journey_spine, spine_key_journey, spine_required_boundaries,
 )
 from composition_model.device_schedule_cells import draw_cell
+from composition_model.device_schedule_gather import apply_gather
 from composition_model.device_schedule_seat import seat_spun_cell
 from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
@@ -338,6 +339,13 @@ class DeviceScheduleModel(CompositionModel):
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars,
         ), rng=content_rng), seed=brief.seed, metre=brief.metre, total_bars=total_bars)
+        # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
+        # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).
+        # LAST, so no stamp pass drops the headroom; a no-op off the gather (byte-identical elsewhere).
+        figurations, harmonic_grid = apply_gather(
+            figurations=figurations, harmonic_grid=harmonic_grid, blocks=blocks,
+            brief=brief, metre=brief.metre,
+        )
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
 
     # --- Seam 3b: render (shared figure engine; solo drops the bass voice; emit the trace tree) ---

@@ -191,6 +191,14 @@ class FigurationSpec:
     # a short rest is left at the bar end (operator: 'the odd short rest might help to breathe'; Bob:
     # 'a place to breathe'). False (the default) fills the bar edge-to-edge (moto perpetuo).
     breathe: bool = False
+    # #0207 arc: extra SEMITONES of compass headroom the figure seat must reserve above its diatonic
+    # summit, for a span whose top arpeggio tone is CHROMATICALLY RAISED. The seat reserves only the
+    # DIATONIC summit reach (register.skeleton.octave_seats), but the render snaps a raised chord tone
+    # a semitone higher (realize_ladder, #0294) -- so a gather bar whose summit is the raised #4 would
+    # be born a semitone over the ceiling. Reserving it makes the whole gather re-octave down at source
+    # in the rare key where the diatonic summit already sits at the ceiling (never a clamp; L003/L025).
+    # 0 (the default) leaves every non-gather span byte-identical.
+    summit_headroom: int = 0
 
     def __post_init__(self) -> None:
         assert self.spun_develop in (None, "descend", "ascend"), (

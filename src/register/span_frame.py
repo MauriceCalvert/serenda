@@ -106,6 +106,7 @@ def _bar_base_positions(
     frame_key: str,
     max_offset: int,
     fig_target: int | None = None,
+    summit_headroom: int = 0,
 ) -> tuple[HarmonicSlot, int, int]:
     """The bar's slot and the FIGURE / WALK diatonic base positions
     (octave * 7 + root degree - 1), each voice's octave chosen near its register
@@ -114,7 +115,11 @@ def _bar_base_positions(
     role (which line is higher) is owned by *roles* (finding #0072). *fig_target*
     overrides the figure's fixed register target with a per-bar contour target
     (seed_must_vary_everything); None (the default) keeps ``roles.fig_target`` so
-    every non-opted-in caller is byte-identical."""
+    every non-opted-in caller is byte-identical.
+
+    *summit_headroom* (semitones, default 0) LOWERS the figure's compass ceiling so the seat
+    reserves headroom for a chromatically raised summit tone the diatonic ``max_offset`` does not
+    see (#0207: the gather's raised #4). 0 keeps every non-opted-in caller byte-identical."""
     bar_start: Fraction = (bar - 1) * bar_length
     slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
     return (
@@ -124,7 +129,7 @@ def _bar_base_positions(
             target_midi=roles.fig_target if fig_target is None else fig_target,
             max_offset=max_offset,
             inst_low=scoring.assignments[roles.fig_voice].sounding_low,
-            inst_high=scoring.assignments[roles.fig_voice].sounding_high,
+            inst_high=scoring.assignments[roles.fig_voice].sounding_high - summit_headroom,
         ),
         voice_base_pos(
             slot=slot, frame_key=frame_key,

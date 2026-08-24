@@ -737,3 +737,72 @@ therefore not "raise the register" -- it is: hold a dominant pedal at the climax
 figure's top note through a chromatic step (raised 4/leading-tone-of-the-dominant) into the apex,
 then release. This is the specific, corpus-grounded, ear-confirmed form of the phase-2 carrier.
 Ear-gated build; awaiting operator go. Disposition stays **open**.
+
+## 2026-08-23 -- rubato measured (BWV846 raw MIDI) + dance-vs-prelude gather verified (corpus)
+
+**Rubato (E:\Music\midi\Bach\bwv0846_01.mid, the raw performance -- the corpus DB drops tempo,
+so read the MIDI).** Local tempo per bar from the tempo map: FLAT 76.6 bpm through bars 2-31,
+then a final ritardando bars 32-36: 69 -> 72 -> 69 -> 53 -> 40 bpm (~0.53x = 47% slowing over
+the last ~5 bars); bar 1 opens slightly slow (62). **There is NO accelerando into the climax.**
+The "speeds up to the peak" the operator heard is the chromatic+registral arc perceived as
+forward push, not a tempo event -- which endorses the gather (tension reads as accel) but is not
+a rubato to implement.
+
+The final ritardando IS real and universal, and humanisation ALREADY models it
+(`timing_offsets._tempo_multiplier`: a per-phrase arch, gentle push to `rubato_peak_position`
+then relax to `rubato_max_decel` at the phrase end). But it is FAR too weak and wrongly scoped:
+harpsichord `rubato_max_decel = 0.95` (5% slowing) vs the measured ~0.53 (47%), and applied to
+EVERY phrase rather than as one big PIECE-FINAL gesture. Actionable (universal, ear-gated):
+strengthen the piece-final ritardando toward the measured ~halving over the last few bars,
+distinct from the gentle interior-phrase breath. Do NOT add a climax accelerando.
+
+**Dance-vs-prelude gather (canonical.db).** Proxy for a pre-cadential pedal gather: the bass
+holds one pitch across >=3 of the last 4 barred bars. Incidence by genre: toccata 20%, fantasia
+20%, PRELUDE 14%, aria 15%; vs dances -- gavotte 9%, allemande/gigue 6%, courante/sarabande 3%,
+bourree/menuet 0%; fugue 7%, invention 7%, baseline ~5%. So the pedal gather is idiomatic to the
+FREE KEYBOARD genres (prelude/toccata/fantasia) and rare-to-absent in dances -- scoping the
+gather to preludes is corpus-warranted. Nuance: even preludes are only ~14%, so the gather is a
+DEPLOYABLE device where appropriate, not a mandatory ending -- it must be seed-drawn / conditional,
+not stamped on every prelude. (Proxy caveat: held-bass of ANY degree, not specifically the
+dominant; the RELATIVE prelude>>dance signal is the robust result.)
+
+## 2026-08-23 -- the PEDAL GATHER (Option B) BUILT and EAR-APPROVED on the apex (prelude-scoped)
+
+The corpus-grounded chromatic apex is now realised on the shipped device_schedule prelude path and
+the operator's ear accepts it -- the FIRST phase-2 carrier confirmed by ear, not just by the number.
+On `prelude_Am_1000` the emitted upper envelope over the pre-cadence gather (bars 18-20, over a held
+E dominant pedal) traces **D6 -> D#6 -> E6** -- 4 -> #4 -> 5, the chromatic spike into a cadential
+i(6/4) apex -- then the close releases. Operator verdict on the audition (harpsichord, Werckmeister
+III/415): the gather bars are **"ok"** (the 32nds in an unrelated earlier bar were the only
+complaint, filed separately). This is the mechanism BWV846 uses (bars 27-29, F->F#->G over the G
+pedal), and it is what the 2026-08-14 far-point levers all MISSED: they drove density/register/
+far-point-harmony, none of which moves the figure's TOP-NOTE line, which is what the ear tracks.
+
+**How it works (three small modules, device_schedule prelude path only).**
+* `composition_model/device_schedule_gather.py` -- WALK-LEVEL deployment: inside `plan_devices` it
+  replaces the pre-cadence device with a `D.pedal` (a real degree-5 dominant pedal), so EVERY seam
+  that re-derives the tiling (spine, build_spans, solo_bars, the trace) sees the same chain -- a
+  block swapped only in build_spans left `solo_bars` dropping the bass under the very pedal it
+  places. Deterministic per-seed draw at the corpus **~14%** rate (deployable, not every prelude;
+  the salt is pinned so the canonical `_1000` audition stays reproducible). Prelude-family only
+  (`motion_preludes`/`preludes`), never dances/inventions. The backward WIDEN (in `tiled_blocks`,
+  so it too is shared) grows the gather to 3 bars for the three summits; it refuses a solo/modulate
+  donor.
+* `composition_model/device_schedule_gather_harmony.py` -- authors the gather bars' grid slots so
+  the arpeggio SUMMIT (its top chord tone, `realize_broken_chord`) is degree 4 (V7), then the
+  RAISED #4 (V7 with the seventh raised a semitone -- a declared `raised_natural_pcs` alteration, so
+  it sounds and spells as the leading tone of the dominant), then degree 5 (tonic, an i6/4 over the
+  held pedal). The existing degree->triad resolver cannot put #4 on the summit, so it is authored.
+* Compass: the seat reserves only the DIATONIC summit, but the render snaps the raised #4 a semitone
+  higher (#0294) -- so a new `FigurationSpec.summit_headroom` (semitones) lets the gather seat
+  against a lowered ceiling and re-octave the WHOLE gather down at source in the rare key whose
+  diatonic summit already sits at the ceiling (Cm crashed at F#6=90 before this). Measured
+  compass-clean across all 24 valid keys; `prelude_Am_1000` is byte-identical to the approved
+  audition.
+
+Disposition stays **open**: this is ONE carrier at ONE form point (the prelude pre-cadence). The
+mid-piece `calm`-curve peak, inventions (no gather), and the whole-piece shape remain. But unlike
+the 2026-08-14 far-point win (later called "flat as a board"), this one is a TOP-NOTE melodic arc
+the ear confirms -- the central claim (the arc CAN be made audible without a fake win) is
+demonstrated AND ear-held. The final ritardando (@b82ec7f3) and this gather together are the first
+two pieces of the arc the operator accepts.

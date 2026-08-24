@@ -28,6 +28,10 @@ from pathlib import Path
 from typing import Callable
 
 from common.domain import CadenceSpec, FormalPlan, ResolvedBrief
+from composition_model.device_schedule_gather import (
+    deploy_pre_cadence_gather,
+    widen_gather_backward,
+)
 from device_schedule.grammar_load import ScheduleGrammar, load_schedule_grammar
 from device_schedule.grammar_recipes import load_recipes
 from device_schedule.recipe_types import Recipes
@@ -95,11 +99,14 @@ def plan_devices(*, brief: ResolvedBrief) -> list[str]:
     grammar = grammar_for(schedule_type=brief.schedule_type)
     rng = random.Random(brief.seed + _SCHEDULE_RNG_SALT)
     target: int | None = brief.schedule_bars
-    return walk_schedule(
+    devices: list[str] = walk_schedule(
         grammar, rng=rng, r=brief.schedule_r,
         lam=brief.schedule_lambda, mold_piece=brief.schedule_mold,
         target_bars=target, bars_of=span_bars_of(brief=brief),
     )
+    # #0207 arc: place the pre-cadence dominant-pedal gather (prelude-scoped, deterministic).
+    # At the WALK level so every seam re-derives the same chain (device_schedule_gather).
+    return deploy_pre_cadence_gather(devices=devices, brief=brief)
 
 
 def _body(devices: list[str]) -> list[str]:
@@ -118,8 +125,12 @@ def tiled_blocks(
     them identically (deterministically from the seed) to keep the two tilings in lock-step."""
     body = _body(plan_devices(brief=brief))
     free = [b for b in range(1, total_bars + 1) if b not in cadence_bars]
-    return tile(free_bars=free, devices=body, bars_of=span_bars_of(brief=brief),
-                required_boundaries=required_boundaries)
+    blocks = tile(free_bars=free, devices=body, bars_of=span_bars_of(brief=brief),
+                  required_boundaries=required_boundaries)
+    # #0207 arc: widen the pre-cadence gather so its arpeggio can state the full 4 -> #4 -> 5 apex.
+    # Applied HERE, in the shared block derivation, so every seam that re-derives the tiling (spine,
+    # build_spans, solo_bars, the trace) sees the same widened blocks (a no-op off the gather).
+    return widen_gather_backward(blocks=blocks, brief=brief)
 
 
 def tile(*, free_bars: list[int], devices: list[str],

@@ -137,6 +137,9 @@ Three knobs, in order of importance:
 
 1. **Decay time (RT60).** A small-to-mid church or chamber, **~1.2–1.8 s**, suits
    a baroque consort. A cathedral (3 s+) smears; a dry studio kills the point.
+   *A solo organ is the exception* — the room is part of the instrument, so a
+   larger church (**~2–3.5 s**) is idiomatic; keep it legible with a detached
+   touch and a return high-pass rather than a shorter room (section 3.5).
 2. **Distance (receiver position).** Closer = drier and more present; further =
    more diffuse. A mid-hall seat (here ~6–8 m) is the natural default; the send
    level does the fine distance control per voice, so this is not critical.
@@ -146,7 +149,43 @@ Three knobs, in order of importance:
 Measure RT60 before trusting a filename — the file length is the sweep tail, not
 the decay. Schroeder backward-integration on the W (or first) channel: integrate
 the squared IR from the end back to each time, convert to dB, and take twice the
-time to fall from −5 dB to −35 dB (T30). ~1.5 s is right; 3 s+ is too wet.
+time to fall from −5 dB to −35 dB (T30). For a consort ~1.5 s is right and 3 s+ is
+too wet; for a solo organ aim higher, ~2–3.5 s (section 3.5).
+
+### 3.5 The organ room — Lady Chapel, St Albans Cathedral
+
+The consort RT window (section 3.4) is wrong for a **solo organ**: a pipe organ is
+written for and lives in a resonant church, and the ~1.5 s chamber room boxes it
+in. Sérenda's organ room is the **Lady Chapel of St Albans Cathedral** — a chapel
+inside a cathedral, so cathedral timbre at a fraction of the nave's volume.
+
+- Source: **OpenAIR**, source–receiver position A (the drier of two), W-channel
+  mono — the same drop-in form as St Margaret's.
+- Measured decay: **T30 ≈ 1.98 s broadband** (the octave-band average is the
+  ~2.3 s often quoted; the low bands ring longest and inflate it). About 0.5 s
+  more bloom than the chamber room, still short enough to keep two-part
+  counterpoint legible.
+- Committed at `src/publisher/fx_sources/ir/lady_chapel_stalbans_a_w.wav`
+  (CC BY 4.0; see `ATTRIBUTION.txt`).
+
+**Keeping it subtle (no mush).** Two levers do the work, both in
+`reverb_bus_organ.rpp` (built once by hand, section 4):
+
+- the reverb-return **high-pass at ~150 Hz** (a touch below the chamber bus's
+  180 Hz) — the organ's own dry pedal carries the low-frequency weight, so the
+  tail need not, and low energy sustained in a ~2 s tail is what turns to mush;
+- **pre-delay ~45 ms** (vs the chamber 30 ms) — a longer gap before the bloom
+  keeps the dry attack and the counterpoint entries crisp.
+
+The organ **touch** is the third lever, and it lives in the performance, not the
+bus: in a live room the organ plays **detached** (non-legato), so
+`data/humanisation/mix/organ.yaml` shortens the played length (`default_fill`
+0.65, legato 0.8) to leave air between notes. A legato 1.0 fill smears into the
+tail — this is exactly the "more staccato" the room asks for.
+
+**Selecting it.** Room choice is a single global (`reaper.yaml` `reverb_bus`), so
+switch by hand for an organ render — point `reverb_bus` at `reverb_bus_organ.rpp`.
+Per-genre room selection is finding 0323.
 
 ---
 
