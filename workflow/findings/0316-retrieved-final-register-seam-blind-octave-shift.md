@@ -2,7 +2,7 @@
 id: 0316
 slug: retrieved-final-register-seam-blind-octave-shift
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/cadence/cadence_gesture_render.py
 rules: [D010]
 blocked_by: []
@@ -106,3 +106,28 @@ unlike the earlier opening-dissonance filter which was a net-zero swap); all oth
 byte-identical; no throws across C/G/D/Am/Em/Gm/Dm/Fm; `tests/cadence_retrieval_test.py` +2 fixtures
 (one reject: leap-away chromatic; one keep: semitone-resolving figural chromatic); lawcheck clean.
 seed 1002's CADENCE is now fully clean; its residual 3 are the modulating episode (finding 0314).
+
+## Resolution (2026-08-24) — seat the TOP line in the top voice's compass, bass floor as the safety
+
+`cadence_gesture_render._octave_shift` no longer anchors the whole gesture's LOWEST note to the bass
+floor (which let a gesture whose top opens low seat its soprano down in the bass register). It now
+grounds the gesture's TOP line at/above the TOP voice's floor -- the soprano gesture in the soprano
+compass -- and raises by whole octaves only if that would sink the bass below its own floor (the
+safety, spacing preserved). So the running upper voice hands into the final by a leap bounded by the
+top voice's own range, never a keyboard-wide plummet. `render_retrieved` now reads the top voice's
+`sounding_low` from the scoring alongside the bass floor.
+
+WHY the compass, not the literal outgoing soprano: the retrieved final is seated in
+`driver_pipeline._render_cadences` **before** the body figuration renders (the episode-seam contract),
+so the actual outgoing soprano note does not yet exist at seat time -- a true note-level seam-join
+would need the PLANNED outgoing register plumbed down or a post-assembly reseat. Grounding to the top
+voice's compass removes the plummet with only the scoring, and bounds the join leap by that voice's
+range.
+
+Verified: `prelude seed 1` (Bb) `bar 28 physical_leap F5 -> A2 = 32 st` CLEARED (seed 1 now 0 errors);
+no other prelude seed changed; inventions C 1000/1002 byte-identical (their finals already sat in the
+top compass), Am 1004 fails identically to baseline for the pre-existing #0314 episode-developability
+reason (unrelated). EAR-GATED (this finding's own note): the change lifts every retrieved final's
+soprano into the soprano compass -- the operator auditions whether the higher, soprano-seated close
+sounds right across genres. The Direction's exact note-level seam-join (join the outgoing soprano by
+step) remains available as a refinement if the compass seat reads too high on audition.

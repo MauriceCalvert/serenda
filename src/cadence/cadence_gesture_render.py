@@ -5,7 +5,10 @@ spells scale degrees onto a grid. A retrieved gesture is the opposite -- it
 already IS Bach's pitches, so nothing is spelled or raised; it is transposed to
 the piece's key by a pitch-class delta and octave-seated AS ONE, both voices
 shifted together so Bach's own spacing and internal (chromatic) intervals
-survive intact and the bass lands on a grounded low tonic.
+survive intact. The seat grounds the TOP line in the top voice's compass (the
+soprano gesture in the soprano register), with the bass floor as the safety, so
+the running upper voice hands off into the final by a leap bounded by its own
+range rather than plummeting into the bass (finding 0316).
 
 Deterministic (A005): the same spec + scoring yields the same notes.
 """
@@ -29,14 +32,28 @@ def _degree(pitch: int, root_pc: int, scale: tuple[int, ...]) -> int:
     return at_or_below[-1] + 1
 
 
-def _octave_shift(retrieved: RetrievedFinal, delta_pc: int, bass_floor: int) -> int:
-    """The whole-gesture octave shift (a multiple of 12) that grounds the gesture's
-    LOWEST note on the first octave at or above the bass instrument's floor, so
-    nothing sinks below the compass while the spacing is preserved. Anchoring the
-    minimum (not the final) keeps a gesture that dips below its own close in
-    range."""
-    lowest: int = min(m for _, _, m in (*retrieved.hi, *retrieved.lo)) + delta_pc
-    return -(-(bass_floor - lowest) // 12) * 12  # ceil((floor-lowest)/12) * 12
+def _octave_shift(
+    retrieved: RetrievedFinal, delta_pc: int, bass_floor: int, top_floor: int,
+) -> int:
+    """The whole-gesture octave shift (a multiple of 12) that seats the gesture's TOP line at or
+    above the TOP voice's floor -- the soprano gesture in the soprano compass -- with the bass
+    floor as the safety.
+
+    Anchoring the whole gesture's LOWEST note to the BASS floor (the former rule) was blind to
+    where the running soprano hands off into the final: a gesture whose top line opens low relative
+    to its own close would then seat its SOPRANO down in the bass register, a seam the checker flags
+    as a physical_leap (finding 0316). Grounding the TOP line to the top voice's floor keeps the
+    soprano in the soprano compass, so the join from the outgoing upper voice is a leap bounded by
+    that voice's own range, never a plummet across the whole keyboard. The bass floor still wins as
+    the safety: if grounding the top would sink the bass below its floor (a gesture whose internal
+    span exceeds the compass), raise by whole octaves until the bass is in range -- spacing
+    preserved, both voices born in compass."""
+    hi_low: int = min(m for _, _, m in retrieved.hi) + delta_pc
+    lo_low: int = min(m for _, _, m in retrieved.lo) + delta_pc
+    shift: int = -(-(top_floor - hi_low) // 12) * 12  # ceil((top_floor-hi_low)/12) * 12
+    while lo_low + shift < bass_floor:                # bass safety: never below its own floor
+        shift += 12
+    return shift
 
 
 def render_retrieved(
@@ -54,7 +71,9 @@ def render_retrieved(
 
     layout = voice_layout.from_scoring(scoring=scoring)
     bass_floor: int = scoring.assignments[layout.bass].sounding_low
-    shift: int = _octave_shift(retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor)
+    top_floor: int = scoring.assignments[layout.top].sounding_low
+    shift: int = _octave_shift(
+        retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor)
     transpose: int = delta_pc + shift
 
     bl: Fraction = bar_length(metre=metre)
