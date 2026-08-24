@@ -7,13 +7,17 @@ bars 19-23), a highlight against the free-counterpoint / melody+accompaniment ba
 supplies that highlight for a device the schedule routes here (the sequence devices).
 
 The second voice shadows the figure a diatonic 6th on the support's side (below when the figure leads
-high, above when it leads low), striking on the 8th-note grid -- HALF the running figure's density,
-not every 16th (operator ear 2026-07-19: shadowing every note was "too much parallel rhythm"; the
-corpus deploys parallel 6ths as a highlight, not a dense wall). A diatonic 6th is ALWAYS imperfect (a
-minor or major 6th, 8-9 semitones), so the two voices form parallel 6ths with NO parallel perfects by
-construction -- parallel-clean like the chordal family's root+third, needing no veto (D013/L017).
-Each shadow note is co-incident with its figure note (its own short duration, no sustain), so the
-lines never cross whatever the figure does between the 8ths. Everything else (seating, cell tiling,
+high, above when it leads low), striking at HALF the running figure's density -- every other figure
+note (operator ear 2026-07-19: shadowing every note was "too much parallel rhythm"; the corpus
+deploys parallel 6ths as a highlight, not a dense wall). Half the figure's OWN grain, not an absolute
+8th: a 16th figure strikes the 8th grid as before, but a coarser 8th-note figure (a D.sequence
+rosalia) is thinned to the quarter grid rather than doubled note-for-note (operator ear 2026-08-24:
+bars 45-47 "ugly parallel motion", the absolute-8th rule having doubled every note of an 8th-figure
+bar). A diatonic 6th is ALWAYS imperfect (a minor or major 6th, 8-9 semitones), so the two voices
+form parallel 6ths with NO parallel perfects by construction -- parallel-clean like the chordal
+family's root+third, needing no veto (D013/L017). Each shadow note is co-incident with its figure
+note (its own short duration, no sustain), so the lines never cross whatever the figure does between
+the strikes. Everything else (seating, cell tiling,
 rotation, carrier-swap, spelling, range guard) is shared with spun_gesture/spun_dialogue via
 ``render_spun_span`` (A007); only the second voice differs. Determinism (A005): a pure function of
 the figure and the grid; no render-time RNG.
@@ -32,9 +36,31 @@ from tracer import NULL_TRACER, Tracer
 # major 6th (never a perfect), so a figure shadowed a diatonic 6th away moves in parallel IMPERFECT
 # 6ths -- clean by construction, exactly as the chordal family pairs a root with its third.
 _SIXTH: int = 5
-# The parallel companion strikes only on the 8th-note grid -- half the 16th figure's density -- so the
-# parallel is a lighter highlight, not a wall of parallel 16ths.
-_SHADOW_GRID: Fraction = Fraction(1, 8)
+# The parallel companion strikes at HALF the figure's OWN onset density -- every other figure note --
+# so the parallel is a lighter highlight, not a wall (operator ear 2026-07-19: shadowing every note
+# was "too much parallel rhythm"). This is the figure's grain doubled, NOT an absolute 8th: a 16th
+# figure still strikes the 8th grid (byte-identical), but a coarser figure -- an 8th-note sequence bar
+# like a D.sequence rosalia -- is thinned to the quarter grid rather than shadowed note-for-note. The
+# absolute-8th rule doubled every note of such a bar (operator ear 2026-08-24: bars 45-47 "ugly
+# parallel motion, not idiomatic"), because the density mitigation had assumed a 16th figure.
+_SHADOW_DENSITY_DIVISOR: int = 2
+
+
+def _shadow_period(fig_notes: list["RawNote"]) -> Fraction:
+    """The onset spacing the shadow strikes on: the figure's own grain doubled, so the shadow is HALF
+    the figure's density at any subdivision. Grain is the smallest gap between consecutive DISTINCT
+    figure onsets; a bar with fewer than two onsets has no grain, and every note is struck (period 0)."""
+    onsets: list[Fraction] = sorted({n[0] for n in fig_notes})
+    if len(onsets) < 2:
+        return Fraction(0)
+    grain: Fraction = min(b - a for a, b in zip(onsets, onsets[1:]))
+    return grain * _SHADOW_DENSITY_DIVISOR
+
+
+def _on_shadow_grid(onset: Fraction, base: Fraction, period: Fraction) -> bool:
+    """Whether *onset* is a shadow strike: bar-relative to *base* (the bar's first figure onset) so the
+    phase is stable however the bar is seated. Period 0 (a one-note bar) strikes every note."""
+    return period == 0 or (onset - base) % period == 0  # lawcheck: L028 modulo of whole-note onsets by a whole-note period, one time unit
 
 
 def _fig_position(*, midi: int, degree: int, pos_midi: PosMidi) -> int:
@@ -87,8 +113,9 @@ def spin_bar_parallel(
     inst_low: int, inst_high: int, prev_pos: "int | None", pos_midi: PosMidi,
     prev_midi: "int | None" = None,
 ) -> tuple[list[RawNote], int]:
-    """One bar's parallel-6ths shadow: the 8th-grid figure notes partnered a diatonic 6th on the
-    SUPPORT's side (the off-8th 16ths run un-shadowed, so the parallel is lighter). Below the figure
+    """One bar's parallel-6ths shadow: every-other figure note (half the figure's grain) partnered a
+    diatonic 6th on the SUPPORT's side (the off-grid figure notes run un-shadowed, so the parallel is
+    lighter). Below the figure
     when it leads high, above when it leads low, so the lines never cross (L004); each shadow note is
     co-incident with its figure note (its own duration) so a held shadow can never be crossed by the
     running figure; the shadow re-octaves (still a 6th-class interval, still imperfect) only to stay
@@ -96,7 +123,9 @@ def spin_bar_parallel(
     sign: int = -1 if fig_is_upper else 1
     notes: list[RawNote] = []
     prev: "int | None" = prev_pos
-    struck: list[RawNote] = [n for n in fig_notes if n[0] % _SHADOW_GRID == 0]
+    period: Fraction = _shadow_period(fig_notes)
+    base: Fraction = min((n[0] for n in fig_notes), default=Fraction(0))
+    struck: list[RawNote] = [n for n in fig_notes if _on_shadow_grid(n[0], base, period)]
     shift: int = 0
     if struck:
         shift = 7 * _seam_shift(
@@ -105,7 +134,7 @@ def spin_bar_parallel(
             prev_pos=prev_pos, prev_midi=prev_midi,
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
     for onset, dur, midi, degree in fig_notes:
-        if onset % _SHADOW_GRID != 0:       # a lighter parallel: strike only on the 8th grid
+        if not _on_shadow_grid(onset, base, period):   # a lighter parallel: half the figure's grain
             continue
         fig_pos: int = _fig_position(midi=midi, degree=degree, pos_midi=pos_midi)
         pos: int = fig_pos + sign * _SIXTH + shift
@@ -118,7 +147,7 @@ def spin_bar_parallel(
             m = pos_midi(pos)
         notes.append((onset, dur, m, (pos % 7) + 1))
         prev = pos
-    assert prev is not None, "a parallel-shadow bar has no 8th-grid figure note to shadow"
+    assert prev is not None, "a parallel-shadow bar has no on-grid figure note to shadow"
     return notes, prev
 
 

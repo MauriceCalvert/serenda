@@ -22,16 +22,18 @@ attempt bound to exhaust (L011) and the result is deterministic per seed.
 from __future__ import annotations
 
 import random
+from fractions import Fraction
 
 from axis_draw.axis_hull import simplex_weights
 from common.constants_harmonic_grammar import (
-    DOMINANT_VETOED_QUALITIES, UNEMITTABLE_QUALITIES,
+    DOMINANT_VETOED_QUALITIES, MIN_SEVENTH_SPAN, UNEMITTABLE_QUALITIES,
 )
 from common.constants_planner_axes import (
     HULL_BLEND_K, SEED_AXIS_QUALITY_PROFILE_SALT,
 )
 from axis_draw.axis_streams import axis_rng
 from planner.quality_table import MovementProfile, QualityTable
+from theory.chord_spelling import SEVENTH_QUALITIES
 from theory.locally_complete import locally_complete_qualities
 
 # The R4e bound, matching axis_hull's: uniform simplex weights over k = 3 give an expected
@@ -112,7 +114,7 @@ def _tilted_weights(*, row: dict[str, float], profile: dict[str, float],
 
 def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
                  profile: dict[str, float], table: QualityTable,
-                 rng: random.Random, forbid: frozenset[str] = frozenset()) -> str:
+                 rng: random.Random, span: Fraction, forbid: frozenset[str] = frozenset()) -> str:
     """The quality for one chord (S18.3). One draw, no retry, no attempt bound.
 
     Order: take the pooled row for `(degree, mode)`; tilt it by the piece profile (Q1b);
@@ -135,6 +137,13 @@ def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
     suppression is specified. A long sustain is a prolongation or a pedal, which has a
     musical reason we have not measured; emitting one without that reason is noise wearing
     the shape of a pattern (operator ruling 2026-08-06).
+
+    `span` is the chord's own length in the note stream (whole-note units). A seventh is a
+    "the chord has time to unfold" event -- a voice needs a free onset beyond the triad to
+    sound it -- so a chord at or under `MIN_SEVENTH_SPAN` vetoes every seventh-bearing
+    quality and draws a triad. The gate reads the SPAN, never the bar or the metre: the same
+    notes barred 6/8 or 2/4 are the same notes, so rebarring cannot change the quality drawn
+    (operator ruling 2026-08-24). A triad is always locally complete, so a triad always survives.
 
     `forbid` is Q3 looking FORWARD as well as back. Some slots are authored rather than
     drawn -- the forced and secondary dominants are a major triad by the B2 contract --
@@ -160,6 +169,11 @@ def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
         set(table.qualities) - locally_complete_qualities(mode=mode, degree=int(degree)))
     if function == "dominant":
         hard_vetoed |= DOMINANT_VETOED_QUALITIES
+    if span <= MIN_SEVENTH_SPAN:
+        # Too brief in the note stream to sound a seventh (`MIN_SEVENTH_SPAN`): veto every
+        # seventh-bearing quality, so the draw falls to the plain triad the figuration can always
+        # state. The triad of every degree is locally complete, so a triad always survives.
+        hard_vetoed |= SEVENTH_QUALITIES
     hard_live: dict[str, float] = {
         quality: weight for quality, weight in weights.items()
         if quality not in hard_vetoed and weight > 0.0

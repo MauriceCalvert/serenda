@@ -178,6 +178,11 @@ class DeviceScheduleModel(CompositionModel):
             templates_path=templates_path, inversion_interval=inversion_interval,
             cadence_rng=cadence_rng, continuous=brief.continuous_flow,
             final_family=brief.final_family, tracer=tracer,
+            # A device-schedule piece runs unbroken to ONE authentic close, so its final is drawn
+            # from Bach's real finals -- never a stamped bare octave, which is the silent fallback
+            # the operator ruled out (2026-08-24). The retrieval itself has no fallback (L030): a
+            # metre with no fitting Bach final throws, naming the gap, rather than degrading.
+            running_subdivision=Fraction(1, brief.base_subdivision),
         )
         cadences = [_drop_trill(c) for c in cadences]
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}

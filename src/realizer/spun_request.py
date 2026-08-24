@@ -47,6 +47,9 @@ class SecondVoiceRequest:
     prev_pos:     int | None           # the second voice's previous diatonic position
     pos_midi:     PosMidi              # diatonic position -> sounding MIDI, in the span's key
     raised_pcs:   frozenset[int]       # applied-dominant leading tones a drone must avoid
+    quality_pcs:  frozenset[int]       # the slot's mandatory quality tones (7th, dim/aug 5th) a
+                                       # moving voice should reach for; empty off the elaborate path
+                                       # and on plain triads, so the quality bias is then inert
     prev_fig:     tuple[Note, ...]     # the seam carry: previous close, figure voice
     prev_sup:     tuple[Note, ...]     # the seam carry: previous close, second voice
     max_leap:     int | None           # physical leap ceiling for the second voice

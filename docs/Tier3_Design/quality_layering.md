@@ -95,6 +95,16 @@ excuse a dice roll.
 
 ## 4 · The locally-complete palette
 
+**A note-stream LENGTH gate sits above the LC palette (operator ruling 2026-08-24).** A separate
+veto, orthogonal to S18: `draw_quality` takes the chord's SPAN and, when it is at or under
+`common.constants_harmonic_grammar.MIN_SEVENTH_SPAN` (½ whole note), removes every
+seventh-bearing quality (`chord_spelling.SEVENTH_QUALITIES`) from the draw, so a chord too brief
+to sound a fourth distinct tone falls back to its triad. The gate is on the chord's length in the
+NOTE STREAM, never the bar or the metre — the same notes barred 6/8 or 2/4 draw identically. A
+triad is always locally complete, so a triad always survives; Q3's `_drawable_palette` mirror is
+length-aware so the triad repeat this can force is exempt (not a draw collision). See finding 0328
+(the sequences dwell to earn their sevenths back).
+
 **Derived, never authored.** LC(mode, degree) is the diatonic triad and diatonic seventh built
 from the mode's scale forms, intersected with the emittable vocabulary
 (`theory.chord_spelling.QUALITIES` minus `UNEMITTABLE_QUALITIES`). Major has one scale form;

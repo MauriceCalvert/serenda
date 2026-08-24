@@ -66,7 +66,7 @@ def _make_moving_peer(
                 fig_notes=req.fig_notes, pattern=pattern, rates=rates),
             bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
             prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-            max_leap=req.max_leap, seam_prev_midi=seam_prev_midi)
+            quality_pcs=req.quality_pcs, max_leap=req.max_leap, seam_prev_midi=seam_prev_midi)
 
     return _moving_peer
 

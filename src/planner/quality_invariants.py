@@ -21,10 +21,10 @@ presence, which is the same gate that decides whether qualities are drawn at all
 from __future__ import annotations
 
 from common.constants_harmonic_grammar import (
-    DOMINANT_VETOED_QUALITIES, UNEMITTABLE_QUALITIES,
+    DOMINANT_VETOED_QUALITIES, MIN_SEVENTH_SPAN, UNEMITTABLE_QUALITIES,
 )
 from common.domain import HarmonicGrid, HarmonicSlot
-from theory.chord_spelling import identify_quality
+from theory.chord_spelling import SEVENTH_QUALITIES, identify_quality
 from theory.harmony_scale import (
     MAJOR_SCALE_ST, MINOR_HARMONIC_ST, MINOR_MELODIC_ST, MINOR_SCALE_ST, parse_key,
 )
@@ -102,7 +102,13 @@ def _diatonic_degree(slot: HarmonicSlot) -> int | None:
 def _drawable_palette(slot: HarmonicSlot) -> frozenset[str]:
     """The qualities the draw could have chosen for `slot`: its locally-complete palette,
     less what the draw can never emit (unemittable, undrawable, and -- under dominant
-    function -- the Q2-vetoed minor flavours). Empty for a chromatic (non-drawn) root."""
+    function -- the Q2-vetoed minor flavours). Empty for a chromatic (non-drawn) root.
+
+    Mirrors `quality_draw.draw_quality`'s vetoes so `_is_lc_cornered` reads what the draw
+    could ACTUALLY have chosen: a slot too brief in the note stream to sound a seventh
+    (`MIN_SEVENTH_SPAN`) had the seventh-bearing qualities vetoed there, so they are dropped
+    here too -- the triad repeat the length gate forces is then exempt from Q3 exactly as an
+    LC-forced repeat is, not punished as a free draw collision."""
     degree: int | None = _diatonic_degree(slot)
     if degree is None:
         return frozenset()
@@ -112,6 +118,8 @@ def _drawable_palette(slot: HarmonicSlot) -> frozenset[str]:
         - UNEMITTABLE_QUALITIES - _UNDRAWABLE)
     if slot.function == _GRID_DOMINANT:
         palette -= DOMINANT_VETOED_QUALITIES
+    if slot.end - slot.start <= MIN_SEVENTH_SPAN:
+        palette -= SEVENTH_QUALITIES
     return palette
 
 

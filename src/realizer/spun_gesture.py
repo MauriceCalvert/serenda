@@ -45,6 +45,7 @@ from realizer.spun_request import SecondVoice, SecondVoiceRequest
 from realizer.spun_seat import _bar_bases
 from register.seat_window import cell_reach
 from realizer.spun_support import spin_bar_support
+from realizer.spun_vertical import quality_tone_pcs
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
 from tracer import NULL_TRACER, Tracer
@@ -119,6 +120,8 @@ def render_spun_span(
             inst_low=sup_inst.sounding_low, inst_high=sup_inst.sounding_high,
             prev_pos=prev_sup_pos, pos_midi=pos_midi,
             raised_pcs=slot.raised_natural_pcs if spec.elaborate else frozenset(),
+            quality_pcs=(quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
+                         if spec.elaborate else frozenset()),
             prev_fig=seam.tail(voice=roles.fig_voice),
             prev_sup=seam.tail(voice=roles.walk_voice),
             max_leap=sup_inst.physical_max_leap,

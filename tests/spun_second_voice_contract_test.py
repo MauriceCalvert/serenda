@@ -55,7 +55,8 @@ def _request(*, prev_pos: int | None = _PREV_POS) -> SecondVoiceRequest:
         fig_notes=list(_FIG), base_pos=_BASE_POS, fig_is_upper=True,
         bar_start=Fraction(0), bar_end=Fraction(1), metre=(4, 4),
         inst_low=_LOW, inst_high=_HIGH, prev_pos=prev_pos, pos_midi=key_pos_midi("C"),
-        raised_pcs=frozenset(), prev_fig=(), prev_sup=(), max_leap=_MAX_LEAP)
+        raised_pcs=frozenset(), quality_pcs=frozenset(), prev_fig=(), prev_sup=(),
+        max_leap=_MAX_LEAP)
 
 
 def check_every_second_voice_accepts_the_orchestrator_request():

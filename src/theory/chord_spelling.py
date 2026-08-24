@@ -35,6 +35,13 @@ QUALITY_OFFSETS: dict[str, frozenset[int]] = dict(QUALITY_TEMPLATES)
 # field rule for tHarmony.quality is built from this, so adding a template extends the
 # gate instead of quietly falling outside it.
 QUALITIES: frozenset[str] = frozenset(QUALITY_OFFSETS)
+# A quality is SEVENTH-BEARING when its tertian stack carries a seventh above the root (a
+# diminished, minor or major seventh -- offsets 9, 10, 11). Derived from the templates, not
+# restated, so a new tetrad joins the set automatically. The note-stream length gate
+# (quality_draw.draw_quality) and its Q3 mirror (quality_invariants) both read this one set.
+SEVENTH_QUALITIES: frozenset[str] = frozenset(
+    q for q, offs in QUALITY_TEMPLATES if offs & frozenset({9, 10, 11})
+)
 
 
 def identify_quality(*, root_pc: int, pcs: frozenset[int]) -> str | None:

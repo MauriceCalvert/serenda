@@ -147,6 +147,9 @@ def _drawn_chord(
         profile=quality.profile,
         table=quality.table,
         rng=quality.rng,
+        # The chord's own length in the note stream (whole notes): a seventh is drawn only when the
+        # chord lasts long enough for a voice to sound it, metre-free (operator ruling 2026-08-24).
+        span=proto.end - proto.start,
         forbid=forbid,
     )
     return (quality_pcs(root_pc=root_pc, quality=drawn), drawn)

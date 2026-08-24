@@ -105,11 +105,34 @@ def _fig_dir_at(*, fig_notes: list[RawNote], onset: Fraction, prev_onset: "Fract
     return (now > then) - (now < then)
 
 
+def _band_candidates(
+    *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
+    inst_low: int, inst_high: int, pos_midi: PosMidi, raised_pcs: frozenset[int],
+) -> list[tuple[int, int]]:
+    """Every diatonic position in the peer's whole register band (`_PEER_BAND`, an octave either
+    side of the seat, #0278 -- not a 6th of the previous note), on the peer's own side of the
+    figure and in compass, each paired with its consonance rank against the figure. A to-be-raised
+    chromatic (an applied dominant's leading tone) is excluded (the drone/peer exclusion). The
+    near-a-6th preference is a ranked tier in the caller, so the wider band is only the fallback
+    tail `_first_parallel_free` walks onto. Falls back to the seat when the band is wholly
+    off-side/out-of-compass."""
+    cands: list[tuple[int, int]] = []
+    for pos in range(base_pos - _PEER_BAND, base_pos + _PEER_BAND + 1):
+        m: int = pos_midi(pos)
+        if m < inst_low or m > inst_high or not on_own_side(
+                midi=m, clear_midi=clear_midi, fig_is_upper=fig_is_upper):
+            continue
+        if m % 12 in raised_pcs:  # lawcheck: L028 m % 12 reduces a MIDI note to its pitch class
+            continue
+        cands.append((pos, _consonance_rank(fig_midi - m)))
+    return cands or [(base_pos, _consonance_rank(fig_midi - pos_midi(base_pos)))]
+
+
 def _ranked_peer_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
     prev_pos: int | None, fig_dir: int, is_strong: bool, is_downbeat: bool,
     inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
-    raised_pcs: frozenset[int] = frozenset(),
+    raised_pcs: frozenset[int] = frozenset(), want: frozenset[int] = frozenset(),
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
     but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
@@ -157,25 +180,9 @@ def _ranked_peer_positions(
     term is scoped WITHIN the bar (``spin_bar_peer`` restarts it), so no cross-bar state is
     threaded and the first onset of each bar keeps its free choice."""
     prev: int = prev_pos if prev_pos is not None else base_pos
-    # Generate the WHOLE register band (`_PEER_BAND`, an octave either side of the seat), not just a
-    # 6th of the previous note (#0278). The near-a-6th preference is a ranked tier below (`step`/
-    # `tier`), so the near candidates are still chosen first; the wider band positions are the tail
-    # `_first_parallel_free` walks onto only when every near candidate would add a D013 parallel,
-    # which is what stops its candidate set from emptying. `_PEER_BAND` stays the hard register
-    # bound -- the deep-bass drift it prevents is a register fault, not a lesser one.
-    cands: list[tuple[int, int]] = []
-    for pos in range(base_pos - _PEER_BAND, base_pos + _PEER_BAND + 1):
-        m: int = pos_midi(pos)
-        if m < inst_low or m > inst_high:
-            continue
-        if not on_own_side(midi=m, clear_midi=clear_midi, fig_is_upper=fig_is_upper):
-            continue
-        # Never sound a to-be-raised chromatic tone (the exclusion spin_bar_peer documents).
-        if m % 12 in raised_pcs:  # lawcheck: L028 m % 12 reduces a MIDI note to its pitch class
-            continue
-        cands.append((pos, _consonance_rank(fig_midi - m)))
-    if not cands:                       # band fully off-side/out-of-compass -- fall back to the seat
-        cands = [(base_pos, _consonance_rank(fig_midi - pos_midi(base_pos)))]
+    cands: list[tuple[int, int]] = _band_candidates(
+        fig_midi=fig_midi, clear_midi=clear_midi, base_pos=base_pos, fig_is_upper=fig_is_upper,
+        inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs)
 
     def peer_dir(pos: int) -> int:
         return (pos > prev) - (pos < prev)
@@ -195,6 +202,12 @@ def _ranked_peer_positions(
         tier: int = 0 if step <= _PEER_MAX_STEP else 1
         contrary: int = 0 if (fig_dir != 0 and peer_dir(pos) == -fig_dir) else 1
         root: int = 0 if (pos - base_pos) % 7 == 0 else 1
+        # State a mandatory quality tone (a 7th or dim/aug 5th) the figure did not reach this bar:
+        # `want` is the still-unstated set, so this term is the harmonic obligation the checker holds
+        # beyond the root -- ranked UNDER the metric safety (a consonant strong beat, clear of the
+        # figure) and OVER the melodic line, mirroring the downbeat root. `want` is EMPTY on a triad
+        # (and off the elaborate path), so the term is a constant 1 and the sort is byte-identical.
+        states_want: int = 0 if (pos_midi(pos) % 12) in want else 1  # lawcheck: L028 midi -> pitch class
         # Clear of the figure's bar EXTREME by the ruled gap, not merely above/below it (#0264).
         # Every peer note sustains to the next peer onset -- an 8th over a 16th figure -- so a
         # peer sitting just past the extreme is the sustained collision the ear rejected, not a
@@ -219,9 +232,9 @@ def _ranked_peer_positions(
         # note just left is what the old key preferred, and it is the two-pitch metronome.
         persist: int = 0 if (prev_dir != 0 and peer_dir(pos) == prev_dir) else 1
         if is_strong:
-            return (tier, cons, clear, persist, step, contrary)  # consonant + clear first, then line
+            return (tier, cons, clear, states_want, persist, step, contrary)  # consonant + clear, then the quality tone, then line
         melodic: int = 0 if 1 <= step <= 2 else 1           # weak 8th: prefer a real 2nd/3rd step
-        return (tier, melodic, clear, persist, step, cons, contrary)
+        return (tier, melodic, clear, states_want, persist, step, cons, contrary)
 
     return [pos for pos, _c in sorted(cands, key=key)]
 
@@ -252,7 +265,7 @@ def spin_bar_peer(
     *, fig_notes: list[RawNote], peer_base_pos: int, fig_is_upper: bool,
     peer_onsets: list[Fraction], bar_end: Fraction, metre: tuple[int, int],
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
-    raised_pcs: frozenset[int] = frozenset(),
+    raised_pcs: frozenset[int] = frozenset(), quality_pcs: frozenset[int] = frozenset(),
     max_leap: int | None = None, seam_prev_midi: int | None = None,
 ) -> tuple[list[RawNote], int]:
     """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
@@ -290,6 +303,11 @@ def spin_bar_peer(
     clear_midi: int = figure_clear_midi(fig_notes=fig_notes, fig_is_upper=fig_is_upper)
     fig_objs: list[Note] = [
         Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
+    # The mandatory quality tones (7th, dim/aug 5th) the FIGURE did not sound this bar: what the peer
+    # is biased to reach for so a planned seventh/altered chord is actually heard. `want` shrinks as
+    # the peer states them, so it grabs each once and no more (a doubled 7th is not the goal). Empty
+    # on a triad / off the elaborate path, so the peer is byte-unchanged there.
+    want: set[int] = set(quality_pcs) - {m % 12 for _o, _d, m, _g in fig_notes}  # lawcheck: L028 midi -> pitch class
     for j, onset in enumerate(peer_onsets):
         end: Fraction = peer_onsets[j + 1] if j + 1 < len(peer_onsets) else bar_end
         prev_onset: "Fraction | None" = peer_onsets[j - 1] if j > 0 else None
@@ -299,7 +317,7 @@ def spin_bar_peer(
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
             is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0),
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir,
-            raised_pcs=raised_pcs)
+            raised_pcs=raised_pcs, want=frozenset(want))
         # Bound the candidates to what the actuator can reach from the previous peer note before
         # the parallel veto walks them, so a hidden-fifth dodge cannot land an unplayable leap.
         # At the seam (prev is None) the carry's closing note stands in for the previous note.
@@ -310,6 +328,7 @@ def spin_bar_peer(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi)
         notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
+        want.discard(pos_midi(pos) % 12)   # a quality tone now stated -- do not chase it again
         prev_dir = 0 if prev is None else (pos > prev) - (pos < prev)
         prev = pos
     assert prev is not None, "a dialogue bar has no peer onset"

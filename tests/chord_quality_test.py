@@ -37,6 +37,11 @@ _ARTEFACT: Path = (
     Path(__file__).resolve().parents[1]
     / "data" / "mined" / "_corpus" / "chord_quality.yaml"
 )
+# A chord span (whole notes) comfortably longer than the seventh-span gate, so these draws see
+# the full palette: the distribution tests measure quality reachability, not the length gate.
+_AMPLE_SPAN: Fraction = Fraction(1)
+# A span at/under the gate: a chord too brief in the note stream to sound a seventh.
+_BRIEF_SPAN: Fraction = Fraction(1, 4)
 # Enough seeds that a per-quality share is stable to a few points, and few enough that the
 # file runs in seconds: these draw from the table directly, never through a compose.
 _DISTRIBUTION_SEEDS: int = 400
@@ -167,7 +172,7 @@ def check_q1_realises_more_than_one_quality_per_degree() -> None:
         for degree, function in _WALK:
             previous = draw_quality(
                 degree=degree, mode="major", previous=previous, function=function,
-                profile=profile, table=table, rng=rng)
+                profile=profile, table=table, rng=rng, span=_AMPLE_SPAN)
             seen.setdefault(degree, set()).add(previous)
     for degree, qualities in sorted(seen.items()):
         assert len(qualities) >= 2, (
@@ -200,7 +205,7 @@ def check_q1_tracks_the_mined_row_rather_than_its_mode() -> None:
         for degree, function in _WALK:
             previous = draw_quality(
                 degree=degree, mode="major", previous=previous, function=function,
-                profile=profile, table=table, rng=rng)
+                profile=profile, table=table, rng=rng, span=_AMPLE_SPAN)
             realised.setdefault(degree, {})
             realised[degree][previous] = realised[degree].get(previous, 0) + 1
     functions: dict[str, str] = {degree: fn for degree, fn in _WALK}
@@ -287,7 +292,7 @@ def check_the_draw_throws_when_every_quality_is_vetoed() -> None:
     with pytest.raises(AssertionError) as caught:
         draw_quality(
             degree="7", mode="major", previous=None, function="dominant",
-            profile=starved, table=table, rng=random.Random(0))
+            profile=starved, table=table, rng=random.Random(0), span=_AMPLE_SPAN)
     message = str(caught.value)
     for expected in ("7", "major", "dominant"):
         assert expected in message, (
@@ -311,7 +316,7 @@ def check_draw_never_returns_a_mixture_quality_on_the_major_tonic() -> None:
         for _ in range(8):
             drawn = draw_quality(
                 degree="1", mode="major", previous=None, function="tonic",
-                profile=profile, table=table, rng=rng)
+                profile=profile, table=table, rng=rng, span=_AMPLE_SPAN)
             assert drawn in ("major", "major7"), (
                 f"seed {seed} drew {drawn!r} on the major tonic; only the locally-complete "
                 f"major triad and major seventh are admissible there")
@@ -330,10 +335,31 @@ def check_draw_may_still_take_the_diatonic_dom7_on_the_dominant() -> None:
         for _ in range(8):
             seen.add(draw_quality(
                 degree="5", mode="major", previous=None, function="dominant",
-                profile=profile, table=table, rng=rng))
+                profile=profile, table=table, rng=rng, span=_AMPLE_SPAN))
     assert "dom7" in seen, f"the major dominant never drew dom7 over the sweep; saw {seen}"
     assert seen <= {"major", "dom7"}, (
         f"the major dominant drew outside its locally-complete palette: {seen}")
+
+
+def check_a_brief_chord_never_draws_a_seventh() -> None:
+    """The note-stream length gate: a chord too brief to sound a seventh (`_BRIEF_SPAN`, at or
+    under `_MIN_SEVENTH_SPAN`) draws only a triad, however seventh-flavoured its degree. The
+    major dominant is the sharpest test -- it draws `dom7` on more than half its ample-span
+    walks (the test above) -- so a brief span forcing it to `major` every time is falsifiable:
+    a gate that failed to fire would surface `dom7` here. Metre-free: the gate reads the span in
+    the note stream, so the same chord written 6/8 or 2/4 draws identically."""
+    table = _table()
+    seen: set[str] = set()
+    for seed in range(_DISTRIBUTION_SEEDS):
+        profile = draw_piece_profile(seed=seed, table=table)
+        rng = random.Random(seed)
+        for _ in range(8):
+            seen.add(draw_quality(
+                degree="5", mode="major", previous=None, function="dominant",
+                profile=profile, table=table, rng=rng, span=_BRIEF_SPAN))
+    assert seen == {"major"}, (
+        f"a chord briefer than the seventh-span gate must draw only the triad, but the major "
+        f"dominant drew {seen} at span {_BRIEF_SPAN} -- the length gate did not fire")
 
 
 def check_draw_takes_both_modes_of_the_minor_fifth_degree() -> None:
@@ -349,7 +375,7 @@ def check_draw_takes_both_modes_of_the_minor_fifth_degree() -> None:
         for _ in range(8):
             seen.add(draw_quality(
                 degree="5", mode="minor", previous=None, function="tonic",
-                profile=profile, table=table, rng=rng))
+                profile=profile, table=table, rng=rng, span=_AMPLE_SPAN))
     assert {"major", "minor"} <= seen, (
         f"the minor fifth degree did not reach both major and minor over the sweep; "
         f"saw {seen} -- the LC palette is not unioning the scale forms")

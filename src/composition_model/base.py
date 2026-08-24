@@ -182,12 +182,16 @@ class CompositionModel(ABC):
             total_bars=total_bars,
             jitter_rng=jitter_rng,
         )
-        # A running piece draws its FINAL from Bach's real finals so the close
-        # keeps the surface motion (operator ruling 2026-08-21); a non-running
-        # archetype passes None and keeps the stamped clausula.
+        # A running piece draws its FINAL from Bach's real finals so the close keeps the surface
+        # motion (operator ruling 2026-08-21); a non-running archetype passes None and keeps the
+        # stamped clausula. A CONTINUOUS-FLOW piece qualifies whatever its rhythmic archetype: it
+        # runs unbroken to a single authentic close (no interior cadences), so its final must be a
+        # real Bach cadence too, never a stamped bare-octave -- the motion prelude is `dotted` yet
+        # spins a 16th surface, and a template there is a silent fallback the operator ruled out
+        # (2026-08-24, "we use Bach's actual cadences"; retrieval itself has no fallback, L030).
         running_subdivision: "Fraction | None" = (
             Fraction(1, brief.base_subdivision)
-            if brief.rhythmic_archetype == _RHYTHMIC_RUNNING else None
+            if brief.rhythmic_archetype == _RHYTHMIC_RUNNING or brief.continuous_flow else None
         )
         cadences: list[CadenceSpec] = plan_cadences(
             key_journey=key_journey,

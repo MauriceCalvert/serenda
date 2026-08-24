@@ -67,6 +67,8 @@ of 65**, with between-slice sd 0.22-0.37 of within-slice per-piece sd on every c
 tritone always folds to `+6`.
 """
 
+from fractions import Fraction
+
 # The five motion classes, keyed by the absolute folded interval. This is the vocabulary the
 # whole grammar speaks; `planner.harmonic_grammar.motion_class` is the only place it is applied.
 MOTION_SAME: str = "same"
@@ -216,3 +218,13 @@ DOMINANT_VETOED_QUALITIES: frozenset[str] = frozenset({"minor7", "minor", "major
 # guess which of eight is missing) and is vetoed HERE instead, so a 0.00002 probability
 # cannot sit in a table where someone later reads it as a live option.
 UNEMITTABLE_QUALITIES: frozenset[str] = frozenset({"dim7"})
+
+# The shortest CHORD SPAN (whole-note units) that may draw a seventh. A seventh is a "the chord
+# has time to unfold" event: a two-voice surface needs a free onset beyond the triad to sound the
+# fourth distinct tone, and a chord briefer than this has none, so it draws a plain triad instead
+# (quality_draw.draw_quality; its Q3 mirror in quality_invariants exempts the triad repeat this
+# forces). The gate is on the chord's length in the NOTE STREAM, never the bar or the metre -- the
+# same notes barred 6/8 or 2/4 are the same notes, so rebarring must not change the quality drawn
+# (operator ruling 2026-08-24). A half note is the shortest span a two-voice figuration reliably
+# sounds a fourth tone in; deliberately metre-free, tuned by ear at the audition.
+MIN_SEVENTH_SPAN: Fraction = Fraction(1, 2)

@@ -151,7 +151,10 @@ def tempo_direction(header: ScoreHeader, grand_staff: bool) -> Element:
     for _ in range(dots):
         SubElement(metro, "beat-unit-dot")
     sub(metro, "per-minute", str(metronome_per_minute(header.metre, header.tempo_bpm)))
-    sub(el, "sound", tempo=str(header.tempo_bpm))
+    # <direction> content model is (direction-type+, ..., staff?, sound?): the staff
+    # MUST precede the sound, else a validator reads the trailing <staff> as out of
+    # scope ("Element staff is not defined in this scope").
     if grand_staff:
         sub(el, "staff", "1")
+    sub(el, "sound", tempo=str(header.tempo_bpm))
     return el
