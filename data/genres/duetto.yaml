@@ -13,9 +13,6 @@ idiom:               dialogue
 
 voice_count:         2
 metre:               [4, 4]
-# The DCP subject-library frame: 4/4 + 2 bars + bar -> data/counterpoint/subjects/4-4_2bar_bar/.
-# A 2-bar spun subject fills a duetto-scale piece the way BWV 803's own long subject does
-# (operator-ruled 2026-08-23, bicinium_genre.md S2.3).
 subject_length_bars: 1
 harmonic_rhythm:     bar
 inversion_distances: [7]
