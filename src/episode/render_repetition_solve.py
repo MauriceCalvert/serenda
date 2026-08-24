@@ -26,6 +26,7 @@ from episode.episode_solver import (
 )
 from episode.render_grids import (
     _follower_rep_grid,
+    _pl_to_midi,
     seat_voice,
 )
 from episode.render_knots import (
@@ -77,11 +78,23 @@ def _prep_pedal_win(
     ctx: _EpisodeContext,
     r: int,
     frame: _RepFrame,
+    sl: _RepSlice,
     lead: _LeaderLine,
     tracer: Tracer,
-) -> _LoopWin:
-    """A dominant-prep rep: pair the solved leader with a held dominant pedal in
-    the bass (Phase H item 4)."""
+) -> _LoopWin | None:
+    """A dominant-prep rep: pair the solved leader with a held dominant pedal in the
+    bass (Phase H item 4).
+
+    Returns None when that held pedal would CROSS the solo-solved leader. Unlike the
+    joint solve, this path never co-solves the two lines (`enforce_no_cross`): the
+    leader is solved blind to the pedal, against its own compass only, and the pedal
+    is seated at the lowest octave of the dominant that fits the follower's register
+    (`_pedal_anchor`). A fragment whose tessitura dips past that pedal would seat a
+    voice crossing no by-construction gate sees (only the emit gate `_assert_no_
+    episode_crossing` would, and it rejects the whole piece). So when the pedal does
+    not clear the leader, decline the pedal and let the caller fall through to the
+    joint solve -- a fully no-cross-constrained rep -- reducing prep reps on such
+    seeds rather than rejecting the piece (L004/#0318/#0015)."""
     p_result, p_grid, p_degree, p_octave = _pedal_follower(
         spec=ctx.spec, key=ctx.key,
         span_start=frame.rep_onset, span_end=frame.rep_end,
@@ -90,6 +103,11 @@ def _prep_pedal_win(
         scoring=ctx.scoring, bar_length=ctx.bar_length,
     )
     assert lead.result is not None
+    if not _pedal_clears_leader(
+        ctx=ctx, frame=frame, sl=sl, lead=lead,
+        pedal_degree=p_degree, pedal_octave=p_octave,
+    ):
+        return None
     tracer.trace_decision(
         f"L2e Episode bar {int(frame.rep_onset / ctx.bar_length) + 1}: "
         f"dominant pedal in voice {frame.follower_voice} "
@@ -101,6 +119,68 @@ def _prep_pedal_win(
         leader_seat=lead.seat, follower_seat=0,
         pedal_opening=(p_degree, p_octave),
     )
+
+
+def _pedal_clears_leader(
+    *,
+    ctx: _EpisodeContext,
+    frame: _RepFrame,
+    sl: _RepSlice,
+    lead: _LeaderLine,
+    pedal_degree: int,
+    pedal_octave: int,
+) -> bool:
+    """True iff the held pedal never crosses the solo-solved leader, in the exact
+    shared-body sense the piece checker enforces (piece_checker_crossing._check_voice
+    _crossing: the lower-index voice must not sound below the higher-index voice).
+
+    A distinct-body pair (a consort) may invert register freely -- crossing is
+    idiomatic there, not a fault -- so the pedal always clears. Otherwise the leader's
+    realised natural MIDI is read off the SAME seated anchor the emit path stores
+    (render_repetition_store: opening_octave + seat), and the constant pedal off its
+    own (degree, octave); the pedal clears iff the lower-index voice stays at or above
+    the higher-index voice across the whole line (`>=`; a unison is not a crossing)."""
+    assert lead.result is not None
+    bodies: dict[int, str] = ctx.scoring.voice_bodies()
+    if bodies.get(frame.leader_voice) != bodies.get(frame.follower_voice):
+        return True
+    leader_base: int = (
+        ctx.spec.opening_octave[frame.leader_voice] + lead.seat
+    ) * 7 + (sl.upper_opening - 1)
+    leader_midis: list[int] = [
+        _pl_to_midi(pl=pl, base_pos=leader_base,
+                    root_pc=ctx.root_pc, scale=ctx.scale)[2]
+        for pl in lead.result.pitch_levels
+    ]
+    if not leader_midis:
+        return True
+    pedal_midi: int = _pl_to_midi(
+        pl=0, base_pos=pedal_octave * 7 + (pedal_degree - 1),
+        root_pc=ctx.root_pc, scale=ctx.scale,
+    )[2]
+    return _no_crossing(
+        leader_midis=leader_midis, pedal_midi=pedal_midi,
+        leader_voice=frame.leader_voice, follower_voice=frame.follower_voice,
+    )
+
+
+def _no_crossing(
+    *,
+    leader_midis: list[int],
+    pedal_midi: int,
+    leader_voice: int,
+    follower_voice: int,
+) -> bool:
+    """True iff the varying leader line and the constant pedal never cross, in the
+    piece checker's index sense (piece_checker_crossing: the LOWER-index voice sounding
+    below the higher-index voice is the fault; `<` fires it, so `>=` everywhere clears).
+
+    When the leader is the lower index its whole line must stay at or above the pedal
+    (min >= pedal); when the pedal is the lower index the leader must stay at or below
+    it (max <= pedal). A unison (`==`) is not a crossing, so the bound is inclusive."""
+    if leader_voice < follower_voice:
+        return min(leader_midis) >= pedal_midi
+    return max(leader_midis) <= pedal_midi
 
 
 def _joint_solve(
@@ -197,10 +277,14 @@ def _transform_iteration(
     if lead.result is None:
         return _LoopStep(kind="continue", win=None, leader_seat=lead.seat)
     if frame.is_prep_rep:
-        win: _LoopWin = _prep_pedal_win(
-            ctx=ctx, r=r, frame=frame, lead=lead, tracer=tracer,
+        pedal_win: _LoopWin | None = _prep_pedal_win(
+            ctx=ctx, r=r, frame=frame, sl=sl, lead=lead, tracer=tracer,
         )
-        return _LoopStep(kind="break", win=win, leader_seat=lead.seat)
+        # None = the pedal would cross the solo-solved leader; fall through to the
+        # joint solve below (enforce_no_cross), turning this into a non-pedal rep
+        # rather than seating a crossing the emit gate would reject (L004/#0318).
+        if pedal_win is not None:
+            return _LoopStep(kind="break", win=pedal_win, leader_seat=lead.seat)
     f_grid: TransformedGrid = _follower_rep_grid(
         base_durations=sl.lower_dur, transform=f_t,
         rep_onset=frame.rep_onset, rep_end=frame.rep_end,
@@ -232,7 +316,7 @@ def _transform_iteration(
         boundary=boundary, tracer=tracer,
     )
     if pair is not None:
-        win = _LoopWin(
+        win: _LoopWin = _LoopWin(
             leader_result=pair[0], follower_result=pair[1],
             leader_grid=lead.grid, follower_grid=f_grid,
             leader_seat=lead.seat, follower_seat=f_seat, pedal_opening=None,
