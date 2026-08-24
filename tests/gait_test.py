@@ -37,9 +37,10 @@ def _melody_signature(result) -> list[tuple]:
 
 
 @pytest.mark.xfail(
-    reason="finding 0315: the gait bass does not root its structural arrivals "
-           "(unrooted_arrival at the opening tonic + the V arrival). Remove this xfail "
-           "when 0315 lands. chord_not_stated is separately excepted below.",
+    reason="the OPENING tonic is now rooted (finding 0315 landed). The residual is the "
+           "bar-16 final V: the cadence STAMP resolves V->I a half-bar before the grid's "
+           "V slot -- the cadence grid/template misalignment, finding 0310. Remove this "
+           "xfail when 0310 lands. chord_not_stated is separately excepted below.",
     strict=True,
 )
 def check_minuet_gait_renders_fault_clean() -> None:
@@ -123,9 +124,10 @@ def check_minuet_melody_is_seed_stable() -> None:
 
 
 @pytest.mark.xfail(
-    reason="finding 0315: the gait bass does not root its structural arrivals "
-           "(unrooted_arrival) across seeds. Remove this xfail when 0315 lands. "
-           "chord_not_stated is separately excepted below.",
+    reason="the OPENING tonic is now rooted (finding 0315 landed). The residual across "
+           "seeds is the bar-16 final V cadence grid/template half-bar misalignment "
+           "(finding 0310). Remove this xfail when 0310 lands. chord_not_stated is "
+           "separately excepted below.",
     strict=True,
 )
 def check_minuet_gait_clean_across_seeds() -> None:
@@ -237,3 +239,76 @@ def check_seam_bass_returns_the_imperfect_tone_when_one_fits() -> None:
         near=2, pl_low=0, pl_high=7,
     )
     assert got == 2 and (7 - got) % 7 == 5  # a sixth below the melody
+
+
+# --- Structural-opening rooting (finding 0315): the piece's first sonority must
+# plant the ROOT, not an imperfect inversion. `require_root` narrows the opening
+# bass to the root and raises rather than seating a third/fifth. ---
+
+def check_opening_bass_requires_the_root() -> None:
+    """require_root narrows the opening bass to the chord ROOT (offset 0). Here
+    two consonant roots sit below the melody (positions 44, 51); the nearest to
+    the bass target (52) is returned, and it is a root (offset 0 from the chord
+    base). Falsifiable: a third/fifth (non-zero offset) would fail the check."""
+    got: int = _gait_bass_pos(
+        prev_pos=None, prev_bass_midi=None, prev_mel_midi=None,
+        mel_midi=71, bass_base_pos=65,
+        inst_low=40, inst_high=80,
+        seam_mel_midi=None, pos_midi=lambda pos: pos,
+        require_root=True,
+    )
+    assert (got - 65) % 7 == 0, (  # a root position: offset 0 from the chord base
+        f"the opening bass must be the chord root; got position {got} "
+        f"(offset {(got - 65) % 7} from the chord base)"
+    )
+
+
+def check_opening_bass_raises_when_only_a_non_root_tone_fits() -> None:
+    """The falsifier: in a narrow register the only chord tone below the melody is
+    a third (position 67, a major third under mel 71); the root (position 65) is a
+    tritone and dissonant. Off the opening the renderer would seat that third; at
+    the opening `require_root` must instead HARD-STOP (finding 0315: an inverted
+    first sonority is the very fault to prevent), never degrade to an inversion."""
+    with pytest.raises(AssertionError):
+        _gait_bass_pos(
+            prev_pos=None, prev_bass_midi=None, prev_mel_midi=None,
+            mel_midi=71, bass_base_pos=65,
+            inst_low=60, inst_high=70,   # only the third (67) fits; the root (65) is a tritone
+            seam_mel_midi=None, pos_midi=lambda pos: pos,
+            require_root=True,
+        )
+    # ...and WITHOUT require_root the same call seats a NON-root chord tone (no
+    # raise): the rooting is the ONLY thing that rejects it, so the two paths
+    # genuinely differ (here the consonant fifth at position 62 is returned).
+    got: int = _gait_bass_pos(
+        prev_pos=None, prev_bass_midi=None, prev_mel_midi=None,
+        mel_midi=71, bass_base_pos=65,
+        inst_low=60, inst_high=70,
+        seam_mel_midi=None, pos_midi=lambda pos: pos,
+    )
+    assert (got - 65) % 7 != 0, (  # a non-root inversion the opening must NOT seat
+        f"without require_root a non-root tone is seated; got root-position {got}"
+    )
+
+
+def check_gait_opening_plants_the_root() -> None:
+    """End-to-end (finding 0315): the piece's first sonority is a structural
+    arrival and plants the chord ROOT in the bass. Before the fix the gait forced
+    the opening vertical imperfect -- a seam-parallel dodge that does not apply at
+    the true opening (no preceding stamp) -- seating the third/fifth and firing an
+    `unrooted_arrival` at bar 1. Falsifiable: the pre-fix opening was inverted
+    (seed 3331 opened C5 over an E3 bass). Scoped to onset 0, so it isolates the
+    opening from the separate bar-16 cadence-grid residual."""
+    r = _minuet(seed=3331, home_key="C")
+    at_onset = [n for n in r.notes if n.onset == 0]
+    assert at_onset, "the minuet must sound something at onset 0"
+    low = min(at_onset, key=lambda n: n.pitch)
+    assert low.pitch % 12 == 0, (  # C major tonic root pitch-class = 0
+        f"the opening bass must plant the tonic root C (pc 0); got pc {low.pitch % 12}"
+    )
+    opening_unrooted = [
+        f for f in r.faults if f.kind == "unrooted_arrival" and f.onset == 0
+    ]
+    assert opening_unrooted == [], (
+        f"the opening must be a rooted arrival; got {opening_unrooted}"
+    )

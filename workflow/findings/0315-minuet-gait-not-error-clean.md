@@ -107,3 +107,38 @@ tests/gait_test.py::check_minuet_gait_clean_across_seeds          (minuet, seeds
 tests/periodic_test.py::check_minuet_composes_symmetric_binary    (minuet, seed 3331)
 tests/figuration_trading_test.py::check_trading_prelude_is_parallel_clean  (prelude, seeds 3331/42/13)
 ```
+
+## UPDATE 2026-08-24 — the gait OPENING rooting LANDED; the "V arrival" residual REATTRIBUTED to 0310
+
+The gait-bass fix this finding's remaining scope named — *pin the ROOT under a
+structural arrival* — landed on `s/errors-to-zero`. `_gait_bass_pos` takes a
+`require_root` flag and `_lay_bass_bar` sets it at the piece's FIRST sonority
+(absolute onset 0, first strong beat): there the span-open seam-imperfect force —
+a dodge against a parallel into a *preceding* stamp, of which the piece opening has
+none — yields to the root. The opening now plants a rooted octave/third-below-root
+(`check_gait_opening_plants_the_root`, `check_opening_bass_requires_the_root`, and a
+must-reject `check_opening_bass_raises_when_only_a_non_root_tone_fits`).
+
+Confirmed: the bar-1 `unrooted_arrival` is cleared on all four periodic dances —
+minuet(53) 3→2, hornpipe(52) 3→2, sarabande(55) 4→3, bourree(50) 3→2 — one note
+changes at the opening (minuet: bar-1 bass A3→F3), nothing downstream.
+
+**The finding conflated two root causes.** Its "V arrival (bar 16) sounds a C
+octave, not root G" is **not a gait defect**: bars 15–16 are a *driver-rendered
+cadence STAMP* (`render_cadence`), not gait, and its template resolves V→I a
+half-bar *before* the harmonic grid's planned `V` slot (grid: `V` at bar 16 beats
+1–1.5; render: `I` there). That is the **cadence grid/template half-bar
+misalignment — finding 0310**, and it is why the four whole-piece xfail tests still
+fail (now on the bar-16 residual alone, the opening being rooted).
+
+**Remaining, both OUTSIDE the gait bass:**
+- **bar-16 final `V` `chord_not_stated` + `unrooted_arrival`** → finding **0310**
+  (cadence grid ↔ template alignment). Hits every periodic dance + the rondo final.
+- **interior `ii` `chord_not_stated`** (sarabande b25, bourree b14) → the two-voice
+  gait not stating the slot ROOT; the #0314-family chord-statement gap, now
+  root-essential after the 2026-08-24 checker relaxation (root required, third/fifth
+  omissible). Distinct from the opening bass-role duty resolved here.
+
+Disposition kept **open**: the gait bass-role duty (this finding's technical scope)
+is done, but the minuet is not yet error-clean, and the umbrella belongs to the
+reattributed residuals above until they land.

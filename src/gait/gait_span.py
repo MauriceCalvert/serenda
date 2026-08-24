@@ -131,6 +131,12 @@ def _lay_bass_bar(
     strong-beat-only guard misses). Mirrors the cross-rep PairBoundary; #0058's
     seam-veto idea at source.
 
+    The one exception is the piece's FIRST sonority (absolute onset 0, first strong
+    beat): it is a structural arrival (the checker's `grid.slots[0].start`) and must
+    plant the chord ROOT, not an imperfect inversion (finding 0315). The seam-
+    imperfect force is a dodge against a parallel into a PRECEDING stamp, and the
+    piece opening has none -- so there it yields to `require_root`.
+
     When *drone_pitch* is given (the Rameau musette bass_drone idiom) the bass is
     instead a FIXED PEDAL: that one concert-MIDI pitch (the home key's tonic,
     planner-computed once) re-struck on every strong beat, held to the next, on the
@@ -152,7 +158,11 @@ def _lay_bass_bar(
             continue
         mel_now: int = _mel_pitch_at(mel_bar, onset)
         seam_mel: int | None = None
-        if i == 0 and j == 0:
+        # The span-open seam-imperfect force skips the piece's FIRST sonority
+        # (bar_start == 0, j == 0): there the bass plants the ROOT instead
+        # (require_root below), a structural arrival (finding 0315). The force is a
+        # dodge against a parallel into a PRECEDING stamp, and the opening has none.
+        if i == 0 and j == 0 and bar_start != 0:
             seam_mel = mel_now
         elif i == n - 1 and j == len(bass_onsets) - 1:
             seam_mel = mel_bar[-1][2]
@@ -163,6 +173,7 @@ def _lay_bass_bar(
             inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
             seam_mel_midi=seam_mel,
             pos_midi=pos_midi,
+            require_root=bar_start == 0 and j == 0,
         )
         entries.append((onset, end - onset, pos_midi(bpos), (bpos % 7) + 1))
         prev_bass_pos, prev_bass_midi = bpos, pos_midi(bpos)

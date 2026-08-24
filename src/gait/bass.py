@@ -35,6 +35,7 @@ def _gait_bass_pos(
     inst_high: int,
     seam_mel_midi: int | None,
     pos_midi,
+    require_root: bool = False,
 ) -> int:
     """A chord tone (root/3rd/5th, any octave) sounding below *mel_midi*,
     CONSONANT under it (no fourth/tritone/second), within the spacing window,
@@ -50,10 +51,22 @@ def _gait_bass_pos(
     (L021, D008/D010): if no parallel-clean, seam-imperfect chord tone fits, this
     raises rather than degrading to a parallel or dissonant bass -- the same
     hard-stop the realizer took at #0278, surfacing the register/planner problem
-    instead of deferring the fault to the checker."""
+    instead of deferring the fault to the checker.
+
+    When *require_root* is set the candidate set is narrowed to the chord ROOT
+    (offset 0, any octave): the caller is placing the piece's FIRST sonority, a
+    structural arrival that must plant the root in the bass
+    (piece_checker_harmony.check_rooted_arrivals, finding 0315). The seam-imperfect
+    dodge a mid-piece span-open uses to duck a parallel is wrong at the true
+    opening -- there is no preceding stamp to parallel with (so seam_mel_midi is
+    None here), and an inverted opening fails the rooted-arrival rule. No fallback
+    (L021): if no root fits consonantly below the opening melody in range this
+    raises rather than seating an inverted (third/fifth-in-bass) arrival."""
     target: int = prev_bass_midi if prev_bass_midi is not None else FIGURATION_LOWER_TARGET_MIDI
     legal: list[tuple[int, int, int]] = []  # (pos, midi, interval_class)
     for o in _BASS_CHORD_OFFSETS:
+        if require_root and o != 0:
+            continue  # a structural opening plants the ROOT, not an inversion
         for oc in range(-3, 3):
             pos: int = bass_base_pos + o + 7 * oc
             m: int = pos_midi(pos)
@@ -78,11 +91,16 @@ def _gait_bass_pos(
                 continue
             legal.append((pos, m, o))
     assert legal, (
-        f"no parallel-clean consonant chord-tone bass fits below melody {mel_midi} in "
-        f"[{inst_low}, {inst_high}]"
-        + (f", imperfect under the seam pitch {seam_mel_midi}" if seam_mel_midi is not None else "")
-        + " -- widen the register or revisit the melody; never degrade to a parallel or "
-        "dissonant bass (L021, fallback is a sin)"
+        (f"no root-position bass fits below the opening melody {mel_midi} in "
+         f"[{inst_low}, {inst_high}] -- the piece's first sonority must plant the root "
+         "(rooted-arrival, finding 0315); widen the register or revisit the opening melody"
+         if require_root else
+         f"no parallel-clean consonant chord-tone bass fits below melody {mel_midi} in "
+         f"[{inst_low}, {inst_high}]"
+         + (f", imperfect under the seam pitch {seam_mel_midi}" if seam_mel_midi is not None else "")
+         + " -- widen the register or revisit the melody; never degrade to a parallel or "
+         "dissonant bass")
+        + " (L021, fallback is a sin)"
     )
     # Prefer the root, then the nearest to the previous bass (stepwise), then
     # an imperfect interval (richer than a bare octave/fifth).
