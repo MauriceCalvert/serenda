@@ -97,14 +97,16 @@ def check_a_textureless_fault_names_the_texture() -> None:
 # --- the line -------------------------------------------------------------
 
 
-def check_the_console_line_carries_place_tier_rule_and_voices() -> None:
-    """The whole line an operator reads, in order: where, how bad, which rule, who."""
+def check_the_console_line_carries_place_rule_and_voices() -> None:
+    """The whole line an operator reads, in order: where, which rule, who. No
+    `[tier]` tag -- report_faults logs errors at ERROR and warnings at WARNING, so
+    the log level carries the tier (operator ruling 2026-08-24)."""
     fault = PieceFault(
         kind="chord_not_stated", onset=_f(12), voices=(),
         detail="the V of C major plans D G B, but B never sounds in bar 13",
         severity="error",
     )
     assert render.line(fault=fault, metre=_4_4) == (
-        "bar 13: [error] chord_not_stated (both voices) -- "
+        "bar 13: chord_not_stated (both voices) -- "
         "the V of C major plans D G B, but B never sounds in bar 13"
     )

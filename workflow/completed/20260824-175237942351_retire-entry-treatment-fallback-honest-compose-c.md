@@ -1,0 +1,3 @@
+## 2026-08-24 (17:52) — Retire entry treatment fallback; honest compose console
+
+Retire the entry treatment fallback (fallback is a sin) and make the compose console honest. device_proposals now returns exactly the planned treatment for every entry -- no silent statement->inversion or device->statement substitution; a faulty entry surfaces for E010. Console: certified-development chatter -> DEBUG; checker errors -> ERROR, warnings -> WARNING (now visible); dropped the redundant [error]/[warning] text tag (log level carries the tier). Trace keeps its tagged format. Tests + bicinium_genre.md updated.

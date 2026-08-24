@@ -240,15 +240,16 @@ def report_faults(*, faults: list[PieceFault], metre: tuple[int, int]) -> None:
     call this once on the final surface.
 
     ERRORS are the acceptance criterion (they gate and score); they go to the
-    console at INFO. WARNINGS never gate or score -- they only "stay in the trace"
-    -- so they drop to DEBUG: still emitted for a developer who asks, off the
-    default console (operator ruling 2026-07-06: a fault we act on, or we don't
-    show). Rendered as music, never in the checker's own units: the operator judges
-    by ear and reads bars and note names, so `at 12 voices=() ... [11] never sound
-    in [12, 13)` reported nothing he could act on (piece_checker_render).
+    console at ERROR. WARNINGS never gate or score, but the operator wants to SEE
+    them at the compose gate (ruling 2026-08-24, superseding the 2026-07-06 drop to
+    DEBUG), so they go to the console at WARNING. The log record's own level name
+    then carries the tier -- `line` no longer tags `[error]`/`[warning]` in the text.
+    Rendered as music, never in the checker's own units: the operator judges by ear
+    and reads bars and note names, so `at 12 voices=() ... [11] never sound in
+    [12, 13)` reported nothing he could act on (piece_checker_render).
     """
     for f in faults:
         _logger.log(
-            logging.INFO if f.severity == "error" else logging.DEBUG,
+            logging.ERROR if f.severity == "error" else logging.WARNING,
             "%s", line(fault=f, metre=metre),
         )

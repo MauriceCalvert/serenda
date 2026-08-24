@@ -246,7 +246,7 @@ def _certified_exchange_output(
                 and clears_unison(result=result, frame=frame, ctx=ctx)
             ):
                 continue
-            logger.info(
+            logger.debug(
                 "certified development at bar %d (leader voice %d)%s",
                 int(frame.rep_onset / ctx.bar_length) + 1, frame.leader_voice,
                 f" -- exchange@{interval}" if cs_voice is not seated.cs else "",

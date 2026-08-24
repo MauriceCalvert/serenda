@@ -249,8 +249,12 @@ and the mirror-stretto climax would have nothing to deploy.
 4. **Invariants:** the new spec invariants (§3) are `iff` mirrors that are **vacuously true** when
    the treatment is absent (no `exchange`/`mirror_stretto` entry → nothing to check), exactly like
    `StrettoIffDelay` on a non-stretto entry.
-5. **Attestation / no-fallback:** genre-scoped (§4) — fires only when `brief` carries a device
-   schedule. The invention's optional-device fallback is preserved.
+5. **Attestation / no-fallback:** the device *attestation* is genre-scoped (§4) — it fires only
+   when `brief` carries a device schedule. The **treatment fallback**, however, is now retired for
+   **every** entry (invention included): `device_proposals` always returns exactly the planned
+   treatment, so an entry that will not realise clean surfaces its fault for E010 rather than being
+   silently rewritten to another treatment (operator ruling 2026-08-24; supersedes §0.4 and the
+   "invention fallback preserved" stance below).
 
 The falsifiable form of this proof is a **byte-identity check across the current genres before/after
 wiring** (the pattern `genre_taxonomy.md` Phase 0 used) — E008 forbids golden files, so this is a
@@ -551,22 +555,28 @@ notes-level half. They are vacuously true on non-bicinium plans (additive proof 
 
 ## 4 · Attestation & no-fallback policy
 
-Two independent failure modes, two gates. Both are **genre-scoped** — they fire only when the brief
-carries a device schedule, so the invention's optional-device fallback (correct for it) is
-untouched.
+Two independent failure modes, two gates. The device *attestation* (§4.2) is **genre-scoped** — it
+fires only when the brief carries a device schedule. The **treatment fallback**, by contrast, is
+retired for **every** entry (operator ruling 2026-08-24): fallback is a sin, so no entry — invention
+or bicinium — is ever silently rewritten from its planned treatment to another.
 
-### 4.1 Deploy-or-throw (L030 — no silent device omission)
+### 4.1 Deploy-or-surface (L030 — no silent device omission, no silent substitution)
 
-For the invention, a device is optional decoration and the silent fallbacks (§0.3–0.4) are correct.
-For the bicinium the device **is the genre contract**; a bicinium that quietly became a plain
-invention is a **failed piece**. So a scheduled grail device that cannot be seated **throws**, it
-does not fall through.
+The **treatment fallback is retired for every entry** (operator ruling 2026-08-24, superseding the
+"silent fallbacks are correct for the invention" stance and §0.3–0.4): `device_proposals` always
+returns exactly the planned treatment, so an entry that cannot realise clean keeps its treatment and
+**surfaces** its fault for E010 — never a substituted treatment. For the bicinium the device **is the
+genre contract**; a bicinium that quietly became a plain invention is a **failed piece**. The design's
+stronger stance for a scheduled grail device is to **throw** on failure rather than surface (below);
+that assert is deferred while thin-two-part `chord_not_stated` (#0314) is open, so today both invention
+and scheduled device take the same graceful keep-and-surface path.
 
-- **Entry treatments** (`entry_planner_build.py:70-109`): when `brief` carries a device schedule
-  and the proposed treatment is a scheduled grail device (`stretto`, `exchange`, `mirror_stretto`),
-  the fallback chain is **removed** — on failure it `assert`s (the L021 idiom), naming the bar and
-  pointing the fix at subject draw / register seat. It does **not** rewrite the treatment to
-  `statement`.
+- **Entry treatments** (`entry_planner_build.py` / `device_proposals`): the fallback chain is
+  **removed for every entry**, unconditionally — `device_proposals` returns exactly the planned
+  treatment and it is **never** rewritten to `statement` or any other treatment. On failure the entry
+  keeps its treatment and surfaces the fault for E010. The stronger form for a scheduled grail device
+  — `assert` on failure (the L021 idiom, naming the bar and pointing the fix at subject draw / register
+  seat) instead of surfacing — is deferred while #0314 is open.
 - **Episode exchange** (`render_repetition.py:142-155`): when `ctx` carries a scheduled exchange,
   a `None` return from `_certified_exchange_output` **throws** rather than falling through to the
   plain joint solve.

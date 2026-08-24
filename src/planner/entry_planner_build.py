@@ -56,76 +56,58 @@ def _build_entry(
 ) -> EntrySpec:
     """Build a development/peroration entry.
 
-    Realisation-aware treatment gate (v1.1 item 2, #0009; fallback
-    chain extended #0023 Layer 2): the proposed treatment is rendered
-    across the anchor-candidate grid and admitted only if some candidate
-    passes the piece checker. Otherwise the entry falls back through the
-    other single-line treatments -- statement, then inversion -- and ships
-    the first that is fault-free, else the least-faulty across all of
-    them. A stretto whose realised overlap parallels irreducibly is the
-    motivating case: the overlap is the subject imitating itself, so the
-    octave-anchor grid cannot move the (octave-invariant) parallel, and
-    when the plain statement also parallels in this voice arrangement
-    the inversion is the clean rejection (#0023 stretto class). D010: the
-    choice is made here, deterministically, never adjusted after
-    rendering.
+    Realisation-aware treatment gate (v1.1 item 2, #0009): the planned
+    treatment is rendered across the anchor-candidate grid and the best
+    candidate seated. There is NO fallback chain: the entry ALWAYS renders
+    AS the treatment the planner chose -- a statement never quietly becomes
+    an inversion, a device never degrades to a statement (fallback is a sin;
+    the #0023 statement/inversion fallback is RETIRED, operator ruling
+    2026-08-24). A stretto whose realised overlap parallels irreducibly was
+    the motivating case for the old fallback; now the octave-anchor grid
+    still picks the least-faulty anchor, but the parallel surfaces AS a
+    stretto fault for E010 rather than being papered over by a substituted
+    treatment. D010: the choice is made here, deterministically, never
+    adjusted after rendering.
 
     context_notes (#0008 seam contract): the adjoining deterministic
     spans' rendered notes; candidates are judged WITH them, counting
     only the faults the candidate adds -- the cross-seam D013 walk then
     rejects seam parallels at selection time.
     """
-    # Deploy-WITHOUT-degrading (bicinium_genre.md S4.1, L030): for the duetto a SCHEDULED grail
-    # device (self- or mirror-stretto) IS the genre contract, not optional decoration -- a device
-    # that quietly became a plain statement is a FAILED piece. So its proposal list carries NO
-    # fallback chain: the entry always renders AS the device (its treatment field is never rewritten
-    # to statement), so the device provably SOUNDS -- which the S4.2 attestation gate then verifies
-    # from the notes, and E010 gates any residual fault (a faulty device surface still renders for
-    # DIAGNOSIS, D015/L030 -- it is not auditioned). The design's stronger "assert on failure" is
-    # deferred: while thin-two-part chord_not_stated is an open problem (#0314) a device entry may
-    # carry that pre-existing harmony error, which is E010's business, not a device-seat failure to
-    # throw on. Off the schedule (every invention entry) the fallback chain is intact -> byte-identical.
+    # NO fallback chain -- for the duetto a SCHEDULED grail device (self- or mirror-stretto) IS the
+    # genre contract, not optional decoration, and for EVERY entry the planned treatment is what the
+    # planner chose and owns: neither is ever rewritten to another treatment (fallback is a sin; the
+    # #0023 statement/inversion fallback is RETIRED, operator ruling 2026-08-24). The entry always
+    # renders AS its treatment -- which the S4.2 attestation gate verifies from the notes for a
+    # device -- and E010 gates any residual fault (a faulty surface still renders for DIAGNOSIS,
+    # D015/L030 -- it is not auditioned). The design's stronger "assert on failure" is deferred:
+    # while thin-two-part chord_not_stated is an open problem (#0314) an entry may carry that
+    # pre-existing harmony error, which is E010's business, not a seat failure to throw on.
     scheduled_device: bool = is_scheduled_device(schedule, treatment)
-    proposals: list[str] = device_proposals(treatment, scheduled_device)
-
-    best_spec: EntrySpec | None = None
-    best_faults: list | None = None
-    for proposed in proposals:
-        spec, faults = _best_candidate_for_treatment(
-            bar=bar,
-            local_key=local_key,
-            lead_voice=lead_voice,
-            treatment=proposed,
-            entry_bars=entry_bars,
-            pair=pair,
-            arc=arc,
-            scoring=scoring,
-            total_bars=total_bars,
-            context_notes=context_notes,
-        )
-        if not faults:
-            if proposed != treatment:
-                _logger.info(
-                    "entry at bar %d: treatment %r failed the realisation "
-                    "gate; fell back to %r (#0009/#0023)",
-                    bar, treatment, proposed,
-                )
-            return spec
-        if best_faults is None or len(faults) < len(best_faults):
-            best_spec = spec
-            best_faults = faults
-
-    assert best_spec is not None and best_faults is not None
-    _logger.warning(
-        "entry at bar %d (%s, %s): no %s candidate is fault-free; keeping the least-faulty "
-        "(%d fault(s): %s)%s",
-        bar, best_spec.treatment, local_key,
-        "device" if scheduled_device else "treatment/anchor",
-        len(best_faults), sorted({f.kind for f in best_faults}),
-        " -- scheduled grail device kept AS the device (no degrade to statement, S4.1); "
-        "E010 gates the residual fault" if scheduled_device else "",
+    (proposed,) = device_proposals(treatment, scheduled_device)
+    spec, faults = _best_candidate_for_treatment(
+        bar=bar,
+        local_key=local_key,
+        lead_voice=lead_voice,
+        treatment=proposed,
+        entry_bars=entry_bars,
+        pair=pair,
+        arc=arc,
+        scoring=scoring,
+        total_bars=total_bars,
+        context_notes=context_notes,
     )
-    return best_spec
+    if faults:
+        _logger.warning(
+            "entry at bar %d (%s, %s): no %s candidate is fault-free; keeping the least-faulty "
+            "(%d fault(s): %s) -- kept AS planned (no treatment fallback); E010 gates the "
+            "residual fault%s",
+            bar, spec.treatment, local_key,
+            "device" if scheduled_device else "treatment/anchor",
+            len(faults), sorted({f.kind for f in faults}),
+            " (scheduled grail device, S4.1)" if scheduled_device else "",
+        )
+    return spec
 
 
 def _stretto_delay_candidates(

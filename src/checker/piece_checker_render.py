@@ -89,8 +89,13 @@ def voices(indices: tuple[int, ...]) -> str:
 
 
 def line(*, fault: PieceFault, metre: tuple[int, int]) -> str:
-    """The one console line for a fault: location, tier, rule, voices, detail."""
+    """The one console line for a fault: location, rule, voices, detail.
+
+    No `[severity]` tag: report_faults logs errors at ERROR and warnings at WARNING,
+    so the log record's own level name carries the tier -- a second `[error]` in the
+    text would just duplicate it (operator ruling 2026-08-24). The trace file keeps
+    its own tagged format (tracer_faults.format_fault)."""
     return (
-        f"{at(onset=fault.onset, metre=metre)}: [{fault.severity}] {fault.kind} "
+        f"{at(onset=fault.onset, metre=metre)}: {fault.kind} "
         f"({voices(fault.voices)}) -- {fault.detail}"
     )

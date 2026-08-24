@@ -68,12 +68,11 @@ def is_scheduled_device(schedule: DeviceSchedule | None, treatment: str) -> bool
 
 
 def device_proposals(treatment: str, scheduled_device: bool) -> list[str]:
-    """The treatments to try in order. A scheduled grail device carries NO fallback chain -- it
-    always renders AS the device (its treatment is never rewritten to statement, S4.1); every other
-    entry keeps the statement/inversion fallback (byte-identical)."""
-    proposals: list[str] = [treatment]
-    if not scheduled_device:
-        for fallback in ("statement", "inversion"):
-            if fallback not in proposals:
-                proposals.append(fallback)
-    return proposals
+    """The treatments to render for this entry: ALWAYS exactly the planned treatment, for every
+    entry. There is NO fallback chain -- a statement never quietly becomes an inversion, a device
+    never degrades to a statement (fallback is a sin; the #0023 statement/inversion fallback is
+    RETIRED, operator ruling 2026-08-24). The planner owns its choice; a treatment that will not
+    realise clean surfaces its fault for E010, never a substituted treatment. `scheduled_device`
+    is retained only so the caller can word its residual-fault warning."""
+    _ = scheduled_device
+    return [treatment]

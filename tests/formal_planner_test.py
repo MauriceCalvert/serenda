@@ -298,23 +298,26 @@ def _scalar_canon_pair() -> GeneratedSubjectPair:
     )
 
 
-def check_irreducible_stretto_parallel_is_rejected_at_source(monkeypatch) -> None:
-    """#0023 Layer 2 + #0050: the realisation gate never ships a stretto
-    with a self-imitation parallel.
+def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None:
+    """#0050 + no-fallback (operator ruling 2026-08-24): the gate resolves a
+    self-imitation parallel by RE-DELAYING the stretto, and when it cannot it
+    ships the stretto AS a stretto with the parallel surfaced -- it NEVER
+    substitutes another treatment (the #0023 statement/inversion fallback is
+    retired; fallback is a sin).
 
-    The octave-canon fixture parallels octaves at its canonical octave
-    delay, and the octave class is invariant under both octave shift and
-    voice inversion -- so with the delay PINNED to the canonical (the
-    pre-#0050 world, here forced by stubbing the delay candidate set) the
-    anchor grid cannot escape it and the gate must fall back to a
-    fault-free non-stretto entry. Falsifiable: stub-pinned, the stretto
-    candidate must parallel AND the shipped entry must not be a stretto.
+    The octave-canon fixture parallels octaves at its canonical octave delay, and
+    the octave class is invariant under both octave shift and voice inversion -- so
+    with the delay PINNED to the canonical (here forced by stubbing the delay
+    candidate set) the anchor grid cannot escape it. The entry is kept as a stretto
+    and the parallel surfaces for E010. Falsifiable: stub-pinned, the stretto
+    candidate must parallel AND the shipped entry is STILL a stretto that carries
+    the parallel (not a substituted clean treatment).
 
-    #0050 adds the stretto DELAY as a search dimension: at a non-octave
-    delay the same scale imitates in thirds/sevenths, not octaves, so the
-    gate now PREFERS re-delaying to a clean stretto over dropping the
-    device. Falsifiable: with the full candidate set the shipped entry is
-    a parallel-free stretto whose delay has moved off the canonical."""
+    #0050 adds the stretto DELAY as a search dimension: at a non-octave delay the
+    same scale imitates in thirds/sevenths, not octaves, so the gate re-delays to a
+    clean stretto WITHIN the treatment. Falsifiable: with the full candidate set the
+    shipped entry is a parallel-free stretto whose delay has moved off the
+    canonical."""
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
@@ -347,20 +350,22 @@ def check_irreducible_stretto_parallel_is_rejected_at_source(monkeypatch) -> Non
     assert any(f.kind == "parallel_perfect" for f in pinned_faults), (
         f"fixture is not an irreducible-at-canonical stretto: {pinned_faults}"
     )
-    # Arm 2: pinned, _build_entry falls back to a fault-free non-stretto.
+    # Arm 2: pinned (no clean delay available), _build_entry keeps the entry AS a
+    # stretto and SURFACES the parallel -- it never substitutes another treatment
+    # (fallback retired, operator ruling 2026-08-24). E010 gates the faulty surface.
     pinned_spec = entry_planner._build_entry(
         bar=10, local_key="C", lead_voice=1, treatment="stretto",
         entry_bars=2, pair=pair, arc=arc, scoring=scoring,
         total_bars=total_bars, voice_count=2,
     )
-    assert pinned_spec.treatment != "stretto", (
-        "the parallel-faulting stretto was shipped, not rejected"
+    assert pinned_spec.treatment == "stretto", (
+        "the entry was substituted to another treatment -- the retired fallback"
     )
     pinned_notes = render_entry(spec=pinned_spec, pair=pair, bar_length=bl)
-    assert not any(
+    assert any(
         f.kind == "parallel_perfect"
         for f in check_piece(notes=pinned_notes, metre=pair.metre)
-    ), "the fallback entry still parallels"
+    ), "the pinned stretto should ship its irreducible parallel for E010, not hide it"
     monkeypatch.undo()  # restore the real candidates for the #0050 world below
 
     # --- #0050 world: the delay search resolves the parallel in place. ---
