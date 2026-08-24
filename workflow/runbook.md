@@ -109,12 +109,24 @@ The `src/analysis/` harness reads the entity model too, so the corpus can be rea
 python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --out <dir>
 ```
 
+Or the root **`compose.cmd`** wrapper, which bakes in the §0 BLAS-thread caps and this
+checkout's own venv (`.\compose.cmd --genre <genre> …` in PowerShell; `compose.cmd …`
+from cmd). Same args as `tools/compose.py`, same exit-code contract.
+
 - **Key spelling** (`--home-key`, alias `--home`): MAJOR = bare letter (`C`, `Eb`,
   `F#`); MINOR = append `m` (`Am`, `Ebm`, `F#m`). Sharps or flats both resolve.
   Omit to seed-draw from the affect. (Note: it is `--home-key`, **not** `--key`.)
 - **Vectors instead of a genre preset:** `--occasion prelude --form figuration
   --idiom broken_chord`. A genre is shorthand for an occasion/form/idiom point;
   explicit vectors override the preset. Omit `--form`/`--idiom` to infer/seed-draw.
+- **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
+  on a different instrument body (`organ`, `baroque_recorder_duo`, …). It supersedes
+  instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The
+  humanisation follows automatically: the consort is who plays, so the humanise **instrument**
+  is derived from it (operator ruling 2026-08-24) — `--humanise`, if given, only picks the
+  **style** (`baroque`/`cantabile`); no `--humanise` is needed. (A heterogeneous-profile
+  consort — different instruments per voice — is the per-voice-humanisation axis, not built,
+  and is refused.)
 - **Length:** `--bars N` (`--total-bars`) sizes bar-planned genres; the
   fortspinnung self-sizing tour ignores it.
 - **Tempo:** `--tempo BPM` overrides the genre tempo.

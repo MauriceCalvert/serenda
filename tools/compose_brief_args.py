@@ -39,7 +39,7 @@ from theory.harmony_scale import KEY_PC  # the accepted key roots
 INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
     ("form", "--form"), ("idiom", "--idiom"), ("home_key", "--home-key"),
     ("affect", "--affect"), ("realizer", "--realizer"), ("borrow_mine", "--borrow-mine"),
-    ("subject", "--subject"), ("title", "--title"),
+    ("subject", "--subject"), ("title", "--title"), ("consort", "--consort"),
 )
 
 
@@ -148,11 +148,13 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
         brief["borrow_mine"] = args.borrow_mine
     # Simple per-RUN pass-throughs (None = inherit the genre/default): the figuration engine
     # knob (--realizer, legacy|vm, D016), a pinned committed DCP subject stem (--subject, one
-    # exact row instead of the seed draw), and the intricacy rung the DCP draw filters to
-    # (--intricacy, ordinary|rich|tour_de_force). Each overrides its genre-YAML counterpart.
+    # exact row instead of the seed draw), the intricacy rung the DCP draw filters to
+    # (--intricacy, ordinary|rich|tour_de_force), the engraved --title, and the --consort
+    # binding (who plays what; supersedes instrumentation, so it feeds the scoring/compass and
+    # changes the engraved piece). Each overrides its genre-YAML counterpart.
     for arg_name, brief_key in (
         ("realizer", "realizer"), ("subject", "subject_stem"), ("intricacy", "intricacy"),
-        ("title", "title"),
+        ("title", "title"), ("consort", "consort"),
     ):
         value = getattr(args, arg_name, None)
         if value is not None:
