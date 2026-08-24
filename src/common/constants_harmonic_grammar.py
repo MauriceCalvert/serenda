@@ -219,12 +219,19 @@ DOMINANT_VETOED_QUALITIES: frozenset[str] = frozenset({"minor7", "minor", "major
 # cannot sit in a table where someone later reads it as a live option.
 UNEMITTABLE_QUALITIES: frozenset[str] = frozenset({"dim7"})
 
-# The shortest CHORD SPAN (whole-note units) that may draw a seventh. A seventh is a "the chord
-# has time to unfold" event: a two-voice surface needs a free onset beyond the triad to sound the
-# fourth distinct tone, and a chord briefer than this has none, so it draws a plain triad instead
-# (quality_draw.draw_quality; its Q3 mirror in quality_invariants exempts the triad repeat this
-# forces). The gate is on the chord's length in the NOTE STREAM, never the bar or the metre -- the
-# same notes barred 6/8 or 2/4 are the same notes, so rebarring must not change the quality drawn
-# (operator ruling 2026-08-24). A half note is the shortest span a two-voice figuration reliably
-# sounds a fourth tone in; deliberately metre-free, tuned by ear at the audition.
-MIN_SEVENTH_SPAN: Fraction = Fraction(1, 2)
+# The longest CHORD SPAN (whole-note units) that may NOT draw a seventh -- a chord AT or under it
+# draws a plain triad. A seventh is a "the chord has time to unfold" event: a two-voice surface
+# needs a free onset beyond the triad to sound the fourth distinct tone, and a SINGLE per-bar chord
+# has none however the bar is metred, so it draws a plain triad instead (quality_draw.draw_quality;
+# its Q3 mirror in quality_invariants exempts the triad repeat this forces). The gate is on the
+# chord's length in the NOTE STREAM, never a bar count -- the same notes rebarred are the same notes,
+# so rebarring must not change the quality drawn (operator ruling 2026-08-24). The threshold is a
+# dotted half (3/4): a half note (a single 2/4 bar) had always drawn a triad, but a single 3/4 or
+# 6/8 bar (0.75) slipped past the earlier 1/2 threshold and drew a seventh the sparse per-bar
+# figuration could not sound -- chord_not_stated on every 3/4 prelude (operator ruling 2026-08-24:
+# a single per-bar chord draws a triad regardless of metre). Only a DWELLING chord (a 7th chord's
+# proper home; finding #0328) spans past this and may draw the seventh, which the accompaniment's
+# extra onsets then voice. The durable form is a free-accompaniment-onset gate (finding #0328 owns
+# it, at the realization layer where the onset count lives); this span threshold is the
+# draw-layer-available proxy. Deliberately metre-free in mechanism, tuned by ear at the audition.
+MIN_SEVENTH_SPAN: Fraction = Fraction(3, 4)

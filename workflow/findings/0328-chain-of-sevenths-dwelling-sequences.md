@@ -16,6 +16,20 @@ The dwell itself is easy; making the rest of the piece re-plan around a longer b
 real work, and getting the ordering wrong silently desynchronises the tiling. Design the
 length-planning-with-dwell FIRST, on paper, before touching code. See § *Why it is tricky*.
 
+## UPDATE 2026-08-24 — the 3/4 gate-MISS is fixed (MIN_SEVENTH_SPAN ½ → ¾); the dwell redesign STANDS OPEN
+
+A sub-issue of this finding was closed on `s/prelude-seeds-clean`: the note-stream 7th gate was
+calibrated to a half note (a 2/4 bar = ½ = the threshold → triad), but a single **3/4 or 6/8** bar
+spans ¾ > ½, so it slipped the gate and drew a seventh the sparse per-bar figuration could not sound
+— `chord_not_stated` on every 3/4 prelude (seeds 2/4/7/9). `MIN_SEVENTH_SPAN` was raised to **¾** so a
+single per-bar chord draws a triad regardless of metre (operator ruling 2026-08-24, "a single per-bar
+chord draws a triad"). Device-schedule-scoped in effect (only that path draws qualities), barring-
+invariant in mechanism (a pure span threshold). The **durable** form the operator preferred — a
+free-accompaniment-**onset-count** gate that kills the metre dependence entirely — lives at the
+realization layer and belongs to THIS finding's dwell redesign (the onset count is a realization
+property, not available at the draw layer). So the 3/4 preludes are now honestly triadic; the
+**sequences-dwell-to-earn-their-sevenths** core below is untouched and remains the open work.
+
 ## What is wanted (operator, 2026-08-24)
 
 A Baroque descending-fifths sequence is a **chain of sevenths**: each chord is a seventh whose

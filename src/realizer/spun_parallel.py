@@ -36,6 +36,12 @@ from tracer import NULL_TRACER, Tracer
 # major 6th (never a perfect), so a figure shadowed a diatonic 6th away moves in parallel IMPERFECT
 # 6ths -- clean by construction, exactly as the chordal family pairs a root with its third.
 _SIXTH: int = 5
+# The emission spelling pass (grid_harmony_spelling.spell_line) raises a note a SEMITONE when its pc
+# is in its slot's raised-natural set (an applied-dominant leading tone), AFTER this seat has placed
+# it -- so a shadow note seated on the instrument ceiling whose pc is raised would overshoot the
+# compass by one (the spun_parallel crash: the shadow, unlike the figure voice's summit_headroom
+# #0207, reserved none). Reserve exactly this raise so such a note re-octaves down instead.
+_CHROMATIC_RAISE_SEMITONES: int = 1
 # The parallel companion strikes at HALF the figure's OWN onset density -- every other figure note --
 # so the parallel is a lighter highlight, not a wall (operator ear 2026-07-19: shadowing every note
 # was "too much parallel rhythm"). This is the figure's grain doubled, NOT an absolute 8th: a 16th
@@ -111,7 +117,7 @@ def _seam_shift(
 def spin_bar_parallel(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     inst_low: int, inst_high: int, prev_pos: "int | None", pos_midi: PosMidi,
-    prev_midi: "int | None" = None,
+    prev_midi: "int | None" = None, raised_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's parallel-6ths shadow: every-other figure note (half the figure's grain) partnered a
     diatonic 6th on the SUPPORT's side (the off-grid figure notes run un-shadowed, so the parallel is
@@ -119,7 +125,12 @@ def spin_bar_parallel(
     when it leads high, above when it leads low, so the lines never cross (L004); each shadow note is
     co-incident with its figure note (its own duration) so a held shadow can never be crossed by the
     running figure; the shadow re-octaves (still a 6th-class interval, still imperfect) only to stay
-    born in the support compass. Returns the notes + the last shadow position."""
+    born in the support compass. Returns the notes + the last shadow position.
+
+    ``raised_pcs`` are the slot's raised-natural pitch classes: a shadow note whose pc is one of them
+    is raised a semitone at emission, so its ceiling is lowered by that semitone here (default empty
+    -- byte-identical -- so a shadow that lands on the compass top and is then raised re-octaves down
+    instead of overshooting it)."""
     sign: int = -1 if fig_is_upper else 1
     notes: list[RawNote] = []
     prev: "int | None" = prev_pos
@@ -139,10 +150,14 @@ def spin_bar_parallel(
         fig_pos: int = _fig_position(midi=midi, degree=degree, pos_midi=pos_midi)
         pos: int = fig_pos + sign * _SIXTH + shift
         m: int = pos_midi(pos)
+        # A diatonic octave (+-7 positions) preserves the pc, so whether emission will raise this
+        # note is fixed here: reserve the raise's semitone in the ceiling for a raised pc.
+        ceiling: int = inst_high - (
+            _CHROMATIC_RAISE_SEMITONES if (m % 12) in raised_pcs else 0)  # lawcheck: L028 pitch-class wrap
         while m < inst_low:                 # re-octave up into compass (still below the figure)
             pos += 7
             m = pos_midi(pos)
-        while m > inst_high:                # re-octave down into compass (still above the figure)
+        while m > ceiling:                  # re-octave down into compass (still above the figure)
             pos -= 7
             m = pos_midi(pos)
         notes.append((onset, dur, m, (pos % 7) + 1))
@@ -155,8 +170,10 @@ def _parallel_shadow(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     """The spun_parallel second voice: a locked parallel-6ths shadow of the figure. Most of the
     request goes unread here, and each omission is a property of this texture rather than an
     oversight. ``metre`` / ``bar_start`` / ``bar_end``: the shadow follows the figure's own rhythm,
-    note for note, so it needs no beat grid. ``raised_pcs``: the shadow tracks the figure a 6th
-    away and inherits the figure's spelling, so it never independently drones a leading tone.
+    note for note, so it needs no beat grid. ``raised_pcs`` is read only to RESERVE CEILING HEADROOM:
+    the shadow never independently drones a leading tone, but its own note is still raised a semitone
+    at emission if its pc is a raised natural, so a shadow seated on the compass ceiling must reserve
+    that semitone or it overshoots when raised (the spun_parallel crash).
     ``prev_fig``: a diatonic 6th is always IMPERFECT, so this family is parallel-clean by
     construction and has nothing for a seam veto to decide. ``max_leap``: the shadow's reach is
     bounded by the per-bar seam shift below, not by a candidate filter.
@@ -168,7 +185,7 @@ def _parallel_shadow(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     return spin_bar_parallel(
         fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
         inst_low=req.inst_low, inst_high=req.inst_high, prev_pos=req.prev_pos,
-        pos_midi=req.pos_midi,
+        pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
         prev_midi=req.prev_sup[-1].pitch if req.prev_sup else None)
 
 

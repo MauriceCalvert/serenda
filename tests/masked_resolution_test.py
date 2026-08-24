@@ -175,3 +175,28 @@ def check_free_tail_scope_is_not_a_blanket() -> None:
     faults = _check_masked_resolutions(
         _split_by_voice(_masked_bar16()), free_tail_spans=((Fraction(3), Fraction(4)),))
     assert KIND in {f.kind for f in faults}, "a masked outside the free-tail span still fires"
+
+
+# --- verbatim retrieved-gesture interior scope (operator ruling 2026-08-24) ---
+# A retrieved cadence final is real Bach seated by ONE rigid whole-gesture transpose, so an internal
+# masked resolution (two of Bach's voices swapping resolution tones in fast figuration) is Bach's own
+# writing, not a generated collision. The last of the four proximity/harmony checks to gain the
+# retrieved-interior exemption its siblings (dissonance, chord_stated, rooted_arrivals) already have.
+# The resolving note (onset 1/4), its leap-target (3/8) and the masker (B3 at 1/4) all sit in [0, 1).
+
+
+def check_retrieved_interior_exempts_the_masked_leap() -> None:
+    """POSITIVE: the masked leap whose note, leap-target and masker are ALL interior to a retrieved
+    span is exempt -- verbatim Bach, not a generated collision."""
+    faults = _check_masked_resolutions(
+        _split_by_voice(_masked_bar16()), retrieved_spans=((Fraction(0), Fraction(1)),))
+    assert KIND not in {f.kind for f in faults}, "a masked leap interior to a retrieved span is exempt"
+
+
+def check_retrieved_scope_keeps_the_seam() -> None:
+    """NEGATIVE: with the retrieved span covering only the leap-TARGET (from 3/8) and NOT the
+    resolving note (1/4), a member is at the seam, so the rule stays live -- the exemption is
+    interior-only (all three members inside), never a blanket over the whole cadence region."""
+    faults = _check_masked_resolutions(
+        _split_by_voice(_masked_bar16()), retrieved_spans=((Fraction(3, 8), Fraction(1)),))
+    assert KIND in {f.kind for f in faults}, "a masked leap with a member outside the span still fires"

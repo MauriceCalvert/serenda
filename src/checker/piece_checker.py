@@ -129,9 +129,9 @@ def check_piece(
     retrieved_spans: [lo, hi) onset ranges owned by a verbatim retrieved cadence
     gesture. chord_not_stated and unrooted_arrival are scoped OUT of these spans --
     a transplanted real-Bach gesture is not generated harmony to police
-    (piece_checker_harmony._in_spans); unprepared_dissonance is scoped out for
-    verticals INTERNAL to a span (Bach's own spacing, seated by a rigid transpose),
-    but kept at the seam. Default () exempts nothing.
+    (piece_checker_harmony._in_spans); unprepared_dissonance AND masked_resolution are
+    scoped out for verticals/resolutions INTERNAL to a span (Bach's own spacing, seated
+    by a rigid transpose), but kept at the seam. Default () exempts nothing.
     free_tail_spans: [lo, hi) onset ranges owned by an episode's directed FREE TAIL
     (finding 0314). Scopes the masked_resolution rule OUT of these spans in
     _check_masked_resolutions (a directed 2-voice tail sheds its leading tone by leap;
@@ -181,6 +181,7 @@ def check_piece(
     ))
     faults.extend(_check_masked_resolutions(
         by_voice=by_voice, free_tail_spans=free_tail_spans,
+        retrieved_spans=retrieved_spans,
     ))
     faults.extend(exposed_second_over_sustain(notes=notes, metre=metre))
     if spans is not None:

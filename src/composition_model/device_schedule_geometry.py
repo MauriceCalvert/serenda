@@ -103,6 +103,7 @@ def plan_devices(*, brief: ResolvedBrief) -> list[str]:
         grammar, rng=rng, r=brief.schedule_r,
         lam=brief.schedule_lambda, mold_piece=brief.schedule_mold,
         target_bars=target, bars_of=span_bars_of(brief=brief),
+        forbid_start=recipes().non_tonic_pedal_openers(among=grammar.start),
     )
     # #0207 arc: place the pre-cadence dominant-pedal gather (prelude-scoped, deterministic).
     # At the WALK level so every seam re-derives the same chain (device_schedule_gather).

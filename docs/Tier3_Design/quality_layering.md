@@ -97,10 +97,14 @@ excuse a dice roll.
 
 **A note-stream LENGTH gate sits above the LC palette (operator ruling 2026-08-24).** A separate
 veto, orthogonal to S18: `draw_quality` takes the chord's SPAN and, when it is at or under
-`common.constants_harmonic_grammar.MIN_SEVENTH_SPAN` (½ whole note), removes every
+`common.constants_harmonic_grammar.MIN_SEVENTH_SPAN` (¾ whole note, a dotted half), removes every
 seventh-bearing quality (`chord_spelling.SEVENTH_QUALITIES`) from the draw, so a chord too brief
-to sound a fourth distinct tone falls back to its triad. The gate is on the chord's length in the
-NOTE STREAM, never the bar or the metre — the same notes barred 6/8 or 2/4 draw identically. A
+to sound a fourth distinct tone falls back to its triad. The threshold is a dotted half so a SINGLE
+per-bar chord draws a triad regardless of metre: a 2/4 bar (½) always did, but a 3/4 or 6/8 bar (¾)
+slipped past the earlier ½ threshold and drew a seventh the sparse per-bar figuration could not
+sound — `chord_not_stated` on every 3/4 prelude, until the threshold rose (operator ruling
+2026-08-24). Only a DWELLING chord (>¾) may draw the seventh. The gate is on the chord's length in
+the NOTE STREAM, never a bar count — the same notes rebarred draw identically. A
 triad is always locally complete, so a triad always survives; Q3's `_drawable_palette` mirror is
 length-aware so the triad repeat this can force is exempt (not a draw collision). See finding 0328
 (the sequences dwell to earn their sevenths back).

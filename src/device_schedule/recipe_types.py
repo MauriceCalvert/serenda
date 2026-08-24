@@ -6,7 +6,15 @@ grammar_recipes.py; consumed by figure_isa / device_isa / device_rules and the p
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
+
+# A pedal device holds ONE scale degree in the bass for its whole span. On the tonic (degree 1) it
+# grounds an opening; on any other degree it plants an inverted arrival under a bar-1 tonic chord
+# (I over 5^ -- the two-voice unrooted_arrival, finding 0320), so a non-tonic pedal may not be a
+# walk's FIRST device.
+_PEDAL_OP: str = "pedal"
+_TONIC_PEDAL_DEGREE: int = 1
 
 
 @dataclass(frozen=True)
@@ -82,6 +90,17 @@ class Recipes:
 
     def span_bars(self, name: str) -> int:
         return self.device(name).span_bars
+
+    def non_tonic_pedal_openers(self, *, among: Iterable[str]) -> frozenset[str]:
+        """Which of *among* would open on a NON-TONIC pedal, and so may not be a walk's FIRST
+        device (an opening dominant pedal plants I over 5^, the two-voice unrooted_arrival,
+        finding 0320). Derived from the recipes, not a hard-coded device name, so a future
+        non-tonic-pedal device is barred as an opener too. Interior pedals are untouched."""
+        return frozenset(
+            name for name in among
+            if self.device(name).harmony.op == _PEDAL_OP
+            and self.device(name).harmony.degree != _TONIC_PEDAL_DEGREE
+        )
 
     def figure(self, name: str) -> FigureRecipe:
         assert name in self.figures, (

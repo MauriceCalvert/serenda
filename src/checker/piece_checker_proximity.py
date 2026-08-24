@@ -32,6 +32,14 @@ sixteenth in a run does not carry it. Outside the free tail the fault is still p
 position; its SEVERITY is then cadence-scoped (error at an authentic cadence, warning elsewhere) in
 `piece_checker_spans._assign_severities` -- the two scopes compose (free-tail removes the fault;
 cadence-scope tiers what remains).
+
+SCOPE (operator ruling 2026-08-24): the rule is also scoped OUT of the INTERIOR of a verbatim
+retrieved cadence gesture (`_check_masked_resolutions(retrieved_spans=)`), the last of the four
+proximity/harmony checks to gain the exemption its siblings already have (dissonance, chord_stated,
+rooted_arrivals). A retrieved final is real Bach seated by ONE rigid whole-gesture transpose, so its
+internal leaps and the phantom-masking voice are Bach's own writing, not a generated collision --
+kept LIVE at the SEAM (where a seating artefact lives), skipped only when all three of the note, its
+leap-target and the masker are interior to one span.
 """
 from __future__ import annotations
 
@@ -88,6 +96,7 @@ def _nearest_masker(
 def _check_masked_resolutions(
     by_voice: dict[int, list[Note]],
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
     """Every dissonance-resolved-by-leap whose resolution is undercut by a nearer voice (design
     S16.4). An error: a leap-resolution the ear does not follow because a nearer pitch steals it.
@@ -99,7 +108,19 @@ def _check_masked_resolutions(
     corpus shows Bach produces masked resolutions freely in 2-voice). The phantom needs a sustained
     dissonant sonority to arise; a glancing sixteenth in a run does not carry it. Default () exempts
     nothing, so every other position -- and the episode-seat cross-rep check that passes no spans --
-    is unchanged."""
+    is unchanged.
+
+    *retrieved_spans* scopes the rule OUT of the INTERIOR of a verbatim retrieved cadence gesture
+    (operator ruling 2026-08-24) -- the LAST proximity/harmony check to gain the exemption its three
+    siblings already carry (`_check_pair_dissonance`, `check_chord_stated`, `check_rooted_arrivals`).
+    A retrieved final is real Bach seated by ONE rigid whole-gesture transpose, so every internal
+    interval and leap is Bach's own writing, not a generator-chosen collision -- the masked
+    resolution is a paper artefact of two of Bach's own voices swapping resolution tones in fast
+    figuration, exactly the shape the corpus shows Bach writes freely (~4.7 masked/movement in
+    2-voice). The exemption fires ONLY when the resolving note, its leap-target and the masking note
+    are ALL interior to one span (all three are Bach's own); a member whose onset precedes the span
+    keeps the rule LIVE at the SEAM, where a seating collision actually lives (mirrors
+    `_check_pair_dissonance`). Default () exempts nothing."""
     faults: list[PieceFault] = []
     voices: list[int] = sorted(by_voice)
     for v in voices:
@@ -119,6 +140,12 @@ def _check_masked_resolutions(
             if masker is None:
                 continue
             near_w, near_p = masker
+            if (
+                _in_spans(cur.onset, retrieved_spans)
+                and _in_spans(nxt.onset, retrieved_spans)
+                and _in_spans(near_p.onset, retrieved_spans)
+            ):
+                continue                       # verbatim retrieved interior: Bach's own spacing
             faults.append(PieceFault(
                 kind=KIND, onset=cur.onset, voices=(v, near_w),
                 detail=(

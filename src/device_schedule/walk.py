@@ -123,12 +123,19 @@ def walk_schedule(
     mold_piece: int | None = None,
     target_bars: int | None = None,
     bars_of: Callable[[str], int] | None = None,
+    forbid_start: frozenset[str] = frozenset(),
 ) -> list[str]:
     """Walk the schedule -> a device plan (list of devices, terminated by D.close).
 
     *target_bars* (with *bars_of*, a device span-cost) selects the LENGTH-TARGETED walk: the plan is
     drawn to fill ~target_bars regardless of R, so length is a request the seed fills (any seed ->
-    ~target_bars). Omit it and length is EMERGENT from R (the per-seed spun-tour length)."""
+    ~target_bars). Omit it and length is EMERGENT from R (the per-seed spun-tour length).
+
+    *forbid_start* names devices that may NOT be the FIRST device: their mass is dropped from the
+    start distribution and it is renormalised (the transition tables are untouched, so a forbidden
+    device still appears mid-walk). The caller uses this to bar an opening a device cannot support --
+    a non-tonic pedal as the opener plants an inverted arrival (I over 5^, finding 0320's two-voice
+    case). Default empty leaves the start distribution byte-identical."""
     r = grammar.r_default if r is None else r
     assert 0.0 <= r < 1.0, f"R must be in [0,1) (R=1 never terminates), got {r}"
     assert 0.0 <= lam <= 1.0, f"lambda must be in [0,1], got {lam}"
@@ -147,7 +154,14 @@ def walk_schedule(
     p_start, p_trans = _degenerate(grammar.member(mold_piece)) if mixing else ({}, {})
 
     def start_dist() -> dict[str, float]:
-        return _mix(p_start, grammar.start, lam) if mixing else {k: float(v) for k, v in grammar.start.items()}
+        raw: dict[str, float] = (
+            _mix(p_start, grammar.start, lam) if mixing
+            else {k: float(v) for k, v in grammar.start.items()})
+        allowed: dict[str, float] = {k: v for k, v in raw.items() if k not in forbid_start}
+        assert allowed, (
+            f"every start device {sorted(raw)} is forbidden ({sorted(forbid_start)}); the walk has "
+            f"no legal opener. Widen the grammar's start distribution or the forbid set")
+        return allowed
 
     def succ_dist(dev: str) -> dict[str, float]:
         t = grammar.transitions.get(dev, {})
