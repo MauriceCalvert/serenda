@@ -2,18 +2,14 @@
 # See: docs/Tier2_Architecture/playability.md
 #
 # A single 8' manual modelled as two hands, exactly like the harpsichord.
-# The baroque manual compass is C2–C6 (four octaves); both hands can reach
-# every key, but a line LIVES inside a tessitura band and only VISITS the
-# extremes -- exactly the harpsichord's #0018 ruling. Without a planning
-# tessitura the register planners budget every band flush against the hard
-# ceiling/floor, leaving figuration (an arpeggio spanning a ninth, a
-# neighbour above the skeleton) nowhere to go but out of the compass -- a
-# residual `range` fault (duetto seed 42 bar 13: an episode arpeggio seated
-# at C5 vaulted to D6, one step over C6). The tessitura gives the same 5
-# semitones of headroom below C6 the harpsichord's tessitura_high (84, five
-# below its 89 ceiling) gives, and a matching margin above C2, so the
-# planners seat the skeleton low/high enough that figures visit the
-# extremes without breaching. The hard range stays the checker's.
+# The right hand commands a TRUE 8' compass to C7 (operator ruling 2026-08-24,
+# widening the earlier C6 manual): its whole range is playable AND live, so the
+# planning tessitura reaches the top too (tessitura_high == range high). This
+# retires the C6 tessitura headroom (#0018) -- with the ceiling at C7 a
+# figuration overshoot that used to breach C6 (an arpeggio neighbour reaching
+# D6) now sits comfortably inside the compass, so the planners need no reserved
+# margin below the top. The left hand keeps its planning FLOOR (a line visits
+# below F2 but does not live there). The hard range stays the checker's.
 # Pedals are deliberately omitted (operator ruling): a pedalboard would be
 # a third actuator with its own range and a single "foot" reach, added when
 # a voice is assigned to it.
@@ -22,8 +18,8 @@ name: organ
 
 actuators:
   - name: right_hand
-    range: [53, 84]
-    tessitura_high: 79
+    range: [53, 96]
+    tessitura_high: 96
     max_simultaneous: 3
     max_leap: 24
     reach:

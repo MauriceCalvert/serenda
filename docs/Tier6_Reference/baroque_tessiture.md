@@ -30,7 +30,7 @@ is the **union of both hands** (right- and left-hand actuators), i.e. the full
 manual compass:
 
 - harpsichord `F1–F6` (left hand `F1`, right hand to `F6`)
-- clavichord / organ `C2–C6`
+- clavichord `C2–C6`; organ `C2–C7` (a true 8′ manual, operator ruling 2026-08-24)
 
 The schema and the meaning of every field are defined in
 [`../Tier2_Architecture/playability.md`](../Tier2_Architecture/playability.md);
@@ -66,7 +66,7 @@ pedalboard added it would extend the organ to the true bottom of the consort.
 | tenor viol | string | G2 | 43 | G5 | 79 |
 | bass viol | string | D2 | 38 | C5 | 72 |
 | clavichord | keyboard | C2 | 36 | C6 | 84 |
-| organ | keyboard | C2 | 36 | C6 | 84 |
+| organ | keyboard | C2 | 36 | C7 | 96 |
 | cello | string | C2 | 36 | D5 | 74 |
 | bassoon | wind | Bb1 | 34 | A4 | 69 |
 | harp | string | G1 | 31 | G6 | 91 |
