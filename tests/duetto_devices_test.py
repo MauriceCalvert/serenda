@@ -302,3 +302,44 @@ def check_pseudo_third_respects_the_compass_cap() -> None:
         key="C", harmonic_grid=grid, register={0: (29, subj_midi - 1)},
     )
     assert doubles == [], "an out-of-compass double was not dropped"
+
+
+def check_pseudo_third_drops_an_orphan_double_off_the_real_attacks() -> None:
+    """The seeds are read off the RAW per-rep grid, but a tie can merge the real lower-line attack a
+    double shadowed into the previous note (render_finalise ties BEFORE appending the double). A
+    double left at that now-absent onset has no head to chord with -- it would OVERLAP the sustained
+    real note (D008). `_bind_to_real_attacks` drops it (the S3.3a recede-to-two-lines)."""
+    from episode.pseudo_third import _bind_to_real_attacks
+    # Real (post-tie) voice-1 line: one note sustained 0 .. 1/4 (the tie merged the 1/8 attack away).
+    real = [a_note(pitch=40, onset=Fraction(0), duration=_Q, voice=1)]
+    # A double seeded at 1/8 -- an onset the real voice no longer ATTACKS (it is mid-sustain there).
+    orphan = [a_note(pitch=56, onset=Fraction(1, 8), duration=Fraction(1, 16), voice=1)]
+    assert _bind_to_real_attacks(candidates=orphan, real_notes=real) == [], (
+        "an orphan double off the real attacks was not dropped -- it would overlap the sustained note")
+
+
+def check_pseudo_third_binds_a_double_to_its_heads_duration() -> None:
+    """A double that DOES coincide with a real attack is kept and adopts that attack's DURATION, so it
+    is a legal equal-duration double-stop the checker collapses to its head (checker.
+    piece_checker_timeline._chord_head) -- never a co-onset pair of unequal duration (a D008 partial
+    overlap)."""
+    from episode.pseudo_third import _bind_to_real_attacks
+    # Real attack at 1/4, duration 1/8 (a tie left it shorter than the raw grid's 1/4 seed).
+    real = [a_note(pitch=41, onset=_Q, duration=Fraction(1, 8), voice=1)]
+    # A co-onset double carrying the raw grid duration 1/4 (mismatched with its head).
+    double = [a_note(pitch=57, onset=_Q, duration=_Q, voice=1)]
+    bound = _bind_to_real_attacks(candidates=double, real_notes=real)
+    assert len(bound) == 1, "the coincident double was dropped"
+    assert bound[0].onset == _Q and bound[0].duration == Fraction(1, 8), (
+        "the double did not adopt its head's duration")
+    assert bound[0].pitch == 57, "the double's pitch changed"
+
+
+def check_pseudo_third_bind_keeps_a_matching_double_untouched() -> None:
+    """A double already co-onset AND equal-duration with its head is returned unchanged -- so a
+    currently-clean episode's doubles are byte-identical (the bind is a filter, not a rewrite)."""
+    from episode.pseudo_third import _bind_to_real_attacks
+    real = [a_note(pitch=41, onset=_Q, duration=_Q, voice=1)]
+    double = a_note(pitch=57, onset=_Q, duration=_Q, voice=1)
+    bound = _bind_to_real_attacks(candidates=[double], real_notes=real)
+    assert bound == [double], "a matching double was not passed through unchanged"

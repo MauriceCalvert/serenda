@@ -12,12 +12,23 @@ head -- the real subject line (checker.piece_checker_timeline).
 SPARING: only the exchanged reps (rep >= exchange_at), where the certified tenth is in play, then
 the texture recedes to two lines. Cleanliness is CERTIFIED AT GENERATION (operator ruling
 2026-08-23), the house certify-what-you-deploy stance (laws.md L030): a double is emitted only where
-it neither overflows the leader's compass nor forms a parallel perfect against a real voice; where
-it would, it is dropped. `find_pair_parallels` is the same at-source parallel authority the other
-generators call, so the piece checker (which reads the head) never has to police the double.
+it (1) COINCIDES with a real attack in its own voice at that attack's duration, so it is a legal
+equal-duration double-stop the checker collapses to its head (checker.piece_checker_timeline.
+_chord_head), never a stray note overlapping a sustained real note (D008); (2) does not overflow
+the leader's compass; and (3) forms no parallel perfect against a real voice. Where any fails, the
+double is dropped -- the texture recedes to two lines. `find_pair_parallels` is the same at-source
+parallel authority the other generators call, so the piece checker (which reads the head) never has
+to police the double.
+
+The coincidence gate (1) matters because the seeds are read off the RAW per-repetition grid while
+the double rides the TIED surface (render_finalise ties suspensions before appending the double): a
+tie can merge the real lower-line attack a double was seeded to shadow into the previous note,
+deleting that onset from the real voice -- the double left there would then have no head to chord
+with. `_bind_to_real_attacks` enforces (1) against the real notes.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 from checker.piece_checker_parallels import find_pair_parallels
@@ -76,7 +87,36 @@ def doubled_notes(
     candidates: list[Note] = _candidates_from_seeds(
         seeds=seeds, key=key, harmonic_grid=harmonic_grid, register=spec.register,
     )
-    return _drop_parallels(candidates=candidates, real_notes=real_notes)
+    bound: list[Note] = _bind_to_real_attacks(
+        candidates=candidates, real_notes=real_notes,
+    )
+    return _drop_parallels(candidates=bound, real_notes=real_notes)
+
+
+def _bind_to_real_attacks(
+    *, candidates: list[Note], real_notes: list[Note],
+) -> list[Note]:
+    """Keep only doubles that COINCIDE with a real attack in their own voice, adopting that real
+    note's duration -- so every survivor is a legal equal-duration double-stop the checker collapses
+    to its head (checker.piece_checker_timeline._chord_head), never a stray note overlapping a
+    sustained real note (D008).
+
+    A double is seeded from the RAW per-repetition grid but rides the TIED surface (render_finalise
+    ties before appending it), so a tie that merged the real lower-line attack this double shadowed
+    into the previous note leaves the double orphaned at an onset the real voice no longer attacks.
+    Such an orphan is dropped -- the design's recede-to-two-lines where the swell cannot stay clean
+    (S3.3a). `real_notes` is the post-tie two-voice surface (monophonic per voice), so `(voice,
+    onset)` keys it uniquely."""
+    head_dur: dict[tuple[int, Fraction], Fraction] = {
+        (n.voice, n.onset): n.duration for n in real_notes
+    }
+    bound: list[Note] = []
+    for c in candidates:
+        dur: Fraction | None = head_dur.get((c.voice, c.onset))
+        if dur is None:
+            continue
+        bound.append(c if c.duration == dur else replace(c, duration=dur))
+    return bound
 
 
 def _candidates_from_seeds(
