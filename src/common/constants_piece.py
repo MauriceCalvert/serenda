@@ -142,6 +142,22 @@ PIECE_CADENCE_SCOPED_KINDS: frozenset[str] = frozenset({
     "masked_resolution",
     "exposed_second_over_sustain",
 })
+# The subset of the cadence-scoped kinds that are SILENT off a cadence -- Fux-strict only at an
+# authentic cadence, and idiomatic ELSEWHERE (things Bach does regularly in two voices: masked
+# leap-resolutions ~4.7/movement, unprepared weak/strong dissonances in running figuration). Inside
+# an authentic-cadence span they still gate as an error; outside one, on a real (span-carrying)
+# piece surface, they are DROPPED entirely rather than warned (operator ruling 2026-08-24: no
+# warning for what Bach does regularly). exposed_second_over_sustain is deliberately NOT here -- it
+# is a genuine ugliness (#0313), kept as an off-cadence warning. This does NOT touch the two-voice
+# generation gates: those call check_piece with NO spans and read the fault by KIND, so a
+# no-span read still surfaces these (they keep steering the seat search away from them).
+PIECE_CADENCE_SILENT_OFF_KINDS: frozenset[str] = frozenset({
+    "unprepared_dissonance",
+    "masked_resolution",
+})
+assert PIECE_CADENCE_SILENT_OFF_KINDS <= PIECE_CADENCE_SCOPED_KINDS, (
+    "silent-off-cadence kinds must be a subset of the cadence-scoped kinds"
+)
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "cross_relation",   # R014 class 4 (v1_3_plan item 6)
     "exposed_second",   # #0062: never a gate -- informs and steers the generators

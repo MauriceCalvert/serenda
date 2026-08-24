@@ -11,12 +11,16 @@ bass.
 
 RULE: a note that (a) is dissonant against another voice and (b) resolves by LEAP (its contiguous
 successor is more than a step away) is a violation when, at the instant it sounds, any other voice
-lies as close or CLOSER to it than that leap-resolution. A CADENCE-SCOPED error (D012, operator
-ruling 2026-08-23): it gates the piece inside an authentic-cadence span, a warning elsewhere -- but
-stays a hard fault UNCONDITIONALLY at the context-free two-voice subject/seat gates
-(TWO_VOICE_HARD_ERROR_KINDS / PAIR_GATE_HARD_KINDS), which have no span context. Fix upstream so it is
-never generated where it gates. In two voices this reduces to: the other voice's simultaneous pitch is
-<= the leap distance from a note it is dissonant with, which then leaps.
+lies CLOSER to it than that leap-resolution -- or exactly as close, when that distance is small
+(< `_EQUIDISTANT_SPARE_MIN_ST`). An EQUIDISTANT masker at or beyond that distance is CLEAN (operator
+ruling 2026-08-24): equal proximity gives the ear no cue to prefer the phantom, so the notated
+resolution stands; only within a hand's-breadth does an equal-distance voice still grab it. A
+CADENCE-SCOPED error (D012, operator ruling 2026-08-23): it gates the piece inside an
+authentic-cadence span, a warning elsewhere -- but stays a hard fault UNCONDITIONALLY at the
+context-free two-voice subject/seat gates (TWO_VOICE_HARD_ERROR_KINDS / PAIR_GATE_HARD_KINDS), which
+have no span context. Fix upstream so it is never generated where it gates. In two voices this
+reduces to: the other voice's simultaneous pitch is nearer than the leap distance from a note it is
+dissonant with (or equally near and within `_EQUIDISTANT_SPARE_MIN_ST`), which then leaps.
 
 SCOPE (operator ruling 2026-08-23, finding 0314; D012): the rule is scoped OUT of an episode's directed
 FREE TAIL (`_check_masked_resolutions(free_tail_spans=)`) -- there the fault is not PRODUCED at all.
@@ -43,14 +47,25 @@ from checker.piece_checker_timeline import _note_sounding_at
 
 KIND: str = "masked_resolution"
 
+# Equidistant relaxation (operator ruling 2026-08-24): a masking voice EXACTLY as far as the
+# leap-resolution is spared -- the ear has no proximity cue to prefer the phantom -- but only when
+# the two are not VERY close. Under this distance a voice a hand's-breadth away still grabs the
+# resolution even when the notated leap is the same span, so an equidistant masker WITHIN this many
+# semitones still flags. Strictly-nearer maskers (< leap) always flag regardless.
+_EQUIDISTANT_SPARE_MIN_ST: int = 4
+
 
 def _nearest_masker(
     *, cur: Note, leap: int, others: list[int], by_voice: dict[int, list[Note]],
 ) -> tuple[int, Note] | None:
     """The (voice, pitch) of the nearest OTHER voice that masks *cur*'s leap-resolution: *cur*
     must be dissonant against at least one sounding voice, and the nearest sounding voice must lie
-    within *leap* of *cur* (as close or closer than the resolution). None when the resolution is
-    the nearest pitch (clean)."""
+    closer to *cur* than the resolution, OR equidistant but VERY close. Equidistant is CLEAN
+    (operator ruling 2026-08-24): when the masking pitch is exactly as far as the leap-resolution
+    the ear has no proximity cue to prefer the phantom cross-voice reading, so the notated
+    resolution stands -- UNLESS the two lie within `_EQUIDISTANT_SPARE_MIN_ST`, where a voice that
+    close still grabs the resolution. So a masker flags iff it is strictly nearer (< *leap*), or
+    equidistant (== *leap*) and under `_EQUIDISTANT_SPARE_MIN_ST`. None otherwise (clean)."""
     sounding: list[tuple[int, Note]] = []
     for w in others:
         p: Note | None = _note_sounding_at(vnotes=by_voice[w], position=cur.onset)
@@ -64,7 +79,8 @@ def _nearest_masker(
     if not dissonant:
         return None
     near_w, near_p = min(sounding, key=lambda wp: abs(wp[1].pitch - cur.pitch))
-    if abs(near_p.pitch - cur.pitch) <= leap:
+    dist: int = abs(near_p.pitch - cur.pitch)
+    if dist < leap or (dist == leap and dist < _EQUIDISTANT_SPARE_MIN_ST):
         return near_w, near_p
     return None
 

@@ -1,0 +1,3 @@
+## 2026-08-24 (18:24) — Masked equidistant relaxation; silence idiomatic off-cadence warnings
+
+Masked leap-resolution: an EQUIDISTANT masker (exactly as far as the leap-resolution) is now clean unless the two are very close (<4 st, reachable only in 3+ voices); <=leap -> <leap or (==leap and <4). Plus: the SILENT-off cadence-scoped kinds (masked_resolution, unprepared_dissonance) are DROPPED off-cadence on a span-carrying surface rather than warned -- idiomatic two-voice writing Bach does regularly (operator ruling). exposed_second_over_sustain stays a warning off-cadence. No-span gate context unchanged, so generation still steers away from them. seed 42 duetto: warnings 24 -> 1 (the remaining is a real exposed_second on a device entry).

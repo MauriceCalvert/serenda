@@ -56,6 +56,40 @@ def check_spares_leap_resolution_that_is_the_nearest_pitch() -> None:
     assert KIND not in _kinds(notes), "a leap-resolution nearer than the dissonant partner is clean"
 
 
+def check_spares_equidistant_masker() -> None:
+    """Operator ruling 2026-08-24: an EQUIDISTANT masker (exactly as far as the leap-resolution) is
+    clean -- equal proximity gives the ear no cue to prefer the phantom. C5 (tritone-dissonant with
+    F#5) leaps 6 st down to F#4; the F#5 masker sounds exactly 6 st above C5, so masker distance ==
+    leap. Well beyond `_EQUIDISTANT_SPARE_MIN_ST`, so it is spared."""
+    notes = [
+        _n(74, Fraction(0), _Q, 0),      # D5
+        _n(72, _Q, _E, 0),               # C5 -- tritone (6 st) dissonant with F#5
+        _n(66, _Q + _E, _Q, 0),          # F#4 -- leaps 6 st down (the resolution)
+        _n(78, Fraction(0), _Q, 1),      # F#5
+        _n(78, _Q, _Q, 1),               # F#5 sustains: exactly 6 st above C5 == the 6-st leap
+    ]
+    assert KIND not in _kinds(notes), "an equidistant masker beyond the close band is clean"
+
+
+def check_flags_equidistant_masker_when_very_close() -> None:
+    """Operator ruling 2026-08-24: the equidistant spare does NOT apply when the masker is very
+    close (< `_EQUIDISTANT_SPARE_MIN_ST`) -- a voice that near still grabs the resolution. Reachable
+    only in >= 3 voices: C5 leaps 3 st down to A4 while D#5 (a consonant m3, the NEAREST voice) sits
+    3 st above -- equidistant AND within the close band -- and C#4 (M7, far) makes C5 dissonant.
+    (In two voices the smallest equidistant DISSONANCE is a perfect fourth at 5 st, so the close
+    band is unreachable there; this pins the guard where it does bite.)"""
+    notes = [
+        _n(74, Fraction(0), _Q, 0),      # D5
+        _n(72, _Q, _E, 0),               # C5 -- dissonant M7 with C#4 (far)
+        _n(69, _Q + _E, _Q, 0),          # A4 -- leaps 3 st down (the resolution)
+        _n(75, Fraction(0), _Q, 1),      # D#5
+        _n(75, _Q, _Q, 1),               # D#5 sustains: 3 st above C5 == the 3-st leap, and < 4
+        _n(61, Fraction(0), _Q, 2),      # C#4
+        _n(61, _Q, _Q, 2),               # C#4 sustains: M7 (11 st) below C5 -- the dissonance
+    ]
+    assert KIND in _kinds(notes), "an equidistant masker within the close band must still flag"
+
+
 def check_spares_step_resolution() -> None:
     # a m2 dissonance resolved by STEP (not a leap) is a normal passing/neighbour -- not this rule.
     notes = [
@@ -78,11 +112,12 @@ def check_spares_consonant_note_that_leaps() -> None:
     assert KIND not in _kinds(notes), "a consonant note that leaps is not a dissonance"
 
 
-def check_masked_resolution_severity_is_cadence_scoped() -> None:
-    """Cadence-scoped (D012, operator ruling 2026-08-23, revising the 2026-08-19 global-error
-    ruling): an error inside an authentic-cadence span, a warning elsewhere -- exactly like
-    unprepared_dissonance. The masked leap-resolution onset is 1/4, so a cadence span over it
-    makes it an error and an episode span a warning."""
+def check_masked_resolution_errors_at_cadence_and_is_silent_off_cadence() -> None:
+    """Cadence-scoped, and SILENT off-cadence (operator ruling 2026-08-24, revising the
+    2026-08-23 error/warning tiering): an error inside an authentic-cadence span, but DROPPED
+    entirely on a span-carrying surface elsewhere -- masked leap-resolutions are idiomatic
+    two-voice writing Bach does regularly, not something to warn about. The masked leap-resolution
+    onset is 1/4, so a cadence span over it makes it an error; an episode span drops it."""
     notes = _masked_bar16()
     in_cadence = [f for f in _check_piece(
         notes=notes, metre=(4, 4),
@@ -93,7 +128,7 @@ def check_masked_resolution_severity_is_cadence_scoped() -> None:
         spans=[PieceSpan(name="episode@1", start=Fraction(0), end=Fraction(1))],
     ) if f.kind == KIND]
     assert in_cadence and all(f.severity == "error" for f in in_cadence), in_cadence
-    assert off_cadence and all(f.severity == "warning" for f in off_cadence), off_cadence
+    assert not off_cadence, off_cadence
 
 
 def check_masked_resolution_stays_hard_at_the_two_voice_gates() -> None:

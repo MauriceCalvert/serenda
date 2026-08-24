@@ -673,7 +673,9 @@ def check_dissonance_severity_is_cadence_scoped() -> None:
     cad = [f for f in in_cadence if f.kind == "unprepared_dissonance"]
     epi = [f for f in in_episode if f.kind == "unprepared_dissonance"]
     assert cad and all(f.severity == "error" for f in cad)
-    assert epi and all(f.severity == "warning" for f in epi)
+    # Off-cadence on a span-carrying surface, unprepared_dissonance is DROPPED entirely --
+    # idiomatic two-voice writing, not warned (operator ruling 2026-08-24).
+    assert not epi, epi
 
 
 def check_error_kinds_carry_error_severity() -> None:
