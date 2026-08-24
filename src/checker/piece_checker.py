@@ -133,10 +133,11 @@ def check_piece(
     verticals INTERNAL to a span (Bach's own spacing, seated by a rigid transpose),
     but kept at the seam. Default () exempts nothing.
     free_tail_spans: [lo, hi) onset ranges owned by an episode's directed FREE TAIL
-    (finding 0314). Over these the chordal THIRD is omissible in check_chord_stated
-    (alongside the omissible perfect fifth) -- a directed 2-voice transition implies
-    its harmony (corpus: Bach omits the third ~11-18% of 2-voice windows, root 0%).
-    The root and a diminished fifth stay essential. Default () exempts nothing.
+    (finding 0314). Scopes the masked_resolution rule OUT of these spans in
+    _check_masked_resolutions (a directed 2-voice tail sheds its leading tone by leap;
+    operator ruling). NB: this no longer touches chord_not_stated -- the chordal third
+    is now omissible EVERYWHERE (check_chord_stated / _omissible_third, operator ruling
+    2026-08-24), so the third exemption needs no span. Default () exempts nothing.
     """
     assert len(notes) > 0, "check_piece: empty note list"
     assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
@@ -203,7 +204,7 @@ def check_piece(
         # ones that read the CHORD (operator ruling 2026-08-07).
         faults.extend(check_chord_stated(
             notes=notes, grid=harmonic_grid, metre=metre,
-            retrieved_spans=retrieved_spans, free_tail_spans=free_tail_spans,
+            retrieved_spans=retrieved_spans,
         ))
         faults.extend(check_rooted_arrivals(
             notes=notes, grid=harmonic_grid,

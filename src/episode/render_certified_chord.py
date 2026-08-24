@@ -18,12 +18,16 @@ from episode.render_types import RepetitionResult, _EpisodeContext
 
 
 def _slot_stated(*, heard: frozenset[int], slot: HarmonicSlot) -> bool:
-    """True iff *heard* (pitch classes sounding in the slot window) covers the slot's ESSENTIAL
-    chord tones -- the root, the chordal third and any diminished-fifth or seventh; the perfect
-    fifth is omissible. This is the same set checker.piece_checker_harmony.check_chord_stated
-    gates on (root + third fix a triad's identity and quality; a bare or wrong-quality voicing
-    still faults), reproduced here rather than called so the seat check reads the SAME window the
-    checker will.
+    """True iff *heard* (pitch classes sounding in the slot window) covers the slot's chord
+    tones -- the root, the chordal third and any diminished-fifth or seventh; the perfect fifth
+    is omissible. This is DELIBERATELY stricter than the piece checker
+    (`check_chord_stated`): since the operator's 2026-08-24 ruling the checker no longer requires
+    the perfect third (it is implied by the tonal line, corpus 11-18% omitted), but the certified
+    DEVELOPMENT is the genre's showcase, so its seat gate still prefers a candidate that spells
+    the full triad -- a third-omitting development is passed over for a fuller one, and only when
+    NONE states the third does the rep fall through (to the joint solve, whose surface is now
+    checker-clean either way). So this is a quality bias for the showcase, not the piece's error
+    standard: the root and a dim/aug fifth are essential in both; the third only here.
 
     Raise/lower emulation: the rep realises in ONE frame key (`result_notes`, natural scale -- the
     S15 slice deferral), and a warranted leading tone / modal-mixture tone is spelled chromatic only

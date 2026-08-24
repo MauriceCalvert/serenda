@@ -95,13 +95,15 @@ def _omissible_fifth(slot: HarmonicSlot) -> int:
 
 
 def _omissible_third(slot: HarmonicSlot) -> int | None:
-    """The pitch class a MAJOR or MINOR third above the root -- omissible ONLY within a
-    directed free-tail span. A 2-voice directed transition implies rather than states
-    its harmony: Bach omits the chordal third in ~11-18% of strict-2-voice windows (the
-    root 0%, measured 2026-08-23), so over a free tail the third is as implied as the
-    perfect fifth. A DIMINISHED (root+6) or augmented (root+8) third-above is not at
-    root+3/4, so it never matches here and stays essential -- as with the fifth, only the
-    perfect interval that names no quality is spared. None when the chord has no such tone."""
+    """The pitch class a MAJOR or MINOR third above the root -- omissible EVERYWHERE, as
+    the perfect fifth is. A tonal line implies rather than spells its harmony: Bach omits
+    the chordal third in ~11-18% of strict-2-voice windows (the root 0%, measured
+    2026-08-23), so the third is as implied as the perfect fifth (operator ruling
+    2026-08-24, retiring the accumulating per-span exemptions -- free-tail, episode -- in
+    favour of one rule: "if Bach does it, so can we"). A DIMINISHED (root+6) or augmented
+    (root+8) third-above is not at root+3/4, so it never matches here and stays essential
+    -- as with the fifth, only the perfect interval that names no quality is spared. None
+    when the chord has no such tone."""
     return next(
         (pc for pc in slot.chord_pcs if (pc - slot.root_pc) % 12 in (3, 4)),  # lawcheck: L028 pitch-class wrap -- an identity, not a clock
         None,
@@ -111,35 +113,40 @@ def _omissible_third(slot: HarmonicSlot) -> int | None:
 def check_chord_stated(
     *, notes: list[Note], grid: HarmonicGrid, metre: tuple[int, int],
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
-    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
-    """Every pitch class of `slot.chord_pcs` must sound within the slot, save the
-    omissible perfect fifth (`_omissible_fifth`): the fault fires only when a tone
-    OTHER than that fifth is absent.
+    """A planned slot must sound its ROOT and any quality-naming tone (a diminished or
+    augmented fifth); the perfect fifth (`_omissible_fifth`) and the perfect third
+    (`_omissible_third`) are IMPLIED by the tonal line and omissible. The fault fires
+    only when the root -- or a quality-defining dim/aug fifth -- is absent: the planned
+    chord's IDENTITY (its root) is silent, so the chord heard is not the chord planned.
+
+    This is the whole harmonic-plan check: the ONE checker that reads the notes against
+    the planned chord (2026-08-07 ruling). It stays because without it the tonal journey
+    is unfalsifiable -- the plan can say V/V and the surface play tonic with nothing
+    noticing (the dominant-pedal abdication). But it no longer demands the third: Bach
+    omits the chordal third in ~11-18% of strict-2-voice windows (the root 0%, measured
+    2026-08-23), so requiring it forced an accumulating pile of per-span exemptions
+    (retrieved, free-tail, episode). The operator retired them (ruling 2026-08-24) for
+    one rule -- the root is essential, the third is implied -- "if Bach does it, so can
+    we". A wrong-quality (dim/aug fifth absent) or rootless slot still faults everywhere.
 
     *metre* is the piece's, and buys the REPORT only: it turns the slot window into
     the bars the operator reads (piece_checker_render), and reaches no decision.
 
     *retrieved_spans* names bars owned by a verbatim retrieved cadence gesture, which
-    is not generated harmony and is scoped out (`_in_spans`).
-
-    *free_tail_spans* names an episode's directed free tail: over it the chordal THIRD
-    is ALSO omissible (`_omissible_third`), a directed 2-voice line implying rather than
-    stating its harmony. The ROOT and a diminished fifth stay essential everywhere, so a
-    rootless or wrong-quality tail still faults (finding 0314)."""
+    is not generated harmony and is scoped out (`_in_spans`)."""
     faults: list[PieceFault] = []
     for slot in grid.slots:
         if _in_spans(slot.start, retrieved_spans):
             continue
         gap: frozenset[int] = _missing(slot, notes)
-        # A missing perfect fifth alone is no fault -- root + third state the chord.
-        # Any OTHER absent tone (third, root, seventh) is, so gate on the gap with
-        # the fifth removed; the report still names every missing tone in `gap`. In a
-        # directed free tail the chordal third is omissible too (corpus: implied by the
-        # line), but the root and a diminished fifth stay essential.
+        # The root and any quality-naming tone (a dim/aug fifth) must sound; the perfect
+        # fifth AND the perfect third are omissible -- the tonal line implies them
+        # (corpus: Bach omits the third 11-18% in 2-voice, the root 0%). The report still
+        # names every missing tone in `gap`; the GATE subtracts the two implied tones.
         omissible: set[int] = {_omissible_fifth(slot)}
         third: int | None = _omissible_third(slot)
-        if third is not None and _in_spans(slot.start, free_tail_spans):
+        if third is not None:
             omissible.add(third)
         if not (gap - omissible):
             continue

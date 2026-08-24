@@ -282,33 +282,36 @@ downstream repairs.
 ### `chord_not_stated`
 
 Every pitch class of `slot.chord_pcs` must **sound** somewhere in
-`[slot.start, slot.end)`, **save the omissible perfect fifth**. Sounding means
-overlapping the window — attacked inside it *or* sustained across it — because
-that is what the ear has.
+`[slot.start, slot.end)`, **save the two implied tones — the perfect fifth and
+the perfect third**. Sounding means overlapping the window — attacked inside it
+*or* sustained across it — because that is what the ear has.
 
-The **perfect fifth** (`root_pc + 7`) is redundant over the root: a root+third
-dyad fixes the chord's identity *and* its quality, so an absent perfect fifth is
-not a hole — it is how a two-voice line states a triad without spelling it whole.
-The fault fires only when a tone **other** than that fifth is missing, so a bare
-fifth (the third absent), a rootless voicing, or an unstated seventh still fault.
-A **diminished** (`root+6`) or **augmented** (`root+8`) fifth is not at `root+7`,
-so it stays essential — it is the tone that names that chord's quality.
+The **root** is the chord's identity and is essential **everywhere**: Bach omits
+it 0% of strict-2-voice windows (measured 2026-08-23). The **perfect fifth**
+(`root_pc + 7`) and the **perfect third** (`root+3/4`) are redundant over the
+root — the tonal line implies them — so their absence is not a hole. Bach omits
+the chordal third in **11-18%** of 2-voice windows, so requiring it forced an
+accumulating pile of per-span exemptions (retrieved, free-tail, episode); the
+**operator retired them (ruling 2026-08-24)** for one rule — *the root is
+essential, the third and perfect fifth are implied* ("if Bach does it, so can
+we"). The fault fires only when the **root**, a **diminished** (`root+6`) or
+**augmented** (`root+8`) fifth (the tone that names the chord's quality), or an
+unstated **seventh** is missing. A bare fifth (root+fifth, third absent) is now
+**stated**; a rootless or wrong-quality voicing still faults.
+
+The check remains the one that reads the notes against the **planned chord** (the
+2026-08-07 ruling): without it the tonal journey is unfalsifiable — the plan can
+say V/V and the surface play tonic with nothing noticing. It now catches exactly
+that — a planned chord whose **root** never sounds (the dominant-pedal abdication).
 
 Read over the **whole slot, never the downbeat**: two voices cannot sound four
 tones at once, so a seventh spread across the bar is stated. Any stricter read
 is unsatisfiable in a two-voice texture.
 
-**This is what makes #0291 falsifiable.** A drawn quality that the broken-chord
-figure discards was previously detectable only by hand-diffing `.note` bytes
-against a run with the draw disabled; it is now an error reported on every run,
-naming the missing note (`but B never sounds in bar 13`).
-
 **Known tension, not deferred (D014):** a four-note chord planned for a slot in
-which only two notes sound — the final chord of a two-voice piece — cannot be
-stated. That is a **planning** fault, not a checker one: per L021 the fix is at
-source (do not draw a seventh for a two-note close), never a relaxation here.
-Tracked with #0291's question 3, which measures how often Bach's two-voice
-writing states a seventh literally against implying it.
+which only two notes sound — the final chord of a two-voice piece — cannot state
+its seventh. That is a **planning** fault, not a checker one: per L021 the fix is
+at source (do not draw a seventh for a two-note close), never a relaxation here.
 
 ### `unrooted_arrival`
 

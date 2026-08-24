@@ -10,6 +10,17 @@ blocked_by: []
 
 # Episode repetition plays a fixed cell against a moving harmony
 
+## SUPERSEDED note (2026-08-24) — the free-tail third exemption is now UNIVERSAL
+
+FIX A below made the chordal THIRD omissible ONLY inside a directed free-tail span
+(`check_chord_stated(free_tail_spans=)`). That per-span scoping is RETIRED: the operator
+ruled (2026-08-24) the perfect third omissible EVERYWHERE, as the perfect fifth already is
+-- the tonal line implies it (corpus: Bach omits the 2-voice third 11-18%, root 0%) -- so
+`chord_not_stated` now requires only the root and a quality-naming dim/aug fifth. This
+retires the accumulating per-span exemptions (retrieved kept only for its non-generated
+bars; free-tail kept ONLY for the separate masked_resolution exemption, which is unchanged).
+The rest of this finding stands as the historical record of the generation work.
+
 ## Resolution (2026-08-23) — audition sweep 38 -> 0 (invention / prize_Cm_45_45 / seeds 1000-1004)
 
 The episode no longer plays a fixed cell against a moving harmony, and the audition sweep is fault-clean.
