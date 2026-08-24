@@ -207,6 +207,15 @@ class ResolvedBrief:
     # FigurationSpec. Defaults False so every existing genre is byte-identical;
     # inert for every non-periodic model.
     bass_drone:             bool = False
+    # Confirm key-area arrivals with an ELIDED harmonic pivot (imitative model only, the
+    # interior-cadence confirmation design): when True the imitative model turns on
+    # `plan_harmonic_grid(pivot_seams=...)`, so each interior key SEAM is voiced as the
+    # incoming key's applied dominant carried by the running figure -- the arrival is
+    # announced (a leading tone into the new tonic) with no cadence stamp and no rhythm
+    # change (D017 elided, axes.md S7). Read from the genre YAML `confirm_key_seams:`.
+    # Defaults False so every existing genre is byte-identical; inert for non-imitative
+    # models (which pass their own seam flags).
+    confirm_key_seams:      bool = False
 
     # --- Device-schedule model (operator 2026-07-14) -------------------------------
     # The SLICE selecting the mined device grammar.yaml

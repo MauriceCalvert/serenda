@@ -1,0 +1,195 @@
+# Interior cadence confirmation — making the tonal journey audible
+
+**Status: IMPLEMENTED (Steps 1+2), on `s/audible-modulation`, awaiting operator audition + commit.**
+Grounded in the measured baseline ([`harmonic_journey_spine.md`](harmonic_journey_spine.md) §2.2), the
+mined vocabulary (§5), and the render-path map that corrected the mechanism (§3). Builds on the landed
+graded-cadence engine ([`cadence_redesign.md`](cadence_redesign.md)); additive to it, not a replacement.
+
+> **Two earlier-draft diagnoses were WRONG and are corrected below** (the render map caught them before
+> code — the way-of-working payoff). The lever is **not** `plan_cadences`: it is the elided **seam
+> pivot** in the harmonic grid, which was already built for the prelude and merely **off** for the
+> invention. `plan_cadences` correctly stays zeroed for continuous genres.
+
+---
+
+## 1 · Verdict
+
+The invention (and duetto) leave **every interior key area unconfirmed**, so the tonal journey is
+inaudible — even though the pitch content is present (§2.2: the dominant sounds its F♯, the ii area its
+B♭/C♯). The elided, figure-carried confirmation the law wants **already exists** —
+`_apply_seam_applied_dominant`, which re-stamps the last outgoing bar as the incoming key's applied
+dominant so the *running figure* spins the leading tone into the arrival, no cadence, no halt. It is
+**ON for the prelude** (device_schedule) and **OFF for the invention**: the imitative model passes none
+of the seam flags, and the pass is device-schedule-shaped anyway. The fix **enables and extends** it for
+the imitative model. `plan_cadences` is the wrong lever and stays as it is.
+
+## 2 · Root cause (Chaz), with citations — and the two corrections
+
+- **The elided pivot is off for the invention.** `plan_harmonic_grid` runs the seam passes only under
+  their flags (`pivot_seams` etc., all default `False`); the device_schedule model passes
+  `pivot_seams=True` (`device_schedule_model.py:295`), the imitative model passes **nothing**
+  (`imitative.py`). So the invention's arrivals are **bare key-switches** — the baseline F♯ came only
+  from the in-area episode grammar, never from an arrival confirmation.
+- **The pivot is device-schedule-shaped.** `_apply_seam_applied_dominant` requires both seam bars to be
+  owned by `"figuration"` and asserts the seam bar is a **whole-bar** proto. The imitative model has
+  **episode/entry** owners and **half-bar** episode protos, so even enabling `pivot_seams` for it was a
+  measured **no-op** (byte-identical, 638 notes). It needed a sibling pass.
+- **CORRECTION 1 — `plan_cadences` is NOT the lever.** An earlier draft said "code lags the law:
+  `plan_cadences(continuous=True)` zeroes interior cadences." The render map (§3) shows that un-zeroing
+  it draws the 1-bar homophonic `comma` stamp, which the episode gap-finder carves the running 16ths out
+  for — a **texture rupture**. The law's "elided" ≠ that stamp; it = the seam pivot. `plan_cadences`
+  correctly keeps continuous genres' homophonic STAMPS off (the heavy halt D017 forbids). No code-lag
+  defect there.
+- **CORRECTION 2 — the mechanism already existed.** The same draft called the elided realisation "one
+  genuinely new rendering capability." It is not new: the applied-dominant seam pivot is built, Bob-
+  cleared, and live for the prelude. The work was to make it fit the imitative model, not to invent it.
+
+## 3 · What the render map settled (CLAUDE.md "Designing")
+
+The map (`src/cadence/*`, `src/episode/episode_planner_gaps.py`, `src/composition_model/imitative.py`)
+established the mechanism decisively:
+
+- Cadences are rendered by the **driver**, not the model; the episode gap-finder **reserves** a cadence's
+  bars, so a `CadenceSpec` stamp **replaces** the running fabric at those bars. An interior `comma` is a
+  1-bar homophonic V–I struck in half notes — the anvil `continuous_flow` exists to avoid. So the
+  `plan_cadences` route cannot carry a running-genre confirmation.
+- The **seam pivot** inflects the *harmonic grid* instead: the figure that was always going to fill those
+  bars spins the applied dominant. Texture-preserving **by construction** — nothing is stamped or
+  reserved. This is the law's "elided, tonicised-then-spun-through."
+
+So the confirmation must be a harmonic-grid inflection carried by the figure — exactly what BWV 772 does,
+and exactly what the corpus's own cadence detector cannot see (finding #0326).
+
+## 4 · The design (as implemented)
+
+### 4.1 · A scoped opt-in flag — `confirm_key_seams`
+
+A new `ResolvedBrief.confirm_key_seams` (genre YAML key, default **False** → every other genre
+byte-identical). The imitative model passes it as `plan_harmonic_grid(pivot_seams=brief.confirm_key_seams)`.
+`invention.yaml` and `duetto.yaml` set it `true`. `continuous_flow` stays `true` (the homophonic interior
+STAMP stays off); this turns the **figure-carried** confirmation on — the two are orthogonal.
+
+### 4.2 · A separate imitative seam pass (Step 1)
+
+`_apply_seam_applied_dominant_imitative` (`harmonic_planner_seam.py`), a sibling of the device-schedule
+pass. It re-stamps the **last half-bar proto of the outgoing episode bar** with `secondary_target =
+incoming` (leaving `local_key` the outgoing key), so `_resolve_chord` builds the incoming key's applied
+dominant and files its leading tone as a warranted raise. Owner guard: the approach must be an **episode**
+(a cadence owns its own approach; a tonally-stable entry is re-keyed whole-bar, never pivoted). Both
+passes run under `pivot_seams`; **each no-ops on the other model's owners** (figuration vs episode), so
+the prelude stays byte-identical — verified (0 imitative-seam fires on the prelude; the invention's
+enable was a measured no-op until this pass existed).
+
+### 4.3 · Every seam voiced, with the correct `V/x` (Step 2)
+
+`secondary_target` builds the right applied-dominant chord for **any** key, so the fifth-up restriction
+was only ever about the numeral *label*. `_applied_dominant_numeral` computes `V/x` from the incoming
+key's degree in the outgoing key (V/V, V/v, V of home), and the pass now fires on **all** interior
+seams. Measured on the invention (C/1000): C→G bar 11 (V/V, F♯), G→Dm bar 20 (V/v, an A-major C♯),
+Dm→C bar 29 (V of home, a G-major B♮) — all three arrivals announced, **0 errors, no cross-relations**,
+638→641 notes, rhythm unchanged.
+
+### 4.3a · The annotation labels the interior cadences
+
+`tonal.seam_pivots` reads the grid for each seam pivot (a `V/x` slot, not the final dominant-prep,
+immediately before a key change) and the running-marks builder folds it into the `Mod` mark: an arrival
+confirmed by a pivot reads **`Mod G (V/V)`**, an unconfirmed one stays `Mod G`. The annotation validator
+checks the label against the same derivation (S9). So the auditioned score (both the PDF and the now-
+annotated `.mxl`) shows, at each modulation, the elided interior cadence that confirms it — the invention
+reads `Mod G (V/V)` · `Mod Dm (V/v)` · `Mod C (V/bVII)` · `PAC (final)`.
+
+### 4.4 · What stays off / deferred
+
+- The **final** remains the only HARD close (D017), including the retrieved-running-final (§11).
+- **`plan_cadences` and sectional genres are untouched** — this is purely a harmonic-grid change gated on
+  `confirm_key_seams`; the prelude and dances are byte-identical.
+- **Grading (deferred, ear-gated):** the mine (§5) says the dominant earns a stronger confirmation than
+  vi/ii. Not yet built — every seam currently gets the same single light pivot (the IAC/HC level). A
+  future step could give the dominant a 2-half-bar `V/V→V` approach.
+- **Density (ear-gated):** the pivot fires on every journey seam (3 on this invention). The mined median
+  is 1/piece; whether to budget it down is the operator's ear.
+
+## 5 · Corpus grounding — MINED (2026-08-24)
+
+`data/mined/preludes/prelude_interior_cadence.yaml` (tool `tools/mine_prelude_cadence.py`, pure core
+`src/analysis/harmony/cadence_mine.py`, test `tests/cadence_mine_test.py`) mines the corpus's stated
+interior cadences (`tCadence`, `is_final = 0`) over the 96-movement staged prelude slice — the SAME
+population the journey was mined from. 338 interior cadences, all confidence ≥ 0.55.
+
+**The measured vocabulary — "subtle & idiomatic", quantified:**
+
+- **Type / evasion:** IAC **50%** · HC **28%** · PAC **7.4%** · plagal 5.6% · Phrygian 4.4% ·
+  deceptive 4.4%. IAC + HC = **78%**; among authentic closes IAC outnumbers PAC ~7:1. Interior
+  confirmation is overwhelmingly *imperfect and half*; PAC is the minority reserved for the strongest
+  arrival.
+- **Strength:** never strength-5 except the 7.4% PAC — the interior draw is strength 2–4, exactly
+  D017's decoration taper.
+- **Density:** median **1** interior cadence/piece, mean 3.5, and **43 of 96 preludes carry zero** —
+  confirmation is sparse. The budget (`bars//14` ≈ 1–2 for a 30-bar piece) matches; over-confirming is
+  un-Bachian.
+- **Grading (from `type_by_area`):** the **dominant (V)** earns the occasional PAC (the strongest
+  interior close); **vi / III / ii** get IAC only (lighter); the **minor tonic (i)** gets Phrygian
+  half-cadences. This is §4.3's "grade by structural weight," measured.
+- **Where beyond tonic/dominant** Bach confirms: III, IV, VII, vi, ii, iv, iii — matching the journey
+  dwell alphabet.
+
+**The invention uses this as its proxy (operator ruling 2026-08-24).** The corpus cannot state the
+invention's *own* interior cadences: the `degree-arrival` detector under-fires on ELIDED cadences and
+records ~0 across all 15 two-part inventions (BWV 772: a G-major area at confidence 0.17, **zero**
+cadence detected) despite their known midpoint dominant cadence. Mining `tCadence` for the invention
+would "prove" it never cadences internally — re-deriving this very bug (cf. #0231, where a detector that
+cannot emit a device erased it from the mined grammar). Both are continuous 2-voice figuration, so the
+prelude vocabulary carries the invention and the duetto.
+
+**Still authored, not mined — the elision mechanism.** How the arrival *overlaps* the next entry
+(§3, §4.2) is a note-level/timing fact `tCadence` does not carry; it is authored from the idiom + ear.
+
+**Candidate finding (separate problem).** The `degree-arrival` interior-cadence detector under-fires on
+elided cadences (systematically ~0 on the two-part inventions), poisoning any interior-cadence count for
+continuous imitative genres. Not blocking this change (we use the prelude proxy); worth its own session
+as a Tier-2 interpret fix.
+
+## 6 · Falsifiable tests (E007)
+
+- **Un-zero:** a continuous-genre plan with N budgeted key arrivals produces N interior cadences (was
+  0); a continuous plan producing zero interiors where budget + journey admit them is REJECTED.
+- **Light cap (existing D017 falsifier):** an interior cadence at weight > `light`, or carrying a
+  strength-5 tell, is REJECTED.
+- **Elision:** an interior confirmation that inserts a rest or held tonic (breaks the running
+  subdivision) is REJECTED for a running genre.
+- **Leading tone present (the audibility the baseline lacked):** the confirmed area's dominant sounds
+  its raised leading tone in the confirmation bar — a fixture asserts the characteristic accidental is
+  present at the seam.
+- **Determinism (A005):** two renders of one seed are byte-identical.
+- **Regression:** invention / prelude / duetto stay error-clean; the final is unchanged; sectional
+  dances are byte-identical.
+- **Before/after (the metric):** re-run the §2.2 measurement — the confirmed areas now carry a
+  cadential V→I at their seam; audition (Bob) that the modulation lands.
+
+## 7 · Law / doc reconciliation (same commit as code)
+
+- **No new law:** the change *implements* D017 + `axes.md` §7 as written. Delete the superseded
+  zero-count comment at `cadence_planner.py:270-273`; replace with the light-elided framing.
+- Update `cadence_redesign.md` §6.3 / §7.6: the interior "elision" is a **light-elided cadence**, not a
+  non-stamp passing modulation; the continuous path draws `comma`/`light`, it does not zero.
+- Cross-link `harmonic_journey_spine.md` §2.2 (the baseline) ↔ this doc (done both ways).
+
+## 8 · Open questions / ear-gated (operator)
+
+- **Confirmation density — PINNED by §5, tune by ear.** Corpus median is **1** interior cadence/piece
+  (mean 3.5, ~45% zero); the `bars//14` budget matches. Open only: should a genre confirm *only* the
+  primary arrival (the duetto's "one sanctioned interior arrival", `axes.md` §7), or up to budget?
+- **Evasion vocabulary — PINNED by §5.** IAC/HC-weighted (78% together), PAC reserved for the dominant
+  and the final. No longer an open guess.
+- **Grading — PINNED by §5.** V may take an occasional PAC; vi/III/ii take IAC; the minor tonic takes a
+  Phrygian half. Confirm the mapping by ear.
+- **Duetto.** `subject_modulates: false` — confirmations ride the exchange seats; interaction with the
+  device schedule to be checked when the invention/prelude path is settled.
+
+---
+
+**Provenance.** Baseline measured this session (invention / C / 1000, `.note` accidental counts).
+Vocabulary mined this session (`data/mined/preludes/prelude_interior_cadence.yaml`, 96 preludes / 338
+interior cadences). Root-cause citations: `laws.md` D017, `axes.md` §4/§7, `cadence_planner.py:270-285`,
+`base.py:201`. Builds on `cadence_redesign.md` (graded cadence engine) and `harmonic_journey_spine.md`
+(the key journey whose arrivals this makes audible).

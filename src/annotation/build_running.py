@@ -2,9 +2,10 @@
 per ontology layer (annotation.md S5).
 
 **Marks** are point events above a barline: Tonal modulations (`Mod X`, the
-change points of the key-area timeline) and cadences (`PAC`/`HC`/`IAC`/`DC`,
-the last one `(final)`), and Rhetorical span letters and mid-piece Idiom
-changes. **Spans** are voice-anchored ranges: the Thematic passage function on
+change points of the key-area timeline -- carrying the confirming interior CADENCE
+`Mod X (V/x)` when a seam pivot resolves there, `tonal.seam_pivots`) and cadences
+(`PAC`/`HC`/`IAC`/`DC`, the last one `(final)`), and Rhetorical span letters and
+mid-piece Idiom changes. **Spans** are voice-anchored ranges: the Thematic passage function on
 the lead voice and the Textural treatment where a treatment earns a surface
 label. Everything is derived read-only from the plan; a label only reports it.
 """
@@ -18,6 +19,7 @@ from annotation.model import (
     Mark,
     Span,
 )
+from annotation import tonal
 from common.domain import EntrySpec, EpisodeSpec, FormalPlan, Note, ResolvedBrief
 
 # Imitative treatments that read as an imitative answer rather than a fresh
@@ -158,8 +160,13 @@ def build_marks_spans(
     key_areas: tuple[tuple[int, str], ...],
 ) -> tuple[tuple[Mark, ...], tuple[Span, ...]]:
     """Derive the rehearsal marks and the per-voice spans (S5)."""
+    # An interior key arrival confirmed by a seam pivot reads as an interior CADENCE: the `Mod X`
+    # mark carries the confirming applied-dominant numeral (interior_cadence_confirmation.md); the
+    # validator checks it against the same `tonal.seam_pivots` derivation.
+    pivots: dict[int, str] = tonal.seam_pivots(plan.harmonic_grid, plan.bar_length)
     marks: list[Mark] = [
-        Mark(bar=bar, layer=LAYER_TONAL, text=f"Mod {key}")
+        Mark(bar=bar, layer=LAYER_TONAL,
+             text=f"Mod {key} ({pivots[bar]})" if bar in pivots else f"Mod {key}")
         for bar, key in key_areas[1:]                       # [0] is the baseline home key
     ]
     marks.extend(_cadence_marks(plan))

@@ -9,6 +9,8 @@ import dataclasses
 from pathlib import Path
 from xml.etree.ElementTree import Element, SubElement, indent, tostring
 
+from annotation.model import Annotation
+from output import annotation_mx
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
 from output.mx_measure import (
@@ -93,6 +95,7 @@ def _build_part(
     clefs: dict[int, str], opener_indices: set[int], extended: bool,
     vacancies: dict[int, set[int]] | None = None,
     hide_rests: frozenset[int] = frozenset(),
+    bar_directions: dict[int, list[tuple[str, int, str, bool]]] | None = None,
 ) -> Element:
     part: Element = Element("part", {"id": part_id})
     region_starts: dict[int, str] = {
@@ -109,6 +112,8 @@ def _build_part(
             {"number": str(bar)} | ({"implicit": "yes"} if bar == 0 else {}),
         )
         _measure_head(measure, bar, geometry, header, grand_staff, clefs, region_starts)
+        annotation_mx.append_directions(
+            measure=measure, entries=(bar_directions or {}).get(bar, []), grand_staff=grand_staff)
         bar_indices: list[int] = [i for i, n in enumerate(notes) if n.bar == bar]
         shared: set[int] = _shared_staves(notes, tags, bar_indices)
         bar_div: int = duration_to_divisions(geometry.bar_length_of(bar))
@@ -143,16 +148,17 @@ def write_musicxml(
     config: LayoutConfig,
     path: Path,
     extended: bool = False,
+    annotation: Annotation | None = None,
 ) -> None:
     """Serialise the shared stream to a MusicXML 4.0 file at *path*: a
     compressed ``.mxl`` container when *path* ends ``.mxl``, else a plain
     ``.musicxml`` / ``.xml`` document (see output.musicxml_file.write_document).
 
-    The MusicXML is always the clean urtext score. Annotations
-    (annotation.md) engrave to the LilyPond ``.ly`` sink only, so the ``.mxl``
-    MuseScore imports carries no rehearsal marks / analysis lyrics that would
-    break the import (operator 2026-07-09). ``extended`` still opts the
-    analytical scale-degree lyric line in -- that is the score's own degree
+    ``annotation`` (opt-in, off by default) overlays the analysis for AUDITIONING: the tonal
+    journey and boundary marks above the treble, the harmonic grid's per-bar roman numerals below
+    the bass, each as a ``<direction>`` (never a ``<lyric>``, whose import the operator retired
+    2026-07-09) -- a MuseScore import stays clean while carrying the analysis. None keeps the clean
+    urtext. ``extended`` opts the analytical scale-degree lyric line in -- the score's own degree
     channel, not annotation."""
     assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
@@ -161,6 +167,11 @@ def write_musicxml(
         anacrusis=header.anacrusis,
     )
     voices: list[int] = sorted(header.scoring.assignments)
+    # The analysis overlay (None unless annotated): all directions go on ONE part (the keyboard
+    # part, or the first of a consort) so a joined analysis reads in one place; a grand staff
+    # selects treble/bass by <staff>.
+    bar_directions = annotation_mx.bar_directions(
+        annotation=annotation, geometry=geometry, notes=notes, tags=tags)
     root: Element = Element("score-partwise", {"version": "4.0"})
     front_matter(root, header)
     if config.policy == "single_staff":
@@ -173,6 +184,7 @@ def write_musicxml(
             geometry=geometry, grand_staff=False, clefs={1: "treble"},
             opener_indices=set(), extended=extended, vacancies=None,
             hide_rests=hidden_rest_indices(notes, [t.staff_index for t in tags]),
+            bar_directions=bar_directions,
         ))
     else:
         clefs, openers = initial_clefs(notes, tags, voices, config.policy == "grand_staff")
@@ -183,6 +195,7 @@ def write_musicxml(
                 geometry=geometry, grand_staff=True, clefs=clefs,
                 opener_indices=openers, extended=extended,
                 vacancies=vacant_bars(notes, tags, geometry),
+                bar_directions=bar_directions,
             ))
         else:
             names: dict[int, str] = {
@@ -191,13 +204,17 @@ def write_musicxml(
             root.append(_part_list(
                 header, [(f"P{v + 1}", names[v], False) for v in voices],
             ))
-            for v in voices:
+            # A consort: all directions on the FIRST part (analysis reads in one place, no dupes).
+            for pos, v in enumerate(voices):
                 root.append(_build_part(
                     part_id=f"P{v + 1}", voices=[v], notes=notes, tags=tags,
                     header=header, geometry=geometry, grand_staff=False,
                     clefs={1: clefs[v]}, opener_indices=openers, extended=extended,
+                    bar_directions=bar_directions if pos == 0 else None,
                 ))
     indent(root)
-    body: str = tostring(root, encoding="unicode")
-    document: str = f'<?xml version="1.0" encoding="UTF-8"?>\n{_DOCTYPE}\n{body}\n'
+    document: str = (
+        f'<?xml version="1.0" encoding="UTF-8"?>\n{_DOCTYPE}\n'
+        f'{tostring(root, encoding="unicode")}\n'
+    )
     write_document(path, document)

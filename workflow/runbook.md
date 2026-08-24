@@ -146,7 +146,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 | `<stem>.note` | mechanical score, legible text (gesture analysis; the urtext opening) |
 | `<stem>.mid` | **mechanical** score MIDI — deterministic; sounds composed ornaments |
 | `<stem>.human.mid` | **performance** render — humanised timing/velocity (this is what REAPER renders) |
-| `<stem>.mxl` | MusicXML, clean urtext (MuseScore imports this) |
+| `<stem>.mxl` | MusicXML — **annotated** for a plain compose (MuseScore imports the analysis overlay; §2), clean urtext for `--publish` |
 | `<stem>.ly` | LilyPond source (self-describing/annotated for a plain compose) |
 | `<stem>.pdf` | engraved PDF (compiled from the `.ly`; needs LilyPond) |
 | `<stem>.trace` | the run's own explanation (Chaz reads this) |
@@ -174,8 +174,13 @@ dance needed for the normal path.
 - **`--annotate` is tri-state** (default depends on mode): **ON** for a plain
   compose (a self-describing score — tonal/rhetorical marks + per-voice
   device/passage spans under the staves), **OFF** for `--publish` (clean urtext).
-  `--annotate` / `--no-annotate` force it either way. The `.mxl` is clean urtext
-  regardless. The header dashboard is never engraved (it duplicates the `.trace`).
+  `--annotate` / `--no-annotate` force it either way. **Both backends carry the
+  overlay on a plain compose** (operator ruling 2026-08-24): the `.mxl` gets the
+  analysis as `<direction>` marks (boundary/`Mod` marks, the tonal-journey keys
+  band, the harmonic-grid chords band) so **the auditioned MuseScore import shows
+  the modulations** — never a `<lyric>` (the import-breaking sink stays retired).
+  `--publish` keeps the `.mxl` clean urtext. The header dashboard is never engraved
+  (it duplicates the `.trace`).
 - **`--pdf` default ON** (`--no-pdf` to skip). Compiling needs LilyPond installed.
 - **`SERENDA_NOTATION=1`** is only the legacy knob to engrave the *urtext without
   analysis* when annotation is off — not needed for the annotate-on default.
@@ -276,7 +281,7 @@ generation/fix until all three are clean — never present a piece either person
 The delivery channel IS this folder — **not** a chat attachment / `SendUserFile`.
 An audition is not "delivered" until the files are in that folder.
 
-**The bundle (six files):**
+**The bundle (seven files):**
 
 | file | source |
 |---|---|
@@ -284,6 +289,7 @@ An audition is not "delivered" until the files are in that folder.
 | `<stem>.mid` | the **mechanical** score MIDI (NOT `.human.mid`) |
 | `<stem>.trace` | from compose |
 | `<stem>.pdf` | from compose (engraved score) |
+| `<stem>.mxl` | from compose — **annotated** on a plain compose (§2): the MuseScore-importable score carrying the tonal/chord/`Mod` overlay, for eyeballing the modulations (operator 2026-08-24) |
 | `<stem>.note` | from compose (mechanical score) |
 | `<stem>.brief` | resolved brief — see §6 (plain compose does not write it) |
 

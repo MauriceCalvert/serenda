@@ -153,6 +153,9 @@ def _maybe_engrave(
         scoring=scoring, total_bars=plan.total_bars, tempo_bpm=tempo,
         out_stem=out_stem, plan=plan, scores=scores,
         annotate_lilypond=annotate,
+        # The .mxl carries the same analysis overlay for auditioning (operator 2026-08-24):
+        # a plain compose annotates BOTH backends; --publish keeps both clean urtext.
+        annotate_musicxml=annotate,
     )
     _logger.info("engraved %s and %s", musicxml_path, lilypond_path)
     return musicxml_path, lilypond_path

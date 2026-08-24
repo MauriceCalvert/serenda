@@ -29,9 +29,10 @@ from surface.surface_recipe import surface_recipe_from_block
 logger = logging.getLogger(__name__)
 
 
-def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool]:
+def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool, bool]:
     """The cadence / dance flow knobs read off the merged genre (defensive: external
-    data). Returns (continuous_flow, final_family, da_capo, bass_idiom, bass_drone).
+    data). Returns (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
+    confirm_key_seams).
 
     - continuous_flow (D017): a continuous idiom flows to one final cadence -- default
       it on from an inline idiom too, unless the YAML pins it.
@@ -50,7 +51,9 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool]:
         f"fix the genre file or brief"
     )
     bass_drone = bool(merged.get("bass_drone", False))
-    return continuous_flow, final_family, da_capo, bass_idiom, bass_drone
+    confirm_key_seams = bool(merged.get("confirm_key_seams", False))
+    return (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
+            confirm_key_seams)
 
 
 # The certified double-counterpoint interval NUMBERS an exchange may be staged at (octave,
@@ -120,8 +123,9 @@ def resolve(
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
     # The cadence / dance flow knobs (continuous_flow, final_family, da_capo,
-    # bass_idiom, bass_drone) -- read defensively off the merged genre.
-    continuous_flow, final_family, da_capo, bass_idiom, bass_drone = _resolve_flow_knobs(merged)
+    # bass_idiom, bass_drone, confirm_key_seams) -- read defensively off the merged genre.
+    (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
+     confirm_key_seams) = _resolve_flow_knobs(merged)
     # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
     # every genre without a `duetto:` block.
     deploy_exchange, deploy_mirror_stretto, pseudo_third_voice, implied_polyphony = (
@@ -246,6 +250,7 @@ def resolve(
         da_capo=da_capo,
         bass_idiom=bass_idiom,
         bass_drone=bass_drone,
+        confirm_key_seams=confirm_key_seams,
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
         instrumentation=instrument.instrumentation,

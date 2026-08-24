@@ -34,6 +34,11 @@ scope:               extended
 # Continuous flow (D017), as the invention -- the duetto runs on; the mirror-stretto climax may
 # punctuate lightly as the one sanctioned interior arrival (axes.md S7), but no stamped mid-flow halt.
 continuous_flow:     true
+# Announce each key-area arrival with the elided applied-dominant pivot carried by the running
+# figure (interior-cadence confirmation design): the exchange seats ride the journey's arrivals,
+# and each is now confirmed (leading tone into the new tonic) with no cadence halt -- audible
+# modulation, D017 elided. Reuses the imitative model's `confirm_key_seams` path.
+confirm_key_seams:   true
 archetype_bias:      [scalar, sequence, triadic, compound]
 
 # The development key journey reuses the invention's corpus-mined per-mode dwell

@@ -39,6 +39,12 @@ subject_modulates:   false
 # a 1.5-bar rhythmic halt mid-flow ("all the lightness of an anvil", operator
 # 2026-07-12), breaking the running surface D017 says an interior arrival must keep.
 continuous_flow:     true
+# Announce each key-area arrival with an ELIDED applied-dominant pivot carried by the
+# running figure (interior-cadence confirmation design): the incoming key's leading tone
+# spins into the new tonic at the seam -- audible modulation with no cadence halt (D017
+# elided, axes.md S7). continuous_flow keeps the homophonic interior STAMP off; this turns
+# the figure-carried confirmation ON.
+confirm_key_seams:   true
 opening_octave:      4
 answer_interval:     8
 exordium:            standard_exposition

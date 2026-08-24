@@ -1,9 +1,9 @@
 """End-to-end: a composed piece engraved SELF-DESCRIBING (annotation.md S10).
 
-`compose(..., annotate=True)` must write the plan header + boundary marks into
-the ``.ly``; the annotated ``.ly`` must still compile. The ``.mxl`` stays the
-clean urtext MuseScore imports even under annotate=True -- annotations engrave to
-the ``.ly`` only (operator 2026-07-09). No ``.timeline.txt`` sidecar is written
+`compose(..., annotate=True)` must write the boundary marks into the ``.ly`` (which must still
+compile) AND overlay the analysis in the ``.mxl`` as ``<direction>`` marks for auditioning
+(operator 2026-08-24, reversing the 2026-07-09 clean-``.mxl`` policy now that the sink is
+``<direction>``, not the import-breaking ``<lyric>``). No ``.timeline.txt`` sidecar is written
 in either mode (operator 2026-07-10: it served no purpose). The two composes are
 module-scoped fixtures, so the heavy pipeline runs once per mode.
 """
@@ -84,16 +84,25 @@ class CheckAnnotatedEngraving:
             "right-hung (operator 2026-07-08)"
         )
 
-    def check_musicxml_stays_clean_urtext_under_annotate(self, annotated) -> None:
-        # Annotations engrave to the .ly only; the .mxl MuseScore imports carries
-        # none of them, even with annotate=True (operator 2026-07-09).
-        with zipfile.ZipFile(annotated.with_suffix(".mxl")) as archive:
-            name = next(n for n in archive.namelist()
-                        if n.endswith(("musicxml", ".xml")) and "META" not in n)
-            xml = archive.read(name).decode("utf-8")
-        assert "<rehearsal" not in xml, "no boundary marks in the .mxl"
-        assert "Occasion invention" not in xml, "no header credit lines in the .mxl"
-        assert '<lyric number="2"' not in xml, "no annotation lyric line in the .mxl"
+    def check_musicxml_carries_annotation_under_annotate(self, annotated, plain) -> None:
+        # The .mxl now carries the analysis overlay for AUDITIONING (operator 2026-08-24,
+        # reversing the 2026-07-09 clean-.mxl policy): boundary MARKS as <rehearsal> and the
+        # tonal/chord BANDS as <words> <direction>s. It is emitted as <direction>, NEVER a
+        # <lyric> (the import-breaking sink that prompted the 2026-07-09 policy stays retired).
+        # The plain (annotate=False) .mxl stays clean urtext -- the falsifiable contrast.
+        def _inner_xml(stem: Path) -> str:
+            with zipfile.ZipFile(stem.with_suffix(".mxl")) as archive:
+                name = next(n for n in archive.namelist()
+                            if n.endswith(("musicxml", ".xml")) and "META" not in n)
+                return archive.read(name).decode("utf-8")
+        on: str = _inner_xml(annotated)
+        assert "<rehearsal" in on, "the annotated .mxl carries the boundary marks"
+        assert '<lyric number="2"' not in on, (
+            "annotation is a <direction>, never the retired <lyric> sink that broke the import"
+        )
+        assert "<rehearsal" not in _inner_xml(plain), (
+            "the plain (annotate=False) .mxl stays clean urtext -- no boundary marks"
+        )
 
     @pytest.mark.skipif(_find_lilypond() is None, reason="LilyPond not installed")
     def check_annotated_ly_compiles(self, annotated, tmp_path) -> None:

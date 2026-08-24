@@ -358,6 +358,10 @@ class ImitativeModel(CompositionModel):
             metre=brief.metre,
             pair=pair,
             tracer=tracer,
+            # Confirm key-area arrivals with the elided applied-dominant pivot (the
+            # interior-cadence confirmation design). Opt-in per genre (default off =
+            # byte-identical); the invention/duetto set `confirm_key_seams: true`.
+            pivot_seams=brief.confirm_key_seams,
         )
         return PlanSpans(
             entries=entries,

@@ -12,8 +12,22 @@ from fractions import Fraction
 
 from planner.harmonic_planner_dominant import _APPLIED_DOMINANT_SKIP_FAMILIES
 from planner.harmonic_planner_proto import _Proto, _bar_window
-from planner.key_planner import dominant, key_at_bar
+from planner.key_planner import dominant, is_major, key_at_bar, tonic_midi_class
 from tracer import NULL_TRACER, Tracer
+
+# The home-relative roman glyph per semitone above the outgoing tonic -- the applied-dominant
+# label V/x for ANY incoming key (V/V, V/vi, V/ii, ...). Annotation only (L026 romans permitted,
+# ASCII in source): the chord and its leading tone come from `secondary_target` in `_resolve_chord`.
+_ROMAN_BY_SEMITONE: tuple[str, ...] = (
+    "I", "bII", "II", "bIII", "III", "IV", "#IV", "V", "bVI", "VI", "bVII", "VII",
+)
+
+
+def _applied_dominant_numeral(*, from_key: str, incoming: str) -> str:
+    """The secondary-dominant label `V/x`: x = the incoming key's degree in the OUTGOING key,
+    cased by the incoming mode (a fifth-up arrival reads V/V, the relative minor V/vi)."""
+    glyph: str = _ROMAN_BY_SEMITONE[(tonic_midi_class(incoming) - tonic_midi_class(from_key)) % 12]
+    return f"V/{glyph if is_major(incoming) else glyph.lower()}"
 
 
 def _apply_seam_applied_dominant(
@@ -73,4 +87,60 @@ def _apply_seam_applied_dominant(
             f"L2h Harmony: seam bar {b - 1} elides a pivot into {incoming} "
             f"(V/{incoming} -> I at bar {b}, carried by the figure, no cadence)"
         )
+    return out
+
+
+def _apply_seam_applied_dominant_imitative(
+    protos: list[_Proto],
+    key_journey: list[tuple[int, str]],
+    owner: dict[int, tuple[str, object]],
+    total_bars: int,
+    bl: Fraction,
+    tracer: Tracer = NULL_TRACER,
+) -> list[_Proto]:
+    """The elided pivot for the IMITATIVE model, whose modulating span before an arrival is an
+    EPISODE (half-bar protos), not the device schedule's whole-bar figuration. Sibling of
+    `_apply_seam_applied_dominant`: each no-ops on the OTHER model's owners (this one needs an
+    episode approach, that one needs figuration bars), so calling both is model-agnostic and the
+    device-schedule path stays byte-identical.
+
+    The LAST half-bar proto of the outgoing episode bar is re-stamped a secondary dominant OF THE
+    INCOMING KEY (V/incoming), so the arrival downbeat -- the incoming entry's tonic -- is a real
+    V/incoming -> I, ELIDED: no CadenceSpec, no rhythm change, the entry's subject launches straight
+    off it (D017 elided, axes.md S7). `local_key` stays the OUTGOING key so the episode figure's
+    spelling frame holds; the only chromatic note is the incoming key's raised leading tone.
+
+    EVERY interior seam is voiced (not only fifth-up): the incoming key's applied dominant and its
+    correct `V/x` label are computed for any degree (`_applied_dominant_numeral`), so a return to the
+    relative or a move to the supertonic is announced too. `secondary_target` builds the right chord
+    for any key (`_resolve_chord`), so this is the numeral, not the harmony, that generalises."""
+    by_window: dict[tuple[Fraction, Fraction], int] = {
+        (p.start, p.end): i for i, p in enumerate(protos)
+    }
+    out: list[_Proto] = list(protos)
+    for b in range(2, total_bars + 1):
+        incoming: str = key_at_bar(key_journey=key_journey, bar=b)
+        from_key: str = key_at_bar(key_journey=key_journey, bar=b - 1)
+        if incoming == from_key:
+            continue
+        # A cadence owns its approach; a tonally-stable entry is re-keyed whole-bar, never pivoted
+        # mid-statement (harmonic_planner._bar_protos entry note). The approach must be an episode.
+        if owner[b - 1][0] != "episode" or owner[b][0] == "cadence":
+            continue
+        if getattr(owner[b - 1][1], "figure_family", None) in _APPLIED_DOMINANT_SKIP_FAMILIES:
+            continue                    # dialogue/pedal would false-relate on the leading tone
+        bar_start, bar_end = _bar_window(bar=b - 1, bl=bl)
+        window: tuple[Fraction, Fraction] = (bar_start + bl / 2, bar_end)
+        if window not in by_window:
+            tracer.trace_decision(
+                f"L2h Harmony: imitative seam bar {b - 1} has no second half-bar proto -- skipped")
+            continue
+        pb: _Proto = out[by_window[window]]
+        if pb.secondary_target is not None or pb.force_dominant or pb.is_dominant_prep:
+            continue                    # already a functioning dominant
+        numeral: str = _applied_dominant_numeral(from_key=from_key, incoming=incoming)
+        out[by_window[window]] = replace(pb, secondary_target=incoming, numeral_override=numeral)
+        tracer.trace_decision(
+            f"L2h Harmony: imitative seam bar {b - 1} elides a pivot into {incoming} "
+            f"({numeral} -> I at bar {b}, carried by the episode figure, no cadence)")
     return out

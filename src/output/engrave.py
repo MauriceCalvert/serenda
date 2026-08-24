@@ -63,6 +63,7 @@ def engrave_score(
     plan: FormalPlan | None = None,
     scores: PieceScores | None = None,
     annotate_lilypond: bool = False,
+    annotate_musicxml: bool = False,
     gen_commit: str | None = None,
 ) -> tuple[Path, Path]:
     """Emit `<out_stem>.mxl` (compressed MusicXML) and `<out_stem>.ly`; returns both paths.
@@ -72,13 +73,14 @@ def engrave_score(
     today's `yy/mm/dd`); the publisher passes "Serenda" and a Roman-month
     date. The date stays formatted at this IO edge so the core is pure (A008).
 
-    The `.mxl` is ALWAYS the clean urtext score: annotations engrave to the
-    LilyPond `.ly` only, so the MusicXML MuseScore imports carries no marks or
-    analysis lyrics that would break the import (operator 2026-07-09).
-    Annotation (annotation.md) is OFF by default: `annotate_lilypond` writes the
-    plan header + boundary marks into the `.ly` (never the `.mxl`). It requires
-    `plan` and `scores` (the annotation is a pure function of them, S3); the
-    annotation is validated against the notes before write (S9)."""
+    Annotation (annotation.md) is OFF by default. `annotate_lilypond` overlays the analysis in the
+    `.ly`/PDF; `annotate_musicxml` overlays it in the `.mxl` as `<direction>` marks (the tonal
+    journey + boundary marks + the harmonic grid's roman numerals) so a MuseScore import carries the
+    analysis for AUDITIONING (operator ruling 2026-08-24, reversing the 2026-07-09 clean-`.mxl`
+    policy now that the sink is `<direction>`, not the import-breaking `<lyric>`). Either flag needs
+    `plan` and `scores` (the annotation is a pure function of them, S3); it is validated against the
+    notes before write (S9). A re-barred score (`engrave_metre`) stays clean urtext on both backends
+    (the compose-bar marks cannot be re-barred)."""
     when: str = composed_on if composed_on is not None else date.today().strftime("%y/%m/%d")
     stream, header = build_score_source(
         notes=notes, grid=grid, brief=brief, scoring=scoring,
@@ -101,14 +103,15 @@ def engrave_score(
     # are COMPOSE-bar-indexed and would land on the wrong bars once the score is re-barred onto the
     # finer engraved metre, so the analysis overlay is not a capability of a re-barred score (the
     # .mxl is likewise always clean urtext). Suppress it here rather than engrave misplaced marks.
-    if annotate_lilypond and brief.engrave_metre is not None:
+    if (annotate_lilypond or annotate_musicxml) and brief.engrave_metre is not None:
         _LOG.warning(
             "annotation suppressed: genre %s engraves in %s (engrave_metre re-bar); the compose-bar "
-            "annotation overlay cannot be re-barred, so the .ly is clean urtext like the .mxl",
+            "annotation overlay cannot be re-barred, so both backends stay clean urtext",
             brief.genre, brief.engrave_metre,
         )
         annotate_lilypond = False
-    if annotate_lilypond:
+        annotate_musicxml = False
+    if annotate_lilypond or annotate_musicxml:
         assert plan is not None and scores is not None, (
             "annotation needs the FormalPlan and the PieceScores (annotation.md "
             "S3); pass plan= and scores= or turn every annotation toggle off"
@@ -128,6 +131,7 @@ def engrave_score(
     write_musicxml(
         notes=stream, tags=tags, header=header, config=config,
         path=mxl_path, extended=extended,
+        annotation=annotation if annotate_musicxml else None,
     )
     write_lilypond(
         notes=stream, tags=tags, header=header, config=config,

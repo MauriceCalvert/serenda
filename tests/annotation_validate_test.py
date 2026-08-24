@@ -45,6 +45,19 @@ class CheckValidatorRejects:
             "a Mod with no cadence and no grid support must be rejected"
         )
 
+    def check_rejects_interior_cadence_numeral_with_no_seam_pivot(self) -> None:
+        # Label the modulation with an interior cadence the grid never realises: the fixture grid
+        # has no seam pivot there, so the `(V/V)` must be refused (interior_cadence_confirmation.md).
+        ann = _replace_mark(
+            _annotation(),
+            lambda m: m.layer == LAYER_TONAL and m.text == "Mod G",
+            text="Mod G (V/V)",
+        )
+        violations = _check(annotation=ann, plan=_plan(), brief=_brief())
+        assert any("interior cadence" in v and "V/V" in v for v in violations), (
+            "a Mod carrying an interior-cadence numeral no seam pivot realises must be rejected"
+        )
+
     def check_rejects_pac_where_the_plan_has_a_half_cadence(self) -> None:
         # The plan closes bar 7 with a PAC; relabel the mark HC -> the plan
         # disagrees, so the checker must catch it. (Mislabel PAC -> a bar with

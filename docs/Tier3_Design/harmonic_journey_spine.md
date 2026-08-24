@@ -197,6 +197,36 @@ is the spine's block/key alignment (a span should not straddle a seam), tracked 
 
 ---
 
+## 2.2 · Measured baseline — the areas carry their accidentals but are never confirmed (2026-08-24)
+
+The §2.1 calibration concluded "the monotony is harmonic" (Bob, blind: "barely leaves home"). This
+session **quantified the mechanism**, and it corrects a natural but wrong hypothesis — that the
+minor areas are pitch-identical to home. They are not.
+
+**Measurement** — invention / C / seed 1000 (35 bars, 638 notes), journey `C → G(V) → Dm(ii) → C`,
+counting each area's *characteristic* accidental in the emitted `.note`:
+
+| area | bars | notes | characteristic tone(s) | present |
+|---|---|---|---|---|
+| C (home)   | 1–11  | 192 | — | 0 chromatic |
+| G (V)      | 12–20 | 169 | F♯ | **11**, over 7 of 9 bars |
+| Dm (ii)    | 21–29 | 162 | B♭ / C♯(lead) | **22 B♭ + 5 C♯** |
+| C (return) | 30–35 | 115 | — | 4 F♯ (into the final) |
+
+**The pitch material *does* follow the journey** — the dominant sounds its F♯ across most of its
+span; the ii area is coloured by 22 B♭ and 5 C♯. The areas are not bare relabels. **Yet the piece
+has exactly one cadence** (`L1 Plan: … 1 cadences`) — the final PAC in C at bar 35; bars 1–34 never
+cadence.
+
+**Diagnosis.** The journey is inaudible not for want of chromatic content but for want of
+**confirmation**. An area you pass through with the right accidentals but never cadence in reads as
+*tonicisation en passant* — chromatic colour over a home-anchored fabric — not as a modulation.
+Audible modulation = a departure **confirmed by a cadence**. The confirmation layer is switched off
+for continuous genres; root cause and fix are in
+[`interior_cadence_confirmation.md`](interior_cadence_confirmation.md).
+
+---
+
 ## 3 · The development vocabulary — the surface that rides the spine
 
 To *make* B1+2 change, the engine needs transformation operations it does not own. Today

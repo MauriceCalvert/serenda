@@ -27,19 +27,27 @@ def _cadence_type(text: str) -> str:
 def _check_mark(mark: Mark, plan: FormalPlan) -> str | None:
     """Verify one Tonal mark against the harmonic grid / the plan's cadences."""
     if mark.text.startswith(_MOD_PREFIX):
-        key: str = mark.text[len(_MOD_PREFIX):]
+        # "Mod G", or "Mod G (V/V)" -- an optional confirming interior-cadence numeral in parens.
+        key, _, pivot = mark.text[len(_MOD_PREFIX):].partition(" (")
         grid_keys: frozenset[str] = tonal.grid_keys_at_bar(
             plan.harmonic_grid, mark.bar, plan.bar_length,
         )
         cadence_keys: frozenset[str] = frozenset(
             c.local_key for c in plan.cadences if c.bar == mark.bar
         )
-        if key in grid_keys or key in cadence_keys:
-            return None
-        return (
-            f"Mod {key}@{mark.bar} coincides with no tonal event: the grid sounds "
-            f"{sorted(grid_keys)} there and no cadence confirms {key}"
-        )
+        if key not in grid_keys and key not in cadence_keys:
+            return (
+                f"Mod {key}@{mark.bar} coincides with no tonal event: the grid sounds "
+                f"{sorted(grid_keys)} there and no cadence confirms {key}"
+            )
+        # The interior-cadence numeral must be the grid's own seam pivot at this bar (S9).
+        realised: str | None = tonal.seam_pivots(plan.harmonic_grid, plan.bar_length).get(mark.bar)
+        if pivot.rstrip(")") != (realised or ""):
+            return (
+                f"Mod {key}@{mark.bar} labels an interior cadence ({pivot.rstrip(')')}) that no "
+                f"seam pivot realises (grid pivot here: {realised})"
+            )
+        return None
     cadence_type: str = _cadence_type(mark.text)
     if cadence_type not in _CADENCE_TYPES:
         return f"unknown Tonal mark {mark.text!r} at bar {mark.bar}"

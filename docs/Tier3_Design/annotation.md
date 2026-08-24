@@ -5,19 +5,22 @@ publisher). This document specifies how a generated piece is made
 *self-describing* — the compositional plan and an analysis of what the notes
 actually do, carried inside the engraved artifact and the MIDI.
 
-**Implementation (2026-07-08; MusicXML sink retired 2026-07-09).** The pure
-package `src/annotation/` builds the annotation IR from the `FormalPlan` /
+**Implementation (2026-07-08; MusicXML sink retired 2026-07-09, RESTORED as `<direction>` 2026-08-24).**
+The pure package `src/annotation/` builds the annotation IR from the `FormalPlan` /
 resolved `.brief` / `PieceScores` / note stream (deterministic, domain-only
-imports); the LilyPond sink (`output/annotation_ly.py`) emits it. The
+imports); the LilyPond sink (`output/annotation_ly.py`) and the MusicXML sink
+(`output/annotation_mx.py`) emit it. The
 `compose --annotate` flag is a tri-state `BooleanOptionalAction` (default unset)
 whose default depends on the mode: **ON for a plain compose** (a self-describing
 score), **OFF for `--publish`** (a clean urtext publication); an explicit
 `--annotate` / `--no-annotate` overrides either (operator 2026-07-21). It is
-toggled at `engrave_score` (`annotate_lilypond`); by default the publish bundle
-ships a **clean urtext PDF** (pass `--annotate` for a self-describing published
-score), and the `.mxl` is always clean urtext. **Annotations engrave to the `.ly` only.** The MusicXML `.mxl` is
-always the clean urtext: MuseScore choked on the in-score rehearsal marks /
-analysis lyrics, so the MusicXML sink was removed (operator 2026-07-09).
+toggled at `engrave_score` (`annotate_lilypond` + `annotate_musicxml`); by default the publish
+bundle ships a **clean urtext PDF and `.mxl`** (pass `--annotate` for a self-describing published
+score). **A plain compose now annotates BOTH backends** (operator ruling 2026-08-24): the `.mxl`
+carries the overlay as `<direction>` marks (boundary/`Mod` rehearsals, the keys/chords bands) so
+the auditioned MuseScore import shows the modulations. The 2026-07-09 retirement was of the
+**`<lyric>`** sink specifically -- MuseScore choked on in-score analysis *lyrics*; a `<direction>`
+sink imports cleanly, which is why the capability could return.
 **Delivered:** the Tonal + Rhetorical rehearsal marks (§5 boundaries, `.ly`) and
 the validator (§9, with reject fixtures). The **plan-header dashboard (§4) was
 REMOVED** (2026-07-18): it duplicated the `.trace` (which already carries the key
@@ -93,9 +96,10 @@ marks; MIDI gets a flat text stream.
   container (`write_musicxml` writes `.mxl` when the output path ends `.mxl`;
   `src/output/engrave.py` names the artifact `<stem>.mxl`, and the publish bundle
   ships `<piece>.mxl`). Unzipping the `.mxl` yields a plain `.musicxml`. The
-  `.mxl` is **always the clean urtext** — it carries no annotation, so MuseScore
-  imports it cleanly (operator 2026-07-09).
-- **Annotations engrave to the LilyPond `.ly` only, and are optional.** They are
+  `.mxl` carries the annotation overlay as `<direction>` marks on a plain compose
+  (audition) and is **clean urtext under `--publish`** (operator 2026-08-24);
+  `<direction>` imports into MuseScore cleanly, unlike the retired `<lyric>` sink.
+- **Annotations engrave to BOTH backends, and are optional.** They are
   **ON by default** (2026-07-18) — the audition score is self-describing — and
   `--no-annotate` engraves the clean urtext baseline. `annotate` turns the `.ly`
   boundary marks on (the plan-header dashboard is no longer emitted; §4 removed).

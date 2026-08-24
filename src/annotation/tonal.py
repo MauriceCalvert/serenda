@@ -77,3 +77,25 @@ def grid_keys_at_bar(
         slot.local_key for slot in grid.slots
         if slot.start < bar_end and slot.end > bar_start
     )
+
+
+def seam_pivots(grid: HarmonicGrid, bar_length: Fraction) -> dict[int, str]:
+    """`arrival bar -> the applied-dominant numeral` of an interior CADENCE: a seam pivot -- a
+    secondary-dominant slot (`V/x`, NOT the final dominant-prep) immediately before a key CHANGE.
+    That is the elided applied-dominant cadence that CONFIRMS a modulation
+    (interior_cadence_confirmation.md); it resolves at the arrival bar named here, so the `Mod X`
+    mark can read as a confirmed interior cadence rather than a bare key switch. The mark builder
+    emits it and the validator checks the mark against it -- one derivation, two readers (S9).
+
+    The `V/x` numeral is unique to a seam pivot in this grid: the final dominant-prep is excluded
+    by `is_dominant_prep`, and a sequence applied dominant resolves within its OWN key, so the
+    next-slot-key-differs test rejects it."""
+    out: dict[int, str] = {}
+    slots = grid.slots
+    for i in range(len(slots) - 1):
+        slot, nxt = slots[i], slots[i + 1]
+        numeral: str = slot.numeral or ""
+        if (numeral.startswith("V/") and not slot.is_dominant_prep
+                and nxt.local_key != slot.local_key):
+            out[int(nxt.start / bar_length) + 1] = numeral
+    return out

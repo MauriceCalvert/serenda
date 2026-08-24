@@ -61,7 +61,10 @@ from planner.harmonic_planner_dominant import (
     _apply_seam_tonicisation,
     _apply_sequence_applied_dominants,
 )
-from planner.harmonic_planner_seam import _apply_seam_applied_dominant
+from planner.harmonic_planner_seam import (
+    _apply_seam_applied_dominant,
+    _apply_seam_applied_dominant_imitative,
+)
 from planner.harmonic_planner_lines import (
     _entry_bar_proto,
     _episode_bar_protos,
@@ -170,7 +173,14 @@ def _apply_harmony_passes(
             protos=protos, owner=owner, total_bars=total_bars, bl=bl, tracer=tracer,
         )
     if pivot_seams:
+        # Both seam pivots run; each no-ops on the other model's bar owners (figuration vs
+        # episode), so the device-schedule path stays byte-identical while the imitative model
+        # gets its episode-approach pivot.
         protos = _apply_seam_applied_dominant(
+            protos=protos, key_journey=key_journey, owner=owner,
+            total_bars=total_bars, bl=bl, tracer=tracer,
+        )
+        protos = _apply_seam_applied_dominant_imitative(
             protos=protos, key_journey=key_journey, owner=owner,
             total_bars=total_bars, bl=bl, tracer=tracer,
         )
