@@ -52,3 +52,36 @@ class HarmonicSlot:
 class HarmonicGrid:
     """Contiguous functional-harmony slots covering the whole piece."""
     slots: tuple[HarmonicSlot, ...]     # ascending, contiguous, cover [0, piece_end)
+
+
+@dataclass(frozen=True)
+class RootPin:
+    """One slot's planned ROOT-STATEMENT commitment (docs/Tier3_Design/root_pin.md).
+
+    A slot's ``root_pc`` is a pitch CLASS alone -- the plan never committed to a pitch
+    at an onset, so the realizer was free to state the root or not, and ``chord_not_stated``
+    is the tax on that freedom. The RootPin closes the seam: it names the VOICE that must
+    sound the root, the ONSET it anchors on, and the ROOT pitch-class it sounds. The planner
+    emits one per slot and proves it placeable; the realizer honours it; ``check_chord_stated``
+    asserts it held.
+
+    Corpus warrant: over 504 strict-2-voice movements / 23,470 harmony windows Bach omits
+    the root 0.00% (the third 17.6%), so "always state the root" is fact, not preference. The
+    default carrier is the register-LOW voice, which is bare-octave-safe -- a bass root never
+    doubles an upper chord tone at the octave."""
+    voice:   int        # the seated voice index that states the root (VoiceLayout.bass by default)
+    onset:   Fraction   # absolute whole-note units; the anchor within the slot's window
+    root_pc: int        # the chromatic pitch class the voice must sound at onset
+
+    def __post_init__(self) -> None:
+        assert 0 <= self.root_pc < 12, (
+            f"a RootPin's root_pc is a chromatic pitch class in [0, 12), got {self.root_pc} -- "
+            f"the caller passed a MIDI note or a degree where a pitch class was wanted"
+        )
+        assert self.voice >= 0, (
+            f"a RootPin names a seated voice index (>= 0), got {self.voice}"
+        )
+        assert self.onset >= 0, (
+            f"a RootPin's onset is an absolute position in whole-note units (>= 0), got "
+            f"{self.onset}"
+        )

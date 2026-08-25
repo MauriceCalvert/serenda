@@ -113,6 +113,7 @@ def _ranked_support_positions(
     prev_pos: int | None, inst_low: int, inst_high: int, pos_midi: PosMidi,
     raised_pcs: frozenset[int] = frozenset(), max_leap: int | None = None,
     prev_midi: int | None = None, want: frozenset[int] = frozenset(),
+    state_root: bool = False,
 ) -> list[int]:
     """The support's candidate chord-tone positions on its side of the figure -- below the figure's
     whole-bar RANGE when the figure leads high, above it when it leads low (*clear_midi* is that bar
@@ -153,7 +154,22 @@ def _ranked_support_positions(
         f"widen the seat in spun_gesture"
     )
     target: int = prev_pos if prev_pos is not None else base_pos
+    # The pin is owed only when the FIGURE does not itself state the root this beat: its precise
+    # condition is "the figure's sounding pitch-class is not the root", not the `fig_is_upper` proxy
+    # the caller uses. Where the figure already sounds the root (a cadential bass, a root-opening
+    # figure), forcing the low voice onto it too collapses the two voices into a unison/octave
+    # (voice_unison, #0325) -- so the pin stands down, the figure having already discharged it.
+    owe_root: bool = state_root and (fig_midi % 12) != (pos_midi(base_pos) % 12)  # lawcheck: L028 midi -> pitch class
     ranked: list[tuple[int, int]] = sorted(cands, key=lambda ps: (
+        # The PINNED root, top when this voice owes the slot's root statement (the RootPin,
+        # docs/Tier3_Design/root_pin.md): an upper-led figure opens on its THIRD, so the running
+        # voices leave the root to this held support, and Bach never omits it (0.00% over 23,470
+        # strict-2-voice windows). Owed only on the slot anchor (``state_root``, the caller's j==0)
+        # AND only where the figure is not already on the root -- so a support on the root is a
+        # 3rd/10th against the figure's third, an imperfect consonance, never a unison. ``base_pos``
+        # is this voice's root seat, so a diatonic-octave of it IS the root. Constant 1 when not
+        # owed, leaving the sort below byte-identical.
+        0 if (owe_root and (ps[0] - base_pos) % 7 == 0) else 1,  # lawcheck: L028 diatonic-octave of the root seat
         ps[1],                                          # an imperfect consonance first
         _clearance_rank(midi=pos_midi(ps[0]), clear_midi=clear_midi,
                         fig_is_upper=fig_is_upper),                 # then clear of the churn
@@ -204,6 +220,10 @@ def spin_bar_support(
             clear_midi=clear_midi, base_pos=sup_base_pos, fig_is_upper=fig_is_upper,
             prev_pos=prev, inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi,
             raised_pcs=raised_pcs, max_leap=max_leap,
+            # Honour the RootPin on the slot ANCHOR only: an upper-led figure opens on its third,
+            # so this held low voice owes the root at the bar's first strong beat, where that
+            # opening third makes the root a consonant 3rd/10th (spun_support docstring, root_pin.md).
+            state_root=(fig_is_upper and j == 0),
             # The leap ceiling must survive the SPAN SEAM: `prev` is None on a span's first bar,
             # so without the carry's closing note the filter is off exactly where every measured
             # unplayable leap sat (finding 0177 already threads this context for D013).

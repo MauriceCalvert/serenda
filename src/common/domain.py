@@ -32,7 +32,7 @@ from common.domain_instrument import (
     VoiceCapability,
 )
 from common.domain_scoring import Scoring
-from common.domain_harmony import HarmonicGrid, HarmonicSlot
+from common.domain_harmony import HarmonicGrid, HarmonicSlot, RootPin
 from common.domain_exordium import (
     ExordiumEvent,
     ExordiumEventSpec,

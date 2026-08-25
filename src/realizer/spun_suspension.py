@@ -137,6 +137,10 @@ def spin_bar_suspension(
             fig_is_upper=fig_is_upper, prev_pos=prev, inst_low=inst_low,
             inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs,
             max_leap=max_leap, want=frozenset(want),
+            # Honour the RootPin on a PLAIN downbeat (spun_support): a suspension owns the downbeat
+            # when it fires (j==0 with a carried pitch, handled above), but a suspension-span's first
+            # bar has no carried pitch, falls through here, and owes the root like any held support.
+            state_root=(fig_is_upper and j == 0),
             # The same seam-surviving reference `spin_bar_support` uses: `prev` is None on a
             # span's first bar, and without the carry's closing note the leap ceiling would be
             # off on exactly the bar it exists for (`_playable_leaps`).
