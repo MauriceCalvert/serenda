@@ -405,37 +405,43 @@ reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
 
 | Value | Group | Default Form | Status |
 |---|---|---|---|
-| `prelude` | free | figuration | [live] |
-| `toccata` | free | sectional | [live] |
-| `fantasia` | free | sectional | [live] |
-| `overture` | free | sectional | [live] |
-| `rondeau` | free | sectional | [live] |
+| `prelude` | free | device_schedule | [live] |
+| `fantaisie` | free | periodic | [planned] |
+| `concerto` | free | ritornello | [planned] |
 | `invention` | imitative | imitative | [live] |
-| `fugue` | imitative | imitative | [live] |
-| `fughetta` | imitative | imitative | [live] |
-| `ricercar` | imitative | imitative | [live] |
-| `capriccio` | imitative | imitative | [live] |
-| `canzona` | imitative | imitative | [live] |
-| `canon` | imitative | imitative | [planned] |
-| `sinfonia` | imitative | imitative | [planned] |
-| `allemande` | dance | periodic | [live] |
-| `courante` | dance | periodic | [live] |
+| `fugue` | imitative | imitative | [planned] |
+| `fughetta` | imitative | imitative | [planned] |
+| `ricercar` | imitative | imitative | [planned] |
+| `capriccio` | imitative | imitative | [planned] |
+| `canzona` | imitative | imitative | [planned] |
+| `duetto` | imitative | imitative | [live] |
+| `canon` | imitative | canon | [live] |
+| `sinfonia` | imitative | imitative | [planned] (charter-blocked) |
+| `allemande` | dance | periodic | [planned] |
+| `courante` | dance | periodic | [planned] |
 | `sarabande` | dance | periodic | [live] |
+| `sicilienne` | dance | periodic | [planned] |
 | `minuet` | dance | periodic | [live] |
 | `gigue` | dance | imitative | [planned] |
-| `gavotte` | dance | periodic | [live] |
+| `gavotte` | dance | periodic | [planned] |
 | `bourree` | dance | periodic | [live] |
-| `passepied` | dance | periodic | [live] |
-| `loure` | dance | periodic | [live] |
-| `rigaudon` | dance | periodic | [live] |
+| `passepied` | dance | periodic | [planned] |
+| `loure` | dance | periodic | [planned] |
+| `rigaudon` | dance | periodic | [planned] |
 | `hornpipe` | dance | periodic | [live] |
-| `chaconne` | ground | variation | [live] |
-| `passacaglia` | ground | variation | [live] |
-| `folia` | ground | variation | [live] |
-| `partite` | ground | variation | [live] |
-| `aria` | song | periodic | [live] |
+| `aria` | song | periodic | [planned] |
 | `suite` | assembly | assembly | [planned] |
 | `partita` | assembly | assembly | [planned] |
+| `florence` | assembly | assembly | [planned] |
+
+Retaken from `legality.yaml` `occasions:` (findings-drain, 2026-08-25). The
+**`ground` group is currently empty**: its occasions (`chaconne`, `passacaglia`,
+`folia`, `partite`) left with the `variation` Form, as `toccata` / `fantasia` /
+`overture` / `rondeau` left with the `sectional` Form — none is in the matrix now,
+so none is listed. The group name stays in `VALID_OCCASION_GROUPS` as vocabulary.
+An occasion's Default Form is now one the resolver accepts: `prelude` defaults to
+`device_schedule` (Forms `prelude_arch` / `rondo_perpetuo` also legal), `canon` to
+its own `canon` Form (#0136).
 
 ## Form
 
@@ -449,16 +455,29 @@ set are data (`data/taxonomy/legality.yaml`).
 
 | Value | Description | Status |
 |---|---|---|
-| `imitative` | Subject / answer imitative grammar (inventions, fugues) | [live] |
-| `figuration` | Continuous figuration over a harmonic skeleton (preludes) | [live] |
+| `imitative` | Subject / answer imitative grammar (inventions, fugues, the freely-composed duetto) | [live] |
+| `canon` | Strict imitation at a fixed distance / interval — the comes is *derived* from the dux, never composed (#0136) | [live] |
 | `periodic` | Antecedent / consequent periodic grammar (dances, aria) | [live] |
-| `variation` | Ground-bass / variation grammar (grounds) | [live] |
-| `sectional` | Contrasting sections (toccata, fantasia) | [live] |
+| `ritornello` | Ritornello with episode travel (concerto) | [live] |
+| `device_schedule` | Mined per-type device Markov schedule walked over the VM; owns its surface, so it admits no idiom (preludes, inventions) | [live] |
+| `prelude_arch` | The WTC 846 phase-bank arch — HEAD → SPIN → GATHER → PEDAL → terminal cadence, over the VM | [live] |
+| `rondo_perpetuo` | Solo-violin rondo perpetuo — a DCP subject stated + transformed whole, then developed as one continuous line over a register / rhythm / harmonic arc | [live] |
 | `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [planned] |
 
-`fortspinnung` is **not** a Form: it was retired into an Idiom on the
-`figuration` Form (genre_taxonomy.md Phase 1). `form: fortspinnung` is an error
-naming that migration.
+The seven `[live]` values are the `composition_model` registry
+(`src/composition_model/__init__.py`) verbatim; each equals a model's `name`, so
+each resolves. `assembly` is `[planned]`: it is placed in `legality.yaml`
+(`forms:` and the `suite` / `partita` / `florence` occasions) but has **no model
+class**, so `--form assembly` does not yet resolve.
+
+The Forms **excised** since the 2026-07 tally and no longer accepted by the
+resolver: `figuration` (dissolved at T10, its budget figure engine removed —
+`axes.md` §5), `sectional` (removed with the toccata / fantasia occasions) and
+`variation` (removed with the ground occasions). `fortspinnung` is **not** a
+Form either — it is an *Idiom* (surface vocabulary, below). It once named the
+`figuration` Form's characteristic surface; that Form is gone, so both
+`form: figuration` and `form: fortspinnung` name a retired migration and throw at
+`vector_resolver.legal_forms`.
 
 ## Idiom
 
@@ -480,25 +499,30 @@ any one Form's use of it.
 
 | Value | Description | Status |
 |---|---|---|
-| `fortspinnung` | Woven odd-note run (the tower; wandering mined head) | [live] |
+| `dialogue` | Carrier-swap / answer | [live] |
+| `chordal` | Homophonic block harmony | [live] |
 | `broken_chord` | Arpeggiated chord tones (brisé) | [live] |
-| `chromatic` | Chromatic lower-neighbour figuration | [live] |
 | `walking_bass` | Stepwise running lead line | [live] |
 | `scalar` | Scale passaggi | [live] |
-| `chordal` | Homophonic block harmony | [live] |
-| `dialogue` | Carrier-swap / answer | [live] |
+| `batterie` | Broken-octave hammering | [live] |
+| `fortspinnung` | Woven odd-note run (the tower; wandering mined head) | [planned] |
+| `chromatic` | Chromatic lower-neighbour figuration | [planned] |
 | `pedal` | Pedal point / ostinato | [planned] |
 | `suspension_chain` | Durezze e ligature (suspension chain) | [planned] |
-| `batterie` | Broken-octave hammering | [planned] |
 
-**What makes an idiom live is a Form that dispatches on it**, and the roster in
-`legality.yaml` is the only authority on that — `IDIOM_FIGURE_FAMILY`, which this
-paragraph used to name, was excised with the figuration Form at T10. The status
-column above is the 2026-07 tally and has not been re-taken since; read it as
-vocabulary, and the rosters as reachability. An idiom in no roster (`fortspinnung`,
-retired with its engine at T1) is legal vocabulary that no piece can currently
-select — deliberately, so a genre declaring it fails loudly instead of falling
-through to the shared figure path as silently different music.
+**What makes an idiom live is a Form that dispatches on it**, and the `forms:`
+rosters in `legality.yaml` are the only authority on that — `IDIOM_FIGURE_FAMILY`,
+which this paragraph used to name, was excised with the figuration Form at T10. The
+status column above has been **re-taken from those rosters** (findings-drain,
+2026-08-25): `[live]` = the idiom appears in some Form's `legal_idioms`
+(`dialogue` on imitative / canon; `chordal` / `broken_chord` / `walking_bass` /
+`batterie` on periodic; `broken_chord` / `scalar` on ritornello); `[planned]` = the
+idiom is legal `VALID_IDIOMS` vocabulary that **no Form currently dispatches on**,
+so no piece can select it. The four `[planned]` idioms (`fortspinnung`, retired with
+its engine at T1; `chromatic`; `pedal`; `suspension_chain`) stay in the vocabulary
+deliberately — a genre declaring one fails loudly instead of falling through to the
+shared figure path as silently different music — and none is lost: `VALID_IDIOMS`
+outlives any one Form's use of it.
 
 ## Instrumentation & Consort
 

@@ -80,3 +80,41 @@ commit because it was the section under the knife; the table below it was delibe
 
 Do NOT fold in `docs/Tier4_Specs/vm_migration.md` or `vm_implementation.md`: those are build
 ledgers, and their `figuration` references are correct as history.
+
+## Status — findings-drain 2026-08-25 (core done; composition-guide regeneration remains)
+
+**Normative fix landed and verified.** `definitions.md` is retaken end to end and now agrees with
+the resolver:
+
+- **§ Form table** re-taken from the `composition_model` registry: the seven live Forms
+  (`imitative`, `canon`, `periodic`, `ritornello`, `device_schedule`, `prelude_arch`,
+  `rondo_perpetuo`) are `[live]`; `assembly` is `[planned]` (placed in `legality.yaml`, no model
+  class). The excised `figuration` / `sectional` / `variation` are named as removed. The
+  `fortspinnung` line now says it is an Idiom, not a Form, and that both `form: figuration` and
+  `form: fortspinnung` throw.
+- **§ Idiom status column** re-taken to reachability (a Form dispatches on it): `dialogue`,
+  `chordal`, `broken_chord`, `walking_bass`, `scalar`, `batterie` `[live]`; `fortspinnung`,
+  `chromatic`, `pedal`, `suspension_chain` `[planned]` (vocabulary, no roster). Prose updated.
+- **§ Occasion table** re-taken from `legality.yaml occasions:` (the same-class drift adjacent to
+  the Form table): dead occasions (`toccata`/`fantasia`/`overture`/`rondeau`/the ground four)
+  removed, new ones added (`fantaisie`, `concerto`, `duetto`, `sicilienne`, `florence`), every
+  Default Form now one the resolver accepts.
+
+**Verified by compose** (worktree, seed 42): `--occasion prelude --form figuration` throws at
+`vector_resolver.legal_forms` ("Legal Forms for prelude: device_schedule, prelude_arch,
+rondo_perpetuo"); `--genre prelude` composes 0-error, resolving to `device_schedule`, idiom null.
+
+**Design/reference sites fixed** against the verified triple:
+`docs/Tier3_Design/annotation.md` sample headers + token-example row (Form `device_schedule`,
+Idiom `-`); `workflow/runbook.md` vector example (was `--form figuration`);
+`docs/Tier3_Design/genre_taxonomy.md` banner extended to state its worked `compose.py` examples
+are historical and throw, with the resolving substitute (the doc is already marked superseded by
+the VM migration, so its body is not rewritten).
+
+**REMAINING (kept open for this):** the generated composition guide
+`tools/composition_guide/` -- `digests.json` (159 `figuration`, 115 `fortspinnung`, 4
+`baroque_grammar` tokens) and the hand-authored `frag/06_forms.html` + `frag/15_figuration.html`.
+This is an all-or-nothing regeneration: `build.py` assembles the guide from those fragments plus
+`digests.json`, so the fragments must be rewritten and `digests.json` re-derived (and its own
+generator located and pointed at the `composition_model` registry, per fix-sketch item 5) rather
+than hand-edited. Deferred as a bounded regeneration task; nothing normative depends on it.

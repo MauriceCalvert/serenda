@@ -116,9 +116,12 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 - **Key spelling** (`--home-key`, alias `--home`): MAJOR = bare letter (`C`, `Eb`,
   `F#`); MINOR = append `m` (`Am`, `Ebm`, `F#m`). Sharps or flats both resolve.
   Omit to seed-draw from the affect. (Note: it is `--home-key`, **not** `--key`.)
-- **Vectors instead of a genre preset:** `--occasion prelude --form figuration
-  --idiom broken_chord`. A genre is shorthand for an occasion/form/idiom point;
+- **Vectors instead of a genre preset:** `--occasion minuet --form periodic
+  --idiom chordal`. A genre is shorthand for an occasion/form/idiom point;
   explicit vectors override the preset. Omit `--form`/`--idiom` to infer/seed-draw.
+  The Form must be one the occasion admits (`legality.yaml`), and `--idiom` only on
+  a Form that dispatches on it — `device_schedule`, `prelude_arch` and `rondo_perpetuo`
+  (the prelude's Forms) take none, so `--occasion prelude --form device_schedule` alone.
 - **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
   on a different instrument body (`organ`, `baroque_recorder_duo`, …). It supersedes
   instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The

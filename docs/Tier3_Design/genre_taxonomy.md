@@ -20,6 +20,13 @@ bar subject; see `subject_gate_and_pick.md`), and no
 > whole-piece figure family is selected by idiom any more. Read every "figuration Form" / "tower" /
 > `FortspinnungModel` reference below as a historical migration step, not a live class. `fortspinnung`
 > survives as an idiom vocabulary value and as the corpus texture/subject-zone term.
+>
+> **The worked `compose.py` examples below are historical and will THROW as written**: any
+> `--form figuration` / `--genre fortspinnung` invocation is rejected at `vector_resolver.legal_forms`
+> (the prelude's live Forms are `device_schedule` (default), `prelude_arch`, `rondo_perpetuo`). The
+> resolving substitute for the prelude examples is `compose.py --genre prelude …` (or
+> `--occasion prelude --form device_schedule …`); the normative value lists are
+> `definitions.md` §Form/§Idiom, retaken 2026-08-25.
 
 **All five phases built & verified** — the vector architecture, every Form
 (including the sectional Form), the assembly container, all figure idioms, and

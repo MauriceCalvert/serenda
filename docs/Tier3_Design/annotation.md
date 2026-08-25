@@ -145,7 +145,7 @@ One markup block, generated field-by-field from the plan/brief. Canonical forms
 (the corrections this design bakes in) are in **bold** below.
 
 ```
-Occasion prelude · Form figuration · Idiom fortspinnung · Affect Freude · Key C major
+Occasion prelude · Form device_schedule · Idiom - · Affect Freude · Key C major
 Metre 4/4 · Bars 21 · Voices 2 · Tempo andante (96) · Harmonic rhythm bar · Scope medium
 Force keyboard · Instrument harpsichord · Opening register C4
 Key areas:  C@1  G@5  C@6  Am@7  Dm@11  G@16  D@18  C@19
@@ -166,7 +166,7 @@ Field rules:
 
 | Field | Source | Canonical form / correction |
 |---|---|---|
-| Occasion / Form / Idiom | resolved triple | **lowercase tokens** from definitions.md §Occasion/§Form/§Idiom — `prelude`, `figuration`, `fortspinnung`, never Title Case. `walking_bass`, never "Walking bass". |
+| Occasion / Form / Idiom | resolved triple | **lowercase tokens** from definitions.md §Occasion/§Form/§Idiom — `prelude`, `device_schedule`, `dialogue`, never Title Case. `walking_bass`, never "Walking bass". A Form that admits no idiom (`device_schedule`, `prelude_arch`, `assembly`) shows Idiom `-`. |
 | Affect | brief | **`Affect`**, not "Affekt"; value from §Affects (`Freude`, … `Zorn`). |
 | Key | plan home key | The **engraved** key uses the engraver's own spelling: **enharmonic, context-decided** — a flat key spells with flats (`E♭` major, not `D♯` major), shown with the Unicode ♯/♭ glyphs (§9, laws.md L026). The internal/stored key string is the engine's ASCII sharp-default form (`#`/`b`); the header shows the engraved spelling. |
 | Force / Instrument | brief | **two fields, split.** Force ∈ {keyboard, consort} (§Forces): `consort` when a `forces`/`consort` binding is present, else `keyboard`. Instrument = the actual binding (`_instrument`): the `consort` name (e.g. `florence`), else the per-voice `forces` consort joined (`recorder_alto + viol_bass`), else `harpsichord` for a bare keyboard. Sourced from the binding so a consort is never mislabelled a harpsichord — the retired scalar `instrument_profile.name` did exactly that. |
@@ -340,7 +340,7 @@ rendered as a **bar-by-bar text/HTML timeline** in reading order — one row per
 change, all layers merged chronologically:
 
 ```
-bar  1   Occasion prelude · Form figuration · Idiom fortspinnung · Key C major · Subject (sopr)
+bar  1   Occasion prelude · Form device_schedule · Idiom - · Key C major · Subject (sopr)
 bar  5   Mod G major · HC
 bar  7   Mod A minor · Subito ↓ (bass)
 bar 11   Mod D minor · fragmentation (sopr)
