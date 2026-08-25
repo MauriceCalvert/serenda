@@ -47,6 +47,51 @@ def check_interior_needs_a_strong_beat_and_an_arrest() -> None:
                              {n.note_id: n.degree for n in weak}) == []
 
 
+def check_an_elided_authentic_close_fires_without_an_arrest() -> None:
+    """#0326 POSITIVE (the BWV 772 midpoint shape): running sixteenths spin through the cadence,
+    so no note lengthens, yet the soprano resolves 2 -> 1 over the downbeat while the bass moves
+    5 -> 1 across it, the bass tonic landing a sixteenth LATE. The arrest arm sees nothing; the
+    elided arm reads the PAC. bass = actuator 2; the final sits at offset 4.0."""
+    notes = [
+        _n(1, 62, 0.75, 0.25, 1, 2, 0.75),          # soprano D (deg 2), weak, approaching
+        _n(1, 60, 1.00, 0.25, 2, 1, 1.00),          # soprano C (deg 1) ON the downbeat
+        _n(2, 55, 0.75, 0.25, 1, 5, 0.75),          # bass G (deg 5) before the beat
+        _n(2, 48, 1.0625, 0.25, 2, 1, 0.25),        # bass C (deg 1) a sixteenth late
+        _n(2, 48, 4.0, 1.0, 4, 1, 1.0)]             # the final arrival
+    local = {n.note_id: n.degree for n in notes}
+    found = interior_arrivals(notes, 2, 0.25, 4.0, local)
+    assert [(a.approach_deg, a.arrival_deg, a.soprano_deg, a.onset) for a in found] == [
+        (5, 1, 1, 1.0)]                             # a PAC, anchored on the soprano downbeat
+
+
+def check_a_running_tonic_the_soprano_merely_sits_on_is_not_an_elided_close() -> None:
+    """#0326 NEGATIVE (moto perpetuo): the bass passes 5 -> 1 across a strong beat and the soprano
+    is on the tonic, but it did NOT reach it by step (it leaps in from the tonic), so this is a
+    tonic prolongation, not a cadence. The elided arm must add nothing."""
+    notes = [
+        _n(1, 72, 0.75, 0.25, 1, 1, 0.75),          # soprano already on the tonic (a leap in)
+        _n(1, 60, 1.00, 0.25, 2, 1, 1.00),          # soprano tonic ON the beat -- but no 2/7 -> 1
+        _n(2, 55, 0.75, 0.25, 1, 5, 0.75),          # bass 5 before the beat
+        _n(2, 48, 1.00, 0.25, 2, 1, 1.00),          # bass 1 on the beat -- a passing 5 -> 1
+        _n(2, 48, 4.0, 1.0, 4, 1, 1.0)]
+    local = {n.note_id: n.degree for n in notes}
+    assert interior_arrivals(notes, 2, 0.25, 4.0, local) == []
+
+
+def check_an_arrest_close_is_not_double_counted_by_the_elided_arm() -> None:
+    """A non-elided authentic cadence WITH an arrest satisfies both arms at the same onset. The
+    union keeps ONE arrival, the arrest's, so the row is not emitted twice."""
+    notes = [
+        _n(1, 62, 0.75, 0.25, 1, 2, 0.75),          # soprano 2 -> 1 (would satisfy the elided arm)
+        _n(1, 60, 1.00, 1.00, 2, 1, 1.00),
+        _n(2, 55, 0.75, 0.25, 1, 5, 0.75),          # bass 5
+        _n(2, 48, 1.00, 1.50, 2, 1, 1.00),          # bass 1 ON the beat AND an arrest (>= 5x 0.25)
+        _n(2, 48, 4.0, 1.0, 4, 1, 1.0)]
+    local = {n.note_id: n.degree for n in notes}
+    found = interior_arrivals(notes, 2, 0.25, 4.0, local)
+    assert len(found) == 1 and found[0].onset == 1.0    # one arrival, not two
+
+
 def check_a_note_with_no_metre_is_never_an_arrival() -> None:
     """REJECT: a movement whose metre the corpus refused. Every `beat_strength` is NULL, so there
     is no strong beat to arrive on -- and inventing one would put an interior cadence in a

@@ -2,7 +2,7 @@
 id: 0326
 slug: degree-arrival-detector-underfires-on-elided-interior-cadences
 severity: high
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/interpret_cadence_scan.py, src/corpus/tools/canonical/interpret_cadences.py
 rules: [E007]
 blocked_by: []
@@ -131,3 +131,38 @@ arrest-optional rescan in `interpret_cadence_scan.interior_arrivals`, calibrated
 invention/prelude split above, with the BWV 772 midpoint as the E007 positive fixture and a
 moto-perpetuo span as the negative. Not a blocker (the interior-cadence-confirmation design uses the
 prelude proxy, operator ruling 2026-08-24).
+
+## Resolution — 2026-08-25 (`s/cadence-elision`)
+
+`interpret_cadence_scan.interior_arrivals` now returns the **union of two arms**, deduped by onset:
+
+- **arrest arm** (`_arrest_arrivals`) — the former detector, byte-unchanged. Preserves the 338
+  arrest-marked interior cadences of the prelude slice exactly.
+- **elided arm** (`_elided_arrivals`) — recognises an authentic close by voice-leading, no repose
+  required: at a strong metric beat where the SOPRANO resolves to the local tonic by step (2→1 / 7→1)
+  and the BASS moves local 5→1 across the beat (the bass tonic may lag the downbeat by up to a
+  quarter-note — the elision itself). Emits the PAC inputs; `interpret_cadence.classify` names it.
+
+**Why soprano-anchored, not "drop the arrest gate":** the analysis above showed the elided bass tonic
+lands OFF the downbeat (BWV 772 b7 beat 1.25), so relaxing the arrest gate alone both misses the target
+and floods. Anchoring on the soprano downbeat and requiring the cadential soprano step (the discriminator
+that distinguishes a real close from a tonic the soprano merely passes through) is what makes it precise:
+it halved the prelude additions (241→124) and collapsed BWV 887's tonic-prolongation cluster (18→2). The
+signal is mode-agnostic (in major the leading tone is diatonic, finding point 3), so the elided arm is
+deliberately PAC-only — an imperfect close without a repose is left to the arrest arm.
+
+**Calibration (read-only reproduction of the rebuilt `tCadence`, real modified code):**
+- RECALL — BWV 772 now records **b7 PAC** in the G-major (dominant) area (the E007 positive), and
+  **11/15** inventions gain ≥1 interior cadence (was 3 total across the set, mean 0.2/piece).
+- PRECISION — the prelude slice goes 338 → **462 = 338 preserved + 124 elided** (mean 1.29/piece), no
+  flood (worst piece +7). The 4 inventions still at 0 (BWV 780/783/785/786) are the run-through
+  moto-perpetuo textures where the elided arm correctly stays quiet.
+
+**Reject fixtures (E007)** in `tests/corpus/interpret_cadence_scan_test.py`:
+`check_an_elided_authentic_close_fires_without_an_arrest` (positive, the BWV 772 shape),
+`check_a_running_tonic_the_soprano_merely_sits_on_is_not_an_elided_close` (negative, moto perpetuo — a
+passing 5→1 the soprano does not reach by step gains nothing), and
+`check_an_arrest_close_is_not_double_counted_by_the_elided_arm`.
+
+Regenerating `tCadence` is a `canonical_interpret` (separately-invocable Tier-2 pass) + `canonical_certify`
+over the existing decorated `canonical.db` — one pass, not a re-import.

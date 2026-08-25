@@ -133,21 +133,26 @@ population the journey was mined from. 338 interior cadences, all confidence ≥
 - **Where beyond tonic/dominant** Bach confirms: III, IV, VII, vi, ii, iv, iii — matching the journey
   dwell alphabet.
 
-**The invention uses this as its proxy (operator ruling 2026-08-24).** The corpus cannot state the
-invention's *own* interior cadences: the `degree-arrival` detector under-fires on ELIDED cadences and
-records ~0 across all 15 two-part inventions (BWV 772: a G-major area at confidence 0.17, **zero**
-cadence detected) despite their known midpoint dominant cadence. Mining `tCadence` for the invention
-would "prove" it never cadences internally — re-deriving this very bug (cf. #0231, where a detector that
-cannot emit a device erased it from the mined grammar). Both are continuous 2-voice figuration, so the
-prelude vocabulary carries the invention and the duetto.
+**The invention uses this as its proxy (operator ruling 2026-08-24).** The premise was that the corpus
+could not state the invention's *own* interior cadences: the `degree-arrival` detector under-fired on
+ELIDED cadences and recorded ~0 across all 15 two-part inventions (BWV 772: a G-major area at confidence
+0.17, **zero** cadence detected) despite their known midpoint dominant cadence. Mining `tCadence` for the
+invention would "prove" it never cadences internally — re-deriving that bug (cf. #0231, where a detector
+that cannot emit a device erased it from the mined grammar). **#0326 has since fixed the detector** (the
+elided arm now records BWV 772's b7 PAC and gives 11/15 inventions an interior cadence), so the premise
+no longer holds — but the proxy ruling stands on its own operator-set grounds: the elision *mechanism*
+(the next-entry overlap below) is still authored, not mined, and the prelude vocabulary remains the
+richer confirmation alphabet. Both are continuous 2-voice figuration, so the prelude vocabulary carries
+the invention and the duetto.
 
 **Still authored, not mined — the elision mechanism.** How the arrival *overlaps* the next entry
 (§3, §4.2) is a note-level/timing fact `tCadence` does not carry; it is authored from the idiom + ear.
 
-**Candidate finding (separate problem).** The `degree-arrival` interior-cadence detector under-fires on
-elided cadences (systematically ~0 on the two-part inventions), poisoning any interior-cadence count for
-continuous imitative genres. Not blocking this change (we use the prelude proxy); worth its own session
-as a Tier-2 interpret fix.
+**Filed and fixed — #0326.** The `degree-arrival` interior-cadence detector under-fired on elided
+cadences (systematically ~0 on the two-part inventions), poisoning any interior-cadence count for
+continuous imitative genres. Fixed as a Tier-2 interpret change: `interpret_cadence_scan` now unions the
+arrest arm with an elided arm (soprano resolves to the local tonic by step while the bass moves 5→1
+across a strong beat, no repose required). Did not block this change (the prelude proxy carried it).
 
 ## 6 · Falsifiable tests (E007)
 

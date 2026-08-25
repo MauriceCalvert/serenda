@@ -1,7 +1,8 @@
 """T4: cadences + the coarse rhetorical phase map (`tCadence`, `tSection`).
 
 Replaces the retired `cadence_build.py`. The final cadence is classified in the HOME key from the
-Tier-1 degree; interior cadences in the LOCAL key from the T3 degree, at a rhythmic arrest.
+Tier-1 degree; interior cadences in the LOCAL key from the T3 degree, at a rhythmic arrest OR at
+an elided authentic close the arrest arm cannot see (#0326 -- see `interpret_cadence_scan`).
 
 Two things the re-key settles:
 
