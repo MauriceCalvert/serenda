@@ -1,7 +1,7 @@
 # Genre `bwv1054` — design (occasion `concerto` × form `ritornello` × idiom)
 
 *Opened 2026-07-08. Parent analysis: [bwv1054_grammar.md](bwv1054_grammar.md)
-(verified; annex in [bwv1054_analysis/](bwv1054_analysis/)). Taxonomy parents:
+(verified; source analysis dossier retired in the canonical.db rebuild (#0269)). Taxonomy parents:
 [genre_taxonomy.md](genre_taxonomy.md), [composition_model_registry.md](composition_model_registry.md).*
 
 **Verdict first: `bwv1054` is a genre preset for the triple (occasion:

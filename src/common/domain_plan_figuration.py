@@ -89,7 +89,7 @@ class FigurationSpec:
     # The pedal idiom's drone scale DEGREE (pedal render only): 1 = the tonic drone (the
     # default, byte-identical for every existing pedal/gait span); 5 = the DOMINANT pedal,
     # the WTC prelude's GATHER phase (the bass gathers onto a held dominant as the tension
-    # arrival before the tonic-pedal close, wtc_prelude_analysis form_dossier S3). Only the
+    # arrival before the tonic-pedal close, WTC 846 prelude family, authored; source dossier retired in the canonical.db rebuild, #0269). Only the
     # prelude-arch model's gather span sets it to 5.
     pedal_degree: int = 1
     # THROUGH-COMPOSED (continuous) span (#0152): the span's harmony lives ENTIRELY

@@ -7,7 +7,7 @@ chord tone and walks the cell's signed intervals, snapping every strong onset --
 every note reached or left by a skip -- to the nearest chord tone, so the held support
 stays consonant and only a true passing tone (step in AND out) sounds off the chord.
 Across bars the harmony travels (descending fifths) and the SAME cell transposes: one
-invariant cell over travelling harmony (wtc_prelude_analysis form_dossier S3).
+invariant cell over travelling harmony (WTC 846 prelude family, authored; source dossier retired in the canonical.db rebuild, #0269).
 
 This module is the FIGURE voice's per-bar note-making and the LEAF of the spun family:
 nothing here imports another spun module, so the rest of the family can build on it.

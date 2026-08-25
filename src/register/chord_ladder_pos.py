@@ -12,7 +12,7 @@ it -- measured at 83.3% of spans, against 1.7% before the bass-root fix. Derived
 
 **The PEDAL exception (`include_root`).** D4's 83.3% is a WALKING bass restating the root. Over a
 HELD pedal the bass sounds the root once and sustains, so the upper figure states the root itself
-(99% of corpus pedal regions; interval 0 the single most-played tone at 21%, `pedal_analysis`).
+(99% of corpus pedal regions; interval 0 the single most-played tone at 21%, authored from a WTC/organ pedal-region corpus scan; source dossier retired in the canonical.db rebuild, #0269).
 A pedal figure therefore calls the ladder with `include_root=True`, which prepends the root as
 rung 0 -- but only where that keeps the run a chord-tone LEAP run (a triad wraps 0,2,4 -> 7, a
 third; a seventh would wrap 6 -> 7, a second, so it keeps its root-excluded 3rd/5th/7th). Only
@@ -91,7 +91,7 @@ def _ladder_rungs(slot: HarmonicSlot, include_root: bool = False) -> tuple[tuple
     **`include_root` (the PEDAL exception to D4).** D4 excludes the root because a WALKING bass
     states it (83.3% of spans). Over a HELD pedal the bass sounds the root ONCE and sustains, and the
     corpus upper voice states the root in 99% of pedal regions -- interval 0 is the single most-played
-    tone (21%, `pedal_analysis`). So a pedal figure PREPENDS the root, but only where doing so keeps
+    tone (21%, authored from a WTC/organ pedal-region corpus scan; source dossier retired in the canonical.db rebuild, #0269). So a pedal figure PREPENDS the root, but only where doing so keeps
     the run a chord-tone LEAP run (`_gaps_ok`): a triad stays all-leaps with the root (0,2,4 wraps to
     7), a seventh does not (0,2,4,6 wraps 6->7, a second) and keeps its root-excluded 3rd/5th/7th
     (already a 3-rung, non-thin ladder). Non-pedal callers default to `include_root=False` -- the D4

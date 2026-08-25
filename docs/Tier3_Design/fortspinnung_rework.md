@@ -30,7 +30,7 @@ Operator ruling (2026-07-19): **rework the Form, all three; fresh design from th
 
 ---
 
-## 1. Corpus grounding (rameau_clavecin_analysis, 21 clavecin pieces)
+## 1. Corpus grounding (authored from a Rameau clavecin corpus scan, 21 pieces; source dossier retired in the canonical.db rebuild (#0269))
 
 The moto-perpetuo binary (rameau_moto's own A1 archetype) is built on the three things
 the new Form lacks (form_dossier §3-4, opening_dossier §1,3):

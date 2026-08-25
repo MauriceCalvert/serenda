@@ -7,7 +7,7 @@ call here is a figure over a held bass. The figure therefore RICHENS the held-pe
 
   * ROOT INCLUDED -- the ladder is built `include_root=True`. Over a held pedal the bass sustains the
     root once, so the figure states it too: the corpus upper voice sounds the root in 99% of pedal
-    regions, interval 0 the single most-played tone at 21% (`pedal_analysis`). A triad thus sweeps
+    regions, interval 0 the single most-played tone at 21% (authored from a WTC/organ pedal-region corpus scan; source dossier retired in the canonical.db rebuild, #0269). A triad thus sweeps
     root/3rd/5th, not the bare 3rd/5th that read as a thin oscillation; a seventh keeps 3rd/5th/7th
     (its root would wrap to a second and stop being a leap run -- chord_ladder_pos).
   * ARCH, not a period-`span_rungs` SAWTOOTH -- the bar fills with a compass-bounded triangle (climb

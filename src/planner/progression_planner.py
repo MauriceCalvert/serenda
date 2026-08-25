@@ -189,7 +189,7 @@ def plan_episode_progression(
 
 
 # The WTC prelude's single tonic-anchored harmonic arc (846 architecture;
-# docs/Tier3_Design/wtc_prelude_analysis/form_dossier.md S1/S4). Module-private -- only
+# the WTC 846 prelude architecture (source dossier retired in the canonical.db rebuild, #0269)). Module-private -- only
 # plan_prelude_arc composes it. The cycle walk above is a per-bar churn; this arc gives
 # the harmony STAGES that TRAVEL, with no chord ever held more than _ARC_MAX_BARS_PER_
 # CHORD bars (operator ruling 2026-07-11: "no more than 2 bars" -- a longer hold reads as
@@ -204,7 +204,7 @@ def plan_prelude_arc(span_bars: int) -> tuple[int, ...]:
     """The WTC prelude's whole-body harmonic arc for one home-key span: a tonic-
     PROLONGATION head (the cadential I-ii-V-I cell, chords changing every bar), ONE
     directed descending-fifths EXCURSION, a DOMINANT arrival and a TONIC close that hands
-    home to the cadence stamp (846; wtc_prelude_analysis). NO chord is held more than
+    home to the cadence stamp (846; WTC 846 prelude family, authored; source dossier retired in the canonical.db rebuild, #0269). NO chord is held more than
     _ARC_MAX_BARS_PER_CHORD bars, so the harmony always travels and never stalls in a rut
     (operator ruling: "no more than 2 bars"). A short span (< _ARC_MIN_BARS) has no room
     and falls back to the directed cycle. Deterministic (A005): a pure function of the

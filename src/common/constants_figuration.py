@@ -43,7 +43,7 @@ DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = tuple(
 # Harmonic-shape selector for the figuration model (opt-in per genre YAML). "cycle"
 # (default) is the historical per-span descending-fifths walk (byte-identical); "wtc_arc"
 # is the whole-body single tonic-anchored arc -- a tonic-prolongation head, one directed
-# excursion, a dominant pedal and a tonic close (846; wtc_prelude_analysis) -- chosen for
+# excursion, a dominant pedal and a tonic close (846; WTC 846 prelude family, authored; source dossier retired in the canonical.db rebuild, #0269) -- chosen for
 # the WTC prelude so the harmony reposes and travels instead of churning one root per bar.
 HARMONIC_SHAPE_DEFAULT: str = "cycle"
 VALID_HARMONIC_SHAPES: frozenset[str] = frozenset({"cycle", "wtc_arc"})

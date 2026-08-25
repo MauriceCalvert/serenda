@@ -1,8 +1,7 @@
 # Genre `fantaisie` — three distinct Telemann keyboard fantaisies (design)
 
 *Opened 2026-07-10. Parent analysis:
-[telemann_fantaisie_grammar.md](telemann_fantaisie_grammar.md) (verified; annex in
-[telemann_fantaisie_analysis/](telemann_fantaisie_analysis/)). Taxonomy parents:
+[telemann_fantaisie_grammar.md](telemann_fantaisie_grammar.md) (verified; source analysis dossier retired in the canonical.db rebuild (#0269)). Taxonomy parents:
 [genre_taxonomy.md](genre_taxonomy.md),
 [composition_model_registry.md](composition_model_registry.md).*
 

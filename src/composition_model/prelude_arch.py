@@ -1,6 +1,6 @@
 """The prelude-arch composition_model -- the WTC prelude's phase-bank grammar, on the VM.
 
-The verified WTC-prelude catalogue (docs/Tier3_Design/wtc_prelude_analysis) shows the
+The verified WTC-prelude catalogue (the WTC 846 prelude catalogue (source dossier retired in the canonical.db rebuild, #0269)) shows the
 846-family prelude is NOT one figure spun over a loop: it is one invariant cell
 *deployed through contrasting phases* over a single tonic-anchored arch -- the phases
 are the grammar (form_dossier S3/S4). This Form realises that phase-bank:

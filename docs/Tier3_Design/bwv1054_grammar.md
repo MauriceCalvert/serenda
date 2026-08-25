@@ -7,8 +7,7 @@ grammar, harmony/bass, two-voice reduction), each lens adversarially verified
 against the raw note rows; plus seven comparative witnesses: BWV 1042/i (the
 violin original), 1052/i, 1053/i, 1055/i, 1056/i, 1058/i, and the Italian
 Concerto 971/i (the solo-keyboard witness). The full lens reports, verifications,
-sibling profiles, synthesis dossier and completeness critique are archived in
-[bwv1054_analysis/](bwv1054_analysis/). This document is the operative
+sibling profiles, synthesis dossier and completeness critique were archived in the bwv1054 analysis dossier, retired in the canonical.db rebuild (#0269). This document is the operative
 distillation; where a verifier corrected a lens claim, the correction is what
 appears here.*
 

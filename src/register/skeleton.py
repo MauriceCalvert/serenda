@@ -178,7 +178,7 @@ def pedal_midi(
     under the moving figure above. degree 1 is the tonic drone (the gait musette / the
     prelude's closing tonic pedal); degree 5 is the DOMINANT pedal -- the WTC prelude's
     GATHER phase, where the bass gathers onto a held dominant as the tension arrival
-    (wtc_prelude_analysis form_dossier S3, register-descent pedal-gathering). Both are
+    (WTC 846 prelude family, authored; source dossier retired in the canonical.db rebuild, #0269, register-descent pedal-gathering). Both are
     diatonic in the piece's keys, so they spell without a break wherever the grid moves."""
     assert 1 <= degree <= 7, f"pedal degree {degree} outside [1, 7]"
     octave: int = _voice_octave(

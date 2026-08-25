@@ -19,7 +19,7 @@ archetypes, and the vocabulary mined under five lenses (head-gesture, two-voice,
 rhythm/figuration, harmony/tonal, plagiarism); every lens claim and the three
 genre picks were adversarially re-verified against the raw note rows. The full
 profiles, lens reports, verdicts and the deterministic feature table are archived
-in [telemann_fantaisie_analysis/](telemann_fantaisie_analysis/)
+in the telemann_fantaisie analysis dossier, retired in the canonical.db rebuild (#0269)
 (`workflow_result.json`, `features.json`).*
 
 *Tooling note: the `extract_features.py` / `form_digest.py` / `*_workflow.js` that ran

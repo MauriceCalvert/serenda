@@ -22,8 +22,7 @@ incompatible states, and the **grammar data** it yields has no shared schema:
 
 1. **The harness is proven twice, codified once, and misfiled.** The Telemann pass
    committed reusable scripts —
-   [extract_features.py](Tier3_Design/telemann_fantaisie_analysis/extract_features.py),
-   [form_digest.py](Tier3_Design/telemann_fantaisie_analysis/form_digest.py), and two
+   `extract_features.py`, `form_digest.py`, and two
    multi-agent workflows (`analysis_workflow.js`, `form_workflow.js`). The BWV1054 pass
    did the *same five-move method* (profile → taxonomy → vocabulary → reuse → verify)
    entirely by hand as 17 markdown files. So the method is validated, but the tooling
@@ -232,7 +231,7 @@ consumes downstream.
   the mined grammars all go to `data/mined/<slice>/`, **committed** and dated by its own
   `provenance.json`.
 - **The `<piece>_analysis/` folders lose their scripts.** `extract_features.py` /
-  `form_digest.py` / `*.js` move out of `telemann_fantaisie_analysis/`; that folder keeps
+  `form_digest.py` / `*.js` move out of the slice's `<slice>_analysis/` dossier folder; that folder keeps
   `features.json`, `form_result.json`, `workflow_result.json`, and the two `.md`
   digests-of-record. The BWV1054 folder is already prose-only — it stays, and becomes the
   template for the generated dossier layout (move D).

@@ -526,7 +526,8 @@ session 2026-08-19).
   (`chord_ladder_pos`). D4 excludes the root because a WALKING bass states it (83.3%); a HELD pedal
   sounds the root once and sustains, so the figure states it too — measured: the corpus upper voice
   over a pedal sounds the root in 99% of regions, interval 0 the single most-played tone at 21%
-  (`pedal_analysis`, the pedal-richness session's corpus scan of the WTC/organ preludes). A triad
+  (authored from the pedal-richness session's corpus scan of the WTC/organ preludes; source
+  dossier retired in the canonical.db rebuild, #0269). A triad
   thus sweeps root/3rd/5th; a seventh keeps root-EXCLUDED 3rd/5th/7th (`include_root` only prepends
   the root where it stays a chord-tone leap run — a seventh's root wraps to a second, `_gaps_ok`).
 - **Emission rule — the compass-bounded ARCH (not a monotonic sawtooth).** Per run resolve `N`
