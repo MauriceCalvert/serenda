@@ -71,3 +71,31 @@ at the gate rather than resolving to different music.
 
 Step 1 of this finding still stands as the first task: `build_samples.py` has `--db` but needs a
 canonical-schema reader before it can read `canonical.db` at all.
+
+## Step-1 scoping — findings-remainder 2026-08-25 (the reader is a header-mapping DESIGN task, not mechanical)
+
+Read `build_samples.py` against `canonical.db`'s schema. The `--db` plumbing is there; the reader
+gap is concrete and carries design decisions, so it belongs in this finding's own ear-in-the-loop
+session rather than a tail-of-session build:
+
+- **`_load_meta`** reads `SELECT ... FROM vPiece` — and `canonical.db` has **no `vPiece`** (the name
+  is deliberately poisoned). The canonical surface is `vMovement` (movements, not pieces). A reader
+  must key on `vMovement.ID` and map its columns to the `.note` header the sampler emits.
+- **`_load_notes`** joins `tNote JOIN tTrack` — canonical separates parts by **`tActuator`**, not
+  `tTrack` (and selects by CHANNEL count per CLAUDE.md, not track). So the notes query re-keys to
+  `tNote -> tActuator -> tMovement`.
+- **The header `META_FIELDS` are the real work** — `(Notes, Polyphony, InferPitch, InferMode,
+  TimeNum, TimeDen, Tempo, Tracks, NumInstruments, Instruments)`. `vMovement` supplies `notes`,
+  `time_num`, `time_den`, `actuators`, `key`/`key_sig`, but:
+  - **`Tempo` was dropped entire from canonical** (CLAUDE.md) — the header field has no source and
+    needs a ruled default or omission (and `notesload._parse_note` must accept it).
+  - `Polyphony` / `InferPitch` / `InferMode` are legacy *inference* fields with no canonical column;
+    the canonical equivalents (mode from `tKeyArea`/catalogue, polyphony from actuator/channel
+    count) must be chosen so the downstream gesture read (`notesload`, `run_extract_vocab`) still
+    parses.
+  - `Instruments` is a RELATION in canonical (`tActuatorInstrument`, absent = none), not a column.
+
+So step 1 is "define the canonical→`.note`-header mapping (with the dropped-`Tempo` and
+legacy-inference decisions), add a canonical reader path to `build_samples.py`", then the ear-gated
+regen-to-scratch + A/B (operator ruling above). Confirmed the defect is live; kept OPEN for that
+session.
