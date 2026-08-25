@@ -118,3 +118,23 @@ This is an all-or-nothing regeneration: `build.py` assembles the guide from thos
 `digests.json`, so the fragments must be rewritten and `digests.json` re-derived (and its own
 generator located and pointed at the `composition_model` registry, per fix-sketch item 5) rather
 than hand-edited. Deferred as a bounded regeneration task; nothing normative depends on it.
+
+## Guide assessment — findings-remainder 2026-08-25 (composition-guide is a separate full re-harvest)
+
+The fix-sketch item 5 premise is wrong: `tools/composition_guide/digests.json` is **hand-harvested,
+never generated** (its `README.md`: "there is no extractor to re-run"), so there is nothing to
+"regenerate". And the drift is far wider than the excised Forms: `composition_guide_paths_test`
+fails on **79 missing paths** -- the entire pre-cull 48-genre roster (`allemande`, `fugue`,
+`chaconne`, `gavotte`, the four `fantaisie_*`, the five `prelude_*` types, ...), wrong module paths
+in the `forms` table, and the dissolved `figuration` section -- accumulated across many roster
+migrations, and the table is ALSO missing the live `canon`/`duetto`. Making it correct is a manual
+re-harvest of the whole 418KB guide against the current tree, plus the `frag/*.html` prose: a
+separate, low-value (beginner "music4dummies" guide) content project, not a bounded regen, and
+not the normative-doc defect this finding is titled for.
+
+**Done here:** the one path my #0282 rename touched (`constants_prelude` -> `constants_phase_bank_arch`,
+2 occurrences in the `forms` table) is fixed, so the rename leaves no dangling guide reference.
+
+**Recommendation:** treat the guide re-harvest as its own tracked task (or wontfix given the guide's
+low value and multi-migration debt). The load-bearing half of #0308 -- the Tier1 `definitions.md`
+Form/Idiom/Occasion tables a reader trusts -- is DONE and integrated (master 3cdbc470).
