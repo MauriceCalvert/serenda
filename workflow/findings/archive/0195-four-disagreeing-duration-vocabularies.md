@@ -155,6 +155,6 @@ abort on 3 of every 10 independent draws instead of making those gestures unwrit
 What this finding established and what SURVIVES intact is the more important half: there is ONE
 duration vocabulary and the planner does not get its own. The 2026-08-03 work kept that and
 separated a different conflation the single floor had hidden -- the composed GRID
-(`constants_duration.COMPOSED_GRID`, now 1/32) from the SUBJECT lattice
+(`constants_duration.LEGAL_GRID`, now 1/32) from the SUBJECT lattice
 (`SLOTS_PER_WHOLE_NOTE`, still 16). `score_source` had been borrowing the subject lattice for
 the engraving assert. The dotted semiquaver 3/32 this finding also refused remains refused.

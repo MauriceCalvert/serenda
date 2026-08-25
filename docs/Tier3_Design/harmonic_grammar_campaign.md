@@ -3452,7 +3452,7 @@ crashing on the rest.
 change: `score_source` asserted the grid as `1 / SLOTS_PER_WHOLE_NOTE`, which is the SUBJECT
 GENERATOR's lattice, so the naive fix doubles that lattice and silently perturbs every subject's
 rhythm — to admit a value **no subject may take**, since `CS_MIN_NOTE_DURATION` floors subject and
-counter-subject at the quaver. The two jobs are now separate constants: `COMPOSED_GRID` (derived
+counter-subject at the quaver. The two jobs are now separate constants: `LEGAL_GRID` (derived
 from the vocabulary, 1/32) and `SLOTS_PER_WHOLE_NOTE` (the subject lattice, still 16).
 `rhythm_km_ratio`'s "every VALID_DURATION lands on the grid" assert was rewritten to the invariant
 that is actually required — every duration a SUBJECT may emit lands on the subject lattice.
@@ -3644,7 +3644,7 @@ exclusion. It is set True at exactly two sites (`device_isa.py:167`, `material_l
 read at six. The consequence is concrete and was met head-on here: the arch cannot take the one
 capability it needs (register-free rhythm variation) without also taking three ear-gated changes
 that the measurement shows contribute nothing to the defect. Same shape as the
-`SLOTS_PER_WHOLE_NOTE` / `COMPOSED_GRID` split under #2 — a constant doing two jobs — and the same
+`SLOTS_PER_WHOLE_NOTE` / `LEGAL_GRID` split under #2 — a constant doing two jobs — and the same
 remedy applies if route A is ever revived. Status: open, not filed, no change made.
 
 **Route A is not going to be revived** (§5.4: all three figure-layer routes are now measured and

@@ -20,17 +20,18 @@ from output.rest_fill import fill_rests
 from output.rhythm_split import split_span
 from output.score_types import KeyRegion, NotatedNote, ScoreHeader
 from output.spelling import spell_voice
-from common.constants_duration import COMPOSED_GRID
+from common.constants_duration import LEGAL_GRID
 
-# The composed rhythmic grid: every onset and duration reaching the writers is a whole multiple
+# The legal note-carry grid: every onset and duration reaching the writers is a whole multiple
 # of this (VALID_DURATIONS' own floor; suspension merges and cadential broadenings stay on it).
-# Off-grid values are an upstream fault.
+# It is the legality floor a Note may CARRY, not the grid the generator composes on -- a 1/32 is
+# accepted (a stamped Bach ornament) though never constructed. Off-grid values are an upstream fault.
 #
 # This read ``1 / SLOTS_PER_WHOLE_NOTE`` -- the SUBJECT GENERATOR's lattice -- which was the same
 # number until the demisemiquaver was reinstated (2026-08-03) and was never the same job. The
-# grid is now derived from the composition vocabulary itself, so widening that vocabulary can
-# never again leave this assert rejecting a duration the engine is entitled to compose.
-_GRID: Fraction = COMPOSED_GRID
+# grid is now derived from the carry vocabulary itself, so widening that vocabulary can
+# never again leave this assert rejecting a duration the engine is entitled to carry.
+_GRID: Fraction = LEGAL_GRID
 
 
 def _validate(notes: list[Note], geometry: BarGeometry) -> None:

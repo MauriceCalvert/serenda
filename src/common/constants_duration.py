@@ -56,10 +56,13 @@ VALID_DURATIONS: frozenset[Fraction] = frozenset({
 # rejecting that until someone rules otherwise. Adding it is a one-line decision to be taken on
 # purpose rather than as a side effect of this one.
 
-# The COMPOSED GRID: every onset and duration reaching the writers is a whole multiple of this
-# (`output.score_source._validate`). Derived from the vocabulary rather than stated, so the two
-# can never disagree -- a duration is legal exactly when it is in VALID_DURATIONS, and the grid
-# is whatever lattice that set needs.
+# The LEGAL GRID: every onset and duration reaching the writers is a whole multiple of this
+# (`output.score_source._validate`). It is the note-CARRY legality floor -- the finest value a
+# Note may legally hold -- NOT the grid the generator composes on. We accept a 1/32 (a retrieved
+# Bach final's demisemiquaver, stamped verbatim) but we never CONSTRUCT one: the generator's own
+# floor is the coarser 1/16 (GENERATOR_DURATIONS / SLOTS_PER_WHOLE_NOTE). Derived from the
+# carry vocabulary rather than stated, so the two can never disagree -- a duration is legal
+# exactly when it is in VALID_DURATIONS, and the grid is whatever lattice that set needs.
 #
 # This is NOT `theory.sg_constants.SLOTS_PER_WHOLE_NOTE`, and the distinction is the whole point
 # of hoisting it here. That constant is the SUBJECT GENERATOR's lattice (16), and `score_source`
@@ -68,7 +71,7 @@ VALID_DURATIONS: frozenset[Fraction] = frozenset({
 # to follow would have perturbed every subject's rhythm to admit a value no subject may use
 # (`CS_MIN_NOTE_DURATION` floors subject and counter-subject at the quaver). The figure
 # vocabulary got finer; the subject vocabulary did not.
-COMPOSED_GRID: Fraction = min(VALID_DURATIONS)
+LEGAL_GRID: Fraction = min(VALID_DURATIONS)
 
 # The GENERATOR vocabulary: what the subject/counter-subject, episode, cadence and realizer
 # machinery may CONSTRUCT, as opposed to what may reach a Note. It is the composed vocabulary

@@ -31,8 +31,8 @@ from planner.thematic_transform import can_augment as _pattern_can_augment
 from planner.thematic_transform import can_diminish as _pattern_can_diminish
 from theory.sg_constants_tables import SLOTS_PER_WHOLE_NOTE
 
-# The SUBJECT lattice unit (1/16). Deliberately NOT the composed grid, which is
-# `constants_duration.COMPOSED_GRID` -- 1/32 since the demisemiquaver was reinstated on
+# The SUBJECT lattice unit (1/16). Deliberately NOT the legal note-carry grid, which is
+# `constants_duration.LEGAL_GRID` -- 1/32 since the demisemiquaver was reinstated on
 # 2026-08-03 -- and which `score_source` asserts. These transforms operate on SUBJECT material,
 # floored at the QUAVER by `CS_MIN_NOTE_DURATION`, so the coarser lattice is the correct bound
 # here and the reinstated demisemiquaver deliberately does not reach it: the finer vocabulary

@@ -8,6 +8,9 @@ weight sum, so the result is a valid sum-100 `Dist`. No RNG (A005).
 """
 from __future__ import annotations
 
+# sg_constants.VALID_DURATIONS is the GENERATOR vocabulary (== GENERATOR_DURATIONS, 1/16 floor) --
+# what the realizer may CONSTRUCT, deliberately NOT constants_duration's carry vocabulary whose
+# LEGAL_GRID reaches 1/32 for stamped gestures. The realizer never constructs a demisemiquaver.
 from theory.sg_constants import VALID_DURATIONS
 
 from realizer.realize_context import (
@@ -17,12 +20,14 @@ from realizer.realize_dist import Dist, make_dist
 
 MINE_BASE_SUBDIVISION: int = 16     # the corpus dominant subdivision the mine is relative to (S6.4)
 
-# The engraveable note-value denominators = the 1/denom members of VALID_DURATIONS ({2,4,8,16};
-# the 1/16 floor). Derived from the single source of truth (L002/L017), never re-listed.
+# The CONSTRUCTED note-value denominators = the 1/denom members of the generator vocabulary
+# ({2,4,8,16}; the 1/16 floor). Derived from the single source of truth (L002/L017), never
+# re-listed. NOT the engraveable/legal set -- a Note may CARRY a 1/32 (LEGAL_GRID), but the
+# realizer never CONSTRUCTS one, so 32 is absent here by construction of the generator vocabulary.
 _VALID_DENOMS: frozenset[int] = frozenset(
     d.denominator for d in VALID_DURATIONS if d.numerator == 1
 )
-FINEST_DENOM: int = max(_VALID_DENOMS)      # the finest engraveable grain (1/16) -- the cadence drive
+FINEST_DENOM: int = max(_VALID_DENOMS)      # the finest CONSTRUCTED grain (1/16) -- the cadence drive
 
 
 def _clamp_denom(denom: int) -> int:

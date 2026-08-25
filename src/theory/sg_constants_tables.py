@@ -123,8 +123,8 @@ from common.constants_duration import (  # noqa: F401,E402  re-export
 # ---------------------------------------------------------------------------
 
 # The SUBJECT GENERATOR's tick lattice -- its cell geometry, its km rhythm ratios and its
-# transform catalogue all count in 1/SLOTS_PER_WHOLE_NOTE units. It is NOT the composed grid:
-# that is `common.constants_duration.COMPOSED_GRID`, which `output.score_source` asserts.
+# transform catalogue all count in 1/SLOTS_PER_WHOLE_NOTE units. It is NOT the legal note-carry
+# grid: that is `common.constants_duration.LEGAL_GRID`, which `output.score_source` asserts.
 #
 # The two were the same number until 2026-08-03 and `score_source` simply borrowed this one,
 # which is why reinstating the demisemiquaver looked like it required doubling this lattice.

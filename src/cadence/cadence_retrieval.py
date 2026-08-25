@@ -18,7 +18,7 @@ Appropriateness, in order (the filters the operator agreed 2026-08-21):
 
 STAMPABILITY (separate from appropriateness). render_retrieved stamps the gesture
 verbatim, and output.score_source._validate asserts every onset and duration on the
-1/32 composition grid (D008/L006, never quantised downstream). A final carrying a
+1/32 legal note-carry grid (D008/L006, never quantised downstream). A final carrying a
 sub-grid ornament note -- a written-out trill or a finer run, a 4.6% minority of the
 vocabulary -- is a real, appropriate Bach final but not COMPOSABLE here: its ornament
 detail is a sign / humanisation-layer value, not composed notes (constants_duration).
@@ -44,7 +44,7 @@ from common.constants import (
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
     CADENCE_RUNNING_SUBDIVISION_TOLERANCE,
 )
-from common.constants_duration import COMPOSED_GRID
+from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
 
 # The onset/duration grid the stored floats round to: musical durations are
@@ -69,15 +69,15 @@ def _frac(x: float) -> Fraction:
 
 def _composable_on_grid(entry: dict) -> bool:
     """True when every stored onset AND duration of both voices lands on the 1/32
-    composition grid (COMPOSED_GRID). render_retrieved stamps the gesture verbatim,
+    legal note-carry grid (LEGAL_GRID). render_retrieved stamps the gesture verbatim,
     and output.score_source._validate asserts both onset and duration on that grid
     (D008/L006), so a final with a sub-grid ornament note (a written-out trill or a
     finer run) is not STAMPABLE and is passed over at the draw -- never quantised
     downstream. This is a representation constraint, kept out of `_appropriate`
     (see the module docstring, STAMPABILITY)."""
     return all(
-        (_frac(onset) / COMPOSED_GRID).denominator == 1
-        and (_frac(dur) / COMPOSED_GRID).denominator == 1
+        (_frac(onset) / LEGAL_GRID).denominator == 1
+        and (_frac(dur) / LEGAL_GRID).denominator == 1
         for line in ("hi", "lo")
         for onset, dur, _midi in entry[line]
     )

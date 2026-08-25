@@ -148,13 +148,13 @@ def check_draw_never_returns_offgrid_final() -> None:
     (minor, 4/4, 1/16 -- the crash repro), the draw returns a final whose every
     onset and duration lands on the 1/32 grid, for every variant. The off-grid
     movement 1643 (a 1/64 leading-tone trill) is never chosen."""
-    from common.constants_duration import COMPOSED_GRID
+    from common.constants_duration import LEGAL_GRID
     for variant in range(40):
         final = cr.draw_retrieved_final(
             mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=variant)
         for onset, dur, _m in (*final.hi, *final.lo):
-            assert (onset / COMPOSED_GRID).denominator == 1, (onset, variant)
-            assert (dur / COMPOSED_GRID).denominator == 1, (dur, variant)
+            assert (onset / LEGAL_GRID).denominator == 1, (onset, variant)
+            assert (dur / LEGAL_GRID).denominator == 1, (dur, variant)
 
 
 def check_vocabulary_has_appropriate_offgrid_finals() -> None:
@@ -177,7 +177,7 @@ def check_draw_skips_offgrid_across_every_slice() -> None:
     """Vocabulary invariant: over every (mode, metre) slice present in the data, no
     variant ever draws an off-grid final -- the walk always lands on a stampable one
     (or the slice throws, never returns off-grid)."""
-    from common.constants_duration import COMPOSED_GRID
+    from common.constants_duration import LEGAL_GRID
     slices = {(e["mode"], tuple(e["metre"])) for e in cr._library()}
     for mode, metre in slices:
         for variant in range(0, 30, 7):
@@ -187,5 +187,5 @@ def check_draw_skips_offgrid_across_every_slice() -> None:
             except AssertionError:
                 continue  # no stampable fit for this slice -- a throw, not an off-grid draw
             for onset, dur, _m in (*final.hi, *final.lo):
-                assert (onset / COMPOSED_GRID).denominator == 1, (mode, metre, onset)
-                assert (dur / COMPOSED_GRID).denominator == 1, (mode, metre, dur)
+                assert (onset / LEGAL_GRID).denominator == 1, (mode, metre, onset)
+                assert (dur / LEGAL_GRID).denominator == 1, (mode, metre, dur)

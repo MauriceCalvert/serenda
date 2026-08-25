@@ -56,7 +56,7 @@ _MIN_CELL_NOTES: int = 3
 # distinct bars (module docstring -- a count, never a coverage ratio, and eight because it
 # is the engine's own minimum piece length).
 _MIN_CELL_BARS: int = 8
-# Mined IOIs must land on the composition grid (COMPOSED_GRID is 1/32): a duration with a
+# Mined IOIs must land on the legal note-carry grid (LEGAL_GRID is 1/32): a duration with a
 # larger denominator is an unquantised triplet/ornament residue this vocabulary refuses.
 _GRID_DENOMINATOR: int = 32
 # Sub-bar statement reduction: try the largest statement count first so the smallest

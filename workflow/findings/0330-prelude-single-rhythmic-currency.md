@@ -455,14 +455,21 @@ Lever 1 stands as built; the audition uses the error-clean seeds. Sampled error 
 seed 5 physical_leap b24 (D6->C4 seam) + chord_not_stated b15; seed 15 chord_not_stated b7 +
 voice_crossing b23-24; seed 28 chord_not_stated.
 
-## Minor drift to fold in
+## Minor drift — RESOLVED (2026-08-25, `s/legal-grid-rename`)
 
-**Correction (2026-08-25):** the drift note below is WRONG. `VALID_DURATIONS` finest is 1/16 (denoms
-{2,4,8,16}); `realize_resolve.FINEST_DENOM` = 16 and its "1/16 floor" comment is locally correct. The
-compose grid is 1/16 (operator ruling), so there is no 1/32 to reinstate here. No change needed.
+Both earlier notes here were WRONG, for the same reason: **there are two `VALID_DURATIONS`**, and
+each earlier author reasoned about the wrong one.
 
+- `common.constants_duration.VALID_DURATIONS` — the **note-CARRY** vocabulary, finest **1/32**
+  (demisemiquaver reinstated 2026-08-03). `min()` of it was `COMPOSED_GRID`, now **renamed
+  `LEGAL_GRID`** (operator 2026-08-25): the finest a Note may legally CARRY (a stamped Bach-final
+  ornament), enforced by `score_source._validate`. `COMPOSED_GRID` was a misleading name — it is
+  not the compose grid.
+- `theory.sg_constants.VALID_DURATIONS` — IS `GENERATOR_DURATIONS` (verified `is` identity), finest
+  **1/16**: what the generator may CONSTRUCT. `realize_resolve` imports THIS one, so
+  `FINEST_DENOM = 16` — correct. Its comments (which had said "finest engraveable grain (1/16)") are
+  fixed to say "finest CONSTRUCTED grain": 1/16 is the construct floor, 1/32 the legal-carry floor.
 
-
-`src/planner/realize_resolve.py:21-25` comments still say "the 1/16 floor / finest engraveable grain
-(1/16)", but `VALID_DURATIONS` now includes 1/32 (demisemiquaver reinstated 2026-08-03), so
-`FINEST_DENOM = 32`. Doc drift — correct in the same commit that touches this area.
+So the **compose grid is 1/16** (operator ruling holds) and the **legal-carry grid is 1/32**; the old
+"`FINEST_DENOM = 32`" note and the "no 1/32 exists" correction were both artefacts of conflating the
+two sets. `LEGAL_GRID` rename + the `realize_resolve` comment fix land together on `s/legal-grid-rename`.
