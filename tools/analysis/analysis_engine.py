@@ -183,9 +183,10 @@ TABLE_READS: tuple[tuple[str, str], ...] = (
               "vocabulary from the slice's notes, which is what makes it a SLICE's "
               "vocabulary; this table is the whole corpus's."),
     ("tCellOccurrence", "see tCell."),
-    ("tTheme", "the thematic-return layer. NOT read yet, and that is the open half of "
-               "#0259: the digest's own `~bX` marker was deleted as uncalibrated and this "
-               "is what should answer the return question in its place."),
+    ("tTheme", ""),          # phase 5b -- analysis.form.tier2_report reads the thematic-return
+                             # layer (theme roles subject/answer/head) to answer "does the head
+                             # come back?"; #0259's open half landed, and #0267's trace-checker
+                             # caught this line still saying "NOT read yet".
     ("tVertical", "phase-8 vertical intervals; the piece digest measures its own texture."),
     ("tMotion", "phase-8 part motion; same."),
     ("tStreamSpan", "phase-8 stream extents; the reader gives the actuators directly."),
