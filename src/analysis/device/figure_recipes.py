@@ -13,6 +13,37 @@ from __future__ import annotations
 
 from analysis.device import figure_measure as vm
 
+# The vocabulary safety label (#0268, analysis_harness.md S6): a per-figure distinctiveness class,
+# computed by document frequency over the SLICE'S movements -- df = the figure's `n.pieces`, over
+# `total` = the movements the slice mined. It is what stands between "this figure recurs" and "this
+# figure is Bach's fingerprint in one movement": a `genre-general` figure is safe to reuse, a
+# `distinctive-to-one-witness` figure is a plagiarism hazard, and the `dialect` band between them is
+# reuse-with-care. (idf, not tf-idf: presence over the family is the safety question; a per-run tf
+# weight does not change which of the three a figure is.)
+GENRE_GENERAL = "genre-general"
+DIALECT = "dialect"                        # the middle band (banalyser SKILL: "dialect")
+DISTINCTIVE = "distinctive-to-one-witness"
+# The measured genre-general boundary: a figure in >= 3/4 of a family's movements is a general
+# property of the family. 0.75 is picked, not arbitrary: across the three mined slices
+# (inventions N=15, preludes N=95, motion_preludes N=20) the per-figure df/N values fall in two
+# clusters -- a core at >= 0.85 and an occasional group at <= 0.66 -- with the 0.66..0.85 band
+# EMPTY, so 0.75 sits in a real gap and no figure lands on the boundary. df == 1 is the one-witness
+# plagiarism pole REGARDLESS of N (a single witness cannot evidence spread), which is also what
+# makes a one-movement slice label honestly instead of the miner refusing (#0268 reject fixture).
+GENRE_GENERAL_MIN_FRACTION: float = 0.75
+
+
+def distinctiveness(*, df: int, total: int) -> str | None:
+    """The safety label for a figure witnessed in `df` of `total` slice movements, or None when
+    unwitnessed (df 0 -- an insufficient-n figure carries no spread to label)."""
+    assert 0 <= df <= total, f"df {df} out of range for a {total}-movement slice"
+    if df == 0:
+        return None                        # unwitnessed, or a slice that mined nothing (total 0)
+    if df == 1:
+        return DISTINCTIVE                 # one witness: a fingerprint, whatever the slice size
+    return GENRE_GENERAL if df / total >= GENRE_GENERAL_MIN_FRACTION else DIALECT
+
+
 PRIMITIVE: dict[str, str] = {
     "F.arpeggio": "broken_chord", "F.scale": "scale", "F.trill": "oscillate",
     "F.osc_axis": "oscillate", "V.turn": "oscillate", "V.neighbour": "oscillate",
@@ -47,12 +78,17 @@ def _measure(field: str, runs: list) -> object:
     return vm.band(runs)                                   # notes_per_run
 
 
-def build(figure: str, runs: list, n_info: dict, min_cells: int) -> dict:
-    """The recipe dict for one figure: realize + the one mined field (currency) + evidence + n.
+def build(figure: str, runs: list, n_info: dict, min_cells: int, *, total: int) -> dict:
+    """The recipe dict for one figure: realize + distinctiveness + the one mined field (currency)
+    + evidence + n.
 
     Only `currency` is a mined distribution (#0293); the shape fields are classifier-diagnostics
-    under `evidence.classifier_diagnostics`, and a restated currency under `evidence.currency_censored`."""
+    under `evidence.classifier_diagnostics`, and a restated currency under `evidence.currency_censored`.
+    `distinctiveness` (#0268) is the vocabulary safety label, from `n.pieces` (df) over `total`."""
     rec: dict = {"realize": PRIMITIVE.get(figure, "state_subject"), "n": n_info}
+    label = distinctiveness(df=n_info["pieces"], total=total)
+    if label is not None:
+        rec["distinctiveness"] = label
     if n_info["cells"] < min_cells:
         rec["provenance"] = "insufficient_n"
         return rec

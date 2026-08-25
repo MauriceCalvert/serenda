@@ -372,12 +372,18 @@ format, and the dossier is a *view*, not a hand-write.
   ranges, whole-movement bar-by-bar form maps, ranked passages. So "the dossier is a view"
   holds only for the survey; the deep mode needs its **own richer per-piece evidence schema**
   or is explicitly exempt. This is a second output shape, not one format for both.
-- **Vocabulary carries a safety label.** The `VOCAB` schema gains a per-class
-  **distinctiveness** field — `genre-general` (safe to reuse) vs `distinctive-to-one-witness`
-  (a plagiarism hazard) — computed by TF-IDF over the set (the dimension the figure-mining
-  pipeline lacked; a `banalyser` requirement, §12). Both prior analyses tripped on the
-  witness's own contour; making distinctiveness a first-class output is what stops a mined
-  grammar from quoting a single piece.
+- **Vocabulary carries a safety label.** The mined figure recipe gains a per-figure
+  **distinctiveness** field — `genre-general` (safe to reuse), `dialect` (reuse with care), and
+  `distinctive-to-one-witness` (a plagiarism hazard) — the dimension the figure-mining pipeline
+  lacked; a `banalyser` requirement (§12). Both prior analyses tripped on the witness's own
+  contour; making distinctiveness a first-class output is what stops a mined grammar from quoting
+  a single piece. **Built (#0268)** in `analysis.device.figure_recipes.distinctiveness`, from the
+  figure's document frequency `n.pieces` over the slice's mined-movement total: `df == 1` is the
+  one-witness pole (so a one-movement slice labels honestly rather than the miner refusing), and
+  `df / total >= GENRE_GENERAL_MIN_FRACTION` (0.75, measured to sit in the empty 0.66–0.85 gap
+  across the inventions/preludes/motion_preludes slices) is `genre-general`, the band between
+  being `dialect`. It is idf, not full tf-idf — presence over the family is the safety question,
+  and a per-run tf weight does not change which of the three a figure is.
 - **Result:** every future analysis emits the same `result.json` (checkable, diffable,
   greppable) and a generated dossier, regardless of composer — no more format divergence
   between passes.

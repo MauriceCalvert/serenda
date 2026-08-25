@@ -66,8 +66,11 @@ def _collect(pieces: list, decos: dict) -> dict:
     return {"runs": runs, "pcs": pcs, "cells": cells, "conf": conf, "residue": residue}
 
 
-def _assemble(acc: dict, piece_mode: dict) -> tuple:
-    """Per-figure recipe + the honest note-level confusion evidence (read-only over acc)."""
+def _assemble(acc: dict, piece_mode: dict, total: int) -> tuple:
+    """Per-figure recipe + the honest note-level confusion evidence (read-only over acc).
+
+    `total` is the slice's mined-movement count -- the denominator for the #0268 distinctiveness
+    label's document frequency (`n.pieces` over `total`)."""
     recipes, evidence = {}, {}
     for figure in CORE:
         r, pcs = acc["runs"][figure], acc["pcs"][figure]
@@ -75,7 +78,8 @@ def _assemble(acc: dict, piece_mode: dict) -> tuple:
                   "notes": sum(len(x) for x in r),
                   "maj": sum(piece_mode.get(pid) == "major" for pid in pcs),
                   "min": sum(piece_mode.get(pid) == "minor" for pid in pcs)}
-        recipes[figure] = figure_recipes.build(figure, r, n_info, figure_gates.MIN_CELLS)
+        recipes[figure] = figure_recipes.build(figure, r, n_info, figure_gates.MIN_CELLS,
+                                               total=total)
         evidence[figure] = {"confusion": figure_gates.confusion(acc["conf"][figure])}
     return recipes, evidence
 
@@ -103,7 +107,10 @@ def mine(pieces: list, decos: dict) -> tuple:
     """The item-1 deliverable: (recipes, evidence)."""
     piece_mode = {p["piece_id"]: p.get("mode") for p in pieces}
     acc = _collect(pieces, decos)
-    recipes, evidence = _assemble(acc, piece_mode)
+    # df denominator (#0268): the movements the slice actually mined -- those with a decoration.
+    # A movement with no deco is evidence about nothing, so it is not in the total either.
+    total = sum(1 for p in pieces if decos.get(p["piece_id"]) is not None)
+    recipes, evidence = _assemble(acc, piece_mode, total)
     evidence["_global"] = {"coverage": _coverage(acc), "subdivision_pieces": _subdivision(decos),
                            "note": "currency is subdivision-relative; condition it on the target "
                                    "piece's dominant subdivision (see subdivision_pieces)."}

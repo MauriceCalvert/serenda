@@ -2,7 +2,7 @@
 id: 0268
 slug: vocabulary-carries-no-distinctiveness-label
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/analysis/gesture, src/analysis/contract, docs/Tier3_Design/analysis_harness.md
 rules: [E007]
 blocked_by: []
@@ -63,3 +63,41 @@ family". They are different questions and the second is the one §6 asks.
   the label must say so honestly rather than the miner refusing, and a checker that treats
   every single-movement slice as an error is useless.
 * the boundary itself, both sides, so the band's threshold cannot change silently.
+
+## Resolution
+
+Implemented 2026-08-25 (findings-remainder pass). The distinctiveness label is built on the mined
+**figure recipe** — §6's "the dimension the figure-mining pipeline lacked", and the artefact that
+actually carries per-figure document frequency (`n.pieces`).
+
+- **`analysis.device.figure_recipes.distinctiveness(*, df, total)`** returns the per-figure label
+  from `df = n.pieces` (movements witnessing the figure) over `total` (the slice's mined-movement
+  count, computed in `figure_mine.mine` as the pieces with a decoration): `df == 1` →
+  `distinctive-to-one-witness` (the one-witness pole, regardless of slice size); `df / total >=
+  GENRE_GENERAL_MIN_FRACTION` → `genre-general`; the band between → `dialect`. `df == 0`
+  (insufficient-n / unwitnessed, e.g. `F.subject`) → no label. `figure_recipes.build` threads it
+  onto every recipe, so `emit_yaml` serialises it.
+- **The band boundary is a named, measured normative constant:** `GENRE_GENERAL_MIN_FRACTION =
+  0.75`. It is not arbitrary — across the three mined slices (inventions N=15, preludes N=95,
+  motion_preludes N=20) the per-figure `df/N` values fall in a core cluster (>= 0.85) and an
+  occasional cluster (<= 0.66), with **0.66–0.85 empty**, so 0.75 sits in a real gap and no figure
+  lands on the boundary. Justification and the cluster evidence are in the constant's docstring.
+- **idf, not full tf-idf:** the safety question is presence over the family; a per-run `tf` weight
+  does not change which of the three classes a figure is. Recorded in the constant's comment and
+  §6.
+- **The band NAME** is `dialect`, aligning §6's two poles (`genre-general` /
+  `distinctive-to-one-witness`) with the three tiers the `banalyser` SKILL already names
+  (generic / dialect / off-limits).
+
+**Reject fixtures** (`tests/analysis/figure_distinctiveness_test.py`, 7 green): a figure in every
+movement → `genre-general`; in exactly one → `distinctive-to-one-witness`; a **one-movement slice**
+labels honestly (`distinctive-to-one-witness`), not a refusal (the must-not-reject case); the
+boundary pinned both sides (df/total 0.75 → general, 0.74 → dialect, and an assert on the constant
+so it cannot move silently); an unwitnessed figure → no label. Verified end to end on the real
+`inventions` slice via `data/mined/inventions/` (no DB): the six core figures label `genre-general`,
+`F.suspension` (8/15) and `V.turn` (5/15) label `dialect`, `F.subject` (0) is unlabelled.
+
+**Note:** the committed `data/mined/*/figure_recipes.yaml` are frozen and do not yet carry the
+field; the emitter now produces it, so the label lands on the next regeneration of each slice
+(`tools/analysis/mine_figure_recipes.py`) — no artefact was regenerated here (freeze policy).
+`analysis_harness.md` §6 updated to record the build.
