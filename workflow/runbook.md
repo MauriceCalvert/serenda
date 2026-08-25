@@ -120,7 +120,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   --idiom chordal`. A genre is shorthand for an occasion/form/idiom point;
   explicit vectors override the preset. Omit `--form`/`--idiom` to infer/seed-draw.
   The Form must be one the occasion admits (`legality.yaml`), and `--idiom` only on
-  a Form that dispatches on it — `device_schedule`, `prelude_arch` and `rondo_perpetuo`
+  a Form that dispatches on it — `device_schedule` and `prelude_arch`
   (the prelude's Forms) take none, so `--occasion prelude --form device_schedule` alone.
 - **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
   on a different instrument body (`organ`, `baroque_recorder_duo`, …). It supersedes

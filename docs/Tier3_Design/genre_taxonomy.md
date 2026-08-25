@@ -23,7 +23,7 @@ bar subject; see `subject_gate_and_pick.md`), and no
 >
 > **The worked `compose.py` examples below are historical and will THROW as written**: any
 > `--form figuration` / `--genre fortspinnung` invocation is rejected at `vector_resolver.legal_forms`
-> (the prelude's live Forms are `device_schedule` (default), `prelude_arch`, `rondo_perpetuo`). The
+> (the prelude's live Forms are `device_schedule` (default) and `prelude_arch`). The
 > resolving substitute for the prelude examples is `compose.py --genre prelude …` (or
 > `--occasion prelude --form device_schedule …`); the normative value lists are
 > `definitions.md` §Form/§Idiom, retaken 2026-08-25.

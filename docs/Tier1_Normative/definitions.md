@@ -440,7 +440,7 @@ Retaken from `legality.yaml` `occasions:` (findings-drain, 2026-08-25). The
 `overture` / `rondeau` left with the `sectional` Form — none is in the matrix now,
 so none is listed. The group name stays in `VALID_OCCASION_GROUPS` as vocabulary.
 An occasion's Default Form is now one the resolver accepts: `prelude` defaults to
-`device_schedule` (Forms `prelude_arch` / `rondo_perpetuo` also legal), `canon` to
+`device_schedule` (Form `prelude_arch` also legal), `canon` to
 its own `canon` Form (#0136).
 
 ## Form
@@ -461,10 +461,9 @@ set are data (`data/taxonomy/legality.yaml`).
 | `ritornello` | Ritornello with episode travel (concerto) | [live] |
 | `device_schedule` | Mined per-type device Markov schedule walked over the VM; owns its surface, so it admits no idiom (preludes, inventions) | [live] |
 | `prelude_arch` | The WTC 846 phase-bank arch — HEAD → SPIN → GATHER → PEDAL → terminal cadence, over the VM | [live] |
-| `rondo_perpetuo` | Solo-violin rondo perpetuo — a DCP subject stated + transformed whole, then developed as one continuous line over a register / rhythm / harmonic arc | [live] |
 | `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [planned] |
 
-The seven `[live]` values are the `composition_model` registry
+The six `[live]` values are the `composition_model` registry
 (`src/composition_model/__init__.py`) verbatim; each equals a model's `name`, so
 each resolves. `assembly` is `[planned]`: it is placed in `legality.yaml`
 (`forms:` and the `suite` / `partita` / `florence` occasions) but has **no model
@@ -473,7 +472,8 @@ class**, so `--form assembly` does not yet resolve.
 The Forms **excised** since the 2026-07 tally and no longer accepted by the
 resolver: `figuration` (dissolved at T10, its budget figure engine removed —
 `axes.md` §5), `sectional` (removed with the toccata / fantasia occasions) and
-`variation` (removed with the ground occasions). `fortspinnung` is **not** a
+`variation` (removed with the ground occasions), and `rondo_perpetuo` (excised
+with the `violin_rondo_perpetuo` genre, master `5fc1bbd9`). `fortspinnung` is **not** a
 Form either — it is an *Idiom* (surface vocabulary, below). It once named the
 `figuration` Form's characteristic surface; that Form is gone, so both
 `form: figuration` and `form: fortspinnung` name a retired migration and throw at

@@ -5,9 +5,9 @@ names techniques, not genres. So a module whose filename carries a genre's name 
 violation. The candidate set is mechanical: the single-word stems of `data/genres/*.yaml`,
 matched against a module filename's own `_`-split SEGMENTS -- never a raw substring, or
 `canonical_reader` reads as a `canon` violation and `plan_invariants` as an `aria` one.
-A compound genre-preset file (`prelude_arch`, `violin_rondo_perpetuo`) contributes NO key:
-its atomic genre word is already a single-word stem where it is a genre (`prelude`), and a
-non-genre first word (`violin`, an instrument) must not become a key. So a genre stem is a
+A compound genre-preset file (e.g. `prelude_arch`) contributes NO key: its atomic genre word
+is already a single-word stem where it is a genre (`prelude`), and a compound whose first
+segment is NOT a genre (an instrument or qualifier) must not become a key. So a genre stem is a
 single-segment `data/genres/` filename, and only those match.
 
 The one judgement the checker CANNOT make is whether a word names a technique or a genre:
