@@ -198,8 +198,15 @@ def _render_spun_parallel_span(
     tracer: Tracer = NULL_TRACER,
     spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> list[Note]:
-    """Render one parallel span: the cell-tiled lead shadowed a diatonic 6th below (parallel 6ths)."""
+    """Render one parallel span: the cell-tiled lead shadowed a diatonic 6th below (parallel 6ths).
+
+    The lead figure OPENS ON THE ROOT (``opens_on_root=True``), not the third an ordinary upper
+    figure opens on: shadowed a 6th below, a root-opening lead spells a FIRST-INVERSION 6th (root
+    on top, third below) so the ROOT sounds -- the {3rd,5th} pair a third-opening lead+shadow spells
+    leaves the root unstated (#0329). The bare octave the third-opening guards against cannot arise
+    here (a 6th below the root is the third, never a doubled root), so the override is safe for this
+    family alone."""
     return render_spun_span(
         spec, scoring, bar_length, metre, harmonic_grid,
         second_voice=_parallel_shadow, label="SpunParallel", tracer=tracer,
-        carry=spun_carry)
+        carry=spun_carry, opens_on_root=True)

@@ -71,6 +71,38 @@ case wants the moving harmony over the pedal to be root-compatible or the arpegg
 the vii° dim-5th cannot be stated by any 2-voice root+3rd pair, so its slot must not plan a diminished
 chord in a locked-6th texture (a planner constraint).
 
+## Sub-case 1 — LANDED (2026-08-25, `s/prelude-0329-sound-root`)
+
+`figure_on_root` re-applied and **bounded by playability** (operator ruling 2026-08-25, option 1):
+
+- **Root-opening (Piece A).** A `spun_parallel` span opens its lead figure on the ROOT
+  (`opens_on_root` threaded `render_spun_span -> _bar_fig_notes -> figure_opening_offset /
+  rotation_anchors`), so the 6th-below shadow spells a first-inversion 6th and the root sounds.
+- **Playability bound.** `spun_gesture._bar_opens_on_root` keeps the ordinary third-opening for any
+  bar where the compass-forced root is farther than the instrument's `physical_max_leap` from the
+  previous figure close -- the fix for the reverted attempt's regression.
+
+**The register-retarget the design proposed (Piece B) was BUILT AND REFUTED.** The seed-1 b24 seam
+is not a register-choice problem: `octave_seats` admits a SINGLE octave there (D4), so no trajectory
+target can move it (measured inert on all ten seeds). The jolt was the root-opening dropping the
+first note a third below a compass-forced-low seat, after the *previous* span (a `spun_gesture`)
+closed at E6 -- the cell-reach seam jaggedness the trajectory docstring already flags as "a
+different finding". The playability bound is the correct fix: it states the root wherever it is
+physically reachable and keeps the third where it is not (there the root cannot sound anyway).
+
+Measured, `compose --genre prelude --seed {1..10}`, baseline = master @19cae5a6:
+
+| | errors | change |
+|---|---|---|
+| baseline | 13 (s3:1, s7:6, s8:1, s9:5) | -- |
+| sub-case 1 landed | **4** (s3:1, s8:1, s9:2) | **s7 6->0, s9 5->2, zero regression** |
+
+Seed 1 stays 0 (b24 falls back to the third, byte-identical to baseline). `prelude_arch` and
+`violin_rondo_perpetuo` (the other device_schedule genres) are error-count identical across seeds
+1-5. Tests: `spun_parallel_root_opening_playable_test` (5 cases inc. the regression reject fixture);
+36 pass across the spun suite. Residual 4 errors are **sub-cases 2 (pedal, s8) and 3 (dim-5th /
+prep, s3, s9)** -- always scoped separate, still OPEN.
+
 ## Acceptance
 
 `compose --genre prelude --seed {1..10}` all 0 errors, judged by the operator's EAR (the
