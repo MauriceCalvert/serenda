@@ -5,6 +5,12 @@ fixed distance and interval, EVERYWHERE. A checker that has never rejected prove
 nothing, so every mutation below is a comes that deviates from its model by ONE
 note -- in pitch, in time, in duration, by vanishing, by appearing -- and each must
 fail. The last test composes the shipped genre and asserts the real thing is strict.
+
+M010 / #0284 review-gate (E007): the `genre="canon"` below is CLEARED, not a hard-code to
+parameterise. `canon` is a TECHNIQUE (M009/M010's exemption) -- strict imitation at a fixed
+distance/interval -- and the invariant asserted here (the comes mechanically derived from the
+dux) IS that technique. No other genre exhibits it, so parameterising over the roster is
+meaningless and deleting would drop the invariant's only end-to-end coverage. Examined and kept.
 """
 
 from dataclasses import replace

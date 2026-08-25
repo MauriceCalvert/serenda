@@ -153,17 +153,19 @@ def check_compose_routes_through_injected_note_writer(tmp_path: Path) -> None:
     """The driver wiring: compose engraves through the injected port, so the
     .note is captured in memory and never touches disk."""
     from driver import compose
+    from tests.genre_fixture import a_composable_genre
 
+    g: str = a_composable_genre()
     buf: BufferNoteWriter = BufferNoteWriter()
     compose(
-        brief_dict={"genre": "minuet", "affect": "Freude", "home_key": "C",
+        brief_dict={"genre": g, "affect": "Freude", "home_key": "C",
                     "tension_curve": "arch", "seed": 42},
         output_dir=tmp_path, trace=False, humanise_profile=None,
         note_writer=buf,
     )
     assert len(buf.written) == 1
     written_path, text = buf.written[0]
-    assert written_path == tmp_path / "minuet_C_42.note"
+    assert written_path == tmp_path / f"{g}_C_42.note"
     assert text.startswith("offset,midi,duration,track,bar,beat,pitch")
     # Captured in memory -> no .note engraved to disk.
-    assert not (tmp_path / "minuet_C_42.note").exists()
+    assert not (tmp_path / f"{g}_C_42.note").exists()

@@ -113,6 +113,57 @@ again. The severity is the coupling, not a failure.
 - **M009** (module naming, landing on another branch) — the sibling law. Same principle: a genre is
   data, code names techniques.
 
-## Resolution
+## Progress — findings-drain 2026-08-25 (10 converted; E007 cases left for the operator; kept OPEN)
 
-<!-- Fill on completion: per-file, parameterised or deleted, and why. -->
+List reconciled first: **13 of the finding's 30 files are gone** on current master
+(`archetype_steer`, `exordium_unusual_shapes`, `figtrade_density`, `figuration`,
+`idiom_fingerprint`, `melody_core`, `periodic_circle_of_fifths`, `periodic_fortspinnung`, and the
+five `sg_*`), and `formal_planner_test` already uses an opaque `_GENRE = "placeholder_genre"` — so
+it was never a violation. The 17 that remain were classified per M010's two outcomes plus the E007
+technique exemption.
+
+**A shared fixture was built:** `tests/genre_fixture.py` — `a_composable_genre()` returns one
+genre drawn purely from `data/genres/` (no genre name in the module or its callers), the
+cull-surviving vehicle M010 asks for. Import as `from tests.genre_fixture import
+a_composable_genre`.
+
+**Converted (vehicle → fixture), each re-run green:**
+`tracer_test`, `annotation_engrave_test`, `compass_overlap_test`, `compose_output_flags_test`,
+`exordium_recipe_test`, `humaniser_port_test`, `midi_writer_port_test`, `note_writer_contract_test`,
+`publisher_bundle_test`, `subject_source_port_test` — 10 files. Where a test threaded the genre into
+an output stem (`minuet_C_42.mid`) the genre is bound once and the stem rewritten `f"{g}_C_42..."`;
+where it round-tripped the literal (`assert loaded["genre"] == "prelude"`) it now asserts against
+the injected value.
+
+**Kept, E007-cleared (technique, not genre — justification comment added in-file):**
+- `canon_invariant_test` — asserts the canon INVARIANT (comes mechanically derived from the dux),
+  which IS the canon technique; no other genre exhibits it. *(Note: this test is a **pre-existing
+  RED on master** — a canon-compose `chord_not_stated`/strictness failure, docstring-diff-only from
+  me; unrelated to M010 and outside this finding.)*
+- `duetto_devices_test` — asserts the duetto's double-counterpoint devices (stretto, invertible
+  counterpoint), techniques the duetto is the one genre built to exhibit.
+- `canon_lock_test` — the `"canon"` literal is a malformed-block **rejection fixture** value,
+  M010-exempt.
+
+**Genuinely genre-coupled — E007 decisions LEFT FOR THE OPERATOR** (converting them manufactures a
+false claim, which M010 and this finding forbid; they test an engine path only one genre/Form
+reaches, so they are keep-as-probe or narrow-parameterise, not blanket-swap):
+- `figuration_trading_test` — the figure-trading path needs the prelude's `device_schedule`
+  (`schedule_type`); a generic genre raises "device_schedule model needs schedule_type".
+- `render_outputs_test` — two path-stem tests ARE vehicles, but they share a helper with
+  `check_score_render_sounds_the_trill`, which asserts a minuet-specific final-PAC trill. Split the
+  helper or keep as the minuet probe.
+- `tempo_term_test` — exercises affect-vs-explicit-tempo precedence; only `invention`/`prelude`
+  lack an explicit genre `tempo:`, so the fixture's `bourree` (tempo 126) defeats the assertion.
+- `gait_test`, `periodic_test` — minuet as the **periodic probe** (`periodic_probe.md`), with
+  3/4-metre and symmetric-binary assertions that are minuet-specific. The finding names these two
+  as the review-gate.
+
+**Newer M010 test-violations found beyond the finding's enumeration** (documented, not converted —
+this finding is bounded to its own list; recommend a follow-up sweep): `compose_affect_flag`,
+`compose_brief_output`, `compose_consort_flag` (duetto), `device_schedule_{figure_overlay,gather,
+plan_tree}` (Form-coupled), `annotation_build` (asserts a specific resolved triple), `score_title`,
+`mined_refusal_gate` (genre-specific attribution by design, #0292).
+
+**Disposition kept `open`:** the vehicle half is done, but the genre-coupled decisions above are
+the review-gate this finding says is the operator's, and the newer-set sweep remains.

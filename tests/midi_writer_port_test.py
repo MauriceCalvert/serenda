@@ -85,20 +85,22 @@ def check_buffer_captures_the_saved_structure(tmp_path: Path) -> None:
 
 def check_driver_routes_through_injected_mid_writer(tmp_path: Path) -> None:
     from driver import compose
+    from tests.genre_fixture import a_composable_genre
 
+    g: str = a_composable_genre()
     buf: BufferMidiWriter = BufferMidiWriter()
     compose(
-        brief_dict={"genre": "minuet", "affect": "Freude", "home_key": "C",
+        brief_dict={"genre": g, "affect": "Freude", "home_key": "C",
                     "tension_curve": "arch", "seed": 42},
         output_dir=tmp_path, trace=False, humanise_profile=None,
         mid_writer=buf,
     )
     assert len(buf.files) == 1
-    assert buf.written_paths[0] == tmp_path / "minuet_C_42.mid"
+    assert buf.written_paths[0] == tmp_path / f"{g}_C_42.mid"
     _assert_wellformed(buf.last, n_channels=len({e.channel for e in _events_of(buf)}))
     # Captured in memory -> no .mid rendered to disk; the .note still is.
-    assert not (tmp_path / "minuet_C_42.mid").exists()
-    assert (tmp_path / "minuet_C_42.note").exists()
+    assert not (tmp_path / f"{g}_C_42.mid").exists()
+    assert (tmp_path / f"{g}_C_42.note").exists()
 
 
 def _events_of(buf: BufferMidiWriter) -> list[_Event]:

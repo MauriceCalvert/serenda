@@ -13,6 +13,7 @@ import pytest
 
 from common.testing.dto_builders import a_brief, a_instrument, a_scoring
 from driver_pipeline import _assert_compass_overlap
+from tests.genre_fixture import a_composable_genre
 
 
 def _pairing(hi: object, lo: object):
@@ -26,8 +27,9 @@ def check_imitative_rejects_non_overlapping_compass() -> None:
         a_instrument(name="oboe", sounding_low=60, sounding_high=84),
         a_instrument(name="violone", sounding_low=26, sounding_high=60),
     )
+    g = a_composable_genre()
     with pytest.raises(AssertionError) as exc:
-        _assert_compass_overlap(brief=a_brief(genre="invention"), scoring=scoring)
+        _assert_compass_overlap(brief=a_brief(genre=g), scoring=scoring)
     msg: str = str(exc.value)
     assert "compass must overlap" in msg, msg
     assert "oboe" in msg and "violone" in msg, msg
@@ -40,7 +42,7 @@ def check_imitative_accepts_overlapping_compass() -> None:
         a_instrument(name="violin", sounding_low=55, sounding_high=84),
         a_instrument(name="cello", sounding_low=36, sounding_high=74),
     )
-    _assert_compass_overlap(brief=a_brief(genre="invention"), scoring=scoring)  # no raise
+    _assert_compass_overlap(brief=a_brief(genre=a_composable_genre()), scoring=scoring)  # no raise
 
 
 def check_borderline_recorder_duo_overlap_passes() -> None:
@@ -50,7 +52,7 @@ def check_borderline_recorder_duo_overlap_passes() -> None:
         a_instrument(name="recorder_alto", sounding_low=65, sounding_high=91),
         a_instrument(name="recorder_bass", sounding_low=53, sounding_high=76),
     )
-    _assert_compass_overlap(brief=a_brief(genre="invention"), scoring=scoring)  # no raise
+    _assert_compass_overlap(brief=a_brief(genre=a_composable_genre()), scoring=scoring)  # no raise
 
 
 def check_non_interweaving_grammar_skips_the_check() -> None:
@@ -61,6 +63,6 @@ def check_non_interweaving_grammar_skips_the_check() -> None:
         a_instrument(name="violone", sounding_low=26, sounding_high=60),
     )
     _assert_compass_overlap(
-        brief=a_brief(genre="minuet", composition_model="periodic"),
+        brief=a_brief(genre=a_composable_genre(), composition_model="periodic"),
         scoring=scoring,
     )  # no raise

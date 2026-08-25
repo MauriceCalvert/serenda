@@ -14,25 +14,27 @@ import pytest
 import yaml
 
 from publisher import brief_dump, flac_tags, publish, render
+from tests.genre_fixture import a_composable_genre
 
 
 # --------------------------------------------------------------------------- #
 # Resolved-brief dumper
 # --------------------------------------------------------------------------- #
-def _resolve_prelude():
+def _resolve_prelude(genre: str):
     from brief.brief_resolver import resolve
     from driver_scoring import AFFECTS_DIR, GENRES_DIR
     return resolve(
         genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
-        brief={"genre": "prelude", "home_key": "C", "seed": 42},
+        brief={"genre": genre, "home_key": "C", "seed": 42},
     )
 
 
 def check_brief_dump_roundtrip(tmp_path: Path) -> None:
-    rb = _resolve_prelude()
+    g = a_composable_genre()
+    rb = _resolve_prelude(g)
     out = brief_dump.dump_brief(rb, tmp_path / "x.brief")
     loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
-    assert loaded["genre"] == "prelude"
+    assert loaded["genre"] == g
     assert loaded["home_key"] == "C"
     # tuple -> list on dump. Compare to the resolved brief's OWN metre, not a golden
     # constant: prelude metre is seed-drawn ({2/4,3/4,4/4}), so a fixed [4,4] was
@@ -119,7 +121,7 @@ def check_rehome_moves_deliverables_and_drops_the_rpp(tmp_path: Path) -> None:
     bundle = tmp_path / "bundle"
     staging.mkdir()
     bundle.mkdir()
-    trace = "prelude_C_42"
+    trace = f"{a_composable_genre()}_C_42"
     # Every artifact compose+render writes into staging, deliverables and the
     # build-intermediate .rpp alike, each trace-named.
     for suffix in (".note", ".mid", ".human.mid", ".trace", ".flac", ".mxl",
@@ -137,7 +139,8 @@ def check_rehome_rejects_a_foreign_file(tmp_path: Path) -> None:
     bundle = tmp_path / "bundle"
     staging.mkdir()
     bundle.mkdir()
-    (staging / "prelude_C_42.note").write_text("x", encoding="utf-8")
+    trace = f"{a_composable_genre()}_C_42"
+    (staging / f"{trace}.note").write_text("x", encoding="utf-8")
     (staging / "stray.txt").write_text("x", encoding="utf-8")   # not trace-named
     with pytest.raises(AssertionError, match="unexpected file"):
-        publish._rehome(staging, bundle, "prelude_C_42", "001_Prelude_C_Major")
+        publish._rehome(staging, bundle, trace, "001_Prelude_C_Major")

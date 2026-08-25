@@ -20,18 +20,20 @@ from common.testing.dto_builders import a_brief, a_pair
 from common.testing.service_fakes import FakeSubjectSource, RaisingSubjectSource
 from composition_model.imitative import ImitativeModel
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
+from tests.genre_fixture import a_composable_genre
 from tracer import NULL_TRACER
 
 
 def check_fake_subject_source_drives_generate_pair() -> None:
     """The fake with a KNOWN pair fully governs the content seam: generate_pair
     returns THAT pair (a distinctive marker subject) and records the brief."""
+    g: str = a_composable_genre()
     marker: GeneratedSubjectPair = a_pair(subject_degrees=[1, 4, 2, 5])
     fake: FakeSubjectSource = FakeSubjectSource(pair=marker)
     model: ImitativeModel = ImitativeModel()
 
     out: GeneratedSubjectPair | None = model.generate_pair(
-        brief=a_brief(genre="invention"), tracer=NULL_TRACER,
+        brief=a_brief(genre=g), tracer=NULL_TRACER,
         subject_source=fake,
     )
 
@@ -39,7 +41,7 @@ def check_fake_subject_source_drives_generate_pair() -> None:
     assert out.subject_degrees == [1, 4, 2, 5]
     assert len(fake.calls) == 1
     called_brief, called_max = fake.calls[0]
-    assert called_brief.genre == "invention"
+    assert called_brief.genre == g
     assert called_max is None  # generate_pair calls generate(brief=brief) only
 
 

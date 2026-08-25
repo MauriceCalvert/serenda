@@ -5,6 +5,12 @@ Each device ships the fixtures it MUST reject (CLAUDE.md Testing): Device A carr
 stretto onto the pair; the spec invariants bind a mirror_stretto to a delay and an exchange to a
 certified interval; the mirror-stretto renders its follower as the certified inversion; the interval
 lift seats the CS at the certified shift; and the attestation refuses a duetto whose device is absent.
+
+M010 / #0284 review-gate (E007): the `genre="duetto"` here is CLEARED, not a hard-code to
+parameterise. The devices under test -- mirror/self stretto, invertible-counterpoint interval
+lift, the pseudo-third voice -- are the double-counterpoint TECHNIQUES the duetto is the one genre
+built to exhibit; no other roster genre deploys them, so parameterising is meaningless and the
+coverage is of the techniques, not the genre. Examined and kept.
 """
 import dataclasses
 from fractions import Fraction

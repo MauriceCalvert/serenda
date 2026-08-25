@@ -19,6 +19,7 @@ from exordium.exordium_recipe import (
     resolve_onset,
     resolve_recipe,
 )
+from tests.genre_fixture import a_composable_genre
 
 
 def _make_pair(
@@ -56,7 +57,7 @@ def _make_brief(
 ) -> ResolvedBrief:
     """Build a minimal ResolvedBrief for testing."""
     return ResolvedBrief(
-        genre="invention",
+        genre=a_composable_genre(),
         affect="Freude",
         mode="major",
         home_key="C",

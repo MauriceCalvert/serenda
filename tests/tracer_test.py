@@ -9,6 +9,7 @@ the whole compose run. Guards the fix for the ascii->utf-8 write.
 from pathlib import Path
 
 import tracer
+from tests.genre_fixture import a_composable_genre
 from tracer import get_tracer, reset_tracer, set_trace_enabled
 
 
@@ -32,7 +33,7 @@ def check_write_accepts_non_ascii_message(tmp_path: Path) -> None:
     """
     def body() -> Path | None:
         t = get_tracer()
-        t.start(genre="invention", affect="Freudigkeit", key="Dm")
+        t.start(genre=a_composable_genre(), affect="Freudigkeit", key="Dm")
         t.trace_decision("L2h Harmony: final prep collapsed — V/V kept")
         return t.write(tmp_path)
 

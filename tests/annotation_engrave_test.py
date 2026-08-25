@@ -17,8 +17,11 @@ import pytest
 
 from driver import compose
 
-_BRIEF: dict = {"genre": "invention", "home_key": "C", "seed": 13}
-_STEM: str = "invention_C_13"
+from tests.genre_fixture import a_composable_genre
+
+_GENRE: str = a_composable_genre()
+_BRIEF: dict = {"genre": _GENRE, "home_key": "C", "seed": 13}
+_STEM: str = f"{_GENRE}_C_13"
 
 
 def _find_lilypond() -> str | None:

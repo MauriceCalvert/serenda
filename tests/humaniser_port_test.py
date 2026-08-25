@@ -101,10 +101,11 @@ def check_compose_identity_humaniser_yields_base_velocity_mid(tmp_path) -> None:
     from common.testing.fakes import BufferMidiWriter
     from driver import compose
     from midi.subject_writer import VOICE_VELOCITIES
+    from tests.genre_fixture import a_composable_genre
 
     buf: BufferMidiWriter = BufferMidiWriter()
     compose(
-        brief_dict={"genre": "minuet", "affect": "Freude", "home_key": "C",
+        brief_dict={"genre": a_composable_genre(), "affect": "Freude", "home_key": "C",
                     "tension_curve": "arch", "seed": 42},
         output_dir=tmp_path, trace=False,
         humaniser=IdentityHumaniser(), mid_writer=buf,

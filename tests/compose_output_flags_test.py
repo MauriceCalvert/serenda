@@ -19,9 +19,11 @@ import pytest
 
 from driver import compose
 from output.pdf_compile import compile_pdf
+from tests.genre_fixture import a_composable_genre
 
-_BRIEF: dict = {"genre": "invention", "home_key": "C", "seed": 13}
-_STEM: str = "invention_C_13"
+_GENRE: str = a_composable_genre()
+_BRIEF: dict = {"genre": _GENRE, "home_key": "C", "seed": 13}
+_STEM: str = f"{_GENRE}_C_13"
 
 _MINIMAL_LY: str = (
     '\\version "2.24.0"\n'
@@ -89,11 +91,12 @@ class CheckPdfCompile:
     def check_compile_pdf_survives_a_sharp_in_the_source_path(self, tmp_path) -> None:
         # A sharp home key stems the .ly 'prelude_F#_42.ly'; LilyPond reads '#'
         # as Scheme, so the helper must compile through a '#'-free temp stem.
+        g: str = a_composable_genre()
         sharp_dir: Path = tmp_path / "F#_piece"
         sharp_dir.mkdir()
-        ly: Path = sharp_dir / "prelude_F#_42.ly"
+        ly: Path = sharp_dir / f"{g}_F#_42.ly"
         ly.write_text(_MINIMAL_LY, encoding="utf-8")
-        out: Path = sharp_dir / "prelude_F#_42.pdf"
+        out: Path = sharp_dir / f"{g}_F#_42.pdf"
         assert compile_pdf(ly_path=ly, out_pdf=out).exists(), (
             "a '#' in the source path must not break the compile"
         )
