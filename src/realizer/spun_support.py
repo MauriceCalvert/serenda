@@ -112,7 +112,7 @@ def _ranked_support_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
     prev_pos: int | None, inst_low: int, inst_high: int, pos_midi: PosMidi,
     raised_pcs: frozenset[int] = frozenset(), max_leap: int | None = None,
-    prev_midi: int | None = None,
+    prev_midi: int | None = None, want: frozenset[int] = frozenset(),
 ) -> list[int]:
     """The support's candidate chord-tone positions on its side of the figure -- below the figure's
     whole-bar RANGE when the figure leads high, above it when it leads low (*clear_midi* is that bar
@@ -157,6 +157,13 @@ def _ranked_support_positions(
         ps[1],                                          # an imperfect consonance first
         _clearance_rank(midi=pos_midi(ps[0]), clear_midi=clear_midi,
                         fig_is_upper=fig_is_upper),                 # then clear of the churn
+        # then a mandatory QUALITY TONE (a dim/aug 5th or 7th) the figure did not reach this bar:
+        # `want` is the still-unstated set, so the held support completes a diminished/altered chord
+        # the two moving voices left rootless-of-quality (a bare A+C over a vii-dim states no dim 5th
+        # -- #0329 sub-case 3). Ranked UNDER the metric safety (a consonant support, clear of the
+        # figure) and OVER the seat/root/line, mirroring the dialogue peer's `states_want`. Empty on
+        # a triad (and off the elaborate path), so the term is a constant and the sort byte-identical.
+        0 if (pos_midi(ps[0]) % 12) in want else 1,  # lawcheck: L028 midi -> pitch class
         0 if abs(ps[0] - base_pos) <= _SUPPORT_BAND else 1,  # then stay near the register seat
         0 if (ps[0] - base_pos) % 7 == 0 else 1,        # then the root
         abs(ps[0] - target),                            # then voice-led (stepwise)

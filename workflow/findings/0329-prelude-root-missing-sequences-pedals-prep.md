@@ -2,8 +2,8 @@
 id: 0329
 slug: prelude-root-missing-sequences-pedals-prep
 severity: medium
-disposition: open
-scope: src/realizer/spun_cell.py, src/realizer/spun_bar.py, src/realizer/spun_gesture.py, src/realizer/spun_parallel.py, src/planner/figure_register_trajectory.py, src/realizer/realize_broken_chord.py, src/register/chord_ladder_pos.py
+disposition: implemented
+scope: src/realizer/spun_cell.py, src/realizer/spun_bar.py, src/realizer/spun_gesture.py, src/realizer/spun_parallel.py, src/realizer/spun_peer.py, src/realizer/spun_support.py, src/realizer/spun_suspension.py, src/checker/piece_checker_harmony.py
 rules: [D010, E010, L030]
 blocked_by: []
 ---
@@ -126,8 +126,35 @@ made two-voice to keep testing that path, plus a new `check_a_monophonic_solo_sl
 Seed 9 **2->0**, no seed spuriously changed.
 
 Cumulative: `--seed {1..10}` **13 -> 1** (baseline 13; sub-case 1 -> 4; seed 8 -> 3; seed 9 -> 1).
-Only **seed 3** (the vii-dim quality tone, sub-case 3) remains -- a harmonic-planning change, still
-OPEN. Lawcheck clean throughout.
+
+## Sub-case 3 (dim quality tone) — LANDED (2026-08-25)
+
+**Seed 3 (spun_suspension, vii-dim).** The two moving voices sound only root + third (A + C) of a
+vii-dim, so the dim-FIFTH (E-flat), the tone that names the quality, never sounds. Operator ruling
+2026-08-25 option (a) -- state it, do not avoid the chord: the held support now prefers a mandatory
+QUALITY tone the figure missed (a dim/aug 5th or 7th) over doubling the root, a `want` term added to
+`spun_support._ranked_support_positions` and threaded from `spin_bar_suspension` off the request's
+`quality_pcs` -- exactly mirroring the dialogue peer's `states_want`. Ranked under the metric safety
+(a consonant support, clear of the figure) and over seat/root/line; empty on a triad, so byte-
+identical there. Seed 3 b19 support now sounds E-flat + A (was A + A). **Ear-gated**; operator ear
+2026-08-25. New falsifiable `check_the_support_states_the_missed_dim_fifth_over_the_root`.
+
+## Resolution
+
+All four residual families resolved; `compose --genre prelude --seed {1..10}` is **0 errors**
+(baseline 13), zero regression, `prelude_arch` / `violin_rondo_perpetuo` unchanged, lawcheck clean:
+
+- **Sub-case 1 (parallel-6th sequence, root):** open the figure on the root so the 6th-below shadow
+  spells a first-inversion 6th, bounded by playability (`spun_parallel` / `_bar_opens_on_root`).
+- **Sub-case 2 (dialogue, root):** rank the downbeat-bass root above the near-6th step tier
+  (`spun_peer`).
+- **D.solo (dominant prep):** a monophonic slot's harmony is implied, scoped out of the chord check
+  (`piece_checker_harmony._monophonic`).
+- **Sub-case 3 (dim quality tone):** the held support states the missed dim/aug-5th
+  (`spun_support` / `spun_suspension`).
+
+The `figure_on_root` register-retarget the design first proposed (Piece B) was built and REFUTED
+(the seam has a single compass seat); the playability bound is the correct fix and is recorded above.
 
 ## Acceptance
 

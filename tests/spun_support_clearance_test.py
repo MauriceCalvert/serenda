@@ -33,6 +33,34 @@ def _ranked(*, fig_is_upper: bool) -> list[int]:
     )
 
 
+def check_the_support_states_the_missed_dim_fifth_over_the_root():
+    """#0329 sub-case 3: over a diminished chord whose two moving voices sound only root + third,
+    the held support states the dim-FIFTH (the quality-naming tone) rather than doubling the root,
+    so the chord is heard as diminished. A vii-dim seated at B (B D F): the dim fifth is F.
+
+    Falsifiable: with `want` empty (a triad, or the figure already sounding the fifth) the support
+    prefers the ROOT, exactly as before -- the quality-tone term is inert until the tone is missed."""
+    from realizer.spun_vertical import _consonance_rank
+    # B-dim seated at diatonic 34 (B4 = MIDI 71): root B, third D, dim-fifth F5 at pos 38 (MIDI 77).
+    # Figure at D6 = 86: F is a minor sixth and B a minor third above it (both consonant), while the
+    # third D is a perfect octave (dissonant), so the real choice is root B vs the dim-fifth F.
+    assert _POS_MIDI(38) == 77 and 77 % 12 == 5, "pos 38 must be the dim-fifth F"
+    assert _consonance_rank(86 - 77) == 0 and _consonance_rank(86 - 71) == 0, (
+        "the fixture must make F and B equally consonant, or it tests consonance not the want term")
+    assert clears_the_figure(midi=77, clear_midi=86, fig_is_upper=True), "F must clear the figure"
+    assert clears_the_figure(midi=71, clear_midi=86, fig_is_upper=True), "B must clear the figure"
+
+    def ranked(want):
+        return _ranked_support_positions(
+            fig_midi=86, clear_midi=86, base_pos=34, fig_is_upper=True, prev_pos=None,
+            inst_low=_RH_LOW, inst_high=_RH_HIGH, pos_midi=_POS_MIDI, want=want)
+    assert _POS_MIDI(ranked(frozenset({5}))[0]) % 12 == 5, (
+        f"with the dim-fifth still unstated the support must reach for it (pc 5, F, any octave); "
+        f"got {[_POS_MIDI(p) % 12 for p in ranked(frozenset({5}))[:4]]}")
+    assert (ranked(frozenset())[0] - 34) % 7 == 0, (
+        "inert without a want: the support prefers the root, byte-identical to before")
+
+
 def check_the_clearance_boundary_is_the_minor_sixth():
     """A perfect fifth of air is not clear; a minor sixth is. Falsifiable at both ends -- a
     threshold anywhere else moves one of these two."""
