@@ -2,7 +2,7 @@
 id: 0300
 slug: plodding-final-cadences
 severity: low
-disposition: open
+disposition: wontfix
 scope: src/cadence, src/composition_model/device_schedule_model.py
 rules: []
 blocked_by: []
@@ -21,3 +21,7 @@ realisation: the ritard into the close may be too heavy / too even.
 Ear-gated (operator judges). Cross-ref: `harmonic_journey_spine.md` §8 (listed as an open ear-gated
 item); the elided pivot and the harmonic journey are separate from this (the pivot is interior key
 seams, not the final close).
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

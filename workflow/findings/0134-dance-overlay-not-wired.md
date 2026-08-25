@@ -5,7 +5,7 @@ severity: medium
 scope: data/genres/{sarabande,bourree,hornpipe}.yaml, src/brief, src/gait, data/dances
 rules: []
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # Dance occasions compose the plain periodic gait — the metric-rhythmic overlay is not wired
@@ -228,3 +228,7 @@ shift every guard downstream) is unchanged. So is the operator's 2026-08-01 gree
 so is the note that steps 2–3 are ear-gated after landing.
 
 `data/dances/` still does not exist, so step 1 remains the first thing to build.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

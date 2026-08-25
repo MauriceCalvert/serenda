@@ -2,7 +2,7 @@
 id: 0329
 slug: prelude-root-missing-sequences-pedals-prep
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/realizer/spun_cell.py, src/realizer/spun_bar.py, src/realizer/spun_gesture.py, src/realizer/spun_parallel.py, src/planner/figure_register_trajectory.py, src/realizer/realize_broken_chord.py, src/register/chord_ladder_pos.py
 rules: [D010, E010, L030]
 blocked_by: []
@@ -78,3 +78,7 @@ parallel-6th chains sound as first-inversion sequences, the register is continuo
 bars state their harmony), no follow-on faults, no other genre's device-schedule output regresses.
 The `figure_on_root` mechanism (reverted) is recorded here as a proven building block for the
 sequence sub-case.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

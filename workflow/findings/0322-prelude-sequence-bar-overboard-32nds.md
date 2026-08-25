@@ -2,7 +2,7 @@
 id: 0322
 slug: prelude-sequence-bar-overboard-32nds
 severity: low
-disposition: open
+disposition: wontfix
 scope: src/realizer, src/composition_model/device_schedule_seat, data/grammars/device_schedule
 rules: []
 blocked_by: []
@@ -55,3 +55,7 @@ isolated "overboard" bar, measured on renders, not a note count.
 A prelude sweep where no bar spins at 32nd currency in isolation (a 32nd bar only where the
 surrounding texture supports it), gated by the operator's ear. A reject fixture: a piece with a lone
 32nd bar amid 16ths must be flagged/avoided by whatever lever the fix adds.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

@@ -2,7 +2,7 @@
 id: 0299
 slug: prelude-length-too-long-for-some-seeds
 severity: low
-disposition: open
+disposition: wontfix
 scope: src/composition_model/device_schedule_model.py, src/composition_model/device_schedule_geometry.py
 rules: []
 blocked_by: []
@@ -26,3 +26,7 @@ stats but not yet a per-piece bar-count population), or the harmonic-journey bar
 `harmonic_journey_spine.md`) SETTING the length rather than the device walk — which is the spine's
 stated design but is not yet wired (the walk still owns `total_bars`). A hardcoded cap is forbidden
 (hardcoded-musical-parameters-forbidden); derive the target from the corpus.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

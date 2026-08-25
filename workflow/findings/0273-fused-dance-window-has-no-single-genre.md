@@ -2,7 +2,7 @@
 id: 273
 slug: fused-dance-window-has-no-single-genre
 severity: low
-disposition: open
+disposition: wontfix
 scope: corpus
 rules: []
 blocked_by: []
@@ -44,3 +44,7 @@ record, so it is a load-pass change verified by a rebuild, not a patch.
 Deliberately NOT fixed alongside the vocabulary: blanking the genre is correct on its own
 terms (the window has no single form whatever the segmentation does), and a segmentation
 change needs its own rebuild and its own measurement.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: low-value data judgement -- one fused-dance corpus window is a curiosity, not worth its own session now.

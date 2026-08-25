@@ -2,7 +2,7 @@
 id: 0289
 slug: two-interior-pacs-in-a-29-bar-prelude-need-an-ear
 severity: medium
-disposition: open
+disposition: superseded
 scope: src/cadence/cadence_planner.py, docs/Tier1_Normative/laws.md
 rules: [D017, E007]
 blocked_by: []
@@ -149,4 +149,4 @@ pieces, and the cadence is one symptom.
 
 ## Resolution
 
-<!-- Fill on completion: which candidate, the recompose at seed 1000, and the second ear verdict. -->
+**Superseded** by #0290 on 2026-08-25 (findings-drain pass). The two interior PACs are a symptom of the deeper cadence-placement disease diagnosed in #0290; that finding owns the real cause and the fix. This one closes without its own code -- the ear-check it asked for is subsumed by #0290's.

@@ -2,7 +2,7 @@
 id: 0263
 slug: english-suites-carry-no-metre-and-vanish-from-bar-anchored-analysis
 severity: medium
-disposition: open
+disposition: wontfix
 scope: docs/Tier6_Reference/bach_catalogue.yaml
 rules: []
 blocked_by: []
@@ -180,3 +180,7 @@ honestly. Not the biggest coverage gap in the corpus either: theme extraction re
 actuators, 73.1% at 5+, 71.4% at 1), so it biases no slice and is an algorithm limit
 rather than a data gap. This one is concentrated, and it is concentrated exactly where the
 project is working.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: low-value data judgement -- the English-Suite metre gap is a corpus-data limitation, not code work worth its own session now.

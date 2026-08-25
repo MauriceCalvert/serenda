@@ -2,7 +2,7 @@
 id: 0246
 slug: pedal-phases-abandon-the-surface-and-close-on-a-bare-octave
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/device_schedule/device_isa.py, src/composition_model/device_schedule_model.py, src/realizer/realize_plan.py, src/cadence/cadence_render_pipeline.py
 rules: [D017, E003]
 blocked_by: []
@@ -248,3 +248,7 @@ a fixed 12 where a seventh ladder's true summit is 13, which is exactly this cla
 arithmetic and was wrong.
 
 Disposition unchanged (**open**); no item resolved here, only the scope made actionable.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

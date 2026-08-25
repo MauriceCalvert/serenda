@@ -2,7 +2,7 @@
 id: 0307
 slug: affect-density-never-reaches-a-mined-cell
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/composition_model, src/brief
 rules: [L021, D003]
 blocked_by: []
@@ -90,3 +90,7 @@ cheap to fix separately by marking the field inapplicable on this Form.
 
 `contour` and `rhythmic_archetype` need the same question asked of them and may have different
 answers; scope this to density first and measure before widening.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

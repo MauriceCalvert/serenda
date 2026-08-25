@@ -2,7 +2,7 @@
 id: 0310
 slug: cadence-grid-and-renderer-disagree-by-a-half-bar
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/planner/cadence_planner.py, src/realizer/ (the shared cadence renderer), src/checker/piece_checker.py
 rules: [D013, R015]
 blocked_by: []
@@ -101,3 +101,7 @@ Blocks nothing, but it is directly underneath **break-is-form / the arc**
 (`prelude_subject_spine.md` step 3): the arc's taper has to land on the close, and
 designing that taper against a cadence whose grid and renderer disagree means building on
 a known-crooked foundation. Settle this before the arc's ending is tuned by ear.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

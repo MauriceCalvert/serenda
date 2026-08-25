@@ -2,7 +2,7 @@
 id: 0328
 slug: chain-of-sevenths-dwelling-sequences
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/composition_model/device_schedule_model.py, src/composition_model/device_schedule_geometry.py, src/planner/phrase_plan.py, src/planner/harmonic_planner.py, src/device_schedule/device_isa.py, data/grammars/device_schedule/motion_preludes.yaml
 rules: [E010, L028, L030]
 blocked_by: []
@@ -120,3 +120,7 @@ absent, correctly and honestly, until the sequences are given room.
 seventh chords** (the 7th sounds, verified in the `.note` and by the operator's ear), the fifths
 chain is unbroken into the following section, and no other genre's grid moves (the coalesce pass
 and the span growth are device-schedule-opt-in). Judge the color by ear — it is the whole point.
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.

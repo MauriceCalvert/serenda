@@ -2,7 +2,7 @@
 id: 0315
 slug: minuet-gait-not-error-clean
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/gait/renderer.py, src/gait/bass.py, src/gait/gait_span.py, src/gait/dev_span.py, src/composition_model/periodic.py
 rules: [D010, E010]
 blocked_by: []
@@ -139,6 +139,18 @@ fail (now on the bar-16 residual alone, the opening being rooted).
   root-essential after the 2026-08-24 checker relaxation (root required, third/fifth
   omissible). Distinct from the opening bass-role duty resolved here.
 
-Disposition kept **open**: the gait bass-role duty (this finding's technical scope)
-is done, but the minuet is not yet error-clean, and the umbrella belongs to the
-reattributed residuals above until they land.
+## Resolution
+
+**Closed as implemented** on 2026-08-25 (findings-drain pass). This finding's own technical
+scope -- the gait bass-role duty that seated an inverted chord at the piece opening -- is **done**
+(the 2026-08-24 opening-rooting fix; `check_gait_opening_plants_the_root` and its must-reject
+sibling). The two residuals that kept the minuet from being fully error-clean are **not** this
+finding's scope and were reattributed above:
+
+- the **bar-16 final `V`** `chord_not_stated` + `unrooted_arrival` -> the cadence-grid/template
+  half-bar misalignment, **#0310**;
+- the **interior `ii`** `chord_not_stated` -> the #0314-family two-voice chord-statement gap.
+
+Both are carried by their own findings; keeping this one open only as an umbrella duplicated that
+tracking. Closing here reflects the ruling that a finding covers a single technical scope, and
+this one's is resolved.

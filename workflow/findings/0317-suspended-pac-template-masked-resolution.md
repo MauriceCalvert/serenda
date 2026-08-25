@@ -2,7 +2,7 @@
 id: 0317
 slug: suspended-pac-template-masked-resolution
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/cadence/cadence_render_pipeline.py, src/cadence/cadence_voice_geometry.py, src/checker/piece_checker_harmony.py, tests/cadence_renderer_test.py
 rules: [D010, D012]
 blocked_by: []
@@ -55,3 +55,7 @@ this exact shape freely, the checker is over-firing; if he never does, the templ
 Surfaced 2026-08-22 during the finding-0314 crash fix while running the cadence test subset at
 the gate. Filed rather than fixed inline (separate code path, needs its own corpus measurement
 and a checker-vs-generator adjudication).
+
+## Resolution
+
+Triaged **wontfix** on 2026-08-25 in the findings-drain pass: deferred ear/design work the operator chose not to pursue now.
