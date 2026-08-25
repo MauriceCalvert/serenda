@@ -1,14 +1,21 @@
 """Rebuild the prelude figure pool -- data/grammars/device_schedule/motion_preludes_cells.yaml --
-from the WHOLE canonical.db, not one genre slice.
+from the WHOLE canonical.db.
 
 A prelude's identity is its running figure. Drawing that figure from only the ~20 motion-prelude
-movements (the old genre slice) gave FOUR cells, so two seeds routinely drew the same figure and
-sounded identical. This mines every canonical movement's invariant cell
-(`analysis.device.extract_cell_vocab`, the tiling-certified mine -- a cell is admitted only where
-its source stated it in >= 8 bars) and keeps the subset that is a PRELUDE FIGURE -- it runs and it
-pervades its source (`is_prelude_suitable`) -- deduped by figure. The mechanism is unchanged; this
-only widens the source from one slice to the corpus and adds the running-figure selection (operator
-ruling 2026-08-19). Deterministic (no RNG): rerun verbatim after a canonical rebuild.
+movements (the old narrow genre slice) gave FOUR cells, so two seeds routinely sounded identical; the
+corpus-wide source (operator ruling 2026-08-19) widened it. This mines every canonical movement's
+invariant cell (`analysis.device.extract_cell_vocab`, admitted only where its source stated it in
+>= 8 bars) and keeps the subset that is a PRELUDE FIGURE (`is_prelude_suitable`), deduped by figure.
+
+The suitability gate is now CURRENCY-AGNOSTIC and corpus-grounded (finding 0330, operator ruling
+2026-08-25): its old floors were calibrated to four perpetual-16th exemplars and rejected a third of
+real Bach prelude figures -- the 8th-governed ones -- manufacturing a 16th monoculture. The light
+floors (pervades + does not stall + on the 1/16 compose grid) keep the real 8th/16th currency spread,
+so a device-schedule prelude can draw a governing currency per seed. The corpus-wide source is
+retained deliberately: the prelude genre slice alone yields only 8 figures under the current
+soprano-only mine (too thin for cross-seed variety), whereas any invariant tiling figure that
+pervades and does not stall is usable prelude material regardless of its source genre -- the
+2026-08-19 rationale, unchanged. Deterministic (no RNG): rerun verbatim after a canonical rebuild.
 
 `corpus/` is main-checkout-only (gitignored), so from an external worktree point `--db` at the main
 checkout's DB; the output YAML is written into whichever checkout you run from.

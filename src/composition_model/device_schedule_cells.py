@@ -34,6 +34,7 @@ from typing import Callable
 import yaml
 
 from common.domain import GestureCell, ResolvedBrief
+from composition_model.device_schedule_currency import currency_first
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
 from theory.metre import bar_length
 
@@ -171,6 +172,7 @@ def draw_cell(
     *, brief: ResolvedBrief, rng: random.Random,
     seats: "Callable[[GestureCell], bool] | None" = None,
     prefer_contour: "str | None" = None,
+    prefer_currency: "str | None" = None,
 ) -> GestureCell:
     """The piece's invariant cell, from the source its GENRE declares.
 
@@ -179,19 +181,26 @@ def draw_cell(
     variety-first ranking (interesting cells before bland, shuffled within), so the shipped
     device_schedule genres draw a different interesting cell per seed.
 
+    `prefer_currency` ("8th"/"16th"/"32nd") ranks cells of that governing currency first (finding
+    0330 Stage 2) -- the MOST significant key, above contour/variety -- so the piece draws a cell in
+    its per-seed rhythmic world. A preference, never a filter: with no seatable cell at that currency
+    the draw falls back through the rest. None keeps today's behaviour.
+
     An unknown `cell_source` throws naming the legal value: falling through to a default is how one
     path silently kept a stale source through a rescope."""
     assert brief.cell_source == CELL_SOURCE_MINED, (
         f"genre {brief.genre!r}: cell_source={brief.cell_source!r} is not "
         f"{CELL_SOURCE_MINED!r} (the slice's mined cell vocabulary) -- the subject-generator "
         f"cell source was retired with the kopfmotiv engine. Fix the genre YAML.")
-    return _draw_mined_cell(brief=brief, rng=rng, seats=seats, prefer_contour=prefer_contour)
+    return _draw_mined_cell(brief=brief, rng=rng, seats=seats,
+                            prefer_contour=prefer_contour, prefer_currency=prefer_currency)
 
 
 def _draw_mined_cell(
     *, brief: ResolvedBrief, rng: random.Random,
     seats: "Callable[[GestureCell], bool] | None",
     prefer_contour: "str | None" = None,
+    prefer_currency: "str | None" = None,
 ) -> GestureCell:
     """The seed's figure cell: a seeded shuffle of the slice vocabulary, first candidate
     past the metre + interest (+ *seats*, when given) gates. The same rng stream drawn
@@ -208,6 +217,10 @@ def _draw_mined_cell(
     # (operator ruling 2026-08-19, superseding the density-first default). A preference, never a
     # filter.
     pool = _contour_first(pool, prefer_contour) if prefer_contour is not None else _variety_first(pool)
+    # Currency is the MOST significant preference (finding 0330): sort it LAST so stable-sort layering
+    # puts the target-currency cells first while keeping the contour/variety order within each.
+    if prefer_currency is not None:
+        pool = currency_first(pool, prefer_currency)
     unfit = dull = unseated = 0
     for cell in pool:
         if not _fits_metre(cell, bl):

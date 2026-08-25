@@ -29,14 +29,23 @@ from output.beam_units import level_step, primary_span
 from output.rhythm_split import beat_length
 from planner.peer_rhythm_source import profiled_metres
 
-_MOTION = {"metre": [4, 4], "schedule_type": "motion_preludes"}   # the `prelude` genre's fields
+# The `prelude` genre's fields. Its figure pool is mined corpus-wide (finding 0330 Stage 2) for
+# 8th/16th currency diversity, which makes the pool attest compound/half-note metres too; those are
+# held back by `metre_exclude` (metre widening is Stage 3), so the composable palette stays
+# {2/4, 3/4, 4/4}. The stub mirrors the real genre YAML, exclude and all.
+_MOTION = {"metre": [4, 4], "schedule_type": "motion_preludes",
+           "metre_exclude": [[2, 2], [3, 2], [3, 8], [6, 8], [9, 8], [12, 8]]}
 _ARCH = {"metre": [4, 4], "schedule_type": "preludes"}            # the `prelude_arch` genre's fields
 _DANCE = {"metre": [3, 4]}                                        # a minuet: no figure pool
 
 
 def check_mined_metres_are_the_pools_attested_metres() -> None:
-    """Each figure pool's distinct source metres (all drawable, so none empties a later draw)."""
-    assert mined_metres("motion_preludes") == ((2, 4), (3, 4), (4, 4), (8, 4))
+    """Each figure pool's distinct source metres (all drawable, so none empties a later draw). The
+    motion_preludes pool is corpus-wide (finding 0330 Stage 2), so it attests the full metre spread
+    Bach's figures carry; the `prelude` genre then holds the compound/half-note ones back with a
+    metre_exclude ruling (metre widening is Stage 3)."""
+    assert mined_metres("motion_preludes") == (
+        (2, 2), (2, 4), (3, 2), (3, 4), (3, 8), (4, 4), (6, 8), (8, 4), (9, 8), (12, 8))
     assert mined_metres("preludes") == ((2, 2), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
 
 
@@ -58,9 +67,11 @@ def check_profiled_metres_excludes_8_4() -> None:
 
 
 def check_palette_drops_the_unprofiled_metre() -> None:
-    """THE REJECT FIXTURE. Over many seeds the prelude draws only metres its pool attests AND the
-    corpus profiled: {2/4, 3/4, 4/4}. 8/4 is in the pool (`mined_metres` above) yet never drawn,
-    because the palette intersects with `profiled_metres`."""
+    """THE REJECT FIXTURE. Over many seeds the prelude draws only {2/4, 3/4, 4/4}. 8/4 is in the pool
+    (`mined_metres` above) yet never drawn because the palette intersects with `profiled_metres`; the
+    compound/half-note metres the corpus-wide pool now attests AND profiles (2/2, 3/8, 6/8, 9/8, ...)
+    are dropped by the genre's `metre_exclude` ruling (finding 0330 Stage 2 keeps metre fixed while it
+    varies currency). Both drops together leave the pre-change simple palette."""
     drawn = {resolve_metre(merged=_MOTION, seed=s) for s in range(1000, 1100)}
     assert drawn <= {(2, 4), (3, 4), (4, 4)}, f"drew an unsupported metre: {drawn}"
     assert (8, 4) not in drawn
