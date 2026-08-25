@@ -2,7 +2,7 @@
 id: 0327
 slug: dominant-prep-first-half-bar-unstated-and-soprano-collapse
 severity: medium
-disposition: open
+disposition: superseded
 scope: src/episode/render_repetition.py, src/episode/render_certified_arpeggio.py, src/episode/render_repetition_frame.py, src/episode/render_seams.py
 rules: [L030]
 blocked_by: [0314]
@@ -67,3 +67,11 @@ episode is entry/seam material rather than the arpeggio carrier, and give the pr
 floor so it cannot sink below its own pedal. `render_repetition_frame` (the `is_prep_rep` swap),
 `render_seams._span_is_dominant_prep`, and the `_render_repetition` fall-through are the suspects.
 Related to the open thin-two-part chord-statement problem (#0314).
+
+## Resolution
+
+**Superseded** on 2026-08-25 (findings-drain pass). This finding was `blocked_by [0314]`, and
+its symptom -- an unstated first half-bar and a soprano that collapses into the bass in a
+dominant-prep episode -- is one instance of the #0314 thin-two-part chord-statement family. It has
+no cause independent of that family: the fix lives in #0314 (and its prelude-path sibling #0329),
+not in a separate session. Closed as superseded so the work is tracked in one place.
