@@ -1,0 +1,57 @@
+# data/lawcheck/technique_names.yaml
+# The M009 technique allowlist (finding #0281). M009: no module is named for a genre.
+# check_m009 finds CANDIDATES mechanically -- a module whose filename carries a single-word
+# `data/genres/` stem as one of its `_`-split segments -- and this file answers the one
+# question the checker cannot: whether that word names a TECHNIQUE (legal to name a module)
+# or a GENRE (not). A segment the checker would otherwise flag PASSES when it is listed here.
+#
+# Whether an entry is classified CORRECTLY is a named review-gate (E007), exactly as
+# `r1_units.yaml` is for L028. The criterion is the ruling's own: a technique is a technique
+# because it is USABLE in more than one genre (laws.md M009) -- "usable", not "used", so a
+# count of 0-1 genres is evidence, never the test. Where a technique is declared by two or
+# more genres the justification cites them (the criterion made auditable); where it is used
+# by one or none it says WHY it is still a technique, since that is the case the count cannot
+# carry.
+#
+# Only an entry whose name ALSO exists as a single-word `data/genres/*.yaml` stem is
+# load-bearing for the checker today (currently just `canon`); the rest document the
+# technique vocabulary and future-proof the allowlist, so a module stays legal if its
+# technique later acquires a genre file of the same name (e.g. `arioso`).
+schema_version: 1
+
+techniques:
+  canon:
+    justification: >-
+      A strict-imitation device: a voice mechanically derived from another at a fixed
+      distance and interval. `canon.yaml` is a genre NAMED after the technique (the legal
+      direction), and the whole `src/canon/` family (canon_cells, canon_draw, canon_gate,
+      canon_lock, canon_seat, ...) implements the device, reused by any imitative genre that
+      wants a canonic passage. Used by 1 genre file, technique regardless (M009's "usable").
+  dialogue:
+    justification: >-
+      Carrier-swap / answer -- the imitative surface manner. Declared `idiom: dialogue` by
+      9 genres (invention, fugue, fughetta, ricercar, capriccio, canzona, duetto, canon,
+      the gigue's imitative reading), so plainly cross-genre.
+  broken_chord:
+    justification: >-
+      Arpeggiated chord tones (brise). Declared `idiom: broken_chord` by the periodic dances
+      and inherited across the figure family; the most widely reused surface idiom.
+  fortspinnung:
+    justification: >-
+      A woven odd-note spinning run (the tower / wandering mined head). A surface texture and
+      subject-zone term reusable across figuration contexts; retained in VALID_IDIOMS as
+      vocabulary after its engine was retired (T1). Not a genre.
+  pedal:
+    justification: >-
+      A pedal point / ostinato held tone. A voice-leading device usable under any harmony,
+      not a genre; used by ~1 genre today, technique by the "usable" criterion.
+  continuo:
+    justification: >-
+      Basso continuo -- a realised figured-bass accompaniment technique, playable under any
+      Baroque genre. Declared by no genre file yet; a technique regardless.
+  arioso:
+    justification: >-
+      A cantabile lyric surface. Declared `idiom: arioso` by 3 genres, so cross-genre by the
+      criterion. Not a genre-file stem today, so the `arioso_*` modules #0281 examined and
+      cleared are not candidates anyway; listed to keep them legal if `arioso` ever gains a
+      genre file, and as the record that they were classified, not missed.

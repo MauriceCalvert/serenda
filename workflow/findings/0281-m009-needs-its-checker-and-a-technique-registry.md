@@ -2,7 +2,7 @@
 id: 0281
 slug: m009-needs-its-checker-and-a-technique-registry
 severity: medium
-disposition: open
+disposition: implemented
 scope: workflow/tools/lawcheck/, data/lawcheck/, docs/Tier1_Normative/laws.md
 rules: [M009, E007]
 blocked_by: []
@@ -96,4 +96,44 @@ long as the gap is written down rather than assumed closed.
 
 ## Resolution
 
-<!-- Fill on completion. -->
+Implemented 2026-08-25 (findings-drain pass). M009 now has a checker and a technique
+registry, both landed together.
+
+- **`data/lawcheck/technique_names.yaml`** — schema-versioned allowlist, one entry per
+  technique with a per-entry justification. Seeded per the finding: `canon`, `dialogue`,
+  `broken_chord`, `fortspinnung`, `pedal`, `continuo`, `arioso`. Each justification cites the
+  genres that declare it where two or more do (the criterion made auditable), and says WHY it
+  is a technique where the count is 0–1. Only `canon` currently coincides with a single-word
+  `data/genres/` stem, so it is the one load-bearing entry today; the rest document the
+  vocabulary and future-proof the allowlist.
+- **`workflow/tools/lawcheck/check_m009.py`** — the per-file checker (28 statements, under the
+  M008 cap; measured directly, not trusted to the grandfather gate). Candidate set = the
+  **single-word** `data/genres/*.yaml` stems, matched against a module filename's `_`-split
+  SEGMENTS. A compound genre-preset file (`prelude_arch`, `violin_rondo_perpetuo`) contributes
+  no key — its atomic genre word is already a single-word stem where it is a genre (`prelude`),
+  and a non-genre first word (`violin`, an instrument) must not become one. A candidate segment
+  the allowlist declares a technique PASSES. Gated on `src/` and NOT retroactive via `gitdate`
+  (as M006/M008), so the existing genre-named modules are grandfathered.
+- **Wiring** — `import check_m009` + the `_CHECKERS` entry in `lawcheck_run.py`;
+  `check_every_per_file_checker_is_wired` stays green.
+- **Fixtures** (`lawcheck_test.py`, all green — 132 pass): the two the finding mandated —
+  `check_m009_rejects_a_genre_named_module` (a `src/…/minuet_helper.py` must REJECT) and
+  `check_m009_passes_a_technique_named_module_that_also_has_a_genre_yaml` (`src/canon/
+  canon_cells.py` must PASS, the falsifier that stops it flagging all of `src/canon/`) — plus
+  the segment-not-substring guard (`canonical_reader`, `plan_invariants` PASS), the
+  test/non-src exemptions, and the grandfather gate.
+- **`laws.md` M009** updated to name the concrete checker + registry and record the scope gap.
+
+**Scope decision (the finding left it open):** the checker reaches the **filename** only. M009
+also governs `form:` values and registry keys (`data/genres/*.yaml`,
+`composition_model/__init__.py`) and package-directory names; those are not filenames and are
+**out of this checker's reach today** — written down in the module docstring and the law text
+rather than assumed closed, per the finding's instruction.
+
+The `arioso` non-finding is recorded in the registry too: `arioso` is not a single-word genre
+stem, so `arioso_*.py` is never a candidate; the entry keeps it legal if `arioso` ever gains a
+genre file, and is the record that those modules were classified, not missed.
+
+The one conversion M009 requires on the existing tree (the genre-named `prelude*` / new
+`invention_journey` / `duetto_attest` modules) is **#0282**, which the grandfather gate leaves
+to that finding rather than breaking the tree here.

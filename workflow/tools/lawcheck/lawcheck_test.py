@@ -24,6 +24,7 @@ import check_l029
 import check_l030
 import check_m006
 import check_m008
+import check_m009
 import check_no_print
 import check_no_try
 import gitdate
@@ -526,6 +527,54 @@ def check_m008_exempts_test_code(monkeypatch) -> None:
     assert check_m008.check(path="tests/fixtures.py", source=src) == []
     assert check_m008.check(path="workflow/tools/lawcheck/big_test.py", source=src) == []
     assert [v.law for v in check_m008.check(path="src/big.py", source=src)] == ["M008"]
+
+
+# ---- M009: no module is named for a genre (new files only) ------------------
+
+def check_m009_rejects_a_genre_named_module(monkeypatch) -> None:
+    """A new src/ module whose stem carries a single-word genre stem is flagged.
+
+    `minuet` is a `data/genres/` genre and not in the technique allowlist, so a module
+    named for it is the violation M009 forbids -- the tell that the checker fires at all.
+    """
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", "minuet_helper.py")
+    vs = check_m009.check(path="src/planner/minuet_helper.py", source="")
+    assert [v.law for v in vs] == ["M009"], vs
+    assert vs[0].scope == "minuet", vs
+
+
+def check_m009_passes_a_technique_named_module_that_also_has_a_genre_yaml(monkeypatch) -> None:
+    """The falsifier that matters: `canon` is a genre file AND a technique (allowlisted), so
+    `src/canon/canon_cells.py` must PASS. Without this the checker is one allowlist lookup
+    away from flagging all of src/canon/."""
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", "canon_cells.py")
+    assert check_m009.check(path="src/canon/canon_cells.py", source="") == []
+
+
+def check_m009_passes_a_substring_that_is_not_a_segment(monkeypatch) -> None:
+    """`canonical` is not the segment `canon`; segment matching, never raw substring, is why
+    `canonical_reader` is not a canon violation (nor `plan_invariants` an aria one)."""
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", ".py")   # force every path post-cutoff
+    assert check_m009.check(path="src/analysis/io/canonical_reader.py", source="") == []
+    assert check_m009.check(path="src/planner/plan_invariants.py", source="") == []
+
+
+def check_m009_exempts_tests_and_non_src(monkeypatch) -> None:
+    """A genre name is legal in a test (it composes that genre) and outside src/; the gate
+    that lets the reject fixture fire must also let these two pass."""
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", ".py")
+    assert check_m009.check(path="tests/minuet_test.py", source="") == []
+    assert check_m009.check(path="tools/minuet_report.py", source="") == []
+
+
+def check_m009_grandfathers_an_existing_genre_named_module() -> None:
+    """Not retroactive (as M006/M008): with no force-new env, a committed genre-named module
+    is exempt. `constants_prelude.py` is such a module and is silent here -- #0282's rename,
+    not this checker's job on the existing tree."""
+    root = _repo_root()
+    existing = str(root / "src" / "common" / "constants_prelude.py")
+    if not gitdate.is_new(path=existing):
+        assert check_m009.check(path=existing, source="") == []
 
 
 # ---- M006: duplicate basename (cross-file, new files only) -------------------
