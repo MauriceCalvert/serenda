@@ -13,7 +13,6 @@ from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
 from composition_model.prelude_arch import PreludeArchModel
-from composition_model.rondo_perpetuo_model import RondoPerpetuoModel
 from grammar.figures.ritornello.ritornello_model import RitornelloModel
 
 # The closed Form set (genre_taxonomy.md S5.1). Keys MUST match each strategy's `name`
@@ -32,10 +31,6 @@ MODELS: dict[str, CompositionModel] = {
         # descending fifths, tonic withheld) -> GATHER (dominant pedal) -> PEDAL (tonic
         # pedal) -> terminal cadence. Renders through the VM; draws an arpeggio-contour cell.
         PreludeArchModel(),
-        # The solo-violin rondo perpetuo (s/violin-capriccio): a DCP subject stated + transformed
-        # whole, then developed as one continuous violin line over a register/rhythm/harmonic ARC.
-        # Subclasses PreludeArchModel for the VM render path; overrides length, journey and the plan.
-        RondoPerpetuoModel(),
     )
 }
 

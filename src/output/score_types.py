@@ -132,8 +132,8 @@ class ScoreHeader:
         """The title engraved on the page: "<name> in <Home key>", where <name> is the
         explicit `title` (underscores read as spaces, the house convention) when set, else
         the genre name. The " in <Key>" tail is ALWAYS appended, so a genre that names a
-        clean title ("Rondo_Perpetuo" for violin_rondo_perpetuo, in place of the raw
-        "Violin_Rondo_Perpetuo") still reads "<name> in <Key>" and follows a transposition.
+        clean title ("Bach_ritornello" for the bwv1054 concerto, in place of the raw
+        genre id) still reads "<name> in <Key>" and follows a transposition.
         Both notation backends read it HERE so the derivation lives in one place, never
         re-spelled per backend (A007)."""
         name: str = self.title.replace("_", " ") if self.title is not None else self.genre.title()
