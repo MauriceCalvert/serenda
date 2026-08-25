@@ -147,6 +147,39 @@ by re-mining the slice to attest 6/8, 9/8, 12/8 and clearing the peer-rhythm pro
 - *Goal-gap:* needs compound-fitting cells in the pool and a two-voice peer-rhythm profile; may
   re-open the retired "9/8 → bare oscillation" ear verdict (a per-genre call).
 
+### Stage 3 — 6/8 ENABLED (2026-08-25, `s/stage3-6-8-metre`, operator ear-approved)
+
+Stage 2's corpus-wide pool already attests 6/8 and `profiled_metres()` already carries a two-voice
+6/8 profile (861 bars), so 6/8 needed only to be released from `prelude.yaml`'s `metre_exclude` (the
+finding's own prediction: "REMOVE entries, one metre at a time, and clear whatever each still needs
+downstream"). The design (paper-first, mined from `data/mined/preludes`):
+
+- **6/8 is a 3/4-WIDTH bar.** `bar_length(6/8) = 6·(1/8) = 3/4 = bar_length(3/4)`. So cells tile it
+  identically and it adds **no new register reach** vs the 3/4 preludes that already compose — the
+  #0331 physical_leap surface is unchanged. (9/8 and 12/8 are the genuinely WIDE bars; 6/8 is not.)
+- **Corpus grammar:** Bach's two-voice 6/8 prelude (BWV 810, mined) is a **16th-governed running
+  figure** — the same currency world the motion prelude already produces; 6/8 differs only in
+  *bar grouping* (two dotted-quarter beats of three). The compound lilt is carried by the peer
+  voice's 6/8 rhythm profile (its two beat-peaks at slots 0 and 6), not by a different note-value.
+- **Finals:** 6/8 MAJOR has stampable rooted Bach finals at the piece's sub=1/16 (probe: bwv 1046
+  class, 4–8 survivors). MINOR 6/8 has **no** rooted, narrow-ambit, fast-enough final in the
+  extracted vocabulary and would throw — but the prelude is **always major** (Zaertlichkeit affect,
+  all-major key_set), so that gap is unreachable here.
+- **Downstream proven:** `prelude_arch.yaml` (`metre_exclude: []`) already composes 6/8 in
+  production, so beaming / tempo / peer / cadence are all exercised for 6/8.
+
+**E010 result (predicted → confirmed):** of the 7 predicted-6/8 seeds among 1–24 (1,3,4,11,15,18,24),
+**5 compose 0 errors** — all genuine `\time 6/8`, major (Bb/C). Seeds 15 (`voice_crossing` b23-24) and
+18 (`chord_not_stated` b10, VII-of-local-minor F# unsounded) error on the **pre-existing #0331 class**,
+NOT a 6/8-specific fault (seed 15's crossing was already logged in 0331 in a non-6/8 metre). Carried to
+0331; not patched (hard stop). 6/8 introduces **zero new error class** — the clean-rate matches the
+3/4 preludes'. Operator ear-approved the compound lilt on the 5 clean seeds (plain MID, 2026-08-25).
+
+Code: drop `[6, 8]` from `prelude.yaml` `metre_exclude`; update `metre_seed_test` (palette now
+`{2/4, 3/4, 4/4, 6/8}`, with 6/8 asserted present and 9/8 asserted still held). STILL HELD: 2/2, 3/2,
+3/8, 9/8, 12/8 — each its own Stage-3 step (2/2's final needs sub-1/16 detail; 9/8/12/8 are wide bars
+with the retired oscillation risk; 3/2/3/8 unaudited).
+
 ## Honest ceiling
 
 Even fully fixed, the single-cell tiling Form will not reach Bach's **toccata/fantasia** preludes

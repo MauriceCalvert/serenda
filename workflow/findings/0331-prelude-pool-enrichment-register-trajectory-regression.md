@@ -28,6 +28,12 @@ minority.
 Sampled error map over seeds 1-40: 16th seeds ~9/10 clean; 8th seeds ~3/5 clean. Realized 8th-world
 rate 12% (5/40).
 
+**Also exposed on 6/8 (finding 0330 Stage 3, 2026-08-25).** Enabling 6/8 for the prelude draws seeds
+15 and 18 in 6/8; both trip THIS class (seed 15 `voice_crossing` b23-24 — the same seam already listed
+above, now in a 6/8 realization; seed 18 `chord_not_stated` b10, VII-of-local-minor F# unsounded). 6/8
+is a 3/4-width bar so it introduces no new mechanism — it is the same register-trajectory + chord
+class on more seeds, carried here unpatched (the 6/8 audition used the error-clean seeds 1,3,4,11,24).
+
 ## Root cause (traced)
 
 **`physical_leap` is a register-trajectory SEAM, not a wild cell.** Seed 5 bar 23 ends on D6, bar 24's

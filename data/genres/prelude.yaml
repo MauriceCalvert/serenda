@@ -65,17 +65,28 @@ humanisation_intensity: 0.4
 default_affect:      Zaertlichkeit
 # The composing metre is SEED-DRAWN, not fixed (brief_resolver_metre, operator 2026-08-19):
 # the seed picks one of the metres this genre's figure pool attests AND the corpus profiled a
-# two-voice peer rhythm for -- {2/4, 3/4, 4/4} for the motion_preludes pool. This `[4, 4]` is the
-# fallback used only where a genre's mine attests no metre (a dance); here it is inert, since
-# the pool always attests 4/4 among the draw.
+# two-voice peer rhythm for -- {2/4, 3/4, 4/4, 6/8} for the motion_preludes pool. This `[4, 4]`
+# is the fallback used only where a genre's mine attests no metre (a dance); here it is inert,
+# since the pool always attests 4/4 among the draw.
 metre:               [4, 4]
 # Finding 0330 Stage 2 sources the figure pool CORPUS-WIDE for 8th/16th currency diversity, which
 # also makes the pool attest compound and half-note metres it never did before. Metre widening is
-# Stage 3's SEPARATE axis -- it must clear the two-voice peer-rhythm floor AND the compound-metre
-# final-cadence grid (2/2's only Bach final needs sub-1/16 detail the 1/16 compose grid cannot hold)
-# -- so those metres are held back here and the composable palette stays {2/4, 3/4, 4/4} as before.
+# Stage 3's SEPARATE axis, enabled ONE metre at a time as each clears its downstream gates.
+#
+# 6/8 ENABLED (Stage 3, 2026-08-25): its bar length is 6*(1/8) = 3/4 -- the SAME duration as a
+# 3/4 bar -- so cells tile it identically and it adds NO new register reach vs the 3/4 preludes
+# that already compose (no new #0331 physical_leap surface). Prereqs met: the corpus profiles a
+# two-voice 6/8 peer rhythm (861 bars, its two beat-peaks carry the compound lilt), and 6/8 MAJOR
+# has stampable rooted Bach finals (probe: bwv 1046 class at sub=1/16). The prelude is always
+# major (Zaertlichkeit affect, all-major key_set), so the minor-6/8 final gap -- no rooted,
+# narrow-ambit, fast-enough minor 6/8 final in Bach's extracted vocabulary, which would throw --
+# is unreachable here.
+#
+# STILL HELD (each throws or is unaudited until its own Stage-3 step): 2/2's only Bach final needs
+# sub-1/16 detail the compose grid cannot construct; 9/8/12/8 are genuinely WIDE bars (9/8, 12/8
+# whole-note bar length) with the retired "9/8 -> bare oscillation" ear risk; 3/2, 3/8 unaudited.
 # Remove an entry when Stage 3 enables that metre for real. (Same mechanism as prelude_arch's 9/8.)
-metre_exclude:       [[2, 2], [3, 2], [3, 8], [6, 8], [9, 8], [12, 8]]
+metre_exclude:       [[2, 2], [3, 2], [3, 8], [9, 8], [12, 8]]
 voice_count:         2
 # Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
 # already names the prelude among its genres. Required to publish (there is no default-instrument
