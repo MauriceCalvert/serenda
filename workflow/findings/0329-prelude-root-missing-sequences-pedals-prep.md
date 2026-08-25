@@ -103,6 +103,32 @@ Seed 1 stays 0 (b24 falls back to the third, byte-identical to baseline). `prelu
 36 pass across the spun suite. Residual 4 errors are **sub-cases 2 (pedal, s8) and 3 (dim-5th /
 prep, s3, s9)** -- always scoped separate, still OPEN.
 
+## Sub-case 2 (dialogue root) + the D.solo — LANDED (2026-08-25)
+
+**Seed 8 (dialogue, VII root unsounded).** NOT the #0314 redesign it looked like: the moving peer
+ALREADY has a downbeat-bass "state the root" rule, but the near-a-6th step TIER was ranked above
+it, so where the clean root octave sat a wide leap from the previous bass note (the near octave
+figure-blocked), the bass took a nearer non-root and the root went unstated. Fix: rank the root
+ABOVE the step tier in the downbeat-bass key (`spun_peer._ranked_peer_positions`), cons/clear
+safety still first; a wide leap to the root is bounded by `_playable` and vetoed by
+`_first_parallel_free`, both after the ranking. Seed 8 **1->0**, zero regression, new falsifiable
+`check_the_downbeat_bass_leaps_to_a_clean_root_over_a_near_non_root`. **Ear-gated** (it changes the
+downbeat bass to leap to roots); operator ear 2026-08-25.
+
+**Seed 9 (D.solo, dominant prep) -- option B.** A slot where only ONE voice sounds (a `D.solo`
+with its bass tacet) cannot sound a triad, only arpeggiate one over time, so its harmony is IMPLIED
+and `chord_not_stated` is scoped out (`piece_checker_harmony._monophonic`) -- the same exemption
+`check_rooted_arrivals` already makes for a monophonic arrival. **Implemented as a per-slot
+monophonic check, NOT the declared-solo-span plumbing** (operator was offered both; the span route
+needed a cross-layer `FormalPlan` field, and the per-slot check is generic and precedent-consistent).
+A genuine two-voice slot that omits the root still faults -- the five negative unit fixtures were
+made two-voice to keep testing that path, plus a new `check_a_monophonic_solo_slot_is_exempt`.
+Seed 9 **2->0**, no seed spuriously changed.
+
+Cumulative: `--seed {1..10}` **13 -> 1** (baseline 13; sub-case 1 -> 4; seed 8 -> 3; seed 9 -> 1).
+Only **seed 3** (the vii-dim quality tone, sub-case 3) remains -- a harmonic-planning change, still
+OPEN. Lawcheck clean throughout.
+
 ## Acceptance
 
 `compose --genre prelude --seed {1..10}` all 0 errors, judged by the operator's EAR (the

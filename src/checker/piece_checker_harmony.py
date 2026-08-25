@@ -69,6 +69,16 @@ def _missing(slot: HarmonicSlot, notes: list[Note]) -> frozenset[int]:
     return slot.chord_pcs - heard
 
 
+def _monophonic(slot: HarmonicSlot, notes: list[Note]) -> bool:
+    """Only ONE voice sounds across the slot -- a deliberately monophonic passage (a `D.solo`
+    with its bass tacet). A single line cannot sound a triad, only arpeggiate one over time, so
+    its harmony is IMPLIED, not stated (finding 0329, operator ruling 2026-08-25). The same
+    exemption `check_rooted_arrivals` already makes for a monophonic arrival. A genuine TWO-voice
+    slot that merely omits the root is NOT scoped out (two voices sound), so a rootless
+    two-voice texture still faults -- this exempts monophony, never a thin harmony."""
+    return len({n.voice for n in _sounding(notes, slot.start, slot.end)}) <= 1
+
+
 def _in_spans(onset: Fraction, spans: tuple[tuple[Fraction, Fraction], ...]) -> bool:
     """Whether *onset* falls in any half-open [lo, hi) span. The spans name bars
     owned by a RETRIEVED cadence gesture -- a verbatim real-Bach final transplanted
@@ -134,10 +144,19 @@ def check_chord_stated(
     the bars the operator reads (piece_checker_render), and reaches no decision.
 
     *retrieved_spans* names bars owned by a verbatim retrieved cadence gesture, which
-    is not generated harmony and is scoped out (`_in_spans`)."""
+    is not generated harmony and is scoped out (`_in_spans`).
+
+    A MONOPHONIC slot -- only one voice sounding across it (`_monophonic`) -- is scoped out
+    too: a single line cannot sound a triad, only arpeggiate one over time, so its harmony
+    is IMPLIED, not stated (finding 0329, the D.solo dominant-prep case; operator ruling
+    2026-08-25). This is the same exemption `check_rooted_arrivals` already makes for a
+    monophonic arrival -- "a single note is not a chord to root or invert". A genuine
+    TWO-voice slot that omits the root still faults everywhere: this scopes out monophony,
+    never a thin harmony (the sub-case 1 exemption the operator refused was a two-voice
+    parallel span, not a solo)."""
     faults: list[PieceFault] = []
     for slot in grid.slots:
-        if _in_spans(slot.start, retrieved_spans):
+        if _in_spans(slot.start, retrieved_spans) or _monophonic(slot, notes):
             continue
         gap: frozenset[int] = _missing(slot, notes)
         # The root and any quality-naming tone (a dim/aug fifth) must sound; the perfect

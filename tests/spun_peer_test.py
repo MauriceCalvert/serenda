@@ -195,6 +195,39 @@ def check_the_downbeat_bass_takes_the_root_NEAREST_ITS_SEAT():
         f"previous note (7); got {ranked[0]} (ranked {ranked[:5]})")
 
 
+def check_the_downbeat_bass_leaps_to_a_clean_root_over_a_near_non_root():
+    """#0329 sub-case 2: the ROOT obligation outranks the near-a-6th STEP TIER. Where the near
+    root octave is figure-BLOCKED (unclear), the only clean root is a wide leap away, and the old
+    tier-first key demoted it below a nearer clean non-root -- so the bass took the non-root and,
+    the figure missing the root too, the chord went unstated (seed 8 b15: VII/F, root unsounded).
+
+    The fixture isolates root-vs-tier. `prev_pos=7` sits at the near root octave (pos 7), which
+    `clear_midi=74` makes UNCLEAR (it does not clear the figure), while the far root at the seat
+    (pos 0, a wide leap of 7) and a near non-root (pos 6, a step of 1) are both clear and equally
+    consonant against the figure at 87. So the only difference is root-vs-tier.
+
+    Falsifiable: the old key `(tier, cons, clear, root, ...)` returns the near non-root (pos 6);
+    the fix `(cons, clear, root, tier, ...)` returns the clean root (pos 0)."""
+    from realizer.spun_peer import _ranked_peer_positions
+    from realizer.spun_vertical import _consonance_rank, clears_the_figure
+    # Self-checks: the fixture must set up the intended (consonance, clear) structure or it tests
+    # something else.
+    assert _consonance_rank(87 - _pm(0)) == _consonance_rank(87 - _pm(6)) == 0, (
+        "seat root (0) and near non-root (6) must be equally consonant with the figure")
+    assert clears_the_figure(midi=_pm(0), clear_midi=74, fig_is_upper=True), "the far root must clear"
+    assert clears_the_figure(midi=_pm(6), clear_midi=74, fig_is_upper=True), "the near non-root must clear"
+    assert not clears_the_figure(midi=_pm(7), clear_midi=74, fig_is_upper=True), (
+        "the near root octave (7) must be figure-blocked, else a clean near root defeats the test")
+    ranked = _ranked_peer_positions(
+        fig_midi=87, clear_midi=74, base_pos=0, fig_is_upper=True,
+        prev_pos=7, fig_dir=0, is_strong=True, is_downbeat=True,
+        inst_low=0, inst_high=127, pos_midi=_pm)
+    assert 0 in ranked and 6 in ranked, f"both the far root and the near non-root must be candidates; got {ranked}"
+    assert ranked[0] == 0, (
+        f"the downbeat bass must LEAP to the clean root (0) over the near non-root (6); "
+        f"got {ranked[0]} (ranked {ranked[:5]})")
+
+
 def check_the_root_preference_is_downbeat_only():
     """It must not flatten the counter-line into a root drone -- the rest of the bar stays the
     free moving peer. Falsifiable: applying the term to every onset would return one repeated
