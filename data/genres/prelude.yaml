@@ -82,11 +82,31 @@ metre:               [4, 4]
 # narrow-ambit, fast-enough minor 6/8 final in Bach's extracted vocabulary, which would throw --
 # is unreachable here.
 #
-# STILL HELD (each throws or is unaudited until its own Stage-3 step): 2/2's only Bach final needs
-# sub-1/16 detail the compose grid cannot construct; 9/8/12/8 are genuinely WIDE bars (9/8, 12/8
-# whole-note bar length) with the retired "9/8 -> bare oscillation" ear risk; 3/2, 3/8 unaudited.
-# Remove an entry when Stage 3 enables that metre for real. (Same mechanism as prelude_arch's 9/8.)
-metre_exclude:       [[2, 2], [3, 2], [3, 8], [9, 8], [12, 8]]
+# 3/8 ENABLED (Stage 3, 2026-08-25): a simple-triple, ONE-in-a-bar quick prelude (the "little
+# prelude" manner -- BWV 935/938 are two-voice 3/8). Best-attested held metre: 7 mined 3/8
+# preludes, 5 two-voice, all 16th-governed runners on the 1/16 grid. Prereqs met: profiled peer
+# rhythm (2070 bars), stampable finals in BOTH modes, and metre-aware tempo (beat_length 3/8, one
+# beat/bar; Andante -> 84 bpm, a brisk presto-ish read, not the 3/4 walking 59). Its bar is
+# HALF-width (3/8), so a ~25-bar 3/8 prelude is a short (~20s) miniature -- the duration was the
+# ear question this cycle. Register/#0331 risk is LOWER than 6/8 (fewer notes per narrow bar).
+#
+# UNACHIEVABLE on this Form as it stands (2/2, 3/2, 9/8, 12/8) -- NOT merely unaudited. All four
+# CRASH the compose (confirmed real tracebacks at draw_retrieved_final, 2026-08-25): they are
+# wide/half bars, and Bach's finals for them BROADEN to 8ths (finest note >= 0.125), while the
+# prelude tells the cadence its surface is 16ths (running_subdivision = 1/base_subdivision = 1/16,
+# fixed in device_schedule_model). cadence_retrieval._appropriate then rejects every too-slow final
+# ("the close must move at least as fast as the body", tol 1.5x -> ceiling 3/32 = 0.094), and the
+# handful that pass appropriateness fail _composable_on_grid / _two_voice_fit -- so ZERO finals
+# survive for any of the four at sub=1/16 and draw_retrieved_final THROWS (no fallback, L030).
+#   probed 2026-08-25 (metre&mode -> appr -> stamp+fit): 2/2 maj 23->1->0, min 12->0->0;
+#   3/2 maj 17->0->0, min 6->0->0; 9/8 maj 4->0->0, min 1->0->0; 12/8 maj 17->2->0, min 10->0->0.
+# The wide bar doesn't cadence in 16ths in Bach -- the motion broadens at the close, exactly what
+# the 16th-runner appropriateness filter forbids. Unlocking these needs a metre-aware CADENCE
+# cadential-broadening tolerance (corpus-measured), its OWN session -- not a metre_exclude edit;
+# and 9/8, 12/8 (genuinely wide bars: 9/8, 3/2 whole-note) also carry the retired
+# "9/8 -> bare oscillation" ear risk. See finding 0330 Stage 3.
+# Remove an entry ONLY once that cadence work lands and the metre actually composes.
+metre_exclude:       [[2, 2], [3, 2], [9, 8], [12, 8]]
 voice_count:         2
 # Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
 # already names the prelude among its genres. Required to publish (there is no default-instrument

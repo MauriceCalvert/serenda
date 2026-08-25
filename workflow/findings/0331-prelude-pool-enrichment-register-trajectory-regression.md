@@ -34,6 +34,10 @@ above, now in a 6/8 realization; seed 18 `chord_not_stated` b10, VII-of-local-mi
 is a 3/4-width bar so it introduces no new mechanism — it is the same register-trajectory + chord
 class on more seeds, carried here unpatched (the 6/8 audition used the error-clean seeds 1,3,4,11,24).
 
+**Also exposed on 3/8 (finding 0330 Stage 3, 2026-08-25).** Same story: enabling 3/8 draws seeds 7 and
+23 in 3/8, both `chord_not_stated` (this class), 5/7 otherwise clean — no new mechanism from the narrow
+bar. The 3/8 audition used the error-clean seeds 2,9,10,13,21.
+
 ## Root cause (traced)
 
 **`physical_leap` is a register-trajectory SEAM, not a wild cell.** Seed 5 bar 23 ends on D6, bar 24's
