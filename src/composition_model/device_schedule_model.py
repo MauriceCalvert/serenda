@@ -216,6 +216,10 @@ class DeviceScheduleModel(CompositionModel):
                 spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars)
                 if has_journey_spine(brief=brief) else frozenset()),
         )
+        # A plain structure-builder: the grid, roles and compasses are cell-independent, and the body
+        # cell + its per-piece CURRENCY are drawn later in seat_spun_cell (finding 0330), where
+        # seatability is known so the currency is drawn from the feasible set. Every span's cell is
+        # re-derived onto that seated head, so the probe's own currency does not reach the surface.
         probe: GestureCell = draw_cell(
             brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT),
         )

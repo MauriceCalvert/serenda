@@ -6,16 +6,28 @@
 meta:
   slice: motion_preludes
   corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
-  excluded: {'corpus states no clean home key': 21, 'duplicate figure (same intervals + durations)': 1, 'metre changes mid-movement': 74, 'no admissible figure bars': 110, 'no invariant cell (through-composed)': 762, 'no metre': 65, 'not a prelude figure (slow / sparse / not pervasive)': 254}
+  excluded: {'corpus states no clean home key': 21, 'duplicate figure (same intervals + durations)': 2, 'metre changes mid-movement': 74, 'no admissible figure bars': 110, 'no invariant cell (through-composed)': 762, 'no metre': 65, 'not a prelude figure (slow / sparse / not pervasive)': 198}
 cells:
   - source: {catalog_number: '846', ordinal: 1, title: 'Notebook A. M. Bach (1725) No. 29 Prelude (short version of WTC I No. 1/1)', mode: major, metre: '4/4'}
     evidence: {bars: 32, coverage: 0.914, anchor_degrees: {1: 1, 2: 4, 3: 3, 4: 1, 5: 14, 6: 8, 7: 1}}
     intervals: [2, 3, -5, 2, 3]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 3/16]
+  - source: {catalog_number: '979', ordinal: 4, title: 'Andante', mode: minor, metre: '3/2'}
+    evidence: {bars: 21, coverage: 0.75, anchor_degrees: {1: 7, 3: 2, 4: 3, 6: 2, 7: 7}}
+    intervals: [3, 2, -2, 2, -2, -3, 3, -3, 3, 2, -2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '990', ordinal: 15, title: 'Partita 15', mode: major, metre: '4/4'}
+    evidence: {bars: 8, coverage: 0.667, anchor_degrees: {1: 4, 3: 3, 6: 1}}
+    intervals: [-7, 12, -12]
+    durations: [1/4, 1/4, 1/4, 1/4]
   - source: {catalog_number: '924a', ordinal: 1, title: '', mode: major, metre: '4/4'}
     evidence: {bars: 9, coverage: 0.643, anchor_degrees: {1: 1, 2: 2, 3: 1, 4: 1, 5: 2, 6: 1, 7: 1}}
     intervals: [4, 2, -6, 1, 4, -6, 2, 4, -6, 2, 3]
     durations: [1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/16, 1/16, 1/8]
+  - source: {catalog_number: '823', ordinal: 3, title: 'Gigue', mode: minor, metre: '3/8'}
+    evidence: {bars: 39, coverage: 0.534, anchor_degrees: {1: 2, 2: 5, 3: 8, 4: 5, 5: 10, 6: 5, 7: 4}}
+    intervals: [-2, 7]
+    durations: [3/16, 1/16, 1/8]
   - source: {catalog_number: '872', ordinal: 1, title: 'Prelude', mode: major, metre: '4/4'}
     evidence: {bars: 18, coverage: 0.529, anchor_degrees: {1: 1, 2: 5, 3: 2, 4: 1, 5: 3, 6: 4, 7: 2}}
     intervals: [-1, 1, -2, 3, -1, 1, -3]
@@ -28,30 +40,106 @@ cells:
     evidence: {bars: 17, coverage: 0.486, anchor_degrees: {1: 5, 3: 1, 4: 2, 5: 5, 6: 2, 7: 2}}
     intervals: [7, -1, 1, -3, 3, -1, 1, -2, 2, -4, 4, -3, 3, -5, 5]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
-  - source: {catalog_number: '980', ordinal: 2, title: '2.Largo', mode: major, metre: '3/4'}
-    evidence: {bars: 22, coverage: 0.393, anchor_degrees: {1: 2, 2: 4, 3: 2, 6: 2, 7: 12}}
-    intervals: [3, 2, -2, -3, 3, -3, 3]
-    durations: [1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32]
+  - source: {catalog_number: '832', ordinal: 4, title: 'Bourree', mode: major, metre: '4/4'}
+    evidence: {bars: 10, coverage: 0.417, anchor_degrees: {1: 1, 3: 4, 4: 1, 6: 1, 7: 3}}
+    intervals: [-1, -1, 4, 3]
+    durations: [1/4, 1/8, 1/8, 1/4, 1/4]
+  - source: {catalog_number: '120', ordinal: 1, title: '12.Menuet in A, BWV Anh.120', mode: minor, metre: '3/4'}
+    evidence: {bars: 22, coverage: 0.386, anchor_degrees: {1: 2, 3: 6, 4: 2, 5: 8, 7: 4}}
+    intervals: [-3, 3]
+    durations: [1/4, 1/4, 1/4]
+  - source: {catalog_number: '1070', ordinal: 4, title: 'Menuet and Trio', mode: minor, metre: '3/4'}
+    evidence: {bars: 84, coverage: 0.378, anchor_degrees: {1: 17, 3: 27, 4: 20, 5: 9, 6: 8, 7: 3}}
+    intervals: [-1, -1]
+    durations: [1/4, 1/4, 1/4]
   - source: {catalog_number: '1018', ordinal: 3, title: '3.Adagio', mode: minor, metre: '8/4'}
     evidence: {bars: 10, coverage: 0.37, anchor_degrees: {1: 1, 3: 2, 5: 1, 6: 3, 7: 3}}
     intervals: [-1, -1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -2, -1, -1, 7]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 9/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 9/16]
+  - source: {catalog_number: '121', ordinal: 13, title: '13.Menuet in C, BWV App.121', mode: minor, metre: '3/4'}
+    evidence: {bars: 16, coverage: 0.333, anchor_degrees: {1: 2, 3: 4, 4: 4, 5: 4, 7: 2}}
+    intervals: [0, 1]
+    durations: [1/4, 1/4, 1/4]
+  - source: {catalog_number: '981', ordinal: 4, title: 'Prestissimo', mode: minor, metre: '3/8'}
+    evidence: {bars: 50, coverage: 0.321, anchor_degrees: {1: 12, 2: 4, 3: 7, 4: 6, 5: 7, 6: 9, 7: 5}}
+    intervals: [3, -3, 3, -3, 3]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
   - source: {catalog_number: '592', ordinal: 3, title: '3.Presto', mode: major, metre: '2/4'}
     evidence: {bars: 27, coverage: 0.318, anchor_degrees: {1: 8, 2: 12, 3: 3, 5: 2, 6: 2}}
     intervals: [-3, 3, -3, -2, -2, 2, -2]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '987', ordinal: 2, title: '(Allegro)', mode: minor, metre: '3/4'}
+    evidence: {bars: 25, coverage: 0.309, anchor_degrees: {1: 7, 2: 3, 4: 2, 5: 6, 6: 2, 7: 5}}
+    intervals: [0, 2, 0, 3, 0]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '824', ordinal: 2, title: 'Courante', mode: major, metre: '3/4'}
+    evidence: {bars: 17, coverage: 0.298, anchor_degrees: {1: 4, 2: 1, 3: 3, 4: 2, 5: 4, 6: 2, 7: 1}}
+    intervals: [5, -4, 4, -5, 5]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '126', ordinal: 1, title: '21.Musette in D, BWV Anh.126', mode: major, metre: '2/4'}
+    evidence: {bars: 16, coverage: 0.286, anchor_degrees: {5: 16}}
+    intervals: [-1, -1, -1, -1]
+    durations: [1/4, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '774', ordinal: 1, title: '', mode: major, metre: '3/8'}
+    evidence: {bars: 17, coverage: 0.283, anchor_degrees: {1: 2, 2: 5, 3: 5, 4: 1, 7: 4}}
+    intervals: [-1, 2, -1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '819a', ordinal: 5, title: 'Menuet I and II', mode: major, metre: '3/4'}
+    evidence: {bars: 18, coverage: 0.277, anchor_degrees: {1: 4, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 4}}
+    intervals: [6, -1]
+    durations: [1/4, 1/4, 1/4]
+  - source: {catalog_number: '362', ordinal: 1, title: 'Jesu_nun sei gepreiset, BWV362', mode: major, metre: '4/4'}
+    evidence: {bars: 9, coverage: 0.273, anchor_degrees: {5: 7, 6: 2}}
+    intervals: [-1, 3, -1, 1, 1, -1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/2]
+  - source: {catalog_number: '820', ordinal: 5, title: 'Gigue', mode: major, metre: '6/8'}
+    evidence: {bars: 10, coverage: 0.27, anchor_degrees: {3: 2, 6: 4, 7: 4}}
+    intervals: [-1, -1]
+    durations: [1/8, 1/8, 1/8]
   - source: {catalog_number: '978', ordinal: 1, title: 'Allegro', mode: major, metre: '4/4'}
     evidence: {bars: 17, coverage: 0.266, anchor_degrees: {1: 1, 2: 1, 3: 4, 4: 1, 5: 6, 6: 2, 7: 2}}
     intervals: [2, -1, 1, -2, 2, -1, 1, -2, 3, -1, 1, -3, 3, -1, 1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
-  - source: {catalog_number: '988', ordinal: 29, title: 'Variatio 28 a 2 Clav.', mode: major, metre: '3/4'}
-    evidence: {bars: 8, coverage: 0.25, anchor_degrees: {1: 1, 2: 2, 3: 3, 7: 2}}
-    intervals: [-5, 1, -1, 1, -1, 1, -1, 4, -4, 1, -1, 1, -1, 1, -1, 3, -3, 1, -1, 1, -1, 1, -1]
-    durations: [1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32]
+  - source: {catalog_number: '825', ordinal: 5, title: 'Menuet I and II', mode: major, metre: '3/4'}
+    evidence: {bars: 24, coverage: 0.261, anchor_degrees: {2: 6, 3: 8, 5: 4, 6: 4, 7: 2}}
+    intervals: [-1, 2, -3, 4, -5]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '1055', ordinal: 2, title: '2.Siciliano Larghetto', mode: major, metre: '12/8'}
+    evidence: {bars: 10, coverage: 0.256, anchor_degrees: {1: 2, 3: 2, 4: 1, 5: 3, 7: 2}}
+    intervals: [4, 5, -9, -1, 5, 4, -9]
+    durations: [1/4, 1/8, 1/4, 1/8, 1/4, 1/8, 1/4, 1/8]
+  - source: {catalog_number: '116', ordinal: 1, title: '5.Menuet in G, BWV Anh.116', mode: major, metre: '3/4'}
+    evidence: {bars: 20, coverage: 0.25, anchor_degrees: {1: 14, 2: 2, 3: 2, 7: 2}}
+    intervals: [-7, 0]
+    durations: [1/4, 1/4, 1/4]
+  - source: {catalog_number: '125', ordinal: 1, title: '18.Polonaise in G, BWV Anh.125 (probably by C.P.E.Bach)', mode: minor, metre: '3/4'}
+    evidence: {bars: 12, coverage: 0.25, anchor_degrees: {1: 12}}
+    intervals: [1, 1, -1, -2, 1, -3]
+    durations: [1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/4]
+  - source: {catalog_number: '926', ordinal: 1, title: '', mode: minor, metre: '3/4'}
+    evidence: {bars: 12, coverage: 0.25, anchor_degrees: {1: 5, 3: 4, 4: 1, 7: 2}}
+    intervals: [5, -2]
+    durations: [1/8, 1/8, 1/8]
+  - source: {catalog_number: '825', ordinal: 3, title: 'Corrente', mode: major, metre: '9/8'}
+    evidence: {bars: 30, coverage: 0.248, anchor_degrees: {1: 8, 2: 2, 3: 4, 5: 12, 7: 4}}
+    intervals: [2, -3, 1, -3, 3, 2, 2, -5]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
   - source: {catalog_number: '26', ordinal: 1, title: '1.Chorale Ach wie flüchtig, ach wie nichtig', mode: minor, metre: '4/4'}
     evidence: {bars: 16, coverage: 0.246, anchor_degrees: {1: 12, 3: 3, 4: 1}}
     intervals: [-3, -2, -2, 1, 1, 1, 1, 1, 1]
     durations: [1/4, 1/4, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '560', ordinal: 2, title: 'Fugue', mode: major, metre: '3/4'}
+    evidence: {bars: 14, coverage: 0.246, anchor_degrees: {1: 2, 2: 3, 3: 2, 4: 2, 5: 2, 6: 2, 7: 1}}
+    intervals: [5, -5, 5, -5, 5]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '822', ordinal: 6, title: 'Gigue', mode: minor, metre: '6/8'}
+    evidence: {bars: 9, coverage: 0.243, anchor_degrees: {2: 6, 3: 3}}
+    intervals: [-4, 5, -3, 1]
+    durations: [3/16, 1/16, 1/8, 1/4, 1/8]
+  - source: {catalog_number: '930', ordinal: 1, title: '', mode: minor, metre: '3/4'}
+    evidence: {bars: 10, coverage: 0.238, anchor_degrees: {1: 3, 2: 1, 3: 1, 6: 2, 7: 3}}
+    intervals: [2, -2, -2, 4, -5]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
   - source: {catalog_number: '850', ordinal: 1, title: 'Prelude', mode: major, metre: '4/4'}
     evidence: {bars: 8, coverage: 0.229, anchor_degrees: {1: 1, 3: 1, 4: 2, 5: 1, 6: 1, 7: 2}}
     intervals: [-2, 1, 1, -5, 2, -1, -1, 1, 2, 1, 1, -6, 6, -1, -1]
@@ -64,34 +152,162 @@ cells:
     evidence: {bars: 9, coverage: 0.225, anchor_degrees: {1: 2, 2: 1, 3: 1, 4: 2, 5: 1, 6: 1, 7: 1}}
     intervals: [-1, 1, 1, -1, -1, 1, 2, -2, -1, 1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/8]
-  - source: {catalog_number: '809', ordinal: 5, title: 'Menuet I', mode: major, metre: '3/4'}
-    evidence: {bars: 14, coverage: 0.219, anchor_degrees: {1: 6, 2: 2, 3: 2, 7: 4}}
-    intervals: [1, 1, -1, 1, -1, -1, 1]
-    durations: [1/8, 1/8, 1/32, 1/32, 1/32, 9/32, 1/16, 1/16]
+  - source: {catalog_number: '1025', ordinal: 4, title: 'Rondeau', mode: major, metre: '3/4'}
+    evidence: {bars: 43, coverage: 0.219, anchor_degrees: {1: 6, 2: 10, 3: 5, 4: 3, 5: 2, 6: 5, 7: 12}}
+    intervals: [5, -7]
+    durations: [1/4, 1/4, 1/4]
+  - source: {catalog_number: '988', ordinal: 7, title: 'Variatio 6 a 1 Clav. Canone alla Seconda', mode: major, metre: '3/8'}
+    evidence: {bars: 14, coverage: 0.219, anchor_degrees: {1: 4, 2: 2, 3: 4, 4: 2, 5: 2}}
+    intervals: [-1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 3/16]
   - source: {catalog_number: '988', ordinal: 9, title: 'Variatio 8 a 2 Clav.', mode: major, metre: '3/4'}
     evidence: {bars: 14, coverage: 0.219, anchor_degrees: {2: 4, 3: 2, 5: 6, 6: 2}}
     intervals: [3, 2, -1, -1, 2, 2, -1, -1, 2, 3]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/8]
+  - source: {catalog_number: '988', ordinal: 23, title: 'Variatio 22 a 1 Clav. Alla breve', mode: major, metre: '4/4'}
+    evidence: {bars: 14, coverage: 0.219, anchor_degrees: {1: 4, 2: 2, 3: 2, 4: 4, 5: 2}}
+    intervals: [-1, 1, 2]
+    durations: [1/8, 1/8, 1/4, 1/2]
+  - source: {catalog_number: '558', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/2'}
+    evidence: {bars: 8, coverage: 0.216, anchor_degrees: {1: 2, 2: 1, 3: 1, 4: 1, 5: 1, 7: 2}}
+    intervals: [-3, 5, -5, 7, -7]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '775', ordinal: 1, title: 'No.4 in D, BWV775', mode: minor, metre: '3/8'}
+    evidence: {bars: 11, coverage: 0.212, anchor_degrees: {1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 1, 7: 3}}
+    intervals: [6, -1, -1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '982', ordinal: 3, title: 'Allegro', mode: major, metre: '6/8'}
+    evidence: {bars: 17, coverage: 0.21, anchor_degrees: {1: 5, 2: 7, 3: 2, 7: 3}}
+    intervals: [2, 3, 0, -3, -2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '817', ordinal: 6, title: 'Bourree', mode: major, metre: '2/2'}
+    evidence: {bars: 9, coverage: 0.209, anchor_degrees: {1: 2, 2: 2, 3: 2, 4: 1, 6: 1, 7: 1}}
+    intervals: [1, -2, 1, 1, -1, 1, -1]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '824', ordinal: 3, title: 'Gigue', mode: major, metre: '6/8'}
+    evidence: {bars: 18, coverage: 0.209, anchor_degrees: {1: 4, 2: 2, 3: 3, 4: 1, 5: 2, 6: 4, 7: 2}}
+    intervals: [3, -3, 4]
+    durations: [1/8, 1/4, 1/8, 1/4]
+  - source: {catalog_number: '559', ordinal: 2, title: 'Fugue', mode: minor, metre: '6/8'}
+    evidence: {bars: 11, coverage: 0.208, anchor_degrees: {1: 1, 2: 2, 3: 2, 4: 3, 5: 1, 6: 1, 7: 1}}
+    intervals: [-1, -1]
+    durations: [1/2, 1/8, 1/8]
+  - source: {catalog_number: '813', ordinal: 3, title: 'Sarabande', mode: minor, metre: '3/4'}
+    evidence: {bars: 10, coverage: 0.208, anchor_degrees: {3: 8, 7: 2}}
+    intervals: [1, -1, -1, 1, -2, 5]
+    durations: [1/8, 1/16, 1/16, 1/16, 1/16, 1/8, 1/4]
+  - source: {catalog_number: '862', ordinal: 1, title: 'Prelude', mode: major, metre: '3/4'}
+    evidence: {bars: 9, coverage: 0.205, anchor_degrees: {4: 2, 5: 3, 6: 2, 7: 2}}
+    intervals: [3, -1, 1, 2, -4, 2]
+    durations: [1/8, 1/16, 1/16, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '777', ordinal: 1, title: '', mode: major, metre: '3/8'}
+    evidence: {bars: 12, coverage: 0.194, anchor_degrees: {1: 4, 4: 3, 5: 3, 6: 1, 7: 1}}
+    intervals: [1, 1]
+    durations: [1/8, 1/8, 1/8]
+  - source: {catalog_number: '978', ordinal: 3, title: 'Allegro', mode: major, metre: '3/8'}
+    evidence: {bars: 29, coverage: 0.191, anchor_degrees: {1: 6, 2: 2, 3: 4, 4: 4, 5: 4, 6: 4, 7: 5}}
+    intervals: [-5, 5]
+    durations: [1/8, 1/8, 1/8]
+  - source: {catalog_number: '113', ordinal: 1, title: '1.Menuet in F, BWV Anh.113', mode: major, metre: '3/4'}
+    evidence: {bars: 12, coverage: 0.188, anchor_degrees: {3: 8, 5: 2, 6: 2}}
+    intervals: [2, -4, 4, -3, 3]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
   - source: {catalog_number: '988', ordinal: 15, title: 'Variatio 14 a 2 Clav.', mode: major, metre: '3/4'}
     evidence: {bars: 12, coverage: 0.188, anchor_degrees: {1: 4, 3: 2, 5: 4, 7: 2}}
     intervals: [2, 3, -3, -2, 2, -4, 2, 2, -2, 1, 1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '988', ordinal: 20, title: 'Variatio 19 a 1 Clav.', mode: major, metre: '3/8'}
+    evidence: {bars: 12, coverage: 0.188, anchor_degrees: {1: 4, 5: 2, 6: 4, 7: 2}}
+    intervals: [-1, 1, -2, -2, 2]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
   - source: {catalog_number: '1005', ordinal: 4, title: 'Allegro assai', mode: major, metre: '3/4'}
     evidence: {bars: 38, coverage: 0.186, anchor_degrees: {1: 8, 2: 10, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4}}
     intervals: [4, -1, 1, 1, -1, -1, 1, 5, -5, -1, 1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '980', ordinal: 3, title: '3.Allegro', mode: major, metre: '12/8'}
+    evidence: {bars: 10, coverage: 0.185, anchor_degrees: {1: 5, 5: 3, 6: 2}}
+    intervals: [-3, 3, -1, -2, 2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '997', ordinal: 4, title: 'Gigue', mode: minor, metre: '6/8'}
+    evidence: {bars: 12, coverage: 0.185, anchor_degrees: {2: 4, 3: 4, 6: 1, 7: 3}}
+    intervals: [2, -3, 3]
+    durations: [1/4, 1/8, 1/4, 1/8]
+  - source: {catalog_number: '793', ordinal: 1, title: 'No.7 in E, BWV793', mode: minor, metre: '3/4'}
+    evidence: {bars: 8, coverage: 0.182, anchor_degrees: {1: 3, 2: 3, 6: 2}}
+    intervals: [2, -1, -1, -1]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/4]
   - source: {catalog_number: '553', ordinal: 1, title: 'Prelude', mode: major, metre: '4/4'}
     evidence: {bars: 10, coverage: 0.179, anchor_degrees: {1: 2, 5: 2, 6: 4, 7: 2}}
     intervals: [-4, -1, 1, 4, -4, -1, 1, 3, -2, -1, 1, 2, -2, -1, 1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '995', ordinal: 6, title: 'Gigue', mode: minor, metre: '3/8'}
+    evidence: {bars: 26, coverage: 0.179, anchor_degrees: {2: 4, 3: 4, 4: 8, 5: 6, 7: 4}}
+    intervals: [2, -4]
+    durations: [3/16, 1/16, 1/8]
+  - source: {catalog_number: '122', ordinal: 1, title: '14.March in D, BWV Anh.122 (probably by C.P.E.Bach)', mode: major, metre: '4/4'}
+    evidence: {bars: 8, coverage: 0.178, anchor_degrees: {1: 4, 5: 4}}
+    intervals: [-3, 1, 1]
+    durations: [1/4, 1/2, 1/8, 1/8]
   - source: {catalog_number: '530', ordinal: 1, title: '', mode: major, metre: '2/4'}
     evidence: {bars: 32, coverage: 0.178, anchor_degrees: {1: 2, 2: 11, 3: 11, 4: 6, 5: 2}}
     intervals: [2, 2, -2, 4, -2, -2, 2]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '814', ordinal: 6, title: 'Gigue', mode: minor, metre: '3/8'}
+    evidence: {bars: 24, coverage: 0.175, anchor_degrees: {1: 4, 3: 10, 4: 4, 5: 4, 7: 2}}
+    intervals: [-3, -2, -2, 4, -2]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '827', ordinal: 1, title: 'Fantasia', mode: minor, metre: '3/8'}
+    evidence: {bars: 21, coverage: 0.175, anchor_degrees: {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 1, 7: 3}}
+    intervals: [-6, 1, -2, 1, 2]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '1002', ordinal: 3, title: 'Corrente', mode: minor, metre: '3/4'}
+    evidence: {bars: 28, coverage: 0.174, anchor_degrees: {1: 2, 2: 4, 3: 6, 4: 2, 5: 4, 6: 4, 7: 6}}
+    intervals: [2, -2, -2, -3, 2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '1067', ordinal: 6, title: 'Menuet', mode: minor, metre: '3/4'}
+    evidence: {bars: 8, coverage: 0.167, anchor_degrees: {1: 2, 5: 2, 6: 2, 7: 2}}
+    intervals: [-1, -1, 3, 1, -2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '797', ordinal: 1, title: '', mode: minor, metre: '3/8'}
+    evidence: {bars: 12, coverage: 0.167, anchor_degrees: {1: 3, 2: 1, 3: 1, 5: 4, 6: 1, 7: 2}}
+    intervals: [-2, -2, 5]
+    durations: [1/16, 1/16, 1/16, 3/16]
   - source: {catalog_number: '979', ordinal: 1, title: 'Allegro', mode: minor, metre: '3/4'}
     evidence: {bars: 8, coverage: 0.167, anchor_degrees: {1: 2, 2: 2, 4: 1, 5: 1, 6: 1, 7: 1}}
     intervals: [-2, 1, 1, -4, 2, -1, 1, -4, 4, -1, 1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '813', ordinal: 6, title: 'Gigue', mode: minor, metre: '3/8'}
+    evidence: {bars: 28, coverage: 0.166, anchor_degrees: {1: 2, 2: 8, 3: 10, 5: 4, 6: 2, 7: 2}}
+    intervals: [-1, -1]
+    durations: [3/16, 1/16, 1/8]
+  - source: {catalog_number: '985', ordinal: 1, title: '(Allegro)', mode: minor, metre: '3/8'}
+    evidence: {bars: 27, coverage: 0.165, anchor_degrees: {1: 8, 3: 2, 4: 4, 5: 4, 6: 5, 7: 4}}
+    intervals: [-2, 1]
+    durations: [1/8, 1/8, 1/8]
+  - source: {catalog_number: '816', ordinal: 5, title: 'Bourree', mode: major, metre: '2/2'}
+    evidence: {bars: 10, coverage: 0.164, anchor_degrees: {1: 2, 3: 2, 4: 4, 6: 2}}
+    intervals: [-4, 2, 1, -6, 2]
+    durations: [1/4, 1/8, 1/8, 1/4, 1/8, 1/8]
+  - source: {catalog_number: '987', ordinal: 4, title: 'Vivace', mode: minor, metre: '3/8'}
+    evidence: {bars: 11, coverage: 0.164, anchor_degrees: {1: 3, 2: 2, 3: 1, 4: 1, 5: 1, 6: 2, 7: 1}}
+    intervals: [-1, 1, 1, 1, 1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '202', ordinal: 11, title: 'Gavotte', mode: major, metre: '4/4'}
+    evidence: {bars: 8, coverage: 0.163, anchor_degrees: {2: 2, 4: 2, 5: 2, 6: 2}}
+    intervals: [1, -3]
+    durations: [1/2, 1/4, 1/4]
+  - source: {catalog_number: '996', ordinal: 5, title: 'Bourree', mode: minor, metre: '4/4'}
+    evidence: {bars: 8, coverage: 0.163, anchor_degrees: {3: 2, 5: 4, 7: 2}}
+    intervals: [1, 1, 1, -1, -1]
+    durations: [1/4, 1/8, 1/8, 1/4, 1/8, 1/8]
+  - source: {catalog_number: '819', ordinal: 4, title: 'Bourree', mode: major, metre: '4/4'}
+    evidence: {bars: 12, coverage: 0.16, anchor_degrees: {3: 2, 4: 4, 5: 2, 6: 2, 7: 2}}
+    intervals: [-3, -2, 2, 3, -3, 3, 2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '976', ordinal: 3, title: 'Allegro', mode: major, metre: '3/4'}
+    evidence: {bars: 20, coverage: 0.16, anchor_degrees: {1: 4, 2: 2, 3: 8, 4: 3, 5: 3}}
+    intervals: [0, -2, 0, -2, 0]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
   - source: {catalog_number: '1034', ordinal: 2, title: '2.Allegro', mode: minor, metre: '4/4'}
     evidence: {bars: 11, coverage: 0.157, anchor_degrees: {2: 2, 3: 3, 4: 1, 5: 1, 6: 2, 7: 2}}
     intervals: [2, 3, -3, -2, -2, -1, 1]
@@ -100,6 +316,10 @@ cells:
     evidence: {bars: 10, coverage: 0.156, anchor_degrees: {1: 2, 2: 3, 3: 2, 5: 1, 6: 1, 7: 1}}
     intervals: [-5, 3, 1]
     durations: [1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '988', ordinal: 3, title: 'Variatio 2 a 1 Clav.', mode: major, metre: '2/4'}
+    evidence: {bars: 10, coverage: 0.156, anchor_degrees: {1: 4, 2: 2, 3: 4}}
+    intervals: [-1, 2, -1, -1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/8]
   - source: {catalog_number: '988', ordinal: 18, title: 'Variatio 17 a 2 Clav.', mode: major, metre: '3/4'}
     evidence: {bars: 10, coverage: 0.156, anchor_degrees: {1: 2, 2: 2, 3: 2, 5: 2, 7: 2}}
     intervals: [5, -6, 5]

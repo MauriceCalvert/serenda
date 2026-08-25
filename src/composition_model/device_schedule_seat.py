@@ -28,7 +28,18 @@ from common.domain import (
     Scoring,
 )
 from composition_model.device_schedule_cells import CELL_KIND_FIGURE, draw_cell
+from composition_model.device_schedule_currency import (
+    cell_currency,
+    feasible_currencies,
+    piece_currency,
+)
 from composition_model.device_schedule_geometry import recipes
+from planner.cell_transforms import (
+    augment_cell,
+    can_augment,
+    can_diminish,
+    diminish_cell,
+)
 from planner.figure_slot_schedule import (
     FIGURE_COMPANION,
     FIGURE_HEAD,
@@ -36,6 +47,21 @@ from planner.figure_slot_schedule import (
 )
 from realizer.spun_seat import cell_seats_spans
 from theory.metre import bar_length
+
+
+def _rederive_cell(spun: GestureCell, *, probe: GestureCell, head: GestureCell) -> GestureCell:
+    """The span's cell re-derived onto HEAD, preserving the climax diminution / terminal liquidation a
+    panel carried on the PROBE -- so the density wave and closing ritard follow the piece's drawn
+    currency instead of being lost when head != probe (finding 0330). A plain span (spun == probe)
+    becomes head; the two transformed panels keep their transform, now on head; an unrecognised panel
+    falls to head, exactly as the prior head-rule did. When head == probe this is a value no-op."""
+    if spun == probe:
+        return head
+    if can_diminish(cell=probe) and spun == diminish_cell(cell=probe) and can_diminish(cell=head):
+        return diminish_cell(cell=head)
+    if can_augment(cell=probe) and spun == augment_cell(cell=probe) and can_augment(cell=head):
+        return augment_cell(cell=head)
+    return head
 
 # The two RNG streams the companion mechanism owns (A005: seed-derived, distinct from the cell,
 # develop, walk and relief salts so it varies per seed without perturbing them). Kept here, with
@@ -110,27 +136,39 @@ def seat_spun_cell(
             cell=c, figurations=figurations, harmonic_grid=harmonic_grid,
             scoring=scoring, bar_length=bl)
 
+    # The piece's governing currency, drawn from the FEASIBLE set (the currencies that have a seatable
+    # cell for THIS piece) at Bach's rate -- never a fallback (finding 0330; the metre pattern applied
+    # to currency, operator 2026-08-25). Decided HERE, where seatability is known; the probe upstream
+    # is a plain structure-builder, and every span's cell is re-derived onto the drawn head below.
+    currency: str = piece_currency(
+        brief=brief, feasible=feasible_currencies(brief=brief, seats=seats, bar_length=bl))
     head: GestureCell = draw_cell(
-        brief=brief, rng=random.Random(brief.seed + cell_rng_salt), seats=seats)
-    if not any(slot == FIGURE_COMPANION for slot in figure_slots.values()):
-        if head == probe:
-            return figurations
+        brief=brief, rng=random.Random(brief.seed + cell_rng_salt), seats=seats,
+        prefer_currency=currency)
+    companion: "GestureCell | None" = None
+    if any(slot == FIGURE_COMPANION for slot in figure_slots.values()):
+        companion = draw_cell(
+            brief=brief, rng=random.Random(brief.seed + _COMPANION_RNG_SALT),
+            seats=lambda c: c != head and seats(c), prefer_currency=currency)
+        # No mixed-currency piece (FALLBACK IS ILLEGAL): a companion that could only be drawn at
+        # ANOTHER currency is dropped, and the ground runs the head alone rather than alternate two
+        # rhythmic worlds. Same-currency companions (the common case) stand.
+        if cell_currency(companion) != currency:
+            companion = None
+    if companion is None:
         return [
-            dataclasses.replace(f, spun_cell=head) if f.spun_cell is not None else f
+            f if f.spun_cell is None
+            else dataclasses.replace(f, spun_cell=_rederive_cell(f.spun_cell, probe=probe, head=head))
             for f in figurations
         ]
-    companion: GestureCell = draw_cell(
-        brief=brief, rng=random.Random(brief.seed + _COMPANION_RNG_SALT),
-        seats=lambda c: c != head and seats(c),
-    )
     out: list[FigurationSpec] = []
     for f in figurations:
-        if f.spun_cell is None or f.spun_cell != probe:
-            # a pedal span (no cell) or a transformed panel (augment/diminish): the head rule,
-            # exactly as the single-cell path -- these bars are never in the figure schedule.
-            out.append(
-                dataclasses.replace(f, spun_cell=head)
-                if f.spun_cell is not None and head != probe else f)
+        if f.spun_cell is None:
+            out.append(f)
+            continue
+        if f.spun_cell != probe:   # a transformed panel (climax diminution / liquidation augment)
+            out.append(dataclasses.replace(
+                f, spun_cell=_rederive_cell(f.spun_cell, probe=probe, head=head)))
             continue
         out.extend(_split_by_slot(spec=f, figure_slots=figure_slots, head=head, companion=companion))
     return out

@@ -65,11 +65,17 @@ humanisation_intensity: 0.4
 default_affect:      Zaertlichkeit
 # The composing metre is SEED-DRAWN, not fixed (brief_resolver_metre, operator 2026-08-19):
 # the seed picks one of the metres this genre's figure pool attests AND the corpus profiled a
-# two-voice peer rhythm for -- {2/4, 3/4, 4/4} for the motion_preludes pool (8/4 is attested by
-# one Adagio cell but below the peer-rhythm floor, so it is not offered). This `[4, 4]` is the
+# two-voice peer rhythm for -- {2/4, 3/4, 4/4} for the motion_preludes pool. This `[4, 4]` is the
 # fallback used only where a genre's mine attests no metre (a dance); here it is inert, since
 # the pool always attests 4/4 among the draw.
 metre:               [4, 4]
+# Finding 0330 Stage 2 sources the figure pool CORPUS-WIDE for 8th/16th currency diversity, which
+# also makes the pool attest compound and half-note metres it never did before. Metre widening is
+# Stage 3's SEPARATE axis -- it must clear the two-voice peer-rhythm floor AND the compound-metre
+# final-cadence grid (2/2's only Bach final needs sub-1/16 detail the 1/16 compose grid cannot hold)
+# -- so those metres are held back here and the composable palette stays {2/4, 3/4, 4/4} as before.
+# Remove an entry when Stage 3 enables that metre for real. (Same mechanism as prelude_arch's 9/8.)
+metre_exclude:       [[2, 2], [3, 2], [3, 8], [6, 8], [9, 8], [12, 8]]
 voice_count:         2
 # Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
 # already names the prelude among its genres. Required to publish (there is no default-instrument
