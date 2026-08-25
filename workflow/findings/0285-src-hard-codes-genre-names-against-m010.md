@@ -2,7 +2,7 @@
 id: 0285
 slug: src-hard-codes-genre-names-against-m010
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/subject_generator/kopfmotiv_viewpoints.py, src/surface/surface_dance.py, src/
 rules: [M010, E007]
 blocked_by: []
@@ -103,4 +103,44 @@ and the corpus namespace are excluded.
 
 ## Resolution
 
-<!-- Fill on completion: the swept sites, the per-site classification, and where each landed. -->
+Implemented 2026-08-25 (findings-drain pass). The `src/` sweep is complete; every operative
+genre-name literal is now accounted for, and the two constructs the finding named as violations
+are resolved — one by deletion upstream, one by classification.
+
+**Swept sites and per-site disposition:**
+
+1. **`src/subject_generator/kopfmotiv_viewpoints.py` — `FUGUE_PROFILE` / `profile_for_genre`:
+   GONE.** The genre-keyed dispatch M010 called its core case no longer exists on `src/` (`grep
+   -rn "FUGUE_PROFILE\|profile_for_genre\|kopfmotiv_viewpoints" src/` is empty), and its four
+   tests (`sg_kopfmotiv_test`, `sg_kopfmotiv_viewpoints_test`, `sg_objective_test`,
+   `subject_independence_floor_test`) went with it — the resolution-shape step-4 order (re-point
+   or delete the tests *with* the src construct, not before) was honoured. Nothing to do.
+
+2. **`src/planner/formal_planner.py` — `GENRE_MIN_BARS` / `GENRE_BARS_RANGE`:** the four culled
+   keys (`fugue`, `chaconne`, `fortspinnung`, `fantaisie_canon`) are **already deleted** with a
+   comment at lines 61-70 citing M010 and this finding. The survivors `invention` / `prelude` /
+   `minuet` remain as the **enumerated M010 debt** the finding ruled they should — load-bearing
+   until each genre is mined into `genre_length.yaml` or its model authors a `body_bars`, at
+   which point S4.3b's shrink-to-empty rule deletes the entry. A new fourth survivor, `duetto`
+   (`bicinium_genre.md` S2.3, authored 2026-08-24), is the **same class**: the one genre with no
+   mineable corpus twin, so its length has no legal home but this authored table — annotated in
+   place. All four survivors are genre-key debt with justification, per the finding's own ruling;
+   no rename is forced.
+
+3. **`src/surface/surface_dance.py` — `_DANCE_STATEMENT` / `_DANCE_CADENCE`:** classified
+   **TECHNIQUE (legal under M010), not a genre dispatch.** The module reuses the arioso
+   melody/accompaniment/voicing verbatim and varies *only the rhythm plane*; the entity each key
+   selects is therefore a **rhythmic figure** — a per-bar duration cell usable by any genre that
+   wants that tread — not a genre's private behaviour. That is precisely the "technique — rename
+   and keep" branch of the E007 gate, and it makes the table legal as it stands. The keys
+   `bourree` / `sarabande` coincide with `data/genres/` names, and `gavotte` does not; the
+   coincidence is cosmetic. A rename that disambiguates the rhythm-figure names from the genre
+   names is **optional vocabulary work, deferred** ("don't force-rename what isn't ready") — it
+   is not an M010 violation, so it does not gate this finding. `surface_dance_test.py` is kept.
+
+4. **`src/corpus/tools/canonical/interpret_class.py` dance list — exempt** (corpus namespace,
+   `canonical.db` rows), as the finding already stated.
+
+No violation remains: the core genre-keyed dispatch is gone, the length tables are ruled debt
+with justification, and the rhythm table is a legal technique primitive. The five kept tests are
+resolved with their constructs (four deleted, one kept alongside the surviving legal table).
