@@ -112,6 +112,65 @@ deleted modules while you are here.
 
 Disposition unchanged (**open**), on those two modules.
 
-## Resolution
+## 2026-08-25 (findings-drain) — RE-SCOPED again: prelude_arch is LIVE, and the roster grew
 
-<!-- Fill on completion. -->
+The 2026-08-15 update above is itself now stale. On current master (`605796c5`):
+
+- **`composition_model/prelude_arch.py` is LIVE again** — `PreludeArchModel` is back in the
+  `MODELS` registry (`name = "prelude_arch"`), it is the prelude's SECOND Form
+  (`legality.yaml`: `prelude` `legal_forms: [device_schedule, prelude_arch, rondo_perpetuo]`),
+  and `vm_migration.md` S5.6 re-introduced it deliberately. So the "deleted, not renamed"
+  row is wrong today.
+- **`constants_prelude.py` is LIVE with FOUR importers**, not the one the update claimed:
+  `constants_figuration`, `composition_model/prelude_arch`, `planner/formal_planner`,
+  `planner/harmonic_grammar_sampler`. Its content is *"Normative WTC-prelude arch geometry"* —
+  the geometry of the live `prelude_arch` Form, so its name is entangled with that Form's.
+
+The M009 checker (**#0281**, landed this pass) now enumerates the candidate set precisely
+(single-word genre stems as `_`-split segments, allowlist-exempt). The **seven** genre-named
+`src/` modules today — all grandfathered by the checker's not-retroactive gate, so none breaks
+the build, and each is this finding's conversion work:
+
+| module | genre word | what it is | note |
+|---|---|---|---|
+| `composition_model/prelude_arch.py` | prelude | the phase-bank arch **Form** | LIVE Form; MODELS key + `form: prelude_arch` + class `PreludeArchModel` |
+| `common/constants_prelude.py` | prelude | that Form's bar/station geometry | renames WITH prelude_arch; 4 importers |
+| `analysis/proof/prelude_pin.py` | prelude | the pinned-opening divergence study | importers: `theory/gestures*`, `tools/analysis/analysis_engine` |
+| `analysis/device/prelude_suitability.py` | prelude | corpus suitability scan | E007: analysing the genre vs named for it |
+| `planner/invention_journey.py` | invention | the invention's journey planner | new since the finding |
+| `checker/duetto_attest.py` | duetto | attests double-counterpoint capabilities | new; duetto genre (bicinium) |
+| `checker/duetto_attest_recover.py` | duetto | its recovery path | new |
+
+## Resolution — PROPOSAL, awaiting operator ratification (disposition kept `open`)
+
+Per this finding's own §*Naming is the judgement* and CLAUDE.md (`vocabulary.md` wins every
+terminology disagreement), **the names are not mine to pick** — so no `git mv` was executed.
+The renames are also identifier-deep (M009 governs `form:` values, `MODELS` keys and class
+names), and executing a guessed name would force a second rename the moment it is re-ruled.
+This pass therefore delivers the **proposal and the classification**; the mechanical
+conversion + doc sweep follows a ruling.
+
+Proposed technical names (each to be ratified or replaced by the operator):
+
+- `prelude_arch` → **`phase_bank_arch`** (the finding's own reading of the docstring: HEAD →
+  SPIN → GATHER → PEDAL over one tonic-anchored arch). **Biggest blast radius** — it is a live
+  Form: `MODELS` key, `legality.yaml` (`forms:` + the prelude's `legal_forms`), the
+  `PreludeArchModel` class, `planner_authority_specs.md` §4.2/§12. **Flagged for operator
+  ratification first**, because it was re-introduced under this exact name post-migration and
+  may be an intentional keep.
+- `constants_prelude` → **`constants_phase_bank_arch`** (follows prelude_arch; 4 importers).
+- `prelude_pin` → **`opening_cell_pin`** (it pins one corpus movement's opening cell + first
+  bars through the `GestureVocab` port — a pinning technique, genre-blind).
+- `prelude_suitability` → **E007 open**: is it *named for* the prelude genre (violation → e.g.
+  `figuration_suitability`) or a corpus-analysis label (nearer the corpus-namespace exemption)?
+  Left for the operator; I will not guess.
+- `invention_journey` → **E007 open**: rename for the journey technique it implements, or is
+  "invention" load-bearing here? Left for the operator.
+- `duetto_attest` / `duetto_attest_recover` → **E007 open**: they attest the *duetto genre's*
+  certified counterpoint capabilities — arguably the genre's private checker (violation) or a
+  general double-counterpoint attestation (rename, e.g. `counterpoint_attest`). Left for the
+  operator.
+
+**Next action for whoever executes:** ratify/replace the four settled names and rule the three
+E007-open ones, then do the `git mv` + identifier + doc sweep in one commit per M009, checking
+for orphaned tests while there. `arioso_*` stays cleared (#0281).
