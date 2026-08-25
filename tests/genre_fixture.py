@@ -11,7 +11,7 @@ composed is testing the genre, not the engine (M010), and must NOT use this fixt
 parameterised over the real property, or deleted.
 
 NOT collected (no `_test` suffix). Single-word stems only, so the atomic genre words a test can
-compose, never a compound preset (`prelude_arch`, `violin_rondo_perpetuo`).
+compose, never a compound preset (`prelude_arch`, `bwv1054`).
 """
 from __future__ import annotations
 

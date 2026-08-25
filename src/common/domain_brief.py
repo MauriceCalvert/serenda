@@ -135,8 +135,7 @@ class ResolvedBrief:
     # keyboard default). Mutually exclusive with instrumentation.
     consort:               str | None = None
     # Optional human TITLE (NAME) for the piece -- the clean name it carries in place of the
-    # genre id in the engraved "<name> in <Key>"; e.g. "Rondo_Perpetuo" for
-    # violin_rondo_perpetuo (in place of the raw "Violin_Rondo_Perpetuo"), or "Bach_ritornello"
+    # genre id in the engraved "<name> in <Key>"; e.g. "Bach_ritornello"
     # for the bwv1054 concerto-allegro (a GENERATED ritornello piece, not literally BWV 1054).
     # Sourced from the genre YAML `title:` OR the --title CLI flag (which overrides the YAML).
     # Two consumers read it: the ENGRAVED score title (ScoreHeader.display_title, underscores
