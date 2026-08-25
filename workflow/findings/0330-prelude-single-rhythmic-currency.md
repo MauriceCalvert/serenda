@@ -147,6 +147,73 @@ by re-mining the slice to attest 6/8, 9/8, 12/8 and clearing the peer-rhythm pro
 - *Goal-gap:* needs compound-fitting cells in the pool and a two-voice peer-rhythm profile; may
   re-open the retired "9/8 → bare oscillation" ear verdict (a per-genre call).
 
+### Stage 3 — 6/8 ENABLED (2026-08-25, `s/stage3-6-8-metre`, operator ear-approved)
+
+Stage 2's corpus-wide pool already attests 6/8 and `profiled_metres()` already carries a two-voice
+6/8 profile (861 bars), so 6/8 needed only to be released from `prelude.yaml`'s `metre_exclude` (the
+finding's own prediction: "REMOVE entries, one metre at a time, and clear whatever each still needs
+downstream"). The design (paper-first, mined from `data/mined/preludes`):
+
+- **6/8 is a 3/4-WIDTH bar.** `bar_length(6/8) = 6·(1/8) = 3/4 = bar_length(3/4)`. So cells tile it
+  identically and it adds **no new register reach** vs the 3/4 preludes that already compose — the
+  #0331 physical_leap surface is unchanged. (9/8 and 12/8 are the genuinely WIDE bars; 6/8 is not.)
+- **Corpus grammar:** Bach's two-voice 6/8 prelude (BWV 810, mined) is a **16th-governed running
+  figure** — the same currency world the motion prelude already produces; 6/8 differs only in
+  *bar grouping* (two dotted-quarter beats of three). The compound lilt is carried by the peer
+  voice's 6/8 rhythm profile (its two beat-peaks at slots 0 and 6), not by a different note-value.
+- **Finals:** 6/8 MAJOR has stampable rooted Bach finals at the piece's sub=1/16 (probe: bwv 1046
+  class, 4–8 survivors). MINOR 6/8 has **no** rooted, narrow-ambit, fast-enough final in the
+  extracted vocabulary and would throw — but the prelude is **always major** (Zaertlichkeit affect,
+  all-major key_set), so that gap is unreachable here.
+- **Downstream proven:** `prelude_arch.yaml` (`metre_exclude: []`) already composes 6/8 in
+  production, so beaming / tempo / peer / cadence are all exercised for 6/8.
+
+**E010 result (predicted → confirmed):** of the 7 predicted-6/8 seeds among 1–24 (1,3,4,11,15,18,24),
+**5 compose 0 errors** — all genuine `\time 6/8`, major (Bb/C). Seeds 15 (`voice_crossing` b23-24) and
+18 (`chord_not_stated` b10, VII-of-local-minor F# unsounded) error on the **pre-existing #0331 class**,
+NOT a 6/8-specific fault (seed 15's crossing was already logged in 0331 in a non-6/8 metre). Carried to
+0331; not patched (hard stop). 6/8 introduces **zero new error class** — the clean-rate matches the
+3/4 preludes'. Operator ear-approved the compound lilt on the 5 clean seeds (plain MID, 2026-08-25).
+
+Code: drop `[6, 8]` from `prelude.yaml` `metre_exclude`; update `metre_seed_test` (palette now
+`{2/4, 3/4, 4/4, 6/8}`, with 6/8 asserted present and 9/8 asserted still held).
+
+### Stage 3 — 3/8 ENABLED (2026-08-25, operator ear-approved)
+
+The best-attested held metre: **7 mined 3/8 preludes, 5 two-voice** (BWV 848/879/935/938/996), all
+16th-governed runners on the 1/16 grid — a quick **one-in-a-bar simple triple** (the "little prelude"
+manner). Prereqs met: profiled peer rhythm (2070 bars); **stampable finals in BOTH modes** (major 3,
+minor 1 — a rare held metre where minor is not the block); metre-aware tempo (`beat_length(3/8)=3/8`,
+one beat/bar; Andante → **84 bpm**, brisk, not the 3/4 walking 59). 3/8 is a **half-width bar** (unique
+`bar_length 3/8`), so a ~22-29-bar 3/8 prelude is a short (~16-21 s) miniature — the duration was the
+ear question, operator-approved. Register/#0331 risk is LOWER than 6/8 (fewer notes per narrow bar).
+
+**E010:** 5 of 7 predicted-3/8 seeds (2,9,10,13,21) compose 0 errors, all `\time 3/8`. Seeds 7 & 23
+error on `chord_not_stated` — the pre-existing #0331 class, not 3/8-caused. Carried to 0331; not
+patched. Zero new error class; clean-rate matches the 6/8/3/4 preludes'. Code: drop `[3, 8]` from
+`metre_exclude`; `metre_seed_test` palette now `{2/4, 3/4, 4/4, 6/8, 3/8}`.
+
+### Stage 3 — 2/2, 3/2, 9/8, 12/8 UNACHIEVABLE on this Form (2026-08-25)
+
+These four are **hard-blocked, not merely unaudited** — enabling any CRASHES the compose (confirmed
+real tracebacks at `draw_retrieved_final`). **One shared root:** they are wide/half bars, and Bach's
+finals for them **broaden to 8ths** (finest note ≥ 0.125), while the prelude fixes
+`running_subdivision = 1/base_subdivision = 1/16` (device_schedule_model). `cadence_retrieval._appropriate`
+then rejects every too-slow final ("the close must move at least as fast as the body", tol 1.5× →
+ceiling 3/32 = 0.094), and the few that pass appropriateness fail `_composable_on_grid`/`_two_voice_fit`
+— so **ZERO finals survive at sub=1/16** and the retrieval throws (no fallback, L030). Probed
+2026-08-25 (metre&mode → appr → stamp+fit): 2/2 maj 23→1→0, min 12→0→0; 3/2 maj 17→0→0, min 6→0→0;
+9/8 maj 4→0→0, min 1→0→0; 12/8 maj 17→2→0, min 10→0→0.
+
+The wide bar simply does not cadence in 16ths in Bach — the motion broadens at the close, exactly what
+the 16th-runner appropriateness filter forbids (that filter exists to stop a slow final rupturing a
+fast texture — the cadenza_grande failure — so it over-fires on the metres where broadening is
+idiomatic). **Unlocking all four needs a metre-aware CADENCE cadential-broadening tolerance,
+corpus-measured — its OWN session, not a `metre_exclude` edit** — and 9/8, 12/8 (genuinely wide bars:
+9/8, 3/2 whole-note) additionally carry the retired "9/8 → bare oscillation" ear risk. Until then the
+prelude's composable palette is **{2/4, 3/4, 4/4, 6/8, 3/8}** and `metre_exclude` stays
+`[[2,2],[3,2],[9,8],[12,8]]`.
+
 ## Honest ceiling
 
 Even fully fixed, the single-cell tiling Form will not reach Bach's **toccata/fantasia** preludes

@@ -30,11 +30,13 @@ from output.rhythm_split import beat_length
 from planner.peer_rhythm_source import profiled_metres
 
 # The `prelude` genre's fields. Its figure pool is mined corpus-wide (finding 0330 Stage 2) for
-# 8th/16th currency diversity, which makes the pool attest compound/half-note metres too; those are
-# held back by `metre_exclude` (metre widening is Stage 3), so the composable palette stays
-# {2/4, 3/4, 4/4}. The stub mirrors the real genre YAML, exclude and all.
+# 8th/16th currency diversity, which makes the pool attest compound/half-note metres too; the ones
+# not yet cleared are held back by `metre_exclude` (metre widening is Stage 3, one metre at a time).
+# 6/8 and 3/8 are ENABLED (Stage 3, 2026-08-25 -- both have stampable finals; 3/8 a one-in-a-bar
+# quick triple), so the composable palette is {2/4, 3/4, 4/4, 6/8, 3/8}. The stub mirrors the real
+# genre YAML, exclude and all.
 _MOTION = {"metre": [4, 4], "schedule_type": "motion_preludes",
-           "metre_exclude": [[2, 2], [3, 2], [3, 8], [6, 8], [9, 8], [12, 8]]}
+           "metre_exclude": [[2, 2], [3, 2], [9, 8], [12, 8]]}
 _ARCH = {"metre": [4, 4], "schedule_type": "preludes"}            # the `prelude_arch` genre's fields
 _DANCE = {"metre": [3, 4]}                                        # a minuet: no figure pool
 
@@ -67,14 +69,16 @@ def check_profiled_metres_excludes_8_4() -> None:
 
 
 def check_palette_drops_the_unprofiled_metre() -> None:
-    """THE REJECT FIXTURE. Over many seeds the prelude draws only {2/4, 3/4, 4/4}. 8/4 is in the pool
-    (`mined_metres` above) yet never drawn because the palette intersects with `profiled_metres`; the
-    compound/half-note metres the corpus-wide pool now attests AND profiles (2/2, 3/8, 6/8, 9/8, ...)
-    are dropped by the genre's `metre_exclude` ruling (finding 0330 Stage 2 keeps metre fixed while it
-    varies currency). Both drops together leave the pre-change simple palette."""
+    """THE REJECT FIXTURE. Over many seeds the prelude draws only {2/4, 3/4, 4/4, 6/8, 3/8}. 8/4 is in
+    the pool (`mined_metres` above) yet never drawn because the palette intersects with
+    `profiled_metres`; the metres NOT yet cleared (2/2, 3/2, 9/8, 12/8) are dropped by the genre's
+    `metre_exclude` ruling (Stage 3 enables them one at a time). 6/8 and 3/8 ARE enabled (both have
+    stampable finals), so they -- and only they, among the compound/triple metres -- join the draw."""
     drawn = {resolve_metre(merged=_MOTION, seed=s) for s in range(1000, 1100)}
-    assert drawn <= {(2, 4), (3, 4), (4, 4)}, f"drew an unsupported metre: {drawn}"
+    assert drawn <= {(2, 4), (3, 4), (4, 4), (6, 8), (3, 8)}, f"drew an unsupported metre: {drawn}"
+    assert {(6, 8), (3, 8)} <= drawn, "6/8 and 3/8 are enabled (Stage 3) and must appear in the draw"
     assert (8, 4) not in drawn
+    assert (9, 8) not in drawn, "9/8 is still held back (wide bar, final throws at sub=1/16)"
     assert len(drawn) >= 2, "the seed must actually vary the metre, not sit on one"
 
 
