@@ -89,3 +89,45 @@ Found 2026-08-24 mining the prelude interior-cadence vocabulary
 (`tools/mine_prelude_cadence.py`, `data/mined/preludes/prelude_interior_cadence.yaml`) for the
 interior-cadence-confirmation design. The prelude mine is unaffected (arrest-marked cadences are
 richly detected there); the invention floor is what exposed the gate.
+
+## Analysis — findings-remainder 2026-08-25 (ground truth read; the fix is subtler than "drop the arrest gate")
+
+Read BWV 772 (m1348) note-by-note over its elided G-major midpoint against the detector code.
+Three findings sharpen the design and are why this is split to its own session (the handoff's
+sanctioned move), not landed here:
+
+1. **The bass tonic lands OFF the downbeat.** At the midpoint the upper voice completes to the
+   local tonic G on bar 7 beat 1.0 (`beat_strength 1.0`, `local_degree 1`), but the BASS G arrives
+   at bar 7 **beat 1.25** (`beat_strength 0.25`) -- the elision is precisely the subject re-entering
+   on the downbeat while the bass resolves just after it. `interior_arrivals` requires a
+   **strong-beat BASS** note (`beat_strength >= 0.75`) AND an arrest; this arrival fails the first
+   gate before the arrest gate is even reached. So relaxing the arrest gate alone does **not** catch
+   it -- the detector is keyed on the wrong voice for an elided close.
+
+2. **The real signal is the SOPRANO arrival + bass 5->1 support, not a bass arrest.** The
+   discriminating shape is: the top voice arrives on local degree 1 (or 3) ON a strong beat, with
+   the bass supplying local 5->1 into that beat (possibly a beat late). `interpret_cadence.classify`
+   already returns PAC/IAC from (approach_deg=5, arrival_deg=1, soprano_deg=1) -- the classifier is
+   fine; the SCAN feeds it the wrong anchor. The redesign is in `interpret_cadence_scan`: anchor
+   interior arrivals on the metric downbeat's top-voice tonic, read the bass 5->1 across it, and make
+   the arrest one *sufficient* signal, not the *necessary* gate.
+
+3. **The leading-tone discriminator only helps in MINOR keys.** In G major the leading tone F# is
+   diatonic (`local_inflection = 0`), so "raised leading tone" adds nothing here; it is a signal for
+   minor-key interior cadences only. The major-key discriminator must lean on the soprano-to-1
+   arrival + bass 5->1 + metric position.
+
+**Flood quantification (why calibration is the work):** for BWV 772, median note = 0.0625 (a 16th),
+arrest threshold 5x = 0.3125; strong-beat bass local-5->1 candidates WITHOUT the arrest gate = **4**
+(not the ~14 the arrest gate was calibrated against globally) -- and none of the 4 is the target
+(off-downbeat) cadence. So the soprano-anchored signal must be measured across all 15 inventions
+(recall: each known midpoint dominant cadence must fire) AND the 96 preludes (precision: the 338
+arrest-marked cadences must not regress, and a moto-perpetuo span must gain none) before a threshold
+is trusted. That is a corpus calibration loop, and it re-writes `tCadence` (a `build_canonical` +
+`canonical_certify` rebuild), so it is owed a focused session rather than a tail-of-session change.
+
+**Status: OPEN, analysis advanced.** The classifier is correct; the fix is a soprano-anchored,
+arrest-optional rescan in `interpret_cadence_scan.interior_arrivals`, calibrated against the
+invention/prelude split above, with the BWV 772 midpoint as the E007 positive fixture and a
+moto-perpetuo span as the negative. Not a blocker (the interior-cadence-confirmation design uses the
+prelude proxy, operator ruling 2026-08-24).
