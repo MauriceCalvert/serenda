@@ -19,7 +19,7 @@ from fractions import Fraction
 # spine is a DESCENDING CIRCLE OF FIFTHS from the tonic -- the canonical
 # The descending-fifths root-motion circle as ONE primitive: the STEP on the 7-degree
 # diatonic circle (finding 0305). Every "fifths" tuple in the tree is a view of this step
-# -- the full cycle below, the prelude SPIN stations (constants_prelude.STATIONS_SPIN), and
+# -- the full cycle below, the prelude SPIN stations (constants_phase_bank_arch.STATIONS_SPIN), and
 # the climax panel's progression (device_schedule_climax) -- so it is named once here and
 # the rest are derived. `next = ((degree - 1 + STEP) % DEGREES) + 1` in 1-based degree space.
 DESCENDING_FIFTH_STEP: int = 3

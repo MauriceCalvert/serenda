@@ -62,7 +62,7 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
-from common.constants_prelude import (
+from common.constants_phase_bank_arch import (
     DOMINANT_PEDAL_BARS as _GATHER_BARS,
     HEAD_BARS as _HEAD_BARS,
     MIN_SPIN_BARS as _MIN_SPIN_BARS,
@@ -103,7 +103,7 @@ from tracer import NULL_TRACER, Tracer
 # spinning body). The SPIN takes the remainder; the pedals are the arrival + resolution.
 # The two pedals are ASYMMETRIC -- 3 bars of dominant tension resolving to a shorter 2-bar
 # tonic (operator 2026-07-12: "3 and then 2 is nicer" -- equal 4+4 drones over-repeat).
-# The budgets + station patterns are NORMATIVE, so they live in common.constants_prelude
+# The budgets + station patterns are NORMATIVE, so they live in common.constants_phase_bank_arch
 # (L002); imported at the top under this module's historical private names
 # (_HEAD_BARS/_GATHER_BARS/_PEDAL_BARS/_MIN_SPIN_BARS/_HEAD_CELL/_SPIN_STATIONS).
 _SPUN_FAMILY: str = "spun_dialogue"  # HEAD + the alternating SPIN spans spin the drawn gesture

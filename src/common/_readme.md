@@ -18,7 +18,7 @@ direction the layering law enforces.
 - `constants.py` — the facade, split by reach into `constants_cadence.py`,
   `constants_duration.py` (the note values output may use), `constants_figuration.py`,
   `constants_form.py`, `constants_humanisation.py`, `constants_notation.py`,
-  `constants_piece.py`, `constants_prelude.py` (the normative WTC-prelude arch geometry),
+  `constants_piece.py`, `constants_phase_bank_arch.py` (the normative WTC-prelude arch geometry),
   `constants_taxonomy.py`, `constants_root.py`. A constant used by one module lives in that
   module, not here.
 

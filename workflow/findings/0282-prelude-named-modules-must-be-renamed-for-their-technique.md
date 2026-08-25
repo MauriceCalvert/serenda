@@ -174,3 +174,34 @@ Proposed technical names (each to be ratified or replaced by the operator):
 **Next action for whoever executes:** ratify/replace the four settled names and rule the three
 E007-open ones, then do the `git mv` + identifier + doc sweep in one commit per M009, checking
 for orphaned tests while there. `arioso_*` stays cleared (#0281).
+
+## EXECUTED 2026-08-25 — the two handoff-scoped renames landed (disposition stays `open`)
+
+Operator approved proceeding on the rename proposal. The two modules the handoff scoped
+(`constants_prelude`, `prelude_pin`) are renamed for their technique; the wider set is left as
+below, because it needs a naming ruling.
+
+- `src/common/constants_prelude.py` -> **`src/common/constants_phase_bank_arch.py`** (the
+  phase-bank arch's HEAD/SPIN/GATHER/PEDAL geometry). `git mv` + all four code importers
+  (`composition_model/prelude_arch`, `planner/formal_planner`, `tests/prelude_arch_test`,
+  `tests/theory_constant_single_home_test`) and every prose reference
+  (`constants_figuration`, `harmonic_grammar_sampler`, `_readme.md`, `harmonic_grammar_campaign.md`,
+  `vm_migration.md`) updated. The name deliberately diverges from the live `prelude_arch` Form
+  (which keeps its grandfathered musical name): a genre may keep its name, its constants module
+  may not carry the genre word (M009).
+- `src/analysis/proof/prelude_pin.py` -> **`src/analysis/proof/opening_cell_pin.py`** (the pinned
+  opening-cell divergence study). No code imports its symbols (it runs as a proof); the five prose
+  references (`_readme.md`, `theory/gestures`, `theory/gestures_seed_build`, `analysis_engine`,
+  `subject_generator_retirement.md`) updated.
+
+Verified: both renamed files are M009- and M008-clean (measured directly, no genre segment, 10 /
+41 statements); imports resolve; `prelude_arch_test` + `theory_constant_single_home_test` green
+(19). One dangling `constants_prelude` token remains only in the GENERATED
+`tools/composition_guide/digests.json`, deliberately untouched — it is regenerated under #0308.
+
+**STILL OPEN — the five that need your ruling, NOT touched:**
+- `composition_model/prelude_arch.py` (the live Form) — MODELS key + `form: prelude_arch` +
+  `PreludeArchModel`; renaming it is identifier-deep and it was re-introduced under this name.
+- `analysis/device/prelude_suitability.py`, `planner/invention_journey.py`,
+  `checker/duetto_attest.py`, `checker/duetto_attest_recover.py` — the E007-open cases (rename for
+  the technique vs a genre-analysis/genre-checker reading). See the proposal above.

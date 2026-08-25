@@ -99,7 +99,7 @@ def check_descending_fifths_circle_derivations() -> None:
         DESCENDING_FIFTHS_DEGREE_CYCLE,
         DIATONIC_DEGREE_COUNT,
     )
-    from common.constants_prelude import STATIONS_SPIN
+    from common.constants_phase_bank_arch import STATIONS_SPIN
     from composition_model.device_schedule_climax import _descending_fifth
 
     assert DESCENDING_FIFTH_STEP == 3

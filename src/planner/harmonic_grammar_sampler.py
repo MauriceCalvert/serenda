@@ -71,7 +71,7 @@ def _by_class(
     motion class. Deterministic order (degrees ascending) so the draw is reproducible.
 
     *avoid* removes degrees the phase forbids -- the WTC arch's SPIN withholds the TONIC for its
-    whole length so the piece has somewhere to arrive (`constants_prelude.STATIONS_SPIN`, "the
+    whole length so the piece has somewhere to arrive (`constants_phase_bank_arch.STATIONS_SPIN`, "the
     tonic withheld"). Withholding is a structural contract of the phase, not a fabric statistic,
     so it filters the candidate set rather than reweighting it."""
     pcs: tuple[int, ...] = natural_scale_pcs(key=key)

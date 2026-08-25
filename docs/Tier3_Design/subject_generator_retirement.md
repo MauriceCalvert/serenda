@@ -22,7 +22,7 @@ prelude + invention with ZERO OLD modules at runtime; DCP build byte-identical; 
 > 1. *Phase 4* — `theory/gestures*` is NOT gesture-vocabulary-only: it exports `GestureSeed`
 >    (defined in `gestures_seed_build.py`), imported by the LIVE surface engine
 >    (`surface/arioso_fill`, `surface/melody_fill`, `surface/surface_deploy`, `surface/surface_render`,
->    `analysis/proof/prelude_pin`). **Ruling:** SPLIT — keep `GestureSeed`, cut only the head-gesture
+>    `analysis/proof/opening_cell_pin`). **Ruling:** SPLIT — keep `GestureSeed`, cut only the head-gesture
 >    vocabulary (`load_head_gestures`, `gesture_seeds`, `data/subject_gestures/`, the `GESTURE_POOL_BIAS`
 >    plumbing).
 > 2. *Phase 5* — the OLD bucket is NOT dead once the DCP subject source is severed: the LIVE

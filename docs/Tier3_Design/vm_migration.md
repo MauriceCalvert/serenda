@@ -762,7 +762,7 @@ before deletion had already replaced the tiled station cycle with `plan_grammar_
 this document supersedes. That substitution is what removes the descending fifths, and the fifths
 are the operator's stated reason for wanting the Form back — restoring it verbatim would deliver a
 model that does not do the thing it was restored for. So the SPIN returns to
-`common.constants_prelude.STATIONS_SPIN` — `(4, 7, 3, 6, 2)`, a diatonic descending-fifths circle
+`common.constants_phase_bank_arch.STATIONS_SPIN` — `(4, 7, 3, 6, 2)`, a diatonic descending-fifths circle
 with the tonic *and* the dominant withheld, tiled across the two carrier-swapped spans.
 
 This does not re-open the campaign's measurement, and the campaign itself says why: a **declared

@@ -128,7 +128,7 @@ And, decisively, the RUN LENGTHS of consecutive circle motion (5 or 6 semitones)
 not degree: Bach does not write extended circle-of-fifths chains in the WTC preludes at all.
 
 `_FIFTHS_CYCLE = (1, 4, 7, 3, 6, 2, 5)` (`device_schedule.device_isa`) and
-`STATIONS_SPIN` (`common.constants_prelude`) are DIATONIC degree cycles. They never leave the key.
+`STATIONS_SPIN` (`common.constants_phase_bank_arch`) are DIATONIC degree cycles. They never leave the key.
 So we are not modulating by fifths — we are running a diatonic sequence in place for the whole
 piece. Fifth + tritone is 0.789 of our barlines, and a diatonic circle contains exactly one
 diminished fifth per revolution, which is the signature: roughly four bars in five are walking

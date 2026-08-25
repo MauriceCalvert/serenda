@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from common.constants_prelude import (
+from common.constants_phase_bank_arch import (
     ARCH_MIN_BODY_BARS,
     DOMINANT_PEDAL_BARS,
     HEAD_BARS,

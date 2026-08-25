@@ -10,7 +10,7 @@ that loop.
   and the ledger that prints the result is its CLI (`tools/analysis/roundtrip.py`).
 - `corpus_check.py` — the corpus-side proof: that what the harness reads back matches what
   the corpus states.
-- `prelude_pin.py` — the pinned prelude reading a change is measured against.
+- `opening_cell_pin.py` — the pinned prelude reading a change is measured against.
 - `grammar_min.yaml` — the minimal grammar the proof runs on.
 - `out.note` — the executed result, kept as the worked example.
 

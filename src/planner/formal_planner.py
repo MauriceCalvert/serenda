@@ -19,7 +19,7 @@ from common.constants import (
     SEED_CONTENT_VARIANT_SALT,
     SEED_FORM_JITTER_SALT,
 )
-from common.constants_prelude import ARCH_MIN_BODY_BARS
+from common.constants_phase_bank_arch import ARCH_MIN_BODY_BARS
 from close.close_length import ClosePlan, plan_close_length
 from close.close_shape import load_close_shape
 from common.domain import (
