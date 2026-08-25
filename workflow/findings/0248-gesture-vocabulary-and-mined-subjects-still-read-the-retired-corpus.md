@@ -2,7 +2,7 @@
 id: 0248
 slug: gesture-vocabulary-and-mined-subjects-still-read-the-retired-corpus
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/corpus/pipeline/notesload.py, tools/corpus/run_extract_vocab.py, samples, data/gesture_grammar, src/subject_mining
 rules: [A007]
 blocked_by: []
@@ -133,5 +133,23 @@ No such stamp mechanism exists for a `.note` sample SET yet; building it (a mani
 `canonical.db` derivation stamp) is a design task. So the committed `corpus/samples/bach` +
 `corpus/subjects/bach` (gitignored, main-checkout) are NOT yet replaced — held on the stamp decision.
 
-**Remaining:** (a) the provenance-stamp mechanism, then the main-checkout artefact swap; (b) OPTIONAL
-vocab regen (consumer retired). Disposition kept OPEN for those.
+**Swap done — 2026-08-25 (operator: "hygiene: merge and swap").** Established that the `.note`
+samples/subjects are NO LONGER a live compose input: nothing in `src/` reads `corpus/subjects/`
+(build_subjects only writes it; its `.mid` is listen-only), and `corpus/samples/` is read only by
+`load_openings`, whose sole caller is the retired-kopfmotiv `run_extract_vocab`. The live engine mines
+its grammar from `canonical.db` (Tier-2) directly. So the samples/subjects are a legacy gesture/analysis
+surface, and the original "poisons every downstream mine" stakes are collapsed. The main-checkout
+(gitignored) `corpus/samples/bach` (1883 → 1221) and `corpus/subjects/bach` (1679 → 972) were replaced
+with the canonical-derived, ear-approved sets. The count drop is canonical's movement-based dedup.
+
+**Provenance-stamp WAIVED** (operator, as hygiene): the 2026-08-01 ruling tied the swap to a stamp so a
+stale set fails at a gate, but with no live consumer a stale set poisons nothing, so the stamp mechanism
+is over-engineering here and was skipped. The vocab arm is dropped (consumer retired). The defect — the
+samples/subjects derived from the retired `bach.db` — is fixed: they are canonical-derived and swapped in.
+
+## Resolution
+
+`build_samples` gained a canonical-schema reader (`sample_read_canonical`) and bach's `.note` samples +
+subjects were regenerated from `canonical.db` and swapped into the main checkout, retiring the last
+`bach.db`-derived artefacts. The gesture-vocabulary arm is void (kopfmotiv retired, Phase 4); the
+provenance-stamp was waived as the surface is no longer a live compose input.
