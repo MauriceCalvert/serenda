@@ -99,3 +99,39 @@ So step 1 is "define the canonical→`.note`-header mapping (with the dropped-`T
 legacy-inference decisions), add a canonical reader path to `build_samples.py`", then the ear-gated
 regen-to-scratch + A/B (operator ruling above). Confirmed the defect is live; kept OPEN for that
 session.
+
+## Progress — 2026-08-25 (`s/samples-canonical-reader`): step 1 landed; two premise shifts
+
+**Step 1 done — the canonical reader.** `src/corpus/tools/sample_read_canonical.py` supplies the two
+shapes `build_samples` consumes (a per-movement header map + a per-movement note-tuple list) from the
+canonical schema; `build_composer` dispatches on `is_canonical(conn)` (vMovement present), the legacy
+vPiece/tTrack path untouched (additive). The step-1 scoping above was PESSIMISTIC: `vMovement` already
+exposes `sourceFile`, `notes`, `time_num/den`, `key`, `actuators`, so only the key needed real work.
+Mapping decisions taken: InferPitch/InferMode ← `vMovement.key`, ASCII-folding the Unicode accidental
+and withholding a modal/ambiguous key ("C Dorian", "A major / G major") as "missing"; Tempo/Polyphony
+"missing" (dropped / legacy); Instruments ← the `tActuatorInstrument` id list. **Note surface decision:**
+NOT `vNoteStrict` — it NULLs `Duration` on the ~20% duration-doubt notes (the `.note` has no null to
+emit) and does not drop junk (it only flags it). The reader reads the base surface `tNote → tActuator`,
+restricted to PREFERRED movements (join vMovement) with junk (`tNoteJunk`) excluded and the raw
+always-present `tNote.Duration` — the faithful match to legacy. Tests in
+`tests/corpus/sample_read_canonical_test.py`; legacy `build_samples_test` still green.
+
+**Regen + A/B done, operator-approved (2026-08-25).** Regenerated to scratch: 1221 sample openings
+(92 metre-less movements withheld) and 972 subjects (249 skipped — no usable key/metre, chiefly the
+withheld/modal keys). A/B'd the subject openings (BWV 772/773/846) old (bach.db) vs new (canonical);
+operator cleared the fidelity.
+
+**Premise shift 1 — the vocab arm's ear-gate is OVERTAKEN.** The finding's "the gesture vocabulary
+decides the head motif every piece opens with" no longer holds: the head-gesture vocabulary and its
+kopfmotiv search were RETIRED (`theory/gestures.py` is now a `GestureSeed` façade — "retired with the
+kopfmotiv engine, Phase 4"). So `run_extract_vocab`'s vocab no longer feeds composition, and the
+"compose against both vocabularies" A/B is moot. The subject-opening A/B above is the meaningful check.
+
+**Premise shift 2 — the swap owes a provenance STAMP that does not exist.** The 2026-08-01 ruling ties
+the artefact replacement to a corpus-provenance stamp (step 3: "so a stale sample set fails at a gate").
+No such stamp mechanism exists for a `.note` sample SET yet; building it (a manifest keyed to the
+`canonical.db` derivation stamp) is a design task. So the committed `corpus/samples/bach` +
+`corpus/subjects/bach` (gitignored, main-checkout) are NOT yet replaced — held on the stamp decision.
+
+**Remaining:** (a) the provenance-stamp mechanism, then the main-checkout artefact swap; (b) OPTIONAL
+vocab regen (consumer retired). Disposition kept OPEN for those.

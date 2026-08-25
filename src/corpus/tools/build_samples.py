@@ -1,9 +1,12 @@
 """Generate per-piece .note (+ .mid) samples from the corpus, grouped by composer.
 
 For every piece: a .note CSV of the notes, preceded by ## comment lines carrying
-the metadata read from vPiece (notes, polyphony, inferpitch, infermode, timenum,
-timeden, tempo, numinstruments, instruments), and the matching .mid rendered by
-tools.note_to_midi. Output layout:
+the metadata (notes, polyphony, inferpitch, infermode, timenum, timeden, tempo,
+numinstruments, instruments), and the matching .mid rendered by tools.note_to_midi.
+The metadata + notes are read from the LEGACY composer schema (vPiece / tTrack) or,
+for a canonical corpus (bach's canonical.db), from vMovement / vNoteStrict via
+`sample_read_canonical` -- `build_composer` dispatches on which the DB carries (#0248).
+Output layout:
 
     <samples>/<composer>/<pieceID>_<name>.note
     <samples>/<composer>/<pieceID>_<name>.mid
@@ -15,8 +18,8 @@ Two depths, one format:
     on-demand whole-piece analysis (form, development), which openings truncate.
     Pair with --piece <id> to extract ONE piece lazily rather than the whole lot.
 
-Reading a .note is cheap and reliable (unlike a MIDI). Run ensure_vpiece first so
-every DB has vPiece.
+Reading a .note is cheap and reliable (unlike a MIDI). For a LEGACY composer DB run
+ensure_vpiece first so it has vPiece; a canonical corpus already exposes vMovement.
 
     PYTHONPATH=. python tools/build_samples.py [--corpus DIR] [--samples DIR] [--db NAME]
                        [--limit 128 | --full] [--piece ID] [composer ...]
@@ -36,6 +39,7 @@ import os
 import sqlite3
 from pathlib import Path
 
+from corpus.tools import sample_read_canonical
 from corpus.tools.note_format import HEADER, META_FIELDS, data_lines, header_lines, safe_stem
 from corpus.tools.note_to_midi import convert_note_to_midi
 
@@ -94,8 +98,12 @@ def build_composer(corpus_dir: str, samples_dir: str, composer: str,
     out_dir = os.path.join(samples_dir, composer)
     os.makedirs(out_dir, exist_ok=True)  # overwrite in place (filenames are piece-stable)
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    meta = _load_meta(conn)
-    notes_by_piece = _load_notes(conn, limit, piece_id)
+    if sample_read_canonical.is_canonical(conn):        # bach now reads canonical.db (#0248)
+        meta = sample_read_canonical.load_meta(conn)
+        notes_by_piece = sample_read_canonical.load_notes(conn, limit, piece_id)
+    else:
+        meta = _load_meta(conn)
+        notes_by_piece = _load_notes(conn, limit, piece_id)
     conn.close()
     if piece_id is not None:
         assert piece_id in meta, \
