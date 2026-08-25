@@ -3,7 +3,7 @@ id: 0297
 slug: live-root-motion-sampler-uses-the-refused-transition-table
 severity: medium
 disposition: open
-scope: src/planner/harmonic_grammar.py, src/common/constants_harmonic_grammar.py
+scope: src/planner/harmonic_grammar_sampler.py, src/common/constants_harmonic_grammar.py
 rules: [E007]
 blocked_by: []
 ---
@@ -81,3 +81,28 @@ Filed 2026-08-14 during the high-priority findings drain, on confirming that the
 2026-08-05 ruling refused are still imported and called in `harmonic_grammar._next_degree` /
 `_pick_direction`. The analysis is not re-derived here — it is the constants_harmonic_grammar.py
 docstring and campaign §5.21/§5.23; this finding only puts the known, ruled work into the queue.
+
+## Currency update — findings-remainder 2026-08-25 (defect LIVE, references relocated)
+
+The sampler was refactored since filing: `_pick_direction` / `_next_degree` moved out of
+`harmonic_grammar.py` into **`src/planner/harmonic_grammar_sampler.py`**. The defect is unchanged
+and live there:
+
+- `harmonic_grammar_sampler.py:100` `_pick_direction` — `reverse = ticket < MOTION_REVERSAL_P[cls] * _DRAW_RESOLUTION`
+- `harmonic_grammar_sampler.py:112` `_next_degree` — `weights = ROOT_MOTION_TRANSITION[prev_class]`
+- `harmonic_grammar.py:136` calls `_next_degree` on the live body-planning path.
+
+`ROOT_MOTION_TARGET` is still read by no code (only defined in `constants_harmonic_grammar.py:93`).
+So the finding stands verbatim; only the scope line's file/lines move to
+`harmonic_grammar_sampler.py`.
+
+**Not completed here (deliberately):** the deciding degree-conditioned emission measurement has no
+existing extractor -- it needs a bespoke corpus analysis (per-bar roots from `tHarmony`, motion
+classes conditioned on the current root's local degree, MI vs a composition-preserving null at
+corpus power; `series_null` supplies the null primitive but not the root-motion extraction). And
+step 3 is an **ear-gate** (E003: a proportion change to every prelude's harmony). Since the
+measurement is a build in itself and the redesign cannot land without the operator's audition, this
+stays its own session as the finding says. The collapse target is already specified in
+`constants_harmonic_grammar.py` (ROOT_MOTION_TARGET + one ~+0.10 third-stickiness term; delete the
+refuted `MOTION_REVERSAL_P[step]`/`[fifth]` for the diatonic-availability baseline), ready for that
+session.
