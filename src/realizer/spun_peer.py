@@ -201,7 +201,7 @@ def _ranked_peer_positions(
         # band never changes a near choice -- it only appends a fallback tail.
         tier: int = 0 if step <= _PEER_MAX_STEP else 1
         contrary: int = 0 if (fig_dir != 0 and peer_dir(pos) == -fig_dir) else 1
-        root: int = 0 if (pos - base_pos) % 7 == 0 else 1
+        root: int = 0 if (pos - base_pos) % 7 == 0 else 1  # lawcheck: L028 diatonic-octave residue: a root is any 7-position octave of the seat
         # State a mandatory quality tone (a 7th or dim/aug 5th) the figure did not reach this bar:
         # `want` is the still-unstated set, so this term is the harmonic obligation the checker holds
         # beyond the root -- ranked UNDER the metric safety (a consonant strong beat, clear of the
@@ -227,7 +227,18 @@ def _ranked_peer_positions(
             # travelling line must not be able to pull the bass off it. The line term owns the
             # rest of the bar instead.
             seat: int = abs(pos - base_pos)
-            return (tier, cons, clear, root, seat, step, contrary)  # functional bass: ROOT, in register
+            # ROOT ABOVE TIER (#0329 sub-case 2). `tier` (the near-a-6th step window) was the
+            # OUTERMOST key, so where the chord root sat more than a 6th from the previous bass note
+            # it took tier=1 and lost to a closer chord tone -- defeating the very root obligation
+            # this branch exists for (seed 8 b15: VII/F, root F a wide step below, so the bass took
+            # the fifth C and, the figure missing F too, the root went unstated). The docstring's own
+            # rule is "a travelling line must not pull the bass off its root"; the step tier is that
+            # line's preference and must not either. cons/clear stay first (never a strong-beat clash
+            # or a collision), then the root, then tier as a MILD tie-break among equal-root octaves
+            # (the near band before the fallback tail, #0278). A wide leap to the root is bounded by
+            # `_playable` and vetoed by `_first_parallel_free`, both AFTER this ranking, so lifting
+            # the root over the step window cannot buy an unplayable or parallel bass.
+            return (cons, clear, root, tier, seat, step, contrary)  # functional bass: ROOT, in register
         # Continue the peer's OWN line before minimising the interval: a reversal back onto the
         # note just left is what the old key preferred, and it is the two-pitch metronome.
         persist: int = 0 if (prev_dir != 0 and peer_dir(pos) == prev_dir) else 1

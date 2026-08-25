@@ -95,7 +95,7 @@ def spin_bar_suspension(
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
     prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
-    max_leap: int | None = None,
+    max_leap: int | None = None, quality_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice, leaning into a suspension at the downbeat: the threaded previous
     pitch is re-struck as an accented dissonance against the figure and resolves down by step, else a
@@ -115,6 +115,10 @@ def spin_bar_suspension(
     clear_midi: int = figure_clear_midi(fig_notes=fig_notes, fig_is_upper=fig_is_upper)
     fig_objs: list[Note] = list(prev_fig) + [
         Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
+    # The mandatory quality tones (a dim/aug 5th or 7th) the FIGURE did not sound this bar: the held
+    # support completes a diminished/altered chord the two moving voices left stated only in root +
+    # third (#0329 sub-case 3). Shrinks as the support states them, so a tone is grabbed once.
+    want: set[int] = set(quality_pcs) - {m % 12 for _o, _d, m, _g in fig_notes}  # lawcheck: L028 midi -> pitch class
     for j, onset in enumerate(strong_onsets):
         end: Fraction = strong_onsets[j + 1] if j + 1 < len(strong_onsets) else bar_end
         fig_midi: int = _fig_sounding(fig_notes=fig_notes, onset=onset)
@@ -132,7 +136,7 @@ def spin_bar_suspension(
             fig_midi=fig_midi, clear_midi=clear_midi, base_pos=sup_base_pos,
             fig_is_upper=fig_is_upper, prev_pos=prev, inst_low=inst_low,
             inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs,
-            max_leap=max_leap,
+            max_leap=max_leap, want=frozenset(want),
             # The same seam-surviving reference `spin_bar_support` uses: `prev` is None on a
             # span's first bar, and without the carry's closing note the leap ceiling would be
             # off on exactly the bar it exists for (`_playable_leaps`).
@@ -142,6 +146,7 @@ def spin_bar_suspension(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)
         notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
+        want.discard(pos_midi(pos) % 12)   # a quality tone now stated -- do not chase it again
         prev = pos
     assert prev is not None, "a spun-suspension bar has no strong beat to support"
     return notes, prev
@@ -158,7 +163,8 @@ def _suspension_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
             start=req.bar_start, end=req.bar_end, metre=req.metre),
         bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
         prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-        prev_fig=req.prev_fig, prev_sup=req.prev_sup, max_leap=req.max_leap)
+        prev_fig=req.prev_fig, prev_sup=req.prev_sup, max_leap=req.max_leap,
+        quality_pcs=req.quality_pcs)
 
 
 def _render_spun_suspension_span(

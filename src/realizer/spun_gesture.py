@@ -50,6 +50,28 @@ from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
 from tracer import NULL_TRACER, Tracer
 
+def _bar_opens_on_root(
+    *, span_opens_on_root: bool, fig_base: int, prior_fig_close: "int | None",
+    pos_midi, max_leap: int,
+) -> bool:
+    """Whether THIS bar's figure opens on the root -- a locked parallel-6th span's root-opening
+    (#0329), BOUNDED BY PLAYABILITY.
+
+    A parallel span opens its figure on the root so the 6th-below shadow spells a first-inversion
+    6th and the ROOT sounds. But the seated root is compass-forced (`octave_seats` may admit a
+    single octave), so where it is forced LOW and the previous bar's figure closed HIGH, a
+    root-opening first note can exceed the instrument's physical leap (seed 1 b24: the Dm root at
+    D4 against a b23 close of E6 -- 26 semitones past the harpsichord's 24). There the figure keeps
+    the ordinary THIRD-opening: it is playable, and the root being physically unreachable from the
+    prior close, a first-inversion opening is the best the two voices can state -- the residual is
+    the prior span's register reach, a separate finding, not this seam's to force. The seat already
+    gates the whole cell by compass this same way; this gates the opening TONE by leap. With no
+    predecessor (the piece's first spun bar) there is no leap to exceed, so the root-opening stands."""
+    if not span_opens_on_root or prior_fig_close is None:
+        return span_opens_on_root
+    return abs(pos_midi(fig_base) - prior_fig_close) <= max_leap
+
+
 def render_spun_span(
     spec: FigurationSpec,
     scoring: Scoring,
@@ -61,6 +83,7 @@ def render_spun_span(
     label: str,
     tracer: Tracer = NULL_TRACER,
     carry: SpunCarry = EMPTY_SPUN_CARRY,
+    opens_on_root: bool = False,
 ) -> list[Note]:
     """Render one spun span: the drawn cell tiled per chord in the figure voice, over a
     SECOND voice the caller supplies -- the held strong-beat support (spun_gesture) or the
@@ -103,10 +126,16 @@ def render_spun_span(
             slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
             sup_inst=sup_inst, up=up, down=down,
         )
+        prior_fig: tuple[Note, ...] = seam.tail(voice=roles.fig_voice)
+        bar_open_root: bool = _bar_opens_on_root(
+            span_opens_on_root=opens_on_root, fig_base=fig_base,
+            prior_fig_close=prior_fig[-1].pitch if prior_fig else None,
+            pos_midi=pos_midi, max_leap=fig_inst.physical_max_leap,
+        )
         fig_notes = _bar_fig_notes(
             spec=spec, cell=cell, fig_base=fig_base, up=up, down=down, fig_inst=fig_inst,
             bar=bar, bar_start=bar_start, bar_end=bar_end, metre=metre, pos_midi=pos_midi,
-            figure_is_bass=not roles.fig_is_upper, slot=slot,
+            figure_is_bass=not roles.fig_is_upper, slot=slot, opens_on_root=bar_open_root,
         )
         raw[roles.fig_voice].extend(fig_notes)
         # The support seats against the figure's PLANNED register, which is now the register

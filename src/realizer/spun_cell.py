@@ -75,14 +75,21 @@ _UPPER_FIGURE_OPENING: int = 2   # the third
 _MAX_ROTATION_ANCHORS: int = 3
 
 
-def figure_opening_offset(*, figure_is_bass: bool) -> int:
+def figure_opening_offset(*, figure_is_bass: bool, opens_on_root: bool = False) -> int:
     """The diatonic offset from the seated root the figure OPENS on -- the root for the bass, the
     third for an upper figure (the ONE source both ladders read). The rotation (`rotation_anchors`)
     and the develop rosalia (`spun_rosalia`, via `spun_bar`) must open on the SAME tone, or the
     upper figure opens on the root on every develop bar -- a bare octave against the bass and the
     root-doubling `_UPPER_FIGURE_OPENING` exists to forbid, and on a diminished chord the cell then
-    marches straight into the b5 (the 'turkish' bar 6, planner_authority.md S12.6)."""
-    return _BASS_FIGURE_OPENING if figure_is_bass else _UPPER_FIGURE_OPENING
+    marches straight into the b5 (the 'turkish' bar 6, planner_authority.md S12.6).
+
+    ``opens_on_root`` overrides an UPPER figure onto the root anyway -- for a locked parallel-6th
+    span alone (#0329). There the second voice is a diatonic 6th BELOW the lead, so an upper figure
+    on the root spells a FIRST-INVERSION 6th (root on top, third a 6th below), Bach's sequence
+    idiom, and states the root a two-voice {3rd,5th} pair otherwise leaves unsounded -- the ONE
+    texture where the bare-octave the third-opening guards against cannot arise (a 6th below the
+    root is the third, never a doubled root)."""
+    return _BASS_FIGURE_OPENING if (figure_is_bass or opens_on_root) else _UPPER_FIGURE_OPENING
 
 
 def _statement_notes(
@@ -118,7 +125,7 @@ def _cell_positions(
 
 def rotation_anchors(
     *, base_pos: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    pos_midi: PosMidi, figure_is_bass: bool, slot: HarmonicSlot,
+    pos_midi: PosMidi, figure_is_bass: bool, slot: HarmonicSlot, opens_on_root: bool = False,
 ) -> list[int]:
     """The chord-tone anchors the cell rotates through within a bar so consecutive
     statements open on DIFFERENT chord tones (a spinning broken chord, the 846 texture)
@@ -173,7 +180,8 @@ def rotation_anchors(
     if not nearest:
         return [base_pos]
     rising: list[int] = sorted(nearest[:_MAX_ROTATION_ANCHORS])
-    wanted: int = base_pos + figure_opening_offset(figure_is_bass=figure_is_bass)
+    wanted: int = base_pos + figure_opening_offset(
+        figure_is_bass=figure_is_bass, opens_on_root=opens_on_root)
     # Rotate the rising sweep to its opening chord tone -- the exact one where the compass admits
     # it, the nearest kept anchor to it where the compass does not.
     opening: int = min(range(len(rising)), key=lambda i: (abs(rising[i] - wanted), rising[i]))

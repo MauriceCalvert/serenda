@@ -32,6 +32,14 @@ def _bar(*pitches: int, voice: int = 0) -> list[Note]:
             for i, p in enumerate(pitches)]
 
 
+def _bass(pitch: int, start: Fraction = _f(0), end: Fraction = _f(1)) -> Note:
+    """A whole-slot sustained voice-1 note, so a fixture is TWO-voice. The monophonic exemption
+    (`_monophonic`) scopes out a slot with only one voice -- a solo whose harmony is implied --
+    so a fixture testing the two-voice fault path must sound a second voice. Chosen NOT to supply
+    the tone each test asserts is missing, so the fault it checks still fires."""
+    return a_note(pitch=pitch, onset=start, duration=end - start, voice=1)
+
+
 # --- the chord must be STATED ---------------------------------------------
 
 
@@ -48,7 +56,7 @@ def check_a_missing_seventh_is_reported_by_name() -> None:
     page was previously found only by hand-diffing bytes."""
     grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ7, root_pc=0),))
     faults = harmony.check_chord_stated(
-        notes=_bar(60, 64, 67, 64), grid=grid, metre=_METRE)
+        notes=_bar(60, 64, 67, 64) + [_bass(48)], grid=grid, metre=_METRE)  # + C bass: two-voice, B absent
     assert len(faults) == 1
     assert faults[0].kind == "chord_not_stated"
     # By NAME, not by pitch class: the operator reads B, never 11.
@@ -70,7 +78,7 @@ def check_a_two_note_oscillation_is_rejected() -> None:
     neither the root nor the seventh. It has no parallels, no crossing and no
     chromatic note, so every other rule in the checker passes it."""
     grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_A_HALFDIM, root_pc=9),))
-    notes = _bar(72, 76, 72, 76)                      # C5 E5 C5 E5
+    notes = _bar(72, 76, 72, 76) + [_bass(48)]        # C5 E5 C5 E5 over a C bass -- two-voice, root A absent
     faults = harmony.check_chord_stated(notes=notes, grid=grid, metre=_METRE)
     assert len(faults) == 1
     # Every missing tone named, in pitch-class order -- the root A among them.
@@ -112,9 +120,9 @@ def check_a_retrieved_span_is_exempt_from_chord_statement() -> None:
         a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),
         a_slot(start=_f(1), end=_f(2), chord_pcs=_C_MAJ, root_pc=0),
     ))
-    notes = _bar(64, 67, 64, 67) + [                     # slot 0: E G E G -- C (root) absent
+    notes = _bar(64, 67, 64, 67) + [_bass(55)] + [       # slot 0: E G E G over a G bass -- two-voice, C absent
         a_note(pitch=p, onset=_f(1) + _f(i, 4), duration=_f(1, 4), voice=0)
-        for i, p in enumerate((64, 67, 64, 67))]         # slot 1: same, C absent
+        for i, p in enumerate((64, 67, 64, 67))]         # slot 1: same, C absent (retrieved-exempt)
     # Only slot 1 is inside the retrieved span; slot 0 still faults (rootless).
     faults = harmony.check_chord_stated(
         notes=notes, grid=grid, metre=_METRE, retrieved_spans=((_f(1), _f(2)),))
@@ -135,7 +143,7 @@ def check_a_missing_root_still_faults() -> None:
     exists to catch -- the harmonic plan abandoned, e.g. a V/V that plays tonic."""
     grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),))
     faults = harmony.check_chord_stated(
-        notes=_bar(64, 67, 64, 67), grid=grid, metre=_METRE)   # E G E G -- C absent
+        notes=_bar(64, 67, 64, 67) + [_bass(55)], grid=grid, metre=_METRE)  # E G E G over a G bass: two-voice, C absent
     assert len(faults) == 1
     assert faults[0].kind == "chord_not_stated"
     assert "but C never sounds" in faults[0].detail, faults[0].detail
@@ -148,10 +156,27 @@ def check_a_dim_chord_missing_its_dim_fifth_still_faults() -> None:
     never root+6. D dim (D F Ab): D F D F sounds, Ab absent -> faults."""
     grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_D_DIM, root_pc=2),))
     faults = harmony.check_chord_stated(
-        notes=_bar(62, 65, 62, 65), grid=grid, metre=_METRE)   # D F D F -- Ab (dim5) absent
+        notes=_bar(62, 65, 62, 65) + [_bass(50)], grid=grid, metre=_METRE)  # D F D F over a D bass: two-voice, Ab absent
     assert len(faults) == 1
     assert faults[0].kind == "chord_not_stated"
     assert "G#" in faults[0].detail, faults[0].detail
+
+
+def check_a_monophonic_solo_slot_is_exempt() -> None:
+    """POSITIVE MUSICAL (#0329, operator ruling 2026-08-25 option B): a slot where only ONE voice
+    sounds -- a deliberately monophonic passage, a D.solo with its bass tacet -- states no chord,
+    because a single line cannot sound a triad, only arpeggiate one over time. Its harmony is
+    IMPLIED, so chord_not_stated is scoped out (as `check_rooted_arrivals` already exempts a
+    monophonic arrival). Seed 9's V/V and V solo bars are this case.
+
+    Falsifiable: the SAME rootless run without the exemption faults (see
+    `check_a_missing_root_still_faults`, which sounds a second voice); it is the monophony, not
+    the pitches, that this scopes out. A single-voice E G E G over a C-major slot -- root absent --
+    is forgiven precisely because there is no second voice that could have stated the root."""
+    grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),))
+    assert harmony.check_chord_stated(
+        notes=_bar(64, 67, 64, 67), grid=grid, metre=_METRE) == [], (
+        "a one-voice solo slot cannot state a triad, so its implied harmony is exempt")
 
 
 # --- a structural arrival must be ROOTED ----------------------------------
