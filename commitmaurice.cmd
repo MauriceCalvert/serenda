@@ -31,8 +31,6 @@ for /f "delims=" %%s in ('git status --porcelain') do set "DIRTY=1"
 if not defined DIRTY (
   echo No open work -- nothing to commit; will still sync master ^<-^> maurice.
 ) else (
-  set /p GO="Commit the above as [%MSG%]?  (y/N) "
-  if /i not "!GO!"=="y" ( echo Aborted -- nothing changed. & popd & exit /b 1 )
   git add -A                 || ( echo ERROR: git add failed.    & popd & exit /b 1 )
   git commit -m "%MSG%"      || ( echo ERROR: git commit failed. & popd & exit /b 1 )
 )
