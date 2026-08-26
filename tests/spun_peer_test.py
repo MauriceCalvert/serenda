@@ -314,6 +314,54 @@ def check_first_parallel_free_reaches_a_free_candidate_beyond_the_near_window():
     assert pos == 51, "must skip the parallel octave (50) and take the free 51"
 
 
+# --- #0333 Part 2: the seam APPROACH -- the peer leads its close into the planned entry ---
+
+def check_approach_leans_the_close_toward_the_planned_entry():
+    """On a hand-over bar's FINAL onset the peer (which becomes the figure next bar) leans toward
+    the next bar's PLANNED figure entry. The term ranks UNDER the safety+obligation keys and OVER
+    the register `seat`, so it chooses WHICH octave of a safe root to approach by. Reuses the
+    octave-pair fixture (roots 0 and 7 of base_pos=0, equally consonant/clear against the figure at
+    87): with `approach_midi=None` the bass takes the seat-nearest 0 (byte-identical to before the
+    term); with the entry at pos 7 it takes 7, and at pos 0 it keeps 0. MUST REJECT the seat-nearest
+    0 when the entry is at 7."""
+    from realizer.spun_peer import _ranked_peer_positions
+    from realizer.spun_vertical import _consonance_rank
+    assert _consonance_rank(87 - _pm(0)) == _consonance_rank(87 - _pm(7)) == 0, (
+        "the fixture must make the two roots equally consonant, or it tests consonance")
+    common = dict(fig_midi=87, clear_midi=87, base_pos=0, fig_is_upper=True,
+                  prev_pos=4, fig_dir=0, is_strong=True, is_downbeat=True,
+                  inst_low=0, inst_high=127, pos_midi=_pm)
+    plain = _ranked_peer_positions(**common)
+    to_high = _ranked_peer_positions(**common, approach_midi=_pm(7))
+    to_low = _ranked_peer_positions(**common, approach_midi=_pm(0))
+    assert 0 in plain and 7 in plain, f"both root octaves must be candidates; got {plain[:6]}"
+    assert plain[0] == 0, (
+        f"with no approach the bass takes the seat-nearest root 0 (byte-identical); got {plain[0]}")
+    assert to_high[0] == 7, (
+        f"the entry at pos 7 must lean the close to 7 OVER the seat 0; got {to_high[0]}")
+    assert to_low[0] == 0, f"the entry at pos 0 keeps 0; got {to_low[0]}"
+
+
+def check_approach_never_beats_the_safety_keys():
+    """The seam term sits UNDER `clear` (and `root`): it can never pull the close onto the figure,
+    or off a stated root, to reach the entry. Reuses #0329's fixture -- the near octave 7 is
+    figure-BLOCKED (clear_midi=74) and the near non-root 6 is clear; the only clean root is the far
+    0. Even with the entry pointed AT the blocked 7, the bass must take the clear root 0. MUST
+    REJECT both 7 (blocked) and 6 (non-root) when the approach points at 7."""
+    from realizer.spun_peer import _ranked_peer_positions
+    from realizer.spun_vertical import clears_the_figure
+    assert not clears_the_figure(midi=_pm(7), clear_midi=74, fig_is_upper=True), (
+        "the near octave 7 must be figure-blocked, or the term is not tested against clearance")
+    assert clears_the_figure(midi=_pm(0), clear_midi=74, fig_is_upper=True), "the far root must clear"
+    ranked = _ranked_peer_positions(
+        fig_midi=87, clear_midi=74, base_pos=0, fig_is_upper=True,
+        prev_pos=7, fig_dir=0, is_strong=True, is_downbeat=True,
+        inst_low=0, inst_high=127, pos_midi=_pm, approach_midi=_pm(7))
+    assert ranked[0] == 0, (
+        f"approach must not buy the figure-blocked octave 7 (nor the non-root 6) to reach the "
+        f"entry; the safety+root keys still win with the clean root 0; got {ranked[0]}")
+
+
 def check_peer_candidates_span_the_whole_band_not_just_a_sixth_of_prev():
     """The #0278 widening at its source: `_ranked_peer_positions` no longer HARD-caps candidates to a
     6th (`_PEER_MAX_STEP`) of the previous note -- it generates the whole register band (`_PEER_BAND`,

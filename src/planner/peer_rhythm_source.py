@@ -87,7 +87,7 @@ def _position_scale(
 
 def stamp_peer_grammar(
     *, spans: list[FigurationSpec], seed: int, metre: tuple[int, int], total_bars: int,
-    path: Path = PEER_RHYTHM_TABLE_PATH,
+    handover: frozenset[int] = frozenset(), path: Path = PEER_RHYTHM_TABLE_PATH,
 ) -> list[FigurationSpec]:
     """Draw the piece's peer rhythm on its own salt and stamp it onto every spun_dialogue span
     (A005: drawn once in the planner, read by the executor).
@@ -149,7 +149,7 @@ def stamp_peer_grammar(
         )
         for b in range(bars)
     )
-    grammar = PeerBarGrammar(patterns=patterns, rates=rates)
+    grammar = PeerBarGrammar(patterns=patterns, rates=rates, handover_bars=handover)
     return [
         replace(sp, peer_grammar=grammar) if sp.figure_family == _DIALOGUE_FAMILY else sp
         for sp in spans

@@ -25,6 +25,7 @@ from common.domain import (
     HarmonicSlot,
     Scoring,
 )
+from common import voice_layout
 from common.voice_layout import VoiceLayout
 from register.skeleton import voice_base_pos
 from theory.grid_harmony import slot_at
@@ -72,6 +73,24 @@ def span_roles(*, spec: FigurationSpec, layout: VoiceLayout) -> SpanRoles:
         walk_target=FIGURATION_LOWER_TARGET_MIDI,
         fig_is_upper=True,
     )
+
+
+def handover_bars(*, figurations: list[FigurationSpec], scoring: Scoring) -> frozenset[int]:
+    """1-based bars whose NEXT bar is a SAME-voice figure ENTRY after a carrier swap: the LAST bar
+    of a spun span immediately followed by a spun span whose figure rides the OTHER voice. The peer
+    of that last bar BECOMES the entry's figure, so it leads its close INTO it (#0333 Part 2). Only
+    ADJACENT spun spans count -- a swap across a non-spun gap (a cadence) is not a seam bar; the
+    gap breaks the approach and ``fig_register_target``'s forward-fill would hand a stale target
+    across it. Pure function of the specs and the scoring (A005)."""
+    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
+    spun: dict[int, FigurationSpec] = {
+        fg.start_bar: fg for fg in figurations if fg.spun_cell is not None}
+    return frozenset(
+        fg.start_bar + fg.bars - 1
+        for fg in spun.values()
+        if (nxt := spun.get(fg.start_bar + fg.bars)) is not None
+        and span_roles(spec=fg, layout=layout).fig_voice
+        != span_roles(spec=nxt, layout=layout).fig_voice)
 
 
 def fig_register_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int) -> int:

@@ -79,6 +79,7 @@ from planner.plan_invariants import validate_figuration_invariants
 from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.quality_source import quality_context
 from planner.relief_schedule import stamp_relief_bars
+from register.span_frame import handover_bars
 from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
 from realizer.spun_carry import (
     EMPTY_SPUN_CARRY,
@@ -344,11 +345,15 @@ class DeviceScheduleModel(CompositionModel):
         # metre's slot rates, then each bar's peer slots are drawn stochastically (A005) and
         # carried on every dialogue span, read by realizer.spun_peer -- replacing spun_peer's
         # authored `_PEER_*` constants (peer_rhythm_grammar.md). No dialogue span -> untouched.
+        # The hand-over bars (#0333 Part 2) are a function of the span structure (lead_role +
+        # spun_cell), unchanged by the stamps below, so compute them from the pre-stamp figurations
+        # and carry them onto the peer grammar for the seam-approach gesture (span_frame.handover_bars).
+        handover: frozenset[int] = handover_bars(figurations=figurations, scoring=scoring)
         figurations = stamp_peer_grammar(spans=stamp_relief_bars(spans=stamp_figure_register(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars,
         ), rng=content_rng, harmonic_grid=harmonic_grid, metre=brief.metre),
-            seed=brief.seed, metre=brief.metre, total_bars=total_bars)
+            seed=brief.seed, metre=brief.metre, total_bars=total_bars, handover=handover)
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).
         # LAST, so no stamp pass drops the headroom; a no-op off the gather (byte-identical elsewhere).

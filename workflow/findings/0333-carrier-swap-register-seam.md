@@ -2,8 +2,8 @@
 id: 0333
 slug: carrier-swap-register-seam
 severity: medium
-disposition: open
-scope: src/planner/figure_register_trajectory.py, src/register/span_frame.py, src/realizer/spun_peer.py
+disposition: implemented
+scope: src/planner/figure_register_trajectory.py, src/register/span_frame.py, src/realizer/spun_peer.py, src/realizer/spun_dialogue.py, src/common/peer_grammar.py, src/planner/peer_rhythm_source.py
 rules: []
 blocked_by: []
 ---
@@ -192,13 +192,36 @@ Corpus-licensed both directions (descend-at-swap median 0/+1, ascend −2/−3, 
 - Tests: `tests/figure_register_seam_test.py::check_swap_opening_develop_span_suppresses_the_lift_whole_span`
   (must-reject: the old lifted `(76, True)` at the entry).
 
-**Remaining — Part 2 (realize side), OPEN.** The peer's seam close approaches the planned entry: in
-the last bar of a hands-over span, the peer's final onset ranks toward the next bar's planned figure
-target (`register_targets`, read plan→realize — L025 legal; Bach's prelude seam-rise gesture, rate
-0.35). This is what draws the line to the entry so close ≈ centre ≈ entry by construction, reaching
-Bach's compactness. Ear-gated, separate commit. Its plumbing (a per-span hands-over signal vs the
-M008 field cap on `FigurationSpec`) is the open implementation question —
-`swap_register_part2_plumbing_for_fable.md`.
+## Resolution — Part 2 (realize side), IMPLEMENTED + ear-approved 2026-08-26
+
+The peer's seam close now approaches the planned entry: in the last bar of a HAND-OVER span (one
+whose adjacent successor spun span rides the figure in the other voice — `register.span_frame.
+handover_bars`, stamped onto `PeerBarGrammar.handover_bars`), the peer's FINAL onset gains a
+ranking term toward the next bar's planned figure target (`register_targets`, read plan→realize —
+L025 legal, it reads a PLANNED value, never a rendered pitch). The peer becomes that figure next
+bar, so it leads its close INTO its own entry — Bach's prelude seam-rise gesture. The term ranks
+UNDER the safety+obligation keys (consonance, clearance, root) and OVER the melodic line, so it
+chooses WHICH safe stepwise octave to approach by and can never buy a clash, a collision, or a
+swallowed quality tone.
+
+- **Population reaches Bach's compactness**: swap-seam vs the peer's close |median| 7 (baseline) →
+  6 (Part 1) → **3 (Part 2)**, the corpus figure; tails −13/+12 → **−8/+8**; tears (|d|>12) **16 → 6**.
+- Error/warn table byte-identical across Bb 1–24; bass means ≈ Part 1's (already ear-approved).
+- Safety-first is honest: where the incoming voice's final onset is a strong beat with a single
+  consonant option (seed 15 b9) the close does NOT move — the term is correctly unbuyable against
+  safety. The population moves because most hand-over bars have freedom at their final onset.
+- Carrier: `PeerBarGrammar.handover_bars` (Option C — no `FigurationSpec` field, no M008 hit, no
+  `SecondVoiceRequest` threading). Five dialogue-local touch points: the `handover_bars` helper
+  (`span_frame`), the model stamp (`device_schedule_model` → `stamp_peer_grammar`), the peer
+  closure (`spun_dialogue._make_moving_peer`), and the `approach_midi` term through `spin_bar_peer`
+  → `_ranked_peer_positions`.
+- Tests: `tests/spun_peer_test.py::check_approach_leans_the_close_toward_the_planned_entry` (the
+  term leans the close to the entry over the register seat; `approach_midi=None` is byte-identical)
+  and `::check_approach_never_beats_the_safety_keys` (the reject fixture — the term never buys the
+  figure-blocked octave).
+
+**Both parts landed and ear-approved.** Operator auditioned Part 1 (seed 15 fix + seed 10 bass) and
+Part 2 (seed 15 + 20, Part 1 vs Part 2) to `.mid` and accepted each. Finding CLOSED.
 
 Also observed by Bob on seed 15: b22→23 (a pre-cadence descent to tight two-voice spacing) — a
-separate pre-cadence-register concern, not a swap; out of scope. This finding stays OPEN for Part 2.
+separate pre-cadence-register concern, NOT a swap; out of this finding's scope, its own future work.

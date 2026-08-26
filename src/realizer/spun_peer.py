@@ -13,6 +13,14 @@ over the moving figure cannot slide into hidden octaves/fifths.
 Determinism (A005): the peer's rhythm is DRAWN in the planner -- one per-piece density off the
 mined population -- and REALISED here as a pure function of that density, the bar's figure and
 the metre's mined slot-weight profile (V001), never by render-time RNG.
+
+On a HAND-OVER bar (its successor spun span rides the figure in the OTHER voice, stamped as
+``PeerBarGrammar.handover_bars``) the peer carries ONE seam gesture (#0333 Part 2): its FINAL
+onset leans toward the next bar's PLANNED figure entry, because the peer BECOMES that figure and
+leads its close into its own register -- Bach's prelude seam-rise. It reads a planned target
+(``register_targets``), never a rendered pitch (L025), and ranks UNDER the safety keys, so it
+only ever chooses which SAFE octave to approach by. Off a hand-over bar the term is absent and
+the peer is byte-identical.
 """
 
 from fractions import Fraction
@@ -133,6 +141,7 @@ def _ranked_peer_positions(
     prev_pos: int | None, fig_dir: int, is_strong: bool, is_downbeat: bool,
     inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
     raised_pcs: frozenset[int] = frozenset(), want: frozenset[int] = frozenset(),
+    approach_midi: int | None = None,
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
     but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
@@ -215,6 +224,13 @@ def _ranked_peer_positions(
         # texture's job (a consonant strong beat, a stepwise weak one) still comes first.
         clear: int = 0 if clears_the_figure(
             midi=pos_midi(pos), clear_midi=clear_midi, fig_is_upper=fig_is_upper) else 1
+        # Seam APPROACH (#0333 Part 2): on the FINAL onset of a hand-over bar, lean toward the next
+        # bar's PLANNED figure entry -- the peer becomes that figure, so it leads its close INTO its
+        # own entry (Bach's prelude seam-rise). Raw distance (the `seat` precedent), ranked under the
+        # safety+obligation keys and over the melodic line, so it chooses WHICH safe stepwise octave
+        # to approach by -- never a clash, collision, or a swallowed quality tone. 0 (unset -- every
+        # non-final onset and non-hand-over bar) is a constant, so the sort is byte-identical there.
+        approach: int = abs(pos_midi(pos) - approach_midi) if approach_midi is not None else 0
         if is_downbeat and peer_is_bass:
             # `seat` before `step`: state the root NEAREST THE REGISTER SEAT, not the one nearest
             # the previous note. `base_pos` is the bass's own seat for this bar's chord, chosen in
@@ -238,14 +254,14 @@ def _ranked_peer_positions(
             # (the near band before the fallback tail, #0278). A wide leap to the root is bounded by
             # `_playable` and vetoed by `_first_parallel_free`, both AFTER this ranking, so lifting
             # the root over the step window cannot buy an unplayable or parallel bass.
-            return (cons, clear, root, tier, seat, step, contrary)  # functional bass: ROOT, in register
+            return (cons, clear, root, tier, approach, seat, step, contrary)  # functional bass: ROOT, in register
         # Continue the peer's OWN line before minimising the interval: a reversal back onto the
         # note just left is what the old key preferred, and it is the two-pitch metronome.
         persist: int = 0 if (prev_dir != 0 and peer_dir(pos) == prev_dir) else 1
         if is_strong:
-            return (tier, cons, clear, states_want, persist, step, contrary)  # consonant + clear, then the quality tone, then line
+            return (tier, cons, clear, states_want, approach, persist, step, contrary)  # consonant + clear, then the quality tone, then seam, then line
         melodic: int = 0 if 1 <= step <= 2 else 1           # weak 8th: prefer a real 2nd/3rd step
-        return (tier, melodic, clear, states_want, persist, step, cons, contrary)
+        return (tier, melodic, clear, states_want, approach, persist, step, cons, contrary)
 
     return [pos for pos, _c in sorted(cands, key=key)]
 
@@ -278,6 +294,7 @@ def spin_bar_peer(
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
     raised_pcs: frozenset[int] = frozenset(), quality_pcs: frozenset[int] = frozenset(),
     max_leap: int | None = None, seam_prev_midi: int | None = None,
+    approach_midi: int | None = None,
 ) -> tuple[list[RawNote], int]:
     """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
     onset -- so the second voice runs near the figure's DRAWN density and interlocks with it,
@@ -328,7 +345,8 @@ def spin_bar_peer(
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
             is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0),
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir,
-            raised_pcs=raised_pcs, want=frozenset(want))
+            raised_pcs=raised_pcs, want=frozenset(want),
+            approach_midi=approach_midi if j == len(peer_onsets) - 1 else None)
         # Bound the candidates to what the actuator can reach from the previous peer note before
         # the parallel veto walks them, so a hidden-fifth dodge cannot land an unplayable leap.
         # At the seam (prev is None) the carry's closing note stands in for the previous note.

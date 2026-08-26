@@ -30,13 +30,14 @@ from tracer import NULL_TRACER, Tracer
 
 def _make_moving_peer(
     *, patterns: tuple[tuple[int, ...], ...], rates: tuple[float, ...],
+    handover_bars: frozenset[int] = frozenset(), targets: tuple[int, ...] = (),
 ) -> SecondVoice:
     """Bind this piece's DRAWN peer grammar into the moving-peer callback: the per-bar stochastic
-    slot draw and the metre's slot rates, both resolved in the planner and read off the
-    FigurationSpec (A009). The grammar is the same for every bar of the piece, so it is captured
-    once here rather than threaded through the per-bar `SecondVoiceRequest` (which stays
-    byte-unchanged, shared with the three held-support families); the bar arrives per-call in the
-    request and indexes `patterns`."""
+    slot draw, the metre's slot rates, the hand-over bars, and the piece-wide figure register
+    targets -- all resolved in the planner and read off the FigurationSpec (A009). The grammar is
+    the same for every bar of the piece, so it is captured once here rather than threaded through
+    the per-bar `SecondVoiceRequest` (which stays byte-unchanged, shared with the three
+    held-support families); the bar arrives per-call in the request and indexes `patterns`."""
 
     def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
         """One bar's moving peer. ``req.fig_notes`` is this bar's figure, already seated; the
@@ -59,6 +60,20 @@ def _make_moving_peer(
         # -- the peer then sounds only the mandatory strong-beat accents.
         bar_index: int = int(req.bar_start / (req.bar_end - req.bar_start))
         pattern: tuple[int, ...] = patterns[bar_index] if bar_index < len(patterns) else ()
+        # #0333 Part 2: on a HAND-OVER bar the peer (which BECOMES the figure next bar) leads its
+        # final onset toward that bar's PLANNED figure entry -- the register it will itself take.
+        # The target is read from `register_targets` where it already lives (never copied, A007);
+        # `handover_bars` (stamped on the peer grammar, register.span_frame.handover_bars) says
+        # WHERE. Off a hand-over bar `approach_midi` stays None and the peer is byte-identical.
+        entry_bar: int = bar_index + 2  # the 1-based bar AFTER this one
+        approach_midi: int | None = None
+        if (bar_index + 1) in handover_bars:
+            assert entry_bar - 1 < len(targets), (
+                f"hand-over bar {bar_index + 1}'s entry bar {entry_bar} has no planned figure "
+                f"target: register_targets spans {len(targets)} bars. handover_bars only marks a "
+                f"bar whose adjacent successor spun span exists, so its entry IS planned -- fix the "
+                f"stamp (span_frame.handover_bars / stamp_figure_register), never default here.")
+            approach_midi = targets[entry_bar - 1]
         return spin_bar_peer(
             fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
             peer_onsets=peer_onsets_in_bar(
@@ -66,7 +81,8 @@ def _make_moving_peer(
                 fig_notes=req.fig_notes, pattern=pattern, rates=rates),
             bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
             prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-            quality_pcs=req.quality_pcs, max_leap=req.max_leap, seam_prev_midi=seam_prev_midi)
+            quality_pcs=req.quality_pcs, max_leap=req.max_leap, seam_prev_midi=seam_prev_midi,
+            approach_midi=approach_midi)
 
     return _moving_peer
 
@@ -89,5 +105,7 @@ def _render_spun_dialogue_span(
     return render_spun_span(
         spec, scoring, bar_length, metre, harmonic_grid,
         second_voice=_make_moving_peer(
-            patterns=spec.peer_grammar.patterns, rates=spec.peer_grammar.rates),
+            patterns=spec.peer_grammar.patterns, rates=spec.peer_grammar.rates,
+            handover_bars=spec.peer_grammar.handover_bars,
+            targets=spec.gait_variant.register_targets if spec.gait_variant is not None else ()),
         label="SpunDialogue", tracer=tracer, carry=spun_carry)
