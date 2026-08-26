@@ -101,6 +101,7 @@ that deserves a session of its own, not for the debris of the session you are in
   relationships) and *why that is clean and musical*.
 - The **root**, not a symptom: why the existing code produces the current behaviour,
   traced to one cause (Chaz), against what the ear reports (Bob).
+- When you need to do analysis, use data/mined brefore reaching for canonical.db.
 
 ## Standing constraints on any change (operator rulings)
 
