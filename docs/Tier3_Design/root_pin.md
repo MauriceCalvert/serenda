@@ -164,7 +164,12 @@ guarantees the pin:
 5. **Flip the checker to throw.** By this point a `chord_not_stated` is structurally unreachable;
    the throw guards against regression. NOT yet flippable: the weave declines where its guards
    leave no candidate, `anchor_bar`-keyed spans read their source bar's relief, and sub-bar slots
-   still anchor per bar (the honest ceiling in *The staged build*).
+   still anchor per bar (the honest ceiling in *The staged build*). The **episode / invention**
+   path is the last live `chord_not_stated` class (its sub-bar slots leak the root where the chord-
+   stating arpeggio falls through to the grid-blind figure solve) — designed in the companion
+   `episode_root_statement.md`; the throw flips for all genres only once that lands. **Finding
+   0332's `want` bias is retired here** (operator ruling 2026-08-26: the weave supersedes it —
+   remove the peer/suspension/support `want` term as superseded).
 
 ## Stage 3 — the statability gate (planner-side; unifies with #0328)
 

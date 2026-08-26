@@ -55,3 +55,14 @@ Compare in ONE space: either thread the slot's alteration channel through
 `SecondVoiceRequest` so the tests read sounding pcs (`spun_cell._sounding_pc`), or pre-map
 `quality_pcs` back to the natural pcs that will spell onto them. Decide there whether the
 weave supersedes `want` entirely (removal is the operator's call — additive-never-replacing).
+
+## Ruling (operator, 2026-08-26): the weave supersedes — REMOVE `want`
+
+The figure-side weave (`realizer.spun_weave`, root_pin.md Stage 3) is now the sole quality-tone
+obligation carrier; the `want` bias is superseded dead weight. The fix is therefore **removal**,
+not a pc-space repair: delete the `want`/`states_want` term from `spun_peer`, `spun_suspension`,
+`spun_support`, and `spun_request` (the `SecondVoiceRequest` field). Own session — the removal
+changes the second voice's seat selection wherever `want` currently tips a diatonic-seventh tie,
+so it must recompose the prelude slice error-clean and is ear-gated on that texture shift. Not to
+be bundled with the episode root-statement work (root_pin.md's companion `episode_root_statement.
+md`) so the two texture changes are separately ear-gated.
