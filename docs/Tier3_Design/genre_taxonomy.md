@@ -440,7 +440,7 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
   stays the overlay **mechanism**. The design note that carried this
   (`dance_idiom_model.md`) was pruned with the rest of the retired Tier-3 notes at
   `6d27e2b8`; the surviving statement of the overlay, RE-SCOPED to the standing
-  2-voice rule, is [#0134](../../workflow/findings/0134-dance-overlay-not-wired.md).
+  2-voice rule, is [#0134](../../workflow/findings/archive/0134-dance-overlay-not-wired.md).
 - The MEMORY index entries for the fortspinnung threads gain a pointer to this
   plan.
 
@@ -459,7 +459,7 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
 ---
 
 *Parents:* [genre_pluralism.md](genre_pluralism.md) (the Form axis + §6
-fortspinnung ruling), [#0134](../../workflow/findings/0134-dance-overlay-not-wired.md)
+fortspinnung ruling), [#0134](../../workflow/findings/archive/0134-dance-overlay-not-wired.md)
 (the dance overlay -- its design note was pruned at `6d27e2b8`),
 [composition_model_registry.md](composition_model_registry.md) (the
 registry this plan prunes). *Originating bug:* the `fortspinnung` genre's grand
