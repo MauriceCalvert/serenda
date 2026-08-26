@@ -32,11 +32,11 @@ def check_warning_only_passes() -> None:
 
 def check_error_fault_is_refused() -> None:
     """Negative technical (E007 reject fixture): one error refuses the audition."""
-    faults: list[PieceFault] = [_fault("chord_not_stated", "error")]
+    faults: list[PieceFault] = [_fault("parallel_perfect", "error")]
     try:                                     # lawcheck: L001 assert-raises is the SUT
         assert_audition_clean(faults=faults, context="fixture")
     except AssertionError as exc:
-        assert "E010" in str(exc) and "chord_not_stated" in str(exc)
+        assert "E010" in str(exc) and "parallel_perfect" in str(exc)
         return
     raise AssertionError("an error-carrying piece was not refused for audition")
 

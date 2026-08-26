@@ -36,24 +36,17 @@ def _melody_signature(result) -> list[tuple]:
     ]
 
 
-@pytest.mark.xfail(
-    reason="the OPENING tonic is now rooted (finding 0315 landed). The residual is the "
-           "bar-16 final V: the cadence STAMP resolves V->I a half-bar before the grid's "
-           "V slot -- the cadence grid/template misalignment, finding 0310. Remove this "
-           "xfail when 0310 lands. chord_not_stated is separately excepted below.",
-    strict=True,
-)
 def check_minuet_gait_renders_fault_clean() -> None:
     """The gait produces a hard-fault-free minuet. This also validates the
     consonance invariant: before the bass was made to pick a consonant tone
     below the melody, strong-beat fourths/tritones were logged as
     unprepared_dissonance faults (7 of them on this very seed).
 
-    `chord_not_stated` is EXCEPTED (operator ruling 2026-08-23, exactly as
-    canon_invariant_test already does): a two-voice gait cannot voice a full triad, so a
-    planned third/fifth that never sounds is idiomatic, not a fault -- the harmonic-fabric
-    fault the operator ruled must not be driven to zero. The residual is `unrooted_arrival`
-    (finding 0315), which the xfail above tracks."""
+    `chord_not_stated` AND `unrooted_arrival` are both warnings (operator ruling
+    2026-08-26, "perfection is not reachable"), so neither gates: a two-voice gait cannot
+    always voice a full triad or root every structural arrival. Filtering to error-severity
+    faults leaves the list clean. (The old xfail here tracked the bar-16 `unrooted_arrival`
+    as an error, findings 0315/0310 -- both now closed wontfix; the demotion made it pass.)"""
     r = _minuet()
     errors = [f for f in r.faults
               if f.severity == "error" and f.kind != "chord_not_stated"]
@@ -123,21 +116,15 @@ def check_minuet_melody_is_seed_stable() -> None:
     assert _melody_signature(_minuet(seed=42)) == _melody_signature(_minuet(seed=42))
 
 
-@pytest.mark.xfail(
-    reason="the OPENING tonic is now rooted (finding 0315 landed). The residual across "
-           "seeds is the bar-16 final V cadence grid/template half-bar misalignment "
-           "(finding 0310). Remove this xfail when 0310 lands. chord_not_stated is "
-           "separately excepted below.",
-    strict=True,
-)
 def check_minuet_gait_clean_across_seeds() -> None:
     """Every seed-drawn variant maps onto legal cells: across a seed sweep the
     gait stays hard-fault clean and consonant. This is the guarantee behind the
     'no illegal variant' claim — the rank indexes modulo the candidate count, so
     there is no draw that produces an unrenderable tune.
 
-    `chord_not_stated` EXCEPTED (operator ruling 2026-08-23, as canon does): two-voice gait
-    cannot voice a full triad. The residual is `unrooted_arrival` (finding 0315, xfail above)."""
+    `chord_not_stated` and `unrooted_arrival` are both warnings (operator ruling 2026-08-26):
+    a two-voice gait cannot always voice a full triad or root every arrival, and neither
+    gates. The error-severity filter leaves the list clean across the sweep."""
     for seed in (1, 7, 13, 42, 99, 256, 3331):
         r = _minuet(seed=seed)
         errors = [f for f in r.faults

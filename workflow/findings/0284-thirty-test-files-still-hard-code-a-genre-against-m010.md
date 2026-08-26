@@ -2,7 +2,7 @@
 id: 0284
 slug: thirty-test-files-still-hard-code-a-genre-against-m010
 severity: medium
-disposition: open
+disposition: wontfix
 scope: tests/
 rules: [M010, E007]
 blocked_by: []
@@ -167,3 +167,11 @@ plan_tree}` (Form-coupled), `annotation_build` (asserts a specific resolved trip
 
 **Disposition kept `open`:** the vehicle half is done, but the genre-coupled decisions above are
 the review-gate this finding says is the operator's, and the newer-set sweep remains.
+
+## Resolution
+
+WONTFIX — operator ruling 2026-08-26. After two days of diminishing-returns whack-a-mole
+toward error-free pieces, the operator closed the entire open-findings queue and demoted the
+harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
+"perfection is not reachable." No code change for this finding. Reopen only on an explicit
+operator decision to resume this specific problem.

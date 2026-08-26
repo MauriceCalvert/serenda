@@ -104,7 +104,7 @@ def check_the_console_line_carries_place_rule_and_voices() -> None:
     fault = PieceFault(
         kind="chord_not_stated", onset=_f(12), voices=(),
         detail="the V of C major plans D G B, but B never sounds in bar 13",
-        severity="error",
+        severity="warning",   # chord_not_stated is a warning kind (ruling 2026-08-26)
     )
     assert render.line(fault=fault, metre=_4_4) == (
         "bar 13: chord_not_stated (both voices) -- "

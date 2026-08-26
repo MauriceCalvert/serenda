@@ -2,7 +2,7 @@
 id: 0282
 slug: prelude-named-modules-must-be-renamed-for-their-technique
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/common/constants_prelude.py, src/analysis/proof/prelude_pin.py
 rules: [M009, A007]
 blocked_by: []
@@ -205,3 +205,11 @@ Verified: both renamed files are M009- and M008-clean (measured directly, no gen
 - `analysis/device/prelude_suitability.py`, `planner/invention_journey.py`,
   `checker/duetto_attest.py`, `checker/duetto_attest_recover.py` — the E007-open cases (rename for
   the technique vs a genre-analysis/genre-checker reading). See the proposal above.
+
+## Resolution
+
+WONTFIX — operator ruling 2026-08-26. After two days of diminishing-returns whack-a-mole
+toward error-free pieces, the operator closed the entire open-findings queue and demoted the
+harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
+"perfection is not reachable." No code change for this finding. Reopen only on an explicit
+operator decision to resume this specific problem.

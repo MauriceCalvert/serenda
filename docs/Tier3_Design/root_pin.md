@@ -1,5 +1,16 @@
 # Root-statement by construction — the per-slot RootPin
 
+> **SUPERSEDED IN PART — operator ruling 2026-08-26, "perfection is not reachable."**
+> `chord_not_stated` and `unrooted_arrival` are **demoted from error to warning**
+> (`PIECE_WARNING_KINDS`); they no longer gate an audition. The construction stages below that
+> already landed (the prelude path, root-pinned clean) stand and remain the right design. But the
+> campaign's terminal step — **Stage 5, "flip the checker to throw"** — is **abandoned**: the
+> remaining plan-gaps on the invention/episode and dance/periodic paths were diminishing-returns
+> whack-a-mole, and the operator's call is to let the warning inform-and-steer rather than chase
+> every path to zero. Read the "flip to throw" / "E010 must be zero" passages below as history, not
+> as pending work. The corpus fact (the root is never absent in Bach) is unchanged and still
+> warrants the warning.
+
 **Status:** design (paper-first), 2026-08-25. Folds findings #0314, #0329, #0331 into one root
 fix. Ear-gated (a texture change); build staged, checker-throw last.
 

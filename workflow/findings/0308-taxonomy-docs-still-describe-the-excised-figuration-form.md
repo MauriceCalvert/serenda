@@ -2,7 +2,7 @@
 id: 0308
 slug: taxonomy-docs-still-describe-the-excised-figuration-form
 severity: medium
-disposition: open
+disposition: wontfix
 scope: docs/Tier1_Normative/definitions.md, docs/Tier3_Design/genre_taxonomy.md
 rules: [D003, A003]
 blocked_by: []
@@ -138,3 +138,11 @@ not the normative-doc defect this finding is titled for.
 **Recommendation:** treat the guide re-harvest as its own tracked task (or wontfix given the guide's
 low value and multi-migration debt). The load-bearing half of #0308 -- the Tier1 `definitions.md`
 Form/Idiom/Occasion tables a reader trusts -- is DONE and integrated (master 3cdbc470).
+
+## Resolution
+
+WONTFIX — operator ruling 2026-08-26. After two days of diminishing-returns whack-a-mole
+toward error-free pieces, the operator closed the entire open-findings queue and demoted the
+harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
+"perfection is not reachable." No code change for this finding. Reopen only on an explicit
+operator decision to resume this specific problem.

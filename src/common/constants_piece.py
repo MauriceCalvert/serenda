@@ -119,10 +119,12 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     # crossing_exempt span. Like voice_crossing it is ALSO in TWO_VOICE_NON_ERROR_KINDS: it
     # gates the span/body-aware PIECE, never the context-free two-voice pair gates.
     "voice_unison",
-    # Errors, not warnings (operator ruling 2026-08-07): a piece whose notes do not
-    # realise its own harmonic plan is wrong, not merely unlovely. They gate.
-    "chord_not_stated",
-    "unrooted_arrival",
+    # chord_not_stated / unrooted_arrival were ERROR here (operator ruling 2026-08-07,
+    # "a piece whose notes do not realise its own harmonic plan is wrong"). DEMOTED to
+    # warnings (operator ruling 2026-08-26, "perfection is not reachable"): after the
+    # root-pin campaign drove the prelude path clean, the remaining harmonic-plan gaps
+    # are a diminishing whack-a-mole across genre paths, not defects worth gating an
+    # audition on. They now inform and steer (PIECE_WARNING_KINDS) but never gate.
 })
 
 # CADENCE-SCOPED piece faults (D012): an ERROR only when the fault onset lies inside an
@@ -167,6 +169,13 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "monotone_pitch_field", # S10.6: harmonic monotony over a >= 32-bar movement -- like
                         # bar_shape_repeat it informs and steers, never gates (rejects 3% of real
                         # Bach, so not an error tier; promote only on an operator ruling)
+    # Demoted from PIECE_ERROR_KINDS (operator ruling 2026-08-26, "perfection is not
+    # reachable"). A slot whose planned chord tone never sounds, or a structural arrival
+    # that lands inverted, is a harmonic-plan gap the root-pin machinery still tries to
+    # close and still reports -- but it no longer gates the piece. See the demotion note
+    # in PIECE_ERROR_KINDS above.
+    "chord_not_stated",
+    "unrooted_arrival",
 })
 
 # The span-name prefix that marks an authentic-cadence span. Read by two checker

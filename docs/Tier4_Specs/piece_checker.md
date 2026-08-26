@@ -47,7 +47,7 @@ warnings stay on the dashboard/trace:
 | kind | severity |
 |---|---|
 | parallel_perfect, range, span_boundary, unwarranted_chromatic, voice_crossing, voice_unison | error |
-| spacing, cross_relation | warning |
+| spacing, cross_relation, chord_not_stated, unrooted_arrival | warning (chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable") |
 | unprepared_dissonance, masked_resolution, exposed_second_over_sustain | cadence-scoped (D012): error inside a cadence section (name starts with `cadence`). OFF a cadence they split (operator ruling 2026-08-24): the SILENT-off kinds (`PIECE_CADENCE_SILENT_OFF_KINDS` -- `masked_resolution`, `unprepared_dissonance`) are DROPPED on a span-carrying surface -- idiomatic two-voice writing Bach does regularly, not warned; `exposed_second_over_sustain` stays a warning off-cadence (#0313, a real ugliness). With NO sections given (partial fixtures, the entry gate, the context-free two-voice gates) nothing is dropped and every cadence-scoped flag is a warning, so a gate reading BY KIND still sees masked/unprepared. All three stay hard UNCONDITIONALLY at the two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` / `PAIR_GATE_HARD_KINDS`). masked_resolution and exposed_second_over_sustain were cadence-scoped by operator ruling 2026-08-23 (revising the 2026-08-19 uniform-error ruling) |
 
 ### `cross_relation` (R014 class 4; v1.3 item 6)
@@ -273,7 +273,12 @@ The consequence, measured on the seed-1000 `prelude`: a piece whose upper voice
 rocks between two tones of the wrong chord, whose every tonic bar puts the third
 in the bass, and four of whose first ten bars are byte-identical, scored **0
 errors**. It was contrapuntally spotless and harmonically empty. Both rules
-below are `error` severity (they gate); both **log and continue** (D015).
+below were `error` severity (they gated); they are now `warning` severity
+(**demoted from error, operator ruling 2026-08-26, "perfection is not
+reachable"** — the root-pin campaign closed the prelude path but the residual
+plan-gaps across the other genre paths were diminishing-returns whack-a-mole, so
+a harmonic-plan gap informs and steers but no longer bars an audition). Both
+still **detect, log and continue** (D015); they are `PIECE_WARNING_KINDS`.
 
 These are `piece_checker_harmony`, and they **detect**. The cure is in the
 figure generator — D010, guards detect and generators prevent; D008, nothing

@@ -2,7 +2,7 @@
 id: 0332
 slug: second-voice-want-blind-to-altered-tones
 severity: low
-disposition: open
+disposition: wontfix
 scope: src/realizer/spun_peer.py, src/realizer/spun_suspension.py, src/realizer/spun_support.py, src/realizer/spun_request.py
 rules: [L028]
 blocked_by: []
@@ -66,3 +66,11 @@ changes the second voice's seat selection wherever `want` currently tips a diato
 so it must recompose the prelude slice error-clean and is ear-gated on that texture shift. Not to
 be bundled with the episode root-statement work (root_pin.md's companion `episode_root_statement.
 md`) so the two texture changes are separately ear-gated.
+
+## Resolution
+
+WONTFIX — operator ruling 2026-08-26. After two days of diminishing-returns whack-a-mole
+toward error-free pieces, the operator closed the entire open-findings queue and demoted the
+harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
+"perfection is not reachable." No code change for this finding. Reopen only on an explicit
+operator decision to resume this specific problem.

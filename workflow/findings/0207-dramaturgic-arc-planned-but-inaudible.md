@@ -2,7 +2,7 @@
 id: 0207
 slug: dramaturgic-arc-planned-but-inaudible
 severity: high
-disposition: open
+disposition: wontfix
 scope: src/planner, src/composition_model, common/domain_plan
 rules: [E007, D002]
 blocked_by: []
@@ -806,3 +806,11 @@ the 2026-08-14 far-point win (later called "flat as a board"), this one is a TOP
 the ear confirms -- the central claim (the arc CAN be made audible without a fake win) is
 demonstrated AND ear-held. The final ritardando (@b82ec7f3) and this gather together are the first
 two pieces of the arc the operator accepts.
+
+## Resolution
+
+WONTFIX — operator ruling 2026-08-26. After two days of diminishing-returns whack-a-mole
+toward error-free pieces, the operator closed the entire open-findings queue and demoted the
+harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
+"perfection is not reachable." No code change for this finding. Reopen only on an explicit
+operator decision to resume this specific problem.

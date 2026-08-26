@@ -1,5 +1,11 @@
 # Episode root-statement by construction — the two-voice sub-bar leak
 
+> **RETIRED — operator ruling 2026-08-26, "perfection is not reachable."** This design closed the
+> invention/episode `chord_not_stated` class, which is no longer a gating error: `chord_not_stated`
+> and `unrooted_arrival` are now warnings (`PIECE_WARNING_KINDS`). The build described below was
+> **not** carried out and is not pending work. Kept for the corpus analysis and the mechanism
+> write-up, should the episode path ever be revisited by choice rather than to clear a gate.
+
 **Status:** design (paper-first, corpus-first), 2026-08-26. Companion to `root_pin.md`, which
 closed the root leak on the **prelude / device-schedule** path; this closes it on the
 **episode / invention** path — the last live `chord_not_stated` class and the honest-ceiling

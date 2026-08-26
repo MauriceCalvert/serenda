@@ -2,7 +2,7 @@
 id: 0330
 slug: prelude-single-rhythmic-currency
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/composition_model/device_schedule_cells.py, src/composition_model/device_schedule_seat.py, src/composition_model/device_schedule_climax.py, src/composition_model/device_schedule_model.py, src/brief/brief_resolver_metre.py, src/composition_model/metre_palette.py, data/grammars/device_schedule/motion_preludes_cells.yaml, tools/corpus/build_prelude_cells.py
 rules: []
 blocked_by: []
@@ -540,3 +540,11 @@ each earlier author reasoned about the wrong one.
 So the **compose grid is 1/16** (operator ruling holds) and the **legal-carry grid is 1/32**; the old
 "`FINEST_DENOM = 32`" note and the "no 1/32 exists" correction were both artefacts of conflating the
 two sets. `LEGAL_GRID` rename + the `realize_resolve` comment fix land together on `s/legal-grid-rename`.
+
+## Resolution
+
+WONTFIX — operator ruling 2026-08-26. After two days of diminishing-returns whack-a-mole
+toward error-free pieces, the operator closed the entire open-findings queue and demoted the
+harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
+"perfection is not reachable." No code change for this finding. Reopen only on an explicit
+operator decision to resume this specific problem.

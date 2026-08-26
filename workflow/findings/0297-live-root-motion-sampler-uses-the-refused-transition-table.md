@@ -2,7 +2,7 @@
 id: 0297
 slug: live-root-motion-sampler-uses-the-refused-transition-table
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/planner/harmonic_grammar_sampler.py, src/common/constants_harmonic_grammar.py
 rules: [E007]
 blocked_by: []
@@ -106,3 +106,11 @@ stays its own session as the finding says. The collapse target is already specif
 `constants_harmonic_grammar.py` (ROOT_MOTION_TARGET + one ~+0.10 third-stickiness term; delete the
 refuted `MOTION_REVERSAL_P[step]`/`[fifth]` for the diatonic-availability baseline), ready for that
 session.
+
+## Resolution
+
+WONTFIX — operator ruling 2026-08-26. After two days of diminishing-returns whack-a-mole
+toward error-free pieces, the operator closed the entire open-findings queue and demoted the
+harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
+"perfection is not reachable." No code change for this finding. Reopen only on an explicit
+operator decision to resume this specific problem.

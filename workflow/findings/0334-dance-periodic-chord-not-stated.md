@@ -2,7 +2,7 @@
 id: 0334
 slug: dance-periodic-chord-not-stated
 severity: medium
-disposition: open
+disposition: wontfix
 scope: src/composition_model/periodic.py
 rules: []
 blocked_by: []
@@ -50,3 +50,11 @@ Do NOT add a checker exemption (the corpus refuted statement exemptions: Bach st
 (or an equivalent stated-by-construction guarantee) onto the periodic/dance realisation. Design
 against the corpus first; it is a texture change on the dance path → ear-gated (E003). Its own
 session.
+
+## Resolution
+
+WONTFIX — operator ruling 2026-08-26. After two days of diminishing-returns whack-a-mole
+toward error-free pieces, the operator closed the entire open-findings queue and demoted the
+harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
+"perfection is not reachable." No code change for this finding. Reopen only on an explicit
+operator decision to resume this specific problem.
