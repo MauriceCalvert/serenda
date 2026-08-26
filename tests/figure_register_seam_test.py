@@ -88,6 +88,49 @@ def _spun(start: int, role: str) -> FigurationSpec:
     )
 
 
+def _spun_dev(start: int, role: str, develop: str, bars: int = 1) -> FigurationSpec:
+    """A *bars*-long spun DEVELOP span (rosalia) leading in *role*."""
+    return FigurationSpec(
+        start_bar=start, bars=bars, from_key="Am", lead_voice=0, progression=(1,) * bars,
+        lead_role=role, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3),
+        spun_develop=develop,
+    )
+
+
+def check_swap_opening_develop_span_suppresses_the_lift_whole_span(monkeypatch):
+    """#0333 Part 1: a develop span that OPENS at a carrier swap seats at the PLAIN ``fig_target``
+    -- NOT ``fig_target + _DEVELOP_HOME_LIFT`` -- for the WHOLE span, and its ENTRY bar takes the
+    joint cost (``marching`` False) rather than the home-first marching rule; its continuation bars
+    keep the marching rule at that plain home. The lift is a within-hand register statement and
+    yields to continuity where the hand changes (corpus: the incoming figure opens in the incoming
+    voice's own neighbourhood, never a register above it).
+
+    Over [soprano-descend, bass-state, soprano-descend x2] the second soprano span opens at a swap.
+    A recorder returns each bar's home so the ``(home, marching)`` the plan hands ``_seated_root``
+    is legible (the seat arithmetic is proven above). Bar 1 (not a swap) keeps the +12 lift (76,
+    marching); bar 2 is the bass state swap (52, joint); bar 3 is the SWAP ENTRY -- home 64
+    (UNLIFTED) and joint cost; bar 4 is the continuation -- home 64 (still unlifted, WHOLE span)
+    and marching. MUST REJECT the old (76, True) at bar 3 (the lifted home that opened Bb/15 b10 an
+    octave high, the +19 tear) and a re-lifted (76, ...) at bar 4."""
+    seen: list[tuple[int, bool]] = []
+
+    def _recorder(*, seats, home, prev, marching):
+        seen.append((home, marching))
+        return home
+
+    monkeypatch.setattr(
+        "planner.figure_register_trajectory._seated_root", _recorder)
+    plan_figure_register(
+        figurations=[_spun_dev(1, "soprano", "descend"), _spun(2, "bass"),
+                     _spun_dev(3, "soprano", "descend", bars=2)],
+        harmonic_grid=am_grid(bars=4, bl=Fraction(1)), scoring=_two_voice_scoring(),
+        bar_length=Fraction(1), total_bars=4,
+    )
+    assert seen == [(76, True), (52, False), (64, False), (64, True)], (
+        f"swap-opening develop must suppress the lift for the WHOLE span and take the joint cost "
+        f"at the entry; got {seen} -- the old behaviour lifts bar 3 to (76, True)")
+
+
 def check_continuity_is_keyed_per_voice_across_a_carrier_swap(monkeypatch):
     """#0333: at a carrier swap the figure changes HANDS, and each hand must continue from ITS
     OWN previous bar, not the outgoing hand's seat. Traced at the data-flow the change owns: over

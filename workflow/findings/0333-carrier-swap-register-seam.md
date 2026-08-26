@@ -3,7 +3,7 @@ id: 0333
 slug: carrier-swap-register-seam
 severity: medium
 disposition: open
-scope: src/planner/figure_register_trajectory.py, src/register/span_frame.py
+scope: src/planner/figure_register_trajectory.py, src/register/span_frame.py, src/realizer/spun_peer.py
 rules: []
 blocked_by: []
 ---
@@ -88,14 +88,117 @@ seeds 1-24: 6 planned bars move, bass means unchanged (Bb/18 44.4 → 43.7, the 
 fault or warning added; inventions 1000-1004 identical error surface. Bob (isolated, seed 15)
 no longer flags b6→7 — the soprano figure that snapped to C4 now continues its own line at C5.
 
-## Remaining — the marching-descend-at-swap sub-case (still open)
+## Remaining — the marching-at-swap sub-case, and its deeper root (2026-08-26 session)
 
 Per-voice continuity does NOT touch a MARCHING bar: a `descend` span opening at a swap states its
 register home-first (the +12 lift, "open high, march down"), so where a descend span BEGINS right
 at a hand change its high opening still lurches from the outgoing low hand — `prelude` Bb/15 b9→10
-(bass-led walk close D4 → soprano descend open A5, 19 st), which Bob still flags. This is a
-distinct mechanism (the develop lift × the swap), not the per-role threading, and needs its own
-corpus study: does Bach open a marching span high right after a swap, or moderate it toward the
-incoming hand? Design-first, ear-gated. Also observed by Bob on the same seed: b22→23 (a
-pre-cadence descent to tight two-voice spacing) — a separate pre-cadence-register concern, not a
-swap. This finding stays OPEN for the marching-at-swap sub-case.
+(soprano accompanies down to D4=62, then the figure hands to it and opens A5=81, 19 st), which Bob
+still flags. Confirmed on current code (`da692ab8`): a fresh compose of seed 15 is byte-identical
+to the pre-#0331 baseline at bars 8–11, so #0331/#0333-partial never touched this seam.
+
+### Corpus measurement (`data/mined/inventions`, note-level, all 15 two-part inventions)
+
+68 carrier-swaps. The incoming figure's OPENING pitch measured against the incoming voice's OWN
+last sounding note before the bar:
+
+| cut | n | median | \|median\| | p10 / p90 |
+|---|---|---|---|---|
+| all swaps (control) | 67 | −1.0 | 3.0 | −10 / +5 |
+| descending-at-swap | 15 | **0.0** | 3.0 | −2 / +5 (max +7) |
+| — vs the *outgoing* hand (the "lurch") | 15 | +14.0 | 17.0 | −19 / +25 |
+
+**Bach opens the incoming figure at the incoming voice's OWN register (median 0), never lifted a
+register above it.** The control matches the docstring's independent `canonical.db` figure of
+3.50 st (method cross-validated). The large "lurch vs the outgoing hand" (+14) is inherent — two
+hands sit in different registers — and Bach does NOT avoid it; it is not the defect. (Probe:
+session scratchpad `swap_probe.py`.)
+
+### Root, traced
+
+Both engines anchor the upper instrument at the SAME home — `FIGURATION_UPPER_TARGET_MIDI` = 64.
+At Bb/15 b9 the upper voice ACCOMPANIES (the moving peer, `spun_peer`, sits at its home seat 64,
+dips to D4=62); at b10 it CARRIES the figure, planned at 64 + `_DEVELOP_HOME_LIFT["descend"]` = 76
+→ seat F5=77 → opens A5=81.
+
+The continuity data already reaches realize: `spun_carry` threads the upper voice's b9 exit into
+b10 — but only the D013 parallel-veto consumes it; the figure seat takes the PLANNED lifted target,
+blind to where the instrument's line actually is. And the peer's register is realize-time
+(`spun_seat._support_octave`, `_bar_bases`), NEVER planned — and it DEPENDS on the figure's already-
+chosen octave (it seats the support to clear the figure). So one instrument's register is set by TWO
+authorities across a swap, and they are mutually dependent across the barline: the peer's octave
+depends on the figure's planned octave (clearance), while the figure's swap-ENTRY octave should
+depend on the peer's previous-bar octave (continuity). No single pass owns that cycle. The naive
+cure — the seat reading `spun_carry`'s rendered pitch — is the `_thread_bar_octave` "infer octave
+from rendered notes" anti-pattern L025/A005 deleted; register must stay PLANNED.
+
+### Design — OPEN. Handed to a fresh pass (`D:/Downloads/swap_register_problem_for_fable.md`, 2026-08-26)
+
+Two approaches were designed and one built; both are insufficient, and the reasons pin the real
+problem (the §3 entanglement above). Do NOT re-propose either without addressing why it failed:
+
+- **Blanket lift-suppression at the swap-entry bar** (built, tested). Drop `_DEVELOP_HOME_LIFT` at a
+  swap and thread the entry off the incoming voice's HOME CONSTANT (64/52). Fixes Bb/15 (b10 81→69,
+  seam +19→+7), error/warn table byte-identical across Bb seeds 1–24 — but REGRESSES **seed 4** (a
+  new +14 bass seam at b16→17). Root: the incoming voice does not sit at its home constant while
+  accompanying — seed 4 b15 the bass-led upper peer sat at 67–72 (lifted by `_BASS_LED_SUPPORT_LIFT`
+  = 12), so the baseline's lifted entry D5=74 CONTINUED it and home-dropping to 62 undershot, and the
+  bass peer chased the low figure down. **The lift is right when the peer sat high and wrong when it
+  sat at home; a blanket rule cannot be correct.** This proves the entry must track the peer's ACTUAL
+  register, not a constant.
+- **Plan the peer register too** (`support_seat` hoisted to a shared `register/` module, the
+  planner threads `prev_by_voice` through accompanying bars off the planned peer SEAT). BUILT and
+  TESTED this session, and **REFUTED by seed 15.** The seat/line split does not deliver the target:
+  the corpus target lives in the peer's **LINE** (its close), but the planner can only own the peer's
+  **SEAT** (its base), and they diverge by an octave in the case that matters. Seed 15 b9 (bass-led):
+  the upper voice is the peer; its planned base is ~76 (`walk_target` 64 + `_BASS_LED_SUPPORT_LIFT`
+  12), but its LINE legitimately descends — 70,69,67,**62** — converging toward the bass figure at
+  ~53. The corpus wants the b10 entry at the peer's close (62 → open ~69); threading the base (76)
+  opens it at 81 — unchanged, no fix. The `±_PEER_BAND` wander is not symmetric noise: here it is
+  −14, driven by contrary motion, exactly at the seam Bob flagged. And a `|m−home|+|m−peer_base|`
+  joint cost "rescues" seed 15 only by coincidence — its HOME term (64) happens to sit near the close
+  (62) for this seed; it tracks home, not the peer, so it is the refuted home-constant in disguise
+  and fails wherever the peer's close ≠ home. (The `support_seat` hoist itself is a clean,
+  byte-identical refactor and is reusable by either path below; it was reverted with the rest.)
+
+**The reframe that resolved it (measured, `swap_register_answer.md`).** "Close or centre" is the
+wrong question: in Bach they coincide. The deciding measurement (mined inventions + `canonical.db`,
+263 two-actuator movements) found — (a) the accompanist does NOT dive into a swap specially
+(pre-swap bar indistinguishable from any accompanying bar; our seed-15 dive is inside Bach's
+envelope), so the peer's contour is not the defect; (b) which object the entry "tracks" where close
+and centre diverge is a genre split (inventions track centre 7:2, preludes track close 15:5, all
+two-actuator a 72:75 dead heat) — so NO rule may hinge on it; (c) what is robust: divergence is rare
+(~25%) and small (|median| 2–2.5), and in Bach the close, centre and entry sit in ONE compact ~5 st
+neighbourhood. Ours sit 14–19 apart. **Compactness — not anchor-choice — is the property to
+engineer**, in two halves with information flowing only plan → realize.
+
+## Partial resolution — Part 1 (plan side), IMPLEMENTED + ear-approved 2026-08-26
+
+`plan_figure_register` now classifies a develop span that OPENS at a carrier swap and suppresses
+`_DEVELOP_HOME_LIFT` for the WHOLE span, seating at the plain `fig_target`; the entry bar takes the
+#0331 joint cost off the voice's OWN last-carry thread (`prev_by_voice`, unchanged — no peer-seat
+threading, the refuted §above), its continuation bars keep the marching rule at the plain home.
+Corpus-licensed both directions (descend-at-swap median 0/+1, ascend −2/−3, never at ∓12).
+
+- Seed 15 b9→b10 **81 → 69** (+19 → +7); whole-span suppression holds (b10 69, b11 74, b12 76 —
+  no +12 re-seam at bar 2).
+- Error/warn table byte-identical across Bb 1–24; seed 4 byte-identical; state-swap path untouched
+  (Bb/15 b6→7 holds its C5 entry).
+- Side-effect, **ear-approved**: the ascend suppression opens a bass-led swap at its home instead of
+  an octave below, raising the bass mean 1–3 st on ~6 seeds (seed 10 +3.0). Operator auditioned
+  seed 15 (fix) + seed 10 (bass) to `.mid` and accepted both.
+- Modest alone on the population: swap-seam vs the peer's close |median| 7 → 6 (corpus ~2–3). The
+  compactness is Part 2's.
+- Tests: `tests/figure_register_seam_test.py::check_swap_opening_develop_span_suppresses_the_lift_whole_span`
+  (must-reject: the old lifted `(76, True)` at the entry).
+
+**Remaining — Part 2 (realize side), OPEN.** The peer's seam close approaches the planned entry: in
+the last bar of a hands-over span, the peer's final onset ranks toward the next bar's planned figure
+target (`register_targets`, read plan→realize — L025 legal; Bach's prelude seam-rise gesture, rate
+0.35). This is what draws the line to the entry so close ≈ centre ≈ entry by construction, reaching
+Bach's compactness. Ear-gated, separate commit. Its plumbing (a per-span hands-over signal vs the
+M008 field cap on `FigurationSpec`) is the open implementation question —
+`swap_register_part2_plumbing_for_fable.md`.
+
+Also observed by Bob on seed 15: b22→23 (a pre-cadence descent to tight two-voice spacing) — a
+separate pre-cadence-register concern, not a swap; out of scope. This finding stays OPEN for Part 2.

@@ -92,8 +92,24 @@ that in place, per-voice keying moves the swap seams toward the incoming hand WI
 measured over ``prelude`` seeds 1-24: 6 planned bars move, bass means unchanged (Bb/18 44.4 ->
 43.7, the rest within 0.3), no fault or warning added. It fixes the STATE-bar swap seam
 (``prelude`` Bb/15 b6->7, a soprano figure that had snapped to C4 now continues its own line at
-C5). It does NOT touch a MARCHING-bar swap (a ``descend`` span opening high at a swap is still its
-register STATEMENT, home-first) -- that residual is #0333's, tracked, not this change's.
+C5).
+
+THE MARCHING-BAR SWAP, TOO (#0333 Part 1, ear-approved 2026-08-26). A ``descend``/``ascend`` span
+that OPENS at a carrier swap no longer states its ``_DEVELOP_HOME_LIFT``: it seats at the PLAIN
+``fig_target`` for the WHOLE span, and its ENTRY bar takes the state joint cost (a swap is a seam;
+seams take the joint cost since #0331), while its continuation bars keep the home-first marching
+rule at that plain home. The lift is a WITHIN-HAND register statement ("open high, march down");
+where the hand changes it yields to continuity, because the corpus opens the incoming figure in the
+incoming voice's OWN neighbourhood, never a register above it (``data/mined`` + ``canonical``:
+descend-at-swap median 0/+1, ascend -2/-3, both directions, never at the +-12 lift). Suppressing for
+the whole span, not the entry bar alone, is required -- the marching rule ranks home first, so an
+entry-only suppression would re-state the +12 at bar 2. Non-swap develop spans keep the lift
+untouched (their statement is the one the ear ruled on, 2026-07-15; the C/1003 refutation of
+prev-first was derived intra-hand and stays intra-hand). Bb/15 b9->10 81->69 (+19 -> +7); the ascend
+suppression opens a bass-led swap at its home instead of an octave below, raising the bass mean 1-3
+st on the seeds that carry one (ear-approved). ``_seated_root`` and the entry classification carry
+the measurement. The peer's seam close approaching the planned entry -- what tightens the population
+seam to Bach's compactness -- is #0333 Part 2, a separate ear-gated realize change.
 """
 
 from dataclasses import replace
@@ -123,6 +139,9 @@ _REGISTER_LEASH: int = 7
 # _DEVELOP_SEAT_LIFT``, added to the target inside the seat; with an EXACT planned target that
 # would double-count, and #0229's fix-direction item 3 says an authored trajectory expresses
 # "this descend span opens high" directly. It is a plan decision, so it is planned (A005).
+# SCOPE: INTRA-HAND develop spans only. A develop span that OPENS at a carrier swap does NOT state
+# this lift (it seats at the plain target for the whole span, #0333 Part 1) -- the "open high" is a
+# within-hand statement and yields to continuity where the hand changes; see plan_figure_register.
 _DEVELOP_HOME_LIFT: dict[str, int] = {"descend": 12, "ascend": -12}
 
 
@@ -267,6 +286,8 @@ def plan_figure_register(
     }
     rough: list[int | None] = []
     prev_by_voice: dict[int, int] = {}
+    prev_carrier: int | None = None
+    swap_span: FigurationSpec | None = None
     for bar in range(1, total_bars + 1):
         spec: FigurationSpec | None = by_bar.get(bar)
         if spec is None:
@@ -292,10 +313,28 @@ def plan_figure_register(
         # sit a median 21 st apart at every barline, which is the whole of the swap lurch. The
         # home term in the joint cost keeps a hand from drifting off its own register home, so
         # per-voice continuity does not run the bass down (the failure of the pre-joint-cost try).
+        #
+        # A DEVELOP span that OPENS AT A SWAP suppresses its ``_DEVELOP_HOME_LIFT`` for the WHOLE
+        # span (#0333). The +-12 lift is a WITHIN-HAND register STATEMENT ("open high, march
+        # down"); where a develop span BEGINS on a bar the incoming hand has just taken over, the
+        # corpus opens the figure in that hand's OWN neighbourhood, never a register above it
+        # (data/mined + canonical: descend-at-swap median 0/+1, ascend -2/-3, both directions,
+        # never at +-12). So the swap-opening develop span seats at the PLAIN ``fig_target`` and
+        # its ENTRY bar takes the #0331 joint cost (a swap is a seam; seams already take it), while
+        # its continuation bars keep the home-first marching rule at that plain home. Suppressing
+        # for the whole span, not the entry alone, is required: the marching rule ranks home first,
+        # so an entry-only suppression would re-state the +12 at bar 2. Non-swap develop spans are
+        # untouched -- their lift is the register statement the ear ruled on (2026-07-15).
+        swap: bool = prev_carrier is not None and roles.fig_voice != prev_carrier
+        if swap and spec.spun_develop is not None:
+            swap_span = spec
+        unlifted: bool = spec is swap_span
         chosen: int = _seated_root(
-            seats=seats, home=home, prev=prev_by_voice.get(roles.fig_voice),
-            marching=spec.spun_develop is not None)
+            seats=seats, home=roles.fig_target if unlifted else home,
+            prev=prev_by_voice.get(roles.fig_voice),
+            marching=spec.spun_develop is not None and not swap)
         prev_by_voice[roles.fig_voice] = chosen
+        prev_carrier = roles.fig_voice
         rough.append(chosen)
     return _filled(rough)
 
