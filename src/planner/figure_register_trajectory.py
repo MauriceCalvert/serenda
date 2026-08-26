@@ -165,11 +165,12 @@ def _span_seat(
 def _seated_root(
     *, seats: tuple[tuple[int, int], ...], home: int, prev: int | None, marching: bool,
 ) -> int:
-    """This bar's chosen root MIDI: the seat within ``_REGISTER_LEASH`` of *home* that is
-    nearest the PREVIOUS bar's root, ties toward home. The piece's first figure bar (*prev*
-    None) opens at its home, and so does a bar whose leash admits nothing -- there the compass
-    has already made the decision and the plan states what it is rather than pretending
-    otherwise (L021).
+    """This bar's chosen root MIDI. A MARCHING bar takes the seat within ``_REGISTER_LEASH`` of
+    *home* nearest the previous bar's root (ties toward home); a STATE bar takes the seat that
+    minimises ``|m - home| + |m - prev|`` -- jointly nearest home and the previous line, the
+    joint cost below. The piece's first figure bar (*prev* None) opens at its home; a marching
+    bar whose leash admits nothing opens at home too -- there the compass has already made the
+    decision and the plan states what it is rather than pretending otherwise (L021).
 
     *marching* (the span carries a ``spun_develop``) reverses the two ranking terms, for the
     reason the module docstring gives. MEASURED, on ``invention_schedule`` C/1003 bar 22: both
@@ -186,17 +187,46 @@ def _seated_root(
     |81-65| = 16, so it takes the low octave HARDER. Head-versus-close is a true observation
     about this chain and it does not yield a rule.
 
-    Scope, measured rather than argued: over ``invention_schedule`` Am+C seeds 1000-1005 this
-    moves 3 planned bars of 356, all of them ``descend``; every ``state`` bar is byte-identical,
-    and the whole prelude family (the five ``prelude_*`` genres and ``wtc_prelude``) is
-    byte-identical, because not one of their develop bars reaches this ranking line at all."""
-    leashed: tuple[int, ...] = tuple(
-        m for _o, m in seats if abs(m - home) <= _REGISTER_LEASH)
-    if prev is None or not leashed:
-        return min((m for _o, m in seats), key=lambda m: (abs(m - home), m))
+    THE STATE BAR'S JOINT COST (#0331). A ``state`` bar does NOT filter to a hard home-leash and
+    then break ties by prev; that hard leash is blind to the inter-span seam. When a high
+    ``descend`` span (its +12 lift opened it an octave up) is followed by a plain ``state`` span
+    whose home is an octave lower, every seat the leash admits sits an octave-plus below where the
+    line just closed, so the leash snaps the register home in a single step. MEASURED, ``prelude``
+    Bb/15 bar 12 (F:C, ``state``): the leash held only C4=60 while bar 11 closed at F6=89 -- a
+    25-semitone leap, past the harpsichord's ceiling of 24. So a state bar instead takes the seat
+    that MINIMISES ``|m - home| + |m - prev|`` -- jointly nearest the register home and the
+    previous line, one cost with no threshold and no special case. The home term still anchors the
+    register: a seat far from home wins only while prev is itself far from home, which is exactly
+    the one or two bars a line takes to come down from a descend span's height; as soon as prev
+    sits near home again the home term dominates and the register is back. On Bb/15 b12 it seats
+    C5=72 (seam +13), and the descent finishes over 12->13 (+15) -- both legal, where the leash
+    gave one unplayable 25. It never touches a marching bar, whose register STATEMENT is home-first
+    by design. (An earlier attempt ranked state bars by prev FIRST over a widened pool; that let
+    the register lock onto prev and re-ranked a rosalia into a literal loop -- ``prelude`` seed 23
+    bars 15-18, ``literal_repeat``. The joint cost does not lock, because home is co-equal in it.)
+
+    Scope, measured rather than argued: over ``invention_schedule`` Am+C seeds 1000-1005 the
+    marching reversal moves 3 planned bars of 356, all of them ``descend``. The state joint cost
+    changes only where home and prev pull apart -- a seam or the bars settling after one; where
+    the previous line already sits near home the cost's minimum is the home seat, the same seat
+    the old leash-and-tiebreak returned."""
+    all_seats: tuple[int, ...] = tuple(m for _o, m in seats)
+    if prev is None:
+        return min(all_seats, key=lambda m: (abs(m - home), m))
     if marching:
-        return min(leashed, key=lambda m: (abs(m - home), abs(m - prev), m))
-    return min(leashed, key=lambda m: (abs(m - prev), abs(m - home), m))
+        home_leashed: tuple[int, ...] = tuple(
+            m for m in all_seats if abs(m - home) <= _REGISTER_LEASH)
+        return min(home_leashed or all_seats, key=lambda m: (abs(m - home), abs(m - prev), m))
+    # STATE bar: the seat jointly nearest the register HOME and the previous line -- ONE cost,
+    # no hard home-leash and no special-cased seam (#0331). The home term anchors the register
+    # (it cannot wander: a seat far from home wins only while prev is itself far from home, i.e.
+    # for the one or two bars a line takes to descend from a ``descend`` span's +12 height, after
+    # which home pulls it back); the prev term spreads what the old hard leash left as a single
+    # octave-plus snap across those bars. That snap was the Bb/15 b12 leap -- home held only
+    # C4=60 while the line closed at F6, an unplayable 25 st; the joint cost seats bar 12 at
+    # C5=72 (seam +13) and the descent finishes over 12->13 (+15), both legal. Ties toward home
+    # (the register's anchor), then the lower seat (L021).
+    return min(all_seats, key=lambda m: (abs(m - home) + abs(m - prev), abs(m - home), m))
 
 
 def _filled(rough: list[int | None]) -> tuple[int, ...]:

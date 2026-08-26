@@ -2,7 +2,7 @@
 id: 0331
 slug: prelude-pool-enrichment-register-trajectory-regression
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/planner/figure_register_trajectory.py, src/realizer/spun_seat.py, src/composition_model/device_schedule_seat.py
 rules: []
 blocked_by: []
@@ -66,3 +66,32 @@ here.
 Do NOT "fix" this by narrowing the pool back or adding a compass floor to the cell -- the cell is not
 wild; the trajectory is. Do NOT add an ad-hoc seam clamp. The canonical fix reconciles the register
 trajectory with the root-anchor so a span's octave choice never strands the next span's opening.
+
+## Resolution (2026-08-26, worktree `s/span-seam-register`)
+
+The `physical_leap` span seam is fixed at its root, exactly as "Not a fix target" demanded: no pool
+narrowing, no compass floor, no clamp. `figure_register_trajectory._seated_root`'s STATE branch no
+longer filters to a hard +-7 home-leash and then breaks ties by prev; it takes the seat that
+minimises `|m - home| + |m - prev|` -- jointly nearest the register home and the previous line. The
+home term still anchors the register (a far-from-home seat wins only while prev is itself far from
+home, i.e. the bar or two a line takes to come down from a `descend` span's +12 height), and the
+prev term spreads what the leash left as a single octave-plus snap.
+
+- **Bb/15 b12** (the pinned repro): F6 -> E4 (25 st, unplayable) becomes F6 -> E5 (+13), the descent
+  finishing over b12->b13 (+15) -- both legal. Seed 15 composes **0 error / 0 warning**.
+- **Seeds 1-24 (4/4):** errors 3 -> 2; the two survivors are the mechanical siblings the handoff
+  scoped OUT of #0331 (Bb/22 `voice_crossing`, C/17 `parallel_perfect`). Warning table unchanged
+  (6 `bar_shape_repeat` + 4 `exposed_second`). No follow-on fault.
+- Corpus bound (data/mined/preludes/decorated, 96 movements): a running voice's bar-seam register
+  move is median 2, p95 11, p99 19 st -- the fix keeps the seam inside that; a two-octave snap was
+  in the 0.2% tail AND over the physical ceiling.
+- Bob (isolated, seed 15): "fit to hear"; did NOT flag the b11-12 seam. The tears he named are the
+  carrier-swap seams (b6->7, b9->10), a SEPARATE class now filed as **#0333**.
+
+An earlier attempt ranked state bars by prev FIRST over a widened pool; it locked a rosalia's
+register into a `literal_repeat` (seed 23) and was reverted -- the joint cost does not lock because
+home is co-equal. Test: `tests/figure_register_seam_test.py` (must-reject: the stranded home seat).
+
+The `chord_not_stated` half of this finding's title was resolved separately by the root-pin
+(landed @e6b2b157); it is empirically 0 across seeds 1-24 on the baseline. The metre-variant
+re-drive (6/8 seeds 15/18; 3/8 seeds 7/23) is clean on the default compose.

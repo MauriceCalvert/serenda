@@ -1,0 +1,60 @@
+"""Falsifiable proof for the #0331 state-bar joint-cost seat choice in ``_seated_root``.
+
+A ``state`` bar takes the seat that minimises ``|m - home| + |m - prev|`` -- jointly nearest the
+register home and the previous line. The old hard home-leash filtered to +-7 of home and then
+broke ties by prev; blind to the inter-span seam, it snapped the register home in one step when a
+high ``descend`` span was followed by a plain state span an octave lower (Bb/15 b12: F6 -> E4, 25
+st, past the 24-st ceiling). The joint cost spreads that descent and still anchors the register on
+home, with no threshold and no special case.
+
+Each check ships the fixture it must REJECT: the pre-change answer (the stranded home seat, i.e.
+the leap) is the must-reject case in ``check_stranded_state_seam_takes_joint_cost``.
+"""
+from planner.figure_register_trajectory import _REGISTER_LEASH, _seated_root
+
+
+def _seats(*midis: int) -> tuple[tuple[int, int], ...]:
+    """Octave seats as ``_seated_root`` consumes them: (octave, midi); only midi is read."""
+    return tuple((i, m) for i, m in enumerate(midis))
+
+
+def check_stranded_state_seam_takes_joint_cost():
+    """The exact Bb/15 b12 shape: home 64, seats C4=60 and C5=72, previous line at 82. The old
+    leash held only C4=60 (|72-64|=8 > 7) and returned it -- a 25-st snap from the F6 close. The
+    joint cost takes C5=72: |72-64|+|72-82| = 18 < |60-64|+|60-82| = 26. MUST REJECT 60."""
+    chosen = _seated_root(seats=_seats(60, 72), home=64, prev=82, marching=False)
+    assert chosen == 72, f"stranded state seam must take 72 by joint cost, got {chosen}"
+
+
+def check_settled_state_bar_takes_home():
+    """When the previous line already sits near home the joint cost's minimum IS the home seat --
+    the register does not wander. home 64, seats 60/72, prev 62: |60-64|+|60-62| = 6 beats
+    |72-64|+|72-62| = 18 -> 60 (home), the same seat the old leash-and-tiebreak returned."""
+    chosen = _seated_root(seats=_seats(60, 72), home=64, prev=62, marching=False)
+    assert chosen == 60, f"settled state bar must return to home 60, got {chosen}"
+
+
+def check_state_register_returns_home_after_a_high_seam():
+    """No runaway: a seat far from home wins only WHILE prev is far from home. Bar A (prev 82,
+    seats 60/72) takes 72; feed that as prev to bar B whose harmony now offers 58/70 near home 64
+    -- bar B takes 70 (|70-64|+|70-72| = 8 < |58-64|+|58-72| = 20), i.e. it steps back toward
+    home rather than holding the height. A pure prev-follow would keep 72's octave."""
+    a = _seated_root(seats=_seats(60, 72), home=64, prev=82, marching=False)
+    b = _seated_root(seats=_seats(58, 70), home=64, prev=a, marching=False)
+    assert (a, b) == (72, 70), f"expected register to step home (72 -> 70), got {(a, b)}"
+
+
+def check_marching_bar_holds_its_statement_not_prev():
+    """A marching (develop) bar states its register home-first and is bounded by the home-leash;
+    it must not chase prev to an out-of-leash seat. home 76, seats 70/82/94, prev 94: 94 is
+    outside the leash (|94-76|=18) so it is inadmissible however close to prev; among 70/82 the
+    home tie breaks to the one nearer prev -> 82. MUST REJECT 94 (the prev-chasing seat)."""
+    chosen = _seated_root(seats=_seats(70, 82, 94), home=76, prev=94, marching=True)
+    assert chosen == 82, f"marching bar must hold home-leash (82), got {chosen}"
+    assert abs(chosen - 76) <= _REGISTER_LEASH
+
+
+def check_first_bar_opens_at_home():
+    """prev None -> the piece's first figure bar opens at its home, nearest-seat-to-home."""
+    chosen = _seated_root(seats=_seats(58, 70), home=64, prev=None, marching=False)
+    assert chosen == 58
