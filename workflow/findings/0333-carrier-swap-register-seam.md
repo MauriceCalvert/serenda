@@ -72,6 +72,30 @@ its own — this fills that gap (operator ruling 2026-08-26).
 
 ## Not a fix target
 
-Do NOT thread `prev` naively per voice (measured to octave the bass down — the refused direction).
-Do NOT add a swap-seam clamp. The reconciliation is per-voice continuity WITHOUT moving the
-register home, designed against the corpus and put to the operator's ear.
+Do NOT thread `prev` naively per voice UNDER THE OLD HARD LEASH (measured to octave the bass
+down — the refused direction). Do NOT add a swap-seam clamp. The reconciliation is per-voice
+continuity WITHOUT moving the register home.
+
+## Partial resolution — the per-role root (2026-08-26, worktree `s/span-seam-register`)
+
+The primary root named in the title — `prev` threaded per ROLE — is fixed. `plan_figure_register`
+now threads continuity per figure VOICE (`prev_by_voice[roles.fig_voice]`), so the incoming hand
+continues from its OWN previous bar, never the outgoing hand's seat. This was safe to enable ONLY
+because #0331's state-bar joint cost (`|m - home| + |m - prev|`) landed first: the home term keeps
+a hand on its own register home, so per-voice continuity no longer octaves the bass down (the
+failure that deferred this for years, measured under the old hard leash). Verified over `prelude`
+seeds 1-24: 6 planned bars move, bass means unchanged (Bb/18 44.4 → 43.7, the rest within 0.3), no
+fault or warning added; inventions 1000-1004 identical error surface. Bob (isolated, seed 15)
+no longer flags b6→7 — the soprano figure that snapped to C4 now continues its own line at C5.
+
+## Remaining — the marching-descend-at-swap sub-case (still open)
+
+Per-voice continuity does NOT touch a MARCHING bar: a `descend` span opening at a swap states its
+register home-first (the +12 lift, "open high, march down"), so where a descend span BEGINS right
+at a hand change its high opening still lurches from the outgoing low hand — `prelude` Bb/15 b9→10
+(bass-led walk close D4 → soprano descend open A5, 19 st), which Bob still flags. This is a
+distinct mechanism (the develop lift × the swap), not the per-role threading, and needs its own
+corpus study: does Bach open a marching span high right after a swap, or moderate it toward the
+incoming hand? Design-first, ear-gated. Also observed by Bob on the same seed: b22→23 (a
+pre-cadence descent to tight two-voice spacing) — a separate pre-cadence-register concern, not a
+swap. This finding stays OPEN for the marching-at-swap sub-case.

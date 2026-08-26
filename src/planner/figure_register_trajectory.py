@@ -72,30 +72,28 @@ boundaries by construction, and because #0207 phase 2's registral carrier needs 
 The register's real jaggedness is the figure's ANCHOR, not its octave, and that is a different
 finding.
 
-WHAT THIS CHAIN STILL GETS WRONG, MEASURED AND DELIBERATELY NOT CHANGED (2026-08-03). ``prev``
-is threaded through THE FIGURE -- a ROLE that changes HANDS at a carrier swap -- so at every
-swap the incoming hand is asked to continue from where the OTHER hand left off. Bach does not:
-over 50 two-actuator movements of ``canonical.db`` (15 inventions + 35 preludes, 2,560 barlines,
-618 hand changes), the incoming hand's displacement from ITS OWN previous bar is a median 3.50
-semitones against 17.00 from the outgoing hand's; paired, per-voice is smaller in 95.5% of hand
-changes and in 0 of 50 movements is it larger; and the octave-FOLD of the per-role gap sits at
-chance (mean 3.02, P(<=2) 38.2%, against a uniform reference of 3.00 / 41.7%), so he is not even
-octave-relating the incoming hand to the outgoing seat -- which is exactly what ``_seated_root``
-computes. ``spun_carry`` is keyed by VOICE INDEX for the same reason and says so.
+CONTINUITY IS KEYED PER VOICE (#0333, 2026-08-26). ``prev`` is threaded per figure VOICE
+(``prev_by_voice[roles.fig_voice]`` in ``plan_figure_register``), so at a carrier swap the
+incoming hand continues from ITS OWN previous bar, never from where the OTHER hand left off.
+Bach does the same: over 50 two-actuator movements of ``canonical.db`` (15 inventions + 35
+preludes, 2,560 barlines, 618 hand changes) the incoming hand's displacement from its own
+previous bar is a median 3.50 semitones against 17.00 from the outgoing hand's; paired, per-voice
+is smaller in 95.5% of hand changes and larger in 0 of 50 movements. A per-role thread reports
+the two hands' median 21-semitone barline gap once per exchange -- the whole of the old
+"23-semitone lurch" -- so measuring the figure's register across a swap was measuring the wrong
+object. ``spun_carry`` is keyed by voice index for the same reason and says so.
 
-Keying ``prev`` per ``roles.fig_voice`` was written and measured over ``invention_schedule``
-Am+C seeds 1000-1005 and the six prelude genres: **zero fault movement anywhere**, and 19 of 356
-planned bars move -- every one of them ``fig_voice`` 1, every one exactly -12. It is a
-systematic octave-DOWN of the bass figure (``Am/1001``'s bass mean 50.9 -> 44.7;
-``prelude_imitative`` bars 25/26/28 to A2/B2), which is the direction the table above says we
-ALREADY over-drift (-1: .172 against Bach's .071). Correct in principle, no checker benefit, and
-a texture change in the one direction the ear has already ruled on twice. So it is the
-operator's, not this module's, and it is recorded here so it is not re-derived a third time.
-
-Any statistic about "the figure's register" that spans a carrier swap is measuring the wrong
-object: on our own sweep the two hands sit a median 21.00 semitones apart at EVERY barline
-(P(gap >= 12) = 0.994), so a per-role reading reports that gap once per exchange -- which is the
-whole of the "23-semitone lurch" and of the 44.1% per-role octave-event rate. Measure per voice.
+This was DEFERRED for years because keying ``prev`` per voice under the OLD hard home-leash
+octaved the bass figure systematically DOWN (measured -12 on every moved bass bar; ``Am/1001``
+bass mean 50.9 -> 44.7), the one drift direction the ear had ruled on twice. What unblocked it is
+the state bar's joint cost below: ``|m - home| + |m - prev|`` keeps the home co-equal with
+continuity, so a hand cannot run off its own register home however low its own last bar sat. With
+that in place, per-voice keying moves the swap seams toward the incoming hand WITHOUT the drift --
+measured over ``prelude`` seeds 1-24: 6 planned bars move, bass means unchanged (Bb/18 44.4 ->
+43.7, the rest within 0.3), no fault or warning added. It fixes the STATE-bar swap seam
+(``prelude`` Bb/15 b6->7, a soprano figure that had snapped to C4 now continues its own line at
+C5). It does NOT touch a MARCHING-bar swap (a ``descend`` span opening high at a swap is still its
+register STATEMENT, home-first) -- that residual is #0333's, tracked, not this change's.
 """
 
 from dataclasses import replace
@@ -268,7 +266,7 @@ def plan_figure_register(
         for b in range(fg.start_bar, fg.start_bar + fg.bars)
     }
     rough: list[int | None] = []
-    prev: int | None = None
+    prev_by_voice: dict[int, int] = {}
     for bar in range(1, total_bars + 1):
         spec: FigurationSpec | None = by_bar.get(bar)
         if spec is None:
@@ -287,9 +285,18 @@ def plan_figure_register(
             f"is too wide for this voice's compass and the DRAW should have rejected it "
             f"(spun_seat.cell_seats_spans, #0163) -- fix the draw, not this plan."
         )
-        prev = _seated_root(seats=seats, home=home, prev=prev,
-                            marching=spec.spun_develop is not None)
-        rough.append(prev)
+        # Continuity is keyed by the figure VOICE, not threaded globally (#0333): at a carrier
+        # swap the figure changes HANDS, and the corpus keeps each hand near ITS OWN previous
+        # bar (median 3.50 st) rather than the outgoing hand's seat (median 17.00). A global
+        # prev asks the incoming hand to continue from where the OTHER hand left off -- the two
+        # sit a median 21 st apart at every barline, which is the whole of the swap lurch. The
+        # home term in the joint cost keeps a hand from drifting off its own register home, so
+        # per-voice continuity does not run the bass down (the failure of the pre-joint-cost try).
+        chosen: int = _seated_root(
+            seats=seats, home=home, prev=prev_by_voice.get(roles.fig_voice),
+            marching=spec.spun_develop is not None)
+        prev_by_voice[roles.fig_voice] = chosen
+        rough.append(chosen)
     return _filled(rough)
 
 

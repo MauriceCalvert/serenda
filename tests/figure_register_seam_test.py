@@ -10,7 +10,26 @@ home, with no threshold and no special case.
 Each check ships the fixture it must REJECT: the pre-change answer (the stranded home seat, i.e.
 the leap) is the must-reject case in ``check_stranded_state_seam_takes_joint_cost``.
 """
-from planner.figure_register_trajectory import _REGISTER_LEASH, _seated_root
+from fractions import Fraction
+
+from common.domain import FigurationSpec, GestureCell, Instrument, Scoring
+from planner.figure_register_trajectory import (
+    _REGISTER_LEASH, _seated_root, plan_figure_register,
+)
+from tests.surface_fixtures import am_grid
+
+
+def _two_voice_scoring() -> Scoring:
+    """The prelude's texture: one high voice (0) and one low voice (1), so a `bass`-led span
+    resolves its figure to a DISTINCT low voice from a `soprano`-led one -- what makes a carrier
+    swap a swap. The 4-voice consort fixture collapses both leads onto one voice and cannot."""
+    def inst(name: str) -> Instrument:
+        return Instrument(
+            name=name, sounding_low=29, sounding_high=89, written_low=29, written_high=89,
+            transposition=0, monophonic=False, body="harpsichord",
+        )
+    return Scoring(assignments={0: inst("hi"), 1: inst("lo")},
+                   preferences={0: "high", 1: "low"})
 
 
 def _seats(*midis: int) -> tuple[tuple[int, int], ...]:
@@ -58,3 +77,38 @@ def check_first_bar_opens_at_home():
     """prev None -> the piece's first figure bar opens at its home, nearest-seat-to-home."""
     chosen = _seated_root(seats=_seats(58, 70), home=64, prev=None, marching=False)
     assert chosen == 58
+
+
+def _spun(start: int, role: str) -> FigurationSpec:
+    """One single-bar spun span leading in *role*, cell tiny so the seat window is wide."""
+    return FigurationSpec(
+        start_bar=start, bars=1, from_key="Am", lead_voice=0, progression=(1,),
+        lead_role=role, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3),
+        spun_develop=None,
+    )
+
+
+def check_continuity_is_keyed_per_voice_across_a_carrier_swap(monkeypatch):
+    """#0333: at a carrier swap the figure changes HANDS, and each hand must continue from ITS
+    OWN previous bar, not the outgoing hand's seat. Traced at the data-flow the change owns: over
+    [soprano, bass, soprano] the `prev` fed to the second soprano bar must be the FIRST soprano
+    bar's own seat, not the intervening bass bar's. A recorder stands in for `_seated_root`,
+    returning each bar's home (soprano 64, bass 52 -- distinct) so the threaded `prev` is legible;
+    the seat arithmetic is proven separately above. MUST REJECT a global thread, which would feed
+    the bass's 52 into bar 3."""
+    seen_prev: list[int | None] = []
+
+    def _recorder(*, seats, home, prev, marching):
+        seen_prev.append(prev)
+        return home
+
+    monkeypatch.setattr(
+        "planner.figure_register_trajectory._seated_root", _recorder)
+    plan_figure_register(
+        figurations=[_spun(1, "soprano"), _spun(2, "bass"), _spun(3, "soprano")],
+        harmonic_grid=am_grid(bars=3, bl=Fraction(1)), scoring=_two_voice_scoring(),
+        bar_length=Fraction(1), total_bars=3,
+    )
+    assert seen_prev == [None, None, 64], (
+        f"bar 3 (soprano) must continue the SOPRANO's own seat (64), not the bass's (52); the "
+        f"prev threaded per bar was {seen_prev} -- a global thread would give [None, None, 52]")
