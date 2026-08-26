@@ -37,7 +37,13 @@ def _spec(
             octaves = {0: [4, 4], 1: [3, 3]}
         else:
             # deg-7 sits one octave below (the leading tone just under the
-            # tonic), as assign_octaves places it by nearest-octave.
+            # tonic), as assign_octaves places it by nearest-octave. NB these
+            # oct-4 soprano octaves put the soprano tonic (C4) an octave below
+            # where a clean two-voice close needs it: they collide with the bass
+            # tonic on a unison, so a test that RUNS THE CHECKER must pass its own
+            # clean octaves (see check_render_suspension_is_checker_clean). The
+            # pitch/degree tests below do not check verticality and read these
+            # as-is.
             octaves = {0: [4, 4, 3, 4], 1: [3, 3, 3, 3, 4]}
     return CadenceSpec(
         bar=bar,
@@ -212,8 +218,14 @@ def check_render_pac_suspension_splits_soprano() -> None:
 
 
 def check_render_suspension_is_checker_clean() -> None:
+    # A CLEAN two-voice cadence: soprano an octave above the bass so the close
+    # lands on an octave, not a unison, and the bass's dominant rises the near
+    # fourth G3->C4 (no masked resolution). This is what production's
+    # _bass_octave_seating yields (bass seated below the fitted soprano); the
+    # _spec default's oct-4 soprano is too low and collapses the two voices.
     notes: list[Note] = render_cadence(
-        spec=_spec(cadence_type="PAC", suspension="4-3"),
+        spec=_spec(cadence_type="PAC", suspension="4-3",
+                   octaves={0: [5, 5, 4, 5], 1: [3, 3, 3, 3, 4]}),
         metre=METRE,
         templates_path=TEMPLATES,
     )

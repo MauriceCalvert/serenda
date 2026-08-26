@@ -148,12 +148,17 @@ def check_periodic_performs_once_no_reprises():
     """The dance is performed ONCE -- no reprises (operator 2026-07-10): the
     render matches the each-span-once engraved score, since the notation
     writers draw no repeat barline. Falsifiable: the pre-ruling binary dance
-    returned its two halves [(1, 8), (9, 16)]; every model now performs once."""
+    returned its two halves [(1, 8), (9, 16)]; every model now performs once.
+
+    Iterates EVERY registered model rather than a hand-listed subset, so a
+    renamed or added model cannot silently drop out of the guarantee (the old
+    list named ``figuration``/``variation``, both since removed -- a stale
+    KeyError, not a real check)."""
     from composition_model import MODELS
 
     class _Plan:
         total_bars = 16
-    for name in ("periodic", "imitative", "figuration", "variation"):
+    for name in MODELS:
         assert MODELS[name].reprise_bars(plan=_Plan()) == [], (
             f"{name} must perform once (no reprises)"
         )
