@@ -25,6 +25,7 @@ from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote, _SUPPORT_OFFSETS
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_request import SecondVoiceRequest
+from checker.piece_checker_parallels import is_parallel_perfect_pair
 from realizer.spun_support import _ranked_support_positions
 from realizer.spun_vertical import (
     _FIG_V,
@@ -47,6 +48,24 @@ def _is_chord_tone(*, pos: int, base_pos: int) -> bool:
     """True if *pos* is a chord tone (root/third/fifth) of the bar's chord seated at *base_pos* --
     the same root/third/fifth offsets the support voice draws from, any octave."""
     return (pos - base_pos) % 7 in _SUPPORT_OFFSETS
+
+
+def _resolution_planes_a_parallel(
+    *, suspended: "tuple[list[RawNote], int]", fig_notes: list[RawNote],
+) -> bool:
+    """True if the suspension's RESOLUTION planes a D013 parallel against the figure. The support
+    moves lean -> resolution at the resolution onset; the figure moves across the same onset from
+    the note that ends there (the last one before it) to the note that sounds at it. Read through
+    the one parallel detector (L017), never a local rule -- the plain-support path checks the same
+    thing via ``_first_parallel_free``; the suspension owed it too."""
+    lean, res = suspended[0][0], suspended[0][1]
+    prev_m, res_m, res_onset = lean[2], res[2], res[0]
+    fig_to: int = _fig_sounding(fig_notes=fig_notes, onset=res_onset)
+    before: list[RawNote] = [n for n in fig_notes if n[0] < res_onset]
+    if not before:
+        return False
+    fig_from: int = max(before, key=lambda n: n[0])[2]
+    return is_parallel_perfect_pair(prev_m, fig_from, res_m, fig_to)
 
 
 def _suspension(
@@ -128,6 +147,13 @@ def spin_bar_suspension(
                 fig_is_upper=fig_is_upper, clear_midi=clear_midi, inst_low=inst_low,
                 inst_high=inst_high, pos_midi=pos_midi)
             if (j == 0 and prev is not None) else None)
+        if suspended is not None and _resolution_planes_a_parallel(
+                suspended=suspended, fig_notes=fig_notes):
+            # The resolution MOVES the support down a step (the lean only re-strikes a held pitch);
+            # if the figure descends WITH it into a perfect, the resolution planes a parallel the
+            # plain-support path would have vetoed. Decline to that parallel-checked path (C/17 b18:
+            # bass A2->G2 under soprano A5->G5). Routed through the ONE D013 detector (L017).
+            suspended = None
         if suspended is not None:
             notes.extend(suspended[0])
             prev = suspended[1]

@@ -101,6 +101,26 @@ def _seam_shift(
     return best
 
 
+def _seat_shadow(
+    *, pos: int, fig_midi: int, fig_is_upper: bool, inst_low: int, ceiling: int,
+    pos_midi: PosMidi,
+) -> int:
+    """Re-octave the shadow position into compass, then onto its own SIDE of the concurrent figure
+    note (L004). The per-bar seam shift is an octave count applied to every note, so where the
+    figure DROPS it can flip the 6th-below into a 3rd-ABOVE and cross (Bb/22 b22: shadow F4 over
+    soprano D4). The interval class (6th <-> 3rd) is preserved; a note already in compass and
+    on-side is untouched, so the seam shift stands wherever it already sits right."""
+    while pos_midi(pos) < inst_low:                     # up into compass
+        pos += 7
+    while pos_midi(pos) > ceiling:                       # down into compass
+        pos -= 7
+    while fig_is_upper and pos_midi(pos) >= fig_midi and pos_midi(pos - 7) >= inst_low:
+        pos -= 7                                         # shadow below the figure it leads high
+    while not fig_is_upper and pos_midi(pos) <= fig_midi and pos_midi(pos + 7) <= ceiling:
+        pos += 7                                         # shadow above the figure it leads low
+    return pos
+
+
 def spin_bar_parallel(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     inst_low: int, inst_high: int, prev_pos: "int | None", pos_midi: PosMidi,
@@ -136,18 +156,14 @@ def spin_bar_parallel(
             continue
         fig_pos: int = figure_position(midi=midi, degree=degree, pos_midi=pos_midi)
         pos: int = fig_pos + sign * _SIXTH + shift
-        m: int = pos_midi(pos)
         # A diatonic octave (+-7 positions) preserves the pc, so whether emission will raise this
         # note is fixed here: reserve the raise's semitone in the ceiling for a raised pc.
         ceiling: int = inst_high - (
-            _CHROMATIC_RAISE_SEMITONES if (m % 12) in raised_pcs else 0)  # lawcheck: L028 pitch-class wrap
-        while m < inst_low:                 # re-octave up into compass (still below the figure)
-            pos += 7
-            m = pos_midi(pos)
-        while m > ceiling:                  # re-octave down into compass (still above the figure)
-            pos -= 7
-            m = pos_midi(pos)
-        notes.append((onset, dur, m, (pos % 7) + 1))
+            _CHROMATIC_RAISE_SEMITONES if (pos_midi(pos) % 12) in raised_pcs else 0)  # lawcheck: L028 pitch-class wrap
+        pos = _seat_shadow(
+            pos=pos, fig_midi=midi, fig_is_upper=fig_is_upper, inst_low=inst_low,
+            ceiling=ceiling, pos_midi=pos_midi)
+        notes.append((onset, dur, pos_midi(pos), (pos % 7) + 1))
         prev = pos
     assert prev is not None, "a parallel-shadow bar has no on-grid figure note to shadow"
     return notes, prev
