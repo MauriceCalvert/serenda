@@ -68,6 +68,7 @@ from checker.piece_checker_repetition import (
     _check_literal_repeats,
     _check_repetition_invariant,
 )
+from checker.piece_checker_pitch_field import check_pitch_field
 from checker.piece_checker_parallels import (
     _check_pair_parallels,
     _check_parallel_perfects,
@@ -184,6 +185,7 @@ def check_piece(
         retrieved_spans=retrieved_spans,
     ))
     faults.extend(exposed_second_over_sustain(notes=notes, metre=metre))
+    faults.extend(check_pitch_field(notes=notes, metre=metre))
     if spans is not None:
         faults.extend(_check_span_boundaries(
             notes=notes,

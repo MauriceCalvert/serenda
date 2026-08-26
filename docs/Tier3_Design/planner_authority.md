@@ -732,6 +732,11 @@ constants this subsystem has already had to delete for masking rather than fixin
   not optional). **Do NOT ship the recorded `>= 9 distinct pcs in EVERY 8-bar window`: it rejects
   60.9% of real Bach**, and the minimum-over-windows shape cannot be rescued at any threshold. The
   gate is cheap and should follow immediately, but it measures the result and is not part of it.
+  **SHIPPED 2026-08-26** as `checker/piece_checker_pitch_field.check_pitch_field`
+  (`monotone_pitch_field`), the whole-movement form only. Tier: a WARNING, not an error -- a rule
+  that rejects 3% of real Bach cannot sit in the error tier (reserved for what Bach never does), so
+  it informs the audition/Bob step and steers the generators like `bar_shape_repeat`. Promote it to
+  a hard gate only on an operator ruling. First live catch: `prelude_Eb_23` (32 bars, 9 pcs).
 - **It says nothing about the mine.** These are authored constants with measured provenance, exactly
   as §4 describes. No artefact and no mining run is involved, and none should be invented for it.
 

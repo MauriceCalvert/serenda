@@ -88,6 +88,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "chord_not_stated",       # a planned chord tone never sounds in its slot
     "unrooted_arrival",       # a structural arrival is inverted (bar 1, key arrival, cadence)
     "bar_shape_repeat",       # a voice's contour OR rhythm constant > 2 bars (ruling 2026-08-14)
+    "monotone_pitch_field",   # S10.6: a >= 32-bar movement sounds < 10 distinct pitch classes
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -163,6 +164,9 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "exposed_second",   # #0062: never a gate -- informs and steers the generators
     "bar_shape_repeat", # a single voice's shape unvaried past a transposed repeat -- monotony,
                         # never a gate (the spine's max-2 invariant, ruling 2026-08-14)
+    "monotone_pitch_field", # S10.6: harmonic monotony over a >= 32-bar movement -- like
+                        # bar_shape_repeat it informs and steers, never gates (rejects 3% of real
+                        # Bach, so not an error tier; promote only on an operator ruling)
 })
 
 # The span-name prefix that marks an authentic-cadence span. Read by two checker
