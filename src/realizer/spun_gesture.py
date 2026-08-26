@@ -45,7 +45,7 @@ from realizer.spun_request import SecondVoice, SecondVoiceRequest
 from realizer.spun_seat import _bar_bases
 from register.seat_window import cell_reach
 from realizer.spun_support import spin_bar_support
-from realizer.spun_vertical import quality_tone_pcs
+from theory.chord_spelling import quality_tone_pcs
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
 from tracer import NULL_TRACER, Tracer

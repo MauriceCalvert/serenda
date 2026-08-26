@@ -62,6 +62,25 @@ def identify_quality(*, root_pc: int, pcs: frozenset[int]) -> str | None:
     return None
 
 
+def quality_tone_pcs(*, chord_pcs: frozenset[int], root_pc: int) -> frozenset[int]:
+    """The chord's QUALITY-NAMING tones -- the ones a two-voice texture must reach for beyond the
+    root: a seventh, and any diminished or augmented fifth. The perfect third and perfect fifth are
+    omissible (the tonal line implies them, operator ruling 2026-08-24), so they are removed; the
+    root is planted by the bass / downbeat, not this bias, so it too is removed. On a plain triad the
+    result is EMPTY and every quality bias keyed on it is inert. Mirrors piece_checker_harmony's
+    mandatory set, so what the checker demands is exactly what a voice is biased (spun_peer,
+    spun_suspension), obliged (spun_weave) or gated (relief_schedule) to state. It lives HERE because
+    the planner and the realizer both read it, and neither may import the other (root_pin.md
+    Stage 3); it was `realizer.spun_vertical.quality_tone_pcs` until 2026-08-26."""
+    omissible: frozenset[int] = frozenset({
+        root_pc,
+        (root_pc + 3) % 12,   # lawcheck: L028 minor third above the root
+        (root_pc + 4) % 12,   # lawcheck: L028 major third above the root
+        (root_pc + 7) % 12,   # lawcheck: L028 perfect fifth above the root
+    })
+    return chord_pcs - omissible
+
+
 def quality_pcs(*, root_pc: int, quality: str) -> frozenset[int]:
     """The pitch classes of a `quality` chord rooted at `root_pc`."""
     assert quality in QUALITY_OFFSETS, (

@@ -347,7 +347,8 @@ class DeviceScheduleModel(CompositionModel):
         figurations = stamp_peer_grammar(spans=stamp_relief_bars(spans=stamp_figure_register(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars,
-        ), rng=content_rng), seed=brief.seed, metre=brief.metre, total_bars=total_bars)
+        ), rng=content_rng, harmonic_grid=harmonic_grid, metre=brief.metre),
+            seed=brief.seed, metre=brief.metre, total_bars=total_bars)
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).
         # LAST, so no stamp pass drops the headroom; a no-op off the gather (byte-identical elsewhere).

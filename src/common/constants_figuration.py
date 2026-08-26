@@ -256,6 +256,15 @@ FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 # refuted the premise. Both directions now clear.
 FIGURATION_SUPPORT_CLEARANCE: int = 8
 
+# A RELIEF bar's augmentation: the spun cell's notes are this many times longer, so the bar
+# breathes with about half a running bar's notes (a 16th figure breathes in 8ths;
+# planner_authority_measurements.md S10). Cross-module by necessity, not preference: the
+# realizer APPLIES it (spun_elaboration.bar_rhythm_cell) and the planner must PREDICT it
+# (relief_schedule._relieved_bar_statable gates a drawn relief bar on the onsets the
+# augmented cell leaves for the slot's quality tones, S10.4), and neither may import the
+# other, so the one number lives here.
+FIGURE_RELIEF_AUGMENT: int = 2
+
 # Figure-trading register roles (finding #0072, the BWV 856 model). Which
 # REGISTER carries the running figure for one figuration span: "soprano" runs
 # the fast figure in the HIGH register over a slow melodic line below (the

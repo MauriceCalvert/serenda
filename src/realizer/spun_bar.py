@@ -29,6 +29,7 @@ from realizer.spun_cell import (
 )
 from realizer.spun_rosalia import spin_bar_ascend, spin_bar_descend
 from realizer.spun_elaboration import bar_rhythm_cell
+from realizer.spun_weave import weave_quality_tones
 
 # The develop-rosalia dispatch (A001: declarative, no if-chain): a spun_develop mode -> its
 # per-bar figure builder. STATE (None) takes the rotation path below, not this table.
@@ -85,7 +86,7 @@ def _bar_fig_notes(
         # `_UPPER_FIGURE_OPENING` forbids), and on a diminished chord the cell then marched into the
         # b5 (the 'turkish' bar 6, planner_authority.md S12.6). The register lift already sits
         # `fig_base` where the march wants it; this only fixes which chord tone the first note is.
-        return rosalia(
+        fig = rosalia(
             cell=bar_cell,
             start_anchor=fig_base + figure_opening_offset(
                 figure_is_bass=figure_is_bass, opens_on_root=opens_on_root),
@@ -93,23 +94,37 @@ def _bar_fig_notes(
             pos_midi=pos_midi, up_reach=up, down_reach=down,
             inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
         )
-    # BOTH of the figure's ladders now read the BAR CHORD's own degrees rather than a triad
-    # (spun_cell.chord_snap_offsets): the planner plans four-note chords, the triad set deleted
-    # every seventh they planned at the strong-beat snap, and a triad-swept ROTATION could not open
-    # on one at all. The rotation asks unconditionally -- a state span rotates whether or not it
-    # elaborates, so there is no path on which the anchors may be triadic; on a triad the
-    # derivation returns exactly {0, 2, 4} and every such span is unmoved.
-    anchors = rotation_anchors(
-        base_pos=fig_base, up_reach=up, down_reach=down,
-        inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, pos_midi=pos_midi,
-        figure_is_bass=figure_is_bass, slot=slot, opens_on_root=opens_on_root,
-    )
-    return spin_bar_figure(
-        cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
-        bar_end=bar_end, metre=metre, pos_midi=pos_midi,
-        snap_offsets=(
-            chord_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=pos_midi)
-            if spec.elaborate else None),
+    else:
+        # BOTH of the figure's ladders now read the BAR CHORD's own degrees rather than a triad
+        # (spun_cell.chord_snap_offsets): the planner plans four-note chords, the triad set deleted
+        # every seventh they planned at the strong-beat snap, and a triad-swept ROTATION could not
+        # open on one at all. The rotation asks unconditionally -- a state span rotates whether or
+        # not it elaborates, so there is no path on which the anchors may be triadic; on a triad the
+        # derivation returns exactly {0, 2, 4} and every such span is unmoved.
+        anchors = rotation_anchors(
+            base_pos=fig_base, up_reach=up, down_reach=down,
+            inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, pos_midi=pos_midi,
+            figure_is_bass=figure_is_bass, slot=slot, opens_on_root=opens_on_root,
+        )
+        fig = spin_bar_figure(
+            cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
+            bar_end=bar_end, metre=metre, pos_midi=pos_midi,
+            snap_offsets=(
+                chord_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=pos_midi)
+                if spec.elaborate else None),
+        )
+    if not spec.elaborate:
+        # The weave is device_schedule scope (`elaborate`, root_pin.md Stage 3), the same seam
+        # that gates the strong-beat snap above and the second voice's quality bias: a
+        # non-elaborate genre keeps its byte-identical figure.
+        return fig
+    # The slot's owed quality tones (a seventh, a dim/aug fifth) take one WEAK figure onset
+    # each, BEFORE the second voice seats against these notes -- statement by construction,
+    # never a post-checker repair (spun_weave, root_pin.md Stage 3).
+    return weave_quality_tones(
+        notes=fig, slot=slot, base_pos=fig_base, metre=metre, pos_midi=pos_midi,
+        figure_is_bass=figure_is_bass,
+        inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
     )
 
 

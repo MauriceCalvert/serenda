@@ -47,28 +47,6 @@ _PEER_V: int = 1
 _IMPERFECT_CONSONANCES: frozenset[int] = (
     PIECE_CONSONANT_SEMITONE_CLASSES - PIECE_PERFECT_SEMITONE_CLASSES
 )
-# Pitch classes in a chromatic octave -- the modulus a pitch-class offset wraps on (L028).
-_CHROMATIC_PCS: int = 12
-
-
-def quality_tone_pcs(*, chord_pcs: frozenset[int], root_pc: int) -> frozenset[int]:
-    """The chord's QUALITY-NAMING tones -- the ones a two-voice texture must reach for beyond the
-    root: a seventh, and any diminished or augmented fifth. The perfect third and perfect fifth are
-    omissible (the tonal line implies them, operator ruling 2026-08-24), so they are removed; the
-    root is planted by the bass / downbeat, not this bias, so it too is removed. On a plain triad the
-    result is EMPTY and the quality bias is inert -- the texture stays byte-identical -- so ONLY a
-    seventh or an altered (dim/aug) chord asks a moving voice to state a defining tone the figure's
-    rotation may have skipped in a single-statement bar (mirrors piece_checker_harmony's mandatory
-    set, so what the checker demands is exactly what a voice is biased to reach)."""
-    omissible: frozenset[int] = frozenset({
-        root_pc,
-        (root_pc + 3) % _CHROMATIC_PCS,   # lawcheck: L028 minor third above the root
-        (root_pc + 4) % _CHROMATIC_PCS,   # lawcheck: L028 major third above the root
-        (root_pc + 7) % _CHROMATIC_PCS,   # lawcheck: L028 perfect fifth above the root
-    })
-    return chord_pcs - omissible
-
-
 def _fig_sounding(*, fig_notes: list[RawNote], onset: Fraction) -> int:
     """The figure MIDI sounding at *onset* -- the last figure note attacking no later
     (the bar opens on its first note, so a strong beat always has one)."""

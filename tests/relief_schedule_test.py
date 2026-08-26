@@ -10,20 +10,36 @@ elaborate span bars and honours the drawn rate, and an empty schedule is a legal
 two things the change must REJECT: an `elaborate` span carrying no schedule at all, and any surviving
 period-3 behaviour.
 """
+from fractions import Fraction
+
 import pytest
 
-from common.domain import FigurationSpec, GestureCell
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.testing.fakes import ScriptedRng
 from planner.relief_schedule import _MEASURED_RELIEF_PERCENT, draw_relief_bars
 from realizer.spun_elaboration import bar_rhythm_cell
 
 _CELL: GestureCell = GestureCell(intervals=(0, 2, 4, 2), durations=(1, 1, 1, 1))
+_METRE: tuple[int, int] = (4, 4)
+_TRIAD: frozenset[int] = frozenset({0, 4, 7})
+_DOM7: frozenset[int] = frozenset({0, 4, 7, 10})
 
 
-def _span(*, start: int, bars: int, elaborate: bool = True) -> FigurationSpec:
+def _grid(*, bars: int, chord_pcs: frozenset[int] = _TRIAD) -> HarmonicGrid:
+    """One slot per 4/4 bar, every bar the same chord. A triad grid leaves the statability
+    gate inert (no quality tones owed), so the draw-shape checks below see the raw draw."""
+    return HarmonicGrid(slots=tuple(
+        HarmonicSlot(start=Fraction(b), end=Fraction(b + 1), local_key="C", function="T",
+                     numeral="I", root_pc=0, chord_pcs=chord_pcs,
+                     raised_natural_pcs=frozenset(), is_dominant_prep=False)
+        for b in range(bars)))
+
+
+def _span(*, start: int, bars: int, elaborate: bool = True,
+          cell: GestureCell = _CELL) -> FigurationSpec:
     return FigurationSpec(
         start_bar=start, bars=bars, from_key="C", lead_voice=0,
-        progression=tuple(1 for _ in range(bars)), spun_cell=_CELL, elaborate=elaborate)
+        progression=tuple(1 for _ in range(bars)), spun_cell=cell, elaborate=elaborate)
 
 
 def check_population_is_the_measured_one_not_a_summary():
@@ -41,7 +57,8 @@ def check_a_zero_rate_piece_never_breathes():
     """26 of 78 movements relieve NEVER. That must survive as a legal outcome, not be rounded up:
     the empty schedule is what the corpus most often does."""
     rng = ScriptedRng(choices=[0], ranges=[])          # index 0 of the population is a 0% rate
-    assert draw_relief_bars(spans=[_span(start=1, bars=8)], rng=rng) == frozenset()
+    assert draw_relief_bars(spans=[_span(start=1, bars=8)], rng=rng,
+                            harmonic_grid=_grid(bars=8), metre=_METRE) == frozenset()
 
 
 def check_the_draw_only_offers_elaborate_span_bars():
@@ -51,14 +68,64 @@ def check_the_draw_only_offers_elaborate_span_bars():
     rng = ScriptedRng(choices=[77], ranges=[0, 0, 0, 0])   # 44%, then four bars all under it
     spans = [_span(start=1, bars=2), _span(start=3, bars=2, elaborate=False),
              _span(start=5, bars=2)]
-    assert draw_relief_bars(spans=spans, rng=rng) == frozenset({1, 2, 5, 6})
+    assert draw_relief_bars(spans=spans, rng=rng, harmonic_grid=_grid(bars=6),
+                            metre=_METRE) == frozenset({1, 2, 5, 6})
 
 
 def check_the_drawn_rate_gates_each_bar():
     """Each candidate bar is an independent weighted draw at the piece's rate, so a span is neither
     all-running nor all-relief."""
     rng = ScriptedRng(choices=[77], ranges=[0, 99, 0, 99])  # 44%: under, over, under, over
-    assert draw_relief_bars(spans=[_span(start=1, bars=4)], rng=rng) == frozenset({1, 3})
+    assert draw_relief_bars(spans=[_span(start=1, bars=4)], rng=rng,
+                            harmonic_grid=_grid(bars=4), metre=_METRE) == frozenset({1, 3})
+
+
+# A cell whose x2 augmentation fills a whole 4/4 bar with its HEAD: the breathed bar carries
+# ONE onset and can state nothing beyond it (the Bb/18 b23 shape, root_pin.md Stage 3).
+_HEAVY_HEAD: GestureCell = GestureCell(
+    intervals=(-1, -1, -1, -1),
+    durations=(Fraction(1, 2), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)))
+# An even eighth-note cell: augmented it still runs four quarters, two of them weak --
+# room enough for a seventh.
+_EVEN: GestureCell = GestureCell(
+    intervals=(1, 1, 1, -1, -1, -1, 1),
+    durations=tuple(Fraction(1, 8) for _ in range(8)))
+
+
+def check_a_breath_that_would_starve_a_seventh_is_dropped():
+    """S10.4: every 1-onset relief bar in the corpus sits on PLAIN harmony -- a breathed
+    quality-bearing bar never starves the chord. A drawn relief bar whose augmented cell
+    leaves the seventh no weak onset must be dropped; the rest of the schedule (drawn from
+    the SAME rng stream, here a bar whose even cell keeps its weak onsets) is untouched."""
+    rng = ScriptedRng(choices=[77], ranges=[0, 99, 0, 99])  # 44%: bars 1 and 3 drawn
+    spans = [_span(start=1, bars=2, cell=_HEAVY_HEAD), _span(start=3, bars=2, cell=_EVEN)]
+    relief = draw_relief_bars(spans=spans, rng=rng,
+                              harmonic_grid=_grid(bars=4, chord_pcs=_DOM7), metre=_METRE)
+    assert relief == frozenset({3}), (
+        "a 1-onset breath over a dom7 slot must be dropped -- the bar cannot state the "
+        "seventh -- while the even-cell bar drawn from the same stream keeps its breath")
+
+
+def check_a_breath_with_weak_onsets_to_spare_keeps_its_seventh_bar():
+    """The refuting half of the gate (S10.4: Bach breathes on sevenths, 42.9% of relief-bar
+    windows): a quality-bearing bar whose augmented cell still leaves weak onsets KEEPS its
+    drawn breath -- the gate keys on the onsets the breath leaves, never on the chord."""
+    rng = ScriptedRng(choices=[77], ranges=[0, 99, 99, 99])  # 44%: bar 1 drawn
+    spans = [_span(start=1, bars=4, cell=_EVEN)]
+    relief = draw_relief_bars(spans=spans, rng=rng,
+                              harmonic_grid=_grid(bars=4, chord_pcs=_DOM7), metre=_METRE)
+    assert relief == frozenset({1}), (
+        "an augmented even cell keeps two weak quarters -- the breath must stand")
+
+
+def check_the_gate_never_touches_plain_harmony():
+    """A triad owes nothing beyond the root, so even a 1-onset breath is legal on it (the
+    four 1-onset relief bars in the corpus all sit on plain harmony)."""
+    rng = ScriptedRng(choices=[77], ranges=[0, 99, 99, 99])  # 44%: bar 1 drawn
+    spans = [_span(start=1, bars=4, cell=_HEAVY_HEAD)]
+    relief = draw_relief_bars(spans=spans, rng=rng,
+                              harmonic_grid=_grid(bars=4, chord_pcs=_TRIAD), metre=_METRE)
+    assert relief == frozenset({1})
 
 
 def check_the_executor_reads_the_schedule_and_augments_exactly_those_bars():

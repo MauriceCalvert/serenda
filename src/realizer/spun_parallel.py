@@ -29,6 +29,7 @@ from register.skeleton import PosMidi
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
+from realizer.spun_weave import figure_position
 from realizer.spun_request import SecondVoiceRequest
 from tracer import NULL_TRACER, Tracer
 
@@ -67,20 +68,6 @@ def _on_shadow_grid(onset: Fraction, base: Fraction, period: Fraction) -> bool:
     """Whether *onset* is a shadow strike: bar-relative to *base* (the bar's first figure onset) so the
     phase is stable however the bar is seated. Period 0 (a one-note bar) strikes every note."""
     return period == 0 or (onset - base) % period == 0  # lawcheck: L028 modulo of whole-note onsets by a whole-note period, one time unit
-
-
-def _fig_position(*, midi: int, degree: int, pos_midi: PosMidi) -> int:
-    """The diatonic position of a figure note from its MIDI + degree: the position is
-    ``octave * 7 + (degree - 1)`` and pos_midi maps it back to *midi*, so the octave is the one that
-    reproduces *midi*. Diatonic by construction (the figure is spun in diatonic position space)."""
-    base: int = degree - 1
-    for octave in range(0, 12):
-        pos: int = octave * 7 + base
-        if pos_midi(pos) == midi:
-            return pos
-    assert False, (
-        f"no diatonic position of degree {degree} maps to figure MIDI {midi} -- the parallel shadow "
-        f"expects a diatonic figure (spun in position space); a chromatic figure note reached here")
 
 
 def _seam_shift(
@@ -140,14 +127,14 @@ def spin_bar_parallel(
     shift: int = 0
     if struck:
         shift = 7 * _seam_shift(
-            first_pos=_fig_position(midi=struck[0][2], degree=struck[0][3],
+            first_pos=figure_position(midi=struck[0][2], degree=struck[0][3],
                                     pos_midi=pos_midi) + sign * _SIXTH,
             prev_pos=prev_pos, prev_midi=prev_midi,
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
     for onset, dur, midi, degree in fig_notes:
         if not _on_shadow_grid(onset, base, period):   # a lighter parallel: half the figure's grain
             continue
-        fig_pos: int = _fig_position(midi=midi, degree=degree, pos_midi=pos_midi)
+        fig_pos: int = figure_position(midi=midi, degree=degree, pos_midi=pos_midi)
         pos: int = fig_pos + sign * _SIXTH + shift
         m: int = pos_midi(pos)
         # A diatonic octave (+-7 positions) preserves the pc, so whether emission will raise this

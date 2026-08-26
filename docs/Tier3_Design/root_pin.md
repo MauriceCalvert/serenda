@@ -153,12 +153,18 @@ guarantees the pin:
 2. **The second voice honors the pin, family by family** (support → peer → parallel/suspension):
    the low voice takes the pinned root as a hard top term when the figure does not state it. Each
    family lands with a prediction + one compose + the error-delta; first sound-changing stage,
-   ear-gated.
+   ear-gated. **✓ landed** (commit 26352484) — seeds 1-24 residual is quality tones only.
 3. **Feasibility ladder** (reassign voice → slow slot → reject cell at draw); folds in the
-   `_bar_opens_on_root` playability case.
+   `_bar_opens_on_root` playability case. **First slice landed 2026-08-26**: the quality-tone
+   weave (`spun_weave`) + the relief statability gate (`relief_schedule`, the ladder acting on
+   the rhythm plan) — see *The staged build* below. Seeds 1-24: `chord_not_stated` 7 → 0, no
+   other fault kind moved. The full ladder (voice reassignment, slot slowing, cell rejection)
+   remains.
 4. **Sequence transposition fix** (#0314).
 5. **Flip the checker to throw.** By this point a `chord_not_stated` is structurally unreachable;
-   the throw guards against regression.
+   the throw guards against regression. NOT yet flippable: the weave declines where its guards
+   leave no candidate, `anchor_bar`-keyed spans read their source bar's relief, and sub-bar slots
+   still anchor per bar (the honest ceiling in *The staged build*).
 
 ## Stage 3 — the statability gate (planner-side; unifies with #0328)
 
@@ -278,6 +284,56 @@ So the mined contour's *character* can drift as the harmony changes. Bach's answ
 recognizable. **That is the design's live gate, and it is ear-gated** — does a chord-tone-relative
 figure still sound like a distinctive figure, or like generic arpeggiation? Resolve it on paper
 against the mined contours, then by ear.
+
+### The staged build (2026-08-26) — the decoration tier first, the inversion later
+
+Two surgical attempts at the full inversion inside `spin_bar_figure` both failed and were reverted
+(essential-first snap-steal; priority-greedy spine — the 2026-08-25 handoff records both). The shared
+root: they rewrote the figure's **strong beats and openings**, which are load-bearing contracts — the
+opening tone is the second voice's bare-octave/arrival premise (Stage 2), and a re-pitched strong
+beat re-frames every consonance the second voice ranks against. The full inversion also cannot land
+without the ear (the contour-character question above), so it stays the horizon, not this stage.
+
+What lands now is the design's own **decoration tier**, alone — the subset that touches nothing the
+two failures touched:
+
+- **The weave** (`realizer/spun_weave.py`, applied in `spun_bar._bar_fig_notes` on the elaborate
+  path): after the cell is spun (rotation or rosalia), each **quality tone the bar's slot owes**
+  (`quality_tone_pcs` — a seventh, a dim/aug fifth) that the figure did not sound **takes one WEAK
+  onset**: the eligible note (weak attack, never the bar's first note, inside the slot's window)
+  nearest an octave-realization of the owed tone is moved onto it. Minimal displacement (≤ a fourth),
+  a stutter guard against equal neighbours, spelled-compass bounds, and the bar's register envelope
+  may widen only on the figure's free side (away from the second voice) or by ≤ 2 semitones toward
+  it. Ranked: displacement, then a step-tie to a neighbour (the passing/neighbour idiom), then
+  envelope discipline, then the later onset (the seventh leans toward the chord change).
+- **Why weak onsets are correct, not a compromise**: the dissonant quality tones idiomatically sit
+  unaccented (the model above says exactly this), R015 polices strong beats only, and the strong
+  beats stay literal per the 2026-07-13 ruling (no flattening the subject). One moved note per owed
+  tone per bar is the decoration model's own density, not a snap.
+- **Why this is co-designed, not a figure-only edit**: the weave runs **before the second voice
+  seats** — `render_spun_span` computes the second voice from the woven `fig_notes`, so every
+  consonance/clearance/parallel choice is made against the figure that actually sounds. The
+  openings, the rotation anchors, and every strong beat are untouched, so the Stage-2 contracts
+  (root pin, third-opening, arrivals) hold by construction.
+
+**The relief collision, and its corpus answer.** One residual class sits outside the weave's reach:
+a **relief bar** (`bar_rhythm_cell`, ×2 augmentation) can truncate to a single onset, and a
+one-onset bar cannot state a seventh however the pitches fall. Measured (2026-08-26, measurements
+§10.4): Bach **does breathe on quality-bearing harmony** (42.9% of relief-bar windows are
+seventh-bearing — a hard "no relief on sevenths" veto is REFUTED), but his breathed bars never
+starve the chord: quality-bearing relief bars keep a **median 6 busiest-stream onsets, and only 1 of
+86 has fewer than 3**. So the rule is not *where* to breathe but *what a breath may cost*:
+`draw_relief_bars` now **drops a drawn relief bar whose slot owes quality tones the augmented cell
+leaves no eligible weak onsets to state** (`planner/relief_schedule.py`). The rng stream is drawn
+exactly as before and filtered after, so every other bar's schedule is byte-identical. This is the
+feasibility ladder acting on the rhythm plan: the planner changes the plan, the realizer never
+emits-and-fails.
+
+**Honest ceiling of this stage.** The weave declines (bar unchanged) when no candidate passes its
+guards; a span keyed on `anchor_bar` reads its SOURCE bar's relief, which the filter does not map;
+and sub-bar slots still anchor the figure per bar (§4 subtlety 2). So `chord_not_stated` is driven
+to zero on the measured seeds but is not yet **provably** unreachable — the Stage-5 checker-throw
+stays deferred until the feasibility ladder covers those cases.
 
 ### ~~Rejected: the simplify-gate~~ (superseded by the corpus refutation)
 

@@ -30,9 +30,13 @@ two seeds breathe on different bars. The shape is `composition_model.pedal_surfa
 from __future__ import annotations
 
 from dataclasses import replace
+from fractions import Fraction
 
-from common.domain import FigurationSpec
+from common.constants import FIGURE_RELIEF_AUGMENT
+from common.domain import FigurationSpec, HarmonicGrid
 from rng import RngSource
+from theory.chord_spelling import quality_tone_pcs
+from theory.metre import bar_length, is_strong_beat_onset
 
 # The measured per-movement relief rates of the preludes slice, as integer percentages,
 # ascending: 78 movements, 4,245 bars, pooled 5.14%, median 2.4%
@@ -49,7 +53,55 @@ _MEASURED_RELIEF_PERCENT: tuple[int, ...] = (
 _PERCENT: int = 100
 
 
-def draw_relief_bars(*, spans: list[FigurationSpec], rng: RngSource) -> frozenset[int]:
+def _relieved_bar_statable(*, span: FigurationSpec, bar: int, grid: HarmonicGrid,
+                           metre: tuple[int, int]) -> bool:
+    """Whether *bar*, breathed (its cell augmented by `FIGURE_RELIEF_AUGMENT`), still leaves
+    every quality-bearing slot in it enough WEAK, non-opening onsets to state its quality
+    tones (the spun_weave eligibility, predicted at plan time).
+
+    The corpus rule this encodes (measurements S10.4): Bach DOES breathe on quality-bearing
+    harmony -- 42.9% of his relief-bar windows are seventh-bearing, so a "no relief on
+    sevenths" veto is refuted -- but a breathed quality-bearing bar never starves the chord
+    (median 6 busiest-stream onsets, only 1 of 86 under 3), while every 1-onset relief bar in
+    the population sits on PLAIN harmony. So the gate keys on the onsets the breath leaves,
+    never on the chord: this is root_pin.md's feasibility ladder acting on the rhythm plan
+    (the planner changes the plan; the realizer never emits-and-fails)."""
+    cell = span.spun_cell
+    assert cell is not None, (
+        f"bar {bar}: an elaborate span drew a relief candidate before its cell was seated -- "
+        f"stamp_relief_bars must run after seat_spun_cell (device_schedule_model orders it so); "
+        f"a cell-less span cannot predict its augmented onsets. Fix the model's stamp order.")
+    bl: Fraction = bar_length(metre=metre)
+    start: Fraction = (bar - 1) * bl
+    end: Fraction = bar * bl
+    # The augmented bar's onsets, exactly as spin_bar_figure/_statement_notes will tile them:
+    # statements of the doubled cell laid head to tail, truncated at the bar line.
+    onsets: list[Fraction] = []
+    t: Fraction = start
+    while t < end:
+        for d in cell.durations:
+            if t >= end:
+                break
+            onsets.append(t)
+            t = t + d * FIGURE_RELIEF_AUGMENT
+    for slot in grid.slots:
+        if slot.end <= start or slot.start >= end:
+            continue
+        need: int = len(quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc))
+        if need == 0:
+            continue
+        free: list[Fraction] = [
+            o for o in onsets
+            if o > start and not is_strong_beat_onset(onset=o, metre=metre)
+            and slot.start <= o < slot.end]
+        if len(free) < need:
+            return False
+    return True
+
+
+def draw_relief_bars(*, spans: list[FigurationSpec], rng: RngSource,
+                     harmonic_grid: HarmonicGrid,
+                     metre: tuple[int, int]) -> frozenset[int]:
     """The ABSOLUTE bars of *spans* whose figure breathes -- an augmented statement of the
     cell instead of the running one.
 
@@ -61,7 +113,11 @@ def draw_relief_bars(*, spans: list[FigurationSpec], rng: RngSource) -> frozense
 
     Non-elaborate spans are not candidates: they state the base cell every bar by definition
     (`FigurationSpec.elaborate`), so a relief bar drawn on one would be read by nothing.
-    """
+
+    A drawn bar the breath would STARVE -- a quality-bearing slot left without the weak onsets
+    to state its quality tones (`_relieved_bar_statable`, measurements S10.4) -- is dropped
+    AFTER the draw, so the rng stream is consumed exactly as before and every other bar's
+    schedule is byte-identical."""
     assert spans, "draw_relief_bars: no spans to schedule; the model must plan the body first"
     rate: int = rng.choice(_MEASURED_RELIEF_PERCENT)
     # A third of the population never relieves, and that piece must not spend a per-bar draw
@@ -70,22 +126,27 @@ def draw_relief_bars(*, spans: list[FigurationSpec], rng: RngSource) -> frozense
     # with it. Early return keeps the stream's shape a property of the plan, not of the bars.
     if rate == 0:
         return frozenset()
-    return frozenset(
-        bar
+    drawn: list[tuple[FigurationSpec, int]] = [
+        (sp, bar)
         for sp in spans
         if sp.elaborate
         for bar in range(sp.start_bar, sp.start_bar + sp.bars)
         if rng.randrange(_PERCENT) < rate
-    )
+    ]
+    return frozenset(
+        bar for sp, bar in drawn
+        if _relieved_bar_statable(span=sp, bar=bar, grid=harmonic_grid, metre=metre))
 
 
-def stamp_relief_bars(*, spans: list[FigurationSpec],
-                      rng: RngSource) -> list[FigurationSpec]:
+def stamp_relief_bars(*, spans: list[FigurationSpec], rng: RngSource,
+                      harmonic_grid: HarmonicGrid,
+                      metre: tuple[int, int]) -> list[FigurationSpec]:
     """Draw the piece's relief schedule and carry it on every span.
 
     One schedule per PIECE, stamped on all of them: a span reads only its own bars out of it,
     but the rate is the piece's colour and must not be re-drawn per span, which would hand a
     long piece more colours than a short one.
     """
-    relief: frozenset[int] = draw_relief_bars(spans=spans, rng=rng)
+    relief: frozenset[int] = draw_relief_bars(
+        spans=spans, rng=rng, harmonic_grid=harmonic_grid, metre=metre)
     return [replace(sp, relief_bars=relief) for sp in spans]

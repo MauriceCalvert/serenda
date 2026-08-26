@@ -957,3 +957,26 @@ breathes by resting rather than by lengthening reads as relief too, and a bar wh
 changes hands reads by whichever line is busier. 18 movements refused and are not in the population.
 The slice is preludes; no other slice was measured, and the dances are exactly the population this
 would need before it could speak for them.
+
+### 10.4 What HARMONY do the relief bars carry? (2026-08-26, root_pin.md Stage 3)
+
+The Stage-3 question: our ×2-augmented relief bar can truncate to ONE onset, and a one-onset bar
+cannot state a seventh — so may the planner simply never breathe on a quality-bearing slot? Same
+instrument and population as §10.1–10.2 (calibration reproduced exactly: 78 usable, 218/4,245 =
+5.14% relief), joined to `tHarmony` by window midpoint:
+
+| windows in | major | minor | dom7 | minor7 | major7 | halfdim7 | diminished | quality-bearing | seventh-bearing |
+|---|---|---|---|---|---|---|---|---|---|
+| RELIEF bars (217) | 31.3% | 16.6% | 17.1% | 13.4% | 7.4% | 5.1% | 9.2% | **52.1%** | **42.9%** |
+| RUNNING bars (7,754) | 16.6% | 14.2% | 23.1% | 15.5% | 14.2% | 6.5% | 9.8% | **69.2%** | **59.4%** |
+
+**A hard "no relief on sevenths" veto is REFUTED**: Bach breathes on quality-bearing harmony in
+59.3% of the relief bars that carry a window at all. The breath tilts plainer (major triads double,
+31.3% vs 16.6%) but is nowhere near a veto.
+
+What IS true: **a breathed quality-bearing bar never starves the chord.** Busiest-stream note count
+of the 86 quality-bearing relief bars: median **6**, minimum 2, and only **1 of 86 has fewer than
+3** — while the four 1-onset relief bars in the population all sit on PLAIN harmony. So the licensed
+rule keys on the *onsets the breath leaves*, not on the chord: a relief bar whose augmented cell
+cannot leave the quality tones an unaccented onset to sound on is the one thing Bach does not write
+(`relief_schedule._relieved_bar_statable`).
