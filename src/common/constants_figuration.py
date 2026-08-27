@@ -231,6 +231,14 @@ FIGURAL_CHROMATIC_MAX_DURATION: Fraction = Fraction(1, 4)
 FIGURATION_UPPER_TARGET_MIDI: int = 64   # ~E4
 FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 
+# Semitones the BASS-LED support (the slow UPPER voice, over a figure migrated to the bass) sits
+# above its register target: an octave, so it sings in a genuine upper register clear of the low
+# figure rather than hugging just above it. Promoted from realizer.spun_seat._BASS_LED_SUPPORT_LIFT
+# (L002 cross-module home): the register-authority DP now anchors the WALK voice's ear-tuned home at
+# `walk_target + this` when bass-led (register_authority_specs.md S13.7 -- ear-tuned home + DP
+# continuity), the same value the seat adds, so plan and render agree (A007).
+BASS_LED_SUPPORT_LIFT: int = 12
+
 # Semitones of vertical clearance the spun span's two lines keep from each other -- ONE
 # number read at BOTH layers that decide the pitch (#0264): the SEAT chooses the pair of
 # octaves so the two are born this far apart (realizer.spun_seat._support_octave), and the

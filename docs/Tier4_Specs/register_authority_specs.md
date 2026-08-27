@@ -885,3 +885,395 @@ voice; a bimodal marginal draws from the band-nearest mode (assert never the far
 `floor_exception`-less under-floor artefact refuses; a `dispersion`-absent artefact refuses; the
 `apex_h` de-trend is applied (a long piece draws a higher apex_h than a short one at the same
 residual quantile); `home_shift is None`.
+
+---
+
+## 13 · S2 paper design (the render reads the script) — appended before code (this session)
+
+> **REVISED 2026-08-27 by §13.7 — READ IT FIRST.** An adversarial pre-mortem (three skeptics over
+> the load-bearing claims) REFUTED the plan to retire the figure trajectory via the co-equal DP: it
+> regresses #0244/#0333/the 2026-07-15 ruling on the *marching figure*. The frame's walk-voice fix
+> SURVIVED. **Operator direction ruling 2026-08-27: "script the WALK voice, keep the figure
+> trajectory."** So §13.7 governs; the trajectory-retirement parts below (§13.0.5, §13.3's tombstone
+> row, §13.4's verification, §13.6's audits-first) are SUPERSEDED — kept as the rejected route's
+> record. The threading (§13.1), the doc-drift corrections (§13.0.1-4), and the walk-voice mechanism
+> stand.
+
+Authored 2026-08-27 in worktree `s/register-s2`. The two design items §5.1 item 1 names — the
+script-threading mechanism and event-driven placement — worked out on paper, with every §5.2 case
+predicted, BEFORE the render is touched (`way_of_working.md`). Where a decision here refines a §5
+body against **verified tree state** (S1's landed code + the render map), the §5 body is the defect
+and this section governs (fix in the same commit). Four decisions are doc-drift corrections the
+transcription forced; the rest transcribes the mechanism.
+
+### 13.0 · S2 decisions (verified-state refinements + doc-drift corrections)
+
+1. **[verified — CORRECTS the whole §5 model] The `prelude` genre is `form: device_schedule`, not
+   `prelude_arch`.** `data/genres/prelude.yaml` → `form: device_schedule`, `schedule_type:
+   motion_preludes`. So the baseline "prelude Bb seeds 1-24" is composed by `device_schedule_model`
+   (not the phase-bank `prelude_arch`, which is a separate model). Consequences that bind S2:
+   - The device-schedule prelude sets `spun_develop` (`device_isa._develop_specs` →
+     `_spun_spec(..., develop=develop)`, `device_isa.py:264-286`): the prelude has BOTH **develop
+     (marching) spans** (`spun_develop ∈ {descend, ascend}`) AND **state spans** (`spun_develop is
+     None`). So the prelude exercises `sequence_walk` (A1), `entry` (A2 carrier swap), and `gather`
+     (A6) events — the full figuration event set (only `exchange` is episode-only). The design §4.3
+     table's four trajectory behaviours (joint cost, marching+leash, `_DEVELOP_HOME_LIFT`, swap
+     suppression) are ALL live on the prelude and ALL must be reproduced at S2.
+   - Prelude spun spans are `elaborate=True` (device schedule), so the seam carry (`SpunCarry`), the
+     `raised_pcs`/`quality_pcs` exclusion, and the finding-0177 cross-span D013 veto are LIVE — the
+     render path is `spun_dialogue` (moving peer) sharing `render_spun_span`/`_bar_bases` (verified).
+
+2. **[verified — CORRECTS §5.1] `melody_skeleton.py:137-138` is NOT on the prelude path — it is the
+   gait/arioso melody-core sibling; its migration is S8, not S2.** `build_frame` is called only from
+   `surface/surface_frame.py`, `surface/melody_fill.py`, `surface/arioso_*` (verified grep) — never
+   from the spun/figuration render. It reads `GAIT_MELODY_TARGET_MIDI` (S8 constant) and
+   `FIGURATION_LOWER_TARGET_MIDI` with a **silent constant fallback**. Because the register script
+   only covers prelude+invention genres (`register_driver_step._REGISTER_SLICE`) and returns None on
+   the gait path, migrating `melody_skeleton` to the script at S2 would strand it with no script.
+   **So S2 does NOT touch `melody_skeleton`**; it migrates at S8 with `GAIT_MELODY_TARGET_MIDI`
+   (design §5 deletion table's "gait/periodic still read them"). §5.1's `melody_skeleton.py:137-138`
+   row and §5.3's `melody_skeleton` READ deletion move to S8. The "silent constant fallback becomes
+   the accessor's assert" holds — but for the SPUN accessor (`fig_register_target`, which already
+   asserts), realized S2-side; `melody_skeleton`'s own fallback is an S8 concern.
+
+3. **[verified — REFINES §5.1] The pedal GATHER/PEDAL phases stay LEGACY at S2 (cross-regime), owned
+   by S5.** The prelude's close phases (`_PEDAL_FAMILY`, `F.arpeggio` over a held pedal) seat through
+   `span_frame._bar_base_positions` at the constant `roles.fig_target` (the trajectory override is
+   NOT passed at `realize_span.py:118` — verified). The gather/close register is S5's engine (design
+   §4.5, §9.1.2). So S2 scripts the **HEAD/SPIN spun body** (`spun_dialogue`); the GATHER/PEDAL close
+   is the legacy regime until S5. The `gather` event (A6) still shapes the SCRIPT (the DP places the
+   pre-gather spun bars toward `gather.target_by_voice`), but the pedal RENDER is not rewired here.
+   The #0207 pre-cadence chromatic gather is an arc-carrier drive on the pedal/gather path; S2 must
+   not break it and does not rewire it (§5.2's "still fires" prediction = a no-regression check).
+
+4. **[verified — CONSTRAINS the wiring] `compose` is at the M008 magnitude grandfather.** `compose`
+   (`driver.py:113`) is 36 statements against a 30-statement function cap; it passes only because
+   `driver.py` predates the gate (`gitdate.is_new` False). Adding a net statement to `compose` trips
+   `baseline.introduced`. So the S2 capture is **net-statement-neutral**: the bare
+   `run_register_plan(plan=plan, ...)` (`driver.py:253`, one statement) is replaced by one
+   assignment `plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)`
+   — `attach_register_plan` (a new `register_driver_step` helper) calls `run_register_plan` and
+   returns `dataclasses.replace(plan, register_script=result.script if result else None)`. Statement
+   count unchanged. The realized-register trace at SEAM 2 (`all_notes.sort`, now `driver.py:298`, not
+   the design's stale 290) is likewise folded into an existing helper on the write path, not added to
+   `compose` (§13.5).
+
+5. **[operator ruling owed — Q_scope] Retire the trajectory now, verified against it.** The DP is a
+   PREDICTION that it reproduces `figure_register_trajectory`'s four behaviours (design §4.3). S2
+   builds the per-bar DP, reads BOTH voices from the script, and tombstones the trajectory
+   (`stamp_figure_register` call dead-wired) — but the retirement is GATED on a trace-comparison at
+   the first compose (§13.4): the DP's per-bar figure seats must match the trajectory's on seeds 1-24
+   (unchanged spans preserved; `|seat-home|` sd 3.4-3.9; seed-23 no `literal_repeat`; #0331/#0333
+   seams). Divergence on the delicate marching/swap behaviours is a **hard stop** — re-analyse, do
+   not tune. This is the campaign's stop-loss made concrete.
+
+### 13.1 · The threading mechanism (§5.1 item 1) — script via `FormalPlan`, per-bar DP
+
+**Threading — Option A (thread as a parameter), realised via `FormalPlan`.** The renderer receives
+`spec` + `plan.harmonic_grid`, but `render_model_body` receives the whole frozen `plan: FormalPlan`
+(verified). So: add `register_script: RegisterScript | None = None` to `FormalPlan` (frozen; loaded
+type — `domain_form` may import `domain_register`, no cycle: `domain_register` imports only stdlib).
+`compose` captures it net-neutrally (13.0.4). `render_model_body` reads `plan.register_script` and
+threads it, additive `register_script=None`, down the spun stack: `realize_span` → `spun_span_notes`
+→ `render_spun_span` → `_bar_bases`/`fig_register_target`, and into the `spun_dialogue` family for
+`approach_midi`. Non-migrated genres and every existing test caller pass None → the legacy path,
+byte-unchanged. **Rejected — Option B (stamp onto `GaitVariant.register_targets/bass_targets`):** the
+carrier holds only `tuple[int, ...]` targets, NOT the window `(lo,hi)` the second-voice bounding and
+the compass proof need; threading the script object carries target AND window and makes
+`fig_register_target` a genuine adapter over `RegisterScript.window` (§5.1 row 2). `bass_targets`
+(the GaitVariant field) is therefore NOT produced — the walk placement comes from the script
+directly; "produce bass_targets at last" (§5.1) is realised as the script's walk-voice window, the
+same fact in the authoritative object.
+
+**Per-bar DP (the load-bearing refactor).** S1's `build_dp_spans` emits ONE `DPSpan` per
+`FigurationSpec` (multi-bar) → one seat per span → `assemble_script` fills every bar of the span with
+that one window. A prelude figuration body is one long span, so the S1 DP does NOT control the
+within-span b→b+1 boundary — render re-seats each bar's actual chord root by argmin to the fixed span
+target, exactly the octave-flip `figure_register_trajectory` exists to fix. So **S2 refactors
+`build_dp_spans` to emit one `DPSpan` per BAR within figuration bodies**, so the DP's per-bar node +
+edge cost IS the #0331 state joint cost:
+- node cost `|seat - home_seat[voice]|` (+ event target at event bars) ≡ `|m - home|`;
+- edge cost `|seat_bar - seat_{bar-1}|` (same voice, adjacent bars) ≡ `|m - prev|`;
+- co-equal, integer, RNG-free (D016, A005) — the S1 `solve_placements` already computes exactly this;
+  only the SPAN GRANULARITY changes (per-bar nodes), plus per-bar candidates (below). This is GLOBAL
+  (Viterbi), which SUBSUMES the trajectory's greedy left-to-right `prev_by_voice` walk and removes
+  its one blindness (a locally-best seat cornering the next bar — the #0331 class), design §4.3.
+
+**Per-bar actual-root candidates (the exact space reconciliation).** S1's `voice_candidates` seats
+`octave_seats(1, frame_key, ...)` — root_degree hardcoded to TONIC — a fixed reference grid. Render's
+`voice_base_pos` seats the ACTUAL per-bar chord root nearest the target. To make the DP seat exactly
+what render places (A007, zero-distance winner, no argmin left), S2 wires `grid`+`bar_length` into
+the per-bar candidate build (S1 `del grid, bar_length`) and generates candidates from
+`octave_seats(_root_degree_in_frame(slot_at(grid, bar)), frame_key, ...)` — the bar's OWN chord root.
+Then `BarWindow.target` = the exact chosen root MIDI for that bar, and `fig_register_target` →
+`script.window(...).target` gives `voice_base_pos` a zero-distance winner — the trajectory's mechanism
+reproduced exactly. `home_seat` stays `voice_candidates`' sounding-centre→root-anchor offset
+(reconciled: the seat and the home are both root-anchor). `lo/hi` stay sounding-surface.
+
+### 13.2 · Event-driven placement (§5.2 predicted per case)
+
+The DP's `event_target` (empty at S1 — spans placed at home only) is wired so the classified events
+shape placement. Per the prelude's event set (13.0.1):
+
+- **state boundary (no event) ≡ leash retired.** A bar with no event carries only node `|seat-home|`
+  + edge `|seat-prev|`. This IS "stationary frame + continuation costs" (§5.2). The home term anchors
+  the register (a seat far from home wins only while prev is far from home — the one or two bars a
+  line takes to settle), so seam-smoothness cannot buy the wandering register #0244 refused; the
+  edge term removes the argmin octave-flip. **Prediction: the Bb_15 b11→12 bass-octave seam (C2→C3)
+  becomes a continuation** — voice 1 (the walk/bass, whose target was the constant
+  `FIGURATION_LOWER_TARGET_MIDI` and so flipped octaves as the root moved) is now DP-continuous. This
+  is the owed-ears defect and the whole premise (#0331's Bob-approved figure patch was ear-insufficient
+  because it never touched the walk voice).
+- **`_DEVELOP_HOME_LIFT` ≡ the `sequence_walk` event's entry.** A develop (marching) span is one
+  `sequence_walk` event. Its per-bar `event_target` opens at the frame home lifted by the span's
+  opening disposition (`frame.opening` / the ±12 lift: descend +12, ascend −12) and DESCENDS/ascends
+  per bar following the harmony (the rosalia re-seats to the chord root each barline — `spun_rosalia`;
+  displacement is instalments, not a leap — M4 `sequence_walk` p99 10.2). So the DP places the entry
+  high and the body marches down within the reach bound: "opens high, marches down". **Prediction:
+  the develop span's opening height and descent reproduce the trajectory's `_DEVELOP_HOME_LIFT` +
+  marching leash** (verified §13.4).
+- **swap suppression (#0333) ≡ the `entry` event in the incoming voice's own home neighbourhood.** A
+  carrier swap fires an `entry` event (A2). The incoming voice is ALREADY anchored at ITS OWN frame
+  home by the node cost, so the develop-at-swap span opens in the incoming hand's neighbourhood, not
+  a register above — #0333 Part 1's suppression falls out of per-voice home anchoring for free. The
+  `entry` event's role at the DP is to relax the seam's reach bound (entry bound = `max_leap`, looser
+  than continuation) so the deliberate register EVENT at the joint is admitted (Bob Q3: hard swaps
+  are legitimate at formal joints with material changing hands). **Prediction: no swap re-states the
+  +12 lift in the incoming hand** (§5.2 "swap suppression ≡ entry event in the incoming voice's
+  neighbourhood").
+- **#0331 joint cost ≡ the DP at one boundary** — the co-equal node+edge cost above, now GLOBAL.
+- **`gather` (A6) ≡ the close lead-in target.** The gather event pulls the pre-close spun bars toward
+  `frame.gather.target_by_voice` (the mined floored bass drop, M5). At S2 the pedal RENDER is legacy
+  (13.0.3), so this shapes the SCRIPT's pre-gather bars only; S5 wires the close engine to the walk.
+
+### 13.3 · The render rewiring (exact, over §5.1 against verified state)
+
+| site | change |
+|---|---|
+| `driver.py:253` | `plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)` — one statement, net-neutral (13.0.4); helper in `register_driver_step` |
+| `common/domain_form.py` `FormalPlan` | + `register_script: RegisterScript \| None = None` (frozen field, default None) |
+| `register_script_costs.voice_candidates` / `build_dp_spans` | per-BAR `DPSpan`s within figuration bodies; candidates from the bar's actual chord root (`grid`+`bar_length` wired); `event_target` populated per 13.2 |
+| `realizer/realize_span.py`, `realize_spun_delegate.py`, `spun_gesture.render_spun_span` | thread `register_script=None` (additive) to `_bar_bases` and the second-voice families |
+| `register/span_frame.py::fig_register_target` | thin adapter: `script.window(voice=roles.fig_voice, bar=bar, onset=(bar-1)*bl).target` when script present; the empty-`register_targets` legacy fallback is kept for the non-migrated path until S5's deletion (§5.3) but the prelude never reaches it (assert on a covered bar returning None) |
+| `realizer/spun_seat.py::_bar_bases` | `fig_target` ← script (fig voice); `sup_target` ← `script.window(voice=roles.walk_voice, bar).target` (the walk placement, "bass_targets at last"); the develop-span assert (`spun_seat.py:135-142`) checks the SCRIPT covers the bar, not `register_targets` |
+| `realizer/spun_dialogue.py::approach_midi` | ← `script.window(voice=<incoming fig_voice>, bar=entry_bar).target` (the next entry's script target) |
+| second-voice families (`spun_support`/`spun_peer`/`spun_suspension`; `spun_parallel` tracks) + weave envelope | candidate scan bounded to the walk voice's `script.window(...).(lo,hi)` (replacing the full-compass `_SUPPORT_OCTAVES`/`_PEER_BAND` clamp); interior ranking untouched. `spun_parallel` has no seat of its own — its window is the FIGURE's scripted window (it tracks the figure at a 6th); `_seam_shift`/`_seat_shadow` stay until S5 (§5.3, per-note within-bar contour not covered by a per-bar window) |
+| `planner/figure_register_trajectory.py` | tombstoned: `stamp_figure_register`'s callers (`device_schedule_model`, `prelude_arch`) stop calling it; the module stays behind `assert False, "figure_register_trajectory retired by register_authority S2; resurrection is a bug"` at its entry (§2.4); §5 deletion at S5's opening |
+
+### 13.4 · The verification (predict → one confirming compose → hard-stop)
+
+The trajectory-retirement is gated, not assumed. First compose of the standard battery (`baseline-S2`
+captured FIRST, §2.5), then the `.trace` REGISTER table read against the prediction, per case:
+- **figure unchanged-span preservation**: the DP's per-bar figure seats match the trajectory's on the
+  state spans of seeds 1-24 (read R2 lines vs the `baseline-S0` trace); divergence > 0 on a non-event
+  bar is a hard stop.
+- **`|seat-home|` sd within 3.4-3.9** per voice (the home-spread guard, §11 prediction 4).
+- **seed-23 no `literal_repeat`** (the rosalia-lock regression fixture — the co-equal home term must
+  not let the register lock onto prev).
+- **marching**: the develop spans open at the lift and march (not a per-bar argmin).
+- **#0207 pre-cadence chromatic gather still fires**, its summit admitted by the `gather` event.
+- Then the checker (E010, per `expected_faults.yaml`), Bob, operator ear incl. FINALS + the
+  batch-distinctness ranking of 4 seeds (§5.4). A surprising trace or a follow-on fault is a full
+  stop (`way_of_working.md`) — the design/analysis was wrong, re-analyse, never a knob.
+
+### 13.5 · The ladder, the deferred S1 items, cross-regime boundaries, owed rulings
+
+- **Ladder LIVE (§4.4b, §9.1.3).** `validate_register_plan`'s PRELUDE-path rows promote report-only →
+  throwing (`report_only=False` for the prelude regime); `apply_ladder` runs on any violation. Rungs 2
+  (insert a breath → the seam becomes an `entry` event, relaxing its reach) and 4 (shorten/re-step the
+  walk → trim the candidate set) are made real over the S1 scaffolds. Per-stage firing rate reported
+  as ONE number at the gate (§2.10; §11.7 predicts rung 2 < ~5%, refusal < ~2%).
+- **Realized-register trace (design §12 risk 1).** `trace_realized_register` (built+tested, unwired at
+  S1) called at SEAM 2 (`all_notes.sort`, `driver.py:298`) — folded into an existing write-path helper,
+  NOT added to `compose` (M008, 13.0.4). Diagnostics only; the drift-within-window observable.
+- **Audition-gate E010 amendment (§2.6).** A `checker.audition_gate` amendment consults a new
+  defensive `expected_faults.yaml` loader (none exists — verified); classes a later stage OWNS pass,
+  all others still refuse; E007 reject fixture (an unlisted class still refuses); the ruling written
+  into `laws.md` E010 in the SAME commit; `expected_faults.yaml` gains the S2 rows
+  (`path: prelude, authority: script, expected: []`; `path: imitative, authority: legacy,
+  expected: [physical_leap], owner: S4`). §10 manifest gains the loader row.
+- **Cross-regime boundaries S2 creates (§2.9).** (a) prelude spun body = `script`; its GATHER/PEDAL
+  close + final cadence = `legacy` until S5 (the seam is the last spun bar → first pedal bar —
+  advisory in the ledger, the legacy tail imported as a boundary constant). (b) every OTHER genre
+  (imitative, gait, periodic, arioso, dance) = `legacy` (script None). The trace's regime tag is the
+  observable.
+- **Operator rulings (obtained 2026-08-27, this session):**
+  - **(Q1) THROW at S2 — promote-as-you-go.** `validate_register_plan`'s prelude-path rows gate the
+    plan: a plan whose seams cannot be proved after `apply_ladder` refuses at plan time (named L030).
+    So the S2 landing carries a real plan-time gate on the prelude regime; the DP+ladder must produce
+    a provable plan for every prelude seed 1-24 (a surviving violation is a hard stop, re-analyse).
+  - **(Q2) Audition-gate E010 amendment lands at S2** (S1 ruling §12.0.4, unchanged).
+  - **(Q3) AUDITS FIRST.** The M4 Bob-consult (echo-vs-slack for the 5.36% UNCLASSIFIED + the
+    weak type-separation) AND the gold audits (M4 ~50-boundary; M2 ≥0.90-precision entry) land and
+    the event-enum + per-type reach bounds FREEZE **before** the event-driven placement is wired.
+    So S2 SPLITS: **S2-pre** (the S0-completion audits + freeze, §13.6) precedes **S2-build** (the
+    per-bar DP + event targets + render reads + trajectory retirement). The state-bar wandering fix
+    does not depend on the enum, but the `sequence_walk`/`entry`/`gather` event TARGETS — hence the
+    develop/marching reproduction and the trajectory retirement — do, so the whole build waits on the
+    freeze per the ruling.
+  - **(Q_scope, 13.0.5)** retire the trajectory now (full S2, verified §13.4) — confirmed intent.
+
+### 13.6 · S2-pre — the owed S0-completion audits (operator ruling Q3, audits-first)
+
+Before any event-driven placement, complete the PROVISIONAL S0 instruments (measurements §11.8's
+FILED PROVISIONAL M2/M4) and freeze the enum + reach bounds:
+1. **M4 gold audit** — hand-audit the ~50-boundary gold sample the tool emits (`--gold`), scoring the
+   event classifier (continuation/entry/sequence_walk/gather) against a corpus reading; report
+   precision against a pre-committed floor. Blocks the reach-bound freeze.
+2. **M2 gold audit** — hand-audit the ~30-entry gold sample against a pre-committed ≥0.90 precision
+   floor (the breath/entry-displacement detector); + cadence-proximity stratification (#12). Blocks
+   the entry-displacement split freeze.
+3. **Bob consult (echo vs slack)** — the 5.36% UNCLASSIFIED (continuation beyond the Tukey fence) and
+   the weak type-separation (p=0.176) survive the harmonic-root detector; ask Bob whether the residue
+   is an `echo` event (±12 literal restatement — terrace-as-notes, BWV 831/Italian Concerto) or
+   residual slack. His verdict decides the enum: a 5-event freeze (slack) or a 6th `echo` entry.
+4. **Freeze** — record the frozen enum + per-type reach bounds in §11.8 (a new operator ruling lifts
+   the PROVISIONAL flag), then S2-build proceeds on frozen numbers.
+
+### 13.7 · S2 REVISED — script the WALK voice, keep the figure trajectory (GOVERNING)
+
+**Why revised.** The adversarial pre-mortem (three independent skeptics, results in the session
+record) returned: (1) **retiring the figure trajectory via the co-equal DP — REFUTED**, four concrete
+divergences each re-introducing an ear-refused fault: marching drifts DOWN (the co-equal sum breaks
+ties downward where the trajectory's hard leash `|m-home|<=7` + home-first excludes the octave-down
+seat — #0244); "opens high marches down" collapses (the un-lifted home penalises every high bar → the
+global optimum sits the descend span low — the 2026-07-15 ruling); #0333 swap-suppression is
+unexpressible by a static register-free event schedule (it needs sequential `prev_carrier` state);
+seed-23's literal-loop lock is WORSE under a global edge-sum minimiser. (2) **the frame's walk-voice
+fix — SURVIVED**: voice 1 anchored at its ~53 home cannot pick the C2 octave-drop, and every
+divergence is about the *marching FIGURE* — **the walk/support voice is never marching**, so the
+co-equal cost is sound for it. (3) threading — SURVIVED. **Operator ruling 2026-08-27: script the
+WALK voice; keep the figure trajectory.**
+
+**Scope.** The register authority takes over the **walk/support voice** (the slow line — never the
+marching figure); the **figure keeps `figure_register_trajectory`** (its marching/lift/#0333 swap
+are ear-tuned and the DP cannot reproduce them). Additive: nothing the figure does is replaced. S1's
+frame + script + ledger are WIRED (for the walk voice) — S1 is not a dark corpse. The trajectory is
+NOT tombstoned; §5.3's deletions do not run at S2.
+
+**Q3 (audits-first) is MOOT for this scope.** The walk voice is non-marching → it uses the state
+joint cost `|seat-home|+|seat-prev|` with NO event target (the event enum drives the *figure's*
+sequence_walk/entry, which S2 no longer wires). The M4 event-enum freeze therefore does not gate the
+walk-voice fix. The M4/M2 gold audits + Bob consult remain owed S0-completion (kept for whenever the
+figure path is attempted), but they no longer block S2. The ledger's WALK-voice seams are
+predominantly `continuation` (trusted M4 p99 13.2, n=24930) with `entry` at swaps and `gather` at the
+close — trusted/robust-default bounds, no provisional-number dependency.
+
+**Mechanism (transcription contract).**
+1. **Per-bar DP, walk voice read.** Refactor `register_script_costs`/`register_script_solve` to place
+   PER BAR within figuration bodies (wire `grid`+`bar_length`, S1's `del`; candidates from the bar's
+   actual chord root `_root_degree_in_frame(slot_at(grid, bar))`; node `|seat-home_seat[voice]|`, edge
+   `|seat_bar-seat_{bar-1}|`). The DP's voices are INDEPENDENT threads (S1's cost factorises per voice
+   — no cross-voice term), so the figure thread's placement is computed but UNUSED (the trajectory is
+   authoritative for the figure) and its divergences cannot corrupt the walk thread. `event_target`
+   stays empty for the walk (non-marching) — NO event wiring at S2. `home_seat[walk]` = the frame's
+   walk-voice home (the band-conditioned quantile draw), converted sounding-centre→seat.
+2. **Threading** per §13.1 (script on `FormalPlan`, `attach_register_plan` net-neutral, additive
+   `register_script=None` through the spun stack) — UNCHANGED.
+3. **Render read (the ONE figure-side change is NOT made).** `fig_register_target` stays reading the
+   trajectory's `register_targets` (figure UNCHANGED, no adapter, no tombstone). Only
+   `spun_seat._bar_bases`'s `sup_target` changes: `roles.walk_target + (0|_BASS_LED_SUPPORT_LIFT)` →
+   `script.window(voice=roles.walk_voice, bar=bar).target`. `_support_octave` still runs (clears the
+   figure; disjoint homes make it a safety no-op). The second-voice families' `base_pos` is then the
+   scripted seat; candidate bounding to the walk window `(lo,hi)` is applied (interior ranking
+   untouched). `spun_dialogue.approach_midi` and the develop-span assert stay on `register_targets`
+   (figure regime, unchanged). `stamp_figure_register` still runs (figure trajectory KEPT).
+4. **Ledger scoped to the walk voice (THROW, Q1).** `validate_register_plan` gates the WALK-voice
+   rows (script regime) — `report_only=False` for the walk; the figure rows stay report-only (legacy
+   regime, trajectory-owned). `apply_ladder` runs on a walk violation. The walk is home-anchored +
+   continuous, so violations should be rare; a surviving one after the ladder is a hard stop.
+5. **Governance:** realized-register trace at SEAM 2 (walk delta observable); audition-gate E010
+   amendment + `expected_faults.yaml` (`path: prelude, authority: script` names the WALK voice;
+   the figure stays legacy) + laws.md E010 edit (Q2, lands at S2). Regime tag: walk = `script`,
+   figure + pedal close + all other genres = `legacy`.
+
+**The ear-change to watch (agent-2 flag).** The bass-led walk (upper voice) moves from the ear-tuned
+`walk_target+lift` = ~76 to the frame home ~70 (still a genuine upper register, ~17 st over the
+bass-led figure); the soprano-led walk 52→~53 is negligible. This is the S2 gate's ear question. If
+the operator's ear rejects the frame home for the walk, the fallback is to anchor the walk DP at the
+ear-tuned `walk_target(+lift)` instead of the frame home — keeping the register, adding only the
+continuity that fixes the flip (a one-line home source swap, no structural change).
+
+**S2 predictions (revised, verified at the gate).** Bb_15 b11→12 bass seam becomes a continuation
+(the walk no longer argmin-flips); the figure is byte-identical to baseline-S0 (trajectory untouched
+— verify via the trace/notes on the figure voice); per-voice |seat-home| sd for the WALK within the
+corpus band; distinctness preserved (frame mode-conditioned draw); #0207 gather + finals unaffected
+(pedal close legacy). A figure-voice change is a wiring bug (the figure must not move).
+
+### 13.8 · Build outcome (2026-08-27, worktree s/register-s2)
+
+Built and verified on the distinctness set (Bb seeds 1, 8, 15, 23). Decisions the build settled,
+against the pre-S2 baseline (main checkout @bf453a4b):
+
+1. **Threading = Option B (the carrier), not the script object.** The renderer receives `spec`, not
+   the plan, so `attach_register_plan` (the net-neutral `driver.py:253` swap) stamps the walk voice's
+   per-bar SEAT onto a DEDICATED `GaitVariant.walk_targets` and the per-bar WINDOW onto
+   `GaitVariant.walk_window` (`domain_plan.py`) — a dedicated pair, NOT the gait `bass_targets` (Chaz
+   S2 review: `melody_skeleton` reads `bass_targets` on the surface/periodic path with a different
+   contract; overloading it would seat a future figuration+surface genre's bass at MIDI 0).
+   `spun_seat._bar_bases` reads `walk_targets` for the support's `sup_target` (asserting a scripted
+   spun bar is covered, never seat at 0), and the moving peer prefers `walk_window` as a ranked key
+   (2b). One render seam changed (`_bar_bases` `sup_target`); the figure path is untouched.
+2. **The DP places ONLY the walk voice** (`register_script_costs._figuration_bars`), per bar, at the
+   walk's EAR-TUNED home (`walk_target` + the bass-led lift — operator ruling: the frame's per-voice
+   home is the FIGURE home and sits the bass-led walk too low to clear the figure; and placing the
+   unused figure thread edge-couples its seat into the walk's, dragging the bass-led walk off its
+   home). Placing only the walk gives ROLE-based continuity for free: the DP's edge couples bars that
+   share the walk's voice INDEX (continuous WITHIN a carrier-tenure = the flip fix), and drops at a
+   carrier swap (the walk changes index → the incoming walk seats at its own ear-tuned home = the
+   deliberate swap register event). `grid`+`bar_length` wired for per-bar actual-root candidates.
+
+2b. **The peer window is a RANKED PREFERENCE, not a hard bound** (`spun_peer._ranked_peer_positions`
+   `in_window` key, threaded via `spun_dialogue`). The first cut hard-narrowed the peer's compass to
+   `bass_window`, which EMPTIED the parallel-veto's candidate set → `parallel_perfect` ERRORS on
+   seeds 2/5 and an `exposed_second` on seed 8 (the coupled-space signal). The fix is the #0278
+   pattern: `in_window` ranks UNDER the safety keys (a consonant strong beat, clear of the figure)
+   and OVER the melodic line, so the peer stays in the planned register (the Bb_15 seam) BUT
+   `_first_parallel_free` still walks OUT of it when every in-window candidate parallels (a wider
+   leap beats a parallel). `window=None` off the scripted path → the key is a constant → byte-identical.
+3. **Frame mode-split recalibrated** (`register_frame_quantile._MODE_SPLIT_MIN_ST` 3.0→2.0): the
+   design's 3.0 floor was the upper voice's 5 st lute/harpsichord valley; the BASS valley is 2.1 st
+   (lute BWV 995/997/998/999 basses at 43.8-45.1), so 3.0 silently pooled them. 2.0 splits the bass
+   (2.14) and stays below the invention-lower 1.6 st widest gap (no spurious split). NOT load-bearing
+   for the ear-tuned walk (which no longer reads the frame home) but corrects the traced frame.
+4. `BASS_LED_SUPPORT_LIFT` promoted `spun_seat`-private → `common/constants_figuration` (L002), read
+   by both the DP walk home and the legacy seat fallback (A007).
+
+**Verified (full Bb battery, seeds 1-24 vs the pre-S2 baseline):** EVERY seed matches the baseline
+error+warning count EXACTLY — S2 introduces NO new error or warning on any of the 24 preludes. The
+FIGURE voice is BYTE-IDENTICAL to the baseline on every seed (trajectory fully preserved, across
+carrier swaps). The Bb_15 b11→12 owed-ears seam is a continuation (baseline C2→C3 +12 → S2
+A#2→C3 +2; the peer stays in-window, no octave escape). The bass-led walk clears the figure
+(seed 8 bar 9: the baseline-clash class gone, walk lifts to F5). The Q1 ledger throw refuses NO seed
+(the walk plan is provable on all 24). The ladder fires 0 times. Cross-genre: invention C/1 matches
+baseline (0 err/7 warn); duetto/1 crashes on baseline too (pre-existing, not S2). M008 clean (new
+register modules within cap; touched render functions ≤ 28 statements). Register + spun tests green.
+
+**OPERATOR EAR — PASS (2026-08-27, Bb 1/8/15/23 .mid, hard-window build):** "1,8,15,23 remain
+different" (distinctness PRESERVED); "Bb_15 b11→12 good" (the owed-ears seam FIXED to the ear —
+confirms the premise); "Bb_8 b21 residual is novel but not bad". The soft-window build (2b) then
+REMOVED that residual (seed 8 now matches baseline) while keeping the seam fix — strictly better than
+what the ear approved, so the pass carries and improves. The walk-voice fix is ear-approved.
+
+**Done for commit:** Q1 throw wired (figuration path gates, imitative dark; 0 refusals on Bb 1-24);
+register + wiring + ladder tests updated for the per-bar walk-only DP (green); M008 measured clean.
+
+**Chaz architectural review — SOUND-WITH-NOTES (none blocking).** Clean: plan/render separation
+(renderer reads only the stamped carrier, zero script-module imports), canonical `replace` threading,
+off-path byte-inertness (`in_window`/`window` default to constant 0/None), no L001/L025/A005; the
+`BASS_LED_SUPPORT_LIFT` promotion fixed a latent A007. Note 1 (carrier overloading) + Note 2
+(0-sentinel) APPLIED before commit: `bass_targets`/`bass_window` → dedicated `walk_targets`/
+`walk_window`, and the spun seat asserts a scripted spun bar is covered (never seats at 0). Note 3
+(the frame walk-home is now cosmetic for placement — the DP uses the ear-tuned home, the frame feeds
+only ledger/trace/dark-imitative) is the documented §13.7 tension, accepted under the operator ear
+PASS; the frame is over-built relative to what the render consumes (follow-on work if the ear ever
+rejects the ear-tuned home). The rename is a pure refactor (byte-identical output, verified).
+
+**DEFERRED (governance, no trigger at the revised scope — noted, not blocking):** the realized-column
+trace (design §12 risk 1, diagnostic; needs the script threaded to the write path, more than the
+net-neutral compose budget allows cheaply) and the audition-gate E010 amendment + `expected_faults`
+loader — the revised S2 produces NO expected error fault (all 24 preludes clean, the imitative path
+is unmigrated/dark), so §2.6's trigger ("the first stage that produces an expected fault") has not
+fired; both land with the first stage that migrates a path carrying an expected fault. `laws.md` E010
+unchanged (no amendment yet). Still owed at THIS commit: full battery rendered to `baseline-S2\`;
+Bob→Chaz; log; operator approval.

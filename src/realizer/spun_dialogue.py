@@ -31,6 +31,7 @@ from tracer import NULL_TRACER, Tracer
 def _make_moving_peer(
     *, patterns: tuple[tuple[int, ...], ...], rates: tuple[float, ...],
     handover_bars: frozenset[int] = frozenset(), targets: tuple[int, ...] = (),
+    windows: tuple[tuple[int, int], ...] = (),
 ) -> SecondVoice:
     """Bind this piece's DRAWN peer grammar into the moving-peer callback: the per-bar stochastic
     slot draw, the metre's slot rates, the hand-over bars, and the piece-wide figure register
@@ -74,6 +75,11 @@ def _make_moving_peer(
                 f"bar whose adjacent successor spun span exists, so its entry IS planned -- fix the "
                 f"stamp (span_frame.handover_bars / stamp_figure_register), never default here.")
             approach_midi = targets[entry_bar - 1]
+        # The SCRIPTED walk window (register_authority_specs.md S13.7): the peer prefers it (a
+        # ranked key, not a hard bound -- the parallel veto still escapes it), so the moving line
+        # stays in the planned register. Off the scripted path (`windows` empty) it is None and the
+        # peer is byte-identical.
+        window: "tuple[int, int] | None" = windows[bar_index] if bar_index < len(windows) else None
         return spin_bar_peer(
             fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
             peer_onsets=peer_onsets_in_bar(
@@ -82,7 +88,7 @@ def _make_moving_peer(
             bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
             prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
             quality_pcs=req.quality_pcs, max_leap=req.max_leap, seam_prev_midi=seam_prev_midi,
-            approach_midi=approach_midi)
+            approach_midi=approach_midi, window=window)
 
     return _moving_peer
 
@@ -107,5 +113,6 @@ def _render_spun_dialogue_span(
         second_voice=_make_moving_peer(
             patterns=spec.peer_grammar.patterns, rates=spec.peer_grammar.rates,
             handover_bars=spec.peer_grammar.handover_bars,
-            targets=spec.gait_variant.register_targets if spec.gait_variant is not None else ()),
+            targets=spec.gait_variant.register_targets if spec.gait_variant is not None else (),
+            windows=spec.gait_variant.walk_window if spec.gait_variant is not None else ()),
         label="SpunDialogue", tracer=tracer, carry=spun_carry)

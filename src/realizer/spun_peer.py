@@ -141,7 +141,7 @@ def _ranked_peer_positions(
     prev_pos: int | None, fig_dir: int, is_strong: bool, is_downbeat: bool,
     inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
     raised_pcs: frozenset[int] = frozenset(), want: frozenset[int] = frozenset(),
-    approach_midi: int | None = None,
+    approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
     but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
@@ -196,10 +196,6 @@ def _ranked_peer_positions(
     def peer_dir(pos: int) -> int:
         return (pos > prev) - (pos < prev)
 
-    # The peer is the BASS exactly when the figure is the upper voice. `base_pos` is the peer's
-    # ROOT seat (`spun_seat._bar_bases`), so a root position is any octave of it.
-    peer_is_bass: bool = fig_is_upper
-
     def key(ps: tuple[int, int]) -> tuple:
         pos, cons = ps
         step: int = abs(pos - prev)
@@ -231,7 +227,14 @@ def _ranked_peer_positions(
         # to approach by -- never a clash, collision, or a swallowed quality tone. 0 (unset -- every
         # non-final onset and non-hand-over bar) is a constant, so the sort is byte-identical there.
         approach: int = abs(pos_midi(pos) - approach_midi) if approach_midi is not None else 0
-        if is_downbeat and peer_is_bass:
+        # In the SCRIPTED register window (register_authority_specs.md S13.7): a RANKED preference,
+        # not a hard bound -- ranked UNDER the safety keys (a consonant strong beat, clear of the
+        # figure) and OVER the melodic line, so the peer stays in the planned register (the owed-ears
+        # Bb/15 seam) but the parallel veto (_first_parallel_free, applied after) still walks OUT of
+        # it when every in-window candidate parallels (a wider leap beats a parallel perfect, #0278).
+        # 0 (unset -- off the scripted path) is a constant, so the sort is byte-identical there.
+        in_window: int = 0 if (window is None or window[0] <= pos_midi(pos) <= window[1]) else 1
+        if is_downbeat and fig_is_upper:   # the peer is the BASS exactly when the figure is upper
             # `seat` before `step`: state the root NEAREST THE REGISTER SEAT, not the one nearest
             # the previous note. `base_pos` is the bass's own seat for this bar's chord, chosen in
             # this voice's compass, so it IS the register authority; ranking roots by distance to
@@ -259,9 +262,9 @@ def _ranked_peer_positions(
         # note just left is what the old key preferred, and it is the two-pitch metronome.
         persist: int = 0 if (prev_dir != 0 and peer_dir(pos) == prev_dir) else 1
         if is_strong:
-            return (tier, cons, clear, states_want, approach, persist, step, contrary)  # consonant + clear, then the quality tone, then seam, then line
+            return (tier, cons, clear, in_window, states_want, approach, persist, step, contrary)  # consonant + clear, then in-window, then the quality tone, seam, line
         melodic: int = 0 if 1 <= step <= 2 else 1           # weak 8th: prefer a real 2nd/3rd step
-        return (tier, melodic, clear, states_want, approach, persist, step, cons, contrary)
+        return (tier, melodic, clear, in_window, states_want, approach, persist, step, cons, contrary)
 
     return [pos for pos, _c in sorted(cands, key=key)]
 
@@ -294,7 +297,7 @@ def spin_bar_peer(
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
     raised_pcs: frozenset[int] = frozenset(), quality_pcs: frozenset[int] = frozenset(),
     max_leap: int | None = None, seam_prev_midi: int | None = None,
-    approach_midi: int | None = None,
+    approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
 ) -> tuple[list[RawNote], int]:
     """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
     onset -- so the second voice runs near the figure's DRAWN density and interlocks with it,
@@ -346,7 +349,7 @@ def spin_bar_peer(
             is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0),
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir,
             raised_pcs=raised_pcs, want=frozenset(want),
-            approach_midi=approach_midi if j == len(peer_onsets) - 1 else None)
+            approach_midi=approach_midi if j == len(peer_onsets) - 1 else None, window=window)
         # Bound the candidates to what the actuator can reach from the previous peer note before
         # the parallel veto walks them, so a hidden-fifth dodge cannot land an unplayable leap.
         # At the seam (prev is None) the carry's closing note stands in for the previous note.

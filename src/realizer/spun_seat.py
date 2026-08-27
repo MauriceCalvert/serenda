@@ -26,7 +26,7 @@ Determinism (A005): integer arithmetic over the drawn cell, the grid and the sco
 import logging
 from fractions import Fraction
 
-from common.constants import FIGURATION_SUPPORT_CLEARANCE
+from common.constants import BASS_LED_SUPPORT_LIFT, FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
 from register.skeleton import (
     _root_degree_in_frame,
@@ -42,11 +42,10 @@ from theory.grid_harmony import slot_at
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# Semitones the BASS-LED support (the slow upper voice, over the figure migrated to the
-# bass) is lifted above its register target: an octave, so it sings in a genuine upper
-# register clear of the low figure -- not hugging just above it -- which also keeps voice 0
-# register-continuous into the GATHER's high figure re-entry (no phase-seam physical leap).
-_BASS_LED_SUPPORT_LIFT: int = 12
+# BASS_LED_SUPPORT_LIFT (an octave the bass-led upper support sits above its register target) is
+# promoted to common.constants_figuration (L002) -- the register-authority DP anchors the walk
+# voice's ear-tuned home at the SAME `walk_target + lift` (register_authority_specs.md S13.7), so
+# the scripted seat below and this legacy fallback agree.
 
 # The DEVELOP opening lift ("a descend opens an octave HIGH and marches down into the middle",
 # operator ear 2026-07-15) used to be added to the register target HERE. It moved to
@@ -147,10 +146,23 @@ def _bar_bases(
         slot=slot, frame_key=frame_key, target_midi=fig_target,
         max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
     )
-    # The bass-led upper voice sings an octave above its target -- a true upper register
-    # over the bass-migrated figure, not hugging it (and register-continuous into GATHER).
-    sup_target: int = roles.walk_target + (
-        0 if roles.fig_is_upper else _BASS_LED_SUPPORT_LIFT)
+    # The support/WALK voice's register target. On the SCRIPTED (prelude) path it is the register
+    # authority's per-bar walk seat (register_authority_specs.md S13.7: `walk_targets`, home-anchored
+    # and continuous, so the support no longer octave-flips as the chord root moves -- the owed-ears
+    # Bb/15 bass seam). Off it (every non-scripted spun genre, `walk_targets` empty) the legacy target
+    # stands: the bass-led upper voice an octave above its target (a true upper register over the
+    # bass-migrated figure, not hugging it, register-continuous into GATHER). Not a fallback-as-sin
+    # -- it is the legacy REGIME every later stage still owns.
+    walk_targets: tuple[int, ...] = (
+        spec.gait_variant.walk_targets if spec.gait_variant is not None else ())
+    if walk_targets:
+        assert 1 <= bar <= len(walk_targets) and walk_targets[bar - 1] != 0, (
+            f"bar {bar}: this spun bar is on the SCRIPTED path but the register plan gave it no walk "
+            f"seat (walk_targets spans {len(walk_targets)}). A spun bar must be covered by the walk "
+            f"DP -- fix attach_register_plan / build_dp_spans, never seat at 0 (Chaz S2 review).")
+        sup_target: int = walk_targets[bar - 1]
+    else:
+        sup_target = roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT)
     sup_seats: tuple[tuple[int, int], ...] = octave_seats(
         root_degree, frame_key, 0, sup_inst.sounding_low, sup_inst.sounding_high,
     )

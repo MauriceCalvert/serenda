@@ -81,9 +81,8 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
                           episodes: list[EpisodeSpec], grid: HarmonicGrid, scoring: Scoring,
                           total_bars: int, bar_length: Fraction) -> RegisterScript:
     """Solve the whole-piece per-bar per-voice register script over the span chain."""
-    del grid, bar_length   # S1 candidates key on span from_key; both are S2+ per-bar inputs
     spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
-                           episodes=episodes, scoring=scoring)
+                           episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length)
     chosen = solve_placements(spans)
     return assemble_script(spans=spans, chosen=chosen, events=events, scoring=scoring,
                            total_bars=total_bars)

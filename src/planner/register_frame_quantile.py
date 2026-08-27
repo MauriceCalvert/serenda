@@ -14,9 +14,15 @@ returned whole -- the split is a no-op.
 import random
 from statistics import median
 
-# A gap this many semitones wide separates two register "worlds" -- below the observed 5-11 st
-# lute/harpsichord valley, above the ~2 st within-mode spacing (D018-legal feasibility bound).
-_MODE_SPLIT_MIN_ST: float = 3.0
+# A gap this many semitones wide separates two register "worlds". Calibrated on the MEASURED
+# per-voice lute/harpsichord valleys (S2, seed-15 bass contamination): the prelude UPPER valley is
+# 5.03 st but the prelude LOWER (bass) valley is only 2.14 st (the lute basses BWV 995/997/998/999
+# at 43.8-45.1 sit just below the harpsichord bass mode ~53) -- the design's original 3.0 floor
+# assumed the upper 5-11 st valley and so silently pooled the lute basses into every bass draw. 2.0
+# fires the 2.14 st prelude-bass split AND stays below the invention-lower 1.6 st widest gap (which
+# the 3x-median-gap ratio alone would spuriously split), so no genuinely unimodal marginal splits.
+# D018-legal feasibility bound; the ratio guard below still gates small-sample noise.
+_MODE_SPLIT_MIN_ST: float = 2.0
 # ...and the gap must also exceed this multiple of the median adjacent gap, so small-sample
 # noise in a genuinely unimodal marginal (the n=15 inventions) never spuriously splits.
 _MODE_SPLIT_GAP_RATIO: float = 3.0

@@ -64,9 +64,9 @@ def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
                  total_bars: int, bar_length: Fraction, m4_bounds: dict[str, int],
                  violations: tuple[str, ...], tracer=NULL_TRACER) -> RegisterScript:
     """Re-solve the chain through the rungs until the plan proves clean, or refuse (L030)."""
-    del grid, violations
+    del violations
     spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
-                           episodes=episodes, scoring=scoring)
+                           episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length)
     events_now, script = events, None
     for rung, transform in enumerate(_RUNGS, start=1):
         spans, events_now = transform(spans=spans, events=events_now, bar_length=bar_length)

@@ -7,7 +7,7 @@ from fractions import Fraction
 
 import pytest
 
-from common.domain import FigurationSpec, GestureCell, HarmonicGrid
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.testing.dto_builders import a_scoring
 from planner.register_frame_draw import draw_frame
 from planner.register_events import classify_events
@@ -20,6 +20,19 @@ from planner.plan_invariants_register import validate_register_plan
 _BL = Fraction(1, 2)
 _Q = Fraction(1, 8)
 _CELL = GestureCell(intervals=(2, 2, 2, -2), durations=(_Q,) * 5)     # a taller cell -> apex risk
+_DEG_PC_C = {1: 0, 4: 5, 5: 7}                                        # C-major degree -> root pc
+
+
+def _grid(total_bars):
+    """A minimal per-bar grid in C over the fig progression (1,4,5,1) tiled -- the per-bar DP
+    (register_script_costs S13.7) reads each bar's own chord root, so it needs real slots."""
+    prog = (1, 4, 5, 1)
+    slots = tuple(
+        HarmonicSlot(start=(b - 1) * _BL, end=b * _BL, local_key="C", function="T", numeral="I",
+                     root_pc=_DEG_PC_C[prog[(b - 1) % 4]], chord_pcs=frozenset({0, 4, 7}),
+                     raised_natural_pcs=frozenset(), is_dominant_prep=False)
+        for b in range(1, total_bars + 1))
+    return HarmonicGrid(slots=slots)
 
 
 def _fig(start_bar, develop=None):
@@ -30,20 +43,21 @@ def _fig(start_bar, develop=None):
 def _setup(seed, total_bars):
     scoring = a_scoring()
     figs = [_fig(1), _fig(5, develop="descend")]
+    grid = _grid(total_bars)
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=total_bars, seed=seed)
-    events = classify_events(figurations=figs, entries=[], episodes=[], grid=HarmonicGrid(slots=()),
+    events = classify_events(figurations=figs, entries=[], episodes=[], grid=grid,
                              scoring=scoring, total_bars=total_bars, bar_length=_BL)
     m4 = reach_bounds(artefact=load_register_frame(slice_name="preludes"), scoring=scoring)
-    return scoring, figs, frame, events, m4
+    return scoring, figs, frame, events, m4, grid
 
 
 def check_ladder_returns_a_fresh_resolve_not_an_in_place_patch() -> None:
-    scoring, figs, frame, events, m4 = _setup(seed=3, total_bars=8)
+    scoring, figs, frame, events, m4, grid = _setup(seed=3, total_bars=8)
     original = solve_register_script(frame=frame, events=events, figurations=figs, entries=[],
-                                     episodes=[], grid=HarmonicGrid(slots=()), scoring=scoring,
+                                     episodes=[], grid=grid, scoring=scoring,
                                      total_bars=8, bar_length=_BL)
     laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
-                            grid=HarmonicGrid(slots=()), scoring=scoring, total_bars=8,
+                            grid=grid, scoring=scoring, total_bars=8,
                             bar_length=_BL, m4_bounds=m4, violations=("forced",))
     # a valid script from the mutated (rung-trimmed) input -- every window is a legal seat,
     # and it is a fresh RegisterScript object (not the original patched)
@@ -52,12 +66,13 @@ def check_ladder_returns_a_fresh_resolve_not_an_in_place_patch() -> None:
                for windows in laddered.bars.values() for w in windows)
 
 
-def check_ladder_resolves_an_apex_overshoot() -> None:
-    # a tall cell in a short piece pushes the fig window over the drawn apex on some seeds; the
-    # ladder's rung-1 pull-down clears it (the frame-derivable apex_supremacy class).
-    scoring, figs, frame, events, m4 = _setup(seed=3, total_bars=8)
+def check_walk_only_script_never_tops_the_apex() -> None:
+    # S13.7: the DP scripts ONLY the walk voice (ear-tuned home, below the apex), and the figure
+    # keeps its trajectory -- so the walk-only script never overshoots the frame apex (the
+    # apex_supremacy class is a figure concern the script does not carry).
+    scoring, figs, frame, events, m4, grid = _setup(seed=3, total_bars=8)
     laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
-                            grid=HarmonicGrid(slots=()), scoring=scoring, total_bars=8,
+                            grid=grid, scoring=scoring, total_bars=8,
                             bar_length=_BL, m4_bounds=m4, violations=("forced",))
     from planner.register_ledger_build import build_seam_ledger
     ledger = build_seam_ledger(script=laddered, events=events, frame=frame, scoring=scoring,

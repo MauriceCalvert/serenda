@@ -1,11 +1,12 @@
-"""S1 wiring gate (register_authority_specs.md S4.8, S2.2): every named S1 object has >= 1
-NON-TEST production caller, and NO renderer reaches the script (dark by construction).
+"""Wiring gate (register_authority_specs.md S4.8, S2.2, S13.7): every named register-plan object
+has >= 1 NON-TEST production caller, and no renderer IMPORTS the script modules -- at S2 the walk
+voice reads the script's OUTPUT through the planner-stamped carrier (GaitVariant.bass_targets /
+bass_window), never by importing the solver.
 
 A stage does not land red -- these checks fail the moment an object goes dark. Static source
-analysis (the call sites are known and stable) is enough: the byte-inertness of the .note is
-proved separately by the compose gate. `register_driver_step.run_register_plan` is the single
-production caller for the plan-side objects; the driver calls it; the tracer carries the script's
-`window` accessor.
+analysis (the call sites are known and stable) is enough. `register_driver_step.attach_register_plan`
+(which wraps run_register_plan) is the single production caller for the plan-side objects; the driver
+calls it; the tracer and the walk-target stamp carry the script's `window` accessor.
 """
 from pathlib import Path
 
@@ -16,16 +17,18 @@ def _read(rel: str) -> str:
     return (_SRC / rel).read_text(encoding="utf-8")
 
 
-def check_driver_calls_the_dark_step() -> None:
+def check_driver_attaches_the_register_plan() -> None:
     driver = _read("driver.py")
-    assert "run_register_plan(" in driver, "driver.py does not call run_register_plan (dark step)"
+    assert "attach_register_plan(" in driver, (
+        "driver.py does not call attach_register_plan (the register-plan step that stamps the "
+        "walk-voice script onto the figuration specs, S13.7)")
 
 
-def check_dark_step_calls_every_plan_object() -> None:
+def check_step_calls_every_plan_object() -> None:
     step = _read("planner/register_driver_step.py")
     for name in ("draw_frame(", "classify_events(", "solve_register_script(",
                  "build_seam_ledger(", "validate_register_plan(", "apply_ladder("):
-        assert name in step, f"the dark step does not call {name} -- {name[:-1]} would be dark"
+        assert name in step, f"the register-plan step does not call {name} -- {name[:-1]} is dark"
 
 
 def check_script_window_has_a_production_caller() -> None:
@@ -34,8 +37,10 @@ def check_script_window_has_a_production_caller() -> None:
 
 
 def check_no_renderer_reaches_the_script() -> None:
-    """The ONLY production readers at S1 are the driver dark path and the tracer (S4.8). No
-    render-layer module may import the script solver, the ladder, or the driver step."""
+    """The script reaches the render ONLY through the planner-stamped carrier (bass_targets /
+    bass_window), never by import (S13.7 threading = Option B): no render-layer module may import
+    the script solver, costs, ladder, driver step, or ledger builder -- the plan/render separation
+    the register authority keeps."""
     forbidden = ("register_script_solve", "register_script_costs", "register_ladder",
                  "register_driver_step", "register_ledger_build")
     for area in ("realizer", "output", "composition_model", "exordium", "episode",

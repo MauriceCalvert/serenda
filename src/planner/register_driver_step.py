@@ -10,13 +10,16 @@ authority joins at a later stage). This module is the single production caller t
 the S4.8 wiring gate for draw_frame/classify_events/solve_register_script/build_seam_ledger/
 validate_register_plan/apply_ladder (and, through the tracer, RegisterScript.window).
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from fractions import Fraction
 
 from canon.canon_band import dux_band
-from common.domain import Scoring
+from common.domain import FigurationSpec, Scoring
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
+from common.voice_layout import from_scoring
 from planner.plan_invariants_register import validate_register_plan
+from register.span_frame import span_roles
 from planner.register_events import classify_events
 from planner.register_frame_draw import draw_frame
 from planner.register_frame_load import load_register_frame
@@ -62,9 +65,66 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
                               grid=plan.harmonic_grid, scoring=scoring,
                               total_bars=plan.total_bars, bar_length=plan.bar_length,
                               m4_bounds=m4, violations=violations, tracer=tracer)
+        ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,
+                                   m4_bounds=m4, bar_length=plan.bar_length)
+    # Q1 (operator ruling 2026-08-27): the figuration/prelude path is the SCRIPT regime and GATES --
+    # a walk seam it cannot prove after the ladder refuses at plan time (L030); the imitative path
+    # is the legacy DARK regime (no renderer reads it) and stays report-only until its own stage.
+    gated = validate_register_plan(ledger=ledger, script=script, frame=frame, scoring=scoring,
+                                   bar_length=plan.bar_length, report_only=not bool(plan.figurations))
     trace_register_plan(script=script, frame=frame, bar_length=plan.bar_length,
-                        violations=violations, regime="script", tracer=tracer)
+                        violations=gated, regime="script", tracer=tracer)
     return RegisterPlanResult(frame=frame, script=script)
+
+
+def _walk_targets(*, script: RegisterScript, figurations: list[FigurationSpec], scoring: Scoring,
+                  total_bars: int, bar_length: Fraction
+                  ) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
+    """The walk/support voice's per-bar SEAT target AND sounding window (lo, hi), absolute-bar
+    1-based, off the solved script -- the values the spun seat/second voice read from `walk_targets`
+    / `walk_window` (S13.7). Only SPUN spans; pedal/cadence bars keep (0, whole compass), never read
+    by the spun seat."""
+    layout = from_scoring(scoring=scoring)
+    targets: list[int] = [0] * total_bars
+    windows: list[tuple[int, int]] = [(0, 127)] * total_bars
+    for fg in figurations:
+        if fg.spun_cell is None:
+            continue
+        walk = span_roles(spec=fg, layout=layout).walk_voice
+        for bar in range(fg.start_bar, fg.start_bar + fg.bars):
+            if 1 <= bar <= total_bars:
+                w = script.window(voice=walk, bar=bar, onset=(bar - 1) * bar_length)
+                if w is not None:
+                    targets[bar - 1], windows[bar - 1] = w.target, (w.lo, w.hi)
+    return tuple(targets), tuple(windows)
+
+
+def attach_register_plan(*, plan, scoring: Scoring, brief, tracer):
+    """Run the register plan, then stamp the WALK voice's per-bar target + window onto the
+    figuration specs' `walk_targets` / `walk_window` (S13.7) so the spun seat and second voice read
+    them -- the figure keeps its trajectory, only the walk/support voice is scripted at S2. Returns
+    `plan` unchanged where no artefact covers the genre or the genre carries no figuration spans."""
+    result = run_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
+    if result is None or not plan.figurations:
+        return plan
+    targets, windows = _walk_targets(script=result.script, figurations=plan.figurations,
+                                     scoring=scoring, total_bars=plan.total_bars,
+                                     bar_length=plan.bar_length)
+    figs = [replace(fg, gait_variant=_stamp_walk(gv=fg.gait_variant, targets=targets,
+                                                 windows=windows))
+            for fg in plan.figurations]
+    return replace(plan, figurations=figs)
+
+
+def _stamp_walk(*, gv, targets: tuple[int, ...], windows: tuple[tuple[int, int], ...]):
+    """Add `walk_targets` + `walk_window` to a figuration spec's GaitVariant, preserving the figure
+    trajectory's `register_targets`. A DEDICATED pair, not the gait `bass_targets` (Chaz S2 review).
+    The gait_variant is present -- stamp_figure_register runs first in build_spans -- so a missing
+    one is a planner-order bug, not a render fallback (L021)."""
+    assert gv is not None, (
+        "a figuration spec reached attach_register_plan with no gait_variant; the figure register "
+        "trajectory (stamp_figure_register) must run in build_spans before the register plan.")
+    return replace(gv, walk_targets=targets, walk_window=windows)
 
 
 def _canon_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanResult | None:

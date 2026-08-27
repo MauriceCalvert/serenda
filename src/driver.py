@@ -44,7 +44,7 @@ from exordium.exordium_writer import (
     REAL_MID_WRITER,
 )
 from planner import formal_planner
-from planner.register_driver_step import run_register_plan
+from planner.register_driver_step import attach_register_plan
 from scorer.evaluation_scorer import PieceScores
 from theory.metre import bar_length
 
@@ -244,13 +244,12 @@ def compose(
 
     bl: Fraction = bar_length(metre=brief.metre)
 
-    # Register authority S1 -- the DARK plan step (register_authority_specs.md S4). Draws the
-    # frame, classifies events, solves the script, validates the ledger report-only, and traces
-    # the planned register table. Byte-inert by construction (E008): NO renderer reads the result,
-    # so it is discarded here; None-returns where no artefact covers the genre (everything but
-    # prelude/invention/canon at S1). The realized-column trace (S4.6) is wired at S2, alongside
-    # the seat reader that gives its planned-vs-realized delta meaning.
-    run_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
+    # Register authority (register_authority_specs.md S13.7): draw the frame, classify events,
+    # solve the per-bar script, validate + gate the WALK-voice ledger, trace the planned table --
+    # then stamp the walk voice's per-bar targets onto the figuration specs' `bass_targets` so the
+    # spun seat reads them (the FIGURE keeps its trajectory; only the walk/support voice is
+    # scripted at S2). None-returns leave `plan` unchanged (every genre but prelude/invention/canon).
+    plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
 
     all_notes: list[Note] = []
 

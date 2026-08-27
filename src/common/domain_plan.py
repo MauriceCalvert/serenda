@@ -196,6 +196,18 @@ class GaitVariant:
     # bar's register base follows the piece's overall shape rather than being
     # re-pinned to a fixed centre every bar (the return-to-norm fix). Empty = legacy
     # gait. Produced by figure_register_trajectory.plan_figure_register.
-    register_targets: tuple[int, ...] = ()   # melody voice
-    bass_targets:     tuple[int, ...] = ()   # bass voice (same trajectory, its band)
+    register_targets: tuple[int, ...] = ()   # melody voice (gait/periodic + the spun FIGURE)
+    bass_targets:     tuple[int, ...] = ()   # gait/periodic BASS trajectory (melody_skeleton); S2
+                                             # leaves this UNPRODUCED -- the register authority uses
+                                             # `walk_targets` below, a DIFFERENT voice + contract
+    # The register-authority per-bar WALK/support-voice SEAT target and sounding window (lo, hi),
+    # absolute-bar (S2, register_authority_specs.md S13.7). A DEDICATED pair, NOT `bass_targets`:
+    # the walk is the SUPPORT voice (the UPPER voice in the bass-led case), a different voice and
+    # contract than the gait `bass_targets` that `register.melody_skeleton` reads -- overloading the
+    # one field would seat a future figuration+surface genre's bass at MIDI 0 (Chaz S2 review). The
+    # spun seat reads `walk_targets`; the moving peer prefers `walk_window` as a ranked key it can
+    # escape (the owed-ears Bb/15 seam). Empty off the scripted path. Produced by
+    # planner.register_driver_step.attach_register_plan.
+    walk_targets: tuple[int, ...] = ()
+    walk_window:  tuple[tuple[int, int], ...] = ()
 
