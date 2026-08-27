@@ -195,7 +195,7 @@ worth about 6% and is **recorded but not to be built**. Reopening it is this sec
 
 ## 8 · Register Authority — routes rejected at design (2026-08-27)
 
-Registered from `register_authority.md` (Status: PROPOSED) §7 and its §12 pre-mortem; the full
+Registered from `register_authority.md` (APPROVED, operator ruling 2026-08-27) §7 and its §12 pre-mortem; the full
 rationale and named harms live there. Curt by this file's charter: anything below that is
 re-proposed needs new evidence, not a new argument.
 

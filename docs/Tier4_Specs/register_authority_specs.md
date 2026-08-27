@@ -1,10 +1,10 @@
 # Spec: register_authority — frame · events · script · ledger · close
 
-**Status:** Specification only. Nothing here is built. Derived mechanically from
-`docs/Tier3_Design/register_authority.md` @4f9dc2ba (Status: PROPOSED — no stage may begin
-before the operator approves the design; S0 may be *prepared* but not filed). Rationale lives
-in the design; this file states only WHAT to build. Where the two disagree, the design wins
-and this file is the defect (fix it in the same commit).
+**Status:** APPROVED with the design — operator ruling 2026-08-27 ("design and spec
+approved"; design @4f9dc2ba, this spec @2316cc6d). Nothing is built yet; **S0 is unblocked**
+and the build-order table below governs. Rationale lives in the design; this file states
+only WHAT to build. Where the two disagree, the design wins and this file is the defect
+(fix it in the same commit).
 
 **Responsibility:** give the design's stages a contract precise enough to transcribe into
 code without a further decision: module paths, frozen dataclasses, keyword-only signatures,

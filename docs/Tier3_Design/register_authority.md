@@ -1,6 +1,9 @@
 # Register Authority — one fabric, no repairs
 
-**Status: PROPOSED — awaiting operator approval. Nothing here is built; this is the design.**
+**Status: APPROVED — operator ruling 2026-08-27 ("design and spec approved"), on the doc as
+committed @4f9dc2ba + the Tier4 spec @2316cc6d. This is now the live register design; the
+campaign runs per `docs/Tier4_Specs/register_authority_specs.md` (S0 unblocked; S0–S3 the
+committed prefix, §9.1.1).** Nothing is built yet.
 Committed 2026-08-27 (the §12 pre-S0 action: approval binds a commit hash, not a moving file
 in d:\downloads; the downloads copy is now a stale convenience copy). Authored 2026-08-27,
 overnight session under operator directive *"the design is fundamentally flawed. redesign
