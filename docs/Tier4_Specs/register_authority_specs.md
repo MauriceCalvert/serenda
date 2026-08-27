@@ -492,10 +492,12 @@ boundaries this stage creates enumerated per §2.9 (prelude body = script; its f
 
 ## 6 · S5 — the close (resequenced after S2)
 
-> **RE-SCOPED at build — read §13.9 first.** Step 1's cited object is WRONG (`close_context.py` is a
-> rhythm resolver, not the register handover, which did not exist); Phase 1 BUILDS the handover as a
-> gather-target octave-seat, not variant admission (step 3), and does not delete `reseat_cadence_seams`
-> (step 4). §13.9 is the governing record of what landed; the steps below are the superseded starting
+> **RE-SCOPED at build — read §13.9 (Phase 1) and §13.10 (Phase 2) first.** Step 1's cited object is
+> WRONG (`close_context.py` is a rhythm resolver, not the register handover, which did not exist);
+> **Phase 1 (§13.9, LANDED @ee4fd6a2)** builds the handover as a gather-target octave-seat, not variant
+> admission (step 3). **Phase 2 (§13.10, design approved 2026-08-27, not built)** is step 2's gather
+> WALK — the walk voice descends toward the gather over the last 3 body bars. Neither deletes
+> `reseat_cadence_seams` (step 4). §13.9/§13.10 govern; the steps below are the superseded starting
 > point.
 
 1. **Handover**: wire the existing `src/close/close_context.py` (built, tested, uncalled —
@@ -1345,3 +1347,70 @@ of `reseat_cadence_seams` (§6.4); and the pre-existing dead close scaffolding t
 surfaced — `CloseShape.dominant_upper` (parsed, unread), `FormalPlan.close_plan` (set, unread), and
 the dangling `close_harmony`/`close_handover`/`CLOSE_TAIL_BARS` references — wire-or-delete, its own
 housekeeping.
+
+### 13.10 · S5 Phase 2 — the lead-in gather WALK (E001 paper design; APPROVED to build 2026-08-27, not yet built)
+
+**Goal.** Make the final's bass-drop a prepared **conclusion, not an ambush** (Bob Q4): over the
+lead-in bars the walk/support voice **descends toward the gather register**, so the body arrives at
+the close's low register instead of stepping to it at the barline. This is §6.2's true "flow into
+the cadence" and the last untouched part of the owed-ears verdict ("endings — almost none flow").
+
+**Approved scope (operator ruling 2026-08-27): LAST 3 BODY BARS, ALWAYS.** The descent applies over
+the last `CLOSE_LEAD_IN_BARS` (=3) figuration/body bars before the retrieved final, on every prelude
+where the walk voice is the bass — NOT window-gated (the corpus close-run is ~30% of pieces; median
+close = 1 bar) and NOT ambush-gated. The lead-in is the last three BODY bars (always present), never
+the reserved cadence bars.
+
+**The gap over Phase 1.** Phase 1 (§13.9) placed the final's OCTAVE toward the gather; the body still
+runs at the ear-tuned walk home and steps to that register at the barline. Phase 2 walks the body
+down to meet it.
+
+**Mechanism (S2-consistent — extends the walk DP, no new render path).**
+1. **Consume the inert `gather` event.** The `RegisterEvent(kind="gather")` is classified since S1 but
+   pulls nothing: `DPSpan.event_target` is populated by no code (understand-pass finding). Phase 2 is
+   the first consumer. Re-key the gather target to the last 3 SPUN body bars (the event today fires at
+   the first `is_dominant_prep` slot within `CLOSE_LEAD_IN_BARS` of the end, which can land in the
+   reserved cadence region where the walk is TACET — apply the target to the last three bars that
+   carry a walk span, not to the reserved bars).
+2. **Descending per-bar target.** Over those 3 bars the walk voice's DP node target transitions from
+   its ear-tuned home to `frame.gather.target_by_voice[walk_voice]` — a smooth descent (corpus slope
+   ≈ −2.17 st/bar; "instalments, not a leap"). The DP's edge-continuity cost interpolates; set the
+   per-bar home target descending (home → mid → gather) so the placed walk is a walk, not a step.
+3. **Threading unchanged.** Reuses `walk_targets`/`walk_window` (`attach_register_plan`); the renderer
+   reads the stamped carrier; byte-inert off the prelude/figuration path.
+
+**Corpus grounding.** Slope −2.17 st/bar; bass floor −5.7 (corpus) / −6.2 (prelude) below home is the
+destination; the voices SPREAD at the close (bass drops ~6, treble ~2.5) — the descent pulls the
+WALK voice only. Close length median 1 bar → the lead-in is the last 3 BODY bars, always available.
+
+**What the goal requires that this design does NOT address (the honest limits).**
+1. **Voice-role limit.** The walk is the bass only on SOPRANO-LED spans. On BASS-LED spans the bass IS
+   the figure (S2-protected, `figure_register_trajectory`) — Phase 2 must NOT touch it. Design
+   decision: script the descent on the walk voice where `walk == bass`; where the bass is the figure,
+   rely on the figure's own trajectory into the close (do not reopen the S2 boundary). So the prepared
+   descent is not universal even at "always" scope — it is "always, where the bass is walkable."
+2. **The walk prepares, the final completes.** Phase 1 seats the final toward the gather (~home−6),
+   but Bach's wide gesture can drop the final's bass further (seed 1: final bass 34 vs gather 51). So
+   the walk descends to ~gather, then the retrieved final completes the octave-plus signature drop.
+   That is arguably correct (prepare, then the idiomatic drop) — but the walk does NOT reach the
+   final's actual floor; it reaches the gather target. Verify by ear this reads as one gesture.
+3. **The texture seam is inherent, not closed.** Even with a flowing register, the last body note
+   (figuration) → the retrieved final's first note (Bach gesture) is a TEXTURE change. Phase 2 gets
+   the REGISTER flowing; the figuration→gesture texture seam is a property of the retrieved-final
+   architecture and is out of scope.
+4. **Treble spread is emergent, not enforced.** Pulling only the walk down leaves the figure (often
+   the treble on soprano-led spans) at its trajectory → the voices spread. Verify the figure does not
+   also descend at the close (it should not — the trajectory is unchanged).
+
+**Gate (§6.5).** Full operator evening — finals across seeds; A/B baseline-Phase1 vs Phase2 on the
+changed seeds; the ear judges whether the descent makes the ending flow. Expect FEWER changed seeds
+than Phase 1 (many bodies already descend into the close, e.g. seed 1's walk 41→41→34 — Phase 2 only
+bites where they do not).
+
+**Coupled-space risk (E006).** S2 tripped the coupled-space signal 3× (a hard window bound spawned
+`parallel_perfect`). Pulling the walk down at the close may spawn D013 parallels or a `physical_leap`
+at the walk-figure interaction or the last-body→final seam; use the S2 SOFT-window approach and STOP
+on any new fault (even a warning).
+
+**Still deferred after Phase 2.** Variant-admission reach filter (§6.3); `reseat_cadence_seams`
+delete (§6.4); dead close scaffolding (`task_da2c4e9a`); the retrieved-final texture seam.
