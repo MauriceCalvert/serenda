@@ -78,7 +78,18 @@ Older rulings, restated so the design is not re-argued against them.
   them with declared labels is a corpus FACT informing an AUTHORED design and is sanctioned; fitting
   a generative model of structure is not.
 * **Voice separation / phase 3.** Built, measured, degraded gait, contour and imitation. Refused
-  work, not deferred. Axes are read off `(track, channel)`.
+  work, not deferred. Axes are read off `(track, channel)`. Scope (clarified 2026-08-27): the
+  refusal forbids SPLITTING interleaved keyboard streams, not SELECTING movements whose streams
+  are already one voice each — the ensemble/N-voice mining populations of
+  `register_authority.md` §6.8/§6.9 touch neither ruling.
+* **The 3-voice layered-inner-voice build (TV-2 / T1b), as built.** Ruled 2026-06-23 ("solver =
+  sequential layering, not a joint N-voice DP"), built through T1b sub-step 3 (`d69a4365`), and
+  **ear-rejected and excised 2026-06-28**; the RETIRED design doc was later pruned outright and
+  survives only at `c45aacb3:docs/Tier3_Design/three_voice_texture.md` (recorded here 2026-08-27
+  because a readiness audit unknowingly re-proposed the route). Layering itself is not banned —
+  it remains the plausible N-voice solver shape — but any future campaign's FIRST act is reading
+  that excision record and stating what distinguishes its inner-voice MATERIAL from the stacked
+  fill the ear refused. New evidence, not a new argument.
 * **`BaroqueGrammarModel`.** Excised. Do not rebuild.
 * **Byte-identity guards and golden files.** Removed (E008). Never re-add.
 * **Row A3's 5×5 root-motion transition table.** Refused on its adversarial pass — seven
@@ -179,4 +190,38 @@ at Y*. The quality axis is four broad rules and an RNG:
 
 Everything else in §8 — the 3-gram alternations, the (degree, quality) bigrams, memory depth — is
 worth about 6% and is **recorded but not to be built**. Reopening it is this section's subject.
+
+---
+
+## 8 · Register Authority — routes rejected at design (2026-08-27)
+
+Registered from `register_authority.md` (Status: PROPOSED) §7 and its §12 pre-mortem; the full
+rationale and named harms live there. Curt by this file's charter: anything below that is
+re-proposed needs new evidence, not a new argument.
+
+* **A smarter repair layer** (partner-aware octave shifts, lookahead reseats). Same
+  architecture, O(N²) unowned boundaries remain, D008 still violated; its slope was measured
+  live on 2026-08-24→26 (the mole series).
+* **A whole-surface constraint solve** (CP/SAT over all notes). Destroys the mined-gesture
+  architecture; unpredictable at exactly the point the working method requires prediction.
+* **A generative AR(1) register walk.** Encodes the measured signature instead of the
+  mechanism (material-anchored events); systematic drift is the structurally unrecoverable
+  damage (Bob consult Q6). The AR(1) numbers validate the script; they must never generate it.
+* **Corridor clamps without events.** Built-adjacent and refused twice by ear (#0244, "no
+  foundation"); a band without motivated moves is drift with walls.
+* **Realized-feedback seating** (a renderer reading predecessor notes to choose its seat).
+  R2/A005 breach; it is `_thread_bar_octave` reborn — the tree's own tombstone names the
+  pattern ("the repair IS the root cause").
+* **The cadence adopting the body's register.** Produces the unfloored ending ("no listener
+  forgives it"); the close's lead-in walks TO the cadence register, never the reverse.
+* **Generalising `reseat_cadence_seams`.** Already condemned above (§2); the design deletes it.
+* **Tuned DP cost-weight ratios.** The register script's solve prices moves with co-equal unit
+  costs or corpus-quantile costs only (`register_authority.md` §4.3); introducing a numeric
+  weight ratio requires an operator ruling (D016) — a weight nudge to pass an ear-gate is the
+  named hard-stop reflex, not a fix.
+* **Hand-travel biomechanics as a design obligation** (2-voice). Checked and refused by the
+  pre-mortem: at one voice per hand it IS the continuation discipline; the one real fact (a
+  resting hand repositions free) is the entry-after-breath license derived independently.
+* **A registral-dialogue event type.** Scope creep beyond register authority; the octave-echo
+  candidate survives only via M4's UNCLASSIFIED-residue gate (`register_authority.md` §12).
 
