@@ -29,9 +29,10 @@ class DrawnRates:
             f"a negative rate is not a rate: {(self.upper, self.lower, self.equal)}")
 
 
-def resolve_blend(*, seed: int,
-                  axes: PlannerAxes) -> tuple[tuple[float, ...], tuple[MovementRow, ...]]:
-    """THE piece's blended parameter vector. One call, one vector, every axis.
+def resolve_blend(
+    *, seed: int, axes: PlannerAxes
+) -> tuple[tuple[float, ...], tuple[MovementRow, ...], tuple[float, ...]]:
+    """THE piece's blended parameter vector, source rows, and simplex weights.
 
     R4e's coherence argument is over the WHOLE vector -- the three lead rates, the density
     centre, the register centres -- so every consumer must read the SAME blend or the
@@ -51,7 +52,7 @@ def resolve_rates(*, seed: int, axes: PlannerAxes) -> DrawnRates:
     The renormalisation is not cosmetic: the three mined per-movement columns each sum to
     1 per row, but a convex blend of three rows sums to 1 only up to floating-point error.
     """
-    vector, _rows = resolve_blend(seed=seed, axes=axes)
+    vector, _rows, _weights = resolve_blend(seed=seed, axes=axes)
     raw = tuple(vector[axes.column(name=name)] for name in _LEAD_AXES)
     total = sum(raw)
     assert total > 0, (

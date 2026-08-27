@@ -47,9 +47,19 @@ def simplex_weights(*, rng: random.Random, k: int, max_weight: float) -> tuple[f
         f"{_WEIGHT_MAX_ATTEMPTS} attempts")
 
 
-def blend_vectors(*, rng: random.Random, axes: PlannerAxes,
-                  k: int = HULL_BLEND_K) -> tuple[tuple[float, ...], tuple[MovementRow, ...]]:
-    """The piece's blended parameter vector, and the source rows (D003: the trace states them)."""
+def blend_vectors(
+    *, rng: random.Random, axes: PlannerAxes, k: int = HULL_BLEND_K
+) -> tuple[tuple[float, ...], tuple[MovementRow, ...], tuple[float, ...]]:
+    """The piece's blended parameter vector, its source rows, and the simplex weights.
+
+    Returns `(vector, rows, weights)` -- the weights were a discarded local until the
+    register authority (register_authority_specs.md S12.2 B.1, E002): the register frame
+    reuses this hull point (the same rows AND weights) on the register parameters of the
+    same movements, and reads `rows[argmax(weights)]` for its categorical shape draw. The
+    two prior unpack sites (`resolve_blend` passthrough, `resolve_rates`) take the third
+    element and ignore it; `blend_conditioned` is a separate path and is untouched. `rows`
+    are stated in the trace (D003).
+    """
     rows = quote_free_sample(rng=rng, axes=axes, k=k)
     weights = simplex_weights(rng=rng, k=k, max_weight=_HULL_MAX_WEIGHT)
     vector = _combine(rows=rows, weights=weights, axes=axes, k=k)
@@ -58,7 +68,7 @@ def blend_vectors(*, rng: random.Random, axes: PlannerAxes,
             f"{axes.slice_name}: blended {decl.name}={value} outside [{decl.lo}, "
             f"{decl.hi}]; a convex blend of in-bounds values is in bounds, so the "
             f"artefact is corrupt")
-    return (vector, rows)
+    return (vector, rows, weights)
 
 
 def _combine(*, rows: tuple[MovementRow, ...], weights: tuple[float, ...],

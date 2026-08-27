@@ -256,6 +256,23 @@ FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 # refuted the premise. Both directions now clear.
 FIGURATION_SUPPORT_CLEARANCE: int = 8
 
+# --- Sounding-surface feasibility reserves (register_authority_specs.md S10, S12 risk 5) ---
+# Two ceiling reserves the register frame's window `hi` must keep so the SOUNDING surface --
+# not just the seated note -- stays in compass (design S12 risk 5). Both are physical bounds
+# (D018-legal), read by register_script_solve's window construction AND their emission sites.
+#
+# CHROMATIC_RAISE_SEMITONES: an applied-dominant leading tone is spelled a semitone up AFTER
+# seating (realizer.spun_parallel), so a raised-pc slot at the compass ceiling overshoots by
+# this much unless the window reserves it. Promoted from spun_parallel._CHROMATIC_RAISE_SEMITONES
+# (its former single-module private home) so both the reserve and the emission read one value.
+CHROMATIC_RAISE_SEMITONES: int = 1
+# ORNAMENT_HEADROOM_ST: a trill's upper auxiliary sounds up to a whole tone (raised) ABOVE the
+# trilled note (output.ornament_realise._upper_auxiliary asserts 1 <= step <= 2), expanded at
+# render time with no compass clamp -- so an ornament-bearing slot at the ceiling sounds over it
+# unless the window reserves this. Had no named home before the register frame; ornament_realise's
+# assert bound was the number's only prior trace.
+ORNAMENT_HEADROOM_ST: int = 2
+
 # A RELIEF bar's augmentation: the spun cell's notes are this many times longer, so the bar
 # breathes with about half a running bar's notes (a 16th figure breathes in 8ths;
 # planner_authority_measurements.md S10). Cross-module by necessity, not preference: the

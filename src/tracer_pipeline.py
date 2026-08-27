@@ -21,7 +21,7 @@ from common.domain import (
 )
 from tracer_faults import Fault, format_fault
 from tracer_plan_lines import plan_lines
-from tracer_tree import TraceNode, TraceTreeSink
+from tracer_tree import TraceNode, TraceTreeSink, register_footer
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -37,6 +37,11 @@ class PipelineTracer:
         # collects the faults/scores for the footer (S8.4). A fresh tracer per run (reset_tracer),
         # so no reset in start() is needed.
         self._tree: TraceTreeSink | None = None
+        # The register-authority S1 table (register_authority_specs.md S4.6). A SEPARATE
+        # persistent buffer so it survives BOTH modes: tree mode discards `_lines` at serialise --
+        # keeping the register block here (never in `_lines`) makes it order-independent of when
+        # the device model hands over its tree.
+        self._register_lines: list[str] = []
 
     def start(
         self,
@@ -69,6 +74,11 @@ class PipelineTracer:
         if not TRACE_ENABLED:
             return
         self._lines.append(line)
+
+    def trace_register(self, lines: list[str]) -> None:
+        """The register-authority table, accumulated in a persistent buffer so it survives tree
+        mode (get_output emits it in both modes, register_authority_specs.md S4.6)."""
+        if TRACE_ENABLED: self._register_lines.extend(lines)   # noqa: E701 (M008 footprint)
 
     def trace_tree(self, root: TraceNode) -> None:
         """Open tree mode with a whole indented trace tree (device_schedule VM, S8). When present
@@ -134,11 +144,12 @@ class PipelineTracer:
             self._lines.append(f"  {name}: {value:.4f}")
 
     def get_output(self) -> str:
-        # Tree mode (a model handed over a whole tree): legend + indented tree + faults/scores
-        # footer, rendered by the sink -- the flat line dump is superseded. Every other model keeps
-        # the flat lines, unchanged (S8.4).
-        if self._tree is not None: return self._tree.render()   # noqa: E701
-        return "\n".join(self._lines) + ("\n" if self._lines else "")
+        # Tree mode (a model handed over a whole tree) renders legend + tree + faults/scores footer
+        # via the sink; every other model keeps the flat lines (S8.4). The register table appends in
+        # BOTH modes (S1 S4.6), via tracer_tree.register_footer to keep this module at its M008 cap.
+        return (self._tree.render() if self._tree is not None
+                else "\n".join(self._lines) + ("\n" if self._lines else "")) \
+            + register_footer(self._register_lines)
 
     def write(self, output_dir: Path | None = None) -> Path | None:
         if not TRACE_ENABLED:
@@ -151,9 +162,6 @@ class PipelineTracer:
         path.write_text(self.get_output(), encoding="utf-8")
         _logger.info("trace written: %s", path)
         return path
-
-    def clear(self) -> None:
-        self._lines = []
 
 
 def set_trace_enabled(enabled: bool) -> None:

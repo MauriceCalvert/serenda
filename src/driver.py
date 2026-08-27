@@ -44,6 +44,7 @@ from exordium.exordium_writer import (
     REAL_MID_WRITER,
 )
 from planner import formal_planner
+from planner.register_driver_step import run_register_plan
 from scorer.evaluation_scorer import PieceScores
 from theory.metre import bar_length
 
@@ -243,6 +244,14 @@ def compose(
 
     bl: Fraction = bar_length(metre=brief.metre)
 
+    # Register authority S1 -- the DARK plan step (register_authority_specs.md S4). Draws the
+    # frame, classifies events, solves the script, validates the ledger report-only, and traces
+    # the planned register table. Byte-inert by construction (E008): NO renderer reads the result,
+    # so it is discarded here; None-returns where no artefact covers the genre (everything but
+    # prelude/invention/canon at S1). The realized-column trace (S4.6) is wired at S2, alongside
+    # the seat reader that gives its planned-vs-realized delta meaning.
+    run_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
+
     all_notes: list[Note] = []
 
     # --- Render the model's body spans. The imitative model renders its
@@ -252,11 +261,10 @@ def compose(
     # adaptive episodes below render against them afterwards. The final
     # all_notes.sort canonicalises order, so the body/cadence interleaving
     # is not output-bearing -- only that the episodes render last.
-    body_notes: list[Note] = model.render_body(
+    all_notes.extend(model.render_body(
         brief=brief, plan=plan, pair=pair, scoring=scoring,
         bar_length=bl, tracer=tracer,
-    )
-    all_notes.extend(body_notes)
+    ))
 
     _render_cadences(
         plan=plan, brief=brief, scoring=scoring,

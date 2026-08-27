@@ -1,0 +1,17 @@
+# Register-authority per-stage expected-fault table (register_authority_specs.md §2.6, §9.3).
+#
+# Per stage x path x authority, the fault CLASSES still expected on a not-yet-migrated path and
+# the later stage that owns them. The per-stage audition gate consults this under the operator's
+# E010 ruling (2026-08-27, Q1 of the S1 questions: YES -- the gate lets a piece audition through
+# ONLY the classes a later stage owns; any class NOT listed here still refuses as today). The
+# gate CODE amendment lands at S2 (the first stage that produces an expected fault); S1 ships this
+# file with an EMPTY expected tier because S1 is dark -- it migrates no path and produces no new
+# fault, so nothing is expected yet. Each later stage session appends its own rows.
+- stage: S1
+  path: prelude
+  authority: legacy       # S1 does not migrate the prelude (the script is dark); legacy renders it
+  expected: []            # S1 changes no fault -- byte-inert (E008)
+- stage: S1
+  path: imitative
+  authority: legacy
+  expected: []

@@ -632,18 +632,28 @@ pre-authorized if the DP measures over cap; technique names — M009)
 
 | module | contents | tests |
 |---|---|---|
-| `src/common/domain_register.py` | frame/event/window/script types | `tests/register_frame_test.py` |
+| `src/common/domain_register.py` | frame/event/window/script types (59 stmts) | `tests/register_frame_test.py` |
 | `src/common/domain_register_ledger.py` | `SeamRow` | `tests/register_ledger_test.py` |
-| `src/planner/register_frame_draw.py` | `draw_frame`, rung-0 feasibility | frame tests + reject fixtures |
-| `src/planner/register_frame_load.py` | artefact loader | loader reject fixtures |
-| `src/planner/register_events.py` | `classify_events` | `tests/register_events_test.py` |
-| `src/planner/register_script_solve.py` | the DP | brute-force/tie/rosalia checks |
-| `src/planner/register_ladder.py` | `apply_ladder`, rungs 0–5, L030 refusal | per-rung fixtures + DCP refusal + never-in-place check |
-| `src/planner/register_ledger_build.py` | `build_seam_ledger` | ledger tests |
-| `src/planner/plan_invariants_register.py` | `validate_register_plan` | the §4.5 reject fixtures |
-| `src/planner/register_trace.py` | plan/realized trace table | trace shape check |
+| `src/planner/register_frame_draw.py` | `draw_frame`, rung-0 feasibility (62) | frame tests + reject fixtures |
+| `src/planner/register_frame_axes.py` | artefact→PlannerAxes adapter + de-trend (14) — **M008 split of the draw (§12.2 B.2), doc-drift add** | frame tests |
+| `src/planner/register_frame_quantile.py` | band-conditioned quantile + mode split (28) — **M008 split (§12.2 B.3)** | frame tests |
+| `src/planner/register_frame_load.py` | artefact loader (69) | loader reject fixtures |
+| `src/planner/register_events.py` | `classify_events` (44) | `tests/register_events_test.py` |
+| `src/planner/register_script_solve.py` | the DP (Viterbi) + `assemble_script` (54) | brute-force/tie/rosalia checks |
+| `src/planner/register_script_costs.py` | candidate generation + windows (48) — **pre-authorized split** | DP tests |
+| `src/planner/register_ladder.py` | `apply_ladder`, rungs 1–4 + L030 (35) | per-rung fixtures + DCP refusal + never-in-place check |
+| `src/planner/register_ledger_build.py` | `build_seam_ledger`, `reach_bounds` (43) | ledger tests |
+| `src/planner/plan_invariants_register.py` | `validate_register_plan` (61) | the §4.5 reject fixtures |
+| `src/planner/register_trace.py` | plan/realized trace table (30) | trace shape check |
+| `src/planner/register_driver_step.py` | `run_register_plan` — the §4.8 dark-step production caller + canon §4.7 (32) — **doc-drift add** | wiring test |
 | `tools/mine_register_frame.py` + `_m1.._m5` | S0 instruments | gold-sample checks in-tool |
 | `tests/register_wiring_test.py` | per-stage production-caller gates | itself |
+
+Signature refinements over §4/§4.5 (S1, recorded per doc-drift, transcription needed them):
+`build_seam_ledger` and `validate_register_plan` gained `bar_length` (anchor seams to event
+onsets); `build_seam_ledger` gained `frame` (parity); `apply_ladder` gained `m4_bounds`
+(re-validate between rungs) and `tracer`; the tracer gained a `trace_register` port (survives
+tree mode — the planned/realized table would otherwise be dropped by the device-schedule tree).
 
 Constants: the six `SEED_REG_*` salts in `common/constants_planner_axes.py` (§4.2, appended
 to `AXIS_SALTS`), plus two L002 promotions to `common/constants_figuration.py`:
@@ -668,3 +678,210 @@ reuses `FIGURATION_SUPPORT_CLEARANCE`.
    the register walk is superseded by `register_authority_specs.md`; the within-movement sd
    now exists (M1) and still must not declare these rows — `planner_authority_rejected.md`
    §8."*
+
+---
+
+## 12 · S1 paper designs (E001) — appended before code (this session)
+
+The two E001 paper designs §4 requires before S1 code: the event-classifier derivation table
+(§4.3) and the hull draw (§4.2). Authored 2026-08-27 in worktree `s/register-s1`. They record
+the derivations AND the S1-session design decisions the code transcribes. Four decisions refine
+the spec bodies above against **verified tree state** and the operator's S1 rulings; where a
+decision and a §4 body disagree, the §4 body is the defect and this section governs (fix in the
+same commit — done inline where cheap, flagged where structural).
+
+### 12.0 · S1 design decisions (operator rulings + verified-state refinements)
+
+1. **[verified] The density/rhythm hull point is DARK; the register frame draws its OWN.**
+   `resolve_blend` / `resolve_rates` / `axes_for` / `contextual_rates` have **zero production
+   callers** (tree-wide grep), and `data/grammars/planner_axes/` does not exist, so no piece
+   draws a density hull point at plan time and `axes_for` would assert-fail. §4.2's "the frame
+   REUSES the piece's existing axis-blend source rows AND weights" is therefore **not reachable
+   at S1**. S1 instead draws the register frame's OWN hull point from `register_frame.yaml`
+   (adapted into a `PlannerAxes`, blended through the extended `blend_vectors`). The chimera
+   guard (design §12 risk 4) is moot while the density draw is dark — there is no second blend
+   to clash with. Reuse becomes a one-line swap once the density draw is wired (draw
+   `resolve_blend(seed, axes_for(brief))`, pass its rows+weights to `draw_frame`); the
+   `blend_vectors`→weights extension built this session is exactly what that swap needs.
+
+2. **[operator ruling 2026-08-27, Q1] Contracted axes → band-conditioned quantile override.**
+   S0 dispersion (all four measured axes 0.583–0.612×) contracts variety under k=3 blend.
+   Ruling: `home_upper`, `home_lower`, `apex_h_upper`, `opening_upper` draw by
+   **band-conditioned inverse-CDF quantile** over the per-slice marginal; every other frame
+   field reuses the register hull point (blend for numerics, categorical from the max-weight
+   row for `shape`). Restores the marginal variety the owed-ears verdict said to preserve
+   (distinctness GOOD); scalar register params carry no quote risk (D018). Encoded as
+   `AxisDecl.draw` per register field (`quantile` for the four, `blend` for the rest);
+   `_combine` already takes row 0 for non-blend columns, so `draw_frame` overrides exactly the
+   `quantile` columns after the blend.
+
+3. **[verified] Band-conditioning is MODE-SEPARATION, not a band filter.** §11.8's guard
+   (prelude hull bimodal: lute BWV 995–999 upper home 59.6–62.3 vs harpsichord 67.3–76.7)
+   cannot be honoured by filtering the marginal to `voice_planning_band`: the harpsichord's
+   per-hand bands are RH [53,84] / LH [41,65] (verified `data/instruments/harpsichord.yaml`),
+   and the lute upper homes (~60) sit INSIDE the RH band — a `planning_band` filter does not
+   separate the modes on the shared-body keyboard. `draw_homes` instead separates the per-voice
+   home marginal into modes at its valley and keeps the mode nearest the composing instrument's
+   per-voice planning-band CENTRE, then quantile-draws within it (§12.2). Split rule: sort the
+   marginal; split at the largest adjacent gap iff it is ≥ `HOME_MODE_SPLIT_MIN_ST` (3 st —
+   below the observed 5–11 st valley, above within-mode ~2 st spacing; a "different register
+   world" feasibility bound, D018-legal) AND ≥ `HOME_MODE_SPLIT_GAP_RATIO` (3×) the median
+   adjacent gap; else the marginal is unimodal and used whole (the invention slice, n=15, is
+   unimodal → no-op). No per-work hardcoding — the design §4.1/§6.9 keyboard-vs-consort band
+   fix realised inside one slice.
+
+4. **[operator rulings 2026-08-27, Q2/Q3] E010 gate + ear budget.** Q2: the per-stage audition
+   gate consults `expected_faults.yaml`; classes a later stage owns pass, all others still
+   refuse. The gate CODE lands at S2 (first expected fault); S1 records the ruling in `laws.md`
+   E010 and ships `data/register/expected_faults.yaml` with an empty S1 tier (S1 stays
+   byte-inert). Q3: full evenings S3/S5/S6; S2/S4/S8 spot-check + batch-distinctness ranking.
+
+5. **[S1 decision] `home_shift = None` at S1.** M1's within-movement bimodality attestation
+   (T4 Hartigan dip, gate finding #17) is still owed, so M1 does not attest a home split;
+   `draw_frame` emits `home_shift=None`. `HomeShift` and `_SHIFT_SALT` exist for when it does.
+
+6. **[verified] Salt fix.** §4.2's salts 659/661/673/677/683/691 collide under +2·voice (6
+   collisions, e.g. 659+2=661=SHAPE base). Replaced by six prime bases spaced ≥8 apart so every
+   +2·voice window (v=0..3) is disjoint: `SEED_REG_HOME_SALT=659`, `_SHAPE_SALT=673`,
+   `_APEX_SALT=683`, `_OPENING_SALT=691`, `_GATHER_SALT=701`, `_SHIFT_SALT=709`. All 24 derived
+   salts (6 bases × 4 voices) distinct and disjoint from `AXIS_SALTS`; the distinctness test
+   extends to the derived set (§12.2).
+
+### 12.1 · Paper design A — the event classifier (§4.3 derivation table)
+
+```
+classify_events(*, figurations, entries, episodes, grid, scoring,
+                total_bars, bar_length) -> tuple[RegisterEvent, ...]
+```
+
+Pure, plan-side, RNG-free; reads only existing spec fields + `grid` (no new fields — design
+§4.2). It emits ONE `RegisterEvent` per **motivated** register move. `continuation` is the
+stationary default and is NOT emitted as an object — a span boundary carrying no event is a
+continuation seam, typed so by the ledger (§4.5); this keeps "between events register is
+stationary" (design §4.2) in the object model. So the emitted `kind` is in
+{`entry`, `sequence_walk`, `exchange`, `gather`}; `continuation` stays in the enum for the
+`SeamRow.seam_type` of an un-eventful boundary.
+
+The chain is genre-branched (verified: figuration genres populate `figurations` and leave
+`entries`/`episodes` empty; imitative genres the reverse — never both, `FormalPlan`). `carriage`
+is `Mapping[int, tuple[str, str]]` (voice → (material_before, material_after)); materials are
+opaque stream tags (`"fig:<family>"`, `"walk"`, `"subject"`, `"epi_lead"`, `"epi_follow"`).
+Non-`exchange` kinds have `before == after` per voice.
+
+| # | source & condition | kind | onset | carriage |
+|---|---|---|---|---|
+| A1 | `FigurationSpec` span with `spun_develop ∈ {descend, ascend}` | `sequence_walk` | `(start_bar-1)·bl` | `{fig_voice:(fam,fam)}` — the marching rosalia; planned displacement = `(bars-1) × rosalia_step` |
+| A2 | boundary `fg_i→fg_{i+1}` where `span_roles(fg).fig_voice` differs AND `(start_bar_{i+1}-1) ∈ handover_bars` | `entry` | boundary onset | incoming `fig_voice:(outgoing_material, "fig:"+new_family)`; the carrier-swap rest is the breath (design §4.2: a `handover_bars` swap = `entry`, never `exchange`) |
+| A3 | `EntrySpec` (imitative) | `entry` | `(bar-1)·bl + (delay or 0)` | `{lead_voice:(prev_or_"", "subject")}`; the pre-entry rest is the breath |
+| A4 | `EpisodeSpec` with `exchange_at is None` | `sequence_walk` | `(start_bar-1)·bl` | `{lead_voice:(m,m), follower:(m,m)}`; planned displacement = `repetition_count × transposition_interval` (diatonic steps) |
+| A5 | `EpisodeSpec` with `exchange_at not None` | `exchange` | onset of rep `exchange_at` = `(start_bar-1)·bl + exchange_at × (bars/repetition_count)·bl` | permutation: `{lead_voice:("epi_lead","epi_follow"), follower:("epi_follow","epi_lead")}` — `before ≠ after` (design §4.2: the mapping IS the row, never a swap flag) |
+| A6 | grid slot with `is_dominant_prep` inside the final-cadence lead-in (`slot.start ≥ (total_bars − CLOSE_LEAD_IN_BARS)·bl`) | `gather` | `slot.start` | close lead-in; `before == after` (S5 owns the walk, §6) |
+
+Fixed derivations (design §4.2, verified against the domain map):
+- **carriage source**: `FigurationSpec.lead_role`→`SpanRoles.fig_voice`/`walk_voice`
+  (`span_roles(spec=…, layout=from_scoring(scoring=…))`); `EntrySpec.lead_voice`/`treatment`;
+  `EpisodeSpec.lead_voice`/`exchange_at`. No `harmonic_progression` read.
+- **dominant-prep leader swap** reads `slot.is_dominant_prep` via `slot_at(grid, onset)` (NOT
+  `EpisodeSpec.harmonic_progression`, which does not encode prep). At a figuration boundary that
+  coincides with an `is_dominant_prep` slot, the post-boundary leader is the prep's incoming
+  hand — this decides the A2 carriage `after` tag, it does not add an event kind. Verified: on
+  the grid `is_dominant_prep` is the only prep stamp (`HarmonicSlot`), set True by `_prep_stamps`
+  and False by `_apply_seam_tonicisation` even though both force `function=='D'` — so the
+  classifier tests the flag, never `function`.
+- **formal-joint definition (A5) is deferred** post-M4/pre-S3 (design §4.2). At S1 the classifier
+  takes `exchange_at` as given and emits the exchange; S3 tightens what counts as a joint. This
+  is recorded, not resolved here.
+- **onset units**: whole-note `Fraction`; `bl = bar_length(metre)`; `EntrySpec.delay` is a beat
+  `Fraction | None`. Bars 1-based; the event bar is keyed to the event's side (design §4.3).
+
+E007 fixtures (`tests/register_events_test.py`): a descend figuration → one `sequence_walk`
+with the right displacement sign; a `handover_bars` carrier swap → `entry` not `exchange`
+(reject the mislabel); an episode with `exchange_at=k` → one `exchange` whose carriage is the
+permutation (before≠after) and NOT a swap flag; an episode with `exchange_at=None` → `sequence_walk`;
+a prep slot in the lead-in → `gather`; a same-family same-voice figuration boundary → NO event
+(continuation is implicit — assert the boundary produces none).
+
+### 12.2 · Paper design B — the hull draw (§4.2)
+
+**B.1 — extend `blend_vectors` / `resolve_blend` to return the weights (E002).** Today
+`blend_vectors(*, rng, axes, k) -> (vector, rows)` computes `weights = simplex_weights(...)` as
+a LOCAL (axis_hull.py:54) and discards it; `resolve_blend` returns it verbatim; `resolve_rates`
+unpacks `vector, _rows = …`. S1 changes the return to `(vector, rows, weights)` so the register
+frame can (a) reuse the same weights on the register parameters of the same rows, and (b) pick
+the max-weight row for the categorical `shape` draw. **E002 (documented breaking change).** Full
+blast radius (verified — tiny): the sole `blend_vectors` caller is `resolve_blend` (passthrough
+`return`); `resolve_blend`'s sole caller is `resolve_rates` (`vector, _rows, _weights =`); the
+only test unpack is `tests/axis_draw_test.py:228` (`_vector, drawn, _weights =`). `blend_conditioned`
+is untouched (it builds `weights` itself and returns only a vector; not on the register path).
+The `weights` are the k simplex weights over the k source rows, already asserted `max < 1.0`.
+
+**B.2 — draw the register frame's own hull point.** `register_frame_load.py` loads
+`register_frame.yaml` (grammar §9.1) into a `RegisterArtefact` (absolutely defensive: unknown
+keys / missing roles / population < `HULL_MIN_POPULATION` unless `floor_exception` present /
+absent `dispersion` → throw naming file+key; `opening`/`gather` `null` → `0.0`, the AR(1)
+open-at-home stationary null, design §6.6). `register_frame_draw.py` ADAPTS the artefact into a
+`PlannerAxes` — one `MovementRow` per movement, `vector` = the per-field register params in a
+fixed order, with **`apex_h` stored as its length-detrended residual** `apex_h_i −
+apex_h_log_slope·ln(bars_i)` (so the blend blends residuals; the piece's trend is added back
+after — §11.8 guard, corpus-wide slope) — and calls the extended `blend_vectors` to get
+`(blended, rows, weights)`. `AxisDecl.draw` is `quantile` for the four contracted axes and
+`blend` for the rest; `AxisDecl.lo/hi` are the field's observed min/max (a convex blend stays in
+range → the existing `blend_vectors` assert holds). This satisfies "S1 is the hull's named
+owner" and keeps the extension live even while the density reuse (12.0.1) is deferred.
+
+**B.3 — per-field assembly of `RegisterFrame`:**
+- **`home` (both voices) — quantile override, band-conditioned (12.0.3).** For voice `v`: take
+  the per-slice marginal of `home_v`; separate modes at the valley; keep the mode whose centroid
+  is nearest `centre(assignments[v] planning band)` — using the voice's OWN instrument band
+  (`assignments[v].planning_low()/planning_high()`), NOT the shared-body union
+  `voice_planning_band[v]` (verified: the union does not separate the modes). Inverse-CDF draw
+  on `axis_rng(seed, SEED_REG_HOME_SALT + 2·v)` over that mode's empirical quantiles (NEVER
+  rejection sampling). `half_width` = `round(home_sd_drawn / 2)` at window construction only.
+  Assert `home ± half_width ⊂ voice_compass[v]` naming voice/instrument/band; a draw outside is
+  truncated into the band by inverse-CDF clamp, never re-rolled.
+- **`apex_h` — upper quantile-override, lower blend; both de-trended.** Draw/blend the RESIDUAL,
+  then `apex_h_midi_delta = residual + apex_h_log_slope·ln(total_bars)`;
+  `apex.midi_by_voice[v] = round(home[v].centre + apex_h_delta_v)`. Upper on
+  `SEED_REG_APEX_SALT + 0`; lower reads the blended residual column.
+- **`opening` — upper quantile-override, lower blend.** `opening[v]` = disposition st vs home;
+  `null`→0 already imputed at load. Salt `SEED_REG_OPENING_SALT + 2·v` (upper only; lower
+  blended).
+- **`shape` (both voices) — categorical from the max-weight row.** `shape[v]` = the shape-class
+  tag of `rows[argmax(weights)]` for voice `v` (categorical cannot blend). `SEED_REG_SHAPE_SALT`
+  is reserved for a future empirical categorical draw; at S1 the max-weight row is deterministic
+  given the hull point, so `_SHAPE_SALT` is registered but unconsumed (documented).
+- **`apex.bar_lo/bar_hi`** per `shape[upper]`: `late_singleton` → draw `apex_frac` (blended
+  position) ∩ `climax_block`/`widen_climax_panel` where it fires (`climax_block` returns None on
+  the majority incl. inventions — verified; then the bar range is the `apex_frac` quantile
+  window `[round(apex_frac·total_bars) ± 1]`); corridor/`flat` classes → `bar_lo, bar_hi = 1,
+  total_bars` (the ceiling-corridor, design §4.1).
+- **`gather`** = `GatherSpec(bars_from_end=CLOSE_LEAD_IN_BARS,
+  target_by_voice={v: round(home[v].centre + gather_delta_v)})`; `gather_delta` blended (null→0).
+- **`home_shift = None`** (12.0.5).
+
+**B.4 — seam bounds → `m4_bounds` for the ledger (§4.5, robust defaults).** `entry` bound =
+`VoiceCapability.max_leap` (not the artefact). `continuation`/`sequence_walk`/`gather` = the
+artefact `p99` (trusted). `exchange` is thin-tail (`n=52` moves ≈ 26 seams, p95≈p99 — §11.8):
+use `max(exchange.p99, continuation.p99)` as a robust physical floor (an exchange is at least as
+free as a continuation; never bound it by the degenerate 7.5). A `trusted:false` kind (none in
+the S0 artefacts) → `continuation.p99` robust default.
+
+**B.5 — rung-0 feasibility (`frame_feasible`, design §4.2).** Before material draws: assert the
+apex is attainable within the form (`apex.bar_range ⊂ [1, total_bars]`, `apex.midi_by_voice[v] ≤
+voice_compass[v].hi`), and the home windows respect `FIGURATION_SUPPORT_CLEARANCE` between
+concurrent voices. Failure = a bounded conditioned redraw (re-draw the offending field on its
+salted stream, capped attempts), then throw naming the field — never silent.
+
+**B.6 — salts + distinctness.** Register the six bases in `constants_planner_axes.py`
+(`SEED_REG_HOME_SALT=659`, `_SHAPE_SALT=673`, `_APEX_SALT=683`, `_OPENING_SALT=691`,
+`_GATHER_SALT=701`, `_SHIFT_SALT=709`), append them to `AXIS_SALTS`, and extend
+`check_every_axis_salt_is_distinct` (tests/axis_draw_test.py) to also assert the expanded set
+`{base + 2·v : base ∈ the six frame bases, v ∈ 0..3}` (24 salts) is internally distinct and
+disjoint from `AXIS_SALTS`+`_EXISTING_SALTS` — derived FROM the constants module, never a doc
+list (the fixture's own discipline).
+
+E007 fixtures (frame + reject): a home draw outside the planning band refuses/clamps naming the
+voice; a bimodal marginal draws from the band-nearest mode (assert never the far mode); a
+`floor_exception`-less under-floor artefact refuses; a `dispersion`-absent artefact refuses; the
+`apex_h` de-trend is applied (a long piece draws a higher apex_h than a short one at the same
+residual quantile); `home_shift is None`.

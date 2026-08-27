@@ -1,0 +1,93 @@
+"""Build the SeamLedger -- the register plan's proof object (register_authority_specs.md S4.5).
+
+For every window-change seam the ledger emits a `reach` row (typed by the event at the seam;
+its bound is the M4-mined per-type reach), for every distinct window a `compass` row, and for
+every shared-body voice pair sounding together `order` + `clearance` rows. Distinct-body pairs
+get NO order row (register inversion is idiomatic there -- the #0103 body topology the checker
+already uses). apex_supremacy is a frame-level invariant checked in the validator, not a
+per-seam row here. Signature note (over S4.5's sketch): `bar_length` anchors seams to event
+onsets, `frame` is unused here but kept for the validator's parallel signature -- both are S1
+refinements recorded in S12. The ledger is emitted, not gated; the validator checks it
+report-only at S1.
+"""
+from fractions import Fraction
+
+from common.domain import Scoring
+from common.domain_register import (RegisterEvent, RegisterScript, event_bar)
+from common.domain_register_ledger import SeamRow
+from planner.register_frame_load import RegisterArtefact
+
+
+def reach_bounds(*, artefact: RegisterArtefact, scoring: Scoring) -> dict[str, int]:
+    """Per-type reach bounds for the ledger (S12.2 B.4). continuation/sequence_walk/gather from
+    the artefact p99; entry from max_leap; exchange thin-tail -> robust continuation floor."""
+    bounds = artefact.seam_bounds
+    cont = round(bounds["continuation"].p99)
+    leaps = [cap.max_leap for cap in scoring.voice_capabilities().values()
+             if cap.max_leap is not None]
+    return {
+        "continuation": cont,
+        "sequence_walk": round(bounds["sequence_walk"].p99),
+        "gather": round(bounds["gather"].p99),
+        "entry": min(leaps) if leaps else cont,
+        "exchange": max(round(bounds["exchange"].p99), cont),
+    }
+
+
+def _seam_type(*, bar: int, events: tuple[RegisterEvent, ...], bar_length: Fraction) -> str:
+    for event in events:
+        if event_bar(onset=event.onset, bar_length=bar_length) == bar:
+            return event.kind
+    return "continuation"
+
+
+def _reach_rows(*, script: RegisterScript, events: tuple[RegisterEvent, ...],
+                m4_bounds: dict[str, int], bar_length: Fraction) -> list[SeamRow]:
+    out: list[SeamRow] = []
+    for voice, windows in script.bars.items():
+        for bar in range(2, len(windows) + 1):
+            before, after = windows[bar - 2], windows[bar - 1]
+            if before is None or after is None or before == after:
+                continue                       # tacet or unchanged -> re-entry / no seam
+            seam = _seam_type(bar=bar, events=events, bar_length=bar_length)
+            out.append(SeamRow(kind="reach", boundary=(bar - 1) * bar_length, seam_type=seam,
+                               voice=voice, pair=None, proof="geometry", exit_mode="hull",
+                               bound=m4_bounds[seam]))
+    return out
+
+
+def _compass_rows(*, script: RegisterScript, scoring: Scoring) -> list[SeamRow]:
+    out: list[SeamRow] = []
+    for voice, windows in script.bars.items():
+        for window in {w for w in windows if w is not None}:
+            out.append(SeamRow(kind="compass", boundary=Fraction(0), seam_type="continuation",
+                               voice=voice, pair=None, proof="geometry", exit_mode="hull",
+                               bound=scoring.voice_compass()[voice][1]))
+    return out
+
+
+def _pair_rows(*, script: RegisterScript, scoring: Scoring) -> list[SeamRow]:
+    bodies = scoring.voice_bodies()
+    voices = sorted(script.bars)
+    out: list[SeamRow] = []
+    for i, upper in enumerate(voices):
+        for lower in voices[i + 1:]:
+            if bodies[upper] != bodies[lower]:
+                continue                       # distinct-body pair: no order row (idiomatic)
+            for kind in ("order", "clearance"):
+                out.append(SeamRow(kind=kind, boundary=Fraction(0), seam_type="continuation",
+                                   voice=None, pair=(upper, lower), proof="geometry",
+                                   exit_mode="hull", bound=0))
+    return out
+
+
+def build_seam_ledger(*, script: RegisterScript, events: tuple[RegisterEvent, ...],
+                      frame, scoring: Scoring, m4_bounds: dict[str, int],
+                      bar_length: Fraction) -> tuple[SeamRow, ...]:
+    """The whole ledger: reach + compass + order/clearance rows (apex_supremacy is validated
+    from the frame directly, S4.5). `frame` is accepted for signature parity with the validator."""
+    del frame
+    rows = _reach_rows(script=script, events=events, m4_bounds=m4_bounds, bar_length=bar_length)
+    rows += _compass_rows(script=script, scoring=scoring)
+    rows += _pair_rows(script=script, scoring=scoring)
+    return tuple(rows)

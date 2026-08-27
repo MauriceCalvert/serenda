@@ -37,6 +37,23 @@ SEED_AXIS_PEER_SALT:            int = 647
 # what makes the shape's effect measurable at all.
 SEED_AXIS_PEER_SHAPE_SALT:      int = 653
 
+# --- Register-authority frame salts (register_authority_specs.md S4.2 / S12.2 B.6) ---
+# The register FRAME draws one field per stream, each stream salted PER FIELD then offset
+# PER VOICE by +2*voice (register_frame_draw). Because axis_rng is Random(seed + salt),
+# the derived salt base+2*voice must stay distinct across every (base, voice) pair AND the
+# existing AXIS_SALTS. The spec's first bases (659/661/673/677/683/691) COLLIDE under the
+# +2*voice offset (659+2 == 661); these six PRIME bases are spaced >= 8 apart so each
+# base..base+6 window (voices 0..3) is disjoint and none aliases an existing stream (all
+# < 659). check_every_axis_salt_is_distinct proves the full 24-salt expansion.
+SEED_REG_HOME_SALT:    int = 659
+SEED_REG_SHAPE_SALT:   int = 673
+SEED_REG_APEX_SALT:    int = 683
+SEED_REG_OPENING_SALT: int = 691
+SEED_REG_GATHER_SALT:  int = 701
+SEED_REG_SHIFT_SALT:   int = 709
+# The per-voice offset the register frame applies to each base above (register_frame_draw).
+REG_VOICE_SALT_STRIDE: int = 2
+
 # The tuple exists for the distinctness test: nothing else in the tree guarantees salt
 # distinctness -- no registry, no enum, no fixture (S6.3).
 AXIS_SALTS: tuple[int, ...] = (
@@ -44,6 +61,15 @@ AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_REGISTER_SALT, SEED_AXIS_CLOSE_LENGTH_SALT, SEED_AXIS_HULL_SALT,
     SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT, SEED_AXIS_PEER_SALT,
     SEED_AXIS_PEER_SHAPE_SALT,
+    SEED_REG_HOME_SALT, SEED_REG_SHAPE_SALT, SEED_REG_APEX_SALT,
+    SEED_REG_OPENING_SALT, SEED_REG_GATHER_SALT, SEED_REG_SHIFT_SALT,
+)
+
+# The register frame's per-field base salts, in field order, for the distinctness test's
+# +2*voice expansion. Kept beside AXIS_SALTS so the fixture reads the TREE, never a doc.
+REG_FRAME_SALT_BASES: tuple[int, ...] = (
+    SEED_REG_HOME_SALT, SEED_REG_SHAPE_SALT, SEED_REG_APEX_SALT,
+    SEED_REG_OPENING_SALT, SEED_REG_GATHER_SALT, SEED_REG_SHIFT_SALT,
 )
 
 # --- The hull blend (R5, R4e) -------------------------------------------------------

@@ -75,6 +75,13 @@ class TraceTreeSink:
         return LEGEND + render_tree(self._root) + footer
 
 
+def register_footer(lines: list[str]) -> str:
+    """The register-authority S1 table (register_authority_specs.md S4.6), appended to the .trace
+    in BOTH flat and tree mode; empty when no register plan ran. Lives here so PipelineTracer stays
+    at its M008 cap."""
+    return "REGISTER (S1, dark)\n" + "\n".join(lines) + "\n" if lines else ""
+
+
 def render_tree(root: TraceNode) -> str:
     """Serialise *root* to an indented box-drawing tree (no trailing whitespace on any line,
     one trailing newline). Pure; a fixed function of the node labels."""

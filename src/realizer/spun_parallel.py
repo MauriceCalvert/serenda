@@ -24,6 +24,7 @@ the figure and the grid; no render-time RNG.
 """
 from fractions import Fraction
 
+from common.constants import CHROMATIC_RAISE_SEMITONES
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from register.skeleton import PosMidi
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
@@ -41,8 +42,9 @@ _SIXTH: int = 5
 # is in its slot's raised-natural set (an applied-dominant leading tone), AFTER this seat has placed
 # it -- so a shadow note seated on the instrument ceiling whose pc is raised would overshoot the
 # compass by one (the spun_parallel crash: the shadow, unlike the figure voice's summit_headroom
-# #0207, reserved none). Reserve exactly this raise so such a note re-octaves down instead.
-_CHROMATIC_RAISE_SEMITONES: int = 1
+# #0207, reserved none). Reserve exactly this raise so such a note re-octaves down instead. The
+# constant is now CHROMATIC_RAISE_SEMITONES in common.constants_figuration (register_authority S10
+# L002 promotion) -- one value shared with the register frame's window reserve.
 # The parallel companion strikes at HALF the figure's OWN onset density -- every other figure note --
 # so the parallel is a lighter highlight, not a wall (operator ear 2026-07-19: shadowing every note
 # was "too much parallel rhythm"). This is the figure's grain doubled, NOT an absolute 8th: a 16th
@@ -159,7 +161,7 @@ def spin_bar_parallel(
         # A diatonic octave (+-7 positions) preserves the pc, so whether emission will raise this
         # note is fixed here: reserve the raise's semitone in the ceiling for a raised pc.
         ceiling: int = inst_high - (
-            _CHROMATIC_RAISE_SEMITONES if (pos_midi(pos) % 12) in raised_pcs else 0)  # lawcheck: L028 pitch-class wrap
+            CHROMATIC_RAISE_SEMITONES if (pos_midi(pos) % 12) in raised_pcs else 0)  # lawcheck: L028 pitch-class wrap
         pos = _seat_shadow(
             pos=pos, fig_midi=midi, fig_is_upper=fig_is_upper, inst_low=inst_low,
             ceiling=ceiling, pos_midi=pos_midi)

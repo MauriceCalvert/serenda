@@ -19,7 +19,7 @@ from axis_draw.axis_hull import _uniform_simplex, blend_conditioned, blend_vecto
 from axis_draw.axis_resolve import resolve_rates
 from axis_draw.axis_streams import axis_rng
 from axis_draw.axis_walk import walk_curve
-from common.constants import AXIS_SALTS
+from common.constants import AXIS_SALTS, REG_FRAME_SALT_BASES, REG_VOICE_SALT_STRIDE
 
 # The EIGHT existing public salts. The distinctness fixture asserts against the tree, never
 # against a doc's enumeration -- a fixture that reads a list inherits that list's staleness.
@@ -225,7 +225,7 @@ def check_a_blend_never_draws_three_movements_of_one_work() -> None:
                  movement(movement_id=15, work="BWV848")])
     axes = _parsed(movements=skewed)
     for seed in range(1000, 2000):
-        _vector, drawn = blend_vectors(rng=axis_rng(seed=seed, salt=631), axes=axes)
+        _vector, drawn, _weights = blend_vectors(rng=axis_rng(seed=seed, salt=631), axes=axes)
         assert len({r.work for r in drawn}) >= 2, (seed, [r.work for r in drawn])
 
 
@@ -339,6 +339,22 @@ def check_every_axis_salt_is_distinct() -> None:
     assert min(AXIS_SALTS) >= _MIN_AXIS_SALT, (
         f"an axis salt below {_MIN_AXIS_SALT} risks coinciding with the brief resolver's "
         f"unsalted Random(seed) / Random(seed + 1) base streams")
+
+
+def check_register_frame_salts_are_distinct_under_voice_offset() -> None:
+    """The register frame salts base+REG_VOICE_SALT_STRIDE*voice over voices 0..3 must stay
+    distinct AND disjoint from every existing stream -- axis_rng is Random(seed+salt), so an
+    equal derived salt is an IDENTICAL stream (register_authority_specs.md S4.2's DEFECT: the
+    first bases 659/661/... collided under +2*voice). Derived FROM the constants module, never a
+    doc list (this fixture's own rule)."""
+    derived = [base + REG_VOICE_SALT_STRIDE * voice
+               for base in REG_FRAME_SALT_BASES for voice in range(4)]
+    assert len(set(derived)) == len(derived), (
+        f"register frame salts collide under +{REG_VOICE_SALT_STRIDE}*voice: {sorted(derived)}")
+    assert not set(derived) & set(AXIS_SALTS) - set(REG_FRAME_SALT_BASES), (
+        "a derived register salt aliases another axis stream")
+    assert not set(derived) & set(_EXISTING_SALTS), "a derived register salt hits a base stream"
+    assert min(derived) >= _MIN_AXIS_SALT, derived
 
 
 def check_axis_rng_is_the_canonical_construction() -> None:

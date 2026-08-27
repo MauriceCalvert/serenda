@@ -1,0 +1,130 @@
+"""Register-authority domain types: the frame, its events, and the solved script.
+
+The one register fabric (register_authority.md S4, register_authority_specs.md S4.1). A
+per-piece RegisterFrame (drawn), a chain of RegisterEvents (the only motivated register
+moves), and the RegisterScript (per bar per voice, solved globally). Everything here is a
+frozen plan-side value (A005/L022); the draw lives in register_frame_draw, the solve in
+register_script_solve, the proofs in the SeamLedger (domain_register_ledger).
+
+Voice keys are the Scoring/VoiceLayout convention (int; 0 = upper seat). Bars are 1-based
+absolute; onsets are whole-note Fractions from piece start. Home/apex/gather MIDI values are
+SOUNDING-CENTRE space (the mined 54.0/71.5 space); BarWindow.target is SEAT space
+(root-anchor), converted per span by register_script_solve (S4.4). Structural invariants that
+need only the object's own fields are asserted here; compass/joint/event-adjacency proofs that
+need Scoring or the span chain live in plan_invariants_register (report-only, S4.5).
+"""
+from collections.abc import Mapping
+from dataclasses import dataclass
+from fractions import Fraction
+
+REGISTER_EVENT_KINDS: tuple[str, ...] = (
+    "continuation", "entry", "sequence_walk", "exchange", "gather")
+REGISTER_SHAPE_CLASSES: tuple[str, ...] = (
+    "early_corridor", "mid_crest", "late_singleton", "flat")
+
+
+@dataclass(frozen=True)
+class HomeBand:
+    centre: float        # sounding-centre MIDI; rounded to nearest st only at window build
+    half_width: int      # half-band, semitones
+
+
+@dataclass(frozen=True)
+class ApexSpan:
+    bar_lo: int
+    bar_hi: int
+    midi_by_voice: Mapping[int, int]
+
+
+@dataclass(frozen=True)
+class GatherSpec:
+    bars_from_end: int
+    target_by_voice: Mapping[int, int]
+
+
+@dataclass(frozen=True)
+class HomeShift:
+    joint_bar: int
+    delta_by_voice: Mapping[int, int]
+
+
+@dataclass(frozen=True)
+class RegisterFrame:
+    home: Mapping[int, HomeBand]        # voice -> band
+    shape: Mapping[int, str]            # voice -> shape class (REGISTER_SHAPE_CLASSES)
+    apex: ApexSpan
+    opening: Mapping[int, int]          # voice -> disposition st vs home
+    gather: GatherSpec
+    home_shift: HomeShift | None        # None unless M1 attests bimodality (S1: always None)
+
+    def __post_init__(self) -> None:
+        assert set(self.home) == set(self.shape) == set(self.opening), (
+            f"frame voice keys disagree: home {sorted(self.home)}, shape "
+            f"{sorted(self.shape)}, opening {sorted(self.opening)}")
+        for voice, klass in self.shape.items():
+            assert klass in REGISTER_SHAPE_CLASSES, (
+                f"voice {voice} shape {klass!r} not in {REGISTER_SHAPE_CLASSES}")
+        assert self.apex.bar_lo <= self.apex.bar_hi, (
+            f"apex range inverted: {self.apex.bar_lo}..{self.apex.bar_hi}")
+
+
+@dataclass(frozen=True)
+class RegisterEvent:
+    kind: str                                    # REGISTER_EVENT_KINDS
+    onset: Fraction                              # event onset, absolute whole-note units
+    carriage: Mapping[int, tuple[str, str]]      # voice -> (material_before, material_after);
+                                                 # exchange = the permutation mapping (before !=
+                                                 # after); every other kind before == after
+
+    def __post_init__(self) -> None:
+        assert self.kind in REGISTER_EVENT_KINDS, (
+            f"event kind {self.kind!r} not in {REGISTER_EVENT_KINDS}")
+        if self.kind != "exchange":
+            for voice, (before, after) in self.carriage.items():
+                assert before == after, (
+                    f"non-exchange {self.kind} carriage for voice {voice} moves "
+                    f"{before!r}->{after!r}; only exchange permutes material")
+
+
+@dataclass(frozen=True)
+class BarWindow:
+    target: int          # SEAT space (root-anchor), converted from the home per S4.4
+    lo: int
+    hi: int              # SOUNDING-SURFACE space: reserves CHROMATIC_RAISE_SEMITONES on
+                         # raised-pc slots and ORNAMENT_HEADROOM_ST on ornament slots (S12 risk 5)
+
+    def __post_init__(self) -> None:
+        assert self.lo <= self.hi, f"window inverted: [{self.lo}, {self.hi}]"
+
+
+@dataclass(frozen=True)
+class RegisterScript:
+    bars: Mapping[int, tuple[BarWindow | None, ...]]  # voice -> per-bar, 1-based, whole piece;
+                                                      # None = TACET, never forward-filled
+    events: tuple[RegisterEvent, ...]
+
+    def __post_init__(self) -> None:
+        lengths = {len(windows) for windows in self.bars.values()}
+        assert len(lengths) <= 1, (
+            f"voices cover different bar spans: {[(v, len(w)) for v, w in self.bars.items()]}")
+
+    def window(self, *, voice: int, bar: int,
+               onset: Fraction | None = None) -> BarWindow | None:
+        """The window for (voice, bar). At an event bar `onset` is REQUIRED (asserts) so the
+        accessor keys the event's side; None = TACET (never forward-filled)."""
+        assert voice in self.bars, f"voice {voice} not in script {sorted(self.bars)}"
+        windows = self.bars[voice]
+        assert 1 <= bar <= len(windows), (
+            f"bar {bar} out of range 1..{len(windows)} for voice {voice}")
+        if onset is None:
+            bar_lo = Fraction(bar - 1)
+            for event in self.events:
+                assert not (bar_lo <= event.onset < bar_lo + 1), (
+                    f"bar {bar} carries event {event.kind} at {event.onset}; window() needs "
+                    f"an onset to key the event side")
+        return windows[bar - 1]
+
+
+def event_bar(*, onset: Fraction, bar_length: Fraction) -> int:
+    """The 1-based bar containing an absolute onset (register_events / ledger keying)."""
+    return int(onset // bar_length) + 1

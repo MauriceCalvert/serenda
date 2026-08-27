@@ -1,0 +1,62 @@
+"""Band-conditioned inverse-CDF draws for the register frame (register_authority_specs.md
+S12.2 B.3, S12.0.3).
+
+Two draws the frame's contracted axes use instead of the k=3 hull blend (which contracts
+variety to ~0.6x, operator ruling 2026-08-27 Q1): a fixed-consumption inverse-CDF quantile
+over an empirical sample (NEVER rejection sampling, design S12 risk 2), and a MODE separation
+for the home marginal. `voice_planning_band` cannot separate the prelude hull's bimodality
+(lute BWV 995-999 upper home ~60 vs harpsichord ~70) because the harpsichord's per-hand bands
+(RH [53,84]) contain both modes -- so `band_nearest_mode` splits the marginal at its valley and
+keeps the mode nearest the composing instrument's per-voice band CENTRE (the design S4.1/S6.9
+keyboard-vs-consort band fix inside one slice). A unimodal marginal (the invention slice) is
+returned whole -- the split is a no-op.
+"""
+import random
+from statistics import median
+
+# A gap this many semitones wide separates two register "worlds" -- below the observed 5-11 st
+# lute/harpsichord valley, above the ~2 st within-mode spacing (D018-legal feasibility bound).
+_MODE_SPLIT_MIN_ST: float = 3.0
+# ...and the gap must also exceed this multiple of the median adjacent gap, so small-sample
+# noise in a genuinely unimodal marginal (the n=15 inventions) never spuriously splits.
+_MODE_SPLIT_GAP_RATIO: float = 3.0
+
+
+def band_nearest_mode(*, values: list[float], band_centre: float) -> list[float]:
+    """The sub-population of *values* forming the mode nearest *band_centre*, splitting the
+    marginal at its valley when one exists; the whole marginal when it is unimodal."""
+    assert values, "empty home marginal -- the loader should have thrown first"
+    ordered = sorted(values)
+    if len(ordered) < 3:
+        return ordered
+    gaps = [(ordered[i + 1] - ordered[i], i) for i in range(len(ordered) - 1)]
+    widest, cut = max(gaps)
+    med = median(g for g, _ in gaps) or 0.0
+    if widest < _MODE_SPLIT_MIN_ST or widest < _MODE_SPLIT_GAP_RATIO * med:
+        return ordered
+    low, high = ordered[:cut + 1], ordered[cut + 1:]
+    return low if abs(_mean(low) - band_centre) <= abs(_mean(high) - band_centre) else high
+
+
+def quantile_draw(*, rng: random.Random, values: list[float],
+                  lo: float | None = None, hi: float | None = None) -> float:
+    """A fixed-consumption inverse-CDF draw over the empirical *values* (one rng.random()).
+
+    Truncation to [lo, hi] restricts the SAMPLE first (never a post-draw clamp that piles mass
+    on an edge); an empty truncation falls back to the clamped median."""
+    sample = sorted(v for v in values
+                    if (lo is None or v >= lo) and (hi is None or v <= hi))
+    if not sample:
+        mid = median(values)
+        return min(hi, max(lo, mid)) if lo is not None and hi is not None else mid
+    if len(sample) == 1:
+        return sample[0]
+    u = rng.random()
+    pos = u * (len(sample) - 1)
+    low_i = int(pos)
+    frac = pos - low_i
+    return sample[low_i] + frac * (sample[low_i + 1] - sample[low_i])
+
+
+def _mean(xs: list[float]) -> float:
+    return sum(xs) / len(xs)

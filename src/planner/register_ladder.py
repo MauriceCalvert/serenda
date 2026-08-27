@@ -1,0 +1,85 @@
+"""The co-selection ladder: when the plan cannot be proved, the PLAN changes -- never the notes
+(register_authority_specs.md S4.4b, design S4.2).
+
+Runs when validate_register_plan reports violations. Every rung is a change to the DP's INPUT
+followed by a FULL RE-SOLVE of the chain (the ladder never edits a placement chain in place --
+local plan-repair would be the S1 disease reborn at plan time). Rungs, in order: 1 re-place the
+span (drop the extreme candidate), 2 insert a breath (the seam becomes an entry event, relaxing
+its reach bound), 3 re-schedule/drop the exchange, 4 shorten/re-step the walk (narrow the
+candidate set). Rung 5 is terminal: on a committed-subject (imitative/DCP) path a NAMED L030
+plan-time refusal, never a pool walk; on a figuration path the best-effort placement (the cell
+reject is a draw concern). Built at S1 (dark); live from S2. Signature note: `m4_bounds` (to
+re-validate between rungs) is an S1 refinement over S4.4b, recorded in S12.
+"""
+from dataclasses import replace
+from fractions import Fraction
+
+from common.domain import EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring
+from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript, event_bar
+from planner.plan_invariants_register import validate_register_plan
+from planner.register_ledger_build import build_seam_ledger
+from planner.register_script_costs import DPSpan, build_dp_spans
+from planner.register_script_solve import assemble_script, solve_placements
+from tracer import NULL_TRACER
+
+
+def _trim(span: DPSpan, *, drop_high: bool, drop_low: bool) -> DPSpan:
+    cands, windows = {}, {}
+    for voice in span.voices:
+        ordered = sorted(span.candidates[voice])
+        if drop_high and len(ordered) > 1:
+            ordered = ordered[:-1]
+        if drop_low and len(ordered) > 1:
+            ordered = ordered[1:]
+        cands[voice] = tuple(ordered)
+        windows[voice] = {seat: span.window[voice][seat] for seat in ordered}
+    return replace(span, candidates=cands, window=windows)
+
+
+def _rung_replace(*, spans, events, bar_length):
+    return tuple(_trim(s, drop_high=True, drop_low=False) for s in spans), events
+
+
+def _rung_breath(*, spans, events, bar_length):     # each span boundary becomes an entry
+    breaths = tuple(RegisterEvent(kind="entry", onset=(s.bars[0] - 1) * bar_length,
+                                  carriage={s.voices[0]: ("breath", "breath")})
+                    for s in spans[1:])
+    return spans, tuple(sorted(events + breaths, key=lambda e: e.onset))
+
+
+def _rung_exchange(*, spans, events, bar_length):
+    return spans, tuple(e for e in events if e.kind != "exchange")
+
+
+def _rung_walk(*, spans, events, bar_length):
+    return tuple(_trim(s, drop_high=True, drop_low=True) for s in spans), events
+
+
+_RUNGS = (_rung_replace, _rung_breath, _rung_exchange, _rung_walk)
+
+
+def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
+                 figurations: list[FigurationSpec], entries: list[EntrySpec],
+                 episodes: list[EpisodeSpec], grid: HarmonicGrid, scoring: Scoring,
+                 total_bars: int, bar_length: Fraction, m4_bounds: dict[str, int],
+                 violations: tuple[str, ...], tracer=NULL_TRACER) -> RegisterScript:
+    """Re-solve the chain through the rungs until the plan proves clean, or refuse (L030)."""
+    del grid, violations
+    spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
+                           episodes=episodes, scoring=scoring)
+    events_now, script = events, None
+    for rung, transform in enumerate(_RUNGS, start=1):
+        spans, events_now = transform(spans=spans, events=events_now, bar_length=bar_length)
+        script = assemble_script(spans=spans, chosen=solve_placements(spans),
+                                 events=events_now, scoring=scoring, total_bars=total_bars)
+        ledger = build_seam_ledger(script=script, events=events_now, frame=frame,
+                                   scoring=scoring, m4_bounds=m4_bounds, bar_length=bar_length)
+        residual = validate_register_plan(ledger=ledger, script=script, frame=frame,
+                                          scoring=scoring, bar_length=bar_length, report_only=True)
+        tracer.trace_decision(f"R4 Ladder rung {rung}: {len(residual)} residual violations")
+        if not residual:
+            return script
+    assert not entries, (
+        "register plan infeasible: subject admits no placement (rungs 1-4 exhausted); "
+        "L030 -- the seed refuses, the pool is never walked")
+    return script

@@ -57,6 +57,8 @@ class Tracer(typing.Protocol):
 
     def trace_scores(self, scores: dict[str, float]) -> None: ...
 
+    def trace_register(self, lines: list[str]) -> None: ...
+
 
 _tracer: PipelineTracer | None = None
 
@@ -105,6 +107,9 @@ class NullTracer:
         return None
 
     def trace_scores(self, scores: dict[str, float]) -> None:
+        return None
+
+    def trace_register(self, lines: list[str]) -> None:
         return None
 
 
