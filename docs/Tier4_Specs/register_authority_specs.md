@@ -578,16 +578,23 @@ population: <int>              # movements; >= HULL_MIN_POPULATION or the loader
 floor_exception: <ruling ref>  # OPTIONAL: the design §8 operator ruling that licenses an
                                # under-floor slice; present => the loader accepts the
                                # population and stamps the ruling into the trace
+apex_h_log_slope: <float>      # OLS slope of apex_h ~ ln(bars) over the mine population; S1
+                               # de-trends the length-biased raw apex_h with it (S0 add,
+                               # design §3.2 "conditioned on log(bar count)"). Corpus-wide.
 movements:
   - id: <tMovement.ID>
+    work: <catalogue name>     # "BWV 772" — human-readable; ids are corpus-generation-scoped
     bars: <int>
     voices:                    # keyed by ROLE, mined by median pitch
       upper: {home: <float>, home_sd: <float>, shape: <class>, apex_h: <float>,
               apex_frac: <float>, opening: <float>, gather: <float>, half_delta: <float>}
       lower: {...}
     gap_q: [<p10>, <p50>, <p90>]
-seam_bounds:                   # M4, per event kind: the ledger's reach bounds
-  continuation: {p50: <float>, p95: <float>, p99: <float>}
+seam_bounds:                   # M4, per event kind: the ledger's reach bounds. Corpus-wide
+                               # (reach is physical). n = SAMPLE SIZE in voice-moves;
+                               # trusted = n >= the min-seam floor: when false S1 must use a
+                               # robust default, not the thin-tail p95/p99 (S0 add).
+  continuation: {p50: <float>, p95: <float>, p99: <float>, n: <int>, trusted: <bool>}
   entry: {...}
   sequence_walk: {...}
   exchange: {...}

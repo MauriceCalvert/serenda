@@ -980,3 +980,396 @@ of the 86 quality-bearing relief bars: median **6**, minimum 2, and only **1 of 
 rule keys on the *onsets the breath leaves*, not on the chord: a relief bar whose augmented cell
 cannot leave the quality tones an unaccented onset to sound on is the one thing Bach does not write
 (`relief_schedule._relieved_bar_statable`).
+
+---
+
+## 11 · The register axis — M1–M5 (S0 of the register-authority campaign)
+
+The register-authority design (`register_authority.md`) and its Tier4 spec
+(`register_authority_specs.md` §3) replace the register WALK of §1's AR(1) row with a **frame +
+events + script**, and name five measurements it needs that this document does not yet carry: M1
+(homes/shape/apex/opening/sectional-shift/gap), M2 (entry displacement), M3 (bass-function line),
+M4 (seam-by-type), M5 (gather). This section is their home. It supersedes nothing in §1 — the
+register-seat curve (bass 54.0/treble 71.5, ρ≈0.44) is the *signature* the frame reproduces; what
+M1–M5 add is the mechanism.
+
+**Discipline (spec §3.1, design §8, binding).** These outputs are **generative priors stamped
+into every composed piece**, not descriptive claims, and this project's base rate for first-pass
+measurements is **3-of-6 refuted** (§2's close rule, §3's harmonic-function, the ρ=−0.658
+artefact, A3's root-motion table). So the S0 protocol is: (1) **pre-register** each instrument
+below — population, unit, cell, test-matched-to-cell — BEFORE the run; (2) an **adversarial pass
+over the instruments AND the tables** gates FILING; (3) the **measured-once freeze begins at
+FILING, never at first output**. Everything under §11.1–§11.5's *pre-registration* headers is
+written before the mine. The tables land under a *MEASURED* header only after the adversarial gate.
+
+**Tooling.** `tools/mine_register_frame.py` (CLI, A010) + instrument siblings
+`tools/mine_register_m1.py … _m5.py` (`# lawcheck: M008 analysis tool`). Nothing in `src/` imports
+them. Reruns regenerate the tables; the per-slice hull artefacts land at
+`data/mined/<slice>/register_frame.yaml` (grammar in the spec §9.1).
+
+### 11.0 · Shared conventions (pre-registered once; every instrument inherits)
+
+- **Corpus**: `canonical.db`, stamp `{decorate, load, pin, quantise, select}@2.0.0@2026-08-03`
+  (interpret excluded from identity, currency policed by `require_current_interpret`).
+- **Population base**: `vMovement` (preferred baked in) `WHERE actuators = 2` — the strict-2-voice
+  slice — **deduped on (catalog, catalog_number, ordinal, movement_title)** (§7 trap:
+  work-alone keying collapses a suite). Raw count **294**; after dedup the mine reports the exact
+  n. Of these, **259 carry `tHarmony`** and **290 carry ≥100 notes**. The **barrable partition**
+  (`analysis.io.barring.partition_barrable`) is applied and the loss is reported per §7 (116
+  movements corpus-wide are unbarred by design); no bar-anchored figure is quoted over an
+  unbarred movement.
+- **Voice ROLE**: upper = the actuator stream with the higher per-movement **median** sounding
+  MIDI; lower = the other. **NEVER `tActuator.ordinal`** (§7 trap: ordinal is anti-correlated with
+  register in 94.6% of two-actuator movements). Divergence check (pre-committed): §1's centres used
+  MEAN-pitch assignment; the mine reports the count of movements where median vs mean assignment
+  DISAGREE (expected ≈ 0) — a non-zero count is a reported caveat, not a silent choice.
+- **Per-bar sounding centre** (the space the 54.0/71.5 homes live in): per voice per bar, the
+  **mean MIDI over the voice's note ONSETS in that bar** (onset-unweighted; **not**
+  duration-weighted — `Duration` is NULL for 14.4% of notes and truncated on held polyphony, §7).
+  A bar with no onset for a voice contributes no centre and is **not forward-filled**.
+- **Bars/onsets** are movement-relative, derived through `analysis.io.canonical_grid` (the stored
+  `Offset`/`bar` are read only via the harness, which recomputes from `onset_tick`; §7).
+  `tHarmony.onset`/`span` share `Row.offset`'s movement-relative whole-note axis; `onset_tick` is
+  file-absolute and never used for bar math.
+- **Close window per movement** = `tools/mine_close_shape.py`'s prevailing-harmony rule
+  (§2, #0283/2026-08-06): the terminal run of non-tonic-function bars before the final cadence
+  bar; a bar's function is whichever holds the most span, span attributed to the bar it starts in,
+  exact tie → tonic, zero-length run → no close. M1 (body-only) excludes it; M5 (gather) measures
+  over it.
+- **key**: `tCadence.key`/`local_key` ("F# minor"), never `vMovement.key` (a signature; §7).
+- **Slices** are the analyse pipeline's genre cut. Vectors are emitted **per slice** (design §8 —
+  pooling averages register identity away); the M1–M5 tables carry the **between/within-slice
+  variance decomposition**. Real slice sizes over the strict-2-voice base (this mine's first
+  finding): prelude ~34 · courante 21 · gigue 18 · allemande 16 · invention **15** ·
+  menuet 13 · sarabande 12 · bourree 9 · gavotte 4 · fugue ~9. **Only prelude, courante, gigue,
+  allemande clear `HULL_MIN_POPULATION = 16`; invention is under by one** (the named operator
+  ruling, spec §3.1 / design §8 — `floor_exception` in the artefact); the smaller dance families
+  are **external data debt**, mirroring the design's ensemble-corpus finding (§6.9). The
+  committed-prefix paths (S2 prelude, S3–S4 invention) are the essential hull artefacts.
+
+### 11.1 · M1 — homes · shape · apex · opening · sectional shift · gap · PRE-REGISTRATION
+
+- **Population**: (a) home/gap sub-instrument — all barrable strict-2-voice movements
+  (validated against §1's register-seat centres); (b) shape/apex sub-instrument — the pilot floor
+  **≥16 bars AND ≥100 notes** (the n=247 shape pilot), so shape classes are stable.
+- **Unit**: the movement (one frame-parameter vector, per voice role).
+- **Cell**:
+  - `home` = mean of per-bar sounding **centres** (mean MIDI/onsets) over the movement **body**;
+    `home_sd` = their sd. Centre space is validated: over the barrable strict-2-voice population
+    the body home means are lower **53.68** / upper **70.02** (§1's 54.0/71.5).
+  - `shape` from the voice's per-bar **CEILING** series (the highest note the voice sounds in the
+    bar — **not** the centre): *near-max set* = bars whose ceiling is within 1 st of the voice's
+    piece maximum. first-attain fraction = first near-max bar / total; attain-count = |near-max
+    set|; last-attain fraction = last near-max bar / total; `singleton` = attain-count == 1;
+    `diameter` = bar span of the near-max set. **Classification (thresholds PRE-COMMITTED — the
+    adversary's first target)**: `flat` if `apex_h < 2` st; else `late_singleton` if attain-count
+    ≤ 2 AND first-attain ≥ 0.60; `early_corridor` if first-attain ≤ 0.35 AND attain-count ≥ 3;
+    else `mid_crest`.
+    — **CORRECTION recorded (validation caught it before filing):** the shape was first cut over
+    the per-bar CENTRE, which smooths peaks away and gave first-attain median **0.39** /
+    singleton **0.31** against the design's pilot 0.24 / 0.09. The design's pilot measures where
+    the highest NOTE reaches ("where the single highest note falls" — §4.1), i.e. a **ceiling**,
+    not a centre. Cut over the ceiling the instrument reproduces the pilot (first-attain **0.223**,
+    last **0.839**, singleton **0.098**, attain≥3 **0.663**). Home/opening/gap/half stay
+    centre-based (a centre); only shape/apex are ceiling-based. Recorded rather than replaced so
+    the next reader does not re-cut it over the centre from §1's centre framing.
+  - `apex_h` = voice **piece ceiling** − `home` centre; reported **conditioned on log(total
+    bars)** (OLS slope + residual sd — extreme values grow with length).
+  - **Mined twice**: whole-movement AND **body-only** (whole minus the close window). The delta =
+    the gather-crest measurement (cadence flourishes otherwise pile position fractions near 1.0).
+  - `opening` = (mean sounding centre over bars 1–2) − `home`. **FRESH mine** (the `features.json`
+    opening-register column claim is verified FALSE; no proxy).
+  - `half_delta` = (mean centre, 2nd half) − (mean centre, 1st half); `home_shift` gate |Δ| ≥ 3 st.
+  - `gap_q` = per-bar (upper centre − lower centre) quantiles p10/p50/p90, per movement.
+- **Test-matched-to-cell** (all pre-committed):
+  - **T1 (validation, must pass or the home cell is wrong)**: the home-centre cell reproduces
+    bass **54.0 ± 1.0** / treble **71.5 ± 1.0** on the §1 register-seat population.
+  - **T2 (PASSES, ceiling cut)**: the shape-class distribution reproduces the n=247 pilot on the
+    pilot population — median first-attain **0.223** (≈0.24), singleton **0.098** (≈0.09),
+    ≥3-bar attainment **0.663** (≈0.68), last-attain **0.839** (≈0.85).
+  - **T3**: between/within-slice **variance decomposition** (η² by one-way layout, works as the
+    cluster unit — §7 non-independence) for home/apex/opening; the test that slices carry register
+    identity.
+  - **T4**: `half_delta` bimodality — fraction |Δ|≥3 st (pilot 27–33%) + **Hartigan dip test**
+    before `home_shift` is licensed.
+
+### 11.2 · M2 — entry displacement · PRE-REGISTRATION
+
+- **Population**: the imitative slice (invention + fugue/fughetta/sinfonia-shaped, strict-2-voice).
+  Entries = thematic subject/answer statements, detected by **thematic-match** (register-FREE:
+  pitch-class-contour match to the movement's subject head), never by register.
+- **Unit**: the entry event (each detected entry after the movement's first).
+- **Cell**: displacement = |first note of the entry − the same voice's previous sounding note|;
+  `breath` = an IOI gap ≥ threshold **(never `release_tick`-derived)**. Split by breath
+  present/absent; stratified by cadence proximity (`tCadence`/`tHarmony`).
+- **Test**: the entry detector is **hand-audited on a ~30-entry gold sample with a PRE-COMMITTED
+  precision floor (≥ 0.90)** before the split is read; the tool ships the gold sample as an
+  in-tool check. Output = the licensed curtain-up (breath-present) displacement distribution.
+
+### 11.3 · M3 — bass-function line · PRE-REGISTRATION
+
+- **Population**: strict-2-voice movements carrying `tHarmony` (the 259).
+- **Unit**: the harmonic window (per bar AND per half-bar).
+- **Cell**: the lowest sounding voice's chord member (**root / third / fifth**) at the window, by
+  **context (sequence-interior vs arrival)**. Chord identity from `tHarmony` (`root_pc`,
+  `quality`); the bass member is classified against **upper-voice pcs + run context — the bass
+  never testifies for itself**. Arrival = piece-start / cadence (`tCadence`) / key-arrival
+  (`tKeyArea`) / post-sequence landing. **Mandatory withheld/tied-rate column, split by context.**
+- **Test**: hand-validated on known **6-3 chains** first; the withheld/tied-label rate is reported
+  split by context (interpreter root-template ties are ejected exactly in sequence interiors —
+  §8's context — which is where the bass-function question lives). Significance: root-share by
+  context vs a within-movement label-shuffle null.
+
+### 11.4 · M4 — seam-by-type · PRE-REGISTRATION
+
+- **Population**: strict-2-voice barrable movements. Boundaries = detected span/phrase boundaries.
+- **Unit**: the boundary, classified into ONE of the five events — continuation / entry /
+  sequence-walk / exchange / into-cadence — using **register-FREE observables ONLY** (IOI/rest
+  gaps, thematic-match onsets, material cross-similarity, cadence from `tHarmony`). *Circularity
+  guard*: an exchange detected by altitude swap would confirm the taxonomy by definition (the A3
+  root-motion-table failure).
+- **Cell**: per boundary per voice register move (span-before exit − span-after entry). **Reach
+  bounds p50/p95/p99 per event kind** = the ledger's reach bounds. Plus: sequence-walk opening
+  displacement (intra-hand vs at-swap — replaces `_DEVELOP_HOME_LIFT`'s authored ±12);
+  within-voice consecutive-delta transition stats; cross-voice simultaneous-delta correlation at
+  shared barlines; per-inter-event-stretch signed slope + reset size (declination).
+- **Test** (all pre-committed):
+  - Classifier **hand-audited on a ~50-boundary gold sample** before the tables are trusted.
+  - **UNCLASSIFIED bin** rate + dumped examples are first-class output: **> a few % BLOCKS the S1
+    event-enum freeze** and reopens the vocabulary (the `echo` candidate enters here or not at
+    all).
+  - **Shuffle-null over the type labels** (the significance control): per-type reach distributions
+    must separate beyond the null, else the event model is unsupported.
+  - Circularity guard verifiable by construction (the classifier reads no register).
+
+### 11.5 · M5 — gather · PRE-REGISTRATION
+
+- **Population**: strict-2-voice barrable movements with a **non-empty close window**.
+- **Unit**: the movement's close window (mined per movement — **never fixed 2–6**).
+- **Cell**: **BOTH columns** — per-voice register slope into the final cadence over the close
+  window AND the **hinge event size** (the single gather step). Plus per-voice **final-bar register
+  relative to home** (the S5 admission-target distribution). Walk shape conditioned on gap size.
+- **Test**: report both columns; interpret per the design's gather-as-destination note (prefer the
+  hinge — design §4.2). The final-bar-relative-to-home distribution IS the S5 retrieved-final
+  admission target.
+
+### 11.6 · Artefact + slice plan
+
+Per-slice `data/mined/<slice>/register_frame.yaml` (spec §9.1): `corpus_stamp`, `slice`,
+`population` (≥16 or the loader throws; optional `floor_exception` ruling ref for the under-floor
+invention slice), per-movement `movements` (id, bars, `voices.{upper,lower}` = {home, home_sd,
+shape, apex_h, apex_frac, opening, gather, half_delta}, `gap_q`), `seam_bounds` per event kind
+(M4 p50/p95/p99), `dispersion` per frame field (blend-sd/corpus-sd, design §12 risk 3 — a
+contracted axis switches to quantile draw at S1). Vector artefacts are emitted for the slices
+clearing 16 (prelude essential for S2; allemande/courante/gigue for S8); the invention slice (15)
+is emitted only under the operator's floor ruling, stamped `floor_exception`.
+
+**OPEN operator decisions (surfaced at the S0 filing gate, not blocking the mine):** (1) the
+invention-slice floor ruling (15 < 16 — explicit `floor_exception` vs augment with the §6.8
+keyboard-mono population); (2) the owed-ears listen of `baseline-S0\` (the weave + #0331/#0333
+recontours — Bob-approved, ears owed) plus the S6 revoicing ear-probe — its verdicts become the S2
+predictions (design §9.1.9/§10). The E010 expected-faults ruling and the ear-budget confirmation
+are S1 items.
+
+### 11.7 · MEASURED — FIRST PASS, SUPERSEDED by §11.8 (the adversarial gate refuted it)
+
+> **Do not use §11.7's numbers.** The three-adversary filing gate (2026-08-27) ruled this first
+> pass **NOT FIT**: M3's bass-function prior was measured under the circularity M3 exists to
+> exclude (the bass was classified against a `tHarmony` root the bass itself helped fix); and T1
+> was annotated "validated" while the upper voice failed the ±1 st gate. §11.8 carries the
+> re-measurement. §11.7 is kept, per this document's culture, so the next reader sees what the
+> gate caught and does not re-derive it. The original first-pass block follows.
+
+`tools/mine_register_frame.py --db corpus\canonical.db`, canonical.db stamp
+`{decorate,load,pin,quantise,select}@2.0.0@2026-08-03`. Population: **294** strict-2-voice
+preferred → 263 barrable (31 unbarred, reported) → 262 with both voices measurable. Pilot (M1
+shape/apex): 246 movements ≥16 bars. **These figures are pre-freeze: the measured-once freeze
+begins only after the three-adversary gate over instruments AND tables and the operator's filing
+approval.**
+
+**M1 — homes / shape / apex.** Home (body centre): upper mean **69.91** sd 4.64 · lower **53.66**
+sd 4.19 (§1: 71.5 / 54.0 — validated; the ~1.6 st upper gap and the wider between-piece sd, 4.6
+vs §1's 2.7, are the broad multi-genre population, tightened per slice below). Shape (ceiling
+cut) upper: early_corridor **132** · mid_crest 88 · late_singleton 26 · flat 0; lower: mid_crest
+117 · early_corridor 88 · late_singleton 41. The **modal upper shape is early_corridor** — the
+ceiling asserted early and revisited, the design's re-scoped picture, NOT "once, late." Pilot
+reproduction (T2, ✓): first-attain median 0.227, singleton 0.098, attain≥3 0.663, last 0.839
+(design pilot 0.24 / 0.09 / 0.68 / 0.85). apex_h (ceiling − home) upper median 11.9 st.
+
+**T3 — between/within-slice variance decomposition (η² over genres, works as cluster).** home_upper
+**0.106** · home_lower **0.172** · apex_h_upper **0.218** · opening_upper 0.078. Register carries
+**real but minority slice identity** — the same 0.15–0.23 band §4 found for the load-bearing
+surface properties; the per-piece draw is the larger half, the slice the smaller. This licenses the
+per-slice hull (§8): there IS 10–22% slice identity that pooling would average away. Per-genre
+homes (n≥10): prelude 69.2/52.1 · gigue 69.1/53.0 · allemande 69.5/53.8 · menuet 69.7/53.2 ·
+courante 69.0/52.5 · sarabande 68.7/51.5 · invention **71.8**/53.8 (highest treble) · canon
+66.2/**56.2** (the tight canon band — distinctive) · bourrée 71.7/54.4.
+
+**M2 — entry displacement** (imitative slice: texture=`imitative` ∨ form=`fugue`; 108 movements,
+542 subject-head recurrences by register-free interval-string match). **breath-present (162):
+displacement median 5 st, p90 12** · breath-absent (380): median 2 st, p90 10. Bob Q2 confirmed —
+the breath licenses the larger curtain-up (5 vs 2 st). *Precision floor: the ~30-entry gold-sample
+hand-audit is owed before the split is frozen (§11.2).*
+
+**M3 — bass-function line** (259 movements with tHarmony; bass member vs the interpreter's chord
+root; arrivals sharpened to the cadence-onset / piece-start / key-area window). arrival: **root
+43.7%** · third 21.0 · fifth 23.6 · seventh 7.0 · other 4.7. interior: **root 35.9%** · third 25.0
+· fifth 23.8 · seventh 8.7 · other 6.6. Non-circularity check: the chord root is recoverable from
+the UPPER voice alone in **72.5%** of windows (the bass is not defining the chord it is classified
+against). **Finding**: the root is the plurality bass member and clearly more common at arrivals
+(+7.8 pp), but it carries only ~44% of the arrival bass and ~36% of the interior bass — third and
+fifth carry ~48% throughout. This IS the re-voicing freedom §2/§4.3 says the engine lacks, and it
+REFUTES an over-strict "root always at arrivals" reading (Bob Q5 — the half-bar root rule is
+over-strict). A within-movement label-shuffle null over root-share by context is owed at filing.
+
+**M4 — seam-by-type** (263 movements, barline seams, register-FREE classification). continuation
+**86.4%** — |move| p50 2.6 / p95 8.7 / **p99 13.1**; entry 4.3% — p99 16.1; sequence_walk 2.6% —
+p99 9.6; exchange 0.2% (n=26 — small, a caveat); into_cadence 6.6% — p99 13.6. **The design's
+central M4 hypothesis is confirmed**: §1's POOLED barline p99 is 19; SEPARATED, continuation p99
+is **13.1** and the big moves concentrate in entries (16.1) — the event types carry different
+reach, so the ledger's continuation reach bound is ~13, not the pooled ~19. **UNCLASSIFIED**
+(a continuation |move| ≥ 12 st — a move the vocabulary cannot motivate): **2.57%**, near the "a few
+percent" freeze threshold; the dump clusters in a few movements (e.g. id 723) — the echo-candidate
+question for Bob. *The ~50-boundary gold-sample hand-audit and the shuffle-null over type labels
+are owed before the reach bounds are frozen; the sequence_walk/exchange detectors are literal and
+under-detect (caveat on their bounds).*
+
+**M5 — gather** (216 final-cadence movements; 76 carry a close window). Admission target (final
+cadence bar centre − home): lower median **−5.69 st** · upper −3.18 — the octave-plus bass drop is
+a signature (Bob Q4). Gather (over the close window): lower slope median **−2.17 st/bar** (a
+descending lead-in), hinge median −3.56 st, to **−15.5 st** (the octave-plus hinge). 70% of
+movements have no close run (§2 confirmed) — the gather walk is the ~30% with one.
+
+**Dispersion (design §12 risk 3 — CONFIRMED).** The k=3, max-weight-0.5 hull blend contracts every
+register axis to **~0.59–0.61×** the corpus sd (home 0.588/0.587, apex 0.586, opening 0.606). So
+**all four frame axes are quantile-draw candidates** at S1 (else ~40% of the drawn register variety
+is lost to centroid regression). One-line operator ruling owed at S1.
+
+**Artefacts written**: `data/mined/preludes/register_frame.yaml` (34 movements ✓) and
+`data/mined/inventions/register_frame.yaml` (15 — **UNDER FLOOR**, stamped `floor_exception:
+PENDING-operator-ruling`; the invention ruling replaces PENDING or augments the population).
+
+### 11.8 · MEASURED — after the adversarial gate (S0 re-measurement) — **FILED 2026-08-27**
+
+The three-adversary gate (measurement red-team · trap/circularity · design-fidelity, then a
+synthesis) ruled the first pass **NOT FIT** and returned 18 findings; the two criticals plus the
+blocking artefact bugs and the unimplemented pre-registered tests were fixed, and the re-gate on
+the fixed instruments returned **FIT WITH FIXES** (both criticals CLOSED-in-code) with two further
+blockers now also fixed.
+
+**FREEZE STATUS at this commit (operator filing approval 2026-08-27, "commit S0 now, provisional
+M2/M4 is fine"):** the measured-once freeze (§3.1) begins now for the settled instruments — **M1
+homes/shape, M3 (non-circular) bass-function, M5 gather, T3 slice-variance, dispersion** are
+FROZEN. **M2 and M4 are FILED PROVISIONAL**: their tables and the M4 event-enum are not frozen —
+M2's split awaits the ≥0.90 precision gold hand-audit; M4's per-type reach bounds await the
+~50-boundary gold hand-audit; the M4 event-enum freeze awaits the scheduled Bob consult (the
+type-separation weakness p=0.176 and the 5.36% UNCLASSIFIED both survive the proper harmonic-root
+detector, so this is a real open question). Re-measuring a frozen instrument needs a new operator
+ruling; a provisional one may be revised by its owed audit.
+
+**M3 — bass-function line, RE-MEASURED without circularity (critical fix #1).** The chord root is
+now called from the **upper voice over the window** (`interpret_chords.call_root`), never
+`tHarmony.root_pc`; `tHarmony` is a cross-check only. Result over 23,365 windows:
+
+| context | root | third | fifth | seventh | other (non-chord) | n |
+|---|---|---|---|---|---|---|
+| arrival | **30.4%** | 23.7 | 22.6 | 3.7 | 19.6 | 2,446 |
+| interior | **19.0%** | 28.6 | 21.8 | 3.9 | 26.8 | 8,696 |
+
+**52.3% of windows are WITHHELD** — the upper voice alone does not fix the harmony (the honest,
+irreducible cost of a bass-independent measurement in a 2-voice texture; the prior is measured on
+the 48% it can). Circularity **inflated the arrival-root share by ~9 pp** — on the SAME
+non-withheld arrival windows the circular `tHarmony`-root reading gives 39.3% against the
+non-circular 30.4% (the 43.7% first reported was over a larger, withheld-inclusive window set, so
+that contrast conflated circularity with the withhold population; the clean like-for-like effect
+is ~9 pp). The **arrival-root lift is +11.5 pp, within-movement shuffle-null p = 0.000** —
+Bob's "roots at arrivals" survives non-circularly and movement-clustered. But the bass is
+decisively a **re-voiced line**: even at arrivals only 30% root; in interiors 19% root, 29%
+third, and **27% a non-chord tone** relative to the upper-implied harmony. This is the strongest
+possible corpus support for §2/§4.3's re-voicing thesis and the firmest refutation of an
+"always-root" rule (Bob Q5). Upper-derived root agrees with `tHarmony` in 76.7% of confident calls.
+
+**T1 / homes — honestly reconciled (critical fix #2, #3).** Excluding the final cadence bar from
+M1's home (matching M5) moved the treble only 69.91 → 70.01: **T1 FAILS on the upper voice**
+(70.01 vs 71.5 ± 1), passes on the lower (53.80 vs 54.0). The cause is not error but **slice
+dependence**: the treble home is prelude **69.2**, invention **71.8** (T3), so §1's single "71.5"
+is invention-like and the pooled mean (70.0) sits between. **A one-number treble gate is
+ill-posed**; the per-slice homes ARE the priors, and the hull is per-slice anyway. Recorded as a
+FAILED single-number T1 with a slice-dependence resolution, not a passed gate. `role_disagrees`
+(median vs mean assignment): **3/263** movements, now reported (fix #14). apex_h is emitted raw
+with `apex_h_log_slope = 1.02` st/ln-bar in the artefact for S1 to de-trend (fix #7).
+
+**M4 — seam-by-type, corrected (fixes #6/#9/#10/#5).** `entry` is now gated on the movement being
+imitative (a prelude's figuration no longer masquerades as thematic entry — entry dropped 4.3% →
+2.8%); the fifth key is `gather` (spec `REGISTER_EVENT_KINDS`, so the S1 loader loads it); the
+UNCLASSIFIED gate is a Tukey outlier-fence on the continuation distribution, not a fixed threshold
+sitting at continuation p99. Corpus-wide reach (|move| p50/p95/p99, n):
+
+The sequence detector is the **harmonic-root-motion** instrument (operator-directed, replacing the
+bracketing pair): a `sequence_walk` step requires the melodic cell to repeat at a transposition
+AND the chord ROOT (`prevailing_root_by_bar`) to move by the SAME pitch-class interval — a real
+sequence moves melody and harmony together, which tells it from figuration over static or
+unrelated harmony (the melody-only detectors conflated these, bracketing 2.6%–15.3%). Corpus-wide
+reach (|move| p50/p95/p99, n):
+
+| event | count | p50 | p95 | p99 | n(moves) |
+|---|---|---|---|---|---|
+| continuation | 86.9% | 2.7 | 8.8 | 13.2 | 24,930 |
+| entry | 2.8% | 3.3 | 11.4 | 14.9 | 833 |
+| sequence_walk | **3.5%** | 2.0 | 7.0 | **10.2** | 1,031 |
+| exchange | 0.2% | 2.7 | 7.3 | 7.5 | 52 (marginal) |
+| gather | 6.6% | 3.3 | 10.2 | 13.6 | 1,938 |
+
+The harmonic-root-motion sequence rate (**3.5%**, p99 10.2) sits between the melody-only brackets
+and its reach is a defensible replacement for `_DEVELOP_HOME_LIFT`'s authored ±12 (the walk is
+instalments, not a leap). **Two findings SURVIVE the better detector — so they are the corpus, not
+detector slack.** (1) **Type separation is weak in the tail**: entry/gather p99 exceeds
+continuation p99 by only **0.5 st, shuffle-null p = 0.176 — not significant**. The first pass's
+clean "the types separate" was partly the entry-contamination artifact; reach p99 is ~13–15 st
+across every motivated type, differing in the BODY (p95: entry 11.4 vs continuation 8.8, sequence
+7.0) far more than the tail. **So the ledger's per-type p99 bounds are weakly differentiated — an
+input to the S1 event-enum decision, and a single continuation-class ~15 st tail bound may cover
+them.** (2) **UNCLASSIFIED = 5.36%** of seams (continuation beyond the Tukey fence 9.8 st, counted
+per-seam not per-voice-move after the re-gate unit fix) — still
+above "a few percent" with the proper detector, so **the S1 event-enum freeze is NOT clear on this
+evidence**: whether the residue is an `echo` event or residual slack is the Bob consult the design
+routes here (§8, §12 opportunities). The M4 shuffle-null + gold-audit are implemented/emitted
+(`--gold`); the frozen reach bounds still await the ~50-boundary hand-audit.
+
+**Gate findings still OWED (not blocking a presentation, blocking the FREEZE):** the M2 ≥0.90
+precision hand-audit + cadence-proximity stratification (#12); the M4 ~50-boundary hand-audit
+(#4); a robustified lower-voice apex (a single crossing gives lower apex_h 28–31 st — #15); the
+≥100-note shape floor (#16); T4's Hartigan dip for `home_shift` (#17). None change the two
+critical reconciliations above.
+
+**Operator rulings, 2026-08-27 (this session):**
+1. **Invention floor — EXPLICIT FLOOR EXCEPTION.** The 15 two-part inventions (BWV 772–786) ARE
+   the whole category; there is no 16th. `data/mined/inventions/register_frame.yaml` is stamped
+   `floor_exception: operator-ruling-2026-08-27-invention-slice-is-the-15-two-part-inventions`;
+   S1's loader accepts the under-floor population on that stamp.
+2. **M4 — build the harmonic-root-motion detector now** (done above; sequence 3.5%). The
+   type-separation weakness and the 5.84% UNCLASSIFIED survive it → the S1 event-enum freeze
+   still needs the scheduled Bob consult (echo vs slack) + the ~50-boundary hand-audit.
+3. **Baseline-S0 — rendered.** 29 pieces (24 prelude Bb + 5 invention C) to
+   `d:\downloads\serenda\baseline-S0\` (flac + mid; `MANIFEST.md` records the 4 REFUSED). The
+   operator's owed-ears verdicts here become the S2 predictions. (Standing note: WIP renders need
+   only the mechanical `.mid` — the full REAPER flac is for final auditions.)
+4. **Re-gate the fixed instruments** — DONE. Verdict **FIT WITH FIXES**; both criticals confirmed
+   CLOSED in code (M3 root is upper-derived; T1 honestly FAILED-on-upper). Two blockers it found
+   are fixed: the artefact's added keys (`apex_h_log_slope`/`work`/`n`/`trusted`) are now declared
+   in spec §9.1 (doc-drift fixed same commit); the M4 UNCLASSIFIED% is unit-corrected to per-seam
+   (5.36%, was a per-voice-move/seam mismatch labelled 5.84%). The ~9 pp M3 inflation figure and
+   the like-for-like tHarmony cross-check are corrected above.
+
+**S1 hand-off — three guards the re-gate surfaced (not S0 blockers, S1 must honour):**
+- **The prelude hull is bimodal by body.** The lute preludes (BWV 995–999, upper home 59.6–62.3)
+  pool with the harpsichord preludes (67.3–76.7) — a ~11 st valley in `home_upper`. The artefact
+  stores each movement's own frame (honest), but `draw_homes` must **band-condition** (never draw
+  `home_upper` from the pooled prelude quantiles) — the design §4.1/§6.9 keyboard-vs-consort band
+  fix, here shown live inside one "slice".
+- **`exchange` is a thin-tail bound** (n=52 voice-moves ≈ 26 seams; p95/p99 near-identical at
+  7.33/7.53, `trusted:true` only because the floor counts moves). S1 should treat it as thin and
+  use a robust default, not a hard 7.5 st exchange bound.
+- **`apex_h_log_slope` is corpus-wide** (fit over all strict-2-voice ≥16-bar movements), stamped
+  into each per-slice artefact by design (reach/length physics is slice-independent) — read it as
+  a global de-trend, not a per-slice slope.
