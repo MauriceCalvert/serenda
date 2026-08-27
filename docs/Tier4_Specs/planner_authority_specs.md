@@ -2698,11 +2698,20 @@ sd 4.165 — the two seat sds combined at their measured r of 0.081,
 (The independence-only form `sqrt(3.39**2 + 2.71**2)` gives 4.340, not 4.165; the measured figure is
 the correlation-corrected one, and the source states it as an approximation, not an identity.)
 
-The register walk is therefore specified and **cannot run**, and the mechanism is the artefact's own
-shape rather than a runtime guard: rule 10 requires a `within_sd` entry for every `kind: curve` axis,
-so a register axis cannot be declared until its within-movement sd is measured — and §10.2's example
-does not declare it, deliberately. Declaring the two rows with their measured sds IS the step that
-turns the walk on; there is no other switch. The density walk is complete.
+> **Register walk SUPERSEDED 2026-08-27** by `register_authority_specs.md` (frame + events +
+> script — `docs/Tier3_Design/register_authority.md`): a generative register walk is a
+> REJECTED route (`planner_authority_rejected.md` §8). §7.9 item 3 is retired with it — the
+> within-movement register sd is now mined by that spec's M1 and its existence still must
+> not declare the register rows (see §10.2's comment). The two register rows in the table
+> above stay NOT MEASURED-as-walk-parameters permanently; their centre/sd columns remain
+> valid corpus facts the register frame draws on. The density walk is untouched and
+> complete.
+
+~~The register walk is therefore specified and **cannot run**~~ (superseded, above; kept for
+the record): the mechanism was the artefact's own shape rather than a runtime guard — rule
+10 requires a `within_sd` entry for every `kind: curve` axis, §10.2's example does not
+declare the register rows, and declaring them with measured sds was the one switch. That
+switch is now permanently off by ruling, not by missing data.
 
 ### 6.9 Temporal structure is a separate mined parameter (R4d)
 
@@ -3360,12 +3369,12 @@ axes:
   - {name: lead_equal,        kind: probability,  draw: blend,    condition: "",      lo: 0.0000, hi: 1.0000}
   - {name: density_centre,    kind: curve,        draw: blend,    condition: "",      lo: 4.0,    hi: 48.0}
   - {name: surface_rhythm,    kind: distribution, draw: blend,    condition: metre,   lo: 0.0000, hi: 4.0000}
-  # register_lower / register_upper are NOT declared here, and their absence is the
-  # mechanism, not an oversight: rule 10 requires a `within_sd` entry for every
-  # `kind: curve` axis, that measurement does not exist (S7.9 item 3), and a file
-  # declaring them without it would not load at all -- taking every other axis down
-  # with it. Adding the two rows, with their measured within-movement sds, IS the step
-  # that turns the register walk on.
+  # register_lower / register_upper stay undeclared PERMANENTLY (2026-08-27): the
+  # register walk is SUPERSEDED by register_authority_specs.md (frame + events +
+  # script); the within-movement sd now exists (that spec's M1) and still MUST NOT
+  # declare these rows -- a generative register walk is a rejected route,
+  # planner_authority_rejected.md S8. Rule 10's within_sd requirement remains the
+  # load-time guard for any curve axis someone declares by mistake.
   - {name: upper_lower_ratio, kind: scalar,       draw: fixed,    condition: "",      lo: 2.27,   hi: 2.27}
 
 movements:
