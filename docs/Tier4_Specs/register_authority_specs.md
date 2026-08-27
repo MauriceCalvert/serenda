@@ -492,6 +492,12 @@ boundaries this stage creates enumerated per §2.9 (prelude body = script; its f
 
 ## 6 · S5 — the close (resequenced after S2)
 
+> **RE-SCOPED at build — read §13.9 first.** Step 1's cited object is WRONG (`close_context.py` is a
+> rhythm resolver, not the register handover, which did not exist); Phase 1 BUILDS the handover as a
+> gather-target octave-seat, not variant admission (step 3), and does not delete `reseat_cadence_seams`
+> (step 4). §13.9 is the governing record of what landed; the steps below are the superseded starting
+> point.
+
 1. **Handover**: wire the existing `src/close/close_context.py` (built, tested, uncalled —
    read its test file for the API, then wire; any API change is E002-documented here first).
    Input: realized tail per voice + `frame.gather`.
@@ -1277,3 +1283,65 @@ is unmigrated/dark), so §2.6's trigger ("the first stage that produces an expec
 fired; both land with the first stage that migrates a path carrying an expected fault. `laws.md` E010
 unchanged (no amendment yet). Still owed at THIS commit: full battery rendered to `baseline-S2\`;
 Bob→Chaz; log; operator approval.
+
+### 13.9 · S5 Phase 1 — the close register handover (build outcome, 2026-08-27, worktree s/register-s5-close)
+
+**§6 (S5) is re-scoped; step 1's target was wrong.** An understand pass verified §6.1/§4.5 against
+the tree: they instruct S5 to "wire the existing `src/close/close_context.py` (built, tested,
+uncalled)" as the register handover. That identification is **incorrect** — `close_context.py` is
+`resolve_bar_context`, the RHYTHM motion-rate bar-context resolver from the *planner_authority*
+campaign; it carries no realized tail and no gather API, and its test file tests rhythm multipliers,
+not register. The register handover object §4.5 describes (realized tail + gather → seated close)
+**did not exist anywhere in the tree.** The design's own §9.1 lists `close_context` "narrated-as-wired
+by an assert while called only by tests" as a *corpse pattern the campaign exists to break* — so
+wiring it would have been the very anti-pattern §9.1 forbids. **S5 BUILDS the handover; it does not
+wire a corpse.** (§6.1's wording and §4.5's "wire the engine that already exists" are corrected in
+`register_authority.md` §4.5 in this same commit; doc-drift.)
+
+**What Phase 1 builds (the register close handover).** The retrieved final was seated from the
+INSTRUMENT COMPASS alone (`cadence_gesture_render._octave_shift` grounded the top line at
+`top_floor`), blind to the body and to `frame.gather`. Phase 1 seats it toward the frame's gather
+register instead:
+- `CadenceSpec.gather_target: dict[int,int] | None` (new field, default None) carries the frame's
+  per-voice gather target (SOUNDING-CENTRE MIDI, voice_layout keys).
+- `register_driver_step._stamp_close_handover` (planner) stamps it onto the final RETRIEVED cadence
+  from `result.frame.gather.target_by_voice`, after the walk stamp, on the figuration path only. A
+  no-op on a template final or when the frame omits an outer voice; byte-inert on every other genre.
+- `_octave_shift`, given a gather target, chooses the whole-gesture octave that centres the resolving
+  sonority on the per-voice targets (the gesture's internal spacing is Bach's and fixed, so one shift
+  serves both voices), then applies two RAISE-only safeties: bass never below its floor, soprano never
+  below `top_floor` (finding 0316 preserved). Given no target (S1/legacy/non-prelude) the former
+  compass-floor rule stands, byte-identical.
+- Plan/render separation kept: the renderer reads the stamped `CadenceSpec.gather_target`, never a
+  frame/script module (wiring test green). Deterministic (A005; the gather target is a seeded draw).
+
+**Deviation from §6.2/§6.3 (recorded).** Phase 1 is an OCTAVE-SEAT toward the gather, NOT the
+variant-admission of §6.3 (re-draw `draw_retrieved_final` filtered by the final seam's reach row via
+the `cell_seats_spans` pattern). The octave-seat is the minimal mechanism that reaches the goal
+(seat toward the gather register); variant-admission + the reach-row filter are deferred — they are
+only needed where no octave of the drawn variant is legal, and no such case arises on Bb 1–24
+(zero refusals, zero new faults). `reseat_cadence_seams` is NOT deleted (§6.4 deferred): its
+retrieved-final early-return is now moot for the seat, but template finals still use it.
+
+**Results (Bb prelude, seeds 1–24, mechanical).** 15 of 24 closes change; **all 24 match the
+pre-stage baseline's error+warning counts exactly (zero regression)**; the FIGURE + walk body is
+byte-identical every seed (only the final cadence seat moves; git-archive A/B); the sole warning that
+exists (`bar_shape_repeat`, a body warning) is unchanged in kind and location. The change is a
+consistent one-octave RAISE of the close toward the gather register — correcting closes the
+compass-floor rule seated an octave too low (e.g. seed 8/12/13/20: top A#3→A#4, bass into home−7),
+and on the already-high seed 22 raising the soprano to A#5. 12 new tests (`close_handover_register_test.py`)
++ the touched-path regression set green; lawcheck clean; M008 measured directly
+(register_driver_step 72/80, `_stamp_close_handover` 13/30; cadence_gesture_render 48/80,
+`_octave_shift` 15/30, `render_retrieved` 28/30).
+
+**Operator ear — ACCEPTED (2026-08-27, A/B seeds 8/12/22, `.mid`).** Verdict **keep-as-is**: the
+octave-raise is fit to the ear, including seed 22 at A#5. The averaging seat stands; the Bob
+"floor-the-top" refinement was offered and declined.
+
+**Deferred (noted, not blocking).** Phase 2 — the lead-in gather WALK over the close bars (the drop
+as a prepared conclusion, not an ambush; §6.2's true "flow into the cadence"), re-scope with the
+operator first. Also deferred: the variant-admission reach-row filter (§6.3); the physical deletion
+of `reseat_cadence_seams` (§6.4); and the pre-existing dead close scaffolding the understand pass
+surfaced — `CloseShape.dominant_upper` (parsed, unread), `FormalPlan.close_plan` (set, unread), and
+the dangling `close_harmony`/`close_handover`/`CLOSE_TAIL_BARS` references — wire-or-delete, its own
+housekeeping.

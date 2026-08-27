@@ -113,7 +113,8 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer):
     figs = [replace(fg, gait_variant=_stamp_walk(gv=fg.gait_variant, targets=targets,
                                                  windows=windows))
             for fg in plan.figurations]
-    return replace(plan, figurations=figs)
+    plan = replace(plan, figurations=figs)
+    return _stamp_close_handover(plan=plan, frame=result.frame, scoring=scoring)
 
 
 def _stamp_walk(*, gv, targets: tuple[int, ...], windows: tuple[tuple[int, int], ...]):
@@ -125,6 +126,26 @@ def _stamp_walk(*, gv, targets: tuple[int, ...], windows: tuple[tuple[int, int],
         "a figuration spec reached attach_register_plan with no gait_variant; the figure register "
         "trajectory (stamp_figure_register) must run in build_spans before the register plan.")
     return replace(gv, walk_targets=targets, walk_window=windows)
+
+
+def _stamp_close_handover(*, plan, frame: RegisterFrame, scoring: Scoring):
+    """Stamp the frame's per-voice gather target onto the final RETRIEVED cadence spec so the
+    retrieved-final renderer seats the close at the corpus close register (bass floored ~6 st
+    below home), an idiomatic drop from the body -- not the compass floor (register_authority.md
+    S4.5, S5 handover Phase 1). A no-op unless the final cadence is a retrieved gesture whose
+    outer voices the frame covers; template finals and off-frame voices are left untouched."""
+    if not plan.cadences:
+        return plan
+    final = max(plan.cadences, key=lambda c: c.bar)
+    if final.retrieved is None:
+        return plan
+    layout = from_scoring(scoring=scoring)
+    target = frame.gather.target_by_voice
+    if layout.top not in target or layout.bass not in target:
+        return plan
+    stamped = replace(final, gather_target=dict(target))
+    cadences = [stamped if c is final else c for c in plan.cadences]
+    return replace(plan, cadences=cadences)
 
 
 def _canon_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanResult | None:

@@ -1,0 +1,122 @@
+"""S5 close handover (Phase 1) -- the retrieved final is seated toward the frame's gather
+target (register_authority.md S4.5), not the compass floor.
+
+Falsifiable pins for the two moving parts:
+- `cadence_gesture_render._octave_shift`: with a handover target it centres the resolving
+  sonority on the target (an idiomatic drop from the body); without one it is byte-identical
+  to the former compass-floor rule; both keep the bass-floor + 0316 safeties.
+- `register_driver_step._stamp_close_handover`: stamps the gather target onto a RETRIEVED
+  final only -- a template final and an off-frame voice are left untouched.
+"""
+from dataclasses import replace
+from fractions import Fraction
+
+from cadence.cadence_gesture_render import _octave_shift, render_retrieved
+from common.domain import CadenceSpec, RetrievedFinal
+from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
+from common.testing.dto_builders import a_cadence_spec, a_plan, a_scoring
+from planner.register_driver_step import _stamp_close_handover
+
+_Q: Fraction = Fraction(1, 4)
+
+
+def _retrieved(*, hi_midi: int, lo_midi: int) -> RetrievedFinal:
+    """A one-note-per-voice retrieved final in C (source tonic pc 0)."""
+    return RetrievedFinal(
+        bwv="test", source_tonic_pc=0, bars=1,
+        hi=((Fraction(0), _Q, hi_midi),), lo=((Fraction(0), _Q, lo_midi),))
+
+
+# a_scoring: rh sounding_low 53 (top floor), lh sounding_low 29 (bass floor).
+_TOP_FLOOR: int = 53
+_BASS_FLOOR: int = 29
+
+
+def check_octave_shift_legacy_is_the_compass_floor() -> None:
+    """No handover target -> the former rule: ceil the TOP line to the top voice's floor."""
+    r = _retrieved(hi_midi=79, lo_midi=60)
+    shift = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR)
+    assert shift == -24, shift                       # ceil((53-79)/12)*12 = -24
+    assert 79 + shift >= _TOP_FLOOR                   # soprano in its compass
+    assert 60 + shift >= _BASS_FLOOR
+
+
+def check_octave_shift_seats_toward_the_gather_target() -> None:
+    """With a handover target the resolving sonority centres on it -- and lands HIGHER than the
+    compass-floor seat when the gather register sits above the floor (the owed-ears fix)."""
+    r = _retrieved(hi_midi=79, lo_midi=60)
+    legacy = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR)
+    handover = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
+                             top_target=67, bass_target=47)
+    assert handover == -12, handover                  # round(((67-79)+(47-60))/2 / 12)*12
+    assert handover > legacy                           # the final rises from the floor to the body
+    assert abs((79 + handover) - 67) <= 6              # top resolving note near its target
+    assert abs((60 + handover) - 47) <= 6              # bass resolving note near its target
+
+
+def check_octave_shift_bass_floor_safety_wins() -> None:
+    """A gather target below the bass floor is raised by whole octaves back into compass."""
+    r = _retrieved(hi_midi=79, lo_midi=60)
+    shift = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
+                          top_target=40, bass_target=20)
+    assert 60 + shift >= _BASS_FLOOR                   # bass never below its floor
+    assert 79 + shift >= _TOP_FLOOR
+
+
+def check_octave_shift_top_floor_safety_wins_0316() -> None:
+    """A gather target that would sink the soprano into the bass is raised (finding 0316)."""
+    r = _retrieved(hi_midi=55, lo_midi=53)
+    shift = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
+                          top_target=40, bass_target=38)
+    assert 55 + shift >= _TOP_FLOOR                    # soprano stays in the soprano compass
+    assert 53 + shift >= _BASS_FLOOR
+
+
+def _retrieved_cadence(*, bar: int = 8, gather_target: dict[int, int] | None = None) -> CadenceSpec:
+    return replace(
+        a_cadence_spec(bar=bar),
+        retrieved=_retrieved(hi_midi=79, lo_midi=60), gather_target=gather_target)
+
+
+def _frame(*, gather: dict[int, int]) -> RegisterFrame:
+    return RegisterFrame(
+        home={0: HomeBand(centre=70.0, half_width=3), 1: HomeBand(centre=53.0, half_width=3)},
+        shape={0: "flat", 1: "flat"}, opening={0: 0, 1: 0},
+        apex=ApexSpan(bar_lo=1, bar_hi=8, midi_by_voice={0: 80, 1: 60}),
+        gather=GatherSpec(bars_from_end=3, target_by_voice=gather), home_shift=None)
+
+
+def check_stamp_close_handover_stamps_a_retrieved_final() -> None:
+    """The final retrieved cadence gains the frame's per-voice gather target."""
+    plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
+    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}), scoring=a_scoring())
+    final = max(out.cadences, key=lambda c: c.bar)
+    assert final.gather_target == {0: 67, 1: 47}, final.gather_target
+
+
+def check_stamp_close_handover_is_a_noop_on_a_template_final() -> None:
+    """A template (non-retrieved) final is untouched -- its gather_target stays None."""
+    plan = a_plan(genre="prelude", cadences=[a_cadence_spec(bar=8)])
+    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}), scoring=a_scoring())
+    assert max(out.cadences, key=lambda c: c.bar).gather_target is None
+    assert out is plan                                 # nothing rebuilt
+
+
+def check_stamp_close_handover_is_a_noop_when_the_frame_omits_a_voice() -> None:
+    """A frame that does not cover both outer voices leaves the final unstamped (defensive)."""
+    plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
+    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67}), scoring=a_scoring())
+    assert max(out.cadences, key=lambda c: c.bar).gather_target is None
+
+
+def check_render_retrieved_honours_the_gather_target() -> None:
+    """End to end: the bass of the rendered final lands nearer the gather target than the
+    compass-floor seat it would otherwise take."""
+    scoring = a_scoring()
+    floored = render_retrieved(
+        spec=_retrieved_cadence(gather_target=None), metre=(4, 4), scoring=scoring)
+    handed = render_retrieved(
+        spec=_retrieved_cadence(gather_target={0: 67, 1: 47}), metre=(4, 4), scoring=scoring)
+    bass_floored = min(n.pitch for n in floored)       # the lo line = layout.bass
+    bass_handed = min(n.pitch for n in handed)
+    assert abs(bass_handed - 47) < abs(bass_floored - 47), (bass_handed, bass_floored)

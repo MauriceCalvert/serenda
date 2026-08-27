@@ -49,6 +49,13 @@ class CadenceSpec:
     # (operator ruling 2026-08-21). When set, the renderer takes the retrieved
     # path and ignores template/octaves/soprano_close above.
     retrieved:     "RetrievedFinal | None" = None
+    # The register close handover (register_authority.md S4.5, S5): the frame's
+    # per-voice gather target (SOUNDING-CENTRE MIDI, voice_layout keys) -- the
+    # corpus close register the retrieved final is seated toward, so the ending
+    # is an idiomatic drop from the body rather than a plummet to the compass
+    # floor. Stamped by attach_register_plan on the prelude path; None elsewhere
+    # (the retrieved renderer then keeps the finding-0316 compass-floor seat).
+    gather_target: "dict[int, int] | None" = None
 
 @dataclass(frozen=True)
 class DramaturgicArc:

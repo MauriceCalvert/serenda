@@ -526,6 +526,15 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
 
 ### 4.5 The close — wire the engine that already exists
 
+> **CORRECTED at S5 Phase 1 build (2026-08-27) — see `register_authority_specs.md` §13.9.** The claim
+> below that `close\close_context.py` IS the register handover is WRONG: that module is
+> `resolve_bar_context`, the rhythm motion-rate resolver (no realized tail, no gather API); the
+> register handover object described here did NOT exist in the tree. Wiring it would have been the
+> §9.1 corpse anti-pattern this design condemns. **S5 Phase 1 BUILDS the handover** — a `frame.gather`
+> target stamped onto the final retrieved cadence, seated toward that register by
+> `cadence_gesture_render._octave_shift` (an octave-seat, not the variant admission sketched below).
+> Operator ear ACCEPTED (keep-as-is); the gather lead-in WALK is deferred to Phase 2.
+
 The discovery of this session's audit: the close engine of `planner_authority.md` §5 — the
 handover object with the body's actual tail notes, `assert_body_lands_on_tonic`, the appended
 lead-in — is **designed, unit-tested, and called by nothing** (`close\close_context.py`,
