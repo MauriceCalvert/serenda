@@ -1627,7 +1627,7 @@ C (S3–S8 re-scope vs the refuted co-equal DP, §13.7) remains the campaign's u
 conditional), `device_schedule_model.py:386-388` (solo bass-drop), `base_recipes.yaml` (D.solo recipe),
 `data/mined/motion_preludes/grammars/motion_preludes.yaml` (members). No code touched.
 
-### 13.14 · S3–S8 re-scoped under §13.7 (PROPOSED — awaiting operator re-approval; nvoice_readiness.md R0.1)
+### 13.14 · S3–S8 re-scoped under §13.7 (APPROVED 2026-08-28 — operator ratified at Gate R1a; nvoice_readiness.md R0.1)
 
 **Status: PROPOSAL, not approved.** Answers `nvoice_readiness.md` R0.1 ("S3–S8 = Direction C must be
 re-scoped **and re-approved** against the §13.7 ruling, or formally closed"). Operator chose re-scope
@@ -1715,7 +1715,7 @@ stages that were genuinely premised on the refuted route — **S3's episode-figu
 placement — lose their figure-side scope; the rest was support-voice work all along. Sequencing is
 unchanged (S5 landed → S3 → S4 → S6/S7/S8, each re-approved).
 
-**The re-approval ask (operator).** Approve this contract-level re-scope as the direction for S3–S8
-(each stage then gets its own paper design + gate), OR direct a different split. Until approved, C
-remains PROPOSED and no S3–S8 build starts.
+**The re-approval ask (operator) — GRANTED 2026-08-28.** The operator approved this contract-level
+re-scope as the direction for S3–S8 at Gate R1a; each stage now gets its own paper design + gate
+under this scope. The S3–S8 register body is cleared to build (S5 landed → S3 → S4 → S6/S7/S8).
 

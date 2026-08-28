@@ -73,10 +73,11 @@ before anything below starts.
   untouched body"). Note the dependency: obbligato — the cheapest 3-voice entry — "rides
   S8's continuo frame work" (§6.9). An N-voice campaign started before S8 either builds
   that frame work inside itself or picks a different entry.
-  **Re-scope DRAFTED 2026-08-28** (operator chose re-scope over close): the contract-level
-  restatement of S3–S8 under §13.7's authority/trajectory split is `register_authority_specs.md`
-  **§13.14 — PROPOSED, awaiting operator re-approval**. S3/S4 lose their figure-side scope; S6/S7/S8
-  survive as walk/support-voice work. No S3–S8 build starts until §13.14 is approved.
+  **Re-scope APPROVED 2026-08-28** (operator chose re-scope over close, then approved it at Gate
+  R1a): the contract-level restatement of S3–S8 under §13.7's authority/trajectory split is
+  `register_authority_specs.md` **§13.14 — APPROVED**. S3/S4 lose their figure-side scope; S6/S7/S8
+  survive as walk/support-voice work. The S3–S8 register body is now cleared to build under §13.14's
+  scope. (The obbligato/S8 dependency is moot for the chosen keyboard-sinfonia entry — R1.4(b).)
 - **R0.2 — Drain the register-layer defects** (DONE 2026-08-28), because they sit in exactly
   the code a third voice extends: #0340 (canon compose crash — FIXED), #0338's owed fixtures
   (the S2 walk_targets stamp/read seam + the ladder per-rung and DP/apex coverage — all landed),
@@ -149,12 +150,13 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   hierarchy** (the lead genuinely stands out, supports recede); **call-and-response in
   time and register**, not interleaved in the same bars. Density is a refuted proxy;
   per-voice labels and grids are refuted mechanisms.
-  **DRAFTED 2026-08-28 = `docs/Tier3_Design/nvoice_perceptual_target.md` (PROPOSED, awaiting Gate
+  **APPROVED 2026-08-28 = `docs/Tier3_Design/nvoice_perceptual_target.md` (operator ratified at Gate
   R1a).** It operationalizes the four ratified requirements + the R1.1 autopsy into an ear-testable,
-  entry-agnostic target, marking every line `[ratified]` (the operator's words) or `[proposed]`
-  (this draft's reading, awaiting his yes/no). It does NOT settle the inner-voice MATERIAL (R1.3) or
-  the entry/model (R1.4/R1.5). **The operator's ear ratifies, refines, or replaces it** — the draft
-  is the input to Gate R1a, not a target built-to as-is.
+  entry-agnostic target. **⚠ OPERATOR RULING ON APPROVAL: the `[proposed]` operationalizations in
+  §1 (the four requirements) and §2 (direction) are of the UTMOST importance — very hard to
+  implement faithfully, and WITHOUT THEM WE FAIL.** They are the load-bearing definition of success;
+  every downstream stage is measured against §1/§2 and the R6 ear-gate IS §1/§2. Read them before
+  every stage. (This document does NOT settle the inner-voice MATERIAL — R1.3, still owed via R3.5.)
 - **R1.3 — The distinguishing statement** (the rejected-file's explicit demand): what is
   the inner voice's MATERIAL, and what distinguishes it from the stacked fill the ear
   refused? The refused fill's recorded flaws: reactive connective tissue, strong-beat
@@ -162,7 +164,17 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   not admissible; a measurement is — and the admissible measurement is R3.5's
   inner-voice mining, which needs R3.1's harness work. **This is R1's one sanctioned
   build pull-forward** (see the two-gate exit below).
-- **R1.4 — Choose the entry texture** (operator decision):
+- **R1.4 — Choose the entry texture** (operator decision) — **RESOLVED 2026-08-28: (b) KEYBOARD
+  SINFONIA.** The operator chose the keyboard sinfonia at Gate R1a. So the campaign builds the
+  three-voice keyboard sinfonia (15 sinfonias genre-addressable since #0252; 109 three- / 50
+  four-actuator strictly-mono keyboard movements minable, R3.2). This commits the campaign to the
+  two new planning dimensions the sinfonia needs — **voice→hand assignment (R4.2)** and **presence /
+  TACET (R4.3)** — and to the **engraving ceiling (R4.6)** (staff_assign is N-capable to 2 native
+  voices per staff; 3+ native to one staff throws — accept the ceiling by re-registration or
+  schedule the S12 rung-4 polish, decide before the build hits the assert). Caveat carried
+  (§6.8): the WTC-fugue keyboard idiom's packed inner voice is *permanently unmineable*, so the
+  keyboard transfer of separately-mined homes is an authored, ear-gated decision. The options below
+  are kept as the record of what was weighed; (b) is the chosen path.
   - **(a) Obbligato** (violin + RH + LH, the BWV 1014 model) — §6.9's "cheapest 3-voice
     entry point". The body-topology model fits it exactly (violin-vs-RH crossing free,
     RH-vs-LH strict, voice:actuator static so §6.8(iv)'s voice→hand dimension *vanishes*);
@@ -208,7 +220,10 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
 
 **EXIT (two gates):**
 1. *Gate R1a* — operator ratifies the perceptual target (R1.2) and the entry texture
-   (R1.4). This unblocks R2, R3, and R4.
+   (R1.4). This unblocks R2, R3, and R4. **PASSED 2026-08-28:** perceptual target APPROVED
+   (`nvoice_perceptual_target.md`; §1/§2 are the critical make-or-break core), entry texture =
+   **keyboard sinfonia**. R2, R3, R4 are UNBLOCKED. (Gate R1b — R1.3 + R1.5, after R3.5 — still
+   gates R5.)
 2. *Gate R1b* — operator ratifies the distinguishing statement (R1.3) and the carrying
    model (R1.5), **after** R3.5's inner-voice measurement reports. R5 stays blocked until
    this gate passes.

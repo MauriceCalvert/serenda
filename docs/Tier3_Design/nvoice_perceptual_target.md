@@ -1,14 +1,26 @@
 # The N-voice perceptual target — in words
 
-Status: **PROPOSED — a DRAFT for Gate R1a ratification (2026-08-28).** This is the R1.2
-deliverable of `nvoice_readiness.md`: the worded perceptual target the campaign's first law
+Status: **APPROVED — the operator ratified this document at Gate R1a, 2026-08-28.** This is the
+R1.2 deliverable of `nvoice_readiness.md`: the worded perceptual target the campaign's first law
 demands *before* any machinery ("Perceptual target in WORDS before machinery", operator
-2026-06-28). It is written to be **ratified, refined, or replaced by the operator's ear** — his
-ear is the only taste oracle ([[operator-cannot-read-music]],
-[[bob-judges-correctness-operator-judges-taste]]) — not to be built to as-is. Nothing here is a
-new taste claim: the **substance** is the operator's four already-ratified June-2026 requirements
-(quoted below), and every operationalization is marked **[ratified]** (his words) or **[proposed]**
-(this draft's reading of them, awaiting his yes/no).
+2026-06-28). The `[ratified]` lines were always his; the `[proposed]` lines below are now
+**ratified too** — the operator approved the document whole.
+
+> ## ⚠ THE CRITICAL CORE — §1 and §2 are make-or-break (operator, 2026-08-28)
+>
+> **The operator's ruling on approval, verbatim in force:** the `[proposed]` operationalizations in
+> **§1 (the four requirements) and §2 (direction)** are **of the utmost importance. They will be
+> very hard to implement faithfully, and WITHOUT THEM WE WILL FAIL.** They are not soft targets or
+> nice-to-haves — they are the load-bearing definition of success for the entire N-voice campaign.
+> Every downstream stage (R2 normative, R3 mining, R4 scoring, R5 solver, R6 acceptance) is
+> measured against §1/§2, and the ear-gate at R6 IS §1/§2. Any design or build that trades away
+> register separation, role stability, prominence hierarchy, call-and-response (§1), or per-line
+> direction (§2) — for cleaner counterpoint, easier machinery, or more notes — has failed the
+> campaign, however green the checker. Read §1/§2 before every stage; hold every stage to them.
+
+Nothing here is a new taste claim: the **substance** is the operator's four already-ratified
+June-2026 requirements (quoted below), and every operationalization is marked **[ratified]** (his
+original words) or **[proposed → RATIFIED 2026-08-28]** (this document's reading, now approved).
 
 It is deliberately **entry-agnostic**: it states what ANY N-voice texture must achieve, whichever
 entry (obbligato / keyboard sinfonia / stepped consort / trio-with-continuo, R1.4) and carrying
@@ -162,5 +174,6 @@ output came from the joint solve and the ear refused it anyway).
 ---
 
 *Drafted 2026-08-28 from the operator's ratified June-2026 requirements and the R1.1 autopsy, as the
-R1.2 deliverable. PROPOSED — awaiting the operator's ear at Gate R1a. Every `[proposed]` line is a
-reading to be confirmed, refined, or refused; the `[ratified]` lines are his and stand.*
+R1.2 deliverable. **APPROVED by the operator at Gate R1a, 2026-08-28** — every line, `[ratified]`
+and `[proposed]` alike, now stands, and §1/§2 are the critical make-or-break core (see the banner
+at the top). This document is the yardstick every downstream stage is held to.*
