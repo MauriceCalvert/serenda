@@ -73,6 +73,10 @@ before anything below starts.
   untouched body"). Note the dependency: obbligato — the cheapest 3-voice entry — "rides
   S8's continuo frame work" (§6.9). An N-voice campaign started before S8 either builds
   that frame work inside itself or picks a different entry.
+  **Re-scope DRAFTED 2026-08-28** (operator chose re-scope over close): the contract-level
+  restatement of S3–S8 under §13.7's authority/trajectory split is `register_authority_specs.md`
+  **§13.14 — PROPOSED, awaiting operator re-approval**. S3/S4 lose their figure-side scope; S6/S7/S8
+  survive as walk/support-voice work. No S3–S8 build starts until §13.14 is approved.
 - **R0.2 — Drain the register-layer defects**, because they sit in exactly the code a
   third voice extends: #0340 (canon compose crashes in `attach_register_plan`), #0338's
   owed fixtures (the S2 walk_targets stamp/read seam is verified by no repeatable test),

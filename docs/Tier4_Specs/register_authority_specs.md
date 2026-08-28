@@ -1615,3 +1615,96 @@ C (S3–S8 re-scope vs the refuted co-equal DP, §13.7) remains the campaign's u
 `device_schedule_geometry.plan_devices`, `device_schedule/walk.py` (terminal drops the into-close
 conditional), `device_schedule_model.py:386-388` (solo bass-drop), `base_recipes.yaml` (D.solo recipe),
 `data/mined/motion_preludes/grammars/motion_preludes.yaml` (members). No code touched.
+
+### 13.14 · S3–S8 re-scoped under §13.7 (PROPOSED — awaiting operator re-approval; nvoice_readiness.md R0.1)
+
+**Status: PROPOSAL, not approved.** Answers `nvoice_readiness.md` R0.1 ("S3–S8 = Direction C must be
+re-scoped **and re-approved** against the §13.7 ruling, or formally closed"). Operator chose re-scope
+(2026-08-28). This restates the §7 (S3) and §8 (S4/S6/S7/S8) contracts against §13.7; it does **not**
+authorise a build — each stage still gets its own paper design + gate at its own re-approval (§8 "each
+individually re-approved"). Contract-level only.
+
+**Why a re-scope is owed.** §7 and §8 were written before the 2026-08-27 pre-mortem, under the premise
+that a **co-equal register DP governs (and retires) every voice's placement, the figure included** —
+the plan §13.7 REFUTED. The surviving model is a hard split:
+
+> **AUTHORITY voice(s)** — the walk / support / bass (the slow line): governed by the frame + per-bar
+> script + ledger, `report_only=False` (throws), home-anchored + continuous. **TRAJECTORY voice(s)** —
+> the figure / subject / gait melody: keep their ear-tuned register (`figure_register_trajectory`,
+> `GaitVariant.register_targets`), `report_only=True` (report only), **never replaced, never
+> tombstoned** (§13.7: additive). The DP's per-voice threads factorise (S1's cost has no cross-voice
+> term), so the authority computes a figure thread too but **does not use it** — the trajectory wins.
+
+The one re-scoping rule, applied to every remaining stage: **wherever a stage's original contract wired
+the FIGURE/subject/melody into the script, DP, event-enum, or a throwing ledger row, that part is
+VOIDED; wherever it governs the support/bass/walk voice, it SURVIVES** (as walk-voice work). The
+`exchange`/`entry`/`sequence_walk` events remain in the enum but drive only **walk-voice seam typing**
+(which bound a seam takes), never a figure placement — the figure's marching/lift/#0333-swap stay
+trajectory-owned. §5.3's trajectory deletions do not run at any stage.
+
+**S3 — the episode path (§7).** Re-scope, not void.
+- *Survives:* episode **support/walk-voice** register from the script (§7.1–.2 `seat_voice` reads the
+  script window **for the walk voice**); ledger rows for rep seams + boundaries as WALK-voice rows
+  (§7.3); the SpunCarry / `ctx.prev_seam` seam-state unification and the `VoiceCapability` compass door
+  (§7.4 — voice-agnostic plumbing, untouched by the split); `render_rep_reseat.py` deletion (§7.5).
+- *Re-scoped:* `EpisodeSpec.opening_octave` derives from the script **for the walk voice**; the
+  episode FIGURE keeps its trajectory/episode-figure register (the episode figure is not scripted).
+  The episode-only `exchange` event stays a **carrier-swap of the FIGURE** → trajectory-owned
+  (`prev_carrier` state, per §13.7's #0333 argument), so S3 does **not** wire `exchange` into the
+  script; it may still TYPE the walk-voice seam at an exchange bar. Pedal-span clearance (§7.3) is a
+  walk/second-voice-vs-pedal concern → survives.
+- *Acceptance (§7.6):* unchanged in shape (duetto zero physical_leap/voice_crossing or a named
+  refusal), but the ledger throw is WALK-voice-scoped; the figure-voice rows report only.
+
+**S4 — entries-as-events (§8).** The **most affected**; largely re-scoped.
+- The original "entry event gains the device-coupled variant" wired the **figure/subject entry** into
+  the event-driven placement — the exact co-equal-DP route §13.7 refuted (an entry/carrier-swap is a
+  figure concern; #0333 swap-suppression needs sequential state the static enum cannot express). So the
+  figure's entry placement is **VOIDED** from S4 — it stays trajectory-owned.
+- *What S4 becomes:* the entry event drives **walk-voice seam typing only** (an entry seam takes the
+  looser `entry` bound, already the S1/S2 behaviour) plus the **non-register** value `_search_anchor_grid`
+  buys — CS anchor, stretto delay, GRAIL device coupling (design §9 S4) — which are subject/CS placement,
+  NOT register, and were always a separate concern. The pre-code analysis (§8's "what `_search_anchor_grid`
+  buys beyond register") is still owed and now frames the whole stage: S4 is a **subject/entry-placement**
+  stage, with register contributing only the walk-voice seam bound. Exordium migration + the trailing
+  deletions (`SUBJECT_MIDI_FLOOR`, exordium YAML re-read, entry reseat) are unaffected by the split.
+
+**S6 — obligations (§8).** Aligned; minor re-scope.
+- The **bass-function line** (per-slot `HarmonicSlot` field, §4.3) IS the authority/support voice's
+  line → survives intact and is core §13.7 work. Arrival pins (`plan_root_pins`), the solver obligation
+  term, and `solver_pair._pick`'s relaxable boundary veto (design §4.6) govern the bass/support → survive.
+- *Re-scope:* the D013 dialect unification and `complete_understated_slots` deletion are voice-agnostic.
+  The S0 revoicing ear-probe (design §9.1.11) gates entry as before. Nothing here wired the figure into
+  the DP, so S6 needs only the label clarification that its ledger rows are AUTHORITY-voice rows.
+
+**S7 — law + promotion (§8).** Re-scope the promotion scope.
+- "remaining ledger rows throw" is re-scoped to **AUTHORITY-voice rows throw**; the **figure/trajectory
+  rows stay `report_only=True` permanently** under this model (the figure is never brought under the
+  throwing authority unless a *future, separate* decision — with new evidence — retires the trajectory,
+  which §13.7 forbids on the current evidence). The D-series law + postcondition throws promote only the
+  walk/support obligations. One canon compose in the gate (now that #0340 lets canon compose).
+
+**S8 — periodic + continuo (§8).** Aligned; it mirrors §13.7's split by construction.
+- gait/periodic genres already carry a TRAJECTORY voice (the tune, `GaitVariant.register_targets`) and a
+  SUPPORT voice (bass/accompaniment). So "gait reads the frame" re-scopes cleanly: the gait **support/bass
+  reads the frame + script**; the gait **melody keeps its trajectory** — the same authority/trajectory
+  split, no new refutation. `arioso_voicing._ARIOSO_BASS_TARGET_MIDI`, `GAIT_MELODY_TARGET_MIDI`,
+  `FIGURATION_LOWER_TARGET_MIDI`, and the hard-coded voice indices are absorbed as the support-side
+  migration (their last consumers, §5 deletion table). The continuo (`surface_continuo`/`surface_accompany`)
+  is inherently support → reads the frame.
+
+**Dependencies preserved.** Obbligato (the cheapest 3-voice entry) still "rides S8's continuo frame
+work" (§6.9) — the re-scope keeps S8 building that support-side frame, so the dependency stands. The
+formal-joint definition (post-M4, pre-S3, design §4.2) is still S3's prerequisite and is unaffected by
+the split.
+
+**Net effect.** No stage is deleted; the campaign body survives as a **walk/support-voice** register
+programme with subject/figure placement handled alongside (S4) rather than by the register DP. The two
+stages that were genuinely premised on the refuted route — **S3's episode-figure and S4's figure-entry**
+placement — lose their figure-side scope; the rest was support-voice work all along. Sequencing is
+unchanged (S5 landed → S3 → S4 → S6/S7/S8, each re-approved).
+
+**The re-approval ask (operator).** Approve this contract-level re-scope as the direction for S3–S8
+(each stage then gets its own paper design + gate), OR direct a different split. Until approved, C
+remains PROPOSED and no S3–S8 build starts.
+
