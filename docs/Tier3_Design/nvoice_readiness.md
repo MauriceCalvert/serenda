@@ -149,6 +149,12 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   hierarchy** (the lead genuinely stands out, supports recede); **call-and-response in
   time and register**, not interleaved in the same bars. Density is a refuted proxy;
   per-voice labels and grids are refuted mechanisms.
+  **DRAFTED 2026-08-28 = `docs/Tier3_Design/nvoice_perceptual_target.md` (PROPOSED, awaiting Gate
+  R1a).** It operationalizes the four ratified requirements + the R1.1 autopsy into an ear-testable,
+  entry-agnostic target, marking every line `[ratified]` (the operator's words) or `[proposed]`
+  (this draft's reading, awaiting his yes/no). It does NOT settle the inner-voice MATERIAL (R1.3) or
+  the entry/model (R1.4/R1.5). **The operator's ear ratifies, refines, or replaces it** — the draft
+  is the input to Gate R1a, not a target built-to as-is.
 - **R1.3 — The distinguishing statement** (the rejected-file's explicit demand): what is
   the inner voice's MATERIAL, and what distinguishes it from the stacked fill the ear
   refused? The refused fill's recorded flaws: reactive connective tissue, strong-beat
