@@ -128,6 +128,18 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   (including "What is actually READY" — most plumbing never lost 3-voice capability); the
   excision delta (`d1a9280`) if implementation detail is needed; the memory lessons
   (`musical-life-and-no-automated-oracle`).
+  **DONE (record read + verified, 2026-08-28):** the excised record and #0151 were read in full
+  and cross-checked against this charter. Confirmed consistent — R5.1 ("what survives": the frozen
+  multi-voice context fold, T1b sub-step 2, byte-identical + `CheckFrozenMultiVoiceContext` green;
+  oriented interval classes; merged-attack grid; outer-pair carries the skeleton), R5.2 ("what was
+  refused": reactive middle as material G1; density-thinning #0107; function-role labels #0113; the
+  ~2,700-line rebuild on spec) and the Forbidden-routes list all match the excised record's TV
+  rulings, T1b sub-steps 1–3, and the G1/G2/G3 gap statement. **One staleness in the record, already
+  handled here:** #0151's "subject+cs2 generation works end-to-end today (seed 42)" predates the
+  2026-08-19 subject-generator retirement — R2.8(a)/R5.3 already record that the generation-side cs2
+  proof died with it (nothing ships cs2 today), so the charter is current and #0151 is the stale
+  (archived) source. The reading's real output — the worded perceptual target — is R1.2, below, and
+  is the operator's to author (his ear defines it); this step only confirms the autopsy foundation.
 - **R1.2 — Write the perceptual-target document, in words**: who leads, for how long,
   where each voice sits, what shapes each phrase, what a hand-off sounds like. The
   already-ratified requirements seed it (operator, June 2026): **register separation**
