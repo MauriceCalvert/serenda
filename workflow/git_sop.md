@@ -89,20 +89,19 @@ Two hazards make a naive A/B invalid, both from the editable install (§ own `.v
 Only after the ff has landed and `git log -1 master` shows your commit. Run from the **main
 checkout**, never from inside the worktree you are removing:
 
-1. Unlink any fluidsynth junction first — link-only, never recurse into the junction.
-2. Delete the worktree's `.venv`. Being gitignored it does not block the removal, but
+1. Delete the worktree's `.venv`. Being gitignored it does not block the removal, but
    `git worktree remove` deletes the tree recursively and a Windows file lock on `python.exe`
    makes that fail halfway; clearing it first turns a partial failure into a clean removal.
-3. `git worktree remove serenda-wt\<topic>`
-4. Confirm the branch is in `master` with `git merge-base --is-ancestor s/<topic> master`,
+2. `git worktree remove serenda-wt\<topic>`
+3. Confirm the branch is in `master` with `git merge-base --is-ancestor s/<topic> master`,
    then `git branch -D s/<topic>`. Use `-D`, **not** `-d`: `-d` checks the branch against the
    checked-out `maurice`, which may not yet contain your work, so it can false-negative with
    "not fully merged". The ancestry-vs-`master` check is the real safety gate regardless of
    close-out order.
-5. `git worktree prune` to clear the admin record.
+4. `git worktree prune` to clear the admin record.
 
 **Never prune before the ff lands on `master`** — that ff is the only confirmation the work is
-safe. If `remove` leaves an empty folder behind (a file lock or a stale junction), leave the
+safe. If `remove` leaves an empty folder behind (a file lock), leave the
 folder; `prune` still clears the admin record and the operator removes the husk.
 
 **Never chain commit + ff + prune in one command.** A rejected pre-commit hook leaves the work

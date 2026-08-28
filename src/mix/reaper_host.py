@@ -32,7 +32,7 @@ _DEFAULT_TAIL_MS: int = 1500
 _DEFAULT_RENDER_FORMAT: str = "inherit"
 # FLAC is the project's render standard (2026-07-08): the base .rpp carries its own
 # FLAC <RENDER_CFG>, inherited verbatim. `inherit` takes it from that saved project;
-# `flac` is accepted as an explicit synonym. WAV formats were removed with FluidSynth.
+# `flac` is accepted as an explicit synonym. WAV formats were dropped with the default render (2026-07-08).
 _VALID_RENDER_FORMATS: frozenset[str] = frozenset({"inherit", "flac"})
 
 

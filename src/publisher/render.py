@@ -6,9 +6,9 @@ The tuning and the SFZ patch are NOT applied here in Python -- they live in each
 voice's saved REAPER project (an fx_source ``.rpp``; ``reaper.yaml`` maps the
 consort's mix stems to them), whose FLAC ``<RENDER_CFG>`` this render inherits.
 
-FluidSynth was retired 2026-07-08 (operator ruling): there is no default-instrument
-render, so a piece MUST bind an consort to be rendered -- a piece without one fails
-loudly rather than falling back (no fallback is a sin). This is edge IO (A006/A008):
+The default-instrument render was retired 2026-07-08 (operator ruling): there is no
+generic fallback voice, so a piece MUST bind an consort to be rendered -- a piece
+without one fails loudly rather than falling back (no fallback is a sin). This is edge IO (A006/A008):
 it shells out to ``tools/reaper_render.py`` (the REAPER project generator + headless
 ``-renderproject``) and throws -- never silently degrades -- when REAPER, an
 fx_source ``.rpp``, or a non-empty FLAC is missing.
@@ -74,7 +74,7 @@ def render_flac(
     half-real."""
     assert human_mid.exists(), f"no performance MIDI to render: {human_mid}"
     assert consort, (
-        "the REAPER render needs an consort -- FluidSynth's default-instrument "
+        "the REAPER render needs an consort -- the default-instrument "
         "render was retired 2026-07-08; the genre/brief must bind an consort"
     )
     out_flac.parent.mkdir(parents=True, exist_ok=True)

@@ -115,7 +115,7 @@ metre_exclude:       [[2, 2], [3, 2], [9, 8], [12, 8]]
 voice_count:         2
 # Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
 # already names the prelude among its genres. Required to publish (there is no default-instrument
-# render since FluidSynth retired 2026-07-08); both voices bind the same harpsichord the keyboard
+# render since it was retired 2026-07-08); both voices bind the same harpsichord the keyboard
 # default already scored, so the composed notes are unchanged and only the render mix is added.
 consort:             harpsichord
 harmonic_rhythm:     bar

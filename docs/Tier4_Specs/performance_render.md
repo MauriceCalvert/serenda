@@ -65,7 +65,7 @@ A genuinely ambiguous/contradictory descriptor throws.
 |---|---|---|---|
 | `pianoteq_harpsichord.yaml` | `velocity` | `duration` | chord_roll 12 ms up |
 | `sine_baroque.yaml` | `cc` (1, +11) | `keyswitch` | vibrato_cc 21 |
-| `gm_soundfont.yaml` | `cc` (11) | `duration` | the FluidSynth/MuseScore audition: CC11=amplitude only; CC1 crossfade & keyswitches absent → no-op |
+| `gm_soundfont.yaml` | `cc` (11) | `duration` | the GM-soundfont/MuseScore audition: CC11=amplitude only; CC1 crossfade & keyswitches absent → no-op |
 
 ## 3. Emit rules (`_write_mid`, extended)
 

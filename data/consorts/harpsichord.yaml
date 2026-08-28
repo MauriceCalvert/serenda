@@ -5,8 +5,8 @@
 # harpsichord.rpp (VCSL "Harpsichord, Flemish - Full" 8'+4', Werckmeister III /
 # A4=415, FLAC; operator-chosen 2026-07-09 over French/Italian/English), and
 # reaper_render clones that one saved track for each hand's MIDI channel. This is the
-# post-FluidSynth home for the keyboard corpus (the default-harpsichord render was
-# retired 2026-07-08; a keyboard genre now names `consort: harpsichord`).
+# home for the keyboard corpus since the default-harpsichord render was
+# retired 2026-07-08 (a keyboard genre now names `consort: harpsichord`).
 #
 # profile stays `harpsichord` (the timing/velocity humanisation profile). Both hands
 # sit centre -- it is one instrument; the stereo width is the sample's own.

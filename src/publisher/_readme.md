@@ -41,7 +41,7 @@ Two hard rules the render edge enforces (it throws, never degrades — *fallback
 a sin*):
 
 1. **Renders are always on the `.human.mid`**, never the mechanical `.mid`.
-2. **A piece must bind an consort to be rendered.** FluidSynth's
+2. **A piece must bind an consort to be rendered.** The
    default-instrument render was retired (2026-07-08); there is no generic
    fallback voice. No consort → loud failure.
 
@@ -248,7 +248,7 @@ tessitura docs in sync when the instrument set changes.
 |---|---|---|
 | `no such .rpp` / render aborts naming a stem | `reaper.yaml` points at a missing file | build the `fx_source` ([§4](#4-the-one-manual-step-authoring-an-fx_source-rpp)) or fix the path |
 | "a bare track template… save a project" | the `.rpp` has no `<REAPER_PROJECT>` / FLAC `<RENDER_CFG>` | re-save it as a **project**, not a track template |
-| `genre … binds no consort` | publishing a piece with no consort | bind an consort (no FluidSynth fallback) |
+| `genre … binds no consort` | publishing a piece with no consort | bind an consort (no default-instrument fallback) |
 | render is digital silence | the SFZ didn't load, or the MIDI has no notes | reopen the `.rpp`, confirm Sforzando shows the patch |
 | pitch sounds a semitone-ish flat / "wrong" | expected — Werckmeister III at A4=415, not equal-tempered 440 |
 | discrete slap on attacks | ReaVerb's dry leaked in the bus | see reverb_setup.md §7 (ReaVerb Dry = −inf) |

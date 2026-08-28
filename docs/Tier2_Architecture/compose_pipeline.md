@@ -1,7 +1,7 @@
 # The Compose Pipeline — stage-by-stage orientation map
 
 *An implementation map of the end-to-end compose path, from a YAML
-brief to a rendered `.wav`. Unlike `design.md` (which carries the
+brief to a rendered `.flac`. Unlike `design.md` (which carries the
 musical/architectural rationale with no code references), this document
 names the owning modules and the key functions, so a reader can jump
 from "what happens here" to "where it lives". It is the prose companion
@@ -271,24 +271,18 @@ intensity, no seed). **Post-`.note`.**
 and stays byte-identical to legacy. Keyswitch phrasing reshapes lengths
 only when `target.artic_mode == keyswitch` *and* a mix is present.
 
-### Stage 9 — Synthesize audio  ·  `tools/lab`, `tools/reaper_render.py`
+### Stage 9 — Synthesize audio  ·  `tools/reaper_render.py`
 
-Converts the `.mid` to audio. The fast/free path runs FluidSynth with a
-named soundfont; the consort path assembles a REAPER project from
-per-voice track templates and renders it headless (Plogue Sforzando
+Converts the `.mid` to audio: the consort path assembles a REAPER project
+from per-voice track templates and renders it headless (Plogue Sforzando
 recorder consort).
 
-- `render_wav` — `tools/lab/lab_core.py:763` — render `.mid` → `.wav`
-  via FluidSynth, cached per `(mid, soundfont)`.
-- `_fluidsynth` — `tools/lab/lab_core.py:838` — invokes `fluidsynth.exe`
-  headless (16-bit PCM).
 - `build_project` — `tools/reaper_render.py:358` — assembles the `.rpp`
   from per-voice track specs + optional reverb aux + render settings.
 
 **RNG:** none — pure synthesis. **Post-`.note`.**
 
-**Notes:** the two render paths never mix; the consort decides which.
-Render faults never raise — they are reported and traced (D015).
+**Notes:** render faults never raise — they are reported and traced (D015).
 
 ---
 
@@ -305,7 +299,7 @@ Render faults never raise — they are reported and traced (D015).
 | — `.note` | `src/exordium` | `_write_note` | `exordium/exordium_writer.py:1026` |
 | 7 Humanise | `src/humanisation` | `humanise_with_labels` | `humanisation/engine.py:118` |
 | 8 Render MIDI + mix | `src/mix · exordium` | `_write_mid` / `resolve_mix_plan` | `exordium/exordium_writer.py:902`, `mix/resolve.py:317` |
-| 9 Synthesize audio | `tools/lab · tools/reaper_render` | `render_wav` / `build_project` | `tools/lab/lab_core.py:763`, `tools/reaper_render.py:358` |
+| 9 Synthesize audio | `tools/reaper_render` | `build_project` | `tools/reaper_render.py:358` |
 
 Driver call order (read this if a line number above looks stale):
 `compose()` in `src/driver.py` calls resolve → get_model/generate_pair →

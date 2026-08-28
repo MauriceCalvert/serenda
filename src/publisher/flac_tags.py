@@ -1,7 +1,7 @@
 """Write (and read) FLAC Vorbis-comment metadata in pure Python -- no encoder,
 no external tool.
 
-FluidSynth's libsndfile FLAC already carries a STREAMINFO block and a
+A rendered FLAC already carries a STREAMINFO block and a
 vendor-only VORBIS_COMMENT block; ``write_vorbis_comments`` replaces the comment
 block with one carrying the publisher's tags, keeping STREAMINFO, the vendor
 string, and the audio frames byte-for-byte. FLAC metadata block HEADERS are

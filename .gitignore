@@ -53,8 +53,6 @@ htmlcov/
 # Generated, never source.
 /out/
 
-# Portable FluidSynth + soundfont banks (lab HQ rendering; large binaries)
-fluidsynth/
 .git_commit_msg.tmp
 
 # Claude Code session transcripts (per-project state, not source)

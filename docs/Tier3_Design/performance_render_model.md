@@ -150,8 +150,8 @@ pedal:        none
 
 `dynamic.mode` (`velocity` vs `cc`) encodes the entire plucked/sustained split.
 The adapter reads it and decides whether `dynamic(t)` becomes a sampled velocity
-or a CC stream. A fourth descriptor — **`gm_soundfont.yaml`** (FluidSynth, the
-cheap lab audition) — uses `{mode: cc, dynamic_cc: 11}` (CC11 = amplitude, the
+or a CC stream. A fourth descriptor — **`gm_soundfont.yaml`** (a general-MIDI
+soundfont, the cheap audition) — uses `{mode: cc, dynamic_cc: 11}` (CC11 = amplitude, the
 one piece of the curve a static soundfont honours) so even the MuseScore-General
 audition gets a loudness swell, while keyswitches and CC1 dynamic-layer
 crossfade are silently dropped (`map: {}`, unsupported features no-op).
@@ -198,7 +198,7 @@ organ → **Hauptwerk**. Multi-voice host: **Reaper** — scriptable, headless,
 plays our MIDI *literally and adds no interpretation* (a notation host would
 fight our shaping). The pipeline ultimately emits, per piece, the per-voice MIDI
 (with that voice's target CCs/keyswitches) plus a Reaper render manifest. The
-cheap GM-soundfont (FluidSynth) audition stays for fast iteration. None of the
+cheap GM-soundfont audition stays for fast iteration. None of the
 host wiring is built here; this document is the **emitter**, up to the MIDI.
 
 ## 9. What the goal requires that this design does not yet solve

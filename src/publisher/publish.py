@@ -31,8 +31,8 @@ _logger: logging.Logger = logging.getLogger("publisher")
 # The audition listening condition (memory: 2026-07-05), fixed for every published
 # render: Werckmeister III / A4=415 at 0.4 humanisation. The temperament + pitch
 # and the SFZ timbre now live in the consort's Sforzando fx_source projects
-# (reaper.yaml), inherited by the REAPER render -- not applied here (FluidSynth
-# retired 2026-07-08).
+# (reaper.yaml), inherited by the REAPER render -- not applied here (the
+# default-instrument render was retired 2026-07-08).
 _PUBLISH_HUMANISATION: float = 0.4
 _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII (L019)
 
@@ -132,7 +132,7 @@ def publish_piece(
 
     # Build EVERY artifact in a staging dir first, under compose's own stem;
     # only once all of them succeed do we allocate the publish/ folder and move
-    # them in (renamed). An edge step that throws (missing FluidSynth, silent
+    # them in (renamed). An edge step that throws (a missing consort, silent
     # render, LilyPond failure) therefore leaves NO half-written bundle behind.
     with tempfile.TemporaryDirectory() as staging_dir:
         staging: Path = Path(staging_dir)
@@ -175,7 +175,7 @@ def publish_piece(
         assert brief.consort is not None, (
             f"publishing renders through the consort's Sforzando fx_sources "
             f"(reaper.yaml); genre {brief.genre!r} binds no consort, and there is "
-            f"no default-instrument render (FluidSynth retired 2026-07-08) -- bind "
+            f"no default-instrument render (retired 2026-07-08) -- bind "
             f"an consort to publish this piece"
         )
         render.render_flac(                # Werckmeister III / A4=415, per fx_source .rpp

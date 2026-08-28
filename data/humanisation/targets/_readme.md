@@ -3,7 +3,7 @@
 One **render target** per file: `<name>.yaml` is the DIALECT of one render engine -- how the
 abstract performance curve (dynamics, articulation, vibrato, pedal) is emitted as MIDI for a
 specific synth or sample library. A "target" is a render ENGINE, not an instrument: the same
-piece renders through `gm_soundfont` (the cheap FluidSynth lab audition), `pianoteq_harpsichord`
+piece renders through `gm_soundfont` (the cheap general-MIDI soundfont audition), `pianoteq_harpsichord`
 (a plucked target), `vpo` / `vpo_ks` (Virtual Playing Orchestra), `sine_baroque` / `vcsl_recorder`
 / `berlin_free_orchestra` (sustained wind/string libraries). A render names one with
 `--target <name>`.
