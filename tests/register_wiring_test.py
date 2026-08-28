@@ -1,7 +1,7 @@
 """Wiring gate (register_authority_specs.md S4.8, S2.2, S13.7): every named register-plan object
 has >= 1 NON-TEST production caller, and no renderer IMPORTS the script modules -- at S2 the walk
-voice reads the script's OUTPUT through the planner-stamped carrier (GaitVariant.bass_targets /
-bass_window), never by importing the solver.
+voice reads the script's OUTPUT through the planner-stamped carrier (GaitVariant.walk_targets /
+walk_window), never by importing the solver.
 
 A stage does not land red -- these checks fail the moment an object goes dark. Static source
 analysis (the call sites are known and stable) is enough. `register_driver_step.attach_register_plan`
@@ -37,8 +37,8 @@ def check_script_window_has_a_production_caller() -> None:
 
 
 def check_no_renderer_reaches_the_script() -> None:
-    """The script reaches the render ONLY through the planner-stamped carrier (bass_targets /
-    bass_window), never by import (S13.7 threading = Option B): no render-layer module may import
+    """The script reaches the render ONLY through the planner-stamped carrier (walk_targets /
+    walk_window), never by import (S13.7 threading = Option B): no render-layer module may import
     the script solver, costs, ladder, driver step, or ledger builder -- the plan/render separation
     the register authority keeps."""
     forbidden = ("register_script_solve", "register_script_costs", "register_ladder",

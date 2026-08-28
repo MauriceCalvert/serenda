@@ -65,10 +65,11 @@ natural.
 
 ## Doc-drift riders (pure text, drain in the same session)
 
-- `src/driver.py:249` — comment still says the walk seat is stamped onto `bass_targets` (the
-  exact overload the Chaz S2 review vetoed) and omits the close-handover stamp.
-- `tests/register_wiring_test.py:5` — docstring names the retired `bass_targets`/`bass_window`
-  carrier.
+- ~~`src/driver.py:249` — comment still says the walk seat is stamped onto `bass_targets` (the
+  exact overload the Chaz S2 review vetoed) and omits the close-handover stamp.~~ **DONE
+  2026-08-28** (now names the dedicated `walk_targets`/`walk_window` pair + the close handover).
+- ~~`tests/register_wiring_test.py:5` — docstring names the retired `bass_targets`/`bass_window`
+  carrier.~~ **DONE 2026-08-28** (both docstrings now name `walk_targets`/`walk_window`).
 - `src/planner/register_trace.py:6` — docstring claims the REALIZED columns are stamped;
   `trace_realized_register` is unwired (deferred per §13.8 — say so, or unwire the claim).
 - `register_authority_specs.md` §6 banner (~L498) still says Phase 2 "not built" after it was
@@ -99,7 +100,21 @@ Fixtures landed alongside the paired code fixes; this finding stays OPEN for the
   `run_register_plan` through a firing ladder and was verified red on the pre-fix code).
 - **Also landed** en passant: `register_dp_test.check_voice_candidates_throws_when_no_root_octave_seats`
   (#0336 must-reject).
+- **Item 2 STAMP side: DONE** (2026-08-28, `s/register-carrier-fixtures`) --
+  `tests/register_carrier_thread_test.py`: `_walk_targets` reads the solved script per SPUN bar and
+  leaves TACET / non-spun / off-span bars at the `(0, whole-compass)` sentinel
+  (`check_walk_targets_reads_the_script_per_spun_bar_and_leaves_the_rest_at_the_sentinel`,
+  `check_walk_targets_skips_a_non_spun_span_entirely`); `_stamp_walk` writes the dedicated
+  `walk_targets`/`walk_window` pair and leaves `register_targets` + the gait `bass_targets` untouched
+  (`check_stamp_walk_writes_the_dedicated_pair_and_preserves_its_neighbours`) and refuses a spec with
+  no gait_variant, L021 (`check_stamp_walk_refuses_a_spec_with_no_gait_variant`). These are
+  deterministic units (no draw/solve/gate) -- `run_register_plan` itself is covered by
+  `register_ladder_test` + `register_wiring_test`. The two CARRIER doc-drift riders landed with them:
+  `driver.py:249` (the `bass_targets` overload comment + missing close-handover) and
+  `register_wiring_test.py` docstrings (retired `bass_targets`/`bass_window`, x2).
+- **Item 2 READ side: STILL OWED** -- `realizer.spun_seat._bar_bases` seats from `walk_targets` and
+  fires the never-seat-at-0 assert on an uncovered bar; needs the full seat instrumentation
+  (`HarmonicSlot`, `SpanRoles`, fig/support instruments), so it is a heavier fixture, deferred.
 
-**Still owed:** item 2 (S2 carrier-thread stamp-side + read-side fixtures -- `walk_targets`/
-`walk_window`, `spun_seat._bar_bases`), item 1 rung-3, and the "Smaller test items" + "Doc-drift
-riders" sections below.
+**Still owed:** item 2 READ side (`spun_seat._bar_bases`), item 1 rung-3, the "Smaller test items",
+and the remaining "Doc-drift riders" (all but the two carrier ones above).
