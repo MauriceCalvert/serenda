@@ -39,16 +39,31 @@ def check_window_needs_an_onset_at_an_event_bar() -> None:
     script = RegisterScript(bars={0: (BarWindow(60, 55, 65), BarWindow(60, 55, 65))},
                             events=(RegisterEvent(kind="entry", onset=Fraction(1),
                                                   carriage={0: ("x", "x")}),))
-    assert script.window(voice=0, bar=1) is not None            # bar 1 has no event
+    bl = Fraction(1)
+    assert script.window(voice=0, bar=1, bar_length=bl) is not None       # bar 1 has no event
     with pytest.raises(AssertionError, match="needs an onset"):
-        script.window(voice=0, bar=2)                            # bar 2 carries the entry
-    assert script.window(voice=0, bar=2, onset=Fraction(1)) is not None
+        script.window(voice=0, bar=2, bar_length=bl)                      # bar 2 carries the entry
+    assert script.window(voice=0, bar=2, bar_length=bl, onset=Fraction(1)) is not None
+
+
+def check_window_guard_maps_events_to_bars_at_a_non_unit_bar_length() -> None:
+    """The event-bar guard uses `event_bar`, not a hard-coded unit bar (#0342): at bar_length 2 an
+    event at onset 2 lands in bar 2, and a None-onset read of bar 2 must still refuse. Falsifiable:
+    the old `bar_lo <= onset < bar_lo + 1` guard treated bar 2 as [1, 2) and MISSED the onset-2
+    event, wrongly allowing the read."""
+    bl = Fraction(2)
+    script = RegisterScript(bars={0: (BarWindow(60, 55, 65), BarWindow(60, 55, 65))},
+                            events=(RegisterEvent(kind="entry", onset=Fraction(2),
+                                                  carriage={0: ("x", "x")}),))
+    with pytest.raises(AssertionError, match="needs an onset"):
+        script.window(voice=0, bar=2, bar_length=bl)                      # event at onset 2 -> bar 2
+    assert script.window(voice=0, bar=1, bar_length=bl) is not None       # bar 1 is clean
 
 
 def check_tacet_is_never_forward_filled() -> None:
     script = RegisterScript(bars={0: (BarWindow(60, 55, 65), None, BarWindow(60, 55, 65))},
                             events=())
-    assert script.window(voice=0, bar=2) is None                 # a rest has no register
+    assert script.window(voice=0, bar=2, bar_length=Fraction(1)) is None  # a rest has no register
 
 
 # ---- loader: happy path -----------------------------------------------------

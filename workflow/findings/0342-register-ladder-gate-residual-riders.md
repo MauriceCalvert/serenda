@@ -2,7 +2,7 @@
 id: 342
 slug: register-ladder-gate-residual-riders
 severity: medium
-disposition: open
+disposition: implemented
 scope: planner.register_ladder
 rules: []
 blocked_by: []
@@ -92,3 +92,49 @@ length or an event-onset-keyed seam is exercised).
 Triage per item; the primary (trace-discard) is the one with a clear severity claim (S4.4b
 rate-review) and a fixture-testable fix. The `window` bar_length=1 hard-coding and the ledger
 barline boundary are the two latent-correctness items worth doing next; the rest are hygiene/docs.
+
+## Resolution
+
+Implemented 2026-08-28 (`s/register-defect-drain`). Primary was already fixed; the riders are now
+drained. Byte-inert on the live path -- confirmed by a before/after prelude compose (Bb seed 15):
+`.note` + `.mid` byte-identical, trace regime unchanged `[script]`.
+
+- **`window` bar_length=1 hard-coding — FIXED.** `RegisterScript.window` gained a required
+  `bar_length`; the event-bar guard uses `event_bar(...)` instead of the unit-bar
+  `bar_lo <= onset < bar_lo + 1`. The two production callers (`register_driver_step`,
+  `register_trace`) already had `bar_length` in scope; both pass onset, so the guard was never live
+  and the fix is byte-inert. Docstring corrected: `onset` is a GUARD (acknowledge an event bar),
+  never a side-selector (per-bar `BarWindow` has no sides). Fixtures: `register_frame_test`
+  `check_window_needs_an_onset_at_an_event_bar` (bar_length threaded) +
+  `check_window_guard_maps_events_to_bars_at_a_non_unit_bar_length` (bar_length 2, event at onset 2
+  -> bar 2 still refuses; RED on the old unit-bar guard).
+- **`reach_bounds` ignores `SeamBound.trusted` — FIXED.** B.4's robust default now applies:
+  `sequence_walk`/`gather` fall back to `continuation.p99` when the kind is `trusted:false`
+  (`_p99_or_robust`). No S0 artefact is untrusted, so byte-inert today; correct the day a thin kind
+  ships. `exchange`'s `max(exchange.p99, cont)` already floors an untrusted thin tail; `entry` is
+  scoring-derived.
+- **Regime tag hardwired — FIXED.** `run_register_plan` passes `regime = "script" if
+  plan.figurations else "legacy"` (tracks the gate's own `report_only`); `_canon_plan` passes
+  `regime="legacy"` (by-construction, does not gate). Verified: a canon compose now traces
+  `[legacy]`, a prelude `[script]`.
+- **Canon validation discarded — FIXED.** `_canon_plan` now captures the `report_only=True`
+  validation result and traces it (never a hardcoded `()`). Canon's ledger is empty so the seam
+  checks are vacuous and it is `()` today, but the trace no longer lies if that changes. Verified: a
+  canon compose traces `final refusals 0`.
+- **Doc drift §12.1 A2/A3 carriage table — FIXED.** The A2/A3 rows showed a permuting carriage
+  (`before != after`) that the domain assert forbids for a non-exchange `entry`; aligned to the
+  code's `before == after` (the KIND, not the carriage, marks the new statement). A5 (exchange)
+  correctly keeps `before != after`.
+- **Ledger reach-row boundary at the barline — ASSESSED NON-DEFECT (no change).** The reach check
+  is per-bar-transition: the validator recovers the bar via `int(boundary / bar_length) + 1`, and
+  `_seam_type` types the seam only by an event IN that bar, so the barline onset and the event onset
+  map to the SAME bar. Anchoring at the event onset changes nothing at per-bar granularity. Left
+  as-is; documented here so it is not re-raised.
+- **Untargeted rungs — DEFERRED (re-scope, not a defect).** Moved to `workflow/todo.md` (§ "Register
+  ladder rungs re-draw the WHOLE chain"): a deliberate re-scope (spec B.5 wants "re-draw the
+  offending field"), coarse but functional, best taken with the S5.4 per-voice register rework. No
+  repro, so a todo, not a finding.
+
+Verification: `register_frame_test`, `register_ladder_test`, `register_carrier_thread_test`,
+`register_ledger_test`, `register_dp_test`, `register_wiring_test`, `register_events_test` -- 60
+passed; prelude + canon composes clean (0 errors), prelude byte-identical before/after.

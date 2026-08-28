@@ -108,20 +108,23 @@ class RegisterScript:
         assert len(lengths) <= 1, (
             f"voices cover different bar spans: {[(v, len(w)) for v, w in self.bars.items()]}")
 
-    def window(self, *, voice: int, bar: int,
+    def window(self, *, voice: int, bar: int, bar_length: Fraction,
                onset: Fraction | None = None) -> BarWindow | None:
-        """The window for (voice, bar). At an event bar `onset` is REQUIRED (asserts) so the
-        accessor keys the event's side; None = TACET (never forward-filled)."""
+        """The window for (voice, bar); None = TACET (never forward-filled). `onset` is a GUARD,
+        not a selector: BarWindow is per-bar (one window per bar, no before/after sides), so the
+        accessor cannot key an event's side. At an event bar a caller that passes no `onset` has
+        not reckoned with the event -- window() refuses that read (pass the onset to acknowledge
+        it). `bar_length` maps each event's absolute onset to its bar (`event_bar`), so the guard
+        is correct at ANY bar length, not only unit bars."""
         assert voice in self.bars, f"voice {voice} not in script {sorted(self.bars)}"
         windows = self.bars[voice]
         assert 1 <= bar <= len(windows), (
             f"bar {bar} out of range 1..{len(windows)} for voice {voice}")
         if onset is None:
-            bar_lo = Fraction(bar - 1)
             for event in self.events:
-                assert not (bar_lo <= event.onset < bar_lo + 1), (
+                assert event_bar(onset=event.onset, bar_length=bar_length) != bar, (
                     f"bar {bar} carries event {event.kind} at {event.onset}; window() needs "
-                    f"an onset to key the event side")
+                    f"an onset to acknowledge the event bar")
         return windows[bar - 1]
 
 

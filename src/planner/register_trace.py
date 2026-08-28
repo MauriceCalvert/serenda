@@ -30,7 +30,8 @@ def register_plan_lines(*, script: RegisterScript, frame: RegisterFrame, bar_len
     for bar in range(1, bars + 1):
         cells = []
         for voice in sorted(script.bars):
-            window = script.window(voice=voice, bar=bar, onset=(bar - 1) * bar_length)
+            window = script.window(voice=voice, bar=bar, bar_length=bar_length,
+                                    onset=(bar - 1) * bar_length)
             cells.append(f"v{voice}=" + (f"({window.target},{window.lo},{window.hi})"
                                          if window is not None else "TACET"))
         lines.append(f"R2 Register bar {bar}: " + " ".join(cells))

@@ -73,10 +73,13 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
     # Q1 (operator ruling 2026-08-27): the figuration/prelude path is the SCRIPT regime and GATES --
     # a walk seam it cannot prove after the ladder refuses at plan time (L030); the imitative path
     # is the legacy DARK regime (no renderer reads it) and stays report-only until its own stage.
+    # The regime tag on the trace (S4.6: `script` | `legacy`) tracks the SAME distinction as the
+    # gate's report_only, never hardwired -- a dark imitative plan traces `[legacy]`, not `[script]`.
+    scripted = bool(plan.figurations)
     gated = validate_register_plan(ledger=ledger, script=script, frame=frame, scoring=scoring,
-                                   bar_length=plan.bar_length, report_only=not bool(plan.figurations))
+                                   bar_length=plan.bar_length, report_only=not scripted)
     trace_register_plan(script=script, frame=frame, bar_length=plan.bar_length,
-                        violations=gated, regime="script", tracer=tracer)
+                        violations=gated, regime="script" if scripted else "legacy", tracer=tracer)
     return RegisterPlanResult(frame=frame, script=script)
 
 
@@ -96,7 +99,8 @@ def _walk_targets(*, script: RegisterScript, figurations: list[FigurationSpec], 
         walk = span_roles(spec=fg, layout=layout).walk_voice
         for bar in range(fg.start_bar, fg.start_bar + fg.bars):
             if 1 <= bar <= total_bars:
-                w = script.window(voice=walk, bar=bar, onset=(bar - 1) * bar_length)
+                w = script.window(voice=walk, bar=bar, bar_length=bar_length,
+                                  onset=(bar - 1) * bar_length)
                 if w is not None:
                     targets[bar - 1], windows[bar - 1] = w.target, (w.lo, w.hi)
     return tuple(targets), tuple(windows)
@@ -175,8 +179,13 @@ def _canon_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanResult:
         home_shift=None)
     window = BarWindow(target=round(centre), lo=lo, hi=hi)
     script = RegisterScript(bars={v: (window,) * plan.total_bars for v in voices}, events=())
-    validate_register_plan(ledger=(), script=script, frame=frame, scoring=scoring,
-                           bar_length=plan.bar_length, report_only=True)
-    trace_register_plan(script=script, frame=frame, bar_length=plan.bar_length, violations=(),
-                        regime="script", tracer=tracer)
+    # Surface the actual validation result on the trace, never a hardcoded () (a canon-script
+    # violation would otherwise silently vanish, #0342). Canon is by-construction OK-by-exemption
+    # (S4.7) with an EMPTY ledger, so the seam checks are vacuous and this is () today -- but the
+    # trace now tells the truth if that ever changes. report_only=True: canon never gates. Its
+    # regime is `legacy` (S4.6), not `script`: the by-construction band does NOT gate a walk seam.
+    violations = validate_register_plan(ledger=(), script=script, frame=frame, scoring=scoring,
+                                        bar_length=plan.bar_length, report_only=True)
+    trace_register_plan(script=script, frame=frame, bar_length=plan.bar_length,
+                        violations=violations, regime="legacy", tracer=tracer)
     return RegisterPlanResult(frame=frame, script=script)

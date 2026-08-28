@@ -473,3 +473,13 @@ tests to confirm). Split off from #0336 (whose module is `register_script_costs`
 cross-subsystem constant promotion that touches counterpoint certification, beyond that finding's
 natural reach. The two in-module #0336 L002 riders (`_STEPS_PER_OCTAVE` -> `DIATONIC_DEGREE_COUNT`,
 `ORNAMENT_HEADROOM_ST` emission-site rewire) landed with #0336.
+
+## Register ladder rungs re-draw the WHOLE chain, not the offending field (from #0342, 2026-08-28)
+
+`apply_ladder` (`src/planner/register_ladder.py`) does `del violations` and every rung transforms
+the ENTIRE span chain regardless of what actually violated; spec S4.4b B.5 says a rung should
+"re-draw the offending field". Coarse but functional (the ladder still converges), so a deliberate
+re-SCOPE, not a one-line fix -- it needs the `violations` argument (already threaded, currently
+dropped) to be USED to target the failing seam/span before a rung transforms it. Split from #0342
+(whose other riders landed); no repro (nothing mis-composes today), so a todo, not a finding.
+Take it with the S5.4 per-voice register rework, since a targeted rung wants the per-voice plan.
