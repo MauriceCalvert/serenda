@@ -93,6 +93,10 @@ before anything below starts.
   R0.3 until the recalibration lands (`checker_bach_calibration.md`, PROPOSED; ties to R2.6), then
   re-audit. (The 24-st `physical_leap` ceiling is corpus-VALID — kept — so `invention_C_5`'s 30-st
   close leap is a separate seating issue, not a false positive.)
+  **PASSED 2026-08-28.** The recalibration landed @4d762670 (parallel/crossing/unison demoted to
+  warnings; the cadence miner self-validates, #0343; 537 clean finals), the base was regenerated
+  (`baseline-reaudit`, 28/29 error-clean), and the **operator APPROVED the whole-set audition** —
+  the 2-voice base is the REFERENCE for the N-voice campaign. R0.3 is met.
 - **R0.4 — Rule the parked residuals**: the hollow close (the A-residual); the Bb_22
   texture-collapse class (`task_803900f8`); #0333's own "## Remaining" sub-case —
   marching-descend-at-swap (Bb/15 b9→10), still open; and the separately observed,
