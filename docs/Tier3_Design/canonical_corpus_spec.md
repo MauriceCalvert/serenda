@@ -297,7 +297,7 @@ analyst's answer worse; a docstring warning is a weaker guard than the column no
 **The vocabulary argument is preserved and no longer needs a table.** It stands as the
 reason not to re-add one in the old shape: the retired corpus labelled voices `S`/`A`/`T`/`B`,
 a *register-name* vocabulary that `vocabulary.md` §4 explicitly rejects ("a voice is its
-**role** and its pair, not its register name") and that cannot stretch — **444 of 1883
+**role** and its pair(s), not its register name") and that cannot stretch — **444 of 1883
 sources carry more than four tracks, up to 34**. Nor could a `tVoice.role` have fixed it:
 `contrapuntal_roles.md`'s seven paths (lead, follower, countermelody, free, walking,
 filler, pedal) are governed by P1/P2 — exactly one voice is the foreground figure at any

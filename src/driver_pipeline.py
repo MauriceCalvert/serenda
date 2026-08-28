@@ -75,8 +75,9 @@ def _resolve_scoring(
 
 
 def _assert_compass_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
-    """An interweaving grammar (imitative counterpoint -- invention / sinfonia /
-    ricercar) needs its ADJACENT voices' instrument compass to overlap: the voices
+    """An interweaving grammar (imitative counterpoint -- invention / ricercar;
+    the three-voice sinfonia was excised 2026-06-28) needs its ADJACENT voices'
+    instrument compass to overlap: the voices
     state the subject, trade it and cross, which is impossible if their registers do
     not share a band. Without overlap the voices are pinned into separate octaves
     and the generator is forced into parallel perfects (D013). Fail fast HERE,

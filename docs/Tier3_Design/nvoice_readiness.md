@@ -235,6 +235,25 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
 Tier-1 changes, outside any design doc's authority. Every change ships its fixtures; every
 doc stating the old rule updates in the same commit (doc drift is a defect).
 
+**Status (2026-08-28, `s/r2-normative`).** The paper/normative pass **LANDED**: **R2.1**
+(`vocabulary.md` §4 split + generalised to pair(s); §6 note refreshed post-Gate-R1a), **R2.2**
+(`axes.md` §6 re-pinned per-pair; §8 records the *stated* decision — `voice_count` stays a genre
+scalar, not an axis; §1 drift), **R2.3/R2.4** (`laws.md` L004 rewritten to the shipped
+per-pair-by-body-topology behaviour, R014 item 2 scoped shared-body, D011 → pair(s)), **R2.5**
+(`definitions.md` Lead Voice → `0..N-1`/null grounded in §10; Voice Expansion arity-scoped; §10
+Track-numbering generalised; `grammar.md` review-pass notes on `treatment_def`/`cadence_template`),
+**R2.7** (`bob.md` Voice Density Check extended with a "Three or more voices" §1/§2 subsection, the
+2-voice bullets kept byte-identical, density framed as symptom-not-rule). Doc-drift riders in the
+same commit: `composition_rule_synthesis.md`, `canonical_corpus_spec.md` (pair → pair(s)); the
+`driver_pipeline.py:78` docstring (an R2.8(c) sweep miss — dropped stale live "sinfonia"). **R2.6 is
+SPEC-only** = `nvoice_checker_rules.md` (all four rules stated falsifiably; **build deferred** — see
+that doc and the note below). Byte-inert on the live path (docs + one docstring). Deferred
+housekeeping flagged, NOT folded in: the composition-guide `digests.json`/`composition_guide.html`
+D011-gloss pluralisation (the generated HTML was already stale vs its digest — a `constants_phase_bank_arch`
+rename and a `sub-1/8` figuration edit await a `build.py` rerun; regenerating pulls those two
+unrelated changes, so it is its own housekeeping); `laws.md` E010 + `piece_checker.md` still list the
+2026-08-28-demoted kinds as errors (recalibration doc-drift, operator-paused, not R2).
+
 - **R2.1** `vocabulary.md` §4: split "Strictly 2 voices (soprano + bass)" into the
   *definition* of a voice and the *current-scope* statement; generalise "a voice is its
   role and its **pair**" (at N voices a voice has pair*s*, keyed by body topology).
@@ -255,8 +274,14 @@ doc stating the old rule updates in the same commit (doc drift is a defect).
   0..N-1/null and re-word or arity-scope each treatment. Include a `grammar.md` review
   pass in the same commit (it is largely N-tolerant — voice-indexed maps,
   `voice_count: POS_INT` — but any 2-voice-shaped production gets caught here).
-- **R2.6** Checker **rule content** (spec here, build with must-reject fixtures — the
-  all-pairs applicator machinery is already N-voice, the *rules* are not):
+- **R2.6** Checker **rule content** — **SPEC LANDED 2026-08-28 = `nvoice_checker_rules.md`** (build
+  deferred; see that doc for loci, classification, byte-inertness, and owed fixtures). The
+  all-pairs applicator machinery is already N-voice, the *rules* are not. In brief: **(a)** the
+  chord-context fourth is a byte-inert relaxation but has no generator to exercise it → its build is
+  reconciled with the generator's fourth-handling at **R5**; **(b)** doubling and **(d)** hidden
+  perfects add strictness (the latter active at 2 voices, softer than the just-demoted parallels) →
+  deferred behind the operator-paused recalibration; **(c)** adjacent-pair spacing needs the
+  operator **re-ruling** (decision #6) and a mined ceiling (R3.3/R3.5). The four sub-items:
   - **Chord context for the fourth**: a P4 over a lower third is consonant. The
     unconditional-dissonant fourth *produced part of the first failure's hollowness* — a
     technical over-constraint, not just a false positive (#0151).
@@ -285,7 +310,11 @@ doc stating the old rule updates in the same commit (doc drift is a defect).
   now says the flag is dormant, re-arming with R4.5). Docstring-only, no behaviour change.
 
 **EXIT:** all listed rule changes landed with must-reject fixtures and same-commit doc
-updates; the spacing re-ruling obtained.
+updates; the spacing re-ruling obtained. **Partial (2026-08-28):** the normative/paper pass
+(R2.1–R2.5, R2.7) is landed; R2.6 is spec-landed with its builds gated (three on an operator ruling
+or the paused recalibration, one — the fourth — on R5). EXIT is **not fully reached** — it awaits the
+spacing re-ruling (decision #6), the recalibration un-pause, and the R2.6 builds. R2 has advanced as
+far as it can before those operator/recalibration gates.
 
 ---
 

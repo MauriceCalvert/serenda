@@ -227,11 +227,14 @@ the lead voice is identified by `EntrySpec.lead_voice`.
 
 | Voice | `.note` track | MIDI track | DAW display (1-based) |
 |---|---|---|---|
-| 0 (soprano) | 0 | 1 | 2 |
-| 1 (bass) | 1 | 2 | 3 |
+| `v` (0 = top … N-1 = bottom) | `v` | `v + 1` | `v + 2` |
 | — (tempo) | — | 0 | 1 |
 
-Bass (voice 1) appears as track 3 in a DAW. This is not a bug.
+The mapping is arithmetic and arity-general: voice `v` occupies `.note` track `v`,
+MIDI track `v + 1` (the tempo track is MIDI track 0), and DAW display `v + 2`. At
+the current 2-voice scope voice 0 is the soprano and voice 1 the bass, so the bass
+appears as DAW track 3 — not a bug. At N voices voice 0 is the top line, voice N-1
+the bass, and voices 1…N-2 the inner voices.
 
 ---
 
@@ -811,12 +814,23 @@ Defined in genre YAML → `passage_sequence[].function`.
 Technical configuration for how each voice's notes are derived.
 Defined in `data/treatments/treatments.yaml`.
 
+**Arity scope [2-voice].** This vocabulary — and its `soprano_*`/`bass_*` grammar
+(`grammar.md` § *treatment_def*) — is the current **two-voice** pair-preset library.
+Rows worded relative to a lead and its support (`statement`, `imitation`, `schema`,
+`repose`, `hold`) generalise cleanly to N voices; rows that name a specific voice
+(`bass_statement`, `imitation_cs`, `melody_accompaniment`, `pedal_*`, `dialogue`,
+`sequence`) or a pairwise operation (`voice_exchange` swap-at-midpoint,
+`parallel_sixths`/`parallel_tenths`) are **irreducibly 2-voice**. The N-voice
+treatment vocabulary is **R5.3 material** (gated on Gate R1b, after R3.5's
+inner-voice measurement) — it is *not* invented here, and no per-voice
+function-role label is added (a refuted mechanism, #0113).
+
 Live treatments (in `TREATMENT_VOCABULARY` and/or treatments.yaml):
 
 | Value | Description | Status |
 |---|---|---|
-| `statement` | Subject direct, CS in other voice | [live] |
-| `imitation` | Lead direct, other derives by imitation with delay | [live] |
+| `statement` | Subject direct, CS in a supporting voice | [live] |
+| `imitation` | Lead direct, a supporting voice derives by imitation with delay | [live] |
 | `stretto` | Compressed imitation (short delay) | [live] |
 | `inversion` | Subject melodically inverted | [live] |
 | `augmentation` | Subject with doubled durations | [live] |
@@ -826,9 +840,9 @@ Live treatments (in `TREATMENT_VOCABULARY` and/or treatments.yaml):
 | `dialogue` | Bass augmented with delay | [live] |
 | `head_sequence` | Head motif sequenced | [live] |
 | `tail_development` | Tail motif developed | [live] |
-| `schema` | Both voices follow schema degrees | [live] |
-| `repose` | Lead augmented, other sustained | [live] |
-| `hold` | Both voices sustained | [live] |
+| `schema` | All voices follow schema degrees | [live] |
+| `repose` | Lead augmented, supporting voice(s) sustained | [live] |
+| `hold` | All voices sustained | [live] |
 | `voice_exchange` | Voices swap material at midpoint | [live] |
 | `imitation_cs` | Counter-subject in soprano | [live] |
 | `bass_statement` | Bass presents theme, soprano holds | [live] |
@@ -872,11 +886,20 @@ genre YAML → `function_map:`.
 
 ### Lead Voice
 
+Which voice carries the lead. Voice indices follow §10 (0 = top … N-1 = bottom).
+
 | Value | Meaning |
 |---|---|
-| `0` | Upper voice leads |
-| `1` | Lower voice leads |
-| `null` | Both voices equal |
+| `0` | Voice 0 (the top voice) leads |
+| `i` (`0 < i < N-1`) | Voice `i` (an inner voice) leads |
+| `N-1` | Voice N-1 (the bass) leads |
+| `null` | No single lead — all voices equal |
+
+The concrete field `EntrySpec.lead_voice` is a voice index in `0..N-1` (never
+`null`, validated by `plan_invariants_checks`: `0 <= lead_voice < voice_count`);
+`null` is the abstract `lead`-axis "equal" value (`axes.md` §6), used at the
+axis / treatment level, not a field value. At the current 2-voice scope this
+reduces to {`0` = upper leads, `1` = lower leads, `null` = both equal}.
 
 ---
 

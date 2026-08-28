@@ -268,6 +268,18 @@ TRANSFORM       ::= "none" | "invert" | "retrograde" | "head"
 PARAMS          ::= { STRING: VALUE }
 ```
 
+**Arity note (R2.5 review pass, 2026-08-28).** `treatment_def` above hard-codes
+exactly two named voices (`soprano_*`/`bass_*`) — the current **two-voice**
+pair-preset grammar (matches `data/treatments/treatments.yaml` and the
+arity-scoped Voice Expansion table, `definitions.md`). `definitions.md`
+§ *Expansion Parameters* states the same fields in the generalised `{voice}_source`
+/ `{voice}_transform` form; that generic form is aspirational — the running
+mechanism uses the literal `soprano_`/`bass_` keys. Generalising this production to
+per-voice-indexed fields is **R5.3 material work** (the N-voice treatment
+vocabulary, gated on Gate R1b), not a grammar arity fix. The voice-indexed maps
+and `voice_count: POS_INT` / `lead_voice: NAT` productions elsewhere in this file
+are already N-tolerant and need no change.
+
 ### data/cadences/templates.yaml
 
 ```
@@ -279,6 +291,14 @@ cadence_template ::= soprano: [DEGREE+]
 ```
 
 Duration values are fraction-of-bar strings (see definitions.md §13).
+
+**Arity note (R2.5 review pass).** `cadence_template` names exactly two voices
+(`soprano`/`bass`) — a 2-voice-shaped production. Extending the cadence renderer
+to N voices (indexed voices; the middle fills the triad / carries the suspension)
+is **R4.5** (`docs/Tier3_Design/nvoice_readiness.md`), which also replaces the live
+`assert len(spec.octaves) == 2`. Not changed here. (The `SubjectPair` /
+`GeneratedSubjectPair` productions carry a subject+CS[+cs2] structure that is
+likewise pair/triple-shaped; their N-voice cs2 contract is **R5.3**, per R2.8(a).)
 
 ### data/instruments/*.yaml
 

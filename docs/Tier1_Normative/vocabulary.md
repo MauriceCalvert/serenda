@@ -80,9 +80,13 @@ of the BWV slice give it (operator ruling, 2026-08-03).
 ## 4 · Voice, Beat — not containers
 
 - **Voice** — a tracked line, and the one **orthogonal** axis: the lines run in
-  parallel through the whole spine. Strictly **2 voices** (soprano + bass);
-  **continuo** is the one sanctioned 3-voice texture. A voice is its **role** and its
-  pair, not its register name.
+  parallel through the whole spine. *Definition:* a voice is its **role** and its
+  **pair(s)**, not its register name — at N voices a voice pairs with every other voice,
+  and each pair's relation policy (crossing, spacing) is keyed by **body topology**
+  (shared body strict, distinct bodies idiomatic — L004, #0103). *Current scope:* the
+  shipped engine is strictly **2 voices** (soprano + bass), with **continuo** the one
+  sanctioned 3-voice texture. Lifting this scope to N voices — the keyboard sinfonia — is
+  the campaign in `docs/Tier3_Design/nvoice_readiness.md` (entry ratified 2026-08-28).
 - **Beat** — a **position** within a bar (a coordinate), not a container. Notes sit at
   beats; strong/weak is a property of the position.
 
@@ -114,8 +118,9 @@ Kept strictly distinct. Never use the bare word **"range"** in normative text.
 > **register window**, **register script**, **walk (support) voice**, **gather**. Those are
 > DESIGN-layer machinery names for concrete MIDI-space plans; they do **not** override this
 > canonical qualitative locator. Any promotion of a campaign term into normative vocabulary is
-> R2 work in `docs/Tier3_Design/nvoice_readiness.md` (§R2.1/R2.5), gated on Gate R1a — not a
-> drift edit.
+> R2 work in `docs/Tier3_Design/nvoice_readiness.md` (§R2.1/R2.5). Gate R1a passed (2026-08-28),
+> so R2 is unblocked — but no register-campaign term has yet been promoted; they remain
+> design-layer machinery names, not normative terms. Not a drift edit.
 
 ## 7 · Note-making: Material · Figure · Transform
 

@@ -41,7 +41,7 @@ plus surface:
 | **rhetoric** | Rhetorical | the argument over time — opening, development, punctuation, length |
 | **metre** | Metric | the temporal grid |
 | **tonality** | Tonal | mode, key trajectory |
-| **counterpoint** | Textural | how the two voices relate |
+| **counterpoint** | Textural | how the voices relate |
 | **surface** | (Textural → Notes) | the note-level manner, per voice |
 
 `ontology.md`'s **Thematic** layer is the **material** — the operand of `figure`
@@ -247,13 +247,27 @@ named treatments become presets.
 
 ## 6 · Per-voice axes and their coordination
 
-The **counterpoint** and **surface** dimensions are stated **per voice** (soprano
-+ bass — strictly 2 voices, `vocabulary.md` §4; continuo the one exception). Each
-voice carries its own source/offset/transform and its own
-idiom/rhythm/contour/density distributions. The two voices are **not
-independent**: they are bound by a **coordination constraint** — invertible
-counterpoint, complementary / dovetailed rhythm, harmonic fit. Per-voice freedom
-**plus** between-voice coordination; neither alone.
+The **counterpoint** and **surface** dimensions are stated **per voice** (a voice
+is its role and its pair(s), keyed by body topology — `vocabulary.md` §4; the
+shipped scope is strictly 2 voices, soprano + bass, with continuo the one
+sanctioned 3-voice texture). Each voice carries its own source/offset/transform
+and its own idiom/rhythm/contour/density distributions. The voices are **not
+independent**: they are bound by a **coordination constraint** — per-pair
+invertible counterpoint keyed by body topology (L004/R014), complementary /
+dovetailed rhythm, harmonic fit. Per-voice freedom **plus** between-voice
+coordination across every adjacent pair; neither alone. (No per-voice
+function-role label carries this — a voice recedes by *behaving* as support, not
+by wearing a tag; #0113 is a refuted mechanism, `planner_authority_rejected.md`.)
+
+The **number** of voices — `voice_count` — is a genre-level structural **scalar**
+that *sizes* this per-voice vector: it is fixed in the genre YAML and validated to
+{2, 3, 4} (`brief_resolver_genre`), known **before** the planner draws (the
+exordium recipe, entry planner, and staff assignment all key on it). It is **not a
+genre axis** (§8): it is the *arity* of the counterpoint and surface dimensions,
+not a coordinate within any of the five, and none of §2's four axis type-classes
+(each a drawn / shaped value) describes a count. This is the genre-parameter sense
+of "axis" only; it does not touch `vocabulary.md` §4's separate sense in which a
+voice *is* the one orthogonal (decomposition) axis.
 
 ## 7 · Cadence, and the boredom gate  **[open]**
 
@@ -282,6 +296,16 @@ counterpoint, complementary / dovetailed rhythm, harmonic fit. Per-voice freedom
 | subject_modulates | modulation-plan |
 | tension | the arc objective (§4) |
 | humanisation | performance layer (past the engraving boundary) |
+
+**`voice_count` is deliberately not a genre axis** — recorded here so the omission
+is a decision, not a silence (R2.2, `docs/Tier3_Design/nvoice_readiness.md`). It is
+the *arity* of the per-voice counterpoint and surface dimensions (§6): a
+genre-level structural scalar, set in the genre YAML and validated to {2, 3, 4}
+before any axis is drawn, not a coordinate within the five dimensions. Making it an
+axis would wrongly license reading it as a drawable genre knob — the exact move
+#0151 warns against (voice count *amplifies* a per-line deficiency; it is not a free
+dial). Each genre fixes its own count (a sinfonia is `voice_count: 3`); nothing
+draws 2-vs-3 within a piece.
 
 ## 9 · Drift — resolved 2026-07-28
 

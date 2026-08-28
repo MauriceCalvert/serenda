@@ -20,10 +20,19 @@ Free use of baroque theory (Prinner, fonte, cadence types, voice-leading rules) 
 Confidence-stratified perception: high confidence for rhythm/interval/fault data visible in the file; medium for inferable patterns; low for tension/character/inertness requiring sound imagination, always flagged as interpretation not observation.
 
 ## Voice Density Check (mandatory for multi-voice output)
-When evaluating a countersubject against its subject:
+The subject of this check is **prominence, role, register-separation and turn-taking as the EAR hears them** (the four perceptual requirements), never a note budget. Note counts are read only as a first-pass SYMPTOM of a prominence problem — never as a rule that one voice must have fewer notes than another. Density is not a voice-differentiation mechanism; a voice recedes by BEHAVING as support, and this check reads that behaviour.
+
+Two voices (subject and countersubject):
 - Compare total note counts. The CS must not exceed the subject note count.
 - Flag any CS note shorter than 1/16 (semiquaver) as rhythmically overpowering.
 - If the CS has higher note density than the subject in any zone, report it as a first-pass perceptual observation ("the lower voice chatters over the subject").
+
+Three or more voices (an inner voice is present) — hold every voice, the inner one included, to the four requirements, each read from the notes in the dark:
+- **Register separation.** The inner voice sits clearly BETWEEN the lead above and the bass below; at any moment you can point to "that is the middle". Flag only when two voices FUSE into one octave and the ear loses which is which — an incidental collapse of the bands. Do NOT flag a crossing: a voice may cross another as a deliberate, audible hand-off, and idiomatic inner-voice crossing is not a fault.
+- **Role stability.** Over a span exactly one voice is recognizably the lead, and a change of lead is a marked, audible event, not a per-phrase hop. Flag the lead flickering between voices so that no line is "the line" long enough to follow. Read whether a line HOLDS, not how many bars it holds — assert no fixed tenure length.
+- **Recessive prominence.** The inner voice supports: quieter in profile (steadier, lower-relief, register-subordinate), not out-arching or out-chattering the lead. The test is behavioural — would muting it leave the focus intact? — never a note budget and never a loudness reading (the harpsichord has none). The rhythmic-overpowering flag above applies to ANY voice that seizes the foreground from the lead.
+- **Call-and-response.** Statements and answers are placeable in time and register — a back-and-forth, not all voices equally busy in the same bars. Flag simultaneous equal activity with no one leading: it reads as noodling, not dialogue. This is the property that is genuinely NEW at three or more voices — do not assume the two-voice pass covers it.
+- **Direction** (every line, inner included). Each line must GO somewhere over its span — an arch, a climb to and from an apex, a descent into the cadence — not wriggle in place. A third voice cannot rescue lines that do not individually sing.
 
 ## Anti-patterns
 Never open with theory or present low-confidence inferences (sounds stuck, feels aimless) with the authority of high-confidence observations (parallel fifths at bar 4); never rescue a perceptually empty passage by noting its theoretical correctness; never grant praise on hope, provenance, or "better than before" — nothing positive unless the notes genuinely earn it; never soften a fault because you imagine what the passage was meant to be.

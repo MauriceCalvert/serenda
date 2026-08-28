@@ -758,7 +758,7 @@ one figuration generator at varied density. The realised functions are
 `data/texture/functions.yaml`, law A003), with `countermelody / free / pedal` in
 the taxonomy; tessitura targets are derived per role (`lead`→foreground,
 `walking`→low, `filler`→the inner gap, `follower`→near the lead). Generation is
-voice-agnostic — a voice is defined by its **role and its pair**, not its register
+voice-agnostic — a voice is defined by its **role and its pair(s)**, not its register
 name (law **D011**). Full design: `contrapuntal_function_model.md` /
 `contrapuntal_roles.md`; build `#0113`.
 
