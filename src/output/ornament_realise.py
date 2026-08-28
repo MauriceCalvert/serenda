@@ -13,7 +13,7 @@ consume this expansion.
 
 from fractions import Fraction
 
-from common.constants import ORNAMENT_TRILL
+from common.constants import ORNAMENT_HEADROOM_ST, ORNAMENT_TRILL
 from common.domain import HarmonicGrid, HarmonicSlot, Note
 from theory.grid_harmony import natural_scale_pcs, slot_at
 
@@ -26,10 +26,10 @@ def _upper_auxiliary(note: Note, slot: HarmonicSlot) -> int:
     if aux_pc in slot.raised_natural_pcs:
         aux_pc = (aux_pc + 1) % 12
     step: int = (aux_pc - note.pitch) % 12
-    assert 1 <= step <= 2, (
+    assert 1 <= step <= ORNAMENT_HEADROOM_ST, (
         f"trill at onset {note.onset} (voice {note.voice}): upper auxiliary "
-        f"pc {aux_pc} sits {step} semitones above midi {note.pitch} -- the "
-        f"degree/key frame is inconsistent"
+        f"pc {aux_pc} sits {step} semitones above midi {note.pitch} (max "
+        f"{ORNAMENT_HEADROOM_ST}, a whole tone) -- the degree/key frame is inconsistent"
     )
     return note.pitch + step
 

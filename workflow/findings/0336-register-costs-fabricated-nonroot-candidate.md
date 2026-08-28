@@ -2,7 +2,7 @@
 id: 336
 slug: register-costs-fabricated-nonroot-candidate
 severity: medium
-disposition: open
+disposition: implemented
 scope: planner.register_script_costs
 rules: [L021, L030]
 blocked_by: []
@@ -56,3 +56,30 @@ deliberate ladder rung) can own it. Ship the must-reject fixture (E007).
 - L002 duplications in `register_script_costs.py`: `_STEPS_PER_OCTAVE`, the `(0, 127)` sentinel,
   and `ORNAMENT_HEADROOM_ST` — whose constant-side comment claims `ornament_realise`'s emission
   site reads it, but that site was never rewired to the promoted constant.
+
+## Resolution
+
+The `or (min(max(round(home_centre), sounding_low), sounding_high),)` fallback in
+`voice_candidates` is replaced by an `assert seats`: an empty `octave_seats` now THROWS naming the
+voice, root degree, frame key, reach, and the seat window that emptied -- infeasibility is owned by
+the L030 ladder refusal (or a deliberate rung), never papered over with a fabricated non-root
+candidate. `candidates` is now unconditionally the seat roots.
+
+**Latency confirmed:** eight preludes ({C,Bb,G,D} x seeds {1000,1001}) compose with the throw never
+firing; the prelude seed-1000 compose is byte-identical (22 bars / 208 notes / 0 errors). The branch
+is latent on real data, exactly as the finding predicted.
+
+**Fixture (E007):** `register_dp_test.check_voice_candidates_throws_when_no_root_octave_seats` --
+a reach far wider than any octave empties `octave_seats` and the call throws.
+
+**L002 riders drained (in-mechanism):**
+- `_STEPS_PER_OCTAVE` (a private 7 duplicating the canonical `DIATONIC_DEGREE_COUNT`) is deleted;
+  `_reach_semitones` reads `DIATONIC_DEGREE_COUNT`.
+- `ORNAMENT_HEADROOM_ST`: the emission site `output.ornament_realise._upper_auxiliary` now bounds
+  its assert `1 <= step <= ORNAMENT_HEADROOM_ST` (it hardcoded `2`); the constant's comment is
+  corrected to say both the reserve and the emission read the one value.
+
+**L002 rider deferred (cross-subsystem, workflow/todo.md):** the `(0, 127)` full-MIDI-range sentinel
+inlined in `register_driver_step.py:88`, `certify.py:53`, and `subject_dcp_statement_gate.py:31` --
+a shared-constant promotion (`FULL_MIDI_RANGE`) touching counterpoint certification, beyond this
+DP-costs finding's natural reach.

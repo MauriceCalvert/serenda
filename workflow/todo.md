@@ -471,3 +471,21 @@ Each implies renames across 50+ modules, so they are the operator's, not a draft
 Cheap to defer, and it gets *easier* after `vm_implementation` T7 joins the runner and companion
 tables, because the roles become one thing in the code instead of two. Best taken immediately after
 T1, while the terminology is fresh and before the VM work coins more undefined words.
+
+## L002: the full-MIDI-range `(0, 127)` sentinel is inlined in three subsystems (from #0336)
+
+The "whole MIDI range = unbounded/no-constraint" tuple `(0, 127)` is inlined un-named in three
+files across three subsystems:
+
+- `src/planner/register_driver_step.py:88` -- `[(0, 127)] * total_bars`, the walk-window
+  "whole compass, never read by the spun seat" sentinel;
+- `src/counterpoint/certify.py:53` -- `_UNBOUNDED_RANGE = {0: (0, 127), 1: (0, 127)}`;
+- `src/subject_generator/subject_dcp_statement_gate.py:31` -- the same `_UNBOUNDED_RANGE`.
+
+Promote one shared constant `FULL_MIDI_RANGE: tuple[int, int] = (0, MIDI_DATA_MAX)` beside
+`MIDI_DATA_MAX` in `src/common/constants_piece.py`, re-export it through `common.constants`, and
+rewire all three sites (pure rename, identical values -- run the certify + subject_dcp + register
+tests to confirm). Split off from #0336 (whose module is `register_script_costs`): the fix is a
+cross-subsystem constant promotion that touches counterpoint certification, beyond that finding's
+natural reach. The two in-module #0336 L002 riders (`_STEPS_PER_OCTAVE` -> `DIATONIC_DEGREE_COUNT`,
+`ORNAMENT_HEADROOM_ST` emission-site rewire) landed with #0336.

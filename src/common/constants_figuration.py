@@ -275,10 +275,10 @@ FIGURATION_SUPPORT_CLEARANCE: int = 8
 # (its former single-module private home) so both the reserve and the emission read one value.
 CHROMATIC_RAISE_SEMITONES: int = 1
 # ORNAMENT_HEADROOM_ST: a trill's upper auxiliary sounds up to a whole tone (raised) ABOVE the
-# trilled note (output.ornament_realise._upper_auxiliary asserts 1 <= step <= 2), expanded at
-# render time with no compass clamp -- so an ornament-bearing slot at the ceiling sounds over it
-# unless the window reserves this. Had no named home before the register frame; ornament_realise's
-# assert bound was the number's only prior trace.
+# trilled note, expanded at render time with no compass clamp -- so an ornament-bearing slot at the
+# ceiling sounds over it unless the window reserves this. Both the reserve (register_script_costs)
+# and the emission site (output.ornament_realise._upper_auxiliary, which bounds the auxiliary step
+# 1 <= step <= ORNAMENT_HEADROOM_ST) read this one value (finding #0336).
 ORNAMENT_HEADROOM_ST: int = 2
 
 # A RELIEF bar's augmentation: the spun cell's notes are this many times longer, so the bar

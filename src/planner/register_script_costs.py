@@ -17,7 +17,7 @@ from fractions import Fraction
 from dataclasses import dataclass, field
 
 from common.constants import (BASS_LED_SUPPORT_LIFT, CHROMATIC_RAISE_SEMITONES,
-                              ORNAMENT_HEADROOM_ST)
+                              DIATONIC_DEGREE_COUNT, ORNAMENT_HEADROOM_ST)
 from common.domain import EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring
 from common.domain_register import RegisterFrame
 from common.voice_layout import from_scoring
@@ -27,7 +27,6 @@ from register.span_frame import span_roles
 from theory.grid_harmony import slot_at
 
 _SEMITONES_PER_OCTAVE: int = 12
-_STEPS_PER_OCTAVE: int = 7                 # diatonic steps in an octave
 _DEFAULT_REACH: tuple[int, int] = (2, 2)   # moderate melodic ambitus for a non-figuration voice
 
 
@@ -42,7 +41,7 @@ class DPSpan:
 
 
 def _reach_semitones(steps: int) -> int:
-    return round(steps * _SEMITONES_PER_OCTAVE / _STEPS_PER_OCTAVE)
+    return round(steps * _SEMITONES_PER_OCTAVE / DIATONIC_DEGREE_COUNT)
 
 
 def voice_candidates(*, voice: int, home_centre: float, reach: tuple[int, int],
@@ -55,8 +54,13 @@ def voice_candidates(*, voice: int, home_centre: float, reach: tuple[int, int],
     up, down = reach
     max_offset, seat_low, seat_high = fig_seat_window(fig_inst=inst, up=up, down=down)
     seats = octave_seats(root_degree, frame_key, max_offset, seat_low, seat_high)
-    candidates = tuple(root_midi for _octave, root_midi in seats) or (
-        min(max(round(home_centre), inst.sounding_low), inst.sounding_high),)
+    assert seats, (
+        f"voice_candidates v{voice}: octave_seats found NO root-{root_degree} octave in "
+        f"{frame_key!r} that fits reach {reach} within the seat window [{seat_low}, {seat_high}] "
+        f"(max_offset {max_offset}) -- the DP has no chord-root seat to place here. Infeasibility "
+        f"is owned by the L030 ladder refusal or a deliberate rung, never papered over with a "
+        f"fabricated non-root candidate (finding #0336).")
+    candidates = tuple(root_midi for _octave, root_midi in seats)
     offset = _reach_semitones(up - down) // 2
     home_seat = min(max(round(home_centre) - offset, min(candidates)), max(candidates))
     up_st, down_st = _reach_semitones(up), _reach_semitones(down)

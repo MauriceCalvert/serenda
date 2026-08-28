@@ -4,7 +4,10 @@ not lock to a greedy prev-domination chain (the seed-23 rosalia class).
 """
 import itertools
 
-from planner.register_script_costs import DPSpan
+import pytest
+
+from common.testing.dto_builders import a_scoring
+from planner.register_script_costs import DPSpan, voice_candidates
 from planner.register_script_solve import (_edge_cost, _seats, _span_value, _states,
                                            solve_placements)
 
@@ -58,6 +61,15 @@ def check_tie_break_is_total() -> None:
     # both candidates equal |seat-home|; the total tie-break takes the LOWER seat.
     span = _span(voices=(0,), candidates={0: (60, 70)}, home_seat={0: 65})
     assert solve_placements((span,))[0][0] == 60
+
+
+def check_voice_candidates_throws_when_no_root_octave_seats() -> None:
+    """Must-reject (E007, finding #0336): a (root, window) whose octave_seats is empty THROWS
+    naming the field -- it is never papered over with a fabricated clamped-home candidate that is
+    not a chord root. A reach far wider than any octave forces the empty seat set."""
+    with pytest.raises(AssertionError, match="root-1 octave"):
+        voice_candidates(voice=0, home_centre=70.0, reach=(50, 2), frame_key="C",
+                         scoring=a_scoring(), root_degree=1)
 
 
 def check_rosalia_does_not_lock_to_prev() -> None:
