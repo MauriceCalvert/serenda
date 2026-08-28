@@ -64,7 +64,11 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
                               grid=plan.harmonic_grid, scoring=scoring,
                               total_bars=plan.total_bars, bar_length=plan.bar_length,
                               m4_bounds=m4, violations=violations, tracer=tracer)
-        ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,
+        # Gate against the event chain the ladder RETURNED (script.events), not the pre-ladder
+        # `events`: rungs 2/3 mutate the chain (insert breath entries, drop exchanges), so the
+        # returned script carries a different chain and the pre-ladder ledger would re-judge a
+        # seam the ladder excused -- one event chain, end to end (#0337).
+        ledger = build_seam_ledger(script=script, events=script.events, frame=frame, scoring=scoring,
                                    m4_bounds=m4, bar_length=plan.bar_length)
     # Q1 (operator ruling 2026-08-27): the figuration/prelude path is the SCRIPT regime and GATES --
     # a walk seam it cannot prove after the ladder refuses at plan time (L030); the imitative path

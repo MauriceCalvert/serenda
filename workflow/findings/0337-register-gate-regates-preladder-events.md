@@ -2,7 +2,7 @@
 id: 337
 slug: register-gate-regates-preladder-events
 severity: medium
-disposition: open
+disposition: implemented
 scope: planner.register_driver_step
 rules: []
 blocked_by: []
@@ -76,3 +76,37 @@ truth, one event chain end to end.
   not the event onset (§10 says `bar_length` was added exactly to anchor seams to event onsets).
 - Spec §12.1's A2/A3 carriage table contradicts the domain assert the code follows
   (`register_events.py:51`) — doc drift, align the table.
+
+## Resolution
+
+The post-ladder gating ledger is now built from `script.events` -- the event chain the ladder
+RETURNED -- not the pre-ladder `events` (`register_driver_step.py`, the rebuild inside
+`if violations:`). One event chain end to end: a seam that a rung-2 breath excused inside the
+ladder is judged against the same excused chain at the gate, never re-condemned.
+
+**Fixtures (tests/register_ladder_test.py):**
+- `check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_events` -- the driver-level
+  FIX-GUARD. A tight-continuation / loose-entry bound (monkeypatched `reach_bounds`) fires the
+  latent ladder to rung 2; `run_register_plan` must gate the breath-mutated script clean. Verified
+  to FAIL on the old code (it raised `register plan is not provable (gating): ['reach v1 bar 2:
+  7 > 1 (continuation)', ...]` -- the pre-ladder chain re-condemning the excused seams on the
+  figuration path where `report_only=False` raises) and pass on the fix.
+- `check_rung_2_breath_resolves_what_rung_1_cannot` -- the S4.4b per-rung transition fixture
+  (#0338 item 1, rung 2): rung 1 (trim) leaves residual, rung 2 (breath) clears it, breaths enter
+  the chain.
+- `check_gate_uses_the_ladders_returned_event_chain_not_the_pre_ladder_events` -- pins the
+  invariant: the pre-ladder ledger re-judges the excused seams (non-empty), the returned chain is
+  clean.
+
+**Latency:** the prelude seed-1000 compose is byte-identical (0 errors) -- the ladder fires 0 times
+on real preludes, so the fix is inert today and becomes live the first time a walk violation
+triggers rung 2+.
+
+**Riders NOT drained -- split to #0342** (each a distinct mechanism, none part of the event-chain
+gate fix): the CONFIRMED tree-mode discard of the ladder's rung-firing trace (was the SUSPECTED-
+major rider; confirmed here -- tree mode replaces `_lines`, the R1 `ladder/refusals` counts final
+gated violations not firings), plus untargeted rungs, the discarded canon validation, the hardwired
+"script" regime tag, `RegisterScript.window`'s unimplemented event-side + `bar_length=1` hard-code,
+`reach_bounds` ignoring `SeamBound.trusted`, the ledger barline (not onset) boundary, and the §12.1
+carriage-table doc drift. The remaining #0338 fixture debt (per-rung rung-3, carrier thread, Q1
+red-gate) stays with #0338.

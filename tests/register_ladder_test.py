@@ -3,19 +3,39 @@ input (never edits in place), a rung resolves an apex overshoot the frame draw i
 committed-subject (imitative) path that exhausts the rungs refuses with a named L030, while a
 figuration path returns a best-effort placement.
 """
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
-from common.testing.dto_builders import a_scoring
+from common.testing.dto_builders import a_brief, a_plan, a_scoring
+from planner import register_driver_step
+from planner.register_driver_step import run_register_plan
 from planner.register_frame_draw import draw_frame
 from planner.register_events import classify_events
 from planner.register_ladder import apply_ladder
-from planner.register_ledger_build import reach_bounds
+from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_frame_load import load_register_frame
 from planner.register_script_solve import solve_register_script
 from planner.plan_invariants_register import validate_register_plan
+from tracer import NULL_TRACER
+
+# A seam bound that is TIGHT on a continuation (every walk seam violates it) but LOOSE on an entry:
+# so rung 1 (trim) cannot clear the residual and rung 2 (breath -> the seams become entries) can.
+_TIGHT_CONTINUATION = {"continuation": 1, "entry": 99, "sequence_walk": 1, "exchange": 1,
+                       "gather": 99}
+
+
+class _CapturingTracer:
+    """Records the ladder's per-rung `trace_decision` line so a test can assert WHICH rung
+    resolved (the ladder's only observability of a rung firing)."""
+
+    def __init__(self) -> None:
+        self.decisions: list[str] = []
+
+    def trace_decision(self, message: str) -> None:
+        self.decisions.append(message)
 
 _BL = Fraction(1, 2)
 _Q = Fraction(1, 8)
@@ -80,6 +100,63 @@ def check_walk_only_script_never_tops_the_apex() -> None:
     residual = validate_register_plan(ledger=ledger, script=laddered, frame=frame, scoring=scoring,
                                       bar_length=_BL, report_only=True)
     assert not any("apex_supremacy" in v for v in residual)
+
+
+def check_rung_2_breath_resolves_what_rung_1_cannot() -> None:
+    """Per-rung transition fixture (S4.4b, #0338 item 1): under a bound that is tight on a
+    continuation but loose on an entry, rung 1 (trim the extreme candidate) leaves residual
+    violations and rung 2 (insert a breath -- each seam becomes an entry, taking the looser bound)
+    clears them. The returned script carries the inserted breath events."""
+    scoring, figs, frame, events, _m4, grid = _setup(seed=3, total_bars=8)
+    tracer = _CapturingTracer()
+    laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
+                            grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
+                            m4_bounds=_TIGHT_CONTINUATION, violations=("forced",), tracer=tracer)
+    rung1 = next(d for d in tracer.decisions if "rung 1:" in d)
+    rung2 = next(d for d in tracer.decisions if "rung 2:" in d)
+    assert not rung1.endswith("0 residual violations"), rung1     # rung 1 could not clear it
+    assert rung2.endswith("0 residual violations"), rung2         # rung 2 did
+    assert len(laddered.events) > len(events)                     # breaths inserted into the chain
+
+
+def check_gate_uses_the_ladders_returned_event_chain_not_the_pre_ladder_events() -> None:
+    """#0337: rung 2 mutates the event chain (inserts breath entries), so the returned script
+    carries a DIFFERENT chain than the pre-ladder events. Gating the returned script against the
+    pre-ladder events re-judges the very seams the breath excused (violations reappear); gating
+    against the script's OWN events (script.events, the fix) is clean -- one chain end to end."""
+    scoring, figs, frame, events, _m4, grid = _setup(seed=3, total_bars=8)
+    laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
+                            grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
+                            m4_bounds=_TIGHT_CONTINUATION, violations=("forced",))
+    assert laddered.events != events                              # the chain was mutated
+
+    stale = build_seam_ledger(script=laddered, events=events, frame=frame, scoring=scoring,
+                              m4_bounds=_TIGHT_CONTINUATION, bar_length=_BL)
+    fresh = build_seam_ledger(script=laddered, events=laddered.events, frame=frame, scoring=scoring,
+                              m4_bounds=_TIGHT_CONTINUATION, bar_length=_BL)
+    stale_v = validate_register_plan(ledger=stale, script=laddered, frame=frame, scoring=scoring,
+                                     bar_length=_BL, report_only=True)
+    fresh_v = validate_register_plan(ledger=fresh, script=laddered, frame=frame, scoring=scoring,
+                                     bar_length=_BL, report_only=True)
+    assert stale_v, "the pre-ladder chain should re-judge the breath-excused seams as violations"
+    assert not fresh_v, "the returned chain (script.events) proves clean -- the gate must use it"
+
+
+def check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_events(monkeypatch) -> None:
+    """#0337 fix-guard at the driver: with a bound tight enough to fire the ladder to rung 2,
+    run_register_plan must gate the returned (breath-mutated) script against ITS OWN events.
+    The OLD code rebuilt the gating ledger from the pre-ladder events and re-judged the excused
+    seams; on the figuration path the gate raises (report_only=False), so the OLD code threw here.
+    reach_bounds is monkeypatched to the tight bound to make the (latent) ladder fire."""
+    monkeypatch.setattr(register_driver_step, "reach_bounds",
+                        lambda **_kwargs: dict(_TIGHT_CONTINUATION))
+    figs = [_fig(1), _fig(5, develop="descend")]
+    plan = a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
+                  episodes=[], cadences=[], harmonic_grid=_grid(8))
+    brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
+    result = run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
+    assert result is not None                                     # gated clean, no throw
+    assert len(result.script.events) > 1                          # the ladder did fire (breaths in)
 
 
 def check_committed_path_refuses_with_l030_when_rungs_exhaust() -> None:
