@@ -1348,7 +1348,12 @@ surfaced — `CloseShape.dominant_upper` (parsed, unread), `FormalPlan.close_pla
 the dangling `close_harmony`/`close_handover`/`CLOSE_TAIL_BARS` references — wire-or-delete, its own
 housekeeping.
 
-### 13.10 · S5 Phase 2 — the lead-in gather WALK (E001 paper design; APPROVED to build 2026-08-27, not yet built)
+### 13.10 · S5 Phase 2 — the lead-in gather WALK (E001 paper design; APPROVED 2026-08-27 — BUILT & SHELVED, see §13.11)
+
+> **SHELVED 2026-08-28 (§13.11): the walk-bass descent is unrealizable** — where safe (low-opening
+> gestures) the pre-cadence bass is TACET (D.solo) or figure-clearance-pinned so it does not render;
+> where it renders it is counterproductive (up-leap into a high-opening gesture). The paper design
+> below is kept for the record; read §13.11 for the build finding and the corrected mechanism notes.
 
 **Goal.** Make the final's bass-drop a prepared **conclusion, not an ambush** (Bob Q4): over the
 lead-in bars the walk/support voice **descends toward the gather register**, so the body arrives at
@@ -1414,3 +1419,60 @@ on any new fault (even a warning).
 
 **Still deferred after Phase 2.** Variant-admission reach filter (§6.3); `reseat_cadence_seams`
 delete (§6.4); dead close scaffolding (`task_da2c4e9a`); the retrieved-final texture seam.
+
+### 13.11 · S5 Phase 2 — SHELVED: the walk-bass descent is unrealizable (build finding, 2026-08-28)
+
+**Verdict (operator ruling 2026-08-28): SHELVE the walk-bass descent; code reverted to the
+committed design @a3a53dad; direction to be reconsidered.** Built on worktree `s/register-s5-phase2`,
+verified against the Phase-1 baseline (Bb 1–24, mechanical), and found structurally unable to reach
+its goal. The build was correct where it could be measured, and the analysis is the deliverable.
+
+**What was built and settled (kept for the record).**
+- The descent is a per-bar descending `home_seat` on the last `CLOSE_LEAD_IN_BARS` walk-bearing spun
+  bars — NOT the design's `DPSpan.event_target`. `event_target` is ADDITIVE in the node cost
+  (`register_script_solve._span_value`: `|seat-home| + |seat-event|`), a SECOND anchor on top of
+  home; populating it while home stays fixed cannot move the node target, and duplicating both would
+  be a 2:1 node:edge weight (D016). The only co-equal, goal-shaped encoding is a retargeted home. So
+  §13.10 item 1 ("consume the inert event_target") is CORRECTED: the field stays inert; item 2 ("the
+  node target transitions from home to gather") is what governs.
+- The gather RegisterEvent is NOT the trigger: its onset can land in the reserved cadence region
+  (§13.10), so the descent bars are computed from the spun figurations, and the event marker stays a
+  ledger/trace object (unchanged from S1).
+
+**Finding 1 — octave quantisation makes "a walk, not a step" impossible.** The walk seat is a chord
+ROOT at whole octaves (`octave_seats`), so "descend" is a one-octave JUMP, never the corpus-slope
+(−2.17 st/bar) gradient §13.10 imagined. A graded home (home→mid→gather) is self-defeating: the early
+window bars stay near home, and the S2 continuity edge from those un-dropped bars holds the last bar
+up too. Proven at the DP directly (`register_close_descent_test`): graded ⇒ no change; only a FLAT
+low target moves the octave — a single-bar step relocated a bar or two earlier, not a gradient.
+
+**Finding 2 — the target was wrong; the seam is body→gesture OPENING, not the gather.** The retrieved
+final's bass OPENS at a register that VARIES by seed (F4≈65 on some, ~F2/39–42 on others) and then
+drops internally to the low tonic. The seam that governs "flow" is the body's last note → the
+gesture's FIRST note. Targeting the GATHER (where the gesture CENTRES/ENDS) widens the up-leap into a
+HIGH opening → `physical_leap` on seed 11. Corrected (operator ruling 2026-08-28) to target the
+gesture's seated OPENING bass (`retrieved.lo[0]` + the same seat the renderer applies, extracted as
+`cadence_gesture_render.retrieved_seat_transpose` — a light §6.3: the walk reads the gesture's fixed
+seat, the gesture is NOT re-drawn). Descend-only: a high-opening gesture is left for the body to meet
+from home. This removed the fault (seed 11 byte-identical) and restricted the descent to the 3
+low-opening seeds (9, 23, 24).
+
+**Finding 3 (DECISIVE) — the pre-cadence bass register is not a free variable of the register plan;
+the descent does not RENDER.** The two conditions the descent needs — safe (low-opening) AND
+render-realizable — do not overlap:
+- Where SAFE (low-opening gestures 9/23/24), the pre-cadence bass is unavailable: seed 9's last body
+  device is a `D.solo` (bass TACET — nothing to descend); seed 23's bass sounds but the render's
+  `spun_seat._support_octave` PINS its octave by the figure-clearance rule (bass a sixth below the
+  high pre-cadence figure) — the planned 41 is unrealizable, only 53 clears, so the target is ignored.
+- Where it RENDERS (the bass sounds and clears — the high-LAST-BAR seeds), the gesture opens HIGH, so
+  descending is counterproductive (the Finding-2 up-leap).
+Net over Bb 1–24: 3 seeds change the SEAT, exactly **1** (seed 24) changes the rendered notes, by 2
+lines — inaudible. Zero new faults; byte-identical on 23/24 seeds. The operator heard the identity.
+
+**What it revealed (the useful residue).** The ending's register is owned by the FIGURE trajectory
+(S2-protected), the SOLO/GATHERING (which drops the bass entirely before the close), and the CADENCE
+GESTURE (Phase 1) — never the support walk. Bob (isolated, no context) named the real ending defect on
+seed 9: the final is a bare Bb-octave sixteenth with NO held/broadened tonic — a non-arrival, a
+cadence-gesture/duration concern, out of any walk-voice reach. Any future "endings flow" work aims
+there, not at the pre-cadence walk. §6.3 variant-admission stays deferred and is NOT needed by this
+(now shelved) path.
