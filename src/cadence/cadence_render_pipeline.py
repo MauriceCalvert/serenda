@@ -279,11 +279,11 @@ def render_cadence(
     (1-based, resolution bar last). R016 is asserted: every emitted
     note lies inside that window.
 
-    The template stamps the structural soprano + bass. When `scoring` names
-    more than those two voices (a consort, #0081) the interior voice(s) are
-    filled by `layer_interior_voice` against the frozen outer pair, so a
-    three-voice cadence sounds three voices instead of leaving the tenor
-    silent. Two-voice genres pass no extra voice and stay byte-identical.
+    The template stamps the structural soprano + bass ONLY. The three-voice
+    interior fill (`layer_interior_voice`, #0081) was EXCISED 2026-06-28 with the
+    rest of the 3-voice machinery, so a cadence seats exactly the outer pair
+    today; extending the renderer to N voices (a middle that fills the triad /
+    carries the suspension) is docs/Tier3_Design/nvoice_readiness.md R4.5.
 
     A RETRIEVED final (operator ruling 2026-08-21) is NOT rendered here: the
     facade (cadence_renderer.render_cadence) dispatches it to

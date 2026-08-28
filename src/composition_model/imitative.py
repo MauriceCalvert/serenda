@@ -1,7 +1,9 @@
 """The imitative composition_model -- subject stated, answered, developed.
 
 The engine's original (and still only fully-developed) grammar: fugue,
-invention, sinfonia, ricercar. A subject pair is generated, stated through
+invention, ricercar (the three-voice **sinfonia** was excised 2026-06-28 with
+the rest of the 3-voice machinery -- see docs/Tier3_Design/nvoice_readiness.md).
+A subject pair is generated, stated through
 the exordium exposition, then developed across entries and episodes over a
 subject-fragment-sequenced harmonic grid. This strategy holds exactly the
 behaviour that used to live behind `is_imitative` in brief_resolver,
@@ -129,7 +131,7 @@ def _reseat_entry_to_predecessor(
 class ImitativeModel(CompositionModel):
     name = "imitative"
 
-    # invention / sinfonia / ricercar INTERWEAVE: each voice states the subject and
+    # invention / ricercar INTERWEAVE: each voice states the subject and
     # they trade and cross, which is impossible unless their compass overlap.
     # Empirically the parallel-perfect (D013) error rate tracks the overlap
     # (violin+cello 19 st and flute+cello 14 st compose clean; the recorder duo at

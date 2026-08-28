@@ -1,5 +1,6 @@
-"""Guard: an interweaving grammar (imitative -- invention / sinfonia / ricercar)
-needs its ADJACENT voices' instrument compass to overlap, else the voices are
+"""Guard: an interweaving grammar (imitative -- invention / ricercar; the
+three-voice sinfonia was excised 2026-06-28) needs its ADJACENT voices'
+instrument compass to overlap, else the voices are
 pinned into separate octaves and the generator is forced into parallel perfects
 (D013). `_assert_compass_overlap` fails fast BEFORE generation with a message that
 names the offending pair -- no seed can rescue a compass mismatch. A grammar that

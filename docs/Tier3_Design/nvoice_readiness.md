@@ -256,8 +256,12 @@ doc stating the old rule updates in the same commit (doc drift is a defect).
   entry condition, named here because it is normative-shaped; (b) the
   voice_count↔inversion_distances binding #0151 asked for **already exists**
   (`imitative.py` raises unless `len == voice_count - 1`) — no work; (c) the surviving
-  doc-drift spots: `cadence_render_pipeline.py:284` still describes the deleted
-  `layer_interior_voice` fill, `imitative.py:4` still advertises "sinfonia".
+  doc-drift spots — **FIXED 2026-08-28**: `cadence_render_pipeline.py` (no longer describes the
+  deleted `layer_interior_voice` fill — now states the outer-pair-only reality + the R4.5 pointer),
+  `imitative.py` (drops the excised `sinfonia` from the genre list, docstring + the interweave
+  comment), and a third spot found in the same sweep — `episode/solver_path.py` (the
+  `cadence_strong_consonance` docstring no longer names `layer_interior_voice` as a live caller; it
+  now says the flag is dormant, re-arming with R4.5). Docstring-only, no behaviour change.
 
 **EXIT:** all listed rule changes landed with must-reject fixtures and same-commit doc
 updates; the spacing re-ruling obtained.

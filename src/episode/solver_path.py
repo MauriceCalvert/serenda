@@ -828,10 +828,12 @@ def solve_episode_voice(
 
     `cadence_strong_consonance` (#0100) HARD-vetoes an unprepared strong-beat
     dissonance against any frozen neighbour inside the cadence zone, the
-    single-voice analogue of the joint solve's R015 veto. The cadence/entry
-    interior layered against a frozen outer pair (`layer_interior_voice`) sets
-    it so a stamp downbeat cannot land a bare fourth under the frozen soprano;
-    every other caller leaves it off and is byte-identical.
+    single-voice analogue of the joint solve's R015 veto. The excised
+    interior-voice layering (`layer_interior_voice`, gone 2026-06-28) was what
+    set it True -- so a stamp downbeat could not land a bare fourth under the
+    frozen soprano; no current caller sets it, so the flag is DORMANT (it
+    re-arms with the N-voice cadence/interior work, nvoice_readiness.md R4.5),
+    and every caller leaves it off -- byte-identical.
     """
     # Assertions (section 8)
     assert len(rhythm_grid) >= 2, f"rhythm_grid must have >= 2 positions, got {len(rhythm_grid)}"
