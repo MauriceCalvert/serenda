@@ -52,7 +52,8 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
                                    entries=plan.entries, episodes=plan.episodes,
                                    grid=plan.harmonic_grid, scoring=scoring,
                                    total_bars=plan.total_bars, bar_length=plan.bar_length)
-    m4 = reach_bounds(artefact=load_register_frame(slice_name=slice_dir), scoring=scoring)
+    artefact = load_register_frame(slice_name=slice_dir)
+    m4 = reach_bounds(artefact=artefact, scoring=scoring)
     ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,
                                m4_bounds=m4, bar_length=plan.bar_length)
     violations = validate_register_plan(ledger=ledger, script=script, frame=frame,
@@ -79,7 +80,8 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
     gated = validate_register_plan(ledger=ledger, script=script, frame=frame, scoring=scoring,
                                    bar_length=plan.bar_length, report_only=not scripted)
     trace_register_plan(script=script, frame=frame, bar_length=plan.bar_length,
-                        violations=gated, regime="script" if scripted else "legacy", tracer=tracer)
+                        violations=gated, regime="script" if scripted else "legacy",
+                        floor_exception=artefact.floor_exception, tracer=tracer)
     return RegisterPlanResult(frame=frame, script=script)
 
 

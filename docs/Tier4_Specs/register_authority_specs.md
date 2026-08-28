@@ -866,6 +866,14 @@ owner" and keeps the extension live even while the density reuse (12.0.1) is def
   the majority incl. inventions — verified; then the bar range is the `apex_frac` quantile
   window `[round(apex_frac·total_bars) ± 1]`); corridor/`flat` classes → `bar_lo, bar_hi = 1,
   total_bars` (the ceiling-corridor, design §4.1).
+  **S1 LIMITATION (deliberate, #0341, 2026-08-28):** `_apex_span` implements ONLY the `apex_frac`
+  quantile window — the `climax_block`/`widen_climax_panel` intersection is NOT performed. The S1
+  frame draw is schedule-blind by construction (`draw_frame` takes no device schedule; the schedule
+  is a separate mechanism owned by `run_register_plan`), and the intersection is a no-op on every
+  current slice (`climax_block` returns None on inventions/preludes — the only live register
+  slices), so the omission changes no draw today. When a slice whose schedule FIRES a `climax_block`
+  is drawn, the block must be threaded from `run_register_plan` (which holds the plan) into
+  `_apex_span` and intersected there — tracked on #0341's re-scope, not a silent deviation.
 - **`gather`** = `GatherSpec(bars_from_end=CLOSE_LEAD_IN_BARS,
   target_by_voice={v: round(home[v].centre + gather_delta_v)})`; `gather_delta` blended (null→0).
 - **`home_shift = None`** (12.0.5).

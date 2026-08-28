@@ -18,14 +18,20 @@ from common.domain_register import RegisterFrame, RegisterScript, event_bar
 
 
 def register_plan_lines(*, script: RegisterScript, frame: RegisterFrame, bar_length: Fraction,
-                        violations: tuple[str, ...], regime: str) -> list[str]:
+                        violations: tuple[str, ...], regime: str,
+                        floor_exception: str | None = None) -> list[str]:
     homes = " ".join(f"v{v}={frame.home[v].centre:.1f}+/-{frame.home[v].half_width}"
                      for v in sorted(frame.home))
     apex = " ".join(f"v{v}={frame.apex.midi_by_voice[v]}" for v in sorted(frame.apex.midi_by_voice))
+    # S9.1: a floor-exempted hull (an under-HULL_MIN_POPULATION slice drawn under an operator
+    # ruling, e.g. the 15 two-part inventions) STAMPS the ruling into the trace, so a review can
+    # see the exemption was in play. Appended only when present -- a full-population draw's line is
+    # byte-unchanged.
+    exemption = f" | floor_exception {floor_exception}" if floor_exception is not None else ""
     lines = [f"R1 Register frame [{regime}]: home {homes} | apex {apex} @bars "
              f"{frame.apex.bar_lo}-{frame.apex.bar_hi} | shape {dict(frame.shape)} | "
              f"gather {dict(frame.gather.target_by_voice)} | events {len(script.events)} | "
-             f"final refusals {len(violations)}"]
+             f"final refusals {len(violations)}{exemption}"]
     bars = max((len(w) for w in script.bars.values()), default=0)
     for bar in range(1, bars + 1):
         cells = []
@@ -54,9 +60,11 @@ def realized_register_lines(*, script: RegisterScript, notes, bar_length: Fracti
 
 
 def trace_register_plan(*, script: RegisterScript, frame: RegisterFrame, bar_length: Fraction,
-                        violations: tuple[str, ...], regime: str, tracer) -> None:
+                        violations: tuple[str, ...], regime: str, tracer,
+                        floor_exception: str | None = None) -> None:
     tracer.trace_register(register_plan_lines(
-        script=script, frame=frame, bar_length=bar_length, violations=violations, regime=regime))
+        script=script, frame=frame, bar_length=bar_length, violations=violations, regime=regime,
+        floor_exception=floor_exception))
 
 
 def trace_realized_register(*, script: RegisterScript, notes, bar_length: Fraction,

@@ -35,6 +35,22 @@ def check_plan_lines_have_a_frame_and_per_bar_rows() -> None:
     assert "TACET" in "\n".join(lines)                            # bar 2 voice 0 is a rest
 
 
+def check_floor_exception_is_stamped_into_the_r1_line_when_present() -> None:
+    """S9.1 (#0341): a floor-exempted hull stamps its operator ruling into the trace, so a review
+    can see the exemption was in play (the 15 two-part inventions draw under one)."""
+    lines = register_plan_lines(script=_script(), frame=_frame(), bar_length=_BL, violations=(),
+                                regime="script", floor_exception="operator-ruling-2026-08-27-inventions")
+    assert "floor_exception operator-ruling-2026-08-27-inventions" in lines[0]
+
+
+def check_a_full_population_r1_line_carries_no_floor_exception() -> None:
+    """A full-population draw (floor_exception None, the default) leaves the R1 line unchanged --
+    the exemption segment is appended only when present, so non-exempt slices stay byte-identical."""
+    lines = register_plan_lines(script=_script(), frame=_frame(), bar_length=_BL, violations=(),
+                                regime="script")
+    assert "floor_exception" not in lines[0]
+
+
 def check_realized_lines_carry_the_delta() -> None:
     notes = [Note(pitch=74, onset=Fraction(0), duration=_BL, voice=0, degree=1),
              Note(pitch=70, onset=Fraction(0), duration=_BL, voice=0, degree=1)]

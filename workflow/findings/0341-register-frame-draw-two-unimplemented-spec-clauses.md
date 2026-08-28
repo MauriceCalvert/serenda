@@ -2,7 +2,7 @@
 id: 341
 slug: register-frame-draw-two-unimplemented-spec-clauses
 severity: low
-disposition: open
+disposition: implemented
 scope: planner.register_frame_draw
 rules: []
 blocked_by: []
@@ -56,3 +56,28 @@ take; the apex window may sit outside a climax block the schedule declared.
   `run_register_plan`, which has the plan) and intersect the apex window with it; OR, if the S1
   dark frame genuinely should not see the schedule, RECORD that deviation in §12.2 B.3 / §10 as a
   deliberate S1 limitation rather than leaving the spec claiming an unimplemented intersection.
+
+## Resolution
+
+Implemented 2026-08-28 (`s/register-defect-drain`). Both clauses closed; byte-inert on render
+(both are trace/spec only) -- verified by before/after prelude AND invention composes: `.note` +
+`.mid` byte-identical, the prelude R1 line unchanged.
+
+- **(A) `floor_exception` stamped into the trace — FIXED.** Threaded from the artefact through the
+  trace: `run_register_plan` binds the artefact it already loads for `reach_bounds` and passes
+  `artefact.floor_exception` to `trace_register_plan` -> `register_plan_lines`, which appends
+  ` | floor_exception <ruling>` to the R1 line ONLY when present (a full-population draw's line is
+  byte-unchanged). `_canon_plan` passes None (no artefact). Verified: an invention compose (the
+  floor-exempted `inventions` hull) now carries
+  `floor_exception operator-ruling-2026-08-27-invention-slice-is-the-15-two-part-inventions` on R1,
+  while a prelude (full-population) R1 line is byte-identical. Fixtures:
+  `register_trace_test.check_floor_exception_is_stamped_into_the_r1_line_when_present` +
+  `check_a_full_population_r1_line_carries_no_floor_exception`.
+- **(B) `_apex_span` climax_block intersection — RECORDED as a deliberate S1 limitation (no code
+  change).** The S1 frame draw is schedule-blind by construction (`draw_frame` takes no device
+  schedule; the schedule is `run_register_plan`'s), and `climax_block` returns None on every live
+  slice (inventions/preludes), so the intersection is a no-op today and the apex_frac-only
+  computation is correct. Threading the schedule into the dark frame would violate its isolation for
+  a case that never fires, so the deviation is now recorded in spec §12.2 B.3 as an explicit S1
+  limitation with the wiring to do when a slice whose schedule fires a `climax_block` is drawn -- no
+  longer a silent gap. (Also on #0341's re-scope note in the same spec bullet.)
