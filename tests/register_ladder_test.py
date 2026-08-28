@@ -28,14 +28,15 @@ _TIGHT_CONTINUATION = {"continuation": 1, "entry": 99, "sequence_walk": 1, "exch
 
 
 class _CapturingTracer:
-    """Records the ladder's per-rung `trace_decision` line so a test can assert WHICH rung
-    resolved (the ladder's only observability of a rung firing)."""
+    """Records the ladder's per-rung line so a test can assert WHICH rung resolved (the ladder's
+    only observability of a rung firing). The ladder emits them through `trace_register` (the
+    persistent buffer that survives tree mode, #0342), not `trace_decision`."""
 
     def __init__(self) -> None:
         self.decisions: list[str] = []
 
-    def trace_decision(self, message: str) -> None:
-        self.decisions.append(message)
+    def trace_register(self, lines: list[str]) -> None:
+        self.decisions.extend(lines)
 
 _BL = Fraction(1, 2)
 _Q = Fraction(1, 8)
@@ -157,6 +158,33 @@ def check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_event
     result = run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
     assert result is not None                                     # gated clean, no throw
     assert len(result.script.events) > 1                          # the ladder did fire (breaths in)
+
+
+def check_a_fired_ladder_trace_survives_a_tree_mode_serialise(monkeypatch) -> None:
+    """#0342: the live ladder path (the device_schedule prelude) traces as a TREE, and tree mode
+    discards `_lines` at serialise. A rung firing logged to `_lines` (trace_decision) would vanish
+    from the only trace that carries it, defeating the S4.4b rate-review. Routed through
+    `trace_register` (the persistent buffer emitted in BOTH modes) it survives. Falsifiable both
+    ways: a `_lines` line does NOT survive the same serialise (proving the discard is real), while
+    the ladder's R4 line does."""
+    import tracer_pipeline
+    from tracer_pipeline import PipelineTracer
+    from tracer_tree import TraceNode
+
+    monkeypatch.setattr(tracer_pipeline, "TRACE_ENABLED", True)    # auto-restored (no L001 try)
+    scoring, figs, frame, events, _m4, grid = _setup(seed=3, total_bars=8)
+    tracer = PipelineTracer()
+    tracer.trace_tree(TraceNode(label="D root"))                  # open tree mode -> _lines discarded
+    tracer.trace_decision("L9 ephemeral _lines marker")          # a plain decision -> _lines
+    apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
+                 grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
+                 m4_bounds=_TIGHT_CONTINUATION, violations=("forced",), tracer=tracer)
+    output = tracer.get_output()
+
+    assert "R4 Ladder rung" in output, (
+        "the fired ladder's rung line was discarded by the tree-mode serialise (#0342)")
+    assert "L9 ephemeral _lines marker" not in output, (
+        "a _lines line must NOT survive tree mode -- else the fixture does not prove the discard")
 
 
 def check_committed_path_refuses_with_l030_when_rungs_exhaust() -> None:

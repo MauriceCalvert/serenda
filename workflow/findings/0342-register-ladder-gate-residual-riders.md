@@ -15,7 +15,26 @@ fix-guard). These are the residual gate/ladder/ledger/canon/trace riders the 202
 carried on #0337; they span several mechanisms (trace routing, ladder targeting, ledger keying,
 canon validation, docs) and none is part of the event-chain gate fix, so they are tracked here.
 
-### PRIMARY -- ladder rung firings are discarded in tree mode (CONFIRMED)
+### PRIMARY -- ladder rung firings are discarded in tree mode (CONFIRMED) -- FIXED 2026-08-28
+
+**Resolved** on `s/ladder-trace-survives`. `apply_ladder` now traces each rung via
+`tracer.trace_register([...])` (the persistent `_register_lines` buffer the register footer emits in
+BOTH modes), not `trace_decision` (`_lines`, which the tree replaces at serialise). Chose the
+route-through-`trace_register` direction over a firing-field on R1: it keeps the ladder's own
+per-rung detail (which rung, residual count) rather than a bare count, needs no signature change to
+`apply_ladder`, and puts the R4 lines with the register block. **Ordering decision:** emitted at
+rung time, so the R4 lines precede the R1/R2 frame lines -- a chronological refinement log before
+the settled frame (documented in the code). **Label decision:** the misleading R1 `ladder/refusals
+{n}` is renamed `final refusals {n}` (it counts the FINAL gated violations; the R4 lines now carry
+the firing record). Doc-drift fixed same commit: `register_trace.py`'s docstring said the wrappers
+push through `trace_decision` (they use `trace_register`). Fixture (E007):
+`register_ladder_test.check_a_fired_ladder_trace_survives_a_tree_mode_serialise` fires the ladder
+through a real `PipelineTracer` in tree mode and asserts the R4 line is in `get_output()` while a
+plain `_lines` decision is NOT -- verified RED on the pre-fix `trace_decision` (the R4 line was
+absent from the tree-mode serialise), GREEN after. Render byte-inert (trace file only). The riders
+below stay OPEN.
+
+
 
 `apply_ladder` logs each rung via `tracer.trace_decision("R4 Ladder rung k: ...")`
 (`register_ladder.py:79`). `PipelineTracer.trace_decision` appends to `self._lines`

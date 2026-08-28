@@ -6,7 +6,8 @@ Two flat sections the driver emits through the tracer. The PLANNED table (per ba
 columns (median sounding MIDI per bar per voice + delta from the planned target) are stamped
 after the driver's `all_notes.sort` -- diagnostics only, never a seat input (design S12 risk 1),
 the drift-within-window observable the axes-tension curve never had. Line builders return lists
-(testable, tracer-free); the `trace_*` wrappers push them through `tracer.trace_decision`.
+(testable, tracer-free); the `trace_*` wrappers push them through `tracer.trace_register` (the
+persistent buffer that survives tree mode, S4.6) -- and so do the ladder's own R4 rung lines.
 """
 from fractions import Fraction
 from statistics import median
@@ -22,7 +23,7 @@ def register_plan_lines(*, script: RegisterScript, frame: RegisterFrame, bar_len
     lines = [f"R1 Register frame [{regime}]: home {homes} | apex {apex} @bars "
              f"{frame.apex.bar_lo}-{frame.apex.bar_hi} | shape {dict(frame.shape)} | "
              f"gather {dict(frame.gather.target_by_voice)} | events {len(script.events)} | "
-             f"ladder/refusals {len(violations)}"]
+             f"final refusals {len(violations)}"]
     bars = max((len(w) for w in script.bars.values()), default=0)
     for bar in range(1, bars + 1):
         cells = []

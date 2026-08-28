@@ -76,7 +76,13 @@ def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
                                    scoring=scoring, m4_bounds=m4_bounds, bar_length=bar_length)
         residual = validate_register_plan(ledger=ledger, script=script, frame=frame,
                                           scoring=scoring, bar_length=bar_length, report_only=True)
-        tracer.trace_decision(f"R4 Ladder rung {rung}: {len(residual)} residual violations")
+        # Through trace_register (the persistent buffer), NOT trace_decision: the live ladder path
+        # is the device-schedule prelude, which traces as a TREE -- tree mode discards `_lines` at
+        # serialise, so a rung firing logged to `_lines` vanishes from the only trace that carries
+        # it, defeating the S4.4b rate-review. The register footer emits `_register_lines` in both
+        # modes. Fired at rung time, so these R4 lines precede the R1/R2 frame lines: a chronological
+        # refinement log before the settled frame (#0342).
+        tracer.trace_register([f"R4 Ladder rung {rung}: {len(residual)} residual violations"])
         if not residual:
             return script
     assert not entries, (
