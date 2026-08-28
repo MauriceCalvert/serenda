@@ -85,6 +85,14 @@ before anything below starts.
 - **R0.3 — Set-level re-audit.** The damning whole-24 verdict (2026-08-27) was the S0
   *baseline*; S2/S5 answered parts of it; no post-campaign set-level re-validation exists.
   Run one whole-set audition; the operator rules the base SOLID or names what is not.
+  **HELD 2026-08-28 pending checker recalibration.** The re-audit set was composed
+  (`d:\downloads\serenda\baseline-reaudit`, 29 pieces), but the operator observed the checker's
+  ERROR bar is stricter than Bach: measured over the 14 real 2-part inventions it fires 31 errors
+  (`parallel_perfect` 16, `voice_crossing` 10, `voice_unison` 5). So `error_count = 0` is not a
+  meaningful base-solidity signal until the checker matches Bach's tolerance. Operator ruling: hold
+  R0.3 until the recalibration lands (`checker_bach_calibration.md`, PROPOSED; ties to R2.6), then
+  re-audit. (The 24-st `physical_leap` ceiling is corpus-VALID — kept — so `invention_C_5`'s 30-st
+  close leap is a separate seating issue, not a false positive.)
 - **R0.4 — Rule the parked residuals**: the hollow close (the A-residual); the Bb_22
   texture-collapse class (`task_803900f8`); #0333's own "## Remaining" sub-case —
   marching-descend-at-swap (Bb/15 b9→10), still open; and the separately observed,

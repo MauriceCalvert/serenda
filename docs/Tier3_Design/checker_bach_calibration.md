@@ -1,0 +1,108 @@
+# Calibrating the hard-fault checker to Bach's own tolerance — PROPOSAL
+
+Status: **PROPOSED — awaiting operator approval. No rule changed yet.** Answers the operator
+observation (2026-08-28, during the R0.3 whole-set re-audit): *"our error rules are technically
+correct but real music allows them in small doses."* This measures how far the checker's ERROR bar
+sits from Bach's own practice, and proposes a recalibration. It is normative-adjacent (L004,
+`piece_checker`, Bob's rubric), so it changes nothing until ruled on.
+
+Method is the way-of-working method: **measure real Bach first** (`canonical.db`), do not tweak.
+
+## 1 · The measurement
+
+Ran the engine's own hard-fault checker over real Bach with the existing rung-R6 tool
+(`tools/analysis/corpus_check_cli.py` → `analysis.proof.corpus_check.check_movement`), which turns a
+corpus movement into the engine's `Note` list and runs `check_piece` — the SAME checker that gates
+our output. Population: the **14 barrable 2-part inventions** (BWV 772–786; one refused, note-domain
+double-stop) — the exact genre of the R0.3 pieces the operator flagged.
+
+**Result — real Bach trips our ERROR bar 31 times over 14 movements (~2.2 errors/movement):**
+
+| error kind | count on real Bach (14 inventions) |
+|---|---|
+| `parallel_perfect` | **16** |
+| `voice_crossing` | **10** |
+| `voice_unison` | **5** |
+
+Plus 80+ WARNINGS (`unprepared_dissonance` 37, `masked_resolution` 26, `literal_repeat` 7,
+`exposed_second` 5, …). Our generated inventions carried 1–4 parallel_perfects each — **well inside
+Bach's own rate** (16/14 ≈ 1.1 per movement).
+
+**Leap distribution** (separate measurement, `scratchpad/bach_leaps.py` on the same 14 inventions,
+via the documented `movement_notes` API): per-movement **max melodic leap 12–24 st, median 19, and
+0/14 exceed the 24-semitone physical ceiling.**
+
+## 2 · What the numbers say — the two classes split
+
+The operator's "small doses" intuition is **confirmed for the voice-leading classes and refuted for
+the leap ceiling**:
+
+- **`parallel_perfect`, `voice_crossing`, `voice_unison` — the checker is over-strict.** Bach commits
+  all three routinely in two-part writing: parallels at passing points, hand-crossings (a two-part
+  invention crosses hands constantly — the "hand identity lost #0015" concern is a *generation-side*
+  worry, not a Bach-fault), and momentary unisons. Firing these as hard ERRORS makes real Bach
+  un-auditable by our own gate, and makes `error_count = 0` an impossible bar for the 2-voice base.
+
+- **`physical_leap` (24-st ceiling) — the ceiling is corpus-VALID.** Bach's inventions never exceed
+  it. So `invention_C_5`'s bar-36 bass leap **F4→B1 = 30 st is NOT a false positive** — it is over
+  Bach's own ceiling for the genre, so it is very likely a genuine generator/close-seating artifact
+  (the retrieved final's bass seated too low), NOT a rule to exempt. → separate investigation
+  (touches the S5 close handover), not part of this recalibration.
+
+This is the payoff of measuring first: the same "error" list contained one real over-strictness and
+one probable real fault, and only the corpus told them apart.
+
+## 3 · The precedent this extends
+
+`analysis.proof.corpus_check` already recognises the phenomenon and handles two kinds:
+`literal_repeat` is downgraded to warning over the repertoire (`_GENERATOR_CALIBRATED`) because "it
+describes the music rather than indicting it," and `unprepared_dissonance` is a warning because D012
+scopes it to cadence spans a real movement lacks. **This proposal extends that same principle — a
+gate reporting outside its calibration — from those two kinds to the three ERROR classes above.**
+The mechanism (D012 severity tiers, context scoping) already exists; only the classes covered change.
+
+## 4 · The design tension — do not blind the checker
+
+The checker serves two masters at once: (a) **catch generation faults** (its D010 job — "guards
+detect, generators prevent"), and (b) **not over-flag Bach-legal idiom**. A blanket downgrade of
+parallel/crossing/unison to warning would satisfy (b) but wreck (a): a generator that spews exposed
+parallel octaves would sail through. So the recalibration must be **context/rate-gated, not blanket** —
+calibrated so it still REJECTS the generation-fault fixtures while PASSING Bach. Every change ships
+its must-reject fixtures (E007): a Bach movement that must go clean AND a generation artifact that
+must still ERROR.
+
+## 5 · Proposed recalibration (each its own gate + fixtures; operator rules the shape)
+
+- **`parallel_perfect` → rate-and-context-gated.** Not every parallel is equal. The discriminators to
+  measure next (a follow-up corpus pass, before coding): on-beat vs off-beat, exposed (outer-pair,
+  similar leap into) vs passing (stepwise, weak-beat, one voice ornamental). Proposal: an isolated,
+  passing, weak-beat parallel is a WARNING (Bach's dose); an exposed structural one, or a rate above
+  Bach's per-movement ceiling, stays an ERROR. The per-movement rate ceiling is mineable now
+  (Bach ≈ 1.1/movement; set the error threshold from the corpus distribution's upper tail).
+- **`voice_crossing` → downgrade in a two-part texture.** Hand-crossing is idiomatic 2-part invention
+  writing (10 in 14 Bach inventions). Proposal: crossing between the two voices of a 2-voice piece is
+  a WARNING, not an error (the "hand identity" concern belongs to generation, not to a Bach-fault
+  gate). Re-ruling needed — this rule was L004-scoped.
+- **`voice_unison` → downgrade / scope.** Momentary unison at a passing point is Bach (5 in 14).
+  Proposal: a sustained/structural unison collapse stays an error (#0325's real target); a momentary
+  passing touch is a warning.
+- **`physical_leap` → KEEP.** Corpus-valid ceiling. Do not exempt; investigate the `invention_C_5`
+  30-st close leap as a separate seating issue.
+
+## 6 · Consequence for R0.3 (the readiness gate)
+
+Until the checker matches Bach's tolerance, **`error_count = 0` is not a meaningful base-solidity
+signal** — it demands the base be *stricter than Bach*. Operator ruling (2026-08-28): **hold the R0.3
+base-solidity audition until this recalibration lands**, then re-audit on a checker that flags real
+faults, not Bach-legal idiom. This connects directly to readiness-charter **R2.6** ("a technical
+over-constraint, not just a false positive") and the standing principle that the checker is *a floor,
+not the goal* (`way_of_working.md`).
+
+## 7 · Open decisions for the operator
+
+1. Approve the direction (recalibrate parallel/crossing/unison to context/rate gates; keep the leap
+   ceiling; investigate the 30-st close leap separately)?
+2. The follow-up corpus pass to fix the discriminators + the per-movement parallel-rate ceiling —
+   run it now, or after you rule on the shape?
+3. Scope: is this a normative campaign of its own (it touches L004 + Bob's rubric + `piece_checker`),
+   or folded into the readiness charter's R2.6?
