@@ -280,6 +280,24 @@ voice each (clarified 2026-08-27), which is exactly what R3.2 does.
   `selection.py` scoring selector (§6.9's "one tooling hole") plus the
   melody-actuator-only mono screen for obbligato (§6.9: the all-actuator screen wrongly
   drops chording keyboard actuators).
+  **Code-grounded scoping (read 2026-08-28, so the build session starts warm):** the exact loci —
+  (i) the "throws" is `analysis/features/features.py` `_split` -> `_HAND_SPLITTERS` (only
+  `keyboard_2hand` -> `_treble_bass`; a `consort`/N-stream `voice_roles` has no splitter and the
+  `assert fn` fires); a keyboard N-voice slice does NOT throw — `_treble_bass` already handles any
+  `len(vs) >= 2`, picking highest/lowest-mean, so inner voices survive only as
+  `Feat.unnamed_onsets = total - treble - bass`. (ii) The inner-voice characterisation is a bounded,
+  ENTRY-AGNOSTIC add: the inner streams are `vs` minus the treble/bass pair; new `Feat` fields
+  (feature_types.py) + one calc in feature_calc.py cover R3.5's rhythm-vs-outers (inner
+  `running_share`/`fastest_currency`), register-band occupancy (inner range + mean vs the outer
+  bands), and entry/exit tacet behaviour (per-bar inner-silence). (iii) DEFER inside this: the AR(1)
+  stationarity (it belongs with R3.3's re-mine, a time-series measure) and the material-relation-to-
+  subject (needs subject data, not a per-note feature). (iv) The `consort` splitter and the
+  obbligato mono screen are ENTRY-DEPENDENT (Gate R1a picks the entry) — build them once the entry
+  texture is chosen; the keyboard-inner characterisation above is not. **Do not build a fragment in
+  isolation:** the inner-voice feature set jointly serves R1.3 (the distinguishing statement), R3.3
+  (the re-mine) and R3.5 (the report), so design it once, as one R3 pass. **Running it (R3.5) needs
+  `corpus/canonical.db`, which is main-checkout-only** (gitignored), so the measurement runs from the
+  main checkout on integrated code, not a worktree.
 - **R3.2 — Cut the slices**: keyboard N-voice (strictly one-voice-per-actuator screen —
   109 three- and 50 four-actuator keyboard-scored movements; the 15 sinfonias
   genre-addressable since #0252) and, if chosen at R1.4, obbligato (44 preferred, 43 with
