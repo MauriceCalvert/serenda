@@ -14,8 +14,7 @@
 # (2 skeletons) and stretto is single (bar-rate subjects do not overlap themselves
 # at more than one offset; operator accepted 1 stretto, 2026-08-19).
 
-- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], mode: both}   # the invention subject frame
+- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], mode: both} 
+- {bars: 2, harmonic_rhythm: bar, metre: [4, 4], mode: both}
 
-# Kept for later (longer subjects, half_bar harmony -- more stretto room):
-# - {bars: 2, harmonic_rhythm: half_bar, metre: [4, 4], mode: both}   # ~14 units
-# - {bars: 3, harmonic_rhythm: half_bar, metre: [4, 4], mode: both}   # ~107 units
+
