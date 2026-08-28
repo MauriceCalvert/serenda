@@ -23,8 +23,14 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   texture/imitation detectors, and the held key-area shift (`D.modulate`).
 - `detect_figures.py`, `figure_shapes.py`, `figure_shapes_osc.py`, `figure_run.py` — the figure
   layer: per-cell shape partition, the oscillate family, and the shared melodic predicates.
-- (`tools/analysis/detect_eval.py`) — falsifiability: precision/recall of the detector against
-  the model's own discovery.
+- `detect_eval.py` — LAYER-2 falsifiability: precision/recall of the detector against the
+  prescription, behind a harmony pre-gate (T5a).
+- `prescribe.py` — the LAYER-2 ground truth: the prescription, read as DATA (T5a stage 2, S10.2).
+
+**Prelude-cell mining**
+
+- `extract_cell_vocab.py`, `prelude_suitability.py` — mine each source movement's INVARIANT
+  CELL (the figure it tiles) from one slice, then a SUITABILITY selection over those mined cells.
 
 **Figure mining**
 

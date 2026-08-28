@@ -8,6 +8,8 @@ that loop.
   executed notes and return a `Verdict`. Pure and importable, so a test can run it; the
   executor that produces the notes is an entry point (`tools/analysis/grammar_executor.py`)
   and the ledger that prints the result is its CLI (`tools/analysis/roundtrip.py`).
+- `roundtrip_vm.py` — LAYER 1 of the VM round-trip: the structural ledger, forked from the
+  gate above for the VM path (T5a, S10.3).
 - `corpus_check.py` — the corpus-side proof: that what the harness reads back matches what
   the corpus states.
 - `opening_cell_pin.py` — the pinned prelude reading a change is measured against.

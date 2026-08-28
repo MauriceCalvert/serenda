@@ -44,8 +44,10 @@ def check_bwv772_bite_collapses_to_its_main_note() -> None:
 
 
 def check_sustained_trill_collapses_and_is_signed_a_trill() -> None:
-    """BWV 778's `47 48` alternation: a whole beat of it is a trill, not a mordent."""
-    notes = _stream([(Fraction(1, 32), 47 + (i % 2)) for i in range(16)])
+    """BWV 778's `47 48` alternation: a whole beat of it is a trill, not a mordent. Written
+    in 1/32 in the corpus, but 1/32 is now a composable value (ef95fa76), so a sustained
+    trill is an ornament only at a finer grain -- 24 x 1/48 spans the same half-note beat."""
+    notes = _stream([(Fraction(1, 48), 47 + (i % 2)) for i in range(24)])
     out, refusals = collapse_stream(notes=notes, metre=_COMMON)
     assert refusals == ()
     assert len(out) == 1 and out[0].pitch == 47
@@ -118,7 +120,7 @@ def check_refuses_a_sub_floor_run_that_leaps_away() -> None:
     for that reason rather than for reach; both are refusals, and which fires first is not
     the promise this pass makes.
     """
-    notes = _stream([(Fraction(1, 32), p) for p in (60, 67, 72, 76)])
+    notes = _stream([(Fraction(1, 48), p) for p in (60, 67, 72, 76)])
     out, refusals = collapse_stream(notes=notes, metre=_COMMON)
     assert out == notes, "a leaping sub-floor run must pass through uncollapsed"
     assert len(refusals) == 1 and "Left uncollapsed" in refusals[0]

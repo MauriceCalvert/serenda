@@ -10,13 +10,16 @@ illegal"; D008). It re-encodes the SAME music from the corpus's vocabulary into 
 engine's, and it is placed on the READ side because `canonical.db` must keep recording what
 the source holds.
 
-WHAT COUNTS AS AN ORNAMENT IS CATEGORICAL, NOT A THRESHOLD. A note shorter than
-`VALID_DURATIONS`'s floor is one the engine cannot compose at all (L006), which by S001 is
-performance rather than score. Measured over the 15 two-part Inventions: 1,260 notes sit
-below that floor, in `{1/32, 1/48, 1/24, 1/64, 3/64, 1/96}`, and there is NOT ONE on-grid
-two-pitch alternation of six notes or more anywhere in the slice. So the engine's own
-rhythmic vocabulary separates the two populations, and no number had to be chosen to make
-it do so -- which is what keeps this off the threshold-tuning path way_of_working.md forbids.
+WHAT COUNTS AS AN ORNAMENT IS CATEGORICAL, NOT A THRESHOLD. A note the engine cannot
+compose at all -- one NOT IN `VALID_DURATIONS` (L006) -- is by S001 performance rather than
+score. This is a MEMBERSHIP test, not a "shorter than the floor" one: since the demisemiquaver
+returned (2026-08-03) the composable value 1/32 is score, while the uncomposable off-grid
+values are ornaments whether or not they are numerically smaller than 1/32. Measured over the
+15 two-part Inventions: 1,260 notes sit off the composed grid, in `{1/48, 1/24, 1/64, 3/64,
+1/96}` (a corpus 1/32 is now composable, so it is NOT among them), and there is NOT ONE on-grid
+two-pitch alternation of six notes or more anywhere in the slice. So the engine's own rhythmic
+vocabulary separates the two populations, and no number had to be chosen to make it do so --
+which is what keeps this off the threshold-tuning path way_of_working.md forbids.
 
 That cut is also what makes the pass safe against its one real failure mode, OVER-collapsing.
 Bach's genuine alternating figures are written ON the grid and are therefore invisible here:
@@ -40,22 +43,29 @@ from common.constants import ORNAMENT_MORDENT, ORNAMENT_TRILL
 from common.constants_duration import VALID_DURATIONS
 from theory.metre import is_compound_metre
 
-# The engine's composed floor. Below it a note is not composable material (L006), which is
-# what makes "ornament" a property of the corpus's own numbers rather than of a judgement.
+# What makes a note an ornament: a duration the engine CANNOT COMPOSE (L006), i.e. one not in
+# `VALID_DURATIONS`. This is a property of the corpus's own numbers, not a judgement or a tuned
+# threshold -- the composition vocabulary decides it, and no number is chosen here.
 #
-# **This floor MOVED on 2026-08-03**, and it moved because the composition vocabulary did: the
-# demisemiquaver was reinstated, so `min(VALID_DURATIONS)` fell 1/16 -> 1/32 and a corpus 1/32 is
-# no longer categorically an ornament. That follows from this module's own reasoning rather than
-# contradicting it -- the engine can now compose the value, so by S001 it is score -- and it is
-# recorded rather than pinned precisely because the derivation is the point: pinning a second,
-# independent number here would put this pass back on the threshold-tuning path.
+# It is a MEMBERSHIP test, not a `< min(VALID_DURATIONS)` one, and the difference is load-bearing
+# since 2026-08-03. The demisemiquaver was reinstated, so `min(VALID_DURATIONS)` fell 1/16 -> 1/32:
+# a corpus 1/32 became composable and left the ornament population (correctly -- the engine can
+# now compose it, so by S001 it is score). But `< 1/32` would then MISS the triplet/off-grid
+# ornaments that are numerically LARGER than 1/32 yet still uncomposable -- 1/24 (BWV 772's own
+# mordent) and 3/64 -- and fail to collapse them. Membership catches exactly the intended set:
+# of the 1,260 measured sub-floor notes in the 15 Inventions, `{1/48, 1/24, 1/64, 3/64, 1/96}`
+# are uncomposable (ornaments) and only 1/32 is composable (score).
 #
-# What it costs is stated so it can be checked: of the 1,260 measured sub-floor notes in the 15
-# Inventions the `{1/48, 1/24, 1/64, 3/64, 1/96}` classes are unaffected, and only the 1/32 class
-# leaves the ornament population. The docstring's headline evidence -- no on-grid two-pitch
-# alternation of six notes or more anywhere in the slice -- was measured at the OLD floor and has
-# NOT been re-measured at the new one. Re-measure before relying on it.
-_FLOOR: Fraction = min(VALID_DURATIONS)
+# The docstring's headline evidence -- no on-grid two-pitch alternation of six notes or more
+# anywhere in the slice -- was measured at the OLD 1/16 floor and has NOT been re-measured; that
+# is a claim about ON-grid (composable) runs, orthogonal to this off-grid membership test, and it
+# still awaits re-measurement before being relied on.
+
+
+def _is_ornamental(duration: Fraction) -> bool:
+    """True when `duration` is one the engine cannot compose (not in `VALID_DURATIONS`) -- an
+    ornament's grain, off the composed grid (a triplet or sub-32nd value)."""
+    return duration not in VALID_DURATIONS
 # How far an ornamental note may sit from the note it decorates. An ornament circles its
 # main note by a step; the measured groups span at most a whole tone, and a wider leap is a
 # figure, not a decoration.
@@ -150,7 +160,7 @@ def _refusal(run: Sequence[SignedNote]) -> str:
     reach: int = max(abs(n.pitch - run[0].pitch) for n in run)
     tried: str = ("" if _alternation_start(run) is None
                   else " Its alternation was tried too and does not decorate it either.")
-    return (f"onset {run[0].onset}: {len(run)} sub-{_FLOOR} notes reaching {reach} "
+    return (f"onset {run[0].onset}: {len(run)} uncomposable notes reaching {reach} "
             f"semitones from the pitch they begin on ({run[0].pitch}), so they do not "
             f"decorate it.{tried} Pitches {[n.pitch for n in run]}. Left uncollapsed: "
             f"naming the shape would be a guess, and reshaping it would make this a fixer.")
@@ -170,12 +180,12 @@ def collapse_stream(*, notes: Sequence[SignedNote],
     refusals: list[str] = []
     index: int = 0
     while index < len(notes):
-        if notes[index].duration >= _FLOOR:
+        if not _is_ornamental(notes[index].duration):
             out.append(notes[index])
             index += 1
             continue
         end: int = index
-        while end < len(notes) and notes[end].duration < _FLOOR:
+        while end < len(notes) and _is_ornamental(notes[end].duration):
             end += 1
         run: Sequence[SignedNote] = notes[index:end]
         main: int | None = _main_index(run)

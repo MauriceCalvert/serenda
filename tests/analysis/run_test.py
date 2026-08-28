@@ -36,9 +36,12 @@ def check_prepare_over_a_canonical_slice(canonical_db, tmp_path) -> None:
     assert set(payload["feats"][0]) == _FEAT_KEYS          # projected to the workflow shape
     assert payload["db"] == "canonical.db"
     # The three `{id -> absolute path}` maps and `repo_root` are GONE (#0276): a workflow
-    # is launched with the slice's ADDRESS and derives them. `prepare` writes args.json
-    # itself and reads it straight back, so reaching here means the folder validated.
-    assert set(payload) == {"workset", "label", "db", "nums", "feats"}
+    # is launched with the slice's ADDRESS and derives them. `sample` is the spanning
+    # subset of the roster the PICK phase reads (whole roster where no cap is set). `prepare`
+    # writes args.json itself and reads it straight back, so reaching here means the folder
+    # validated -- the set is `workflow_args.ARGS_KEYS`, pinned literally so a contract change
+    # is loud rather than additive-silent.
+    assert set(payload) == {"workset", "label", "db", "nums", "sample", "feats"}
     assert os.path.isfile(args_path(str(tmp_path)))
     for num in payload["nums"]:
         for kind in (OPENING, FORM, TIER2):

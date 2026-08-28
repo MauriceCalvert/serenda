@@ -11,6 +11,12 @@ in the notes underneath it, as opposed to what the chord is called.
   are different subjects, and because the two DENOMINATORS have to be stated in one place:
   presence and verticality divide by every span, the shapes only by the decided ones.
 
+**Vocabulary mining** (the pure core and its hand-rolled YAML report, kept apart because a
+mining and its rendering are different subjects — never `yaml.dump`, S10.2):
+
+- `cadence_mine.py` / `cadence_mine_report.py` — the INTERIOR-CADENCE vocabulary of a slice.
+- `journey_mine.py` / `journey_mine_report.py` — the HARMONIC-JOURNEY vocabulary of a prelude.
+
 ## Why this is not read off `tNoteRole`
 
 `interpret_nct.classify` returns `chord` for any note belonging to the identified chord, so

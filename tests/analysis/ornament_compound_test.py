@@ -6,16 +6,22 @@ and the trill/mordent choice. This one owns the case that anchor could not name:
 figure (a slide, an Anschlag) running INTO the alternation, whose main note is one the group
 ARRIVES at.
 
-Every group here was read from `canonical.db`, where the pass REFUSED it before this rule.
+Every group's SHAPE was read from `canonical.db`, where the pass REFUSED it before this rule.
 The stream builder is restated rather than shared: four lines, and each battery stays
 readable without an import hop.
+
+The corpus wrote these groups in demisemiquavers (1/32), but 1/32 became a COMPOSABLE value
+on 2026-08-03 (ef95fa76), so it is no longer an ornament grain: the ornament classifier is
+membership in `VALID_DURATIONS`, not a magnitude. The fixtures therefore use a genuinely
+uncomposable grain (1/48) to exercise the compound-ornament LOGIC (#0237); the shapes are the
+corpus's, the grain is the finer one at which they are still an ornament.
 """
 from fractions import Fraction
 
 from analysis.io.ornament_collapse import SignedNote, collapse_stream
 
 _COMMON = (4, 4)
-_THIRTY_SECOND = Fraction(1, 32)
+_SUB_FLOOR = Fraction(1, 48)   # off the composed grid, so an ornament grain (not 1/32, now score)
 
 
 def _compound(pitches: tuple[int, ...]) -> list[SignedNote]:
@@ -23,8 +29,8 @@ def _compound(pitches: tuple[int, ...]) -> list[SignedNote]:
     out: list[SignedNote] = []
     onset: Fraction = Fraction(0)
     for pitch in pitches:
-        out.append(SignedNote(onset=onset, duration=_THIRTY_SECOND, pitch=pitch))
-        onset += _THIRTY_SECOND
+        out.append(SignedNote(onset=onset, duration=_SUB_FLOOR, pitch=pitch))
+        onset += _SUB_FLOOR
     return out
 
 
@@ -37,7 +43,7 @@ def check_an_approach_into_a_trill_signs_the_note_the_alternation_is_on() -> Non
     assert refusals == (), refusals
     assert len(out) == 1 and out[0].pitch == 71, out
     assert out[0].onset == Fraction(0), "the sign must span the approach it subsumes"
-    assert out[0].duration == Fraction(7, 32)
+    assert out[0].duration == 7 * _SUB_FLOOR   # 7 notes end to end
 
 
 def check_a_two_note_approach_is_subsumed_too() -> None:
