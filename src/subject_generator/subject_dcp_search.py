@@ -17,6 +17,15 @@ inversion_distances stay [7]); pushing [7,9,11] into the brief would demand
 strong-beat subject degrees inversion-safe against the TONIC ({1,3}), which
 is empty on every dominant slot -- the space collapses -- and invertibility
 is a property of the PAIR interval anyway, so it is certified post-hoc.
+
+A survivor's countersubject must also MOVE: a CS that is a single note held
+across the bar (a drone) certifies (a held consonance is invertible) and even
+scores WELL on dovetailing (its one note sustains across every subject attack),
+so neither the invertibility gate nor the rhythm-life SCORE removes it -- yet it
+is not a countersubject, and downstream it cannot voice a skeleton (episode
+planner needs >= 2 concurrent CS notes per zone). evaluate_pair therefore gates
+on a hard rhythmic-motion floor (MIN_CS_ONSETS_PER_BAR) so a drone never enters
+the ranked survivors or the committed library.
 """
 import dataclasses
 import logging
@@ -175,6 +184,27 @@ def collect_pairs(
     return collected, skeleton
 
 
+# The hard rhythmic-motion floor a promoted countersubject must clear: at least
+# this many attacks PER BAR. Each cs1 duration is one onset (the representation
+# carries no ties), so the onset count is len(cs1_durations). Two per bar is the
+# minimum that is not a drone; the rhythm-life SCORE (subject_dcp_rhythm_life)
+# still ranks livelier CSs above the floor, so raising this only tightens the
+# baseline -- re-sweep after any change.
+MIN_CS_ONSETS_PER_BAR: int = 2
+
+
+def _cs_has_rhythmic_motion(
+    *, pair: GeneratedSubjectPair, brief: ResolvedBrief,
+) -> bool:
+    """Does the countersubject actually MOVE -- at least MIN_CS_ONSETS_PER_BAR
+    attacks per bar? A single note held across the bar (the drone) scores 1/bar
+    and is refused. This respects the prized dovetail texture (one voice sustains
+    while the other moves, ruling 2026-07-20): a CS that holds under the subject's
+    motion then moves still attacks >= 2/bar, so it clears the floor -- only the
+    wholly inert line is removed."""
+    return len(pair.cs1_durations) >= MIN_CS_ONSETS_PER_BAR * brief.subject_length_bars
+
+
 def evaluate_pair(
     *, pair: GeneratedSubjectPair, brief: ResolvedBrief, seed: int,
 ) -> DcpSubjectResult | None:
@@ -187,6 +217,11 @@ def evaluate_pair(
     clean pairs and LABELS each with its capabilities rather than discarding
     all but the rare all-three subject."""
     if not _statement_clean(pair=pair, brief=brief):
+        return None
+    # A countersubject that does not MOVE is not a countersubject: refuse the drone
+    # here (before the certification cost) so it never reaches the ranked survivors
+    # or the committed library the compose draw reads.
+    if not _cs_has_rhythmic_motion(pair=pair, brief=brief):
         return None
     certification: DcpCertification = DcpCertification.from_pair(pair)
     if not certification.certified_distances:

@@ -240,6 +240,55 @@ def check_evaluate_pair_stamps_stretto_offsets_onto_the_pair() -> None:
     assert all(len(t) == 3 for t in result.pair.stretto_offsets), "(offset, overlap, quality)"
 
 
+def check_cs_motion_floor_rejects_drone_admits_movement() -> None:
+    """The hard rhythmic-motion floor (_cs_has_rhythmic_motion): a countersubject
+    must attack at least MIN_CS_ONSETS_PER_BAR times per bar. A single note held
+    across the bar (the drone that aborted the invention compose -- one CS note
+    overlaps every subject zone once, so no skeleton is voiceable) is refused; a
+    CS at the floor is admitted; and the floor scales with the subject's bar
+    length."""
+    from common.testing.dto_builders import a_pair
+    from subject_generator.subject_dcp_search import _cs_has_rhythmic_motion
+    whole, half = Fraction(1), Fraction(1, 2)
+    one_bar = a_brief(subject_length_bars=1)
+    # 1 attack / bar -> a drone -> refused.
+    drone = a_pair(cs1_degrees=[6], cs1_durations=[whole], cs1_pitch_levels=[0])
+    assert not _cs_has_rhythmic_motion(pair=drone, brief=one_bar)
+    # 2 attacks / bar -> exactly the floor -> admitted.
+    moving = a_pair(cs1_degrees=[6, 5], cs1_durations=[half, half],
+                    cs1_pitch_levels=[0, -1])
+    assert _cs_has_rhythmic_motion(pair=moving, brief=one_bar)
+    # the floor scales: a 2-bar subject needs >= 4 onsets, so 3 is still a drone.
+    two_bar = a_brief(subject_length_bars=2)
+    three = a_pair(cs1_degrees=[6, 5, 4], cs1_durations=[half, half, whole],
+                   cs1_pitch_levels=[0, -1, -2])
+    assert not _cs_has_rhythmic_motion(pair=three, brief=two_bar)
+    four = a_pair(cs1_degrees=[6, 5, 4, 3], cs1_durations=[half, half, half, half],
+                  cs1_pitch_levels=[0, -1, -2, -3])
+    assert _cs_has_rhythmic_motion(pair=four, brief=two_bar)
+
+
+def check_evaluate_pair_rejects_a_drone_countersubject() -> None:
+    """evaluate_pair refuses a drone CS, so it never becomes a survivor and never
+    reaches the committed library (the invention-abort fix). The drone below is
+    statement-clean and invertible at 8/10/12 -- everything BUT rhythmic motion --
+    so the refusal is attributable to the motion gate alone; the SAME subject with
+    its real moving CS survives (check_evaluate_pair_stamps_stretto_offsets)."""
+    import dataclasses
+    from subject_generator.subject_dcp_brief import build_search_brief
+    from subject_generator.subject_dcp_search import _statement_clean, evaluate_pair
+    drone: GeneratedSubjectPair = dataclasses.replace(
+        _seed2_pair(), cs1_degrees=[6], cs1_durations=[Fraction(1)],
+        cs1_pitch_levels=[0],
+    )
+    brief = build_search_brief(mode="major", seed=2, length_bars=1,
+                               metre=(4, 4), harmonic_rhythm="bar")
+    assert _statement_clean(pair=drone, brief=brief), (
+        "the drone is statement-clean, so only the motion gate can refuse it"
+    )
+    assert evaluate_pair(pair=drone, brief=brief, seed=2) is None
+
+
 def check_grail_leads_and_is_ranked_by_joint_quality() -> None:
     """Grail subjects lead the manifest, ordered by JOINT quality = the weaker of the
     two stretto richnesses. A grail whose weaker mirror is stronger outranks one whose

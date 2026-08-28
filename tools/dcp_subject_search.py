@@ -9,6 +9,13 @@ certifies at the octave by construction, so this keeps the clean subjects and
 surfaces the rarer tenth/twelfth-capable ones by ranking, rather than
 discarding all but the near-empty all-three set.
 
+A survivor's countersubject must additionally MOVE -- at least
+MIN_CS_ONSETS_PER_BAR attacks per bar (subject_dcp_search). A drone CS (one note
+held across the bar) is invertible and even scores well on dovetailing, but is
+not a countersubject and cannot voice a downstream skeleton, so it is refused
+before promotion. Re-sweep + re-promote to rebuild a library that predates this
+gate.
+
 Per sweep unit the full kopfmotiv pool is enumerated (no top-K trim), every
 continuation is walked, and every cascade-clean pair is collected, gated by
 the production statement walk, then certified for DCP at 7/9/11 directly on

@@ -11,7 +11,10 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
 
 - `subject_dcp_bridge.py`, `subject_dcp_pool.py`, `subject_dcp_run.py`, `subject_dcp_search.py`,
   `subject_dcp_frame.py`, `subject_dcp_brief.py` — resolve a brief to a `counterpoint` frame,
-  draw the head pool, and collect invertible-double-counterpoint pairs.
+  draw the head pool, and collect invertible-double-counterpoint pairs. `subject_dcp_search`
+  also holds the survivor gate: a pair is kept only if it is statement-clean, invertible at
+  >= 1 distance, AND its countersubject clears the hard rhythmic-motion floor
+  (`MIN_CS_ONSETS_PER_BAR`) — a drone CS is refused, never promoted.
 - `subject_dcp_certify.py`, `subject_dcp_answer.py`, `subject_dcp_promote.py`,
   `subject_dcp_entry.py`, `subject_dcp_campaign.py` — certify pairs at the octave/tenth/twelfth,
   derive the answer, and promote survivors into the committed library.
