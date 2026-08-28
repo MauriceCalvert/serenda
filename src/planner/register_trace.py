@@ -3,9 +3,11 @@
 Two flat sections the driver emits through the tracer. The PLANNED table (per bar per voice
 `planned(target, lo, hi) | TACET`, the events, the regime tag) is read from the script via its
 `window` accessor (so `RegisterScript.window` has a production caller, S4.8). The REALIZED
-columns (median sounding MIDI per bar per voice + delta from the planned target) are stamped
+columns (median sounding MIDI per bar per voice + delta from the planned target) WOULD be stamped
 after the driver's `all_notes.sort` -- diagnostics only, never a seat input (design S12 risk 1),
-the drift-within-window observable the axes-tension curve never had. Line builders return lists
+the drift-within-window observable the axes-tension curve never had -- but `trace_realized_register`
+is currently UNWIRED (no production caller; deferred per S13.8): the builder ships, the driver does
+not call it yet. Line builders return lists
 (testable, tracer-free); the `trace_*` wrappers push them through `tracer.trace_register` (the
 persistent buffer that survives tree mode, S4.6) -- and so do the ladder's own R4 rung lines.
 """

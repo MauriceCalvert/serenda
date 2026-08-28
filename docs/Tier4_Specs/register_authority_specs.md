@@ -495,7 +495,7 @@ boundaries this stage creates enumerated per §2.9 (prelude body = script; its f
 > **RE-SCOPED at build — read §13.9 (Phase 1) and §13.10 (Phase 2) first.** Step 1's cited object is
 > WRONG (`close_context.py` is a rhythm resolver, not the register handover, which did not exist);
 > **Phase 1 (§13.9, LANDED @ee4fd6a2)** builds the handover as a gather-target octave-seat, not variant
-> admission (step 3). **Phase 2 (§13.10, design approved 2026-08-27, not built)** is step 2's gather
+> admission (step 3). **Phase 2 (§13.10, design approved 2026-08-27, BUILT & SHELVED 2026-08-28 — see §13.11)** is step 2's gather
 > WALK — the walk voice descends toward the gather over the last 3 body bars. Neither deletes
 > `reseat_cadence_seams` (step 4). §13.9/§13.10 govern; the steps below are the superseded starting
 > point.

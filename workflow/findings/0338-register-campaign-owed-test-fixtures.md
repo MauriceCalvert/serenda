@@ -70,10 +70,13 @@ natural.
   2026-08-28** (now names the dedicated `walk_targets`/`walk_window` pair + the close handover).
 - ~~`tests/register_wiring_test.py:5` — docstring names the retired `bass_targets`/`bass_window`
   carrier.~~ **DONE 2026-08-28** (both docstrings now name `walk_targets`/`walk_window`).
-- `src/planner/register_trace.py:6` — docstring claims the REALIZED columns are stamped;
-  `trace_realized_register` is unwired (deferred per §13.8 — say so, or unwire the claim).
-- `register_authority_specs.md` §6 banner (~L498) still says Phase 2 "not built" after it was
-  BUILT & SHELVED (§13.11).
+- ~~`src/planner/register_trace.py:6` — docstring claims the REALIZED columns are stamped;
+  `trace_realized_register` is unwired (deferred per §13.8 — say so, or unwire the claim).~~
+  **DONE 2026-08-28** (docstring now says the columns WOULD be stamped but `trace_realized_register`
+  is UNWIRED, no production caller, deferred per S13.8 — verified: no source caller).
+- ~~`register_authority_specs.md` §6 banner (~L498) still says Phase 2 "not built" after it was
+  BUILT & SHELVED (§13.11).~~ **DONE 2026-08-28** (banner now reads "BUILT & SHELVED 2026-08-28 —
+  see §13.11").
 - `register_authority_specs.md` §12.0 item 4's "S1 records the ruling in laws.md E010" never
   happened and was never retracted.
 - `docs/Tier1_Normative/vocabulary.md` — campaign terminology (walk voice, register frame,
