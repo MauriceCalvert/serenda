@@ -378,35 +378,6 @@ signal (octave re-registration, lift 3.25) argues for it, and the figure voice's
 physical-leap bound (memory: the 26-semitone leap at C/1003 b22) lands in the same rework.
 Deserves its own session.
 
-## M006 is RED on master: THREE new-file basename collisions (found 2026-08-05, widened 2026-08-14)
-
-`lawcheck_test.check_m006_holds_across_the_project` fails, and has since **27ee3a82**
-(2026-08-02, *"wip: stages 3-5 before the master merge"*), which added the first pair in one
-commit. As of the VM migration (`2bf281de`/master `41cc35cb`, 2026-08-14) the whole-project scan
-now reports **three** collisions, all post-cutoff (none grandfathered):
-
-    src/analysis/proof/roundtrip.py     <-> tools/analysis/roundtrip.py     (since 27ee3a82)
-    src/analysis/device/detect_eval.py  <-> tools/analysis/detect_eval.py   (analysis harness)
-    src/realizer/spun_cell.py           <-> src/subject_generator/spun_cell.py (VM rename, T12)
-
-Each is post-cutoff, so none is grandfathered and M006 ("no two NEW .py files share a basename,
-across the entire project") is genuinely broken. Confirmed pre-existing on master and untouched by
-the 2026-08-14 findings-drain branch (`git diff --name-only master` lists none of the six files).
-Repro:
-
-    python -m pytest workflow/tools/lawcheck/lawcheck_test.py -q
-
-The fix is a rename plus its importers, in the analysis harness — someone else's subsystem
-and its call to make, which is why it is recorded rather than repaired in passing. NOT
-filed as a finding: the operator's standing ruling is that the queue (270) is not to grow
-without a reason. Ask before filing.
-
-**The 2026-08-05 `--new-only` hook change does NOT hide this.** That test calls
-`check_m006.check_paths` over the whole project directly, not through the hook, so the
-suite keeps failing until the rename lands. What the hook change does affect is a *merge*
-that carries both files: the collision is present on the parent, so it no longer blocks the
-merge commit — which is the intended behaviour, and this todo is why it stays visible.
-
 ## Vocabulary: generate a lookup surface, and make the generator the checker
 
 **Operator suggestion 2026-08-07**, after asking what `currency` means and finding it defined
