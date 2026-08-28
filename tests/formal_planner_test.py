@@ -309,9 +309,10 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
     the octave class is invariant under both octave shift and voice inversion -- so
     with the delay PINNED to the canonical (here forced by stubbing the delay
     candidate set) the anchor grid cannot escape it. The entry is kept as a stretto
-    and the parallel surfaces for E010. Falsifiable: stub-pinned, the stretto
-    candidate must parallel AND the shipped entry is STILL a stretto that carries
-    the parallel (not a substituted clean treatment).
+    and the parallel SURFACES (a warning since 2026-08-28, not a gate) rather than
+    the device being substituted. Falsifiable: stub-pinned, the stretto candidate
+    must parallel AND the shipped entry is STILL a stretto that carries the parallel
+    (not a substituted clean treatment).
 
     #0050 adds the stretto DELAY as a search dimension: at a non-octave delay the
     same scale imitates in thirds/sevenths, not octaves, so the gate re-delays to a
@@ -340,16 +341,20 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
         entry_planner_build, "_stretto_delay_candidates",
         lambda canonical, subject_durations, metre: [canonical],
     )
-    # Arm 1: pinned, the stretto candidate carries a parallel the
-    # octave-anchor grid cannot escape (else the fixture is vacuous).
-    _spec, pinned_faults = entry_planner._best_candidate_for_treatment(
+    # Arm 1: pinned, the stretto candidate carries a parallel the octave-anchor grid cannot escape
+    # (else the fixture is vacuous). parallel_perfect is a WARNING at the piece level since 2026-08-28
+    # (checker_bach_calibration.md), so the entry planner's error-only tally no longer carries it --
+    # verify the parallel on the candidate's rendered surface instead.
+    _spec, _ = entry_planner._best_candidate_for_treatment(
         bar=10, local_key="C", lead_voice=1, treatment="stretto",
         entry_bars=2, pair=pair, arc=arc, scoring=scoring,
         total_bars=total_bars,
     )
-    assert any(f.kind == "parallel_perfect" for f in pinned_faults), (
-        f"fixture is not an irreducible-at-canonical stretto: {pinned_faults}"
-    )
+    assert any(
+        f.kind == "parallel_perfect"
+        for f in check_piece(notes=render_entry(spec=_spec, pair=pair, bar_length=bl),
+                             metre=pair.metre)
+    ), "fixture is not an irreducible-at-canonical stretto (the pinned candidate must parallel)"
     # Arm 2: pinned (no clean delay available), _build_entry keeps the entry AS a
     # stretto and SURFACES the parallel -- it never substitutes another treatment
     # (fallback retired, operator ruling 2026-08-24). E010 gates the faulty surface.
@@ -365,7 +370,7 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
     assert any(
         f.kind == "parallel_perfect"
         for f in check_piece(notes=pinned_notes, metre=pair.metre)
-    ), "the pinned stretto should ship its irreducible parallel for E010, not hide it"
+    ), "the pinned stretto should ship its irreducible parallel (surfaced, not substituted away)"
     monkeypatch.undo()  # restore the real candidates for the #0050 world below
 
     # --- #0050 world: the delay search resolves the parallel in place. ---

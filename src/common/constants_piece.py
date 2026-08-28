@@ -98,33 +98,20 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
 # an authentic-cadence span (never apply Fux-strict rules uniformly across
 # all phrase positions -- D012).
 PIECE_ERROR_KINDS: frozenset[str] = frozenset({
-    "parallel_perfect",
     "range",
     "literal_repeat",   # a set of notes played identically 3+x in a row (ruling 2026-07-11)
     "span_boundary",
     "unwarranted_chromatic",
     "physical_leap",    # a leap the carrying actuator cannot make is unplayable
-    # An UNPLANNED voice crossing is illegal, not merely unlovely (operator ruling
-    # 2026-08-22, restating a long-standing decision). Promoted from warning: the lower-
-    # index voice sounding below the higher, of ANY duration (VOICE_CROSSING_MIN_BAR_FRACTION
-    # is now 0), outside a crossing_exempt (PLANNED, L004 invertible) span, gates the piece.
-    # NOTE it is ALSO in TWO_VOICE_NON_ERROR_KINDS below: it gates the PIECE (which has the
-    # span/body context) but NOT the context-free two-voice pair gates.
-    "voice_crossing",
-    # A UNISON collapse (#0325): two INDEPENDENT voices (distinct voice ids, a shared body,
-    # not a single voice's double-stop chord) sounding the SAME pitch is the boundary case of
-    # a crossing -- the two lines meet before they invert -- and folds the two-voice frame
-    # into one audible line. Gated by parity with voice_crossing (the same L004 spirit, the
-    # same zero-tolerance threshold and crossing_exempt/shared-body scoping), outside a
-    # crossing_exempt span. Like voice_crossing it is ALSO in TWO_VOICE_NON_ERROR_KINDS: it
-    # gates the span/body-aware PIECE, never the context-free two-voice pair gates.
-    "voice_unison",
-    # chord_not_stated / unrooted_arrival were ERROR here (operator ruling 2026-08-07,
-    # "a piece whose notes do not realise its own harmonic plan is wrong"). DEMOTED to
-    # warnings (operator ruling 2026-08-26, "perfection is not reachable"): after the
-    # root-pin campaign drove the prelude path clean, the remaining harmonic-plan gaps
-    # are a diminishing whack-a-mole across genre paths, not defects worth gating an
-    # audition on. They now inform and steer (PIECE_WARNING_KINDS) but never gate.
+    # parallel_perfect / voice_crossing / voice_unison were ERROR here; all three are now
+    # PIECE_WARNING_KINDS. DEMOTED (operator ruling 2026-08-28): measured over the 14 real
+    # 2-part Bach inventions the checker fires them as errors 16 / 10 / 5 times (corpus_check
+    # over canonical.db, docs/Tier3_Design/checker_bach_calibration.md) -- Bach commits all three
+    # routinely in two-part writing (passing parallels, idiomatic hand-crossing, momentary
+    # unison), so gating an audition on them demands the output be STRICTER than Bach. They now
+    # inform and steer but never gate. (voice_crossing had been promoted to error 2026-08-22;
+    # this reverses that on the corpus evidence.) chord_not_stated / unrooted_arrival were
+    # likewise demoted earlier (2026-08-26, "perfection is not reachable").
 })
 
 # CADENCE-SCOPED piece faults (D012): an ERROR only when the fault onset lies inside an
@@ -176,6 +163,12 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     # in PIECE_ERROR_KINDS above.
     "chord_not_stated",
     "unrooted_arrival",
+    # Demoted from PIECE_ERROR_KINDS (operator ruling 2026-08-28, corpus-calibrated -- see the
+    # demotion note in PIECE_ERROR_KINDS and docs/Tier3_Design/checker_bach_calibration.md). Bach
+    # does all three in two voices, so they inform and steer but never gate an audition.
+    "parallel_perfect",
+    "voice_crossing",
+    "voice_unison",
 })
 
 # The span-name prefix that marks an authentic-cadence span. Read by two checker
@@ -221,19 +214,26 @@ TWO_VOICE_CADENCE_SCOPED_HARD_KINDS: frozenset[str] = frozenset({
     "masked_resolution", "exposed_second_over_sustain",
 })
 
-# THE two-voice piece standard: a pair is refused iff it would be a check_piece ERROR in the
-# finished piece -- the unconditional PIECE_ERROR_KINDS (minus the kinds a bare pair cannot own)
-# PLUS the cadence-scoped hard kinds a bare pair CAN own. Re-adding masked_resolution /
-# exposed_second_over_sustain here holds this set byte-identical across the 2026-08-23 tiering
-# change (they left PIECE_ERROR_KINDS when the piece-level severity became cadence-scoped): the
-# gates must stay strict so a subject with an exposed 2nd over a sustain (a struck m2 the ear
-# rejects) is never crowned a grail (2026-08-21) and the episode seat still refuses it. The
-# SINGLE definition shared by the episode SEAT gate (counterpoint.certify_slice), the DCP
-# invertibility certifier (counterpoint.certify) and the DCP statement gate
-# (subject_generator.subject_dcp_statement_gate).
-TWO_VOICE_HARD_ERROR_KINDS: tuple[str, ...] = tuple(sorted(
-    (PIECE_ERROR_KINDS - TWO_VOICE_NON_ERROR_KINDS) | TWO_VOICE_CADENCE_SCOPED_HARD_KINDS
-))
+# THE two-voice GENERATION standard -- a LOCAL, self-contained literal (operator ruling 2026-08-28,
+# "make them separate; TWO_VOICE_HARD_ERROR_KINDS must be local"). DECOUPLED from PIECE_ERROR_KINDS
+# so relaxing the piece checker's audition tier (parallel_perfect / voice_crossing / voice_unison ->
+# warnings, docs/Tier3_Design/checker_bach_calibration.md) leaves SUBJECT GENERATION UNCHANGED: a
+# subject/answer pair is stated over and over, so it is still refused AT SOURCE (D010, generators
+# prevent) on a parallel, an out-of-range seat, a literal repeat, an unplayable leap, or a strong-beat
+# masked / exposed-2nd-over-sustain dissonance. This literal is byte-identical to the value the old
+# PIECE_ERROR_KINDS-derived expression produced before the relaxation, so the generation/seat gates
+# are unchanged. voice_crossing / voice_unison are deliberately absent -- a bare, context-free pair
+# never owned them (they were the excluded kinds in TWO_VOICE_NON_ERROR_KINDS). The SINGLE set shared
+# by the episode SEAT gate (counterpoint.certify_slice), the DCP invertibility certifier
+# (counterpoint.certify) and the DCP statement gate (subject_generator.subject_dcp_statement_gate).
+TWO_VOICE_HARD_ERROR_KINDS: tuple[str, ...] = tuple(sorted({
+    "parallel_perfect",
+    "range",
+    "literal_repeat",
+    "physical_leap",
+    "masked_resolution",
+    "exposed_second_over_sustain",
+}))
 
 # THE DCP subject-pair gate: what the invertibility certifier (counterpoint.certify) and the
 # statement gate (subject_dcp_statement_gate) reject a pair / its derivatives on. The two

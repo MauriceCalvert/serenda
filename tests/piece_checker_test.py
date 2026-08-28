@@ -678,14 +678,19 @@ def check_dissonance_severity_is_cadence_scoped() -> None:
     assert not epi, epi
 
 
-def check_error_kinds_carry_error_severity() -> None:
+def check_relaxed_kinds_carry_warning_severity() -> None:
+    """parallel_perfect / voice_crossing / voice_unison were demoted from PIECE_ERROR_KINDS to
+    warnings (operator ruling 2026-08-28, docs/Tier3_Design/checker_bach_calibration.md): the corpus
+    shows Bach does all three in two voices, so they inform and steer but never gate an audition. The
+    parallel is still DETECTED here -- only its severity dropped from error to warning. (The
+    generation gate stays strict on parallels, TWO_VOICE_HARD_ERROR_KINDS -- a separate, local set.)"""
     notes: list[Note] = [
         _n(72, Fraction(0), Q, 0), _n(74, Q, Q, 0),   # parallel fifths
         _n(65, Fraction(0), Q, 1), _n(67, Q, Q, 1),
     ]
     faults = _check_piece(notes=notes, metre=METRE)
     par = [f for f in faults if f.kind == "parallel_perfect"]
-    assert par and all(f.severity == "error" for f in par)
+    assert par and all(f.severity == "warning" for f in par)
 
 
 def check_masked_and_exposed_are_cadence_scoped_at_piece_but_hard_at_gates() -> None:
@@ -770,8 +775,10 @@ def check_no_cross_relation_when_voices_agree() -> None:
 
 
 def check_persistent_crossing_flagged() -> None:
-    """Voice 0 a third BELOW voice 1 for a whole bar (#0015). An ERROR since the
-    operator ruling 2026-08-22 (was a warning): any unplanned crossing gates."""
+    """Voice 0 a third BELOW voice 1 for a whole bar (#0015). Still DETECTED, but a WARNING at the
+    piece level since the operator ruling 2026-08-28 (was error 2026-08-22 -> 2026-08-28): the
+    corpus shows Bach's two-part inventions cross hands routinely (checker_bach_calibration.md), so
+    crossing informs and steers but no longer gates the audition."""
     notes: list[Note] = [
         _n(60, Fraction(0), H, 0), _n(62, H, H, 0),      # C4 D4
         _n(64, Fraction(0), H, 1), _n(65, H, H, 1),      # E4 F4 above
@@ -779,27 +786,26 @@ def check_persistent_crossing_flagged() -> None:
     faults = _check_piece(notes=notes, metre=METRE)
     assert "voice_crossing" in _kinds(faults)
     vc = [f for f in faults if f.kind == "voice_crossing"]
-    assert all(f.severity == "error" for f in vc), (
-        f"unplanned crossing must be an ERROR (ruling 2026-08-22): {vc}"
+    assert all(f.severity == "warning" for f in vc), (
+        f"unplanned crossing is a WARNING at the piece level (ruling 2026-08-28): {vc}"
     )
 
 
 def check_momentary_crossing_flagged() -> None:
-    """A SINGLE crotchet of crossing is now an error (operator ruling 2026-08-22,
-    VOICE_CROSSING_MIN_BAR_FRACTION = 0): any unplanned crossing is illegal, no
-    duration excuse. Falsifiable inversion of the retired
-    check_momentary_crossing_not_flagged, which passed the same notes when a
-    passing crossing was tolerated."""
+    """A SINGLE crotchet of crossing still FLAGS (VOICE_CROSSING_MIN_BAR_FRACTION = 0, no duration
+    excuse), but at WARNING severity since the operator ruling 2026-08-28 (was error 2026-08-22):
+    Bach crosses hands freely in two-part writing (checker_bach_calibration.md), so a crossing
+    informs and steers but no longer gates the audition."""
     notes: list[Note] = [
         _n(60, Fraction(0), Q, 0), _n(72, Q, Q * 3, 0),  # C4 (below) then C5 (above)
         _n(64, Fraction(0), Q, 1), _n(60, Q, Q * 3, 1),  # E4 above C4 for one crotchet
     ]
     faults = _check_piece(notes=notes, metre=METRE)
     assert "voice_crossing" in _kinds(faults), (
-        f"a single crotchet of crossing must now flag (ruling 2026-08-22): {faults}"
+        f"a single crotchet of crossing must still flag (VOICE_CROSSING_MIN_BAR_FRACTION=0): {faults}"
     )
     vc = [f for f in faults if f.kind == "voice_crossing"]
-    assert all(f.severity == "error" for f in vc), vc
+    assert all(f.severity == "warning" for f in vc), vc
 
 
 def check_momentary_crossing_in_exempt_span_silent() -> None:
@@ -884,9 +890,10 @@ def check_persistent_crossing_on_distinct_bodies_silent() -> None:
 
 
 def check_unison_collapse_flagged() -> None:
-    """#0325: two INDEPENDENT voices land on the exact same pitch (G4) and hold it --
-    the two-voice frame folds into one audible line. An ERROR by parity with
-    voice_crossing (the L004 boundary: `==` where crossing reads `<`)."""
+    """#0325: two INDEPENDENT voices land on the exact same pitch (G4) and hold it -- the two-voice
+    frame folds into one audible line. Still DETECTED, but a WARNING by parity with voice_crossing
+    since the operator ruling 2026-08-28 (was error): Bach touches unison in two-part writing
+    (checker_bach_calibration.md), so it informs and steers but no longer gates the audition."""
     notes: list[Note] = [
         _n(67, Fraction(0), Fraction(1), 0),   # G4, whole bar, voice 0
         _n(67, Fraction(0), Fraction(1), 1),   # G4, whole bar, voice 1 -- a bare unison
@@ -896,8 +903,8 @@ def check_unison_collapse_flagged() -> None:
         f"a sustained unison between two voices must flag (#0325): {faults}"
     )
     vu = [f for f in faults if f.kind == "voice_unison"]
-    assert all(f.severity == "error" for f in vu), (
-        f"a unison collapse must be an ERROR (parity with voice_crossing): {vu}"
+    assert all(f.severity == "warning" for f in vu), (
+        f"a unison collapse is a WARNING at the piece level (ruling 2026-08-28): {vu}"
     )
 
 
