@@ -77,11 +77,13 @@ before anything below starts.
   restatement of S3–S8 under §13.7's authority/trajectory split is `register_authority_specs.md`
   **§13.14 — PROPOSED, awaiting operator re-approval**. S3/S4 lose their figure-side scope; S6/S7/S8
   survive as walk/support-voice work. No S3–S8 build starts until §13.14 is approved.
-- **R0.2 — Drain the register-layer defects**, because they sit in exactly the code a
-  third voice extends: #0340 (canon compose crashes in `attach_register_plan`), #0338's
-  owed fixtures (the S2 walk_targets stamp/read seam is verified by no repeatable test),
-  #0342 primary (the ladder's rung-firing trace is discarded on the only live path).
-  #0341 (latent spec clauses) at leisure.
+- **R0.2 — Drain the register-layer defects** (DONE 2026-08-28), because they sit in exactly
+  the code a third voice extends: #0340 (canon compose crash — FIXED), #0338's owed fixtures
+  (the S2 walk_targets stamp/read seam + the ladder per-rung and DP/apex coverage — all landed),
+  #0342 (the ladder's rung-firing trace + the window/reach_bounds/regime/canon riders — all landed;
+  the untargeted-rung re-scope moved to `workflow/todo.md`), and #0341 (the floor_exception trace
+  stamp + the recorded S1 apex/climax-block limitation — landed). The register-layer findings queue
+  is empty; every fix is byte-inert on the live path (prelude + invention composes byte-identical).
 - **R0.3 — Set-level re-audit.** The damning whole-24 verdict (2026-08-27) was the S0
   *baseline*; S2/S5 answered parts of it; no post-campaign set-level re-validation exists.
   Run one whole-set audition; the operator rules the base SOLID or names what is not.
