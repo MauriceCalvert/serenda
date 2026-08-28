@@ -1,0 +1,439 @@
+# Reaching readiness for 3–4 voices — campaign instructions
+
+Status: **RATIFIED** — operator approval 2026-08-28. Drafted the same day on operator
+request from the standing readiness record; this document operationalizes that record and
+overrules nothing. The authority chain it answers to, in precedence order:
+
+- `docs/Tier3_Design/register_authority.md` **§6.8** (the standing readiness record —
+  "a 3-4-voice campaign starts from it, normative changes first") and **§6.9** (ensembles,
+  obbligato, the build/mine inversion)
+- `docs/Tier3_Design/planner_authority_rejected.md` — nothing listed there may be
+  re-proposed without **new evidence, not a new argument**
+- `workflow/findings/archive/0151-sinfonia-3voice-readiness-gated-on-2voice-character.md` —
+  the architectural record of the first 3-voice failure and the definition of "ready"
+- `c45aacb3:docs/Tier3_Design/three_voice_texture.md` (git history only) — the excision
+  record every future campaign must read first
+- `workflow/way_of_working.md` governs every session below (analysis-first,
+  predict-before-run, one confirming compose, stop on surprise)
+
+Some citations below have no repo hit and live only in the session-memory directory
+(`C:\Users\Momo\.claude\projects\D--projects-Barok-barok-source-serenda\memory\`): the
+whole-24 baseline verdict (`register-owed-ears-whole24-verdict.md`), the tenth-doubling
+memo (`tenth-doubling-3voice-onramp.md`), the acceptance-instrument turning point
+(`serenda-acceptance-instrument-turning-point.md`), and `task_803900f8`. Grep that
+directory before declaring a reference dead.
+
+---
+
+## 0 · What READY means
+
+From #0151 §Acceptance, extended by §6.8. READY = all of:
+
+1. A `voice_count: 3` genre **composes end-to-end** — no crash, no silent 2-voice section
+   (today's post-excision exordium recipes name only voices 0/1, so a 3-voice plan
+   silently renders a 2-voice exposition — #0151 repro 2).
+2. **Checker-clean across a multi-seed sweep** (`error_count` 0, E010). Single-seed checks
+   hid #0100 the first time; a sweep is mandatory.
+3. The **N-voice rule content exists** (R2) and the **mined substrate exists** (R3) — no
+   authored constant standing in for an unmined distribution without a named D018 debt entry.
+4. The **operator's ear accepts the texture as directed conversation, not noodling** — at
+   set level (whole-sweep audition), not per-piece cherry-picks. This is the bar #0107 and
+   #0113 failed. The engineering gates and the musical gate are separable; readiness
+   requires both.
+
+**4 voices** is a second pass of R5/R6 after 3 passes: per §6.9, quatuor = trio + one more
+pair class; the register shapes don't move; the solver rebuild and data dominate.
+
+## The two laws over everything
+
+1. **Perceptual target in WORDS before machinery** (operator, 2026-06-28, after the third
+   straight 3-voice failure). No trial-and-error on auditions; the ear is the only oracle
+   and it already said no twice. Either build to a ratified worded target, or act as a
+   precise implementer of small operator-directed moves.
+2. **New evidence, not a new argument** (`planner_authority_rejected.md` charter). The
+   decisive fact of the first failure: adding the third voice made the output **worse, not
+   richer** — voice count *amplifies* per-line deficiency (#0151). Both solver shapes were
+   built (layered B through T1b sub-step 3, and the joint-3 co-optimise A, which produced
+   the shipped clean output); the ear refused the **result** either way. The open question
+   is the inner voice's **material**, not the solver machinery (§6.8(iii): "a real inner
+   line vs a stacked fill … is the genuine open question and is *material* work").
+
+---
+
+## R0 · Close the two-voice base (precondition, not part of the campaign)
+
+The operator's standing rule: "nail counterpoint + a living CS before multiplying voices"
+(2026-07-20, tenth-doubling memo). #0151: the deficiency that killed 3-voice was a
+**per-line** deficiency the 2-voice base had not cleared. The base must be ruled solid
+before anything below starts.
+
+- **R0.1 — Register campaign body (OPERATOR DECISION, not session work).** S3–S8
+  (= Direction C) must be re-scoped **and re-approved** against the §13.7 ruling, or
+  formally closed (`register_authority_specs.md` §13.13: it "remains the campaign's
+  untouched body"). Note the dependency: obbligato — the cheapest 3-voice entry — "rides
+  S8's continuo frame work" (§6.9). An N-voice campaign started before S8 either builds
+  that frame work inside itself or picks a different entry.
+- **R0.2 — Drain the register-layer defects**, because they sit in exactly the code a
+  third voice extends: #0340 (canon compose crashes in `attach_register_plan`), #0338's
+  owed fixtures (the S2 walk_targets stamp/read seam is verified by no repeatable test),
+  #0342 primary (the ladder's rung-firing trace is discarded on the only live path).
+  #0341 (latent spec clauses) at leisure.
+- **R0.3 — Set-level re-audit.** The damning whole-24 verdict (2026-08-27) was the S0
+  *baseline*; S2/S5 answered parts of it; no post-campaign set-level re-validation exists.
+  Run one whole-set audition; the operator rules the base SOLID or names what is not.
+- **R0.4 — Rule the parked residuals**: the hollow close (the A-residual); the Bb_22
+  texture-collapse class (`task_803900f8`); #0333's own "## Remaining" sub-case —
+  marching-descend-at-swap (Bb/15 b9→10), still open; and the separately observed,
+  deliberately unfiled b22→23 pre-cadence spacing. Fix or explicitly accept — the goal is
+  a *stable reference base*, not perfection ("perfection is not reachable", operator
+  2026-08-26).
+- **R0.5 — Verify the law gates.** Confirm the project-wide M006 sweep is still green —
+  the #0304 basename renames landed @d4b59a4b (2026-08-22) — and delete the stale
+  `workflow/todo.md` entry still describing it as red. File a finding only if a NEW
+  collision has appeared.
+
+**EXIT:** an operator statement on record that the 2-voice base is the reference.
+
+---
+
+## R1 · The autopsy and the perceptual target (paper, plus one sanctioned mining pull-forward)
+
+The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.md` §4.
+
+- **R1.1 — Read the record**: `c45aacb3:docs/Tier3_Design/three_voice_texture.md`
+  (TV-1/2/3 rulings, the T1b build notes, the G1–G3 gap statement); #0151 in full
+  (including "What is actually READY" — most plumbing never lost 3-voice capability); the
+  excision delta (`d1a9280`) if implementation detail is needed; the memory lessons
+  (`musical-life-and-no-automated-oracle`).
+- **R1.2 — Write the perceptual-target document, in words**: who leads, for how long,
+  where each voice sits, what shapes each phrase, what a hand-off sounds like. The
+  already-ratified requirements seed it (operator, June 2026): **register separation**
+  (lead on top, bass under, inner between, stable spacing — never pull a follower into
+  the lead's register); **role stability** (one voice leads a recognizable line over a
+  span; a hand-off is a deliberate audible event, not a per-phrase hop); **prominence
+  hierarchy** (the lead genuinely stands out, supports recede); **call-and-response in
+  time and register**, not interleaved in the same bars. Density is a refuted proxy;
+  per-voice labels and grids are refuted mechanisms.
+- **R1.3 — The distinguishing statement** (the rejected-file's explicit demand): what is
+  the inner voice's MATERIAL, and what distinguishes it from the stacked fill the ear
+  refused? The refused fill's recorded flaws: reactive connective tissue, strong-beat
+  dissonances the solver priced but did not veto, no role, no direction. An argument is
+  not admissible; a measurement is — and the admissible measurement is R3.5's
+  inner-voice mining, which needs R3.1's harness work. **This is R1's one sanctioned
+  build pull-forward** (see the two-gate exit below).
+- **R1.4 — Choose the entry texture** (operator decision):
+  - **(a) Obbligato** (violin + RH + LH, the BWV 1014 model) — §6.9's "cheapest 3-voice
+    entry point". The body-topology model fits it exactly (violin-vs-RH crossing free,
+    RH-vs-LH strict, voice:actuator static so §6.8(iv)'s voice→hand dimension *vanishes*);
+    minable today (44 preferred movements, 43 with tHarmony). Blockers: the scoring layer
+    (R4.1) and the S8 dependency (R0.1).
+  - **(b) Keyboard sinfonia** — the classical target (15 sinfonias, genre-addressable
+    since #0252; 109 three- and 50 four-actuator strictly-mono keyboard movements minable).
+    Needs both new planning dimensions (voice→hand, presence) and hits the engraving
+    ceiling (R4.6). Caveat from §6.8: the WTC-fugue keyboard idiom's packed inner voice is
+    *permanently unmineable* — the keyboard transfer of separately-mined homes is an
+    authored, ear-gated decision.
+  - **(c) Stepped consort trio** (three equal melody voices) — TV-3's preserved lessons:
+    same-register forces cannot separate (the flute/oboe-d'amore/bassoon stepping record);
+    same-family timbres blend even at zero errors (timbral-contrast memory).
+    Corpus-starved (telemann: 6 clean duo movements vs HULL_MIN_POPULATION=16; legacy DBs
+    channel-lossy, unsegmented, harmony-free) — external data debt, needs R3.6.
+  - **(d) Trio: 2 upper voices + continuo** (the trio-sonata shape) — §6.9's analysis:
+    the sanctioned continuo texture is **NOT** the trio-sonata skeleton (its companion is
+    subordinate by design); the reusable half is the bass layer (`root_bass_pulses` =
+    §4.3's bass-function line in degenerate all-root form); the equal upper pair is an
+    imitative pair reclassed **order-row-free** in the ledger (R5.4) plus the layered-bass
+    variant of the solver rebuild. Two same instruments (2 violins) conflate to one body
+    today — needs R4.1's per-voice `body:` override (data, not design).
+  - Also rule the role of the **DCP-tenth doubling** (operator memo 2026-07-20: a
+    certified, checker-clean mechanical third line, "make THIS the first move" when
+    3-voice is wanted). It is a *display line*, not counterpoint; §6.9 (newer, in-repo)
+    names obbligato the entry instead. If used at all, scope it as an early audible probe
+    and say so.
+- **R1.5 — Choose the carrying composition model** and state it: imitative (the
+  fugue-native fit — §6.8: "entries ARE how a fugue asserts register" — but the imitative
+  model is parked as spinning, ~3 subject entries in 35 bars, and un-parking it becomes
+  campaign scope), or the device-schedule figure+ground engine with a composed inner line.
+  The horizon on record is "strictly 2-voice **until fugues**" — yet no fugue genre or
+  campaign document exists anywhere in `docs/`. If fugue is the destination, commission
+  that design; if not, restate the horizon.
+- **R1.6 — The cheap experiment before any rebuild** (#0151's sequencing step 3, never
+  executed): prove "conversation among simultaneous voices" reaches the ear with the
+  cheapest possible probe — the continuo texture exercised from a roster genre (R4.4) or a
+  2-voice call/response study **within the existing event vocabulary**. Guard: a
+  dialogue/echo *event type* is §8-rejected (registral-dialogue) and enters only through
+  M4's UNCLASSIFIED-residue gate — mined residue first, never an authored event. **If the
+  probe cannot pass, STOP** — the rebuild is wasted.
+
+**EXIT (two gates):**
+1. *Gate R1a* — operator ratifies the perceptual target (R1.2) and the entry texture
+   (R1.4). This unblocks R2, R3, and R4.
+2. *Gate R1b* — operator ratifies the distinguishing statement (R1.3) and the carrying
+   model (R1.5), **after** R3.5's inner-voice measurement reports. R5 stays blocked until
+   this gate passes.
+
+---
+
+## R2 · Normative layer (moves first — §6.8(i))
+
+Tier-1 changes, outside any design doc's authority. Every change ships its fixtures; every
+doc stating the old rule updates in the same commit (doc drift is a defect).
+
+- **R2.1** `vocabulary.md` §4: split "Strictly 2 voices (soprano + bass)" into the
+  *definition* of a voice and the *current-scope* statement; generalise "a voice is its
+  role and its **pair**" (at N voices a voice has pair*s*, keyed by body topology).
+- **R2.2** `axes.md` §6: re-pin the per-voice dimensions; decide explicitly whether
+  voice_count becomes an axis or stays a genre scalar (today it is deliberately not an
+  axis — §8's not-an-axis table doesn't even list it; that silence becomes a stated
+  decision either way).
+- **R2.3** L004/R014: per-pair crossing classes keyed by body topology (pair policy has
+  been body-topology data since #0103 — distinct-body crossing idiomatic and auto-relaxed,
+  shared-body strict). §6.8(i)'s warning: blanket strictness would mass-flag idiomatic
+  inner-voice crossing.
+- **R2.4** D011's "its pair" wording.
+- **R2.5** `definitions.md` — the accepted-values doc has hard 2-voice encodings: the
+  **Lead Voice** table is exactly {0 = upper leads, 1 = lower leads, null = both equal}
+  (no encoding for an interior lead), and the **Voice Expansion** treatment vocabulary is
+  worded for exactly two voices throughout ("Subject direct, CS in other voice", "Voices
+  swap material at midpoint", soprano/bass-named treatments). Extend Lead Voice to
+  0..N-1/null and re-word or arity-scope each treatment. Include a `grammar.md` review
+  pass in the same commit (it is largely N-tolerant — voice-indexed maps,
+  `voice_count: POS_INT` — but any 2-voice-shaped production gets caught here).
+- **R2.6** Checker **rule content** (spec here, build with must-reject fixtures — the
+  all-pairs applicator machinery is already N-voice, the *rules* are not):
+  - **Chord context for the fourth**: a P4 over a lower third is consonant. The
+    unconditional-dissonant fourth *produced part of the first failure's hollowness* — a
+    technical over-constraint, not just a false positive (#0151).
+  - **Doubling rules** (none exist today): doubled leading tone, doubled sensitive
+    degrees.
+  - **Spacing**: vertical spacing checking was *removed* by operator ruling on
+    2-voice-ear grounds (`piece_checker_geometry.py`). Adjacent-pair spacing is a real
+    3-voice fault class (the T1b record shows middle-voice spacing faults) — this needs an
+    operator **re-ruling**, not a silent reinstatement.
+  - **Hidden octaves/fifths in the outer pair** (under-flagged today, no chord model).
+- **R2.7** Bob's rubric (`workflow/bob.md`): the Voice Density Check is calibrated to the
+  2-voice subject/CS texture — extend it for inner voices in the same change.
+- **R2.8** Cleanups inherited from #0151, **re-verified 2026-08-28 against the
+  post-retirement tree** (the 2026-08-19 subject-generator retirement changed their
+  shape): (a) the #0076 cs2 guarantee now has **no owner** in the DCP/library world —
+  `subject_library_cs2.py` only validates present-together consistency, and nothing
+  generates or ships cs2 data — defining and guarding a cs2 contract there is R5.3's
+  entry condition, named here because it is normative-shaped; (b) the
+  voice_count↔inversion_distances binding #0151 asked for **already exists**
+  (`imitative.py` raises unless `len == voice_count - 1`) — no work; (c) the surviving
+  doc-drift spots: `cadence_render_pipeline.py:284` still describes the deleted
+  `layer_interior_voice` fill, `imitative.py:4` still advertises "sinfonia".
+
+**EXIT:** all listed rule changes landed with must-reject fixtures and same-commit doc
+updates; the spacing re-ruling obtained.
+
+---
+
+## R3 · Data (the mining campaign — §6.8(ii))
+
+All mining reads **given (track,channel) streams**. Voice separation stays refused — its
+entry condition (a measurement showing lines beat streams on a named axis, schema surface
+in the same commit) is not this campaign's business. The refusal forbids *splitting*
+interleaved keyboard streams, not *selecting* movements whose streams are already one
+voice each (clarified 2026-08-27), which is exactly what R3.2 does.
+
+- **R3.1 — Harness extensions** (`src/analysis`): a voice model besides `keyboard_2hand`
+  (the consort/N-stream feature model currently **throws by design** — build it, never
+  fall back); a minimum-actuator selection filter (only `--max-actuators` exists); feature
+  extraction beyond the outer two streams (inner voices contribute nothing to the
+  extracted features today — only an `unnamed_onsets` count records them); the small
+  `selection.py` scoring selector (§6.9's "one tooling hole") plus the
+  melody-actuator-only mono screen for obbligato (§6.9: the all-actuator screen wrongly
+  drops chording keyboard actuators).
+- **R3.2 — Cut the slices**: keyboard N-voice (strictly one-voice-per-actuator screen —
+  109 three- and 50 four-actuator keyboard-scored movements; the 15 sinfonias
+  genre-addressable since #0252) and, if chosen at R1.4, obbligato (44 preferred, 43 with
+  tHarmony). All clear `HULL_MIN_POPULATION = 16`. Log what every screen drops — silent
+  truncation reads as coverage.
+- **R3.3 — Re-mine M1'–M5'** over that population: joint **ordered** home distributions
+  (§6.8: the 2-voice independence draw "inverts arithmetically once adjacent gaps compress
+  to ~1–1.5σ"), inner-voice AR(1) validity, per-pair seam types, per-voice
+  opening/gather dispositions.
+- **R3.4 — Re-mine or extend every 2-voice-shaped substrate the composer reads**, per the
+  entry genre's needs: peer_rhythm (mined over the two-actuator clavier corpus),
+  close_shape (two-voice finals), the gesture grammar (a two-voice conversation model),
+  device-ISA texture policy (two-voice busier-voice statistics), cadence retrieval (the
+  two-voice-FIT filter). Each is slice-specific by design: a 3-voice genre mines its own
+  numbers, it does not inherit the 2-voice ones.
+- **R3.5 — The key mining question** (feeds Gate R1b; pulled forward with R3.1 as R1's
+  one sanctioned build): what do Bach's inner voices DO — rhythm relative to the outers,
+  stationarity, entry/exit (tacet) behaviour, register-band occupancy, material relation
+  to the subject. This measurement IS the "new evidence" the rejected-file demands before
+  the layered route may be re-proposed. Its acceptance form: a written report the
+  operator reads at Gate R1b.
+- **R3.6 — Ensemble corpus** (only if a consort entry is chosen): external data debt —
+  new part-per-track imports; cross-composer pooling to reach n=16 collides with the
+  slice-is-the-category discipline and **needs an operator ruling** (§6.9).
+
+**EXIT:** the ratified entry texture's substrate set is mined, and the R3.5 report is
+accepted at Gate R1b.
+
+---
+
+## R4 · Scoring & infrastructure (bounded engineering; parallel with R3)
+
+- **R4.1 — Mixed keyboard+melody scoring builder** (the obbligato unblocker): builders
+  are all-keyboard OR all-monophonic today; `_monophonic_instrument` asserts
+  `len(actuators)==1`; the consort YAML has no actuator field; humanisation asserts a
+  single profile. Includes **per-voice humanisation** (a heterogeneous consort throws
+  today — and timbral contrast is the voice-clarity lever composition cannot supply:
+  same-family consorts blend, the operator's standing observation) and the per-voice
+  **`body:` override** in the consort row (two same instruments currently conflate to one
+  body — data shape, not design).
+- **R4.2 — Per-bar voice→hand assignment** (keyboard N-voice only; **vanishes under an
+  obbligato entry**): a register-coupled decision the RegisterScript is exactly the input
+  for; hooks exist (`body_can_hold`, `vertical_veto`, the OD-2 schedule binding);
+  simultaneous hand-span exists nowhere in the tree and must (§6.8(iv)).
+- **R4.3 — The presence/TACET scheduler**: the plan-side owner that writes TACET into the
+  script. The DP never invents rests; `apply_breaths` only shaves catch-breaths; the
+  script's `{voice: … | TACET}` keying is already designed for it (§4.3). An owner must be
+  named before any wind-consort campaign (§6.9).
+- **R4.4 — Exercise the continuo path from a roster genre.** The one sanctioned 3-voice
+  texture (`continuo_realize`, registered in the ACCOMPANY registry; `harpsichord3.yaml` /
+  `harpsichord4.yaml` ship) is currently reachable from **no shipped genre** — every genre
+  YAML is `voice_count: 2` with no surface block. Wiring it into one genre is the cheapest
+  live end-to-end test of the N-voice outer ring (engrave, MIDI, mix, checker fan-out)
+  before any solver work — and doubles as R1.6's probe.
+- **R4.5 — Cadence renderer to N voices**: replace `assert len(spec.octaves) == 2` and
+  the named soprano/bass template with indexed voices; add 3-voice cadence templates (the
+  middle fills the triad / carries the suspension). (#0151 repro 1; T2 of the old plan.
+  Repro 4 no longer reproduces: `harpsichord3.yaml` ships and the `consort_loader`
+  validation is already N-general.)
+- **R4.6 — The engraving ceiling** (keyboard entry only): `staff_assign.py` is N-capable
+  to **2 native voices per staff** (#0064's register-based grand staff); 3+ voices native
+  to one staff throw, with the S12 rung-4 escalation named in the assert. Accept the
+  ceiling explicitly (re-register the piece) or schedule the S12 polish — decide before a
+  keyboard-entry campaign discovers the assert mid-flight.
+
+**EXIT:** the items the ratified entry texture requires have composed once end-to-end
+(R4.4's continuo exercise counts as the proof vehicle).
+
+---
+
+## R5 · The solver rebuild (the one true rebuild — §6.8(iii))
+
+Starts only after **Gate R1b**. Sub-staged; every sub-stage runs the pipeline, gates on
+the checker (E010), sweeps multiple seeds, then Bob → Chaz, then the ear.
+
+- **R5.1 — What SURVIVES the excision (use it, do not rewrite it):** the frozen
+  multi-voice context fold in the episode solver — built, tested, two-voice
+  byte-identical, with the singular-context blind-spot fixture green (T1b sub-step 2);
+  oriented interval classes (an outer voice a fifth *above* the middle reads as a fifth);
+  the merged-attack-grid layering rationale (closes the realised-parallel leak); the
+  outer-pair-carries-the-skeleton decision. Read the T1b build notes before writing any
+  of this again.
+- **R5.2 — What was REFUSED as built (not re-proposable without Gate R1b):** the reactive
+  connective middle as the inner voice's *material*; density-thinning (#0107);
+  per-voice function-role labels (#0113); rebuilding the ~2,700-line interior-voice
+  orchestration on spec (#0151: "do not"). Layering as a *shape* is not banned — the
+  material is the question.
+- **R5.3 — The rebuild proper**: `solver_pair` (2-voice by name and type) becomes the
+  outer-pair DP + layered inner voice(s), with the inner material per Gate R1b.
+  Third-entry exposition planning (the old G2). **Entry condition — re-establish a cs2
+  SOURCE first**: the `cs2_*` domain fields and their library validation survive the
+  2026-08-19 subject-generator retirement, but the generation-side proof died with it —
+  nothing generates a subject+cs1+cs2 triple today and no shipped subject data carries
+  cs2. Author or mine library cs2 entries (contract per R2.8a), then restore the
+  `three_part_exposition` recipe and wire cs2 into the entry chain.
+- **R5.4 — Register authority per-voice**: the script's `{voice: …}` keying, the ledger's
+  per-adjacent-pair rows, and the exchange-as-permutation event are N-ready by design
+  (§6.8); the frame **draw** is "a 2-voice measurement behind one draw function" — swap
+  in R3.3's mined N-voice frame. The figure/walk lanes (`register_targets` /
+  `walk_targets`) become per-voice plans; the ROLE→VOICE trajectory re-keying (already in
+  todo.md as its own ear-gated session) lands here at the latest. Under a trio entry
+  (R1.4d), the equal upper pair's ledger reclass to **order-row-free** lands here too.
+- **R5.5 — Realizer**: a third line producer where exactly two exist today
+  (`runner_bar`/`holder_bar`; the singular `SecondVoice` callback; the binary `SpanRoles`
+  binding; `span_frame.py`'s own comment — "what leaves the inner seat free" — becomes
+  real work).
+- **R5.6 — Four voices**: repeat R5.3–R5.5's pattern for the second inner line. Per §6.9
+  nothing register-shaped moves; the solver and the data dominate.
+
+---
+
+## R6 · Acceptance (the gate that was never run)
+
+- **The instrument**: ranking/A-B (system vs Bach, seed vs seed) — **proposed** at the
+  v1.6 M0 inflection (2026-06-20: the inflection itself — checker saturated, operator
+  "incapable of faulting" — is ratified; the instrument was recorded as a recommendation
+  "pending operator ruling on order" and was never ruled on, never run). Its adoption is
+  an operator decision (see the list below); if adopted, build and run it for the N-voice
+  sweeps. `tools/bach_ruler.py` exists and is **triage/diagnostic only, never the gate**.
+  The ear is the gate.
+- **The bar**, verbatim from #0151: the operator's ear accepts the three-voice texture as
+  *directed conversation rather than noodling*. Whole-set verdicts, not per-piece
+  cherry-picks; multi-seed sweeps always.
+- **The B→A gate survives** as the standing audition question: is the layered inner voice
+  musically sufficient, or does the ear demand the joint co-optimise? Note the record cuts
+  the uncomfortable way — the excised *clean* output came from the joint solve, and the
+  ear refused it anyway. Budget for the answer being "neither solver — the material".
+
+---
+
+## Forbidden routes (standing; re-proposal needs NEW EVIDENCE)
+
+- **Voice separation / phase 3** — built, measured, degraded gait, contour and imitation;
+  entry condition is a measurement, landed with the schema in the same commit.
+- **TV-2 / T1b as built** — the layered inner voice *without* Gate R1b's distinguishing
+  statement.
+- **Density-thinning (#0107) and function-role labels (#0113)** — both ear-rejected fixes
+  of the first failure.
+- **A voice-count gate on the final cadence menu** — refuted; the defect was template
+  content.
+- **`BaroqueGrammarModel` / corpus-learned structure** — ~2 years, ~12 failed
+  architectures; excised.
+- **Golden files / byte-identity guards** (E008).
+- The **ten register routes** rejected at design (`planner_authority_rejected.md` §8) —
+  including corridor clamps, whole-surface CP/SAT, tuned DP weights, hand-travel
+  biomechanics, and the registral-dialogue event type — apply unchanged at N voices.
+- **Labels, grids, density as voice-differentiation mechanisms** — refuted perceptually;
+  differentiation comes from register separation, role stability, prominence, and
+  call-and-response.
+
+## Operator decision points (in order of arrival)
+
+1. **R0.1** — the fate of S3–S8: re-scope, or formally close — operator re-approval
+   either way.
+2. **R0.3/R0.4** — is the 2-voice base solid; fates of the parked residuals.
+3. **Gate R1a** — perceptual target + entry texture (obbligato / keyboard sinfonia /
+   stepped consort / trio-with-continuo), and the role (if any) of the DCP-tenth doubling.
+4. **The fugue horizon** — "strictly 2-voice until fugues" is the recorded horizon and no
+   fugue design exists; commission one or restate the horizon.
+5. **Gate R1b** — the distinguishing statement + carrying model, after R3.5 reports.
+6. **R2.6** — the spacing re-ruling (spacing checking was removed by your own ruling).
+7. **R3.6** — cross-composer pooling vs slice-is-the-category (only if a consort entry).
+8. **R6** — adopt (or not) the ranking/A-B acceptance instrument.
+
+## Sequencing
+
+```
+R0  (close the 2-voice base; R0.1 is an operator decision)
+ └─ R1  (autopsy + worded target)
+     ├─ Gate R1a: target + entry ratified ──────────────┐
+     │    ├─ R2  (normative)                            │
+     │    ├─ R3  (mining; R3.1+R3.5 pulled forward ─────┤
+     │    │       as R1's one sanctioned build)         │
+     │    └─ R4  (scoring/infra; R4.4 hosts R1.6 probe) │
+     └─ Gate R1b: distinguishing statement + model,  ◄──┘
+          ratified AFTER the R3.5 report
+         └─ R5  (solver rebuild, sub-staged, ear-gated)
+             └─ R6  (acceptance; then the 4-voice pass)
+```
+
+Gates, not dates. R5 is blocked on Gate R1b absolutely (no solver machinery before the
+ratified material statement). The obbligato entry rides S8's continuo frame work —
+resolved inside R0.1. Every session works in an external worktree, runs the checkout's
+own venv python, and asks before committing.
+
+---
+
+*Drafted 2026-08-28 from a six-agent evidence survey plus a four-lens adversarial
+verification pass (rulings, citations, completeness, executability); all verifier
+defects — including the staleness introduced by the 2026-08-19 subject-generator
+retirement and the 2026-08-22 M006 fix — are incorporated above. Operator-ratified
+2026-08-28.*

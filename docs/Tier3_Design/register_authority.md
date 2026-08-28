@@ -763,7 +763,8 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    `body_can_hold`, `vertical_veto`, the OD-2 `schedule` binding; simultaneous hand-span
    exists nowhere in the tree and must) and voice **presence** (structural rests — the
    script's tacet value is the door). Escalation (D014): this item is the standing readiness
-   record; a 3-4-voice campaign starts from it, normative changes first.
+   record; a 3-4-voice campaign starts from it, normative changes first. The campaign
+   sequence is operationalized in `nvoice_readiness.md` (operator-ratified 2026-08-28).
 9. **Ensembles — duos/trios/quatuors of melody instruments, and keyboard + melody (obbligato)
    — assessed 2026-08-27 on operator request** (4-dimension audit + critic, tree-grounded).
    **Verdict: the design's shapes are body-agnostic and the tree is further along than the
