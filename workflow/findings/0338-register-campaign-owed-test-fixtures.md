@@ -82,3 +82,24 @@ natural.
   at S2" (deferred per §13.8).
 - `docs/Tier3_Design/planner_authority.md` — "the live design" carries no status pointer to the
   register-authority campaign.
+
+## Partial progress (register-review drain, 2026-08-28)
+
+Fixtures landed alongside the paired code fixes; this finding stays OPEN for the remainder.
+
+- **Item 3 (rung-0 frame must-reject): DONE** with #0335 --
+  `register_frame_test.check_draw_frame_throws_when_the_apex_is_unattainable` (+ the live-check
+  `check_feasibility_flags_an_over_ceiling_apex`).
+- **Item 1 (per-rung ladder fixtures): PARTIAL** -- rung 2 DONE with #0337
+  (`register_ladder_test.check_rung_2_breath_resolves_what_rung_1_cannot`); **rung 3 (exchange-drop)
+  still owed** (needs a chain carrying an exchange event whose drop resolves a residual rungs 1-2
+  cannot).
+- **Q1 red gate: DONE** (the #0337 driver fix-guard
+  `check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_events` drives
+  `run_register_plan` through a firing ladder and was verified red on the pre-fix code).
+- **Also landed** en passant: `register_dp_test.check_voice_candidates_throws_when_no_root_octave_seats`
+  (#0336 must-reject).
+
+**Still owed:** item 2 (S2 carrier-thread stamp-side + read-side fixtures -- `walk_targets`/
+`walk_window`, `spun_seat._bar_bases`), item 1 rung-3, and the "Smaller test items" + "Doc-drift
+riders" sections below.
