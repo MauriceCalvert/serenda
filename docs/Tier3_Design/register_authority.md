@@ -539,8 +539,10 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
 > §13.11: the pre-cadence bass is not a free variable of the register plan, the descent is unrealizable.
 > The retrieved final's NON-ARRIVAL (a bare tonic octave held a single sixteenth — the true ending
 > defect Bob named) was then fixed at §13.12: the retrieval now draws only finals whose resolving tonic
-> BROADENS beyond the running surface (a `_lands` draw filter). Built + Bob/Chaz-gated on branch
-> `s/register-final-lands`, UNMERGED pending the operator's ear.**
+> BROADENS beyond the running surface (a `_lands` draw filter) — **LANDED @2574a34a (master + maurice,
+> 2026-08-28), operator ratified.** Direction B (the pre-cadence texture-thin "gathering") was then
+> designed and SHELVED at §13.13 — the body surface has no figure-safe thinning lever (the same S13.7
+> wall as Phase 2). The close arc is parked ("cadence work completed for now").**
 
 The discovery of this session's audit: the close engine of `planner_authority.md` §5 — the
 handover object with the body's actual tail notes, `assert_body_lands_on_tonic`, the appended

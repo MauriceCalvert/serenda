@@ -1553,10 +1553,65 @@ the last note to the barline). Seed->final map stability preserved (kept out of 
 residual findings trace to (a) the rooted-octave `_appropriate` clause = the 2-voice idiom (by design)
 and (b) the drawn vocabulary entry (a real Bach final), NOT to this change. No L001/L025/A005 issue.
 
-**Status: BUILT + VERIFIED + Bob/Chaz on branch `s/register-final-lands`; UNMERGED, awaiting the
-operator's ear** (standing feedback: ear-gated taste changes complete on the branch, stage before/after
-for his ear, do NOT ff to master or sync maurice until he ratifies by audition). Audition .mid
-(baseline vs fixed, seeds 7/9/10/21) staged to `d:\downloads\serenda\final-lands\`. The taste fork for
-his ear: the baseline perpetual-motion "runs off the edge" (no arrival) vs the fixed held dotted-quarter
-Bb-octave (arrives; Bob finds the bare-octave voicing hollow). If he wants a fuller / stronger cadence,
-that is the separate cadence-strength/vocabulary follow-on above.
+**Status: LANDED @2574a34a (master + maurice, 2026-08-28) — operator RATIFIED by audition
+("approved,yes"); worktree `s/register-final-lands` pruned.** The overnight A/B (baseline vs fixed,
+seeds 7/9/10/21) was staged to `d:\downloads\serenda\final-lands\`; the ear confirmed the fix moved
+the ending from a perpetual-motion "runs off the edge" (no arrival) to a held dotted-quarter Bb-octave
+that arrives. Bob's RESIDUAL — the bare-octave voicing still reads "hollow" — is NOT a defect of this
+change: it is the 2-voice idiom (the rooted-octave `_appropriate` clause) plus a thin 3/8-major final
+vocabulary. A fuller/stronger cadence is the separate cadence-strength/vocabulary follow-on (the
+"A-residual"), **PARKED** per operator ruling 2026-08-28 ("consider cadence work completed for now").
+
+### 13.13 · Direction B — the gathering — SHELVED at design (adversarial pre-mortem, 2026-08-28)
+
+**Verdict (operator ruling 2026-08-28): SHELVE.** Direction B (the pre-cadence "gathering" — the
+bass thins/drops and the surface slows before the close, `NEXT_CHAT_PROMPT.md`) was designed
+corpus-honest and adversarially pre-mortemed; the pre-mortem shelved it (one FATAL, two WOUNDED,
+converging on the same wall §13.11 hit). Never built. With A landed (§13.12) and B shelved, the close
+arc is **parked** ("cadence work completed for now").
+
+**Premise correction (data/mined/motion_preludes/form/, n=20 — the slice the Bb preludes draw from).**
+The handoff's "the gathering is the shape of MOST endings" is an overstatement. Final-window texture:
+thinning-or-tacet ≈ **0.50**, tacet-only ≈ **0.20**, strict bass=0 (what `D.solo` renders) ≈ 0.05–0.10;
+counter-shapes ≈ **0.50** (balanced run-through + held chord + INVERTED, where the bass takes over and
+the *treble* thins: 1577 11:20, 1683 9:21). The robust signal is **density-SLOW** (16/20 = 80%): the
+surface slows into the last 1–4 bars — "top broadens" is note DURATION, not register (no piece pushes
+its top note higher at the close). The bass-drop is confounded with the slow, not an independent gesture.
+
+**What was designed (paper only).** A rate-calibrated `D.solo` injection at the pre-close body slot —
+a `deploy_pre_cadence_thin` sibling of the landed `deploy_pre_cadence_gather`
+(`composition_model/device_schedule_gather.py`), called from `device_schedule_geometry.plan_devices`,
+swapping `devices[-2] → "D.solo"` behind a device-identity gate + a per-seed draw
+(`_THIN_RATE ≈ 0.20`). It correctly clears §13.11's pin-wall (a tacet has no seat to quantise and no
+`spun_seat._support_octave` pin to fight, so — unlike Phase 2 — it WOULD render audibly) and is clean
+against S5 Phase 1 (final octave) and Direction A (final duration): B acts on the pre-close BODY span,
+neither reads the other's target.
+
+**Why shelved — three convergent kill-shots, all the §13.7 fixed-figure wall.**
+1. **Premise (FATAL).** The identity gate declines exactly the two corpus members that gather via a
+   pre-close solo (1103, 1533 — both `devices[-2]==D.solo`), so every imposed tacet lands on the
+   COMPLEMENT of the corpus set: fabrication, not an incidence match. And which pieces gather is
+   **emergent, not planner-knowable** (into-close device × rendered shape scatters; `features.json`/
+   `detected_raw.json` carry no close/texture key) — the same physics wall as §13.11, from the corpus
+   side. No gate tuning reaches the right set.
+2. **Render (WOUNDED).** A length-2 walk `[D.trade, D.close]` passes the gate and drops the SOLE ground
+   device → a whole-piece monophonic bass-drop (texture thickens INTO the close — the inverse of a
+   gather); and on the emergent-length battery, swapping `D.trade` (span 15) → `D.solo` (span 2) shrinks
+   the piece to the `_MIN_TOTAL_BARS=8` floor, not a re-proportioned same length.
+3. **Architecture (WOUNDED).** B is a DEVICE SUBSTITUTION, not a surgical bass-drop: forcing
+   `devices[-2]=D.solo` re-realizes that span from D.solo's recipe (`spun_dialogue`, `state`), so the
+   retained FIGURE (voice 0) changes texture and motion and a trade slot loses its swap — the design's
+   "figure byte-identical" S13.7 proof is false.
+
+**The useful residue.** Both body-side ending attempts now die on the same S13.7 fixed-figure wall:
+Phase 2 (register descent, §13.11) and B (texture thin). The body surface has NO rhythm lever (fixed
+1/16 figure, S13.7-protected), so the corpus's dominant density-SLOW is unreachable there; Direction A
+already captured the one reachable part (the final note's duration). **The ending's only remaining
+improvable lever is the cadence GESTURE's own vocabulary/strength** — the A-residual (§13.12), parked.
+C (S3–S8 re-scope vs the refuted co-equal DP, §13.7) remains the campaign's untouched body.
+
+**Provenance.** Designed + pre-mortemed by a 7-agent workflow (measure corpus/render/walk → synthesize
+→ 3-lens adversarial pre-mortem), 2026-08-28. Anchors verified: `device_schedule_gather.py`,
+`device_schedule_geometry.plan_devices`, `device_schedule/walk.py` (terminal drops the into-close
+conditional), `device_schedule_model.py:386-388` (solo bass-drop), `base_recipes.yaml` (D.solo recipe),
+`data/mined/motion_preludes/grammars/motion_preludes.yaml` (members). No code touched.
