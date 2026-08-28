@@ -100,10 +100,14 @@ before anything below starts.
   (`baseline-reaudit`, 28/29 error-clean), and the **operator APPROVED the whole-set audition** —
   the 2-voice base is the REFERENCE for the N-voice campaign. R0.3 is met.
 - **R0.4 — Rule the parked residuals**: the hollow close (the A-residual); the Bb_22
-  texture-collapse class (`task_803900f8`); #0333's own "## Remaining" sub-case —
-  marching-descend-at-swap (Bb/15 b9→10), still open; and the separately observed,
-  deliberately unfiled b22→23 pre-cadence spacing. Fix or explicitly accept — the goal is
-  a *stable reference base*, not perfection ("perfection is not reachable", operator
+  texture-collapse class (`task_803900f8`) — now ROOT-CAUSED and filed as finding **#0344**
+  (2026-08-28): `D.solo` keeps the body cell but the pre-close/solo region carries HALF the
+  harmonic-slot rate, so the same spin cell realises 3 crotchets/bar instead of 6 eighths, and the
+  by-design bass-drop leaves a bare slow solo — the fix is ear-gated (its own session, matching
+  task_803900f8), scoped to the solo device's figure RATE without perturbing the S13.7 figure proof;
+  #0333's own "## Remaining" sub-case — marching-descend-at-swap (Bb/15 b9→10), still open; and the
+  separately observed, deliberately unfiled b22→23 pre-cadence spacing. Fix or explicitly accept —
+  the goal is a *stable reference base*, not perfection ("perfection is not reachable", operator
   2026-08-26).
 - **R0.5 — Verify the law gates.** Confirm the project-wide M006 sweep is still green —
   the #0304 basename renames landed @d4b59a4b (2026-08-22) — and delete the stale
