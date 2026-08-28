@@ -386,9 +386,12 @@ voice each (clarified 2026-08-27), which is exactly what R3.2 does.
   subject-bearing imitative line*, NOT the reactive middle that was ear-refused (TV-2/T1b) — which
   points R1.5 at the imitative model. **Material relation now DIRECTLY MEASURED (§2.5 addendum,
   2026-08-29):** the inner voice shares the subject's opening interval-string with an outer voice in
-  **14/15** (leading in 9/15) — so "subject-bearing" is a measurement, not only an inference. **STILL
-  OWED by R3.3:** inner-voice **AR(1) stationarity** (a time-series measure) and the finer material
-  split (subject vs countersubject vs free; prime/inverted/stretto — needs subject data). The report frames R1.3/R1.5/the §1.3 dynamic
+  **14/15** (leading in 9/15) — so "subject-bearing" is a measurement, not only an inference. **AR(1)
+  stationarity now MEASURED (§2.6, 2026-08-29):** the inner voice's register is stationary 15/15
+  (AR(1)-about-centre φ median 0.68, slightly more persistent than the outers' ~0.54) → the register
+  frame extends to the inner voice directly (R5.4). Four of R3.5's five inner-voice dimensions
+  (register / prominence / presence / material-binary / stationarity) are now measured; **only owed to
+  R3.3:** the finer material split (subject vs CS vs free; prime/inverted/stretto — needs subject data). The report frames R1.3/R1.5/the §1.3 dynamic
   reading as questions for the operator; it does not settle them. (Broader keyboard N-voice
   population — 109 three-actuator — awaits R3.2's one-voice-per-actuator screen; BWV 156 excluded
   no-metre, BWV 826 excluded as a Partita-sinfonia outlier.)

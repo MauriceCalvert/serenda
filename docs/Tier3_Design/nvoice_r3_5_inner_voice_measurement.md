@@ -133,6 +133,29 @@ lags mix exposition entries — the ∼1–4 whole-note ones — with later them
 claim is the **binary** "shares the subject's head", 14/15, not the exact lag. The finer
 subject-vs-countersubject-vs-free split still needs R3.3's subject data.)
 
+### 2.6 The inner voice's register is STATIONARY — the AR(1) frame applies to it (R5.4)
+
+The register-authority campaign models a voice's register as an **AR(1)-about-centre** walk
+(`register_authority.md` §6.7; `planner_authority_rejected.md` §8 — the AR(1) *validates* the frame,
+it never generates it). R3.5 owed the question: is the inner voice's register as stationary as the
+outer lines'? Measured — per voice, the per-bar mean pitch as the series, φ the AR(1)-about-centre
+persistence (φ = the lag-1 autocorrelation of the demeaned series; |φ| < 1 ⇒ mean-reverting /
+stationary):
+
+| voice | median φ | mean φ | range | stationary (\|φ\|<1) |
+|---|---|---|---|---|
+| treble | 0.527 | 0.475 | 0.10 – 0.76 | 15/15 |
+| **inner** | **0.684** | **0.588** | −0.04 – 0.84 | **15/15** |
+| bass | 0.548 | 0.421 | −0.17 – 0.74 | 15/15 |
+
+**The inner voice's register is stationary in every sinfonia (15/15)** — nowhere near a unit-root
+drift — so the same AR(1)-about-centre register-frame machinery the outer voices use extends to the
+inner voice directly (R5.4). It is **slightly more persistent** (φ median 0.68 vs the outers' ∼0.54):
+it holds its central band a touch more tightly, drifting back a little more slowly — consistent with
+an inner voice that fills the middle steadily rather than arching like the treble. (Caveat: the series
+is the per-bar *mean* register, a coarse aggregate; the finding is the clear stationarity, not the
+exact φ.)
+
 ---
 
 ## 3 · What this does and does not settle
@@ -142,16 +165,20 @@ subject-vs-countersubject-vs-free split still needs R3.3's subject data.)
   fugal entry and then sounds continuously (§2.3); and it **directly states the subject** — it shares
   the subject's opening interval-string with an outer voice in 14/15, leading in 9/15 (§2.5). The
   "subject-bearing imitative line" reading of §2.4 is therefore a measurement, not only an inference.
+  And its register is **stationary** (15/15, AR(1)-about-centre φ median 0.68) — the register frame
+  extends to it directly (§2.6).
 - **Frames, does not settle (operator at Gate R1b):** R1.3 — is the engine's inner voice the
   co-equal imitative line the corpus shows, and what generates it? R1.5 — does the sinfonia commit
   the campaign to the imitative model (un-parking it)? §1.3 — the ratified requirement is read
   **dynamically** here; the operator confirms that reading.
-- **Owed by R3.3 (deferred, named):** inner-voice **AR(1) stationarity** (is the inner line as
-  stationary as the outer lines, or more?) — a time-series measure, still owed. The **material
-  relation to the subject** is now partly measured: §2.5 confirms the inner voice IS subject-bearing
-  (14/15 share the subject's head); what R3.3's subject data still owes is the finer split — where the
-  inner states the subject vs a countersubject vs free material, and whether its head is prime,
-  inverted, or in stretto against the outers.
+- **AR(1) stationarity — now measured (§2.6):** the inner voice's register is stationary in 15/15
+  (median φ 0.68, slightly more persistent than the outers' ∼0.54), so the AR(1)-about-centre frame
+  applies to it directly (R5.4).
+- **Owed by R3.3 (the one remaining inner-voice dimension):** the finer **material split** — where
+  the inner states the subject vs a countersubject vs free material, and whether its head is prime,
+  inverted, or in stretto against the outers. §2.5 has the binary (subject-bearing, 14/15); the split
+  needs R3.3's subject data. With that, R3.5's five inner-voice dimensions (register / prominence /
+  presence / material / stationarity) are all measured.
 
 ---
 
