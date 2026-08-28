@@ -85,7 +85,7 @@ def check_canonical_without_derivations_is_rejected(tmp_path) -> None:
     path = make_canonical(tmp_path / "canonical.db", [1], derivations=())
     with pytest.raises(AssertionError) as e:
         stamp_of(open_ro(path), path)
-    assert "tDerivation is empty" in str(e.value), str(e.value)
+    assert "tDerivation carries no Tier-1 stamps" in str(e.value), str(e.value)
 
 
 def check_stamp_round_trips_through_json(tmp_path) -> None:

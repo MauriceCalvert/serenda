@@ -22,8 +22,8 @@ actuator. The voice-crossing check reads voice 0 sounding below voice 1, so feed
 ordinals would report crossings wherever a file happened to store the left hand first.
 
 AN ACTUATOR IS NOT A VOICE, and that is the measurement, not an inconvenience. The engine's
-`Note.voice` is a monophonic line -- `_split_by_voice` asserts it outright -- while an
-actuator is one PRODUCER OF SOUND, a hand, which may sound two notes at once. Where a
+`Note.voice` is a monophonic line -- `_assert_voices_monophonic` asserts it outright -- while
+an actuator is one PRODUCER OF SOUND, a hand, which may sound two notes at once. Where a
 movement double-stops there is no faithful mapping, and the three ways out are all worse
 than refusing:
 
@@ -83,10 +83,31 @@ def simultaneity_refusal(conn: sqlite3.Connection, movement_id: int) -> str:
     widest = max(int(r[2]) for r in rows)
     return (f"movement {movement_id}: {len(rows)} moments where one actuator sounds up to "
             f"{widest} notes at once. The engine's `Note.voice` is a monophonic line "
-            f"(`_split_by_voice` asserts it); an actuator is a hand and may double-stop. "
+            f"(`_assert_voices_monophonic` asserts it); an actuator is a hand and may double-stop. "
             f"Neither splitting it into sub-voices (an invented voice surface -- refused "
             f"work) nor keeping the top note (a reduction, not the music) would measure "
             f"what R6 asks, so the movement is refused whole.")
+
+
+def _assert_voices_monophonic(*, notes: list[Note], movement_id: int) -> None:
+    """A `Note.voice` is a monophonic line: within one voice no two notes overlap. A
+    double-stop (one actuator sounding two notes at once) breaks it and MUST be refused
+    (`simultaneity_refusal`) before a movement is checked -- reaching here means a caller
+    skipped that partition, and checking the overlap anyway reads the double-stop as
+    spurious counterpoint faults. Fail loud instead. Durations are inter-onset intervals, so
+    a monophonic line has `onset + duration == next onset` and never trips this; only a
+    same-onset double-stop does. (#0235 restructured `movement_notes` off the deleted
+    `_split_by_voice` guard; this restores it.)"""
+    by_voice: dict[int, list[Note]] = {}
+    for note in notes:
+        by_voice.setdefault(note.voice, []).append(note)
+    for vid, vnotes in by_voice.items():
+        ordered = sorted(vnotes, key=lambda n: n.onset)
+        for earlier, later in zip(ordered, ordered[1:]):
+            assert earlier.onset + earlier.duration <= later.onset, (
+                f"movement {movement_id}: voice {vid} has overlapping notes at onset "
+                f"{later.onset} -- a Note.voice is a monophonic line, so a double-stop must "
+                f"be refused (simultaneity_refusal) before the movement is checked.")
 
 
 def movement_notes(conn: sqlite3.Connection,
@@ -119,7 +140,9 @@ def movement_notes(conn: sqlite3.Connection,
                   voice=voice[actuator], degree=1, ornament=n.ornament)
              for actuator, stream in streams.items() for n in stream]
     assert notes, f"movement {movement_id}: no notes to check."
-    return sorted(notes, key=lambda n: (n.onset, -n.pitch)), metre
+    ordered = sorted(notes, key=lambda n: (n.onset, -n.pitch))
+    _assert_voices_monophonic(notes=ordered, movement_id=movement_id)
+    return ordered, metre
 
 
 def collapse_refusals(conn: sqlite3.Connection, movement_id: int) -> tuple[str, ...]:
