@@ -49,12 +49,16 @@ def quantile_draw(*, rng: random.Random, values: list[float],
     """A fixed-consumption inverse-CDF draw over the empirical *values* (one rng.random()).
 
     Truncation to [lo, hi] restricts the SAMPLE first (never a post-draw clamp that piles mass
-    on an edge); an empty truncation falls back to the clamped median."""
+    on an edge). An empty truncation -- the window [lo, hi] excludes the whole sample -- returns
+    the UNCLAMPED median: the honest central estimate, NOT clamped onto the [lo, hi] edge. Clamping
+    would silently seat a degenerate value at the band boundary and hide the infeasibility (the same
+    silent-degradation the apex clamp caused, finding #0335); returning the true median instead lets
+    the caller's rung-0 feasibility check catch an out-of-band result and redraw or throw."""
+    assert values, "quantile_draw needs a non-empty sample"
     sample = sorted(v for v in values
                     if (lo is None or v >= lo) and (hi is None or v <= hi))
     if not sample:
-        mid = median(values)
-        return min(hi, max(lo, mid)) if lo is not None and hi is not None else mid
+        return median(values)
     if len(sample) == 1:
         return sample[0]
     u = rng.random()

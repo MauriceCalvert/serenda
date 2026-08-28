@@ -11,6 +11,7 @@ conditioned redraw over a sub-seed, then a throw naming the infeasible field.
 """
 import math
 
+from axis_draw.axis_artefact import MovementRow, PlannerAxes
 from axis_draw.axis_hull import blend_vectors
 from axis_draw.axis_streams import axis_rng
 from common.constants import (CLOSE_LEAD_IN_BARS, FIGURATION_SUPPORT_CLEARANCE,
@@ -19,7 +20,7 @@ from common.constants import (CLOSE_LEAD_IN_BARS, FIGURATION_SUPPORT_CLEARANCE,
 from common.domain import Scoring
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from planner.register_frame_axes import marginal, register_axes
-from planner.register_frame_load import RegisterArtefact, load_register_frame
+from planner.register_frame_load import RegisterArtefact, RegisterMovement, load_register_frame
 from planner.register_frame_quantile import band_nearest_mode, quantile_draw
 
 _VOICES: tuple[tuple[int, str], ...] = ((0, "upper"), (1, "lower"))
@@ -43,7 +44,7 @@ def draw_frame(*, scoring: Scoring, slice_name: str, total_bars: int, seed: int)
         f"{_FRAME_REDRAW_LIMIT} redraws: {violations}")
 
 
-def _draw(*, artefact: RegisterArtefact, axes, scoring: Scoring, total_bars: int,
+def _draw(*, artefact: RegisterArtefact, axes: PlannerAxes, scoring: Scoring, total_bars: int,
           seed: int) -> RegisterFrame:
     blended, rows, weights = blend_vectors(
         rng=axis_rng(seed=seed, salt=SEED_AXIS_HULL_SALT), axes=axes)
@@ -59,7 +60,7 @@ def _draw(*, artefact: RegisterArtefact, axes, scoring: Scoring, total_bars: int
         apex_res = (_quantile_field(artefact=artefact, field="apex_h_res", role=role,
                                     salt=SEED_REG_APEX_SALT, voice=voice, seed=seed)
                     if role == "upper" else blended[axes.column(name="apex_h_res_lower")])
-        apex_midi[voice] = min(round(centre + apex_res + trend), scoring.voice_compass()[voice][1])
+        apex_midi[voice] = round(centre + apex_res + trend)
         opening[voice] = round(_quantile_field(artefact=artefact, field="opening", role=role,
                                                salt=SEED_REG_OPENING_SALT, voice=voice, seed=seed)
                                if role == "upper" else blended[axes.column(name="opening_lower")])
@@ -72,7 +73,8 @@ def _draw(*, artefact: RegisterArtefact, axes, scoring: Scoring, total_bars: int
         home_shift=None)
 
 
-def _dominant_movement(*, artefact: RegisterArtefact, rows, weights):
+def _dominant_movement(*, artefact: RegisterArtefact, rows: tuple[MovementRow, ...],
+                       weights: tuple[float, ...]) -> RegisterMovement:
     """The max-weight source movement (categorical shape draw, S12.2 B.3)."""
     dominant_id = rows[weights.index(max(weights))].movement_id
     return next(m for m in artefact.movements if m.movement_id == dominant_id)

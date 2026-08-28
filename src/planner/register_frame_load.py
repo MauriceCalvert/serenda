@@ -112,8 +112,11 @@ def load_register_frame(*, slice_name: str) -> RegisterArtefact:
     and key on any defect; accepts an under-floor population only under a floor_exception stamp."""
     path = _MINED_DIR / slice_name / "register_frame.yaml"
     assert path.exists(), (
-        f"no register hull artefact at {path}; mine it: "
-        f"tools\\mine_register_frame.py --slice {slice_name}")
+        f"no register hull artefact at {path}; mine it from the main checkout with "
+        f"tools\\mine_register_frame.py --db corpus\\canonical.db --slice <genre>, where <genre> is "
+        f"the GENRE whose register slice folder is {slice_name!r} (the miner maps genre->folder, "
+        f"e.g. --slice prelude writes the 'preludes' artefact) -- NOT --slice {slice_name}, which "
+        f"selects no movements")
     src = str(path)
     raw = _exact(raw=yaml.safe_load(path.read_text(encoding="utf-8")),
                  keys=_TOP_KEYS, source=src, optional=frozenset({"floor_exception"}))

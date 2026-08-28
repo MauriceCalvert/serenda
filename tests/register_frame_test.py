@@ -6,16 +6,17 @@ written to a tmp dir (monkeypatching the mined-dir anchor); the draw runs on the
 artefact -- the one place a test reads mined numbers, because band-conditioning IS the thing
 under test and only the real bimodal prelude marginal exercises it.
 """
+import copy
 from fractions import Fraction
 
 import pytest
 import yaml
 
-from common.domain_register import (ApexSpan, BarWindow, HomeBand, RegisterEvent, RegisterFrame,
-                                     RegisterScript)
+from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterEvent,
+                                     RegisterFrame, RegisterScript)
 from common.testing.dto_builders import a_scoring
 from planner import register_frame_load
-from planner.register_frame_draw import draw_frame
+from planner.register_frame_draw import draw_frame, _feasibility_violations
 from planner.register_frame_load import load_register_frame
 
 
@@ -157,6 +158,38 @@ def check_apex_never_exceeds_the_compass_and_home_shift_is_none() -> None:
             assert frame.apex.midi_by_voice[voice] <= scoring.voice_compass()[voice][1]
 
 
+# ---- rung-0 feasibility rejects (S12.2 B.5; finding #0335 / #0338) ----------
+
+def check_feasibility_flags_an_over_ceiling_apex() -> None:
+    """The rung-0 apex check is LIVE, not dead code: an apex above the voice compass ceiling is
+    reported. It went unreported while draw_frame silently min()-clamped the apex to the ceiling
+    at construction, so the check could never fire (finding #0335)."""
+    scoring = a_scoring()
+    ceiling = scoring.voice_compass()[0][1]
+    frame = RegisterFrame(
+        home={0: HomeBand(70.0, 2), 1: HomeBand(54.0, 2)},
+        shape={0: "flat", 1: "flat"}, opening={0: 0, 1: 0},
+        apex=ApexSpan(1, 40, {0: ceiling + 5, 1: 60}),
+        gather=GatherSpec(bars_from_end=3, target_by_voice={0: 68, 1: 47}), home_shift=None)
+    violations = _feasibility_violations(frame=frame, scoring=scoring, total_bars=40)
+    assert any("apex v0" in v and "over ceiling" in v for v in violations), violations
+
+
+def check_draw_frame_throws_when_the_apex_is_unattainable(tmp_path, monkeypatch) -> None:
+    """Must-reject (E007): an apex the compass cannot hold is redrawn on a sub-seed a bounded
+    number of times and then THROWN with the field named -- never silently clamped to the ceiling
+    (S12.2 B.5, finding #0335). A synthetic artefact whose upper apex_h is far above any compass
+    forces the reject on every sub-seed. Needs >= HULL_BLEND_K (3) movements for the simplex blend."""
+    data = _valid()
+    data["movements"] = [dict(copy.deepcopy(data["movements"][0]), id=i, work=f"BWV {i}")
+                         for i in (1, 2, 3)]     # distinct works: the blend bounds one work's share
+    data["population"] = len(data["movements"])
+    for movement in data["movements"]:
+        movement["voices"]["upper"]["apex_h"] = 200.0     # apex ~ home + ~200 + trend, over any hi
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match="apex v0.*over ceiling"):
+        draw_frame(scoring=a_scoring(), slice_name="s", total_bars=40, seed=1)
+
+
 def __gather():
-    from common.domain_register import GatherSpec
     return GatherSpec(bars_from_end=3, target_by_voice={0: 60})

@@ -1,0 +1,58 @@
+---
+id: 341
+slug: register-frame-draw-two-unimplemented-spec-clauses
+severity: low
+disposition: open
+scope: planner.register_frame_draw
+rules: []
+blocked_by: []
+---
+
+## Problem
+
+Two spec clauses the S1 frame draw does NOT implement -- split off from the #0335 rider list
+because each is a distinct mechanism (a trace wiring; a device-schedule dependency), not part of
+the apex-clamp fix. Both are silent deviations from `register_authority_specs.md`.
+
+**(A) `floor_exception` is loaded but never stamped into the trace (§9.1).** The under-floor
+ruling is read into `RegisterArtefact.floor_exception` (`register_frame_load.py:120,137`) and
+gates the population assert, but §9.1's other half -- "stamps the ruling into the trace" -- is
+unimplemented. `RegisterFrame` does not carry `floor_exception`, and `register_plan_lines`
+(`src/planner/register_trace.py:17`) builds the R1 line from `frame` alone, so the trace never
+records that a piece drew from a floor-exempted hull (the 15 two-part inventions). Wiring it needs
+the field threaded `draw_frame` -> `RegisterPlanResult`/`run_register_plan` -> `trace_register_plan`
+-> `register_plan_lines` (four signatures).
+
+**(B) `_apex_span` ignores the §12.2 B.3 `climax_block`/`widen_climax_panel` intersection.**
+Spec §12.2 B.3 (~L862): the apex window is "(apex_frac position) ∩ `climax_block`/
+`widen_climax_panel` where it fires". `_apex_span` (`register_frame_draw.py:99-107`) computes only
+the apex_frac position -- it never intersects the device schedule's climax block, because
+`draw_frame` has no access to the device schedule. Narrow reach (only the `late_singleton` shape
+takes a tight apex window at all), but an unrecorded deviation.
+
+Found by the 2026-08-28 multi-agent adversarial review (0db021cf..8b42434c), carried as riders on
+#0335 and split out here when #0335 was drained (the apex clamp + quantile fallback + the
+mechanical riders landed; these two did not, being separate mechanisms).
+
+## Repro
+
+- (A) `git grep -n floor_exception src/planner/register_trace.py` -> no hit; compose any invention
+  (floor-exempted `inventions` hull) and read the `.trace` REGISTER block -> no floor-exception row.
+- (B) `register_frame_draw.py:99-107` -- `_apex_span` takes no device-schedule / climax argument.
+
+## Impact
+
+Latent. (A) is a trace-completeness gap: a floor-exempted draw is indistinguishable in the trace
+from a full-population one -- a review reading the trace cannot see the exemption was in play.
+(B) narrows to `late_singleton` apex windows, which the current prelude/invention draws rarely
+take; the apex window may sit outside a climax block the schedule declared.
+
+## Fix sketch
+
+- (A) Thread `floor_exception` from the artefact through the draw result to `register_plan_lines`
+  and print it on the R1 line (or a dedicated row) when non-None. Ship a fixture: an invention (or
+  a synthetic floor-exempted hull) whose trace carries the exemption.
+- (B) Give `draw_frame`/`_apex_span` the device-schedule climax block (thread it from
+  `run_register_plan`, which has the plan) and intersect the apex window with it; OR, if the S1
+  dark frame genuinely should not see the schedule, RECORD that deviation in §12.2 B.3 / §10 as a
+  deliberate S1 limitation rather than leaving the spec claiming an unimplemented intersection.

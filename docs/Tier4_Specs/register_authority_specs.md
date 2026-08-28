@@ -642,7 +642,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 |---|---|---|
 | `src/common/domain_register.py` | frame/event/window/script types (59 stmts) | `tests/register_frame_test.py` |
 | `src/common/domain_register_ledger.py` | `SeamRow` | `tests/register_ledger_test.py` |
-| `src/planner/register_frame_draw.py` | `draw_frame`, rung-0 feasibility (62) | frame tests + reject fixtures |
+| `src/planner/register_frame_draw.py` | `draw_frame`, rung-0 feasibility (60) | frame tests + reject fixtures |
 | `src/planner/register_frame_axes.py` | artefact→PlannerAxes adapter + de-trend (14) — **M008 split of the draw (§12.2 B.2), doc-drift add** | frame tests |
 | `src/planner/register_frame_quantile.py` | band-conditioned quantile + mode split (28) — **M008 split (§12.2 B.3)** | frame tests |
 | `src/planner/register_frame_load.py` | artefact loader (69) | loader reject fixtures |
