@@ -8,8 +8,15 @@ and seed-selected among them. This tool builds that vocabulary once from
 compose time (compose never touches the gitignored corpus DB).
 
 Per final it stores the OUTER-VOICE framework (lowest + highest sounding line)
-of the closing window -- that pair IS the cadential clausula, and reduces any
-texture to the two lines a two-voice invention needs. Each note is kept as an
+of the closing window -- that pair IS the cadential clausula, from ALL of Bach's
+polyphony (`actuators >= 2`) for a rich vocabulary. But an outer-voice reduction of
+a 3-5-voice final can drop the inner voices that EXCUSE a fault, minting an illegal
+2-voice fragment; so each gesture is passed through the piece checker and the ILLEGAL
+ones are DROPPED (operator ruling 2026-08-28: n-voice source, fit filter, delete
+illegal results). Illegal = a checker ERROR (an out-of-range seat, an unplayable
+leap, a literal repeat) -- NOT a parallel/crossing/unison, which are Bach-legal
+warnings (checker_bach_calibration.md), so a real 2-voice parallel keeps its final.
+Each note is kept as an
 absolute MIDI pitch beside the movement's tonic, so a consumer transposes by a
 pitch-class delta and octave-seats without losing the gesture's own intervals
 (chromatic leading tones included). Parsing/feature helpers live in
@@ -21,9 +28,13 @@ Usage (from a checkout with the corpus DB, e.g. the main checkout path):
 
 import argparse
 import json
+from fractions import Fraction
 from pathlib import Path
 from sqlite3 import Connection, connect
 from statistics import median
+
+from checker.piece_checker import check_piece
+from common.domain import Note
 
 from bach_finals_features import (
     WINDOW_BARS,
@@ -93,12 +104,35 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
     }
 
 
+_CHECKABLE_DENOM: frozenset[int] = frozenset({2, 4, 8})
+
+
+def _is_legal(gesture: dict) -> bool:
+    """True unless the gesture's two lines carry a checker ERROR. The outer-voice reduction of a
+    thick texture plunges a line out of range or into an unplayable internal leap -- an illegal
+    2-voice fragment -- so it is dropped. parallel_perfect / voice_crossing / voice_unison are NOT
+    errors (Bach-legal warnings, checker_bach_calibration.md), so a REAL 2-voice parallel keeps its
+    final. A gesture whose metre the checker cannot take (denominator not 2/4/8) is KEPT unjudged --
+    the extraction's own dyadic/distinctness fit filter already vetted its shape."""
+    num, den = gesture["metre"]
+    if den not in _CHECKABLE_DENOM:
+        return True
+    notes: list[Note] = [
+        Note(pitch=int(m), onset=Fraction(o).limit_denominator(1024),
+             duration=Fraction(d).limit_denominator(1024) or Fraction(1, 64), voice=v, degree=1)
+        for v, line in ((0, "hi"), (1, "lo")) for o, d, m in gesture[line]]
+    return not any(f.severity == "error" for f in check_piece(notes=notes, metre=(num, den)))
+
+
 def extract(db: Path) -> list[dict]:
     """Every `is_final` cadence's closing-window gesture, in movement order.
 
-    An outer framework is only meaningful on genuine polyphony (actuators >= 2):
-    a solo movement yields hi == lo, a line doubled. The source voice count is
-    kept so a consumer can prefer a two-voice-native gesture."""
+    Sources ALL of Bach's polyphony (`actuators >= 2`) for a rich vocabulary, then DROPS the ones
+    whose outer-voice framework is an illegal 2-voice fragment (`_is_legal` -- the checker's own
+    error verdict). A reduction of a 3-5-voice final can plunge a line out of range / into an
+    unplayable leap once its inner voices are gone; those are deleted (operator ruling 2026-08-28:
+    n-voice source, fit filter, delete illegal). `voice_count` is kept so a consumer can still
+    prefer a two-voice-native gesture. The drop count is printed."""
     conn: Connection = connect(str(db))
     finals = list(conn.execute(
         "select c.movement, m.catalog_number, m.time_num, m.time_den, m.key, m.actuators "
@@ -106,6 +140,7 @@ def extract(db: Path) -> list[dict]:
         "where c.is_final = 1 and m.key is not null and m.actuators >= 2 "
         "order by m.catalog_number"))
     library: list[dict] = []
+    illegal: int = 0
     for movement_id, bwv, num, den, key, actuators in finals:
         assert num is not None and den is not None, f"movement {movement_id} has no metre"
         gesture = _final_gesture(
@@ -114,8 +149,13 @@ def extract(db: Path) -> list[dict]:
             continue
         gesture["bwv"] = str(bwv)
         gesture["voice_count"] = int(actuators)
+        if not _is_legal(gesture):
+            illegal += 1
+            continue
         library.append(gesture)
     conn.close()
+    print(f"dropped {illegal} illegal finals (checker errors: out-of-range / unplayable leap / "
+          f"literal repeat -- reduction artefacts)")
     return library
 
 
