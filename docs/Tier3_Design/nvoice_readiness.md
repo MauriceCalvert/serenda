@@ -373,6 +373,24 @@ voice each (clarified 2026-08-27), which is exactly what R3.2 does.
   to the subject. This measurement IS the "new evidence" the rejected-file demands before
   the layered route may be re-proposed. Its acceptance form: a written report the
   operator reads at Gate R1b.
+  **REPORT LANDED 2026-08-29 (first pass, over the 15 keyboard Sinfonias) =
+  `nvoice_r3_5_inner_voice_measurement.md`.** Findings (each traced to a number from R3.1's
+  `feature_calc_inner.py`): (1) **register separation is TESSITURA, not ambitus** — the
+  treble>inner>bass central-band order holds 15/15, yet the inner's 2-octave range overlaps each
+  outer by ~15 st, so an N-voice model must separate by central band, never disjoint ambitus;
+  (2) **the sinfonia inner voice does NOT statically recede** — ~28% of onsets at the same finest
+  currency as the outers (a near-co-equal imitative line, not a thin fill), so §1.3's prominence
+  hierarchy is **dynamic** (rotating with the imitative entries), not a fixed lead+supports;
+  (3) **presence = a late fugal entry** (11/15 enter after bar 1, median bar 2) then continuous to
+  the close (14/15). **R1.3 evidence:** the inner material the corpus shows is a *third
+  subject-bearing imitative line*, NOT the reactive middle that was ear-refused (TV-2/T1b) — which
+  points R1.5 at the imitative model. **STILL OWED by R3.3** (deferred per R3.1 scope): inner-voice
+  **AR(1) stationarity** and the inner's **material relation to the subject** (needs a time-series
+  measure + subject data); until they report, the "subject-bearing" reading is an inference from
+  density+entry, not a direct thematic measurement. The report frames R1.3/R1.5/the §1.3 dynamic
+  reading as questions for the operator; it does not settle them. (Broader keyboard N-voice
+  population — 109 three-actuator — awaits R3.2's one-voice-per-actuator screen; BWV 156 excluded
+  no-metre, BWV 826 excluded as a Partita-sinfonia outlier.)
 - **R3.6 — Ensemble corpus** (only if a consort entry is chosen): external data debt —
   new part-per-track imports; cross-composer pooling to reach n=16 collides with the
   slice-is-the-category discipline and **needs an operator ruling** (§6.9).
