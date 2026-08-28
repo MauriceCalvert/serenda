@@ -10,6 +10,7 @@ from fractions import Fraction
 import pytest
 
 from cadence import cadence_retrieval as cr
+from theory.metre import bar_length
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
 
@@ -19,7 +20,7 @@ def _entry(**over: object) -> dict:
     it inappropriate. The default hi/lo are grid-clean half-note pairs closing on
     the tonic (pc 0)."""
     base: dict = {
-        "mode": "major", "metre": [4, 4], "subdivision": 0.0625,
+        "mode": "major", "metre": [4, 4], "subdivision": 0.0625, "bars": 2,
         "tonic_pc": 0, "final_pc_lo": 0, "final_pc_hi": 0,
         "distinctness": 1.0, "hi_range": 14,
         "hi": [[0.0, 0.5, 72], [0.5, 0.5, 72]],
@@ -117,6 +118,75 @@ def check_offgrid_onset_not_stampable() -> None:
     _validate asserts both onset and duration on the grid."""
     offgrid = _entry(lo=[[0.0, 0.5, 48], [Fraction(1, 64), 0.5, 48]])
     assert not cr._composable_on_grid(offgrid)
+
+
+# --- the LANDING filter, falsified -----------------------------------------
+
+
+def check_broadened_final_lands() -> None:
+    """POSITIVE: the baseline half-note octave close is held far longer than the
+    sixteenth surface -- it broadens, so it lands."""
+    assert cr._lands(_entry(), metre=(4, 4), subdivision=_SIXTEENTH)
+
+
+def check_non_arrival_final_does_not_land() -> None:
+    """A resolving octave held only ONE surface note (a sixteenth) is the figuration
+    running through the barline, not a cadence -- rejected. end = bl*bars = 2.0; the
+    octave onsets at 1.9375 and is held 0.0625 == the surface, so it does NOT broaden."""
+    non_arrival = _entry(
+        hi=[[1.875, 0.0625, 72], [1.9375, 0.0625, 72]],
+        lo=[[1.875, 0.0625, 48], [1.9375, 0.0625, 48]])
+    assert not cr._lands(non_arrival, metre=(4, 4), subdivision=_SIXTEENTH)
+
+
+def check_a_final_held_just_over_the_surface_lands() -> None:
+    """The line is STRICT broadening: held one sixteenth == surface fails, held two
+    (an eighth) passes. Octave onsets at 1.875, held 0.125 > 0.0625."""
+    eighth = _entry(
+        hi=[[1.8125, 0.0625, 72], [1.875, 0.125, 72]],
+        lo=[[1.8125, 0.0625, 48], [1.875, 0.125, 48]])
+    assert cr._lands(eighth, metre=(4, 4), subdivision=_SIXTEENTH)
+
+
+def check_arrival_measured_from_the_later_outer_voice() -> None:
+    """The FULL octave arrives only when BOTH outer voices have resolved: a soprano held
+    long over a bass that lands on the last sixteenth is still a non-arrival (the octave
+    sounds a sixteenth). Rejected on the LATER onset (1.9375), not the earlier (1.5)."""
+    late_bass = _entry(
+        hi=[[1.0, 0.5, 72], [1.5, 0.5, 72]],
+        lo=[[1.875, 0.0625, 48], [1.9375, 0.0625, 48]])
+    assert not cr._lands(late_bass, metre=(4, 4), subdivision=_SIXTEENTH)
+
+
+def check_vocabulary_has_appropriate_non_arrival_finals() -> None:
+    """The LANDING skip is EXERCISED, not dead: the committed vocabulary contains at least
+    one final that is appropriate for its own slice yet runs through the barline without
+    broadening (BWV 988/592, a Goldberg variation ending on a single sixteenth). If this
+    ever hits zero the skip is vacuous -- but the guard stays."""
+    non_arrival_appropriate = [
+        e for e in cr._library()
+        if cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
+                           subdivision=cr._frac(e["subdivision"]))
+        and not cr._lands(e, metre=tuple(e["metre"]), subdivision=cr._frac(e["subdivision"]))
+    ]
+    assert non_arrival_appropriate, "no appropriate-but-non-arrival final -- LANDING skip is vacuous"
+
+
+def check_draw_never_returns_a_non_arrival_final() -> None:
+    """Vocabulary invariant: over every (mode, metre) slice present in the data, no variant
+    ever draws a final that runs through the barline -- the walk always lands on a broadening
+    final (or the slice throws, never returns a non-arrival)."""
+    slices = {(e["mode"], tuple(e["metre"])) for e in cr._library()}
+    for mode, metre in slices:
+        for variant in range(0, 30, 7):
+            try:
+                final = cr.draw_retrieved_final(
+                    mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant)
+            except AssertionError:
+                continue  # no landing fit for this slice -- a throw, not a non-arrival draw
+            end = bar_length(metre=metre) * final.bars
+            held = end - max(final.hi[-1][0], final.lo[-1][0])
+            assert held > _SIXTEENTH, (mode, metre, variant, held)
 
 
 # --- the draw over the real vocabulary -------------------------------------

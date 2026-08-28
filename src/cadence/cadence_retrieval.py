@@ -28,9 +28,20 @@ kept OUT of `_appropriate` deliberately: it leaves the seed->final map stable, s
 piece that already drew a stampable final is unchanged and only a would-be off-grid
 draw is redirected (the Am seed-1004 crash: movement 1643's 1/64 leading-tone trill).
 
+LANDING (also draw-time, alongside STAMPABILITY). The vocabulary carries a minority of
+finals that do not ARRIVE: the resolving tonic octave is held no longer than the running
+surface, so the figuration runs straight through the barline and the close halts rather
+than lands (Bob: 'no held/broadened tonic'; BWV 988/592 ends on a single sixteenth). A
+landed final BROADENS -- Bach's own overwhelmingly hold the resolving sonority longer than
+the running note (corpus: 80% >= 2x the surface, the mode is a half note). `_lands` rejects
+a non-arrival at the draw and the walk redirects to the next landing final. Like
+STAMPABILITY it is kept OUT of `_appropriate` deliberately, so the seed->final map stays
+stable and only a would-be non-arrival draw is redirected -- a piece that already drew a
+landing final is unchanged.
+
 No fallback (L030): the skip chooses a different real, appropriate final, never a
-degrade; if NO survivor is stampable (a gap in the vocabulary or the brief), that is
-surfaced by a throw -- never a silent quantise or a stamped-clausula fallback.
+degrade; if NO survivor is stampable and landing (a gap in the vocabulary or the brief),
+that is surfaced by a throw -- never a silent quantise or a stamped-clausula fallback.
 """
 
 import json
@@ -46,6 +57,7 @@ from common.constants import (
 )
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
+from theory.metre import bar_length
 
 # The onset/duration grid the stored floats round to: musical durations are
 # multiples of a 192nd of a whole note (covers 32nds and triplet subdivisions),
@@ -157,6 +169,32 @@ def _two_voice_fit(entry: dict) -> bool:
     return True
 
 
+def _lands(entry: dict, *, metre: tuple[int, int], subdivision: Fraction) -> bool:
+    """False for a retrieved final that does not ARRIVE -- its resolving tonic octave
+    is held no longer than the piece's own running motion, so the surface runs straight
+    through the barline and the close halts rather than lands (Bob: 'no held/broadened
+    tonic', a non-arrival). A landed final BROADENS: Bach's own finals overwhelmingly
+    hold the resolving sonority longer than the running note (corpus: 80% hold >= 2x the
+    surface, the mode is a half note), and the minority that merely run through are the
+    ones the ear rejects (BWV 988/592: a Goldberg variation whose final G-octave is a
+    single sixteenth, the last note of the run).
+
+    The resolving sonority is held to the barline by render_retrieved, so its rendered
+    length is `bl*bars - arrival_onset` (both outer voices resolved -> the LATER of the
+    two last onsets). It must exceed the piece's running_subdivision: a final held one
+    surface note is the figuration continuing, not a cadence.
+
+    A draw-time musical reject kept OUT of `_appropriate` deliberately (like STAMPABILITY
+    and `_two_voice_fit`): it leaves the seed->final map stable, so a piece that already
+    drew a landing final is unchanged and only a would-be non-arrival draw is redirected
+    to the next appropriate, landing final (module docstring, LANDING)."""
+    end: Fraction = bar_length(metre=metre) * entry["bars"]
+    hi: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["hi"])
+    lo: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["lo"])
+    held: Fraction = end - max(hi[-1][0], lo[-1][0])
+    return held > subdivision
+
+
 def draw_retrieved_final(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
 ) -> RetrievedFinal:
@@ -166,8 +204,9 @@ def draw_retrieved_final(
     gesture must move at least as fast. *variant* is the planner's seeded draw,
     taken modulo the survivor count so the same brief always draws the same
     final and different seeds vary it. The draw starts at that seeded index and
-    walks to the first STAMPABLE survivor (module docstring, STAMPABILITY), so the
-    seed->final map is stable and only a would-be off-grid draw is redirected."""
+    walks to the first STAMPABLE, two-voice-FIT, LANDING survivor (module docstring,
+    STAMPABILITY / LANDING), so the seed->final map is stable and only a would-be
+    off-grid or non-arrival draw is redirected."""
     survivors: list[dict] = sorted(
         (e for e in _library()
          if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision)),
@@ -184,14 +223,16 @@ def draw_retrieved_final(
     chosen: dict | None = next(
         (cand for step in range(count)
          if _composable_on_grid(cand := survivors[(start + step) % count])  # lawcheck: L028 plain survivor-list indices, not a musical quantity
-         and _two_voice_fit(cand)),
+         and _two_voice_fit(cand)
+         and _lands(cand, metre=metre, subdivision=subdivision)),
         None,
     )
     assert chosen is not None, (
-        f"no STAMPABLE, two-voice-FIT Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
+        f"no STAMPABLE, two-voice-FIT, LANDING Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
         f"all {count} appropriate finals carry sub-1/32 ornament detail that cannot sit on the "
-        f"composition grid, or collapse to a unison run / an unplayable internal leap -- the "
-        f"vocabulary or the brief needs widening (no fallback, L030)"
+        f"composition grid, collapse to a unison run / an unplayable internal leap, or run through "
+        f"the barline without broadening (non-arrival) -- the vocabulary or the brief needs "
+        f"widening (no fallback, L030)"
     )
     return RetrievedFinal(
         bwv=chosen["bwv"],

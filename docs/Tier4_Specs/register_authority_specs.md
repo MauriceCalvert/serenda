@@ -1476,3 +1476,87 @@ seed 9: the final is a bare Bb-octave sixteenth with NO held/broadened tonic —
 cadence-gesture/duration concern, out of any walk-voice reach. Any future "endings flow" work aims
 there, not at the pre-cadence walk. §6.3 variant-admission stays deferred and is NOT needed by this
 (now shelved) path.
+
+### 13.12 · The cadence non-arrival — retrieved finals must LAND (build outcome, 2026-08-28, worktree s/register-final-lands)
+
+**Direction A of the post-Phase-2 decision point (`NEXT_CHAT_PROMPT.md`): the cadence gesture's
+NON-ARRIVAL.** §13.11 named it (Bob, isolated, seed 9): the retrieved final is a bare Bb-octave
+sixteenth with NO held/broadened tonic — the close halts rather than lands. This is a cadence-gesture
+/ duration concern (Phase-1 family, the retrieved final), NOT the support walk. Selected and worked
+analysis-first under the overnight operator directive (unattended; Bob as the musical oracle).
+
+**Root cause (diagnosis, not a symptom).** The retrieved final is a REAL Bach gesture drawn from the
+mined vocabulary (`data/cadences/bach_finals.json`), and `render_retrieved` holds each outer voice's
+last note to the barline — so the rendered final-note length REPRODUCES Bach's own final-note duration
+in the source movement (the extraction window ends exactly at that note's end; `bl==bar_whole`). The
+vocabulary carries a minority of `is_final` cadences that do not ARRIVE: the resolving tonic octave is
+held no longer than the running surface (BWV 988/592, a Goldberg variation ending on a single
+sixteenth — the last note of the run). `_appropriate` filtered on mode/metre/motion/rooted/distinct/
+ambit but NEVER on whether the final broadens, so a non-arrival could be drawn. That is the defect.
+
+**Corpus grounding (the finals ARE mined Bach — read directly, `data/cadences`).** Bach's own finals
+overwhelmingly BROADEN: over the 607-final library the min-held resolving sonority (both outer voices
+resolved) is >= 1 beat for 83% and >= 2x the surface for 80%; the mode is a half note (2–4 beats). The
+non-arrivals cluster precisely at held == 1x the surface subdivision (the running motion passing
+straight through the barline). Bach's landed close is a broadened tonic; the run-through is the rare
+exception the ear rejects.
+
+**The fix (minimal, additive, corpus-grounded, gesture- and render-preserving).** A draw-time predicate
+`_lands(entry, metre, subdivision)`: the resolving tonic octave (held to the barline = `bl*bars -
+max(hi_last_onset, lo_last_onset)`) must be held STRICTLY LONGER than the piece's running_subdivision —
+it must broaden to land. Placed in the draw WALK alongside `_composable_on_grid` and `_two_voice_fit`
+(NOT in `_appropriate`), exactly the module's STAMPABILITY pattern: the seed->final map stays stable,
+so a piece that already drew a landing final is UNCHANGED and only a would-be non-arrival draw is
+redirected to the next landing final. No fallback (L030): a slice with no landing survivor throws with
+a clear message, never degrades.
+
+**Prediction, then one confirming compose (way-of-working).** The 3/8-major-sixteenth slice (the Bb
+preludes' running metre) has exactly 3 survivors: idx0 BWV 988/579 (held an eighth — lands), idx1 BWV
+988/592 (held a sixteenth — the non-arrival), idx2 BWV 972/861 (held a dotted-quarter — lands). Seeds
+7/9/10/21 all draw idx1; the walk skips it forward to idx2. PREDICTION: exactly seeds 7,9,10,21 change
+(idx1->idx2, sixteenth -> a dotted-quarter Bb-octave held a full 3/8 bar); all 20 other seeds
+byte-identical. CONFIRMED exactly on the Bb 1–24 mechanical battery: only 7,9,10,21 changed; each final
+went held 0.0625 -> 0.375; bar counts unchanged (body preserved); error+warning counts identical to the
+Phase-1 baseline on every one of the 24 (0 new faults). The redirect target was pre-validated: seeds 13
+and 23 ALREADY draw idx2 in the baseline and render clean. Cross-slice safety checked: at the realistic
+running subdivisions (1/16, 1/8) every drawable slice retains a landing final; the single throw-risk
+(major 12/16 at a quarter-note surface) is unreachable by any running brief (base_subdivision default
+16; 12/16 implies fast sixteenths) and would in any case be the correct L030 no-fallback throw.
+
+**Gates.** E010 checker: PASS (0 errors on all 24; warning counts unchanged). Targeted tests green
+(cadence_retrieval +6 `_lands` tests with must-reject fixtures; cadence-path suite 89 passed). lawcheck
+`--new-only` exit 0; M008 measured directly (module ~56 stmts, `_lands` ~5 — under the 80/30 caps).
+
+**Bob — isolated before/after (seed 9, two independent blind reads, neither told anything changed).**
+BASELINE: "It does not conclude, it simply stops: a bare B-flat octave, one sixteenth long... an
+evaded/weightless cadence — the harmony resolves while the rhythm refuses to... broaden the tonic, hold
+the final sonority." FIXED: "it arrives, yes; it does not resolve... a bare B-flat octave... held a
+FULL 3/8 bar, then silence." So Bob independently confirms the fix moved the ending from NO ARRIVAL to
+IT ARRIVES (held a full bar) — the exact §13.11 defect, resolved on the duration axis.
+
+**Bob's RESIDUAL concern (for the operator's ear — NOT fixed here).** On the fixed version Bob still
+calls the close "hollow" for a DIFFERENT reason: the bare, third-less octave and the absence of a
+leading tone at the cadence (and, on this specific gesture, a hammered repeated-note penult forming a
+passing 9th). Two parts: (1) the bare octave / no third is the STRICT-2-VOICE IDIOM the operator has
+chosen — Bach's own 2-voice finals are bare octaves (14/15; `_appropriate` requires the rooted octave
+close), and the operator ratified bare-octave closes at Phase 1 (keep-as-is) — so it is authentic, not
+a defect. (2) the no-leading-tone / hammered penult is a property of the specific drawn gesture (BWV
+972/861) and of a THIN 3/8-major vocabulary (only 3 survivors). Whether a fuller / leading-tone /
+non-hammered cadence would sound better is a TASTE + VOCABULARY question — the operator's ear call, and
+a larger separate effort (a cadence-strength draw filter and/or re-mining), out of scope for the
+non-arrival duration fix. Recorded here so it is not silently dropped.
+
+**Chaz — architectural review (SOUND).** The change is a single entry-scoped draw-time predicate in the
+same family as `_composable_on_grid`/`_two_voice_fit`; no new render path, no plan/render coupling, no
+dead code, single source of truth (the held length is computed the same way `render_retrieved` holds
+the last note to the barline). Seed->final map stability preserved (kept out of `_appropriate`). Bob's
+residual findings trace to (a) the rooted-octave `_appropriate` clause = the 2-voice idiom (by design)
+and (b) the drawn vocabulary entry (a real Bach final), NOT to this change. No L001/L025/A005 issue.
+
+**Status: BUILT + VERIFIED + Bob/Chaz on branch `s/register-final-lands`; UNMERGED, awaiting the
+operator's ear** (standing feedback: ear-gated taste changes complete on the branch, stage before/after
+for his ear, do NOT ff to master or sync maurice until he ratifies by audition). Audition .mid
+(baseline vs fixed, seeds 7/9/10/21) staged to `d:\downloads\serenda\final-lands\`. The taste fork for
+his ear: the baseline perpetual-motion "runs off the edge" (no arrival) vs the fixed held dotted-quarter
+Bb-octave (arrives; Bob finds the bare-octave voicing hollow). If he wants a fuller / stronger cadence,
+that is the separate cadence-strength/vocabulary follow-on above.

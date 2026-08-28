@@ -534,6 +534,13 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
 > target stamped onto the final retrieved cadence, seated toward that register by
 > `cadence_gesture_render._octave_shift` (an octave-seat, not the variant admission sketched below).
 > Operator ear ACCEPTED (keep-as-is); the gather lead-in WALK is deferred to Phase 2.
+>
+> **The lead-in gather WALK (Phase 2) was BUILT & SHELVED (2026-08-28) — see `register_authority_specs.md`
+> §13.11: the pre-cadence bass is not a free variable of the register plan, the descent is unrealizable.
+> The retrieved final's NON-ARRIVAL (a bare tonic octave held a single sixteenth — the true ending
+> defect Bob named) was then fixed at §13.12: the retrieval now draws only finals whose resolving tonic
+> BROADENS beyond the running surface (a `_lands` draw filter). Built + Bob/Chaz-gated on branch
+> `s/register-final-lands`, UNMERGED pending the operator's ear.**
 
 The discovery of this session's audit: the close engine of `planner_authority.md` §5 — the
 handover object with the body's actual tail notes, `assert_body_lands_on_tonic`, the appended
