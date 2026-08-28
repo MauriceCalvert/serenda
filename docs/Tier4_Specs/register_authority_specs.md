@@ -740,9 +740,12 @@ same commit — done inline where cheap, flagged where structural).
 
 4. **[operator rulings 2026-08-27, Q2/Q3] E010 gate + ear budget.** Q2: the per-stage audition
    gate consults `expected_faults.yaml`; classes a later stage owns pass, all others still
-   refuse. The gate CODE lands at S2 (first expected fault); S1 records the ruling in `laws.md`
-   E010 and ships `data/register/expected_faults.yaml` with an empty S1 tier (S1 stays
-   byte-inert). Q3: full evenings S3/S5/S6; S2/S4/S8 spot-check + batch-distinctness ranking.
+   refuse. `data/register/expected_faults.yaml` shipped with an empty S1 tier (S1 stays
+   byte-inert). **DEFERRED (status 2026-08-28):** the gate CODE amendment and the `laws.md` E010
+   recording were BOTH deferred — S2 landed byte-identical (§13.8: no new error or warning on any
+   of the 24 seeds) and every stage migrated so far is clean, so no stage yet produces an expected
+   fault for the gate to consult; the code and the E010 record land with the first stage that
+   actually does. Q3: full evenings S3/S5/S6; S2/S4/S8 spot-check + batch-distinctness ranking.
 
 5. **[S1 decision] `home_shift = None` at S1.** M1's within-movement bimodality attestation
    (T4 Hartigan dip, gate finding #17) is still owed, so M1 does not attest a home split;

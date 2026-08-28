@@ -2,7 +2,7 @@
 id: 338
 slug: register-campaign-owed-test-fixtures
 severity: medium
-disposition: open
+disposition: implemented
 scope: tests
 rules: [E007, E008]
 blocked_by: []
@@ -121,3 +121,42 @@ Fixtures landed alongside the paired code fixes; this finding stays OPEN for the
 
 **Still owed:** item 2 READ side (`spun_seat._bar_bases`), item 1 rung-3, the "Smaller test items",
 and the remaining "Doc-drift riders" (all but the two carrier ones above).
+
+## Resolution
+
+Implemented 2026-08-28 (`s/register-defect-drain`). Every remaining item landed; the finding's
+whole coverage gap is closed.
+
+- **Item 1 (per-rung ladder fixtures) — COMPLETE.** rung 2 was already done (#0337); added
+  `register_ladder_test.check_rung_3_exchange_drop_resolves_what_rungs_1_and_2_cannot` (an interior
+  `exchange` seam that rung 1's trim and rung 2's breath cannot clear -- the exchange event sorts
+  before the co-onset breath so `_seam_type` keeps it typed `exchange`, bound 1 -- and only rung 3's
+  exchange-drop resolves) and `check_figuration_path_returns_best_effort_when_rungs_exhaust` (the
+  rung-5 terminal SPLIT: the figuration path returns a best-effort script where the committed path
+  refuses L030).
+- **Item 2 (S2 carrier thread) — COMPLETE.** READ side added in
+  `register_carrier_thread_test.py`: `check_bar_bases_seats_the_support_from_walk_targets_and_leaves_the_figure`
+  (a lower walk seat drops the support octave; the figure base is independent) and
+  `check_bar_bases_refuses_a_zero_walk_seat_on_the_scripted_path` (the never-seat-at-0 assert).
+- **Item 3 (rung-0 frame must-reject) — was already DONE** (#0335).
+- **Smaller test items — COMPLETE.** Q1 plan-time gate RED:
+  `register_ladder_test.check_run_register_plan_gates_red_when_the_figuration_plan_cannot_be_proved`
+  (an impossible bound exhausts the ladder and `validate_register_plan(report_only=False)` raises).
+  Renderer-import gate: `src/cadence` added to `check_no_renderer_reaches_the_script`'s blacklist
+  walk (the S5 render area was omitted). `late_singleton` apex reject:
+  `register_ledger_test.check_late_singleton_above_apex_inside_range_is_exempt` +
+  `_outside_range_is_reported` (both branches of the singleton carve-out). DP event-target cost term:
+  `register_dp_test.check_event_target_pulls_the_seat_and_matches_bruteforce` (pins the term
+  DIRECTLY -- the brute oracle reuses the DP's own cost helpers, so it cannot independently catch a
+  cost-term bug -- and confirms DP == brute with the term live).
+- **Doc-drift riders — COMPLETE.** `register_authority_specs.md` §12.0.4 and
+  `data/register/expected_faults.yaml` header corrected: the E010 gate-code amendment and the
+  `laws.md` E010 recording were both DEFERRED (S2 landed byte-identical per §13.8, so no stage yet
+  produces an expected fault to gate). `planner_authority.md` gained a live-extensions pointer to the
+  register-authority campaign and the N-voice readiness charter. `vocabulary.md` §6 gained a
+  design-layer note distinguishing the campaign's quantitative register terms from the canonical
+  qualitative locator (promotion to normative vocabulary is R2 work, gated on Gate R1a -- not a
+  drift edit).
+
+Verification: `register_ladder_test`, `register_carrier_thread_test`, `register_dp_test`,
+`register_ledger_test`, `register_wiring_test` -- 37 passed.

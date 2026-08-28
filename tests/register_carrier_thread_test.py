@@ -1,30 +1,33 @@
-"""S2 carrier-thread STAMP-side coverage (register_authority_specs.md S13.7, #0338 item 2).
+"""S2 carrier-thread STAMP-side AND READ-side coverage (register_authority_specs.md S13.7,
+#0338 item 2).
 
 The campaign's sole render seam -- the planner stamps the WALK/support voice's per-bar seat onto
 each figuration spec's DEDICATED `walk_targets`/`walk_window` pair (`attach_register_plan` =
 `_walk_targets` reads the solved script, `_stamp_walk` writes the pair), and the spun seat
 (`realizer.spun_seat._bar_bases`) reads it -- was verified only by the unrepeatable manual Bb
-battery, which E008 bars as a golden replay. These pin the STAMP half as deterministic units:
+battery, which E008 bars as a golden replay. These pin BOTH halves as deterministic units:
 
-- `_walk_targets` reads the solved script's walk window per SPUN bar and leaves every non-spun or
-  TACET bar at the `(0, whole-compass)` sentinel the spun seat never reads.
-- `_stamp_walk` writes the dedicated pair and leaves the figure trajectory (`register_targets`) and
+- STAMP: `_walk_targets` reads the solved script's walk window per SPUN bar and leaves every
+  non-spun or TACET bar at the `(0, whole-compass)` sentinel the spun seat never reads;
+  `_stamp_walk` writes the dedicated pair and leaves the figure trajectory (`register_targets`) and
   the gait `bass_targets` UNTOUCHED -- the exact overload the Chaz S2 review vetoed -- and refuses a
   spec with no gait_variant (L021).
-
-The read half (`_bar_bases` seats from `walk_targets`; the never-seat-at-0 assert fires on an
-uncovered bar) is still owed on #0338 (it needs the full seat instrumentation), tracked there.
+- READ: `_bar_bases` seats the SUPPORT off `walk_targets[bar-1]` (a higher walk seat lifts the
+  support octave; the FIGURE base is independent -- it keeps its own trajectory), and the
+  never-seat-at-0 assert fires on an uncovered (0) walk seat on the scripted path.
 """
 from fractions import Fraction
 
 import pytest
 
-from common.domain import FigurationSpec, GestureCell
+from common.domain import FigurationSpec, GestureCell, HarmonicSlot
 from common.domain_plan import GaitVariant
 from common.domain_register import BarWindow, RegisterScript
 from common.testing.dto_builders import a_scoring
 from common.voice_layout import from_scoring
 from planner.register_driver_step import _stamp_walk, _walk_targets
+from realizer.spun_seat import _bar_bases
+from register.seat_window import cell_reach
 from register.span_frame import span_roles
 
 _BL = Fraction(1)
@@ -115,3 +118,49 @@ def check_stamp_walk_refuses_a_spec_with_no_gait_variant() -> None:
     throws rather than fabricating one."""
     with pytest.raises(AssertionError, match="no gait_variant"):
         _stamp_walk(gv=None, targets=(55,), windows=((50, 70),))
+
+
+# ---- READ side (`_bar_bases` seats the support off `walk_targets`) -----------
+
+def _slot_C_tonic() -> HarmonicSlot:
+    return HarmonicSlot(start=Fraction(0), end=_BL, local_key="C", function="T", numeral="I",
+                        root_pc=0, chord_pcs=frozenset({0, 4, 7}),
+                        raised_natural_pcs=frozenset(), is_dominant_prep=False)
+
+
+def _bar_bases_with_walk_seat(walk_seat: int) -> tuple[int, int]:
+    """Call `_bar_bases` for a single scripted spun bar whose gait_variant carries `walk_seat` as
+    its only walk target. register_targets stays EMPTY, so the figure keeps its fixed trajectory
+    target and only the SUPPORT can respond to the walk seat -- the point under test."""
+    scoring = a_scoring()
+    layout = from_scoring(scoring=scoring)
+    gv = GaitVariant(motif_rank=0, secondary_rank=0, rhythm_plan_rank=0, cadence_rank=0,
+                     peak_fraction=Fraction(1, 2), peak_steps=1,
+                     walk_targets=(walk_seat,), walk_window=((0, 127),))
+    spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0,
+                          progression=(1,), spun_cell=_CELL, gait_variant=gv)
+    roles = span_roles(spec=spec, layout=layout)
+    up, down = cell_reach(_CELL.intervals)
+    return _bar_bases(slot=_slot_C_tonic(), spec=spec, bar=1, roles=roles, frame_key="C",
+                      fig_inst=scoring.assignments[roles.fig_voice],
+                      sup_inst=scoring.assignments[roles.walk_voice], up=up, down=down)
+
+
+def check_bar_bases_seats_the_support_from_walk_targets_and_leaves_the_figure() -> None:
+    """The scripted read: `_bar_bases` seats the SUPPORT off `walk_targets[bar-1]` -- a walk seat an
+    octave lower drops the support to a lower octave -- while the FIGURE base is unchanged (the
+    figure keeps its own trajectory; only the walk/support voice is scripted at S2, S13.7).
+    Falsifiable: a seat that ignored `walk_targets` (the legacy `roles.walk_target + lift`) would
+    return the SAME support base for both walk seats."""
+    fig_low, sup_low = _bar_bases_with_walk_seat(40)
+    fig_high, sup_high = _bar_bases_with_walk_seat(52)
+    assert sup_low < sup_high, (sup_low, sup_high)      # the support octave tracks the walk seat
+    assert fig_low == fig_high                          # the figure base is independent of the walk
+
+
+def check_bar_bases_refuses_a_zero_walk_seat_on_the_scripted_path() -> None:
+    """Chaz S2 review must-reject: on the scripted path (`walk_targets` non-empty) a 0 entry means
+    the DP declined to seat this spun bar -- `_bar_bases` throws rather than seating at MIDI 0. The
+    fault is in attach_register_plan / build_dp_spans, never a render fallback."""
+    with pytest.raises(AssertionError, match="never seat at 0"):
+        _bar_bases_with_walk_seat(0)

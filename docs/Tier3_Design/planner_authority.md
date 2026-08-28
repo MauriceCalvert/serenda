@@ -14,6 +14,16 @@ Two companions, and neither is optional reading before building:
 This document is the ARCHITECTURE only. Outstanding build items that survive the rejections are
 listed in §9 with pointers, not specified here.
 
+**Live extensions (read alongside, do not restate here):**
+
+* `docs/Tier3_Design/register_authority.md` (+ `docs/Tier4_Specs/register_authority_specs.md`) —
+  the register-authority campaign: the register frame, the walk/support voice, the register
+  script, the ladder gate. §13.7 GOVERNS (the register authority governs the WALK/support voice;
+  the FIGURE keeps `figure_register_trajectory`). This is the live owner of the register layer;
+  planner authority above owns rhythm and harmony.
+* `docs/Tier3_Design/nvoice_readiness.md` — the 3–4-voice readiness charter (stages R0–R6). It
+  starts from the register record's §6.8 and gates every future voice-multiplication step.
+
 ---
 
 ## 1 · The rulings

@@ -9,6 +9,7 @@ from fractions import Fraction
 import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
+from common.domain_register import RegisterEvent, RegisterScript
 from common.testing.dto_builders import a_brief, a_plan, a_scoring
 from planner import register_driver_step
 from planner.register_driver_step import run_register_plan
@@ -120,6 +121,29 @@ def check_rung_2_breath_resolves_what_rung_1_cannot() -> None:
     assert len(laddered.events) > len(events)                     # breaths inserted into the chain
 
 
+def check_rung_3_exchange_drop_resolves_what_rungs_1_and_2_cannot() -> None:
+    """Per-rung transition fixture (S4.4b, #0338 item 1): rung 3 (re-schedule/drop the exchange).
+    An interior `exchange` seam under a bound that is tight on a continuation AND on an exchange but
+    loose on an entry: rung 1 (trim) cannot clear the continuation jumps; rung 2 (breath) converts
+    every per-bar seam to a loose entry EXCEPT the exchange bar -- the exchange event sorts before
+    the co-onset breath (`events + breaths`, stable sort) so `_seam_type` keeps it typed `exchange`
+    (bound 1); only rung 3 (drop the exchange event) leaves an entry seam there and clears it."""
+    scoring, figs, frame, _events, _m4, grid = _setup(seed=3, total_bars=8)
+    exchange = RegisterEvent(kind="exchange", onset=Fraction(1),          # bar 3 (interior, walk moves 41->43)
+                             carriage={0: ("a", "b"), 1: ("b", "a")})
+    tracer = _CapturingTracer()
+    laddered = apply_ladder(frame=frame, events=(exchange,), figurations=figs, entries=[],
+                            episodes=[], grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
+                            m4_bounds=_TIGHT_CONTINUATION, violations=("forced",), tracer=tracer)
+    rung1 = next(d for d in tracer.decisions if "rung 1:" in d)
+    rung2 = next(d for d in tracer.decisions if "rung 2:" in d)
+    rung3 = next(d for d in tracer.decisions if "rung 3:" in d)
+    assert not rung1.endswith("0 residual violations"), rung1          # trim cannot clear it
+    assert not rung2.endswith("0 residual violations"), rung2          # breath cannot clear the exchange seam
+    assert rung3.endswith("0 residual violations"), rung3              # dropping the exchange did
+    assert all(e.kind != "exchange" for e in laddered.events)         # the exchange was re-scheduled out
+
+
 def check_gate_uses_the_ladders_returned_event_chain_not_the_pre_ladder_events() -> None:
     """#0337: rung 2 mutates the event chain (inserts breath entries), so the returned script
     carries a DIFFERENT chain than the pre-ladder events. Gating the returned script against the
@@ -158,6 +182,24 @@ def check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_event
     result = run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
     assert result is not None                                     # gated clean, no throw
     assert len(result.script.events) > 1                          # the ladder did fire (breaths in)
+
+
+def check_run_register_plan_gates_red_when_the_figuration_plan_cannot_be_proved(monkeypatch) -> None:
+    """Q1 must-reject (operator ruling 2026-08-27, register_driver_step.py:73): the figuration path
+    is the SCRIPT regime and GATES -- a walk seam it cannot prove even AFTER the ladder REFUSES at
+    plan time (`validate_register_plan` report_only=not bool(plan.figurations) -> False -> raises).
+    The paired clean-pass test proves the gate lets a laddered-clean plan through; this proves the
+    RED. Forced with an impossible bound (every reach bound 0, so any per-bar walk move violates and
+    no rung -- trim, breath, exchange-drop, walk-narrow -- can clear it)."""
+    monkeypatch.setattr(register_driver_step, "reach_bounds",
+                        lambda **_kwargs: {"continuation": 0, "entry": 0, "sequence_walk": 0,
+                                          "exchange": 0, "gather": 0})
+    figs = [_fig(1), _fig(5, develop="descend")]
+    plan = a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
+                  episodes=[], cadences=[], harmonic_grid=_grid(8))
+    brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
+    with pytest.raises(AssertionError, match="not provable"):
+        run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
 
 
 def check_a_fired_ladder_trace_survives_a_tree_mode_serialise(monkeypatch) -> None:
@@ -202,3 +244,18 @@ def check_committed_path_refuses_with_l030_when_rungs_exhaust() -> None:
                      grid=HarmonicGrid(slots=()), scoring=scoring, total_bars=8, bar_length=_BL,
                      m4_bounds={"continuation": 13, "entry": 24, "sequence_walk": 10,
                                 "exchange": 13, "gather": 14}, violations=("forced",))
+
+
+def check_figuration_path_returns_best_effort_when_rungs_exhaust() -> None:
+    """The rung-5 terminal SPLIT (S4.4b, #0338 item 1): where a committed (imitative) chain REFUSES
+    with L030 once the rungs exhaust (test above), the FIGURATION path -- no entries -- returns a
+    BEST-EFFORT placement instead (the cell reject is a draw concern, not a plan-time refusal). An
+    impossible bound (every reach bound 0) exhausts all four rungs; `apply_ladder` returns a
+    RegisterScript, never raises."""
+    scoring, figs, frame, events, _m4, grid = _setup(seed=3, total_bars=8)
+    zero = {"continuation": 0, "entry": 0, "sequence_walk": 0, "exchange": 0, "gather": 0}
+    script = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
+                          grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
+                          m4_bounds=zero, violations=("forced",))
+    assert isinstance(script, RegisterScript)
+    assert script.bars                                   # a real placement chain, not empty

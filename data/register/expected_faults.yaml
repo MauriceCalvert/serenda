@@ -4,9 +4,11 @@
 # the later stage that owns them. The per-stage audition gate consults this under the operator's
 # E010 ruling (2026-08-27, Q1 of the S1 questions: YES -- the gate lets a piece audition through
 # ONLY the classes a later stage owns; any class NOT listed here still refuses as today). The
-# gate CODE amendment lands at S2 (the first stage that produces an expected fault); S1 ships this
-# file with an EMPTY expected tier because S1 is dark -- it migrates no path and produces no new
-# fault, so nothing is expected yet. Each later stage session appends its own rows.
+# gate CODE amendment is DEFERRED to the first stage that actually produces an expected fault:
+# S2 landed byte-identical (specs S13.8 -- no new error or warning on any of the 24 seeds) and
+# every migrated stage so far is clean, so no gate consults this file yet. S1 ships it with an
+# EMPTY expected tier because S1 is dark -- it migrates no path and produces no new fault, so
+# nothing is expected yet. Each later stage session appends its own rows.
 - stage: S1
   path: prelude
   authority: legacy       # S1 does not migrate the prelude (the script is dark); legacy renders it

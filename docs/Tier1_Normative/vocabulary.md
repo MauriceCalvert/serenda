@@ -108,6 +108,15 @@ Kept strictly distinct. Never use the bare word **"range"** in normative text.
   comfort zone, independent of extremes. A **soft** target. Plural *tessiture*.
 - **Register** — pitch space **qualitatively** (high / middle / low). A locator, not a span.
 
+> **Design-layer note (not a redefinition).** The register-authority campaign
+> (`docs/Tier3_Design/register_authority.md`, `docs/Tier4_Specs/register_authority_specs.md`)
+> uses a family of *quantitative* register terms — **register frame**, **seat** / **home**,
+> **register window**, **register script**, **walk (support) voice**, **gather**. Those are
+> DESIGN-layer machinery names for concrete MIDI-space plans; they do **not** override this
+> canonical qualitative locator. Any promotion of a campaign term into normative vocabulary is
+> R2 work in `docs/Tier3_Design/nvoice_readiness.md` (§R2.1/R2.5), gated on Gate R1a — not a
+> drift edit.
+
 ## 7 · Note-making: Material · Figure · Transform
 
 Two — and only two — note-making functions. Their operand is **material**.

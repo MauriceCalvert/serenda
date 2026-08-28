@@ -36,6 +36,14 @@ def _frame(shape="mid_crest", apex=90):
                          gather=GatherSpec(3, {v: 60 for v in voices}), home_shift=None)
 
 
+def _singleton_frame(apex_lo=2, apex_hi=2, apex=80):
+    voices = (0, 1)
+    return RegisterFrame(home={v: HomeBand(70.0 if v == 0 else 54.0, 3) for v in voices},
+                         shape={v: "late_singleton" for v in voices}, opening={v: 0 for v in voices},
+                         apex=ApexSpan(apex_lo, apex_hi, {v: apex for v in voices}),
+                         gather=GatherSpec(3, {v: 60 for v in voices}), home_shift=None)
+
+
 def _validate(script, frame, scoring, ledger):
     return validate_register_plan(ledger=ledger, script=script, frame=frame, scoring=scoring,
                                   bar_length=_BL, report_only=True)
@@ -105,6 +113,23 @@ def check_apex_supremacy_is_reported() -> None:
     script = _script({0: [_w(72, hi=88)], 1: [_w(52)]})            # hi 88 > apex 80, corridor
     assert any("apex_supremacy" in v
                for v in _validate(script, _frame(shape="early_corridor", apex=80), a_scoring(), ()))
+
+
+def check_late_singleton_above_apex_inside_range_is_exempt() -> None:
+    """A late_singleton's cushioned window MAY exceed the apex INSIDE the apex-bar range
+    (S4.5 apex_supremacy carve-out): no fault there. Exercises the `singleton` True branch the
+    early_corridor fixture never reaches."""
+    frame = _singleton_frame(apex_lo=2, apex_hi=2, apex=80)
+    script = _script({0: [_w(72), _w(72, hi=88)], 1: [_w(52), _w(52)]})   # bar 2 hi 88 > apex 80, in range
+    assert not any("apex_supremacy" in v for v in _validate(script, frame, a_scoring(), ()))
+
+
+def check_late_singleton_above_apex_outside_range_is_reported() -> None:
+    """OUTSIDE the apex-bar range the carve-out lapses: a late_singleton over the apex still
+    reports apex_supremacy (S4.5)."""
+    frame = _singleton_frame(apex_lo=2, apex_hi=2, apex=80)
+    script = _script({0: [_w(72, hi=88), _w(72)], 1: [_w(52), _w(52)]})   # bar 1 hi 88 > apex 80, out of range
+    assert any("apex_supremacy" in v for v in _validate(script, frame, a_scoring(), ()))
 
 
 def check_reentry_after_tacet_is_reported() -> None:

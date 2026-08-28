@@ -44,7 +44,7 @@ def check_no_renderer_reaches_the_script() -> None:
     forbidden = ("register_script_solve", "register_script_costs", "register_ladder",
                  "register_driver_step", "register_ledger_build")
     for area in ("realizer", "output", "composition_model", "exordium", "episode",
-                 "close", "gait", "surface", "canon"):
+                 "close", "cadence", "gait", "surface", "canon"):
         for module in (_SRC / area).rglob("*.py"):
             source = module.read_text(encoding="utf-8")
             for name in forbidden:

@@ -57,6 +57,20 @@ def check_dp_matches_bruteforce() -> None:
         assert solve_placements(spans) == _brute(spans), spans
 
 
+def check_event_target_pulls_the_seat_and_matches_bruteforce() -> None:
+    """The event-target cost term (S4.4: an event span pulls a voice toward a target seat) sits in
+    the node cost but no `_instances` span exercises it -- the brute-force contract was narrower
+    than the full cost function. Pin it DIRECTLY (not only via `_brute`, which reuses the same cost
+    helpers and so cannot independently catch a bug in this term): with home 62 the voice seats the
+    nearest candidate 60; the event_target 72 outweighs the home and moves it to 72; and the DP
+    still equals brute-force with the term live."""
+    home = _span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 62})
+    pulled = _span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 62}, event_target={0: 72})
+    assert solve_placements((home,))[0][0] == 60            # home alone -> nearest candidate
+    assert solve_placements((pulled,))[0][0] == 72          # the event target overrides the home
+    assert solve_placements((pulled,)) == _brute((pulled,))
+
+
 def check_tie_break_is_total() -> None:
     # both candidates equal |seat-home|; the total tie-break takes the LOWER seat.
     span = _span(voices=(0,), candidates={0: (60, 70)}, home_seat={0: 65})
