@@ -2,7 +2,7 @@
 id: 340
 slug: canon-compose-crashes-in-attach-register-plan
 severity: medium
-disposition: open
+disposition: implemented
 scope: planner.register_driver_step
 rules: [L021]
 blocked_by: []
@@ -75,3 +75,45 @@ Root-cause candidates for the fixing session to adjudicate (do not quick-fix):
 
 Ship a red fixture: `compose --genre canon` (or a direct `attach_register_plan` unit) that MUST
 NOT throw, plus the never-reached branch a passing canon exercises (E007).
+
+## Resolution
+
+Adjudicated candidate 1. `attach_register_plan` now gates the S13.7 walk-stamp on the canon
+degenerate path: the guard is `if result is None or brief.canon is not None or not
+plan.figurations: return plan`. `brief.canon is not None` is the same degenerate-path signal
+`run_register_plan` itself branches on (`_canon_plan`, S4.7) -- a structural data lock, not a genre
+name (M010-clean); the canon frame is drawn + traced inside `run_register_plan` and feeds only
+ledger/trace, so it now returns `plan` unchanged exactly as the imitative dark path (`result is
+None`) does.
+
+Candidate 2 confirmed: canon's figuration specs are `canon_spans.canon_cycles`' ground re-barring
+(`spun_cell` and `gait_variant` both None by construction) -- correct, because `stamp_figure_register`
+(the spun-figure trajectory pass) does not run for the canon Form. So `spun_cell is None` was
+REJECTED as the skip predicate: `stamp_figure_register` stamps its carrier `gait_variant` onto EVERY
+fig (including non-spun ones) in the spun genres, so a `spun_cell is None` / `gait_variant`-present
+fig is legitimate on the invention/prelude paths -- skipping on `spun_cell` would have regressed
+them. The canon-path gate is byte-identical for every non-canon genre (only canon sets
+`brief.canon`); invention/prelude compose unchanged. L021's `_stamp_walk` assert is preserved intact
+for the spun paths.
+
+Red fixture: `tests/register_canon_path_test.py` --
+`check_attach_register_plan_does_not_crash_on_the_canon_degenerate_path` builds a real C-major canon
+(lock 4/-12, one ground cycle + coda) and asserts attach returns the plan with every fig
+byte-untouched. Verified RED on the pre-fix guard (the `_stamp_walk` gait_variant AssertionError)
+and GREEN after. Confirmed end to end: `compose --genre canon --home-key C --seed 1000` no longer
+crashes (composes 26 bars / 466 notes); invention compose unaffected.
+
+Impact question resolved by operator ruling (2026-08-28): `compose --genre canon` is **NOT a
+full-piece publish target** -- only its dux/comes invariant matters, not whole-piece counterpoint
+cleanliness. With the crash gone, canon composes but carries hard realization faults (voice_unison,
+parallel_perfect -- a #0325-class unison collapse in `canon_line`, independent of the register plan,
+which is byte-inert for canon). Per that ruling these are ACCEPTED, not filed, and
+`tests/canon_invariant_test.py::check_composed_canon_is_strict_and_clean` is knowingly left RED (it
+was already red on master via this crash; operator directed no test change).
+
+Operator note (2026-08-28) on the root of those faults: a strict canon needs a SUBJECT stricter
+than a stretto subject -- the dux/comes lock (`comes(t) == dux(t - distance) + interval`) makes the
+line answer itself at the whole-ground offset, a harder self-consonance constraint than stretto's --
+so whole-piece canon cleanliness awaits **subject_generator work, deferred** (see `workflow/todo.md`
+"Canon needs a subject stricter than stretto"). This finding fixes only the campaign-introduced
+crash.

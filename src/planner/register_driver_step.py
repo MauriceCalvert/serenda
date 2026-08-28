@@ -106,9 +106,16 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer):
     """Run the register plan, then stamp the WALK voice's per-bar target + window onto the
     figuration specs' `walk_targets` / `walk_window` (S13.7) so the spun seat and second voice read
     them -- the figure keeps its trajectory, only the walk/support voice is scripted at S2. Returns
-    `plan` unchanged where no artefact covers the genre or the genre carries no figuration spans."""
+    `plan` unchanged where no artefact covers the genre, the genre carries no figuration spans, or
+    the genre is the canon degenerate frame (S4.7: register-by-construction, no walk to stamp)."""
     result = run_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
-    if result is None or not plan.figurations:
+    # The canon degenerate frame (S4.7) is a NON-None result -- run_register_plan has already drawn
+    # and traced its by-construction one-band proof object -- but its figuration specs are the
+    # ground re-barred, not spun figures (no gait_variant, so no walk voice to script). It has no
+    # walk to stamp, so it must not enter walk-stamping: return the plan unchanged, exactly as the
+    # imitative dark path (result is None) does. `brief.canon` is the same degenerate-path signal
+    # run_register_plan itself branches on (#0340).
+    if result is None or brief.canon is not None or not plan.figurations:
         return plan
     targets, windows = _walk_targets(script=result.script, figurations=plan.figurations,
                                      scoring=scoring, total_bars=plan.total_bars,

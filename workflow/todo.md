@@ -113,6 +113,19 @@ Open, in order:
    comes later"* was meant to cover `features.py` + `form_digest`, and whether the inert
    `analysis/decoration/` + `analysis/interpret/` stack is revived over canonical or deleted.
 
+## Canon needs a subject stricter than stretto (operator note 2026-08-28, from #0340)
+
+`compose --genre canon` is a supported target only for its **dux/comes invariant**, not whole-piece
+counterpoint cleanliness (operator ruling 2026-08-28). Now that the S13.7 crash is fixed (#0340),
+canon composes end to end but carries hard realization faults (`voice_unison`, `parallel_perfect` --
+a #0325-class unison collapse in `canon_line`, independent of the register plan). Root cause per the
+operator: a strict canon needs a **subject stricter than a stretto subject** -- the lock
+`comes(t) == dux(t - distance) + interval` makes the line answer ITSELF at the whole-ground offset,
+a harder self-consonance constraint than stretto. Fixing whole-piece canon cleanliness is therefore
+**subject_generator work, deferred**. Until then `tests/canon_invariant_test.py::
+check_composed_canon_is_strict_and_clean` is knowingly RED (operator directed no test change); the
+dux/comes invariant checks stay green. No finding (canon is not a full-piece publish target).
+
 ## Shelved (tried hard, failed)
 
 Directions the operator abandoned by ear. Recorded so they are not re-proposed
