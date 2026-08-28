@@ -1,0 +1,84 @@
+---
+id: 338
+slug: register-campaign-owed-test-fixtures
+severity: medium
+disposition: open
+scope: tests
+rules: [E007, E008]
+blocked_by: []
+---
+
+## Problem
+
+The register campaign's test debt clusters at exactly the seams the campaign calls load-bearing.
+Three gaps confirmed by the 2026-08-28 multi-agent adversarial review (two independently
+verified):
+
+1. **Per-rung ladder fixtures absent** (spec-mandated, §4.4b: "a fixture per rung transition — a
+   violation that rung k resolves and rung k-1 cannot"; repeated in the §10 manifest). Rungs 2
+   (breath) and 3 (exchange-drop) have ZERO behavioural coverage; the figuration best-effort
+   terminal is untested despite the file docstring claiming it. CONFIRMED. This is also why the
+   #337 gate/ladder event mismatch is unreachable by any current test.
+2. **The S2 carrier thread has no functional test on either side.** `walk_targets`/`walk_window`
+   appear in NO test file (repo-wide grep); no test references `spun_seat._bar_bases`; the
+   existing spun_peer tests never pass the `window` kwarg, so the scripted branch is never
+   exercised. The campaign's sole render seam was verified only by the unrepeatable manual Bb
+   battery — and E008 bars a golden replay as its replacement, so a unit fixture on each side
+   (stamp side: `attach_register_plan` produces the dedicated pair; read side: `_bar_bases`
+   seats from it, the never-seat-at-0 assert fires on an uncovered bar) is owed. CONFIRMED.
+3. **Rung-0 frame feasibility has no must-reject fixture** (E007: "a checker that has never
+   rejected a fixture proves nothing"). This is exactly how #335's dead apex check went
+   unnoticed. (Reported, consistent with #335's confirmed evidence; not separately verified.)
+
+## Repro
+
+Greps as above; `tests/register_ladder_test.py:54` (no rung-2/3 fixture),
+`tests/register_wiring_test.py` (text-scan only, no functional carrier test),
+`tests/register_ledger_test.py` (no rung-0 must-fire).
+
+## Coverage
+
+This finding IS the coverage gap.
+
+## Impact
+
+The campaign's refusal architecture (ladder + Q1 gate) and its one render seam are unpinned:
+#335/#336/#337 are all latent defects that live fixtures would have caught or would catch on
+regression.
+
+## Fix sketch
+
+Unit fixtures, no golden files (E008): per-rung transition fixtures (violation rung k resolves,
+rung k-1 cannot); a red Q1 gate test (a walk plan that must throw); stamp-side and read-side
+carrier tests; a rung-0 must-reject frame. Land alongside the #335/#336/#337 fixes where
+natural.
+
+## Smaller test items (same session)
+
+- Q1 plan-time gate never fires red in any test (`register_driver_step.py:73`).
+- Renderer-import gate omits `src/cadence` (the S5 render area) from its blacklist walk
+  (`tests/register_wiring_test.py:47`).
+- Spec-named `late_singleton` apex reject fixture missing; that validator branch uncovered
+  (`tests/register_ledger_test.py:104`).
+- DP brute-force check far narrower than its named contract; the event-target cost term is
+  untested; one vacuous assert (`tests/register_dp_test.py:41`).
+
+## Doc-drift riders (pure text, drain in the same session)
+
+- `src/driver.py:249` — comment still says the walk seat is stamped onto `bass_targets` (the
+  exact overload the Chaz S2 review vetoed) and omits the close-handover stamp.
+- `tests/register_wiring_test.py:5` — docstring names the retired `bass_targets`/`bass_window`
+  carrier.
+- `src/planner/register_trace.py:6` — docstring claims the REALIZED columns are stamped;
+  `trace_realized_register` is unwired (deferred per §13.8 — say so, or unwire the claim).
+- `register_authority_specs.md` §6 banner (~L498) still says Phase 2 "not built" after it was
+  BUILT & SHELVED (§13.11).
+- `register_authority_specs.md` §12.0 item 4's "S1 records the ruling in laws.md E010" never
+  happened and was never retracted.
+- `docs/Tier1_Normative/vocabulary.md` — campaign terminology (walk voice, register frame,
+  register script, gather, seat/home) absent; quantitative "register" use sits in tension with
+  the canonical qualitative definition.
+- `data/register/expected_faults.yaml:7` — header still predicts "The gate CODE amendment lands
+  at S2" (deferred per §13.8).
+- `docs/Tier3_Design/planner_authority.md` — "the live design" carries no status pointer to the
+  register-authority campaign.
