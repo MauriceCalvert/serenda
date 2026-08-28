@@ -105,10 +105,11 @@ before anything below starts.
   harmonic-slot rate, so the same spin cell realises 3 crotchets/bar instead of 6 eighths, and the
   by-design bass-drop leaves a bare slow solo — the fix is ear-gated (its own session, matching
   task_803900f8), scoped to the solo device's figure RATE without perturbing the S13.7 figure proof;
-  #0333's own "## Remaining" sub-case — marching-descend-at-swap (Bb/15 b9→10), still open; and the
-  separately observed, deliberately unfiled b22→23 pre-cadence spacing. Fix or explicitly accept —
-  the goal is a *stable reference base*, not perfection ("perfection is not reachable", operator
-  2026-08-26).
+  #0333's marching-descend-at-swap sub-case is **RESOLVED + archived** (both parts ear-approved
+  2026-08-26, Bb/15 b9→10 81→69, `findings/archive/0333-carrier-swap-register-seam.md`), leaving only
+  its separately observed b22→23 pre-cadence tight spacing, which the operator **ACCEPTED as-is**.
+  Fix or explicitly accept — the goal is a *stable reference base*, not perfection ("perfection is
+  not reachable", operator 2026-08-26).
 - **R0.5 — Verify the law gates.** Confirm the project-wide M006 sweep is still green —
   the #0304 basename renames landed @d4b59a4b (2026-08-22) — and delete the stale
   `workflow/todo.md` entry still describing it as red. File a finding only if a NEW
