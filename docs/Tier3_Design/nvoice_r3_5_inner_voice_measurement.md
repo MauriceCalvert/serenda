@@ -116,23 +116,42 @@ the **imitative / fugue-native** model (entries ARE how the texture asserts regi
 lead), the model the readiness doc records as parked-as-spinning and whose un-parking becomes campaign
 scope.
 
+### 2.5 Material relation — the inner voice DIRECTLY states the subject (confirms §2.4)
+
+§2.4 inferred "subject-bearing" from density + entry. A direct measurement now confirms it. Using
+the imitation detector (`feature_calc._lag` — a voice restating another's opening interval-string of
+≥4 intervals, at some onset lag), **the inner voice shares the subject's opening interval-string with
+an outer voice in 14 of the 15 sinfonias** (the exception, BWV 797, has no ≥4-interval match — a
+short/uneven head, not an absence of imitation). It is not a passive answerer: it **LEADS** (states
+the subject first, an outer voice answering) in 9/15 and **answers** the treble in 12/15, and the
+bass answers the inner in 9/15. So the inner voice is fully inside the imitative web — it states the
+subject and is imitated, exactly as an outer voice is.
+
+This is the direct evidence the §2.4 inference wanted: the inner voice's material **is the subject**,
+not a fill. (Caveat: `_lag` matches an opening interval-string at ANY later position, so the reported
+lags mix exposition entries — the ∼1–4 whole-note ones — with later thematic recurrences; the robust
+claim is the **binary** "shares the subject's head", 14/15, not the exact lag. The finer
+subject-vs-countersubject-vs-free split still needs R3.3's subject data.)
+
 ---
 
 ## 3 · What this does and does not settle
 
 - **Settles (measured):** register separation is tessitura, not ambitus (§2.1); the sinfonia inner
   voice is near-co-equal in density and currency, not a thin support (§2.2); it enters late via a
-  fugal entry and then sounds continuously (§2.3).
+  fugal entry and then sounds continuously (§2.3); and it **directly states the subject** — it shares
+  the subject's opening interval-string with an outer voice in 14/15, leading in 9/15 (§2.5). The
+  "subject-bearing imitative line" reading of §2.4 is therefore a measurement, not only an inference.
 - **Frames, does not settle (operator at Gate R1b):** R1.3 — is the engine's inner voice the
   co-equal imitative line the corpus shows, and what generates it? R1.5 — does the sinfonia commit
   the campaign to the imitative model (un-parking it)? §1.3 — the ratified requirement is read
   **dynamically** here; the operator confirms that reading.
 - **Owed by R3.3 (deferred, named):** inner-voice **AR(1) stationarity** (is the inner line as
-  stationary as the outer lines, or more?) and the inner's **material relation to the subject** (does
-  it state the subject, a countersubject, or free material, and where?). Both need the re-mine
-  (a time-series measure and subject data), not this per-note feature pass. Until they report, the
-  "third subject-bearing imitative line" reading of §2.4 is an inference from density + entry
-  behaviour, not a direct measurement of thematic content.
+  stationary as the outer lines, or more?) — a time-series measure, still owed. The **material
+  relation to the subject** is now partly measured: §2.5 confirms the inner voice IS subject-bearing
+  (14/15 share the subject's head); what R3.3's subject data still owes is the finer split — where the
+  inner states the subject vs a countersubject vs free material, and whether its head is prime,
+  inverted, or in stretto against the outers.
 
 ---
 

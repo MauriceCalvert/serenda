@@ -384,10 +384,11 @@ voice each (clarified 2026-08-27), which is exactly what R3.2 does.
   (3) **presence = a late fugal entry** (11/15 enter after bar 1, median bar 2) then continuous to
   the close (14/15). **R1.3 evidence:** the inner material the corpus shows is a *third
   subject-bearing imitative line*, NOT the reactive middle that was ear-refused (TV-2/T1b) — which
-  points R1.5 at the imitative model. **STILL OWED by R3.3** (deferred per R3.1 scope): inner-voice
-  **AR(1) stationarity** and the inner's **material relation to the subject** (needs a time-series
-  measure + subject data); until they report, the "subject-bearing" reading is an inference from
-  density+entry, not a direct thematic measurement. The report frames R1.3/R1.5/the §1.3 dynamic
+  points R1.5 at the imitative model. **Material relation now DIRECTLY MEASURED (§2.5 addendum,
+  2026-08-29):** the inner voice shares the subject's opening interval-string with an outer voice in
+  **14/15** (leading in 9/15) — so "subject-bearing" is a measurement, not only an inference. **STILL
+  OWED by R3.3:** inner-voice **AR(1) stationarity** (a time-series measure) and the finer material
+  split (subject vs countersubject vs free; prime/inverted/stretto — needs subject data). The report frames R1.3/R1.5/the §1.3 dynamic
   reading as questions for the operator; it does not settle them. (Broader keyboard N-voice
   population — 109 three-actuator — awaits R3.2's one-voice-per-actuator screen; BWV 156 excluded
   no-metre, BWV 826 excluded as a Partita-sinfonia outlier.)
