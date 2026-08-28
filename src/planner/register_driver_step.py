@@ -3,10 +3,11 @@
 One call the driver makes right after the plan is built, before any note is rendered: draw the
 frame, classify the events, solve the script, build + validate (report-only) the ledger, run the
 ladder if it reports anything, and trace the planned table. No renderer reads the result -- S1
-is byte-inert (E008); the ONLY production readers are this dark path and the tracer. Runs for
-the genres that have a register hull artefact (prelude -> preludes, invention -> inventions);
-canon takes the degenerate exempt path (S4.7); every other genre returns None (its register
-authority joins at a later stage). This module is the single production caller that satisfies
+is byte-inert (E008); the ONLY production readers are this dark path and the tracer. Membership
+is DATA, never a genre name in code (M010, finding #0339): a genre that declares
+`register_slice:` in its YAML draws the hull of that slice; the canon takes the degenerate exempt
+path off its `canon:` lock (S4.7); every other genre returns None (its register authority joins
+at a later stage). This module is the single production caller that satisfies
 the S4.8 wiring gate for draw_frame/classify_events/solve_register_script/build_seam_ledger/
 validate_register_plan/apply_ladder (and, through the tracer, RegisterScript.window).
 """
@@ -28,8 +29,6 @@ from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_script_solve import solve_register_script
 from planner.register_trace import trace_register_plan
 
-_REGISTER_SLICE: dict[str, str] = {"prelude": "preludes", "invention": "inventions"}
-
 
 @dataclass(frozen=True)
 class RegisterPlanResult:
@@ -39,10 +38,10 @@ class RegisterPlanResult:
 
 def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanResult | None:
     """Draw + solve + validate the register plan, dark; None where no artefact covers the genre."""
-    if plan.genre == "canon":
+    if brief.canon is not None:
         return _canon_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
-    slice_dir = _REGISTER_SLICE.get(plan.genre)
-    if slice_dir is None:
+    slice_dir = brief.register_slice
+    if not slice_dir:
         return None
     frame = draw_frame(scoring=scoring, slice_name=slice_dir, total_bars=plan.total_bars,
                        seed=brief.seed)
@@ -148,11 +147,12 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, scoring: Scoring):
     return replace(plan, cadences=cadences)
 
 
-def _canon_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanResult | None:
+def _canon_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanResult:
     """Canon is by-construction register: one tonic-anchored band, no events, OK-by-exemption
     (S4.7). The band IS the proof object; the ledger emits zero rows."""
-    if brief.canon is None:
-        return None
+    assert brief.canon is not None, (
+        "_canon_plan reached with brief.canon None; run_register_plan gates the canon path on "
+        "brief.canon is not None (the `canon:` lock IS the degenerate-path membership signal).")
     lo, hi = dux_band(scoring=scoring, lock=brief.canon, home_key=brief.home_key)
     centre, half = (lo + hi) / 2, (hi - lo) // 2
     voices = tuple(sorted(scoring.assignments))

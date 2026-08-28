@@ -2,7 +2,7 @@
 id: 339
 slug: register-slice-hardcodes-genre-names
 severity: medium
-disposition: open
+disposition: implemented
 scope: planner.register_driver_step
 rules: [M010]
 blocked_by: []
@@ -56,3 +56,35 @@ Per the operator ruling: declare register-authority membership in `data/genres/<
 it into the plan/brief the way `schedule_type` is resolved, and have
 `run_register_plan` read the declared value — `_REGISTER_SLICE` and the `== "canon"` branch
 deleted. Genre-name-free; adding a genre to the authority becomes a data edit.
+
+## Resolution
+
+Implemented per the operator ruling. Register-authority membership is now DATA:
+
+- New `Brief.register_slice: str = ""` field (`src/common/domain_brief.py`), read from the genre
+  YAML `register_slice:` by `brief_resolver.resolve` (`src/brief/brief_resolver.py`) exactly as
+  `schedule_type` is. Distinct from `schedule_type`: the prelude walks the `motion_preludes` cell
+  grammar but draws its register frame from the all-92 `preludes` hull.
+- `data/genres/prelude.yaml` declares `register_slice: preludes`; `data/genres/invention.yaml`
+  declares `register_slice: inventions`.
+- `run_register_plan` (`src/planner/register_driver_step.py`) now reads `brief.register_slice`;
+  the `_REGISTER_SLICE` dict and the `plan.genre == "canon"` branch are DELETED. The canon
+  degenerate path is gated on `brief.canon is not None` -- the `canon:` lock IS the membership
+  signal, no genre string. `_canon_plan`'s now-unreachable `if brief.canon is None: return None`
+  became an `assert` documenting the precondition; its return type tightened to `RegisterPlanResult`.
+
+Genre-name-free: adding a genre to the register authority is now a one-line data edit.
+
+**M010 checker-scope note (Coverage question in the finding):** there is no `check_m010.py` --
+M010 is enforced by the E007 review-gate, not lawcheck (the three carve-outs -- technique names,
+corpus labels, rejection fixtures -- are why a naive genre-string checker would false-positive).
+So "the checker missed it" resolves to *by design*: lawcheck never checked M010. Not a checker gap
+/ not a new finding.
+
+**Verification (confirming composes, seed 1000):** prelude -> `register_slice: preludes` in the
+`.brief`, register frame drawn from the preludes hull (trace R1, script regime, ladder/refusals 0),
+error-clean. invention -> `register_slice: inventions`, frame drawn from the inventions hull (dark).
+canon -> degenerate path off `brief.canon` unchanged. Behaviourally identical to the deleted map.
+(An incidental confirming compose surfaced a pre-existing canon-compose crash in `attach_register_plan`
+and an invention `voice_unison` instance of #0325 -- both reproduce on pristine master, neither is
+caused by this change; the canon crash is filed as #0340.)

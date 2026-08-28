@@ -225,6 +225,14 @@ class ResolvedBrief:
     # ids addressed the retired bach.db. "" = inert (every non-schedule model ignores it).
     # Read from the genre YAML `schedule_type:`.
     schedule_type:          str = ""
+    # The register-hull SLICE whose mined frame this genre's register authority draws from
+    # (data/mined/<slice>/register_frame.yaml): `preludes` or `inventions`. DISTINCT from
+    # schedule_type -- the prelude walks the `motion_preludes` cell grammar but draws its register
+    # frame from the all-92 `preludes` hull. "" = the genre has no register authority (the driver's
+    # register step returns None); the canon takes the degenerate exempt path off its `canon:` lock,
+    # not off a slice (register_authority_specs.md S4.7/S4.8). Read from the genre YAML
+    # `register_slice:` (M010: membership is data, never a genre name in code -- finding #0339).
+    register_slice:         str = ""
     # The longest run of ONE root the body's harmonic walk admits (harmonic_grammar._forbidden_next).
     # Defaults 2 -- Bach's own tail, keeping first-class prolongation -- so every genre that does not
     # set it is byte-identical. The prelude sets 1 (operator 2026-08-16): its spun figure re-seats to

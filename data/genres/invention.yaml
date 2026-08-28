@@ -11,6 +11,10 @@ occasion:            invention
 # occasion's default_idiom: dialogue is inherited here (imitative admits it), so no explicit
 # idiom key.
 form:                imitative
+# The register authority draws its mined hull from the `inventions` slice
+# (data/mined/inventions/register_frame.yaml, the 15 two-part inventions -- floor_exception
+# ruling 2026-08-27). Declared here so no genre name lives in the driver (M010, finding #0339).
+register_slice:      inventions
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.
 humanisation_intensity: 0.4
