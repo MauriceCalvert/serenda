@@ -43,25 +43,25 @@ Two facts combine at a solo span:
    and the SAME invariant cell as the body ("solo is a spin whose bass is dropped", device_isa.py
    docstring). So the cell is not the difference.
 
-2. **The rhythmic collapse is the defect, and it is a harmonic-rhythm / slot-density difference,
-   not a cell difference.** The upper voice in the solo bars realises the SAME 3-note cell `(5, -2)`
-   as the body, but ONCE per bar (3 notes @ 0.25) where the body spins it TWICE per bar (6 notes @
-   0.125). `build_spans` hands every device one root per bar (`body_roots[spent:spent + bars]`,
-   device_schedule_model.py ~L288), so the doubling in the body comes from the HARMONIC GRID
-   subdividing a body bar into two slots while the pre-close solo region carries one slot per bar --
-   the spin policy realises one figure per slot, so half the slots means half the figures and the
-   cell stretches to crotchets. Dropping the bass on top of that already-halved upper line yields
-   the bare-crotchet solo the ear rejects.
-
-   **The exact slot-density locus is the fix session's first task** -- confirm whether the
-   pre-close/solo bars carry a slower harmonic grid (one slot/bar) than the body (two slots/bar) and
-   why (harmonic planner vs device tiling). The observable (same cell, half the figures per bar) is
-   pinned; the slot-density source is not yet.
+2. **The rhythmic collapse is a HARMONIC-GRID slot-granularity difference, not a cell difference --
+   PINNED.** The upper voice in the solo bars realises the SAME 3-note cell `(5, -2)` as the body,
+   but ONCE per bar (3 notes @ 0.25) where the body spins it TWICE per bar (6 notes @ 0.125). The
+   `.trace` `realise` lines settle it: every non-solo device realises v0 at **6/bar** (D.imitate
+   b16-19 = 24 v0 / 4 bars; D.sequence b21-22 = 12 v0 / 2 bars; D.trade b4-5 = 12 v0 / 2 bars),
+   while **D.solo b23-24 = 6 v0 / 2 bars = 3/bar** -- with the identical cell, develop=state, and one
+   root/bar (`build_spans` hands every device `body_roots[spent:spent + bars]`, ~L288). The spin
+   policy realises ONE figure per HARMONIC SLOT, so the halving is the grid's slot granularity: the
+   body bars carry HALF-BAR slots (two chords/bar -> two figures -> 6 notes @ 0.125), the
+   solo/pre-close bars carry FULL-BAR slots (one chord/bar -> one figure -> 3 notes @ 0.25). This is
+   the harmonic rhythm BROADENING as the piece approaches the cadence -- itself idiomatic -- but the
+   spin cell stretches to crotchets under it, and the by-design bass-drop then leaves the bare slow
+   line the ear rejects. (Grid granularity, note beat positions: body b18 places figures every
+   half-beat @ 1.00/1.50/2.00/2.50/3.00/3.50; solo b23 every beat @ 1.00/2.00/3.00.)
 
 So the out-of-place feel is NOT the unaccompaniment (Bach's solo passages ARE unaccompanied) -- it
-is that the solo does not keep the piece's running figuration RATE. A moto-perpetuo solo should be
-the SAME running line at the SAME density, alone; here the density halves and the notes stretch to
-crotchets.
+is that the solo inherits the pre-cadence harmonic-rhythm broadening AND loses its accompaniment at
+the same time, so a running prelude suddenly plays a bare, slow, one-line fragment. A moto-perpetuo
+solo should keep the running figuration RATE, alone.
 
 ## Impact
 
@@ -73,11 +73,23 @@ a BODY-side figuration/device defect.
 
 ## Fix sketch (ear-gated -- operator's taste is the gate)
 
-The fix direction that matches Bach: a `D.solo` span should inherit the body's running figuration
-(cell + density), rendered on the single surviving voice -- an unaccompanied moto-perpetuo line, not
-a slow fragment. The next step is to pin WHERE the solo span's `FigurationSpec` gets its sparse cell
-(the per-device cell/rhythm assignment in the device-schedule figuration build) and make a solo
-inherit the body cell/rhythm instead of drawing a sparse one.
+The mechanism is pinned (above): the solo bars fall in the pre-cadence harmonic-rhythm broadening
+(full-bar slots), so the spin cell realises at 3/bar, and the bass-drop compounds it. Candidate
+directions, in rough order of scope -- the CHOICE is the operator's ear:
+
+- **(A) Keep the solo's figure RATE at body density.** Subdivide the solo span's figuration so the
+  single surviving line runs at the body's slots/bar regardless of the broadened harmonic rhythm
+  under it (a moto-perpetuo unaccompanied line over the slower harmony -- the Bach idiom). Scope: the
+  solo device's figure tiling / a per-slot subdivision on solo bars. Cleanest musically; the S13.7
+  risk is that changing the solo span's realisation must NOT perturb the figure on non-solo spans.
+- **(B) Do not schedule D.solo where the harmonic rhythm has broadened.** A device-schedule
+  placement rule (solo only in full-density regions). Avoids the render change but forfeits a solo
+  near the close where Bach often puts one.
+- **(C) Accept the broadening but bar the bass-drop from making it BARE** -- e.g. keep a sparse
+  companion, or only drop the bass where the surviving line still runs. Weakest (a solo that keeps
+  its companion is not a solo).
+
+Direction (A) is the one that matches the corpus; it is the recommended starting point.
 
 **Constraint to respect:** the figure trajectory is S13.7-protected (the register campaign proves
 the FIGURE byte-identical). A solo-texture change is a body-side figure change, so it must be shown
