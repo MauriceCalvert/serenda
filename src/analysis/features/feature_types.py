@@ -51,3 +51,19 @@ class Feat:
     bass_range: int = 0
     head_pitches: str = ""
     head_intervals: str = ""
+    # INNER-VOICE characterisation (R3.1, feature_calc_inner.py) -- the streams BETWEEN the
+    # treble and bass, which `unnamed_onsets` only counts. Mapped to the perceptual target
+    # (nvoice_perceptual_target.md sec 1/sec 2): register separation (sec 1.1), recessive prominence
+    # (sec 1.3), presence/tacet (sec 1.2/sec 4.3). All defaulted, so a two-stream (outer-pair-only)
+    # movement reports `inner_streams = 0` and zero/withheld fields -- the flag says "no
+    # inner voice; ignore these", never a fabricated measurement.
+    inner_streams: int = 0            # count of streams between the outer pair (0/1/2 for 2/3/4 actuators)
+    inner_mean: float = 0.0           # sec 1.1 mean MIDI of the inner band
+    inner_range: int = 0              # sec 1.1 inner ambitus (semitones)
+    inner_treble_overlap: int = 0     # sec 1.1 semitones the inner range reaches above the treble's floor (0 = clean)
+    inner_bass_overlap: int = 0       # sec 1.1 semitones the inner range reaches below the bass's ceiling (0 = clean)
+    inner_running_share: float = 0.0  # sec 1.3 share of inner onsets at the piece's fastest currency
+    inner_fastest_currency: str = ""  # sec 1.3 the inner's OWN finest note value ('' where there is no inner voice)
+    inner_entry_bar: int = 0          # sec 1.2 first bar the inner sounds
+    inner_exit_bar: int = 0           # sec 1.2 last bar the inner sounds
+    inner_tacet_bars: int = 0         # sec 4.3 interior bars (within entry..exit) with no inner onset

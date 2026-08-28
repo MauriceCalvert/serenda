@@ -22,6 +22,8 @@ from analysis.io.reader import load_any
 from common.constants import PITCH_CLASS_NAMES
 from analysis.features.feature_calc import (axis_recurrence, bass_step_profile, homorhythm,
                                    imitation_lag, max_pedal_run)
+from analysis.features.feature_calc_inner import (inner_notes, register_bands,
+                                   running_currency, tacet_profile)
 from analysis.features.feature_types import Feat
 from analysis.io.selection import (DEFAULT_DB, add_slice_args, default_corpus,
                                    select_movements, slice_from_ns)
@@ -126,6 +128,11 @@ def features(conn: sqlite3.Connection, num: int, pid: int, *, limit: int = 128,
     fastest = min((r.duration for r in rows), default=_DEFAULT_FASTEST_CURRENCY)
     head = treble[:6]
     axis_pitch, axis_share = axis_recurrence(treble)
+    # R3.1 inner-voice characterisation: the streams between the outer pair (feature_calc_inner).
+    inner = inner_notes(vs, treble, bass)
+    inner_mean, inner_range, inner_tov, inner_bov = register_bands(inner, treble, bass)
+    inner_share, inner_min = running_currency(inner, fastest)
+    inner_entry, inner_exit, inner_tacet = tacet_profile(inner)
     return Feat(
         num=num, piece_id=pid, **_key_fields(conn, pid, header),
         metre=f'{header.get("timenum", "?")}/{header.get("timeden", "?")}',
@@ -147,5 +154,11 @@ def features(conn: sqlite3.Connection, num: int, pid: int, *, limit: int = 128,
         bass_range=max(r.midi for r in bass) - min(r.midi for r in bass),
         head_pitches=" ".join(r.pitch for r in head),
         head_intervals=" ".join(str(head[i + 1].midi - head[i].midi) for i in range(len(head) - 1)),
+        inner_streams=max(0, len(vs) - 2),
+        inner_mean=inner_mean, inner_range=inner_range,
+        inner_treble_overlap=inner_tov, inner_bass_overlap=inner_bov,
+        inner_running_share=inner_share,
+        inner_fastest_currency=dur_name(inner_min) if inner else "",
+        inner_entry_bar=inner_entry, inner_exit_bar=inner_exit, inner_tacet_bars=inner_tacet,
         **{f"bass_{k}": v for k, v in bass_step_profile(bass).items()},
     )
