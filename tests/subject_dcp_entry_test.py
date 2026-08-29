@@ -6,7 +6,8 @@ subject is written once (no nested-block / flat-key duplication).
 """
 from fractions import Fraction
 
-from subject_generator.subject_dcp_entry import CatalogueEntry, format_entry
+from subject_generator.subject_dcp_entry import CatalogueEntry
+from subject_generator.subject_dcp_format import format_entry
 
 _Q = [Fraction(1, 4)] * 8
 

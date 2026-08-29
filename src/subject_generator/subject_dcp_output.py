@@ -8,7 +8,8 @@ capability figures are the manifest row and the `_readme.csv` now.)
 """
 from pathlib import Path
 
-from subject_generator.subject_dcp_entry import CatalogueEntry, format_entry
+from subject_generator.subject_dcp_entry import CatalogueEntry
+from subject_generator.subject_dcp_format import format_entry
 from subject_generator.subject_dcp_search import DcpSubjectResult
 from midi.subject_writer_midi import write_mid, write_note
 from output.subject_demo_pdf import write_demo_pdf
@@ -42,6 +43,16 @@ def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
     brief = result.brief
     cert = result.certification
     inv_stretto = result.inversion_stretto_offsets
+    # A triple's invertibility verdict is the three pairs' profiles + the clean orderings
+    # (the combinations), measured on the realised lines -- one source with the demo.
+    triple_inv: list[tuple[str, list[int], dict[int, int]]] | None = None
+    triple_orders: list[str] | None = None
+    if pair.cs2_degrees is not None:
+        from midi.triple_demo import PAIR_NAMES, order_label, triple_capabilities
+        caps = triple_capabilities(pair=pair, key=pair.home_key, metre=tuple(pair.metre))
+        triple_inv = [(PAIR_NAMES[k], list(v.distances), dict(v.shift_by_distance))
+                      for k, v in caps.profiles.items()]
+        triple_orders = [order_label(o) for o in caps.clean_orders]
     entry = CatalogueEntry(
         metre=pair.metre, bars=brief.subject_length_bars,
         harmonic_rhythm=brief.harmonic_rhythm, mode=brief.mode,
@@ -69,6 +80,14 @@ def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
             (str(o.offset), float(o.quality))
             for o in sorted(inv_stretto, key=lambda x: x.offset)
         ],
+        cs2_degrees=list(pair.cs2_degrees) if pair.cs2_degrees is not None else None,
+        cs2_durations=list(pair.cs2_durations) if pair.cs2_durations is not None else None,
+        cs2_pitch_levels=(
+            list(pair.cs2_pitch_levels) if pair.cs2_pitch_levels is not None else None),
+        cs2_alteration=(
+            list(pair.cs2_alteration) if pair.cs2_alteration is not None else None),
+        triple_invertibility=triple_inv,
+        triple_clean_orders=triple_orders,
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(format_entry(entry), encoding="ascii")

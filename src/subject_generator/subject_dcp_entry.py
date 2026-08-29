@@ -12,15 +12,12 @@ This entry persists only what the search actually found -- the PRIMARY material
 (subject, CS, skeleton, key, frame) and the search VERDICTS (which distances it
 inverts at and the exchange shift for each, the viable stretto offsets, the
 optimal answer) -- a few hundred bytes rather than a few hundred kilobytes.
+
+This module holds the DATA (CatalogueEntry); its YAML serialiser -- `format_entry` and
+the `_emit_*` helpers -- lives in subject_dcp_format (split under M008).
 """
 from dataclasses import dataclass
 from fractions import Fraction
-
-from subject_generator.subject_dcp_answer import OptimalAnswer, optimal_answer
-from subject_generator.subject_dcp_certify import INTERVAL_NUMBER
-
-# Two-place human-readable quality/overlap, matching the manifest and the CSV.
-_PRECISION: int = 2
 
 _Offset = tuple[str, float]  # (offset as a Fraction string, quality)
 
@@ -56,84 +53,14 @@ class CatalogueEntry:
     shift_by_distance: dict[int, int]            # step-distance -> exchange shift
     stretto_offsets: list[_Offset]
     inversion_stretto_offsets: list[_Offset]
-
-
-def _durs(durations: list[Fraction]) -> list[str]:
-    return [str(d) for d in durations]
-
-
-def _emit_offsets(*, lines: list[str], header: str, offsets: list[_Offset]) -> None:
-    _w = lines.append
-    if not offsets:
-        _w(f"{header}: []")
-        return
-    _w(f"{header}:")
-    for offset, quality in offsets:
-        _w(f"  - {{offset: '{offset}', quality: {round(quality, _PRECISION)}}}")
-
-
-def _emit_answer(*, lines: list[str], entry: CatalogueEntry) -> None:
-    """The optimal fugal answer (subject_dcp_answer): real by default, tonal on a
-    head-dominant subject, with the tonal mutations."""
-    answer: OptimalAnswer = optimal_answer(
-        subject_degrees=entry.subject_degrees,
-        subject_durations=entry.subject_durations,
-        opening_degree=entry.opening_degree, home_key=entry.home_key,
-    )
-    _w = lines.append
-    _w("answer:")
-    _w(f"  optimal: {answer.optimal}")
-    _w(f"  degrees: {list(answer.degrees)}")
-    _w(f"  mutations: {[list(m) for m in answer.mutations]}")
-    _w(f"  alternative: {answer.alternative}")
-
-
-def _emit_invertibility(*, lines: list[str], entry: CatalogueEntry) -> None:
-    """The harmonic skeleton and the DCP verdict: which distances it inverts at
-    and the exchange shift for each."""
-    _w = lines.append
-    _w(f"harmonic_skeleton: {entry.harmonic_skeleton}")
-    _w(f"invertible_at: {[INTERVAL_NUMBER[d] for d in entry.certified_distances]}")
-    _w("inversion_shifts:")
-    for d in entry.certified_distances:
-        _w(f"  - {{distance: {INTERVAL_NUMBER[d]}, "
-           f"diatonic_shift: {entry.shift_by_distance[d]}}}")
-
-
-def format_entry(entry: CatalogueEntry) -> str:
-    """The lean catalogue YAML for one subject, ASCII/LF. Primary material +
-    search verdicts only; the derived cell/chaining/vertical tables and the
-    answer degrees are rebuilt at instantiation, not persisted."""
-    lines: list[str] = []
-    _w = lines.append
-    _w(f"# DCP catalogue entry -- seed {entry.seed}, {entry.home_key}. Derived "
-       f"tables (cells/chaining/vertical) are rebuilt at instantiation.")
-    _w(f"frame: {{metre: {list(entry.metre)}, bars: {entry.bars}, "
-       f"harmonic_rhythm: {entry.harmonic_rhythm}, mode: {entry.mode}}}")
-    _w(f"home_key: {entry.home_key}")
-    _w(f"seed: {entry.seed}")
-    _w("")
-    _w("subject:")
-    _w(f"  degrees: {list(entry.subject_degrees)}")
-    _w(f"  durations: {_durs(entry.subject_durations)}")
-    _w(f"  pitch_levels: {list(entry.subject_pitch_levels)}")
-    if entry.subject_alteration is not None:
-        _w(f"  alteration: {list(entry.subject_alteration)}")
-    _w(f"  kopfmotiv_notes: {entry.kopfmotiv_notes}")
-    _w("counter_subject:")
-    _w(f"  degrees: {list(entry.cs_degrees)}")
-    _w(f"  durations: {_durs(entry.cs_durations)}")
-    _w(f"  pitch_levels: {list(entry.cs_pitch_levels)}")
-    if entry.cs_alteration is not None:
-        _w(f"  alteration: {list(entry.cs_alteration)}")
-    _w(f"  rhythm: {{changes: {entry.cs_rhythm_changes}, "
-       f"dovetail: {entry.cs_dovetail}}}")
-    _w("")
-    _emit_answer(lines=lines, entry=entry)
-    _w("")
-    _emit_invertibility(lines=lines, entry=entry)
-    _emit_offsets(lines=lines, header="stretto_offsets",
-                  offsets=entry.stretto_offsets)
-    _emit_offsets(lines=lines, header="inversion_stretto_offsets",
-                  offsets=entry.inversion_stretto_offsets)
-    return "\n".join(lines) + "\n"
+    # The second countersubject (design S8, nvoice_cs2_source.md). Present only on a
+    # triple (voice_count 3) entry; all None on a 2-voice entry (byte-identical to before).
+    cs2_degrees: list[int] | None = None
+    cs2_durations: list[Fraction] | None = None
+    cs2_pitch_levels: list[int] | None = None
+    cs2_alteration: list[int] | None = None
+    # The triple's measured invertible-counterpoint verdict (design S8): per pair, the
+    # certified inversion intervals + exchange shifts; and the clean vertical orderings
+    # (the "combinations"). None on a 2-voice entry.
+    triple_invertibility: list[tuple[str, list[int], dict[int, int]]] | None = None
+    triple_clean_orders: list[str] | None = None

@@ -29,26 +29,27 @@ class Verticals:
 
 def build_verticals(
     gm: GridModel, off0: int = 0, off1: int = 0, tag: str = "h",
+    hi: int = 0, lo: int = 1,
 ) -> Verticals:
     """Interval class, consonance/perfect membership, and crossing per cell, between
-    (voice 0 + off0) and (voice 1 + off1).
+    (voice *hi* + off0) and (voice *lo* + off1). *hi* is the upper-sounding voice index.
 
     The home arrangement is (0, 0). The co-legality transforms (design S5) build a
     RE-ARRANGED vertical set on the same variables -- invertibility at N raises the CS
     by N (off1=N) so the inverted counterpoint is rechecked by the very same laws.
     Under a constant transposition the melodic vars are unchanged, so the law modules
-    reuse them. Two voices only (strictly-2-voice)."""
-    assert gm.n_voices == 2, "build_verticals is 2-voice; extend for CS2 (design S8)"
+    reuse them. The default pair (hi=0, lo=1) is the 2-voice S+CS1; the triple (design
+    S8) calls this once per sounding pair {(0,1),(0,2),(1,2)}."""
     m: cp_model.CpModel = gm.model
     vt: Verticals = Verticals()
-    lo0, hi0 = gm.frame.voice_ranges[0]
-    lo1, hi1 = gm.frame.voice_ranges[1]
+    lo0, hi0 = gm.frame.voice_ranges[hi]
+    lo1, hi1 = gm.frame.voice_ranges[lo]
     span: int = (max(hi0 + off0, hi1 + off1) - min(lo0 + off0, lo1 + off1))
     cons_set = [(x,) for x in sorted(PIECE_CONSONANT_SEMITONE_CLASSES)]
     perf_set = [(x,) for x in sorted(PIECE_PERFECT_SEMITONE_CLASSES)]
     for c in range(gm.n_cells):
-        m0 = _shift(gm.midi[0][c], off0)
-        m1 = _shift(gm.midi[1][c], off1)
+        m0 = _shift(gm.midi[hi][c], off0)
+        m1 = _shift(gm.midi[lo][c], off1)
         _add_cell(m=m, vt=vt, m0=m0, m1=m1, span=span,
                   cons_set=cons_set, perf_set=perf_set, tag=tag, c=c)
     return vt

@@ -30,9 +30,11 @@ INVERTIBILITY_MODES: tuple[str, ...] = (
 )
 
 # Voice indices (design S5: 0..V-1, lower index = upper-sounding line, matching the
-# checker's canonical-first convention). Two voices under the strictly-2-voice rule.
+# checker's canonical-first convention). VOICE_CS2 is the third line of the triple
+# (design S8, docs/Tier3_Design/nvoice_cs2_source.md).
 VOICE_SUBJECT: int = 0
 VOICE_COUNTERSUBJECT: int = 1
+VOICE_CS2: int = 2
 
 
 @dataclass(frozen=True)
@@ -77,9 +79,9 @@ class SolveFrame:
             f"unknown invertibility mode {self.invertibility!r}; "
             f"expected one of {INVERTIBILITY_MODES}"
         )
-        assert self.n_voices == 2, (
-            "the counterpoint solver is strictly 2-voice (S+CS1); a >=3-voice "
-            "genre folds CS2 into the same 0..V-1 machinery later (design S8)"
+        assert self.n_voices in (2, 3), (
+            "the counterpoint solver takes 2 voices (S+CS1) or 3 (S+CS1+CS2, the "
+            "triple -- design S8, nvoice_cs2_source.md); a 4th folds in the same way"
         )
         assert self.slots, "a solve frame needs a non-empty harmonic skeleton"
         assert (

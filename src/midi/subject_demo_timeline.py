@@ -41,6 +41,20 @@ class DemoTimeline:
             end = max(end, self.pos + onset + dur)
         self.pos = end + _bar_length(metre=self.metre) * GAP_BARS
 
+    def preseated(self, label: str, raw: list[RawEvent]) -> None:
+        """Append ALREADY-seated events (onset, dur, midi, chan, vel) at self.pos -- no
+        seat_section re-centring, because the caller seated the stack (triple_demo). The
+        clef map is nominal (the triple's .pdf is skipped, the engraver being 2-voice)."""
+        assert raw, f"demo section {label!r} has no notes"
+        self.markers.append((self.pos, label))
+        self.section_clef.append({c: "treble" for c in sorted({e[3] for e in raw})})
+        end: Fraction = self.pos
+        for onset, dur, midi, chan, vel in raw:
+            self.events.append(NoteEvent(
+                onset=self.pos + onset, duration=dur, pitch=midi, channel=chan, velocity=vel))
+            end = max(end, self.pos + onset + dur)
+        self.pos = end + _bar_length(metre=self.metre) * GAP_BARS
+
     def solo(self, label: str, *, degrees: list[int], durations: list[Fraction],
              pitch_levels: list[int], opening_octave: int, channel: int,
              velocity: int) -> None:

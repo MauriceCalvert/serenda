@@ -51,35 +51,38 @@ W_IMPERFECT: int = 15   # 3rd/6th/10th reward per cell; < W_CONTRARY (no paralle
                         # passing-tones into thirds -- structural perfects are preserved.
 
 
-def duet_terms(gm: GridModel, vt: Verticals, md: Melodic) -> list[cp_model.LinearExpr]:
-    """The two-voice objective terms, in emission order."""
-    assert gm.n_voices == 2, "duet terms are 2-voice; extend for CS2 (design S8)"
+def duet_terms(
+    gm: GridModel, vt: Verticals, md: Melodic, hi: int = 0, lo: int = 1,
+) -> list[cp_model.LinearExpr]:
+    """The inter-voice objective terms for the *vt* pair (voices *hi*, *lo*; default the
+    2-voice S+CS1 pair). A triple sums this over each sounding pair (design S8)."""
     m: cp_model.CpModel = gm.model
+    tag: str = f"{hi}{lo}"
     terms: list[cp_model.LinearExpr] = []
     for c in range(1, gm.n_cells):
-        diff_up: cp_model.IntVar = m.new_bool_var(f"odir_{c}")
-        m.add(md.up[0][c] != md.up[1][c]).only_enforce_if(diff_up)
-        m.add(md.up[0][c] == md.up[1][c]).only_enforce_if(diff_up.negated())
-        contrary: cp_model.IntVar = m.new_bool_var(f"ocontra_{c}")
-        m.add_bool_and([md.moved[0][c], md.moved[1][c], diff_up]).only_enforce_if(contrary)
+        diff_up: cp_model.IntVar = m.new_bool_var(f"odir_{tag}_{c}")
+        m.add(md.up[hi][c] != md.up[lo][c]).only_enforce_if(diff_up)
+        m.add(md.up[hi][c] == md.up[lo][c]).only_enforce_if(diff_up.negated())
+        contrary: cp_model.IntVar = m.new_bool_var(f"ocontra_{tag}_{c}")
+        m.add_bool_and([md.moved[hi][c], md.moved[lo][c], diff_up]).only_enforce_if(contrary)
         m.add_bool_or([
-            md.moved[0][c].negated(), md.moved[1][c].negated(), diff_up.negated(),
+            md.moved[hi][c].negated(), md.moved[lo][c].negated(), diff_up.negated(),
         ]).only_enforce_if(contrary.negated())
         terms.append(contrary * W_CONTRARY)
-        for v in range(2):
-            dove: cp_model.IntVar = m.new_bool_var(f"odove_{v}_{c}")
+        for v, other in ((hi, lo), (lo, hi)):
+            dove: cp_model.IntVar = m.new_bool_var(f"odove_{tag}_{v}_{c}")
             m.add_bool_and([
-                gm.attack[v][c], gm.attack[1 - v][c].negated(),
+                gm.attack[v][c], gm.attack[other][c].negated(),
             ]).only_enforce_if(dove)
             m.add_bool_or([
-                gm.attack[v][c].negated(), gm.attack[1 - v][c],
+                gm.attack[v][c].negated(), gm.attack[other][c],
             ]).only_enforce_if(dove.negated())
             terms.append(dove * W_DOVETAIL)
     for c in range(gm.n_cells):
         if not gm.geom.strong[c]:
             continue
-        for v in range(2):
-            susp: cp_model.IntVar = m.new_bool_var(f"osusp_{v}_{c}")
+        for v in (hi, lo):
+            susp: cp_model.IntVar = m.new_bool_var(f"osusp_{tag}_{v}_{c}")
             m.add_bool_and([
                 gm.attack[v][c].negated(), vt.consonant[c].negated(), md.res_down[v][c],
             ]).only_enforce_if(susp)
@@ -87,11 +90,11 @@ def duet_terms(gm: GridModel, vt: Verticals, md: Melodic) -> list[cp_model.Linea
                 gm.attack[v][c], vt.consonant[c], md.res_down[v][c].negated(),
             ]).only_enforce_if(susp.negated())
             terms.append(susp * W_SUSPENSION)
-    terms.extend(_imperfect_terms(gm=gm, vt=vt))
+    terms.extend(_imperfect_terms(gm=gm, vt=vt, tag=tag))
     return terms
 
 
-def _imperfect_terms(gm: GridModel, vt: Verticals) -> list[cp_model.LinearExpr]:
+def _imperfect_terms(gm: GridModel, vt: Verticals, tag: str = "01") -> list[cp_model.LinearExpr]:
     """Reward each cell whose two voices form an IMPERFECT consonance -- consonant AND
     NOT perfect (a 3rd/6th/10th), the pitch that sounds the third. Per-cell base plus a
     second emission on strong cells (extra weight where the harmony registers). See the
@@ -99,7 +102,7 @@ def _imperfect_terms(gm: GridModel, vt: Verticals) -> list[cp_model.LinearExpr]:
     m: cp_model.CpModel = gm.model
     terms: list[cp_model.LinearExpr] = []
     for c in range(gm.n_cells):
-        imperf: cp_model.IntVar = m.new_bool_var(f"oimperf_{c}")
+        imperf: cp_model.IntVar = m.new_bool_var(f"oimperf_{tag}_{c}")
         m.add_bool_and([
             vt.consonant[c], vt.perfect[c].negated(),
         ]).only_enforce_if(imperf)

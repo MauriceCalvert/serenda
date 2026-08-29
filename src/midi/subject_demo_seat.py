@@ -84,6 +84,23 @@ def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], dict[int, int]]:
         if overlap >= 0:
             shift_by[hi] += 12 * (overlap // 12 + 1)
         return clef, shift_by
+    if len(chans) >= 3:
+        # An N-voice stack (the triple, design S8): order the voices low->high by median,
+        # seat the lowest on the bass centre, then raise each higher voice by WHOLE octaves
+        # (interval classes preserved, so an octave-invertible complex stays clean) until it
+        # clears the voice below -- the two-voice overlap guarantee, folded over the stack.
+        ordered: list[int] = sorted(chans, key=lambda c: (_median(pitches[c]), c))
+        shift_by = {ordered[0]: best_shift(pitches[ordered[0]], BASS_CENTRE)}
+        for below, cur in zip(ordered, ordered[1:]):
+            sh: int = best_shift(pitches[cur], TREBLE_CENTRE)
+            overlap = (max(pitches[below]) + shift_by[below]) - (min(pitches[cur]) + sh)
+            if overlap >= 0:
+                sh += 12 * (overlap // 12 + 1)
+            shift_by[cur] = sh
+        mid_centre: float = (TREBLE_CENTRE + BASS_CENTRE) / 2
+        clef = {c: ("treble" if _median(pitches[c]) + shift_by[c] >= mid_centre else "bass")
+                for c in ordered}
+        return clef, shift_by
     c0: int = chans[0]
     name: str = "treble" if c0 == LEAD_CHANNEL else "bass"
     centre: int = TREBLE_CENTRE if name == "treble" else BASS_CENTRE

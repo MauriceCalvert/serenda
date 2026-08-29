@@ -28,27 +28,32 @@ from counterpoint.model_grid import GridModel
 from counterpoint.vertical import Verticals
 
 
-def add_unprepared_dissonance(gm: GridModel, vt: Verticals, md: Melodic) -> None:
-    """No untreated, >=1/8-weight strong-beat dissonance."""
+def add_unprepared_dissonance(
+    gm: GridModel, vt: Verticals, md: Melodic, hi: int = 0, lo: int = 1,
+) -> None:
+    """No untreated, >=1/8-weight strong-beat dissonance on the *vt* pair (voices *hi*,
+    *lo*; default the 2-voice S+CS1 pair)."""
     m: cp_model.CpModel = gm.model
+    tag: str = f"{hi}{lo}"
     for c in range(gm.n_cells):
         if not gm.geom.strong[c]:
             continue
-        passing = [_passing(m, md, v, c) for v in range(gm.n_voices)]
+        pass_hi = _passing(m, md, hi, c, tag=tag)
+        pass_lo = _passing(m, md, lo, c, tag=tag)
         # consonant | some voice short (weight gate skips) | some voice treats it.
         m.add_bool_or([
             vt.consonant[c],
-            md.long_note[0][c].negated(),
-            md.long_note[1][c].negated(),
-            md.res_down[0][c], passing[0],
-            md.res_down[1][c], passing[1],
+            md.long_note[hi][c].negated(),
+            md.long_note[lo][c].negated(),
+            md.res_down[hi][c], pass_hi,
+            md.res_down[lo][c], pass_lo,
         ])
 
 
-def _passing(m: cp_model.CpModel, md: Melodic, v: int, c: int) -> cp_model.IntVar:
+def _passing(m: cp_model.CpModel, md: Melodic, v: int, c: int, tag: str = "") -> cp_model.IntVar:
     """A bool == (approached by step AND left by step) -- the accented passing /
     neighbour treatment. Fully reified so it cannot be set true spuriously."""
-    b: cp_model.IntVar = m.new_bool_var(f"pass_{v}_{c}")
+    b: cp_model.IntVar = m.new_bool_var(f"pass_{tag}_{v}_{c}")
     m.add_bool_and([md.step_into[v][c], md.left_step[v][c]]).only_enforce_if(b)
     m.add_bool_or([md.step_into[v][c].negated(), md.left_step[v][c].negated()]).only_enforce_if(b.negated())
     return b

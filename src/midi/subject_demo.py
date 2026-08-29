@@ -25,6 +25,7 @@ from midi.subject_demo_seat import (
     canonical_key,
 )
 from midi.subject_demo_timeline import DemoTimeline
+from midi.triple_demo import order_label, seated_order, triple_capabilities
 from subject_generator.subject_dcp_stretto_offsets import viable_inversion_stretto_offsets
 from theory.harmony import melodic_inversion
 from theory.harmony_realise import realise_statement_voices
@@ -78,6 +79,60 @@ def _emit_developments(
             channel=LEAD_CHANNEL, velocity=V_LEAD)
 
 
+V_CS2: int = 50   # the inner/second countersubject sits at the soft inner level
+
+
+def _build_triple_demo(
+    key: str, metre: tuple[int, int], pair: GeneratedSubjectPair,
+) -> DemoTimeline:
+    """The three-voice triple demonstration (design S8, nvoice_cs2_source.md): each of
+    the three invertible lines alone, then the TRIPLE sounding together (S / CS1 / CS2),
+    tessitura-seated. The 2-voice S+CS1 developments (exchanges/strettos) are skipped --
+    this section family is the raw-triple AUDIBLE PROBE, not the double-counterpoint tour."""
+    s_deg, s_pl, s_dur = list(pair.subject_degrees), list(pair.subject_pitch_levels), list(pair.subject_durations)
+    c_deg, c_pl, c_dur = list(pair.cs1_degrees), list(pair.cs1_pitch_levels), list(pair.cs1_durations)
+    assert pair.cs2_degrees is not None and pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
+    x_deg, x_pl, x_dur = list(pair.cs2_degrees), list(pair.cs2_pitch_levels), list(pair.cs2_durations)
+    tl = DemoTimeline(home_key=key, metre=metre)
+    tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
+            opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD)
+    tl.solo("2. Countersubject 1", degrees=c_deg, durations=c_dur, pitch_levels=c_pl,
+            opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW)
+    tl.solo("3. Countersubject 2", degrees=x_deg, durations=x_dur, pitch_levels=x_pl,
+            opening_octave=CS_ANCHOR_OCT, channel=2, velocity=V_CS2)
+    # The COMBINATIONS: every vertical ordering of the three lines that certifies clean
+    # (the home order first) -- the triple-counterpoint analogue of the 2-voice exchange.
+    caps = triple_capabilities(pair=pair, key=key, metre=metre)
+    n: int = 4
+    for order in caps.clean_orders:
+        label = (f"{n}. Triple (S / CS1 / CS2)" if order == (0, 1, 2)
+                 else f"{n}. Combination: {order_label(order)}")
+        tl.preseated(label, seated_order(pair=pair, order=order, key=key, metre=metre))
+        n += 1
+    # The SUBJECT's strettos (direct against a delayed copy, and against its own melodic
+    # inversion) -- the subject is the pinned prize subject, so these are its capability.
+    for off, _ov, q in pair.stretto_offsets:
+        tl.pair_lines(f"{n}. Direct stretto @ {off} (q={round(float(q), 2)})", lines=[
+            dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
+                 opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
+            dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
+                 opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL,
+                 velocity=V_FOLLOW, offset=off)])
+        n += 1
+    inv_deg, inv_pl = melodic_inversion(degrees=s_deg, pitch_levels=s_pl, opening_degree=s_deg[0])
+    for r in sorted(viable_inversion_stretto_offsets(
+            subject_degrees=s_deg, subject_durations=s_dur, inversion_degrees=inv_deg,
+            metre=metre, key=key), key=lambda o: o.offset):
+        tl.pair_lines(f"{n}. Mirror stretto @ {r.offset} (q={round(float(r.quality), 2)})", lines=[
+            dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
+                 opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
+            dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
+                 opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL,
+                 velocity=V_FOLLOW, offset=r.offset)])
+        n += 1
+    return tl
+
+
 def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline:
     """Lay out the full subject demonstration for *pair*. *brief* is accepted for a
     stable signature with the old writer, but the layout is a pure function of the pair
@@ -85,6 +140,8 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
     _ = brief  # the demo is a function of the pair alone; kept for signature parity
     key: str = canonical_key(pair.home_key)
     metre: tuple[int, int] = tuple(pair.metre)
+    if pair.cs2_degrees is not None:
+        return _build_triple_demo(key=key, metre=metre, pair=pair)
     s_deg, s_pl = list(pair.subject_degrees), list(pair.subject_pitch_levels)
     s_dur = list(pair.subject_durations)
     c_deg, c_pl = list(pair.cs1_degrees), list(pair.cs1_pitch_levels)

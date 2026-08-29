@@ -101,20 +101,29 @@ def pair_from_survivor(
         (Fraction(so["offset"]), float(so["overlap"]), float(so["quality"]))
         for so in (row.get("inversion_stretto_offsets") or [])
     )
+    # CS2 (the third invertible line, design S8) is present only on a triple row; a
+    # 2-voice row has no cs2_* keys and the fields stay None (byte-identical to before).
+    has_cs2: bool = row.get("cs2_degrees") is not None
+    cs2_deg: list[int] | None = [int(d) for d in row["cs2_degrees"]] if has_cs2 else None
+    cs2_dur: list[Fraction] | None = (
+        [Fraction(s) for s in row["cs2_durations"]] if has_cs2 else None)
+    cs2_pl: list[int] | None = [int(p) for p in row["cs2_pitch_levels"]] if has_cs2 else None
     pair = GeneratedSubjectPair(
         subject_degrees=subj_deg, subject_durations=subj_dur,
         answer_degrees=answer_deg, answer_durations=answer_dur, answer_type=answer_type,
         cs1_degrees=[int(d) for d in row["cs_degrees"]],
         cs1_durations=[Fraction(s) for s in row["cs_durations"]],
-        cs2_degrees=None, cs2_durations=None,
+        cs2_degrees=cs2_deg, cs2_durations=cs2_dur,
         subject_pitch_levels=[int(p) for p in row["subject_pitch_levels"]],
         cs1_pitch_levels=[int(p) for p in row["cs_pitch_levels"]],
-        cs2_pitch_levels=None,
+        cs2_pitch_levels=cs2_pl,
         zones=subject_zones(len(subj_deg), head_notes=int(row["kopfmotiv_notes"])),
         home_key=home_key, metre=tuple(frame["metre"]),
         cs1_transform="counterpoint_solver",
+        cs2_transform="counterpoint_solver" if has_cs2 else None,
         subject_alteration=row.get("subject_alteration"),
         cs1_alteration=row.get("cs_alteration"),
+        cs2_alteration=row.get("cs2_alteration") if has_cs2 else None,
         invertible_at=invertible_at,
         inversion_shifts=inversion_shifts,
         stretto_offsets=stretto_offsets,
@@ -194,8 +203,14 @@ def render_survivor(
     note: Path = out_dir / f"{stem}.note"
     write_mid(pair=pair, brief=brief, path=mid, tempo_bpm=tempo)
     write_note(pair=pair, brief=brief, path=note)
-    pdf: Path | None = write_demo_pdf(
-        pair=pair, brief=brief, pdf_path=out_dir / f"{stem}.pdf", stem=stem)
+    # The demo engraver (output.subject_demo_pdf) is 2-voice; a triple (design S8) renders
+    # its .mid/.note/.yaml but skips the .pdf until the engraver is n-voice (a follow-up).
+    if pair.cs2_degrees is None:
+        pdf: Path | None = write_demo_pdf(
+            pair=pair, brief=brief, pdf_path=out_dir / f"{stem}.pdf", stem=stem)
+    else:
+        pdf = None
+        _logger.warning("triple row %s: skipping .pdf (the demo engraver is 2-voice)", stem)
     written: list[Path] = [mid, note] + ([pdf] if pdf is not None else [])
     if has_skeleton:
         yaml_path: Path = out_dir / f"{stem}.yaml"
