@@ -22,11 +22,13 @@ capability; the library's organising unit is this measured profile, not the mode
 Key is immaterial (transposition-invariant), so a pair is certified in its own
 canonical `home_key` alone -- one representative per mode is exact.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
+from itertools import permutations
 
 from common.constants_piece import PAIR_GATE_HARD_KINDS
 from common.domain import GeneratedSubjectPair
+from theory.stack_seat import seat_triple
 
 # The three inversion distances of classical double counterpoint, in diatonic
 # STEPS: octave, tenth, twelfth. The engine counts distance in steps (7/9/11);
@@ -134,3 +136,116 @@ def invertibility_profile(pair: GeneratedSubjectPair) -> InvertibilityProfile:
             distances.append(INTERVAL_NUMBER[step])
             shifts[INTERVAL_NUMBER[step]] = shift
     return InvertibilityProfile(distances=tuple(distances), shift_by_distance=shifts)
+
+
+# --- The triple certifier (design S8 sec 4.3, nvoice_cs2_source.md) --------------------
+# The three ordered pairs of a triple; each measured by the 2-voice certifier above.
+TRIPLE_PAIRS: tuple[tuple[int, int], ...] = ((0, 1), (0, 2), (1, 2))
+# The home vertical ordering (top-to-bottom line ids): S over CS1 over CS2, the tessitura the
+# solve produced and the full-texture check judges.
+_HOME_ORDER: tuple[int, ...] = (0, 1, 2)
+# The six vertical orderings, the home order first: the octave-rearrangements the
+# rotating-subject exposition can draw on. Octave-invertibility of every PAIR guarantees the
+# verticals are consonant in each; which orderings are also free of the register-dependent
+# (melodic/proximity) faults is measured and CARRIED for the deployment to consult -- it is not
+# an admission gate (the seated tessitura interpenetrates ~an octave, sec 1, so a non-deployed
+# rearrangement may brush a tail exposed-2nd the exposition simply does not use).
+_ALL_ORDERS: tuple[tuple[int, ...], ...] = (_HOME_ORDER,) + tuple(
+    p for p in permutations(_HOME_ORDER) if p != _HOME_ORDER)
+# The octave interval number a pair must certify for the triple to permute (design S8 sec 2.1).
+_OCTAVE_INTERVAL: int = 8
+# The synthetic derivative is an abstract combination, so all three lines are declared
+# unbounded to suppress spurious range faults (not a triple-invertibility fault kind).
+_UNBOUNDED_TRIPLE_RANGE: dict[int, tuple[int, int]] = {0: (0, 127), 1: (0, 127), 2: (0, 127)}
+
+
+@dataclass(frozen=True)
+class TripleCertification:
+    """The measured triple (design S8 sec 4.3): each of the three pairs' invertibility profile,
+    every vertical ordering whose deployment-seated three-voice texture is clean, and the
+    admission verdict -- ADMITTED iff all three pairs are octave-invertible (the guarantee that
+    the verticals are consonant in every octave-rearrangement) AND the home S/CS1/CS2 tessitura
+    is full-texture clean. The remaining `clean_orders` are carried for the exposition to draw
+    the rotations it deploys; they are not an admission gate."""
+    profiles: dict[tuple[int, int], InvertibilityProfile]
+    clean_orders: tuple[tuple[int, ...], ...]
+    admitted: bool
+
+
+def triple_lines(
+    pair: GeneratedSubjectPair,
+) -> list[tuple[list[int], list[Fraction], list[int]]]:
+    """The three lines (degrees, durations, pitch_levels) of a triple, indexed by line id
+    (0 = S, 1 = CS1, 2 = CS2). Asserts the pair carries a CS2 (a 2-voice pair has none)."""
+    assert (
+        pair.cs2_degrees is not None and pair.cs2_durations is not None
+        and pair.cs2_pitch_levels is not None
+    ), "triple_lines needs a cs2-bearing pair (a triple), not a 2-voice pair"
+    return [
+        (list(pair.subject_degrees), list(pair.subject_durations),
+         list(pair.subject_pitch_levels)),
+        (list(pair.cs1_degrees), list(pair.cs1_durations), list(pair.cs1_pitch_levels)),
+        (list(pair.cs2_degrees), list(pair.cs2_durations), list(pair.cs2_pitch_levels)),
+    ]
+
+
+def _pair_cast(pair: GeneratedSubjectPair, hi: int, lo: int) -> GeneratedSubjectPair:
+    """The (*hi*, *lo*) line pair cast into the subject/CS1 roles invertibility_profile reads,
+    so the one 2-voice certifier measures any pair of the triple -- one source, never a second
+    per-pair implementation."""
+    ln: list = triple_lines(pair)
+    up, dn = ln[hi], ln[lo]
+    return replace(
+        pair,
+        subject_degrees=up[0], subject_durations=up[1], subject_pitch_levels=up[2],
+        cs1_degrees=dn[0], cs1_durations=dn[1], cs1_pitch_levels=dn[2],
+    )
+
+
+def triple_profiles(
+    pair: GeneratedSubjectPair,
+) -> dict[tuple[int, int], InvertibilityProfile]:
+    """Each of the three pairs' invertibility profile, via the 2-voice certifier
+    (invertibility_profile) with the two lines cast into its subject/CS1 roles. A per-pair
+    profile is a 2-voice measurement (a fourth in an inverted pair is genuinely dissonant, and
+    the solver enforces exactly this); the chord-context fourth relaxation belongs to the
+    full-texture permutation check, not to the isolated pair."""
+    return {(hi, lo): invertibility_profile(_pair_cast(pair, hi, lo)) for (hi, lo) in TRIPLE_PAIRS}
+
+
+def _order_clean(
+    pair: GeneratedSubjectPair, order: tuple[int, ...], key: str, metre: tuple[int, int],
+) -> bool:
+    """True if the three lines seated in *order* (the DEPLOYMENT seating -- each line on its own
+    clef by theory.stack_seat, the same geometry the demo renders) carry no triple-invertibility
+    hard fault. Judged, like the pair certifier, by the real check_piece, whose chord-context
+    fourth relaxation (R2.6(a)) accepts a legitimate 6/3 the re-seating can create."""
+    from checker.piece_checker import check_piece
+    notes = seat_triple(lines=triple_lines(pair), order=order, key=key, metre=metre)
+    faults = check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_TRIPLE_RANGE)
+    return not [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS]
+
+
+def clean_orders(
+    pair: GeneratedSubjectPair, key: str, metre: tuple[int, int],
+) -> tuple[tuple[int, ...], ...]:
+    """The vertical orderings (of the six, home first) whose deployment-seated three-voice
+    texture is counterpoint-clean."""
+    return tuple(o for o in _ALL_ORDERS if _order_clean(pair, o, key, metre))
+
+
+def certify_triple(
+    pair: GeneratedSubjectPair, key: str, metre: tuple[int, int],
+) -> TripleCertification:
+    """Certify a triple (design S8 sec 4.3): the three per-pair invertibility profiles, the
+    clean deployment orderings, and the admission verdict. ADMITTED iff every pair is
+    octave-invertible (8 in its profile -- the guarantee the verticals stay consonant in every
+    octave-rearrangement) AND the home S/CS1/CS2 tessitura is full-texture clean. The other
+    clean orderings are carried for the exposition to draw its rotations from, not required."""
+    profiles = triple_profiles(pair)
+    orders = clean_orders(pair, key, metre)
+    admitted = (
+        all(_OCTAVE_INTERVAL in profiles[p].distances for p in TRIPLE_PAIRS)
+        and _HOME_ORDER in orders
+    )
+    return TripleCertification(profiles=profiles, clean_orders=orders, admitted=admitted)

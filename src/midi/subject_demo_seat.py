@@ -7,6 +7,10 @@ accidental-free canonical key of its mode -- C major or A minor.
 """
 from fractions import Fraction
 
+from theory.stack_seat import (
+    BASS_CENTRE, TREBLE_CENTRE, best_shift, median, stack_octave_shifts,
+)
+
 # The certify derivative anchors (subject lower, CS a register under it): the exchange
 # geometry in build_demo MUST match counterpoint.certify.exchange_shift, which seats the
 # CS at this anchor + the diatonic shift. seat_section re-centres afterwards, so the
@@ -14,9 +18,9 @@ from fractions import Fraction
 SUBJECT_ANCHOR_OCT: int = 3
 CS_ANCHOR_OCT: int = 2
 
-# Clef centres (middle-line MIDI): treble = B4, bass = D3.
-TREBLE_CENTRE: int = 71
-BASS_CENTRE: int = 50
+# Clef centres (TREBLE_CENTRE / BASS_CENTRE), the median helper and the N-voice octave-seat
+# now live in theory.stack_seat -- the ONE home of the seating geometry the 2-voice demo and
+# the triple certifier share (design S8), so the two never drift on where a voice's clef sits.
 
 # The mechanical base velocity per role: the subject (lead) louder than its partner.
 V_LEAD: int = 72
@@ -45,12 +49,6 @@ def canonical_key(home_key: str) -> str:
     return "Am" if str(home_key).endswith("m") else "C"
 
 
-def _median(xs: list[int]) -> float:
-    s = sorted(xs)
-    n = len(s)
-    return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2  # lawcheck: L028 mean of two MIDI pitches, same unit
-
-
 def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], dict[int, int]]:
     """Assign each channel a clef and a whole-octave shift, as (clef_by_channel,
     shift_by_channel). Duet: higher-median voice -> treble, lower -> bass, and EACH voice
@@ -63,16 +61,12 @@ def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], dict[int, int]]:
     chans: list[int] = sorted({e[3] for e in raw})
     pitches: dict[int, list[int]] = {c: [e[2] for e in raw if e[3] == c] for c in chans}
 
-    def best_shift(pl: list[int], centre: int) -> int:
-        s: float = sum(centre - m for m in pl) / len(pl)
-        return 12 * round(s / 12)
-
     if len(chans) == 2:
         # Sort the two DISTINCT channels by median, tie-broken by channel number, so
         # hi != lo even when both voices share a median (e.g. a subject vs its mirror
         # inversion at the same octave). max/min by median alone both pick chans[0] on a
         # tie, collapsing the clef map to one entry and dropping the other channel.
-        lo, hi = sorted(chans, key=lambda c: (_median(pitches[c]), c))
+        lo, hi = sorted(chans, key=lambda c: (median(pitches[c]), c))
         clef: dict[int, str] = {hi: "treble", lo: "bass"}
         shift_by: dict[int, int] = {
             hi: best_shift(pitches[hi], TREBLE_CENTRE),
@@ -85,21 +79,13 @@ def seat_section(raw: list[RawEvent]) -> tuple[dict[int, str], dict[int, int]]:
             shift_by[hi] += 12 * (overlap // 12 + 1)
         return clef, shift_by
     if len(chans) >= 3:
-        # An N-voice stack (the triple, design S8): order the voices low->high by median,
-        # seat the lowest on the bass centre, then raise each higher voice by WHOLE octaves
-        # (interval classes preserved, so an octave-invertible complex stays clean) until it
-        # clears the voice below -- the two-voice overlap guarantee, folded over the stack.
-        ordered: list[int] = sorted(chans, key=lambda c: (_median(pitches[c]), c))
-        shift_by = {ordered[0]: best_shift(pitches[ordered[0]], BASS_CENTRE)}
-        for below, cur in zip(ordered, ordered[1:]):
-            sh: int = best_shift(pitches[cur], TREBLE_CENTRE)
-            overlap = (max(pitches[below]) + shift_by[below]) - (min(pitches[cur]) + sh)
-            if overlap >= 0:
-                sh += 12 * (overlap // 12 + 1)
-            shift_by[cur] = sh
-        mid_centre: float = (TREBLE_CENTRE + BASS_CENTRE) / 2
-        clef = {c: ("treble" if _median(pitches[c]) + shift_by[c] >= mid_centre else "bass")
-                for c in ordered}
+        # An N-voice stack (the triple, design S8): the per-clef octave-seat is
+        # theory.stack_seat, the ONE geometry the certifier shares -- so the demo and the
+        # certified arrangement never diverge. The clefs read off the seated medians.
+        shift_by = stack_octave_shifts(pitches_by_key=pitches)
+        mid_centre: float = (TREBLE_CENTRE + BASS_CENTRE) / 2  # lawcheck: L028 midpoint of two MIDI centres, same unit
+        clef = {c: ("treble" if median(pitches[c]) + shift_by[c] >= mid_centre else "bass")
+                for c in chans}
         return clef, shift_by
     c0: int = chans[0]
     name: str = "treble" if c0 == LEAD_CHANNEL else "bass"

@@ -226,6 +226,22 @@ fourth-handling at R5" — i.e. **here**. It is folded into this build as the mi
 relaxation the certifier needs, with its must-reject fixtures, so the triple certifier does not refuse
 clean 6/3 fourths. *(This is the one R2.6 sub-item R5 owns; the other three stay operator-gated.)*
 
+**BUILT (sub-stage 2, 2026-08-29 — offline-gated).** `counterpoint.certify` gains `triple_profiles`
+(the three per-pair `InvertibilityProfile`s, each via the one 2-voice `invertibility_profile` with
+the pair cast into its subject/CS1 roles), `clean_orders` (the deployment-seated orderings that pass
+`check_piece`), and `certify_triple` (profiles + orders + `admitted`). The per-pair profile is a
+2-voice measurement (a fourth in an inverted pair is genuinely dissonant, matching the solver's
+per-pair invertibility) — the chord-context fourth relaxation lives only in the FULL-texture check.
+**Stamp-vs-recompute: RECOMPUTE.** The two CS2-pair profiles are not stamped onto
+`GeneratedSubjectPair` (that pushed the module over its M008 cap and duplicated what the `.yaml`
+output already recomputes); the emit path calls `triple_profiles` when `cs2` is present. Only the
+(0,1) S×CS1 profile stays stamped (`invertible_at`), read in many places. **The R2.6(a) fourth** is
+one shared checker authority `checker.piece_checker_consonance.chord_context_consonant` (read by the
+strong-beat dissonance detector AND the masked-resolution proximity detector, so they agree),
+mirrored on the grid by `counterpoint.law_dissonance` (feasible = legal) — **two-voice byte-identical**
+(no other sounding voice ⇒ a fourth stays dissonant), with must-reject fixtures (6/3 accepts, bare
+fourth and 6/4 stay flagged). `triple_demo` delegates its certification to `certify` (one source).
+
 ---
 
 ## 5 · The pipeline — carrying cs2 to the composer
@@ -347,12 +363,16 @@ refinements — the audible probe doing its job:
    octave-invertibility on ONE register arrangement, but the demo (and the real exposition) re-seats
    the lines by whole octaves for tessitura. Octave re-seating changes **literal-interval** faults
    (an `exposed_second`, interval 1-2, becomes a ninth and vice-versa) and can surface a
-   `parallel_perfect` / `masked_resolution` absent in the solve arrangement. So §4.3's certifier must
-   check the triple in the **arrangement(s) it will be deployed in** (the exposition's S/CS1/CS2
-   tessitura seating and the octave-permutations the entries use), not just the home solve. The
-   quick probe handles this by keeping only triples clean in the render arrangement; the build must
-   certify the deployed permutations. *(Empirically 3/6 first-solutions were clean in the re-seated
-   demo arrangement; a multi-draw keep-clean pass recovers the rest — the reject-on-faulty of §6.)*
+   `parallel_perfect` / `masked_resolution` absent in the solve arrangement. So §4.3's certifier
+   checks the triple in the deployment seating (`theory.stack_seat`, the per-clef seat of finding
+   8c.1). **Admission resolved (sub-stage 2), the §7(1) operator-gated all-six-vs-deployed choice:**
+   the interpenetrating tessitura (finding 8c.1, no forced separation) legitimately lets a
+   *non-deployed* octave-rearrangement brush a tail `exposed_second_over_sustain` the exposition
+   never uses, so admission is **per-pair octave-invertibility (the guarantee the verticals are
+   consonant in every rearrangement) AND the home S/CS1/CS2 tessitura full-texture clean** (§4.3's
+   literal criterion, and `solve_layered_test._admitted`). The remaining clean orderings are
+   MEASURED and CARRIED (`certify_triple.clean_orders`) for the exposition to draw its rotations
+   from — not an admission gate. *(prize01 is 4/6 clean, prize02 6/6; both admitted.)*
 2. **Rhythm-draw is mandatory for CS1 and CS2 too (design S11.11).** Free-rhythm + the step/run
    objective drives both countersubjects into all-16th scalar runs — the exact "tails are all scalar
    runs" the operator rejected. The fix is the shipped 2-voice discipline (`solve_drawn`): draw each
@@ -375,15 +395,20 @@ three lines invert cleanly in every rotation, verticals consonant on every stron
 — *"textbook triple counterpoint at the octave… the genuine achievement,"* and the bass-mix
 rhythm-draw kept it off the all-16th wall (§8b.2 discharged). Three findings, classified:
 
-1. **Register overflow — REAL, render-side, folds into §4.3 / the deployment seating.** prize02's
-   combinations reach MIDI 101 (F7), above the keyboard (prize01 tops at 93). Root cause:
-   `subject_demo_seat.seat_section` (len≥3 branch) raises each voice by whole octaves to clear the
-   one below with **no keyboard ceiling**, so a high permutation runs into the attic. This is the
-   same re-seating the certifier's deployment-arrangement check (§4.3 seam c, Finding 8b.1) rides on,
-   so the fix — seat the stack **centred on / clamped to** the keyboard compass, not bottom-up
-   unbounded — lands with the certifier build, not as a render one-off. Until then the probe's
-   prize02 combinations shriek; it is a render artefact, **not** a property of the solved source
-   (the SOLVE seats every voice inside its band, MIDI ≤ ~93).
+1. **Register overflow — RESOLVED, fixed at SOURCE (per-clef seat), sub-stage 2.** prize02's
+   combinations reached MIDI 101 (F7). Root cause: `subject_demo_seat.seat_section` (len≥3 branch)
+   seated the LOWEST voice on the bass centre and drove **every** upper voice toward the *treble*
+   centre, then cleared overlaps upward with **no ceiling** — so a third voice cleared the second
+   (already near the treble) into the attic. **Operator rulings (2026-08-29): a post-hoc "clamp" is
+   illegal (fix at source, CLAUDE.md), and the overlap-clearing "smells".** The fix is
+   `theory.stack_seat.stack_octave_shifts`: seat **each** line on ITS OWN clef centre by whole
+   octaves — lowest→bass, highest→treble, the middle spread between (a generalisation of the
+   two-voice branch; the centres are ~10 semitones apart, so the lines interpenetrate ~an octave,
+   the corpus tessitura of §1, not disjoint staves). The top line is anchored near the treble by
+   construction, so no permutation runs off the keyboard — **no clamp, no forced clearing**. The
+   geometry is shared with the certifier (`counterpoint.certify` imports `theory.stack_seat`), so
+   the certified arrangement IS the rendered one. Verified: prize02 tops at MIDI 81 (was 101),
+   prize01 at 79, both admitted.
 2. **CS2 line direction — a SOFT source signal, an objective decision (not a gate-tune).** Both reads
    flag CS2 (and, for prize01, the frozen CS1 — a bare scale, unchangeable library material)
    *"wobbling on neighbours"* rather than travelling to a goal. The CS2 objective
@@ -397,8 +422,10 @@ rhythm-draw kept it off the all-16th wall (§8b.2 discharged). Three findings, c
    (§0/§1: the source produces the invertible complex; the realizer rotates it), and the §1/§2
    ear-gate lands there. Not a source defect; nothing to change here.
 
-**Verdict:** the layered source is validated at the material level — proceed to §4.3 (certifier +
-the keyboard-seating cap of finding 1) and §5 (pipeline). Finding 2 awaits an operator ruling.
+**Verdict:** the layered source is validated at the material level. §4.3 (certifier + the per-clef
+seat of finding 1) is BUILT (sub-stage 2, offline-gated); §5 (pipeline) is next. Finding 2 (the
+CS2 line-direction objective term) still awaits an operator ruling — it is a design addition, not a
+gate-tune, and is not built here.
 
 ---
 

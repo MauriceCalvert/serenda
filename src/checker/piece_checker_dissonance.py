@@ -8,13 +8,13 @@ out of piece_checker (M008); re-exported from checker.piece_checker.
 from fractions import Fraction
 
 from common.constants import (
-    PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_STEP_MAX_SEMITONES,
     PIECE_VERTICAL_MIN_DURATION,
 )
 from common.domain import Note
 from theory.metre import bar_length, is_strong_beat_onset
 
+from checker.piece_checker_consonance import chord_context_consonant
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
@@ -48,6 +48,7 @@ def _check_strong_beat_dissonance(
                 b_notes=by_voice[vb],
                 metre=metre,
                 retrieved_spans=retrieved_spans,
+                other_voices={w: by_voice[w] for w in voices if w != va and w != vb},
             ))
     return faults
 
@@ -59,6 +60,7 @@ def _check_pair_dissonance(
     b_notes: list[Note],
     metre: tuple[int, int],
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    other_voices: dict[int, list[Note]] | None = None,
 ) -> list[PieceFault]:
     faults: list[PieceFault] = []
     bl: Fraction = bar_length(metre=metre)
@@ -85,7 +87,17 @@ def _check_pair_dissonance(
         ):
             continue
         iv: int = abs(na.pitch - nb.pitch) % 12
-        if iv in PIECE_CONSONANT_SEMITONE_CLASSES:
+        # Chord-context consonance (R2.6(a), #0100): a bare consonance always passes; a
+        # fourth passes only when a THIRD voice sounds a third below its lower member (a 6/3
+        # triad). Two-voice byte-identical -- an empty other_voices leaves a fourth flagged.
+        others: dict[int, list[Note]] = other_voices or {}
+        other_pitches: list[int] = [
+            sounding.pitch for wn in others.values()
+            for sounding in (_note_sounding_at(vnotes=wn, position=t),) if sounding is not None
+        ]
+        if chord_context_consonant(
+            iv_class=iv, lower_pitch=min(na.pitch, nb.pitch), other_pitches=other_pitches,
+        ):
             continue
         # Figuration gate: a dissonance is a structural vertical only when
         # both sounding notes carry harmonic weight. If either member is

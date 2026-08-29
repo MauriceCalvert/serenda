@@ -35,8 +35,9 @@ def check_pair_from_survivor_carries_inversion_stretto_offsets() -> None:
     from subject_generator.subject_dcp_render import pair_from_survivor
     manifest_path = _ROOT / "data" / "counterpoint" / "subjects" / "4-4_2bar_bar" / "dcp_subjects.yaml"
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    row = next(r for r in manifest["prizes"] if r["stem"] == "prize_C_65_00")
-    assert row.get("inversion_stretto_offsets"), "fixture precondition: the row must carry the field"
+    # Select a grail row by the PROPERTY under test, not a hard-coded stem: the committed
+    # library is re-swept (ce988511), so a fixed stem drifts. A grail carries the field.
+    row = next(r for r in manifest["prizes"] if r.get("inversion_stretto_offsets"))
     pair, _brief = pair_from_survivor(row, manifest["frame"])
     assert pair.inversion_stretto_offsets, (
         "Device A regressed: a grail pair lost its inversion_stretto_offsets"
@@ -121,7 +122,9 @@ def check_exchange_shift_matches_the_certified_profile() -> None:
     from counterpoint.certify import exchange_shift, INTERVAL_NUMBER
     manifest_path = _ROOT / "data" / "counterpoint" / "subjects" / "4-4_2bar_bar" / "dcp_subjects.yaml"
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    row = next(r for r in manifest["prizes"] if r["stem"] == "prize_C_65_00")
+    # Select a grail row by the certified profile it must carry, not a hard-coded stem (the
+    # committed library is re-swept, so a fixed stem drifts).
+    row = next(r for r in manifest["prizes"] if r.get("inversion_shifts"))
     pair, _ = pair_from_survivor(row, manifest["frame"])
     shifts = dict(pair.inversion_shifts)
     for step, number in INTERVAL_NUMBER.items():          # {7:8, 9:10, 11:12}

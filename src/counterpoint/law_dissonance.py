@@ -23,16 +23,30 @@ can fire (design S6); modelling them exactly is a bounded follow-up.
 
 from ortools.sat.python import cp_model
 
+from common.constants import PIECE_FOURTH_SEMITONE_CLASS, PIECE_THIRD_SEMITONE_CLASSES
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel
 from counterpoint.vertical import Verticals
 
+# The literal semitone distances at which an OTHER voice sits a third BELOW the fourth's lower
+# member -- a positive third-class interval, at the octave or any octave above it. This mirrors
+# the checker's `(lower - other) % 12 in PIECE_THIRD_SEMITONE_CLASSES and (lower - other) > 0`
+# (piece_checker_consonance.chord_context_consonant) on the grid, so solver and checker agree
+# on the 6/3 fourth (feasible = legal). Bounded by the 7-bit MIDI span.
+_THIRD_BELOW_DISTANCES: list[tuple[int]] = [
+    (v,) for v in range(1, 128) if v % 12 in PIECE_THIRD_SEMITONE_CLASSES  # lawcheck: L028 octave-reduced semitone distance
+]
+
 
 def add_unprepared_dissonance(
     gm: GridModel, vt: Verticals, md: Melodic, hi: int = 0, lo: int = 1,
+    others: tuple[int, ...] = (),
 ) -> None:
-    """No untreated, >=1/8-weight strong-beat dissonance on the *vt* pair (voices *hi*,
-    *lo*; default the 2-voice S+CS1 pair)."""
+    """No untreated, >=1/8-weight strong-beat dissonance on the *vt* pair (voices *hi*, *lo*;
+    default the 2-voice S+CS1 pair). *others* are the remaining sounding voice indices: when a
+    third voice sits a third below the fourth's lower member the fourth is a 6/3 triad and
+    consonant (R2.6(a), #0100), so it is spared -- exactly the checker's chord-context fourth.
+    Two-voice byte-identical: with no *others* the relaxation is absent."""
     m: cp_model.CpModel = gm.model
     tag: str = f"{hi}{lo}"
     for c in range(gm.n_cells):
@@ -40,14 +54,49 @@ def add_unprepared_dissonance(
             continue
         pass_hi = _passing(m, md, hi, c, tag=tag)
         pass_lo = _passing(m, md, lo, c, tag=tag)
-        # consonant | some voice short (weight gate skips) | some voice treats it.
-        m.add_bool_or([
+        # consonant | some voice short (weight gate skips) | some voice treats it | 6/3 fourth.
+        clause: list = [
             vt.consonant[c],
             md.long_note[hi][c].negated(),
             md.long_note[lo][c].negated(),
             md.res_down[hi][c], pass_hi,
             md.res_down[lo][c], pass_lo,
-        ])
+        ]
+        supported = _chord_supported_fourth(
+            m=m, gm=gm, vt=vt, lo=lo, others=others, c=c, tag=tag)
+        if supported is not None:
+            clause.append(supported)
+        m.add_bool_or(clause)
+
+
+def _chord_supported_fourth(
+    *, m: cp_model.CpModel, gm: GridModel, vt: Verticals, lo: int,
+    others: tuple[int, ...], c: int, tag: str,
+) -> cp_model.IntVar | None:
+    """A reified bool == (this cell's pair interval is a perfect fourth AND some *other* voice
+    sits a third below the fourth's lower member -- the `lo` voice, since crossing is forbidden
+    on every sounding pair). None when there is no other voice (the 2-voice path), so the
+    disjunction is unchanged. Mirrors piece_checker_consonance.chord_context_consonant."""
+    if not others:
+        return None
+    is_fourth: cp_model.IntVar = m.new_bool_var(f"is4_{tag}_{c}")
+    m.add(vt.icls[c] == PIECE_FOURTH_SEMITONE_CLASS).only_enforce_if(is_fourth)
+    m.add(vt.icls[c] != PIECE_FOURTH_SEMITONE_CLASS).only_enforce_if(is_fourth.negated())
+    below: list[cp_model.IntVar] = []
+    for o in others:
+        dv: cp_model.IntVar = m.new_int_var(-127, 127, f"tbdiff_{tag}_{o}_{c}")
+        m.add(dv == gm.midi[lo][c] - gm.midi[o][c])
+        tb: cp_model.IntVar = m.new_bool_var(f"third_below_{tag}_{o}_{c}")
+        m.add_allowed_assignments([dv], _THIRD_BELOW_DISTANCES).only_enforce_if(tb)
+        m.add_forbidden_assignments([dv], _THIRD_BELOW_DISTANCES).only_enforce_if(tb.negated())
+        below.append(tb)
+    any_below: cp_model.IntVar = m.new_bool_var(f"any_third_below_{tag}_{c}")
+    m.add_bool_or(below).only_enforce_if(any_below)
+    m.add_bool_and([b.negated() for b in below]).only_enforce_if(any_below.negated())
+    supported: cp_model.IntVar = m.new_bool_var(f"fourth_supported_{tag}_{c}")
+    m.add_bool_and([is_fourth, any_below]).only_enforce_if(supported)
+    m.add_bool_or([is_fourth.negated(), any_below.negated()]).only_enforce_if(supported.negated())
+    return supported
 
 
 def _passing(m: cp_model.CpModel, md: Melodic, v: int, c: int, tag: str = "") -> cp_model.IntVar:

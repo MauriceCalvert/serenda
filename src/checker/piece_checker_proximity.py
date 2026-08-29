@@ -45,9 +45,10 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from common.constants import PIECE_CONSONANT_SEMITONE_CLASSES, PIECE_STEP_MAX_SEMITONES
+from common.constants import PIECE_STEP_MAX_SEMITONES
 from common.domain import Note
 
+from checker.piece_checker_consonance import chord_context_consonant
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
@@ -81,8 +82,17 @@ def _nearest_masker(
             sounding.append((w, p))
     if not sounding:
         return None
+    # A chord-supported fourth (a 6/3 triad's upper two notes) is CONSONANT (R2.6(a), #0100),
+    # so it does not make *cur* a dissonance the ear resolves away -- judge each sounding voice
+    # against *cur* with the rest of the sonority in view. Two-voice byte-identical (a lone
+    # sounding voice leaves a fourth dissonant, exactly as the bare-class test did).
     dissonant: bool = any(
-        abs(p.pitch - cur.pitch) % 12 not in PIECE_CONSONANT_SEMITONE_CLASSES for _, p in sounding
+        not chord_context_consonant(
+            iv_class=abs(p.pitch - cur.pitch) % 12,
+            lower_pitch=min(cur.pitch, p.pitch),
+            other_pitches=[q.pitch for _w2, q in sounding if q is not p],
+        )
+        for _w, p in sounding
     )
     if not dissonant:
         return None

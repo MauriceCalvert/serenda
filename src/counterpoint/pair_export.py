@@ -74,8 +74,10 @@ def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
         subject_alteration=_alteration(subj), cs1_alteration=_alteration(cs),
         cs2_alteration=_alteration(cs2) if cs2 is not None else None,
     )
-    # Measure the invertibility profile ONCE, on the finalised concrete pitches, and
-    # stamp it (settled 2026-08-19): downstream reads it off the pair, never re-certifies.
+    # Measure the (0,1) S x CS1 invertibility profile ONCE, on the finalised concrete pitches,
+    # and stamp it (settled 2026-08-19): downstream reads it off the pair, never re-certifies.
+    # A triple's two CS2-pair profiles are NOT stamped -- they are recomputed at emit by
+    # counterpoint.certify.triple_profiles (design S8 sec 4.3, the recompute option).
     profile = invertibility_profile(pair)
     return dataclasses.replace(
         pair,

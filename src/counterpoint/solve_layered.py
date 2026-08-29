@@ -85,8 +85,14 @@ def solve_layered(
         terms = melodic_terms(gm=gm, md=md)
         for (hi, lo), dist in zip(_NEW_PAIRS, distances):
             vt = build_verticals(gm=gm, hi=hi, lo=lo, tag=f"h{hi}{lo}")
+            # The third sounding voice -- the chord context the fourth relaxation reads
+            # (R2.6(a)): a fourth over its third is a 6/3 triad, spared exactly as the checker
+            # spares it. In the home band arrangement CS2 (voice 2) is the bottom, so no voice
+            # sits below a CS2-fourth's lower member and the relaxation cannot fire -- a
+            # faithful mirror of the checker that keeps solver == checker for the joint-3 upgrade.
+            others: tuple[int, ...] = tuple(v for v in range(frame.n_voices) if v not in (hi, lo))
             add_parallel_perfect(gm=gm, vt=vt, md=md, hi=hi, lo=lo)
-            add_unprepared_dissonance(gm=gm, vt=vt, md=md, hi=hi, lo=lo)
+            add_unprepared_dissonance(gm=gm, vt=vt, md=md, hi=hi, lo=lo, others=others)
             add_exposed_second(gm=gm, vt=vt, md=md, hi=hi, lo=lo)
             add_voice_crossing(gm=gm, vt=vt)
             add_invertibility(gm=gm, vt=vt, md=md, hi=hi, lo=lo,

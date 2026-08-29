@@ -17,6 +17,20 @@ from fractions import Fraction
 # in subject_generator/sg_constants.py), not the looser exordium ear tool.
 PIECE_CONSONANT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})
 
+# The perfect-fourth interval class (mod 12). Dissonant between a BARE pair (above),
+# but CONSONANT when it sits over a third -- a 6/3 triad -- where the fourth is the
+# upper two notes of a first-inversion chord (R2.6(a), #0100, design S8 nvoice_cs2_source.md
+# sec 4.3). Deliberately NOT added to PIECE_CONSONANT_SEMITONE_CLASSES: a two-voice fourth
+# stays dissonant; the chord-context relaxation fires only when a THIRD voice sounds a third
+# below the fourth's lower member, so the two-voice checker/solver stay byte-identical.
+PIECE_FOURTH_SEMITONE_CLASS: int = 5
+
+# The third interval classes (minor 3, major 3) that make a fourth chord-supported:
+# some other sounding voice a third BELOW the fourth's lower member is the root/third of a
+# 6/3 triad (R2.6(a)). Read by BOTH the checker (piece_checker_consonance.chord_context_consonant)
+# and mirrored on the solver (law_dissonance), so the two agree (feasible = legal).
+PIECE_THIRD_SEMITONE_CLASSES: frozenset[int] = frozenset({3, 4})
+
 # Perfect interval classes for the parallel-perfects check (D013).
 PIECE_PERFECT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 7})
 
