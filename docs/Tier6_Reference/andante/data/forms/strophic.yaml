@@ -1,9 +1,0 @@
-# Form: Strophic
-# Simple repeated phrase structure typical of chorales
-
-name: strophic
-description: "Repeated phrases with regular cadences"
-
-# Cadences derived from section end_cadence and schema cadential_state
-# No phrase_boundaries, bar_allocation, or schema_allocation needed
-# These are defined in genre sections

@@ -1,8 +1,0 @@
-# Form: Binary
-# Two-part form typical of dances (minuet, gavotte)
-
-name: binary
-description: "Two-part dance form with repeats"
-
-# Cadences derived from section end_cadence and schema cadential_state
-# No phrase_boundaries needed - schemas define structure

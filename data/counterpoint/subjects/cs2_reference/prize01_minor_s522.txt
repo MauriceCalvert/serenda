@@ -61,3 +61,41 @@ Without episodes to modulate key centers between permutational displays, the pie
 * **Absolute Minimum (Pure Demonstration Grid, No Episodes):** ~32 bars
 * **Standard Concert Length (Balanced Baroque Sinfonia):** **78 bars**
 * **Expanded / Multi-Developmental Structure:** ~96 bars
+
+
+### Short version
+
+===================================================================================
+                   PURE DEMONSTRATION MAP (32 BARS TOTAL)
+===================================================================================
+
+SECTION 1: THE EXPOSITION & PRIMARY TRIPLE STACK (8 BARS)
+-----------------------------------------------------------------------------------
+• Bar 1  : Voice 1 solo -> Subject (S)
+• Bar 2  : Voice 2 -> Real Answer (A) | Voice 1 -> CS1
+• Bar 3  : Voice 3 -> Subject (S)     | Voice 2 -> CS1  | Voice 1 -> CS2
+• Bar 4  : [Permutation 1: S / CS1 / CS2] — Tonic (I) Full Triad
+• Bar 5  : Short Modular Link (Derived from 16th-note motif)
+• Bars 6-8 : [Permutation 2: CS1 / S / CS2] & [Permutation 3: CS2 / CS1 / S]
+           (Cadencing briefly in Dominant V)
+
+SECTION 2: STRETTO & INVERSION MODULES (12 BARS)
+-----------------------------------------------------------------------------------
+• Bars 9-11 : Direct Stretto Engine (Offset 1/4)
+             Voice 1 (A) enters 1/4-bar behind Voice 2 (S) with CS1 in Bass
+• Bar 12    : 1-Bar Transition Link
+• Bars 13-16: Inversion Stretto Engine (Offset 1/2 - Quality 1.0)
+             Voice 1 (S) vs Voice 2 (S_inv) over CS2 Harmonic Anchor
+• Bars 17-20: [Permutation 4: CS1 / CS2 / S] & [Permutation 5: S / CS2 / CS1]
+             (Modulating through Relative Minor vi)
+
+SECTION 3: MULTI-INTERVAL SHIFTS & CADENTIAL SYNTHESIS (12 BARS)
+-----------------------------------------------------------------------------------
+• Bars 21-24: Inversion at the 12th & 10th Display
+             Pairwise transposition (S x CS2 at the 10th / S x CS1 at the 12th)
+• Bars 25-26: [Permutation 6: CS2 / S / CS1] (Completing the 6/6 Permutation Set)
+• Bars 27-28: Tonic Pedal Point Setup (Bass holds Degree 1)
+• Bars 29-32: Grand Stretto Synthesis
+             Simultaneous entrance of S, A, and S_inv over Tonic Pedal to Cadence
+===================================================================================
+                                                        GRAND TOTAL: 32 BARS

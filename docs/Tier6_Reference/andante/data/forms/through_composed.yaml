@@ -1,9 +1,0 @@
-# Form: Through-Composed
-# Continuous development without formal repeats
-
-name: through_composed
-description: "No formal repeats; continuous development"
-
-# Cadences derived from section end_cadence and schema cadential_state
-# No phrase_boundaries, bar_allocation, or schema_allocation needed
-# These are defined in genre sections
