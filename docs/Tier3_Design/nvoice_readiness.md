@@ -219,14 +219,16 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   that design; if not, restate the horizon.
   **RESOLVED at Gate R1b (operator, 2026-08-29): the IMITATIVE / FUGUE-NATIVE model carries the
   sinfonia** (R3.5's finding — the inner voice is a subject-bearing imitative line — points here).
-  This **commits the campaign to UN-PARKING the imitative model** (today it spins: ~3 subject entries
-  in 35 bars). Two hard dependencies fall out, and become R5 scope: (i) the imitative model's
-  **spinning is the first thing to root-cause and fix** — why so few entries, and how the texture
-  sustains the imitative web the sinfonia needs; (ii) **R5.3's entry condition** — the subject
-  generator was retired 2026-08-19, so nothing generates a subject+cs1+cs2 triple today; a cs2 SOURCE
-  must be re-established (contract per R2.8(a)) before the imitative solver can run. The fugue-horizon
-  question (decision point #4) is thereby answered: the sinfonia IS the imitative destination, and
-  the imitative model is what carries it — its design lives in R5, not a separate fugue doc.
+  This commits the campaign to **carrying the sinfonia on the imitative model**. Note the "parked as
+  spinning, ~3 entries in 35 bars" premise above is now **MEASURED STALE** (see the R5 header's scope
+  correction): the entry grid was already rebuilt to re-enter densely and a 2-voice invention places
+  **13 entries in 35 bars** (Bach-dense), so **sparsity is not the blocker**. The two REAL R5
+  dependencies are: (i) **R5.3's entry condition** — the subject generator was retired 2026-08-19, so
+  nothing generates a subject+cs1+**cs2** triple today; a cs2 SOURCE must be re-established (contract
+  per R2.8(a)); (ii) the excised **3-voice solver/realizer** (`solver_pair` is 2-voice; the layered
+  inner voice was excised) restored with the inner material per R1.3. The fugue-horizon question
+  (decision point #4) is thereby answered: the sinfonia IS the imitative destination, and the
+  imitative model carries it — its design lives in R5, not a separate fugue doc.
 - **R1.6 — The cheap experiment before any rebuild** (#0151's sequencing step 3, never
   executed): prove "conversation among simultaneous voices" reaches the ear with the
   cheapest possible probe — the continuo texture exercised from a roster genre (R4.4) or a
@@ -471,12 +473,23 @@ accepted at Gate R1b.
 
 Starts only after **Gate R1b** — **PASSED 2026-08-29, so R5 is UNBLOCKED.** The ruled model is
 **imitative / fugue-native** (R1.5), the ruled inner material a **third subject-bearing imitative
-line** (R1.3), and §1.3 prominence is **dynamic** (leadership rotates with entries). Two dependencies
-gate the FIRST R5 move: **(a)** re-establish a cs2/subject SOURCE (R5.3's entry condition — the
-subject generator was retired 2026-08-19); **(b)** root-cause and fix the imitative model's
-**spinning** (~3 subject entries in 35 bars) — the sinfonia needs a sustained imitative web, not a
-spun handful. Sub-staged; every sub-stage runs the pipeline, gates on the checker (E010), sweeps
-multiple seeds, then Bob → Chaz, then the ear.
+line** (R1.3), and §1.3 prominence is **dynamic** (leadership rotates with entries).
+
+**Scope correction (measured 2026-08-29): the "imitative model parked as spinning, ~3 entries in 35
+bars" is STALE — entry sparsity is NOT an R5 blocker.** The development-entry grid was already
+rebuilt to re-enter densely (`entry_planner_spans._append_development_entries`: one statement every
+`entry_bars + MIN_EPISODE_BARS`, replacing the old per-cadence rule the code names as "the noodling
+root, 3 entries in 32 bars"). A composed 2-voice invention now places **13 subject entries in 35
+bars** (~1 per 2.7 bars, matching BWV 775/780's ~1/3 — trace-measured, seed 1000), and the grid is
+voice_count-general (asserts {2,3}, loops over `range(voice_count)`), so it carries the sinfonia's 3
+voices too. So the FIRST R5 moves are the two REAL blockers: **(a)** re-establish a cs2/subject
+SOURCE — R5.3's entry condition; the subject generator was retired 2026-08-19, and the 3-voice
+sinfonia needs a subject+cs1+**cs2** triple nothing generates today; **(b)** restore the excised
+**3-voice solver/realizer** (`solver_pair` is 2-voice by name and type; the layered inner voice was
+excised) — R5.3/R5.5, with the inner material per R1.3 (a subject-bearing imitative line). The dense
+entry grid then drives dense 3-voice re-entry; sparsity was already solved. Sub-staged; every
+sub-stage runs the pipeline, gates on the checker (E010), sweeps multiple seeds, then Bob → Chaz,
+then the ear.
 
 - **R5.1 — What SURVIVES the excision (use it, do not rewrite it):** the frozen
   multi-voice context fold in the episode solver — built, tested, two-voice
