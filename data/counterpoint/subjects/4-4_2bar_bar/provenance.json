@@ -1,6 +1,6 @@
 {
   "source": "D:\\projects\\Barok\\barok\\source\\serenda\\output\\subjects_dcp\\4-4_2bar_bar\\dcp_subjects.yaml",
-  "git_rev": "6434bec2deb5e6ce161601baf7a31745405e9d07",
+  "git_rev": "b57e1c314203fe478c819d8743aea1a0f4461c15",
   "frame": {
     "metre": [
       4,
@@ -10,12 +10,12 @@
     "harmonic_rhythm": "bar"
   },
   "subjects": 500,
-  "minor": 0,
+  "minor": 252,
   "sweep_counts": {
-    "pairs_collected": 88504,
-    "invertible_all_three": 26046,
-    "with_stretto": 177,
-    "prize_count": 16,
+    "pairs_collected": 79766,
+    "invertible_all_three": 33604,
+    "with_stretto": 225,
+    "prize_count": 24,
     "listed_in_manifest": 500
   }
 }
