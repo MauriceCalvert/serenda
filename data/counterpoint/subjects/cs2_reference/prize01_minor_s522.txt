@@ -1,0 +1,63 @@
+A complete 3-voice Sinfonia (or 3-part Invention) that exhaustively showcases every single structural combination embedded in prize01_minor_s522 will run **between 72 and 96 bars**.
+
+If you build a continuous, tight composition with minimal "padding" episodes, the mathematical breakdown yields **78 bars** of 4/4 time.
+
+---
+
+### The Structural Blueprint & Bar Count Matrix
+
+```text
+===================================================================================
+                   EXHAUSTIVE 3-VOICE SINFONIA STRUCTURAL MAP
+===================================================================================
+
+SECTION 1: THE EXPOSITION & INVERTIBLE TRIO (All 6 Permutations)
+-----------------------------------------------------------------------------------
+• Expository Entries (S in Voice 1, A in Voice 2, S in Voice 3)          : 6 bars
+• Episode 1 (Sequential drive using Subject motifs)                      : 4 bars
+• Invertible Matrix Phase A (Permutations: CS1/S/CS2, CS2/CS1/S)         : 6 bars
+• Episode 2 (Modulating from Tonic to Relative Minor / Dominant)         : 4 bars
+• Invertible Matrix Phase B (Permutations: S/CS2/CS1, CS1/CS2/S, etc.)   : 8 bars
+                                                        Subtotal: 28 bars
+
+SECTION 2: THE STRETTO ENGINE & INVERSION MODULES
+-----------------------------------------------------------------------------------
+• Direct Stretto Bank (Offset 1/4 - Overlapping entries S vs A)          : 6 bars
+• Episode 3 (Derived from CS1/CS2 hocketing patterns)                    : 4 bars
+• Inversion Stretto Bank (Offset 1/2 - S vs S_inv at Quality 1.0)        : 8 bars
+• Stretto Invertible Stack (S_inv + A_inv + CS1 layer)                   : 6 bars
+• Episode 4 (Circle of Fifths modular sequence)                          : 4 bars
+                                                        Subtotal: 28 bars
+
+SECTION 3: MULTI-INTERVAL TRANSFORMATION (10th & 12th Inversions)
+-----------------------------------------------------------------------------------
+• Pairwise Inversion at the 12th (S x CS1 and CS1 x CS2 shifted by 5ths) : 6 bars
+• Pairwise Inversion at the 10th (S x CS2 shifted by 3rds/10ths)         : 4 bars
+• Pedal Point Preparation / Organum Anchor                               : 4 bars
+• Grand Cadential Synthesis (Triple Stretto over Tonic Pedal)            : 8 bars
+                                                        Subtotal: 22 bars
+===================================================================================
+                                                        GRAND TOTAL: 78 BARS
+
+```
+
+---
+
+### Why It Takes 78 Bars
+
+1. **The Invertible Permutations (20 bars):**
+Because each statement of the Subject/Countersubject stack takes **exactly 1 bar of 4/4** ($16$ sixteenths), presenting all **6 clean orderings** ($S/CS1/CS2$, $CS1/S/CS2$, etc.) consumes 6 bars of primary thematic real estate, plus another 14 bars to space them across different key centers ($I$, $V$, $vi$) so they don't sound repetitive.
+2. **The Stretto Modules (20 bars):**
+Exhausting the **Direct Stretto ($\Delta t = 1/4$)** and the **Inversion Stretto ($\Delta t = 1/2$)** requires dedicated structural passages. An inversion stretto episode (Quality 1.0) needs space to enter, overlap, and resolve into a cadential point.
+3. **Multi-Interval Displays (10th & 12th) (10 bars):**
+Since $S \times CS2$ works at the **10th**, and all pairs work at the **12th**, standard Baroque form requires a section in the middle/late movement where the counterpoint shifts by intervals other than the octave.
+4. **Episodes & Voice-Leading Glue (28 bars):**
+Without episodes to modulate key centers between permutational displays, the piece would sound like a dry academic assignment rather than a fluid Bach-style Sinfonia.
+
+---
+
+### Summary
+
+* **Absolute Minimum (Pure Demonstration Grid, No Episodes):** ~32 bars
+* **Standard Concert Length (Balanced Baroque Sinfonia):** **78 bars**
+* **Expanded / Multi-Developmental Structure:** ~96 bars

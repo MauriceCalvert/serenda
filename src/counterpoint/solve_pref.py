@@ -21,7 +21,7 @@ from counterpoint.model_grid import GridModel
 _BEST_SOLVE_DTIME: float = 2.0
 
 
-def _max_solver() -> cp_model.CpSolver:
+def max_solver() -> cp_model.CpSolver:
     solver = cp_model.CpSolver()
     solver.parameters.num_workers = 1
     solver.parameters.max_deterministic_time = _BEST_SOLVE_DTIME
@@ -57,7 +57,7 @@ def solve_best(frame: SolveFrame, limit: int) -> list[SolvedPair]:
     add_objective(gm=gm, vt=vt, md=md)
     out: list[SolvedPair] = []
     for _ in range(limit):
-        solver = _max_solver()
+        solver = max_solver()
         status = solver.solve(gm.model)
         if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             break
@@ -109,7 +109,7 @@ def solve_drawn(frame: SolveFrame, limit: int, rng: random.Random) -> list[Solve
             rng=rng, budget=frame.span_end, window=cs_window,
             note_value_share=CS_NOTE_VALUE_SHARE))
         add_objective(gm=gm, vt=vt, md=md)
-        solver = _max_solver()
+        solver = max_solver()
         status = solver.solve(gm.model)
         if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             out.append(extract_pair(gm=gm, value=solver.value))

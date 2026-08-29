@@ -1,0 +1,37 @@
+# DCP catalogue entry -- seed 522, Am. Derived tables (cells/chaining/vertical) are rebuilt at instantiation.
+frame: {metre: [4, 4], bars: 1, harmonic_rhythm: bar, mode: minor}
+home_key: Am
+seed: 522
+
+subject:
+  degrees: [1, 4, 5, 3, 6, 7, 1, 7, 6, 5, 6, 7, 1]
+  durations: ['1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/8', '1/16', '1/16', '1/16']
+  pitch_levels: [0, -4, -3, -5, -2, -1, 0, -1, -2, -3, -2, -1, 0]
+  kopfmotiv_notes: 5
+counter_subject:
+  degrees: [1, 2, 3, 5, 6, 5, 6, 7, 6, 5]
+  durations: ['1/8', '1/16', '1/16', '1/8', '1/8', '1/8', '1/16', '1/8', '1/16', '1/8']
+  pitch_levels: [0, 1, 2, 4, 5, 4, 5, 6, 5, 4]
+  rhythm: {changes: 0, dovetail: 0}
+counter_subject_2:
+  degrees: [3, 2, 1, 7, 6, 7, 1, 2, 1, 7]
+  durations: ['1/16', '1/8', '1/8', '1/16', '1/8', '1/16', '1/8', '1/8', '1/16', '1/8']
+  pitch_levels: [0, -1, -2, -3, -4, -3, -2, -1, -2, -3]
+
+answer:
+  optimal: real
+  degrees: [5, 1, 2, 7, 3, 4, 5, 4, 3, 2, 3, 4, 5]
+  mutations: []
+  alternative: tonal
+
+harmonic_skeleton: ['i']
+triple_counterpoint:
+  clean_orderings: ['S / CS1 / CS2', 'S / CS2 / CS1', 'CS1 / S / CS2', 'CS1 / CS2 / S', 'CS2 / S / CS1', 'CS2 / CS1 / S']
+  pair_invertible_at:
+    S x CS1: {intervals: [8, 12], shifts: {8: 14, 12: 11}}
+    S x CS2: {intervals: [8, 10, 12], shifts: {8: 14, 10: 16, 12: 11}}
+    CS1 x CS2: {intervals: [8, 12], shifts: {8: 21, 12: 18}}
+stretto_offsets:
+  - {offset: '1/4', quality: 0.8}
+inversion_stretto_offsets:
+  - {offset: '1/2', quality: 1.0}

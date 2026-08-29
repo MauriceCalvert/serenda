@@ -364,6 +364,42 @@ Also surfaced (mechanical, deferred): the demo **PDF engraver** (`output.subject
 `rest_fill(voices=(0,1))`) is 2-voice-hardwired; a triple renders `.mid`/`.note`/`.yaml` and skips
 the `.pdf` until the engraver is made n-voice — a follow-up, the audition being `.mid`-first.
 
+### 8c · Bob → Chaz on the REAL layered source (2026-08-29, session 2)
+
+The committed layered solver (`counterpoint/solve_layered.py`: freeze the library's certified S+CS1,
+draw CS2's rhythm from the bass mix, class-based octave-invertibility on the two new pairs) was
+gated (2-voice conformance byte-identical; a new `solve_layered_test` proves admitted triples from a
+real prize + exact freeze + reject-on-infeasible) and its raw triples rendered for the two references
+(`prize01_minor_s522`, `prize02_major_s392`). **Bob (blind, both) confirms the make-or-break:** the
+three lines invert cleanly in every rotation, verticals consonant on every strong beat, no parallels
+— *"textbook triple counterpoint at the octave… the genuine achievement,"* and the bass-mix
+rhythm-draw kept it off the all-16th wall (§8b.2 discharged). Three findings, classified:
+
+1. **Register overflow — REAL, render-side, folds into §4.3 / the deployment seating.** prize02's
+   combinations reach MIDI 101 (F7), above the keyboard (prize01 tops at 93). Root cause:
+   `subject_demo_seat.seat_section` (len≥3 branch) raises each voice by whole octaves to clear the
+   one below with **no keyboard ceiling**, so a high permutation runs into the attic. This is the
+   same re-seating the certifier's deployment-arrangement check (§4.3 seam c, Finding 8b.1) rides on,
+   so the fix — seat the stack **centred on / clamped to** the keyboard compass, not bottom-up
+   unbounded — lands with the certifier build, not as a render one-off. Until then the probe's
+   prize02 combinations shriek; it is a render artefact, **not** a property of the solved source
+   (the SOLVE seats every voice inside its band, MIDI ≤ ~93).
+2. **CS2 line direction — a SOFT source signal, an objective decision (not a gate-tune).** Both reads
+   flag CS2 (and, for prize01, the frozen CS1 — a bare scale, unchangeable library material)
+   *"wobbling on neighbours"* rather than travelling to a goal. The CS2 objective
+   (`objective_melodic` + the `objective_duet` terms over the new pairs) rewards step/run/contrary/
+   dovetail/imperfect but carries **no term for span-level direction** (an arch / a placed apex). A
+   direction-shaping term is a deliberate design addition, operator-gated — never a weight tweak to
+   pass this probe (`planner_authority_rejected` §8, the named hard-stop). Held for a ruling.
+3. **No recede / no call-and-response / no arch / verbatim repeats — DEPLOYMENT (dep-b), expected.**
+   The combinations demo stacks all three lines sounding continuously; leadership rotation, recessive
+   prominence, call-and-response in time/register, and the overall arch are the **realizer's** work
+   (§0/§1: the source produces the invertible complex; the realizer rotates it), and the §1/§2
+   ear-gate lands there. Not a source defect; nothing to change here.
+
+**Verdict:** the layered source is validated at the material level — proceed to §4.3 (certifier +
+the keyboard-seating cap of finding 1) and §5 (pipeline). Finding 2 awaits an operator ruling.
+
 ---
 
 ## 9 · Doc-drift to reconcile in the build commit

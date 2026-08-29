@@ -41,6 +41,9 @@ def _alteration(line: VoiceLine) -> list[int] | None:
 def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
     subj: VoiceLine = solved.voices[0]
     cs: VoiceLine = solved.voices[1]
+    # The third line of a layered triple (design S8); None on a 2-voice solve, leaving
+    # every cs2 field None exactly as before (byte-identical for the 2-voice library).
+    cs2: VoiceLine | None = solved.voices[2] if len(solved.voices) >= 3 else None
     head = solved.frame.head  # SolveFrame.head; None on a head-free solve
     opening_degree: int = 5 if subj.degrees[0] == 5 else 1
     # The answer type is DERIVED from the subject (tonal when the head emphasises the
@@ -57,16 +60,19 @@ def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
         subject_degrees=subj.degrees, subject_durations=subj.durations,
         answer_degrees=answer_degrees, answer_durations=answer_durations, answer_type=answer_type,
         cs1_degrees=cs.degrees, cs1_durations=cs.durations,
-        cs2_degrees=None, cs2_durations=None,
+        cs2_degrees=cs2.degrees if cs2 is not None else None,
+        cs2_durations=cs2.durations if cs2 is not None else None,
         subject_pitch_levels=subj.pitch_levels, cs1_pitch_levels=cs.pitch_levels,
-        cs2_pitch_levels=None,
+        cs2_pitch_levels=cs2.pitch_levels if cs2 is not None else None,
         zones=subject_zones(
             len(subj.degrees),
             head_notes=len(head.degrees) if head is not None else None,
         ),
         home_key=solved.frame.key, metre=solved.frame.metre,
         cs1_transform="counterpoint_solver",
+        cs2_transform="counterpoint_solver" if cs2 is not None else None,
         subject_alteration=_alteration(subj), cs1_alteration=_alteration(cs),
+        cs2_alteration=_alteration(cs2) if cs2 is not None else None,
     )
     # Measure the invertibility profile ONCE, on the finalised concrete pitches, and
     # stamp it (settled 2026-08-19): downstream reads it off the pair, never re-certifies.

@@ -33,27 +33,46 @@ _SIXTHS: tuple[int, ...] = (8, 9)   # minor/major sixth interval classes
 _FIFTH: tuple[int, ...] = (7,)
 
 
-def add_invertibility(gm: GridModel, vt: Verticals, md: Melodic) -> None:
-    """Apply the frame's invertibility mode. Plain mode adds nothing."""
-    mode: str = gm.frame.invertibility
-    if mode == MODE_PLAIN:
+def add_invertibility(
+    gm: GridModel, vt: Verticals, md: Melodic,
+    hi: int = 0, lo: int = 1, mode: str | None = None, clamp_span: bool = True,
+) -> None:
+    """Apply an invertibility mode to the (*hi*, *lo*) pair's verticals *vt*. *mode*
+    defaults to the frame's single mode (the 2-voice S+CS1 path, byte-identical); the
+    triple (design S8) passes a per-pair mode -- the two new pairs (0,2)/(1,2) each at
+    their own distance -- so the frozen library pair (0,1) is not re-constrained here.
+
+    *clamp_span* is the 2-voice register clamp (interval within the distance): it holds a
+    duet inside an octave/tenth/twelfth so the inversion is a literal swap. A THREE-voice
+    stack's outer pair is wider than an octave, so the clamp cannot apply -- the triple
+    passes clamp_span=False and relies on the class forbiddances alone, which are the
+    register-invariant heart of invertibility (the certifier confirms it on realised
+    pitches). Plain mode adds nothing."""
+    m: str = gm.frame.invertibility if mode is None else mode
+    if m == MODE_PLAIN:
         return
-    modes = (MODE_OCTAVE, MODE_TENTH, MODE_TWELFTH) if mode == MODE_TRIPLE else (mode,)
+    modes = (MODE_OCTAVE, MODE_TENTH, MODE_TWELFTH) if m == MODE_TRIPLE else (m,)
     for one in modes:
-        _apply_one(gm=gm, vt=vt, md=md, mode=one)
+        _apply_one(gm=gm, vt=vt, md=md, mode=one, hi=hi, lo=lo, clamp_span=clamp_span)
 
 
-def _apply_one(gm: GridModel, vt: Verticals, md: Melodic, mode: str) -> None:
+def _apply_one(
+    gm: GridModel, vt: Verticals, md: Melodic, mode: str,
+    hi: int = 0, lo: int = 1, clamp_span: bool = True,
+) -> None:
     _no_crossing(gm=gm, vt=vt)
     if mode == MODE_OCTAVE:
-        _bound_interval(gm=gm, vt=vt, ceiling=_OCTAVE)
+        if clamp_span:
+            _bound_interval(gm=gm, vt=vt, ceiling=_OCTAVE)
         _forbid_class_on_strong(gm=gm, vt=vt, classes=_FIFTH)
     elif mode == MODE_TENTH:
-        _bound_interval(gm=gm, vt=vt, ceiling=_TENTH)
-        _forbid_parallel_family(gm=gm, vt=vt, md=md, family=_THIRDS, tag="p3")
-        _forbid_parallel_family(gm=gm, vt=vt, md=md, family=_SIXTHS, tag="p6")
+        if clamp_span:
+            _bound_interval(gm=gm, vt=vt, ceiling=_TENTH)
+        _forbid_parallel_family(gm=gm, vt=vt, md=md, family=_THIRDS, tag="p3", hi=hi, lo=lo)
+        _forbid_parallel_family(gm=gm, vt=vt, md=md, family=_SIXTHS, tag="p6", hi=hi, lo=lo)
     elif mode == MODE_TWELFTH:
-        _bound_interval(gm=gm, vt=vt, ceiling=_TWELFTH)
+        if clamp_span:
+            _bound_interval(gm=gm, vt=vt, ceiling=_TWELFTH)
         _forbid_class_on_strong(gm=gm, vt=vt, classes=_SIXTHS)
     else:
         assert False, f"unknown invertibility sub-mode {mode!r}"
@@ -78,19 +97,24 @@ def _forbid_class_on_strong(gm: GridModel, vt: Verticals, classes: tuple[int, ..
 
 def _forbid_parallel_family(
     gm: GridModel, vt: Verticals, md: Melodic, family: tuple[int, ...], tag: str,
+    hi: int = 0, lo: int = 1,
 ) -> None:
-    """No two consecutive similar-motion verticals both in *family* (parallel 3rds/6ths)."""
+    """No two consecutive similar-motion verticals of the (*hi*, *lo*) pair both in
+    *family* (parallel 3rds/6ths). The suffix keeps the default (0, 1) pair's variable
+    names unchanged so the 2-voice model is byte-identical; a new pair gets a distinct
+    suffix so its variables never collide with another pair's."""
     m: cp_model.CpModel = gm.model
+    suffix: str = "" if (hi, lo) == (0, 1) else f"_{hi}{lo}"
     tuples = [(x,) for x in family]
     for c in range(1, gm.n_cells):
-        a = _member(m, vt.icls[c - 1], tuples, f"{tag}_a_{c}")
-        b = _member(m, vt.icls[c], tuples, f"{tag}_b_{c}")
-        diff_dir = m.new_bool_var(f"{tag}_dir_{c}")
-        m.add(md.up[0][c] != md.up[1][c]).only_enforce_if(diff_dir)
-        m.add(md.up[0][c] == md.up[1][c]).only_enforce_if(diff_dir.negated())
+        a = _member(m, vt.icls[c - 1], tuples, f"{tag}{suffix}_a_{c}")
+        b = _member(m, vt.icls[c], tuples, f"{tag}{suffix}_b_{c}")
+        diff_dir = m.new_bool_var(f"{tag}{suffix}_dir_{c}")
+        m.add(md.up[hi][c] != md.up[lo][c]).only_enforce_if(diff_dir)
+        m.add(md.up[hi][c] == md.up[lo][c]).only_enforce_if(diff_dir.negated())
         m.add_bool_or([
             a.negated(), b.negated(),
-            md.moved[0][c].negated(), md.moved[1][c].negated(), diff_dir,
+            md.moved[hi][c].negated(), md.moved[lo][c].negated(), diff_dir,
         ])
 
 
