@@ -103,6 +103,18 @@ being tagged support.
 *Ear test:* muting the nominal lead should leave an obviously-thinner texture missing its focus;
 muting a support should leave the focus intact.
 
+**[ratified 2026-08-29 at Gate R1b] Prominence in the sinfonia is DYNAMIC, not static.** R3.5
+measured Bach's sinfonia inner voice as a near-co-equal subject-bearing imitative line (∼28% of
+onsets at the outer voices' currency; it states the subject in 14/15), so there is **no permanent
+support**. "The lead stands out; supports recede" holds **turn by turn**: at every moment exactly
+one voice is the lead — the voice stating the subject — and the others recede, but *which* voice
+that is **rotates at each entry**. The forbidden thing (a lead flickering with no line held long
+enough to follow, §1.2) is unchanged; what is ratified is that the lead role is **passed** at marked
+entries, not fixed to one voice. The support still recedes by *behaving* as support (answering,
+accompanying) between its own subject-statements — never by a label (#0113) or by thinning (#0107).
+*Ear test, dynamic form:* at any instant the listener can point to the voice with the subject as the
+lead; across the piece, that pointer **moves** at the entries and the movement is heard as an event.
+
 ### 1.4 Call-and-response
 
 **[ratified]** Call-and-response **in time and register**, not interleaved in the same bars.

@@ -164,6 +164,13 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   not admissible; a measurement is — and the admissible measurement is R3.5's
   inner-voice mining, which needs R3.1's harness work. **This is R1's one sanctioned
   build pull-forward** (see the two-gate exit below).
+  **RESOLVED at Gate R1b (operator, 2026-08-29): the inner voice's material is a THIRD
+  SUBJECT-BEARING IMITATIVE LINE.** It states the subject (R3.5 §2.5 measured it: 14/15 share the
+  subject's opening interval-string, leading in 9/15), carries near-co-equal density at the surface
+  currency, enters late by a fugal entry, and its register is stationary (§2.6). What distinguishes
+  it from the ear-refused fill (TV-2/T1b) is exactly this: it is the SUBJECT, not a reactive middle.
+  The finer split (subject vs countersubject vs free; prime/inverted/stretto) is still owed to R3.3's
+  subject data, but the material's SHAPE is ruled.
 - **R1.4 — Choose the entry texture** (operator decision) — **RESOLVED 2026-08-28: (b) KEYBOARD
   SINFONIA.** The operator chose the keyboard sinfonia at Gate R1a. So the campaign builds the
   three-voice keyboard sinfonia (15 sinfonias genre-addressable since #0252; 109 three- / 50
@@ -210,6 +217,16 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   The horizon on record is "strictly 2-voice **until fugues**" — yet no fugue genre or
   campaign document exists anywhere in `docs/`. If fugue is the destination, commission
   that design; if not, restate the horizon.
+  **RESOLVED at Gate R1b (operator, 2026-08-29): the IMITATIVE / FUGUE-NATIVE model carries the
+  sinfonia** (R3.5's finding — the inner voice is a subject-bearing imitative line — points here).
+  This **commits the campaign to UN-PARKING the imitative model** (today it spins: ~3 subject entries
+  in 35 bars). Two hard dependencies fall out, and become R5 scope: (i) the imitative model's
+  **spinning is the first thing to root-cause and fix** — why so few entries, and how the texture
+  sustains the imitative web the sinfonia needs; (ii) **R5.3's entry condition** — the subject
+  generator was retired 2026-08-19, so nothing generates a subject+cs1+cs2 triple today; a cs2 SOURCE
+  must be re-established (contract per R2.8(a)) before the imitative solver can run. The fugue-horizon
+  question (decision point #4) is thereby answered: the sinfonia IS the imitative destination, and
+  the imitative model is what carries it — its design lives in R5, not a separate fugue doc.
 - **R1.6 — The cheap experiment before any rebuild** (#0151's sequencing step 3, never
   executed): prove "conversation among simultaneous voices" reaches the ear with the
   cheapest possible probe — the continuo texture exercised from a roster genre (R4.4) or a
@@ -222,11 +239,17 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
 1. *Gate R1a* — operator ratifies the perceptual target (R1.2) and the entry texture
    (R1.4). This unblocks R2, R3, and R4. **PASSED 2026-08-28:** perceptual target APPROVED
    (`nvoice_perceptual_target.md`; §1/§2 are the critical make-or-break core), entry texture =
-   **keyboard sinfonia**. R2, R3, R4 are UNBLOCKED. (Gate R1b — R1.3 + R1.5, after R3.5 — still
-   gates R5.)
+   **keyboard sinfonia**. R2, R3, R4 are UNBLOCKED. (Gate R1b — R1.3 + R1.5 — **PASSED
+   2026-08-29**, below.)
 2. *Gate R1b* — operator ratifies the distinguishing statement (R1.3) and the carrying
    model (R1.5), **after** R3.5's inner-voice measurement reports. R5 stays blocked until
-   this gate passes.
+   this gate passes. **PASSED 2026-08-29** (operator, reading the R3.5 report — three rulings):
+   **R1.3** = the inner voice's material is a **third subject-bearing imitative line**; **R1.5** =
+   the **imitative / fugue-native model** (commits to un-parking it — the spinning fix + R5.3's cs2
+   source are now R5 scope); **§1.3** (a make-or-break requirement) is read **DYNAMICALLY** for the
+   sinfonia — leadership rotates with the entries (the subject-stating voice leads, the others
+   recede, and which voice leads changes at each entry), not a fixed lead + permanent supports
+   (recorded in `nvoice_perceptual_target.md` §1.3). **R5 IS NOW UNBLOCKED.**
 
 ---
 
@@ -446,8 +469,14 @@ accepted at Gate R1b.
 
 ## R5 · The solver rebuild (the one true rebuild — §6.8(iii))
 
-Starts only after **Gate R1b**. Sub-staged; every sub-stage runs the pipeline, gates on
-the checker (E010), sweeps multiple seeds, then Bob → Chaz, then the ear.
+Starts only after **Gate R1b** — **PASSED 2026-08-29, so R5 is UNBLOCKED.** The ruled model is
+**imitative / fugue-native** (R1.5), the ruled inner material a **third subject-bearing imitative
+line** (R1.3), and §1.3 prominence is **dynamic** (leadership rotates with entries). Two dependencies
+gate the FIRST R5 move: **(a)** re-establish a cs2/subject SOURCE (R5.3's entry condition — the
+subject generator was retired 2026-08-19); **(b)** root-cause and fix the imitative model's
+**spinning** (~3 subject entries in 35 bars) — the sinfonia needs a sustained imitative web, not a
+spun handful. Sub-staged; every sub-stage runs the pipeline, gates on the checker (E010), sweeps
+multiple seeds, then Bob → Chaz, then the ear.
 
 - **R5.1 — What SURVIVES the excision (use it, do not rewrite it):** the frozen
   multi-voice context fold in the episode solver — built, tested, two-voice
@@ -532,8 +561,11 @@ the checker (E010), sweeps multiple seeds, then Bob → Chaz, then the ear.
 3. **Gate R1a** — perceptual target + entry texture (obbligato / keyboard sinfonia /
    stepped consort / trio-with-continuo), and the role (if any) of the DCP-tenth doubling.
 4. **The fugue horizon** — "strictly 2-voice until fugues" is the recorded horizon and no
-   fugue design exists; commission one or restate the horizon.
-5. **Gate R1b** — the distinguishing statement + carrying model, after R3.5 reports.
+   fugue design exists; commission one or restate the horizon. **ANSWERED 2026-08-29 (with R1.5):
+   the sinfonia IS the imitative destination; the imitative model carries it, designed in R5 — no
+   separate fugue doc.**
+5. **Gate R1b** — the distinguishing statement + carrying model, after R3.5 reports. **PASSED
+   2026-08-29: R1.3 = subject-bearing imitative line, R1.5 = imitative model, §1.3 = dynamic.**
 6. **R2.6** — the spacing re-ruling (spacing checking was removed by your own ruling).
 7. **R3.6** — cross-composer pooling vs slice-is-the-category (only if a consort entry).
 8. **R6** — adopt (or not) the ranking/A-B acceptance instrument.
