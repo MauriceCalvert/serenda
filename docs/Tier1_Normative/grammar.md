@@ -110,8 +110,7 @@ CadenceSpec     ::= bar: POS_INT
 
 DramaturgicArc  ::= climax_bar: POS_INT
                     tension_curve: [FLOAT+]
-                    register_apex_upper: INT
-                    register_apex_lower: INT
+                    register_apex: { NAT: INT }   # per-voice apex, keyed by voice index
 
 FormalPlan      ::= genre: STRING
                     voice_count: POS_INT

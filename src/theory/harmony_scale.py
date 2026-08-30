@@ -44,6 +44,41 @@ def diatonic_pos_to_midi(
     return (octave + 1) * 12 + pc
 
 
+def degrees_to_midi_or_none(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    opening_degree: int,
+    opening_octave: int,
+) -> list[int] | None:
+    """Line MIDI for the given opening octave, or None if any note leaves valid
+    MIDI [0, 127]. The screening variant of degrees_to_midi_with_octave: an
+    octave-fitting probe (exordium_octave) sweeps opening octaves to find the
+    least-breach seat, some of which are not viable (a low consort line probed at
+    octave 1 underflows), and skips a None line rather than crashing. The strict
+    variant below asserts instead, for a line that MUST seat. The degree/pitch-level
+    consistency (a real invariant) is asserted in both; only the MIDI range screens."""
+    assert len(degrees) == len(pitch_levels), (
+        f"degrees ({len(degrees)}) and pitch_levels ({len(pitch_levels)}) length mismatch"
+    )
+    root_pc, mode = parse_key(home_key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    base_pos: int = opening_octave * 7 + (opening_degree - 1)
+    result: list[int] = []
+    for deg, pl in zip(degrees, pitch_levels):
+        abs_pos: int = base_pos + pl
+        assert (abs_pos % 7) + 1 == deg, (  # lawcheck: L028 diatonic position mod 7, +1 -> 1-based scale degree (same unit)
+            f"Pitch level inconsistency: degree={deg}, pitch_level={pl}, "
+            f"opening=({opening_degree}, oct {opening_octave}), "
+            f"expected degree={(abs_pos % 7) + 1}"
+        )
+        midi: int = diatonic_pos_to_midi(pos=abs_pos, root_pc=root_pc, scale=scale)
+        if not 0 <= midi <= 127:
+            return None
+        result.append(midi)
+    return result
+
+
 def degrees_to_midi_with_octave(
     degrees: list[int],
     pitch_levels: list[int],
@@ -57,27 +92,17 @@ def degrees_to_midi_with_octave(
     degree->MIDI helper lives with the scale/key arithmetic it uses and theory
     no longer reaches into the writer/imitative path. Byte-identical: each note
     is `diatonic_pos_to_midi(pos=opening + pl, ...)`, the same octave-corrected
-    arithmetic the old local `_pc_and_octave_to_midi` performed."""
-    assert len(degrees) == len(pitch_levels), (
-        f"degrees ({len(degrees)}) and pitch_levels ({len(pitch_levels)}) length mismatch"
+    arithmetic the old local `_pc_and_octave_to_midi` performed. The strict
+    variant: a line that MUST seat, so out-of-range MIDI is an error, not a skip
+    (degrees_to_midi_or_none is the screening variant for octave-fit probes)."""
+    result: list[int] | None = degrees_to_midi_or_none(
+        degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+        opening_degree=opening_degree, opening_octave=opening_octave,
     )
-    root_pc, mode = parse_key(home_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    base_pos: int = opening_octave * 7 + (opening_degree - 1)
-    result: list[int] = []
-    for deg, pl in zip(degrees, pitch_levels):
-        abs_pos: int = base_pos + pl
-        assert (abs_pos % 7) + 1 == deg, (
-            f"Pitch level inconsistency: degree={deg}, pitch_level={pl}, "
-            f"opening=({opening_degree}, oct {opening_octave}), "
-            f"expected degree={(abs_pos % 7) + 1}"
-        )
-        midi: int = diatonic_pos_to_midi(pos=abs_pos, root_pc=root_pc, scale=scale)
-        assert 0 <= midi <= 127, (
-            f"MIDI {midi} out of range: degree={deg}, octave={abs_pos // 7}, "
-            f"key={home_key}"
-        )
-        result.append(midi)
+    assert result is not None, (
+        f"MIDI out of range: line at opening=({opening_degree}, oct "
+        f"{opening_octave}), key={home_key} leaves valid MIDI [0, 127]"
+    )
     return result
 
 

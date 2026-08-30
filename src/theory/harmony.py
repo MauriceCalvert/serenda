@@ -29,6 +29,7 @@ from theory.harmony_scale import (
     KEY_PC,
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
+    degrees_to_midi_or_none,
     degrees_to_midi_with_octave,
     diatonic_pos_to_midi,
     parse_key,

@@ -142,8 +142,7 @@ class CadenceSpec:
 class DramaturgicArc:
     climax_bar:          int
     tension_curve:       list[float]   # one per bar, 0.0–1.0; index 0 = bar 1
-    register_apex_upper: int           # MIDI pitch apex for highest voice
-    register_apex_lower: int           # MIDI pitch apex for lowest voice
+    register_apex:       dict[int, int]  # per-voice MIDI pitch apex, keyed by voice index
 ```
 
 ### FormalPlan

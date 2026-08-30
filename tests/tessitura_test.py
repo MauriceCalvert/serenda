@@ -13,7 +13,7 @@ from exordium.exordium_writer import (
     _find_safe_octave,
 )
 from planner.arc_planner import plan_arc, register_target
-from theory.harmony import degrees_to_midi_with_octave
+from theory.harmony import degrees_to_midi_or_none, degrees_to_midi_with_octave
 
 
 def _inst(
@@ -83,8 +83,8 @@ class CheckArcRespectsTessitura:
     def check_apex_budgets_against_tessitura(self) -> None:
         with_t = plan_arc(total_bars=32, curve_name="arch", scoring=_scoring(tessitura=84))
         without_t = plan_arc(total_bars=32, curve_name="arch", scoring=_scoring(tessitura=None))
-        assert with_t.register_apex_upper == 53 + round(0.8 * (84 - 53))
-        assert with_t.register_apex_upper < without_t.register_apex_upper
+        assert with_t.register_apex[0] == 53 + round(0.8 * (84 - 53))
+        assert with_t.register_apex[0] < without_t.register_apex[0]
 
     def check_register_target_never_exceeds_tessitura(self) -> None:
         scoring: Scoring = _scoring(tessitura=84)
@@ -140,3 +140,47 @@ class CheckExordiumPickerPrefersTessitura:
             f"picker still camps above the tessitura: octave {chosen}, "
             f"max midi {max(midi)}"
         )
+
+
+def check_degrees_to_midi_or_none_screens_out_of_range() -> None:
+    """The screening converter matches the strict one when the line seats, and
+    returns None (never asserts) when an octave drives a note out of MIDI
+    [0, 127] -- the octave-fit probes rely on this to skip non-viable octaves."""
+    degrees: list[int] = [1, 2, 3]
+    pitch_levels: list[int] = [0, 1, 2]
+    strict: list[int] = degrees_to_midi_with_octave(
+        degrees=degrees, pitch_levels=pitch_levels, home_key="C",
+        opening_degree=1, opening_octave=4,
+    )
+    assert degrees_to_midi_or_none(
+        degrees=degrees, pitch_levels=pitch_levels, home_key="C",
+        opening_degree=1, opening_octave=4,
+    ) == strict
+    # An absurdly low opening octave underflows MIDI -> None (the strict variant
+    # would assert here; the probe screens it out instead).
+    assert degrees_to_midi_or_none(
+        degrees=degrees, pitch_levels=pitch_levels, home_key="C",
+        opening_degree=1, opening_octave=-2,
+    ) is None
+
+
+def check_register_apex_is_per_voice_over_three_instruments() -> None:
+    """plan_arc gives EACH voice an apex at the 80th percentile of its OWN
+    instrument band; a stepped 3-instrument scoring seats three DISTINCT,
+    strictly-descending apices, so the middle voice is neither the top nor the
+    bottom apex. (The former binary upper/lower gave voices 1 and 2 the same
+    apex -- the register-overlap crash this test rejects.)"""
+    scoring: Scoring = Scoring(
+        assignments={
+            0: _inst(name="flute", lo=60, hi=91, tessitura=None),
+            1: _inst(name="mid", lo=53, hi=76, tessitura=None),
+            2: _inst(name="bassoon", lo=34, hi=69, tessitura=None),
+        },
+        preferences={0: "high", 1: "mid", 2: "low"},
+    )
+    arc = plan_arc(total_bars=16, curve_name="arch", scoring=scoring)
+    assert set(arc.register_apex) == {0, 1, 2}
+    assert arc.register_apex[0] == 60 + round(0.8 * (91 - 60))
+    assert arc.register_apex[1] == 53 + round(0.8 * (76 - 53))
+    assert arc.register_apex[2] == 34 + round(0.8 * (69 - 34))
+    assert arc.register_apex[0] > arc.register_apex[1] > arc.register_apex[2]

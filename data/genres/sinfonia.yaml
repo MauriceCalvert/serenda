@@ -12,11 +12,13 @@ occasion:            invention
 # third invertible line onto the 2-voice invention frame; sweep it with
 # tools/dcp_subject_search.py --voices 3, then promote).
 form:                imitative
-# The register authority draws its mined hull from the `inventions` slice
-# (data/mined/inventions/register_frame.yaml). The 15 keyboard sinfonias' own mined slice is a
-# dep-(b) refinement (the 3-voice realizer, out of scope for the cs2 SOURCE); the invention hull
-# stands until then.
-register_slice:      inventions
+# NO register_slice: the RegisterFrame family (register_authority.md) is 2-voice (keys upper/
+# lower) and its output is dark/report-only for imitative genres -- it never reached the sinfonia's
+# notes, and its octave-seat DP asserts on the 3-voice trio's narrow wind compasses. The sinfonia's
+# register authority is the arc/entry path (arc_planner.register_target, per-voice apex from each
+# instrument's own compass); the stepped trio separates by construction. The frame's N-voice
+# extension for the imitative path is the register_authority.md 6.8 campaign -- when it lands, this
+# genre points register_slice at the 15 sinfonias' own mined slice.
 # Humanisation expressive intensity in [0, 1] (0 = mechanical, ~1 = blatant).
 humanisation_intensity: 0.4
 default_affect:      Freude
@@ -48,8 +50,12 @@ answer_interval:     8
 # The three-part (S-A-B) exposition: the subject migrates down through the three voices, the two
 # upper voices carrying the two counter-subjects (data/exordia/three_part_exposition.yaml).
 exordium:            three_part_exposition
-# Three note-streams on one harpsichord (the continuo texture): melody + RH companion + LH bass.
-consort:             harpsichord3
+# Stepped wind trio (three_voice_texture.md TV-3): three DISTINCT monophonic instruments, one
+# voice each (flute / bass-recorder-as-middle / bassoon), so the three co-equal imitative lines
+# separate by their own compasses instead of colliding on one keyboard body. Ear-tune the
+# instruments inside data/consorts/sinfonia_trio.yaml; harpsichord3 stays available for the
+# keyboard voicing once the N-voice register authority is built (register_authority.md 6.8).
+consort:             sinfonia_trio
 
 # The development key journey is a dwell-weighted draw from the corpus-mined per-mode key-area
 # alphabet (data/mined/inventions/invention_journey.yaml), composed in

@@ -236,7 +236,7 @@ p99 19 — a two-octave snap is the 0.2% tail and physically illegal.
 **The live design** already mandates this and never received it: register is declared a
 curve-class axis (*"a per-piece centre and a process — never a rate"*,
 `planner_authority.md` §3); the tension arc names register a carrier and carries
-`register_apex_upper/lower` (axes.md §4, `src\common\domain_cadence.py:57`); the mined climax
+`register_apex` (per voice; axes.md §4, `src\common\domain_cadence.py`); the mined climax
 placement laws exist (`src\planner\climax_placement.py`: panel ≤ 6 bars, ends by 0.75 of the
 span, terminal liquidation universal in the final 1-3 bars). What is missing is solely the
 owner that coordinates them.

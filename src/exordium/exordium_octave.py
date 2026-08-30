@@ -11,7 +11,7 @@ import yaml
 
 from common.constants import _ROOT
 from common.note_event import NoteEvent as _Event
-from theory.harmony import degrees_to_midi_with_octave
+from theory.harmony import degrees_to_midi_or_none
 
 
 def _load_tessitura_ceiling() -> int:
@@ -55,6 +55,37 @@ CEILING_EXCESS_QUADRATIC: float = 150.0
 FLOOR_DEFICIT_LINEAR: float = 50.0
 
 
+def _least_breach_octave(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    opening_degree: int,
+    floor: int,
+    ceiling: int,
+    preferred: int,
+) -> int:
+    """The opening octave whose line has the least total out-of-band
+    [*floor*, *ceiling*] excess; ties to the octave nearest *preferred*, then the
+    lower octave (deterministic, A005). A probe octave whose line leaves valid MIDI
+    (a low consort line at octave 1) is not a viable seat and is skipped, never
+    crashing the strict converter (#0079)."""
+    candidates: list[tuple[int, int, int]] = []  # (excess, |oct-preferred|, oct)
+    for octave in range(1, 8):
+        line: list[int] | None = degrees_to_midi_or_none(
+            degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+            opening_degree=opening_degree, opening_octave=octave,
+        )
+        if line is None:
+            continue
+        excess: int = sum(max(0, floor - p) + max(0, p - ceiling) for p in line)
+        candidates.append((excess, abs(octave - preferred), octave))
+    assert candidates, (
+        f"_least_breach_octave: no octave in [1, 7] seats the line in valid MIDI "
+        f"for band [{floor}, {ceiling}], key {home_key}"
+    )
+    return min(candidates)[2]
+
+
 def _pick_voice_octave(
     degrees: list[int],
     pitch_levels: list[int],
@@ -77,8 +108,8 @@ def _pick_voice_octave(
         f"{ceiling}; fix the instrument compass passed by the caller"
     )
 
-    def line_at(octave: int) -> list[int]:
-        return degrees_to_midi_with_octave(
+    def line_at(octave: int) -> list[int] | None:
+        return degrees_to_midi_or_none(
             degrees=degrees,
             pitch_levels=pitch_levels,
             home_key=home_key,
@@ -91,22 +122,18 @@ def _pick_voice_octave(
             oct: int = default_octave + direction * offset
             if oct < 1 or oct > 7:
                 continue
-            midi: list[int] = line_at(octave=oct)
-            if min(midi) >= floor and max(midi) <= ceiling:
+            midi: list[int] | None = line_at(octave=oct)
+            if midi is not None and min(midi) >= floor and max(midi) <= ceiling:
                 return oct
-    # No octave seats the whole line in band (the line is wider than the
-    # compass, or it straddles an edge at the octave grid). Choose the
-    # least-breach octave (#0079): the former fallback checked only the floor
-    # and so could park a wide line above the ceiling. Ties to the octave
-    # nearest the default, then the lower octave (deterministic, A005).
-    candidates: list[tuple[int, int, int]] = []  # (excess, |oct-default|, oct)
-    for oct in range(1, 8):
-        line: list[int] = line_at(octave=oct)
-        excess: int = sum(
-            max(0, floor - p) + max(0, p - ceiling) for p in line
-        )
-        candidates.append((excess, abs(oct - default_octave), oct))
-    return min(candidates)[2]
+    # No octave seats the whole line in band (the line is wider than the compass,
+    # or it straddles an edge at the octave grid); take the least-breach octave
+    # (#0079: the former fallback checked only the floor and could park a wide line
+    # above the ceiling).
+    return _least_breach_octave(
+        degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+        opening_degree=opening_degree, floor=floor, ceiling=ceiling,
+        preferred=default_octave,
+    )
 
 
 def _anchor_octave_in_band(
@@ -136,24 +163,11 @@ def _anchor_octave_in_band(
         f"{ceiling}; fix the instrument compass passed by the caller"
     )
 
-    def line_for(octave: int) -> list[int]:
-        return degrees_to_midi_with_octave(
-            degrees=degrees,
-            pitch_levels=pitch_levels,
-            home_key=home_key,
-            opening_degree=degrees[0],
-            opening_octave=octave,
-        )
-
-    candidates: list[tuple[int, int, int]] = []  # (excess, |oct-pref|, oct)
-    for octave in range(1, 8):
-        line: list[int] = line_for(octave=octave)
-        excess: int = sum(
-            max(0, floor - p) + max(0, p - ceiling) for p in line
-        )
-        candidates.append((excess, abs(octave - preferred_octave), octave))
-    best_excess, _dist, best_oct = min(candidates)
-    return best_oct
+    return _least_breach_octave(
+        degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+        opening_degree=degrees[0], floor=floor, ceiling=ceiling,
+        preferred=preferred_octave,
+    )
 
 
 def _octaves_in_band(
@@ -168,14 +182,14 @@ def _octaves_in_band(
     keep a consort voice on its instrument."""
     in_band: set[int] = set()
     for octave in range(1, 8):
-        line: list[int] = degrees_to_midi_with_octave(
+        line: list[int] | None = degrees_to_midi_or_none(
             degrees=degrees,
             pitch_levels=pitch_levels,
             home_key=home_key,
             opening_degree=degrees[0],
             opening_octave=octave,
         )
-        if all(floor <= p <= ceiling for p in line):
+        if line is not None and all(floor <= p <= ceiling for p in line):
             in_band.add(octave)
     return in_band
 

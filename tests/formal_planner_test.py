@@ -182,10 +182,10 @@ def check_plan_arc_arch_curve() -> None:
     # arch peaks at 75% position (0.9), so the climax sits near bar 26.
     assert arc.climax_bar == round(0.75 * 33) + 1
     assert arc.tension_curve[arc.climax_bar - 1] == max(arc.tension_curve)
-    # Apices: both voices at the 80th percentile of their ranges (the
-    # lower voice mirrors the upper so the climax stays coupled).
-    assert arc.register_apex_upper == 53 + round(0.8 * 36)
-    assert arc.register_apex_lower == 29 + round(0.8 * 36)
+    # Apices: each voice at the 80th percentile of its OWN range (voice 0 the
+    # upper instrument, voice 1 the lower).
+    assert arc.register_apex[0] == 53 + round(0.8 * 36)
+    assert arc.register_apex[1] == 29 + round(0.8 * 36)
 
 
 def check_plan_arc_unknown_curve_asserts() -> None:

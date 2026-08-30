@@ -1,0 +1,37 @@
+# Stepped wind trio for the three-part sinfonia -- three DISTINCT monophonic
+# instruments, one voice each, so the three co-equal imitative lines separate by
+# their own compasses (three_voice_texture.md TV-3: same-register voices "cannot
+# separate", one-timbre keyboard "blurs three equal lines"). The instruments STEP
+# to the corpus tessitura (nvoice_r3_5_inner_voice_measurement.md sec 1: treble~73
+# / inner~66 / bass~53 MIDI):
+#   voice 0 = flute_concert  [60,91] centre 75.5  -- the treble subject
+#   voice 1 = recorder_bass  [53,76] centre 64.5  -- the inner line (a bass
+#                                                    recorder used as the MIDDLE
+#                                                    voice: its compass seats the
+#                                                    ~66 inner tessitura)
+#   voice 2 = bassoon        [34,69] centre 51.5  -- the bass
+# Three distinct timbres give maximum voice clarity (timbral contrast). The
+# instrument choice is ear-tunable inside this file; the genre names the consort,
+# not the instruments. pan spreads the three across the stage; send seats the
+# treble drier/forward and the bass a touch back. level_db unity -- ear-tune at
+# audition.
+# `instrument` = compass (register separation); `mix` = the render fx_source (distinct timbre per
+# voice); `profile` = the humanise STYLE, which must be SHARED -- the humanisation pass is
+# single-profile (driver_scoring single-profile assert; per-voice humanise is a separate axis,
+# register_authority.md 6.8, not built). The shipping duos (oboe_violone, recorder_alto_bassoon)
+# do exactly this: distinct instrument/mix, one shared profile (the treble's).
+voices:
+  - {index: 0, instrument: flute_concert, profile: flute_concert, mix: flute_concert, pan: -0.25, send: 0.15}
+  - {index: 1, instrument: recorder_bass, profile: flute_concert, mix: recorder_bass, pan:  0.0,  send: 0.18}
+  - {index: 2, instrument: bassoon,       profile: flute_concert, mix: bassoon,       pan:  0.25, send: 0.22}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

@@ -109,14 +109,13 @@ def a_grid(*, slots: tuple[HarmonicSlot, ...] | None = None) -> HarmonicGrid:
 
 def a_arc(
     *, climax_bar: int = 4, tension_curve: list[float] | None = None,
-    register_apex_upper: int = 84, register_apex_lower: int = 48,
+    register_apex: dict[int, int] | None = None,
 ) -> DramaturgicArc:
     """An eight-bar flat-tension arc peaking mid-piece."""
     return DramaturgicArc(
         climax_bar=climax_bar,
         tension_curve=tension_curve if tension_curve is not None else [0.5] * 8,
-        register_apex_upper=register_apex_upper,
-        register_apex_lower=register_apex_lower,
+        register_apex=register_apex if register_apex is not None else {0: 84, 1: 48},
     )
 
 

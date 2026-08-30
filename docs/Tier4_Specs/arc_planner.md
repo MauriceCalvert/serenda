@@ -27,13 +27,15 @@ affect field are superseded by the templates.
 **Climax bar:** the (first) bar of maximum tension in the sampled
 curve.
 
-**Register apices:** For the instrument assigned to voice 0 (highest
-voice), `register_apex_upper` is the pitch at the 80th percentile of
-its sounding range:
-`sounding_low + round(0.8 * (sounding_high - sounding_low))`.
-
-For the instrument assigned to the highest-indexed voice (lowest voice),
-`register_apex_lower` is the 60th percentile of its sounding range.
+**Register apices:** `register_apex` is a per-voice `dict[int, int]` -- for
+EACH voice, the pitch at the 80th percentile of THAT voice's own instrument
+planning band:
+`planning_low() + round(0.8 * (planning_high() - planning_low()))`.
+For a 2-voice scoring this is byte-identical to the former upper/lower pair
+(voice 0 = the upper instrument, the lowest voice = the lower); for a stepped
+N-voice consort every distinct instrument seats its own voice, so the voices
+separate by their own compasses with no shared-body collapse
+(register_authority.md 6.8, three_voice_texture.md TV-3).
 
 Asserts `total_bars >= 8` and a well-formed curve template
 (positions strictly ascending over 0.0..1.0, tensions in [0, 1]).

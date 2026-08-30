@@ -198,7 +198,7 @@ Tension is **mandatory**, and it is the project's central unsolved problem:
 pieces are audibly flat. It is **not an axis you set** — it is the **arc
 objective** the other axes are driven toward. It is already modelled:
 `DramaturgicArc` (grammar.md) carries `climax_bar`, `tension_curve`,
-`register_apex_upper/lower`. The `ontology.md` causal chain already makes it
+`register_apex` (per voice). The `ontology.md` causal chain already makes it
 top-down (affect → rhetorical trajectory → tonal tension points; *confutatio* =
 "create tension").
 

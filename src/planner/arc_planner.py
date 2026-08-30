@@ -81,30 +81,33 @@ def plan_arc(
     climax_bar: int = max(range(total_bars), key=lambda i: curve[i]) + 1
 
     voices: list[int] = sorted(scoring.assignments)
-    upper = scoring.assignments[voices[0]]
-    lower = scoring.assignments[voices[-1]]
-    # Apexes budget against the tessitura band, not the absolute
-    # compass (#0018 ceiling; v1_5 OD-C floor): the 80th percentile
-    # of the FULL range camped climaxes on the instrument's last keys.
-    apex_upper: int = upper.planning_low() + round(
-        0.8 * (upper.planning_high() - upper.planning_low())
-    )
-    # Lower voice apex mirrors the upper percentile: a 60th-percentile
-    # lower apex left the voices ~31 semitones apart at the climax,
-    # past the spacing ceiling and decoupling the texture.
-    apex_lower: int = lower.planning_low() + round(
-        0.8 * (lower.planning_high() - lower.planning_low())
-    )
+    # Apex PER VOICE from its OWN instrument's tessitura band -- the 80th
+    # percentile of that voice's planning band (#0018 ceiling; v1_5 OD-C floor:
+    # the 80th percentile of the FULL range camped climaxes on the last keys).
+    # For a 2-voice scoring this is byte-identical to the former upper/lower
+    # pair (voice 0 = the upper instrument, the lowest voice = the lower); for a
+    # stepped N-voice consort every distinct instrument seats its own voice, so
+    # the voices separate by their own compasses with no shared-body collapse
+    # (register_authority.md 6.8, three_voice_texture.md TV-3).
+    register_apex: dict[int, int] = {
+        v: scoring.assignments[v].planning_low() + round(
+            0.8
+            * (
+                scoring.assignments[v].planning_high()
+                - scoring.assignments[v].planning_low()
+            )
+        )
+        for v in voices
+    }
 
     arc: DramaturgicArc = DramaturgicArc(
         climax_bar=climax_bar,
         tension_curve=curve,
-        register_apex_upper=apex_upper,
-        register_apex_lower=apex_lower,
+        register_apex=register_apex,
     )
     _logger.debug(
-        "arc: curve=%s climax_bar=%d apex_upper=%d apex_lower=%d",
-        curve_name, climax_bar, apex_upper, apex_lower,
+        "arc: curve=%s climax_bar=%d apex=%s",
+        curve_name, climax_bar, register_apex,
     )
     return arc
 
@@ -173,10 +176,10 @@ def register_target(
     span: int = hi - lo
     centre: float = (lo + hi) / 2
 
-    voices: list[int] = sorted(scoring.assignments)
-    apex: int = (
-        arc.register_apex_upper if voice == voices[0] else arc.register_apex_lower
+    assert voice in arc.register_apex, (
+        f"voice {voice} not in arc.register_apex {sorted(arc.register_apex)}"
     )
+    apex: int = arc.register_apex[voice]
 
     start_centre: float = centre
     start_half: float = span / 6
