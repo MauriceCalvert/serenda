@@ -765,7 +765,7 @@ already existed; this relabels and re-queries.
    `INVERTIBILITY_MODES` rank) was vestigial — discarded by the bridge, never consumed — and
    is retired. *Unify to one source* (operator, 2026-08-19). Verified: the moved measurement
    reproduces the committed `invertible_at`/`inversion_shifts` on all 353 rows of
-   `4-4_1bar_bar`, 0 mismatches.
+   `4-4_1bar_bar_2v`, 0 mismatches.
 
 2. **Octave dropped from the prize.** MODE_TRIPLE (8ve ∧ 10th ∧ 12th) ANDs the octave in,
    which clamps the two-voice span to an octave AND bans the strong-beat perfect 5th — both
@@ -785,7 +785,7 @@ already existed; this relabels and re-queries.
    `tour_de_force` the prize. `DcpSubjectSource._select_row` filters the seed-indexed draw to
    the rung — the prize is thus a **query over the committed rows**, needing no re-sweep.
 
-**Measured yield on the committed `4-4_1bar_bar` frame (353 subjects), the stop-and-report
+**Measured yield on the committed `4-4_1bar_bar_2v` frame (353 subjects), the stop-and-report
 gate.** The tenth∧twelfth CAPABILITY is healthy — **335 (95%)** are `{10, 12}`, and **22**
 are `{10 ∧ 12} ∧ ¬octave` (recovered by dropping the octave clamp from the requirement). But
 the PRIZE is **stretto-bound**: only 20 (5.7%) carry a viable stretto, so the prize is

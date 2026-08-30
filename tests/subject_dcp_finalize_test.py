@@ -15,7 +15,7 @@ import yaml
 from subject_generator.subject_dcp_finalize import (
     finalize_manifest, _stamp_prize_stems,
 )
-from subject_generator.subject_dcp_frame import MANIFEST_NAME
+from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_readme import README_CSV_NAME
 from subject_generator.subject_dcp_render import result_from_survivor
 from subject_generator.subject_dcp_report import write_dcp_manifest
@@ -55,7 +55,7 @@ def _killed_manifest(tmp_path: Path, rows: list[dict]) -> Path:
     """Write a realistic KILLED manifest: every survivor stem null, as subject_dcp_run's
     incremental rewrite emits it (stems=[""]). Returns the manifest path."""
     results = [result_from_survivor(row=r, frame=_FRAME) for r in rows]
-    path: Path = tmp_path / MANIFEST_NAME
+    path: Path = tmp_path / PRIZES_MANIFEST
     write_dcp_manifest(
         results=results, stems=[""] * len(results),
         seeds=[r["seed"] for r in rows], pairs_collected=100, path=path,

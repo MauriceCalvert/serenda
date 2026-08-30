@@ -13,15 +13,15 @@ from subject_generator.subject_dcp_campaign import frame_dirname, load_frame_con
 
 
 def check_frame_dirname_encodes_metre_and_bars() -> None:
-    assert frame_dirname(metre=(4, 4), bars=2, harmonic_rhythm="half_bar") == "4-4_2bar_half_bar"
-    assert frame_dirname(metre=(3, 4), bars=1, harmonic_rhythm="bar") == "3-4_1bar_bar"
+    assert frame_dirname(metre=(4, 4), bars=2, harmonic_rhythm="half_bar") == "4-4_2bar_half_bar_2v"
+    assert frame_dirname(metre=(3, 4), bars=1, harmonic_rhythm="bar") == "3-4_1bar_bar_2v"
 
 
-def check_frame_dirname_2voice_default_is_unsuffixed() -> None:
-    # The default (and voice_count=2) key is byte-unchanged, so every committed 2-voice
-    # frame path resolves exactly as before the sinfonia suffix existed.
-    assert frame_dirname(metre=(4, 4), bars=1, harmonic_rhythm="bar") == "4-4_1bar_bar"
-    assert frame_dirname(metre=(4, 4), bars=1, harmonic_rhythm="bar", voice_count=2) == "4-4_1bar_bar"
+def check_frame_dirname_2voice_gets_2v_suffix() -> None:
+    # The voice count is ALWAYS suffixed, so 2-voice and 3-voice frames are symmetric and
+    # self-labelling: the default (and voice_count=2) key is `_2v`.
+    assert frame_dirname(metre=(4, 4), bars=1, harmonic_rhythm="bar") == "4-4_1bar_bar_2v"
+    assert frame_dirname(metre=(4, 4), bars=1, harmonic_rhythm="bar", voice_count=2) == "4-4_1bar_bar_2v"
 
 
 def check_frame_dirname_three_voice_gets_3v_suffix() -> None:

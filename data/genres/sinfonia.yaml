@@ -32,7 +32,7 @@ subject_length_bars: 1
 inversion_distances: [7, 7]
 stretto:             optional
 opening_degree:      1
-# bar: completes the DCP library frame 4-4_1bar_bar (1 chord-slot per bar).
+# bar: completes the DCP library frame 4-4_1bar_bar_2v (1 chord-slot per bar).
 harmonic_rhythm:     bar
 scope:               medium
 codetta:             optional

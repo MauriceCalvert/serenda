@@ -14,6 +14,7 @@ import yaml
 
 from common.domain import GeneratedSubjectPair
 from common.testing.dto_builders import a_brief
+from subject_generator.subject_dcp_frame import frame_dirname
 from subject_source import SubjectSource
 from subject_source_dcp import DcpSubjectSource
 
@@ -56,7 +57,7 @@ def _three_voice_library(tmp_path: Path, rows: list[dict]) -> Path:
     header so the promoter/reader recover it."""
     root: Path = tmp_path / "subjects"
     (root / "4-4_1bar_bar_3v").mkdir(parents=True)
-    (root / "4-4_1bar_bar_3v" / "dcp_subjects.yaml").write_text(
+    (root / "4-4_1bar_bar_3v" / "subject_prizes.yaml").write_text(
         yaml.safe_dump({
             "frame": {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar", "voice_count": 3},
             "subjects": rows,
@@ -67,9 +68,12 @@ def _three_voice_library(tmp_path: Path, rows: list[dict]) -> Path:
 def _library(tmp_path: Path, rows: list[dict], frame: dict = _FRAME) -> Path:
     """Write a committed one-frame library under *tmp_path* and return its root."""
     root: Path = tmp_path / "subjects"
-    frame_dir: str = f"{frame['metre'][0]}-{frame['metre'][1]}_{frame['bars']}bar_{frame['harmonic_rhythm']}"
+    frame_dir: str = frame_dirname(
+        metre=tuple(frame["metre"]), bars=frame["bars"],
+        harmonic_rhythm=frame["harmonic_rhythm"],
+        voice_count=frame.get("voice_count", 2))
     (root / frame_dir).mkdir(parents=True)
-    (root / frame_dir / "dcp_subjects.yaml").write_text(
+    (root / frame_dir / "subject_prizes.yaml").write_text(
         yaml.safe_dump({"frame": frame, "subjects": rows}), encoding="utf-8")
     return root
 
@@ -131,7 +135,7 @@ def check_pinned_subject_stem_overrides_the_seed_draw(tmp_path: Path) -> None:
 def check_missing_frame_folder_is_refused(tmp_path: Path) -> None:
     """FALSIFIABLE coverage gate: a brief whose frame has no committed folder is
     refused with the sweep+promote fix named."""
-    root: Path = _library(tmp_path, [_MAJ_A])  # only 4-4_1bar_bar exists
+    root: Path = _library(tmp_path, [_MAJ_A])  # only 4-4_1bar_bar_2v exists
     with pytest.raises(AssertionError, match="no committed DCP subjects"):
         DcpSubjectSource(library_root=root).generate(
             brief=a_brief(mode="major", home_key="C", metre=(3, 4),

@@ -29,17 +29,17 @@ def main() -> None:
         description="Finalize a killed-run DCP manifest (render prizes, stamp stems, index)")
     parser.add_argument(
         "target", type=Path,
-        help="the frame dir holding dcp_subjects.yaml, or the manifest file itself")
+        help="the frame dir holding subject_prizes.yaml, or the manifest file itself")
     parser.add_argument("--tempo", type=int, default=110, help="Demo tempo BPM")
     args = parser.parse_args()
 
-    from subject_generator.subject_dcp_frame import MANIFEST_NAME
+    from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
     from subject_generator.subject_dcp_finalize import finalize_manifest
     manifest_path: Path = (
-        args.target if args.target.is_file() else args.target / MANIFEST_NAME)
+        args.target if args.target.is_file() else args.target / PRIZES_MANIFEST)
     assert manifest_path.is_file(), (
         f"no manifest at {manifest_path} -- pass a frame dir or the "
-        f"{MANIFEST_NAME} file (run tools/dcp_subject_search.py first)"
+        f"{PRIZES_MANIFEST} file (run tools/dcp_subject_search.py first)"
     )
     count: int = finalize_manifest(manifest_path=manifest_path, tempo=args.tempo)
     print(f"finalized {count} prize(s) -> {manifest_path.parent}")

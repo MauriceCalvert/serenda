@@ -14,7 +14,11 @@ from functools import partial
 from itertools import zip_longest
 from pathlib import Path
 
-from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
+from subject_generator.subject_dcp_frame import (
+    ALL_MANIFEST,
+    PRIZES_MANIFEST,
+    frame_dirname,
+)
 from subject_generator.subject_dcp_output import clean_output_dir, write_top_n
 from subject_generator.subject_dcp_pool import configure_logging, layer_one, run_pool
 from subject_generator.subject_dcp_readme import write_frame_readme
@@ -80,10 +84,12 @@ def run_layered_sweep(
     import yaml
     src_frame: str = frame_dirname(
         metre=metre, bars=length_bars, harmonic_rhythm=harmonic_rhythm, voice_count=2)
-    src_manifest: Path = LIBRARY_ROOT / src_frame / MANIFEST_NAME
+    # CS2 lays over the COMPLETE admitted set, not the curated top -- read subject_all.yaml.
+    src_manifest: Path = LIBRARY_ROOT / src_frame / ALL_MANIFEST
     assert src_manifest.is_file(), (
-        f"no committed 2-voice frame {src_frame!r} to layer CS2 onto (expected "
-        f"{src_manifest}); sweep + promote the 2-voice invention frame first"
+        f"no complete 2-voice survivor set {src_frame!r}/{ALL_MANIFEST} to layer CS2 onto "
+        f"(expected {src_manifest}); sweep + promote the 2-voice invention frame with the "
+        f"current writer (a pre-split library has only {PRIZES_MANIFEST} -- re-sweep it)"
     )
     manifest: dict = yaml.safe_load(src_manifest.read_text(encoding="ascii"))
     rows: list[dict] = _select_layer_survivors(manifest=manifest, max_units=max_units)
@@ -94,12 +100,14 @@ def run_layered_sweep(
                  len(rows), src_frame)
     out.mkdir(parents=True, exist_ok=True)
     clean_output_dir(out)
-    manifest_path: Path = out / MANIFEST_NAME
+    manifest_path: Path = out / PRIZES_MANIFEST
+    all_manifest_path: Path = out / ALL_MANIFEST
     frame: dict = {"metre": list(metre), "bars": length_bars,
                    "harmonic_rhythm": harmonic_rhythm, "voice_count": 3}
     unit_seeds: list[int] = [_LAYERED_SEED_BASE + i for i in range(len(rows))]
 
     def _rewrite(ranked: list[DcpSubjectResult], pairs: int) -> None:
+        # Curated file is the killed-run durable record (small); subject_all.yaml at the end.
         write_dcp_manifest(
             results=ranked, stems=[""] * len(ranked), seeds=unit_seeds,
             pairs_collected=pairs, path=manifest_path,
@@ -114,10 +122,15 @@ def run_layered_sweep(
         workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
     )
     stems: list[str] = write_top_n(ranked=ranked, n=n, out=out, tempo=tempo)
-    write_dcp_manifest(
+    write_dcp_manifest(  # curated: the --manifest-limit best triples + prize span
         results=ranked, stems=stems, seeds=unit_seeds,
         pairs_collected=pairs_collected, path=manifest_path,
         skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
+    )
+    write_dcp_manifest(  # complete: every admitted triple, uncapped
+        results=ranked, stems=stems, seeds=unit_seeds,
+        pairs_collected=pairs_collected, path=all_manifest_path,
+        skeletons_enumerated=None, list_limit=0, frame=frame, include_prizes=False,
     )
     write_frame_readme(frame_dir=out)
     _logger.info(

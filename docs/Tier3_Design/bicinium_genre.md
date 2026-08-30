@@ -49,7 +49,7 @@ Verified by direct read (`s/bicinium-design`, off `master`). Every claim carries
 
 ### 0.1 The four capabilities, and where each dies
 
-A grail subject's manifest row (`data/counterpoint/subjects/<frame>/dcp_subjects.yaml`) carries
+A grail subject's manifest row (`data/counterpoint/subjects/<frame>/subject_prizes.yaml`) carries
 all four, e.g. the top 1-bar grail `prize_Am_985_00`:
 
 ```yaml
@@ -168,7 +168,7 @@ idiom:               dialogue           # the imitative default
 
 voice_count:         2
 metre:               [4, 4]
-subject_length_bars: 2                  # OPERATOR-RULED: the 2-bar frame 4-4_2bar_bar (prize_C_65_00 ...)
+subject_length_bars: 2                  # OPERATOR-RULED: the 2-bar frame 4-4_2bar_bar_2v (prize_C_65_00 ...)
 harmonic_rhythm:     bar
 opening_degree:      1
 opening_octave:      4
@@ -319,11 +319,11 @@ fault (§4). The exhibition is exhaustive in *coverage*, never in *dissonance*.
 - **Duetto-scale, 2-bar frame — operator-ruled 2026-08-23.** `scope: long`, **~90–110 bars**,
   matching BWV 803's fullness (149) — enough room for the eight-section exhibition (§2.2) plus the
   **rounded return** (opening pair recapitulated register-for-register as BWV 803 does at bars
-  121–144). The subject is drawn from the **2-bar frame** `4-4_2bar_bar` (`prize_C_65_00`,
+  121–144). The subject is drawn from the **2-bar frame** `4-4_2bar_bar_2v` (`prize_C_65_00`,
   `prize_C_31_01`, … — the operator's named pool): a 2-bar spun subject fills ~100 bars the way BWV
   803's own long subject does, where a 1-bar subject would need padding. Measured spans for the read:
   inventions 21–62 bars (median ≈ 32); Duetti 39–149; AoF canons 81–179.
-- The 2-bar frame carries **16 grail subjects** (`prize_count: 16` in `dcp_subjects.yaml`) — a small
+- The 2-bar frame carries **16 grail subjects** (`prize_count: 16` in `subject_prizes.yaml`) — a small
   but sufficient library for a display genre; the `grail` intricacy rung draws only from these.
 - **Close ≈ 2 bars** (`planner_authority_rejected.md` §1: median 2, 42% one bar, p99 = 10). The
   self-stretto peroration folds into this — the tightening *is* the approach to the PAC.

@@ -3,7 +3,7 @@
 
 `DcpSubjectSource` selects a subject/countersubject pair from the committed
 counterpoint-solver library
-(`data/counterpoint/subjects/<frame>/dcp_subjects.yaml`) by the brief's frame
+(`data/counterpoint/subjects/<frame>/subject_prizes.yaml`) by the brief's frame
 config (metre, subject length, harmonic rhythm) and mode, filters that pool to the
 brief's INTRICACY rung (a query over each row's stamped invertibility profile:
 ordinary any / rich {tenth & twelfth} / tour_de_force + a viable stretto), picks one
@@ -34,7 +34,7 @@ from common.constants import (
     INTRICACY_TOUR_DE_FORCE,
 )
 from common.domain import GeneratedSubjectPair, ResolvedBrief
-from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
+from subject_generator.subject_dcp_frame import PRIZES_MANIFEST, frame_dirname
 
 LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
 
@@ -121,7 +121,7 @@ class DcpSubjectSource:
             metre=tuple(brief.metre), bars=brief.subject_length_bars,
             harmonic_rhythm=brief.harmonic_rhythm, voice_count=brief.voice_count,
         )
-        manifest_path: Path = self._root / frame_dir / MANIFEST_NAME
+        manifest_path: Path = self._root / frame_dir / PRIZES_MANIFEST
         assert manifest_path.is_file(), (
             f"no committed DCP subjects for frame {frame_dir!r} (brief "
             f"metre={brief.metre} bars={brief.subject_length_bars} "

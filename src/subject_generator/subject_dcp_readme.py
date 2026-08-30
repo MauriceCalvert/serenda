@@ -1,7 +1,7 @@
 """Build the per-frame `_readme.csv` index of the committed DCP subject library.
 
 The committed store `data/counterpoint/subjects/<frame>/` holds the sweep's
-manifest (`dcp_subjects.yaml`) beside the rendered PRIZE demos. This module writes,
+manifest (`subject_prizes.yaml`) beside the rendered PRIZE demos. This module writes,
 in the same directory, a `_readme.csv` -- one row per prize (the named, rendered
 subjects; non-prize `subjects` rows carry no stem) -- summarising each subject's
 shape and its double-counterpoint capabilities at a glance, so the library is
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.subject_dcp_frame import MANIFEST_NAME
+from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 
 # The index filename written beside the manifest and prize demos.
 README_CSV_NAME: str = "_readme.csv"
@@ -129,10 +129,10 @@ def build_rows(manifest: dict) -> list[dict[str, object]]:
 
 
 def write_frame_readme(*, frame_dir: Path) -> int:
-    """Read *frame_dir*/`dcp_subjects.yaml`, write *frame_dir*/`_readme.csv` (one
+    """Read *frame_dir*/`subject_prizes.yaml`, write *frame_dir*/`_readme.csv` (one
     row per prize), and return the row count. LF-terminated to match the repo's
     normalised text blobs."""
-    manifest_path: Path = frame_dir / MANIFEST_NAME
+    manifest_path: Path = frame_dir / PRIZES_MANIFEST
     assert manifest_path.is_file(), (
         f"no manifest to index at {manifest_path} -- promote the frame first"
     )

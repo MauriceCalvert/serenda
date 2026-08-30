@@ -108,6 +108,7 @@ def write_dcp_manifest(
     skeletons_enumerated: int | None = None,
     list_limit: int = 0,
     frame: dict | None = None,
+    include_prizes: bool = True,
 ) -> None:
     """Write the sweep manifest. *results* are the ranked survivors and
     *stems* the parallel file stems ("" for one beyond the write cap). Under
@@ -115,7 +116,10 @@ def write_dcp_manifest(
     (0 = all) caps how many ranked entries are written out in full; the
     capability tallies always cover every survivor. *frame* is the sweep's
     {metre, bars, harmonic_rhythm} -- recorded so a row can be rendered/rebuilt
-    from the manifest alone (the render tool refuses a frame-less manifest)."""
+    from the manifest alone (the render tool refuses a frame-less manifest).
+    *include_prizes* emits the full prize span above `subjects:` (the curated
+    subject_prizes.yaml); the complete subject_all.yaml passes False -- every row
+    already sits in its uncapped `subjects:`, so a prize span would only duplicate."""
     assert len(results) == len(stems), (
         f"results ({len(results)}) and stems ({len(stems)}) must be parallel; "
         f"pass one stem per survivor (empty string for unwritten ones)"
@@ -127,7 +131,8 @@ def write_dcp_manifest(
         pairs_collected=pairs_collected, listed=listed,
         skeletons_enumerated=skeletons_enumerated, frame=frame,
     )
-    _emit_prizes(lines=lines, results=results, stems=stems)
+    if include_prizes:
+        _emit_prizes(lines=lines, results=results, stems=stems)
     lines.append("subjects: []" if not results else "subjects:")
     for result, stem in list(zip(results, stems))[:listed]:
         emit_survivor(lines=lines, result=result, stem=stem)

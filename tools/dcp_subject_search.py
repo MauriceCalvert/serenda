@@ -21,11 +21,13 @@ continuation is walked, and every cascade-clean pair is collected, gated by
 the production statement walk, then certified for DCP at 7/9/11 directly on
 the realised derivative combinations. Survivors are ranked twelfth-capable
 first, then tenth-capable, then breadth, then stretto, and written like
-subject_writer.py: <out>/<stem>.mid / .note / .pdf / .yaml, plus a sweep
-manifest <out>/dcp_subjects.yaml, rewritten after every unit so it is the
-live, durable record (a killed run keeps every survivor found so far). The demo
-files and the `_readme.csv` index are written once, at the end, over the deduped
-ranked catalogue -- a killed run keeps the manifest, from which any row is
+subject_writer.py: <out>/{subject,prize}_<key>_<seed>_<NN>.mid / .note / .pdf / .yaml,
+plus TWO sweep manifests: the CURATED <out>/subject_prizes.yaml (the --manifest-limit
+top-ranked subjects + the full prize span; rewritten after every unit so it is the live,
+durable record a killed run keeps) and the COMPLETE <out>/subject_all.yaml (every admitted
+survivor, uncapped; written once at the end -- this is what the layered CS2 sweep reads).
+The demo files and the `_readme.csv` index are written once, at the end, over the deduped
+ranked catalogue -- a killed run keeps subject_prizes.yaml, from which any row is
 re-renderable via tools/dcp_render_entry.py.
 
 This is a MECHANICAL search: it needs no genre, affect or key. Invertible
@@ -37,7 +39,7 @@ spelling only.
 
 Usage (from the repo root, with the checkout's .venv python):
     .venv/Scripts/python tools/dcp_subject_search.py --skeletons   # default frame
-    .venv/Scripts/python tools/dcp_subject_search.py --skeletons --bars 1 --workers 6
+    .venv/Scripts/python tools/dcp_subject_search.py --skeletons --length-bars 1 --workers 6
     .venv/Scripts/python tools/dcp_subject_search.py --skeletons --workers 6 --log-file output/dcp_sweep.log
 
 --skeletons is the truly exhaustive sweep: once the frame is fixed the only
@@ -46,7 +48,7 @@ the frame can draw (per mode; a "both" sweep unions major and minor) and runs on
 unit per skeleton -- full coverage without the coupon-collector redundancy of a
 random seed sweep. Subjects are BAR-rate (operator 2026-08-19: a `beat`-rate
 subject packs a chord onto every beat, a cadence device, not a subject baseline);
-`--bars` sets the subject length. --log-file mirrors the live progress for
+`--length-bars` sets the subject length. --log-file mirrors the live progress for
 watching (Get-Content -Wait / tail -f); --max-units caps a sanity slice.
 
 This module is a thin CLI facade: the orchestration lives in
@@ -123,7 +125,10 @@ def _build_parser() -> argparse.ArgumentParser:
                              "into its own `_3v` folder (default: 2)")
     parser.add_argument("--seeds", type=int, default=24, help="Sweep seed count (default: 24)")
     parser.add_argument("--seed-base", type=int, default=0, help="First sweep seed (default: 0)")
-    parser.add_argument("--n", type=int, default=20, help="Max survivors written (default: 20)")
+    parser.add_argument("--demos", type=int, default=20,
+                        help="How many top-ranked survivors to RENDER as demo files "
+                             "(.mid/.note/.pdf/.yaml); every prize is rendered on top "
+                             "regardless. Does not affect either manifest (default: 20)")
     parser.add_argument("--tempo", type=int, default=110, help="Demo tempo BPM (default: 110)")
     parser.add_argument("--out", type=Path, default=_DEFAULT_OUT, help="Output directory")
     parser.add_argument("--workers", type=int, default=1, help="Worker processes (default: 1)")
@@ -137,8 +142,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-units", type=int, default=0,
                         help="Cap the units actually run (0 = all); a quick slice")
     parser.add_argument("--manifest-limit", type=int, default=_MANIFEST_LIST_DEFAULT,
-                        help="Max survivors listed in full in the manifest "
-                             "(0 = all); tallies always cover all")
+                        help=f"Curated subject_prizes.yaml only: how many top-ranked "
+                             f"subjects to list in full beside the prize span (0 = all; "
+                             f"default: {_MANIFEST_LIST_DEFAULT}). The complete "
+                             f"subject_all.yaml is ALWAYS uncapped (layered CS2 reads it); "
+                             f"tallies always cover every survivor")
     parser.add_argument("--per-mode-limit", type=int, default=PER_MODE_LIMIT,
                         help=f"Sample budget per invertibility mode per unit "
                              f"(default: {PER_MODE_LIMIT}). Design S7 is COVERAGE, not "
@@ -153,7 +161,7 @@ def main() -> None:
     start: float = time.perf_counter()
     if args.configs is not None:
         run_campaign(
-            configs=load_frame_configs(args.configs), out=args.out, n=args.n,
+            configs=load_frame_configs(args.configs), out=args.out, n=args.demos,
             tempo=args.tempo, workers=args.workers, log_file=args.log_file,
             max_units=args.max_units, manifest_limit=args.manifest_limit,
             per_mode_limit=args.per_mode_limit,
@@ -162,7 +170,7 @@ def main() -> None:
         run_search(
             mode=args.mode, length_bars=args.length_bars, metre=args.metre,
             harmonic_rhythm=args.harmonic_rhythm, seeds=args.seeds,
-            seed_base=args.seed_base, n=args.n, tempo=args.tempo, out=args.out,
+            seed_base=args.seed_base, n=args.demos, tempo=args.tempo, out=args.out,
             workers=args.workers, log_file=args.log_file, skeletons=args.skeletons,
             max_units=args.max_units, manifest_limit=args.manifest_limit,
             per_mode_limit=args.per_mode_limit, voice_count=args.voices,

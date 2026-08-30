@@ -345,7 +345,7 @@ so `DcpSubjectSource` on a 3-voice brief never yields `cs2=None`.
    exposition (S + answer + two CS) makes it more acute. Carried, not solved here — same status as
    2-voice.
 4. **Coverage / the frame.** No `sinfonia` genre issues a frame yet; the nearest sibling
-   (invention/duetto) issues `4-4_1bar_bar`. The 3-voice sweep fills a **new** frame population
+   (invention/duetto) issues `4-4_1bar_bar_2v`. The 3-voice sweep fills a **new** frame population
    (same `<metre>-<bars>bar_<hr>` key, but 3-voice rows). A covering sweep for the sinfonia's frame is
    a build step; whether the sinfonia is 1-bar or 2-bar is a genre decision (dep b).
 5. **The deployment (dep b).** This source only *produces* cs2; the ear-gate (§1/§2) needs the
@@ -355,7 +355,7 @@ so `DcpSubjectSource` on a 3-voice brief never yields `cs2=None`.
 
 ## 8 · Gates and build order (sub-staged; each gate offline until the ear-gate)
 
-**Gate 0 — feasibility probe. PASSED 2026-08-29.** Pinned six real `4-4_1bar_bar` prize subjects
+**Gate 0 — feasibility probe. PASSED 2026-08-29.** Pinned six real `4-4_1bar_bar_2v` prize subjects
 and asked CP-SAT for two clean octave-invertible countersubjects (all three pairs octave-invertible,
 class-based, no span clamp), verifying each solved triple with the real `check_piece`. Result: **6/6
 feasible** (the all-pairs-octave constraint is *not* too tight — §7(1)'s risk is retired), **4/6

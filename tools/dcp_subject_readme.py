@@ -1,9 +1,9 @@
 """Write the per-frame `_readme.csv` index for committed DCP subject frames.
 
     .venv/Scripts/python tools/dcp_subject_readme.py \
-        [--dest data/counterpoint/subjects] [--frame 4-4_1bar_bar]
+        [--dest data/counterpoint/subjects] [--frame 4-4_1bar_bar_2v]
 
-For each frame directory under --dest that holds a `dcp_subjects.yaml` manifest,
+For each frame directory under --dest that holds a `subject_prizes.yaml` manifest,
 writes a `_readme.csv` beside it -- one row per prize, columns:
 name, notes, csnotes, ambitus, leap3, leap5, shortest, longest,
 inv8, inv10, inv12, strettos, stretto_richness, inversions.
@@ -16,7 +16,7 @@ subject_generator.subject_dcp_readme so it is importable and tested.
 import argparse
 from pathlib import Path
 
-from subject_generator.subject_dcp_frame import MANIFEST_NAME
+from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_readme import write_frame_readme
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
@@ -38,9 +38,9 @@ def main() -> None:
         frames: list[Path] = [args.dest / args.frame]
     else:
         frames = sorted(
-            m.parent for m in args.dest.glob(f"*/{MANIFEST_NAME}"))
+            m.parent for m in args.dest.glob(f"*/{PRIZES_MANIFEST}"))
     assert frames, (
-        f"no {args.dest}/*/{MANIFEST_NAME} to index -- promote a frame first "
+        f"no {args.dest}/*/{PRIZES_MANIFEST} to index -- promote a frame first "
         f"(tools/dcp_promote_subjects.py)"
     )
     for frame_dir in frames:

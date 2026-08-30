@@ -8,7 +8,7 @@ realisable lines is refused with the fix named; one predating only the skeleton 
 still renders .mid/.note/.pdf, skipping the .yaml with a warning.
 
 Usage (from the repo root, with the checkout's .venv python):
-    .venv/Scripts/python tools/dcp_render_entry.py output/subjects_dcp/dcp_subjects.yaml --prizes 10
+    .venv/Scripts/python tools/dcp_render_entry.py output/subjects_dcp/subject_prizes.yaml --prizes 10
     .venv/Scripts/python tools/dcp_render_entry.py <manifest> --ranked 5 --out d:/downloads
 """
 import argparse
@@ -24,7 +24,7 @@ for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Render DCP manifest rows to .mid/.note (no re-solve)")
-    parser.add_argument("manifest", type=Path, help="dcp_subjects.yaml")
+    parser.add_argument("manifest", type=Path, help="subject_prizes.yaml")
     parser.add_argument("--prizes", type=int, default=0,
                         help="Render the first N prize rows (default: 0)")
     parser.add_argument("--ranked", type=int, default=0,

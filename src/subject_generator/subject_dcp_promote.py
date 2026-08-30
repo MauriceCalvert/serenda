@@ -16,13 +16,17 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
+from subject_generator.subject_dcp_frame import (
+    ALL_MANIFEST,
+    PRIZES_MANIFEST,
+    frame_dirname,
+)
 from subject_generator.subject_dcp_readme import write_frame_readme
 
 PROVENANCE_NAME: str = "provenance.json"
-# Per-subject demonstration files the sweep renders beside the manifest; mirrored
+# Per-subject demonstration files the sweep renders beside the manifests; mirrored
 # into the committed store so the rendered demos travel with the subjects. `.yaml`
-# is a demo's own row-file -- the manifest (also .yaml) is excluded by name.
+# is a demo's own row-file -- BOTH manifests (also .yaml) are excluded by name.
 _DEMO_SUFFIXES: tuple[str, ...] = (".mid", ".note", ".pdf", ".yaml")
 _SWEEP_COUNT_KEYS: tuple[str, ...] = (
     "pairs_collected", "invertible_all_three", "with_stretto",
@@ -43,9 +47,9 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     )
     subjects: list = manifest.get("subjects", [])
     assert subjects, f"{src} lists no subjects to promote"
-    # voice_count keys the frame folder: a 3-voice sinfonia manifest (design S8) promotes
-    # into its own `_3v` subfolder rather than overwriting the 2-voice invention frame. A
-    # 2-voice manifest carries no voice_count header, so it defaults to 2 (path unchanged).
+    # voice_count keys the frame folder (frame_dirname always suffixes `_Nv`): a 3-voice
+    # sinfonia manifest (design S8) promotes into `_3v`, a 2-voice invention into `_2v`, so
+    # they never overwrite each other. A frame header without voice_count defaults to 2.
     frame_dir: str = frame_dirname(
         metre=tuple(frame["metre"]), bars=int(frame["bars"]),
         harmonic_rhythm=str(frame["harmonic_rhythm"]),
@@ -53,7 +57,12 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     )
     dest: Path = dest_root / frame_dir
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / MANIFEST_NAME).write_text(text, encoding="utf-8")  # verbatim record
+    (dest / PRIZES_MANIFEST).write_text(text, encoding="utf-8")  # verbatim curated record
+    # The complete subject_all.yaml sits beside the curated file; copy it verbatim too so
+    # the committed library carries the full survivor set the layered CS2 sweep reads.
+    all_src: Path = src.parent / ALL_MANIFEST
+    if all_src.is_file():
+        (dest / ALL_MANIFEST).write_text(all_src.read_text(encoding="utf-8"), encoding="utf-8")
     provenance: dict = {
         "source": str(src), "git_rev": git_rev, "frame": frame,
         "subjects": len(subjects),
@@ -70,7 +79,7 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
 def _is_demo(path: Path) -> bool:
     """A per-subject demonstration file beside the manifest -- never the manifest or
     the provenance stamp themselves (both would otherwise match a demo suffix)."""
-    if path.name in (MANIFEST_NAME, PROVENANCE_NAME):
+    if path.name in (PRIZES_MANIFEST, ALL_MANIFEST, PROVENANCE_NAME):
         return False
     return any(path.name.endswith(sfx) for sfx in _DEMO_SUFFIXES)
 
@@ -94,7 +103,7 @@ def _copy_demos(*, src_dir: Path, dest: Path) -> int:
 def discover_manifests(src_root: Path) -> list[Path]:
     """Every promotable manifest under *src_root*: a single manifest at the root
     (`src_root/<manifest>`) or a campaign tree (`src_root/<frame>/<manifest>`)."""
-    direct: Path = src_root / MANIFEST_NAME
+    direct: Path = src_root / PRIZES_MANIFEST
     if direct.is_file():
         return [direct]
-    return sorted(src_root.glob(f"*/{MANIFEST_NAME}"))
+    return sorted(src_root.glob(f"*/{PRIZES_MANIFEST}"))

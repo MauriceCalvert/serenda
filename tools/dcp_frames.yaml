@@ -10,7 +10,7 @@
 # excised as a mineable subject frame (subject_dcp_campaign._VALID_HR).
 #
 # "Single bar first": the live frame is 1-bar/bar (the invention's subject frame,
-# 4-4_1bar_bar). A 1-bar/bar subject sits over ONE chord -- so its yield is small
+# 4-4_1bar_bar_2v). A 1-bar/bar subject sits over ONE chord -- so its yield is small
 # (2 skeletons) and stretto is single (bar-rate subjects do not overlap themselves
 # at more than one offset; operator accepted 1 stretto, 2026-08-19).
 #
@@ -21,7 +21,7 @@
 
 - {bars: 1, harmonic_rhythm: bar, metre: [4, 4], mode: both}
 - {bars: 2, harmonic_rhythm: bar, metre: [4, 4], mode: both}
-# The sinfonia frame: layer CS2 onto the committed 4-4_1bar_bar invention library.
+# The sinfonia frame: layer CS2 onto the committed 4-4_1bar_bar_2v invention library.
 - {bars: 1, harmonic_rhythm: bar, metre: [4, 4], mode: both, voices: 3}
 
 

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from subject_generator.subject_dcp_frame import MANIFEST_NAME
+from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_readme import (
     README_CSV_NAME, build_rows, write_frame_readme,
 )
@@ -88,7 +88,7 @@ def check_quality_columns_default_when_absent() -> None:
 def check_prizeless_frame_yields_header_only(tmp_path: Path) -> None:
     """A frame whose grail stratum is empty is legitimate: the index is written
     with the header and no rows, never refused."""
-    (tmp_path / MANIFEST_NAME).write_text(
+    (tmp_path / PRIZES_MANIFEST).write_text(
         yaml.safe_dump({"frame": {}, "subjects": [], "prizes": []}), "utf-8")
     count: int = write_frame_readme(frame_dir=tmp_path)
     assert count == 0
@@ -100,7 +100,7 @@ def check_prizeless_frame_yields_header_only(tmp_path: Path) -> None:
 def check_write_reads_manifest_and_round_trips(tmp_path: Path) -> None:
     """write_frame_readme reads the frame's manifest and the CSV round-trips
     through the csv reader to the same field values (LF-terminated)."""
-    (tmp_path / MANIFEST_NAME).write_text(
+    (tmp_path / PRIZES_MANIFEST).write_text(
         yaml.safe_dump({"prizes": [_prize()]}), encoding="utf-8")
     write_frame_readme(frame_dir=tmp_path)
     raw: str = (tmp_path / README_CSV_NAME).read_text("utf-8")
