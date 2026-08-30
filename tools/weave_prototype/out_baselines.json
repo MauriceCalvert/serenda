@@ -1,0 +1,270 @@
+{
+ "BLOCK": {
+  "faults": {
+   "literal_repeat": 6
+  },
+  "measure": {
+   "bars": 16,
+   "rest_pct": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.0
+   },
+   "rest_pct_post_entry": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.0
+   },
+   "rest_pct_pooled": 0.0,
+   "cell_beats_median_per_voice": {
+    "0": 64.0,
+    "1": 64.0,
+    "2": 64.0
+   },
+   "cell_beats_median_pooled": 64.0,
+   "rest_beats_median": null,
+   "n_rests": 0,
+   "all_sound_slots": 256,
+   "all_attack_pct_of_all_sound": 18.8,
+   "ge2_attack_pct_of_all_sound": 43.8,
+   "busiest_switch_per_bar": 0.0,
+   "busiest_timeline": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "subject_bearer_timeline": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "subject_tenure_spans": [
+    [
+     0,
+     16
+    ]
+   ],
+   "support_share_pct": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 100.0
+   },
+   "hold_share_while_all_sound_pct": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 100.0
+   },
+   "median_midi": {
+    "0": 71,
+    "1": 64,
+    "2": 47
+   },
+   "top_pair_gap_median": 8.0,
+   "bottom_pair_gap_median": 16.0,
+   "crossing_pct_of_pair_slots": 0.0,
+   "apex_midi_bar": {
+    "0": [
+     76,
+     1
+    ],
+    "1": [
+     65,
+     1
+    ],
+    "2": [
+     48,
+     1
+    ]
+   }
+  }
+ },
+ "LOOP": {
+  "faults": {},
+  "measure": {
+   "bars": 16,
+   "rest_pct": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.0
+   },
+   "rest_pct_post_entry": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.0
+   },
+   "rest_pct_pooled": 0.0,
+   "cell_beats_median_per_voice": {
+    "0": 64.0,
+    "1": 64.0,
+    "2": 64.0
+   },
+   "cell_beats_median_pooled": 64.0,
+   "rest_beats_median": null,
+   "n_rests": 0,
+   "all_sound_slots": 256,
+   "all_attack_pct_of_all_sound": 18.8,
+   "ge2_attack_pct_of_all_sound": 43.8,
+   "busiest_switch_per_bar": 1.0,
+   "busiest_timeline": [
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0
+   ],
+   "subject_bearer_timeline": [
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0
+   ],
+   "subject_tenure_spans": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "support_share_pct": {
+    "0": 23.4,
+    "1": 23.4,
+    "2": 53.1
+   },
+   "hold_share_while_all_sound_pct": {
+    "0": 23.4,
+    "1": 23.4,
+    "2": 53.1
+   },
+   "median_midi": {
+    "0": 72,
+    "1": 60,
+    "2": 48
+   },
+   "top_pair_gap_median": 12.0,
+   "bottom_pair_gap_median": 12.0,
+   "crossing_pct_of_pair_slots": 0.0,
+   "apex_midi_bar": {
+    "0": [
+     77,
+     2
+    ],
+    "1": [
+     65,
+     1
+    ],
+    "2": [
+     53,
+     3
+    ]
+   }
+  }
+ }
+}
