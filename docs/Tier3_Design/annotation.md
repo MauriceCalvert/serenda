@@ -209,10 +209,11 @@ has no onset to hang on (lyrics emit only on non-rest notes,
 `mx_note.py:105`).
 
 **Voice-specific labels** sit on the lyric line **under that voice's staff**, so
-the voice is identified by position and no `Bass`/`Sopr` prefix is needed. The
-engine is two voices only (§10): soprano = voice 0 (upper staff), bass = voice 1
-(lower staff). There is no `Tenr`/`Alto` — those imply a 4-voice model that does
-not exist; drop them unless Forces ever reopens to >2 voices.
+the voice is identified by position and no `Bass`/`Sopr` prefix is needed. At the
+2-voice count: soprano = voice 0 (upper staff), bass = voice 1 (lower staff). The
+voice count is the genre-fixed `voice_count` scalar over {2, 3, 4}; labels follow
+from position and staff assignment at whatever count the genre sets, never a fixed
+`Tenr`/`Alto` register tag.
 
 ### 5.1 The design's "Phrase function" is split
 

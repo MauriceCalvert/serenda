@@ -310,9 +310,8 @@ What is time-invariant already has a home and needs no voice: the part name is G
 so a single instrument column would be a first-wins fix, §0). Continuo, ripieno and
 concertino are read from there or judged in decoration.
 
-`vocabulary.md`'s "strictly 2 voices, continuo the one sanctioned 3-voice texture"
-constrains what Sérenda **composes**. The corpus is descriptive and must hold what Bach
-wrote. The two must never be conflated — conflating them is how 223 pieces were deleted.
+`vocabulary.md`'s genre-fixed `voice_count` over {2, 3, 4} constrains what Sérenda
+**composes**. The corpus is descriptive and must hold what Bach wrote. The two must never be conflated — conflating them is how 223 pieces were deleted.
 
 **Entry condition for ever reopening this.** Not "the corpus would be richer with lines",
 and not that some earlier §15 listed separation as open. The bar is a **measurement showing

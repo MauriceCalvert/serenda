@@ -249,8 +249,8 @@ named treatments become presets.
 
 The **counterpoint** and **surface** dimensions are stated **per voice** (a voice
 is its role and its pair(s), keyed by body topology — `vocabulary.md` §4; the
-shipped scope is strictly 2 voices, soprano + bass, with continuo the one
-sanctioned 3-voice texture). Each voice carries its own source/offset/transform
+count is the genre-fixed `voice_count` scalar over {2, 3, 4} — §6/§8 below, with
+continuo the sanctioned 3-voice texture). Each voice carries its own source/offset/transform
 and its own idiom/rhythm/contour/density distributions. The voices are **not
 independent**: they are bound by a **coordination constraint** — per-pair
 invertible counterpoint keyed by body topology (L004/R014), complementary /

@@ -36,7 +36,7 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
   `vMovement` already exposes one canonical encoding per movement. `--genre` and
   `--work-genre` address a FAMILY, and both are catalogue-authored: nothing here infers a
   genre from a title. `--max-actuators` caps the movement's actuator count (0 = uncapped):
-  the engine is strictly 2-voice, and a genre slice like the preludes otherwise drags in
+  the analysis reads a strict 2-voice slice, and a genre slice like the preludes otherwise drags in
   5-7-actuator organ works the splitter cannot honestly read.
 - `paths.py` — `mined_dir`: where a slice's data lives, `data/mined/<slice>/`. Committed,
   and the ONE home for everything the analysis pipeline reads and writes (operator ruling

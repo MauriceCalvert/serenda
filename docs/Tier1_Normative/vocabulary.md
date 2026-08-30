@@ -83,10 +83,12 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   parallel through the whole spine. *Definition:* a voice is its **role** and its
   **pair(s)**, not its register name — at N voices a voice pairs with every other voice,
   and each pair's relation policy (crossing, spacing) is keyed by **body topology**
-  (shared body strict, distinct bodies idiomatic — L004, #0103). *Current scope:* the
-  shipped engine is strictly **2 voices** (soprano + bass), with **continuo** the one
-  sanctioned 3-voice texture. Lifting this scope to N voices — the keyboard sinfonia — is
-  the campaign in `docs/Tier3_Design/nvoice_readiness.md` (entry ratified 2026-08-28).
+  (shared body strict, distinct bodies idiomatic — L004, #0103). *Voice count:* the
+  number of voices is a genre-level structural scalar — `voice_count`, set in the genre
+  YAML and validated to {2, 3, 4} by `brief_resolver_genre` — not a drawable axis and
+  never varied within a piece (`axes.md` §6/§8). The historical duet is 2, the keyboard
+  sinfonia 3, the Vordersatz triad 4; continuo remains the sanctioned 3-voice texture.
+  The N-voice engine is the delivered campaign in `docs/Tier3_Design/nvoice_readiness.md`.
 - **Beat** — a **position** within a bar (a coordinate), not a container. Notes sit at
   beats; strong/weak is a property of the position.
 

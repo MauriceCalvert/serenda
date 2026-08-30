@@ -52,8 +52,9 @@ left a fork:
   the next data extension; the current build pairs each soprano close with the 4‑5‑1 bass.
 
 **Scope.** The FINAL cadence (the close) and the treatment of INTERIOR key
-arrivals, for the 2-voice textures Serenda actually composes (memory: everything is
-strictly 2-voice until fugues; continuo is the one sanctioned third voice). Not in
+arrivals, for the 2-voice textures this redesign targets (the cadence data below is
+the soprano×bass cross-product; continuo is the sanctioned third voice, and higher
+`voice_count` genres layer interior voices onto this close). Not in
 scope: the harmonic grid's post-v1 suspension-type differentiation, the plagal coda
 as a form-length change (carried as an option, §6.2, not built).
 
