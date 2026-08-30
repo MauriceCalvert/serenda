@@ -12,7 +12,9 @@ REJECT halves (a checker that never rejects proves nothing, laws.md E007):
   * check_block_foil_is_dead -- the BLOCK (fixed roles, no breath) must measure dead where the
     woven output measures alive (rest, rotation, dovetail).
 """
+import json
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
@@ -263,3 +265,33 @@ def check_frame_rejects_a_bad_tone_letter():
     with pytest.raises(AssertionError):
         realize_frame(cx=example_a(), frame=Frame(
             ops=(Tone(voice=0, onset=Fraction(0), duration=Fraction(1, 4), letter=9, octave=4),)))
+
+
+# --- the reproduction GUARANTEE (E008 exception, operator ruling 2026-08-30) --------------------
+# The operator ruled the port MUST reproduce the demonstrated Example A/B/C note-for-note ("byte-
+# identical or it sounds like a problem"), making that fidelity a committed guarantee of the engine.
+# That needs the ONE byte-identity check E008 otherwise bars from the suite. The exception is narrow
+# and NAMED: the reference is the VENDORED PROTOTYPE demonstration (`tools/weave_prototype/
+# out_woven_{A,B,C}.json`) -- the accepted SPEC of this port, a fixed external artefact, NOT an
+# evolving serenda render -- so E008's "judged fresh, what was great yesterday can be poor today"
+# does not reach it. It guards a port's fidelity to what it must reproduce, nothing about musical
+# quality, and is the only golden compare in the suite (laws.md E008 records the carve-out).
+
+_PROTOTYPE: Path = Path(__file__).resolve().parents[1] / "tools" / "weave_prototype"
+
+
+def _demonstrated(tag: str) -> list[tuple]:
+    data = json.loads((_PROTOTYPE / f"out_woven_{tag}.json").read_text(encoding="utf-8"))
+    # each note record is [onset, duration, spelled-name, midi, voice, provenance]
+    return sorted((r[0], r[4], r[3], r[1]) for r in data["notes"])  # (onset, voice, midi, dur)
+
+
+def _realised(placed) -> list[tuple]:
+    return sorted((str(p.onset), p.voice, p.pitch, str(p.duration)) for p in placed)
+
+
+def check_frames_reproduce_the_demonstration_note_for_note():
+    # E008 EXCEPTION (see the block above): the operator-ruled reproduction guarantee -- realising
+    # each frame must equal the vendored demonstration note-for-note (pitch AND duration).
+    for tag, woven in (("A", example_a_woven), ("B", example_b_woven), ("C", example_c_woven)):
+        assert _realised(woven()) == _demonstrated(tag), f"Example {tag} drifted from the demonstration"
