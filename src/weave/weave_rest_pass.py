@@ -1,0 +1,81 @@
+# Duration convention: whole-note units (Fraction(1,4) = crotchet).
+
+"""The grammar-rest pass: register-graded fragmentation (design nvoice_weave_realizer, Step 4).
+
+The woven structure already carries most of the rest grammar (entries and episodes breathe); this
+pass only grades what is left -- chiefly the bass, which the mined corpus chops shortest. For each
+voice it finds each continuous cell longer than its register-graded target and divides it EVENLY
+into round(length / target) pieces by clipping a short breath (an eighth, else a sixteenth) off the
+note nearest each division point -- keeping only clips the gate accepts. Dividing evenly (rather
+than clipping greedily from the front) avoids the tiny remainder cells a front-loaded pass leaves,
+so the median lands on the target rather than overshooting. The cell-length GRAMMAR proposes the
+breath and CLEANLINESS disposes; a clip is never made because a fault named a note, and it only
+ever shortens a tail.
+"""
+from dataclasses import replace
+from fractions import Fraction
+
+from weave.weave_complex import WeaveComplex
+from weave.weave_gate import gate_faults
+from weave.weave_note import Placed, surface_sorted, to_notes
+
+# Mined cell-length medians in beats, register-graded (bass shortest) -- the fragmentation target.
+_TARGET_BEATS: dict[int, float] = {0: 6.75, 1: 5.75, 2: 2.75}
+_CLIPS: tuple[Fraction, ...] = (Fraction(1, 8), Fraction(1, 16))
+_MIN_TAIL: Fraction = Fraction(1, 16)
+_BEAT: Fraction = Fraction(1, 4)
+
+
+def _cells(surface: list[Placed], voice: int) -> list[tuple[Fraction, Fraction, list[Placed]]]:
+    ns: list[Placed] = sorted((p for p in surface if p.voice == voice), key=lambda p: p.onset)
+    if not ns:
+        return []
+    out: list[tuple[Fraction, Fraction, list[Placed]]] = []
+    start, prev, group = ns[0].onset, ns[0].off, [ns[0]]
+    for p in ns[1:]:
+        if p.onset > prev:
+            out.append((start, prev, group))
+            start, group = p.onset, []
+        group.append(p)
+        prev = max(prev, p.off)
+    out.append((start, prev, group))
+    return out
+
+
+def _division_keys(surface: list[Placed], voice: int, target_wn: Fraction) -> list[tuple[int, Fraction]]:
+    """The (voice, onset) keys of the notes to clip so every over-long cell divides evenly."""
+    keys: list[tuple[int, Fraction]] = []
+    for start, stop, notes in _cells(surface, voice):
+        length: Fraction = stop - start
+        pieces: int = round(length / target_wn)
+        if pieces <= 1:
+            continue
+        clippable = [n for n in notes if n.off < stop and n.duration >= _MIN_TAIL + _MIN_TAIL]
+        for i in range(1, pieces):
+            point: Fraction = start + length * i / pieces
+            nearest = min(clippable, key=lambda n: abs(n.off - point), default=None)
+            if nearest is not None and (voice, nearest.onset) not in keys:
+                keys.append((voice, nearest.onset))
+    return keys
+
+
+def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) -> list[Placed]:
+    for clip in _CLIPS:
+        trial: list[Placed] = [
+            replace(p, duration=p.duration - clip, prov=p.prov + "+clip")
+            if (p.voice, p.onset) == key and p.duration >= clip + _MIN_TAIL else p
+            for p in surface]
+        if trial != surface and not gate_faults(
+                notes=to_notes(surface_sorted(trial), cx.key), metre=cx.metre, compass=cx.compass):
+            return trial
+    return surface
+
+
+def grammar_rest_pass(*, cx: WeaveComplex, placed: list[Placed]) -> list[Placed]:
+    """Grade ``placed`` toward the mined register-graded cell lengths with clean, even breaths."""
+    surface: list[Placed] = list(placed)
+    for voice in sorted(_TARGET_BEATS, reverse=True):  # bass (highest index) first
+        target_wn: Fraction = Fraction(int(round(_TARGET_BEATS[voice] * 4)), 4) * _BEAT
+        for key in _division_keys(surface, voice, target_wn):
+            surface = _clip(cx, surface, key)
+    return surface_sorted(surface)

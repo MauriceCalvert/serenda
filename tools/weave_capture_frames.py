@@ -1,0 +1,157 @@
+"""Generate the Example-A/B/C weave FRAME modules from the vendored prototype.
+
+The reproduction path (design nvoice_weave_realizer) is a general frame-driven planner; the three
+demonstrated examples are its reference frames. This generator reads the prototype's hand-authored
+plan (``tools/weave_prototype/ex{a,b,c}_build.py``) by monkeypatching its ``stmt``/``hold`` builders
+to record every op, resolves each statement's line against the serenda complex, and finds the
+serenda seat-octave whose realised pitches EQUAL the prototype's (a unique integer, since
+diatonic_pos_to_midi is monotonic). It then emits ``src/weave/weave_example_{a,b,c}.py`` as frozen
+``Frame`` literals. Re-run it (deterministic) to regenerate the data; realising a frame against its
+complex reproduces the demonstrated weave note-for-note.
+
+The rest pass (``grammar_rest_pass``, Example A/B only) shortens a handful of tails; the generator
+captures those as explicit ``Clip`` ops, so ``realize_frame`` needs no gate feedback.
+
+Usage:  python tools/weave_capture_frames.py --proto <prototype-dir> [--out src/weave]
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+_SEAT_OCTAVES: tuple[int, ...] = tuple(range(0, 11))
+_EXAMPLES: tuple[tuple[str, str, str, bool], ...] = (
+    # (module, complex-builder name, key, run the rest pass?)
+    ("exa_build", "example_a", "Am", True),
+    ("exb_build", "example_b", "C", True),
+    ("exc_build", "example_c", "Am", False),
+)
+
+
+def _capture(mod_name: str, run_rest_pass: bool) -> tuple[list[dict], dict]:
+    """The prototype's ops (in call order, each with the prototype's realised pitches) and the
+    rest-pass clip map ``(voice, onset) -> final_duration``."""
+    mod = __import__(mod_name)
+    ops: list[dict] = []
+    orig_stmt, orig_hold = mod.stmt, mod.hold
+
+    def rec_stmt(voice, line, k, seat, t0, prov, ficta=None, drop_head=0, drop_tail=0):
+        out = orig_stmt(voice, line, k, seat, t0, prov, ficta, drop_head, drop_tail)
+        ops.append(dict(
+            kind="S", voice=voice, line=line.name, level=k, onset=t0,
+            ficta=tuple(sorted((ficta or {}).items())), drop_head=drop_head,
+            drop_tail=drop_tail, pitches=[n.sp.midi for n in out]))
+        return out
+
+    def rec_hold(voice, t0, dur, letter, octave, prov, alt=0):
+        ops.append(dict(kind="T", voice=voice, onset=t0, duration=dur, letter=letter,
+                        octave=octave, alt=alt))
+        return orig_hold(voice, t0, dur, letter, octave, prov, alt)
+
+    mod.stmt, mod.hold = rec_stmt, rec_hold
+    build_notes = mod.build()
+    mod.stmt, mod.hold = orig_stmt, orig_hold
+
+    clips: dict[tuple[int, Fraction], Fraction] = {}
+    if run_rest_pass:
+        final_notes = mod.grammar_rest_pass(list(build_notes))
+        built: dict[tuple[int, Fraction], Fraction] = {(n.voice, n.on): n.dur for n in build_notes}
+        for n in final_notes:
+            if built.get((n.voice, n.on)) != n.dur:
+                clips[(n.voice, n.on)] = n.dur
+    return ops, clips
+
+
+def _find_seat(cx, spec: str, level: int, voice: int, ficta: dict, dh: int, dt: int,
+               target: list[int]) -> int:
+    """The unique serenda seat-octave whose realised pitches equal ``target``."""
+    from weave.weave_frame import resolve_line
+    from weave.weave_place import realize_line
+    line = resolve_line(cx, spec)
+    for seat in _SEAT_OCTAVES:
+        got = realize_line(
+            line=line, key=cx.key, seat_octave=seat, level=level, voice=voice,
+            onset=Fraction(0), role=spec, prov="probe", ficta=ficta or None,
+            drop_head=dh, drop_tail=dt)
+        if [p.pitch for p in got] == target:
+            return seat
+    raise AssertionError(f"no serenda seat for {spec}@{level:+d} v{voice} -> {target}")
+
+
+def _frac(x: Fraction) -> str:
+    return f"F({x.numerator})" if x.denominator == 1 else f"F({x.numerator}, {x.denominator})"
+
+
+def _emit_statement(cx, op: dict) -> str:
+    seat = _find_seat(cx, op["line"], op["level"], op["voice"], dict(op["ficta"]),
+                      op["drop_head"], op["drop_tail"], op["pitches"])
+    parts = [f'voice={op["voice"]}', f'line="{op["line"]}"', f'level={op["level"]}',
+             f"seat_octave={seat}", f'onset={_frac(op["onset"])}']
+    if op["ficta"]:
+        inner = ", ".join(f"({i}, {a})" for i, a in op["ficta"])
+        parts.append(f"ficta=({inner},)" if len(op["ficta"]) == 1 else f"ficta=({inner})")
+    parts += [f'{k}={op[k]}' for k in ("drop_head", "drop_tail") if op[k]]
+    return "        Statement(" + ", ".join(parts) + "),"
+
+
+def _emit_tone(op: dict) -> str:
+    parts = [f'voice={op["voice"]}', f'onset={_frac(op["onset"])}',
+             f'duration={_frac(op["duration"])}', f'letter={op["letter"]}',
+             f'octave={op["octave"]}'] + ([f'alt={op["alt"]}'] if op["alt"] else [])
+    return "        Tone(" + ", ".join(parts) + "),"
+
+
+_HEAD: str = (
+    "# GENERATED by tools/weave_capture_frames.py from the vendored weave prototype -- do not\n"
+    "# hand-edit; re-run the generator. Realising this frame against weave_complex.{cx}()\n"
+    "# reproduces the demonstrated Example-{tag} weave note-for-note (design nvoice_weave_realizer).\n\n"
+    '"""Example-{tag} woven frame: the reference plan the frame-driven planner reproduces."""\n'
+    "from fractions import Fraction as F\n\n"
+    "from weave.weave_complex import {cx}\n"
+    "from weave.weave_frame import Clip, Frame, Statement, Tone, realize_frame\n"
+    "from weave.weave_note import Placed\n\n\n")
+
+
+def _module_text(tag: str, cx_builder: str, ops: list[dict], clips: dict, cx) -> str:
+    op_lines = [_emit_statement(cx, op) if op["kind"] == "S" else _emit_tone(op) for op in ops]
+    clip_lines = [f"        Clip(voice={v}, onset={_frac(on)}, duration={_frac(d)}),"
+                  for (v, on), d in sorted(clips.items())]
+    body = f"EXAMPLE_{tag}_FRAME = Frame(\n    ops=(\n" + "\n".join(op_lines) + "\n    ),\n"
+    if clip_lines:
+        body += "    clips=(\n" + "\n".join(clip_lines) + "\n    ),\n"
+    body += ")\n\n\n"
+    fn = (f"def {cx_builder}_woven() -> list[Placed]:\n"
+          f'    """Realise the Example-{tag} frame against its complex (the reproduction surface)."""\n'
+          f"    return realize_frame(cx={cx_builder}(), frame=EXAMPLE_{tag}_FRAME)\n")
+    return _HEAD.format(cx=cx_builder, tag=tag) + body + fn
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Emit the weave Example frame modules.")
+    ap.add_argument("--proto", required=True, help="the vendored weave_prototype directory")
+    ap.add_argument("--out", default=None, help="output dir (default: src/weave beside this tool)")
+    args = ap.parse_args()
+
+    here = Path(__file__).resolve().parent
+    src = here.parent / "src"
+    out = Path(args.out) if args.out else src / "weave"
+    sys.path.insert(0, str(src))
+    sys.path.insert(0, str(Path(args.proto).resolve()))
+
+    import weave.weave_complex as wc
+    for mod_name, cx_builder, _key, run_rest_pass in _EXAMPLES:
+        tag = mod_name[2].upper()
+        ops, clips = _capture(mod_name, run_rest_pass)
+        cx = getattr(wc, cx_builder)()
+        text = _module_text(tag, cx_builder, ops, clips, cx)
+        dest = out / f"weave_example_{tag.lower()}.py"
+        dest.write_text(text, encoding="utf-8")
+        n_s = sum(1 for op in ops if op["kind"] == "S")
+        n_t = sum(1 for op in ops if op["kind"] == "T")
+        print(f"{tag}: {n_s} statements + {n_t} tones + {len(clips)} clips -> {dest}")
+
+
+if __name__ == "__main__":
+    main()

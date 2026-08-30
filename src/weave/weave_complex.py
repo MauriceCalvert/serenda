@@ -1,0 +1,119 @@
+# Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
+
+"""The weave complex -- the realizer's input -- with the Example-A literal and a cs2-source adapter.
+
+A ``WeaveComplex`` bundles the certified lines with their register plan (per-register-position
+hard compass, soft seating band, seating centre). ``example_a`` is the concrete certified complex
+of weave_problem_for_fable.md Example A (the demonstration input this session); ``from_pair``
+adapts a cs2-source triple (a ``GeneratedSubjectPair``, design S8) into the same shape so the
+production loader is a drop-in once the dep-a library lands.
+"""
+from dataclasses import dataclass
+from fractions import Fraction as F
+
+from common.domain import GeneratedSubjectPair
+from counterpoint.certify import triple_lines
+from weave.weave_line import WeaveLine
+
+Band = tuple[int, int]
+_NAMES: tuple[str, ...] = ("S", "CS1", "CS2")
+
+
+@dataclass(frozen=True)
+class WeaveComplex:
+    """Register position 0 = top (treble), rising index = lower voice, matching ``seat_triple``."""
+    lines: tuple[WeaveLine, ...]      # line id 0 = S, 1 = CS1, 2 = CS2
+    key: str
+    metre: tuple[int, int]
+    compass: dict[int, Band]          # hard per-register-position MIDI band (the gate reads it)
+    bands: dict[int, Band]            # soft seating window per register position
+    centres: dict[int, int]           # seating target median per register position
+
+    def __post_init__(self) -> None:
+        assert len(self.lines) >= 2, "a complex is at least two lines"
+        total: F = self.lines[0].total
+        for ln in self.lines:
+            assert ln.total == total, f"{ln.name}: length {ln.total} != {total}"
+
+    @property
+    def roles(self) -> tuple[str, ...]:
+        return tuple(ln.name for ln in self.lines)
+
+
+# Example-A register plan (voice 0 = treble, 1 = inner, 2 = bass), from the problem doc.
+_A_COMPASS: dict[int, Band] = {0: (57, 84), 1: (50, 77), 2: (36, 67)}
+_A_BANDS: dict[int, Band] = {0: (60, 84), 1: (52, 76), 2: (38, 64)}
+_A_CENTRES: dict[int, int] = {0: 71, 1: 64, 2: 52}
+
+
+def example_a() -> WeaveComplex:
+    """The concrete certified complex of Example A (3-voice, 4/4, A minor)."""
+    s = WeaveLine(
+        (5, 3, 1, 5, 3, 2, 1, 7),
+        (F(1, 4), F(3, 16), F(1, 16), F(1, 4), F(1, 16), F(1, 16), F(1, 16), F(1, 16)),
+        (0, 5, 3, 7, 5, 4, 3, 2), "S")
+    cs1 = WeaveLine(
+        (3, 4, 5, 6, 5, 4, 5),
+        (F(1, 8), F(1, 8), F(1, 4), F(1, 4), F(1, 16), F(1, 8), F(1, 16)),
+        (0, 1, 2, 3, 2, 1, 2), "CS1")
+    cs2 = WeaveLine((3, 7, 1, 2), (F(1, 2), F(1, 4), F(1, 8), F(1, 8)), (0, -3, -2, -1), "CS2")
+    return WeaveComplex(
+        lines=(s, cs1, cs2), key="Am", metre=(4, 4),
+        compass=_A_COMPASS, bands=_A_BANDS, centres=_A_CENTRES)
+
+
+# Example-B register plan (4 voices: soprano/alto/tenor/bass), from exb_data.
+_B_COMPASS: dict[int, Band] = {0: (57, 84), 1: (52, 81), 2: (45, 74), 3: (33, 67)}
+_B_BANDS: dict[int, Band] = {0: (60, 84), 1: (55, 79), 2: (48, 72), 3: (36, 64)}
+_B_CENTRES: dict[int, int] = {0: 72, 1: 65, 2: 58, 3: 50}
+
+# Example-C register plan (trio: 2 fast uppers + slow continuo bass), from exc_data.
+_C_COMPASS: dict[int, Band] = {0: (57, 86), 1: (52, 81), 2: (33, 64)}
+_C_BANDS: dict[int, Band] = {0: (60, 84), 1: (55, 79), 2: (36, 62)}
+_C_CENTRES: dict[int, int] = {0: 74, 1: 65, 2: 48}
+
+
+def example_b() -> WeaveComplex:
+    """The concrete certified complex of Example B (4-voice, 3/4, C major, fugue-shaped)."""
+    s = WeaveLine(
+        (1, 5, 4, 3, 1),
+        (F(1, 4), F(1, 8), F(1, 16), F(1, 16), F(1, 4)),
+        (0, 4, 3, 2, 0), "S")
+    cs1 = WeaveLine(
+        (3, 2, 1, 7, 6, 5), (F(1, 8),) * 6, (0, -1, -2, -3, -4, -5), "CS1")
+    cs2 = WeaveLine(
+        (3, 1, 3, 1), (F(1, 8), F(1, 4), F(1, 4), F(1, 8)), (0, -2, 0, -2), "CS2")
+    cs3 = WeaveLine((3, 5, 3), (F(1, 4),) * 3, (0, 2, 0), "CS3")
+    return WeaveComplex(
+        lines=(s, cs1, cs2, cs3), key="C", metre=(3, 4),
+        compass=_B_COMPASS, bands=_B_BANDS, centres=_B_CENTRES)
+
+
+def example_c() -> WeaveComplex:
+    """The concrete certified complex of Example C (asymmetric trio, 6/8, A minor)."""
+    s = WeaveLine(
+        (1, 3, 2, 1, 5, 4, 3, 2),
+        (F(1, 8), F(1, 16), F(1, 16), F(1, 8), F(1, 8), F(1, 16), F(1, 16), F(1, 8)),
+        (0, 2, 1, 0, 4, 3, 2, 1), "S")
+    cs1 = WeaveLine(
+        (3, 2, 3, 4, 5),
+        (F(1, 8), F(1, 16), F(1, 16), F(1, 8), F(3, 8)),
+        (0, -1, 0, 1, 2), "CS1")
+    cs2 = WeaveLine(
+        (1, 7, 1, 5), (F(3, 8), F(1, 8), F(1, 8), F(1, 8)), (0, -1, 0, -3), "CS2")
+    return WeaveComplex(
+        lines=(s, cs1, cs2), key="Am", metre=(6, 8),
+        compass=_C_COMPASS, bands=_C_BANDS, centres=_C_CENTRES)
+
+
+def from_pair(
+    *, pair: GeneratedSubjectPair, compass: dict[int, Band], bands: dict[int, Band],
+    centres: dict[int, int],
+) -> WeaveComplex:
+    """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``."""
+    lines = tuple(
+        WeaveLine(tuple(deg), tuple(dur), tuple(pl), _NAMES[i])
+        for i, (deg, dur, pl) in enumerate(triple_lines(pair)))
+    return WeaveComplex(
+        lines=lines, key=pair.home_key, metre=pair.metre,
+        compass=compass, bands=bands, centres=centres)
