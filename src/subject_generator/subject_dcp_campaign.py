@@ -25,6 +25,11 @@ _DEFAULT_MODE: str = "both"
 # subject frame. `half_bar` is retained for future longer (2-bar) subjects.
 _VALID_HR: frozenset[str] = frozenset({"bar", "half_bar"})
 _VALID_MODE: frozenset[str] = frozenset({"major", "minor", "both"})
+# A frame's voice count: 2 (the invention S+CS1 sweep, the default) or 3 (the sinfonia
+# layered-CS2 sweep, design S8). A 3-voice frame writes into its own `_3v` subfolder and
+# LAYERS a third line onto the committed 2-voice library rather than generating fresh.
+_DEFAULT_VOICES: int = 2
+_VALID_VOICES: frozenset[int] = frozenset({2, 3})
 
 
 def load_frame_configs(path: Path) -> list[dict]:
@@ -56,6 +61,10 @@ def load_frame_configs(path: Path) -> list[dict]:
             f"frame {i}: `mode` must be in {sorted(_VALID_MODE)}, "
             f"got {cfg.get('mode')!r}"
         )
+        assert cfg.get("voices", _DEFAULT_VOICES) in _VALID_VOICES, (
+            f"frame {i}: `voices` must be in {sorted(_VALID_VOICES)}, "
+            f"got {cfg.get('voices')!r}"
+        )
     return data
 
 
@@ -75,8 +84,9 @@ def run_campaign(
         bars: int = int(cfg["bars"])
         harmonic_rhythm: str = str(cfg["harmonic_rhythm"])
         mode: str = str(cfg.get("mode", _DEFAULT_MODE))
+        voices: int = int(cfg.get("voices", _DEFAULT_VOICES))
         sub: Path = out / frame_dirname(
-            metre=metre, bars=bars, harmonic_rhythm=harmonic_rhythm,
+            metre=metre, bars=bars, harmonic_rhythm=harmonic_rhythm, voice_count=voices,
         )
         _logger.info("=== CAMPAIGN frame %d/%d: %s ===", i, len(configs), sub.name)
         run_search(
@@ -84,7 +94,7 @@ def run_campaign(
             harmonic_rhythm=harmonic_rhythm, seeds=0, seed_base=0,
             n=n, tempo=tempo, out=sub, workers=workers, log_file=log_file,
             skeletons=True, max_units=max_units, manifest_limit=manifest_limit,
-            per_mode_limit=per_mode_limit, setup_logging=False,
+            per_mode_limit=per_mode_limit, setup_logging=False, voice_count=voices,
         )
     _logger.info("=== CAMPAIGN complete: %d frame(s) under %s ===",
                  len(configs), out)

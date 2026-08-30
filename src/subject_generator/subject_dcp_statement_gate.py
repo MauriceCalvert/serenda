@@ -172,6 +172,14 @@ def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
 # coupled, spacing <= 30, and uncrossed, L004). v1 texture calibration.
 MAX_LINE_SPAN_DIATONIC: int = LINE_SPAN_SAFETY_CEILING
 
+# The hard rhythmic-motion floor a promoted countersubject must clear: at least this many
+# attacks PER BAR. Each duration is one onset (the representation carries no ties), so the
+# onset count is len(durations). Two per bar is the minimum that is not a drone; the
+# rhythm-life SCORE (subject_dcp_rhythm_life) still ranks livelier CSs above the floor, so
+# raising this only tightens the baseline -- re-sweep after any change. Shared by the CS1 gate
+# (subject_dcp_search) and the CS2 triple gate (subject_dcp_triple_gate), design S8.
+MIN_CS_ONSETS_PER_BAR: int = 2
+
 
 def statement_pair_faults(
     subject_degrees: list[int],

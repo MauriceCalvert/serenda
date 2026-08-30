@@ -1,0 +1,22 @@
+{
+  "source": "C:\\Users\\Momo\\AppData\\Local\\Temp\\claude\\D--projects-Barok-barok-source-serenda\\89bd49c1-d9b6-4666-bcad-bc1f13553bd4\\scratchpad\\sinfonia_sweep\\dcp_subjects.yaml",
+  "git_rev": "22d8c337be72e4806762b156bda1c45c13fdfef4",
+  "frame": {
+    "metre": [
+      4,
+      4
+    ],
+    "bars": 1,
+    "harmonic_rhythm": "bar",
+    "voice_count": 3
+  },
+  "subjects": 183,
+  "minor": 94,
+  "sweep_counts": {
+    "pairs_collected": 1558,
+    "invertible_all_three": 183,
+    "with_stretto": 183,
+    "prize_count": 183,
+    "listed_in_manifest": 183
+  }
+}

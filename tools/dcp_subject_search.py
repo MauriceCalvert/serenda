@@ -116,6 +116,11 @@ def _build_parser() -> argparse.ArgumentParser:
                         default="both",
                         help="Enumerate major, minor, or both skeleton graphs "
                              "(default: both)")
+    parser.add_argument("--voices", type=int, choices=(2, 3), default=2,
+                        help="2 = the S+CS1 invention sweep (fresh generation); 3 = the "
+                             "sinfonia layered-CS2 sweep (design S8), which LAYERS a third "
+                             "invertible line onto the committed 2-voice frame and writes "
+                             "into its own `_3v` folder (default: 2)")
     parser.add_argument("--seeds", type=int, default=24, help="Sweep seed count (default: 24)")
     parser.add_argument("--seed-base", type=int, default=0, help="First sweep seed (default: 0)")
     parser.add_argument("--n", type=int, default=20, help="Max survivors written (default: 20)")
@@ -160,7 +165,7 @@ def main() -> None:
             seed_base=args.seed_base, n=args.n, tempo=args.tempo, out=args.out,
             workers=args.workers, log_file=args.log_file, skeletons=args.skeletons,
             max_units=args.max_units, manifest_limit=args.manifest_limit,
-            per_mode_limit=args.per_mode_limit,
+            per_mode_limit=args.per_mode_limit, voice_count=args.voices,
         )
     # L016 sanctioned: a CLI's closing wall-clock summary (deliberate stdout report).
     elapsed: float = time.perf_counter() - start

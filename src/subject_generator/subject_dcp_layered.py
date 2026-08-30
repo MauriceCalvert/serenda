@@ -1,0 +1,126 @@
+"""The 3-voice layered sinfonia sweep (design S8, nvoice_cs2_source.md sec 5).
+
+Split from subject_dcp_run under M008. Layer a third invertible line onto the committed
+2-voice frame: read the 2-voice frame's committed manifest, layer CS2 on each
+octave-invertible survivor (solve_layered, streamed on the pool via layer_one), gate the
+triples (evaluate_pair -> certify_triple admission), and write the same manifest/demo family
+into the 3-voice (`_3v`) frame folder -- NEVER overwriting the 2-voice library.
+
+The 2-voice sweep orchestration (run_search, fresh head-first generation) stays in
+subject_dcp_run; this module is the additive sinfonia path it dispatches to for voice_count 3.
+"""
+import logging
+from functools import partial
+from itertools import zip_longest
+from pathlib import Path
+
+from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
+from subject_generator.subject_dcp_output import clean_output_dir, write_top_n
+from subject_generator.subject_dcp_pool import configure_logging, layer_one, run_pool
+from subject_generator.subject_dcp_readme import write_frame_readme
+from subject_generator.subject_dcp_report import write_dcp_manifest
+from subject_generator.subject_dcp_search import DcpSubjectResult
+
+_logger: logging.Logger = logging.getLogger("dcp_subject_search")
+
+# The rng seed base for the per-survivor CS2 draw (only affects which bass-mix rhythm
+# templates solve_layered draws; deterministic per unit). Starts at the audition-seed
+# convention's 1000 so a layered unit's seed never collides with a 2-voice sweep seed.
+_LAYERED_SEED_BASE: int = 1000
+# CS2 rhythm-template draws per survivor. Gate 0 measured >= 4/6 first-solutions clean, so a
+# handful of draws reliably yields >= 1 admitted triple per octave-invertible survivor; the
+# per-subject dedup (subject_dcp_result_rank) keeps one, so more draws only raise the odds.
+_LAYERED_DRAW_LIMIT: int = 8
+# Triple counterpoint at the octave: both new pairs (S x CS2, CS1 x CS2) octave-invertible,
+# the freedom the rotating-subject exposition needs (design S8 sec 2.1).
+_LAYERED_DISTANCES: tuple[int, int] = (7, 7)
+# The octave interval number a committed S x CS1 must certify for the triple to be admissible
+# (a non-octave S x CS1 can never yield an admitted triple, so it is not worth layering onto).
+_OCTAVE_INTERVAL: int = 8
+
+
+def _select_layer_survivors(*, manifest: dict, max_units: int) -> list[dict]:
+    """The committed 2-voice survivors to layer CS2 onto: those whose S x CS1 is
+    octave-invertible (the (0,1) octave the triple's admission requires). Capped, when
+    max_units > 0, by INTERLEAVING the two modes so a partial covering sweep reaches both
+    (the ranked list front-loads grail-first, which skews to one mode)."""
+    rows: list[dict] = [
+        r for r in manifest.get("subjects", [])
+        if _OCTAVE_INTERVAL in {int(x) for x in (r.get("invertible_at") or [])}
+    ]
+    assert rows, (
+        "the committed 2-voice frame has no octave-invertible survivor to layer CS2 onto -- "
+        "the triple's admission needs S x CS1 octave-invertible; re-check the 2-voice library"
+    )
+    for r in rows:
+        assert "harmonic_skeleton" in r, (
+            f"2-voice survivor (seed {r.get('seed')}) predates the harmonic_skeleton field; "
+            f"re-sweep the 2-voice frame so CS2 layers over its real skeleton"
+        )
+    if max_units <= 0:
+        return rows
+    majors: list[dict] = [r for r in rows if r["home_mode"] == "major"]
+    minors: list[dict] = [r for r in rows if r["home_mode"] == "minor"]
+    interleaved: list[dict] = [
+        r for pair in zip_longest(majors, minors) for r in pair if r is not None
+    ]
+    return interleaved[:max_units]
+
+
+def run_layered_sweep(
+    *, mode: str, length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
+    n: int, tempo: int, out: Path, workers: int, log_file: Path | None,
+    max_units: int, manifest_limit: int, setup_logging: bool = True,
+) -> None:
+    """The 3-voice sinfonia sweep (design S8): layer a third invertible line onto the
+    committed 2-voice frame. *mode* filters which committed survivors are layered."""
+    if setup_logging:
+        configure_logging(log_file=log_file)
+    from subject_source_dcp import LIBRARY_ROOT
+    import yaml
+    src_frame: str = frame_dirname(
+        metre=metre, bars=length_bars, harmonic_rhythm=harmonic_rhythm, voice_count=2)
+    src_manifest: Path = LIBRARY_ROOT / src_frame / MANIFEST_NAME
+    assert src_manifest.is_file(), (
+        f"no committed 2-voice frame {src_frame!r} to layer CS2 onto (expected "
+        f"{src_manifest}); sweep + promote the 2-voice invention frame first"
+    )
+    manifest: dict = yaml.safe_load(src_manifest.read_text(encoding="ascii"))
+    rows: list[dict] = _select_layer_survivors(manifest=manifest, max_units=max_units)
+    if mode != "both":
+        rows = [r for r in rows if r["home_mode"] == mode]
+    assert rows, f"no {mode} octave-invertible survivor in {src_frame!r} to layer onto"
+    _logger.info("=== SINFONIA layered sweep: %d survivor(s) from %s ===",
+                 len(rows), src_frame)
+    out.mkdir(parents=True, exist_ok=True)
+    clean_output_dir(out)
+    manifest_path: Path = out / MANIFEST_NAME
+    frame: dict = {"metre": list(metre), "bars": length_bars,
+                   "harmonic_rhythm": harmonic_rhythm, "voice_count": 3}
+    unit_seeds: list[int] = [_LAYERED_SEED_BASE + i for i in range(len(rows))]
+
+    def _rewrite(ranked: list[DcpSubjectResult], pairs: int) -> None:
+        write_dcp_manifest(
+            results=ranked, stems=[""] * len(ranked), seeds=unit_seeds,
+            pairs_collected=pairs, path=manifest_path,
+            skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
+        )
+
+    task = partial(layer_one, length_bars=length_bars, metre=metre,
+                   harmonic_rhythm=harmonic_rhythm,
+                   distances=_LAYERED_DISTANCES, limit=_LAYERED_DRAW_LIMIT)
+    pairs_collected, ranked = run_pool(
+        seeds=unit_seeds, unit_args=rows, task=task,
+        workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
+    )
+    stems: list[str] = write_top_n(ranked=ranked, n=n, out=out, tempo=tempo)
+    write_dcp_manifest(
+        results=ranked, stems=stems, seeds=unit_seeds,
+        pairs_collected=pairs_collected, path=manifest_path,
+        skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
+    )
+    write_frame_readme(frame_dir=out)
+    _logger.info(
+        "SINFONIA DONE: %d survivor(s) layered, %d candidate triple(s), %d ADMITTED, "
+        "demos written to %s", len(rows), pairs_collected, len(ranked), out,
+    )

@@ -119,7 +119,7 @@ class DcpSubjectSource:
     ) -> GeneratedSubjectPair:
         frame_dir: str = frame_dirname(
             metre=tuple(brief.metre), bars=brief.subject_length_bars,
-            harmonic_rhythm=brief.harmonic_rhythm,
+            harmonic_rhythm=brief.harmonic_rhythm, voice_count=brief.voice_count,
         )
         manifest_path: Path = self._root / frame_dir / MANIFEST_NAME
         assert manifest_path.is_file(), (

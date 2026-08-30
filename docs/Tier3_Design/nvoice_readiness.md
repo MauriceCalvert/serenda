@@ -511,6 +511,14 @@ then the ear.
   nothing generates a subject+cs1+cs2 triple today and no shipped subject data carries
   cs2. Author or mine library cs2 entries (contract per R2.8a), then restore the
   `three_part_exposition` recipe and wire cs2 into the entry chain.
+  **BUILT 2026-08-29 (dep a, design `nvoice_cs2_source.md`):** the cs2 SOURCE is
+  re-established on the counterpoint engine — the layered CS2 solver + triple certifier
+  (sub-stages 1/2), and the pipeline (sub-stage 3) carries a `subject+cs1+cs2` triple
+  through DCP search → certify-gate → manifest → promote → `DcpSubjectSource`. A covering
+  sweep committed 183 admitted triples to `4-4_1bar_bar_3v`, `three_part_exposition.yaml`
+  is restored, and the asserting #0076 guard drives the DcpSubjectSource draw. **Remaining
+  for R5.3/dep b:** wire cs2 into the entry chain (the 3-voice realizer, the
+  `three_part_exposition` render) — out of scope for the SOURCE.
 - **R5.4 — Register authority per-voice**: the script's `{voice: …}` keying, the ledger's
   per-adjacent-pair rows, and the exchange-as-permutation event are N-ready by design
   (§6.8); the frame **draw** is "a 2-voice measurement behind one draw function" — swap

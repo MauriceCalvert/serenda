@@ -6,6 +6,7 @@ instantiation). Split from subject_dcp_run under M008; the sweep orchestration
 lives there and calls write_top_n. (The DCP-verdict .stats.txt was retired -- its
 capability figures are the manifest row and the `_readme.csv` now.)
 """
+import logging
 from pathlib import Path
 
 from subject_generator.subject_dcp_entry import CatalogueEntry
@@ -13,6 +14,8 @@ from subject_generator.subject_dcp_format import format_entry
 from subject_generator.subject_dcp_search import DcpSubjectResult
 from midi.subject_writer_midi import write_mid, write_note
 from output.subject_demo_pdf import write_demo_pdf
+
+_logger: logging.Logger = logging.getLogger(__name__)
 
 # The two survivor stem prefixes write_top_n emits. The manifest
 # (subject_dcp_frame.MANIFEST_NAME, "dcp_subjects.yaml") shares DCP_STEM_PREFIX, so a run
@@ -105,9 +108,15 @@ def _write_survivor(
               path=out / f"{stem}.mid", tempo_bpm=tempo)
     write_note(pair=result.pair, brief=result.brief, path=out / f"{stem}.note")
     # The engraved demonstration score; best-effort (skipped, .ly kept, if LilyPond is
-    # absent) so a headless batch never fails for want of the engraver.
-    write_demo_pdf(pair=result.pair, brief=result.brief,
-                   pdf_path=out / f"{stem}.pdf", stem=stem)
+    # absent) so a headless batch never fails for want of the engraver. The demo engraver
+    # (output.subject_demo_pdf -> build_demo, rest_fill voices=(0,1)) is 2-voice; a triple
+    # (design S8) renders its .mid/.note/.yaml but skips the .pdf until the engraver is
+    # n-voice (a follow-up) -- mirroring subject_dcp_render.render_survivor.
+    if result.pair.cs2_degrees is None:
+        write_demo_pdf(pair=result.pair, brief=result.brief,
+                       pdf_path=out / f"{stem}.pdf", stem=stem)
+    else:
+        _logger.warning("triple row %s: skipping .pdf (the demo engraver is 2-voice)", stem)
     write_entry(result=result, path=out / f"{stem}.yaml")
 
 

@@ -91,6 +91,52 @@ def search_one(
     )
 
 
+def layer_one(
+    seed: int, row: dict, *,
+    length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
+    distances: tuple[int, int], limit: int,
+) -> _UnitResult:
+    """Layer CS2 onto one committed S+CS1 survivor and gate the resulting triples (the
+    3-voice sinfonia sweep's per-unit task, design S8). *row* is a committed 2-voice
+    manifest survivor; the frozen S/CS1 come from its subject_*/cs_* fields and its own
+    recorded harmonic_skeleton. Returns (candidate-triple count, admitted survivors) --
+    the same _UnitResult shape search_one returns, so run_pool streams it identically.
+    (seed/row are positional: the pool feeds them.)"""
+    import dataclasses
+    from fractions import Fraction
+    from counterpoint.solve_layered import FrozenVoice
+    from subject_generator.subject_dcp_brief import build_search_brief
+    from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor
+    from subject_generator.subject_dcp_search import evaluate_pair
+    brief = build_search_brief(
+        mode=row["home_mode"], seed=seed, length_bars=length_bars,
+        metre=metre, harmonic_rhythm=harmonic_rhythm, voice_count=3,
+    )
+    subject = FrozenVoice(
+        degrees=[int(d) for d in row["subject_degrees"]],
+        durations=[Fraction(s) for s in row["subject_durations"]],
+        pitch_levels=[int(p) for p in row["subject_pitch_levels"]],
+        alteration=row.get("subject_alteration"),
+    )
+    cs1 = FrozenVoice(
+        degrees=[int(d) for d in row["cs_degrees"]],
+        durations=[Fraction(s) for s in row["cs_durations"]],
+        pitch_levels=[int(p) for p in row["cs_pitch_levels"]],
+        alteration=row.get("cs_alteration"),
+    )
+    skeleton: list[str] = [str(x) for x in row["harmonic_skeleton"]]
+    pairs = layer_cs2_on_survivor(
+        brief=brief, subject=subject, cs1=cs1, skeleton=skeleton,
+        distances=distances, seed=seed, limit=limit,
+    )
+    survivors: list[DcpSubjectResult] = []
+    for pair in pairs:
+        result = evaluate_pair(pair=pair, brief=brief, seed=seed)
+        if result is not None:
+            survivors.append(dataclasses.replace(result, skeleton=tuple(skeleton)))
+    return len(pairs), survivors
+
+
 def enumerate_sweep_skeletons(
     *, mode: str, length_bars: int, metre: tuple[int, int],
     harmonic_rhythm: str,
@@ -134,7 +180,7 @@ def _absorb_unit(
 
 def run_pool(
     *, seeds: list[int],
-    unit_args: list[tuple[str, int, tuple[str, ...] | None]],
+    unit_args: list[object],
     task: Callable[..., _UnitResult], workers: int, log_file: Path | None,
     rewrite_manifest: Callable[[list[DcpSubjectResult], int], None],
 ) -> tuple[int, list[DcpSubjectResult]]:
@@ -142,7 +188,9 @@ def run_pool(
     absorbed, then the accumulated set re-ranked and
     *rewrite_manifest(ranked, pairs_collected)* called, so output is durable and
     visible during the long run. Per-unit fault isolation via future.exception()
-    (L001)."""
+    (L001). A *unit_arg* is opaque to the pool -- the (mode, opening_degree, skeleton)
+    tuple of the 2-voice search (search_one), or a committed survivor row of the
+    3-voice layered sweep (layer_one); each *task* knows its own unit shape."""
     accumulated: list[DcpSubjectResult] = []
     pairs_collected: int = 0
     total: int = len(seeds)

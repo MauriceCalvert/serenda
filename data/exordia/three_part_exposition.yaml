@@ -1,0 +1,16 @@
+name: three_part_exposition
+voice_count: [3, 3]
+description: >
+  Three-part (S-A-B) exposition for the sinfonia (three_voice_texture.md).
+  The subject migrates down through the three voices: voice 0 states the
+  subject, voice 1 answers (with voice 0's counter-subject), then voice 2
+  states the subject a register lower while the two upper voices carry the
+  two counter-subjects. The two-voice standard_exposition is left untouched;
+  this recipe exists only so the third voice is not silent in the exposition.
+events:
+  - {voice: 0, material: subject, onset: "0"}
+  - {voice: 1, material: answer, onset: subject_end}
+  - {voice: 0, material: counter_subject, onset: subject_end}
+  - {voice: 2, material: subject, onset: answer_end}
+  - {voice: 1, material: counter_subject, onset: answer_end}
+  - {voice: 0, material: counter_subject_2, onset: answer_end}

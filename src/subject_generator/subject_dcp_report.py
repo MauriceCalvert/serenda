@@ -54,8 +54,12 @@ def _emit_header(
        "# 'prize_count' = GRAIL stratum = tenth AND twelfth AND self-stretto AND "
        "mirror-stretto (octave is a measured capability, not a requirement).")
     if frame is not None:
+        # voice_count keys the frame folder (subject_dcp_frame.frame_dirname): a 3-voice
+        # sinfonia manifest (design S8) promotes into its own `_3v` subfolder. Emitted so
+        # the promoter/reader recover it; a 2-voice sweep records the default 2 explicitly.
         _w(f"frame: {{metre: {list(frame['metre'])}, bars: {frame['bars']}, "
-           f"harmonic_rhythm: {frame['harmonic_rhythm']}}}")
+           f"harmonic_rhythm: {frame['harmonic_rhythm']}, "
+           f"voice_count: {frame.get('voice_count', 2)}}}")
     if skeletons_enumerated is not None:
         _w(f"skeletons_enumerated: {skeletons_enumerated}")
     _w(f"searched_seeds: {seeds}")

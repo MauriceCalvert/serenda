@@ -27,9 +27,13 @@ from counterpoint.solve import solve_drawn
 
 
 def _dedup_key(pair: GeneratedSubjectPair) -> tuple:
+    # CS2 is part of the identity of a TRIPLE (design S8): two triples sharing S+CS1 but
+    # differing in their third line are DISTINCT complexes, so the key carries cs2 too
+    # (empty tuples for a 2-voice pair -- byte-identical dedup for the 2-voice library).
     return (
         tuple(pair.subject_degrees), tuple(pair.subject_durations),
         tuple(pair.cs1_degrees), tuple(pair.cs1_durations),
+        tuple(pair.cs2_degrees or ()), tuple(pair.cs2_durations or ()),
     )
 
 

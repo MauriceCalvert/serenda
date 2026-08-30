@@ -172,6 +172,8 @@ def result_from_survivor(*, row: dict, frame: dict):
         inversion_richness=float(row.get("inversion_richness", 0.0)),
         cs_dovetail=int(row.get("cs_dovetail", 0)),
         cs_rhythm_changes=int(row.get("cs_rhythm_changes", 0)),
+        cs2_dovetail=int(row.get("cs2_dovetail", 0)),
+        cs2_rhythm_changes=int(row.get("cs2_rhythm_changes", 0)),
         subject_interest=float(row.get("subject_interest", 0.0)),
         skeleton=tuple(row["harmonic_skeleton"]),
     )

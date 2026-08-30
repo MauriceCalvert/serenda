@@ -43,9 +43,13 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     )
     subjects: list = manifest.get("subjects", [])
     assert subjects, f"{src} lists no subjects to promote"
+    # voice_count keys the frame folder: a 3-voice sinfonia manifest (design S8) promotes
+    # into its own `_3v` subfolder rather than overwriting the 2-voice invention frame. A
+    # 2-voice manifest carries no voice_count header, so it defaults to 2 (path unchanged).
     frame_dir: str = frame_dirname(
         metre=tuple(frame["metre"]), bars=int(frame["bars"]),
         harmonic_rhythm=str(frame["harmonic_rhythm"]),
+        voice_count=int(frame.get("voice_count", 2)),
     )
     dest: Path = dest_root / frame_dir
     dest.mkdir(parents=True, exist_ok=True)

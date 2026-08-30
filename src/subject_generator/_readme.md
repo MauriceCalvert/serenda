@@ -14,7 +14,15 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
   draw the head pool, and collect invertible-double-counterpoint pairs. `subject_dcp_search`
   also holds the survivor gate: a pair is kept only if it is statement-clean, invertible at
   >= 1 distance, AND its countersubject clears the hard rhythmic-motion floor
-  (`MIN_CS_ONSETS_PER_BAR`) — a drone CS is refused, never promoted.
+  (`MIN_CS_ONSETS_PER_BAR`, in `subject_dcp_statement_gate`) — a drone CS is refused, never
+  promoted.
+- `subject_dcp_layered.py` — the 3-voice sinfonia sweep (design S8): LAYER a third invertible
+  line (CS2) onto the committed 2-voice frame (`solve_layered`, streamed via `pool.layer_one`),
+  gate + admit the triples, and write into the `_3v` frame folder. `run_search` dispatches to it
+  for `voice_count == 3`; `subject_dcp_bridge.layer_cs2_on_survivor` is the per-survivor driver.
+- `subject_dcp_triple_gate.py` — the CS rhythmic-life measures (CS1 and CS2) and the CS2 TRIPLE
+  gate: `triple_admitted` (both new pairs statement-clean, a moving third line, and
+  `counterpoint.certify.certify_triple` admission). `evaluate_pair` calls it for a cs2 pair.
 - `subject_dcp_certify.py`, `subject_dcp_answer.py`, `subject_dcp_promote.py`,
   `subject_dcp_entry.py`, `subject_dcp_campaign.py` — certify pairs at the octave/tenth/twelfth,
   derive the answer, and promote survivors into the committed library.

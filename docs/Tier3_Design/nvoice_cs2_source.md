@@ -1,6 +1,7 @@
 # The cs2 source — design S8 (the third invertible line)
 
-Status: **DESIGN, drafted 2026-08-29** (branch `s/cs2-source`). This is the R5.3 **entry
+Status: **BUILT, 2026-08-29** (sub-stages 1 the layered solver, 2 the triple certifier, 3 the
+pipeline — §4.3 and §5 carry the BUILT notes). This is the R5.3 **entry
 condition** of `nvoice_readiness.md` — "re-establish a cs2 SOURCE" — and the concrete build of the
 long-deferred **"design S8"** the counterpoint solver has named at every wall
 (`frame.py:83`, `vertical.py:41`, `objective_duet.py:56`, `counterpoint_solver_legal_set.md` §8).
@@ -269,6 +270,40 @@ admitted triple). The existing ladder (`ordinary/rich/tour_de_force`) is over th
 profile; the 3-voice frame's rows are a distinct population, so the sinfonia draw simply reads the
 3-voice frame. A finer triple-intricacy rung (e.g. "all pairs also tenth-invertible") is an optional
 `_meets_intricacy` extension, deferred.
+
+**BUILT (sub-stage 3, 2026-08-29 — offline-gated).** The pipeline carries a triple end to end:
+
+- **Frame key `_3v`.** `subject_dcp_frame.frame_dirname(..., voice_count=2)` suffixes `_<N>v` only
+  for `voice_count >= 3`, so the sinfonia sweep writes/promotes/draws from `4-4_1bar_bar_3v` and never
+  overwrites the 2-voice invention frame (2-voice key byte-unchanged). Threaded through the source
+  (`brief.voice_count`), the promoter (the manifest's `voice_count` header) and the campaign
+  (`dcp_frames.yaml` `voices:`).
+- **Manifest cs2.** `emit_survivor` emits the `cs2_degrees/durations/pitch_levels/alteration` lines
+  (mirroring the `cs_*` keys `pair_from_survivor` already reads — round-trip byte-identical for a
+  2-voice row), the CS2 rhythmic life, and the three pairs' RECOMPUTED profiles
+  (`certify.triple_profiles`, the recompute option of §4.3); the frame header gains `voice_count`.
+- **DCP gate.** `evaluate_pair` runs the TRIPLE gate for a cs2 pair (`subject_dcp_triple_gate`):
+  `statement_pair_faults` on (S, CS2) and (CS1, CS2), the rhythmic-motion floor on CS2, and
+  admission on `certify_triple(...).admitted` — the reject-on-faulty of §6, completing the solve's
+  per-pair approximation with the real `check_piece` (Gate 0's lesson). `library._dedup_key` carries
+  cs2 (two triples sharing S+CS1 are distinct).
+- **The layered sweep.** `subject_dcp_bridge.layer_cs2_on_survivor` freezes a committed
+  octave-invertible S+CS1 survivor and solves CS2 (`solve_layered`, distances (7, 7)); the
+  `subject_dcp_layered.run_layered_sweep` driver reads the committed 2-voice manifest, streams the
+  per-survivor layering on the pool (`pool.layer_one`), and writes the `_3v` manifest/demos. Dispatched
+  by `run_search(voice_count=3)`; CLI `--voices`, per-frame `voices:`.
+- **The #0076 guarantee.** A 3-voice frame's promoted library holds ONLY admitted triples, so
+  `DcpSubjectSource` on a 3-voice brief never yields `cs2=None`; the asserting
+  `check_three_voice_pair_never_lacks_cs2` (`subject_source_dcp_test`) drives the DcpSubjectSource
+  draw and proves it. `three_part_exposition.yaml` restored; `data/genres/sinfonia.yaml` added as the
+  deployment target (dep b composes it).
+- **Covering sweep + audible probe.** A covering sweep (200 octave-invertible survivors, both modes)
+  yielded **183 admitted triples** (89 major / 94 minor), promoted to `4-4_1bar_bar_3v/`. The pipeline
+  round-trips: `dcp_render_entry` re-renders a committed row to the raw triple sounding, no re-solve.
+
+*(Demo `.pdf` is skipped for a triple in BOTH render paths — `render_survivor` and `write_top_n`'s
+`_write_survivor` — the engraver is 2-voice, a follow-up. The CS2 line-direction objective term of
+§8c finding 2 stays operator-gated, not built here.)*
 
 ---
 

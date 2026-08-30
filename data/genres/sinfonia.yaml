@@ -1,0 +1,58 @@
+name:                sinfonia
+# The three-part invention (Bach's Sinfonias, BWV 787-801): the imitative occasion, one
+# voice richer than the two-part invention. Occasion/Form/Idiom triple (genre_taxonomy.md
+# S3/S5.3) -- the same imitative occasion as the invention, taken to three voices.
+occasion:            invention
+# Form: the IMITATIVE Form (subject/answer geometry, exposition, episodes, inversions). The
+# subject + two counter-subjects are drawn from the committed DCP counterpoint-solver library
+# as a triple-invertible complex (subject_source_dcp.DcpSubjectSource, design S8,
+# docs/Tier3_Design/nvoice_cs2_source.md). The library is indexed by FRAME AND voice count, so
+# metre + subject_length_bars + harmonic_rhythm below name the 3-voice frame:
+# 4/4 + 1 bar + bar -> data/counterpoint/subjects/4-4_1bar_bar_3v/ (the sinfonia frame LAYERS a
+# third invertible line onto the 2-voice invention frame; sweep it with
+# tools/dcp_subject_search.py --voices 3, then promote).
+form:                imitative
+# The register authority draws its mined hull from the `inventions` slice
+# (data/mined/inventions/register_frame.yaml). The 15 keyboard sinfonias' own mined slice is a
+# dep-(b) refinement (the 3-voice realizer, out of scope for the cs2 SOURCE); the invention hull
+# stands until then.
+register_slice:      inventions
+# Humanisation expressive intensity in [0, 1] (0 = mechanical, ~1 = blatant).
+humanisation_intensity: 0.4
+default_affect:      Freude
+metre:               [4, 4]
+# Three voices: the sinfonia's defining texture (three_voice_texture.md). The exposition
+# migrates the subject down through all three (three_part_exposition).
+voice_count:         3
+# The DCP subject-library frame (with metre + harmonic_rhythm): 4/4 + 1 bar + bar.
+subject_length_bars: 1
+# Triple counterpoint at the octave: TWO distances (imitative.py binds len == voice_count - 1),
+# so all three pairs invert at the octave -- the freedom the rotating-subject exposition needs
+# (design S8 sec 2.1).
+inversion_distances: [7, 7]
+stretto:             optional
+opening_degree:      1
+# bar: completes the DCP library frame 4-4_1bar_bar (1 chord-slot per bar).
+harmonic_rhythm:     bar
+scope:               medium
+codetta:             optional
+subject_modulates:   false
+# Continuous flow (law D017): the running surface spins straight through interior arrivals,
+# every interior key arrival a covered passing modulation; only the final PAC closes hard.
+continuous_flow:     true
+# Announce each key-area arrival with an ELIDED applied-dominant pivot carried by the running
+# figure -- audible modulation with no cadence halt (D017 elided, axes.md S7).
+confirm_key_seams:   true
+opening_octave:      4
+answer_interval:     8
+# The three-part (S-A-B) exposition: the subject migrates down through the three voices, the two
+# upper voices carrying the two counter-subjects (data/exordia/three_part_exposition.yaml).
+exordium:            three_part_exposition
+# Three note-streams on one harpsichord (the continuo texture): melody + RH companion + LH bass.
+consort:             harpsichord3
+
+# The development key journey is a dwell-weighted draw from the corpus-mined per-mode key-area
+# alphabet (data/mined/inventions/invention_journey.yaml), composed in
+# planner.invention_journey.draw_route -- shared with the two-part invention.
+
+archetype_bias: [scalar, sequence, triadic, compound]

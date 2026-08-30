@@ -110,7 +110,9 @@ def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
         frame={"metre": [4, 4], "bars": 2, "harmonic_rhythm": "bar"},
     )
     text: str = path.read_text(encoding="ascii")
-    assert "frame: {metre: [4, 4], bars: 2, harmonic_rhythm: bar}" in text, text
+    # The header records the sweep frame AND its voice count (keys the library folder; a
+    # 2-voice sweep records the default 2 -- design S8).
+    assert "frame: {metre: [4, 4], bars: 2, harmonic_rhythm: bar, voice_count: 2}" in text, text
     assert "subject_pitch_levels: [0, 1, 2]" in text, text
     assert "cs_pitch_levels:" in text, text
     assert "kopfmotiv_notes: 3" in text, text

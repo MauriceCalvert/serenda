@@ -37,6 +37,33 @@ _MAJ_B: dict = _row(seed=1, home_mode="major", degrees=[1, 2, 3, 4])
 _MIN_C: dict = _row(seed=0, home_mode="minor", degrees=[1, 3, 5, 3])
 
 
+def _triple_row(*, seed: int, home_mode: str, degrees: list[int]) -> dict:
+    """A committed TRIPLE row (design S8): a 2-voice row PLUS a moving third line (cs2)
+    a register below CS1 and the skeleton it solved over. What a promoted 3-voice frame
+    lists; the source realises it to a cs2-bearing pair."""
+    r: dict = _row(seed=seed, home_mode=home_mode, degrees=degrees)
+    n: int = len(degrees)
+    r["cs2_degrees"] = [((d + 4 - 1) % 7) + 1 for d in degrees]
+    r["cs2_durations"] = ["1/4"] * n
+    r["cs2_pitch_levels"] = [-i - 2 for i in range(n)]
+    r["harmonic_skeleton"] = ["I"]
+    return r
+
+
+def _three_voice_library(tmp_path: Path, rows: list[dict]) -> Path:
+    """A committed 3-voice sinfonia frame under *tmp_path*: the `_3v`-suffixed folder a
+    voice_count=3 brief resolves to (subject_dcp_frame.frame_dirname), with a voice_count
+    header so the promoter/reader recover it."""
+    root: Path = tmp_path / "subjects"
+    (root / "4-4_1bar_bar_3v").mkdir(parents=True)
+    (root / "4-4_1bar_bar_3v" / "dcp_subjects.yaml").write_text(
+        yaml.safe_dump({
+            "frame": {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar", "voice_count": 3},
+            "subjects": rows,
+        }), encoding="utf-8")
+    return root
+
+
 def _library(tmp_path: Path, rows: list[dict], frame: dict = _FRAME) -> Path:
     """Write a committed one-frame library under *tmp_path* and return its root."""
     root: Path = tmp_path / "subjects"
@@ -129,6 +156,35 @@ def check_satisfies_subject_source_protocol(tmp_path: Path) -> None:
                                    subject_length_bars=1, harmonic_rhythm="bar",
                                    seed=0)),
         GeneratedSubjectPair)
+
+
+def check_three_voice_pair_never_lacks_cs2(tmp_path: Path) -> None:
+    """#0076 (design S8): a 3-voice sinfonia brief resolves to the promoted TRIPLE frame
+    (`4-4_1bar_bar_3v`, keyed by brief.voice_count) and draws a pair that ALWAYS carries a
+    complete second countersubject -- never a cs2=None. The source admits only cs2-bearing
+    triples into a 3-voice frame, so a 3-voice draw cannot silently degrade to a two-voice
+    pair. (The old generate()-targeted guard was excised ec7ca91d; this retargets it to the
+    live DcpSubjectSource draw path.)"""
+    row: dict = _triple_row(seed=0, home_mode="major", degrees=[1, 4, 2, 3])
+    src: DcpSubjectSource = DcpSubjectSource(library_root=_three_voice_library(tmp_path, [row]))
+    pair: GeneratedSubjectPair = src.generate(
+        brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=0, voice_count=3))
+    assert pair.cs2_degrees is not None, (
+        "a 3-voice draw must carry a second counter-subject (the #0076 guarantee)")
+    assert pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
+    assert len(pair.cs2_degrees) == len(pair.cs2_durations) == len(pair.cs2_pitch_levels), (
+        "the cs2 line's degrees, durations and pitch_levels must be parallel")
+
+
+def check_two_voice_brief_draws_the_unsuffixed_frame(tmp_path: Path) -> None:
+    """A voice_count=2 brief still resolves to the un-suffixed 2-voice frame -- the `_3v`
+    suffix is 3-voice-only, so the committed 2-voice library is reached exactly as before."""
+    out: GeneratedSubjectPair = DcpSubjectSource(library_root=_library(tmp_path, [_MAJ_A])).generate(
+        brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=0, voice_count=2))
+    assert out.subject_degrees == _MAJ_A["subject_degrees"]
+    assert out.cs2_degrees is None  # a 2-voice draw carries no third line
 
 
 # --- the intricacy ladder (settled 2026-08-19) -------------------------------------

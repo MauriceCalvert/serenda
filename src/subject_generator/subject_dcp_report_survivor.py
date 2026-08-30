@@ -70,6 +70,38 @@ def _emit_offsets(*, lines: list[str], result: DcpSubjectResult) -> None:
                        offsets=result.inversion_stretto_offsets, span=span)
 
 
+def _emit_cs2(*, lines: list[str], result: DcpSubjectResult) -> None:
+    """The second-countersubject block of a TRIPLE row (design S8, nvoice_cs2_source.md
+    sec 5): the realisable CS2 line (degrees + durations + pitch levels + chromatic
+    alteration), its rhythmic life, and the three pairs' RECOMPUTED invertibility profiles.
+    Emitted only when the pair carries a cs2 -- a 2-voice row emits nothing, byte-identical
+    to before. The cs2_* lines mirror the cs_* keys pair_from_survivor already reads, so a
+    triple round-trips to .mid/.note/.yaml without re-solving. The invertibility block is
+    RECOMPUTED here (the two CS2-pair profiles are not stamped on the pair, design S8 sec
+    4.3 recompute option) and is informational -- the render path recomputes it itself."""
+    pair = result.pair
+    if pair.cs2_degrees is None:
+        return
+    assert pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
+    from counterpoint.certify import triple_profiles
+    from midi.triple_demo import PAIR_NAMES
+    _w = lines.append
+    _w(f"    cs2_degrees: {list(pair.cs2_degrees)}")
+    _w(f"    cs2_durations: {[str(d) for d in pair.cs2_durations]}")
+    _w(f"    cs2_pitch_levels: {list(pair.cs2_pitch_levels)}")
+    if pair.cs2_alteration is not None:
+        _w(f"    cs2_alteration: {list(pair.cs2_alteration)}")
+    _w(f"    cs2_dovetail: {result.cs2_dovetail}")
+    _w(f"    cs2_rhythm_changes: {result.cs2_rhythm_changes}")
+    profiles = triple_profiles(pair)
+    _w("    triple_invertible_at:")
+    for key in ((0, 1), (0, 2), (1, 2)):
+        prof = profiles[key]
+        shift_str: str = ", ".join(f"{d}: {prof.shift_by_distance[d]}" for d in prof.distances)
+        _w(f"      - {{pair: '{PAIR_NAMES[key]}', intervals: {list(prof.distances)}, "
+           f"shifts: {{{shift_str}}}}}")
+
+
 def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> None:
     """One ranked survivor's manifest block. The block carries the REALISABLE lines --
     pitch levels (the unwrapped contour; degrees wrap mod 7 and cannot be realised
@@ -98,6 +130,7 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
         _w(f"    subject_alteration: {list(pair.subject_alteration)}")
     if pair.cs1_alteration is not None:
         _w(f"    cs_alteration: {list(pair.cs1_alteration)}")
+    _emit_cs2(lines=lines, result=result)
     _w(f"    kopfmotiv_notes: {pair.zones.kopfmotiv_end}")
     # The Roman-numeral skeleton the unit SOLVED over -- primary material (the
     # CatalogueEntry .yaml persists it), carried on the row so the manifest is a

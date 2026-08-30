@@ -36,6 +36,8 @@ from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
 from counterpoint.head import Head
 from counterpoint.head_pool import head_pool
 from counterpoint.library import fill_library
+from counterpoint.pair_export import to_generated_pair
+from counterpoint.solve_layered import FrozenVoice, solve_layered
 from theory.grid_harmony import (
     alterations_from_chord, dominant_triad_pcs, natural_scale_pcs, triad_pcs,
 )
@@ -177,3 +179,41 @@ def collect_pairs_via_solver(
             per_mode_limit=per_head_limit, rng=rng, modes=modes,
         ))
     return pairs, skeleton
+
+
+def layer_cs2_on_survivor(
+    *, brief: ResolvedBrief, subject: FrozenVoice, cs1: FrozenVoice,
+    skeleton: list[str], distances: tuple[int, int], seed: int, limit: int,
+) -> list[GeneratedSubjectPair]:
+    """Layer a third invertible line (CS2) onto ONE committed S+CS1 survivor (design S8
+    sec 3, nvoice_cs2_source.md). The ADDITIVE sinfonia driver -- unlike
+    collect_pairs_via_solver (fresh head-first 2-voice generation), this FREEZES a
+    certified library pair and solves only the third voice:
+
+     * the 3-voice SolveFrame reuses the survivor's OWN harmonic skeleton (the row records
+       the real one it solved over) and the keyboard scoring's THREE bands (`_solver_ranges`
+       returns three iff brief.voice_count == 3); opening_degree/head are None (the frozen
+       subject already opens the frame);
+     * `solve_layered` draws *limit* CS2 rhythm templates from the bass mix and solves each
+       octave-invertible against BOTH frozen neighbours (distances (7, 7)); an infeasible
+       draw yields nothing -- reject-on-infeasible (#0076);
+     * each feasible solve maps back to a cs2-bearing GeneratedSubjectPair, whose ADMISSION
+       (every pair octave-invertible + the home tessitura clean) is gated downstream by
+       evaluate_pair via counterpoint.certify.certify_triple.
+
+    Returns the (possibly empty) cs2-bearing pairs; the caller gates + ranks them."""
+    slots = _resolve_slots(
+        home_key=brief.home_key, skeleton=skeleton,
+        n_bars=brief.subject_length_bars, metre=brief.metre,
+    )
+    ranges, max_leap = _solver_ranges(brief=brief)
+    frame: SolveFrame = SolveFrame(
+        metre=brief.metre, window=default_window(), slots=slots,
+        voice_ranges=ranges, voice_max_leap=max_leap,
+        n_bars=brief.subject_length_bars, n_voices=3,
+    )
+    solved = solve_layered(
+        frame=frame, subject=subject, cs1=cs1, distances=distances,
+        rng=random.Random(seed), limit=limit,
+    )
+    return [to_generated_pair(s) for s in solved]

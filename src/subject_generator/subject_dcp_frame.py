@@ -15,7 +15,17 @@ reintroducing the composition_model cycle.
 MANIFEST_NAME: str = "dcp_subjects.yaml"
 
 
-def frame_dirname(*, metre: tuple[int, int], bars: int, harmonic_rhythm: str) -> str:
+def frame_dirname(
+    *, metre: tuple[int, int], bars: int, harmonic_rhythm: str, voice_count: int = 2,
+) -> str:
     """The per-frame subfolder name, e.g. '4-4_2bar_half_bar'. Encodes the metre
-    and bar-length so distinct frames never collide in one library tree."""
-    return f"{metre[0]}-{metre[1]}_{bars}bar_{harmonic_rhythm}"
+    and bar-length so distinct frames never collide in one library tree.
+
+    A 3-voice sinfonia sweep (design S8, nvoice_cs2_source.md) layers a third line
+    onto the SAME metre/bars/harmonic-rhythm as the 2-voice invention, so a distinct
+    library population is kept under a `_<N>v` suffix (`4-4_1bar_bar_3v`) rather than
+    OVERWRITING the 2-voice frame. The suffix appears only for *voice_count* >= 3; the
+    2-voice key is byte-unchanged (the default), so every committed 2-voice frame path
+    resolves exactly as before."""
+    base: str = f"{metre[0]}-{metre[1]}_{bars}bar_{harmonic_rhythm}"
+    return f"{base}_{voice_count}v" if voice_count >= 3 else base

@@ -37,11 +37,10 @@ from counterpoint.select import kopfmotiv_interest
 from subject_generator.subject_dcp_rhythm_life import (
     DOVETAIL_WEIGHT,
     RHYTHM_VARIETY_WEIGHT,
-    count_rhythm_changes,
-    dovetail_score,
 )
 from subject_generator.subject_dcp_statement_gate import (
     MAX_LINE_SPAN_DIATONIC,
+    MIN_CS_ONSETS_PER_BAR,
     statement_pair_faults,
 )
 from subject_generator.subject_dcp_stretto_rank import (
@@ -49,12 +48,15 @@ from subject_generator.subject_dcp_stretto_rank import (
     subject_inversion_stretto_richness,
     subject_stretto_richness,
 )
-from subject_generator.subject_dcp_fixedvoice import FixedVoice
+from subject_generator.subject_dcp_triple_gate import (
+    cs2_rhythm_life_metrics,
+    cs_rhythm_life_metrics,
+    triple_admitted,
+)
 from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT, collect_pairs_via_solver
 from subject_generator.subject_dcp_certify import DcpCertification
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import viable_stretto_offsets
-from theory.metre import build_onset_list
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -78,6 +80,10 @@ class DcpSubjectResult:
     inversion_richness: float = 0.0
     cs_dovetail: int = 0
     cs_rhythm_changes: int = 0
+    # The third line's rhythmic life against the subject (design S8): a triple carries CS2
+    # too, reported like CS1's. Default 0 so a 2-voice survivor is byte-identical.
+    cs2_dovetail: int = 0
+    cs2_rhythm_changes: int = 0
     subject_interest: float = 0.0   # selection-layer memorability (counterpoint.select)
     # The harmonic skeleton the unit actually solved over (Roman numerals). Recorded on
     # the result so the catalogue writes the REAL skeleton, never the per-bar heuristic
@@ -124,26 +130,6 @@ class DcpSubjectResult:
         return min(self.richness, self.inversion_richness)
 
 
-def cs_rhythm_life_metrics(pair: GeneratedSubjectPair) -> tuple[int, int]:
-    """(dovetail, rhythm_changes) of the pair's CS against its subject. Pure and
-    read-only (countersubject_rhythm_life) -- no generator change; the tool
-    computes it to report and rank CS quality."""
-    subject: FixedVoice = FixedVoice(
-        degrees=list(pair.subject_degrees),
-        durations=list(pair.subject_durations),
-        onsets=build_onset_list(durations=list(pair.subject_durations)),
-        distance=7,
-        pitch_levels=list(pair.subject_pitch_levels),
-    )
-    cs_onsets: list = build_onset_list(durations=list(pair.cs1_durations))
-    dovetail: int = dovetail_score(
-        cs_onsets=cs_onsets, cs_durations=list(pair.cs1_durations),
-        fixed_voices=[subject],
-    )
-    changes: int = count_rhythm_changes(cs_durations=list(pair.cs1_durations))
-    return dovetail, changes
-
-
 def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
     """The production pair gate (generate._attempt_pair): line-span safety
     ceiling plus the D013/R015 statement walk in every journey mode."""
@@ -184,15 +170,6 @@ def collect_pairs(
     return collected, skeleton
 
 
-# The hard rhythmic-motion floor a promoted countersubject must clear: at least
-# this many attacks PER BAR. Each cs1 duration is one onset (the representation
-# carries no ties), so the onset count is len(cs1_durations). Two per bar is the
-# minimum that is not a drone; the rhythm-life SCORE (subject_dcp_rhythm_life)
-# still ranks livelier CSs above the floor, so raising this only tightens the
-# baseline -- re-sweep after any change.
-MIN_CS_ONSETS_PER_BAR: int = 2
-
-
 def _cs_has_rhythmic_motion(
     *, pair: GeneratedSubjectPair, brief: ResolvedBrief,
 ) -> bool:
@@ -229,6 +206,13 @@ def evaluate_pair(
             "seed %d subject %s: invertible at NO distance (faults %s)",
             seed, pair.subject_degrees, certification.faults_by_distance,
         )
+        return None
+    # The triple gate (design S8 sec 3/6, subject_dcp_triple_gate): a cs2-bearing pair must
+    # ALSO be statement-clean on its two new sounding pairs, its third line must MOVE, and
+    # the whole triple must be ADMITTED (every pair octave-invertible AND the home tessitura
+    # full-texture clean -- the reject-on-faulty of #0076). A 2-voice pair skips it entirely,
+    # byte-identical.
+    if pair.cs2_degrees is not None and not triple_admitted(pair=pair, brief=brief):
         return None
     offsets: list[OffsetResult] = viable_stretto_offsets(
         subject_degrees=pair.subject_degrees,
@@ -276,6 +260,8 @@ def evaluate_pair(
         ),
     )
     dovetail, changes = cs_rhythm_life_metrics(pair=pair)
+    cs2_dovetail, cs2_changes = (
+        cs2_rhythm_life_metrics(pair=pair) if pair.cs2_degrees is not None else (0, 0))
     return DcpSubjectResult(
         pair=pair, brief=brief, seed=seed, certification=certification,
         stretto_offsets=tuple(sorted(offsets, key=lambda r: r.offset)),
@@ -283,6 +269,7 @@ def evaluate_pair(
         inversion_stretto_offsets=tuple(sorted(inv_offsets, key=lambda r: r.offset)),
         inversion_richness=subject_inversion_stretto_richness(pair=pair),
         cs_dovetail=dovetail, cs_rhythm_changes=changes,
+        cs2_dovetail=cs2_dovetail, cs2_rhythm_changes=cs2_changes,
         subject_interest=_head_interest(pair=pair, brief=brief),
     )
 

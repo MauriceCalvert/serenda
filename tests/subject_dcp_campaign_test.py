@@ -17,6 +17,19 @@ def check_frame_dirname_encodes_metre_and_bars() -> None:
     assert frame_dirname(metre=(3, 4), bars=1, harmonic_rhythm="bar") == "3-4_1bar_bar"
 
 
+def check_frame_dirname_2voice_default_is_unsuffixed() -> None:
+    # The default (and voice_count=2) key is byte-unchanged, so every committed 2-voice
+    # frame path resolves exactly as before the sinfonia suffix existed.
+    assert frame_dirname(metre=(4, 4), bars=1, harmonic_rhythm="bar") == "4-4_1bar_bar"
+    assert frame_dirname(metre=(4, 4), bars=1, harmonic_rhythm="bar", voice_count=2) == "4-4_1bar_bar"
+
+
+def check_frame_dirname_three_voice_gets_3v_suffix() -> None:
+    # A 3-voice sinfonia sweep (design S8) layers onto the SAME metre/bars/hr as the
+    # invention, so it must key into its own subfolder rather than overwrite it.
+    assert frame_dirname(metre=(4, 4), bars=1, harmonic_rhythm="bar", voice_count=3) == "4-4_1bar_bar_3v"
+
+
 def _write(tmp_path: Path, body: str) -> Path:
     p: Path = tmp_path / "frames.yaml"
     p.write_text(body, encoding="utf-8")
@@ -60,3 +73,17 @@ def check_rejects_malformed_metre(tmp_path: Path) -> None:
     with pytest.raises(AssertionError):
         load_frame_configs(_write(tmp_path,
             "- {bars: 2, harmonic_rhythm: bar, metre: [4]}\n"))
+
+
+def check_loads_a_three_voice_frame(tmp_path: Path) -> None:
+    # A sinfonia frame carries voices: 3 (the layered-CS2 sweep, design S8).
+    cfgs = load_frame_configs(_write(tmp_path,
+        "- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], mode: both, voices: 3}\n"))
+    assert cfgs[0]["voices"] == 3, cfgs
+
+
+def check_rejects_bad_voices(tmp_path: Path) -> None:
+    # voices must be 2 or 3 (a 4-voice sweep is not built); anything else is refused.
+    with pytest.raises(AssertionError):
+        load_frame_configs(_write(tmp_path,
+            "- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], voices: 4}\n"))

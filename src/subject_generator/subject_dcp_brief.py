@@ -89,18 +89,23 @@ def build_search_brief(
     *, mode: str, seed: int, length_bars: int,
     metre: tuple[int, int], harmonic_rhythm: str,
     opening_degree: int = _DEFAULT_OPENING_DEGREE,
+    voice_count: int = _VOICE_COUNT,
 ) -> ResolvedBrief:
     """The genre-free brief for one DCP sweep unit. *mode* is "major" or
     "minor" (a "both" sweep runs each in turn); *length_bars*, *metre* and
     *harmonic_rhythm* are the operator-owned frame; *seed* drives the per-unit
     RNG. *opening_degree* is the swept opening dimension -- the tonic (1) or the
-    dominant (5); the subject opens on exactly this degree. Every other field is the
-    widest legal value or an inert placeholder -- the search is gated by
-    invertibility, not by a genre, affect or key."""
+    dominant (5); the subject opens on exactly this degree. *voice_count* is 2 (the
+    S+CS1 invention sweep, the default -- byte-identical) or 3 (the sinfonia
+    layered-CS2 sweep, design S8): it selects the keyboard scoring's third band
+    (_solver_ranges reads brief.voice_count) and keys the library frame folder.
+    Every other field is the widest legal value or an inert placeholder -- the search
+    is gated by invertibility, not by a genre, affect or key."""
     assert mode in _VALID_MODES, f"mode must be major|minor, got {mode!r}"
     assert opening_degree in _VALID_OPENING_DEGREES, (
         f"opening_degree must be in {_VALID_OPENING_DEGREES}, got {opening_degree!r}"
     )
+    assert voice_count in (2, 3), f"voice_count must be 2 or 3, got {voice_count!r}"
     home_key: str = _MAJOR_KEY if mode == "major" else _MINOR_KEY
     return ResolvedBrief(
         genre=_GENRE,
@@ -111,9 +116,12 @@ def build_search_brief(
         answer_key_path=None,
         archetype=_ARCHETYPE,
         metre=metre,
-        voice_count=_VOICE_COUNT,
+        voice_count=voice_count,
         subject_length_bars=length_bars,
-        inversion_distances=list(_INVERSION_DISTANCES),
+        # Inert on the pair path (invertibility is certified post-hoc, never pushed into
+        # generation), but kept in the imitative convention len == voice_count - 1: [7] for
+        # a duet, [7, 7] for the triple (octave double counterpoint on each new pair).
+        inversion_distances=[_INVERSION_DISTANCES[0]] * (voice_count - 1),
         stretto=_STRETTO,
         opening_degree=opening_degree,
         harmonic_rhythm=harmonic_rhythm,

@@ -11,6 +11,7 @@ from functools import partial
 from pathlib import Path
 
 from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
+from subject_generator.subject_dcp_layered import run_layered_sweep
 from subject_generator.subject_dcp_pool import (
     capability_counts,
     configure_logging,
@@ -93,11 +94,21 @@ def run_search(
     skeletons: bool, max_units: int, manifest_limit: int,
     per_mode_limit: int = PER_MODE_LIMIT,
     setup_logging: bool = True,
+    voice_count: int = 2,
 ) -> None:
     """Run the whole sweep: build units, stream the pool with incremental
     manifest writes, then write the top-N demos and the final manifest.
     *setup_logging* is False when a campaign has already configured logging (so
-    the per-config runs do not stack duplicate handlers)."""
+    the per-config runs do not stack duplicate handlers). *voice_count* 3 dispatches
+    the layered sinfonia sweep (design S8) instead of fresh 2-voice generation."""
+    if voice_count == 3:
+        run_layered_sweep(
+            mode=mode, length_bars=length_bars, metre=metre,
+            harmonic_rhythm=harmonic_rhythm, n=n, tempo=tempo, out=out,
+            workers=workers, log_file=log_file, max_units=max_units,
+            manifest_limit=manifest_limit, setup_logging=setup_logging,
+        )
+        return
     if setup_logging:
         configure_logging(log_file=log_file)
     unit_seeds, unit_args, enumerated = _build_units(
