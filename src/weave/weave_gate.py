@@ -18,10 +18,13 @@ Band = tuple[int, int]
 
 def gate_faults(
     *, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band],
+    max_leap: dict[int, int | None] | None = None,
 ) -> list:
     """The surface's hard faults (``PAIR_GATE_HARD_KINDS`` only). Empty == admissible. Voices
-    without a ``compass`` entry fall back to the checker's default range."""
-    faults = check_piece(notes=notes, metre=metre, voice_ranges=compass)
+    without a ``compass`` entry fall back to the checker's default range. ``max_leap`` is the
+    per-voice physical leap ceiling (the actuator's); None leaves the checker's default, so a
+    deployment gate enforces the instrument's leap while a table gate (unbounded) does not."""
+    faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, voice_max_leap=max_leap)
     return [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS]
 
 

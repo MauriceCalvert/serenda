@@ -86,8 +86,58 @@ from driver_pipeline import (
 from driver_cadence_reseat import reseat_cadence_seams
 from driver_outputs import _OutputPaths, _write_outputs
 from playability.breath import apply_breaths
+from weave import weave_realise
 
 _logger: logging.Logger = logging.getLogger(__name__)
+
+# The woven N-voice realizer (weave_realizer_wiring) drives the 3-voice imitative genre -- the
+# sinfonia -- whose drawn pair carries a certified CS2 triple. Every other genre (invention, the
+# figuration Forms, ...) keeps the block realizer; the switch is per-genre by construction.
+_WOVEN_VOICE_COUNT: int = 3
+
+# The weave path is DORMANT: the arrange-only scheduler that laid the raw surface was discarded
+# (monotony, nvoice_weave_grammar.md S3.3 / weave_realise) and its replacement is rebuilt from the
+# Example A/B/C frames in a later session. Until then the sinfonia keeps the block path -- no
+# regression. Flip this True (and restore a scheduler in weave_realise._raw_surface) to re-arm the
+# splice; the register adapter, the max_leap gate, the harmonic-grid handling and the grammar-rest
+# fragmentation around it all stay in place, exercised the moment the scheduler returns.
+_WEAVE_SCHEDULER_READY: bool = False
+
+
+def _is_woven(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None) -> bool:
+    """Whether this piece is realised by the weave: a 3-voice imitative genre whose pair carries a
+    CS2 triple (the sinfonia), once the weave scheduler is armed. The pair-CS2 test keeps the switch
+    honest -- a 2-voice pair, or a non-imitative model, never enters the triple-only weave path."""
+    return (
+        _WEAVE_SCHEDULER_READY
+        and brief.composition_model == "imitative"
+        and brief.voice_count == _WOVEN_VOICE_COUNT
+        and pair is not None
+        and pair.cs2_degrees is not None)
+
+
+def _render_body_stages(
+    *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
+    scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
+    all_notes: list[Note], tracer: object,
+) -> tuple[tuple[Fraction, Fraction], ...]:
+    """Populate ``all_notes`` with the body (and cadences and episodes) and return the directed
+    free-tail spans. The woven 3-voice sinfonia lays its whole surface at once (weave_realise, S4.4);
+    every other genre (invention included) keeps the block realizer + shared cadences + adaptive
+    episodes + the #0150 cadence reseat, byte-for-byte. ``all_notes.sort`` canonicalises order, so
+    which stage appends first is not output-bearing."""
+    if _is_woven(brief=brief, pair=pair):
+        all_notes.extend(weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan))
+        return ()
+    all_notes.extend(model.render_body(
+        brief=brief, plan=plan, pair=pair, scoring=scoring, bar_length=bl, tracer=tracer))
+    _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
+    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_episodes(
+        plan=plan, spans=spans, brief=brief, scoring=scoring, bl=bl, all_notes=all_notes,
+        tracer=tracer)
+    reseat_cadence_seams(
+        plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
+    return free_tail_spans
 
 
 @dataclasses.dataclass(frozen=True)
@@ -255,46 +305,22 @@ def compose(
     plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
 
     all_notes: list[Note] = []
-
-    # --- Render the model's body spans. The imitative model renders its
-    # exposition (exordium recipe) + development entries; the figuration
-    # model renders its figure-over-bass spans. Both are non-adaptive
-    # stamps (they read no prior music), so the shared cadences and the
-    # adaptive episodes below render against them afterwards. The final
-    # all_notes.sort canonicalises order, so the body/cadence interleaving
-    # is not output-bearing -- only that the episodes render last.
-    all_notes.extend(model.render_body(
-        brief=brief, plan=plan, pair=pair, scoring=scoring,
-        bar_length=bl, tracer=tracer,
-    ))
-
-    _render_cadences(
-        plan=plan, brief=brief, scoring=scoring,
-        all_notes=all_notes, tracer=tracer,
-    )
-
     spans: list[PieceSpan] = _plan_spans(plan=plan)
+
+    # Render the body (weave_realizer_wiring S4.4): the woven 3-voice sinfonia lays its whole
+    # surface at once; every other genre keeps the block realizer + shared cadences + adaptive
+    # episodes + the #0150 cadence reseat, byte-for-byte. Returns the directed free-tail spans; the
+    # all_notes.sort below canonicalises order, so stage interleaving is not output-bearing.
+    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_body_stages(
+        brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
+        spans=spans, all_notes=all_notes, tracer=tracer,
+    )
 
     # The phrase grid (driver._phrase_bounds): the exact Fraction phrase spans the
     # render-mix lead timeline is resolved over (the performance render's
     # time-varying duck, the most-recent subject entry per phrase).
     phrase_grid: list[tuple[Fraction, Fraction, bool]] = _phrase_bounds(
         spans=spans, total_whole=plan.total_bars * bl,
-    )
-
-    free_tail_spans = _render_episodes(
-        plan=plan, spans=spans, brief=brief, scoring=scoring,
-        bl=bl, all_notes=all_notes, tracer=tracer,
-    )
-
-    # #0150 (D002): the final cadence's octave was chosen before the adaptive
-    # episode preceding it was realised (cadence stamps render first for the
-    # #0008 seam contract). Now that the predecessor exists, finalise the
-    # cadence's whole-octave placement so the entry seam stays within the
-    # actuator's physical leap ceiling. A no-op on a reachable cadence.
-    reseat_cadence_seams(
-        plan=plan, brief=brief, scoring=scoring,
-        all_notes=all_notes, tracer=tracer,
     )
 
     all_notes.sort(key=lambda n: (n.onset, n.voice))
@@ -312,6 +338,7 @@ def compose(
     faults, scores = _gate_and_score(
         all_notes=all_notes, brief=brief, scoring=scoring, plan=plan,
         spans=spans, bl=bl, tracer=tracer, free_tail_spans=free_tail_spans,
+        woven=_is_woven(brief=brief, pair=pair),
     )
 
     paths: _OutputPaths = _OutputPaths()

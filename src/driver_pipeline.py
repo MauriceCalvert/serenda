@@ -221,12 +221,19 @@ def _gate_and_score(
     bl: Fraction,
     tracer: object,
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    woven: bool = False,
 ) -> tuple[list[PieceFault], PieceScores]:
     """The piece-level hard-fault gate (acceptance criterion 2) and the
     evaluation scorer (ruling 7: dashboard, not gate). Hard range = each voice
     clamped to the compass of the physical instrument it rides (#0074); the
     voice-crossing check is scoped on the same body topology (#0103). The scorer's
-    hard-fault count is ERRORS only (D012 tiers); warnings stay in the trace."""
+    hard-fault count is ERRORS only (D012 tiers); warnings stay in the trace.
+
+    ``woven`` marks the weave-realised surface (weave_realizer_wiring): it does not follow the
+    plan's TONAL harmonic grid -- it transports the certified triple by a diatonic level within the
+    home scale (a modal journey), certified by counterpoint, not by chord conformance -- so the
+    grid-conformance checks (chord_not_stated / unwarranted_chromatic against the planned slots) do
+    not apply and the grid is passed as None. Range, leap, and the counterpoint checks still gate."""
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     voice_max_leap: dict[int, int | None] = {
         v: cap.max_leap for v, cap in scoring.voice_capabilities().items()
@@ -236,7 +243,7 @@ def _gate_and_score(
         metre=brief.metre,
         spans=spans,
         voice_ranges=voice_ranges,
-        harmonic_grid=plan.harmonic_grid,
+        harmonic_grid=None if woven else plan.harmonic_grid,
         voice_bodies=scoring.voice_bodies(),
         voice_max_leap=voice_max_leap,
         # A cadence is not derivable from the grid, so the rooting check is told
