@@ -44,8 +44,12 @@ but not all. One compose-time musical decision depends on the seed by **plain ar
 - **The DCP subject draw** — `brief.seed % len(pool)`
   ([`subject_source_dcp.py:105`](../../src/subject_source_dcp.py), tagged
   `# lawcheck: L028 deterministic pool index`). A modular index into the *committed* subject
-  pool, not a `Random()` stream. It is a lookup over an already-fixed table — one row per
-  (frame, mode, intricacy, seed), deterministic, no retry loop — so an RNG would be pointless
+  pool, not a `Random()` stream. The pool is narrowed by mode, then intricacy, then — when the
+  brief binds a real per-voice consort (a monophonic-instrument list; a keyboard consort is a
+  no-op) — **consort admissibility** (`consort_admits`, #0345): rows whose internal leap or span
+  the consort cannot play are dropped before the index, so the seed never lands on an unplayable
+  subject. It is a lookup over an already-fixed table — one row per
+  (frame, mode, intricacy, consort, seed), deterministic, no retry loop — so an RNG would be pointless
   indirection over a static list and would invite a draw-and-retry. A modular index gives
   exactly one row per seed, cleanly.
 - **The suite / assembly per-movement offset** — each movement is composed at
@@ -163,7 +167,7 @@ beats the draw (A005: an explicit pin is not a draw).
 | **Idiom** | `Random(seed + 90210)` | `--idiom` and genre preset leave it open | the surface manner (broken_chord, chromatic, walking_bass, …) from the (occasion, form) legal set |
 | **Composing metre** | `seed + 421` | genre's mined vocabulary attests **several** metres (today: prelude) | a different metre per seed instead of always 4/4; a single-metre genre is a **no-op** ([`brief_resolver_metre.py:24`](../../src/brief/brief_resolver_metre.py)) |
 | **Journey archetype** | `Random(seed + 1)` | `archetype:` absent, model gives a bias | the modulation-plan shape drawn from the model's bias |
-| **DCP subject** | `seed % len(pool)` | imitative/DCP genres, no `--subject` | which committed subject row is realised; `--intricacy` narrows the pool first ([`subject_source_dcp.py:105`](../../src/subject_source_dcp.py)) |
+| **DCP subject** | `seed % len(pool)` | imitative/DCP genres, no `--subject` | which committed subject row is realised; `--intricacy` then consort admissibility (`consort_admits`, #0345) narrow the pool first ([`subject_source_dcp.py:105`](../../src/subject_source_dcp.py)) |
 | **Exordium / entry voice order** | `seed + 313` / `seed + 307` | **inert** — behind `SEED_FORM_VARIES_*=False` | would vary the opening gesture / which voice enters first, once un-frozen ([`constants_form.py:56`](../../src/common/constants_form.py)) |
 
 ### B. Form and length

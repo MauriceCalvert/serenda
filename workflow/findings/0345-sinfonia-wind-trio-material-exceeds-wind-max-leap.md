@@ -50,6 +50,27 @@ actuator's `max_leap`, which the exordium collision dodge already half-does via
 
 Only when the surface is error-clean (E010) does the sinfonia proceed to Bob -> Chaz -> ear.
 
+## Progress — Tier-1 static gate landed (`s/consort-admits`)
+
+`src/subject_source_admits.py::consort_admits(row, instruments, mode)` computes the STATIC
+(closed-form) half of consort validity: each subject/CS/CS2 line's largest **internal** leap
+must fit the consort's strictest actuator `max_leap`, and its **span** must fit the narrowest
+compass. Wired into `_select_row` (`subject_source_dcp.py`): when the brief binds a real
+per-voice consort (`brief.instrumentation is not None` -- a keyboard consort is a no-op, so
+2-voice/harpsichord draws stay byte-identical), the seed pool is filtered to consort-playable
+rows before the `seed % len(pool)` index, so the seed never lands on an internally-unplayable
+subject. Measured effect on the wind trio: seed 7 went 3 physical_leap errors -> 0 (its lone
+remaining error is an unrelated `span_boundary`); seed 1 went 7 -> 3.
+
+This is NECESSARY, not sufficient. STILL OPEN, and what keeps this finding open:
+- **Seam leaps** (statement->statement, entry->entry): arrangement-dependent (the exordium
+  dodge octave-shifts to reduce them, `seam_max_leap` #0150), NOT a pure subject property, so
+  deliberately excluded from the necessary filter. Some `physical_leap` faults remain from these.
+- **Developability** (Tier 3): the episode two-voice solve is a search, not a formula; the
+  filter cannot pre-empt it (e.g. seed 42 still fails, at a different subject/bar).
+- A proper `max_leap <= 12` **re-sweep** of the 3-voice library (so the library itself only
+  holds wind-playable rows) rather than filtering an existing harpsichord-swept pool.
+
 ## Context
 
 Filed on operator ruling (2026-08-30): land the register-overlap fix + the stepped-trio

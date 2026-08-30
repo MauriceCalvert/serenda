@@ -35,6 +35,7 @@ from common.constants import (
 )
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST, frame_dirname
+from subject_source_admits import consort_admits
 
 LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
 
@@ -102,6 +103,23 @@ def _select_row(
         f"{brief.intricacy!r} ({len(by_mode)} exist at 'ordinary'): draw a lower rung "
         f"(ordinary < rich < tour_de_force), or re-sweep/re-promote a frame that reaches it."
     )
+    # Consort admissibility (#0345, Tier-1 NECESSARY gate): when the brief binds a real
+    # per-voice consort (a monophonic-instrument list -- a KEYBOARD consort leaves
+    # `instrumentation` None, so this is a no-op and the draw stays byte-identical), skip
+    # rows the consort physically cannot play (leap/compass) BEFORE the seed index, so the
+    # seed never lands on an unplayable subject. Developability still owns the rest (the solve).
+    if brief.instrumentation is not None:
+        playable: list[dict] = [
+            row for row in pool
+            if not consort_admits(row=row, instruments=brief.instrumentation, mode=brief.mode)
+        ]
+        assert playable, (
+            f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
+            f"{brief.intricacy!r} is playable by consort {list(brief.instrumentation)} "
+            f"({len(pool)} exist ignoring the consort) -- re-sweep the frame with a "
+            f"consort-playable max_leap/compass, or bind a wider consort."
+        )
+        pool = playable
     index: int = brief.seed % len(pool)  # lawcheck: L028 deterministic pool index (one row per frame/mode/intricacy/seed), not a musical quantity
     return pool[index]
 
