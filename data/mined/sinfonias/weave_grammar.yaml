@@ -1,0 +1,67 @@
+# regenerate: .venv\Scripts\python.exe tools\mine_sinfonia_weave.py --db corpus\canonical.db --write
+# The chop-and-weave grammar of Bach's 15 keyboard Sinfonias (BWV 787-801), for the
+# R5 dep-b weaver. Every number is measured; never yaml.dump. Companion report:
+# docs/Tier3_Design/nvoice_weave_grammar.md. Sibling: nvoice_r3_5_inner_voice_measurement.md.
+corpus_stamp:
+  schema: canonical
+  db_label: canonical.db
+  derivations: ['decorate@2.0.0@2026-08-03T17:58:17', 'load@2.0.0@2026-08-03T17:58:17', 'pin@2.0.0@2026-08-03T17:58:17', 'quantise@2.0.0@2026-08-03T17:58:17', 'select@2.0.0@2026-08-03T17:58:17']
+population: 15
+tessitura_mean_midi:   # static register identity (dynamic lead rotates, see rotation)
+  treble: 73.3
+  inner: 65.7
+  bass: 53.3
+chop:
+  # a cell = a voice's contiguous notes between its rests.
+  cell_length_beats:
+    treble: {n: 123, median: 6.75, mean: 13.09, p10: 1.50, p25: 2.75, p75: 17.75, p90: 36.75, min: 0.98, max: 82.50}
+    inner: {n: 169, median: 5.75, mean: 8.76, p10: 1.50, p25: 2.00, p75: 12.50, p90: 19.75, min: 0.50, max: 50.50}
+    bass: {n: 197, median: 2.75, mean: 8.02, p10: 1.19, p25: 1.50, p75: 7.75, p90: 24.50, min: 0.50, max: 78.00}
+    pooled: {n: 489, median: 4.75, mean: 9.55, p10: 1.50, p25: 2.00, p75: 12.17, p90: 25.75, min: 0.50, max: 82.50}
+  cell_length_beats_cdf: {0.5: 0.031, 1: 0.063, 1.5: 0.219, 2: 0.276, 3: 0.413, 4: 0.474, 6: 0.577, 8: 0.658, 12: 0.748, 16: 0.822}
+  cell_length_notes:
+    treble: {n: 123, median: 14.0, mean: 27.3, p10: 3.0, p25: 5.0, p75: 37.0, p90: 83.0, min: 1.0, max: 178.0}
+    inner: {n: 169, median: 12.0, mean: 15.9, p10: 2.0, p25: 4.0, p75: 23.0, p90: 36.0, min: 1.0, max: 84.0}
+    bass: {n: 197, median: 6.0, mean: 17.6, p10: 1.0, p25: 4.0, p75: 16.0, p90: 58.0, min: 1.0, max: 194.0}
+    pooled: {n: 489, median: 9.0, mean: 19.4, p10: 2.0, p25: 4.0, p75: 24.0, p90: 53.0, min: 1.0, max: 194.0}
+rest_grammar:
+  length_beats_pooled: {n: 444, median: 0.50, mean: 1.02, p10: 0.25, p25: 0.25, p75: 1.00, p90: 3.00, min: 0.02, max: 12.25}
+  length_beats_by_role:
+    treble: {n: 108, median: 0.50, mean: 0.96, p10: 0.25, p25: 0.25, p75: 1.00, p90: 3.00, min: 0.02, max: 9.00}
+    inner: {n: 154, median: 0.50, mean: 1.18, p10: 0.25, p25: 0.25, p75: 1.50, p90: 3.00, min: 0.06, max: 12.25}
+    bass: {n: 182, median: 0.50, mean: 0.92, p10: 0.25, p25: 0.25, p75: 0.50, p90: 3.00, min: 0.06, max: 11.00}
+  start_beat_position_share:   # 1..4 within the bar
+    treble: {1: 26.9, 2: 19.4, 3: 32.4, 4: 21.3}
+    inner: {1: 26.6, 2: 25.3, 3: 24.7, 4: 23.4}
+    bass: {1: 26.4, 2: 30.8, 3: 23.6, 4: 19.2}
+currency_share:   # note-value % per voice (sub16th = ornament grains)
+  treble: {'16th': 51.9, '8th': 20.2, 'sub16th': 11.5, 'quarter': 5.8, 'other': 3.5, 'd-8th': 3.2, 'd-quarter': 2.2, 'half': 0.8, 'd-half': 0.6, 'whole': 0.3}
+  inner: {'16th': 49.2, '8th': 27.8, 'quarter': 7.9, 'other': 3.5, 'sub16th': 3.2, 'd-8th': 2.9, 'd-quarter': 2.8, 'half': 1.5, 'd-half': 1.0, 'whole': 0.2}
+  bass: {'16th': 52.8, '8th': 28.5, 'quarter': 6.8, 'sub16th': 5.9, 'd-quarter': 2.4, 'd-8th': 1.6, 'other': 1.0, 'half': 0.5, 'd-half': 0.3, 'whole': 0.1}
+weave:
+  # THE CORE: the weave lives at the 16th grid. At a quarter-note beat the texture
+  # reads as a block (3 attack in 54%); at the 16th, three co-sounding voices rarely
+  # attack together -- one holds while two weave. Stagger cell onsets to this.
+  coincident_attacks_per_16th_all_sounding: {0: 17.5, 1: 37.1, 2: 35.1, 3: 10.2}   # 0/1/2/3 attacking
+  full_3voice_block_share_16th: 10.2
+  attacks_per_16th_all_slots: {0: 19.4, 1: 37.5, 2: 35.8, 3: 7.2}
+  attacks_per_quarter_note_beat: {0: 2.5, 1: 7.5, 2: 35.7, 3: 54.3}   # coarse; reads as a block
+  voices_sounding_at_attack: {1: 2.8, 2: 25.7, 3: 71.5}
+  support_role_identity: {'bass': 22.4, 'inner': 47.5, 'treble': 30.1}   # who holds/rests when two weave
+  support_tenure_beats:
+    treble: {n: 165, median: 1.0, mean: 1.9, p10: 1.0, p25: 1.0, p75: 2.0, p90: 4.0, min: 1.0, max: 8.0}
+    inner: {n: 197, median: 1.0, mean: 2.2, p10: 1.0, p25: 1.0, p75: 2.0, p90: 4.0, min: 1.0, max: 13.0}
+    bass: {n: 118, median: 2.0, mean: 2.3, p10: 1.0, p25: 1.0, p75: 3.0, p90: 5.0, min: 1.0, max: 11.0}
+rotation:
+  lead_switch_rate_at_bar: {median: 0.50, mean: 0.52}
+  onsets_per_bar_median:
+    treble: 7.5
+    inner: 6.2
+    bass: 6.8
+  subject_head_restatements_per_piece: {median: 2, min: 1, max: 8}
+  inter_entry_gap_whole_notes: {n: 27, median: 3.00, mean: 6.89, p10: 1.38, p25: 2.00, p75: 6.75, p90: 21.75, min: 0.75, max: 32.00}
+pairing:   # gaps by momentary pitch order at 3-sounding attacks
+  top_gap_semitones: {n: 4269, median: 7.0, mean: 7.8, p10: 3.0, p25: 4.0, p75: 10.0, p90: 15.0, min: 0.0, max: 28.0}
+  bottom_gap_semitones: {n: 4269, median: 12.0, mean: 12.6, p10: 4.0, p25: 7.0, p75: 17.0, p90: 22.0, min: 0.0, max: 39.0}
+  close_pair_is_top_share: 67.0
+  voice_crossing_share: 3.3
