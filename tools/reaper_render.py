@@ -28,6 +28,8 @@ REAPER path defaults to the standard Windows install; override with --reaper.
 Format basis: REAPER 7 .rpp / track-template text format and the `-renderproject`
 CLI (verified 2026-06-26).
 """
+# lawcheck: M008 render CLI tool -- a flat list of independent .rpp-generation and
+# render-edge helpers, not cohesive engine code (operator ruling 2026-08-31).
 import argparse
 import logging
 import subprocess
@@ -60,11 +62,12 @@ _RENDER_TAIL_MS: int = 3000       # trailing silence (ms) after the notes for th
 # natural decay or the final chord is truncated (a French harpsichord bass rings ~4-6s).
 _DEFAULT_TEMPO_BPM: float = 120.0
 # Audition master level: the saved fx_source projects render quiet (a VCSL
-# harpsichord lands ~-13 dBFS peak), so a post-render UNIFORM makeup gain
-# (_RENDER_MAKEUP_DB, defined by _normalize_flac below) brings every render into the
-# present band. It is deliberately NOT a peak-normalise -- that would re-pin the
-# loudest note and undo per-voice level_db seats (operator 2026-07-09). Done here at
-# the render edge (REAPER's own RENDER_NORMALIZE token is unreliable via -renderproject).
+# harpsichord lands ~-13 dBFS peak), so a post-render LUFS-I loudness normalise
+# (_TARGET_LUFS, applied by _normalize_flac below) brings every render to the same
+# perceived loudness. It is a single UNIFORM gain, deliberately NOT a peak-normalise --
+# that would re-pin the loudest note and undo per-voice level_db seats (operator
+# 2026-07-09). Done here at the render edge (REAPER's own RENDER_NORMALIZE token is
+# unreliable via -renderproject).
 
 
 # ---------------------------------------------------------------------------
@@ -655,25 +658,30 @@ def _reaper_startupinfo() -> "subprocess.STARTUPINFO | None":
     return info
 
 
-# Render leveling is a fixed uniform MAKEUP gain, NOT a peak-normalise. A peak-
-# normalise re-pins the loudest note -- a plucked keyboard bass -- to the ceiling,
-# which silently undoes a per-voice level_db seat: the left hand never gets quieter,
-# only the right louder (the fugue-bass complaint, operator 2026-07-09). A uniform
-# makeup preserves the seat's balance, so deepening the seat genuinely lowers the
-# left hand; the gain is clamped so the full signal stays a hair under full-scale.
-# The harpsichord's raw render sits ~-13 dBFS, so +11 dB lands it in the present band.
-_RENDER_MAKEUP_DB: float = 11.0
+# Render leveling is a LUFS-I loudness normalise (ITU-R BS.1770-4 INTEGRATED
+# loudness) to a fixed target, by a single UNIFORM gain -- NOT a peak-normalise. A
+# peak-normalise re-pins the loudest note (a plucked keyboard bass) to the ceiling,
+# silently undoing a per-voice level_db seat: the left hand never gets quieter, only the
+# right louder (the fugue-bass complaint, operator 2026-07-09). A LUFS-I normalise
+# measures the WHOLE piece and applies one gain, so it moves only the absolute level and
+# preserves the seat balance -- deepening a seat genuinely lowers that hand -- while
+# giving every render the SAME perceived loudness (the fixed makeup it replaces gave a
+# fixed gain, so a quiet render stayed quiet). The gain is clamped so the full signal
+# stays a hair under full-scale. -23 LUFS is the EBU R128 integrated-loudness target.
+_TARGET_LUFS: float = -23.0
 _NORMALIZE_CLIP_CEILING: float = 10.0 ** (-0.5 / 20.0)   # -0.5 dBFS, inter-sample headroom
 
 
 def _normalize_flac(out_flac: Path) -> None:
-    """Apply the fixed uniform makeup gain (``_RENDER_MAKEUP_DB``) to the FLAC in
-    place, clamped so the full signal never exceeds ``_NORMALIZE_CLIP_CEILING``. NOT
-    a peak-normalise: a peak-normalise re-pins the loudest note (the plucked bass) and
-    undoes any per-voice ``level_db`` seat, whereas a uniform makeup keeps the seat's
-    balance so a deeper seat truly lowers the left hand. Render-edge IO (A008);
-    numpy/soundfile are lazy; the original subtype (bit depth) is preserved."""
+    """Loudness-normalise the FLAC in place to ``_TARGET_LUFS`` (integrated loudness,
+    LUFS-I, ITU-R BS.1770-4) by a single uniform gain, clamped so the full signal never
+    exceeds ``_NORMALIZE_CLIP_CEILING``. A LUFS-I normalise moves only the absolute
+    level, so -- like the fixed makeup it replaces, and unlike a peak-normalise -- it
+    preserves every per-voice ``level_db`` seat while giving each render the same
+    perceived loudness. Render-edge IO (A008); numpy/soundfile/pyloudnorm are lazy; the
+    original subtype (bit depth) is preserved."""
     import numpy as np
+    import pyloudnorm as pyln
     import soundfile as sf
     subtype: str = sf.info(str(out_flac)).subtype
     data, sr = sf.read(str(out_flac), always_2d=True)
@@ -682,11 +690,25 @@ def _normalize_flac(out_flac: Path) -> None:
         f"{out_flac} is digital silence; the render produced no signal "
         f"(check the SFZ loaded and the MIDI has notes)"
     )
-    gain: float = min(10.0 ** (_RENDER_MAKEUP_DB / 20.0), _NORMALIZE_CLIP_CEILING / peak)
+    meter: "pyln.Meter" = pyln.Meter(sr)
+    assert data.shape[0] >= meter.block_size * sr, (
+        f"{out_flac}: {data.shape[0] / sr:.2f}s is shorter than the "
+        f"{meter.block_size:.1f}s BS.1770 gating block -- too short to loudness-measure"
+    )
+    loudness: float = float(meter.integrated_loudness(data))
+    assert np.isfinite(loudness), (
+        f"{out_flac}: integrated loudness gated out to {loudness} (the whole signal "
+        f"sits below the -70 LUFS absolute gate); it is effectively silent"
+    )
+    target_gain: float = 10.0 ** ((_TARGET_LUFS - loudness) / 20.0)
+    gain: float = min(target_gain, _NORMALIZE_CLIP_CEILING / peak)
     sf.write(str(out_flac), data * gain, sr, subtype=subtype)
-    logger.info("makeup %+.1f dB (applied %+.1f dB -> peak %.1f dBFS) on %s",
-                _RENDER_MAKEUP_DB, 20.0 * float(np.log10(gain)),
-                20.0 * float(np.log10(peak * gain)), out_flac)
+    logger.info(
+        "LUFS-I %.1f -> %.1f LUFS (%+.1f dB%s, peak %.1f dBFS) on %s",
+        loudness, loudness + 20.0 * float(np.log10(gain)),
+        20.0 * float(np.log10(gain)),
+        "" if gain == target_gain else "; peak-clamped under target",
+        20.0 * float(np.log10(peak * gain)), out_flac)
 
 
 def main() -> None:
@@ -718,7 +740,7 @@ def main() -> None:
                              "(docs/Tier5_Guides/reverb_setup.md); --no-reverb "
                              "renders dry. Default on")
     parser.add_argument("--no-normalize", action="store_true",
-                        help="skip the post-render uniform makeup gain "
+                        help="skip the post-render LUFS-I loudness normalise "
                              "(keep the raw render level)")
     parser.add_argument("--allow-flat-dynamics", action="store_true",
                         help="skip the dynamics guard (which hard-fails a render "

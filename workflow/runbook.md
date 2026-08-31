@@ -220,8 +220,8 @@ python tools/reaper_render.py \
   for a dry render.
 - REAPER exe defaults to `C:/Program Files/REAPER (x64)/reaper.exe`
   (config: `reaper.yaml` `executable:`). It runs headless (`-renderproject`) and
-  exits on its own; a uniform makeup gain is applied post-render (`--no-normalize`
-  to skip).
+  exits on its own; a LUFS-I loudness normalise to −23 LUFS is applied post-render
+  (`--no-normalize` to skip).
 - **`reaper_render.py` can also self-compose** (`--genre/--seed/--key`) instead of
   `--mid`, but for an audition compose first (so the mechanical `.mid`/`.trace`/
   `.pdf` match) and render the `.human.mid` it produced.

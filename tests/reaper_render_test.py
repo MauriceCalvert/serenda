@@ -273,3 +273,76 @@ def check_reverb_bus_resolves_relative_against_repo_root() -> None:
 def check_reverb_bus_absolute_path_is_left_as_is() -> None:
     abs_in = str(rr._ROOT / "elsewhere" / "reverb_bus.rpp")
     assert str(rr._resolve_fx(abs_in)) == abs_in
+
+
+# --- LUFS-I loudness normalise (_normalize_flac) ---------------------------
+# Property tests on a freshly-synthesised FLAC (no golden file, no past-output
+# comparison -- E008): the output's MEASURED integrated loudness must equal the
+# target, and a high-crest signal must be peak-clamped rather than clipped.
+
+
+def _write_tone(path: Path, amp: float, *, seconds: float = 3.0,
+                sr: int = 44100, extra_peaks: float = 0.0) -> None:
+    """A 220 Hz stereo test tone at linear `amp`, written to FLAC exactly as a
+    real render is (PCM_16). `extra_peaks` splices a few full-scale samples in --
+    a high crest-factor signal (quiet integrated loudness, near-0 dBFS peak) that
+    forces the normalise's peak clamp."""
+    import numpy as np
+    import soundfile as sf
+    n = int(sr * seconds)
+    sig = amp * np.sin(2.0 * np.pi * 220.0 * (np.arange(n) / sr))
+    if extra_peaks > 0.0:
+        sig[:64] = extra_peaks
+    sf.write(str(path), np.stack([sig, sig], axis=1), sr, subtype="PCM_16")
+
+
+def _measure_lufs(path: Path) -> float:
+    import pyloudnorm as pyln
+    import soundfile as sf
+    data, sr = sf.read(str(path), always_2d=True)
+    return float(pyln.Meter(sr).integrated_loudness(data))
+
+
+def _peak_linear(path: Path) -> float:
+    import numpy as np
+    import soundfile as sf
+    data, _ = sf.read(str(path), always_2d=True)
+    return float(np.max(np.abs(data)))
+
+
+def check_normalize_lands_on_target_lufs(tmp_path: Path) -> None:
+    # A quiet render is brought UP to _TARGET_LUFS, a louder one brought DOWN --
+    # each to the SAME measured loudness. Falsifiable: the old fixed makeup gain
+    # (or any gain not derived from the measured loudness) misses the target for at
+    # least one of the two input levels.
+    for amp in (0.05, 0.4):
+        flac = tmp_path / f"tone_{amp}.flac"
+        _write_tone(flac, amp)
+        rr._normalize_flac(flac)
+        landed = _measure_lufs(flac)
+        assert abs(landed - rr._TARGET_LUFS) < 0.5, (
+            f"amp {amp}: normalise landed on {landed:.2f}, not {rr._TARGET_LUFS} LUFS")
+
+
+def check_normalize_clamps_high_crest_signal_below_ceiling(tmp_path: Path) -> None:
+    # Reaching the target on a quiet-loudness / full-peak signal needs a large
+    # positive gain, which MUST be clamped so the output stays under the ceiling.
+    # Falsifiable: without the clamp the peak blows past full-scale (clips) reaching
+    # for the target; the loudness then also lands AT or UNDER target, never over.
+    flac = tmp_path / "peaky.flac"
+    _write_tone(flac, 0.02, extra_peaks=0.99)
+    rr._normalize_flac(flac)
+    peak = _peak_linear(flac)
+    assert peak <= rr._NORMALIZE_CLIP_CEILING * 1.01, (
+        f"clamp failed: peak {peak:.4f} over ceiling {rr._NORMALIZE_CLIP_CEILING:.4f}")
+    assert _measure_lufs(flac) <= rr._TARGET_LUFS + 0.5, "clamped render must not exceed target"
+
+
+def check_normalize_rejects_digital_silence(tmp_path: Path) -> None:
+    # A silent render (no signal) is rejected, not divided-by-zero into an infinite gain.
+    import numpy as np
+    import soundfile as sf
+    flac = tmp_path / "silent.flac"
+    sf.write(str(flac), np.zeros((44100, 2)), 44100, subtype="PCM_16")
+    with pytest.raises(AssertionError):
+        rr._normalize_flac(flac)

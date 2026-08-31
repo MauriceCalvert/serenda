@@ -6,7 +6,7 @@
 # level_db seats the LEFT-hand bass (voice 2) -3.0 dB under the right hand -- the unified harpsichord
 # seat (2026-07-12), the same lever the 2-voice/4-voice harpsichord consorts use. A track gain, not a
 # velocity trim (the Sforzando harpsichord ignores note velocity); it bites only under reaper_render's
-# UNIFORM makeup gain (a peak-normalise would re-pin the loudest bass note and undo the seat).
+# UNIFORM loudness normalise (LUFS-I; a peak-normalise would re-pin the loudest bass note and undo the seat).
 voices:
   - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25}
   - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25}

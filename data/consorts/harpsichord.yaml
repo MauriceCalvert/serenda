@@ -16,8 +16,8 @@
 # bass) is seated -3.0 dB under the right (operator seat 2026-07-12, unified across the
 # harpsichord consorts; earlier -6.0 from the fugue, -2.5 from the minuet). A track
 # gain, not a velocity trim (the Sforzando harpsichord ignores note
-# velocity). The seat only bites because reaper_render applies a UNIFORM makeup gain,
-# NOT a peak-normalise -- a peak-normalise re-pins the loudest note (the plucked bass)
+# velocity). The seat only bites because reaper_render applies a UNIFORM loudness
+# normalise (LUFS-I), NOT a peak-normalise -- a peak-normalise re-pins the loudest note (the plucked bass)
 # to the ceiling and undoes the seat. Residual low boom is the church reverb's own low
 # end (fed by both hands), which no per-voice seat reaches; ear-verdict "good enough".
 voices:

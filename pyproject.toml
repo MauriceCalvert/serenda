@@ -32,6 +32,7 @@ dependencies = [
     "PyYAML==6.0.3",        # the rule/data loader (data/**.yaml) and lab shadow writer
     "numpy==2.4.2",         # peak measurement / gain for the post-render normalise
     "soundfile==0.14.0",    # FLAC read/write (libsndfile) for the post-render normalise
+    "pyloudnorm==0.2.0",    # ITU-R BS.1770-4 integrated loudness (LUFS-I) for the post-render normalise (pulls scipy)
     "ruamel.yaml==0.19.1",  # comment-preserving round-trip writer (tools/lab/yaml_editor.py)
 ]
 

@@ -210,10 +210,12 @@ Useful `reaper_render.py` flags: `--no-render` (write the `.rpp` only — inspec
 the routing before rendering), `--voice N` (render a single 1-based voice),
 `--no-reverb`, `--no-normalize`, `--reaper-config <path>`.
 
-**Levelling.** The raw Sforzando render sits quiet (~−13 dBFS), so a fixed
-**uniform makeup gain** (+11 dB, clamped a hair under full-scale) is applied at
-the render edge — deliberately **not** a peak-normalise, which would re-pin the
-loudest note and undo the per-voice `level_db` seats.
+**Levelling.** A **LUFS-I loudness normalise** (ITU-R BS.1770-4 integrated
+loudness) to **−23 LUFS** (EBU R128) is applied at the render edge — a single
+uniform gain, clamped a hair under full-scale. Deliberately **not** a
+peak-normalise, which would re-pin the loudest note and undo the per-voice
+`level_db` seats; a LUFS-I normalise moves only the absolute level, so it
+preserves the seats while giving every render the same perceived loudness.
 
 **Deliverable convention.** Deliver the rendered `.flac` (and the mechanical
 `.mid`), never the `.rpp` — the project is scaffolding.
