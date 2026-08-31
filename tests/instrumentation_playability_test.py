@@ -12,9 +12,7 @@ from common.constants import INSTRUMENTS_DIR
 from playability.playability import (
     InstrumentReach,
     body_can_hold,
-    effective_leap_ceiling,
     harmonic_veto,
-    leap_veto,
     load_instrument_reach,
     multistop_reachable,
     natural_harmonics,
@@ -355,53 +353,7 @@ def check_violin_double_stop_uses_diatonic_finger_frame() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Per-actuator leap veto (#0075 residual): physical AND stylistic both bind
-# ---------------------------------------------------------------------------
-
-
-def check_effective_leap_ceiling_is_the_stricter_of_the_two() -> None:
-    # playability.md S10: BOTH ceilings bind; the effective one is the min.
-    assert effective_leap_ceiling(physical_max_leap=12, stylistic_max_leap=7) == 7
-    assert effective_leap_ceiling(physical_max_leap=12, stylistic_max_leap=24) == 12
-    assert effective_leap_ceiling(physical_max_leap=7, stylistic_max_leap=7) == 7
-
-
-def check_effective_leap_ceiling_rejects_non_positive_inputs() -> None:
-    with pytest.raises(AssertionError, match="physical_max_leap"):
-        effective_leap_ceiling(physical_max_leap=0, stylistic_max_leap=7)
-    with pytest.raises(AssertionError, match="stylistic_max_leap"):
-        effective_leap_ceiling(physical_max_leap=12, stylistic_max_leap=-1)
-
-
-def check_leap_within_both_ceilings_passes() -> None:
-    viol = load_instrument_reach(INSTRUMENTS_DIR / "viol_bass.yaml")
-    bow = viol.actuators[0]
-    assert leap_veto(prev_pitch=60, pitch=64, actuator=bow, stylistic_max_leap=7) is None
-
-
-def check_per_actuator_leap_breach_is_rejected() -> None:
-    # THE OWED FIXTURE (#0075): a per-actuator leap breach. A 14-semitone
-    # melodic leap on the viol bow exceeds the PHYSICAL ceiling (12), even
-    # when the stylistic ceiling (24) would allow it -- the physical limit
-    # binds, so the veto fires.
-    viol = load_instrument_reach(INSTRUMENTS_DIR / "viol_bass.yaml")
-    bow = viol.actuators[0]
-    assert bow.max_leap == 12
-    reason = leap_veto(prev_pitch=60, pitch=74, actuator=bow, stylistic_max_leap=24)
-    assert reason is not None and "physical" in reason, reason
-
-
-def check_stylistic_leap_breach_is_rejected_even_within_physical() -> None:
-    # The dual: a 10-semitone leap is within the physical ceiling (12) but
-    # breaches a tender affect's stylistic ceiling (7) -- stylistic binds.
-    viol = load_instrument_reach(INSTRUMENTS_DIR / "viol_bass.yaml")
-    bow = viol.actuators[0]
-    reason = leap_veto(prev_pitch=60, pitch=70, actuator=bow, stylistic_max_leap=7)
-    assert reason is not None and "stylistic" in reason, reason
-
-
-# ---------------------------------------------------------------------------
-# Schema validator -- the new geometry / leap field shapes
+# Schema validator -- the geometry field shapes
 # ---------------------------------------------------------------------------
 
 
@@ -410,7 +362,6 @@ def _good_viol() -> dict:
         "name": "toy_viol",
         "actuators": [
             {"name": "bow", "range": [38, 72], "max_simultaneous": 3,
-             "max_leap": 12,
              "reach": {
                  "method": "strings",
                  "strings": {"D2": 38, "G2": 43, "C3": 48},
@@ -425,20 +376,6 @@ def _good_viol() -> dict:
 
 def check_validator_accepts_a_well_formed_viol() -> None:
     validate_instrument_data(data=_good_viol(), source="toy")
-
-
-def check_validator_rejects_missing_max_leap() -> None:
-    bad = _good_viol()
-    del bad["actuators"][0]["max_leap"]
-    with pytest.raises(AssertionError, match="max_leap"):
-        validate_instrument_data(data=bad, source="toy")
-
-
-def check_validator_rejects_non_positive_max_leap() -> None:
-    bad = _good_viol()
-    bad["actuators"][0]["max_leap"] = 0
-    with pytest.raises(AssertionError, match="max_leap"):
-        validate_instrument_data(data=bad, source="toy")
 
 
 def check_validator_rejects_missing_max_position() -> None:

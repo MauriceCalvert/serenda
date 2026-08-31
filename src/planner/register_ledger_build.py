@@ -18,23 +18,23 @@ from common.domain_register_ledger import SeamRow
 from planner.register_frame_load import RegisterArtefact, SeamBound
 
 
-def reach_bounds(*, artefact: RegisterArtefact, scoring: Scoring) -> dict[str, int]:
+def reach_bounds(*, artefact: RegisterArtefact) -> dict[str, int]:
     """Per-type reach bounds for the ledger (S12.2 B.4). continuation/sequence_walk/gather from
-    the artefact p99; entry from max_leap; exchange thin-tail -> robust continuation floor. B.4's
-    robust default: a `trusted:false` kind (n below the min-seam floor, thin-tailed p99) does NOT
-    trust its own p99 -- it falls back to `continuation.p99`. `continuation` is the reference
-    (trusted by construction, the fallback itself); `entry` is scoring-derived (no artefact tail);
-    `exchange`'s `max(exchange.p99, cont)` already floors an untrusted thin tail at `cont`. (No S0
-    artefact carries `trusted:false`, so this is inert today -- correct the day a thin kind ships.)"""
+    the artefact p99; entry falls back to the continuation reach (an entering line moves its
+    register about as far as a continuing one, and the entry seam carries no mined tail of its
+    own); exchange thin-tail -> robust continuation floor. B.4's robust default: a `trusted:false`
+    kind (n below the min-seam floor, thin-tailed p99) does NOT trust its own p99 -- it falls back
+    to `continuation.p99`. `continuation` is the reference (trusted by construction, the fallback
+    itself); `exchange`'s `max(exchange.p99, cont)` already floors an untrusted thin tail at
+    `cont`. (No S0 artefact carries `trusted:false`, so this is inert today -- correct the day a
+    thin kind ships.)"""
     bounds = artefact.seam_bounds
     cont = round(bounds["continuation"].p99)
-    leaps = [cap.max_leap for cap in scoring.voice_capabilities().values()
-             if cap.max_leap is not None]
     return {
         "continuation": cont,
         "sequence_walk": _p99_or_robust(bounds["sequence_walk"], cont),
         "gather": _p99_or_robust(bounds["gather"], cont),
-        "entry": min(leaps) if leaps else cont,
+        "entry": cont,
         "exchange": max(round(bounds["exchange"].p99), cont),
     }
 

@@ -7,11 +7,8 @@ voices -- the held strong-beat support (spun_gesture), the suspension support
 (spun_dialogue) -- and each consumes a DIFFERENT subset of what the orchestrator knows. The
 contract used to be a bare ``Callable[..., ...]`` with the arguments spelled out four times,
 once per implementation, and an ellipsis erases the parameter list, so nothing could compare
-the four spellings against the one call site. When 47446dec widened the call site with
-``max_leap`` (the physical-leap bound on the held support), three of the four implementations
-were widened with it and the suspension support was not: every piece routed through that
-family died at render with ``_suspension_support() got an unexpected keyword argument
-'max_leap'``, and no checker in the tree could see it.
+the four spellings against the one call site: a widened call site could reach an
+implementation that was not widened, and no checker in the tree could see it.
 
 One request object removes the failure mode rather than detecting it. The orchestrator
 constructs it once per bar; widening the contract means adding a FIELD, which every
@@ -34,8 +31,7 @@ class SecondVoiceRequest:
     """One bar's worth of span context for a family's second voice. ``prev_pos`` is the
     threaded voice-leading state (None at the piece's first bar) and ``prev_fig`` /
     ``prev_sup`` the previous bar's / span's closing pair (the SpunCarry, finding 0177);
-    ``raised_pcs`` is empty off the elaborate path, and ``max_leap`` is the support
-    instrument's physical leap ceiling."""
+    ``raised_pcs`` is empty off the elaborate path."""
     fig_notes:    list[RawNote]        # this bar's figure notes, already seated and spelled
     base_pos:     int                  # the second voice's diatonic base position for the bar
     fig_is_upper: bool                 # True: the figure sounds ABOVE the second voice
@@ -52,7 +48,6 @@ class SecondVoiceRequest:
                                        # and on plain triads, so the quality bias is then inert
     prev_fig:     tuple[Note, ...]     # the seam carry: previous close, figure voice
     prev_sup:     tuple[Note, ...]     # the seam carry: previous close, second voice
-    max_leap:     int | None           # physical leap ceiling for the second voice
 
 
 # A second-voice builder: given the bar's request, produce the second voice's notes and its

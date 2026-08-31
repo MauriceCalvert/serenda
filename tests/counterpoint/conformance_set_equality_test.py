@@ -28,13 +28,12 @@ _WINDOW: DurationWindow = DurationWindow(longest=Fraction(1, 4), ratiospan=Fract
 _N_BARS: int = 1
 _SUBJ_RANGE: tuple[int, int] = (72, 76)   # C5,D5,E5
 _CS_RANGE: tuple[int, int] = (67, 71)     # G4,A4,B4
-_MAX_LEAP: dict[int, int] = {0: 12, 1: 12}
 
 
 def _frame():
     slots = (tonic_slot("C", 0, Fraction(0), Fraction(1, 2)),)
     return make_frame(key="C", metre=_METRE, window=_WINDOW, slots=slots, n_bars=_N_BARS,
-                      ranges={0: _SUBJ_RANGE, 1: _CS_RANGE}, max_leap=_MAX_LEAP)
+                      ranges={0: _SUBJ_RANGE, 1: _CS_RANGE})
 
 
 def _pitches(lo: int, hi: int) -> list[int]:
@@ -91,8 +90,7 @@ def _detector_clean_set() -> set:
         for cs in cs_seqs:
             notes = s_notes + _notes_from_cells(cs, 1, unit)
             faults = check_piece(notes, metre=_METRE,
-                                 voice_ranges={0: _SUBJ_RANGE, 1: _CS_RANGE},
-                                 voice_max_leap=_MAX_LEAP)
+                                 voice_ranges={0: _SUBJ_RANGE, 1: _CS_RANGE})
             if not any(f.kind in SUBJECT_HARD_KINDS for f in faults):
                 clean.add((s, cs))
     return clean

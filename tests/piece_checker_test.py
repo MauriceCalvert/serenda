@@ -1035,34 +1035,3 @@ def check_unison_on_shared_body_flagged() -> None:
 # ---------------------------------------------------------------------------
 
 
-def check_rejects_leap_beyond_physical_ceiling() -> None:
-    """A 13-semitone move (minor ninth) on a voice whose instrument tops out at
-    an octave (12) is unplayable -- a physical_leap fault."""
-    notes: list[Note] = [_n(60, Fraction(0), Q, 0), _n(73, Q, Q, 0)]
-    faults = _check_piece(
-        notes=notes, metre=METRE,
-        voice_ranges={0: (21, 108)},
-        voice_max_leap={0: 12},
-    )
-    assert "physical_leap" in _kinds(faults), _kinds(faults)
-
-
-def check_leap_at_physical_ceiling_is_clean() -> None:
-    """An octave leap (12) exactly at the ceiling is playable -- no fault.
-    Falsifiable contrast to the rejection above: only the interval differs."""
-    notes: list[Note] = [_n(60, Fraction(0), Q, 0), _n(72, Q, Q, 0)]
-    faults = _check_piece(
-        notes=notes, metre=METRE,
-        voice_ranges={0: (21, 108)},
-        voice_max_leap={0: 12},
-    )
-    assert "physical_leap" not in _kinds(faults), _kinds(faults)
-
-
-def check_physical_leap_silent_without_a_ceiling() -> None:
-    """No declared ceiling (voice_max_leap omitted): the check is silent even on
-    a three-octave leap, so partial fixtures and the keyboard corpus are
-    unchanged."""
-    notes: list[Note] = [_n(48, Fraction(0), Q, 0), _n(84, Q, Q, 0)]
-    faults = _check_piece(notes=notes, metre=METRE, voice_ranges={0: (21, 108)})
-    assert "physical_leap" not in _kinds(faults), _kinds(faults)

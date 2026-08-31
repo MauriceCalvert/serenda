@@ -62,19 +62,15 @@ _DOMINANT: str = "V"
 PER_MODE_LIMIT: int = 40
 
 
-def _solver_ranges(brief: ResolvedBrief) -> tuple[dict[int, tuple[int, int]], dict[int, int]]:
-    """Per-voice concert-MIDI compass and physical max_leap from the keyboard Scoring's
-    own actuators (RH = voice 0 upper, LH = voice 1 lower). max_leap None -> the compass
-    span, which never binds (matching check_piece skipping physical_leap when None)."""
+def _solver_ranges(brief: ResolvedBrief) -> dict[int, tuple[int, int]]:
+    """Per-voice concert-MIDI compass from the keyboard Scoring's own actuators
+    (RH = voice 0 upper, LH = voice 1 lower)."""
     from driver_scoring import keyboard_scoring   # lazy: driver pulls a wide graph
     scoring = keyboard_scoring(_KEYBOARD, voice_count=brief.voice_count)
     ranges: dict[int, tuple[int, int]] = {}
-    max_leap: dict[int, int] = {}
     for v, inst in scoring.assignments.items():
-        lo, hi = inst.sounding_low, inst.sounding_high
-        ranges[v] = (lo, hi)
-        max_leap[v] = inst.physical_max_leap if inst.physical_max_leap is not None else hi - lo
-    return ranges, max_leap
+        ranges[v] = (inst.sounding_low, inst.sounding_high)
+    return ranges
 
 
 def _resolve_slots(
@@ -103,7 +99,7 @@ def _resolve_slots(
 
 def _frame_for_mode(
     brief: ResolvedBrief, slots: tuple[HarmonicSlot, ...],
-    ranges: dict[int, tuple[int, int]], max_leap: dict[int, int],
+    ranges: dict[int, tuple[int, int]],
     head: Head,
 ) -> Callable[[str], SolveFrame]:
     window = default_window()
@@ -113,7 +109,7 @@ def _frame_for_mode(
         # local_key. No key on the frame -- the counterpoint is key-invariant.
         return SolveFrame(
             metre=brief.metre, window=window, slots=slots,
-            voice_ranges=ranges, voice_max_leap=max_leap,
+            voice_ranges=ranges,
             n_bars=brief.subject_length_bars, invertibility=mode,
             opening_degree=brief.opening_degree, head=head,
         )
@@ -167,14 +163,14 @@ def collect_pairs_via_solver(
         home_key=brief.home_key, skeleton=skeleton,
         n_bars=brief.subject_length_bars, metre=brief.metre,
     )
-    ranges, max_leap = _solver_ranges(brief=brief)
+    ranges = _solver_ranges(brief=brief)
     heads: list[Head] = _fitting_heads(brief=brief, seed=seed, rng=rng)
     per_head_limit: int = max(1, per_mode_limit // len(heads))
     pairs: list[GeneratedSubjectPair] = []
     for head in heads:
         pairs.extend(fill_library(
             frame_for_mode=_frame_for_mode(
-                brief=brief, slots=slots, ranges=ranges, max_leap=max_leap, head=head,
+                brief=brief, slots=slots, ranges=ranges, head=head,
             ),
             per_mode_limit=per_head_limit, rng=rng, modes=modes,
         ))
@@ -206,10 +202,10 @@ def layer_cs2_on_survivor(
         home_key=brief.home_key, skeleton=skeleton,
         n_bars=brief.subject_length_bars, metre=brief.metre,
     )
-    ranges, max_leap = _solver_ranges(brief=brief)
+    ranges = _solver_ranges(brief=brief)
     frame: SolveFrame = SolveFrame(
         metre=brief.metre, window=default_window(), slots=slots,
-        voice_ranges=ranges, voice_max_leap=max_leap,
+        voice_ranges=ranges,
         n_bars=brief.subject_length_bars, n_voices=3,
     )
     solved = solve_layered(

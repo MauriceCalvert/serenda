@@ -73,18 +73,10 @@ def dodge_octave(
     floor: int,
     ceiling: int,
     is_own_body: bool,
-    seam_prev_pitch: int | None = None,
-    seam_max_leap: int | None = None,
 ) -> int:
     """The collision-avoiding octave: if *rev* overlaps any already-rendered
     event of another voice, re-price the octave against those events; else
-    keep *octave* unchanged (byte-identical off the overlap path).
-
-    *seam_prev_pitch* / *seam_max_leap* (#0150): the voice's preceding sounded
-    pitch and the carrying actuator's physical leap ceiling. When both are
-    given, the collision dodge may not choose an octave whose first note leaps
-    past the ceiling from that preceding note -- the exposition seam stays
-    playable (L003, D010 prevent)."""
+    keep *octave* unchanged (byte-identical off the overlap path)."""
     other_events: list[_Event] = []
     for v, evs in voice_events.items():
         if v != rev.voice:
@@ -107,6 +99,4 @@ def dodge_octave(
         floor=floor,
         ceiling=ceiling,
         band_is_hard=is_own_body,
-        seam_prev_pitch=seam_prev_pitch,
-        seam_max_leap=seam_max_leap,
     )

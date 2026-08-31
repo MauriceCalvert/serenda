@@ -13,7 +13,6 @@ actuators:
   - name: bow
     range: [48, 81]
     max_simultaneous: 2
-    max_leap: 12
     reach:
       method: strings
       strings:

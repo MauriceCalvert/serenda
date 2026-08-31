@@ -46,10 +46,7 @@ def register_dicts(
 def complex_from_scoring(*, pair: GeneratedSubjectPair, scoring: Scoring) -> WeaveComplex:
     """Build the ``WeaveComplex`` for a cs2-bearing triple ``pair`` (design S8 dep-a) seated in
     ``scoring``'s consort register (S4.1 adapter). The voice set is the scoring's assignment keys,
-    ascending (0 = top); each voice also carries its actuator's physical leap ceiling, so the weave
-    gate refuses a seam the instrument cannot leap."""
+    ascending (0 = top)."""
     voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
     compass, bands, centres = register_dicts(scoring=scoring, voices=voices)
-    max_leap: dict[int, int | None] = {
-        v: cap.max_leap for v, cap in scoring.voice_capabilities().items()}
-    return from_pair(pair=pair, compass=compass, bands=bands, centres=centres, max_leap=max_leap)
+    return from_pair(pair=pair, compass=compass, bands=bands, centres=centres)

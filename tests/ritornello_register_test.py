@@ -22,9 +22,6 @@ from grammar.figures.ritornello.grid_builder import build_grid
 from grammar.figures.ritornello.plan_builder import plan_movement
 
 _SEED = 42
-# The piece checker's playability ceiling (piece_checker physical_leap): a melodic
-# step wider than this many semitones is not a single hand's reach.
-_PLAYABLE_LEAP_MAX = 24
 
 
 def _body_notes(home_key: str) -> list[Note]:
@@ -57,18 +54,6 @@ def check_sharp_keys_render_inside_the_compass() -> None:
             assert lo <= n.pitch <= hi, (
                 f"{key}: voice {n.voice} pitch {n.pitch} outside [{lo}, {hi}]"
             )
-
-
-def check_sharp_key_has_no_unplayable_leap() -> None:
-    """A's upper voice no longer opens a >2-octave leap (the tutti head used to
-    drop a register after a high spin)."""
-    rh: list[Note] = sorted((n for n in _body_notes("A") if n.voice == 0),
-                            key=lambda n: (n.onset, n.pitch))
-    for a, b in zip(rh, rh[1:]):
-        assert abs(b.pitch - a.pitch) <= _PLAYABLE_LEAP_MAX, (
-            f"A: unplayable leap {a.pitch}->{b.pitch} "
-            f"({abs(b.pitch - a.pitch)} semitones) at {b.onset}"
-        )
 
 
 def check_seat_reseats_out_of_compass_to_a_chord_tone_and_spares_in_range() -> None:

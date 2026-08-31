@@ -183,11 +183,11 @@ class Instrument:
 
 The listing shows the core fields; a physical-capability tail defaults after them
 and is read from the instrument YAML actuator (`driver_capability._capability_fields`):
-`tessitura_high/low`, `gm_program`, `body`, `harmonics_fundamental`,
-`physical_max_leap` (the actuator leap ceiling → `VoiceCapability.max_leap`), and
+`tessitura_high/low`, `gm_program`, `body`, `harmonics_fundamental`, and
 the breath constraint `requires_rest: bool = False` / `breath_unit: Fraction | None
 = None` (True + a whole-note span for a wind body; enforced by `forces.breath`).
-`VoiceCapability` mirrors the leap and breath fields per voice.
+`VoiceCapability` mirrors the breath fields per voice. (The physical
+per-instrument leap ceiling was excised — operator ruling 2026-08-31.)
 
 ### Scoring
 
@@ -417,9 +417,10 @@ duplicated verbatim across every genre YAML, unwired in the live engine, and it
 mislabelled a bound consort as a `harpsichord`. Its facts now live where the
 instrument is:
 
-- **Physical leap** — `Instrument.physical_max_leap` /
-  `VoiceCapability.max_leap`, from the instrument YAML `actuators[].max_leap`.
-  Enforced by the checker's `physical_leap` fault (piece_checker_geometry).
+- **Physical leap** — EXCISED (operator ruling 2026-08-31). The per-instrument
+  physical leap ceiling (`Instrument.physical_max_leap` / `VoiceCapability.max_leap`
+  / `actuators[].max_leap` / the checker's `physical_leap` fault) is gone; leaps
+  are bounded only by the stylistic ceiling at generation (below).
 - **Breath** — `Instrument.requires_rest` / `Instrument.breath_unit` /
   `VoiceCapability.{requires_rest,breath_unit}`, from the instrument YAML actuator
   (`requires_rest` + fraction-string `breath_unit`). Enforced by the breath pass
@@ -435,7 +436,7 @@ instrument is:
 @dataclass(frozen=True)
 class IntervalVocabulary:
     step_bias:                         float  # fraction of moves that are stepwise; [0, 1]
-    max_leap_semitones:                int    # STYLISTIC ceiling from affect (clamped at generation); the PHYSICAL ceiling is VoiceCapability.max_leap
+    max_leap_semitones:                int    # STYLISTIC ceiling from affect (clamped at generation); the sole leap ceiling (the physical one was excised 2026-08-31)
     ascending_bias:                    float  # fraction of moves that ascend; [0, 1]
     chromaticism:                      str    # "none" | "chromatic_passing" | "augmented_sixth"
     min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide

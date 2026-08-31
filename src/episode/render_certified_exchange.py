@@ -10,7 +10,7 @@ sparse skeleton and a rest -- then seated in its OWN registers (S16.1): the subj
 the leader voice and the CS in the follower voice, EACH at its own opening octave (the
 joint-solve register contract), never an abstract lift. counterpoint.episode_exchange
 re-certifies every figured variant AT THAT SEATED REGISTER -- parallels / dissonance /
-exposed second / masked resolution plus range / physical_leap / literal_repeat on the
+exposed second / masked resolution plus range / literal_repeat on the
 concrete MIDI -- and ranks by the realised objective; invertibility is what keeps the
 swap clean at either voice's register.
 
@@ -117,7 +117,7 @@ def _seat(*, subject: SliceVoice, cs: SliceVoice, frame: _RepFrame) -> Repetitio
     contract `_finalise_repetition`): the subject in the leader voice, the CS in the
     follower voice, EACH at its own opening octave -- the anchor the variant already
     carries. No abstract lift, so neither voice leaves its compass (killing the D6-bass
-    seam physical_leap the lift produced on leader-voice-0 exchanges)."""
+    seam register jump the lift produced on leader-voice-0 exchanges)."""
     subj_deg, subj_dur, subj_pls, subj_oct = subject
     cs_deg, cs_dur, cs_pls, cs_oct = cs
     return RepetitionResult(

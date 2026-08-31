@@ -12,7 +12,6 @@ formal_planner and driver.
 
 import logging
 import random
-from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -46,7 +45,6 @@ from exordium.exordium_recipe import load_recipe
 from exordium.exordium_span import render_exordium
 from entry.entry_renderer import render_entry
 from planner import entry_planner
-from planner.entry_planner_octaves import seam_octave_shift
 from planner.invention_journey import draw_route, invention_dwell
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
@@ -56,76 +54,6 @@ from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-
-def _last_pitch_per_voice_before(
-    notes: list[Note], boundary: Fraction,
-) -> dict[int, int]:
-    """Each voice's most-recent realised pitch strictly before `boundary` -- the
-    predecessor a re-entering line leaps from at the seam."""
-    latest: dict[int, tuple[Fraction, int]] = {}
-    for n in notes:
-        if n.onset >= boundary:
-            continue
-        prev: tuple[Fraction, int] | None = latest.get(n.voice)
-        if prev is None or n.onset >= prev[0]:
-            latest[n.voice] = (n.onset, n.pitch)
-    return {v: pitch for v, (_onset, pitch) in latest.items()}
-
-
-def _reseat_entry_to_predecessor(
-    *,
-    spec: EntrySpec,
-    prior_notes: list[Note],
-    pair: GeneratedSubjectPair,
-    bar_length: Fraction,
-    harmonic_grid: HarmonicGrid,
-    scoring: Scoring,
-) -> tuple[EntrySpec, list[Note]]:
-    """Render a development entry; if any voice's opening note leaps beyond that
-    voice's physical ceiling from its realised predecessor in `prior_notes`, whole-
-    octave-shift that voice toward the predecessor (`seam_octave_shift`) and re-
-    render from the corrected spec. The final cadence gets this in the driver
-    (#0150); an interior entry did not, so a high-register or stretto entry could
-    land 25-27 semitones above a low episode/CS tail -- an unplayable physical_leap
-    (L003). The shift is whole-octave, so every vertical interval CLASS is preserved
-    (no new parallel/dissonance), and the spec is corrected then re-rendered (D008:
-    never a patched surface). Returns the (possibly shifted) spec and its notes."""
-    rendered: list[Note] = render_entry(
-        spec=spec, pair=pair, bar_length=bar_length,
-        harmonic_grid=harmonic_grid, scoring=scoring,
-    )
-    if not rendered:
-        return spec, rendered
-    prev: dict[int, int] = _last_pitch_per_voice_before(
-        notes=prior_notes, boundary=min(n.onset for n in rendered),
-    )
-    caps: dict = scoring.voice_capabilities()
-    compass: dict[int, tuple[int, int]] = scoring.voice_compass()
-    pitches_by_voice: dict[int, list[int]] = {}
-    for n in sorted(rendered, key=lambda x: (x.onset, x.voice)):
-        pitches_by_voice.setdefault(n.voice, []).append(n.pitch)
-    shifts: dict[int, int] = {}
-    for v in spec.octaves:
-        cap = caps.get(v)
-        ceiling: int | None = cap.max_leap if cap is not None else None
-        if ceiling is None or v not in prev or v not in pitches_by_voice:
-            continue
-        k: int = seam_octave_shift(
-            pitches=pitches_by_voice[v], prev_pitch=prev[v],
-            max_leap=ceiling, compass=compass[v],
-        )
-        if k != 0:
-            shifts[v] = k
-    if not shifts:
-        return spec, rendered
-    new_spec: EntrySpec = replace(spec, octaves={
-        v: [o + shifts.get(v, 0) for o in octs] for v, octs in spec.octaves.items()
-    })
-    return new_spec, render_entry(
-        spec=new_spec, pair=pair, bar_length=bar_length,
-        harmonic_grid=harmonic_grid, scoring=scoring,
-    )
 
 
 class ImitativeModel(CompositionModel):
@@ -407,16 +335,9 @@ class ImitativeModel(CompositionModel):
             tracer.trace_render_span(spec=e, notes=span_notes, plan=plan)
 
         for e in development:
-            # Reseat the entry's octave against the realised predecessor when its
-            # seam would exceed the actuator's physical leap ceiling (#0150 sibling
-            # for the interior entry): a high-register or stretto entry must not
-            # land 25-27 semitones above a low CS/episode tail. `notes` so far is
-            # the entry's body predecessor; the adaptive episodes render against the
-            # reseated entry afterward, so this does not open a new exit seam.
-            e, entry_notes = _reseat_entry_to_predecessor(
-                spec=e, prior_notes=notes, pair=pair, bar_length=bl,
-                harmonic_grid=plan.harmonic_grid,
-                scoring=scoring,
+            entry_notes: list[Note] = render_entry(
+                spec=e, pair=pair, bar_length=bl,
+                harmonic_grid=plan.harmonic_grid, scoring=scoring,
             )
             notes.extend(entry_notes)
             tracer.trace_render_span(spec=e, notes=entry_notes, plan=plan)

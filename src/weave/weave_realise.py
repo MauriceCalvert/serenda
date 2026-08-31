@@ -6,7 +6,7 @@ This module keeps the pieces of the wiring that are true-to-design and reusable:
 adapter (S4.1/S4.2, ``weave_register.complex_from_scoring``), the grammar-rest FRAGMENTATION
 (design nvoice_weave_realizer Step 4 -- the register-graded chop, bass shortest, that turns a
 continuous block into breathing cells; measured to reproduce the mined cell/rest grammar), and the
-final deployment gate (the instrument ``max_leap`` and counterpoint, refuse-not-clamp, L030).
+final deployment gate (the trio's compass and counterpoint, refuse-not-clamp, L030).
 
 What it does NOT yet have is the SCHEDULER that lays the raw surface -- the plan-driven arrange-only
 itinerary was DISCARDED (2026-08-30): it rearranged one static complex into the same ascending
@@ -36,11 +36,10 @@ def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan) -> list[Placed]:
 
 def realise_notes(*, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan) -> list[Note]:
     """The woven sinfonia Note surface: the (rebuilt) scheduler's raw surface, fragmented by the
-    grammar-rest pass, gated at the trio's compass and physical leap, refused on any hard fault."""
+    grammar-rest pass, gated at the trio's compass, refused on any hard fault."""
     cx = complex_from_scoring(pair=pair, scoring=scoring)
     woven = grammar_rest_pass(cx=cx, placed=_raw_surface(cx=cx, plan=plan))
-    faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass,
-                         max_leap=cx.max_leap)
+    faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass)
     assert not faults, (
         f"woven sinfonia not clean after the rest pass: {[(f.kind, str(f.onset)) for f in faults]}")
     return to_notes(woven, cx.key)

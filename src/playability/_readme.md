@@ -7,8 +7,6 @@ data and validated on load.
 - `playability.py` — the instrumentation-conditioned seam.
 - `playability_reach_model.py` — the actuator / instrument reach data model.
 - `playability_schema_loader.py` — schema validation and loading: the falsifiable edge.
-- `playability_leap_veto.py` — the per-actuator leap veto: what a hand or embouchure cannot
-  jump.
 - `playability_string_geometry.py` — bowed and plucked string-set reach geometry.
 - `playability_natural_brass.py` — the harmonic-series lock: a valveless trumpet or horn only
   has the notes it has.

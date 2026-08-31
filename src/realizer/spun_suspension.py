@@ -114,14 +114,13 @@ def spin_bar_suspension(
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
     prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
-    max_leap: int | None = None, quality_pcs: frozenset[int] = frozenset(),
+    quality_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice, leaning into a suspension at the downbeat: the threaded previous
     pitch is re-struck as an accented dissonance against the figure and resolves down by step, else a
     plain parallel-vetoed held chord tone (exactly spin_bar_support). ``raised_pcs`` keeps the plain
-    held support off the applied-dominant leading tone, and ``max_leap`` bounds it to what the
-    actuator can physically reach from its previous note (both see _ranked_support_positions; the
-    suspension path itself needs neither -- it re-strikes a carried pitch and resolves one step, so
+    held support off the applied-dominant leading tone (see _ranked_support_positions; the
+    suspension path itself needs it not -- it re-strikes a carried pitch and resolves one step, so
     it neither leaps nor chooses a new chord tone). Returns notes + last position.
 
     ``prev_fig`` / ``prev_sup`` (the SpunCarry) seed the D013 detector with the previous bar's / span's
@@ -162,16 +161,11 @@ def spin_bar_suspension(
             fig_midi=fig_midi, clear_midi=clear_midi, base_pos=sup_base_pos,
             fig_is_upper=fig_is_upper, prev_pos=prev, inst_low=inst_low,
             inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs,
-            max_leap=max_leap, want=frozenset(want),
+            want=frozenset(want),
             # Honour the RootPin on a PLAIN downbeat (spun_support): a suspension owns the downbeat
             # when it fires (j==0 with a carried pitch, handled above), but a suspension-span's first
             # bar has no carried pitch, falls through here, and owes the root like any held support.
-            state_root=(fig_is_upper and j == 0),
-            # The same seam-surviving reference `spin_bar_support` uses: `prev` is None on a
-            # span's first bar, and without the carry's closing note the leap ceiling would be
-            # off on exactly the bar it exists for (`_playable_leaps`).
-            prev_midi=(pos_midi(prev) if prev is not None
-                       else (prev_sup[-1].pitch if prev_sup else None)))
+            state_root=(fig_is_upper and j == 0))
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)
@@ -184,16 +178,14 @@ def spin_bar_suspension(
 
 def _suspension_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     """The spun_suspension second voice: the held support that leans into a downbeat suspension.
-    ``max_leap`` bounds only the PLAIN-support path it shares with spun_gesture; the suspension
-    path itself re-strikes the carried pitch and resolves it one diatonic step, so it cannot
-    leap at all."""
+    The suspension path re-strikes the carried pitch and resolves it one diatonic step."""
     return spin_bar_suspension(
         fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
         strong_onsets=strong_beat_onsets_in_range(
             start=req.bar_start, end=req.bar_end, metre=req.metre),
         bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
         prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-        prev_fig=req.prev_fig, prev_sup=req.prev_sup, max_leap=req.max_leap,
+        prev_fig=req.prev_fig, prev_sup=req.prev_sup,
         quality_pcs=req.quality_pcs)
 
 

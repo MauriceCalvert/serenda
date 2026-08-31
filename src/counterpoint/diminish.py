@@ -24,9 +24,9 @@ from counterpoint.diminish_walk import derived_degrees, running_walk, stepwise_w
 from counterpoint.duration_window import DurationWindow
 
 # The terminal running fill's excursion band, in diatonic steps either side of the last structural
-# anchor (a sixth). Keeps the figure born-in-compass (no wandering out of tessitura -> no
-# physical_leap at the seam) and long enough that the reflected scale never loops a short cell
-# (no literal_repeat) -- the range/repetition gate design S15(A) assigned to this integration step.
+# anchor (a sixth). Keeps the figure born-in-compass (no wandering out of tessitura) and long
+# enough that the reflected scale never loops a short cell (no literal_repeat) -- the
+# range/repetition gate design S15(A) assigned to this integration step.
 _EXCURSION: int = 4
 
 

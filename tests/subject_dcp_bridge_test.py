@@ -33,9 +33,8 @@ def check_major_dominant_needs_no_raise() -> None:
 def check_register_comes_from_the_keyboard_actuators() -> None:
     brief = build_search_brief(mode="major", seed=1, length_bars=2, metre=(4, 4),
                                harmonic_rhythm="half_bar")
-    ranges, max_leap = _solver_ranges(brief=brief)
-    assert set(ranges) == {0, 1} and set(max_leap) == {0, 1}
+    ranges = _solver_ranges(brief=brief)
+    assert set(ranges) == {0, 1}
     # voice 0 = right hand (upper) sits above voice 1 = left hand (lower).
     assert ranges[0][1] > ranges[1][1], "the subject hand should reach higher than the CS hand"
     assert all(lo < hi for lo, hi in ranges.values())
-    assert all(v > 0 for v in max_leap.values())

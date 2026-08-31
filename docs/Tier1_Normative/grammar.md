@@ -26,14 +26,15 @@ Instrument      ::= name: STRING
                     written_high: INT
                     transposition: INT     # semitones; 0 for non-transposing
                     monophonic: BOOL
-                    physical_max_leap: INT | NULL   # actuator leap ceiling; None if undeclared
                     requires_rest: BOOL             # wind body breathes; default False
                     breath_unit: FRACTION | NULL    # breath span, whole notes; None unless requires_rest
                     # (plus tessitura / gm_program / body / harmonics_fundamental)
 
 # InstrumentProfile RETIRED (2026-07-10): the scalar genre-authored profile is
-# gone; physical leap + breath live on Instrument / VoiceCapability above (from
-# the instrument YAML actuator), the stylistic leap on IntervalVocabulary.
+# gone; breath lives on Instrument / VoiceCapability above (from the instrument
+# YAML actuator), the stylistic leap on IntervalVocabulary. The per-instrument
+# PHYSICAL leap ceiling was EXCISED entire (operator ruling 2026-08-31): there is
+# no `physical_max_leap` / actuator `max_leap` / `physical_leap` fault any more.
 
 IntervalVocabulary ::= step_bias: FLOAT
                        max_leap_semitones: INT

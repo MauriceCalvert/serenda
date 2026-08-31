@@ -94,8 +94,9 @@ before anything below starts.
   (`parallel_perfect` 16, `voice_crossing` 10, `voice_unison` 5). So `error_count = 0` is not a
   meaningful base-solidity signal until the checker matches Bach's tolerance. Operator ruling: hold
   R0.3 until the recalibration lands (`checker_bach_calibration.md`, PROPOSED; ties to R2.6), then
-  re-audit. (The 24-st `physical_leap` ceiling is corpus-VALID — kept — so `invention_C_5`'s 30-st
-  close leap is a separate seating issue, not a false positive.)
+  re-audit. (The 24-st `physical_leap` ceiling was originally corpus-VALID and kept; it has since
+  been excised entirely — operator ruling 2026-08-31 — so leaps are now bounded only stylistically
+  at generation.)
   **PASSED 2026-08-28.** The recalibration landed @4d762670 (parallel/crossing/unison demoted to
   warnings; the cadence miner self-validates, #0343; 537 clean finals), the base was regenerated
   (`baseline-reaudit`, 28/29 error-clean), and the **operator APPROVED the whole-set audition** —

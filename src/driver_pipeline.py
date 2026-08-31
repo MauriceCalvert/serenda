@@ -233,11 +233,8 @@ def _gate_and_score(
     plan's TONAL harmonic grid -- it transports the certified triple by a diatonic level within the
     home scale (a modal journey), certified by counterpoint, not by chord conformance -- so the
     grid-conformance checks (chord_not_stated / unwarranted_chromatic against the planned slots) do
-    not apply and the grid is passed as None. Range, leap, and the counterpoint checks still gate."""
+    not apply and the grid is passed as None. Range and the counterpoint checks still gate."""
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
-    voice_max_leap: dict[int, int | None] = {
-        v: cap.max_leap for v, cap in scoring.voice_capabilities().items()
-    }
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
         metre=brief.metre,
@@ -245,7 +242,6 @@ def _gate_and_score(
         voice_ranges=voice_ranges,
         harmonic_grid=None if woven else plan.harmonic_grid,
         voice_bodies=scoring.voice_bodies(),
-        voice_max_leap=voice_max_leap,
         # A cadence is not derivable from the grid, so the rooting check is told
         # where they are (bar -> absolute onset, a same-unit conversion).
         cadence_onsets=tuple((c.bar - 1) * bl for c in plan.cadences),

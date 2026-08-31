@@ -48,11 +48,3 @@ def check_out_of_range_note_is_refused() -> None:
     gm = build(frame)
     _pin(gm, [90, 72], [67, 69])          # 90 is above the subject compass ceiling
     assert not feasible(gm)
-
-
-def check_over_ceiling_leap_is_refused() -> None:
-    frame = make_frame(metre=(2, 4), n_bars=1, ranges={0: (60, 84), 1: (55, 79)},
-                       max_leap={0: 12, 1: 12})
-    gm = build(frame)
-    _pin(gm, [60, 77], [64, 65])          # C4 -> F5 is 17 semitones, over the 12 ceiling
-    assert not feasible(gm)

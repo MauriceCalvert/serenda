@@ -43,11 +43,11 @@ the leap ceiling**:
   worry, not a Bach-fault), and momentary unisons. Firing these as hard ERRORS makes real Bach
   un-auditable by our own gate, and makes `error_count = 0` an impossible bar for the 2-voice base.
 
-- **`physical_leap` (24-st ceiling) — the ceiling is corpus-VALID.** Bach's inventions never exceed
-  it. So `invention_C_5`'s bar-36 bass leap **F4→B1 = 30 st is NOT a false positive** — it is over
-  Bach's own ceiling for the genre, so it is very likely a genuine generator/close-seating artifact
-  (the retrieved final's bass seated too low), NOT a rule to exempt. → separate investigation
-  (touches the S5 close handover), not part of this recalibration.
+- **`physical_leap` (24-st ceiling) — RETIRED (operator ruling 2026-08-31).** As originally measured
+  the ceiling was corpus-VALID (Bach's inventions never exceed it) — `invention_C_5`'s bar-36 bass
+  leap F4→B1 = 30 st read as a genuine generator/close-seating artifact, not a false positive. That
+  analysis is kept as history, but the `physical_leap` fault has since been excised entirely: leaps
+  are now bounded only by the stylistic ceiling at generation, and there is no physical-leap check.
 
 This is the payoff of measuring first: the same "error" list contained one real over-strictness and
 one probable real fault, and only the corpus told them apart.
@@ -86,8 +86,8 @@ must still ERROR.
 - **`voice_unison` → downgrade / scope.** Momentary unison at a passing point is Bach (5 in 14).
   Proposal: a sustained/structural unison collapse stays an error (#0325's real target); a momentary
   passing touch is a warning.
-- **`physical_leap` → KEEP.** Corpus-valid ceiling. Do not exempt; investigate the `invention_C_5`
-  30-st close leap as a separate seating issue.
+- **`physical_leap` → since RETIRED.** Originally proposed KEEP (corpus-valid ceiling), but the
+  fault was later excised entirely (operator ruling 2026-08-31); it no longer exists in the checker.
 
 ## 6 · Consequence for R0.3 (the readiness gate)
 

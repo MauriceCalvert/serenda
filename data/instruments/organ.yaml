@@ -21,7 +21,6 @@ actuators:
     range: [53, 96]
     tessitura_high: 96
     max_simultaneous: 3
-    max_leap: 24
     reach:
       method: span
       span: 10
@@ -30,7 +29,6 @@ actuators:
     range: [36, 67]
     tessitura_low: 41
     max_simultaneous: 3
-    max_leap: 24
     reach:
       method: span
       span: 10

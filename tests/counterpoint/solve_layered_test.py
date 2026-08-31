@@ -44,11 +44,11 @@ class _Brief:
     voice_count = 3
 
 
-def _frame(ranges: dict[int, tuple[int, int]], max_leap: dict[int, int]) -> SolveFrame:
+def _frame(ranges: dict[int, tuple[int, int]]) -> SolveFrame:
     slots = _resolve_slots(home_key=_KEY, skeleton=["i"], n_bars=1, metre=_METRE)
     return SolveFrame(
         metre=_METRE, window=default_window(), slots=slots,
-        voice_ranges=ranges, voice_max_leap=max_leap, n_bars=1, n_voices=3,
+        voice_ranges=ranges, n_bars=1, n_voices=3,
     )
 
 
@@ -59,8 +59,8 @@ def _admitted(caps) -> bool:
 
 
 def check_layered_solve_yields_an_admitted_triple() -> None:
-    ranges, max_leap = _solver_ranges(brief=_Brief())
-    frame = _frame(ranges, max_leap)
+    ranges = _solver_ranges(brief=_Brief())
+    frame = _frame(ranges)
     solved = solve_layered(
         frame=frame, subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
         rng=random.Random(1000), limit=10,
@@ -77,9 +77,9 @@ def check_layered_solve_yields_an_admitted_triple() -> None:
 def check_frozen_voices_are_exact() -> None:
     """S and CS1 come back byte-for-byte: the freeze pins their realised pitch, so the
     solved voices 0/1 recover the committed degrees, contour and rhythm unchanged."""
-    ranges, max_leap = _solver_ranges(brief=_Brief())
+    ranges = _solver_ranges(brief=_Brief())
     solved = solve_layered(
-        frame=_frame(ranges, max_leap), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
+        frame=_frame(ranges), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
         rng=random.Random(1000), limit=1,
     )
     assert solved, "the layered solve found nothing to check exactness against"
@@ -97,13 +97,13 @@ def check_impossible_seating_yields_nothing() -> None:
     forced higher than S and CS1 at every cell, so no-crossing (CS2 is the lowest line)
     cannot hold and every draw is infeasible. The solve rejects the survivor -- the
     reject-on-infeasible that keeps a 3-voice library to admitted triples (#0076)."""
-    ranges, max_leap = _solver_ranges(brief=_Brief())
+    ranges = _solver_ranges(brief=_Brief())
     # Swap the subject (top band) into the bottom band and CS2 into the top band, so the
     # frozen subject seats BELOW CS2 everywhere -- no-crossing (CS2 is meant to be the
     # lowest line) cannot hold, and both bands stay valid registers.
     bad = {0: ranges[2], 1: ranges[1], 2: ranges[0]}
     solved = solve_layered(
-        frame=_frame(bad, max_leap), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
+        frame=_frame(bad), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
         rng=random.Random(1000), limit=3,
     )
     assert solved == [], (

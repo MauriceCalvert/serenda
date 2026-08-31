@@ -11,7 +11,7 @@ from common.constants import MIDI_PROGRAM_HARPSICHORD
 @dataclass(frozen=True)
 class IntervalVocabulary:
     step_bias:                        float  # fraction of moves that are stepwise; [0, 1]
-    max_leap_semitones:               int    # STYLISTIC ceiling from affect (clamped at generation); the per-instrument PHYSICAL ceiling is VoiceCapability.max_leap
+    max_leap_semitones:               int    # STYLISTIC ceiling from affect (clamped at generation)
     ascending_bias:                   float  # fraction of moves that ascend; [0, 1]
     chromaticism:                     str    # "none" | "chromatic_passing" | "augmented_sixth"
     min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide
@@ -54,12 +54,6 @@ class Instrument:
     # `VoiceCapability.playable_pitches` from it so a trumpet is a set-constructor
     # drop-in, not a generator-interface change.
     harmonics_fundamental: int | None = None
-    # The PHYSICAL leap ceiling of the carrying actuator (semitones), distinct
-    # from the stylistic affect ceiling (`IntervalVocabulary.max_leap_semitones`,
-    # clamped at generation). Flows to `VoiceCapability.max_leap` and is enforced
-    # by the checker's physical_leap fault (piece_checker_geometry). None = the
-    # actuator file declared none, so the check is skipped for that voice.
-    physical_max_leap: int | None = None
     # Notes the carrying actuator can sound at once (1 for a monophonic line,
     # the keyboard hand's polyphony otherwise). The capability port's
     # hand-reach seam (playability vertical veto); 1 by default.
@@ -146,13 +140,12 @@ class VoiceCapability:
     `playable_pitches is None` means "every pitch in `compass`" -- every
     chromatic body and the keyboard. `compass` is the HARD sounding gate (the
     range fault's authority, #0074); `planning_band` is the SOFT register frame
-    octaves are budgeted against (#0079). `max_leap` / `max_simultaneous` are
-    the Phase-2/3 seam (physical leap, chordal simultaneity), carried now so
-    later genres are set-constructor drop-ins, not interface surgery."""
+    octaves are budgeted against (#0079). `max_simultaneous` is the Phase-3 seam
+    (chordal simultaneity), carried now so later genres are set-constructor
+    drop-ins, not interface surgery."""
     compass:          tuple[int, int]        # hard sounding range (lo, hi), inclusive
     planning_band:    tuple[int, int]        # soft register-planning band (lo, hi)
     playable_pitches: frozenset[int] | None  # None = every pitch in compass (chromatic)
-    max_leap:         int | None             # physical leap ceiling (semitones); None = none declared
     max_simultaneous: int                    # notes the carrying actuator holds at once
     # The physical breath capability of the carrying actuator (mirrors
     # Instrument): whether the body must rest to breathe, and the longest

@@ -14,7 +14,6 @@ actuators:
   - name: right_hand
     range: [48, 84]
     max_simultaneous: 3
-    max_leap: 24
     reach:
       method: span
       span: 10
@@ -22,7 +21,6 @@ actuators:
   - name: left_hand
     range: [36, 64]
     max_simultaneous: 3
-    max_leap: 24
     reach:
       method: span
       span: 10

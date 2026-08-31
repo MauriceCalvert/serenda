@@ -13,7 +13,6 @@ actuators:
     # it, so it carries no tessitura key.
     tessitura_high: 84
     max_simultaneous: 3
-    max_leap: 24
     reach:
       method: span
       span: 10
@@ -27,7 +26,6 @@ actuators:
     # hard playability limit.
     tessitura_low: 41
     max_simultaneous: 3
-    max_leap: 24
     reach:
       method: span
       span: 10

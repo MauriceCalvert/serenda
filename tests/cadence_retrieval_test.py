@@ -85,8 +85,8 @@ def check_unison_run_final_is_unfit() -> None:
 
 
 def check_unplayable_internal_leap_final_is_unfit() -> None:
-    """A voice with an internal leap wider than the actuator ceiling seats as a physical_leap
-    (a low pedal jumping to a high trill) -- rejected at the draw."""
+    """A voice with an unsingably wide internal leap (a low pedal jumping to a high trill)
+    -- rejected at the draw."""
     assert not cr._two_voice_fit(_entry(lo=[[0.0, 0.5, 41], [0.5, 0.5, 70]]))
 
 

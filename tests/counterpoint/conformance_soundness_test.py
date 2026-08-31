@@ -65,7 +65,11 @@ def check_minor_leading_tone_is_reachable() -> None:
         dominant_slot("Am", 4, frozenset({7}), Fraction(1), Fraction(2)),
     )
     frame = make_frame(key="Am", slots=slots, n_bars=2, invertibility=MODE_PLAIN)
-    pairs = enumerate_pairs(frame=frame, limit=200)
+    # Existence property: a warranted-leading-tone solution is REACHABLE. The enumeration
+    # is a sample, so the limit must be wide enough to surface one; the feasible set widened
+    # when the physical-leap law was excised, pushing a raised solution past the first few
+    # hundred, so the sample is 1000 (a raised pair appears by then, 200 is now too coarse).
+    pairs = enumerate_pairs(frame=frame, limit=1000)
     raised = any(
         alt == 1
         for pair in pairs for line in pair.voices for alt in line.alterations

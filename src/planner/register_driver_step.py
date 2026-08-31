@@ -53,7 +53,7 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
                                    grid=plan.harmonic_grid, scoring=scoring,
                                    total_bars=plan.total_bars, bar_length=plan.bar_length)
     artefact = load_register_frame(slice_name=slice_dir)
-    m4 = reach_bounds(artefact=artefact, scoring=scoring)
+    m4 = reach_bounds(artefact=artefact)
     ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,
                                m4_bounds=m4, bar_length=plan.bar_length)
     violations = validate_register_plan(ledger=ledger, script=script, frame=frame,

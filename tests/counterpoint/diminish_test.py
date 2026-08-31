@@ -98,7 +98,7 @@ def check_structural_pitches_stay_on_their_onsets() -> None:
 
 
 def check_tail_run_stays_born_in_compass() -> None:
-    # the physical_leap fix: every pitch level lies within _EXCURSION of a structural anchor, so
+    # born-in-compass: every pitch level lies within _EXCURSION of a structural anchor, so
     # the figure never wanders out of tessitura and the seam leap stays small.
     anchors = _FRAG[2]
     for v in diminish_candidates(_FRAG, _SPAN, _WINDOW, CORPUS_NOTE_VALUE_SHARE, "tok", 4):

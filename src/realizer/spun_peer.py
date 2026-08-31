@@ -269,34 +269,11 @@ def _ranked_peer_positions(
     return [pos for pos, _c in sorted(cands, key=key)]
 
 
-def _playable(
-    *, ranked: list[int], prev_midi: int | None, max_leap: int | None, pos_midi: PosMidi,
-) -> list[int]:
-    """*ranked* reduced to the candidates the actuator can physically REACH from the peer's
-    previous note (``Instrument.physical_max_leap``, the ceiling `physical_leap` enforces).
-
-    The peer's candidate band is the whole register seat (`_PEER_BAND`, an octave either side)
-    since #0278 widened it to keep `_first_parallel_free`'s set from emptying, so a candidate
-    the parallel veto reaches to dodge a hidden fifth can be a 25-semitone leap -- unplayable, a
-    hard fault. The peer used to leave `max_leap` unread on the (now stale) reasoning that its
-    window was a 6th of the previous note; born-in-compass (L003/L025/D008) says construct the
-    playable note, never let the checker find the unplayable one. This is `spun_support`'s own
-    `_playable_leaps`, sharing its two rules: a PHYSICAL bound filters rather than ranks, and
-    where NO candidate is reachable the full set is returned (`reachable or ranked`) so the
-    checker reports one leap the compass genuinely forced rather than the generator asserting
-    mid-piece (D015) -- never a quality fallback (L021), there being no reachable option at all."""
-    if max_leap is None or prev_midi is None:
-        return ranked
-    reachable = [p for p in ranked if abs(pos_midi(p) - prev_midi) <= max_leap]
-    return reachable or ranked
-
-
 def spin_bar_peer(
     *, fig_notes: list[RawNote], peer_base_pos: int, fig_is_upper: bool,
     peer_onsets: list[Fraction], bar_end: Fraction, metre: tuple[int, int],
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
     raised_pcs: frozenset[int] = frozenset(), quality_pcs: frozenset[int] = frozenset(),
-    max_leap: int | None = None, seam_prev_midi: int | None = None,
     approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
 ) -> tuple[list[RawNote], int]:
     """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
@@ -305,17 +282,10 @@ def spin_bar_peer(
     candidate is parallel-vetoed by the checker's OWN D013 authority (find_pair_parallels,
     sustain-aware, _first_parallel_free) -- the SAME single source of truth every other generator
     uses (L017), so a sustained note over the moving figure cannot slide into hidden
-    octaves/fifths -- and bounded by the actuator's physical leap ceiling (`_playable`, born in
-    compass like the held support). The DOWNBEAT states the chord's ROOT when the peer is the
+    octaves/fifths. The DOWNBEAT states the chord's ROOT when the peer is the
     lower voice (the functional bass, 2026-08-05); other strong beats land on chord tones
     consonant with the figure; weak 8ths admit stepwise passing tones; the line never crosses the
     figure. Returns the notes + last pos.
-
-    ``max_leap`` is the actuator's physical leap ceiling and ``seam_prev_midi`` the closing peer
-    note of the previous span (the SpunCarry), so the leap bound survives the SPAN SEAM where the
-    within-span ``prev_pos`` is None -- the exact bar the held support measured all its unplayable
-    leaps on (spun_support._playable_leaps). Both default off (byte-identical) for a caller that
-    does not thread them.
 
     ``raised_pcs`` (the slot's raised natural pcs -- a chromaticised chord's leading tone) are
     EXCLUDED from every peer candidate. The peer used to leave them unread, on the reasoning that a
@@ -350,12 +320,6 @@ def spin_bar_peer(
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir,
             raised_pcs=raised_pcs, want=frozenset(want),
             approach_midi=approach_midi if j == len(peer_onsets) - 1 else None, window=window)
-        # Bound the candidates to what the actuator can reach from the previous peer note before
-        # the parallel veto walks them, so a hidden-fifth dodge cannot land an unplayable leap.
-        # At the seam (prev is None) the carry's closing note stands in for the previous note.
-        prev_midi: int | None = pos_midi(prev) if prev is not None else seam_prev_midi
-        ranked = _playable(
-            ranked=ranked, prev_midi=prev_midi, max_leap=max_leap, pos_midi=pos_midi)
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi)

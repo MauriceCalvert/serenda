@@ -28,9 +28,6 @@ class WeaveComplex:
     compass: dict[int, Band]          # hard per-register-position MIDI band (the gate reads it)
     bands: dict[int, Band]            # soft seating window per register position
     centres: dict[int, int]           # seating target median per register position
-    max_leap: dict[int, int | None] | None = None  # per-voice physical leap ceiling the gate reads;
-                                                    # None = uncapped (the Example literals); a real
-                                                    # consort feeds each actuator's max_leap here
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"
@@ -111,7 +108,7 @@ def example_c() -> WeaveComplex:
 
 def from_pair(
     *, pair: GeneratedSubjectPair, compass: dict[int, Band], bands: dict[int, Band],
-    centres: dict[int, int], max_leap: dict[int, int | None] | None = None,
+    centres: dict[int, int],
 ) -> WeaveComplex:
     """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``."""
     lines = tuple(
@@ -119,4 +116,4 @@ def from_pair(
         for i, (deg, dur, pl) in enumerate(triple_lines(pair)))
     return WeaveComplex(
         lines=lines, key=pair.home_key, metre=pair.metre,
-        compass=compass, bands=bands, centres=centres, max_leap=max_leap)
+        compass=compass, bands=bands, centres=centres)

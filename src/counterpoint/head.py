@@ -28,8 +28,7 @@ HEAD_MAX_NOTES: int = 6
 
 # Shape search-DOMAIN bounds (the S11.5 measured enumeration ran these): each step at
 # most a sixth, the whole head within an octave. Domain bounds, not a style -- widening
-# either only enlarges the scored pool; the realised leap/range laws still govern the
-# solve (law_geometry).
+# either only enlarges the scored pool; the realised range law still governs the solve.
 HEAD_MAX_STEP: int = 5
 HEAD_SPAN_LIMIT: int = 7
 

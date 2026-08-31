@@ -17,7 +17,6 @@ from counterpoint.invertibility import add_invertibility
 from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
-from counterpoint.law_geometry import add_physical_leap
 from counterpoint.law_head import add_head
 from counterpoint.law_opening import add_opening_degree
 from counterpoint.law_parallels import add_parallel_perfect
@@ -37,7 +36,6 @@ def build_legal_model(frame: SolveFrame) -> tuple[GridModel, Verticals, Melodic]
     add_unprepared_dissonance(gm=gm, vt=vt, md=md)
     add_exposed_second(gm=gm, vt=vt, md=md)
     add_voice_crossing(gm=gm, vt=vt)
-    add_physical_leap(gm=gm)
     add_invertibility(gm=gm, vt=vt, md=md)
     if frame.opening_degree is not None:
         add_opening_degree(gm=gm, degree=frame.opening_degree)

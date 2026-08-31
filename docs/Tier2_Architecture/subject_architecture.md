@@ -713,7 +713,6 @@ The profile for each instrument defines:
 |---|---|---|
 | `name` | string | Identifier, e.g. `harpsichord`, `flute`, `violin`, `soprano` |
 | `range` | [int, int] | MIDI pitch range [min, max] for this instrument |
-| `max_leap` | int | Maximum melodic interval in semitones. Hard ceiling: violation → candidate rejected, not penalised. Keyboard and strings: 12. Wind and vocal default: 7; hard ceiling: 9. |
 | `requires_rest` | bool | If true, Fortspinnung must contain at least one breath point before the Kadenz. Keyboard: false. Wind and vocal: true. |
 | `breath_unit` | string | Minimum duration of a breath point, as a whole-note fraction. Used only when `requires_rest` is true. |
 
@@ -723,10 +722,10 @@ The profile for each instrument defines:
 > below — the per-voice binding is `forces`/`consort`). Breath is enforced
 > generally by `forces.breath.apply_breaths` (a deterministic pass that releases
 > a note early to open a rest when a wind line overruns `breath_unit`), not by a
-> Fortspinnung-specific breath_point tag. The physical leap ceiling
-> (`actuators[].max_leap` → `VoiceCapability.max_leap`) is enforced by the
-> checker's `physical_leap` fault; the stylistic ceiling is the affect's
-> `IntervalVocabulary.max_leap_semitones`.
+> Fortspinnung-specific breath_point tag. Melodic leaps are bounded only
+> by the affect's stylistic ceiling `IntervalVocabulary.max_leap_semitones`,
+> clamped at generation; the per-instrument physical leap ceiling was
+> excised (operator ruling 2026-08-31).
 
 **Register derivation.** The generator places each voice's opening note
 within the upper portion of that voice's available range, leaving room below

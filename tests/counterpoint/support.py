@@ -17,7 +17,7 @@ from counterpoint.model_grid import GridModel
 
 SUBJECT_HARD_KINDS: frozenset[str] = frozenset({
     "parallel_perfect", "unprepared_dissonance", "exposed_second",
-    "voice_crossing", "physical_leap", "range",
+    "voice_crossing", "range",
 })
 
 
@@ -44,7 +44,6 @@ def make_frame(
     window: DurationWindow | None = None, slots: tuple[HarmonicSlot, ...] | None = None,
     n_bars: int = 2, invertibility: str = MODE_PLAIN,
     ranges: dict[int, tuple[int, int]] | None = None,
-    max_leap: dict[int, int] | None = None,
 ) -> SolveFrame:
     win: DurationWindow = window or default_window()
     bar: Fraction = Fraction(metre[0], metre[1])
@@ -53,7 +52,6 @@ def make_frame(
     return SolveFrame(
         metre=metre, window=win, slots=slots,
         voice_ranges=ranges or {0: (60, 84), 1: (48, 72)},
-        voice_max_leap=max_leap or {0: 14, 1: 14},
         n_bars=n_bars, invertibility=invertibility,
     )
 
@@ -103,12 +101,12 @@ def cells_from_notes(
 
 
 def detector_hard_faults(notes: list[Note], frame: SolveFrame) -> list:
-    """Run the real check_piece with range + physical-leap enabled, return the
-    subject-hard faults only (the legality oracle, design S6)."""
+    """Run the real check_piece with range enabled, return the subject-hard
+    faults only (the legality oracle, design S6)."""
     from checker.piece_checker import check_piece
     faults = check_piece(
         notes, metre=frame.metre,
-        voice_ranges=frame.voice_ranges, voice_max_leap=frame.voice_max_leap,
+        voice_ranges=frame.voice_ranges,
     )
     return [f for f in faults if f.kind in SUBJECT_HARD_KINDS]
 

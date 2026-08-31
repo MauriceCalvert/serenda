@@ -82,8 +82,9 @@ def _seam_shift(
     The shadow does not choose a pitch -- it tracks the figure at a locked 6th -- so it carried no
     voice-leading state at all, and at a SPAN SEAM its first note started from the new span's
     figure with no reference to the previous span's close. Measured: four of eighteen sweep pieces
-    leapt 25-26 semitones into a `spun_parallel` span, past the harpsichord's physical ceiling of
-    24. The shift is chosen ONCE per bar and applied to every note in it, so the shadow's contour
+    leapt 25-26 semitones into a `spun_parallel` span -- a jagged register discontinuity. The shift
+    joins the shadow to the nearest octave of the line it continues. The shift is chosen ONCE per
+    bar and applied to every note in it, so the shadow's contour
     inside the bar is untouched -- it follows the figure exactly as before, an octave elsewhere.
 
     Reference point: the previous shadow note within the span, else the previous SPAN's closing
@@ -180,13 +181,12 @@ def _parallel_shadow(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     at emission if its pc is a raised natural, so a shadow seated on the compass ceiling must reserve
     that semitone or it overshoots when raised (the spun_parallel crash).
     ``prev_fig``: a diatonic 6th is always IMPERFECT, so this family is parallel-clean by
-    construction and has nothing for a seam veto to decide. ``max_leap``: the shadow's reach is
-    bounded by the per-bar seam shift below, not by a candidate filter.
+    construction and has nothing for a seam veto to decide.
 
     ``prev_sup`` IS consumed, and only for its closing pitch: the shadow has no voice-leading state
     of its own, so at a span seam it needs the previous span's close to know which octave it is
     joining (`_seam_shift`). Without it four of eighteen sweep pieces opened a `spun_parallel` span
-    with an unplayable 25-26 semitone leap."""
+    with a jagged 25-26 semitone register jump."""
     return spin_bar_parallel(
         fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
         inst_low=req.inst_low, inst_high=req.inst_high, prev_pos=req.prev_pos,

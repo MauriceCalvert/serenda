@@ -43,13 +43,11 @@ class SolveFrame:
     key input -- only MODE matters, and it lives on each slot's `local_key` (the spelling
     context the warrant reads). `slots` is the harmonic skeleton (ascending, contiguous,
     covering [0, n_bars*bar_length)); pc is spelled per cell on the slot's local_key,
-    warrant-aware. `voice_ranges`/`voice_max_leap` are concert-MIDI register and the
-    actuator physical leap ceiling, threaded in for the range/physical_leap laws."""
+    warrant-aware. `voice_ranges` is concert-MIDI register, threaded in for the range law."""
     metre: tuple[int, int]
     window: DurationWindow
     slots: tuple[HarmonicSlot, ...]
     voice_ranges: dict[int, tuple[int, int]]
-    voice_max_leap: dict[int, int]
     n_bars: int
     invertibility: str = MODE_PLAIN
     n_voices: int = 2

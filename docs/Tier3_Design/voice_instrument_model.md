@@ -241,14 +241,13 @@ wide body) byte-identical.
 
 Past the bare `range`, the instrument schema declares `reach` (string/
 fret/span geometry, `combinable` double-stops, `max_position`,
-`max_gap`), `max_simultaneous` (polyphony per actuator), and a
-per-actuator `max_leap`. Every one of these now has a **consumer** in
+`max_gap`) and `max_simultaneous` (polyphony per actuator). Every one of these now has a **consumer** in
 `playability` (the field-by-field map is `playability.md` §7): the
-keyboard two-hands / span veto (Phase 2b), the string-reach geometry
+keyboard two-hands / span veto (Phase 2b) and the string-reach geometry
 (`multistop_reachable` — `combinable` / `max_position` / `finger_reach` /
-`max_gap` decide double-stop reachability), and the per-actuator leap veto
-(`leap_veto`, combined with the stylistic ceiling per `playability.md`
-§10). They remain **inert in the live engine** until a polyphonic
+`max_gap` decide double-stop reachability). (The per-actuator physical
+leap ceiling was excised — operator ruling 2026-08-31; leaps are bounded
+only by the stylistic `max_leap_semitones` at generation.) They remain **inert in the live engine** until a polyphonic
 instrument emits a chord — the engine writes one monophonic line per
 voice, so there is nothing to fire on today — but each ships with a
 falsifiable fixture it must reject, and the directory is schema-validated

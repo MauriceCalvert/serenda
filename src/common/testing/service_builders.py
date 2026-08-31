@@ -109,13 +109,13 @@ def a_geometry(
 
 def a_actuator(
     *, name: str = "rh", lo: int = 53, hi: int = 89, method: str = "span",
-    max_simultaneous: int = 5, max_leap: int = 24, span: int | None = 12,
+    max_simultaneous: int = 5, span: int | None = 12,
     geometry: StringGeometry | None = None, harmonics: frozenset[int] | None = None,
 ) -> ActuatorReach:
     """One keyboard-hand actuator (span method, five-note reach)."""
     return ActuatorReach(
         name=name, lo=lo, hi=hi, method=method, max_simultaneous=max_simultaneous,
-        max_leap=max_leap, span=span, geometry=geometry, harmonics=harmonics,
+        span=span, geometry=geometry, harmonics=harmonics,
     )
 
 

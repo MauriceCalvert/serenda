@@ -49,7 +49,6 @@ from episode.render_repetition import _render_repetition
 from episode.render_certified_exchange import closing_vertical
 from episode.render_certified_context import result_notes
 from episode.render_free_tail import _render_free_tail
-from episode.render_rep_reseat import reseat_rep_seams
 # _degrees_to_notes re-exported so the documented emit-path name still resolves
 # from this module path (`from episode.episode_renderer import _degrees_to_notes`).
 from episode.render_finalise import _finalise_notes
@@ -211,15 +210,6 @@ def render_episode(
         # (corpus: Bach omits the third ~11-18% of 2-voice windows, the root 0%).
         if tail_span_out is not None:
             tail_span_out.append((tail_out.onset_offset, episode_end))
-
-    # Register continuity across the repetition seams (#0159): a voice that
-    # alternates leader (high) and uncross-shifted follower (low) via the
-    # voice-exchange can jump past its actuator's physical leap ceiling at a rep
-    # boundary. Shift the whole later rep-line by octaves to close any such seam
-    # -- breach-only, so a clean episode is byte-identical.
-    results = reseat_rep_seams(
-        results=results, leader_voices=leader_voices, ctx=ctx,
-    )
 
     # 14-17. Emit (grid spelling + R016 truncation), tie suspensions, and
     #     assert the R016 end boundary -- extracted to _finalise_notes.

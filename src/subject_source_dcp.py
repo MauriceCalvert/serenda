@@ -106,7 +106,7 @@ def _select_row(
     # Consort admissibility (#0345, Tier-1 NECESSARY gate): when the brief binds a real
     # per-voice consort (a monophonic-instrument list -- a KEYBOARD consort leaves
     # `instrumentation` None, so this is a no-op and the draw stays byte-identical), skip
-    # rows the consort physically cannot play (leap/compass) BEFORE the seed index, so the
+    # rows the consort physically cannot play (compass) BEFORE the seed index, so the
     # seed never lands on an unplayable subject. Developability still owns the rest (the solve).
     if brief.instrumentation is not None:
         playable: list[dict] = [
@@ -116,8 +116,8 @@ def _select_row(
         assert playable, (
             f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
             f"{brief.intricacy!r} is playable by consort {list(brief.instrumentation)} "
-            f"({len(pool)} exist ignoring the consort) -- re-sweep the frame with a "
-            f"consort-playable max_leap/compass, or bind a wider consort."
+            f"({len(pool)} exist ignoring the consort) -- re-sweep the frame within a "
+            f"consort-playable compass, or bind a wider consort."
         )
         pool = playable
     index: int = brief.seed % len(pool)  # lawcheck: L028 deterministic pool index (one row per frame/mode/intricacy/seed), not a musical quantity

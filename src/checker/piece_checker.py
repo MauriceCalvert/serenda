@@ -60,10 +60,7 @@ from checker.piece_checker_exposed_sustain import exposed_second_over_sustain
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_harmony import check_chord_stated, check_rooted_arrivals
 from checker.piece_checker_proximity import _check_masked_resolutions
-from checker.piece_checker_geometry import (
-    _check_physical_leaps,
-    _check_ranges,
-)
+from checker.piece_checker_geometry import _check_ranges
 from checker.piece_checker_repetition import (
     _check_literal_repeats,
     _check_repetition_invariant,
@@ -97,7 +94,6 @@ def check_piece(
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     harmonic_grid: HarmonicGrid | None = None,
     voice_bodies: dict[int, str] | None = None,
-    voice_max_leap: dict[int, int | None] | None = None,
     cadence_onsets: tuple[Fraction, ...] | None = None,
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
@@ -117,11 +113,6 @@ def check_piece(
     the voice-crossing check to shared-body voice pairs only (#0103). When
     None (partial fixtures / no scoring) every pair is treated as shared, the
     historic keyboard behaviour -- so the keyboard corpus is unchanged.
-    voice_max_leap: per-voice PHYSICAL leap ceiling (VoiceCapability.max_leap,
-    the carrying actuator's max_leap). When given, a consecutive melodic move
-    beyond a voice's ceiling is an unplayable-leap fault; None (or a per-voice
-    None) skips the check, so partial fixtures and instruments that declare no
-    ceiling are unchanged.
     cadence_onsets: the cadence bars as absolute onsets. Structural arrivals
     must be ROOTED (piece_checker_harmony); the piece start is read off the grid,
     but a cadence is not derivable from it, so the driver passes them. None means
@@ -157,10 +148,6 @@ def check_piece(
     faults.extend(_check_ranges(
         by_voice=by_voice,
         voice_ranges=voice_ranges,
-    ))
-    faults.extend(_check_physical_leaps(
-        by_voice=by_voice,
-        voice_max_leap=voice_max_leap,
     ))
     faults.extend(_check_literal_repeats(
         by_voice=by_voice,

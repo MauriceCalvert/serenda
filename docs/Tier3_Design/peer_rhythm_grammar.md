@@ -75,14 +75,14 @@ in figure gaps) is the residue, not a hocket.
 - **`spun_peer`:** consume the per-bar pattern; **delete** every constant in §1. `peer_onsets_in_bar`
   adds the figure-dependent bounds the planner draw is blind to — the mandatory strong-beat figure
   onsets (R015) and the never-out-move cap — then reads the drawn slots. It also respects the
-  actuator's `max_leap` (born-in-compass, `_playable`), since #0278 widened its candidate band.
+  actuator's compass (born-in-compass, `_playable`), since #0278 widened its candidate band.
 
 ## 4 · Build order and gates
 
 | phase | change | gate |
 |---|---|---|
 | **A** | mine → artifact + loader | reproduces §2 numbers; loader rejection fixtures green |
-| **B** | planner draw + spec field; `spun_peer` reads it, constants deleted | realised density/shape match §2 within tolerance; **no** new `parallel_perfect`/`physical_leap` over a spun sweep; per-metre coverage |
+| **B** | planner draw + spec field; `spun_peer` reads it, constants deleted | realised density/shape match §2 within tolerance; **no** new `parallel_perfect` over a spun sweep; per-metre coverage |
 | **C** | audition across spun genres (prelude, invention, others) | Bob→Chaz + **operator ear** — the shared-authority blast radius means the gate is an audition, not a metric (#0278) |
 
 **Do not** land B without C: it is an ear-gated texture change on every spun genre.

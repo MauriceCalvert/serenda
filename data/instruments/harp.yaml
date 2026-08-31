@@ -16,7 +16,6 @@ actuators:
   - name: hands
     range: [31, 91]
     max_simultaneous: 8
-    max_leap: 28
     reach:
       method: span
       span: 38

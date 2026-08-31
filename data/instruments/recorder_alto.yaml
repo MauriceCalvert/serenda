@@ -16,7 +16,6 @@ actuators:
   - name: breath
     range: [65, 91]
     max_simultaneous: 1
-    max_leap: 12
     # Wind: a breath caps the longest gapless span before a rest must open
     # (whole-note units). See forces/breath.py.
     requires_rest: true

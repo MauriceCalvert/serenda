@@ -22,7 +22,6 @@ def _cap(playable: frozenset[int] | None) -> VoiceCapability:
         compass=(53, 76),
         planning_band=(53, 76),
         playable_pitches=playable,
-        max_leap=12,
         max_simultaneous=1,
     )
 

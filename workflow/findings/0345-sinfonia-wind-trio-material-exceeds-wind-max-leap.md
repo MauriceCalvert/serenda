@@ -2,9 +2,9 @@
 id: 345
 slug: sinfonia-wind-trio-material-exceeds-wind-max-leap
 severity: medium
-disposition: open
+disposition: implemented
 scope: subject_generator, playability
-rules: [E010, L003]
+rules: [E010]
 blocked_by: []
 ---
 
@@ -78,3 +78,21 @@ voicing, and carry the wind-playability / E010-clean audition as separate work. 
 fix and voicing are on `s/nvoice-register-bands`. The alternative keyboard voicing
 (`harpsichord3`) remains available but needs the N-voice register authority
 (`register_authority.md` 6.8) instead.
+
+## Resolution — retired by excision (operator ruling 2026-08-31, `s/excise-max-leap`)
+
+The operator ruled the physical per-instrument leap ceiling a mistake and excised the whole
+concept: `actuators[].max_leap`, `Instrument.physical_max_leap`, `VoiceCapability.max_leap`,
+the checker's `physical_leap` fault (and its counterpoint-solver law), and every reseat/filter
+keyed to them are gone. The wind trio's "harpsichord-shaped" leaps are therefore no longer
+faults — the E010-clean-for-winds concern under this criterion is void, and every symptom this
+finding lists (`bar 2: physical_leap ... exceeds ... 12`, etc.) is a fault kind that no longer
+exists.
+
+The **span/compass** half of `consort_admits` (the "Progress" section's landed gate) **survives**:
+`consort_admits` is now compass-only and still filters rows whose span exceeds the narrowest
+consort actuator, so the register-overlap fix and the stepped-trio voicing are unaffected. The
+residual `span_boundary` error the "Progress" section mentions for seed 7 is a **different** fault
+kind, out of scope here — if it still blocks audition it needs its own finding.
+
+Closed as **retired-by-excision**, not fixed.

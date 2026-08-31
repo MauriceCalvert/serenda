@@ -30,7 +30,7 @@ carries a `file:line`.
   The register seam here is built forward-compatible (§4.1) so a future `RegisterFrame` plugs in
   by editing one accessor, but that campaign is out of scope.
 - **NOT a leap CLAMP.** Playability is enforced by the weave's own `weave_gate`
-  (`physical_leap` hard) and REFUSED on fault (L030), never clamped or post-hoc corrected
+  (compass + counterpoint hard) and REFUSED on fault (L030), never clamped or post-hoc corrected
   (CLAUDE.md "any function that 'fixes' things is illegal"). "Avoid, else refuse" — never
   fallback.
 
@@ -66,7 +66,7 @@ and every non-woven genre keep this path byte-for-byte** — the switch is per-g
   CONSUMPTION seam: a pure octave-snap into `band` nearest `centre`. **This is the only place
   the register plan is read.**
 - `gate_faults(notes, metre, compass)` (`weave_gate.py`, via `weave_plan.compose_and_gate:83-88`)
-  — the hard-fault gate (`physical_leap` + counterpoint + compass). Asserts clean today; §4.4
+  — the hard-fault gate (counterpoint + compass). Asserts clean today; §4.4
   turns the assert into a refuse.
 - `compose_example_a(cx)` (`weave_plan.py:49-80`) — a **hand-written Example-A itinerary**
   (fixed bars/levels). §4.3 replaces it with a plan-driven itinerary.
@@ -163,7 +163,7 @@ building-block calls:
 |---|---|---|
 | **W0** | §4.1 register adapter (per-bar accessor) + §4.2 `from_pair` wiring | targeted tests (trio dicts == instrument compasses; complex builds) + lawcheck; dark (no driver change) |
 | **W1** | §4.3 schedule adapter (`formal_plan -> itinerary`) | the woven surface is `gate_faults`-CLEAN for the plans of seeds 1/3/7/1000; still off the driver |
-| **W2** | §4.4 driver splice + gate/refuse + output adapter (per-genre, sinfonia only) | `compose --genre sinfonia` woven; **E010** (`physical_leap` → 0 via the gate); invention byte-identical; then **Bob → Chaz → ear** (make-or-break, `nvoice_perceptual_target.md` §1/§2) |
+| **W2** | §4.4 driver splice + gate/refuse + output adapter (per-genre, sinfonia only) | `compose --genre sinfonia` woven; **E010** (compass + counterpoint faults → 0 via the gate); invention byte-identical; then **Bob → Chaz → ear** (make-or-break, `nvoice_perceptual_target.md` §1/§2) |
 | **W3** | avoid-by-SEARCH (weave tries alternative distributions/seatings before refusing); fix `_UNBOUNDED (0,127)`; retire dead `place_stack`, reconcile `stack_seat` 71/50 centres | fewer refusals across a seed sweep; error-clean audition |
 
 **The one real risk (W1 vocabulary coverage).** The weave building blocks (`entry_notes`/

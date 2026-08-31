@@ -284,8 +284,9 @@ standing rulings live*: a bass-led carrier lives IN THE BASS (#0244 — the home
 it); the apex happens once and late (Bob; climax_placement); the close has a floor (Bob Q4).
 
 The frame is NOT a clamp. It is the drawn centre of the curve axis the live design already
-declares; hard bounds remain exactly the two that exist today (hand compass at realisation,
-L003; physical leap ceiling, L003/`max_leap`). #0244's lesson is honoured structurally: homes
+declares; the one hard bound that exists today is the hand compass at realisation (L003).
+(The physical leap ceiling was excised — operator ruling 2026-08-31; leaps are bounded only
+stylistically at generation.) #0244's lesson is honoured structurally: homes
 are drawn per voice ROLE, and no mechanism below may lift a floor to dodge a fault.
 
 **Apex supremacy and attainment (frame invariant — added 2026-08-27 triage).** As first
@@ -345,14 +346,14 @@ long AR(1) plateaus):
 | event | what it is | seam it licenses | mediation it requires |
 |---|---|---|---|
 | **continuation** | same voice, same material stream | small (walked; corpus median 2-3 st, p99 19) | none — it IS the discipline |
-| **entry** | new material statement in a voice | free octave choice within frame; leap ≤ `max_leap` | **a breath**: rest / cadence / completed figure before it (Bob Q2) |
+| **entry** | new material statement in a voice | free octave choice within frame; leap ≤ the continuation reach bound | **a breath**: rest / cadence / completed figure before it (Bob Q2) |
 | **sequence-walk** | rep-wise transposition | entry→exit displacement = reps × step, known at plan time | none — the instalments are the mediation |
 | **exchange** | invertible counterpoint: a **permutation of material carriage over a voice subset** (the 2-voice case: the pair swap) | the permuted voices move wholesale; the ledger row records the `{voice: material_before → material_after}` mapping, not a swap flag | **a formal joint + thematic identity** (Bob Q3); never an anonymous altitude trade |
 | **gather** | the close's lead-in | walks each voice to the cadence register | owned by the close engine (§4.5) |
 
 **The SeamLedger** is the plan's proof object: for every span boundary, the seam's type, the
 planned exit/entry register of each voice on both sides, and the three checks — reach
-(|exit − entry| ≤ `VoiceCapability.max_leap` per voice), order (no unplanned crossing, checked
+(|exit − entry| ≤ the per-type reach bound per voice), order (no unplanned crossing, checked
 **per adjacent voice pair** at the boundary vertical), compass (both sides born-in-compass).
 The row set is **open data, not a closed enum of three**, and a row's proof is discharged one
 of two ways: **by geometry** (disjoint windows make the fault impossible) or **by
@@ -398,9 +399,9 @@ per-seed reproducibility and the operator's seed-keyed A/B instrument; (iv) ever
 and every refusal is **trace-logged** (rung id + the infeasible seam), and §11 carries a
 bounded-rate prediction — ladder firings are tail events, reviewed as one number at each
 stage gate (survivorship bias otherwise: the distribution test sees only survivors).
-**Reach bounds are per row TYPE**: an entry row uses `max_leap` (the breath is relocation
-time); a **continuation row uses the M4-mined per-type quantile bound** (p99-class, ~19 st) —
-a 24 st mid-line vault is `max_leap`-legal and idiomatically a fault, so M4's output is
+**Reach bounds are per row TYPE**: an entry row uses the same reach bound as a continuation
+(the breath is relocation time); a **continuation row uses the M4-mined per-type quantile bound**
+(p99-class, ~19 st) — so M4's output is
 BINDING on the ledger, not merely descriptive. And every ledger row declares its
 **exit-proof mode**: a *point-pinned exit* (the solve receives a hard terminal-note
 obligation — congruent with S6's arrival pins) or an *interval proof over the window hull*
@@ -771,7 +772,7 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    doc assumed — pair policy has been body-topology data end-to-end since #0103** (checker,
    `enforce_no_cross`, emit gate: distinct-body crossing/unison are idiomatic, auto-relaxed),
    **and all instrument physics flows through the one port the design reads**
-   (`VoiceCapability`: compass, body-grouped `planning_band`, `max_leap`, winds'
+   (`VoiceCapability`: compass, body-grouped `planning_band`, winds'
    `requires_rest`/`breath_unit`; 21 instrument YAMLs ship, violin's survived its genre's
    excision). The two load-bearing fixes are folded in this revision: `draw_homes`
    conditioned on the carrying band (§4.1 — the keyboard prior is infeasible unconditioned

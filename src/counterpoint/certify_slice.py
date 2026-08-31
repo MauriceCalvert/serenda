@@ -86,7 +86,7 @@ def seat_faults(
     (`_SEAT_HARD_KINDS`), judged on the concrete MIDI with the voices' actual compasses. Empty
     iff the seat is deployable BY THE PIECE'S OWN STANDARD -- so the certified deployment neither
     seats an ear-rejected clash (parallel / masked_resolution / exposed_second_over_sustain /
-    range / physical_leap / literal_repeat) nor is refused for a fault the finished piece merely
+    range / literal_repeat) nor is refused for a fault the finished piece merely
     warns on (an off-cadence unprepared_dissonance, an exposed_second). This is the integration
     gate S15(A) deferred, now aligned to the piece (S18); the stricter subject standard stays in
     `slice_faults`. `exposed_second_over_sustain` and `masked_resolution` are in _SEAT_HARD_KINDS

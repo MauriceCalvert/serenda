@@ -49,13 +49,8 @@ def _make_moving_peer(
         ``raised_pcs`` (a chromaticised chord's leading tone) IS read and EXCLUDED, like the
         sustained drone's (operator ear 2026-08-13, planner_authority.md S12.7): "a moving peer
         may pass through the leading tone" was refuted when the peer sustained its
-        contrary-motion PEAK on one (bar 10's C#6) -- an arrival, not a pass-through. ``max_leap``
-        IS read (born in compass): once #0278 widened the peer's candidate band to the whole
-        register seat, a parallel dodge could land a 25-semitone leap, so the ceiling filters
-        candidates like the held support's, with ``prev_sup`` (the seam carry) standing in for the
-        previous note across the SPAN SEAM where ``prev_pos`` is None. ``prev_fig`` is unread:
-        every live parallel_perfect of finding 0177 sits in a HELD-support span."""
-        seam_prev_midi = req.prev_sup[-1].pitch if req.prev_sup else None
+        contrary-motion PEAK on one (bar 10's C#6) -- an arrival, not a pass-through. ``prev_fig``
+        is unread: every live parallel_perfect of finding 0177 sits in a HELD-support span."""
         # The bar is 1-based; bar_start = (bar-1)*bar_length, so bar-1 indexes the draw. A bar
         # past the drawn schedule (never in a well-formed piece) falls back to an empty pattern
         # -- the peer then sounds only the mandatory strong-beat accents.
@@ -87,7 +82,7 @@ def _make_moving_peer(
                 fig_notes=req.fig_notes, pattern=pattern, rates=rates),
             bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
             prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-            quality_pcs=req.quality_pcs, max_leap=req.max_leap, seam_prev_midi=seam_prev_midi,
+            quality_pcs=req.quality_pcs,
             approach_midi=approach_midi, window=window)
 
     return _moving_peer

@@ -121,11 +121,11 @@ def _to_voice(rows: list) -> tuple[tuple[Fraction, Fraction, int], ...]:
 # A retrieved final is only a proper TWO-VOICE gesture if its voices stay distinct and singable.
 # `_appropriate`'s `distinctness` is an aggregate and misses two local defects the mining left in a
 # few finals: a run of simultaneous UNISONS where hi and lo collapse to the same trill (-> a
-# parallel_perfect run of unisons -- distinct from the idiomatic tonic OCTAVE close), and an internal
-# leap wider than an actuator can play, which becomes a physical_leap once the gesture is floor-seated
-# (a low pedal jumping up to that unison trill). Both are rejected at the draw; a fit final is drawn
-# instead, or the draw throws (no fallback, L030).
-_MAX_GESTURE_INTERNAL_LEAP: int = 24   # semitones -- the default actuator physical ceiling
+# parallel_perfect run of unisons -- distinct from the idiomatic tonic OCTAVE close), and an
+# unsingably wide internal leap once the gesture is floor-seated (a low pedal jumping up to that
+# unison trill). Both are rejected at the draw; a fit final is drawn instead, or the draw throws
+# (no fallback, L030).
+_MAX_GESTURE_INTERNAL_LEAP: int = 24   # semitones -- unsingable internal gesture-leap ceiling
 _MIN_UNISON_RUN_REJECTED: int = 2      # two consecutive simultaneous unisons already read as parallel
 
 

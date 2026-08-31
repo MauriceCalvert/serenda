@@ -123,7 +123,6 @@ notes the one file that currently breaks this.
 - name: <string>          # right_hand | left_hand | breath | bow | ...
   range: [low, high]      # inclusive sounding-pitch MIDI bounds; low < high
   max_simultaneous: <int> # pitches this actuator can sound at once; 1 = monophonic
-  max_leap: <int>         # hard ceiling on a melodic leap (semitones)
   tessitura_high: <int>   # optional planning ceiling (see §5)
   tessitura_low: <int>    # optional planning floor (see §5)
   harmonics_fundamental: <int>  # optional; natural-brass harmonic lock (see §4.4)
@@ -217,7 +216,6 @@ that series is unplayable. The optional actuator field declares it:
 - name: breath
   range: [62, 86]
   max_simultaneous: 1
-  max_leap: 12
   harmonics_fundamental: 38   # concert MIDI of the 1st partial (D2 for a D trumpet)
   reach:
     method: monophonic
@@ -357,11 +355,10 @@ fields that the vertical veto needs:
 | `actuators[].reach.finger_reach` | `playability.StringGeometry.stoppable_on` | finger-frame offsets |
 | `actuators[].reach.combinable` | `playability.multistop_reachable` | which strings the bow combines |
 | `actuators[].reach.max_gap` | `playability.multistop_reachable` | string-index gap bound |
-| `actuators[].max_leap` | `playability.leap_veto` | PHYSICAL leap ceiling (see §10) |
 | `actuators[].harmonics_fundamental` | `playability.natural_harmonics` / `harmonic_veto` / `can_hold` | natural-brass harmonic-series lock (§4.4, #0106) |
 | the whole file (shape) | `playability.validate_instrument_data` | falsifiable schema validator |
 
-The veto and the geometry / leap consumers are inert in the live engine
+The veto and the geometry consumers are inert in the live engine
 (one monophonic line per voice, no chords today); they are the seam
 Phase 3c wires through the chordal solve. The string-reach geometry
 (`multistop_reachable`) decides whether a double / multi-stop is
@@ -369,8 +366,6 @@ physically reachable — every sounding pitch stoppable on a distinct
 string within `max_position` / `finger_reach`, the chosen strings a
 contiguous `combinable` run within `max_gap` — which is what makes a viol
 play differently from a violin in the model (#0075, was the residual).
-`leap_veto` reads the per-actuator `max_leap` and combines it with the
-stylistic ceiling per §10.
 
 ### Declared but inert (no consumer in `src/`)
 
@@ -405,10 +400,10 @@ Adding an instrument file is purely additive and breaks nothing, but it
 is no longer unchecked: `validate_instrument_data` enumerates and
 schema-validates the whole directory (`forces_playability_test.py`), so a
 malformed file is rejected. Every field now has a **consumer** — range
-(driver), span / polyphony (the vertical veto), the string-reach geometry
-(`multistop_reachable`), and the per-actuator leap (`leap_veto`). What is
+(driver), span / polyphony (the vertical veto), and the string-reach geometry
+(`multistop_reachable`). What is
 still true is that the **live pipeline exercises only `range`**: it writes
-one monophonic line per voice, so the veto / geometry / leap consumers
+one monophonic line per voice, so the veto / geometry consumers
 have nothing to fire on until a chordal texture emits a chord (Phase 3c).
 So a viol *would* play differently from a violin the moment a chordal
 string texture exists — the model now expresses the difference and the
@@ -452,7 +447,7 @@ and texture rules independent of the instrument.
    ensure the open-string map keys are unique (use scientific names if
    letters collide), include `0` in `finger_reach` (the open / base
    finger), and list only the string pairs the bridge actually lets the
-   bow sound together. Every actuator needs a positive `max_leap`.
+   bow sound together.
 5. **A worked example — the bass viol.** `viol_bass.yaml` models the
    6-string *basse de viole* (viola da gamba), lute/viol tuning
    `D2 G2 C3 E3 A3 D4`. It differs from the violin in exactly the ways
@@ -475,12 +470,11 @@ care, but a malformed file now fails loudly rather than shipping silently.
 ## 10. Known gaps and inconsistencies
 
 - **Reach and polyphony — now consumed (#0075 closed).** Every field of
-  the `reach` block, `max_simultaneous`, and `actuators[].max_leap` has a
+  the `reach` block and `max_simultaneous` has a
   consumer in `forces.playability` (§7): the vertical veto (span /
-  monophonic polyphony, Phase 2b), the string-reach geometry
+  monophonic polyphony, Phase 2b) and the string-reach geometry
   (`multistop_reachable`: `strings` / `max_position` / `finger_reach` /
-  `combinable` / `max_gap` decide double-stop reachability), and the
-  per-actuator leap veto (`leap_veto`). All are inert in the live engine
+  `combinable` / `max_gap` decide double-stop reachability). All are inert in the live engine
   (one monophonic line per voice — nothing emits a chord today), so each
   ships with the fixture it must reject (`forces_playability_test.py`).
   The seam Phase 3c wires through the chordal solve. Until a chordal
@@ -491,7 +485,7 @@ care, but a malformed file now fails loudly rather than shipping silently.
   fundamental, not a chromatic compass. `actuators[].harmonics_fundamental`
   declares it; `forces.playability.natural_harmonics` computes the playable
   partials within `range`; `harmonic_veto` (per-note) and `can_hold` (vertical)
-  enforce it (§4.4). Inert in the live engine like the reach / leap vetoes (no
+  enforce it (§4.4). Inert in the live engine like the reach vetoes (no
   genre scores brass), so it ships with its rejecting fixtures
   (`forces_playability_test.py`); a brass-scoring generator must prevent
   off-series pitches at source (D008) when one is built.
@@ -508,21 +502,18 @@ care, but a malformed file now fails loudly rather than shipping silently.
   `written_*` and `transposition`, but the loader hard-codes the
   non-transposing case (§6). Baroque transposing conventions (trumpet in
   D, recorder fingering pitch) will need the loader and schema extended.
-- **`max_leap` is overloaded — both ceilings bind, at different stages
-  (resolved, #0075; InstrumentProfile retired 2026-07-10).** The actuator
-  field and the affect field share a name but come from different sources:
-  the per-instrument **physical** ceiling (what the body can reach,
-  `actuators[].max_leap` → `VoiceCapability.max_leap`) and the affect
-  **stylistic** ceiling (what the affect permits,
-  `IntervalVocabulary.max_leap_semitones`). Neither subsumes the other, so
-  **BOTH bind — the stylistic clamped at GENERATION (the subject solver),
-  the physical enforced at CHECKING** (the checker's `physical_leap` fault,
-  keyed to `VoiceCapability.max_leap`, in `piece_checker_geometry`). The
-  former scalar `InstrumentProfile.max_leap` (a keyboard-era duplicate) was
-  retired. The generator-side `forces.playability.leap_veto` /
-  `effective_leap_ceiling` seam still takes both and returns the stricter
-  (min); it is fixture-tested but not wired into the live solve (the two
-  stages above are the live path).
+- **Only the stylistic leap ceiling remains — the physical per-instrument
+  leap ceiling was excised (operator ruling 2026-08-31).** A single
+  ceiling now governs leaps: the affect **stylistic** ceiling (what the
+  affect permits, `IntervalVocabulary.max_leap_semitones`), **clamped at
+  GENERATION** (the subject solver). The per-instrument **physical** leap
+  ceiling was ruled a mistake and removed entirely: the actuator
+  `max_leap` field, the `VoiceCapability.max_leap` /
+  `Instrument.physical_max_leap` DTO fields, the checker's `physical_leap`
+  fault (`piece_checker_geometry`), and the generator-side
+  `forces.playability.leap_veto` / `effective_leap_ceiling` seam are all
+  gone. Leaps are now bounded only stylistically, at generation; there is
+  no physical leap fault at checking.
 - **Breath enforcement — landed (2026-07-10).** A wind actuator declares
   `requires_rest: true` + a fraction-string `breath_unit` (the longest
   gapless span before a breath, whole-note units). These flow

@@ -30,8 +30,8 @@ class SeamRow:
     pair: tuple[int, int] | None   # order/clearance rows only; shared-body pairs only
     proof: str                     # SEAM_PROOFS
     exit_mode: str                 # SEAM_EXIT_MODES
-    bound: int                     # reach: per-type bound (entry = max_leap; continuation etc =
-                                   # mined M4 p99 from the artefact); others: semitones
+    bound: int                     # reach: per-type bound (entry = continuation reach; continuation
+                                   # etc = mined M4 p99 from the artefact); others: semitones
 
     def __post_init__(self) -> None:
         assert self.kind in SEAM_ROW_KINDS, f"row kind {self.kind!r} not in {SEAM_ROW_KINDS}"

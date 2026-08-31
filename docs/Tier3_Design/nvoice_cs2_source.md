@@ -142,8 +142,8 @@ so the "reactive middle" the ear refused is not in play here — that refusal wa
 
 For each certified `S+CS1` survivor in the committed library (per frame, per seed):
 
-1. Build a **3-voice `SolveFrame`** (`n_voices=3`): voices 0=S, 1=CS1, 2=CS2. Voice 2's compass /
-   `max_leap` come from the keyboard scoring's third assignment
+1. Build a **3-voice `SolveFrame`** (`n_voices=3`): voices 0=S, 1=CS1, 2=CS2. Voice 2's compass
+   comes from the keyboard scoring's third assignment
    (`subject_dcp_bridge._solver_ranges` already loops `scoring.assignments` — voice-count-general).
 2. **Freeze** voices 0 and 1 to the survivor's realised material (attack pattern + diatonic `pos`
    contour + seating), leaving voice 2 free — the "fixed voices" of `_cand_cs2`, expressed as pinned

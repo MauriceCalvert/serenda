@@ -83,7 +83,6 @@ from driver_pipeline import (
     _resolve_scoring,
     _start_tracer,
 )
-from driver_cadence_reseat import reseat_cadence_seams
 from driver_outputs import _OutputPaths, _write_outputs
 from playability.breath import apply_breaths
 from weave import weave_realise
@@ -99,7 +98,7 @@ _WOVEN_VOICE_COUNT: int = 3
 # (monotony, nvoice_weave_grammar.md S3.3 / weave_realise) and its replacement is rebuilt from the
 # Example A/B/C frames in a later session. Until then the sinfonia keeps the block path -- no
 # regression. Flip this True (and restore a scheduler in weave_realise._raw_surface) to re-arm the
-# splice; the register adapter, the max_leap gate, the harmonic-grid handling and the grammar-rest
+# splice; the register adapter, the deployment gate, the harmonic-grid handling and the grammar-rest
 # fragmentation around it all stay in place, exercised the moment the scheduler returns.
 _WEAVE_SCHEDULER_READY: bool = False
 
@@ -124,7 +123,7 @@ def _render_body_stages(
     """Populate ``all_notes`` with the body (and cadences and episodes) and return the directed
     free-tail spans. The woven 3-voice sinfonia lays its whole surface at once (weave_realise, S4.4);
     every other genre (invention included) keeps the block realizer + shared cadences + adaptive
-    episodes + the #0150 cadence reseat, byte-for-byte. ``all_notes.sort`` canonicalises order, so
+    episodes, byte-for-byte. ``all_notes.sort`` canonicalises order, so
     which stage appends first is not output-bearing."""
     if _is_woven(brief=brief, pair=pair):
         all_notes.extend(weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan))
@@ -135,8 +134,6 @@ def _render_body_stages(
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_episodes(
         plan=plan, spans=spans, brief=brief, scoring=scoring, bl=bl, all_notes=all_notes,
         tracer=tracer)
-    reseat_cadence_seams(
-        plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
     return free_tail_spans
 
 

@@ -288,7 +288,8 @@ candidates it prefers the one whose two voices do not smear (interval outside th
 (-octave, minor-third)), so it never trades a clean vertical for a fault and ignores clean
 octave crossings. STRETTO is EXEMPT -- its vertical is the canon's device, not a free register
 choice, and optimising it drove the follower to a register extreme that broke the
-(episode-planned-later, grid-invisible) entry seam (a ricercar physical_leap regression). This
+(episode-planned-later, grid-invisible) entry seam (historically a ricercar physical-leap
+regression, before that ceiling was excised). This
 covers the ENTRY register only; the episode voice-exchange smear is a separate subsystem
 (workflow/findings/0169).
 

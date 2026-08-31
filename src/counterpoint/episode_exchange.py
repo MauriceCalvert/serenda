@@ -211,7 +211,7 @@ def rank_seated(
     certify clean at their SEATED register (design S16.1). Unlike `ranked_over_variants` (which
     lifts the CS to certify's abstract anchors and judges register-invariant classes), this
     certifies the lines AS SEATED -- each at its voice's own opening octave and compass -- so
-    `range`/`physical_leap` and the register-dependent exposed second are decided on the concrete
+    `range` and the register-dependent exposed second are decided on the concrete
     MIDI (`seat_faults`). The pairs are DOVETAILED (one voice carries, the other supports, S16.3),
     so figuration never collides. The exchange is the SEAT: the subject sounds in the leader voice
     and the CS in the follower voice, and invertibility is what keeps that clean at either voice's

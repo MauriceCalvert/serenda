@@ -15,7 +15,6 @@ from fractions import Fraction
 from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
-from counterpoint.law_geometry import add_physical_leap
 from counterpoint.law_parallels import add_parallel_perfect
 from counterpoint.melodic import build_melodic
 from counterpoint.model_grid import build_grid
@@ -38,13 +37,12 @@ _FIXTURES = [
     ("exposed_second", (4, 4), 1, [72, 79, 72, 74], [69, 77, 69, 71]),
 ]
 _RANGES = {0: (55, 84), 1: (55, 84)}
-_LEAP = {0: 14, 1: 14}
 
 
 def _frame(metre, n_bars):
     bar = Fraction(metre[0], metre[1])
     return make_frame(key="C", metre=metre, slots=(tonic_slot("C", 0, Fraction(0), bar * n_bars),),
-                      n_bars=n_bars, ranges=_RANGES, max_leap=_LEAP)
+                      n_bars=n_bars, ranges=_RANGES)
 
 
 def _pin(gm, subj, cs) -> None:
@@ -62,7 +60,6 @@ def _model_without(kind, frame):
         if name != kind:
             adder(gm=gm, vt=vt, md=md)
     add_voice_crossing(gm=gm, vt=vt)
-    add_physical_leap(gm=gm)
     return gm
 
 

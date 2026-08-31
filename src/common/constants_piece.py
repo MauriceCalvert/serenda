@@ -95,7 +95,6 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "voice_crossing",         # L004, persistent, outside exemptions
     "voice_unison",           # #0325: two independent voices collapse to one pitch (L004 boundary)
     "exposed_second",         # #0062: weak-beat vertical 2nd, a voice leap-isolated
-    "physical_leap",          # melodic leap beyond the instrument's actuator max_leap
     # The notes against the PLANNED chord (operator ruling 2026-08-07). Every kind
     # above polices the voices against EACH OTHER; these two are the only ones that
     # read slot.chord_pcs, which no rule read before.
@@ -116,7 +115,6 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "literal_repeat",   # a set of notes played identically 3+x in a row (ruling 2026-07-11)
     "span_boundary",
     "unwarranted_chromatic",
-    "physical_leap",    # a leap the carrying actuator cannot make is unplayable
     # parallel_perfect / voice_crossing / voice_unison were ERROR here; all three are now
     # PIECE_WARNING_KINDS. DEMOTED (operator ruling 2026-08-28): measured over the 14 real
     # 2-part Bach inventions the checker fires them as errors 16 / 10 / 5 times (corpus_check
@@ -233,7 +231,7 @@ TWO_VOICE_CADENCE_SCOPED_HARD_KINDS: frozenset[str] = frozenset({
 # so relaxing the piece checker's audition tier (parallel_perfect / voice_crossing / voice_unison ->
 # warnings, docs/Tier3_Design/checker_bach_calibration.md) leaves SUBJECT GENERATION UNCHANGED: a
 # subject/answer pair is stated over and over, so it is still refused AT SOURCE (D010, generators
-# prevent) on a parallel, an out-of-range seat, a literal repeat, an unplayable leap, or a strong-beat
+# prevent) on a parallel, an out-of-range seat, a literal repeat, or a strong-beat
 # masked / exposed-2nd-over-sustain dissonance. This literal is byte-identical to the value the old
 # PIECE_ERROR_KINDS-derived expression produced before the relaxation, so the generation/seat gates
 # are unchanged. voice_crossing / voice_unison are deliberately absent -- a bare, context-free pair
@@ -244,7 +242,6 @@ TWO_VOICE_HARD_ERROR_KINDS: tuple[str, ...] = tuple(sorted({
     "parallel_perfect",
     "range",
     "literal_repeat",
-    "physical_leap",
     "masked_resolution",
     "exposed_second_over_sustain",
 }))

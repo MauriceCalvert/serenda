@@ -67,14 +67,6 @@ def render_exordium(
         recipe=recipe, pair=pair, brief=brief,
     )
     key: str = pair.home_key
-    # Per-voice PHYSICAL leap ceiling of the carrying actuator (#0150): the
-    # SAME source the piece checker's physical_leap fault reads
-    # (VoiceCapability.max_leap <- instrument physical_max_leap), so the seam
-    # clamp below prevents exactly what the guard detects (D010, L017 -- one
-    # source of the ceiling, never a hardcoded literal).
-    voice_max_leaps: dict[int, int | None] = {
-        v: cap.max_leap for v, cap in scoring.voice_capabilities().items()
-    }
     raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
     voice_octaves: dict[int, int] = {}
     voice_events: dict[int, list] = {}
@@ -95,14 +87,6 @@ def render_exordium(
             ceiling=voice_ceiling,
             is_own_body=is_own_body,
         )
-        # The entry seam (#0150): a voice's last sounded note under the prior
-        # event abutting its first under this one is a physical melodic move.
-        # Pass the preceding pitch and the actuator ceiling so the collision
-        # dodge cannot lift this event's opening past a playable leap.
-        prior_events: list = voice_events.get(rev.voice, [])
-        seam_prev_pitch: int | None = (
-            prior_events[-1].pitch if prior_events else None
-        )
         octave = dodge_octave(
             rev=rev,
             key=key,
@@ -111,8 +95,6 @@ def render_exordium(
             floor=voice_floor,
             ceiling=voice_ceiling,
             is_own_body=is_own_body,
-            seam_prev_pitch=seam_prev_pitch,
-            seam_max_leap=voice_max_leaps.get(rev.voice),
         )
         voice_octaves[rev.voice] = octave
 

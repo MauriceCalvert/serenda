@@ -42,8 +42,8 @@ def _assert_no_episode_crossing(
     (the pair-solve DP veto and the certified `clears_crossing`) must have
     prevented every episode crossing. This is the ONE site all four seat paths'
     realised notes coexist, so it is the falsifiable guarantee -- and the only
-    cover for the post-seat `reseat_rep_seams` / pedal reps that no by-construction
-    gate sees. Judge the natural-scale MIDI (`nat`): the invariant is diatonic, and
+    cover for the post-seat pedal reps that no by-construction gate sees. Judge the
+    natural-scale MIDI (`nat`): the invariant is diatonic, and
     an enharmonic raise (<=1 st) must not split a diatonic unison into a throw.
     Body-scoped via `voice_bodies` (a distinct-body consort is inert); `spans=None`
     because no episode simultaneity is crossing_exempt (planned crossings are

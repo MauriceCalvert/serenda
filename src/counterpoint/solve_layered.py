@@ -98,7 +98,6 @@ def solve_layered(
             add_invertibility(gm=gm, vt=vt, md=md, hi=hi, lo=lo,
                               mode=_MODE_FOR_DISTANCE[dist], clamp_span=False)
             terms.extend(duet_terms(gm=gm, vt=vt, md=md, hi=hi, lo=lo))
-        _bound_free_leap(gm=gm, v=VOICE_CS2)
         gm.model.maximize(sum(terms))
         solver = max_solver()
         if solver.solve(gm.model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -106,12 +105,3 @@ def solve_layered(
     return out
 
 
-def _bound_free_leap(*, gm: GridModel, v: int) -> None:
-    """The physical-leap law for the FREE voice only. The frozen voices carry their own
-    library-legal leaps; re-imposing this frame's ceiling on a re-seated frozen line could
-    spuriously refuse a leap that was legal in its origin band (law_geometry runs every
-    voice, so it is not reused here)."""
-    leap: int = gm.frame.voice_max_leap[v]
-    for c in range(1, gm.n_cells):
-        gm.model.add(gm.midi[v][c] - gm.midi[v][c - 1] <= leap)
-        gm.model.add(gm.midi[v][c - 1] - gm.midi[v][c] <= leap)

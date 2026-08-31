@@ -84,7 +84,6 @@ solver emits unclean pairs that only a post-hoc realised gate (or nothing) catch
 | Under-modelled law | fault | why it leaks |
 |---|---|---|
 | register | `range` (`piece_checker_geometry.py:33`) | solver is in relative degree/pl space, no absolute MIDI |
-| physical leap | `physical_leap` (`:70`) | `max_leap_diatonic` is a stylistic diatonic cap, not the physical ceiling |
 | voice crossing | `voice_crossing` (`piece_checker_crossing.py:24`) | not modelled — and for a subject it must be hard, not a warning |
 | weak-beat exposed 2nd | `exposed_second` (`piece_checker_exposed_seconds.py:121`) | solver gates strong beats only |
 | whole-line repeat | `literal_repeat`, `bar_shape_repeat` (`piece_checker_repetition.py:33,83`) | not modelled; near-vacuous at ≤3-bar scope (§4) |
@@ -201,7 +200,6 @@ vertical, not the abstract degree.
 | `exposed_second` | H | no literal weak-beat vertical 2nd where a voice is leap-isolated. |
 | `voice_crossing` | H | the lower-index voice not below the higher (a subject's invertible CS never crosses; the whole-piece "warning" tiering does not apply). |
 | `range` | H | every realised note within its voice register (concert MIDI). Requires register in the model. |
-| `physical_leap` | H | consecutive melodic move ≤ the actuator's physical `max_leap` (semitones, not diatonic). |
 | `literal_repeat` | C | needs an identical ≥2-pitch `(pitch,duration)` cell tripled with an 8-event floor; near-vacuous at ≤3-bar scope — satisfied by construction / melodic-variety selection. |
 | `bar_shape_repeat` | C | needs a contour unchanged for >2 bars; vacuous at ≤3-bar scope. |
 | `span_boundary` (R016) | C | the solve is per-window by construction; no note crosses the end. |
@@ -244,8 +242,8 @@ transition reified constraint.
   lives downstream at realisation today, `spun_cell.py:198`; it must move into the model so the
   realised verticals are computed on the sounding pitches.)
 - **Register.** `pl` gives the octave; absolute MIDI = anchor + realised diatonic position,
-  threaded from the actuator (`range`, `max_leap`) — plumbing (§7), not an open question. It is
-  what makes `range`, `physical_leap` and voice-order (crossing) expressible.
+  threaded from the actuator (`range` compass) — plumbing (§7), not an open question. It is
+  what makes `range` and voice-order (crossing) expressible.
 - **No chord coverage.** With `chord_not_stated`/`unrooted_arrival` out of scope, the harmonic
   frame enters *only* to spell the realised pc (key + warrant per slot); it is **not** a coverage
   constraint. This drops the heaviest element-constraint burden and removes the 2-voice
@@ -343,7 +341,7 @@ non-over-rejection, never equality; this is the test that makes "feasible = lega
   — and the composer draws by an **intricacy ladder** over it (ordinary / rich / tour_de_force).
   Stretto (the subject against its own shifted copy) is a separate transform and stays in the DCP
   layer for now — the same *kind* of vertical constraint, foldable in later.
-- **`range`/`physical_leap` context.** These need the concert-MIDI register and actuator `max_leap`
+- **`range` context.** This needs the concert-MIDI register and actuator compass
   threaded into the solve (today only at realisation) — an input-plumbing task inside the build.
 
 ## 8. Code location — a fresh package `src/counterpoint/`
@@ -394,7 +392,7 @@ of the two separable halves, not the plan.
    `parallel_perfect` + `unprepared_dissonance` from the mod-7 approximation to the realised law on
    the fixed grid (§5). Conformance: the all-16ths fixture passes; running subjects get a CS. This
    alone kills the running-CS impossibility and the minim plague.
-2. **Complete the subject-hard set.** Add `range`, `physical_leap`, `voice_crossing`,
+2. **Complete the subject-hard set.** Add `range`, `voice_crossing`,
    `exposed_second` (§4), and move every remaining §1.1 melodic-taste constraint into the selection
    layer. Full conformance.
 3. **Co-legality under a transform.** Write the transform-and-recheck machinery once (§5): the
@@ -424,7 +422,7 @@ The fresh package `src/counterpoint/` is built and green against the §6 conform
   comparison reproduces the detector's sustain-aware common-offset walk exactly — a sustaining
   voice self-exempts via Δ=0), `unprepared_dissonance` (treatment via the resolution recurrences,
   hard everywhere), `exposed_second`, `voice_crossing` (persistent-run threshold matched to the
-  detector), `physical_leap`; `range` is enforced by the `midi` variable domain.
+  detector); `range` is enforced by the `midi` variable domain.
 - **Co-legality — invertibility modes (§5/§7).** plain / octave / tenth / twelfth / **triple** as
   selectable hard-constraint modes; the library comes out stratified. `library.fill_library`
   records each pair under the strongest mode that yields it.
@@ -455,9 +453,9 @@ The fresh package `src/counterpoint/` is built and green against the §6 conform
   follow-up.
 - **DCP-search rewiring (§8).** DONE in session 2 — see §11 (the deferred note below is superseded).
   The new production core is `library.fill_library`; wiring it to replace
-  `subject_dcp_search.collect_pairs` needs the register plumbing (§7: actuator compass/`max_leap`
+  `subject_dcp_search.collect_pairs` needs the register plumbing (§7: actuator compass
   threaded from `Scoring` into the frame) and touches the doomed `subject_generator`. The solver
-  takes `voice_ranges`/`voice_max_leap` as explicit frame inputs (register is an input, not a
+  takes `voice_ranges` as an explicit frame input (register is an input, not a
   template), leaving the "read them from `Scoring`" glue to the integration step.
 
 ---
@@ -475,8 +473,8 @@ audition is the gate*). The next session resumes here.
 `subject_dcp_bridge.collect_pairs_via_solver`, which:
 
 - builds the register from the keyboard `Scoring`'s **per-hand actuators** — subject = right hand
-  `(53,89)`, CS = left hand `(29,65)`, physical `max_leap` 24 (`driver_scoring.keyboard_scoring`,
-  read `scoring.assignments[v].sounding_low/high/physical_max_leap`; the *unioned* `voice_compass()`
+  `(53,89)`, CS = left hand `(29,65)` (`driver_scoring.keyboard_scoring`,
+  read `scoring.assignments[v].sounding_low/high`; the *unioned* `voice_compass()`
   is NOT used — it gives both voices the same wide band);
 - resolves the Roman-numeral skeleton to `HarmonicSlot`s. The solver's spelling reads ONLY
   `local_key` + `raised_natural_pcs`, so the slot builder only needs those: local_key = the (fixed,

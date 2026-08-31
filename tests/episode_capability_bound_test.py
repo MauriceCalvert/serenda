@@ -55,7 +55,7 @@ class CheckCapabilityPlBounds:
     def _cap(self, compass: tuple[int, int]) -> VoiceCapability:
         return VoiceCapability(
             compass=compass, planning_band=compass,
-            playable_pitches=None, max_leap=12, max_simultaneous=1,
+            playable_pitches=None, max_simultaneous=1,
         )
 
     def check_band_maps_compass_to_pl_frame(self) -> None:
@@ -82,7 +82,7 @@ class CheckSeatVoice:
     def _cap(self, compass: tuple[int, int]) -> VoiceCapability:
         return VoiceCapability(
             compass=compass, planning_band=compass,
-            playable_pitches=None, max_leap=12, max_simultaneous=1,
+            playable_pitches=None, max_simultaneous=1,
         )
 
     def check_wide_keyboard_compass_seats_zero(self) -> None:

@@ -263,8 +263,8 @@ class SeamRow:
     pair: tuple[int, int] | None   # order/clearance rows only; shared-body pairs only
     proof: str           # "geometry" | "solver"
     exit_mode: str       # "pinned" | "hull"
-    bound: int           # reach: per-type bound (entry = max_leap; continuation = mined
-                         # M4 p99, read from the artefact, never a constant); others: st
+    bound: int           # reach: per-type bound (entry = the continuation bound; continuation =
+                         # mined M4 p99, read from the artefact, never a constant); others: st
 ```
 
 Row POLICY per pair class from `Scoring.voice_bodies()` (design §4.2): distinct-body pairs
@@ -879,7 +879,7 @@ owner" and keeps the extension live even while the density reuse (12.0.1) is def
 - **`home_shift = None`** (12.0.5).
 
 **B.4 — seam bounds → `m4_bounds` for the ledger (§4.5, robust defaults).** `entry` bound =
-`VoiceCapability.max_leap` (not the artefact). `continuation`/`sequence_walk`/`gather` = the
+the `continuation` bound (the artefact `p99`). `continuation`/`sequence_walk`/`gather` = the
 artefact `p99` (trusted). `exchange` is thin-tail (`n=52` moves ≈ 26 seams, p95≈p99 — §11.8):
 use `max(exchange.p99, continuation.p99)` as a robust physical floor (an exchange is at least as
 free as a continuation; never bound it by the degenerate 7.5). A `trusted:false` kind (none in
@@ -1055,9 +1055,9 @@ shape placement. Per the prelude's event set (13.0.1):
   carrier swap fires an `entry` event (A2). The incoming voice is ALREADY anchored at ITS OWN frame
   home by the node cost, so the develop-at-swap span opens in the incoming hand's neighbourhood, not
   a register above — #0333 Part 1's suppression falls out of per-voice home anchoring for free. The
-  `entry` event's role at the DP is to relax the seam's reach bound (entry bound = `max_leap`, looser
-  than continuation) so the deliberate register EVENT at the joint is admitted (Bob Q3: hard swaps
-  are legitimate at formal joints with material changing hands). **Prediction: no swap re-states the
+  `entry` event's role at the DP is to admit the deliberate register EVENT at the joint (entry bound
+  now equals the continuation bound, the physical leap ceiling having been excised) — a hard swap is
+  legitimate at a formal joint with material changing hands (Bob Q3). **Prediction: no swap re-states the
   +12 lift in the incoming hand** (§5.2 "swap suppression ≡ entry event in the incoming voice's
   neighbourhood").
 - **#0331 joint cost ≡ the DP at one boundary** — the co-equal node+edge cost above, now GLOBAL.

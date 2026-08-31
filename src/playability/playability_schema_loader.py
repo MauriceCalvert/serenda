@@ -66,11 +66,6 @@ def validate_instrument_data(data: object, source: str) -> None:
         assert isinstance(ms, int) and ms >= 1, (
             f"{where} ({aname}): `max_simultaneous` must be an int >= 1, got {ms!r}"
         )
-        ml = act.get("max_leap")
-        assert isinstance(ml, int) and ml > 0, (
-            f"{where} ({aname}): `max_leap` must be a positive int (semitones), "
-            f"got {ml!r}"
-        )
         _validate_breath(act=act, where=f"{where} ({aname})")
         reach = act.get("reach")
         assert isinstance(reach, dict), f"{where} ({aname}): missing `reach` mapping"
@@ -199,7 +194,6 @@ def load_instrument_reach(path: Path) -> InstrumentReach:
             hi=int(a["range"][1]),
             method=a["reach"]["method"],
             max_simultaneous=int(a["max_simultaneous"]),
-            max_leap=int(a["max_leap"]),
             span=int(a["reach"]["span"]) if a["reach"]["method"] == "span" else None,
             geometry=(
                 _geometry_from_reach(reach=a["reach"])

@@ -21,7 +21,6 @@ class ActuatorReach:
     hi:               int                  # sounding range high
     method:           str                  # one of VALID_REACH_METHODS
     max_simultaneous: int                  # notes this actuator can hold at once
-    max_leap:         int                  # PHYSICAL leap ceiling (semitones); see leap_veto
     span:             int | None           # semitones, method == "span"; else None
     geometry:         StringGeometry | None  # method == "strings"; else None
     # The harmonic-series pitch lock of a valveless natural brass (#0106): the

@@ -92,8 +92,8 @@ class Scoring:
         choose within (#0111). compass / planning_band reuse the body-grouped
         methods above (A007: one source of register topology); playable_pitches
         is the instrument's harmonic-series lock (None for every chromatic body
-        and the keyboard, Phase 1); max_leap / max_simultaneous carry the
-        Phase-2/3 seam from the same instrument object the planners read (A006).
+        and the keyboard, Phase 1); max_simultaneous carries the Phase-3 seam
+        from the same instrument object the planners read (A006).
         Pure and deterministic (A005), built once at scoring time."""
         compass: dict[int, tuple[int, int]] = self.voice_compass()
         band: dict[int, tuple[int, int]] = self.voice_planning_band()
@@ -103,7 +103,6 @@ class Scoring:
                 compass=compass[voice],
                 planning_band=band[voice],
                 playable_pitches=inst.playable_pitches(),
-                max_leap=inst.physical_max_leap,
                 max_simultaneous=inst.max_simultaneous,
                 requires_rest=inst.requires_rest,
                 breath_unit=inst.breath_unit,

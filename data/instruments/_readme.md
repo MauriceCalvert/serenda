@@ -51,8 +51,6 @@ Each entry in `actuators` is a mapping. Required unless marked optional.
 - `max_simultaneous` -- **required.** Int `>= 1`: notes this one actuator can hold at once. `1`
   for a monophonic body (and the `monophonic` reach method requires exactly `1`); `2`-`3` for a
   bow / keyboard hand.
-- `max_leap` -- **required.** Positive int (semitones): the PHYSICAL leap ceiling the leap veto
-  enforces.
 
 ### Tessitura (optional planning band)
 

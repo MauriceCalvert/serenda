@@ -242,7 +242,7 @@ def _search_anchor_grid(
                 # vertical is the canon's DEVICE, not a free register choice, so optimising its
                 # separation would second-guess the canon and drive the follower to a register extreme
                 # that breaks the (episode-planned-later, so grid-invisible) entry seam -- the ricercar
-                # Dm 1000 bar-22 physical_leap regression.
+                # Dm 1000 bar-22 register-seam regression.
                 # STRETTO and MIRROR_STRETTO are both self-imitation DEVICES: the vertical is the
                 # device (the canon's own relationship), not a free register choice, so optimising
                 # separation would second-guess the certified offset. Both are exempt from the

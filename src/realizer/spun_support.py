@@ -75,44 +75,11 @@ def _clearance_rank(*, midi: int, clear_midi: int, fig_is_upper: bool) -> int:
         midi=midi, clear_midi=clear_midi, fig_is_upper=fig_is_upper) else 1
 
 
-def _playable_leaps(
-    *, cands: list[tuple[int, int]], prev_midi: int | None, max_leap: int | None,
-    pos_midi: PosMidi,
-) -> list[tuple[int, int]]:
-    """*cands* reduced to those the carrying actuator can physically REACH from the previous
-    support note (``Instrument.physical_max_leap``, the ceiling the checker's `physical_leap`
-    fault enforces).
-
-    The support ranks a clear candidate above a near one (``_clearance_rank``, the #0244 ruling)
-    and ranks voice-leading LAST, so with a two-octave candidate window it could answer a
-    clearance by leaping 25 semitones -- unplayable, and a hard fault. The generator must
-    construct what is playable rather than let the checker find it afterwards (D010, D008); the
-    ceiling is a PHYSICAL bound like the compass, not a preference (L003), so it filters rather
-    than ranks.
-
-    *prev_midi* is the previous support note's pitch, and it must survive the SPAN SEAM. Measured:
-    with it taken from the within-span ``prev_pos`` alone, this filter is disabled on exactly the
-    bar where it is needed -- ``prev_pos`` is per-span local state that resets to None at every
-    span boundary, and all five unplayable leaps in the sweep were seam leaps, not within-span
-    ones. `spin_bar_support` therefore falls back to the SpunCarry's closing note (finding 0177's
-    seam context, already threaded for the D013 veto) when there is no within-span predecessor.
-
-    Where NO candidate is reachable the full set is returned: the compass and the figure's own
-    sweep have made the decision between them, and the checker then reports one unplayable leap
-    rather than the generator asserting mid-piece (D015). Not a quality fallback (L021) -- there
-    is no better-sounding option being declined, there is no reachable option at all."""
-    if max_leap is None or prev_midi is None:
-        return cands
-    reachable: list[tuple[int, int]] = [
-        c for c in cands if abs(pos_midi(c[0]) - prev_midi) <= max_leap]
-    return reachable or cands
-
-
 def _ranked_support_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
     prev_pos: int | None, inst_low: int, inst_high: int, pos_midi: PosMidi,
-    raised_pcs: frozenset[int] = frozenset(), max_leap: int | None = None,
-    prev_midi: int | None = None, want: frozenset[int] = frozenset(),
+    raised_pcs: frozenset[int] = frozenset(),
+    want: frozenset[int] = frozenset(),
     state_root: bool = False,
 ) -> list[int]:
     """The support's candidate chord-tone positions on its side of the figure -- below the figure's
@@ -145,8 +112,6 @@ def _ranked_support_positions(
             if m % 12 in raised_pcs:            # never drone on an applied-dominant leading tone
                 continue
             cands.append((pos, _consonance_rank(fig_midi - m)))
-    cands = _playable_leaps(
-        cands=cands, prev_midi=prev_midi, max_leap=max_leap, pos_midi=pos_midi)
     assert cands, (
         f"no support chord tone fits {'below' if fig_is_upper else 'above'} the figure "
         f"range (clear {clear_midi}) in [{inst_low}, {inst_high}] on base {base_pos} -- "
@@ -192,7 +157,6 @@ def spin_bar_support(
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
     prev_pos: int | None, pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
-    max_leap: int | None = None,
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice: a chord tone per strong beat, held to the next strong beat (or the
     bar line), imperfect against the figure sounding with it AND vetoed against D013 parallels with
@@ -219,16 +183,11 @@ def spin_bar_support(
             fig_midi=_fig_sounding(fig_notes=fig_notes, onset=onset),
             clear_midi=clear_midi, base_pos=sup_base_pos, fig_is_upper=fig_is_upper,
             prev_pos=prev, inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi,
-            raised_pcs=raised_pcs, max_leap=max_leap,
+            raised_pcs=raised_pcs,
             # Honour the RootPin on the slot ANCHOR only: an upper-led figure opens on its third,
             # so this held low voice owes the root at the bar's first strong beat, where that
             # opening third makes the root a consonant 3rd/10th (spun_support docstring, root_pin.md).
-            state_root=(fig_is_upper and j == 0),
-            # The leap ceiling must survive the SPAN SEAM: `prev` is None on a span's first bar,
-            # so without the carry's closing note the filter is off exactly where every measured
-            # unplayable leap sat (finding 0177 already threads this context for D013).
-            prev_midi=(pos_midi(prev) if prev is not None
-                       else (prev_sup[-1].pitch if prev_sup else None)))
+            state_root=(fig_is_upper and j == 0))
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)
