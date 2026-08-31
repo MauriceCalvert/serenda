@@ -13,6 +13,7 @@ from fractions import Fraction
 from weave.weave_complex import WeaveComplex
 from weave.weave_dwell import degree_of, dwell_candidates
 from weave.weave_gate import gate_faults
+from weave.weave_line import breathe_tail
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_place import realize_line, seat_octave_for
 
@@ -34,7 +35,8 @@ def stretto_notes(
     lead = realize_line(line=subject, key=cx.key, seat_octave=lead_seat, level=level,
                         voice=lead_voice, onset=onset, role="S", prov=f"{prov}.lead")
     fol = realize_line(line=subject, key=cx.key, seat_octave=fol_seat, level=level,
-                       voice=follow_voice, onset=onset + delta, role="S", prov=f"{prov}.fol")
+                       voice=follow_voice, onset=onset + delta, role="S", prov=f"{prov}.fol",
+                       drop_tail=breathe_tail(subject, delta))
     out: list[Placed] = lead + fol
     harmony: list[int] = [lead[0].pitch, fol[0].pitch]
     for pitch in dwell_candidates(key=cx.key, band=cx.bands[dwell_voice], harmony=harmony, prev=None):

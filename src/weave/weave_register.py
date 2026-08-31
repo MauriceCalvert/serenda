@@ -43,6 +43,14 @@ def register_dicts(
     return compass, bands, centres
 
 
+def planned_apex(*, cx: WeaveComplex, register_apex: dict[int, int]) -> dict[int, int]:
+    """The per-voice register apex clamped to the compass ceiling -- the top note the dramaturgic
+    arch reaches in each voice, never above what the instrument can sound. The seat honours it
+    (``weave_place.seat_to_apex``) and the perforation check reads it (``weave_register_check``); the
+    two share this one definition so they never drift."""
+    return {v: min(register_apex[v], cx.compass[v][1]) for v in range(len(cx.lines))}
+
+
 def complex_from_scoring(*, pair: GeneratedSubjectPair, scoring: Scoring) -> WeaveComplex:
     """Build the ``WeaveComplex`` for a cs2-bearing triple ``pair`` (design S8 dep-a) seated in
     ``scoring``'s consort register (S4.1 adapter). The voice set is the scoring's assignment keys,

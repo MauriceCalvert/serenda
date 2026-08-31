@@ -1,0 +1,130 @@
+# Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
+
+"""Entry stations: the staggered exposition and the full development-entry candidate progression.
+
+A development entry is a full-complex statement seated in the register, at the key-journey level, the
+subject in its lead voice. Its CANDIDATES are the certified coordinates walked in the Step-3 fixed
+order -- SEAT (an orbit permutation, optionally a Displacement-table dovetail) inner, BREATH (a
+grammar-legal subset) middle, TABLE ENTRY (the transposition level with its tonal-answer repair)
+outer -- the plan's device (stretto / inversion) deployed first and, if it will not certify,
+substituted by the next feasible option (never refusing the piece for a device). Every candidate is a
+gate-certified image of the complex, carries a coordinate for the novelty rule, and is yielded lazily
+so the backtracking takes the first that keeps the whole surface clean.
+"""
+from dataclasses import replace
+from fractions import Fraction
+
+from common.domain import EntrySpec
+from weave.weave_complex import WeaveComplex
+from weave.weave_displace import displacements
+from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
+from weave.weave_line import inverted
+from weave.weave_note import Placed
+from weave.weave_place import can_seat, seatable
+from weave.weave_stretto import stretto_entries, stretto_notes
+from weave.weaver_key import entry_breaths, level_for_key
+from weave.weaver_tables import orbit_for_lead
+
+_SUBSTITUTE_DELTAS: tuple[int, ...] = (0, 1, -1, 2, -2, 3, -3)   # table-entry (level) fixed order
+_INVERSION_AXES: tuple[int, ...] = (0, 1, 2, 3, 4, 5, 6)         # inversion mirror axes, fixed order
+Ficta = dict[int, dict[int, int]]
+Displace = dict[int, Fraction]
+
+
+def _seatable_order(cx: WeaveComplex, order: tuple[int, ...], level: int) -> bool:
+    return all(can_seat(cx=cx, line=cx.lines[order[v]], voice=v, level=level)
+               for v in range(len(order)))
+
+
+def _dkey(displace: Displace | None) -> tuple:
+    return () if displace is None else tuple(sorted(displace.items()))
+
+
+def _bkey(breaths: dict) -> tuple:
+    return tuple(sorted((v, h, t) for v, (h, t) in breaths.items()))
+
+
+def _seat_candidates(cx: WeaveComplex, lead_voice: int, level: int):
+    """The SEAT coordinates for a lead voice at ``level``, fixed order: each certified orbit
+    permutation plain first, then each dovetailed by a Displacement-table single-voice shift. Only
+    orderings that seat in the consort bands are yielded."""
+    orders = tuple(o for o in orbit_for_lead(cx, lead_voice) if _seatable_order(cx, o, level))
+    for order in orders:
+        yield order, None
+    shifts = displacements(cx)
+    for order in orders:
+        for voice, delta in shifts:
+            yield order, {voice: delta}
+
+
+def _levels(cx: WeaveComplex, want: int) -> list[int]:
+    """The TABLE-ENTRY progression: the key-journey level first, then the nearest feasible substitutes
+    (design point 2), each counterpoint-clean or one-note (tonal-answer) repairable."""
+    return [want + d for d in _SUBSTITUTE_DELTAS if level_feasible(cx, want + d)]
+
+
+def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
+    """The plain full-complex statement in the Step-3 fixed order (seat -> breath -> table entry) with
+    the tonal-answer ficta per level -- the default treatment and every device's substitute."""
+    lead: int = entry.lead_voice
+    home: tuple[int, ...] = tuple(range(len(cx.lines)))
+    for prefer_novel in (True, False):   # novel coordinate first (the novelty rule as a preference),
+        for level in _levels(cx, level_for_key(cx.key, entry.local_key)):   # then a repeat as backstop
+            ficta: Ficta = tonal_answer_ficta(cx, level)
+            order0: tuple[int, ...] = next(iter(orbit_for_lead(cx, lead)), home)
+            for breaths in entry_breaths(order0, lead):
+                for order, displace in _seat_candidates(cx, lead, level):
+                    coord: tuple = ("stmt", level, order, _bkey(breaths), _dkey(displace))
+                    if (coord in used) == prefer_novel:
+                        continue
+                    yield entry_notes(cx=cx, order=order, level=level, onset=onset,
+                                      prov=f"e.b{entry.bar}", ficta_by_line=ficta or None,
+                                      breaths=breaths, displace=displace), coord
+
+
+def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
+    """The stretto device at the key-journey level: every certified follower delay (the Stretto
+    table), bass leading, treble following, inner dwelling -- deployed if the complex strettos, else
+    nothing (the caller substitutes a statement, design point 2)."""
+    n: int = len(cx.lines)
+    lead_v, follow_v, dwell_v = n - 1, 0, n - 2
+    for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
+        if not (seatable(line=cx.lines[0], key=cx.key, level=level, band=cx.bands[lead_v])
+                and seatable(line=cx.lines[0], key=cx.key, level=level, band=cx.bands[follow_v])):
+            continue
+        for delta in stretto_entries(cx, level):
+            coord: tuple = ("stretto", level, delta)
+            if coord in used:
+                continue
+            yield stretto_notes(cx=cx, delta=delta, lead_voice=lead_v, follow_voice=follow_v,
+                                dwell_voice=dwell_v, level=level, onset=onset,
+                                prov=f"st.b{entry.bar}"), coord
+
+
+def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
+    """The inversion device: the subject mirrored about each certified axis (the fixed axis order),
+    seated in its lead position against the plain countersubjects -- deployed if an axis seats and
+    certifies, else nothing (the caller substitutes a statement)."""
+    lead: int = entry.lead_voice
+    for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
+        for axis in _INVERSION_AXES:
+            inv_cx: WeaveComplex = replace(cx, lines=(inverted(cx.lines[0], axis),) + cx.lines[1:])
+            for order, displace in _seat_candidates(inv_cx, lead, level):
+                coord: tuple = ("inv", level, axis, order, _dkey(displace))
+                if coord in used:
+                    continue
+                yield entry_notes(cx=inv_cx, order=order, level=level, onset=onset,
+                                  prov=f"inv{axis}.b{entry.bar}", displace=displace), coord
+
+
+def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
+    """The full ordered candidate stream for a development station: the plan's DEVICE first (stretto /
+    inversion, deploy-or-substitute), then the plain statement progression as the device's substitute
+    and the default. Yielded lazily; the backtracking keeps the first that leaves the surface clean."""
+    if entry.treatment == "stretto":
+        yield from stretto_candidates(cx=cx, entry=entry, onset=onset, used=used)
+    if entry.treatment == "inversion":
+        yield from inversion_candidates(cx=cx, entry=entry, onset=onset, used=used)
+    yield from statement_candidates(cx=cx, entry=entry, onset=onset, used=used)
+
+

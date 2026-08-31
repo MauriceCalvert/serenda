@@ -1,0 +1,79 @@
+=== sinfonia / Freude / Am / 81 bpm ===
+L1 SeedForm: bars=26 journey=Am-Am-Em-C-Am jitter=on
+L2h Harmony: imitative seam bar 9 elides a pivot into Em (V/v -> I at bar 10, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 15 elides a pivot into C (V/bVI -> I at bar 16, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 21 elides a pivot into Am (V/vi -> I at bar 22, carried by the episode figure, no cadence)
+L1 KeyJourney: Am@1 Em@10 C@16 Am@22
+L2h Harmony bar 1 Am i T
+L2h Harmony bar 2 Am i T
+L2h Harmony bar 3 Am i T
+L2h Harmony bar 4 Am i T
+L2h Harmony bar 5 Am i T
+L2h Harmony bar 5.5 Am VII D
+L2h Harmony bar 6 Am i T
+L2h Harmony bar 6.5 Am III T
+L2h Harmony bar 7 Am i T
+L2h Harmony bar 8 Am i T
+L2h Harmony bar 8.5 Am VII D
+L2h Harmony bar 9 Am VI T
+L2h Harmony bar 9.5 Am V/v D
+L2h Harmony bar 10 Em i T
+L2h Harmony bar 11 Em i T
+L2h Harmony bar 11.5 Em VI T
+L2h Harmony bar 12 Em VII D
+L2h Harmony bar 12.5 Em i T
+L2h Harmony bar 13 Em i T
+L2h Harmony bar 14 Em i T
+L2h Harmony bar 14.5 Em III T
+L2h Harmony bar 15 Em i T
+L2h Harmony bar 15.5 Em V/bVI D
+L2h Harmony bar 16 C I T
+L2h Harmony bar 17 C I T
+L2h Harmony bar 17.5 C ii PD
+L2h Harmony bar 18 C vii D
+L2h Harmony bar 18.5 C V D
+L2h Harmony bar 19 C I T
+L2h Harmony bar 20 C I T
+L2h Harmony bar 20.5 C vi T
+L2h Harmony bar 21 C vii D
+L2h Harmony bar 21.5 C V/vi D
+L2h Harmony bar 22 Am i T
+L2h Harmony bar 23 Am V/V D prep
+L2h Harmony bar 23.5 Am V/V D prep
+L2h Harmony bar 24 Am V D prep
+L2h Harmony bar 24.5 Am V D prep
+L2h Harmony bar 25 Am iv PD
+L2h Harmony bar 25.5 Am V D
+L2h Harmony bar 26 Am V D
+L2h Harmony bar 26.5 Am i T
+L1 Plan: 26 bars | 10 entries | 7 episodes | 1 cadences | 4/4 | tempo=81
+L2 Entry   bar 1 Am statement voice=0
+L2 Entry   bar 2 Am statement voice=1
+L2 Entry   bar 3 Am statement voice=2
+L2 Entry   bar 4 Am statement voice=0
+L2 Episode bars 5-6 Am -> Am
+L2 Entry   bar 7 Am statement voice=1
+L2 Episode bars 8-9 Am -> Am
+L2 Entry   bar 10 Em inversion voice=2
+L2 Episode bars 11-12 Em -> Em
+L2 Entry   bar 13 Em statement voice=0
+L2 Episode bars 14-15 Em -> Em
+L2 Entry   bar 16 C inversion voice=1
+L2 Episode bars 17-18 C -> C
+L2 Entry   bar 19 C stretto voice=2
+L2 Episode bars 20-21 C -> C
+L2 Entry   bar 22 Am statement voice=0
+L2 Episode bars 23-24 Am -> Am
+L2 Cadence bar 26 Am PAC [final s5 None tells=-]
+L3 Total: 627 notes
+Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.8351
+  mean_interval_st: 2.7760
+  harmonic_quality: 0.5830
+  key_correlation: 0.7009
+  tension_dtw: 2.6796
+  smoothness_v0: 0.8617
+  smoothness_v1: 0.7273
+  smoothness_v2: 0.8479

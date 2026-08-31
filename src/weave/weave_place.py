@@ -17,6 +17,7 @@ from theory.harmony_scale import (
     MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key)
 from theory.stack_seat import seat_triple
 
+from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine, transposed
 from weave.weave_note import Placed
 
@@ -66,6 +67,18 @@ def realize_line(
     return out
 
 
+def seatable(*, line: WeaveLine, key: str, level: int, band: Band) -> bool:
+    """True iff ``line`` transposed ``level`` steps fits ``band`` at some seat octave -- the
+    non-asserting probe behind ``seat_octave_for`` (which asserts). The realizer screens a
+    station's seating with this and refuses a genuinely unseatable draw (a wide line in a narrow
+    consort compass) rather than crashing on the seat."""
+    for octave in _SEAT_OCTAVES:
+        midis: list[int] = realized_midis(line, key, octave, level)
+        if band[0] <= min(midis) and max(midis) <= band[1]:
+            return True
+    return False
+
+
 def seat_octave_for(*, line: WeaveLine, key: str, level: int, band: Band, centre: int) -> int:
     """The in-band seat octave whose realised median MIDI is nearest ``centre`` (deterministic,
     lowest octave wins a tie). ``band`` is the soft seating window; the hard compass is the
@@ -81,6 +94,57 @@ def seat_octave_for(*, line: WeaveLine, key: str, level: int, band: Band, centre
             best = (score, octave)
     assert best is not None, f"no seat for {line.name}@{level:+d} in band {band} ({key})"
     return best[1]
+
+
+def seat_to_apex(*, line: WeaveLine, key: str, level: int, compass: Band, apex: int) -> int:
+    """Seat within the hard ``compass`` with the line's TOP as high as fits UNDER the ``apex`` -- the
+    register fix: least excursion above the apex, then as high as fits, so a skewed high-headed line
+    stays inside the register instead of poking to the ceiling. Asserts a compass seat exists."""
+    best: tuple[tuple[int, int], int] | None = None
+    for octave in _SEAT_OCTAVES:
+        midis: list[int] = realized_midis(line, key, octave, level)
+        top, bot = max(midis), min(midis)
+        if bot < compass[0] or top > compass[1]:
+            continue
+        score: tuple[int, int] = (max(0, top - apex), -octave)   # least excursion above apex, then high
+        if best is None or score < best[0]:
+            best = (score, octave)
+    assert best is not None, f"no compass seat for {line.name}@{level:+d} in {compass} ({key})"
+    return best[1]
+
+
+def min_apex_excursion(*, line: WeaveLine, key: str, level: int, compass: Band, apex: int) -> int:
+    """The SMALLEST top-excursion above ``apex`` any compass-valid octave of ``line`` achieves --
+    ``0`` if the line fits entirely under the apex somewhere, positive if it pierces the apex in every
+    octave. The perforation check reads this (a line's best case against the arch), NOT the deployment
+    seat (which trades a small overshoot for register balance). Asserts the line fits the compass."""
+    best: int | None = None
+    for octave in _SEAT_OCTAVES:
+        midis: list[int] = realized_midis(line, key, octave, level)
+        top, bot = max(midis), min(midis)
+        if bot < compass[0] or top > compass[1]:
+            continue
+        excursion: int = max(0, top - apex)
+        best = excursion if best is None else min(best, excursion)
+    assert best is not None, f"no compass seat for {line.name}@{level:+d} in {compass} ({key})"
+    return best
+
+
+def seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int) -> int:
+    """The register-plan seat for ``line`` in register position ``voice``: to the arc APEX when the
+    complex carries one (weaver deployment), else nearest the tessitura centre (the tables' unbounded
+    certification and the episode primitive)."""
+    if cx.apex is not None:
+        return seat_to_apex(line=line, key=cx.key, level=level, compass=cx.compass[voice],
+                            apex=cx.apex[voice])
+    return seat_octave_for(line=line, key=cx.key, level=level, band=cx.bands[voice],
+                           centre=cx.centres[voice])
+
+
+def can_seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int) -> bool:
+    """Whether ``line`` seats in ``voice`` -- inside the hard compass (apex path) or the soft band."""
+    band: Band = cx.compass[voice] if cx.apex is not None else cx.bands[voice]
+    return seatable(line=line, key=cx.key, level=level, band=band)
 
 
 def place_stack(

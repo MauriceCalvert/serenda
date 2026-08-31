@@ -58,6 +58,25 @@ def sliced(line: WeaveLine, start: int, stop: int) -> WeaveLine:
         f"{line.name}[{start}:{stop}]")
 
 
+def breathe_tail(line: WeaveLine, delta: Fraction) -> int:
+    """The count of tail notes a voice entering ``delta`` late drops so it ends BY the bar line --
+    the delayed voice breathes at the bar (design Example A's ``drop_tail`` on the stretto follower;
+    the same discipline the dovetail displacement takes). Bar-aligning the block is what lets the
+    assembler tile the following grid with no leading general pause: an un-breathed delayed voice
+    overhangs ``delta`` past the bar, pushing the end-anchored fill a grid step late and leaving the
+    whole texture silent across the remainder. Keeps at least the head (the overlap the delay makes);
+    a wide ``delta`` leaves a head-fragment (design st2's head-stretto)."""
+    budget: Fraction = line.total - delta
+    acc: Fraction = Fraction(0)
+    kept: int = 0
+    for dur in line.durations:
+        if acc + dur > budget:
+            break
+        acc += dur
+        kept += 1
+    return len(line.durations) - max(1, kept)   # never drop the head (the overlap the delay makes)
+
+
 def inverted(line: WeaveLine, axis: int) -> WeaveLine:
     """The diatonic mirror about ``axis``: degree ``d`` -> ``((axis - (d-1)) % 7) + 1`` and every
     pitch-level negated. The contour turns upside down (the certified inversion deployment); the

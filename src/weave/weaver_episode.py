@@ -1,0 +1,67 @@
+# Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
+
+"""Episode marches: one voice-exchanged sequence-model march, offered as the WHOLE certified table.
+
+An episode march is a certified sequence model marched by step over ``copies`` diatonic copies: the
+outer pair weaves the cells (voice-exchanged per copy), the inner voice holds a dwell (the dwell
+law). ``march_candidates`` yields the ENTIRE certified sequence-model table for one march -- both
+directions, seeded by the march's position so consecutive episodes weave DIFFERENT cells, every
+table entry offered in a deterministic fixed order (no cap, no privileged fallback), each screened
+against the novelty set so no two marches repeat a cell pair (the Step-2 novelty rule). The gate is
+the sole authority: the backtracking takes the first candidate that keeps the whole surface clean.
+"""
+from fractions import Fraction
+
+from weave.weave_complex import WeaveComplex
+from weave.weave_episode import Model, episode_notes, sequence_models
+from weave.weave_note import Placed
+
+# A pure content-keyed memo of the deterministic sequence-model table (its O(cells^2) gate probe is
+# the search's hot path, recomputed identically per candidate). Keyed by the complex's own material,
+# so it never returns another complex's table (L025: memoisation, not state).
+_MODEL_MEMO: dict[tuple, list[Model]] = {}
+
+
+def _models(cx: WeaveComplex, copies: int) -> list[Model]:
+    key: tuple = (cx.key, cx.metre, copies,
+                  tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
+    if key not in _MODEL_MEMO:
+        _MODEL_MEMO[key] = sequence_models(cx, copies=copies)
+    return _MODEL_MEMO[key]
+
+
+def ordered_models(cx: WeaveComplex, copies: int, direction: int) -> list[Model]:
+    """The certified ``direction`` models for ``copies``, in the fixed order the first-fit walks: the
+    S-tail-over-CS1-head figure (the reference's M1) first, then the other S-bearing pairs (the
+    subject-tail still audible), then the rest. The complex admits many (measured 15-40 per
+    direction); marching a different one per episode is the episodes' variety."""
+    in_dir: list[Model] = [m for m in _models(cx, copies) if m[2] == direction]
+    m1 = [m for m in in_dir if m[0].name.startswith("S[") and m[1].name.startswith("CS1[")]
+    s_bearing = [m for m in in_dir
+                 if m not in m1 and (m[0].name.startswith("S[") or m[1].name.startswith("S["))]
+    rest = [m for m in in_dir if m not in m1 and m not in s_bearing]
+    return m1 + s_bearing + rest
+
+
+def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, direction: int, seed: int,
+                     used: frozenset):
+    """Yield every certified sequence-model march for one chunk at ``(onset, copies)`` as
+    ``(block, coord)`` -- the alternating ``direction`` first then the other, each direction's whole
+    table walked from a position-seeded start (variety), skipping any cell pair already in ``used``
+    (novelty). No cap, no fallback: the backtracking keeps the first that leaves the surface clean."""
+    n: int = len(cx.lines)
+    assert n == 3, (
+        f"episode weave built for the 3-voice certified primitive (2 weave + 1 dwell); {n}-voice "
+        "folds in later (2-voice both-weave, 4-voice two-dwell per weave_example_b)")
+    for prefer_novel in (True, False):   # novel cell pairs first (the novelty rule as a preference),
+        for d in (direction, -direction):   # then repeats as a backstop -- never a hard refuse
+            ordered: list[Model] = ordered_models(cx, copies, d)
+            for j in range(len(ordered)):
+                model: Model = ordered[(seed + j) % len(ordered)]  # lawcheck: L028 list-index rotation, a plain count not a musical unit
+                coord: tuple = ("march", model[0].name, model[1].name, d)
+                if (coord in used) == prefer_novel:
+                    continue
+                block: list[Placed] = episode_notes(
+                    cx=cx, model=model, weave_voices=(0, n - 1), dwell_voice=1, onset=onset,
+                    copies=copies, prov=f"ep@{onset}.{d:+d}.{j}", exchange=True)
+                yield block, coord

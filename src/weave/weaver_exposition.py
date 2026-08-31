@@ -1,0 +1,59 @@
+# Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
+
+"""The staggered fugal exposition, gate-repaired step by step (design weaver_implementation_plan).
+
+The exposition migrates the subject into a new voice each bar while the earlier-entered voices trail
+the countersubjects (CS1, CS2, ...) at home level 0 -- the dovetail is the one-bar stagger, refined
+by the rest-grammar breaths. Each step is a STATION with breath candidates, gate-repaired like every
+other block (Step 3 applies to the exposition too): a raw stagger can seam-fault, and the design's
+Example-A exposition breathes exactly here (bar 8: "v2 breathes then enters"), so the exposition is
+NOT placed unconditionally -- the global gate-repair walks its breath candidates.
+"""
+from fractions import Fraction
+
+from common.domain import EntrySpec
+from weave.weave_complex import WeaveComplex
+from weave.weave_note import Placed
+from weave.weave_place import can_seat, realize_line, seat
+
+
+def _exp_breaths(trailing: list[int]):
+    """The exposition-step breath candidates in fixed order: no breath, then a head-rest on each
+    trailing countersubject (it enters after the subject -- the staggered dovetail), then all."""
+    yield {}
+    for voice in trailing:
+        yield {voice: (1, 0)}
+    if len(trailing) > 1:
+        yield {voice: (1, 0) for voice in trailing}
+
+
+def _exp_step(cx: WeaveComplex, entries: list[EntrySpec], k: int, onset: Fraction,
+              breaths: dict) -> list[Placed] | None:
+    """Realise exposition step ``k``: the subject (line 0) enters in ``entries[k]``'s lead voice and
+    the earlier-entered voices trail CS1, CS2, ... at home level 0, with ``breaths`` staggering the
+    countersubjects. ``None`` if a line does not seat in its voice (an unviable consort draw)."""
+    out: list[Placed] = []
+    for i in range(k + 1):
+        voice: int = entries[k - i].lead_voice
+        line = cx.lines[i]
+        if not can_seat(cx=cx, line=line, voice=voice, level=0):
+            return None
+        where: int = seat(cx=cx, line=line, voice=voice, level=0)
+        head, tail = breaths.get(voice, (0, 0))
+        out += realize_line(line=line, key=cx.key, seat_octave=where, level=0, voice=voice,
+                            onset=onset, role=line.name, prov=f"exp.b{entries[k].bar}/v{voice}",
+                            drop_head=head, drop_tail=tail)
+    return out
+
+
+def exposition_candidates(*, cx: WeaveComplex, entries: list[EntrySpec], k: int, onset: Fraction,
+                          used: frozenset):
+    """The candidates for the ``k``-th staggered exposition step (the subject migrating into a new
+    voice, the earlier voices trailing the countersubjects) -- the breath variants that dovetail the
+    countersubjects, gate-repaired like every other block. Empty if no line seats (an unviable
+    consort draw the caller refuses)."""
+    trailing: list[int] = [entries[k - i].lead_voice for i in range(1, k + 1)]
+    for breaths in _exp_breaths(trailing):
+        block = _exp_step(cx, entries, k, onset, breaths)
+        if block is not None:
+            yield block, ("exp", k, tuple(sorted(breaths.items())))

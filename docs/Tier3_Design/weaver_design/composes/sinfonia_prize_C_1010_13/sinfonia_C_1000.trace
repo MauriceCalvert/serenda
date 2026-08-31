@@ -1,0 +1,81 @@
+=== sinfonia / Freude / C / 81 bpm ===
+L1 SeedForm: bars=26 journey=C-C-G-Dm-C jitter=on
+L2h Harmony: imitative seam bar 9 elides a pivot into G (V/V -> I at bar 10, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 15 elides a pivot into Dm (V/v -> I at bar 16, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 21 elides a pivot into C (V/bVII -> I at bar 22, carried by the episode figure, no cadence)
+L1 KeyJourney: C@1 G@10 Dm@16 C@22
+L2h Harmony bar 1 C I T
+L2h Harmony bar 2 C I T
+L2h Harmony bar 3 C I T
+L2h Harmony bar 4 C I T
+L2h Harmony bar 5 C I T
+L2h Harmony bar 5.5 C vii D
+L2h Harmony bar 6 C I T
+L2h Harmony bar 6.5 C iii T
+L2h Harmony bar 7 C I T
+L2h Harmony bar 8 C I T
+L2h Harmony bar 8.5 C vii D
+L2h Harmony bar 9 C vi T
+L2h Harmony bar 9.5 C V/V D
+L2h Harmony bar 10 G I T
+L2h Harmony bar 11 G I T
+L2h Harmony bar 11.5 G vi T
+L2h Harmony bar 12 G vii D
+L2h Harmony bar 12.5 G I T
+L2h Harmony bar 13 G I T
+L2h Harmony bar 14 G I T
+L2h Harmony bar 14.5 G iii T
+L2h Harmony bar 15 G I T
+L2h Harmony bar 15.5 G V/v D
+L2h Harmony bar 16 Dm i T
+L2h Harmony bar 17 Dm i T
+L2h Harmony bar 17.5 Dm ii PD
+L2h Harmony bar 18 Dm VII D
+L2h Harmony bar 18.5 Dm V D
+L2h Harmony bar 19 Dm i T
+L2h Harmony bar 20 Dm i T
+L2h Harmony bar 20.5 Dm VI T
+L2h Harmony bar 21 Dm VII D
+L2h Harmony bar 21.5 Dm V/bVII D
+L2h Harmony bar 22 C I T
+L2h Harmony bar 23 C V/V D prep
+L2h Harmony bar 23.5 C V/V D prep
+L2h Harmony bar 24 C V D prep
+L2h Harmony bar 24.5 C V D prep
+L2h Harmony bar 25 C IV PD
+L2h Harmony bar 25.5 C V D
+L2h Harmony bar 26 C V D
+L2h Harmony bar 26.5 C I T
+L1 Plan: 26 bars | 10 entries | 7 episodes | 1 cadences | 4/4 | tempo=81
+L2 Entry   bar 1 C statement voice=0
+L2 Entry   bar 2 C statement voice=1
+L2 Entry   bar 3 C statement voice=2
+L2 Entry   bar 4 C statement voice=0
+L2 Episode bars 5-6 C -> C
+L2 Entry   bar 7 C statement voice=1
+L2 Episode bars 8-9 C -> C
+L2 Entry   bar 10 G inversion voice=2
+L2 Episode bars 11-12 G -> G
+L2 Entry   bar 13 G statement voice=0
+L2 Episode bars 14-15 G -> G
+L2 Entry   bar 16 Dm inversion voice=1
+L2 Episode bars 17-18 Dm -> Dm
+L2 Entry   bar 19 Dm stretto voice=2
+L2 Episode bars 20-21 Dm -> Dm
+L2 Entry   bar 22 C statement voice=0
+L2 Episode bars 23-24 C -> C
+L2 Cadence bar 26 C PAC [final s5 None tells=-]
+L3 Total: 571 notes
+Faults: 1 error(s), 1 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 26 beat 3.75: [warning] exposed_second -- soprano and bass: exposed vertical 2nd (G4 against A4) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062)
+  bar 26 beat 3.75: [error] exposed_second_over_sustain -- soprano and bass: G4 against A4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+Scores:
+  hard_fault_count: 1.0000
+  smoothness: 0.7520
+  mean_interval_st: 2.9980
+  harmonic_quality: 0.5675
+  key_correlation: 0.8090
+  tension_dtw: 2.0896
+  smoothness_v0: 0.7647
+  smoothness_v1: 0.6552
+  smoothness_v2: 0.7806

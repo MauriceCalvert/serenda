@@ -1,0 +1,93 @@
+genre: sinfonia
+affect: Freude
+mode: minor
+home_key: Am
+subject_key_path:
+- Am
+- Am
+- Em
+- C
+- Am
+answer_key_path: null
+archetype: scalar
+metre:
+- 4
+- 4
+voice_count: 3
+subject_length_bars: 1
+inversion_distances:
+- 7
+- 7
+stretto: optional
+opening_degree: 1
+harmonic_rhythm: bar
+scope: medium
+opening_octave: 4
+codetta: optional
+subject_modulates: false
+answer_interval: 8
+exordium: three_part_exposition
+seed: 1000
+sequenceability_weight: 0.9
+rhythmic_archetype: running
+notes_per_bar:
+- 4
+- 7
+contour: arch
+interval_vocabulary:
+  step_bias: 0.7
+  max_leap_semitones: 7
+  ascending_bias: 0.6
+  chromaticism: none
+  min_characteristic_leap_semitones: 4
+humanisation_intensity: 0.4
+tempo_bpm: 81
+tempo_term: Allegro
+composition_model: imitative
+figure_family: arpeggio
+occasion: invention
+idiom: dialogue
+ground_degrees:
+- 1
+- 4
+- 5
+- 1
+figure_trading: false
+harmonic_shape: cycle
+grammar: null
+instrumentation:
+- flute_concert
+- recorder_bass
+- bassoon
+consort: sinfonia_trio
+title: null
+lead_strategy: round_robin
+archetype_pinned: false
+continuous_flow: true
+final_family: authentic
+da_capo: false
+engrave_metre: null
+engrave_solo: false
+bass_idiom: none
+bass_drone: false
+confirm_key_seams: true
+schedule_type: ''
+register_slice: ''
+body_max_root_run: 2
+cell_source: mined
+cell_kind: figure
+schedule_r: null
+schedule_lambda: 1.0
+schedule_mold: null
+schedule_bars: null
+realizer: legacy
+borrow_mine: ''
+base_subdivision: 16
+surface: null
+canon: null
+subject_stem: prize_Am_1013_08
+intricacy: ordinary
+deploy_exchange: []
+deploy_mirror_stretto: false
+pseudo_third_voice: false
+implied_polyphony: false

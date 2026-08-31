@@ -28,6 +28,10 @@ class WeaveComplex:
     compass: dict[int, Band]          # hard per-register-position MIDI band (the gate reads it)
     bands: dict[int, Band]            # soft seating window per register position
     centres: dict[int, int]           # seating target median per register position
+    # The plan's per-voice dramaturgic APEX (arc.register_apex): when set, an entry/exposition line
+    # seats to the apex (top <= apex within the compass) instead of the tessitura centre -- the
+    # register plan (None = the tables' unbounded certification, seated nearest the centre).
+    apex: dict[int, int] | None = None
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"

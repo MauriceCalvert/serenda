@@ -233,7 +233,10 @@ def _gate_and_score(
     plan's TONAL harmonic grid -- it transports the certified triple by a diatonic level within the
     home scale (a modal journey), certified by counterpoint, not by chord conformance -- so the
     grid-conformance checks (chord_not_stated / unwarranted_chromatic against the planned slots) do
-    not apply and the grid is passed as None. Range and the counterpoint checks still gate."""
+    not apply and the grid is passed as None. By the same token the surface is laid as ONE
+    continuous body, not rendered span-by-span, so the R016 span-boundary check does not apply
+    (a stretto follower legitimately runs past its lead's entry bar); ``spans`` is still passed for
+    the crossing/unison exemptions and D012 severities. Range and the counterpoint checks still gate."""
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
@@ -241,6 +244,7 @@ def _gate_and_score(
         spans=spans,
         voice_ranges=voice_ranges,
         harmonic_grid=None if woven else plan.harmonic_grid,
+        check_span_boundary=not woven,
         voice_bodies=scoring.voice_bodies(),
         # A cadence is not derivable from the grid, so the rooting check is told
         # where they are (bar -> absolute onset, a same-unit conversion).

@@ -94,13 +94,13 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # figuration Forms, ...) keeps the block realizer; the switch is per-genre by construction.
 _WOVEN_VOICE_COUNT: int = 3
 
-# The weave path is DORMANT: the arrange-only scheduler that laid the raw surface was discarded
-# (monotony, nvoice_weave_grammar.md S3.3 / weave_realise) and its replacement is rebuilt from the
-# Example A/B/C frames in a later session. Until then the sinfonia keeps the block path -- no
-# regression. Flip this True (and restore a scheduler in weave_realise._raw_surface) to re-arm the
-# splice; the register adapter, the deployment gate, the harmonic-grid handling and the grammar-rest
-# fragmentation around it all stay in place, exercised the moment the scheduler returns.
-_WEAVE_SCHEDULER_READY: bool = False
+# The weave path is ARMED: the plan-driven scheduler ``weaver.weave`` (weaver_implementation_plan.md)
+# lays the raw surface, which ``weave_realise`` then breathes (grammar-rest fragmentation) and gates.
+# It generalises the ear-approved ``compose_example_a`` itinerary by certification transport -- the
+# replacement for the discarded arrange-only scheduler (monotony, nvoice_weave_grammar.md S3.3). The
+# register adapter, deployment gate and harmonic-grid handling around it are all exercised; the final
+# cadence is laid by a separate close engine, not the weave (design point 6).
+_WEAVE_SCHEDULER_READY: bool = True
 
 
 def _is_woven(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None) -> bool:

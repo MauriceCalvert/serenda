@@ -97,12 +97,18 @@ def check_piece(
     cadence_onsets: tuple[Fraction, ...] | None = None,
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    check_span_boundary: bool = True,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
 
     notes: all voices, any order; voice index identifies the line.
     spans: R016 boundaries; when None the span check is skipped
     (the driver always passes them; None is for partial fixtures).
+    check_span_boundary: when False the R016 span-boundary check is skipped even
+    though `spans` is given -- the woven surface (weave_realizer_wiring) is laid as
+    ONE continuous body, not rendered span-by-span, so its notes legitimately cross
+    the plan's nominal span ends (a stretto follower runs past its lead's entry bar);
+    `spans` is still passed for the crossing/unison exemptions and D012 severities.
     voice_ranges: per-voice (low, high) concert MIDI; voices without an
     entry use PIECE_DEFAULT_RANGE.
     harmonic_grid: chromatic warrant (amended L007/L010, OD-1/B2).
@@ -173,7 +179,7 @@ def check_piece(
     ))
     faults.extend(exposed_second_over_sustain(notes=notes, metre=metre))
     faults.extend(check_pitch_field(notes=notes, metre=metre))
-    if spans is not None:
+    if spans is not None and check_span_boundary:
         faults.extend(_check_span_boundaries(
             notes=notes,
             spans=spans,
