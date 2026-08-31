@@ -115,18 +115,60 @@ def _is_woven(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None) -> boo
         and pair.cs2_degrees is not None)
 
 
+# The honest-refuse backstop for the woven substitution loop: at most this many pool subjects are
+# tried before the compose refuses (operator ruling 2026-08-31). It is set ABOVE any current frame's
+# consort+arch pool, so the loop -- which breaks at the FIRST assembling subject -- reaches this cap
+# only when the WHOLE pool refuses the seed's journey (a genuine refuse, "choose another seed"), never
+# because the cap is too low. The draw offset wraps mod the pool, so exhaustion is real, not an index.
+_WEAVE_SUBSTITUTION_CAP: int = 256
+
+
+def _weave_body_substituting(
+    *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair,
+    scoring: Scoring, model: CompositionModel, all_notes: list[Note], tracer: object,
+) -> None:
+    """Weave the body, SUBSTITUTING the next pool subject when the weaver honestly refuses the current
+    one (operator ruling 2026-08-31: ~40% of the certified triples do not admit a given seed's weave
+    itinerary). The plan is FORM -- the entry schedule, key journey and arc, all pair-invariant across
+    the frame -- so it is REUSED across the substitution (the weaver reads material from the complex,
+    and a planned device it cannot deploy it substitutes plainly); only the drawn MATERIAL advances,
+    via the brief's ``draw_offset``. The first pair (offset 0) is tried as passed; on a ``None`` refuse
+    the loop re-draws ``pool[(seed+k)%len]`` and re-weaves, until one assembles or the pool is
+    exhausted (the honest refuse, now automated instead of a bare 'choose another seed')."""
+    for attempt in range(_WEAVE_SUBSTITUTION_CAP):
+        notes: list[Note] | None = weave_realise.realise_notes(
+            pair=pair, scoring=scoring, plan=plan)
+        if notes is not None:
+            if attempt:
+                _logger.info(
+                    "weave: the draw-offset-0 subject refused the itinerary; substituted the subject "
+                    "at draw_offset %d (form reused, material advanced)", attempt)
+            all_notes.extend(notes)
+            return
+        pair = model.generate_pair(
+            brief=dataclasses.replace(brief, draw_offset=attempt + 1), tracer=tracer)
+        assert pair is not None, "the imitative model always draws a pair on the woven path"
+    assert False, (
+        f"weave: no subject in the frame's pool admits the itinerary for seed {brief.seed} within "
+        f"{_WEAVE_SUBSTITUTION_CAP} substitutions -- the frame needs weave-admissible subjects, or "
+        f"choose another seed")
+
+
 def _render_body_stages(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
     all_notes: list[Note], tracer: object,
 ) -> tuple[tuple[Fraction, Fraction], ...]:
     """Populate ``all_notes`` with the body (and cadences and episodes) and return the directed
-    free-tail spans. The woven 3-voice sinfonia lays its whole surface at once (weave_realise, S4.4);
-    every other genre (invention included) keeps the block realizer + shared cadences + adaptive
-    episodes, byte-for-byte. ``all_notes.sort`` canonicalises order, so
-    which stage appends first is not output-bearing."""
+    free-tail spans. The woven 3-voice sinfonia lays its whole surface at once (weave_realise, S4.4),
+    substituting the next pool subject on an honest weave refuse; every other genre (invention
+    included) keeps the block realizer + shared cadences + adaptive episodes, byte-for-byte.
+    ``all_notes.sort`` canonicalises order, so which stage appends first is not output-bearing."""
     if _is_woven(brief=brief, pair=pair):
-        all_notes.extend(weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan))
+        assert pair is not None  # _is_woven guarantees it; for the type checker
+        _weave_body_substituting(
+            brief=brief, plan=plan, pair=pair, scoring=scoring, model=model,
+            all_notes=all_notes, tracer=tracer)
         return ()
     all_notes.extend(model.render_body(
         brief=brief, plan=plan, pair=pair, scoring=scoring, bar_length=bl, tracer=tracer))

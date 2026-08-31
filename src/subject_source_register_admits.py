@@ -1,0 +1,106 @@
+# Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
+"""Register-arch admissibility of a DCP subject row -- the Tier-1 register gate.
+
+``register_admits(row, instrumentation, key, metre)`` returns the reasons a committed
+subject row PERFORATES the consort's register arch in every voice (empty = admitted),
+computed WITHOUT composing. A line PERFORATES when its best apex-fitting seat still pokes
+above the voice apex in EVERY voice it can sound in (``weave_register_check.apex_perforations``):
+it will sound above the register plan wherever the imitative scheme deploys it, and no seat
+or voice choice avoids it -- a composed head-body span too wide for the arch (a countersubject
+whose head is an octave-plus above its body, the load-bearing invertible-counterpoint voicing
+no octave seat can compact). The subject source skips such rows BEFORE the seed draw (operator
+ruling 2026-08-31), so a blind seed never lands on a subject that will screech above the arch.
+
+A PINNED ``subject_stem`` BYPASSES this gate (it never reaches the pool filter): the reference
+anchors carry deliberate wide countersubjects, and pinning one is the operator's informed choice
+-- exactly the case the ``weave_realise`` perforation WARNING is left to report. The gate only
+narrows the RANDOM draw.
+
+Shares ONE definition with the deployed warning so the two can never disagree: it builds the
+SAME ``Scoring`` the driver resolves for the consort (``scoring_from_instrumentation``), the SAME
+per-voice apex (``arc_planner.voice_register_apex`` clamped by ``weave_register.planned_apex``) and
+the SAME perforation reader (``apex_perforations``). Key-exact: the excursion is absolute-MIDI and
+octave-grid dependent (a key shift is not a whole number of octaves), so the row is realised in the
+brief's HOME KEY -- the key ``weave_realise`` computes the warning in -- never a mode tonic.
+
+NECESSARY-and-here-SUFFICIENT for the arch (unlike ``subject_source_admits``, which is a compass
+necessary condition): a row this gate admits has, for every line, at least one voice that seats the
+whole line under its apex; the deployment still chooses the voice by the imitative scheme, but no
+line is arch-unplaceable everywhere.
+"""
+from fractions import Fraction
+from functools import lru_cache
+
+from driver_scoring import scoring_from_instrumentation
+from planner.arc_planner import voice_register_apex
+from weave.weave_complex import Band, WeaveComplex
+from weave.weave_line import WeaveLine
+from weave.weave_register import planned_apex
+from weave.weave_register_check import apex_perforations
+
+# The subject/counter-subject lines a row carries, as
+# (weave name, degrees-key, durations-key, pitch-levels-key). A 2-voice row carries no
+# cs2; an absent line is skipped. The names match ``weave_complex._NAMES`` so a reported
+# perforation names the line the weaver knows it by.
+_LINES: tuple[tuple[str, str, str, str], ...] = (
+    ("S", "subject_degrees", "subject_durations", "subject_pitch_levels"),
+    ("CS1", "cs_degrees", "cs_durations", "cs_pitch_levels"),
+    ("CS2", "cs2_degrees", "cs2_durations", "cs2_pitch_levels"),
+)
+
+
+@lru_cache(maxsize=None)
+def _register_frame(
+    instrumentation: tuple[str, ...],
+) -> tuple[dict[int, Band], dict[int, Band], dict[int, int], dict[int, int]]:
+    """The consort's per-voice ``(compass, bands, centres, register_apex)`` -- the register
+    plan the arch gate reads. Built from the SAME ``Scoring`` the driver resolves for this
+    instrumentation and the SAME ``voice_register_apex`` the arc planner uses, so the gate's
+    apex equals the deployed apex. Memoised: the pool filter reads the same consort for every
+    row of a draw."""
+    scoring = scoring_from_instrumentation(instrumentation)
+    voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
+    compass: dict[int, Band] = scoring.voice_compass()
+    bands: dict[int, Band] = scoring.voice_planning_band()
+    centres: dict[int, int] = {v: (bands[v][0] + bands[v][1]) // 2 for v in voices}
+    register_apex: dict[int, int] = {
+        v: voice_register_apex(scoring.assignments[v]) for v in voices
+    }
+    return compass, bands, centres, register_apex
+
+
+def _lines_of(row: dict) -> tuple[WeaveLine, ...]:
+    """The row's present lines as ``WeaveLine``s (register-free material), in S, CS1, CS2
+    order. Durations are the fraction strings the manifest stores ('1/4')."""
+    out: list[WeaveLine] = []
+    for name, deg_key, dur_key, lvl_key in _LINES:
+        if deg_key not in row:
+            continue
+        out.append(WeaveLine(
+            degrees=tuple(row[deg_key]),
+            durations=tuple(Fraction(d) for d in row[dur_key]),
+            pitch_levels=tuple(row[lvl_key]),
+            name=name,
+        ))
+    return tuple(out)
+
+
+def register_admits(
+    *, row: dict, instrumentation: tuple[str, ...], key: str, metre: tuple[int, int],
+) -> list[str]:
+    """Reasons *row* perforates the consort's register arch (empty = admitted). Realise the
+    row's lines in the brief's home *key*, seat them under the consort's per-voice apex, and
+    report every line whose best seat pokes above the apex in EVERY voice
+    (``apex_perforations``) -- the arch-unplaceable lines a blind draw must skip."""
+    assert instrumentation, "register_admits needs a non-empty instrument list"
+    compass, bands, centres, register_apex = _register_frame(instrumentation)
+    cx = WeaveComplex(
+        lines=_lines_of(row), key=key, metre=metre,
+        compass=compass, bands=bands, centres=centres,
+    )
+    apex: dict[int, int] = planned_apex(cx=cx, register_apex=register_apex)
+    return [
+        f"{p.line} perforates the register arch by +{p.excess}st in every voice "
+        f"(best register position v{p.voice})"
+        for p in apex_perforations(cx=cx, apex=apex)
+    ]

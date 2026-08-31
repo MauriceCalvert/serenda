@@ -123,17 +123,20 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
     return None
 
 
-def weave_itinerary(*, cx: WeaveComplex, entries: list[EntrySpec], body_bars: int) -> list[Placed]:
+def weave_itinerary(
+    *, cx: WeaveComplex, entries: list[EntrySpec], body_bars: int,
+) -> list[Placed] | None:
     """The woven body surface for a bare entry itinerary against ``cx`` (pre-fragmentation, pre-gate),
     assembled by the Step-3 global gate-repair. The engine core: ``weave`` adapts a ``FormalPlan`` onto
-    it, and a concocted reference plan drives it directly. Refuses (asserts) when no gate-clean
-    assembly exists in budget -- the complex does not admit this itinerary (choose another seed)."""
+    it, and a concocted reference plan drives it directly. Returns ``None`` -- the HONEST REFUSE --
+    when no gate-clean assembly exists in budget: the complex does not admit this itinerary. The
+    driver then SUBSTITUTES the next pool subject (operator ruling 2026-08-31); the refuse was an
+    assert until the substitution loop made it a control-flow signal."""
     n: int = len(cx.lines)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
     surface = _assemble(cx, entries, body_bars, [], 0, frozenset(), [_NODE_CAP])
-    assert surface is not None, (
-        "weaver: no gate-clean assembly for this itinerary/complex within the search budget -- the "
-        "complex does not admit it, choose another seed (honest refuse, like the block path)")
+    if surface is None:
+        return None
     return surface_sorted(surface)
 
 
@@ -168,13 +171,17 @@ def _register_planned(cx: WeaveComplex, plan: FormalPlan) -> WeaveComplex:
     return replace(cx, apex=planned_apex(cx=cx, register_apex=plan.arc.register_apex))
 
 
-def weave(*, cx: WeaveComplex, plan: FormalPlan) -> list[Placed]:
+def weave(*, cx: WeaveComplex, plan: FormalPlan) -> list[Placed] | None:
     """The woven body surface for ``plan`` against ``cx``: the staggered exposition, the development
     entries at their key-journey levels, the gaps woven by alternating voice-exchanged episodes, no
     final cadence, seated to the plan's register (arc apex). Deterministic; the caller breathes it
-    (``grammar_rest_pass``) and gates it at the real compass."""
+    (``grammar_rest_pass``) and gates it at the real compass. Returns ``None`` on the honest refuse
+    (no gate-clean assembly in budget -- the complex does not admit this itinerary), which the driver
+    answers by substituting the next pool subject."""
     assert plan.voice_count == len(cx.lines), (
         f"plan voice_count {plan.voice_count} != complex {len(cx.lines)} lines")
-    surface: list[Placed] = weave_itinerary(cx=_register_planned(cx, plan), entries=plan.entries,
-                                            body_bars=plan.body_bars)
+    surface: list[Placed] | None = weave_itinerary(
+        cx=_register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars)
+    if surface is None:
+        return None
     return _demud(surface, cx)

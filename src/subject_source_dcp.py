@@ -6,9 +6,12 @@ counterpoint-solver library
 (`data/counterpoint/subjects/<frame>/subject_prizes.yaml`) by the brief's frame
 config (metre, subject length, harmonic rhythm) and mode, filters that pool to the
 brief's INTRICACY rung (a query over each row's stamped invertibility profile:
-ordinary any / rich {tenth & twelfth} / tour_de_force + a viable stretto), picks one
-by seed (or exactly the row a `brief.subject_stem` pins), and realises it to the
-brief's key.
+ordinary any / rich {tenth & twelfth} / tour_de_force + a viable stretto), then to the
+consort's PLAYABILITY (`consort_admits`, #0345 -- each line fits the narrowest actuator
+compass) and, on the apex-seating weave path, to the register ARCH
+(`register_admits` -- no line perforates the arch in every voice), picks one by seed (or
+exactly the row a `brief.subject_stem` pins, which bypasses the pool filters), and
+realises it to the brief's key.
 A DCP subject carries a MODE, not a key -- the contour lives in the committed pitch
 levels, keyless, so the row records `home_mode` (major/minor) and the draw matches it
 to the brief's mode; "realise to key" then stamps the brief's key on the pair, nothing
@@ -36,8 +39,15 @@ from common.constants import (
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST, frame_dirname
 from subject_source_admits import consort_admits
+from subject_source_register_admits import register_admits
 
 LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
+
+# The smallest voice count the apex-seating weave realizer drives (mirrors
+# driver._WOVEN_VOICE_COUNT): at/above it the N-voice imitative sinfonia seats to the
+# register arch and warns on a perforation, so the register-arch draw gate engages; below
+# it the 2-voice block path neither seats to apex nor perforates, so its draw is untouched.
+_WEAVE_VOICE_FLOOR: int = 3
 
 # The tenth AND twelfth (interval numbers) -- the valuable, voice-generating
 # invertibilities a rich/tour-de-force draw requires. The octave (8) is a measured
@@ -120,7 +130,28 @@ def _select_row(
             f"consort-playable compass, or bind a wider consort."
         )
         pool = playable
-    index: int = brief.seed % len(pool)  # lawcheck: L028 deterministic pool index (one row per frame/mode/intricacy/seed), not a musical quantity
+        # Register-arch admissibility (operator ruling 2026-08-31): the apex-seating weave
+        # path (the N-voice imitative sinfonia) screeches a subject whose line perforates the
+        # register arch in EVERY voice -- its head seats under the apex nowhere, so it sounds
+        # above the register plan wherever the imitative scheme deploys it. Drop those rows
+        # BEFORE the seed index so a blind seed never lands on one; a PINNED subject bypasses
+        # (this filter narrows only the random draw). The 2-voice block path neither seats to
+        # apex nor perforates, so it keeps the byte-identical draw.
+        if brief.composition_model == "imitative" and brief.voice_count >= _WEAVE_VOICE_FLOOR:
+            under_arch: list[dict] = [
+                row for row in pool
+                if not register_admits(
+                    row=row, instrumentation=brief.instrumentation,
+                    key=brief.home_key, metre=brief.metre)
+            ]
+            assert under_arch, (
+                f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
+                f"{brief.intricacy!r} seats under the register arch of consort "
+                f"{list(brief.instrumentation)} ({len(pool)} are consort-playable) -- re-sweep "
+                f"the frame within the arch, or widen the consort's register."
+            )
+            pool = under_arch
+    index: int = (brief.seed + brief.draw_offset) % len(pool)  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
     return pool[index]
 
 

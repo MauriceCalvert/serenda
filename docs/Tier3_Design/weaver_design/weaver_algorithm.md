@@ -417,8 +417,13 @@ exhaustion it backtracks to an earlier block. It never edits a note in place and
 **Entry point.** `weave(cx, plan)` attaches the register plan (`_register_planned` → `planned_apex`),
 runs `weave_itinerary`, then `_demud`. `weave_itinerary(cx, entries, body_bars)` asserts
 `len(entries) >= n` (an exposition needs at least `n` entries) and calls `_assemble` with a fresh node
-budget; it asserts a clean assembly exists (the **honest refuse**: no gate-clean assembly in budget
-means the complex does not admit this itinerary — choose another seed, exactly like the block path).
+budget; when no gate-clean assembly exists in budget the complex does not admit this itinerary, and
+`weave` / `realise_notes` return **`None`** — the **honest refuse**. Since 2026-08-31 the driver
+answers that None by **substituting the next pool subject** (`_weave_body_substituting`): the plan is
+FORM (pair-invariant across the frame), so it is reused, and only the drawn MATERIAL advances (the
+brief's `draw_offset`), until one assembles or the whole pool refuses (the automated "choose another
+seed"). ~40% of the certified triples refuse a given seed's journey, so the substitution is what makes
+a blind seed reliably yield a piece; the refuse was a bare assert until the loop made it a signal.
 
 **`_assemble(cx, entries, body_bars, prefix, k, used, budget)`** — `k` is the next development entry to
 place. The phases:
@@ -467,7 +472,20 @@ tail:
   a report-only diagnostic. A line **perforates** when its best apex-fitting seat pokes above the apex in
   **every** voice (`min_apex_excursion >= MIN_APEX_PERFORATION = 1`): it will sound above the arch
   wherever it is deployed, no seat avoids it (a composed head-body span too wide for the arch). It is a
-  WARNING, never a gate — piercing the register drama's ceiling is the operator's informed choice.
+  WARNING, never a gate — piercing the register drama's ceiling is the operator's informed choice. Since
+  2026-08-31 a **blind seed can no longer reach a perforating subject**: `subject_source_register_admits`
+  gates the random draw upstream (below), computing the SAME perforation in the brief's home key from the
+  SAME apex, so the pool a seed indexes is arch-placeable. The warning therefore fires only on a subject
+  the operator **pins** (`--subject`) — exactly the informed choice — never on a blind draw.
+
+The upstream gate (`subject_source_register_admits.register_admits`, wired into
+`subject_source_dcp._select_row`, engaged for the ≥3-voice imitative weave path only, so the 2-voice
+block path's draw is byte-identical): it drops a committed row whose S/CS1/CS2 line perforates the arch
+in every voice, BEFORE the `seed % len(pool)` index, exactly as the `consort_admits` compass gate (#0345)
+drops a physically unplayable row. It reuses the deployed pieces — the resolved consort `Scoring`, the
+shared `arc_planner.voice_register_apex` (clamped by `planned_apex`), and `apex_perforations` — so the
+gate and the warning can never disagree. A **pinned** `subject_stem` bypasses the pool filter, so the
+reference anchors (deliberate wide countersubjects) still deploy, warned.
 
 Then `weave_realise.realise_notes` runs **Step 4** — `grammar_rest_pass` (register-graded fragmentation:
 clip short rests off long tails, bass first, keeping only clips the gate accepts, until per-voice

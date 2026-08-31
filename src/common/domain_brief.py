@@ -352,3 +352,10 @@ class ResolvedBrief:
     # (a chord-tone axis alternating with a chord tone a fifth away -- Bach's signature "one line
     # implies several", D5) so the two real voices imply a third (Device E, S3.3b). False = off.
     implied_polyphony:      bool = False
+    # A TRANSIENT draw offset (operator ruling 2026-08-31), like the driver's `schedule_bars`
+    # replace: the SUBSTITUTE-ON-REFUSE loop advances it 0,1,2,... so `DcpSubjectSource` draws
+    # `pool[(seed + draw_offset) % len]` -- the NEXT pool subject -- when the woven realizer honestly
+    # refuses the current one (no gate-clean assembly). The plan is FORM (pair-invariant), reused
+    # across the substitution; only the drawn MATERIAL advances. 0 (the default) is the byte-identical
+    # first draw; a `subject_stem` pin ignores it (a pin bypasses the pool index entirely).
+    draw_offset:            int = 0

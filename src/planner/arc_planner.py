@@ -13,13 +13,29 @@ from pathlib import Path
 import yaml
 
 from common.constants import _ROOT
-from common.domain import DramaturgicArc, Scoring
+from common.domain import DramaturgicArc, Instrument, Scoring
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
 TENSION_CURVES_PATH: Path = _ROOT / "data" / "rhetoric" / "tension_curves.yaml"
 MIN_ARC_BARS: int = 8
 MIN_REGISTER_WIDTH: int = 7
+
+# The dramaturgic register apex sits at this fraction of a voice's planning band
+# (#0018 ceiling; the 80th percentile keeps the climax off the extreme keys, and
+# the v1_5 OD-C floor keeps it off the very bottom when the band is the full range).
+REGISTER_APEX_FRACTION: float = 0.8
+
+
+def voice_register_apex(inst: Instrument) -> int:
+    """The voice's dramaturgic register apex -- ``REGISTER_APEX_FRACTION`` up its
+    planning band. The SINGLE definition of the apex, shared by the arc (``plan_arc``)
+    and the subject-draw register gate (``subject_source_register_admits``) so the two
+    never drift (the same discipline ``weave_register.planned_apex`` keeps between the
+    seat and the perforation check)."""
+    lo: int = inst.planning_low()
+    hi: int = inst.planning_high()
+    return lo + round(REGISTER_APEX_FRACTION * (hi - lo))
 
 
 def load_tension_curve(
@@ -67,8 +83,8 @@ def plan_arc(
 
     curve[i] is the tension at bar i+1, sampled at normalised position
     i / (total_bars - 1). The climax bar is the (first) bar of maximum
-    tension. Register apices: voice 0 at the 80th percentile of its
-    instrument's sounding range; the lowest voice at the 60th.
+    tension. Each voice's register apex is ``voice_register_apex`` -- the
+    ``REGISTER_APEX_FRACTION`` mark up its own instrument's planning band.
     """
     assert total_bars >= MIN_ARC_BARS, (
         f"total_bars {total_bars} < minimum {MIN_ARC_BARS}"
@@ -81,23 +97,14 @@ def plan_arc(
     climax_bar: int = max(range(total_bars), key=lambda i: curve[i]) + 1
 
     voices: list[int] = sorted(scoring.assignments)
-    # Apex PER VOICE from its OWN instrument's tessitura band -- the 80th
-    # percentile of that voice's planning band (#0018 ceiling; v1_5 OD-C floor:
-    # the 80th percentile of the FULL range camped climaxes on the last keys).
-    # For a 2-voice scoring this is byte-identical to the former upper/lower
-    # pair (voice 0 = the upper instrument, the lowest voice = the lower); for a
-    # stepped N-voice consort every distinct instrument seats its own voice, so
-    # the voices separate by their own compasses with no shared-body collapse
+    # Apex PER VOICE from its OWN instrument's planning band (voice_register_apex).
+    # For a 2-voice scoring this is byte-identical to the former upper/lower pair
+    # (voice 0 = the upper instrument, the lowest voice = the lower); for a stepped
+    # N-voice consort every distinct instrument seats its own voice, so the voices
+    # separate by their own compasses with no shared-body collapse
     # (register_authority.md 6.8, three_voice_texture.md TV-3).
     register_apex: dict[int, int] = {
-        v: scoring.assignments[v].planning_low() + round(
-            0.8
-            * (
-                scoring.assignments[v].planning_high()
-                - scoring.assignments[v].planning_low()
-            )
-        )
-        for v in voices
+        v: voice_register_apex(scoring.assignments[v]) for v in voices
     }
 
     arc: DramaturgicArc = DramaturgicArc(

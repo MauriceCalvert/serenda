@@ -32,10 +32,11 @@ from weave.weaver import weave
 _logger: logging.Logger = logging.getLogger(__name__)
 
 
-def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan) -> list[Placed]:
+def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan) -> list[Placed] | None:
     """Lay the raw (pre-fragmentation) woven surface for ``plan`` against ``cx``: the plan-driven
     ``weaver.weave`` itinerary (weaver_implementation_plan.md). The fragmentation and gate below
-    then breathe and certify it."""
+    then breathe and certify it. ``None`` on the honest refuse (the complex does not admit the
+    itinerary)."""
     return weave(cx=cx, plan=plan)
 
 
@@ -51,12 +52,20 @@ def _warn_perforations(*, cx: WeaveComplex, plan: FormalPlan) -> None:
             "a fault)", perf.line, perf.excess, perf.voice, cx.key)
 
 
-def realise_notes(*, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan) -> list[Note]:
+def realise_notes(
+    *, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan,
+) -> list[Note] | None:
     """The woven sinfonia Note surface: the (rebuilt) scheduler's raw surface, fragmented by the
-    grammar-rest pass, gated at the trio's compass, refused on any hard fault."""
+    grammar-rest pass, gated at the trio's compass, refused on any hard fault. Returns ``None`` when
+    the weaver honestly refuses (``_raw_surface`` finds no gate-clean assembly -- this complex does
+    not admit the itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against
+    the same plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL)."""
     cx = complex_from_scoring(pair=pair, scoring=scoring)
     _warn_perforations(cx=cx, plan=plan)
-    woven = grammar_rest_pass(cx=cx, placed=_raw_surface(cx=cx, plan=plan))
+    raw: list[Placed] | None = _raw_surface(cx=cx, plan=plan)
+    if raw is None:
+        return None
+    woven = grammar_rest_pass(cx=cx, placed=raw)
     faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass)
     assert not faults, (
         f"woven sinfonia not clean after the rest pass: {[(f.kind, str(f.onset)) for f in faults]}")
