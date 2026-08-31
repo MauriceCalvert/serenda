@@ -42,11 +42,16 @@ Usage (from the repo root, with the checkout's .venv python):
     .venv/Scripts/python tools/dcp_subject_search.py --skeletons --length-bars 1 --workers 6
     .venv/Scripts/python tools/dcp_subject_search.py --skeletons --workers 6 --log-file output/dcp_sweep.log
 
---skeletons is the truly exhaustive sweep: once the frame is fixed the only
-generative choice is the harmonic skeleton, so the mode enumerates EVERY skeleton
-the frame can draw (per mode; a "both" sweep unions major and minor) and runs one
-unit per skeleton -- full coverage without the coupon-collector redundancy of a
-random seed sweep. Subjects are BAR-rate (operator 2026-08-19: a `beat`-rate
+--skeletons is exhaustive over the HARMONIC-SKELETON axis ONLY: it enumerates EVERY
+skeleton the frame can draw (per mode; a "both" sweep unions major and minor) and
+runs one unit per skeleton, deterministically and without the coupon-collector
+redundancy of a random seed sweep. But the skeleton count is fixed by the frame --
+a bar-rate 1- or 2-bar subject admits exactly ONE skeleton (tonic open, V close, no
+interior slot to vary) -- and PRIZES live in the OTHER axis, the head x rhythm
+realization, which --skeletons samples only one unit deep. So --skeletons is the
+right mode for many-skeleton frames (>=3 slots) and for cheap deterministic
+coverage; to MINE prizes on a low-slot frame use the default seed sweep (--seeds,
+drop --skeletons) or raise --per-mode-limit. Subjects are BAR-rate (operator 2026-08-19: a `beat`-rate
 subject packs a chord onto every beat, a cadence device, not a subject baseline);
 `--length-bars` sets the subject length. --log-file mirrors the live progress for
 watching (Get-Content -Wait / tail -f); --max-units caps a sanity slice.
@@ -136,9 +141,11 @@ def _build_parser() -> argparse.ArgumentParser:
                         help="Also mirror progress logging to this file "
                              "(watch with Get-Content -Wait / tail -f)")
     parser.add_argument("--skeletons", action="store_true",
-                        help="Exhaustive mode: one unit per ENUMERATED harmonic "
-                             "skeleton (the sweep's only generative axis) "
-                             "instead of sampling seeds; --seeds/--seed-base ignored")
+                        help="Enumerate one unit per harmonic skeleton "
+                             "(deterministic, complete over skeletons) instead of "
+                             "the seed sweep; right for >=3-slot frames, but a 1- or "
+                             "2-bar bar-rate frame has ONE skeleton so this finds ~no "
+                             "prizes -- seed-sweep those. --seeds/--seed-base ignored")
     parser.add_argument("--max-units", type=int, default=0,
                         help="Cap the units actually run (0 = all); a quick slice")
     parser.add_argument("--manifest-limit", type=int, default=_MANIFEST_LIST_DEFAULT,

@@ -45,12 +45,72 @@ worktree/checkout root.
 
 ### 1 · search — `tools\dcp_subject_search.py`
 
-Exhaustively sweeps a frame, certifies invertibility, ranks, and writes the two manifests +
-demos into a scratch `--out` folder.
+Sweeps a frame, certifies invertibility in double counterpoint, ranks, and writes the two
+manifests + demos into a scratch `--out` folder. The sweep has **two modes**, and choosing the
+wrong one is the classic *"no prizes"* surprise — read the next block before running.
 
-**2-voice invention frame** (the S+CS1 library — exhaustive over harmonic skeletons):
+#### Two sweep modes — `--skeletons` vs the seed sweep
+
+Once the frame is fixed, generation has exactly **two axes**:
+
+1. **The harmonic skeleton** — the chord-per-slot progression. Every skeleton opens on the tonic
+   and closes on `V`, so only the *interior* slots vary. Its size is therefore **fixed by the
+   frame**, not a knob:
+
+   | harmonic slots | interior slots | skeletons / mode |
+   |---|---|---|
+   | 1 (`1-bar` @ `bar`) | 0 | **1** (tonic only) |
+   | 2 (`2-bar` @ `bar`, `1-bar` @ `half_bar`) | 0 | **1** (I→V) |
+   | 3 | 1 | several |
+   | 4+ | 2+ | many |
+
+   (`slots = slots_per_bar(harmonic_rhythm) × bars`; `bar`→1/bar, `half_bar`→2/bar.)
+
+2. **The head × rhythm realization** — which memorable head (`kopfmotiv_min_pool` = **20** per
+   unit, tie-broken on the unit's RNG) clothed in which km-template rhythm (`--per-mode-limit`
+   templates per invertibility mode, divided across the heads). **This is where prizes live.**
+
+`--skeletons` enumerates axis 1 exhaustively and runs **one unit per (skeleton, opening degree)**
+at a single realization depth — deterministic, complete over skeletons, zero redundancy. The
+**seed sweep** (the default; `--seeds N`, no `--skeletons`) re-runs those units under N seeds,
+and each seed draws a **different head pool and different rhythm templates** — i.e. it samples
+axis 2 deeply. The two modes are not rivals; they cover different axes:
+
+- **Many skeletons (≥3 slots)** → `--skeletons` is right: enumerate every progression exactly
+  once instead of re-hitting the common ones by luck.
+- **Few skeletons (the 1- and 2-bar bar-rate invention frames = 1 skeleton) → the seed sweep is
+  right.** `--skeletons` there runs just **4 units** (2 modes × 2 opening degrees × 1 skeleton) at
+  depth 40 → ≈800 pairs, and finds **essentially no prizes**. All prize variety on these frames
+  lives in axis 2, which only seeds (or a large `--per-mode-limit`) reach.
+
+**Both committed 2-voice libraries were built by ≈100-seed SWEEPS (≈80k pairs), not
+`--skeletons`** — and prize density is **frame-intrinsic**:
+
+| frame | pairs | with self-stretto | prizes | prize rate |
+|---|---|---|---|---|
+| `4-4_1bar_bar_2v` | 79,659 | 3,138 | **982** | 1.2 %/pair |
+| `4-4_2bar_bar_2v` | 79,766 | 225 | **24** | 0.03 %/pair |
+
+A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame is ≈40×
+prize-poorer**. "Lots of 2-bar prizes" therefore needs a **large seed budget** (distinct-prize
+yield scales ~linearly with pairs until the finite head×rhythm space saturates), and, if that
+ceiling is too low, a **wider head pool** — `kopfmotiv_min_pool` in `data/rules/sg_tunables.yaml`,
+a *global* tunable that lifts the whole prize space (touches all generation, so a deliberate
+decision). Skeletons cannot help a 2-slot frame — it admits exactly one.
+
+#### Commands
+
+**2-voice invention library — PRIZE-mining (low-slot frame → seed sweep, NOT `--skeletons`):**
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --skeletons --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_1bar_bar_2v
+.venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 500 --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_2bar_bar_2v
+```
+Raise `--seeds` for more distinct prizes (and/or `--per-mode-limit` for deeper rhythm sampling
+per unit); watch the prize count flatten (saturation) in the live tallies. The 1-bar library is
+the same shape with `--length-bars 1` (far denser — ≈100 seeds already yields ~980 prizes).
+
+**Multi-skeleton frame (≥3 slots) — complete skeleton coverage via `--skeletons`:**
+```
+.venv\Scripts\python.exe tools\dcp_subject_search.py --skeletons --length-bars 4 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_4bar_bar_2v
 ```
 
 **3-voice sinfonia frame** (layers CS2 onto the committed 2-voice frame — reads its
@@ -91,12 +151,22 @@ row rebuilds its demo family without re-solving:
 
 | flag | controls |
 |---|---|
+| `--seeds` | **seed-sweep depth**: number of random units per (mode, opening degree) — each seed a fresh head pool + rhythm draw. The prize lever on low-skeleton frames. Default `24`; the committed libraries used ≈100. **Ignored under `--skeletons`** |
+| `--seed-base` | first seed of the sweep (default `0`); shift it to extend an existing sweep with fresh, non-overlapping draws |
+| `--skeletons` | enumerate every harmonic skeleton **once** (deterministic, complete, no redundancy) instead of the seed sweep. Right only for **≥3-slot** frames; on a 1-skeleton frame it runs 4 units and finds ~no prizes (see *Two sweep modes*) |
+| `--per-mode-limit` | rhythm-template draw budget per invertibility mode per unit (divided across the ~20-head pool). The *other* realization-depth lever; raise to hunt prizes deeper. Cost ~linear |
 | `--max-units` | how much of the sweep space actually runs (cost / coverage; `0` = all) |
 | `--manifest-limit` | size of the **curated** `subject_prizes.yaml` only (`0` = all; default 500). Never affects `subject_all.yaml` or the layerer |
 | `--demos` | how many top-ranked survivors are **rendered** as demo files (every prize is rendered on top regardless). Affects neither manifest |
-| `--per-mode-limit` | solver draw budget per invertibility mode per unit (coverage depth) |
 | `--voices` | `2` = fresh S+CS1 sweep; `3` = layer CS2 onto the committed 2-voice frame |
-| `--skeletons` | exhaustive: one unit per enumerated harmonic skeleton (vs `--seeds` sampling) |
 
-A **prize** is a survivor invertible at BOTH the tenth and twelfth AND strettable; the rarest
-find, always rendered and listed regardless of the curated cap.
+The head-pool size (`kopfmotiv_min_pool`, default **20**, in `data/rules/sg_tunables.yaml`) is the
+**prize-space ceiling** for a fixed skeleton: no seed count exceeds the distinct subjects the top
+heads × their rhythms can form. Widen it to raise the ceiling — but it is a *global* tunable that
+reshapes all generation, so change it deliberately, not to chase one frame.
+
+A **prize** (GRAIL) is a survivor invertible at BOTH the tenth AND twelfth, **and** strettable
+against BOTH a delayed copy of itself (**self-stretto**) AND its melodic inversion
+(**mirror-stretto**) — the rarest find, always rendered and listed regardless of the curated cap.
+Self-stretto is the binding rarity on longer frames: a 2-bar subject seldom self-strettos, which
+is why the 2-bar frame yields ≈40× fewer prizes than the 1-bar (table above).
