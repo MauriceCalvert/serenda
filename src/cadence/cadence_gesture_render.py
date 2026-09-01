@@ -3,12 +3,15 @@
 The stamped-clausula renderer (cadence_render_pipeline) is degree-driven: it
 spells scale degrees onto a grid. A retrieved gesture is the opposite -- it
 already IS Bach's pitches, so nothing is spelled or raised; it is transposed to
-the piece's key by a pitch-class delta and octave-seated AS ONE, both voices
+the piece's key by a pitch-class delta and octave-seated AS ONE, ALL its lines
 shifted together so Bach's own spacing and internal (chromatic) intervals
-survive intact. The seat grounds the TOP line in the top voice's compass (the
-soprano gesture in the soprano register), with the bass floor as the safety, so
-the running upper voice hands off into the final by a leap bounded by its own
-range rather than plummeting into the bass (finding 0316).
+survive intact. The gesture carries one line per voice (`RetrievedFinal.lines`,
+top -> bottom), mapped onto the scoring's seated voices top -> bottom: two lines
+for an invention, three for a sinfonia. The seat grounds the TOP line in the top
+voice's compass (the soprano gesture in the soprano register), with the bass
+floor as the safety, so the running upper voice hands off into the final by a
+leap bounded by its own range rather than plummeting into the bass (finding 0316);
+the inner lines ride between and the deployment gate confirms their range.
 
 Deterministic (A005): the same spec + scoring yields the same notes.
 """
@@ -68,6 +71,55 @@ def _octave_shift(
     return shift
 
 
+def _seat_to_compass(pitches: list[int], lo: int, hi: int) -> int:
+    """The octave shift (a multiple of 12) that places a voice's key-transposed line best within its
+    own compass ``[lo, hi]``: centre the line in the band, then nudge by whole octaves into range
+    while the far end still fits. This is what makes a retrieved close usable in ANY key and register
+    -- each voice sits in its own instrument's band rather than inheriting the source movement's
+    absolute register (a line wider than the band keeps its centre; the deployment gate judges any
+    residual overflow)."""
+    line_lo: int = min(pitches)
+    line_hi: int = max(pitches)
+    shift: int = round(((lo + hi) / 2 - (line_lo + line_hi) / 2) / 12) * 12
+    while line_lo + shift < lo and line_hi + shift + 12 <= hi:
+        shift += 12
+    while line_hi + shift > hi and line_lo + shift - 12 >= lo:
+        shift -= 12
+    return shift
+
+
+def _render_voice_line(
+    *, line: tuple, voice: int, delta_pc: int, whole_transpose: int, is_strata_frame: bool,
+    scoring: Scoring, start_offset: Fraction, end_offset: Fraction, root_pc: int,
+    scale: tuple[int, ...], local_key: str,
+) -> list[Note]:
+    """Render one retrieved voice line into its seated ``voice``. A two-voice strata frame keeps
+    Bach's exact spacing (the whole-gesture shift) and holds its last note to the barline; an
+    N-voice draw seats the voice into its OWN instrument's compass (`_seat_to_compass`) and stamps
+    Bach's own durations and rests (a voice that resolved early stays silent, clamped to the bar)."""
+    if is_strata_frame:
+        transpose: int = whole_transpose
+    else:
+        inst = scoring.assignments[voice]
+        transpose = delta_pc + _seat_to_compass(
+            pitches=[m + delta_pc for _o, _d, m in line],
+            lo=inst.sounding_low, hi=inst.sounding_high)
+    out: list[Note] = []
+    for i, (onset, dur, midi) in enumerate(line):
+        pitch: int = midi + transpose
+        onset_abs: Fraction = start_offset + onset
+        last: bool = i == len(line) - 1
+        duration: Fraction = (
+            end_offset - onset_abs if (is_strata_frame and last)
+            else min(dur, end_offset - onset_abs))
+        assert start_offset <= onset_abs < end_offset, (
+            f"R016: retrieved-cadence onset {onset_abs} outside [{start_offset}, {end_offset})")
+        out.append(Note(
+            pitch=pitch, onset=onset_abs, duration=duration, voice=voice,
+            degree=_degree(pitch, root_pc, scale), local_key=local_key))
+    return out
+
+
 def render_retrieved(
     *,
     spec: CadenceSpec,
@@ -96,23 +148,22 @@ def render_retrieved(
     start_offset: Fraction = bl * (spec.bar - spec.bars)
     end_offset: Fraction = bl * spec.bar
 
+    assert len(retrieved.lines) == layout.voice_count, (
+        f"retrieved final has {len(retrieved.lines)} lines but the scoring seats "
+        f"{layout.voice_count} voices; the draw takes voice_count strata (finals_geometry)")
+    # A two-voice draw is the outer STRATA frame -- one sample per attack, its last held to the
+    # barline so the close fills its bar (the bare-octave invention close, unchanged). A three-or-
+    # more-voice draw carries the true VOICES with Bach's own durations and RESTS, so it is stamped
+    # verbatim (clamped to the bar): a voice that resolved early and rests before the barline stays
+    # silent, rather than being sustained through the close.
+    is_strata_frame: bool = len(retrieved.lines) == 2
     notes: list[Note] = []
-    for line, voice in ((retrieved.hi, layout.top), (retrieved.lo, layout.bass)):
-        for i, (onset, dur, midi) in enumerate(line):
-            pitch: int = midi + transpose
-            onset_abs: Fraction = start_offset + onset
-            # The resolving note of each voice is held to the barline, so the close
-            # fills its bar rather than leaving a tail rest, and never overruns it
-            # (R016): the last note's duration is the remaining window.
-            last: bool = i == len(line) - 1
-            duration: Fraction = end_offset - onset_abs if last else dur
-            assert start_offset <= onset_abs < end_offset, (
-                f"R016: retrieved-cadence onset {onset_abs} outside "
-                f"[{start_offset}, {end_offset})")
-            notes.append(Note(
-                pitch=pitch, onset=onset_abs, duration=duration,
-                voice=voice, degree=_degree(pitch, root_pc, scale),
-                local_key=spec.local_key,
-            ))
+    # lines run top -> bottom, layout.present is the seated voice indices top -> bottom, so line k
+    # sounds in voice present[k]; the two-voice case is the old (hi, top), (lo, bass) mapping.
+    for line, voice in zip(retrieved.lines, layout.present):
+        notes.extend(_render_voice_line(
+            line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose,
+            is_strata_frame=is_strata_frame, scoring=scoring, start_offset=start_offset,
+            end_offset=end_offset, root_pc=root_pc, scale=scale, local_key=spec.local_key))
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes

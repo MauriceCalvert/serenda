@@ -22,6 +22,7 @@ from common.domain import Note
 from theory.metre import bar_length
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import (
     _is_pedal_at,
@@ -39,8 +40,13 @@ KIND: str = "exposed_second_over_sustain"
 def exposed_second_over_sustain(
     notes: list[Note],
     metre: tuple[int, int],
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
-    """Every escape-tone-over-sustain second in the realised two-voice slice."""
+    """Every escape-tone-over-sustain second in the realised two-voice slice.
+
+    *retrieved_spans* scopes the rule OUT of a verbatim retrieved cadence gesture (the same
+    exemption every sibling check takes): the gesture is REAL Bach, transplanted note-for-note, so
+    its own suspensions and appoggiaturas are correct counterpoint, not engine-generated faults."""
     by_voice: dict[int, list[Note]] = _split_by_voice(notes)
     bl: Fraction = bar_length(metre=metre)
     faults: list[PieceFault] = []
@@ -49,15 +55,19 @@ def exposed_second_over_sustain(
         for vb in voices[i + 1:]:
             faults.extend(_pair_faults(
                 va=va, vb=vb, a=by_voice[va], b=by_voice[vb], bl=bl,
+                retrieved_spans=retrieved_spans,
             ))
     return faults
 
 
 def _pair_faults(
     *, va: int, vb: int, a: list[Note], b: list[Note], bl: Fraction,
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...],
 ) -> list[PieceFault]:
     faults: list[PieceFault] = []
     for t in _pair_common_offsets(a_notes=a, b_notes=b):
+        if _in_spans(t, retrieved_spans):
+            continue   # inside a verbatim retrieved cadence -- real Bach, scoped out
         na: Note | None = _note_sounding_at(vnotes=a, position=t)
         nb: Note | None = _note_sounding_at(vnotes=b, position=t)
         assert na is not None and nb is not None, "common offset lost a note"

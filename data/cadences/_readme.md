@@ -72,6 +72,26 @@ interior/medial light close), `half_cadence`, `phrygian_cadence`. `cadenza_compo
 default (`CADENCE_TEMPLATE_FOR_TYPE`). Reference/legacy shapes not drawn by the family:
 `cadenza_doppia`, `cadenza_semplice`, `cadenza_trillata`.
 
+## `bach_finals.json` (the RETRIEVED close vocabulary)
+
+For a RUNNING / continuous-flow piece the final is not a stamped clausula but a **real Bach final**
+drawn from this vocabulary (operator ruling 2026-08-21; `src/cadence/cadence_retrieval.py`,
+`docs/Tier3_Design/unified_close.md`). Built once from `canonical.db` by
+`tools/extract_bach_finals.py` (main checkout only) — compose never touches the DB. One entry per
+`is_final` cadence's closing two-bar window, storing:
+
+- scalar descriptors of the outer frame (`mode`, `metre`, `tonic_pc`, `subdivision`, `distinctness`,
+  `hi_range`, `final_pc_hi/lo`, `bars`, `voice_count`, `bwv`);
+- **`verticals`** — per attack `[onset, span, [sounding midi, top→bottom]]`; the two-voice draw
+  reduces these to the outer strata frame (the retired hi/lo), unchanged;
+- **`voices`** — the true per-actuator voice lines (each note `[onset, dur, midi]`), register-sorted
+  top→bottom; the source of a **three-or-more-voice** close, reduced to the piece's voice count by
+  register (`cadence_retrieval._reduce_to_n_voices`).
+
+The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
+and seats each voice into its own instrument's register (`cadence_gesture_render`). Rebuild:
+`python tools/extract_bach_finals.py --db <canonical.db> --out data/cadences/bach_finals.json`.
+
 ## `policy.yaml` (LEGACY)
 
 The pre-redesign strength-keyed policy. **Superseded** by the family grammar above; retained only

@@ -5,14 +5,14 @@
 The Example-A itinerary, realised automatically: a rotating fugal exposition (the subject enters
 and passes down through the voices at marked entries -- dynamic prominence, register separation,
 call-and-response), a descending episode (a certified sequence model marched by step over a
-rotating dwell -- the weave and the travel), and an authentic cadence (the arrival). Every seat,
-dwell and ficta is derived by the machinery, not hand-placed; the one authored coordinate is a
-grammar-legal tail breath into the episode (a Step-3 repair candidate, never a fault-named rest).
-The result is asserted gate-clean.
+rotating dwell -- the weave and the travel), and the development entries. Every seat, dwell and ficta
+is derived by the machinery, not hand-placed; the one authored coordinate is a grammar-legal tail
+breath into the episode (a Step-3 repair candidate, never a fault-named rest). The result is asserted
+gate-clean. It carries NO final cadence: the close is a separate appended gesture the shared close
+engine adds (docs/Tier3_Design/unified_close.md), never a weave-native clausula.
 """
 from fractions import Fraction
 
-from weave.weave_cadence import cadence_notes
 from weave.weave_complex import WeaveComplex
 from weave.weave_episode import Model, episode_notes, sequence_models
 from weave.weave_entry import entry_notes
@@ -75,8 +75,7 @@ def compose_example_a(cx: WeaveComplex) -> list[Placed]:
     # Stretto at +3: bass leads, treble answers a beat later -- the treble apex.
     out += stretto_notes(cx=cx, delta=Fraction(1, 2), lead_voice=2, follow_voice=0,
                          dwell_voice=1, level=3, onset=10 * bar, prov="st")
-    # Authentic cadence in i -- the arrival.
-    out += cadence_notes(cx=cx, onset=12 * bar, level=0)
+    # No final cadence: the close is appended by the shared close engine (unified_close.md).
     return surface_sorted(out)
 
 

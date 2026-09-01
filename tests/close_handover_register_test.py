@@ -21,10 +21,10 @@ _Q: Fraction = Fraction(1, 4)
 
 
 def _retrieved(*, hi_midi: int, lo_midi: int) -> RetrievedFinal:
-    """A one-note-per-voice retrieved final in C (source tonic pc 0)."""
+    """A one-note-per-voice retrieved final in C (source tonic pc 0): the two outer lines."""
     return RetrievedFinal(
         bwv="test", source_tonic_pc=0, bars=1,
-        hi=((Fraction(0), _Q, hi_midi),), lo=((Fraction(0), _Q, lo_midi),))
+        lines=(((Fraction(0), _Q, hi_midi),), ((Fraction(0), _Q, lo_midi),)))
 
 
 # a_scoring: rh sounding_low 53 (top floor), lh sounding_low 29 (bass floor).

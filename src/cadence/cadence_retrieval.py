@@ -6,13 +6,23 @@ tools/extract_bach_finals.py), filtered to the ones APPROPRIATE for the piece's
 last bars and seed-selected among the survivors -- seed demoted to a tiebreak
 over an already-fitting set, never the selector over the whole heavy menu.
 
+The draw is VOICE-COUNT-GENERAL (docs/Tier3_Design/unified_close.md). A TWO-voice draw takes the
+outer STRATA frame of any appropriate final -- the top and bottom sounding pitch at each attack, the
+retired hi/lo, unchanged. A THREE-or-more-voice draw takes the true per-actuator VOICES of a final
+with at least that many monophonic voices, reducing Bach's richer four- and five-part closes to the
+essential N by register (soprano, bass, and the inner voice(s) nearest the middle) -- coherent
+lines that fit a consort, where a strata reduction would jump between voices. A four-voice draw is
+the same machinery over four-voice sources.
+
 Appropriateness, in order (the filters the operator agreed 2026-08-21):
   * mode           -- major vs minor, hard: a minor close on a major piece is wrong;
   * metre          -- the gesture has to fit the bar;
   * surface rhythm -- the gesture's motion must match the piece's, or the close
                       ruptures the running texture (the cadenza_grande failure);
-  * rooted+octave  -- both outer voices land on the tonic (the bare octave close);
-  * distinctness   -- a genuine two-line clausula, not a monophonic slice;
+  * rooted close   -- the bass lands on the tonic; a two-voice close is the bare OCTAVE (soprano
+                      on the tonic too), an N-voice close a FULL tonic triad with every voice
+                      sounding at the resolution (no voice dropping out -- a thin close);
+  * distinctness   -- a genuine multi-line clausula, not a monophonic slice;
   * soprano ambit  -- the top voice stays in a soprano range, not a reduction of a
                       thick texture whose HI line plunges onto inner voices.
 
@@ -57,6 +67,7 @@ from common.constants import (
 )
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
+from cadence.finals_geometry import strata_lines
 from theory.metre import bar_length
 
 # The onset/duration grid the stored floats round to: musical durations are
@@ -79,49 +90,74 @@ def _frac(x: float) -> Fraction:
     return Fraction(x).limit_denominator(_DURATION_GRID)
 
 
-def _composable_on_grid(entry: dict) -> bool:
-    """True when every stored onset AND duration of both voices lands on the 1/32
-    legal note-carry grid (LEGAL_GRID). render_retrieved stamps the gesture verbatim,
-    and output.score_source._validate asserts both onset and duration on that grid
-    (D008/L006), so a final with a sub-grid ornament note (a written-out trill or a
-    finer run) is not STAMPABLE and is passed over at the draw -- never quantised
-    downstream. This is a representation constraint, kept out of `_appropriate`
-    (see the module docstring, STAMPABILITY)."""
+def _lines(entry: dict, voice_count: int) -> tuple:
+    """The ``voice_count`` register-strata of ``entry`` as exact-Fraction (onset, dur, midi) lines,
+    top -> bottom (`finals_geometry.strata_lines` over the stored verticals). ``voice_count == 2`` is
+    the outer framework the two-voice draw has always used (the retired hi/lo)."""
+    vert: list = [(_frac(o), _frac(s), tuple(int(m) for m in pitches))
+                  for o, s, pitches in entry["verticals"]]
+    return strata_lines(vert, voice_count)
+
+
+def _composable_on_grid(lines: tuple) -> bool:
+    """True when every onset AND duration of EVERY line lands on the 1/32 legal note-carry grid
+    (LEGAL_GRID). render_retrieved stamps the gesture verbatim, and output.score_source._validate
+    asserts both onset and duration on that grid (D008/L006), so a final with a sub-grid ornament
+    note (a written-out trill or a finer run) is not STAMPABLE and is passed over at the draw --
+    never quantised downstream. A representation constraint, kept out of `_appropriate` (see the
+    module docstring, STAMPABILITY)."""
     return all(
-        (_frac(onset) / LEGAL_GRID).denominator == 1
-        and (_frac(dur) / LEGAL_GRID).denominator == 1
-        for line in ("hi", "lo")
-        for onset, dur, _midi in entry[line]
+        (onset / LEGAL_GRID).denominator == 1 and (dur / LEGAL_GRID).denominator == 1
+        for line in lines for onset, dur, _midi in line
     )
 
 
+# The tonic-triad pitch classes a close may land on, relative to the tonic: root, third and fifth.
+# Minor admits BOTH the natural third (3) and the raised Picardy third (4). The bass is required to
+# be the ROOT separately (a root-position authentic close), so these gate the UPPER voices.
+_MAJOR_TRIAD_PCS: frozenset[int] = frozenset({0, 4, 7})
+_MINOR_TRIAD_PCS: frozenset[int] = frozenset({0, 3, 4, 7})
+
+
+def _triad_pcs(mode: str) -> frozenset[int]:
+    """The tonic-triad pitch classes (relative to the tonic) an upper voice may close on."""
+    return _MAJOR_TRIAD_PCS if mode == "major" else _MINOR_TRIAD_PCS
+
+
 def _appropriate(
-    entry: dict, *, mode: str, metre: tuple[int, int], subdivision: Fraction,
+    entry: dict, *, mode: str, metre: tuple[int, int], subdivision: Fraction, voice_count: int,
 ) -> bool:
-    """Every appropriateness filter, ANDed. See the module docstring."""
+    """Every appropriateness filter, ANDed. See the module docstring.
+
+    Reads the stored OUTER-frame descriptors (`final_pc_hi/lo`, `distinctness`, `hi_range`): the
+    top and bottom strata of any N-voice reduction are the same outer frame (max/min sounding), so
+    these characterise the close for every voice count. The per-voice-count strata (and the inner
+    voices' triad landing, and FIT) are drawn later, on the chosen final.
+
+    The BASS roots the close on the tonic for every voice count. The SOPRANO landing is
+    voice-count-aware: a two-voice close is the bare tonic OCTAVE (soprano on the tonic, 14/15 of
+    Bach's inventions -- kept strict so a two-voice draw is unchanged); a three-or-more-voice close
+    lands on the tonic TRIAD, so its soprano may sit on the third or fifth (the ordinary full-triad
+    sinfonia close)."""
     ceiling: float = float(subdivision) * CADENCE_RUNNING_SUBDIVISION_TOLERANCE
+    hi_rel: int = (entry["final_pc_hi"] - entry["tonic_pc"]) % 12  # lawcheck: L028 pc relative to tonic
+    soprano_lands: bool = (
+        hi_rel == 0 if voice_count == 2 else hi_rel in _triad_pcs(mode))
     return (
         entry["mode"] == mode
         and tuple(entry["metre"]) == metre
         and entry["subdivision"] <= ceiling
-        # Rooted AND octave-closed: both outer voices land on the tonic, the bare
-        # octave/unison that ends a two-voice invention (14/15 of Bach's own).
-        and entry["final_pc_lo"] == entry["tonic_pc"]
-        and entry["final_pc_hi"] == entry["tonic_pc"]
+        and entry["final_pc_lo"] == entry["tonic_pc"]   # the bass roots the close
+        and soprano_lands
         and entry["distinctness"] >= CADENCE_RETRIEVAL_MIN_DISTINCTNESS
         and entry["hi_range"] <= CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES
     )
 
 
-def _to_voice(rows: list) -> tuple[tuple[Fraction, Fraction, int], ...]:
-    """A stored [onset, dur, midi] line as exact-Fraction (onset, dur, midi)."""
-    return tuple((_frac(o), _frac(d), int(m)) for o, d, m in rows)
-
-
-# A retrieved final is only a proper TWO-VOICE gesture if its voices stay distinct and singable.
+# A retrieved final is only a proper gesture if its lines stay distinct and singable.
 # `_appropriate`'s `distinctness` is an aggregate and misses two local defects the mining left in a
-# few finals: a run of simultaneous UNISONS where hi and lo collapse to the same trill (-> a
-# parallel_perfect run of unisons -- distinct from the idiomatic tonic OCTAVE close), and an
+# few finals: a run of simultaneous UNISONS where two neighbouring lines collapse to the same trill
+# (-> a parallel_perfect run of unisons -- distinct from the idiomatic tonic OCTAVE close), and an
 # unsingably wide internal leap once the gesture is floor-seated (a low pedal jumping up to that
 # unison trill). Both are rejected at the draw; a fit final is drawn instead, or the draw throws
 # (no fallback, L030).
@@ -129,38 +165,50 @@ _MAX_GESTURE_INTERNAL_LEAP: int = 24   # semitones -- unsingable internal gestur
 _MIN_UNISON_RUN_REJECTED: int = 2      # two consecutive simultaneous unisons already read as parallel
 
 
-def _two_voice_fit(entry: dict) -> bool:
-    """False for a degenerate retrieved final: voices that collapse to a unison run, a voice with an
-    unplayable internal leap, or an UNWARRANTED interior chromatic. See `_MAX_GESTURE_INTERNAL_LEAP`.
+def _lines_fit(lines: tuple) -> bool:
+    """False for a degenerate retrieved gesture: any line with an unplayable internal leap, or any
+    pair of ADJACENT lines that collapses to a simultaneous-unison RUN. See
+    `_MAX_GESTURE_INTERNAL_LEAP`.
 
-    The chromatic test: a tone non-diatonic to the final's OWN key that does NOT resolve by semitone
-    within its voice is figural in the source's harmony but reads as an `unwarranted_chromatic` once
-    the gesture is stamped against the piece's simpler cadence grid (#0310-class). A minor final's
-    raised 6/7 (melodic minor) is diatonic-in-context and kept."""
-    from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST
-    hi: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["hi"])
-    lo: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["lo"])
-    for line in (hi, lo):
+    Generalises the two-voice fit to N strata: the unison-run test runs between NEIGHBOURS
+    (top/inner, inner/bass), which is exactly the hi/lo pair when there are two lines. A long run
+    (a voice resting near the cadence, its strata doubling the neighbour) is correctly rejected --
+    a doubled inner voice is not a clean three-voice close, so the draw walks on to a final whose
+    voices all sound through the cadence."""
+    for line in lines:
         for (_o0, _d0, a), (_o1, _d1, b) in zip(line, line[1:]):
             if abs(b - a) > _MAX_GESTURE_INTERNAL_LEAP:
                 return False
-    lo_at: dict[Fraction, int] = {onset: m for onset, _d, m in lo}
-    run: int = 0
-    for onset, _d, m in hi:
-        run = run + 1 if lo_at.get(onset) == m else 0
-        if run >= _MIN_UNISON_RUN_REJECTED:
-            return False
-    tonic: int = entry["tonic_pc"]
+    for upper, lower in zip(lines, lines[1:]):
+        lower_at: dict[Fraction, int] = {onset: m for onset, _d, m in lower}
+        run: int = 0
+        for onset, _d, m in upper:
+            run = run + 1 if lower_at.get(onset) == m else 0
+            if run >= _MIN_UNISON_RUN_REJECTED:
+                return False
+    return True
+
+
+def _no_unwarranted_chromatic(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
+    """False when a line carries a tone non-diatonic to the final's OWN key that does NOT resolve by
+    semitone within its line -- figural in the source's harmony but reading as `unwarranted_chromatic`
+    once the gesture is stamped against a piece's simpler cadence grid (#0310-class). Applied only to
+    the TWO-VOICE (bare-octave) draw, which keeps it byte-identical: a three-or-more-voice close is a
+    real Bach full-triad cadence whose cadential chromatics (a Picardy third, a raised 4 to the
+    dominant) are warranted, and the deployment gate exempts the retrieved-cadence span from the grid
+    chord checks anyway (driver_pipeline `retrieved_spans`). A minor final's raised 6/7 (melodic
+    minor) is diatonic-in-context and kept."""
+    from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST
     diatonic: frozenset[int] = frozenset(
-        MAJOR_SCALE_ST if entry["mode"] == "major" else MINOR_SCALE_ST
+        MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     )
     # Minor: the raised 6 and 7 (melodic-minor ascending) are idiomatic, not chromatic.
     allowed: frozenset[int] = diatonic | (
-        frozenset({9, 11}) if entry["mode"] == "minor" else frozenset()
+        frozenset({9, 11}) if mode == "minor" else frozenset()
     )
-    for line in (hi, lo):
+    for line in lines:
         for i, (_o, _d, m) in enumerate(line):
-            rel: int = (m - tonic) % 12  # lawcheck: L028 midi minus tonic pc, mod 12 = the note's pc relative to the tonic
+            rel: int = (m - tonic_pc) % 12  # lawcheck: L028 midi minus tonic pc, mod 12 = the note's pc relative to the tonic
             if rel in allowed:
                 continue
             if i + 1 < len(line) and abs(line[i + 1][2] - m) == 1:
@@ -169,75 +217,88 @@ def _two_voice_fit(entry: dict) -> bool:
     return True
 
 
-def _lands(entry: dict, *, metre: tuple[int, int], subdivision: Fraction) -> bool:
-    """False for a retrieved final that does not ARRIVE -- its resolving tonic octave
-    is held no longer than the piece's own running motion, so the surface runs straight
-    through the barline and the close halts rather than lands (Bob: 'no held/broadened
-    tonic', a non-arrival). A landed final BROADENS: Bach's own finals overwhelmingly
-    hold the resolving sonority longer than the running note (corpus: 80% hold >= 2x the
-    surface, the mode is a half note), and the minority that merely run through are the
-    ones the ear rejects (BWV 988/592: a Goldberg variation whose final G-octave is a
-    single sixteenth, the last note of the run).
+def _closes_on_triad(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
+    """True iff EVERY line's final note lands on a tonic-triad pitch class -- the full-triad close.
+    `_appropriate` already gates the bass (root) and soprano from the stored outer frame; this adds
+    the INNER voices, whose finals are known only once the strata are drawn. A no-op for a two-voice
+    draw (its two lines are the gated outer frame, both already on the tonic)."""
+    triad: frozenset[int] = _triad_pcs(mode)
+    return all((line[-1][2] - tonic_pc) % 12 in triad for line in lines)  # lawcheck: L028 pc rel tonic
 
-    The resolving sonority is held to the barline by render_retrieved, so its rendered
-    length is `bl*bars - arrival_onset` (both outer voices resolved -> the LATER of the
-    two last onsets). It must exceed the piece's running_subdivision: a final held one
-    surface note is the figuration continuing, not a cadence.
 
-    A draw-time musical reject kept OUT of `_appropriate` deliberately (like STAMPABILITY
-    and `_two_voice_fit`): it leaves the seed->final map stable, so a piece that already
-    drew a landing final is unchanged and only a would-be non-arrival draw is redirected
-    to the next appropriate, landing final (module docstring, LANDING)."""
-    end: Fraction = bar_length(metre=metre) * entry["bars"]
-    hi: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["hi"])
-    lo: tuple[tuple[Fraction, Fraction, int], ...] = _to_voice(entry["lo"])
-    held: Fraction = end - max(hi[-1][0], lo[-1][0])
+def _lands(lines: tuple, *, metre: tuple[int, int], subdivision: Fraction, bars: int) -> bool:
+    """False for a retrieved final that does not ARRIVE -- its resolving tonic sonority is held no
+    longer than the piece's own running motion, so the surface runs straight through the barline and
+    the close halts rather than lands (Bob: 'no held/broadened tonic', a non-arrival). A landed final
+    BROADENS: Bach's own finals overwhelmingly hold the resolving sonority longer than the running
+    note (corpus: 80% hold >= 2x the surface, the mode is a half note), and the minority that merely
+    run through are the ones the ear rejects (BWV 988/592: a Goldberg variation whose final G-octave
+    is a single sixteenth, the last note of the run).
+
+    The resolving sonority is held to the barline by render_retrieved, so its rendered length is
+    `bl*bars - arrival_onset` (all lines resolved -> the LATEST last onset). It must exceed the
+    piece's running_subdivision: a final held one surface note is the figuration continuing, not a
+    cadence.
+
+    A draw-time musical reject kept OUT of `_appropriate` deliberately (like STAMPABILITY and
+    `_lines_fit`): it leaves the seed->final map stable, so a piece that already drew a landing final
+    is unchanged and only a would-be non-arrival draw is redirected to the next appropriate, landing
+    final (module docstring, LANDING)."""
+    end: Fraction = bar_length(metre=metre) * bars
+    held: Fraction = end - max(line[-1][0] for line in lines)
     return held > subdivision
 
 
 def draw_retrieved_final(
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
+) -> RetrievedFinal:
+    """The appropriate Bach final for a running piece at ``voice_count`` voices, seed-picked among
+    the fit.
+
+    A TWO-voice draw takes the outer strata frame of any appropriate final (the retired hi/lo,
+    unchanged). A THREE-or-more-voice draw takes the true per-actuator VOICES of a final, reducing
+    Bach's richer closes to the essential N by register (`cadence_retrieval_voices`, a split for
+    M008). Both start at the seeded index and walk to the first STAMPABLE, FIT, LANDING survivor
+    (no fallback, L030)."""
+    if voice_count == 2:
+        return _draw_outer_frame(mode=mode, metre=metre, subdivision=subdivision, variant=variant)
+    from cadence.cadence_retrieval_voices import draw_voices  # function-level: breaks the import cycle
+    return draw_voices(
+        mode=mode, metre=metre, subdivision=subdivision, variant=variant, voice_count=voice_count)
+
+
+def _draw_outer_frame(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
 ) -> RetrievedFinal:
-    """The appropriate Bach final for a running piece, seed-picked among the fit.
-
-    *subdivision* is the piece's own surface note value (whole-note units); the
-    gesture must move at least as fast. *variant* is the planner's seeded draw,
-    taken modulo the survivor count so the same brief always draws the same
-    final and different seeds vary it. The draw starts at that seeded index and
-    walks to the first STAMPABLE, two-voice-FIT, LANDING survivor (module docstring,
-    STAMPABILITY / LANDING), so the seed->final map is stable and only a would-be
-    off-grid or non-arrival draw is redirected."""
+    """The two-voice outer-frame draw: the strata (hi/lo) of any appropriate final. Byte-identical to
+    the pre-N-voice behaviour -- the pool, the seeded walk and every filter are unchanged."""
     survivors: list[dict] = sorted(
         (e for e in _library()
-         if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision)),
+         if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision, voice_count=2)),
         key=lambda e: e["movement_id"],
     )
     assert survivors, (
         f"no Bach final fits mode={mode} metre={metre[0]}/{metre[1]} "
         f"subdivision<={float(subdivision) * CADENCE_RUNNING_SUBDIVISION_TOLERANCE:.4f} "
-        f"(rooted, distinct): the vocabulary or the brief needs widening -- "
-        f"no fallback (L030)"
+        f"(rooted, distinct): the vocabulary or the brief needs widening -- no fallback (L030)"
     )
     count: int = len(survivors)
     start: int = variant % count  # lawcheck: L028 plain counts -- an index, not a musical quantity
-    chosen: dict | None = next(
-        (cand for step in range(count)
-         if _composable_on_grid(cand := survivors[(start + step) % count])  # lawcheck: L028 plain survivor-list indices, not a musical quantity
-         and _two_voice_fit(cand)
-         and _lands(cand, metre=metre, subdivision=subdivision)),
-        None,
+    for step in range(count):
+        cand: dict = survivors[(start + step) % count]  # lawcheck: L028 survivor-list index, not a musical quantity
+        lines: tuple = _lines(cand, 2)
+        if (_composable_on_grid(lines)
+                and _closes_on_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
+                and _lines_fit(lines)
+                and _no_unwarranted_chromatic(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
+                and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])):
+            return RetrievedFinal(
+                bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)
+    assert False, (
+        f"no STAMPABLE, FIT, LANDING two-voice Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
+        f"all {count} appropriate finals carry sub-1/32 ornament detail, collapse to a unison run / an "
+        f"unplayable internal leap, or run through the barline without broadening -- widen the "
+        f"vocabulary or the brief (no fallback, L030)"
     )
-    assert chosen is not None, (
-        f"no STAMPABLE, two-voice-FIT, LANDING Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
-        f"all {count} appropriate finals carry sub-1/32 ornament detail that cannot sit on the "
-        f"composition grid, collapse to a unison run / an unplayable internal leap, or run through "
-        f"the barline without broadening (non-arrival) -- the vocabulary or the brief needs "
-        f"widening (no fallback, L030)"
-    )
-    return RetrievedFinal(
-        bwv=chosen["bwv"],
-        source_tonic_pc=chosen["tonic_pc"],
-        bars=chosen["bars"],
-        hi=_to_voice(chosen["hi"]),
-        lo=_to_voice(chosen["lo"]),
-    )
+
+

@@ -11,17 +11,28 @@ from fractions import Fraction
 @dataclass(frozen=True)
 class RetrievedFinal:
     """A real Bach final drawn from the corpus vocabulary (operator ruling
-    2026-08-21): the two outer voices of a movement's closing window, kept as
-    absolute MIDI pitches beside the source tonic so a consumer transposes by a
-    pitch-class delta and octave-seats the whole gesture as one -- Bach's own
-    spacing and internal (chromatic) intervals preserved. `hi`/`lo` are
-    (onset, duration, midi) in whole-note units, onset relative to the gesture
-    start. This replaces the stamped clausula for a running final."""
+    2026-08-21): the ``voice_count`` register-strata of a movement's closing
+    window, kept as absolute MIDI pitches beside the source tonic so a consumer
+    transposes by a pitch-class delta and octave-seats the whole gesture as one --
+    Bach's own spacing and internal (chromatic) intervals preserved. `lines` runs
+    top -> bottom, each a tuple of (onset, duration, midi) in whole-note units,
+    onset relative to the gesture start. A two-voice draw has two lines (the outer
+    framework); a three-voice draw carries the inner line too. This replaces the
+    stamped clausula for a running final."""
     bwv:            str
     source_tonic_pc: int
     bars:           int   # bars the gesture occupies (the extraction window)
-    hi:             tuple[tuple[Fraction, Fraction, int], ...]
-    lo:             tuple[tuple[Fraction, Fraction, int], ...]
+    lines:          tuple[tuple[tuple[Fraction, Fraction, int], ...], ...]
+
+    @property
+    def hi(self) -> tuple[tuple[Fraction, Fraction, int], ...]:
+        """The top line -- the soprano framework (back-compat name)."""
+        return self.lines[0]
+
+    @property
+    def lo(self) -> tuple[tuple[Fraction, Fraction, int], ...]:
+        """The bottom line -- the bass framework (back-compat name)."""
+        return self.lines[-1]
 
 
 @dataclass(frozen=True)

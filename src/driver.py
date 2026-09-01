@@ -22,6 +22,7 @@ from pathlib import Path
 
 from brief.brief_resolver import resolve
 from close.close_length import ClosePlan, plan_close_length
+from close.close_append import append_final_close
 from close.close_shape import load_close_shape
 from common.constants import HUMANISATION_DEFAULT_PROFILE, MIN_BODY_BARS
 from common.domain import (
@@ -154,6 +155,26 @@ def _weave_body_substituting(
         f"choose another seed")
 
 
+def _append_woven_close(*, plan: FormalPlan, brief: ResolvedBrief,
+                        pair: GeneratedSubjectPair | None) -> FormalPlan:
+    """The close engine (S5.10, docs/Tier3_Design/unified_close.md): for the WOVEN path, append the
+    final cadence after the declared body and extend `total_bars` + the harmonic grid, so
+    `_plan_spans`, the body render, the gate and the writers all see the appended piece. The woven
+    sinfonia lays its whole body, so its close must be appended (it cannot carve out bars the weaver
+    already filled). Block genres keep their carve-out close for now (Stage 3 generalises the append)
+    and are returned unchanged -- byte-identical."""
+    if _is_woven(brief=brief, pair=pair):
+        return append_final_close(plan)
+    return plan
+
+
+def _retrieved_cadence_spans(*, plan: FormalPlan, bl: Fraction) -> tuple[tuple[Fraction, Fraction], ...]:
+    """[lo, hi) onset spans owned by a verbatim retrieved cadence gesture (real Bach, not engine
+    output) -- the breath pass leaves these untouched."""
+    return tuple(
+        ((c.bar - c.bars) * bl, c.bar * bl) for c in plan.cadences if c.retrieved is not None)
+
+
 def _render_body_stages(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
@@ -169,6 +190,12 @@ def _render_body_stages(
         _weave_body_substituting(
             brief=brief, plan=plan, pair=pair, scoring=scoring, model=model,
             all_notes=all_notes, tracer=tracer)
+        # The unified close (S5.10, docs/Tier3_Design/unified_close.md): the weave lays only the
+        # BODY; the SHARED cadence stage appends the final -- an N-voice retrieved Bach close -- after
+        # it. `append_final_close` (in compose) already moved the plan's final cadence past the body,
+        # so this stamps it in the appended bars. Episodes are woven into the body, so only the
+        # cadence stage runs on the woven path (no adaptive episode render).
+        _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
         return ()
     all_notes.extend(model.render_body(
         brief=brief, plan=plan, pair=pair, scoring=scoring, bar_length=bl, tracer=tracer))
@@ -341,7 +368,10 @@ def compose(
     # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. Only
     # prelude/invention are walk-stamped; canon's degenerate frame (S4.7) and every other genre (a
     # None return) leave `plan` unchanged.
-    plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
+    # Attach the register plan, then (woven path) append the final cadence after the body (S5.10).
+    plan = _append_woven_close(
+        plan=attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer),
+        brief=brief, pair=pair)
 
     all_notes: list[Note] = []
     spans: list[PieceSpan] = _plan_spans(plan=plan)
@@ -371,7 +401,10 @@ def compose(
     # returned byte-identical. Runs on the FINAL stream (body + cadences +
     # episodes) BEFORE the gate/scorer and the writers, so the checker and the
     # .note both see the breathed line.
-    all_notes = apply_breaths(all_notes, scoring)
+    # A verbatim retrieved cadence carries its own phrasing and rests, so the breath pass leaves it
+    # untouched (chopping it mangles the resolution and can halve a stamped 32nd to an off-grid 1/64).
+    all_notes = apply_breaths(
+        all_notes, scoring, exempt_spans=_retrieved_cadence_spans(plan=plan, bl=bl))
     tracer.trace_render_total(total_notes=len(all_notes))
 
     faults, scores = _gate_and_score(

@@ -65,17 +65,19 @@ L2 Episode bars 20-21 Dm -> Dm
 L2 Entry   bar 22 C statement voice=0
 L2 Episode bars 23-24 C -> C
 L2 Cadence bar 26 C PAC [final s5 None tells=-]
-L3 Total: 571 notes
-Faults: 1 error(s), 1 warning(s) (criterion 2 counts errors; D012 tiers)
+L3 Cadence bar 28 -> 15 notes v0 | 9 notes v1 | 4 notes v2
+L3 Total: 599 notes
+Faults: 0 error(s), 3 warning(s) (criterion 2 counts errors; D012 tiers)
   bar 26 beat 3.75: [warning] exposed_second -- soprano and bass: exposed vertical 2nd (G4 against A4) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062)
-  bar 26 beat 3.75: [error] exposed_second_over_sustain -- soprano and bass: G4 against A4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 26 beat 3.75: [warning] exposed_second_over_sustain -- soprano and bass: G4 against A4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 28 beat 3: [warning] parallel_perfect -- bass and voice 2: parallel octaves/unisons: G4/G3 -> C4/C3
 Scores:
-  hard_fault_count: 1.0000
-  smoothness: 0.7520
-  mean_interval_st: 2.9980
-  harmonic_quality: 0.5675
-  key_correlation: 0.8090
-  tension_dtw: 2.0896
-  smoothness_v0: 0.7647
-  smoothness_v1: 0.6552
-  smoothness_v2: 0.7806
+  hard_fault_count: 0.0000
+  smoothness: 0.7288
+  mean_interval_st: 3.0264
+  harmonic_quality: 0.5775
+  key_correlation: 0.8571
+  tension_dtw: 1.9113
+  smoothness_v0: 0.7415
+  smoothness_v1: 0.6105
+  smoothness_v2: 0.7700

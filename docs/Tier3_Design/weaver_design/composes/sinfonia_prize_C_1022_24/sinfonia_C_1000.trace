@@ -65,15 +65,17 @@ L2 Episode bars 20-21 Dm -> Dm
 L2 Entry   bar 22 C statement voice=0
 L2 Episode bars 23-24 C -> C
 L2 Cadence bar 26 C PAC [final s5 None tells=-]
-L3 Total: 551 notes
-Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
+L3 Cadence bar 28 -> 15 notes v0 | 9 notes v1 | 4 notes v2
+L3 Total: 579 notes
+Faults: 0 error(s), 1 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 28 beat 3: [warning] parallel_perfect -- bass and voice 2: parallel octaves/unisons: G4/G3 -> C4/C3
 Scores:
   hard_fault_count: 0.0000
-  smoothness: 0.7485
-  mean_interval_st: 2.6928
-  harmonic_quality: 0.5826
-  key_correlation: 0.7277
-  tension_dtw: 1.8764
-  smoothness_v0: 0.7696
-  smoothness_v1: 0.6667
-  smoothness_v2: 0.7579
+  smoothness: 0.7241
+  mean_interval_st: 2.7476
+  harmonic_quality: 0.5917
+  key_correlation: 0.7962
+  tension_dtw: 1.7302
+  smoothness_v0: 0.7457
+  smoothness_v1: 0.6118
+  smoothness_v2: 0.7474

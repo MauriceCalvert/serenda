@@ -65,15 +65,16 @@ L2 Episode bars 20-21 C -> C
 L2 Entry   bar 22 Am statement voice=0
 L2 Episode bars 23-24 Am -> Am
 L2 Cadence bar 26 Am PAC [final s5 None tells=-]
-L3 Total: 627 notes
+L3 Cadence bar 28 -> 13 notes v0 | 20 notes v1 | 10 notes v2
+L3 Total: 670 notes
 Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
 Scores:
   hard_fault_count: 0.0000
-  smoothness: 0.8351
-  mean_interval_st: 2.7760
-  harmonic_quality: 0.5830
-  key_correlation: 0.7009
-  tension_dtw: 2.6796
-  smoothness_v0: 0.8617
-  smoothness_v1: 0.7273
-  smoothness_v2: 0.8479
+  smoothness: 0.8220
+  mean_interval_st: 2.8053
+  harmonic_quality: 0.5854
+  key_correlation: 0.7702
+  tension_dtw: 2.3981
+  smoothness_v0: 0.8383
+  smoothness_v1: 0.7685
+  smoothness_v2: 0.8282

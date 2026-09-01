@@ -63,6 +63,8 @@ global = {
   s1 |
   s1 |
   s1 |
+  s1 |
+  s1 |
   \mark \markup \small "PAC (final)"
   s1 |
   \bar "|."
@@ -137,6 +139,9 @@ global = {
         a'4 |
         \stemDown e''4 d''4 \stemUp a'16[ \set stemRightBeamCount = #1 f'16 e'8]
         f'4 |
+        c''16[ e''16 c''16 \set stemRightBeamCount = #1 e''16 \set stemLeftBeamCount = #1
+        d''16 f''16 d''16 f''16] b'16[ g'16 a'16 b'16] \stemDown c''4~ |
+        c''4 b'4 c''2 |
       }
     >>
     \new Staff = "p1" <<
@@ -174,7 +179,10 @@ global = {
         r2 f2 |
         \stemDown e''2 r2 |
         \stemUp b2 c'2 |
-        g2 f2 |
+        g2 f4~ f8 r8 |
+        \stemDown a'16[ c''16 a'16 \set stemRightBeamCount = #1 c''16 \set stemLeftBeamCount = #1
+        a'16 d''16 a'16] r16 \stemUp g'2~ |
+        g'2 c'2 |
       }
     >>
     \new Staff = "p2" <<
@@ -233,6 +241,8 @@ global = {
         g,8[ b,16] r16 c16[ d16 e16 f16] b,4 a,16[ f,16 e,16] r16 |
         d16[ \set stemRightBeamCount = #1 b,16 a,8] b,4 \stemDown f8 r8 e4 |
         \stemUp b,16[ g,16 f,16] r16 g,4 \stemDown d4 \stemUp c4 |
+        \stemDown a4 f4 g2~ |
+        g2 \stemUp c2 |
       }
     >>
   >>

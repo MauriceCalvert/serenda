@@ -303,10 +303,14 @@ variety pool the episodes draw from.
 
 ### 4.6 Cadence
 
-The final cadence is **not** laid by the weaver (design point 6): the woven surface is the BODY only.
-A separate close engine appends a clausula cadence (bass 5̂→1̂ from the frame; suspension voices from
-complex fragments in augmentation). The weaver's itinerary therefore ends with no final cadence, and
-its `body_bars` is exactly what it declared.
+The final cadence is **not** laid by the weaver (design point 6): the woven surface is the BODY only,
+and its `body_bars` is exactly what it declared. The close is appended afterwards by the **shared,
+unified close engine** (docs/Tier3_Design/unified_close.md), NOT a bespoke weave clausula: the
+`weave_cadence` clausula was excised (operator ruling this session). The close engine appends a
+**real N-voice retrieved Bach final** (`close.close_append` extends `total_bars`; the sinfonia's
+three-voice close is Bach's own three-part cadence, drawn by `cadence_retrieval` and re-keyed and
+re-seated per voice). This is the same close engine prelude/invention use — one mechanism for every
+genre.
 
 ### 4.7 Step-0 admission
 

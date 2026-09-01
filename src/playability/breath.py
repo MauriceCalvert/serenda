@@ -31,11 +31,19 @@ from common.domain import Note, Scoring
 _BREATH_REST: Fraction = Fraction(1, 8)
 
 
-def apply_breaths(notes: list[Note], scoring: Scoring) -> list[Note]:
+def apply_breaths(
+    notes: list[Note], scoring: Scoring,
+    exempt_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+) -> list[Note]:
     """Return `notes` with a breath opened wherever a breathing voice would sound
     longer than its `breath_unit` without a rest. A voice whose instrument
     declares no rest requirement (keyboards, bowed strings) is returned verbatim,
-    so a keyboard piece is byte-identical."""
+    so a keyboard piece is byte-identical.
+
+    `exempt_spans` are [lo, hi) onset ranges the pass never chops -- a verbatim retrieved cadence
+    gesture, which is real Bach with its OWN written phrasing and rests: inserting an engine breath
+    into it both mangles the resolution and can halve a stamped 32nd into an off-grid 1/64 (D008).
+    Empty for every keyboard/other-genre call, so those stay byte-identical."""
     caps: dict = scoring.voice_capabilities()
     by_voice: dict[int, list[Note]] = {}
     for n in notes:
@@ -53,15 +61,26 @@ def apply_breaths(notes: list[Note], scoring: Scoring) -> list[Note]:
         out.extend(_breathe_voice(
             sorted(vnotes, key=lambda n: (n.onset, n.pitch)),
             breath_unit=cap.breath_unit,
+            exempt_spans=exempt_spans,
         ))
     out.sort(key=lambda n: (n.onset, n.voice))
     return out
 
 
-def _breathe_voice(vnotes: list[Note], *, breath_unit: Fraction) -> list[Note]:
+def _in_spans(onset: Fraction, spans: tuple[tuple[Fraction, Fraction], ...]) -> bool:
+    """True iff `onset` falls in any [lo, hi) span."""
+    return any(lo <= onset < hi for lo, hi in spans)
+
+
+def _breathe_voice(
+    vnotes: list[Note], *, breath_unit: Fraction,
+    exempt_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+) -> list[Note]:
     """Release the boundary note early wherever a gapless run would exceed
     `breath_unit`, opening a breath before the note that would overrun it. A run
-    is reset by any natural rest already in the line (that rest IS a breath)."""
+    is reset by any natural rest already in the line (that rest IS a breath). A note
+    inside an `exempt_spans` range (a retrieved cadence) is never released -- that
+    gesture carries its own phrasing."""
     result: list[Note] = []
     carry: Fraction = Fraction(0)          # sound accrued in the current gapless run
     prev_end: Fraction | None = None
@@ -73,7 +92,8 @@ def _breathe_voice(vnotes: list[Note], *, breath_unit: Fraction) -> list[Note]:
         # early to open the breath, and start a fresh run at this note. Guarded on
         # carry > 0 so a single note longer than a breath (its own run) is not
         # touched -- it cannot be shortened into a breath without moving an onset.
-        if carry > 0 and carry + note.duration > breath_unit:
+        if (carry > 0 and carry + note.duration > breath_unit
+                and not _in_spans(result[-1].onset, exempt_spans)):
             result[-1] = _release_early(result[-1])
             carry = Fraction(0)
         result.append(note)

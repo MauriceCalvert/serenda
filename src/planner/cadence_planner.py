@@ -120,16 +120,17 @@ def _tells_for(*, draw: CadenceDraw, weight_model: WeightModel, is_triple: bool,
 
 def _retrieved_final_spec(
     *, bar: int, slot: str, local_key: str, metre: tuple[int, int],
-    running_subdivision: Fraction, variant: int,
+    running_subdivision: Fraction, variant: int, voice_count: int,
 ) -> CadenceSpec:
     """The FINAL as a real Bach gesture drawn from the corpus vocabulary
-    (operator ruling 2026-08-21): appropriate to the piece's mode/metre/motion,
-    seed-picked among the fit. No template, octaves or tells -- the gesture
-    carries its own; the renderer takes the retrieved path. Its span sets the
+    (operator ruling 2026-08-21): appropriate to the piece's mode/metre/motion and
+    VOICE COUNT, seed-picked among the fit. No template, octaves or tells -- the
+    gesture carries its own; the renderer takes the retrieved path. Its span sets the
     cadence's bar count (a two-bar window closes in two bars, occasionally three)."""
     mode: str = "minor" if not is_major(key=local_key) else "major"
     retrieved = draw_retrieved_final(
-        mode=mode, metre=metre, subdivision=running_subdivision, variant=variant)
+        mode=mode, metre=metre, subdivision=running_subdivision, variant=variant,
+        voice_count=voice_count)
     assert retrieved.bars in (2, 3), f"retrieved final spans {retrieved.bars} bars"
     return CadenceSpec(
         bar=bar, cadence_type="PAC", local_key=local_key, suspension=None,
@@ -186,7 +187,8 @@ def build_cadence_spec(
     if is_final and running_subdivision is not None and force_template is None:
         return _retrieved_final_spec(
             bar=bar, slot=slot, local_key=local_key, metre=metre,
-            running_subdivision=running_subdivision, variant=variant)
+            running_subdivision=running_subdivision, variant=variant,
+            voice_count=len(scoring.assignments))
 
     draw: CadenceDraw = (
         _forced_draw(force_template=force_template, templates_path=templates_path, metre=metre)

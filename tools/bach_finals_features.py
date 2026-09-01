@@ -70,28 +70,3 @@ def mode(key: str) -> str:
     assert any(name in lowered for name in _MAJOR_THIRD_MODES), (
         f"no recognisable mode in {key!r}")
     return "major"
-
-
-def outer_lines(
-    window: list[tuple[float, float, int]],
-) -> tuple[list[list[float]], list[list[float]]]:
-    """Reduce the window to its outer framework, sampled at every attack.
-
-    At each distinct attack time the frame reads the notes actually SOUNDING
-    (attacked earlier and still held, or attacked now) -- not only those
-    attacking -- so a voice that sustains while the other moves is never dropped
-    into a false unison. The lowest sounding pitch feeds the LOW line, the
-    highest the HIGH line; each frame note runs until the next attack (the last
-    to the window's end)."""
-    onsets: list[float] = sorted({n[0] for n in window})
-    end: float = max(o + d for o, d, _ in window)
-    lo: list[list[float]] = []
-    hi: list[list[float]] = []
-    for i, t in enumerate(onsets):
-        sounding: list[tuple[float, float, int]] = [
-            n for n in window if n[0] <= t < n[0] + n[1]]
-        assert sounding, f"no note sounding at attack {t}"
-        span: float = round((onsets[i + 1] if i + 1 < len(onsets) else end) - t, 6)
-        lo.append([round(t, 6), span, min(sounding, key=lambda n: n[2])[2]])
-        hi.append([round(t, 6), span, max(sounding, key=lambda n: n[2])[2]])
-    return hi, lo

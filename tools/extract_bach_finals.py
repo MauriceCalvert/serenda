@@ -35,46 +35,53 @@ from statistics import median
 
 from checker.piece_checker import check_piece
 from common.domain import Note
+from cadence.finals_geometry import strata_lines, verticals, voice_lines
 
 from bach_finals_features import (
     WINDOW_BARS,
     is_dyadic,
     mode,
-    outer_lines,
     tonic_pc,
 )
 
 
-def _window(notes: list[tuple[float, float, int]], bar_whole: float
-            ) -> list[tuple[float, float, int]]:
-    """The last WINDOW_BARS bars, each sustained-in note clipped to the window
-    start so the gesture is exactly that span (onsets normalise into it)."""
-    end: float = max(o + d for o, d, _ in notes)
+def _actuated_window(rows: list, bar_whole: float) -> list:
+    """The last WINDOW_BARS bars as (actuator, onset, duration, midi), each sustained-in note clipped
+    to the window start so the gesture is exactly that span (onsets normalise into it)."""
+    end: float = max(o + d for _a, o, d, _m in rows)
     start: float = end - WINDOW_BARS * bar_whole
-    clipped: list[tuple[float, float, int]] = []
-    for o, d, m in notes:
+    clipped: list = []
+    for actuator, o, d, m in rows:
         if o + d > start:
             onset: float = max(o, start)
-            clipped.append((round(onset - start, 6), round(o + d - onset, 6), m))
+            clipped.append((actuator, round(onset - start, 6), round(o + d - onset, 6), m))
     return clipped
 
 
 def _final_gesture(conn: Connection, movement_id: int, key: str,
                    metre: tuple[int, int]) -> dict | None:
     """One library entry for a movement's closing window, or None when it is not
-    a usable two-line gesture (fragmentary, monophonic, or triplet-timed)."""
+    a usable gesture (fragmentary, monophonic, or triplet-timed).
+
+    The window is stored two ways: the true per-actuator VOICES (`finals_geometry.voice_lines`, the
+    source of a three-or-more-voice close) and the sounding VERTICALS (the source of the two-voice
+    outer strata frame). The DROP gates (distinctness, dyadic timing, legality below) are evaluated
+    on the two-voice OUTER reduction (`strata_lines(vert, 2)`, the retired `outer_lines`), so the
+    pool a two-voice draw sees is exactly the one it saw before this change."""
     rows = list(conn.execute(
-        "select Offset, Duration, midiNote from vNoteStrict "
+        "select actuator, Offset, Duration, midiNote from vNoteStrict "
         "where movement=? and Offset is not null and Duration is not null "
         "order by Offset", (movement_id,)))
     if len(rows) < 4:
         return None
-    notes: list[tuple[float, float, int]] = [
-        (float(o), float(d), int(m)) for o, d, m in rows]
-    window: list[tuple[float, float, int]] = _window(notes, metre[0] / metre[1])
+    notes: list = [(int(a), float(o), float(d), int(m)) for a, o, d, m in rows]
+    awindow: list = _actuated_window(notes, metre[0] / metre[1])
+    window: list[tuple[float, float, int]] = [(o, d, m) for _a, o, d, m in awindow]
     if len(window) < 2:
         return None
-    hi, lo = outer_lines(window)
+    voices: tuple = voice_lines(awindow)
+    vert: list = verticals(window)
+    hi, lo = strata_lines(vert, 2)
     # Distinctness gates out solo/monophonic finals that slip past the actuator
     # count (a solo movement notated in two tracks): if the two frame lines
     # coincide almost everywhere there is no cadence PAIR, only a line doubled.
@@ -99,8 +106,14 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
         "bars": WINDOW_BARS,
         "final_pc_hi": hi[-1][2] % 12,  # lawcheck: L028 pitch-class wrap
         "final_pc_lo": lo[-1][2] % 12,  # lawcheck: L028 pitch-class wrap
-        "hi": hi,
-        "lo": lo,
+        # The stored window: per attack (onset, span, [sounding midi top->bottom]). The two-voice
+        # draw reduces it to the outer pair, unchanged.
+        "verticals": [
+            [round(onset, 6), round(span, 6), list(pitches)] for onset, span, pitches in vert],
+        # The true per-actuator voices, register-sorted top -> bottom (each note onset, dur, midi).
+        # The source of a three-or-more-voice close: coherent lines where the strata reduction jumps.
+        "voices": [
+            [[round(o, 6), round(d, 6), m] for o, d, m in line] for line in voices],
     }
 
 
@@ -117,10 +130,11 @@ def _is_legal(gesture: dict) -> bool:
     num, den = gesture["metre"]
     if den not in _CHECKABLE_DENOM:
         return True
+    hi, lo = strata_lines(gesture["verticals"], 2)
     notes: list[Note] = [
         Note(pitch=int(m), onset=Fraction(o).limit_denominator(1024),
              duration=Fraction(d).limit_denominator(1024) or Fraction(1, 64), voice=v, degree=1)
-        for v, line in ((0, "hi"), (1, "lo")) for o, d, m in gesture[line]]
+        for v, line in ((0, hi), (1, lo)) for o, d, m in line]
     return not any(f.severity == "error" for f in check_piece(notes=notes, metre=(num, den)))
 
 

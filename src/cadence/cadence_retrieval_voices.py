@@ -1,0 +1,169 @@
+# Duration convention: whole-note units (Fraction(1,4) = crotchet).
+
+"""The N-voice (three-or-more) retrieved-final draw (split from cadence_retrieval for M008).
+
+A three-or-more-voice close takes the true per-actuator VOICES of a final with at least that many
+MONOPHONIC voices and reduces Bach's richer four- and five-part closes to the essential N by
+register -- soprano, bass, and the inner voice(s) nearest the middle -- coherent lines that fit a
+consort, where a strata reduction jumps between voices. It requires a FULL, rooted close: the bass
+resolves to the tonic, every voice is still sounding there, and together they root a tonic triad.
+
+The shared low-level filters (`_library`, `_frac`, `_composable_on_grid`, `_lines_fit`, `_lands`,
+`_triad_pcs`) live in `cadence_retrieval`; `draw_retrieved_final` there dispatches here for
+voice_count >= 3 (a function-level import, so this module can read those helpers without a cycle).
+"""
+from fractions import Fraction
+
+from common.constants import (
+    CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES,
+    CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
+    CADENCE_RUNNING_SUBDIVISION_TOLERANCE,
+)
+from common.domain import RetrievedFinal
+
+from cadence.cadence_retrieval import (
+    _composable_on_grid,
+    _frac,
+    _lands,
+    _library,
+    _lines_fit,
+    _triad_pcs,
+)
+
+
+def _voices_frac(entry: dict) -> tuple:
+    """The entry's true per-actuator voices as exact-Fraction (onset, dur, midi) lines, top ->
+    bottom (`finals_geometry.voice_lines`, stored by the miner)."""
+    return tuple(
+        tuple((_frac(o), _frac(d), int(m)) for o, d, m in line) for line in entry["voices"])
+
+
+def _line_median(line: tuple) -> int:
+    """The median pitch of a voice line -- its register position."""
+    pitches: list[int] = sorted(m for _o, _d, m in line)
+    return pitches[len(pitches) // 2]
+
+
+def _strictly_monophonic(lines: tuple) -> bool:
+    """True iff every voice line is one note at a time -- no overlap and no co-onset. An actuator is
+    ONE producer of sound, but a keyboard/organ actuator (a hand, a manual) plays several notes at
+    once, so its 'voice' is polyphonic and cannot ride a single monophonic consort instrument (the
+    .note writer's D008 rule). This keeps only finals whose voices are truly monophonic -- the
+    sinfonias and trio textures -- and passes over the keyboard reductions."""
+    for line in lines:
+        ordered = sorted(line, key=lambda n: n[0])
+        for (o0, d0, _m0), (o1, _d1, _m1) in zip(ordered, ordered[1:]):
+            if o1 < o0 + d0:   # overlap (a co-onset has o1 == o0 < o0 + d0)
+                return False
+    return True
+
+
+def _monophonic_voices(entry: dict) -> list:
+    """The entry's per-actuator voices that are strictly monophonic (one note at a time), top ->
+    bottom. A keyboard/organ actuator plays several notes at once, so its 'voice' is dropped -- only
+    real single-line parts (a trio, a four-part vocal texture) can ride a monophonic consort."""
+    return [v for v in _voices_frac(entry) if _strictly_monophonic((v,))]
+
+
+def _reduce_to_n_voices(mono: list, n: int) -> tuple:
+    """Keep the essential ``n`` voices of a richer close, by register role: the SOPRANO (top) and
+    the BASS (bottom) always, and the inner voice(s) NEAREST the evenly-spaced middle band(s). The
+    kept voices are real Bach lines (coherent, monophonic), so this admits Bach's four- and
+    five-part cadences reduced to three, where the strata reduction jumped between voices."""
+    assert len(mono) >= n, f"cannot keep {n} voices of a {len(mono)}-voice close"
+    if len(mono) == n:
+        return tuple(mono)
+    top: tuple = mono[0]
+    bass: tuple = mono[-1]
+    inners: list = list(mono[1:-1])
+    top_med: int = _line_median(top)
+    bass_med: int = _line_median(bass)
+    chosen: list = []
+    for k in range(1, n - 1):
+        target: float = top_med + k * (bass_med - top_med) / (n - 1)
+        best: tuple = min(inners, key=lambda v: abs(_line_median(v) - target))
+        chosen.append(best)
+        inners.remove(best)
+    middle: list = sorted(chosen, key=lambda v: -_line_median(v))  # top -> bottom
+    return (top, *middle, bass)
+
+
+def _closes_rooted_triad(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
+    """A real, FULL authentic resolution: the bass lands on the tonic, EVERY voice is still sounding
+    at that resolution, and together they root a tonic triad.
+
+    Anchored on the BASS voice's own last note (not the globally-latest onset): a movement whose bass
+    has already dropped out is not a usable close -- the 'bass fell silent, no V->i' junk the raw
+    closing-window harvest lets through. Requiring every voice to be sounding there keeps only the
+    FULL closes (all parts holding the final chord) and rejects the ones where an upper voice
+    resolved early and rests -- a thin close that reads as the melody vanishing (operator ruling)."""
+    bass: tuple = lines[-1]
+    bass_onset, _bass_dur, bass_midi = bass[-1]
+    if bass_midi % 12 != tonic_pc % 12:                # lawcheck: L028 the bass resolves to the tonic
+        return False
+    sounding: list[int] = []
+    for line in lines:
+        note: int | None = next(
+            (m for onset, dur, m in line if onset <= bass_onset < onset + dur), None)
+        if note is None:
+            return False                               # a voice is silent at the close -- not full
+        sounding.append(note)
+    if min(sounding) % 12 != tonic_pc % 12:            # lawcheck: L028 the bass is the lowest, rooted
+        return False
+    triad: frozenset[int] = _triad_pcs(mode)
+    return all((m - tonic_pc) % 12 in triad for m in sounding)  # lawcheck: L028 pc relative to tonic
+
+
+def _n_voice_appropriate(
+    entry: dict, *, mode: str, metre: tuple[int, int], subdivision: Fraction,
+) -> bool:
+    """Appropriateness for an N-voice draw: mode, metre, running surface and a distinct, sane-ambit
+    soprano (the stored outer-frame descriptors). The rooted full-triad landing is checked on the
+    real voices in the walk (`_closes_rooted_triad`), not from the stored strata frame."""
+    ceiling: float = float(subdivision) * CADENCE_RUNNING_SUBDIVISION_TOLERANCE
+    return (
+        entry["mode"] == mode
+        and tuple(entry["metre"]) == metre
+        and entry["subdivision"] <= ceiling
+        and entry["distinctness"] >= CADENCE_RETRIEVAL_MIN_DISTINCTNESS
+        and entry["hi_range"] <= CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES
+    )
+
+
+def draw_voices(
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
+) -> RetrievedFinal:
+    """The N-voice draw: the true per-actuator voices of a final with AT LEAST ``voice_count``
+    monophonic voices, reduced to the essential ``voice_count`` by register (`_reduce_to_n_voices`),
+    rooted on a full tonic triad. Taking the richer four- and five-part closes and keeping soprano,
+    bass and the middle voice(s) widens the pool far past the exactly-N-part movements. The walk
+    keeps the first whose reduced voices are stampable, fit and landing."""
+    survivors: list[dict] = sorted(
+        (e for e in _library()
+         if len(_monophonic_voices(e)) >= voice_count
+         and _n_voice_appropriate(e, mode=mode, metre=metre, subdivision=subdivision)),
+        key=lambda e: e["movement_id"],
+    )
+    assert survivors, (
+        f"no Bach final has >= {voice_count} monophonic voices closing mode={mode} "
+        f"metre={metre[0]}/{metre[1]} "
+        f"subdivision<={float(subdivision) * CADENCE_RUNNING_SUBDIVISION_TOLERANCE:.4f} "
+        f"(distinct): the vocabulary or the brief needs widening -- no fallback (L030)"
+    )
+    count: int = len(survivors)
+    start: int = variant % count  # lawcheck: L028 plain counts -- an index, not a musical quantity
+    for step in range(count):
+        cand: dict = survivors[(start + step) % count]  # lawcheck: L028 survivor-list index, not a musical quantity
+        lines: tuple = _reduce_to_n_voices(_monophonic_voices(cand), voice_count)
+        if (_composable_on_grid(lines)
+                and _closes_rooted_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
+                and _lines_fit(lines)
+                and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])):
+            return RetrievedFinal(
+                bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)
+    assert False, (
+        f"no STAMPABLE, FIT, LANDING {voice_count}-voice Bach final for mode={mode} "
+        f"metre={metre[0]}/{metre[1]}: none of the {count} candidates reduce to voices that are "
+        f"stampable on the grid, root a full tonic triad, stay singable and broaden the close -- "
+        f"widen the vocabulary or the brief (no fallback, L030)"
+    )

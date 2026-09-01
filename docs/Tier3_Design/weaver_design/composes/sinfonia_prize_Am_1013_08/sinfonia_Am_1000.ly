@@ -63,6 +63,8 @@ global = {
   s1 |
   s1 |
   s1 |
+  s1 |
+  s1 |
   \mark \markup \small "PAC (final)"
   s1 |
   \bar "|."
@@ -141,6 +143,9 @@ global = {
         e'8[ \set stemLeftBeamCount = #1 f'16 \set stemRightBeamCount = #1 g'16 \set stemLeftBeamCount = #1
         a'16 b'8 a'16] \stemDown b'4 \stemUp a'8[ \set stemLeftBeamCount = #1 g'16
         f'16] |
+        e''16[ a'16 gis'!16 \set stemRightBeamCount = #1 a'16 \set stemLeftBeamCount = #1
+        d''16 a'16 gis'16 a'16] c''8[ a''8 b'8 gis''!8] |
+        a''1 |
       }
     >>
     \new Staff = "p1" <<
@@ -184,6 +189,11 @@ global = {
         a4~ a8 r8 d'2 |
         g4~ g8 r8 d'2 |
         e'2 b2 |
+        \stemDown e'32[ f'32 e'32 \set stemRightBeamCount = #2 f'32 \set stemLeftBeamCount = #2
+        e'32 f'32 e'32 \set stemRightBeamCount = #1 f'32 \set stemLeftBeamCount = #1
+        e'32 f'32 e'32 \set stemRightBeamCount = #2 f'32 \set stemLeftBeamCount = #2
+        e'32 f'32 e'32 f'32] e'8[ f'8~ f'8 e'8] |
+        e'1 |
       }
     >>
     \new Staff = "p2" <<
@@ -255,6 +265,9 @@ global = {
         c4 b,16[ r16 \set stemLeftBeamCount = #1 a,16 g,16] d8[ \set stemLeftBeamCount = #1
         e,16 \set stemRightBeamCount = #1 f,16 \set stemLeftBeamCount = #1 g,16 a,8
         g,16] |
+        c'8[ \set stemLeftBeamCount = #1 b16 \set stemRightBeamCount = #1 a16 b8
+        e8] a8[ f8 d8 e8] |
+        a,1 |
       }
     >>
   >>

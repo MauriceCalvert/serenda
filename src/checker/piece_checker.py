@@ -177,7 +177,8 @@ def check_piece(
         by_voice=by_voice, free_tail_spans=free_tail_spans,
         retrieved_spans=retrieved_spans,
     ))
-    faults.extend(exposed_second_over_sustain(notes=notes, metre=metre))
+    faults.extend(exposed_second_over_sustain(
+        notes=notes, metre=metre, retrieved_spans=retrieved_spans))
     faults.extend(check_pitch_field(notes=notes, metre=metre))
     if spans is not None and check_span_boundary:
         faults.extend(_check_span_boundaries(
