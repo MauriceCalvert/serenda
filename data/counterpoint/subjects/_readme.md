@@ -13,7 +13,10 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
                             full prize span. COMPOSE reads this; browsably small.
     subject_all.yaml        complete view: EVERY admitted survivor, uncapped. The layered
                             CS2 sweep reads this; large (tens of MB). Absent on 3v frames
-                            (nothing layers onto them) and on any pre-split library.
+                            (nothing layers onto them) and on any pre-split library --
+                            The 2026-09-01 re-sweep of 4-4_2bar_bar_2v produced one
+                            (290 MB; held OUT of git pending a size ruling -- it lives
+                            beside the frame locally); 4-4_1bar_bar_2v is still pre-split.
     _readme.csv             one row per prize, the browsable index.
     provenance.json         git rev + sweep tallies of the run that produced the frame.
     prize_<key>_<seed>_<NN>.{mid,note,pdf,yaml}    rendered prize demos.
@@ -83,15 +86,16 @@ axis 2 deeply. The two modes are not rivals; they cover different axes:
   depth 40 → ≈800 pairs, and finds **essentially no prizes**. All prize variety on these frames
   lives in axis 2, which only seeds (or a large `--per-mode-limit`) reach.
 
-**Both committed 2-voice libraries were built by ≈100-seed SWEEPS (≈80k pairs), not
+**Both committed 2-voice libraries were built by seed SWEEPS (the 1-bar ≈100 seeds / ≈80k pairs;
+the 2-bar ≈500 seeds / ≈400k pairs, re-swept 2026-09-01 with the two-manifest writer), not
 `--skeletons`** — and prize density is **frame-intrinsic**:
 
 | frame | pairs | with self-stretto | prizes | prize rate |
 |---|---|---|---|---|
 | `4-4_1bar_bar_2v` | 79,659 | 3,138 | **982** | 1.2 %/pair |
-| `4-4_2bar_bar_2v` | 79,766 | 225 | **24** | 0.03 %/pair |
+| `4-4_2bar_bar_2v` | 398,762 | 1,082 | **161** | 0.04 %/pair |
 
-A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame is ≈40×
+A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame is ≈30×
 prize-poorer**. "Lots of 2-bar prizes" therefore needs a **large seed budget** (distinct-prize
 yield scales ~linearly with pairs until the finite head×rhythm space saturates), and, if that
 ceiling is too low, a **wider head pool** — `kopfmotiv_min_pool` in `data/rules/sg_tunables.yaml`,
@@ -169,4 +173,4 @@ A **prize** (GRAIL) is a survivor invertible at BOTH the tenth AND twelfth, **an
 against BOTH a delayed copy of itself (**self-stretto**) AND its melodic inversion
 (**mirror-stretto**) — the rarest find, always rendered and listed regardless of the curated cap.
 Self-stretto is the binding rarity on longer frames: a 2-bar subject seldom self-strettos, which
-is why the 2-bar frame yields ≈40× fewer prizes than the 1-bar (table above).
+is why the 2-bar frame yields ≈30× fewer prizes than the 1-bar (table above).
