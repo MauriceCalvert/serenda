@@ -37,6 +37,10 @@ forms:
   # cells, so the idiom is a brief default only (dialogue, the imitative surface).
   canon:
     legal_idioms: [dialogue]
+  # `canon_engine` (canon_engine.md, Stage 2): the general canon engine, the same dialogue
+  # surface as the shipped `canon` Form (the subject's own cells), auditioned against it.
+  canon_engine:
+    legal_idioms: [dialogue]
   # `arioso` left with its engine (T1), for the same reason as `fortspinnung` above:
   # a periodic genre declaring it would fall through to the plain gait unannounced.
   periodic:
@@ -113,7 +117,10 @@ occasions:
   # `canon` now defaults to its OWN Form (finding #0136): the imitative Form develops a
   # free answer, which a strict canon must not. `imitative` stays legal so
   # `--occasion canon --form imitative` still reaches the free-imitation reading.
-  canon:     {group: imitative, default_form: canon, legal_forms: [canon, imitative], default_idiom: dialogue}
+  # `canon_engine` (canon_engine.md, Stage 2): the general canon engine, a legal Form of the
+  # canon occasion beside the shipped `canon` treatment through the migration -- both compose so
+  # the operator ranks the engine by ear (design section 11). Not the default until the engine wins.
+  canon:     {group: imitative, default_form: canon, legal_forms: [canon, imitative, canon_engine], default_idiom: dialogue}
   sinfonia:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue, charter_blocked: true}
 
   # --- dance (members-as-occasions, ruling S1.5) ----------------------------

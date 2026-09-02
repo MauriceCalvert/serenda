@@ -1,12 +1,10 @@
 """Load genre and affect files, overlay brief, and return a ResolvedBrief."""
 
 import logging
-from fractions import Fraction
 from pathlib import Path
 
 from canon.canon_lock import lock_from_block
-from canon.canon_spec import spec_from_block
-from common.domain import CanonLock, CanonSpec, ResolvedBrief
+from common.domain import CanonLock, ResolvedBrief
 from common.constants import (
     BASS_IDIOM_DEFAULT,
     CONTINUOUS_FLOW_IDIOMS,
@@ -20,7 +18,8 @@ from common.constants import (
 )
 from brief.brief_mined_gate import assert_mined_or_borrowed
 from brief.brief_resolver_genre import resolve_genre
-from brief.brief_resolver_instrument import InstrumentResolution, resolve_instrument
+from brief.brief_resolver_canon import resolve_canon_spec
+from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
 from brief.brief_resolver_metre import resolve_metre
@@ -211,7 +210,7 @@ def resolve(
         idiom=genre.idiom,
         ground_degrees=ground_degrees,
         canon=_resolve_canon_lock(merged=merged, ground_degrees=ground_degrees),
-        canon_spec=_resolve_canon_spec(
+        canon_spec=resolve_canon_spec(
             merged=merged, genres_dir=genres_dir, metre=metre,
             voice_count=genre.voice_count, instrument=instrument,
         ),
@@ -311,48 +310,12 @@ def _resolve_canon_lock(
     block: object = merged.get("canon")
     if block is None:
         return None
-    return lock_from_block(block=block, ground_len=len(ground_degrees))
-
-
-# The shared physical body every voice of a keyboard genre rides (driver_scoring.
-# keyboard_scoring: "all voices ride ONE keyboard body"). The exact id is irrelevant to
-# the canon crossing refusal, which only reads body EQUALITY; a single constant expresses
-# "all one body" without re-deriving the `body or name` identity domain_scoring owns.
-_CANON_KEYBOARD_BODY = "keyboard"
-
-
-def _canon_voice_bodies(
-    *, instrument: InstrumentResolution, voice_count: int,
-) -> dict[int, str]:
-    """Per-voice physical-body id for the canon crossing refusal (design section 6),
-    resolved from the instrument binding. A keyboard (no populated instrumentation) rides
-    ONE body -- all voices share it. A multi-instrument consort gives voice i the body of
-    instrumentation[i]; two voices on the same-named instrument share a body. (An exact
-    `.body` grouping across DISTINCT instruments is deferred to Stage 3, when a shared-body
-    multi-instrument consort is first auditioned; no current or Stage-0 consort has one, so
-    the name-equivalence here never yields a false refusal.)"""
-    if instrument.instrumentation is None:
-        return {v: _CANON_KEYBOARD_BODY for v in range(voice_count)}
-    return {v: name for v, name in enumerate(instrument.instrumentation)}
-
-
-def _resolve_canon_spec(
-    *, merged: dict, genres_dir: Path, metre: tuple[int, int], voice_count: int,
-    instrument: InstrumentResolution,
-) -> CanonSpec | None:
-    """The general canon SPEC from the genre's `canon:` block (v1 translated, v2 or a
-    preset parsed), beside the CanonLock through the staged migration (design section 11).
-    None when the genre declares no block -- every non-canon genre, untouched."""
-    block: object = merged.get("canon")
-    if block is None:
+    # Only a v1 block (exactly the two lock scalars) yields a CanonLock; a v2 block or a
+    # preset is the general engine's, read into `canon_spec` instead (design section 11).
+    # The v1 CanonLock path -- and the register step's `brief.canon` guard -- stay untouched.
+    if not (isinstance(block, dict) and set(block) == {"distance_bars", "interval_semitones"}):
         return None
-    ground_raw: object = merged.get("ground")
-    return spec_from_block(
-        block=block, presets_dir=genres_dir.parent / "canon" / "presets",
-        voice_count=voice_count, bar_length=Fraction(metre[0], metre[1]),
-        voice_bodies=_canon_voice_bodies(instrument=instrument, voice_count=voice_count),
-        ground=(None if ground_raw is None else tuple(ground_raw)),
-    )
+    return lock_from_block(block=block, ground_len=len(ground_degrees))
 
 
 def _resolve_ground_degrees(merged: dict) -> tuple[int, ...]:

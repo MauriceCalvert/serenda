@@ -1,0 +1,45 @@
+name:                canon_engine
+# The GENERAL canon engine (docs/Tier3_Design/canon_engine.md), Stage 2. It composes ONE
+# generator (the dux) by a cell search so its images are gate-clean against each other, then
+# mints the derived voice(s). A SIBLING of the shipped `canon` genre through the migration
+# (design section 11): both compose, so the operator ranks the engine against the shipped
+# treatment by ear (Stage 2 gate). Only when the engine wins does the old treatment retire.
+occasion:            canon
+form:                canon_engine
+idiom:               dialogue
+
+# The general canon SPEC (v2), read into brief.canon_spec by canon.canon_spec. `octave_below`
+# is the shipped octave canon as a v2 row (delay 4 bars, level -7). No v1 lock: brief.canon
+# stays None, so the shipped canon path and the register step's guard are untouched.
+canon:
+  preset:            octave_below
+
+# The harmonic ground the report grid tiles (harmonic_grid: ground). The engine's lines do not
+# follow it, so a 2-voice canon draws chord_not_stated WARNINGS (tolerated, R-5); the solver
+# gates on voice-leading, not the grid.
+ground:              [1, 4, 5, 1]
+
+metre:               [4, 4]
+voice_count:         2
+tempo:               92
+default_affect:      Freude
+humanisation_intensity: 0.4
+consort:             harpsichord
+
+continuous_flow:     true
+harmonic_rhythm:     bar
+scope:               short
+
+# Subject knobs (the imitative material; the treatment is the engine).
+subject_length_bars: 2
+inversion_distances: [7]
+stretto:             none
+opening_degree:      1
+codetta:             none
+subject_modulates:   false
+opening_octave:      4
+answer_interval:     8
+archetype_bias:      [scalar, sequence, triadic]
+
+development_journey_major: [V]
+development_journey_minor: [III]

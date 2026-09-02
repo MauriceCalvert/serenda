@@ -9,6 +9,7 @@ not an edit to any orchestrator.
 
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.canon_model import CanonModel
+from composition_model.canon_engine_model import CanonEngineModel
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
@@ -28,6 +29,11 @@ MODELS: dict[str, CompositionModel] = {
         # The canon Form (finding #0136): the ONE model whose second voice is not
         # composed but DERIVED from the first by a fixed distance and interval.
         CanonModel(),
+        # The general canon ENGINE (canon_engine.md, Stage 2): a SIBLING of `canon`
+        # through the migration -- composes one generator by a cell search and mints its
+        # images. Auditioned against `canon` by ear; the old treatment retires only when
+        # the engine wins (design section 11, R-1).
+        CanonEngineModel(),
         # The WTC 846 phase bank (vm_migration.md S5.6): HEAD -> SPIN (carrier-swapped,
         # descending fifths, tonic withheld) -> GATHER (dominant pedal) -> PEDAL (tonic
         # pedal) -> terminal cadence. Renders through the VM; draws an arpeggio-contour cell.

@@ -123,6 +123,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # required registry entry, not the sizer. Two cycles is the least that is a canon
     # at all: one for the dux alone before the comes enters, one for the comes alone.
     "canon": 8,
+    # canon_engine (canon_engine.md, Stage 2) authors body_bars (the widest image delay x
+    # cycles), so this floor is the required registry entry, not the sizer.
+    "canon_engine": 8,
     # The arch's floor is DERIVED from its own phase budgets, never authored here.
     "prelude_arch": ARCH_MIN_BODY_BARS,
 }
@@ -134,6 +137,8 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # canon self-sizes (resolve_total_bars draws 5-7 ground cycles); this range is
     # the required registry entry, not the sizer.
     "canon": (20, 32),
+    # canon_engine authors body_bars; this range is the required registry entry, not the sizer.
+    "canon_engine": (16, 24),
     # The arch mirrors the prelude occasion's body range; BWV 846 itself is 35 bars.
     "prelude_arch": (30, 40),
 }
