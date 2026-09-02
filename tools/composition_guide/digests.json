@@ -3063,38 +3063,12 @@
     "detail": "base_recipes.yaml; D.close.expands."
    }
   ],
-  "pipeline_position": "Between the composition model's plan and note emission: the ritornello model builds a RitornelloPlan + HarmonicGrid, then `render_dispatch.render_segment` runs each segment's mined bar-program through the interpreter over the figure registry to emit the two-voice note list (which then flows to cadence, engraving, and the humanisation render pass). The device-schedule ISA sits at the equivalent point for the fortspinnung/prelude executor branch.",
+  "pipeline_position": "Between the composition model's plan and note emission: the device-schedule ISA walks each planned device's mined recipe to emit the note list (which then flows to cadence, engraving, and the humanisation render pass) for the prelude executor branch.",
   "source_files": [
-   "src/grammar/program_types.py",
-   "src/grammar/skeleton_lang.py",
-   "src/grammar/bar_interpreter.py",
-   "src/grammar/tables.py",
-   "src/grammar/registry.py",
-   "src/grammar/program_loader.py",
-   "src/grammar/program_fit.py",
-   "src/grammar/segments.py",
-   "src/grammar/emit.py",
-   "src/grammar/plan_types.py",
-   "src/grammar/render_dispatch.py",
-   "src/grammar/figures/ritornello/figure_registry.py",
-   "src/grammar/figures/ritornello/figures_b.py",
-   "src/grammar/figures/ritornello/figures_chain.py",
-   "src/grammar/figures/ritornello/figures_walkup.py",
-   "src/grammar/figures/ritornello/figures_solo.py",
-   "src/grammar/figures/ritornello/figures_tutti.py",
-   "src/grammar/figures/ritornello/figures_episode.py",
-   "src/grammar/figures/ritornello/render_far.py",
-   "src/grammar/figures/ritornello/render_epilog.py",
-   "src/grammar/figures/ritornello/ritornello_plan.py",
-   "src/grammar/figures/ritornello/ritornello_model.py",
    "src/device_schedule/figure_isa.py",
    "src/device_schedule/figure_schedule.py",
    "src/device_schedule/recipe_types.py",
    "src/device_schedule/grammar_recipes.py",
-   "data/grammars/ritornello/program.yaml",
-   "data/grammars/ritornello/bar_programs.yaml",
-   "data/grammars/ritornello/skeletons.yaml",
-   "data/grammars/ritornello/cells.yaml",
    "data/grammars/device_schedule/base_recipes.yaml",
    "data/genres/bwv1054.yaml",
    "docs/Tier3_Design/bach_prelude_grammar.md"
@@ -3452,12 +3426,6 @@
     "detail": "base.py. All current models return [] (the dance performs once — operator 2026-07-10), so .mid/.flac match the engraved .note/.mxl/.pdf."
    },
    {
-    "name": "ritornello",
-    "gloss": "The Bach concerto-allegro (the 6th Form): a recurring five-limbed ritornello frame alternating with travelling solo episodes, in da-capo A-B-A' architecture with a third-relation splice and mediant-minor far point. MAJOR keys only (v1).",
-    "detail": "RitornelloModel (grammar/figures/ritornello/ritornello_model.py). Stateless: plan_spine/build_spans/render_body each re-derive the identical RitornelloPlan from (seed, home_key, total_bars). Self-sizes (2A+B); final close pinned to cadenza_grande; only the final cadence is hard.",
-    "m4d_term": "ritornello"
-   },
-   {
     "name": "sectional",
     "gloss": "Block contrast & return (the last Form): a sequence of typed texture blocks that alternate a running idiom against a contrast family (R-C-R-C) and return; carries per-section idiom. Genres: toccata, overture, fantasia.",
     "detail": "SectionalModel (sectional.py). Reuses the figuration spine/span-splitter; `da_capo` triggers a hand-built home|excursion|home ternary (fractions 0.4/0.6). _SPAN_IDIOMS = {broken_chord, chromatic, walking_bass, scalar, bariolage, chordal}; contrast is chordal (or scalar if running is chordal).",
@@ -3491,7 +3459,6 @@
    "src/composition_model/prelude_arch.py",
    "src/composition_model/dialogue_model.py",
    "src/composition_model/device_schedule_model.py",
-   "src/grammar/figures/ritornello/ritornello_model.py",
    "src/planner/formal_planner.py"
   ],
   "musical_terms": [

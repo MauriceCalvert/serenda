@@ -410,7 +410,6 @@ reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
 |---|---|---|---|
 | `prelude` | free | device_schedule | [live] |
 | `fantaisie` | free | periodic | [planned] |
-| `concerto` | free | ritornello | [planned] |
 | `invention` | imitative | imitative | [live] |
 | `fugue` | imitative | imitative | [planned] |
 | `fughetta` | imitative | imitative | [planned] |
@@ -461,7 +460,6 @@ set are data (`data/taxonomy/legality.yaml`).
 | `imitative` | Subject / answer imitative grammar (inventions, fugues, the freely-composed duetto) | [live] |
 | `canon` | Strict imitation at a fixed distance / interval — the comes is *derived* from the dux, never composed (#0136) | [live] |
 | `periodic` | Antecedent / consequent periodic grammar (dances, aria) | [live] |
-| `ritornello` | Ritornello with episode travel (concerto) | [live] |
 | `device_schedule` | Mined per-type device Markov schedule walked over the VM; owns its surface, so it admits no idiom (preludes, inventions) | [live] |
 | `prelude_arch` | The WTC 846 phase-bank arch — HEAD → SPIN → GATHER → PEDAL → terminal cadence, over the VM | [live] |
 | `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [planned] |
@@ -519,7 +517,7 @@ which this paragraph used to name, was excised with the figuration Form at T10. 
 status column above has been **re-taken from those rosters** (findings-drain,
 2026-08-25): `[live]` = the idiom appears in some Form's `legal_idioms`
 (`dialogue` on imitative / canon; `chordal` / `broken_chord` / `walking_bass` /
-`batterie` on periodic; `broken_chord` / `scalar` on ritornello); `[planned]` = the
+`batterie` on periodic); `[planned]` = the
 idiom is legal `VALID_IDIOMS` vocabulary that **no Form currently dispatches on**,
 so no piece can select it. The four `[planned]` idioms (`fortspinnung`, retired with
 its engine at T1; `chromatic`; `pedal`; `suspension_chain`) stay in the vocabulary

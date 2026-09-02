@@ -802,7 +802,6 @@ depend on the total, or it is circular: `build_spans` takes `total_bars` as an i
 | model | derivation | existing code |
 |---|---|---|
 | `device_schedule` | `sum(bars_of(dev) for dev in plan_devices(brief=brief))`, `bars_of = span_bars_of(brief=brief)` — the slice's mined `span_bars` where mined, else the authored base recipe | `composition_model/device_schedule_model.py:141-143` |
-| `ritornello` | `grammar.program_fit.total_bars_of(fit)` = `2 * a + b`, each part a sum of `spec_bars` over composed segment skeletons | `grammar/program_fit.py:27-32` |
 
 Both are already length-as-output: the walk and the program are derived from the seed alone, so the
 sum exists before any span is laid out. `canon` is the same shape — its length is a consequence of a
@@ -1004,7 +1003,7 @@ the floor.
 **`_FORM_DEFAULT_BARS_RANGE` also survives permanently, and the claim that it does not was wrong**
 (corrected 2026-08-06). It is a **required per-form registry**, not a debt table: `_genre_length_bounds`
 is called unconditionally, before the authority is resolved, and asserts `form in
-_FORM_DEFAULT_MIN_BARS` for every form — so `device_schedule`, `ritornello` and `canon` all carry
+_FORM_DEFAULT_MIN_BARS` for every form — so `device_schedule` and `canon` carry
 entries today *while deriving their own lengths*, each with a comment saying so in as many words
 ("this range is the required registry entry, not the sizer"). This section also promised that
 `_genre_length_bounds` "asserts that a model outside the debt set has no `bars_range` entry left".

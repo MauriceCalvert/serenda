@@ -3,8 +3,8 @@
 """The close engine (S5.10): the final cadence is APPENDED after the declared body -- at plan time.
 
 Every model plans its BODY over ``body_bars`` and places the final ``CadenceSpec`` AT the body's last
-bar (the shared `cadence_planner.plan_cadences`, or a model's own spine for the periodic and
-ritornello Forms). The close engine then moves that final to resolve at ``body_bars + final.bars``:
+bar (the shared `cadence_planner.plan_cadences`, or a model's own spine for the periodic Form).
+The close engine then moves that final to resolve at ``body_bars + final.bars``:
 the body's spans fill bars ``1..body_bars`` untouched, the close is a SEPARATE appended gesture, and
 the piece is ``body_bars + final.bars`` long (`piece_total_bars`). Interior cadences live inside the
 body and are not moved. A Form with no cadence stamp at all (the canon, whose coda is body music)

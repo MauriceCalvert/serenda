@@ -12,8 +12,6 @@ Two files sit at this root; two subfolders hold their own stacks.
 
 - **`device_schedule/`** — the live device-schedule grammars, figure-realisation recipes and cell
   vocabularies for the schedule Forms (preludes, motion_preludes, inventions). See its `_readme.md`.
-- **`ritornello/`** — the ritornello Form's deep-grammar stack (program, skeletons, bar programs,
-  cells). See its `_readme.md`.
 
 ## `close_shape.yaml` — the corpus-wide close
 

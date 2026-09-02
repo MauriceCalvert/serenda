@@ -23,8 +23,7 @@ doubt (CLAUDE.md coding rules).
 ### The grammar (how a body is built)
 
 - `grammars/` — the **live** (promoted) grammars composition reads: the device-schedule stacks
-  and cell vocabularies (`device_schedule/`), the ritornello deep grammar (`ritornello/`), and
-  the shared length/close-shape data.
+  and cell vocabularies (`device_schedule/`), and the shared length/close-shape data.
 - `mined/` — the analysis pipeline's output, one folder per corpus **slice**: the mined
   device-schedule grammar, figure recipes, and cell vocabulary a slice speaks, plus the digests
   that produced them. Promotion into `grammars/` is a separate, deliberate act. `_corpus/` holds

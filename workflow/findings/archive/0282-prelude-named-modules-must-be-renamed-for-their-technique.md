@@ -248,3 +248,23 @@ now all dispatched — each name RULED (E007) by the operator before any `git mv
 resolved. Verified: lawcheck green, `validate.py` green, M006/M009 clean on the moved files,
 targeted tests 30/30, and the refactor is byte-identical on the invention / duetto / sinfonia
 compose anchors (pure rename, no behaviour change).
+
+### rename_hygiene.md Phases 2-3 (2026-09-02) — same reopen, later commits
+
+- **Phase 2 (M006):** `src/gait/*` prefixed `gait_*` (landed @`256a6739`). `device_schedule/`
+  prefix-vs-merge and `metre_palette` home left for the operator (no live collision; metre_palette
+  imports device_schedule privates so `common/` would invert layering).
+- **Phase 3 (operator ruling: ritornello is CUT):** the ritornello Form was removed ENTIRE — the
+  blast-radius pre-step found `src/grammar/` was a ~95%-ritornello engine with no other live
+  consumer (bwv1054/telemann are docs-only), so on the operator's "full delete" ruling the whole
+  `src/grammar/` package (32 files), `data/grammars/ritornello/`, `RitornelloModel` + its MODELS
+  registration, the E2 deep-grammar bridge (`brief.grammar` field + `get_grammar` dispatch), the 6
+  `ritornello_*` tests + `grammar_e2_test`, and the `formal_planner` length entries were deleted;
+  `legality.yaml` (ritornello form + concerto occasion), `genre_taxonomy.md`, `definitions.md`,
+  `planner_authority_specs.md` and the data readmes swept; corpus-form vocabulary
+  (`corpus/tools/canonical/interpret_*`) and the bwv1054/telemann DESIGN docs KEPT for a future
+  rebuild. 71 files, +52/−5022. Byte-identical on all six live-genre anchors (invention, minuet,
+  canon, prelude, sinfonia, duetto) — no genre selected ritornello, so the cut is behaviour-neutral.
+  Pre-existing note: `composition_guide_paths_test` stays red on a `full_prelude.py` citation that
+  was already stale on base HEAD (#0280/#0308 fortspinnung-tower deletion, orthogonal to ritornello);
+  all ritornello citations in the guide were cleared.

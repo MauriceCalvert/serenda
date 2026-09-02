@@ -72,7 +72,7 @@ profiles:
   plain:                         # a dance leans light + octave: authentic, NO 3-bar flourish
     functions: {authentic: 1}
     grand_pct: 0
-  grand:                         # a prelude / ritornello leans grand: the flourish more often
+  grand:                         # a prelude leans grand: the flourish more often
     functions: {authentic: 1}
     grand_pct: 40
   attacca_half:                  # a slow inner movement may close OPEN on the dominant (sec 6.2)

@@ -44,7 +44,7 @@ def _keyed(
     stamp put the holder's degree in the wrong key and the speller's consistency assert fired at
     ENGRAVE (0179, exactly). The holder is now stamped off the SAME slot its degree was read from --
     `slot_at(grid, bar_start)` -- so the degree and its key are one fact that cannot drift, exactly
-    as the ritornello grammar and fortspinnung tower already stamp the per-onset slot key (0179
+    as the fortspinnung tower already stamps the per-onset slot key (0179
     resolution, "the same slot the emitter read, not a downstream re-derivation").
 
     A note a primitive already keyed (a per-note tonicisation) is left as it set it."""

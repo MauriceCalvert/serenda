@@ -1,8 +1,8 @@
 """Chord-tone spelling for a figure that computes its final MIDI directly.
 
 Moved out of `figuration_chromatic` at T2. The chromatic FAMILY dies with the budget stack
-at T10, but this does not: `grammar/emit.py` and `ritornello/suspension.py` both import it,
-so it is shared emission substrate rather than one family's helper.
+at T10, but this does not: `device_schedule_gather_harmony` and `realizer/spun_parallel` both
+import it, so it is shared emission substrate rather than one family's helper.
 
 A MOVE, not a copy -- the origin imports it from here (A007).
 """

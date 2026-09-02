@@ -227,7 +227,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | periodic | metric gait / binary phrasing | ✅ | `composition_model/periodic.py` |
 | variation | fixed ground / fresh surface | ✅ | `composition_model/variation.py` |
 | sectional | block contrast & return | ⬜ | — (design notes: toccata_notes.md, fantasia_notes.md) |
-| ritornello | recurring frame / travelling episodes | ✅ | `src/grammar/` engine + `src/grammar/figures/ritornello/` (the 6th Form, 2026-07-08 — bwv1054_genre.md; grammar: bwv1054_grammar.md; re-homed onto the grammar engine, analysis_harness.md move E) |
+| ritornello | recurring frame / travelling episodes | ⬜ | **CUT 2026-09-02** (rename_hygiene.md Phase 3): no genre ever selected it and its `src/grammar/` engine had no other consumer, so the Form, its grammar engine and `data/grammars/ritornello/` were removed entire. Design survives in bwv1054_genre.md / bwv1054_grammar.md for a future rebuild |
 
 ### 5.2 Idioms (surface manners)
 
@@ -277,7 +277,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | aria | song | periodic | periodic, sectional | chordal / cantabile | ⬜ | da capo (ABA) → sectional variant |
 | overture (French) | free | sectional | sectional | dotted-chordal + fugal | ⬜ | two-part; uses the sectional combinator |
 | rondeau | free | sectional | sectional | chordal refrain + episodes | ⬜ | alternation & return |
-| concerto | free | ritornello | ritornello | broken_chord / scalar (episode-travel bias, seed-draw) | ✅ | preset `bwv1054` = the Bach concerto-allegro (bwv1054_genre.md); major home keys only (v1) |
+| concerto | free | ritornello | ritornello | broken_chord / scalar (episode-travel bias, seed-draw) | ⬜ | **CUT 2026-09-02** with the ritornello Form (rename_hygiene.md Phase 3); design preserved in bwv1054_genre.md for a future rebuild |
 | suite / partita | assembly | *(assembly)* | — | — | ⬜ | **container over movements**, above Form (§5 genre_pluralism.md) |
 
 Coverage roll-up: **Forms** 4/5 built. **Idioms** 2 built, 6 partial, 2 not.

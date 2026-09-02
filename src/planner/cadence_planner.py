@@ -64,7 +64,7 @@ DEFAULT_FINAL_FAMILY: str = "authentic"
 # Templates rendered WITHOUT the added cadential suspension: the grande's soprano
 # sits degree-3 on the dominant, so a 4-3 prep would re-attack a strong-beat 7th
 # (the 727ea56 trap). The family closes carry a `suspension_ok` flag; this frozenset
-# covers the force_template (pinned) path (ritornello, #0148).
+# covers the force_template (pinned) path (#0148).
 _NO_SUSPENSION_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande"})
 
 # Upper bound for the per-cadence variant draw (taken modulo short option lists).
@@ -87,9 +87,9 @@ def suspension_for(tension: float, inversion_interval: int) -> str | None:
 
 
 def _forced_draw(force_template: str, templates_path: Path, metre: tuple[int, int]) -> CadenceDraw:
-    """The pinned-final draw (a model whose final gesture is fixed grammar, e.g. the
-    ritornello's grand tutti close, #0148). Authentic; the weight follows the pinned
-    template's own span; the suspension is allowed unless the template forbids it."""
+    """The pinned-final draw (a model whose final gesture is a fixed template rather than
+    a seed-varied draw, #0148). Authentic; the weight follows the pinned template's own
+    span; the suspension is allowed unless the template forbids it."""
     template: CadenceTemplate = load_cadence_template(
         templates_path=templates_path, name=force_template, metre=metre,
     )
@@ -168,8 +168,8 @@ def build_cadence_spec(
     light gesture (`draw_interior`). The seeded `variant` (A005) is drawn once here;
     the renderer is then a pure function of the returned spec (no render-time RNG).
 
-    `force_template` PINS the realisation (a model whose final gesture is fixed
-    grammar, e.g. the ritornello's grand tutti close, #0148); the type/weight/tells
+    `force_template` PINS the realisation (a model whose final gesture is a fixed
+    template rather than a seed-varied draw, #0148); the type/weight/tells
     and the template-driven span still flow normally.
     """
     is_minor: bool = not is_major(key=local_key)

@@ -109,17 +109,6 @@ class ResolvedBrief:
     # prelude harmony reposes and travels instead of churning one root per bar. Inert for
     # every non-figuration model.
     harmonic_shape:         str = "cycle"
-    # The DEEP GRAMMAR this genre consumes (E2, analysis_harness.md S7.4): a name under
-    # `data/grammars/` whose package registers a body renderer through
-    # `grammar.grammar_registry`. When set it OVERRIDES the Form model's body at the one
-    # dispatch point (`composition_model.base.render_body`); it does not imply a form, and
-    # per-form orchestration stays in the model (S7.3).
-    #
-    # None for every genre today, which is what makes the bridge byte-identical: the
-    # dispatch calls straight through to the model. It is None rather than "" because the
-    # absence is a real state and an empty string would have to be tested for separately
-    # from an unregistered name -- and an unregistered name must THROW, never fall back.
-    grammar:                str | None = None
     # The Instrumentation axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
     # monophonic instrument file name per voice, e.g.
     # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
@@ -135,8 +124,8 @@ class ResolvedBrief:
     # keyboard default). Mutually exclusive with instrumentation.
     consort:               str | None = None
     # Optional human TITLE (NAME) for the piece -- the clean name it carries in place of the
-    # genre id in the engraved "<name> in <Key>"; e.g. "Bach_ritornello"
-    # for the bwv1054 concerto-allegro (a GENERATED ritornello piece, not literally BWV 1054).
+    # genre id in the engraved "<name> in <Key>"; e.g. "Goldberg_Aria" for a genre whose
+    # registry id is not the piece's human title.
     # Sourced from the genre YAML `title:` OR the --title CLI flag (which overrides the YAML).
     # Two consumers read it: the ENGRAVED score title (ScoreHeader.display_title, underscores
     # read as spaces, the " in <Key>" tail ALWAYS appended -- so a set title still tracks the
@@ -170,7 +159,7 @@ class ResolvedBrief:
     # knob beside continuous_flow, D016): which region of the final family this genre
     # draws its close from -- "authentic" (the default: an authentic octave/tenth
     # close, the ~91% corpus majority), "plain" (a dance, no 3-bar flourish), "grand"
-    # (a prelude/ritornello leans grand), or an "attacca_half"/"attacca_phrygian"
+    # (a prelude leans grand), or an "attacca_half"/"attacca_phrygian"
     # profile that OPTS INTO a half/Phrygian final for a movement continuing attacca.
     # Read from the genre YAML `final_family:`; defaults so every genre stays authentic.
     final_family:           str = "authentic"

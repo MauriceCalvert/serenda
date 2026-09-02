@@ -270,27 +270,15 @@ class CompositionModel(ABC):
         bar_length: Fraction,
         tracer: Tracer,
     ) -> list[Note]:
-        """THE ONE DISPATCH POINT for the `data/genres/` -> `data/grammars/` bridge
-        (E2, analysis_harness.md S7.4).
+        """The body-render seam: a straight delegate to the model's own body.
 
-        A genre YAML may name `grammar: <name>`, and when it does the deep four-layer
-        stack renders the body instead of the model's own. It is one point rather than an
-        edit in each model because a Form model is selected by `form:` and has a SINGLE
-        fixed body -- there is no shallow path inside `RitornelloModel` to fall back to --
-        so the bridge has to live above the models, not inside them.
-
-        `brief.grammar` is None for every genre that does not name one, which is all of
-        them today, so this is a straight call through to the model and the composed notes
-        are unchanged. The RELATION is pinned (S7.4 asks for a decision): a grammar
-        OVERRIDES the body and does not imply a form; per-form orchestration stays in the
-        model (S7.3).
+        This was once THE ONE DISPATCH POINT for a `data/genres/` -> `data/grammars/`
+        deep-grammar bridge (E2), but that bridge only ever served the ritornello Form,
+        which was cut entire (rename_hygiene.md Phase 3, 2026-09-02). No genre names a
+        grammar, so the seam now delegates unconditionally; it is kept as the public
+        body-render entry point the driver calls.
         """
-        if brief.grammar is None:
-            return self.render_model_body(
-                brief=brief, plan=plan, pair=pair, scoring=scoring,
-                bar_length=bar_length, tracer=tracer)
-        from grammar.grammar_registry import get_grammar
-        return get_grammar(brief.grammar)(
+        return self.render_model_body(
             brief=brief, plan=plan, pair=pair, scoring=scoring,
             bar_length=bar_length, tracer=tracer)
 

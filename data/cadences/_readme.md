@@ -43,7 +43,7 @@ The FINAL close as a family (`cadence_grammar.load_final_family`):
   raise it to a major (Picardy) third (§4.4). Ear-tunable per genre.
 - **`profiles`** — the `final_family` knob (D016): which region of the family a genre draws from.
   `authentic` (the default, every genre unless it opts out), `plain` (a dance, no flourish),
-  `grand` (a prelude/ritornello leans grand), `attacca_half` / `attacca_phrygian` (opt into a
+  `grand` (a prelude leans grand), `attacca_half` / `attacca_phrygian` (opt into a
   half/Phrygian final for a movement continuing attacca; Phrygian is minor-gated). Each names the
   allowed `functions` (with draw weights) and `grand_pct` (how often the flourish is drawn).
 

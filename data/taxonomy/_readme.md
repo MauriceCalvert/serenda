@@ -21,7 +21,7 @@ non-empty.
   name must be in `VALID_IDIOMS` or `_validate_matrix` throws. An **empty list is a valid
   answer**, not a missing entry: `device_schedule` and `prelude_arch` own their surface below
   the axis and admit no idiom choice (#0306); `assembly` is a container and carries none.
-  Current Forms: `imitative`, `canon`, `periodic`, `ritornello`, `device_schedule`,
+  Current Forms: `imitative`, `canon`, `periodic`, `device_schedule`,
   `prelude_arch`, `assembly`.
 
 ### `occasions:` — occasion -> group, Forms, defaults

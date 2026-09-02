@@ -114,7 +114,7 @@ _LENGTH_DEBT_MODELS: frozenset[str] = frozenset({"imitative", "periodic", "prelu
 # formal_planner edit. The tuned per-genre entries above still override. Periodic
 # ranges stay EVEN (the binary midpoint splits two symmetric halves).
 _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
-    "imitative": 12, "periodic": 8, "ritornello": 128,
+    "imitative": 12, "periodic": 8,
     # device_schedule self-sizes via resolve_total_bars (sum of the walked devices'
     # spans + the final cadence); this floor is the required registry entry, not the sizer.
     "device_schedule": 8,
@@ -128,9 +128,6 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
-    # Ritornello self-sizes via resolve_total_bars (total = 2A + B within the
-    # program band); this range is the required registry entry, not the sizer.
-    "ritornello": (128, 162),
     # device_schedule self-sizes (resolve_total_bars); this range is the required
     # registry entry, not the sizer -- the walk's emergent length overrides it.
     "device_schedule": (16, 30),

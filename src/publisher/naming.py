@@ -46,8 +46,8 @@ def piece_stem(
     names an consort it is appended -- ``005_Minuet_D_Major_Florence`` -- so two
     renders of the SAME piece through different consorts get distinct bundles. An
     explicit `title` (genre YAML) supersedes the genre string AND the consort
-    suffix -- ``009_Bach_ritornello_G_Major`` -- the operator's human name for a
-    genre whose registry key (``bwv1054``) is not the piece's title."""
+    suffix -- ``009_Goldberg_Aria_G_Major`` -- the operator's human name for a
+    genre whose registry key is not the piece's title."""
     name: str = title if title else genre.capitalize()
     stem: str = (
         f"{index:0{_INDEX_PAD}d}_{name}_"
@@ -62,7 +62,7 @@ def piece_title(*, genre: str, home_key: str, mode: str,
                 title: str | None = None) -> str:
     """The human title for metadata, e.g. ``Prelude in C Major`` /
     ``Chaconne in A Minor``. An explicit `title` (underscores read as spaces)
-    supersedes the genre string: ``Bach ritornello in G Major``."""
+    supersedes the genre string: ``Goldberg Aria in G Major``."""
     name: str = title.replace("_", " ") if title else genre.capitalize()
     return f"{name} in {_key_root(home_key, mode)} {mode.capitalize()}"
 

@@ -124,9 +124,8 @@ def realise(
     (cross-validated as the last candidate) guarantees a non-empty result
     everywhere else.
 
-    `force_template` lets a composition_model PIN its final gesture (the
-    ritornello's grand tutti close is fixed grammar, not a seed-varied draw,
-    finding #0148) -- but only among this type's legal candidates for the
+    `force_template` lets a composition_model PIN its final gesture (a fixed
+    template, not a seed-varied draw, finding #0148) -- but only among this type's legal candidates for the
     strength/metre/mode/slot, so a model can never smuggle in a template the
     policy would not itself draw. It suppresses the seeded pick, nothing else."""
     assert ctype in policy.realisation, (
