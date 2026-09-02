@@ -17,7 +17,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import Note
-from common.domain_canon import CanonLock
+from common.domain_canon import CanonLock, CanonSpec
+from canon.canon_image import images
+from canon.canon_solution import CanonSolution
 
 
 _DUX_VOICE: int = 0
@@ -81,5 +83,46 @@ def canon_breaches(
                 f"which the dux never sang at {sound[0] - shift}"
             ),
         )] * count)
+    breaches.sort(key=lambda b: (b.onset, b.detail))
+    return breaches
+
+
+def _diff(*, derived: Counter, actual: Counter, voice: int) -> list[CanonBreach]:
+    """The two-sided multiset difference as breaches: a derived sound the voice never
+    states, and a stated sound the derivation never produces."""
+    out: list[CanonBreach] = []
+    for sound, count in (derived - actual).items():
+        out.extend([CanonBreach(onset=sound[0], detail=(
+            f"voice {voice} never states pitch {sound[1]} for {sound[2]} at {sound[0]}, "
+            f"which its map derives from the generator"))] * count)
+    for sound, count in (actual - derived).items():
+        out.extend([CanonBreach(onset=sound[0], detail=(
+            f"voice {voice} sounds pitch {sound[1]} for {sound[2]} at {sound[0]}, which "
+            f"its map does not derive"))] * count)
+    return out
+
+
+def derivation_breaches(
+    *, notes: list[Note], solution: CanonSolution, spec: CanonSpec, key: str,
+    bar_length: Fraction, body_end: Fraction | None,
+) -> list[CanonBreach]:
+    """The GENERAL derivation invariant (design section 9): for every image voice, the
+    multiset of sounds re-derived from the solution's generator line under the voice's map
+    (`canon_image.images`, the independent L025 path) equals the multiset of that voice's
+    notes over the strict body. A cantus voice is an image of a cantus-material generator
+    (identity map), so it re-derives the same way; a free voice is exempt (gate-checked,
+    not derived). Exact Fractions, no tolerance. `bar_length` is reserved for the
+    periodic/spiral wrap copies built at Stage 6. Empty iff the canon is strict."""
+    breaches: list[CanonBreach] = []
+    for v in spec.voices:
+        if v.kind == "free":
+            continue
+        gen = solution.generators[v.source]
+        derived = Counter(
+            (p.onset, p.pitch, p.duration) for p in images(
+                line=gen, key=key, seat_octave=solution.seats[v.voice], m=v.map,
+                voice=v.voice, span=gen.total, role=v.source, body_end=body_end))
+        actual = _sounds(notes, v.voice, before=body_end)
+        breaches.extend(_diff(derived=derived, actual=actual, voice=v.voice))
     breaches.sort(key=lambda b: (b.onset, b.detail))
     return breaches

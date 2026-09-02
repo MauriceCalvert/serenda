@@ -1,9 +1,13 @@
 # Canon engine — module specifications
 
-**Status: SPEC, 2026-09-02, for the design `docs/Tier3_Design/canon_engine.md`. Stage 0 built
-2026-09-02 (module 1 `common/domain_canon.py`, module 2 `canon/canon_spec.py` + its splits
-`canon_spec_{v1,parse,time,refuse}`, the `canon_map` crossing predicate, `CANON_SOLVER_DEFAULTS`,
-the `octave_below` preset, `CanonSpec` on the brief beside `CanonLock`); Stages 1-7 not built.**
+**Status: SPEC, 2026-09-02, for the design `docs/Tier3_Design/canon_engine.md`. Stages 0-1 built
+2026-09-02. Stage 0: the v2 loader `canon_spec` + splits `canon_spec_{v1,parse,time,refuse}`, the
+`canon_map` crossing predicate, `CANON_SOLVER_DEFAULTS`, the `octave_below` preset, `CanonSpec` on
+the brief. Stage 1: the map algebra (`canon_map.image_time`/`image_position`/`compose`), image
+minting (`canon_image`), `CanonSolution` (`canon_solution`), and the general derivation invariant
+(`canon_invariant.derivation_breaches`). `canon_map.twisted` is DEFERRED to Stage 6 (spiral: it
+needs a real semitone shift `TransportMap` does not yet carry) and the enigma solver
+(`canon_enigma`) to Stage 7 (its acceptance fixture needs the Stage 2 solver). Stages 2-7 not built.**
 A Tier 4 spec states what each module must do, not why (`docs/tier_structure.md`); the why is the
 design. Every module below is NEW (M006 unique names; M008 ≤ 80 SLOC per module, ≤ 30 per
 function — the package is deliberately many small modules), pure (A008), typed, assert-not-raise,
