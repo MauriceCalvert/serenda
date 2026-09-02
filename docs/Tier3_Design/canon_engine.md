@@ -828,7 +828,12 @@ a 2-bar lag, so a 3-station journey is ~2.7-bar phases ≈ the lag — the seam 
 needs a coordinated lag/length retune first** (longer phases: a longer body, or a shorter lag), and that
 retune is itself the feasibility knob `_BODY_CYCLES` guards — the octave pair timed out at a 16-bar body,
 but the non-octave pair is LESS constrained (the follower is not a rigid echo) and may carry a longer
-body the octave could not. Measure that before committing to a phase count.
+body the octave could not. **Measured 2026-09-03 (probe, `_BODY_CYCLES` 4->8): at a 2-bar lag and a
+16-bar body, `canon_third` solves clean in 27 s and `canon_contrary` in 89 s, while the octave
+`canon_engine` thrashes past 200 s (times out) — the non-octave pair carries the long body the octave
+cannot.** So a 3-station journey at ~5-bar phases over a 16-bar body clears the phases-over-lag bar with
+room to spare: the geometry is feasible on the non-octave canon. (The probe was reverted; the lag/length
+retune is step 1 of the build below, ear-gated.)
 
 **The build plan, in order.** (1) Retune the non-octave canon's lag/length so phases exceed the lag —
 ear-gated, and confirm the solve stays tractable on the freer non-octave form. (2) Thread a per-span
