@@ -40,16 +40,21 @@ def _realise_statement_notes(
     cs_pitch_levels: list[int],
     key: str,
     metre: tuple[int, int],
+    subject_alteration: list[int] | None = None,
+    cs_alteration: list[int] | None = None,
 ) -> list:
     """Realise the canonical (upper = subject oct 5, lower = cs oct 4)
     statement in *key*. The ONE realiser the gate and CS selection both use,
     so they cannot drift on the anchor -- load-bearing because crossing is
-    octave-sensitive (parallels are not)."""
+    octave-sensitive (parallels are not). The optional per-voice alterations
+    (the solver's raised leading tone) SOUND in the realised surface; None on both
+    (the compose CS-selection caller) is byte-identical to before."""
     from theory.harmony import realise_statement_voices
     return realise_statement_voices(
         voices=[
-            (list(subject_degrees), list(subject_durations), list(subject_pitch_levels), 5),
-            (list(cs_degrees), list(cs_durations), list(cs_pitch_levels), 4),
+            (list(subject_degrees), list(subject_durations), list(subject_pitch_levels), 5,
+             subject_alteration),
+            (list(cs_degrees), list(cs_durations), list(cs_pitch_levels), 4, cs_alteration),
         ],
         key=key,
         metre=metre,
@@ -67,6 +72,8 @@ def _realise_pair_statement(pair: GeneratedSubjectPair, key: str) -> list:
         cs_pitch_levels=pair.cs1_pitch_levels,
         key=key,
         metre=pair.metre,
+        subject_alteration=pair.subject_alteration,
+        cs_alteration=pair.cs1_alteration,
     )
 
 
@@ -119,16 +126,20 @@ def _statement_hard_faults(
     cs_pitch_levels: list[int],
     key: str,
     metre: tuple[int, int],
+    subject_alteration: list[int] | None = None,
+    cs_alteration: list[int] | None = None,
 ) -> list:
     """Octave-invariant hard faults (parallels, unprepared dissonances) in the
-    canonical statement in *key*. Raw-list core shared by the pair object
-    wrapper and the multi-key authority."""
+    canonical statement in *key*, realised with the pair's alterations (the raised
+    leading tone SOUNDS). Raw-list core shared by the pair object wrapper and the
+    multi-key authority; no alteration is byte-identical to before."""
     from checker.piece_checker import check_piece
     notes = _realise_statement_notes(
         subject_degrees=subject_degrees, subject_durations=subject_durations,
         subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
         cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
         key=key, metre=metre,
+        subject_alteration=subject_alteration, cs_alteration=cs_alteration,
     )
     return [f for f in check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_RANGE)
             if f.kind in PAIR_GATE_HARD_KINDS]
@@ -146,6 +157,7 @@ def _pair_statement_faults(
         subject_pitch_levels=pair.subject_pitch_levels, cs_degrees=pair.cs1_degrees,
         cs_durations=pair.cs1_durations, cs_pitch_levels=pair.cs1_pitch_levels,
         key=key, metre=pair.metre,
+        subject_alteration=pair.subject_alteration, cs_alteration=pair.cs1_alteration,
     )
 
 
@@ -208,6 +220,8 @@ def statement_pair_faults(
     cs_pitch_levels: list[int],
     brief: ResolvedBrief,
     metre: tuple[int, int],
+    subject_alteration: list[int] | None = None,
+    cs_alteration: list[int] | None = None,
 ) -> list:
     """THE single authority for the hard faults the pair gate flags on an
     (upper = subject, lower = cs1) statement: D013 parallels + unprepared
@@ -218,7 +232,9 @@ def statement_pair_faults(
     (countersubject._cs_realised_clean) call this, so the gate predicate and
     the predicate the CS solver optimises toward cannot drift -- the drift
     (selection omitting the crossing and using a wider anchor) is what dropped
-    gesture heads to enumerated fallback (#0028)."""
+    gesture heads to enumerated fallback (#0028). The optional alterations SOUND the
+    solver's raised leading tone in the realised statement (the DCP sweep passes them);
+    the compose CS-selection caller passes neither, byte-identical to before."""
     faults: list = []
     for key in _pair_gate_keys(brief=brief):
         faults.extend(_statement_hard_faults(
@@ -226,6 +242,7 @@ def statement_pair_faults(
             subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
             cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
             key=key, metre=metre,
+            subject_alteration=subject_alteration, cs_alteration=cs_alteration,
         ))
     # The crossing is mode-dependent, so it is judged in the HOME key alone --
     # the key the audition plays and the ear ruled on (#0067). UNCONDITIONAL
@@ -239,5 +256,6 @@ def statement_pair_faults(
         subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
         cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
         key=brief.home_key, metre=metre,
+        subject_alteration=subject_alteration, cs_alteration=cs_alteration,
     )))
     return faults

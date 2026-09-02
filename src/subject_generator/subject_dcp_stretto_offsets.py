@@ -30,12 +30,19 @@ def viable_stretto_offsets(
     answer_durations: list[Fraction],
     metre: tuple[int, int],
     key: str,
+    subject_alteration: list[int] | None = None,
 ) -> list[OffsetResult]:
     """Every note-onset delay at which the FULL subject strettos viably against
     BOTH its own delayed copy AND its tonal answer. Full subject, not just the
     head: a clash in the fortspinnung/kadenz tail is as real as one in the head.
     Only delays viable against both are returned (the subject-vs-subject result
-    is reported, the answer stretto must also pass)."""
+    is reported, the answer stretto must also pass).
+
+    *subject_alteration* (the solver's raised leading tone) SOUNDS on the leader in both
+    verticals and on the SELF-stretto follower (a delayed copy is the same line, same leading
+    tone). It is DROPPED on the ANSWER follower: the answer transposes every degree, and a
+    raised leading tone moved to another degree is no longer a leading tone (the stretto
+    counterpart of certify._derived_faults's tenth/twelfth rule)."""
     # A real stretto is a TIGHT overlap: the follower enters within the first
     # half of the subject, so the two statements sound together for at least half
     # the span. A later entry is a near-sequential answer, not a stretto.
@@ -48,6 +55,7 @@ def viable_stretto_offsets(
             leader_degrees=subject_degrees, leader_durations=subject_durations,
             follower_degrees=subject_degrees, follower_durations=subject_durations,
             offset=offset, metre=metre, key=key,
+            leader_alteration=subject_alteration, follower_alteration=subject_alteration,
         )
         if not ss.viable:
             continue
@@ -55,6 +63,7 @@ def viable_stretto_offsets(
             leader_degrees=subject_degrees, leader_durations=subject_durations,
             follower_degrees=answer_degrees, follower_durations=answer_durations,
             offset=offset, metre=metre, key=key,
+            leader_alteration=subject_alteration, follower_alteration=None,
         )
         if sa.viable:
             out.append(ss)
@@ -67,6 +76,7 @@ def viable_inversion_stretto_offsets(
     inversion_degrees: list[int],
     metre: tuple[int, int],
     key: str,
+    subject_alteration: list[int] | None = None,
 ) -> list[OffsetResult]:
     """Every note-onset delay at which the subject strettos viably against its own
     MELODIC INVERSION (contour reflected, same rhythm) -- the classic mirror
@@ -87,6 +97,7 @@ def viable_inversion_stretto_offsets(
             leader_degrees=subject_degrees, leader_durations=subject_durations,
             follower_degrees=inversion_degrees, follower_durations=subject_durations,
             offset=offset, metre=metre, key=key,
+            leader_alteration=subject_alteration, follower_alteration=None,
         )
         if r.viable:
             out.append(r)

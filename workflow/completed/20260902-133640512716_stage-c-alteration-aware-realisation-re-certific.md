@@ -1,0 +1,16 @@
+## 2026-09-02 (13:36) — Stage C: alteration-aware realisation + re-certification
+
+Stage C of the sg build order, worktree s/sg-alteration-realise, unattended (operator granted commit authority).
+
+The solver writes the raised leading tone as a per-note chromatic alteration on the pair; the realisers spelled natural minor, so certification/gates judged the wrong pitches. Fix the readers.
+
+Threaded (each byte-identical when alteration is None -> majors, 1-bar frames, the compose path unaffected):
+- theory/harmony_realise.realise_statement_voices: an OPTIONAL 5th voice-tuple element `alterations` adds a per-note semitone delta to the diatonic MIDI. Four-tuples unchanged.
+- counterpoint/certify: _derived_faults realises the subject with its alteration always, the shifted CS with its alteration ONLY at the octave (shift%7==0, degrees unchanged) and dropped at the tenth/twelfth (a raised leading tone moved to another degree is no longer a leading tone). _pair_cast casts the alterations for the (0,2)/(1,2) triple pairs; new triple_alterations helper; seat_triple gains an optional per-line-id `alterations` (certify + triple_demo pass it, the compose weave passes None).
+- subject_dcp_statement_gate: _realise_statement_notes / _statement_hard_faults / _pair_statement_faults / statement_pair_faults thread subject/cs alteration (the DCP sweep passes pair.subject_alteration/cs1_alteration; compose CS-selection passes neither). search._statement_clean + triple_gate._cs2_statement_clean pass them.
+- subject_checker_voices.build_voice_events + subject_dcp_stretto.evaluate_stretto_offset + subject_dcp_stretto_offsets (viable_stretto/inversion) + subject_dcp_stretto_rank: the stretto scorer judges the raised verticals. Rule: leader (subject) always keeps its alteration; the SELF-stretto follower keeps it (same line); the ANSWER/INVERSION follower drops it (moved degree).
+- dcp_rerank_manifest.py --recertify: re-realise every row WITH alterations, report invertibility + self-stretto label flips vs the manifest; hard-asserts 0 flips on a frame with no alteration.
+
+Gate (step 6, no sweep): recertify 1-bar frame = 0 alterations, 0 flips (the step-4 hard stop: 1-bar frames do not move). recertify 2-bar frame = 221/500 rows altered, 10 invertibility + 23 self-stretto label FLIPS -- the committed manifest's labels were judged on natural minor. Promotion of relabelled manifests is the operator's call. New tests/subject_dcp_alteration_test.py (realiser +1; statement gate catches a struck raised G# clean-natural pair; certify octave keeps / tenth drops the CS alteration). 84 targeted + 191 weave/harmony/episode/demo tests green (compose byte-identical); lawcheck clean; validate 341.
+
+DEFERRED (documented, NOT done): the 2-VOICE demo renderer (midi/subject_demo.py via theory degrees_to_midi_with_octave) still spells natural minor. It is a SEPARATE realiser path with its own per-section alteration rules (exchange octave rule, stretto self/answer/inversion), and has ZERO committed-artifact impact -- committed demos are not re-rendered in Stage C (step 6 = no sweep). To be threaded when minor subject demos are re-rendered, or as a follow-up. The triple demo (triple_demo via seat_triple) IS threaded.

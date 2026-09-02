@@ -95,6 +95,7 @@ def subject_stretto_richness(pair: GeneratedSubjectPair) -> float:
         answer_durations=pair.answer_durations,
         metre=pair.metre,
         key=pair.home_key,
+        subject_alteration=pair.subject_alteration,
     )
     return _blend_richness(offsets=offsets, span=span)
 
@@ -112,6 +113,7 @@ def inversion_stretto_offsets(pair: GeneratedSubjectPair) -> list[OffsetResult]:
         subject_degrees=list(pair.subject_degrees),
         subject_durations=list(pair.subject_durations),
         inversion_degrees=inv_degrees, metre=pair.metre, key=pair.home_key,
+        subject_alteration=pair.subject_alteration,
     )
 
 

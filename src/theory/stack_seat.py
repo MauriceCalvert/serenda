@@ -77,13 +77,19 @@ def stack_octave_shifts(*, pitches_by_key: dict[int, list[int]]) -> dict[int, in
 def seat_triple(
     *, lines: list[tuple[list[int], list[Fraction], list[int]]],
     order: tuple[int, ...], key: str, metre: tuple[int, int],
+    alterations: list[list[int] | None] | None = None,
 ) -> list[Note]:
     """Realise the *lines* seated in *order* (line ids top-to-bottom) and return the Notes with
     voice == REGISTER POSITION (0 = top) and pitch == the per-clef stack seating. Each
     line is (degrees, durations, pitch_levels), indexed by line id. The certifier reads voice
     as the register position (so its crossing/vertical checks read the stack); the demo
-    renderer maps the position back to its line for per-line track and velocity."""
-    voices = [(lines[o][0], lines[o][1], lines[o][2], _TOP_OCT - pos)
+    renderer maps the position back to its line for per-line track and velocity.
+
+    *alterations* is an optional per-LINE-ID list (parallel to *lines*) of chromatic deltas --
+    the solver's raised leading tone -- so the seated stack SOUNDS what the solver wrote; None
+    (the compose weave path) is byte-identical to before."""
+    voices = [(lines[o][0], lines[o][1], lines[o][2], _TOP_OCT - pos,
+               alterations[o] if alterations is not None else None)
               for pos, o in enumerate(order)]
     notes: list[Note] = realise_statement_voices(voices=voices, key=key, metre=metre)
     by_pos: dict[int, list[int]] = {

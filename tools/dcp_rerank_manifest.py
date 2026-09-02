@@ -93,12 +93,50 @@ def _report(*, frame_dir: Path, rows: list[dict], clean: list[DcpSubjectResult],
               f"{r.brief.mode:5s} {list(r.pair.subject_degrees)}")
 
 
+def _recertify_report(*, frame_dir: Path, rows: list[dict], frame: dict) -> None:
+    """Re-realise every row WITH its chromatic alterations (stage C) and report how many rows'
+    invertibility labels and self-stretto viability FLIP versus the manifest's recorded values.
+    Only a row carrying an alteration can move, so a frame with no alteration (the majors, the
+    1-bar frames) must report ZERO -- if a 1-bar row moves, the alteration handling is wrong."""
+    from counterpoint.certify import invertibility_profile
+    from subject_generator.subject_dcp_stretto_rank import subject_stretto_richness
+    with_alt: int = sum(
+        1 for r in rows if r.get("subject_alteration") or r.get("cs_alteration"))
+    cert_flips: list[int] = []
+    stretto_flips: list[int] = []
+    for row in rows:
+        pair, _ = pair_from_survivor(row, frame)
+        new_inv: list[int] = sorted(invertibility_profile(pair).distances)
+        old_inv: list[int] = sorted(int(x) for x in (row.get("invertible_at") or []))
+        if new_inv != old_inv:
+            cert_flips.append(int(row["seed"]))
+        new_stretto: bool = subject_stretto_richness(pair) > 0.0
+        if new_stretto != bool(row.get("stretto_offsets")):
+            stretto_flips.append(int(row["seed"]))
+    # L016 sanctioned: a read-then-report CLI's deliberate stdout report.
+    print(f"recertify report for {frame_dir}")
+    print(f"  rows read (deduped):        {len(rows)}")
+    print(f"  rows carrying an alteration:{with_alt:5d}")
+    print(f"  invertibility label FLIPS:  {len(cert_flips):5d}")
+    print(f"  self-stretto viability FLIPS:{len(stretto_flips):4d}")
+    if with_alt == 0:
+        assert not cert_flips and not stretto_flips, (
+            f"a frame with NO alteration must not move under recertify, but "
+            f"{len(cert_flips)} cert + {len(stretto_flips)} stretto rows flipped -- the "
+            f"alteration handling perturbs the natural-spelling path (stage C hard stop)")
+        print("  -> no alteration on any row; nothing moved (as predicted for a 1-bar frame).")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Re-rank a committed DCP frame's manifest (read-then-report, no re-solve)")
     parser.add_argument("frame_dir", type=Path,
                         help="A committed frame dir holding subject_prizes.yaml, e.g. "
                              "data/counterpoint/subjects/4-4_1bar_bar_2v")
+    parser.add_argument("--recertify", action="store_true",
+                        help="Re-realise every row WITH its chromatic alterations (stage C) and "
+                             "report invertibility/stretto label flips vs the manifest, instead "
+                             "of the plain rank diff")
     args = parser.parse_args()
     manifest_path: Path = args.frame_dir / PRIZES_MANIFEST
     assert manifest_path.is_file(), (
@@ -106,6 +144,9 @@ def main() -> None:
     manifest: dict = yaml.load(manifest_path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
     assert "frame" in manifest, f"{manifest_path} has no `frame:` header -- not a renderable manifest"
     rows: list[dict] = _load_rows(manifest)
+    if args.recertify:
+        _recertify_report(frame_dir=args.frame_dir, rows=rows, frame=manifest["frame"])
+        return
     clean, lost = _reevaluate(rows=rows, frame=manifest["frame"])
     ranked: list[DcpSubjectResult] = rank_results(results=clean)
     _report(frame_dir=args.frame_dir, rows=rows, clean=clean, lost=lost, ranked=ranked)

@@ -13,7 +13,12 @@ never disagree. The per-clef octave seat is theory.stack_seat (shared with the c
 the rendered arrangement IS the certified one.
 """
 from common.domain import GeneratedSubjectPair
-from counterpoint.certify import TripleCertification, certify_triple, triple_lines
+from counterpoint.certify import (
+    TripleCertification,
+    certify_triple,
+    triple_alterations,
+    triple_lines,
+)
 from theory.stack_seat import seat_triple
 
 # Line indices within the triple and their render velocities (subject loudest, the two
@@ -32,7 +37,8 @@ def seated_order(
     keeps its own track/velocity in every combination. The seating is theory.stack_seat's
     per-clef octave seat -- the same the certifier judges -- so no permutation runs off the
     keyboard (the F7 fix at source, design S8 finding 8c.1)."""
-    notes = seat_triple(lines=triple_lines(pair), order=order, key=key, metre=metre)
+    notes = seat_triple(lines=triple_lines(pair), order=order, key=key, metre=metre,
+                        alterations=triple_alterations(pair))
     # note.voice is the REGISTER POSITION; the line at that position is order[position].
     return [(n.onset, n.duration, n.pitch, order[n.voice], _LINE_VELS[order[n.voice]])
             for n in notes]

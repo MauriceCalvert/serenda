@@ -81,6 +81,7 @@ def _cs2_statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) ->
         subject_pitch_levels=pair.subject_pitch_levels,
         cs_degrees=pair.cs2_degrees, cs_durations=pair.cs2_durations,
         cs_pitch_levels=pair.cs2_pitch_levels, brief=brief, metre=pair.metre,
+        subject_alteration=pair.subject_alteration, cs_alteration=pair.cs2_alteration,
     ):
         return False
     return not statement_pair_faults(
@@ -88,6 +89,7 @@ def _cs2_statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) ->
         subject_pitch_levels=pair.cs1_pitch_levels,
         cs_degrees=pair.cs2_degrees, cs_durations=pair.cs2_durations,
         cs_pitch_levels=pair.cs2_pitch_levels, brief=brief, metre=pair.metre,
+        subject_alteration=pair.cs1_alteration, cs_alteration=pair.cs2_alteration,
     )
 
 

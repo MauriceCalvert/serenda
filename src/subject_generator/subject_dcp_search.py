@@ -158,6 +158,8 @@ def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> boo
         cs_pitch_levels=pair.cs1_pitch_levels,
         brief=brief,
         metre=pair.metre,
+        subject_alteration=pair.subject_alteration,
+        cs_alteration=pair.cs1_alteration,
     )
     return not faults
 
@@ -237,6 +239,7 @@ def evaluate_pair(
         answer_durations=list(pair.answer_durations),
         metre=pair.metre,
         key=pair.home_key,
+        subject_alteration=pair.subject_alteration,
     )
     # The mirror stretto (subject vs its own melodic inversion): a grail subject
     # strettos against BOTH. Measured here so the prize gate and the joint-quality

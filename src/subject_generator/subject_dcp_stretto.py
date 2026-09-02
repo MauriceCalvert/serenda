@@ -118,12 +118,17 @@ def evaluate_stretto_offset(
     offset: Fraction,
     metre: tuple[int, int],
     key: str,
+    leader_alteration: list[int] | None = None,
+    follower_alteration: list[int] | None = None,
 ) -> OffsetResult:
     """Evaluate one stretto delay: leader vs the follower entering at *offset*.
 
     Beat-strength-aware (invertible consonances on strong beats, costed passing
     dissonance on weak beats), quality-gated at STRETTO_MIN_QUALITY, with the
-    follower-onset alignment and a parallel-perfect guard."""
+    follower-onset alignment and a parallel-perfect guard. The optional alterations SOUND
+    the solver's raised leading tone in the judged verticals; None on both is byte-identical
+    (the caller drops the alteration on an answer/inversion follower, whose moved degree is no
+    longer a leading tone -- viable_stretto_offsets / viable_inversion_stretto_offsets)."""
     reject: OffsetResult = OffsetResult(
         offset=offset, viable=False, consonant_count=0, total_count=0,
         dissonance_cost=0, quality=Fraction(0),
@@ -131,10 +136,12 @@ def evaluate_stretto_offset(
     events_leader: list[VoiceEvent] = build_voice_events(
         degrees=list(leader_degrees), durations=list(leader_durations),
         onset_offset=Fraction(0), key=key, reference_reg=CHECKER_LEAD_REGISTER,
+        alterations=leader_alteration,
     )
     events_follower: list[VoiceEvent] = build_voice_events(
         degrees=list(follower_degrees), durations=list(follower_durations),
         onset_offset=offset, key=key, reference_reg=CHECKER_CS_REGISTER,
+        alterations=follower_alteration,
     )
     if not _follower_onsets_aligned(events_leader, events_follower):
         return reject

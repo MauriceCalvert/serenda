@@ -27,8 +27,11 @@ def build_voice_events(
     onset_offset: Fraction,
     key: str,
     reference_reg: tuple[int, int],
+    alterations: list[int] | None = None,
 ) -> list[VoiceEvent]:
-    """Build the event sequence for one voice."""
+    """Build the event sequence for one voice. *alterations* (optional, per note, aligned to
+    *degrees*) is a chromatic delta -- the solver's raised leading tone -- added to the realised
+    MIDI so the stretto scorer judges what SOUNDS. None is byte-identical to before."""
     assert len(degrees) == len(durations), (
         f"degrees length ({len(degrees)}) != durations length ({len(durations)})"
     )
@@ -56,6 +59,8 @@ def build_voice_events(
             octave=octaves[i],
             key=key,
         )
+        if alterations is not None:
+            midi += alterations[i]
         events.append(VoiceEvent(
             onset=current_onset,
             end=current_onset + durations[i],

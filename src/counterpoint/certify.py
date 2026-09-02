@@ -96,7 +96,15 @@ def exchange_shift(
 def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) -> list:
     """Hard faults (parallel perfects, unprepared dissonances) in the derivative
     combination at *distance*, realised and judged by the pair gate's authorities
-    in the pair's own canonical key (invertibility is transposition-invariant)."""
+    in the pair's own canonical key (invertibility is transposition-invariant).
+
+    Chromatic alterations (the solver's raised leading tone, +1 on a minor degree 7) are
+    realised so the certification judges what SOUNDS, not the natural minor the scale spells.
+    The unshifted SUBJECT always keeps its own alteration. The shifted CS keeps its alteration
+    ONLY at the OCTAVE inversion (shift a whole octave, `shift % 7 == 0`, so its degrees are
+    unchanged): at the tenth and twelfth the shift moves every CS degree, and a raised leading
+    tone moved to another degree is no longer a leading tone, so the shifted CS's alteration is
+    dropped. A pair with no alteration (majors, the 1-bar frames) realises byte-identically."""
     from checker.piece_checker import check_piece
     from theory.harmony import realise_statement_voices
     cs_degrees: list[int] = list(pair.cs1_degrees)
@@ -107,11 +115,12 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
         f"{(base % 7) + 1}, shifted degrees open on {shifted_degrees[0]}"
     )
     durs: list[Fraction] = list(pair.cs1_durations)
+    cs_alt: list[int] | None = pair.cs1_alteration if shift % 7 == 0 else None  # lawcheck: L028 diatonic octave wrap (7 steps = an octave) is an identity: a whole-octave shift leaves the degrees, so the CS keeps its alteration
     notes = realise_statement_voices(
         voices=[
-            (shifted_degrees, durs, list(pair.cs1_pitch_levels), base // 7),
+            (shifted_degrees, durs, list(pair.cs1_pitch_levels), base // 7, cs_alt),
             (list(pair.subject_degrees), list(pair.subject_durations),
-             list(pair.subject_pitch_levels), _SUBJECT_ANCHOR_OCT),
+             list(pair.subject_pitch_levels), _SUBJECT_ANCHOR_OCT, pair.subject_alteration),
         ],
         key=pair.home_key, metre=pair.metre,
     )
@@ -189,16 +198,25 @@ def triple_lines(
     ]
 
 
+def triple_alterations(pair: GeneratedSubjectPair) -> list[list[int] | None]:
+    """The three lines' chromatic alterations, indexed by line id (0 = S, 1 = CS1, 2 = CS2),
+    parallel to triple_lines -- so seat_triple sounds the solver's raised leading tone. Each
+    is None on a line the solver wrote no alteration for (majors, the 1-bar frames)."""
+    return [pair.subject_alteration, pair.cs1_alteration, pair.cs2_alteration]
+
+
 def _pair_cast(pair: GeneratedSubjectPair, hi: int, lo: int) -> GeneratedSubjectPair:
     """The (*hi*, *lo*) line pair cast into the subject/CS1 roles invertibility_profile reads,
     so the one 2-voice certifier measures any pair of the triple -- one source, never a second
     per-pair implementation."""
     ln: list = triple_lines(pair)
     up, dn = ln[hi], ln[lo]
+    alts: list = triple_alterations(pair)
     return replace(
         pair,
         subject_degrees=up[0], subject_durations=up[1], subject_pitch_levels=up[2],
         cs1_degrees=dn[0], cs1_durations=dn[1], cs1_pitch_levels=dn[2],
+        subject_alteration=alts[hi], cs1_alteration=alts[lo],
     )
 
 
@@ -221,7 +239,8 @@ def _order_clean(
     hard fault. Judged, like the pair certifier, by the real check_piece, whose chord-context
     fourth relaxation (R2.6(a)) accepts a legitimate 6/3 the re-seating can create."""
     from checker.piece_checker import check_piece
-    notes = seat_triple(lines=triple_lines(pair), order=order, key=key, metre=metre)
+    notes = seat_triple(lines=triple_lines(pair), order=order, key=key, metre=metre,
+                        alterations=triple_alterations(pair))
     faults = check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_TRIPLE_RANGE)
     return not [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS]
 
