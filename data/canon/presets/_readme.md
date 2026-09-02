@@ -19,6 +19,7 @@ Presets are added **as they are auditioned**, stage by stage (design §11):
 | `octave_accompanied` | that octave pair (at a 2-bar lag) **plus a composed free bass** (voice 2, `kind: free`) — the accompanied canon (R-5, §11.1): the bass carries the planned harmonic journey the octave pair cannot, alternating motivic subject statements with free running passagework (`canon.canon_bass`). The `canon_engine` genre's audition preset; operator-approved 2026-09-02 |
 | `third_above` | a canon at the THIRD, the follower a third above the leader (Stage 3, §11.2): the interval makes the pair harmonic on its own — no accompanying voice. Tonal; a structural crossing, so a genre using it needs a distinct-body consort (the `canon_third` genre uses `violin_cello`) |
 | `contrary` | a canon in CONTRARY MOTION (Stage 3, §11.2): the follower a diatonic inversion (about the tonic) of the leader — the two lines draw opposite contours. Tonal; structural crossing (needs a distinct-body consort — the `canon_contrary` genre uses `violin_cello`) |
+| `fifth_inverted` | a canon at the FIFTH BY INVERSION (Stage 3 gate example / Goldberg 15's type, §11.2): the follower a fifth away AND inverted — both transforms at once (level 4 + inversion). Tonal; structural crossing (the `canon_fifth` genre uses `violin_cello`) |
 
 Fill defaults, refuse loudly: an unknown key, a real canon at an unattested interval, a
 structural crossing on a shared body, a section split outside an open body — each is a

@@ -755,10 +755,12 @@ voice, §9). The report `harmonic_grid` stays the declared `ground`; a 3-voice a
 
 ### 11.2 · As built — Stage 3, non-octave intervals + inversion (2026-09-03)
 
-Built as two `canon_engine` genres, additive siblings of the octave canon (which stays byte-identical):
-`canon_third` (a canon at the third, the follower a third above) and `canon_contrary` (contrary motion,
-the follower a diatonic inversion of the leader), both `voice_count: 2` on the `violin_cello`
-distinct-body consort. Four findings shaped what shipped:
+Built as three `canon_engine` genres, additive siblings of the octave canon (which stays byte-identical):
+`canon_third` (a canon at the third, the follower a third above), `canon_contrary` (contrary motion,
+the follower a diatonic inversion of the leader) and `canon_fifth` (a canon at the fifth BY inversion --
+level 4 + inversion together, the design's Stage-3 gate example / Goldberg 15's type, verifying the
+engine composes two transforms at once), all `voice_count: 2` on the `violin_cello` distinct-body
+consort, all error-clean. Four findings shaped what shipped:
 
 - **The interval carries the pair's harmony (§0, §3.4) — confirmed.** Where the octave pair doubles one
   line ("aimless"), a non-octave interval makes the two voices sound *different* pitch classes, so the

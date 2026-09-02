@@ -104,7 +104,8 @@ def check_cell_images_matches_full_mint_direct_and_inversion():
     under the mirror, for an INVERSION map. The buggy fast path (a fixed + sign) fails the second."""
     cell = cell_vocabulary(subject=_SUBJECT)[0]
     step = 1
-    for spec in (_tonal_spec(level=2, inversion=False), _tonal_spec(level=0, inversion=True)):
+    for spec in (_tonal_spec(level=2, inversion=False), _tonal_spec(level=0, inversion=True),
+                 _tonal_spec(level=4, inversion=True)):   # a combined level + inversion map
         ctx = _ctx(spec)
         gen = Generator.opening(_SUBJECT)
         fast = _tuples(cell_images(ctx=ctx, gen=gen, cell=cell, step=step))

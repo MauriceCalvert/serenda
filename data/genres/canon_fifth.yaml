@@ -1,0 +1,42 @@
+name:                canon_fifth
+# A two-voice canon at the FIFTH by INVERSION on the general engine (canon_engine.md Stage 3 gate
+# example: intervals != octave AND inversion, combined). A SIBLING of `canon_third` / `canon_contrary`
+# and the shipped `canon` through the migration -- all compose, so the operator ranks them by ear. The
+# follower answers a fifth away and turned upside down: the interval carries the harmony, the inversion
+# the contour independence. Scored for a distinct-body duo (violin over cello) so the two lines keep
+# their own registers and timbres.
+occasion:            canon
+form:                canon_engine
+idiom:               dialogue
+
+canon:
+  preset:            fifth_inverted
+
+# The report grid (harmonic_grid: ground): one root per bar, tiled. The pair gates on voice-leading,
+# not on this grid, so a 2-voice canon draws chord_not_stated WARNINGS against it (tolerated, R-5).
+ground:              [1, 4, 5, 1]
+
+metre:               [4, 4]
+voice_count:         2
+tempo:               92
+default_affect:      Freude
+humanisation_intensity: 0.4
+consort:             violin_cello
+
+continuous_flow:     true
+harmonic_rhythm:     bar
+scope:               short
+
+# Subject knobs (the imitative material; the treatment is the engine). Drawn at the 2-voice frame.
+subject_length_bars: 2
+inversion_distances: [7]
+stretto:             none
+opening_degree:      1
+codetta:             none
+subject_modulates:   false
+opening_octave:      4
+answer_interval:     8
+archetype_bias:      [scalar, sequence, triadic]
+
+development_journey_major: [V]
+development_journey_minor: [III]

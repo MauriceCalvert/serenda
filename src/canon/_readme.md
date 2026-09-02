@@ -62,5 +62,6 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   `canon_bass_plan.py`/`canon_bass.py` (the accompanied canon's composed free bass, R-5), and the
   `canon_engine` Form in `composition_model/canon_engine_model.py`.
 
-Genres: `canon_engine` (accompanied octave), `canon_third` / `canon_contrary` (Stage-3 interval /
-contrary-motion, `violin_cello`). The harmonic journey (`key_plan: journey`) is the next step.
+Genres: `canon_engine` (accompanied octave), `canon_third` / `canon_contrary` / `canon_fifth` (Stage-3
+interval / contrary-motion / fifth-by-inversion, `violin_cello`). The harmonic journey (`key_plan:
+journey`) is the next step.

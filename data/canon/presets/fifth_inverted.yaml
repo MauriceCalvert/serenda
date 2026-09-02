@@ -1,0 +1,18 @@
+# A canon at the FIFTH by INVERSION (canon_engine.md Stage 3 gate example; Goldberg 15's type). Both
+# transforms at once: the follower answers a fifth away AND turned upside down (a diatonic inversion,
+# level 4). Where the leader climbs the follower falls, a fifth off -- the interval carries the pair's
+# harmony and the inversion gives the two lines opposite contours. Tonal (the mirror stays in key --
+# Bach's diatonic inversion). It verifies the engine composes a COMBINED level + inversion map, not
+# just one transform.
+#
+# Structural crossing (any inversion), so a distinct-body consort (design section 6, R-4). Two bars of
+# lead-in (R-9's short lag; body = lag x 4, canon_engine._BODY_CYCLES).
+generators:
+  - {id: dux, material: subject, span: body}
+voices:
+  - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 4, inversion: true, axis: 1}, mode: tonal}
+  - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
+time_structure: {mode: open}
+key_plan: single
+harmonic_grid: ground
+close: appended
