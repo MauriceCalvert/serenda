@@ -10,10 +10,10 @@ from fractions import Fraction
 import pytest
 
 from common.domain import GestureCell
-from device_schedule.device_isa import realise_device
-from device_schedule.grammar_recipes import load_recipes, parse_recipes
-from device_schedule.figure_isa import PRIMITIVES, bind_figure
-from device_schedule.figure_schedule import bar_figures, draw_figure
+from device_schedule.device_schedule_device_isa import realise_device
+from device_schedule.device_schedule_grammar_recipes import load_recipes, parse_recipes
+from device_schedule.device_schedule_figure_isa import PRIMITIVES, bind_figure
+from device_schedule.device_schedule_figure_schedule import bar_figures, draw_figure
 import random
 
 
@@ -94,7 +94,7 @@ def check_figure_isa_binds_every_shipped_figure():
 
 
 def check_figure_isa_rejects_unbound_primitive():
-    from device_schedule.recipe_types import FigureRecipe
+    from device_schedule.device_schedule_recipe_types import FigureRecipe
     with pytest.raises(AssertionError):
         bind_figure(FigureRecipe(name="F.x", realize="nonesuch"))
 

@@ -16,9 +16,9 @@ from fractions import Fraction
 # and deliberate: one spelling authority, not two (finding 0302).
 from annotation.vocab import pc_name
 from common.domain import FigurationSpec, HarmonicGrid
-from device_schedule.plan_tree_op import op_line
-from device_schedule.recipe_types import DeviceRecipe
-from device_schedule.figure_schedule import bar_figures
+from device_schedule.device_schedule_plan_tree_op import op_line
+from device_schedule.device_schedule_recipe_types import DeviceRecipe
+from device_schedule.device_schedule_figure_schedule import bar_figures
 from theory.grid_harmony import slot_at
 from tracer_tree import TraceNode
 

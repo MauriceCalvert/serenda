@@ -9,8 +9,8 @@ import random
 
 import pytest
 
-from device_schedule.grammar_load import parse_schedule_grammar
-from device_schedule.walk import walk_schedule
+from device_schedule.device_schedule_grammar_load import parse_schedule_grammar
+from device_schedule.device_schedule_walk import walk_schedule
 
 _MEMBER_PATH = ["D.trade", "D.sequence.down", "D.pedal", "D.close"]
 

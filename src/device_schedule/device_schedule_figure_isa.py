@@ -8,7 +8,7 @@ the plan tree and the "every figure binds" gate, S12).
 """
 from __future__ import annotations
 
-from device_schedule.recipe_types import FigureRecipe
+from device_schedule.device_schedule_recipe_types import FigureRecipe
 
 # primitive (realize:) -> the figure family / cadence surface it realises (S3 table).
 # suspend/oscillate realise as CADENCE TELLS at the close (not a figuration family); the trace

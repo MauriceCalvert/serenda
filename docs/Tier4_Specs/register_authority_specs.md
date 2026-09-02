@@ -1623,7 +1623,7 @@ C (S3–S8 re-scope vs the refuted co-equal DP, §13.7) remains the campaign's u
 
 **Provenance.** Designed + pre-mortemed by a 7-agent workflow (measure corpus/render/walk → synthesize
 → 3-lens adversarial pre-mortem), 2026-08-28. Anchors verified: `device_schedule_gather.py`,
-`device_schedule_geometry.plan_devices`, `device_schedule/walk.py` (terminal drops the into-close
+`device_schedule_geometry.plan_devices`, `device_schedule/device_schedule_walk.py` (terminal drops the into-close
 conditional), `device_schedule_model.py:386-388` (solo bass-drop), `base_recipes.yaml` (D.solo recipe),
 `data/mined/motion_preludes/grammars/motion_preludes.yaml` (members). No code touched.
 

@@ -6,8 +6,8 @@ fixtures: unknown policy, unknown harmony op, bad develop mode, unknown figure i
 """
 from __future__ import annotations
 
-from device_schedule.device_isa import DEVELOP_MODES, HARMONY_OPS, POLICIES
-from device_schedule.recipe_types import DeviceRecipe, HarmonyOp
+from device_schedule.device_schedule_device_isa import DEVELOP_MODES, HARMONY_OPS, POLICIES
+from device_schedule.device_schedule_recipe_types import DeviceRecipe, HarmonyOp
 
 # The spin textures a device may name (data-authored textural contrast): the second-voice families
 # render_spun_span supports -- free counterpoint, parallel 6ths, melody+accompaniment. Kept here (not

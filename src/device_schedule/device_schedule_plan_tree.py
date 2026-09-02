@@ -11,9 +11,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ResolvedBrief
-from device_schedule.device_rules import global_rules, phase_rules, picardy_active
-from device_schedule.plan_tree_block import block_node
-from device_schedule.recipe_types import Recipes
+from device_schedule.device_schedule_device_rules import global_rules, phase_rules, picardy_active
+from device_schedule.device_schedule_plan_tree_block import block_node
+from device_schedule.device_schedule_recipe_types import Recipes
 from planner.key_planner import is_major, key_at_bar
 from tracer_tree import TraceNode
 

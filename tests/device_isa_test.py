@@ -14,7 +14,7 @@ from fractions import Fraction
 from itertools import groupby
 
 from common.domain import GestureCell
-from device_schedule.device_isa import (
+from device_schedule.device_schedule_device_isa import (
     _SPUN,
     _develop_specs,
     _swap_roles,

@@ -19,7 +19,7 @@ import collections
 import random
 from typing import Callable
 
-from device_schedule.grammar_load import Member, ScheduleGrammar
+from device_schedule.device_schedule_grammar_load import Member, ScheduleGrammar
 
 _TERMINAL: frozenset[str] = frozenset({"D.close", "END"})
 _MAX_DEVICES = 100          # defensive bound; R<1 makes the continue-prob R^k vanish long before

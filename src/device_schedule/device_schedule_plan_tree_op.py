@@ -6,7 +6,7 @@ the frozen realisation. Declarative dispatch by harmony op (A001), no if-chain.
 from __future__ import annotations
 
 from common.domain import FigurationSpec
-from device_schedule.recipe_types import DeviceRecipe
+from device_schedule.device_schedule_recipe_types import DeviceRecipe
 
 
 def _cell_sig(specs: tuple[FigurationSpec, ...]) -> str:

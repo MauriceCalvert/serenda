@@ -300,7 +300,7 @@ class MinedFigureRecipe:
         ...                                         # asserts one present for shape figures
 ```
 
-`device_schedule/recipe_types.FigureRecipe(name, realize)` is **untouched**. `MinedFigureRecipe` is a
+`device_schedule/device_schedule_recipe_types.FigureRecipe(name, realize)` is **untouched**. `MinedFigureRecipe` is a
 **new, parallel** carrier — one source of truth per path (P4).
 
 ### 4.3 Recipe load + merge (`realize_recipe_load.py`) — reconciled with `base_recipes.yaml`
@@ -1146,11 +1146,11 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 - `common/domain_plan.py:134` — `FigurationSpec` (frozen; read-only for the realizer).
 - `common/domain_subject.py:10` — `GestureCell(intervals, durations)` frozen;
   `len(durations)==len(intervals)+1`.
-- `device_schedule/recipe_types.py:36` — `FigureRecipe(name, realize)` (untouched); `grammar_recipes.
+- `device_schedule/device_schedule_recipe_types.py:36` — `FigureRecipe(name, realize)` (untouched); `grammar_recipes.
   _figure` drops extra keys (the load-time death).
 - `composition_model/device_schedule_model.py:230-235` — the `render_body` -> `render_figuration`
   seam (the reroute point).
-- `device_schedule/device_isa.py` — `realise_device`, `_spin`/`_pedal`, `next_progression`,
+- `device_schedule/device_schedule_device_isa.py` — `realise_device`, `_spin`/`_pedal`, `next_progression`,
   `_FIFTHS_CYCLE` (asserts against a `cadence` policy; carries a `_trade` path).
 - `figuration/_skeleton.py` — `key_pos_midi`, `voice_base_pos`, `pedal_midi`, `PosMidi`.
 - `figuration/figuration_spun_gesture.py` — `render_spun_span` (returns spelled Notes; carries the

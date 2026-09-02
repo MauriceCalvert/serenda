@@ -6,21 +6,21 @@ both. The grammar is data, so a new idiom is a YAML change rather than new code.
 
 **The three instruction sets**
 
-- `device_isa.py` — a device realises its span through a named policy.
-- `figure_isa.py` — a figure's realisation primitive binds to a figure family.
-- `device_rules.py` — scoped constraints, declared and surfaced rather than buried.
+- `device_schedule_device_isa.py` — a device realises its span through a named policy.
+- `device_schedule_figure_isa.py` — a figure's realisation primitive binds to a figure family.
+- `device_schedule_device_rules.py` — scoped constraints, declared and surfaced rather than buried.
 
 **Loading**
 
-- `grammar_load.py` — load and validate a device-schedule `grammar.yaml`.
-- `grammar_recipes.py`, `recipe_device_parse.py`, `recipe_types.py` — load, split and freeze
+- `device_schedule_grammar_load.py` — load and validate a device-schedule `grammar.yaml`.
+- `device_schedule_grammar_recipes.py`, `device_schedule_recipe_device_parse.py`, `device_schedule_recipe_types.py` — load, split and freeze
   `base_recipes.yaml` into typed recipes.
 
 **Execution**
 
-- `walk.py` — the schedule walk: empirical start and transition distributions, the length knob.
-- `figure_schedule.py` — per-bar figure assignment within a device block.
-- `plan_tree.py`, `plan_tree_block.py`, `plan_tree_op.py` — the trace as one indented tree,
+- `device_schedule_walk.py` — the schedule walk: empirical start and transition distributions, the length knob.
+- `device_schedule_figure_schedule.py` — per-bar figure assignment within a device block.
+- `device_schedule_plan_tree.py`, `device_schedule_plan_tree_block.py`, `device_schedule_plan_tree_op.py` — the trace as one indented tree,
   block subtree and per-device op line, so a run can be debugged without reading the source.
 
 ## Outputs

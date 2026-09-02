@@ -36,8 +36,11 @@ branch in the pipeline.
 
 Not a model:
 
-- `metre_palette.py` — a shared brief-resolution helper (used by
-  `brief/brief_resolver_metre.py`), device_schedule-derived; misfiled here.
+- `device_schedule_metre_palette.py` — a device_schedule seam (split from
+  `device_schedule_cells` under M008), sitting with its `device_schedule_*` dependencies:
+  it reports the metres a schedule_type's mined cell pool attests, consumed by
+  `brief/brief_resolver_metre.py`. Named for the machinery it belongs to, not the
+  Form-class role.
 
 ## Outputs
 

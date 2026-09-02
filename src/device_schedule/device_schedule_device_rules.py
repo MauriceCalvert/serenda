@@ -9,7 +9,7 @@ closed set the recipe loader validates ``enforce:`` against.
 """
 from __future__ import annotations
 
-from device_schedule.recipe_types import Recipes, RuleRecipe
+from device_schedule.device_schedule_recipe_types import Recipes, RuleRecipe
 
 # The closed set of rule checkers (the recipe loader rejects any other ``enforce:``).
 CHECKERS: frozenset[str] = frozenset({

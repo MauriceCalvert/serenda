@@ -23,7 +23,7 @@ from common.constants_two_voice_texture import (
     TWO_VOICE_UPPER_LOWER_RATIO,
 )
 from common.domain import FigurationSpec, GestureCell
-from device_schedule.recipe_types import DeviceRecipe
+from device_schedule.device_schedule_recipe_types import DeviceRecipe
 
 # The closed sets the recipe loader validates against.
 POLICIES: frozenset[str] = frozenset({"spin", "pedal", "cadence"})

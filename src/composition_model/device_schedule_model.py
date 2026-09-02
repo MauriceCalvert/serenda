@@ -64,7 +64,7 @@ from composition_model.device_schedule_gather import apply_gather
 from composition_model.device_schedule_seat import seat_spun_cell
 from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
-from device_schedule.device_isa import realise_device
+from device_schedule.device_schedule_device_isa import realise_device
 from planner.cadence_planner import plan_cadences
 from composition_model.device_schedule_climax import (
     plan_and_sustain_climax,

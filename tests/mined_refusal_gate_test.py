@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from brief.brief_mined_gate import assert_mined_or_borrowed
-from device_schedule.grammar_attribution import (
+from device_schedule.device_schedule_grammar_attribution import (
     GRAMMARS_DIR,
     Attribution,
     describes,

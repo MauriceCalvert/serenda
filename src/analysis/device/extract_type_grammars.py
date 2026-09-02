@@ -19,7 +19,7 @@ away on 2026-08-02 as nonsense, and it was:
 So: one grammar per slice, named for the slice, stamped with the slice and the corpus.
 Sub-families are DISCOVERED by the analysis workflows -- with members, exemplars and
 adversarial verification -- rather than asserted by four predicates. `meta.type` carries the
-slice name, which is what `device_schedule.grammar_load` reads.
+slice name, which is what `device_schedule.device_schedule_grammar_load` reads.
 
 Emits meta + schedule{start, transitions, span_bars} as FULL-EMPIRICAL mined bigram COUNTS
 (incl START/END, not tidied) + R (the length knob) + members[] (each member's device PATH, for

@@ -20,7 +20,7 @@ from composition_model.device_schedule_geometry import (
     recipes,
     tiled_blocks,
 )
-from device_schedule import plan_tree
+from device_schedule import device_schedule_plan_tree as plan_tree
 from tracer import Tracer
 
 

@@ -24,7 +24,7 @@ import pytest
 from brief.brief_resolver_metre import resolve_metre
 from cadence.cadence_template import load_cadence_template
 from common.constants import CADENCE_TEMPLATES_PATH
-from composition_model.metre_palette import mined_metres
+from composition_model.device_schedule_metre_palette import mined_metres
 from output.beam_units import level_step, primary_span
 from output.rhythm_split import beat_length
 from planner.peer_rhythm_source import profiled_metres

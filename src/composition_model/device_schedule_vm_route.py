@@ -20,7 +20,7 @@ from common.domain import FigurationSpec, FormalPlan, Note, ResolvedBrief, Scori
 from realizer.spun_carry import SpunCarry as SpunSeamCarry
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_recipe import MinedFigureRecipe
-from device_schedule.grammar_attribution import (
+from device_schedule.device_schedule_grammar_attribution import (
     describes, overlay_path, read_attribution,
 )
 from realizer.realize_recipe_load import load_recipes
@@ -37,7 +37,7 @@ _MINED_RECIPES_CACHE: "dict[str, dict[str, MinedFigureRecipe]]" = {}
 
 
 def _overlay_path(*, schedule_type: str) -> Path:
-    """Delegates to `device_schedule.grammar_attribution.overlay_path` -- ONE resolver shared
+    """Delegates to `device_schedule.device_schedule_grammar_attribution.overlay_path` -- ONE resolver shared
     with the refusal gate (A007), so the gate can never refuse one file while another renders."""
     return overlay_path(schedule_type=schedule_type)
 

@@ -17,7 +17,7 @@ from __future__ import annotations
 import random
 
 from common.constants import PIECE_VALID_METRE_DENOMINATORS, SEED_FORM_METRE_SALT
-from composition_model.metre_palette import mined_metres
+from composition_model.device_schedule_metre_palette import mined_metres
 from planner.peer_rhythm_source import profiled_metres
 
 

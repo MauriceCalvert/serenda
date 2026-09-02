@@ -11,10 +11,10 @@ from pathlib import Path
 
 import yaml
 
-from device_schedule.device_rules import CHECKERS
-from device_schedule.recipe_device_parse import parse_device
-from device_schedule.recipe_types import Recipes, RuleRecipe, Scope, FigureRecipe
-from device_schedule.figure_isa import PRIMITIVES
+from device_schedule.device_schedule_device_rules import CHECKERS
+from device_schedule.device_schedule_recipe_device_parse import parse_device
+from device_schedule.device_schedule_recipe_types import Recipes, RuleRecipe, Scope, FigureRecipe
+from device_schedule.device_schedule_figure_isa import PRIMITIVES
 
 _BASE_RECIPES_PATH: Path = (
     Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "base_recipes.yaml"

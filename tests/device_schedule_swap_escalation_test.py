@@ -12,8 +12,8 @@ exchanges -- a metronomic relay, which is what the mined span lengths first expo
 from fractions import Fraction
 
 from common.domain import GestureCell
-from device_schedule.device_isa import realise_device
-from device_schedule.grammar_recipes import load_recipes
+from device_schedule.device_schedule_device_isa import realise_device
+from device_schedule.device_schedule_grammar_recipes import load_recipes
 
 # A piece frame wide enough for a long ground block. The shipped 0.65 puts the press at b26.
 _TOTAL: int = 40

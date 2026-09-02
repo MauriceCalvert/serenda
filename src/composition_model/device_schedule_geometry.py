@@ -33,10 +33,10 @@ from composition_model.device_schedule_gather import (
     deploy_pre_cadence_gather,
     widen_gather_backward,
 )
-from device_schedule.grammar_load import ScheduleGrammar, load_schedule_grammar
-from device_schedule.grammar_recipes import load_recipes
-from device_schedule.recipe_types import Recipes
-from device_schedule.walk import walk_schedule
+from device_schedule.device_schedule_grammar_load import ScheduleGrammar, load_schedule_grammar
+from device_schedule.device_schedule_grammar_recipes import load_recipes
+from device_schedule.device_schedule_recipe_types import Recipes
+from device_schedule.device_schedule_walk import walk_schedule
 from planner.key_planner import dominant
 
 # The mined per-slice grammars (data-generation: analysis/extract_type_grammars.py), and

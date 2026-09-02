@@ -34,7 +34,7 @@ declaration already exists would create two ways to say the same thing.
 """
 from __future__ import annotations
 
-from device_schedule.grammar_attribution import (
+from device_schedule.device_schedule_grammar_attribution import (
     GRAMMARS_DIR,
     describes,
     overlay_path,

@@ -1,7 +1,7 @@
 """The enriched mined figure recipe (recipe_driven_realizer.md S4.2).
 
 `MinedFigureRecipe` carries the figure's realise params ALONGSIDE the untouched
-`device_schedule.recipe_types.FigureRecipe` (name, realize) -- one source of truth per path
+`device_schedule.device_schedule_recipe_types.FigureRecipe` (name, realize) -- one source of truth per path
 (P4). The realizer-loader (`realize_recipe_load`) fills it from TWO sources after #0293: the
 mined `currency` (+ restated `currency_censored`) and provenance `evidence` come from the per-slice
 overlay; the SHAPE (notes_per_run, contour, direction, axis_interval) is AUTHORED in

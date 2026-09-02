@@ -110,7 +110,7 @@ def check_the_carrier_swap_prefers_a_role_period_that_cannot_lock():
     raises on the period where none exists, and a plain round(period / ratio) returns 2 for a mined
     swap of 5, whose role period of 7 locks with the seed exactly."""
     from math import gcd
-    from device_schedule.device_isa import _bass_led_bars
+    from device_schedule.device_schedule_device_isa import _bass_led_bars
     for period in range(1, 33):
         bass = _bass_led_bars(period=period)
         assert 1 <= bass <= period, (

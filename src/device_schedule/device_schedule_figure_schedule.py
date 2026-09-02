@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import random
 
-from device_schedule.recipe_types import DeviceRecipe
+from device_schedule.device_schedule_recipe_types import DeviceRecipe
 
 
 def draw_figure(*, expands: tuple[tuple[str, int], ...], rng: random.Random) -> str:

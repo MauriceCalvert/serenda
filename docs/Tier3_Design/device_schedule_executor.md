@@ -344,7 +344,7 @@ SCORES  <k=v …>                                                            (fo
 - New generic `tracer_tree.py`: a frozen `TraceNode(label: str, children: tuple[TraceNode, …])`
   and `render_tree(root) -> str` (box-drawing via `│`/`├─`/`└─`
   code-point escapes — L019 keeps source ASCII), plus the `LEGEND` constant.
-- New `device_schedule/plan_tree.py`: pure `build_plan_tree(...) -> TraceNode` from
+- New `device_schedule/device_schedule_plan_tree.py`: pure `build_plan_tree(...) -> TraceNode` from
   (brief, walk, blocks, figure schedule, rules-in-scope, harmonic grid). Built in `build_spans`
   and handed over via `tracer.trace_tree(root)`.
 - `tracer_pipeline.py`: `trace_tree(root)` stores the root; `trace_render_span` also records
@@ -406,11 +406,11 @@ SCORES  smoothness=0.146  mean_interval=4.30st  harmonic_quality=0.571  key_corr
 
 | module | responsibility |
 |---|---|
-| `src/device_schedule/grammar_recipes.py` | load+validate `base_recipes.yaml` → frozen `Recipes(figures, devices, rules)`; defensive (must-reject fixtures) |
-| `src/device_schedule/figure_isa.py` | figure primitive → figure-family/behaviour binding table + `bind_figure()` |
-| `src/device_schedule/device_isa.py` | device → policy table (`spin`/`pedal`/`cadence`), harmony op + realise policy; drives `_realize` |
-| `src/device_schedule/figure_schedule.py` | planner-side per-bar figure assignment from a device recipe (A005) |
-| `src/device_schedule/plan_tree.py` | pure `build_plan_tree(...) -> TraceNode` |
+| `src/device_schedule/device_schedule_grammar_recipes.py` | load+validate `base_recipes.yaml` → frozen `Recipes(figures, devices, rules)`; defensive (must-reject fixtures) |
+| `src/device_schedule/device_schedule_figure_isa.py` | figure primitive → figure-family/behaviour binding table + `bind_figure()` |
+| `src/device_schedule/device_schedule_device_isa.py` | device → policy table (`spin`/`pedal`/`cadence`), harmony op + realise policy; drives `_realize` |
+| `src/device_schedule/device_schedule_figure_schedule.py` | planner-side per-bar figure assignment from a device recipe (A005) |
+| `src/device_schedule/device_schedule_plan_tree.py` | pure `build_plan_tree(...) -> TraceNode` |
 | `src/tracer_tree.py` | generic `TraceNode` + `render_tree` (box-drawing) + `LEGEND` |
 | `data/grammars/device_schedule/base_recipes.yaml` | the shared figure/device/rule vocabulary (data) |
 
