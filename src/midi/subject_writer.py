@@ -1,17 +1,17 @@
-"""Write MIDI / .note / .yaml / stats from a ``GeneratedSubjectPair`` -- the serialisation
-facade for the subject-writer infrastructure.
+"""Write MIDI / .note from a ``GeneratedSubjectPair`` -- the serialisation facade for the
+subject-writer infrastructure.
 
 Relocated from ``subject_generator`` to ``src/midi/`` (retirement Phase 3): this is
 load-bearing shared output infra (the render/`exordium`/`driver` paths draw its constants and
 helpers), not part of the retired subject generator. The old subject-writer DEMO CLI (the
 listening-sample generator with its kopfmotiv-fragment and cell-pair spans) was retired with the
-kopfmotiv engine (Phase 5).
+kopfmotiv engine (Phase 5); the unused ``.yaml``/stats writers were removed in the Stage F
+dead-code sweep.
 
 Facade module (M008 size split): the logic lives in sibling modules -- ``subject_writer_shared``
-(constants + primitive voice helpers), ``subject_writer_events`` (``_build_events``),
-``subject_writer_midi`` (``write_mid`` / ``write_note``), ``subject_writer_yaml`` (``write_yaml``),
-``subject_writer_stats`` (``write_stats``). The public names are re-imported below so external
-call sites resolve unchanged.
+(constants + primitive voice helpers), ``subject_writer_events`` (``_build_events``) and
+``subject_writer_midi`` (``write_mid`` / ``write_note``). The public names are re-imported below
+so external call sites resolve unchanged.
 """
 import argparse
 import logging
@@ -50,8 +50,6 @@ from midi.subject_writer_shared import (
     TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
 )
-from midi.subject_writer_stats import write_stats
-from midi.subject_writer_yaml import write_yaml
 
 logger = logging.getLogger(__name__)
 
