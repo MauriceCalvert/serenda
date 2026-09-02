@@ -1,0 +1,385 @@
+# Canon engine — module specifications
+
+**Status: SPEC, 2026-09-02, for the design `docs/Tier3_Design/canon_engine.md`. Nothing built.**
+A Tier 4 spec states what each module must do, not why (`docs/tier_structure.md`); the why is the
+design. Every module below is NEW (M006 unique names; M008 ≤ 80 SLOC per module, ≤ 30 per
+function — the package is deliberately many small modules), pure (A008), typed, assert-not-raise,
+refusing at source with a message naming the fix (L021). Degrees 1-based; durations, onsets and
+delays in whole-note units; voices 0-based (definitions §6, §10, §14). Pitch geometry is the
+weaver's `WeaveLine` (`src/weave/weave_line.py`): staff positions (`pitch_levels`), realised by
+`weave_place.realize_line` through `diatonic_pos_to_midi` (L025). No second pitch model.
+
+Package: `src/canon/` (technique name, M009-legal per `data/lawcheck/technique_names.yaml`).
+Stage numbers refer to the design §11.
+
+---
+
+## 1 · `common/domain_canon.py` — the domain types (Stage 0)
+
+Frozen dataclasses only; no imports from `canon/` (A009). `CanonLock` is retained through Stage 2
+for the v1 translation and deleted at the design's deletion gate.
+
+```python
+@dataclass(frozen=True)
+class TransportMap:
+    delay: Fraction            # >= 0, whole-note units
+    scale: Fraction            # > 0
+    reverse: bool
+    level: int                 # diatonic steps
+    inversion: bool
+    axis: int                  # 1-based degree the inversion mirrors about; 1 when not inverted
+    mode: str                  # "tonal" | "real"
+
+@dataclass(frozen=True)
+class GeneratorSpec:
+    id: str
+    material: str              # "subject" | "cantus"
+    cantus: str | None         # data/cantus/<stem>.yaml when material == "cantus"
+    span: str                  # "body" | "cycle"
+
+@dataclass(frozen=True)
+class VoiceSpec:
+    voice: int
+    kind: str                  # "image" | "free"
+    source: str | None         # generator id when kind == "image"
+    map: TransportMap | None   # when kind == "image"
+    rhythm: str | None         # free voices: mined rhythm family stem
+
+@dataclass(frozen=True)
+class TimeStructure:
+    mode: str                  # "open" | "periodic" | "spiral"
+    cycle_bars: int            # 0 for open
+    step_semitones: int        # 0 unless spiral
+    cycles: int                # 1 for open
+    sections: int              # >= 1; > 1 only for open (design §3.3, the midpoint exchange)
+    exchange: tuple[tuple[int, ...], ...]   # one image-voice permutation per section after the first
+
+@dataclass(frozen=True)
+class SolverWeights:
+    node_budget: int
+    w_clash: float
+    w_arch: float
+    w_fidelity: float
+
+@dataclass(frozen=True)
+class CanonSpec:
+    generators: tuple[GeneratorSpec, ...]
+    voices: tuple[VoiceSpec, ...]          # sorted by voice; exactly voice_count entries
+    time_structure: TimeStructure
+    key_plan: str                          # "single" | "journey" | "spiral"
+    harmonic_grid: str                     # "ground" | "inferred"
+    close: str                             # "follower_completes" | "appended" | "free_coda" | "perpetual"
+    coda_bars: int                         # 0 unless close == "free_coda"
+    presentation: str                      # "plain" | "enigma"
+    solver: SolverWeights
+```
+
+Invariants (asserted in `__post_init__`, each with a fix-naming message): `delay >= 0`;
+`scale > 0`; `mode in {"tonal", "real"}`; `axis in 1..7`; voices' indices are exactly
+`range(len(voices))`; every image's `source` names a generator; every generator has ≥ 1 image.
+`CanonSpec` is hashable so it rides the frozen `ResolvedBrief` (`ResolvedBrief.canon: CanonSpec |
+None`).
+
+---
+
+## 2 · `canon/canon_spec.py` — loader and refusals (Stage 0)
+
+```python
+def spec_from_block(
+    *, block: object, presets_dir: Path, voice_count: int, bar_length: Fraction,
+    voice_bodies: dict[int, str], ground: tuple[int, ...] | None,
+) -> CanonSpec
+```
+
+- `block` is the genre's merged `canon:` value (a mapping) after the brief overlay. When it carries
+  `preset:`, the preset file `presets_dir / f"{preset}.yaml"` is loaded and the remaining block keys
+  overlay it (a key in both: the block wins). Unknown keys are a refusal.
+- **v1 translation**: a block with exactly `{distance_bars, interval_semitones}` becomes one
+  generator `dux` with images `voice 0: {delay: distance_bars * bar_length, level: 0}` and
+  `voice 1: {delay: 0, level: 7 * interval_semitones // 12, mode: "real"}`, `open`, `single`,
+  `ground`, `close: appended`. `interval_semitones % 12 != 0` is still refused (it always was).
+- `mode: "real"` is accepted iff `inversion`, or `level in {0, ±4}` or `level % 7 == 0`, or the
+  time structure is a spiral (design §3.2, corpus §2.4); otherwise refused naming the tonal fix.
+- Refusals (one assert each, one reject fixture each): every clause of the design §10.1 plus:
+  `harmonic_grid == "ground"` with `ground is None`; `presentation == "enigma"` with
+  `close == "appended"`; a `structural` crossing class (`canon_map.crossing_class`) between two
+  images whose `voice_bodies` are equal, unless the block carries `crossing_exempt: true`
+  (design R-4).
+- Output is fully resolved: defaults filled (`scale 1`, `reverse false`, `level 0`, `inversion
+  false`, `axis 1`, `mode tonal`, solver weights from `common/constants.py` `CANON_SOLVER_DEFAULTS`).
+
+---
+
+## 3 · `canon/canon_map.py` — the map algebra (Stage 1)
+
+```python
+def image_time(*, m: TransportMap, onset: Fraction, duration: Fraction, span: Fraction) -> tuple[Fraction, Fraction]
+def image_position(*, m: TransportMap, pos: int) -> int
+def compose(*, outer: TransportMap, inner: TransportMap) -> TransportMap
+def crossing_class(*, m: TransportMap) -> str            # "structural" | "seatable"
+def twisted(*, m: TransportMap, turn: int, step_semitones: int) -> TransportMap   # spiral wrap copies
+```
+
+- `image_time` returns `(delay + scale*onset, scale*duration)` or, when `reverse`,
+  `(delay + scale*(span - onset - duration), scale*duration)`; `span` is the generator's total.
+- `image_position` returns `level + pos` or `level + (2*(axis - 1) - pos)` when `inversion`
+  (mirror about the axis degree's staff position in the reference octave).
+- `compose` is exact on the affine parts; `mode` composes as `real` iff either is `real`.
+- `crossing_class` is `"seatable"` iff `not inversion and not reverse and scale == 1 and abs(level) >= 7`.
+- `twisted` adds `turn * cycle span` to `delay` and `turn * step_semitones` to a `real` shift
+  carried alongside `level` (a spiral image is realised in the turn's key; `mode` becomes `real`).
+- Fixtures: associativity of `compose`; `image_time` under `reverse` applied twice is the identity;
+  `crossing_class` on each design §6 case.
+
+---
+
+## 4 · `canon/canon_image.py` — image minting (Stage 1)
+
+```python
+def images(
+    *, line: WeaveLine, key: str, seat_octave: int, m: TransportMap, voice: int,
+    span: Fraction, role: str, body_end: Fraction | None,
+) -> list[Placed]
+```
+
+Applies `image_time` / `image_position` to every note of `line`, realises through
+`weave_place.realize_line` (with `level` folded into its `level` argument and the seat into
+`seat_octave`), truncates at `body_end` per R016 (`duration = body_end - onset`; a note at or after
+`body_end` is dropped), and stamps `role` (e.g. `"comes@+4/1"`) and `prov`. Pure. Fixture: an
+image under the identity map equals `realize_line` of the line.
+
+---
+
+## 5 · `canon/canon_order.py` — placement order (Stage 2, extended Stage 5)
+
+```python
+def placement_order(*, spec: CanonSpec, span_count: int) -> tuple[int, ...]
+```
+
+Returns a permutation of `range(span_count)`: index order when no image map has `reverse`;
+outside-in (`0, n-1, 1, n-2, …`) when any has. Asserts the result is a permutation. Fixtures: both
+strategies; a non-permutation is rejected by the assert.
+
+---
+
+## 6 · `canon/canon_vocab.py` — the cell vocabulary (Stage 2)
+
+```python
+def cell_vocabulary(*, pair: GeneratedSubjectPair, min_notes: int = 2) -> tuple[WeaveLine, ...]
+```
+
+Every contiguous slice of the subject line with ≥ `min_notes` notes (`weave_line.sliced`), then
+the CS1 (and CS2 when present) slices, names carrying their origin (`S[2:5]`, `CS1[0:3]`).
+Deterministic order. Fixture: the count of slices for a 4-note subject is 6 at `min_notes 2`.
+
+---
+
+## 7 · `canon/canon_schedule.py` — the span schedule (planner, Stage 2)
+
+```python
+@dataclass(frozen=True)
+class SpanSlot:
+    start: Fraction; end: Fraction; key: str; family: str   # "head" | "tail" | "cs"
+
+def span_schedule(
+    *, spec: CanonSpec, body_end: Fraction, opening_end: Fraction,
+    key_journey: list[tuple[int, str]], bar_length: Fraction, rng: RngSource,
+) -> tuple[SpanSlot, ...]
+```
+
+The ONE RNG use of the engine (A005): draws each span's cell family from the genre's
+`archetype_bias`-style distribution and the span lengths from a whole-bar / half-bar grid so that
+spans tile `[opening_end, body_end)` exactly, each inside one key station. Asserts tiling.
+Fixture: two runs with the same seed tile identically; a schedule leaves no gap.
+
+---
+
+## 8 · `canon/canon_window.py` — the windowed gate (Stage 2)
+
+```python
+def window_faults(
+    *, fixed: list[Placed], candidate: list[Placed], key: str, metre: tuple[int, int],
+    compass: dict[int, Band], lookback: Fraction,
+) -> list
+```
+
+Selects from `fixed` every note overlapping `[min(candidate onsets) - lookback, max(candidate offs))`,
+converts with `weave_note.to_notes`, and returns `weave_gate.gate_faults(...)` (hard kinds only).
+The lookback is one bar (D013 common offsets across the seam). Fixture: a candidate forming a
+parallel fifth with a fixed note attacking inside the previous bar is caught.
+
+---
+
+## 9 · `canon/canon_cost.py` — candidate cost (Stage 2)
+
+```python
+def candidate_cost(
+    *, weights: SolverWeights, soft_clashes: int, unisons: int, seat_distance: int, is_head: bool,
+) -> float
+```
+
+`w_clash * (soft_clashes + unisons) + w_arch * seat_distance + w_fidelity * (0 if is_head else 1)`.
+`soft_clashes` are the shipped `canon_gate._clashes` soft count (kept, generalised over all fixed
+voices); `unisons` the count of `voice_unison` faults in the window. Pure arithmetic; fixture on
+the ordering of two candidates.
+
+---
+
+## 10 · `canon/canon_solver.py` — the search (Stage 2; Stage 5 adds scale/reverse; Stage 6 the twist)
+
+```python
+@dataclass(frozen=True)
+class CanonSolution:
+    generators: dict[str, WeaveLine]         # the solved lines (opening + cells + links)
+    seats: dict[int, int]                    # voice -> seat_octave
+    placed: tuple[Placed, ...]               # every image voice, strict body only
+    nodes: int                               # search effort, for the trace
+
+def solve(
+    *, spec: CanonSpec, opening: dict[str, WeaveLine], cantus: dict[str, WeaveLine],
+    vocab: dict[str, tuple[WeaveLine, ...]], schedule: dict[str, tuple[SpanSlot, ...]],
+    key: str, metre: tuple[int, int], compass: dict[int, Band], apex: dict[int, int] | None,
+    body_end: Fraction,
+) -> CanonSolution | None
+```
+
+- Depth-first over spans in `placement_order`, generators in declaration order, candidates by
+  ascending `candidate_cost`; forward check by `window_faults`; backtrack on an empty domain; stop
+  at `spec.solver.node_budget` nodes → `None` (the honest refuse; the caller redraws). Deterministic.
+- The opening of each subject generator is placed first with no choice; cantus lines before any
+  generator.
+- `periodic` / `spiral`: the last span also checks the images of the span against the wrapped
+  (twisted) images of the first spans.
+- Every placed image is minted by `canon_image.images` — the solver never edits a pitch (D008).
+- Fixtures: a 4-bar hand subject at the octave over 8 bars solves and is byte-identical across two
+  runs; an over-constrained spec refuses within the budget; a solution's `placed` passes
+  `canon_invariant.derivation_breaches` with zero breaches.
+
+---
+
+## 11 · `canon/canon_admit.py` — draw-time feasibility (Stage 2)
+
+```python
+def admits(*, subject: WeaveLine, spec: CanonSpec, key: str, metre: tuple[int, int], compass: dict[int, Band]) -> bool
+```
+
+True iff the subject's own images under every image map, over the subject's span (seated by
+`weave_place.seat_octave_for` toward each compass centre), are `weave_gate.is_clean`. Generalises
+`weave_stretto.stretto_entries` to arbitrary maps. Fixture: a subject known to stretto with itself
+at the fifth admits `{delay: 1/2, level: 4}` and refuses `{delay: 1/4, level: 1}`.
+
+## 12 · `canon/canon_draw.py` — the draw loop (kept; Stage 2)
+
+Unchanged contract (`draw_canon_pair(*, brief, subject_source, spec, tracer) ->
+GeneratedSubjectPair`), the rehearsal replaced by `admits`; the attempt budget and seed stride
+stay; the refusal message names the map set and the fix.
+
+---
+
+## 13 · `canon/canon_free.py` — free voices (Stage 4)
+
+```python
+def solve_free_voice(
+    *, voice: VoiceSpec, fixed: list[Placed], grid: HarmonicGrid, rhythm: list[tuple[Fraction, Fraction]],
+    key: str, metre: tuple[int, int], compass: Band, solver: CounterpointSolver, config: SolverConfig,
+) -> list[Placed]
+```
+
+Builds an `ExistingVoiceGrid` from the nearest fixed voice and a `FrozenNeighbour` per other fixed
+voice (`episode/solver_types_data.py`), `chord_tones_per_beat` from `grid`, and calls
+`solver.solve_voice(...)`; a `None` result is a refusal naming the voice and the span. Output is
+`Placed` with `role="free"`. Fixture: a bass under two fixed consonant voices is gate-clean.
+
+## 14 · `canon/canon_grid_infer.py` — the inferred grid (Stage 4)
+
+```python
+def infer_grid(*, placed: list[Placed], key_journey: list[tuple[int, str]], harmonic_rhythm: str, metre: tuple[int, int], total: Fraction) -> HarmonicGrid
+```
+
+One `HarmonicSlot` per `slots_per_bar(harmonic_rhythm, metre)` slot: `local_key` from the journey,
+the root and numeral by the checker's own harmony reading (`piece_checker_harmony` authorities —
+never a private chord detector, L017), `raised_natural_pcs` from the leading tone under a dominant.
+Asserts the grid is contiguous over `[0, total)`. Fixture: two voices spelling I–V–I yield those
+numerals.
+
+---
+
+## 15 · `canon/canon_invariant.py` — the derivation invariant (Stage 1, kept name)
+
+```python
+def derivation_breaches(
+    *, notes: list[Note], solution: CanonSolution, spec: CanonSpec, key: str, bar_length: Fraction,
+    body_end: Fraction | None,
+) -> list[CanonBreach]
+```
+
+For each image voice: the multiset of re-derived sounds (`canon_image.images` of the solution's
+generator line under the voice's map, with wrapped copies for `periodic`/`spiral`) versus the
+multiset of that voice's notes before `body_end`; cantus voices versus their line; free voices
+skipped. Exact Fractions, no tolerance. Reject fixtures: one per map term (design §9), cantus
+altered, image dropped, image added; negative control on a mutated free note. `canon_model.
+render_model_body` asserts zero breaches on every compose (kept).
+
+## 16 · `canon/canon_enigma.py` — the riddle solver (Stage 1; used Stage 7)
+
+```python
+def solve_enigma(*, leader: WeaveLine, key: str, metre: tuple[int, int], compass: dict[int, Band], candidates: tuple[TransportMap, ...]) -> tuple[TransportMap, ...]
+def candidate_maps(*, span: Fraction, beat: Fraction, levels: range, scales: tuple[Fraction, ...]) -> tuple[TransportMap, ...]
+```
+
+`solve_enigma` returns, in candidate order, every map whose images of `leader` (seated toward the
+compass centres) are `weave_gate.is_clean` against the leader. Fixtures: recovers the map of a
+solver-built canon; empty for a leader that is dissonant with itself at every candidate.
+
+---
+
+## 17 · `composition_model/canon_model.py` — the Form (rewritten across Stages 2–6)
+
+Keeps `name = "canon"` and the `ImitativeModel` base (material seam). Overrides:
+
+- `generate_pair` → `canon_draw.draw_canon_pair` with `admits`.
+- `body_bars` → `open`: the request minus the appended bars (`appended` / `free_coda`), else the
+  request; `periodic`/`spiral`: `cycles * cycle_bars`.
+- `plan_spine` → key journey per `key_plan`; `close in {"appended", "free_coda"}`: one final
+  `CadenceSpec` at `body_bars` passed through `close_append.append_final_cadence`;
+  `follower_completes`: one final `CadenceSpec` at `body_bars` NOT appended (the bass carries it
+  inside the body, design §7.1); `perpetual`: `[]`.
+- Sections (`sections > 1`): the solver's span schedule is built per section with the section's
+  image-voice permutation applied to the maps; the invariant is checked per section.
+- `build_spans` → `span_schedule` (RNG), `solve` (deterministic), the `CanonSolution` stored on the
+  plan (`FormalPlan.canon: CanonSolution | None`, a new optional field on `common/domain_form.py`),
+  `entries` = one `EntrySpec` per image entry with `delay` = the map's delay and `treatment` from
+  `TREATMENT_VOCABULARY`, `harmonic_grid` = the ground grid or `infer_grid`.
+- `render_model_body` → images from the solution, `solve_free_voice` per free voice,
+  `derivation_breaches == []`, `tracer.trace_render_span` per entry.
+
+## 18 · Readers outside the package
+
+- `brief/brief_resolver._resolve_canon_lock` → `_resolve_canon_spec` calling `canon_spec.spec_from_block`.
+- `planner/register_driver_step._canon_plan` → a `RegisterFrame` with one `HomeBand` per voice from
+  the solution's seats (report-only, regime `legacy`); the `brief.canon` guards unchanged.
+- `annotation/build_canon_spans.py` (new): one `Span(voice, start_bar, end_bar, LAYER_THEMATIC,
+  label)` per image/cantus/free voice from the solution; validated like every other label.
+- `driver_pipeline._gate_and_score`: unchanged.
+
+## 19 · Data files
+
+- `data/canon/presets/<stem>.yaml` — the design §10.2 rows, grammar §10.1; a `_readme.md`.
+- `data/cantus/<stem>.yaml` — `{name, metre, key, degrees: [...], durations: [...], pitch_levels: [...],
+  source: "canonical.db BWV …"}`, mined (ruling R-8); a `_readme.md`.
+- `data/genres/canon.yaml` — `canon: {preset: octave_below}` (the v2 form of today's block) once
+  Stage 2 lands; new genre files per auditioned row thereafter (each is a genre named after the
+  technique, the M009-legal direction).
+- `common/constants.py` — `CANON_SOLVER_DEFAULTS`, the enigma candidate grid bounds, the window
+  lookback (cross-module constants; nothing inline).
+
+## 20 · Documents to update in the landing commits (doc drift is a defect)
+
+`src/canon/_readme.md`; `docs/Tier1_Normative/grammar.md` § `data/genres/*.yaml` (already stale —
+add `canon:`, `ground:`, `consort:` … in the same commit); `docs/Tier1_Normative/laws.md` M009
+justification text for `canon`; `docs/Tier3_Design/unified_close.md` (the canon row: appended, not
+exempt); `docs/Tier3_Design/register_authority.md` item 8 and `register_authority_specs.md` §4.7
+(per-voice frame; and the "canon subclasses the imitative model" line is correct — keep);
+`docs/Tier3_Design/genre_taxonomy.md` canon rows; `workflow/todo.md` § *Canon needs a subject
+stricter than stretto* (re-based on the audit, design §1.4); finding #0340's operator-note
+paragraph (cite the audit).

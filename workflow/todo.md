@@ -126,6 +126,14 @@ a harder self-consonance constraint than stretto. Fixing whole-piece canon clean
 check_composed_canon_is_strict_and_clean` is knowingly RED (operator directed no test change); the
 dux/comes invariant checks stay green. No finding (canon is not a full-piece publish target).
 
+**Re-based 2026-09-02 by the canon-engine audit** (`docs/Tier3_Design/canon_engine.md` §1): the
+`voice_unison` faults are the *band* (an inclusive 12-semitone band seated on the tonic puts the tonic
+on both edges, so the dux at the floor meets the comes derived from an earlier ceiling note -- CI-5),
+and the seed-13 `parallel_perfect` is the hard-coded 2-bar coda template (CI-7). Neither is a subject
+defect, so this is not subject_generator work. The general engine design (`canon_engine.md`
+§3-§11, spec `docs/Tier4_Specs/canon_engine_specs.md`) removes both; the RED test stays red until
+that engine's Stage 2 turns it green by design (ruling R-2 requested there).
+
 ## Shelved (tried hard, failed)
 
 Directions the operator abandoned by ear. Recorded so they are not re-proposed
