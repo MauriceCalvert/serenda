@@ -131,7 +131,11 @@ def check_minuet_composes_symmetric_binary(dirs):
     medial, final = cads
     assert medial.cadence_type in ("PAC", "IAC") and medial.local_key == "G"
     assert medial.slot == "double-bar"
-    assert final.cadence_type == "PAC" and final.local_key == "C"
+    # The final is an AUTHENTIC close in the tonic -- perfect (PAC) or the imperfect/tenth (IAC)
+    # by the seeded family draw (operator ruling 2026-07-21, LastCadenceIsAudible). The close
+    # engine now draws it FIRST (its span decides the piece midpoint, unified_close.md Stage 3),
+    # so which of the two a seed lands on is not a contract.
+    assert final.cadence_type in ("PAC", "IAC") and final.local_key == "C"
     assert final.slot == "final"
     assert final.bar == r.plan.total_bars
     assert medial.bar == r.plan.total_bars // 2  # symmetric halves

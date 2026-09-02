@@ -14,6 +14,7 @@ via plan_builder (A005 -- all draws are salted planner streams).
 from fractions import Fraction
 from pathlib import Path
 
+from close.close_append import append_final_cadence
 from common.constants import CADENCE_SLOT_FINAL
 from common.domain import (
     CadenceSpec,
@@ -37,7 +38,7 @@ from grammar.plan_types import Segment
 from grammar.figures.ritornello.ritornello_plan import RitornelloPlan
 import grammar.figures.ritornello.figure_registry  # noqa: F401 (side effect: registers the ritornello figures into the engine)
 from grammar.render_dispatch import render_segment
-from grammar.replay import shifted, truncated_at
+from grammar.replay import shifted
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
@@ -45,9 +46,9 @@ from tracer import NULL_TRACER, Tracer
 # finding #0148): the concerto tutti demands the broad 3-bar `cadenza_grande`
 # (6-5-4-3-2-1 over a grounded bass), NOT the seed-drawn thin 2-bar turn -- the
 # final gesture is fixed grammar (genre design S8), so the model PINS it rather
-# than letting the seeded realisation draw a light close. The 3-bar span also
-# lands the da-capo truncation on a clean Epilog cell seam (render_body), so the
-# replay drops whole trailing cells instead of orphaning the P-cell octave-drop.
+# than letting the seeded realisation draw a light close. The close is APPENDED past
+# the program's last bar (close_append, unified_close.md Stage 3), so the da-capo
+# replay runs whole and nothing of R5's Epilog is handed over to it any more.
 _FINAL_CLOSE_TEMPLATE: str = "cadenza_grande"
 
 
@@ -87,7 +88,8 @@ class RitornelloModel(CompositionModel):
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         """The composed program's own total: `2 * a + b`, each part a sum of
         `spec_bars` over composed segment skeletons. Derived from the seed alone,
-        so the sum exists before any span is laid out (S4.2 case (a): a move).
+        so the sum exists before any span is laid out (S4.2 case (a): a move). This is
+        the BODY; the grand close is appended past it by the close engine (close_append).
 
         `requested` is the length-targeted walk request, now carried on the brief
         as `schedule_bars` and narrowed to the BODY's share (S4.4)."""
@@ -95,24 +97,25 @@ class RitornelloModel(CompositionModel):
                              requested=brief.schedule_bars).total_bars
 
     def plan_spine(
-        self, *, brief: ResolvedBrief, total_bars: int,
+        self, *, brief: ResolvedBrief, body_bars: int,
         jitter_rng: "RngSource | None", arc: DramaturgicArc, scoring: Scoring,
         metre: tuple[int, int], templates_path: Path, inversion_interval: int,
         cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         plan: RitornelloPlan = plan_movement(
-            seed=brief.seed, home_key=brief.home_key, requested=total_bars,
+            seed=brief.seed, home_key=brief.home_key, requested=body_bars,
         )
         key_journey: list[tuple[int, str]] = _key_journey(plan=plan)
+        # The final is planned AT the program's last bar and APPENDED past it (close_append).
         final: CadenceSpec = cadence_planner.build_cadence_spec(
-            bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=brief.home_key,
-            tension=arc_planner.tension_at(arc=arc, bar=total_bars), arc=arc,
-            scoring=scoring, total_bars=total_bars, metre=metre,
+            bar=body_bars, slot=CADENCE_SLOT_FINAL, local_key=brief.home_key,
+            tension=arc_planner.tension_at(arc=arc, bar=body_bars), arc=arc,
+            scoring=scoring, total_bars=body_bars, metre=metre,
             templates_path=templates_path, final_family=brief.final_family,
             inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             force_template=_FINAL_CLOSE_TEMPLATE,
         )
-        return key_journey, [final]
+        return key_journey, append_final_cadence(cadences=[final], body_bars=body_bars)
 
     def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
@@ -120,14 +123,13 @@ class RitornelloModel(CompositionModel):
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
+        # `total_bars` is the PIECE (body + the appended close); the program is the BODY.
+        final: CadenceSpec = cadences[-1]
         plan: RitornelloPlan = plan_movement(
-            seed=brief.seed, home_key=brief.home_key, requested=total_bars,
+            seed=brief.seed, home_key=brief.home_key, requested=total_bars - final.bars,
             idiom=brief.idiom,
         )
-        final: CadenceSpec = cadences[-1]
-        figurations: list[FigurationSpec] = _mirror_spans(
-            plan=plan, cadence_bars=final.bars,
-        )
+        figurations: list[FigurationSpec] = _mirror_spans(plan=plan)
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
         )
@@ -141,51 +143,22 @@ class RitornelloModel(CompositionModel):
         bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
         movement: RitornelloPlan = plan_movement(
-            seed=brief.seed, home_key=brief.home_key, requested=plan.total_bars,
+            seed=brief.seed, home_key=brief.home_key, requested=plan.body_bars,
             idiom=brief.idiom,
         )
+        assert movement.total_bars == plan.body_bars, (
+            f"the ritornello program spans {movement.total_bars} bars but the plan declares a "
+            f"{plan.body_bars}-bar body; they are one derivation and must agree")
         notes: list[Note] = []
         for seg in movement.a_segments + movement.b_segments:
             notes.extend(render_segment(seg=seg, grid=plan.harmonic_grid))
-        final: CadenceSpec = plan.cadences[-1]
+        # The da-capo replay runs WHOLE to the body's end: the close is appended past it
+        # (close_append), so nothing of R5's Epilog is handed over to the cadence.
         shift: Fraction = (movement.dacapo_start_bar - 1) * bar_length
-        boundary: Fraction = _truncation_seam(
-            movement=movement, final=final, bar_length=bar_length, shift=shift,
-        )
         for seg in movement.a_segments:
-            replayed: list[Note] = shifted(
-                render_segment(seg=seg, grid=plan.harmonic_grid),
-                shift_whole_notes=shift,
-            )
-            notes.extend(truncated_at(replayed, boundary=boundary))
+            notes.extend(shifted(
+                render_segment(seg=seg, grid=plan.harmonic_grid), shift_whole_notes=shift))
         return notes
-
-
-def _truncation_seam(
-    *, movement: RitornelloPlan, final: CadenceSpec, bar_length: Fraction,
-    shift: Fraction,
-) -> Fraction:
-    """The da-capo truncation boundary: the start of the engine's final close,
-    which the replay hands its trailing bars to (bwv1054_genre.md S6).
-
-    Asserted to be a LIMB SEAM (finding #0148): it falls on a whole bar (every
-    Epilog cell is bar-long, so a bar seam is a cell seam) and no earlier than
-    the last ritornello's (R5's) replayed start -- so the close replaces only
-    R5's trailing Epilog cells, never clipping into an earlier segment's figure.
-    `truncated_at` then drops those whole cells rather than clipping note-tails."""
-    boundary: Fraction = (final.bar - final.bars) * bar_length
-    assert boundary % bar_length == 0, (
-        f"final-close boundary {boundary} is not on a bar/limb seam "
-        f"(bar_length {bar_length}); a mid-cell cut orphans the Epilog (#0148)"
-    )
-    last_a: Segment = movement.a_segments[-1]
-    r5_replay_start: Fraction = (last_a.start_bar - 1) * bar_length + shift
-    assert boundary >= r5_replay_start, (
-        f"final close starts at bar-offset {boundary} but R5's replay starts at "
-        f"{r5_replay_start}: a {final.bars}-bar close would truncate an earlier "
-        f"segment, not just R5's trailing Epilog cells (#0148)"
-    )
-    return boundary
 
 
 def _key_journey(plan: RitornelloPlan) -> list[tuple[int, str]]:
@@ -202,22 +175,18 @@ def _key_journey(plan: RitornelloPlan) -> list[tuple[int, str]]:
     return journey
 
 
-def _mirror_spans(plan: RitornelloPlan, cadence_bars: int) -> list[FigurationSpec]:
-    def span(seg: Segment, shift: int, bars: int) -> FigurationSpec:
+def _mirror_spans(plan: RitornelloPlan) -> list[FigurationSpec]:
+    """The program's segments as FigurationSpecs: A and B at their own bars, then the da-capo A
+    replayed WHOLE from ``dacapo_start_bar`` to the body's end. Nothing is truncated: the close is
+    appended past the body (close_append), not carved out of R5's Epilog."""
+    def span(seg: Segment, shift: int) -> FigurationSpec:
         return FigurationSpec(
-            start_bar=seg.start_bar + shift, bars=bars, from_key=seg.local_key,
-            lead_voice=0, progression=bar_degree_progression(seg)[:bars],
+            start_bar=seg.start_bar + shift, bars=seg.bars, from_key=seg.local_key,
+            lead_voice=0, progression=bar_degree_progression(seg),
         )
 
-    out: list[FigurationSpec] = [
-        span(seg, 0, seg.bars) for seg in plan.a_segments + plan.b_segments
-    ]
     shift: int = plan.dacapo_start_bar - 1
-    body_end: int = plan.total_bars - cadence_bars   # last body-owned bar
-    for seg in plan.a_segments:
-        start: int = seg.start_bar + shift
-        bars: int = min(seg.bars, body_end - start + 1)
-        if bars <= 0:
-            continue
-        out.append(span(seg, shift, bars))
-    return out
+    return (
+        [span(seg, 0) for seg in plan.a_segments + plan.b_segments]
+        + [span(seg, shift) for seg in plan.a_segments]
+    )

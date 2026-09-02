@@ -307,7 +307,8 @@ The final cadence is **not** laid by the weaver (design point 6): the woven surf
 and its `body_bars` is exactly what it declared. The close is appended afterwards by the **shared,
 unified close engine** (docs/Tier3_Design/unified_close.md), NOT a bespoke weave clausula: the
 `weave_cadence` clausula was excised (operator ruling this session). The close engine appends a
-**real N-voice retrieved Bach final** (`close.close_append` extends `total_bars`; the sinfonia's
+**real N-voice retrieved Bach final** (`close.close_append` appends it at plan time, so
+`total_bars = body_bars + final.bars` and the plan's entries/episodes fill the whole body; the sinfonia's
 three-voice close is Bach's own three-part cadence, drawn by `cadence_retrieval` and re-keyed and
 re-seated per voice). This is the same close engine prelude/invention use — one mechanism for every
 genre.
@@ -623,8 +624,15 @@ python tools/reaper_render.py --mid <dir>/sinfonia_Am_1000.human.mid \
 ```
 
 `--subject STEM` pins the exact certified row (overriding the seed draw). The three reference subjects
-are `prize_Am_1013_08` (Am), `prize_C_1010_13` (C), `prize_C_1022_24` (C). Determinism guarantees a
+are `prize_Am_1013_08` (Am), `prize_C_1010_13` (C), `prize_C_1022_24` (C) — `--home-key` is part of
+the recipe (without it the key is seed-drawn and a pinned subject may refuse). Determinism guarantees a
 byte-identical body on re-run; if it ever differs, the weaver regressed — bisect against these three.
+
+**2026-09-01 (unified close Stage 3, `unified_close.md` §3.4):** the close engine now appends the
+final at plan time for every genre, and the imitative plan's entries/episodes fill the whole body
+(no two-bar hole before the close). The peroration therefore sits `DOMINANT_PREP_BARS_FINAL` bars
+before the appended close, and the three anchors were REGENERATED on that plan — a plan change,
+not a weaver regression. The weaver itself (`weaver.weave`) is untouched.
 
 ---
 

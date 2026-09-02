@@ -177,6 +177,11 @@ so the machinery is built on a large slice first.
 
 ## 5 · The close engine
 
+**Built (Stages 1–3, 2026-08-21 → 2026-09-01): `docs/Tier3_Design/unified_close.md`.** The close
+engine as built appends a real N-voice retrieved Bach final past the declared body, at plan time,
+for every genre (`close/close_append.py`); the lead-in / measured-departure engine this section
+goes on to describe is the full design and is not built.
+
 **It appends. It never rewrites a body bar.** Reaching back into committed music to satisfy a
 checker is how `reseat_cadence_seams` was going to be generalised, and the adversarial pass showed
 that path can only silence D013 by making the music worse — its octave shift cannot change an

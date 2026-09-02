@@ -91,6 +91,8 @@ drawn from this vocabulary (operator ruling 2026-08-21; `src/cadence/cadence_ret
 The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
 and seats each voice into its own instrument's register (`cadence_gesture_render`). Rebuild:
 `python tools/extract_bach_finals.py --db <canonical.db> --out data/cadences/bach_finals.json`.
+The minor-4/4 three-voice pool of this build is ONE final (BWV 578) — a vocabulary defect, not a
+filter one (finding #0347, measured in `unified_close.md` §3.5).
 
 ## `policy.yaml` (LEGACY)
 

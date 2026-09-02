@@ -120,14 +120,14 @@ renderers are pure functions of the plan.
 ## 4. Re-instantiation policy (critique gap 8)
 
 - **A′ = exact plan replay** of A's segment plans (same cell instances — the
-  witness's da capo is pitch-literal), except R5's trailing Epilog cells: the
-  replay is truncated at the limb seam where the pinned grand close begins, so
-  R5's own P/K+Z close cells are dropped and the `cadenza_grande` engine close
-  takes their 3 bars (finding #0148, S6). Implementation: A′ renders from the
-  SAME frozen segment plans; no re-roll, no MIDI copy (the notes are re-emitted
-  by the same pure renderers — composition-level, unlike A004 performance
-  repeats); `replay.truncated_at` drops whole cells at the seam and asserts no
-  note-tail is clipped.
+  witness's da capo is pitch-literal), replayed WHOLE: the program IS the body, and the
+  `cadenza_grande` engine close is APPENDED past it by the shared close engine
+  (`close.close_append`, unified_close.md Stage 3) rather than carved out of R5's Epilog.
+  Implementation: A′ renders from the SAME frozen segment plans; no re-roll, no MIDI copy
+  (the notes are re-emitted by the same pure renderers — composition-level, unlike A004
+  performance repeats). The former limb-seam truncation (`_truncation_seam`,
+  `replay.truncated_at`, `grid_builder._truncated`, finding #0148) is GONE — it served the
+  carve-out, and the append replaced it.
 - **R5 vs R3/R1** (mandatory transforms, the 2-voice translation of Bach's
   ~30% re-elaboration): fresh sub-seeded instance parameters for T-turn and
   C-cascade contours; motor bass octave displacement; echo count re-drawn;
@@ -165,13 +165,16 @@ floor C2–D3; solo states: ≤2 octaves, LH floor lifted. Homorhythm ⇔ tutti.
   no pin parameter, so the model hand-builds): `key_journey` = the concerto
   tour as `[(arrival_bar, key)]` from the fitted program; `cadences` =
   **exactly one engine CadenceSpec — the final PAC** via
-  `cadence_planner.build_cadence_spec(bar=total_bars, slot=CADENCE_SLOT_FINAL,
-  local_key=home, force_template="cadenza_grande")`. The close is **PINNED to
+  `cadence_planner.build_cadence_spec(bar=body_bars, slot=CADENCE_SLOT_FINAL,
+  local_key=home, force_template="cadenza_grande")`, then `close_append.append_final_cadence`
+  moves it past the body. The close is **PINNED to
   the grand 3-bar descent** (`force_template`, finding #0148): the concerto
   tutti demands the broad `cadenza_grande` (6-5-4-3-2-1 over a grounded bass),
   the operator's catalogued grand final flourish — NOT the seed-drawn thin
-  2-bar turn, whose light rhetoric and 2-bar span left the da-capo truncation
-  cutting mid-Epilog (the register cliff). The final gesture is fixed grammar
+  2-bar turn, whose light rhetoric a concerto tutti does not want. (The pin once also
+  kept the da-capo truncation off a mid-Epilog cut; that truncation is gone — the close
+  now appends past the whole replay — so the pin now stands on rhetoric alone.) The final
+  gesture is fixed grammar
   (§8), so the model pins it rather than letting the seeded realisation draw a
   light close; `build_cadence_spec`/`realise` assert the pinned template is a
   legal final-PAC candidate. The shared driver renders those 3 final bars with
@@ -208,16 +211,13 @@ floor C2–D3; solo states: ≤2 octaves, LH floor lifted. Homorhythm ⇔ tutti.
   segment). Renderers query `slot_at`/`chord_degrees_in_frame` **at each
   note's own onset** — never once per bar — because the grid is sub-bar
   (this is also why the existing figuration/gait renderers, which sample the
-  barline slot only, are not reused for chain spans). The da-capo replay of A
-  is truncated where the pinned grand close begins: `_truncation_seam` computes
-  the boundary as `(total_bars − final.bars)` bars and **asserts it is a limb
-  seam** (bar-aligned — every Epilog cell is bar-long — and no earlier than
-  R5's replayed start), so `replay.truncated_at` **drops whole trailing Epilog
-  cells rather than clipping a note-tail** (finding #0148). Because the grand
-  close spans 3 bars and R5's Epilog always trails ≥3 bar-long cells (Y · P …
-  · K+Z), the cut lands cleanly after Y and never orphans the P-cell's
-  octave-drop mid-figure.
-- **`resolve_total_bars`**: band-check + seed-draw as §2.
+  barline slot only, are not reused for chain spans). The da-capo replay of A runs
+  WHOLE to the program's end; the pinned grand close is APPENDED past it by the shared
+  close engine (`close.close_append`, unified_close.md Stage 3), so R5's Epilog is never
+  truncated and no note-tail is clipped. The former `_truncation_seam` /
+  `replay.truncated_at` / `grid_builder._truncated` machinery (finding #0148) is deleted —
+  it existed only to carve the close out of the replay, which the append no longer does.
+- **`body_bars`** (the model's length method): band-check + seed-draw as §2 -- the PROGRAM total (the body); the close appends its own bars past it (close_append).
 - **Registry/tests**: `MODELS` + `VALID_COMPOSITION_MODELS` gain `ritornello`;
   `_FORM_DEFAULT_MIN_BARS`/`_FORM_DEFAULT_BARS_RANGE` gain its geometry;
   `composition_model_test` interface check covers it automatically;

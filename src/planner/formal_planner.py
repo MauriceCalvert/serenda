@@ -20,6 +20,7 @@ from common.constants import (
     SEED_FORM_JITTER_SALT,
 )
 from common.constants_phase_bank_arch import ARCH_MIN_BODY_BARS
+from close.close_append import close_bars, pad_arc_to, piece_total_bars
 from close.close_length import ClosePlan, plan_close_length
 from close.close_shape import load_close_shape
 from common.domain import (
@@ -35,6 +36,7 @@ from composition_model.base import CompositionModel
 # Re-exported for external callers and the figuration_test fixtures, which
 # import the invariant validators from formal_planner (their historical home).
 from planner.plan_invariants import (  # noqa: F401
+    assert_declared_total_matches_spans,
     validate_cadence_invariants,
     validate_figuration_invariants,
     validate_plan_invariants,
@@ -154,43 +156,14 @@ def _genre_length_bounds(*, genre: str, form: str) -> tuple[int, tuple[int, int]
     return min_bars, bars_range
 
 
-def plan(
-    brief: ResolvedBrief,
-    pair: GeneratedSubjectPair | None,
-    scoring: Scoring,
-    tension_curve: str,
-    tracer: Tracer = NULL_TRACER,
-    model: CompositionModel | None = None,
-) -> FormalPlan:
-    """Produce a complete, coverage-validated FormalPlan.
-
-    tension_curve: a named template from tension_curves.yaml -- the
-    brief field if present, else the affect's default_tension_curve
-    (resolution happens in the driver; this function takes the
-    resolved name).
-
-    `model` is the SAME instance the driver is composing with. It used to be
-    looked up here a second time, which was invisible while every model was a
-    stateless registry singleton -- two lookups of a stateless object are
-    interchangeable. It stops being invisible the moment a model carries an
-    injected dependency: the driver's instance would generate the pair and
-    render the body while a REGISTRY instance silently planned the spans, so a
-    dependency injected at the edge reached two of the three seams and was
-    discarded by the one in between. None keeps the registry lookup.
-    """
-    genre: str = brief.genre
-    min_bars: int
-    bars_range: tuple[int, int]
-    min_bars, bars_range = _genre_length_bounds(
-        genre=genre, form=brief.composition_model)
-    # THE PLANNER PLANS THE BODY. It does not plan the close: the close engine reads
-    # the body's REALISED tail and appends, and realised notes do not exist until the
-    # renderer has run (S4.3).
-    #
-    # Resolved HERE rather than 60 lines down: the length routes below dispatch on the
-    # model, so it has to exist before them. Same instance either way -- `None` keeps
-    # the registry lookup, which is what the docstring above is about.
-    model = model if model is not None else get_model(brief.composition_model)
+def _resolve_body_length(
+    *, brief: ResolvedBrief, genre: str, model: CompositionModel,
+    bars_range: tuple[int, int],
+) -> "tuple[int, ClosePlan | None]":
+    """The body length and its (conditional) close draw -- exactly one of two length routes,
+    no third state (S4.2a): a model derives its own length from its spans (`body_bars`) or is
+    enumerated debt. The close is drawn here only when a plan-time consumer needs it (S4.3).
+    Lifted verbatim out of `plan` (M008); the seeded draws keep their order, so byte-identical."""
     # Exactly one of two routes, no third state (S4.2a): a model either derives its own
     # length from its spans (`body_bars`) or is enumerated debt.
     # `type(model).body_bars is not CompositionModel.body_bars` -- NOT hasattr, which is
@@ -236,6 +209,97 @@ def plan(
         f"{genre}: {model.name} derived a body of {bars} bars, below "
         f"MIN_BODY_BARS ({MIN_BODY_BARS})"
     )
+    return bars, close
+
+
+def _finalize_plan(
+    *, genre: str, brief: ResolvedBrief, total_bars: int, bars: int,
+    close: "ClosePlan | None", bl: Fraction, spans: PlanSpans,
+    cadences: list[CadenceSpec], arc: DramaturgicArc,
+    key_journey: list[tuple[int, str]], tracer: Tracer,
+) -> FormalPlan:
+    """Assemble the FormalPlan over the appended piece, trace it, and run the S5.10 post-close
+    gate (S4.7). Lifted verbatim out of `plan` (M008); no RNG here, so byte-identical."""
+    formal_plan: FormalPlan = FormalPlan(
+        genre=genre,
+        voice_count=brief.voice_count,
+        # The PIECE and the BODY (S4.7): the close engine appended `total_bars - body_bars` bars
+        # past the declared body, and the post-close gate below compares the two.
+        total_bars=total_bars,
+        body_bars=bars,
+        close_plan=close,
+        bar_length=bl,
+        entries=spans.entries,
+        episodes=spans.episodes,
+        cadences=cadences,
+        arc=arc,
+        harmonic_grid=spans.harmonic_grid,
+        coverage_validated=True,
+        figurations=spans.figurations,
+        # A figuration/tour genre carries its modulating journey inside its tower
+        # (entries/episodes empty), so record it for the annotation's Tonal channel;
+        # an imitative genre's keys already live in its entries/cadences (leave ()).
+        key_areas=(
+            tuple(key_journey) if not spans.entries and not spans.episodes else ()
+        ),
+    )
+    tracer.trace_decision(
+        f"L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)
+    )
+    trace_harmonic_grid(
+        harmonic_grid=spans.harmonic_grid,
+        bar_length=bl,
+        tracer=tracer,
+    )
+    # The post-close gate (S5.10 step 5 / S4.7): the body's spans reach exactly the length the
+    # model declared, and the piece is that body plus the range the close engine appended.
+    assert_declared_total_matches_spans(
+        plan=formal_plan, close_bars=close_bars(body_bars=bars, cadences=cadences))
+    return formal_plan
+
+
+def plan(
+    brief: ResolvedBrief,
+    pair: GeneratedSubjectPair | None,
+    scoring: Scoring,
+    tension_curve: str,
+    tracer: Tracer = NULL_TRACER,
+    model: CompositionModel | None = None,
+) -> FormalPlan:
+    """Produce a complete, coverage-validated FormalPlan.
+
+    tension_curve: a named template from tension_curves.yaml -- the
+    brief field if present, else the affect's default_tension_curve
+    (resolution happens in the driver; this function takes the
+    resolved name).
+
+    `model` is the SAME instance the driver is composing with. It used to be
+    looked up here a second time, which was invisible while every model was a
+    stateless registry singleton -- two lookups of a stateless object are
+    interchangeable. It stops being invisible the moment a model carries an
+    injected dependency: the driver's instance would generate the pair and
+    render the body while a REGISTRY instance silently planned the spans, so a
+    dependency injected at the edge reached two of the three seams and was
+    discarded by the one in between. None keeps the registry lookup.
+    """
+    genre: str = brief.genre
+    min_bars: int
+    bars_range: tuple[int, int]
+    min_bars, bars_range = _genre_length_bounds(
+        genre=genre, form=brief.composition_model)
+    # THE PLANNER PLANS THE BODY over `bars`. The close is the close engine's: each model's spine
+    # places the final cadence AT the body's last bar and `close_append` moves it PAST the body
+    # (S5.10 as built, unified_close.md Stage 3), so the piece is `bars + final.bars` -- computed
+    # below from the appended cadences, never assumed.
+    #
+    # Resolved HERE rather than 60 lines down: the length routes below dispatch on the
+    # model, so it has to exist before them. Same instance either way -- `None` keeps
+    # the registry lookup, which is what the docstring above is about.
+    model = model if model is not None else get_model(brief.composition_model)
+    # The body length and the (conditional) close draw, resolved together (S4.3): exactly one
+    # of two length routes, no third state (S4.2a). `close` is drawn only if a consumer needs it.
+    bars, close = _resolve_body_length(
+        brief=brief, genre=genre, model=model, bars_range=bars_range)
     # No pinned-geometry branch survives, so the key-arrival jitter is unconditional:
     # a pinned length no longer silently disables it.
     jitter_rng: random.Random = random.Random(brief.seed + SEED_FORM_JITTER_SALT)
@@ -267,7 +331,7 @@ def plan(
     cadences: list[CadenceSpec]
     key_journey, cadences = model.plan_spine(
         brief=brief,
-        total_bars=bars,
+        body_bars=bars,
         jitter_rng=jitter_rng,
         arc=arc,
         scoring=scoring,
@@ -285,8 +349,13 @@ def plan(
         key_journey=key_journey, pair=pair,
         voice_count=brief.voice_count, cadences=cadences,
     )
+    # THE CLOSE ENGINE has appended the final (close_append): the piece is the body plus the
+    # appended close, and the span builder, the grid and every writer see that total. The arc was
+    # planned over the body (S4.3) and is padded over the close with its arrival value.
+    total_bars: int = piece_total_bars(body_bars=bars, cadences=cadences)
+    arc = pad_arc_to(arc=arc, total_bars=total_bars)
     tracer.trace_decision(
-        f"L1 SeedForm: bars={bars} "
+        f"L1 SeedForm: bars={bars} close={total_bars - bars} "
         f"journey={'-'.join(brief.subject_key_path)} "
         f"jitter={'on' if jitter_rng is not None else 'off'}"
     )
@@ -305,41 +374,11 @@ def plan(
         arc=arc,
         cadences=cadences,
         key_journey=key_journey,
-        total_bars=bars,
+        total_bars=total_bars,
         content_rng=content_rng,
         tracer=tracer,
     )
 
-    formal_plan: FormalPlan = FormalPlan(
-        genre=genre,
-        voice_count=brief.voice_count,
-        # Equal at plan time: the plan is the BODY's. The close engine extends `total_bars`
-        # and leaves `body_bars` alone (S5.10 step 4), which is what makes the two
-        # comparable at the post-close gate.
-        total_bars=bars,
-        body_bars=bars,
-        close_plan=close,
-        bar_length=bl,
-        entries=spans.entries,
-        episodes=spans.episodes,
-        cadences=cadences,
-        arc=arc,
-        harmonic_grid=spans.harmonic_grid,
-        coverage_validated=True,
-        figurations=spans.figurations,
-        # A figuration/tour genre carries its modulating journey inside its tower
-        # (entries/episodes empty), so record it for the annotation's Tonal channel;
-        # an imitative genre's keys already live in its entries/cadences (leave ()).
-        key_areas=(
-            tuple(key_journey) if not spans.entries and not spans.episodes else ()
-        ),
-    )
-    tracer.trace_decision(
-        f"L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)
-    )
-    trace_harmonic_grid(
-        harmonic_grid=spans.harmonic_grid,
-        bar_length=bl,
-        tracer=tracer,
-    )
-    return formal_plan
+    return _finalize_plan(
+        genre=genre, brief=brief, total_bars=total_bars, bars=bars, close=close, bl=bl,
+        spans=spans, cadences=cadences, arc=arc, key_journey=key_journey, tracer=tracer)

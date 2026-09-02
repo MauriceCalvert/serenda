@@ -31,7 +31,8 @@ from fractions import Fraction
 from pathlib import Path
 
 import tracer as _tracer                          # module: the live TRACE_ENABLED flag (PEP 562)
-from common.constants import CADENCE_TELL_TRILL
+from close.close_append import piece_total_bars
+from common.constants import CADENCE_TELL_TRILL, MIN_BODY_BARS
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -46,7 +47,7 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_geometry import (
-    plan_devices,
+    body_devices,
     recipes,
     solo_bars,
     span_bars_of,
@@ -90,10 +91,6 @@ from realizer.realize_seam import SpanCarry, empty_carry
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
-# The floor on emergent length: matches the device_schedule form geometry. A very short walk (a
-# cadential miniature at low R) pads up to this so cadence planning has room. R (via span_bars) is
-# the sole length source above this floor (S1.2).
-_MIN_TOTAL_BARS: int = 8
 _CELL_RNG_SALT: int = 0xCE11        # the mined-cell stream (separate so the walk and cell don't collide)
 _DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (separate from cell/walk/relief)
 # The moving-peer spin family (device_isa._SPUN), and the recipe default when a device names
@@ -146,36 +143,37 @@ class DeviceScheduleModel(CompositionModel):
     #     or, with no request, EMERGENT from the walk (S1.2: R the length knob) ---
 
     def body_bars(self, *, brief: ResolvedBrief) -> int:
-        """Sigma span_bars over the R-walked chain -- the slice's MINED span_bars where
-        mined, else the authored base recipe (S4.2 case (a): a move, the derivation
-        was already here).
+        """Sigma span_bars over the R-walked chain's BODY devices -- the slice's MINED span_bars
+        where mined, else the authored base recipe (S4.2 case (a): a move, the derivation was
+        already here). The walk's terminal ``D.close`` is the close engine's: its bars are
+        APPENDED past the body (close_append, unified_close.md Stage 3), so its span is not body.
 
         A requested length (--bars, narrowed to the BODY's share and stamped onto
-        brief.schedule_bars, S4.4) is HONORED exactly: the length-targeted walk fills
-        it and the tiling distributes the devices across exactly that many bars, so
-        the seed varies the CONTENT and the request fixes the LENGTH. With no
-        request the length is emergent and the piece ends on the walk's final PAC.
-        The floor guards R->0 on both routes."""
+        brief.schedule_bars, S4.4) is HONORED exactly: the length-targeted walk fills it with
+        body devices and the tiling distributes them across exactly that many bars, so the seed
+        varies the CONTENT and the request fixes the LENGTH. With no request the length is
+        emergent from the walk. The floor (MIN_BODY_BARS, the shared body floor) guards R->0 on
+        both routes."""
         if brief.schedule_bars is not None:
-            return max(_MIN_TOTAL_BARS, brief.schedule_bars)
+            return max(MIN_BODY_BARS, brief.schedule_bars)
         bars_of = span_bars_of(brief=brief)
-        return max(_MIN_TOTAL_BARS, sum(bars_of(dev) for dev in plan_devices(brief=brief)))
+        return max(MIN_BODY_BARS, sum(bars_of(dev) for dev in body_devices(brief=brief)))
 
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 
     def plan_spine(
-        self, *, brief: ResolvedBrief, total_bars: int, jitter_rng: "RngSource | None",
+        self, *, brief: ResolvedBrief, body_bars: int, jitter_rng: "RngSource | None",
         arc: DramaturgicArc, scoring: Scoring, metre: tuple[int, int], templates_path: Path,
         inversion_interval: int, cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home: str = brief.home_key
         # continuous_flow -> only the FINAL cadence, in the home key regardless of the interior
         # journey, so a home-anchored provisional journey suffices to place it. The V->I arrival is
-        # the piece's ending gesture (lands on the last bar); the cadential trill is dropped so the
-        # arrival is clean rather than a long trill.
-        arrival_bar: int = total_bars
+        # the piece's ending gesture: planned at the body's last bar and APPENDED past it by the
+        # close engine (close_append), so it lands on the piece's last bar; the cadential trill is
+        # dropped so the arrival is clean rather than a long trill.
         cadences: list[CadenceSpec] = plan_cadences(
-            key_journey=[(1, home)], arc=arc, total_bars=arrival_bar, metre=metre, scoring=scoring,
+            key_journey=[(1, home)], arc=arc, body_bars=body_bars, metre=metre, scoring=scoring,
             templates_path=templates_path, inversion_interval=inversion_interval,
             cadence_rng=cadence_rng, continuous=brief.continuous_flow,
             final_family=brief.final_family, tracer=tracer,
@@ -186,6 +184,9 @@ class DeviceScheduleModel(CompositionModel):
             running_subdivision=Fraction(1, brief.base_subdivision),
         )
         cadences = [_drop_trill(c) for c in cadences]
+        # The PIECE total -- the body plus the appended close. The spine's journey and tiling scale
+        # to it, exactly as build_spans does: the two tilings must stay in lock-step (A005, L017).
+        total_bars: int = piece_total_bars(body_bars=body_bars, cadences=cadences)
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
         # Spine on: a planned journey over the mined key-area alphabet (device_schedule_spine),
         # its phase boundaries forced as block seams. Off: the always-dominant walk journey.

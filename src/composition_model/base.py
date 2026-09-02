@@ -159,7 +159,7 @@ class CompositionModel(ABC):
         self,
         *,
         brief: ResolvedBrief,
-        total_bars: int,
+        body_bars: int,
         jitter_rng: "RngSource | None",
         arc: DramaturgicArc,
         scoring: Scoring,
@@ -171,6 +171,13 @@ class CompositionModel(ABC):
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         """The model-agnostic spine: the key-bar journey + the cadence plan.
 
+        ``body_bars`` is the BODY's length: the journey is allocated over it and the final cadence
+        is planned at its last bar and APPENDED past it by the close engine (close_append,
+        unified_close.md Stage 3), so the returned cadences reach ``body_bars + final.bars`` and
+        the piece is that long. A spine that tiles or scales anything to the piece must read the
+        piece total off the appended cadences (`close_append.piece_total_bars`), exactly as
+        `build_spans` will receive it -- the two tilings must stay in lock-step (A005).
+
         The default is the shared behaviour the imitative and figuration
         models both use -- `allocate_key_bars` (last arrival anchored late)
         + the arc-driven `plan_cadences`. A model whose *time-governor*
@@ -179,7 +186,7 @@ class CompositionModel(ABC):
         genre_pluralism R1 "model-defined spans" seam at the spine."""
         key_journey: list[tuple[int, str]] = allocate_key_bars(
             keys=brief.subject_key_path,
-            total_bars=total_bars,
+            total_bars=body_bars,
             jitter_rng=jitter_rng,
         )
         # A running piece draws its FINAL from Bach's real finals so the close keeps the surface
@@ -196,7 +203,7 @@ class CompositionModel(ABC):
         cadences: list[CadenceSpec] = plan_cadences(
             key_journey=key_journey,
             arc=arc,
-            total_bars=total_bars,
+            body_bars=body_bars,
             metre=metre,
             scoring=scoring,
             templates_path=templates_path,

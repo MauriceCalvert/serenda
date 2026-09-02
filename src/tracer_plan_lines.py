@@ -14,7 +14,8 @@ def plan_lines(*, plan: FormalPlan, tempo: int) -> list[str]:
     """Return the ordered L1/L2 plan lines: the summary, then bar-sorted spans."""
     metre_str: str = f"{int(plan.bar_length * 4)}/4"
     lines: list[str] = [
-        f"L1 Plan: {plan.total_bars} bars | {len(plan.entries)} entries | "
+        f"L1 Plan: {plan.total_bars} bars ({plan.body_bars} body + "
+        f"{plan.total_bars - plan.body_bars} close) | {len(plan.entries)} entries | "
         f"{len(plan.episodes)} episodes | {len(plan.cadences)} cadences | "
         f"{metre_str} | tempo={tempo}"
     ]

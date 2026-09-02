@@ -19,6 +19,7 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
+from close.close_append import append_final_cadence, piece_total_bars
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -63,6 +64,23 @@ from tracer import NULL_TRACER, Tracer
 # the body around whatever the cadences consume.
 _MEDIAL_CADENCE_SPANS: frozenset[int] = frozenset({1, 2})
 _FINAL_CADENCE_SPANS: frozenset[int] = frozenset({2, 3})
+
+
+def _binary_cadence(
+    *, bar: int, slot: str, local_key: str, brief: ResolvedBrief, arc: DramaturgicArc,
+    scoring: Scoring, body_bars: int, metre: tuple[int, int], templates_path: Path,
+    inversion_interval: int, cadence_rng: "RngSource",
+) -> CadenceSpec:
+    """One of the binary dance's two structural cadences through the shared family pipeline. Its
+    tension and register seat read the BODY's arc at ``bar`` (``total_bars=body_bars``: the arc is
+    the body's, S4.3); the final is then appended past the body by the caller."""
+    return cadence_planner.build_cadence_spec(
+        bar=bar, slot=slot, local_key=local_key,
+        tension=arc_planner.tension_at(arc=arc, bar=bar),
+        arc=arc, scoring=scoring, total_bars=body_bars, metre=metre,
+        templates_path=templates_path, final_family=brief.final_family,
+        inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+    )
 
 
 def _drone_pitch(
@@ -144,7 +162,7 @@ class PeriodicModel(CompositionModel):
         self,
         *,
         brief: ResolvedBrief,
-        total_bars: int,
+        body_bars: int,
         jitter_rng: object,
         arc: DramaturgicArc,
         scoring: Scoring,
@@ -156,7 +174,18 @@ class PeriodicModel(CompositionModel):
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home_key: str = brief.home_key
         dom_key: str = dominant(home_key)
-        midpoint: int = total_bars // 2
+
+        # The two structural cadences run through the family grammar (cadence redesign). The FINAL
+        # comes first: it is planned at the body's last bar and APPENDED past it by the close
+        # engine (close_append, unified_close.md Stage 3), so the PIECE is body + its span -- and
+        # its span (the 2-bar close or the 3-bar grande) is known only once it is drawn. The binary
+        # MIDPOINT is the piece's: the second half owns the final as the first owns the medial.
+        final: CadenceSpec = _binary_cadence(
+            bar=body_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key, brief=brief, arc=arc,
+            scoring=scoring, body_bars=body_bars, metre=metre, templates_path=templates_path,
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng)
+        appended: list[CadenceSpec] = append_final_cadence(cadences=[final], body_bars=body_bars)
+        midpoint: int = piece_total_bars(body_bars=body_bars, cadences=appended) // 2
 
         # The key journey: tonic, tonicise the dominant only across the medial
         # cadence, then straight back to tonic -- the dominant region is the 2-bar
@@ -169,26 +198,13 @@ class PeriodicModel(CompositionModel):
             (midpoint + 1, home_key),
         ]
 
-        # The two structural cadences run through the family grammar (cadence
-        # redesign): the medial is the binary DOUBLE-BAR slot, drawn as a LIGHT
-        # interior gesture (a comma marking the I->V modulation, D017); the close is
-        # the FINAL slot, drawn as the genre's final_family (authentic by default).
-        cadences: list[CadenceSpec] = [
-            cadence_planner.build_cadence_spec(
-                bar=midpoint, slot=CADENCE_SLOT_DOUBLE_BAR, local_key=dom_key,
-                tension=arc_planner.tension_at(arc=arc, bar=midpoint),
-                arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
-                templates_path=templates_path, final_family=brief.final_family,
-                inversion_interval=inversion_interval, cadence_rng=cadence_rng,
-            ),
-            cadence_planner.build_cadence_spec(
-                bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
-                tension=arc_planner.tension_at(arc=arc, bar=total_bars),
-                arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
-                templates_path=templates_path, final_family=brief.final_family,
-                inversion_interval=inversion_interval, cadence_rng=cadence_rng,
-            ),
-        ]
+        # The medial is the binary DOUBLE-BAR slot, drawn as a LIGHT interior gesture (a comma
+        # marking the I->V modulation, D017); the close is the FINAL slot, drawn as the genre's
+        # final_family (authentic by default).
+        cadences: list[CadenceSpec] = [_binary_cadence(
+            bar=midpoint, slot=CADENCE_SLOT_DOUBLE_BAR, local_key=dom_key, brief=brief, arc=arc,
+            scoring=scoring, body_bars=body_bars, metre=metre, templates_path=templates_path,
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng), *appended]
         for c in cadences:
             if c.slot == CADENCE_SLOT_FINAL:
                 assert c.bars in _FINAL_CADENCE_SPANS, (

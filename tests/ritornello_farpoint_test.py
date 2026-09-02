@@ -28,7 +28,7 @@ def _b7_first_station_bar() -> tuple[list[Note], Fraction]:
     data/grammars/ritornello/bar_programs.yaml, so bar 1 of the segment is a
     station regardless of the seed-drawn station count."""
     plan = plan_movement(seed=_SEED, home_key=_HOME, requested=None)
-    final = CadenceSpec(bar=plan.total_bars, cadence_type="PAC",
+    final = CadenceSpec(bar=plan.total_bars + 2, cadence_type="PAC",  # appended past the body
                         local_key=plan.home_key, suspension=None, bars=2,
                         octaves={})
     grid = build_grid(plan=plan, final_cadence=final)

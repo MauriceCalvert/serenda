@@ -30,8 +30,8 @@ What a movement contributes, and what it cannot:
     Coverage is recorded as evidence beside each cell instead, where a reader can weigh it.
     The count itself is a JUDGEMENT, not a discovered break -- the admitted count falls
     smoothly (>=6: 57, >=8: 46, >=10: 40, >=16: 21) with no plateau to find. Eight is the
-    engine's own `_MIN_TOTAL_BARS`: a cell the source stated at least as many times as the
-    shortest piece the engine writes has bars will certainly tile one.
+    engine's own body floor (`MIN_BODY_BARS`, the shortest body the composer writes): a cell the
+    source stated at least as many times as that has bars will certainly tile one.
   * the cell is reduced to its STATEMENT: a bar stating one half-bar figure twice is one
     half-bar cell, not a bar-long cell (the sub-bar period test below), so the composer's
     tiling can rotate anchors within the bar exactly as the source did;

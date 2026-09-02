@@ -1285,6 +1285,16 @@ and §5.10 step 5, and contradicted itself besides: §5.10 moves `validate_caden
 This closes the silent failure at `output/rest_fill.py:81`, which fills bars 1..`total_bars` with
 rests, so a total that overshoots the produced music engraves as silence rather than failing.
 
+**AS BUILT (Stage 3, 2026-09-01, `unified_close.md` §3.3).** The gate IS called at the end of
+`formal_planner.plan`, and that is not the contradiction the paragraph above guards against: the
+close engine as built (`close/close_append.py`) appends the final cadence AT PLAN TIME, inside
+each model's spine, so by the end of `plan` the post-close state exists — `total_bars` is the
+piece (`piece_total_bars`) and `body_bars` the declared body, genuinely different numbers. The
+reach counts imitative ENTRIES beside figurations, episodes and body cadences (it did not, and
+an imitative plan whose last body span is the peroration entry could never have passed).
+`close_bars` is `close_append.close_bars` — the range the engine appended, read off the appended
+final, never off `ClosePlan.span_bars`.
+
 ---
 
 ## 5. Step 3 — the close engine
@@ -1327,6 +1337,16 @@ instead would shorten every piece by one bar and make the drawn distribution mea
 measurement did not measure.
 
 ### 5.1b The final cadence moves out of the planner
+
+**AS BUILT (Stage 3, 2026-09-01, `unified_close.md` §3.3): the planner still BUILDS the final and
+the close engine PLACES it.** `plan_cadences` (and the periodic/ritornello spines) build the final
+spec at the body's last bar — they hold the arc, the family draw and the seeded variant stream
+positioned after the interiors, which edit (2) would have had to reconstruct — and
+`close_append.append_final_cadence` moves it to resolve at `body_bars + final.bars`. No body path
+reserves a body bar for it (the reservations the nine sites below carry now fall PAST the body, so
+the body fills `1..body_bars`), and `validate_cadence_invariants` stays at plan time because the
+final exists there. The nine-site deletion list below is therefore not needed: the sites are
+correct as written once the final sits past the body.
 
 **This section quoted `planner_authority.md` §2 as saying the planner "plans no cadence at all —
 neither interior (the standing no-interior-cadence ruling) nor final". That quotation is RETIRED and
@@ -1979,6 +1999,22 @@ from the start because adding them later would change the call at every site, an
 interface change a deliberate documented event rather than a drip.
 
 ### 5.10 Where the close engine runs, and what extends the plan
+
+**AS BUILT (Stage 3, 2026-09-01, `unified_close.md` §3.2–§3.3).** The append runs INSIDE each model's
+spine (`plan_cadences` → `close_append.append_final_cadence`), before the span builder, for EVERY
+genre — not between the body render and the cadence render as steps 1–6 below lay it out. It has
+to: the device-schedule spine re-derives the tiling `build_spans` uses, and the two tilings must
+see the same cadence bars (A005, L017). `formal_planner.plan` then sets `total_bars =
+piece_total_bars(body, cadences)`, pads the arc over the close (`pad_arc_to`), hands the span
+builder the piece total, and runs the post-close gate (`assert_declared_total_matches_spans`). Of
+step 5's four checks, that gate and `validate_cadence_invariants` run; the coverage check needs
+no `close_bars` (the appended final's own `CadenceSpec` owns its bars); `assert_body_lands_on_tonic`
+stays DORMANT — the tree's dominant preparation (`_apply_dominant_prep`, V/V → V on the two body
+bars before a final that is not self-prepared, which a retrieved Bach final is not) means the body
+ends on the DOMINANT PREP and the appended final resolves it; the tonic handover §4.5 describes
+belongs to the unbuilt lead-in engine (§5.4–§5.9), not to the 2-bar retrieved close. `ClosePlan`
+is still drawn and still narrows `--bars`, but the appended range is the final's own span, so the
+request is not yet exact (finding #0346).
 
 The single call site, and the reason the plan is extended rather than pre-sized. `src/driver.py`'s
 render order today is body (`:240`), cadences (`:246`), episodes (`:260`), the cadence reseat (`:270`),
@@ -4226,7 +4262,7 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | `HULL_WEIGHT_MAX_ATTEMPTS` | 64 | L011 guard; exhaustion probability `0.75 ** 64` ~ 1e-8 |
 | `QUOTE_SAMPLE_MAX_ATTEMPTS` | 64 | L011 guard; unreachable for a valid artefact |
 | `HULL_MIN_POPULATION` | 16 | the first size above the 15-movement census R5 names as unsafe |
-| `MIN_BODY_BARS` | 8 | matches `device_schedule_model._MIN_TOTAL_BARS`, so step 2 introduces no new floor |
+| `MIN_BODY_BARS` | 8 | the shared body floor -- device_schedule reads it too (was its own `_MIN_TOTAL_BARS`, folded in at unified-close Stage 3), so step 2 introduces no new floor |
 | `DISTRIBUTION_TEST_SEEDS` | 60 | matches the existing 60-cell five-genre sweep size |
 | `DISTRIBUTION_TEST_KS_C` | 1.36 | the standard asymptotic KS coefficient at alpha = 0.05 |
 | `DISTRIBUTION_TEST_SD_RATIO_LO/HI` | 0.71 / 1.41 | `1/sqrt(2)` and `sqrt(2)`, rounded inward |

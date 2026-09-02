@@ -53,6 +53,16 @@ Calls sub-planners in this fixed order:
 
 Raises `ValueError` from any step that fails validation.
 
+**As built (unified close, Stage 3, 2026-09-01 — `docs/Tier3_Design/unified_close.md`).** `bars` is
+the BODY. Step 4's `plan_cadences(body_bars=bars, …)` plans the interior cadences inside the body
+and the final AT `bars`, then the close engine (`close/close_append.py`) moves the final to resolve
+at `bars + final.bars`; `total_bars = piece_total_bars(bars, cadences)` is the piece, the arc is
+padded over the appended close, steps 5–8 run over `total_bars` (their cadence-bar reservations
+now fall past the body, so the body fills `1..bars`), and step 9 returns
+`FormalPlan(total_bars=total_bars, body_bars=bars, …)` after the S5.10 post-close gate
+(`assert_declared_total_matches_spans`). Every model's `plan_spine` takes `body_bars`; `build_spans`
+keeps `total_bars` (the piece). The `L1 Plan` trace line reads `N bars (B body + C close)`.
+
 ### Bar counts
 
 | genre   | default bars | minimum bars |

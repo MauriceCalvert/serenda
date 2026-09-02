@@ -1,6 +1,6 @@
 # Unified close engine — the appended N-voice final for every genre
 
-**Status: Stages 1–2 BUILT + operator-approved (worktree `s/unified-close`); Stage 3 open.**
+**Status: Stages 1–3 BUILT (Stage 3 in worktree `s/unified-close-stage3`, 2026-09-01, awaiting the operator's ear on every block genre).**
 Operator rulings this session:
 the engine composes the body, then a *separate close engine* appends the final cadence;
 this is **one mechanism for all genres** (not a weave special-case), the weave-native
@@ -86,7 +86,7 @@ gesture both mangles the resolution and can halve a stamped 32nd to an off-grid 
 
 ## Stage 2 — the weave through the shared engine — **BUILT**
 
-`close.close_append.append_final_close(plan)` (run in `driver.compose` for the woven path) moves the
+`close.close_append.append_final_close(plan)` (Stage 2's function; Stage 3 renamed it `append_final_cadence` and moved the call into every model's spine -- see §3.2) moved the
 plan's final cadence to resolve at `body_bars + final.bars`, extends `total_bars`, pads the arc's
 tension curve, and **extends the harmonic grid** over the appended bars (a home-key V→i, so the
 annotation's key/chord bands tile the whole piece). `_render_body_stages`' woven branch lays the
@@ -97,11 +97,167 @@ errors, operator-approved (Am/1000). The S5.10 post-close GATE
 (`plan_invariants.assert_declared_total_matches_spans`) is not yet wired for the woven plan (its
 reach computation counts episodes/figurations, not imitative entries) — deferred to Stage 3.
 
-## Stage 3 — retrofit the block genres to append
+## Stage 3 — every genre appends: ONE placement mechanism — **BUILT** (2026-09-01)
 
-Prelude/invention stop reserving the final bars: the body fills `body_bars`, the close appends,
-`total_bars` extends. **This changes every prelude/invention** (they grow by the final's bars) —
-the accepted byte-break that makes the placement truly unified.
+### 3.1 The analysis (before a line was written)
+
+**How the block genres carved.** `formal_planner.plan` drew or derived `bars`, passed it as
+`total_bars` to the arc, the spine and the span builder, and every model's spine placed the final
+cadence AT `bars` (`plan_cadences` / `build_cadence_spec(bar=total_bars, slot=final)`). Every span
+builder then RESERVED the cadence's bars out of that total — `tiled_blocks` (free bars = the
+non-cadence bars), the entry planner's `cadence_bars`, `figuration_spans`, the arch's
+`body_end = total_bars - final.bars`, the ritornello's da-capo truncation — so the declared
+`bars` was the PIECE and the body was `bars - final.bars`. `FormalPlan.body_bars` (S4.7) was stamped
+equal to that piece total, so the S5.10 gate could never have bitten: `body_reach` reached the
+carved final's own bar.
+
+**How Stage 2 appended for the weave, and what it left.** `driver._append_woven_close` moved the
+final AFTER the plan was built. The imitative span builder had already reserved the final's bars at
+`bars-1..bars`, so the woven plan carried a two-bar HOLE there (no entry, no episode) that the
+weaver filled anyway (it lays `1..body_bars` regardless of the plan's episodes), and the grid over
+those bars was the OLD cadence's protos followed by `_close_grid_slots`' whole-bar V | I. The
+S5.10 gate could not be wired for it (`body_reach = body_bars - 2`), which the handoff read as
+"the reach does not count entries" — true, but the hole, not the reach, was the blocker.
+
+**Why "stop reserving, then append the plan" cannot work.** With the final AT `bars` at build time,
+a body filling `1..bars` overlaps it and `assert_coverage` (no_cross_overlap) refuses. The final
+must already sit PAST the body when the span builder runs.
+
+**Why the append must happen INSIDE the spine, not between spine and spans.** The device-schedule
+spine re-derives the same tiling the span builder uses (`tiled_blocks`, `spine_phase_keys` rescaled
+to the total) and the two MUST stay in lock-step (A005, L017). A spine that tiles with the final at
+`bars-1..bars` against a span builder tiling with it at `bars+1..bars+2` gives two different block
+seams. So the shared `plan_cadences` appends the final itself, and every spine computes the piece
+total from the appended cadences before its own tiling.
+
+### 3.2 The mechanism
+
+`close/close_append.py` is the close engine, four pure functions:
+
+* `append_final_cadence(cadences, body_bars)` — the final, planned AT the body's last bar, is
+  re-placed to resolve at `body_bars + final.bars`; interiors untouched; an empty list (the canon,
+  no cadence stamp) stays empty.
+* `piece_total_bars(body_bars, cadences)` — `body_bars + final.bars` (asserting the final IS
+  appended and every interior lies inside the body); `body_bars` when there is no cadence.
+* `close_bars(body_bars, cadences)` — the appended range, which the S5.10 gate reads its length off.
+* `pad_arc_to(arc, total_bars)` — the body's arc extended with its final value over the close.
+
+Who calls what:
+
+| seam | before (carve) | Stage 3 (append) |
+|---|---|---|
+| `plan_cadences(body_bars=…)` | final at `total_bars` | final built at `body_bars`, then `append_final_cadence` — resolves at `body_bars + bars` |
+| `periodic.plan_spine` | medial at `total//2`, final at `total` | final FIRST (its span decides the total), appended; medial at the PIECE midpoint `(body + final.bars) // 2` |
+| `ritornello.plan_spine` | final at the program's total | final at the program's total (= the body), appended; da-capo replay whole, no truncation |
+| `device_schedule.body_bars` | Σ span over the whole chain, `D.close` included | Σ over the BODY devices (`body_devices`); the walk's `D.close` is the close engine's |
+| `walk._walk_to_length` | fills `target - close_span` with body devices | fills `target` with body devices (the target IS the body) |
+| `device_schedule.plan_spine` | tiles with `total_bars` = the carved piece | tiles with `piece_total_bars` = body + appended close (lock-step with `build_spans`) |
+| `formal_planner.plan` | `total = body = bars`; gate dormant | `total = piece_total_bars`; arc padded; `build_spans(total_bars=total)`; `FormalPlan(total, body=bars)`; **S5.10 gate runs** |
+| `driver` | `_append_woven_close` for the weave only | gone — every plan is born appended |
+| imitative / canon / prelude_arch span builders | reserve the cadence bars | **unchanged**: the reserved bars now lie past the body, so the body fills `1..body_bars` |
+
+`plan_spine(body_bars=…)` is renamed to say what it receives; `build_spans(total_bars=…)` keeps its
+name because it receives what it always did — the piece, close included.
+
+### 3.3 The spec, as built (planner_authority_specs.md S4.5–S4.7, S5.1b, S5.10)
+
+* **S4.7 `assert_declared_total_matches_spans`** — WIRED for every genre, called at the end of
+  `formal_planner.plan` (the post-close state now exists there: the append is a plan-time step).
+  Its body reach now counts imitative ENTRIES beside figurations, episodes and body cadences.
+* **S5.1b "the final moves out of the planner"** — as built, the planner still BUILDS the final
+  (it needs the arc, the family draw, the seeded variant stream positioned after the interiors) and
+  the close engine PLACES it. `validate_cadence_invariants` therefore stays at plan time — the
+  final exists there — and S5.10's reason for moving it (an empty body plan) does not arise.
+* **S4.6 coverage with `close_bars`** — satisfied by the appended final's own `CadenceSpec`: it is
+  the close's owner in every coverage map, so no second `Close@` label is registered.
+* **S4.5 the completion contract (`assert_body_lands_on_tonic`)** — built, still DORMANT, and it
+  must stay so under the retrieved close: `_apply_dominant_prep` stamps V/V → V on the two body
+  bars before a final that is not self-prepared (a retrieved Bach final has no template, so it is
+  not in `CADENCE_TEMPLATES_SELF_PREPARED`), which is the tree's operator-approved approach to the
+  close since the retrieval landed. The body therefore ENDS ON THE DOMINANT PREPARATION and the
+  close resolves it — the handover S4.5 was written for (a tonic body → a 3-bar tonic lead-in →
+  the departure) belongs to the unbuilt lead-in engine, not to the 2-bar Bach final.
+* **`--bars N`** — unchanged and still not exact: the driver narrows the request by
+  `ClosePlan.span_bars` (the S5.3 budget, 5+) while the built close appends `final.bars` (2–3),
+  so `--bars 32` yields 29 (was 27 under the carve). Filed as finding #0346.
+
+### 3.4 What each genre does now, and the PREDICTIONS (written before the confirming compose)
+
+Baseline: master (`f73ccf2a`), seed 1000, one piece per genre — canon C 26 bars, prelude C 22,
+prelude_arch C 35, invention C 35 (1 pre-existing error), duetto C 46 (1 pre-existing error),
+minuet C / bourree D / hornpipe C 16, sarabande Am 27 (the mined route), sinfonia Am 28.
+
+* **canon** — no cadence stamp; total = body. **Byte-identical to master.**
+* **prelude (device_schedule)** — body = Σ body devices (the walk's `D.close` span, 2 in
+  `base_recipes`, no longer counted); the retrieved final is 2 bars; so total = the old total, the
+  free bars `1..body` and their tiling are the old free bars, the grid is the old grid. The arc is
+  now sampled over the body and padded; nothing on the device-schedule path reads the tension
+  curve (the retrieved final ignores tension; the walk, tiling and register frame read bar counts).
+  **Predicted byte-identical `.note` to master**; only the trace's plan lines and the scorer's
+  plan-tension distance may differ.
+* **invention, duetto (imitative 2v), prelude_arch** — authored BODY ranges (S4.3b), so the piece
+  GROWS by the final's bars (35 → 37; 46 → 48). The entry planner's peroration/recap slots are
+  anchored to the final's start (`_recap_bar`) and move with it by up to `final.bars`; the
+  development grid may gain a slot; the key journey (allocated over the body, unchanged) is
+  re-snapped onto the new entries. The dominant prep sits on the body's last two bars, as before
+  relative to the close.
+* **sinfonia (woven, mined length)** — body = the mined total minus the close budget, unchanged;
+  total unchanged (28 for the three anchors); the hole is gone: entries/episodes fill the body. The
+  peroration moves later where its slot bound the recap, so **the three approved anchors are
+  predicted NOT byte-identical** — the designed geometry (peroration → its 2-bar prep → the close)
+  replaces Stage 2's (peroration → prep → 2 woven bars → close). Regenerated for the operator's ear.
+* **minuet, bourree, hornpipe (periodic, authored)** — the authored (16,16) is a BODY range, so the
+  dance becomes 18 bars (19 with the grande), halves 9 + 9 on the piece midpoint; **sarabande**
+  (mined route) 27 → 29. The final is drawn before the medial, so both draws change. **This is the
+  audition question for the dances**: if the operator wants the 16-bar period back, the body range
+  is re-authored to 14 (a one-line change; the 3-bar grande would then make 17), not the mechanism.
+* **ritornello** — no live genre; its tests are the witness. The da-capo replay is no longer
+  truncated for the close.
+
+### 3.5 Task B — the thin minor 3-voice pool, MEASURED (no filter change)
+
+Minor 4/4 finals in the vocabulary: 71; with ≥ 3 monophonic voices: 38; `_n_voice_appropriate`
+(running surface ≤ 3/32, distinctness, soprano ambit): 14; surviving the walk (grid, rooted full
+triad, fit, landing): **1** (BWV 578, A–E–A). Of the 13 refused, 11 fail `_closes_rooted_triad`
+and 4 fail the 1/32 grid. The two handoff options, measured against the real vocabulary:
+
+* **bias `_reduce_to_n_voices` toward the voice carrying the third** — admits **0** extra minor
+  finals: no other inner-voice choice makes any refused final rooted (578's third-carrying inner
+  voice fails `_lines_fit`). Major 4/4 already has 8 survivors, 7 with the third.
+* **relax the running-surface ceiling** — dropping it admits 8 more, ALL chorale/aria/tutti closes
+  at 8th-note or slower median motion (BWV 56, 636, 1041, 588, 905, 945, 956 …): the texture
+  rupture the filter exists to stop (operator ruling 2026-08-21). A tolerance of 2.0 instead of 1.5
+  admits the four at 1/8 median (636, 1041, 905/1642, 956) and also moves the 2-voice pool.
+
+The root is in the DATA: the refused finals' stored voices do not all land on a rooted tonic triad
+at the bass's last onset — some windows end on non-tonic pitch classes ([7,7,7], [2,9,9]), and
+Sinfonia 4's own final (BWV 790) reads `[None, 0, 0]`, its top voice "not sounding" at the bass's
+last onset, a duration-representation question for the miner (gate time vs notation on the last
+note). That is `extract_bach_finals` work on `canonical.db` (main checkout) — filed as finding
+#0347 with the table above. The filters are left as the operator ruled them.
+
+### 3.6 RESULT of the confirming compose (one run per genre, seed 1000, 2026-09-01)
+
+Every prediction held; no surprise, no second compose.
+
+| genre | master | Stage 3 | errors | prediction |
+|---|---|---|---|---|
+| canon C | 26 | 26 | 0 | **byte-identical `.note`** ✓ |
+| prelude C | 22 | 22 | 0 | **byte-identical `.note`** ✓ (`D.close` span 2 = the 2-bar retrieved final) |
+| prelude_arch C | 35 | 38 (35 + 3) | 0 | +final.bars ✓ — its final is the 3-bar `cadenza_grande`, in master too |
+| invention C | 35 | 37 (35 + 2) | 1 → 1 | +2 ✓; the one error is master's own bar-2 exposition range fault (bass E1), untouched |
+| duetto C | 46 | 48 (46 + 2) | 1 → 1 | +2 ✓; same pre-existing bar-2 fault; 17 entries (was 16) |
+| minuet C | 16 | 19 (16 + 3) | 0 | +2/+3 ✓ — the final drawn first now draws the grande; medial at 9 |
+| bourree D | 16 | 19 (16 + 3) | 0 | as minuet |
+| hornpipe C | 16 | 18 (16 + 2) | 0 | ✓, medial at 9 |
+| sarabande Am | 27 | 29 (27 + 2) | 0 | ✓ (mined route), medial 13 → 14 |
+| sinfonia Am | 28 | 28 (26 + 2) | 0 | ✓ total unchanged, body re-planned (540 → 538 notes) |
+| 3 anchors | 28 | 28 (26 + 2) | 0 | **not byte-identical, as predicted**: the peroration 22 → 23 and a stretto entry at 24 fill the former hole (11 entries, was 10); the woven body is otherwise the same itinerary |
+
+The invention and duetto seed-1000 pieces carry master's pre-existing error and are not fit for
+audition under E010; an error-clean seed of each is auditioned instead (the bar-2 fault is the
+exposition's, unrelated to the close). The `L1 Plan` trace line now reads
+`N bars (B body + C close)`; the S5.10 gate ran on every plan above.
 
 ## 4-voice
 
@@ -110,7 +266,15 @@ the renderer iterates `lines`. Adding 4-voice support is: mine 4-voice finals (a
 the vocabulary as `voice_count >= 4` sources) and compose a 4-voice genre — no close-engine code
 change.
 
-## Docs to update as behaviour lands
+## Regression anchors
 
-`weaver_design/weaver_algorithm.md` §4.6, `cadence_renderer.md`, `cadence_retrieval` docstrings,
-`data/cadences/_readme.md`, and any spec stating the close is 2-voice or the weave has no cadence.
+The three weaver anchors under `weaver_design/composes/` are composed with
+`compose --genre sinfonia --home-key <Am|C> --seed 1000 --subject <prize> --no-pdf` (the home key
+is part of the recipe — without it the key is seed-drawn and the pinned subject may refuse); on an
+untouched tree the `.note` is byte-identical.
+
+## Docs updated as behaviour landed
+
+`planner_authority_specs.md` §4.7 / §5.1b / §5.10 (as-built notes), `planner.md`,
+`cadence_planner.md`, `weaver_design/weaver_algorithm.md` §4.6, `data/cadences/_readme.md`, the
+`close_append` / `formal_planner` / `cadence_planner` / device-schedule docstrings.

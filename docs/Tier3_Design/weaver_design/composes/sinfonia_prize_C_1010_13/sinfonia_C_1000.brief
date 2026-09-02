@@ -91,3 +91,4 @@ deploy_exchange: []
 deploy_mirror_stretto: false
 pseudo_third_voice: false
 implied_polyphony: false
+draw_offset: 0

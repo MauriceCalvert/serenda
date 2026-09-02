@@ -94,17 +94,18 @@ R as a length source: cross-seed length variety comes entirely from R varying K.
 stays the unambiguous knob.)
 
 ```python
-# resolve_total_bars — transparently R-driven; no cadence-allowance / body-strip special cases.
-def resolve_total_bars(self, *, brief, requested) -> int:
-    chain = self._plan_devices(brief)                 # the R-driven walk, INCLUDING D.close
-    total = sum(self._recipes.span_bars(dev) for dev in chain)   # data: device.span_bars
-    return max(_MIN_TOTAL_BARS, total)                # floor only guards the degenerate R->0 piece
+# body_bars — transparently R-driven; the close is APPENDED past the body (unified_close.md Stage 3).
+def body_bars(self, *, brief) -> int:
+    body = self._body_devices(brief)                  # the R-driven walk, EXCLUDING the terminal D.close
+    total = sum(self._recipes.span_bars(dev) for dev in body)    # data: device.span_bars
+    return max(MIN_BODY_BARS, total)                  # floor only guards the degenerate R->0 piece
 ```
 
-This **replaces** the shipped `resolve_total_bars` (which stripped `D.close`, summed the hardcoded
-`_DEVICE_SPAN_BARS`, and added a separate `_CADENCE_ALLOWANCE_BARS`): the close is now just another
-station whose `span_bars` is in the recipe, so the total is one clean sum over the whole walked
-chain. `_MIN_TOTAL_BARS` (a small floor) is the only surviving constant, and it bites only when
+STAGE-3 UPDATE (unified_close.md): the length method is `body_bars` (its historical name in this
+doc, `resolve_total_bars`, predates the length-as-output rename). It sums `span_bars` over the
+BODY devices only -- the terminal `D.close` is NOT counted, because the final cadence is APPENDED
+past the body by the shared close engine (`close.close_append`), not carved out of the walked
+total. `MIN_BODY_BARS` (the shared body floor) is the only surviving constant and bites only when
 R → 0 yields a single station too short to cadence.
 
 **Prelude arc gather (#0207).** On the prelude family only, `_plan_devices` post-processes the
@@ -493,10 +494,10 @@ validator ships a fixture it rejects (E007).
   folds onto seq.down" defect).
 - **`figure_schedule`** — deterministic per seed; a `spin` device → `[F.subject]×bars`; a `pedal`
   device draws the upper figure from `expands`.
-- **Length model / `resolve_total_bars`** (§1.2) — total bars == Σ `span_bars` over the walked
-  chain (positive). R is the length knob (negative/monotone): over many seeds, mean length at a
+- **Length model / `body_bars`** (§1.2) — BODY bars == Σ `span_bars` over the walked
+  chain minus the appended `D.close` (positive). R is the length knob (negative/monotone): over many seeds, mean length at a
   **low R** (e.g. 0.3) is strictly less than at a **high R** (e.g. 0.95) — falsifies any code path
-  where length ignores R; and the degenerate R→0 piece is floored at `_MIN_TOTAL_BARS`.
+  where length ignores R; and the degenerate R→0 piece is floored at `MIN_BODY_BARS`.
 - **`spin_bar_ascend`** (musical) — positive: the rosalia moves UP per statement; negative: reject
   a fixture that stays flat/rotates (mirrors the existing descend test).
 - **`plan_tree`** — structural: root children == `GRAMMAR,WALK,KEY,<blocks…>,<close>`; per-bar
@@ -670,7 +671,7 @@ the figure's rhythm and CONTOUR while its intervals follow the chord: BWV 846 ba
 bar 2 is A-D-F, one figure over two harmonies. Keyed on (rhythm, contour signs) the same movement
 reads **32 of its 35 bars**. So the bucket is rhythm + up/down pattern, and the emitted intervals
 are the MODAL real bar inside it — an actual Bach statement, never an average of several. A second
-measured correction: the admission floor is a bar COUNT (8, the engine's own `_MIN_TOTAL_BARS`),
+measured correction: the admission floor is a bar COUNT (8, the engine's own `MIN_BODY_BARS`),
 not a coverage ratio — a 30% ratio turned out to be a LENGTH filter, failing all five movements
 over 120 bars and 16 of 17 in the 60–120 band.
 

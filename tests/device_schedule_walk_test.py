@@ -116,6 +116,26 @@ def check_every_plan_cadences():
         assert walk_schedule(g, rng=random.Random(s))[-1] == "D.close"
 
 
+def check_length_targeted_walk_fills_the_target_with_body_devices():
+    """The target is the BODY -- the terminal D.close is appended past it by the close engine
+    (close_append), so its span no longer counts. The walk stops at the FIRST device whose span
+    completes the target and never runs a device further; when the grammar runs out of develop
+    transitions first it stops short, and that is the only way it may."""
+    g = _grammar()
+
+    def bars_of(_dev: str) -> int:
+        return 4
+
+    for s in range(30):
+        plan = walk_schedule(g, rng=random.Random(s), target_bars=10, bars_of=bars_of)
+        assert plan[-1] == "D.close"
+        spans = [bars_of(d) for d in plan[:-1]]
+        assert sum(spans[:-1]) < 10, f"walked on after the body had filled the target: {plan}"
+        if sum(spans) < 10:
+            develop = {k for k in g.transitions.get(plan[-2], {}) if k not in ("D.close", "END")}
+            assert not develop, f"stopped short of the target with {develop} still available: {plan}"
+
+
 def check_R_is_monotone_in_length():
     g = _grammar()
 

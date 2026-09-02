@@ -95,11 +95,12 @@ def _walk_to_length(
     succ_dist: Callable[[str], dict[str, float]],
 ) -> list[str]:
     """Length-TARGETED walk: draw mined devices (the seed varies WHICH, from the real transitions)
-    until their spans -- plus the closing cadence -- fill ~*target_bars*, then cadence. The seed
-    shapes the CONTENT and the request fixes the LENGTH, so any seed yields ~target_bars. Because the
-    mined transitions naturally pass through sequence/pedal/modulate, a long-enough walk travels and
-    varies without a template (the fortspinnung grammar's own bigram structure)."""
-    close_span: int = bars_of("D.close")
+    until their spans fill ~*target_bars* -- the BODY the walk is asked for -- then cadence. The
+    terminal D.close is the close engine's, APPENDED past the body (close_append), so its span does
+    not count toward the target. The seed shapes the CONTENT and the request fixes the LENGTH, so
+    any seed yields ~target_bars of body. Because the mined transitions naturally pass through
+    sequence/pedal/modulate, a long-enough walk travels and varies without a template (the
+    fortspinnung grammar's own bigram structure)."""
     cur: str = _sample(rng, start_dist())
     plan: list[str] = []
     acc: int = 0
@@ -107,7 +108,7 @@ def _walk_to_length(
         plan.append(cur)
         acc += bars_of(cur)
         develop = {k: v for k, v in succ_dist(cur).items() if k not in _TERMINAL}
-        if not develop or acc + close_span >= target_bars:
+        if not develop or acc >= target_bars:
             break
         cur = _sample(rng, develop)
     plan.append("D.close")

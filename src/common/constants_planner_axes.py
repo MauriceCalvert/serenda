@@ -86,7 +86,7 @@ CLOSE_TAIL_BARS:     int = 4        # read by close_handover and the driver
 # with nothing between. A guard against absurdity, never a length the draw should reach.
 CLOSE_LENGTH_MAX:    int = 15       # read by close_length and close_shape
 OPENING_BARS:        int = 4        # read by close_context
-MIN_BODY_BARS:       int = 8        # read by formal_planner; device_schedule's own floor
+MIN_BODY_BARS:       int = 8        # the shared body floor: formal_planner AND device_schedule
 MIN_SLOT_ATTACKS:    int = 4        # read by rhythm_plan and rhythm_plan_counts
 
 # --- Axis vocabulary ----------------------------------------------------------------

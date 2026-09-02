@@ -25,7 +25,7 @@ def _plan():
 
 
 def _grid(plan):
-    final = CadenceSpec(bar=plan.total_bars, cadence_type="PAC",
+    final = CadenceSpec(bar=plan.total_bars + 2, cadence_type="PAC",  # appended past the body
                         local_key=plan.home_key, suspension=None, bars=2,
                         octaves={})
     return build_grid(plan=plan, final_cadence=final)
@@ -54,7 +54,7 @@ def check_grid_covers_and_renderers_stay_in_segments() -> None:
     plan = _plan()
     grid = _grid(plan)
     assert grid.slots[0].start == Fraction(0)
-    assert grid.slots[-1].end == plan.total_bars * Fraction(1)
+    assert grid.slots[-1].end == (plan.total_bars + 2) * Fraction(1)  # the appended close
     r1 = plan.a_segments[0]
     notes = render_segment(seg=r1, grid=grid)
     end = (r1.start_bar - 1 + r1.bars) * Fraction(1)

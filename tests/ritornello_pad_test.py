@@ -29,7 +29,7 @@ def _body_by_voice() -> dict[int, list[Note]]:
     """Render the ritornello body (A + B segments; A' is a pure shifted replay
     of A, so a drone in A would show here) grouped by voice."""
     plan = plan_movement(seed=_SEED, home_key=_HOME, requested=None)
-    final = CadenceSpec(bar=plan.total_bars, cadence_type="PAC",
+    final = CadenceSpec(bar=plan.total_bars + 2, cadence_type="PAC",  # appended past the body
                         local_key=plan.home_key, suspension=None, bars=2,
                         octaves={})
     grid = build_grid(plan=plan, final_cadence=final)

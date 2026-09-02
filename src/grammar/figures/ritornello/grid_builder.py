@@ -5,9 +5,9 @@ chains, dense cadence-walk bars, bar-long dim7 plateaus. Chord quality is
 absolute (interval stack on the root pc); alterations_from_chord derives the
 checker's warrant set, so every sharp-side chromatic the grammar needs (applied
 leading tones, the lift, dim7 members, the flat-7 tilt's pc) is licensed. The
-A-prime window replays the A slots shifted, truncated where the shared cadence
-engine owns the final bars; those bars get the planner's own proto harmony
-(mirrors harmonic_planner_cadence: PAC2 = IV|V, V|I; grande = IV|ii, V, I).
+A-prime window replays the A slots shifted and WHOLE; the close's bars follow it,
+APPENDED past the program (close_append, unified_close.md Stage 3), with the planner's
+own proto harmony (mirrors harmonic_planner_cadence: PAC2 = IV|V, V|I; grande = IV|ii, V, I).
 Validation mirrors composition_model/fortspinnung_grid (the direct-build
 precedent): contiguity over [0, total), triad-or-larger slots.
 """
@@ -69,38 +69,23 @@ def _cadence_chords(cadence: CadenceSpec) -> tuple[Chord, ...]:
             Chord(degree=1, quality="maj", span=_H))
 
 
-def _truncated(slots: list[HarmonicSlot], at: Fraction) -> list[HarmonicSlot]:
-    out: list[HarmonicSlot] = []
-    for s in slots:
-        if s.start >= at:
-            continue
-        if s.end > at:
-            out.append(HarmonicSlot(
-                start=s.start, end=at, local_key=s.local_key, function=s.function,
-                numeral=s.numeral, root_pc=s.root_pc, chord_pcs=s.chord_pcs,
-                raised_natural_pcs=s.raised_natural_pcs,
-                is_dominant_prep=s.is_dominant_prep,
-            ))
-            continue
-        out.append(s)
-    return out
-
-
 def build_grid(plan: RitornelloPlan, final_cadence: CadenceSpec) -> HarmonicGrid:
     slots: list[HarmonicSlot] = []
     for seg in plan.a_segments + plan.b_segments:
         slots.extend(_segment_slots(seg=seg, shift_bars=0))
     shift: int = plan.dacapo_start_bar - 1
-    replay: list[HarmonicSlot] = []
     for seg in plan.a_segments:
-        replay.extend(_segment_slots(seg=seg, shift_bars=shift))
+        slots.extend(_segment_slots(seg=seg, shift_bars=shift))
+    # The close is APPENDED past the program (close_append): its slots follow the whole replay.
     cadence_start: Fraction = (final_cadence.bar - final_cadence.bars) * _BAR
-    slots.extend(_truncated(slots=replay, at=cadence_start))
+    assert cadence_start == plan.total_bars * _BAR, (
+        f"the final cadence starts at bar-offset {cadence_start} but the program (the body) ends "
+        f"at {plan.total_bars * _BAR}; the close is appended past the body, never carved out of it")
     start: Fraction = cadence_start
     for chord in _cadence_chords(cadence=final_cadence):
         slots.append(_slot(chord=chord, start=start, local_key=plan.home_key))
         start += chord.span
-    _validate(slots=slots, grid_end=plan.total_bars * _BAR)
+    _validate(slots=slots, grid_end=final_cadence.bar * _BAR)
     return HarmonicGrid(slots=tuple(slots))
 
 

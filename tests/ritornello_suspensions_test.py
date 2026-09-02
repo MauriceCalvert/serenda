@@ -37,7 +37,7 @@ def _plan():
 
 
 def _grid(plan):
-    final = CadenceSpec(bar=plan.total_bars, cadence_type="PAC",
+    final = CadenceSpec(bar=plan.total_bars + 2, cadence_type="PAC",  # appended past the body
                         local_key=plan.home_key, suspension=None, bars=2,
                         octaves={})
     return build_grid(plan=plan, final_cadence=final)

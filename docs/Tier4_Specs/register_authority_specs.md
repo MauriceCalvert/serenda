@@ -1608,7 +1608,7 @@ neither reads the other's target.
 2. **Render (WOUNDED).** A length-2 walk `[D.trade, D.close]` passes the gate and drops the SOLE ground
    device → a whole-piece monophonic bass-drop (texture thickens INTO the close — the inverse of a
    gather); and on the emergent-length battery, swapping `D.trade` (span 15) → `D.solo` (span 2) shrinks
-   the piece to the `_MIN_TOTAL_BARS=8` floor, not a re-proportioned same length.
+   the piece to the `MIN_BODY_BARS=8` floor, not a re-proportioned same length.
 3. **Architecture (WOUNDED).** B is a DEVICE SUBSTITUTION, not a surgical bass-drop: forcing
    `devices[-2]=D.solo` re-realizes that span from D.solo's recipe (`spun_dialogue`, `state`), so the
    retained FIGURE (voice 0) changes texture and motion and a trade slot loses its swap — the design's

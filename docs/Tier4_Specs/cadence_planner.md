@@ -35,9 +35,12 @@ and the realisation varies with the tells and a per-cadence seeded draw.
 
 ## Functions
 
-### `plan_cadences(key_journey, arc, total_bars, metre, scoring, templates_path, inversion_interval, cadence_rng, policy_path=CADENCE_POLICY_PATH) -> list[CadenceSpec]`
+### `plan_cadences(key_journey, arc, body_bars, metre, scoring, templates_path, inversion_interval, cadence_rng, continuous=False, final_family=…, running_subdivision=None, tracer=…) -> list[CadenceSpec]`
 
-Returns one CadenceSpec per surviving key arrival plus the final cadence.
+Returns one CadenceSpec per surviving key arrival (inside the body) plus the final cadence,
+APPENDED past the body by the close engine (`close/close_append.py`, `unified_close.md` Stage 3,
+2026-09-01): `body_bars` is the BODY's last bar, the final is planned AT it and re-placed to
+resolve at `body_bars + its span`, so the piece is `body_bars + final.bars` long.
 `cadence_rng` is the planner's per-piece variant stream
 (`random.Random(seed + SEED_CADENCE_VARIANT_SALT)`, built in
 `formal_planner`): A005-legal (RNG in the planner, replayed deterministically
@@ -51,9 +54,11 @@ The medial-of-a-binary-form slot (DOUBLE-BAR) is supplied by the periodic
 model's spine override, which also calls `build_cadence_spec`.
 
 Rules:
-- Final cadence: FINAL slot (always PAC), resolution bar = `total_bars`,
-  consuming 2 bars. (An earlier draft said `total_bars - 1`, which leaves
-  the last bar uncovered and contradicts formal_plan.als NoGaps.)
+- Final cadence: FINAL slot, planned at `body_bars` and APPENDED, so its resolution
+  bar is `body_bars + bars` (2 bars, or 3 for the grande / a 3-bar retrieved final);
+  it starts on the bar after the body's last. (Before the unified close it was carved
+  at `total_bars`; an earlier draft said `total_bars - 1`, which leaves the last bar
+  uncovered and contradicts formal_plan.als NoGaps.)
 - Intermediate cadences: resolution bar = 1 bar before the next key
   area's start bar (the 2-bar cadence then occupies the two bars
   preceding the arrival). E.g. if the next area starts at bar 12,

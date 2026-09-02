@@ -245,10 +245,11 @@ def assert_declared_total_matches_spans(*, plan: FormalPlan, close_bars: range) 
     """The body's spans reach exactly the length its model declared, and the piece's
     total is that body plus the close the engine actually appended (S4.7).
 
-    Called ONLY from the post-close gate (S5.10 step 5). At plan time `total_bars` and
-    `body_bars` are equal and `close_bars` is empty, so running it there would prove
-    nothing; after the close engine has extended `total_bars` and left `body_bars` alone,
-    the two are genuinely different numbers and the comparison bites.
+    Called from the post-close gate at the end of `formal_planner.plan` (S5.10 step 5 as built:
+    the close engine appends at plan time, unified_close.md Stage 3), where `total_bars` (the
+    piece) and `body_bars` (the declared body) are genuinely different numbers and the comparison
+    bites. The reach counts every body span kind -- figurations, episodes, imitative ENTRIES and
+    the cadences inside the body -- so it holds for every genre.
 
     `len(close_bars)`, never `ClosePlan.span_bars` -- reading the length off the range the
     engine actually returned is what stops the check agreeing with a draw the engine did
@@ -261,6 +262,7 @@ def assert_declared_total_matches_spans(*, plan: FormalPlan, close_bars: range) 
     reach: list[int] = (
         [f.start_bar + f.bars - 1 for f in plan.figurations]
         + [e.start_bar + e.bars - 1 for e in plan.episodes]
+        + [e.bar + e.entry_bars - 1 for e in plan.entries]
         + [c.bar for c in plan.cadences if c.bar <= plan.body_bars]
     )
     body_reach: int = max(reach) if reach else 0

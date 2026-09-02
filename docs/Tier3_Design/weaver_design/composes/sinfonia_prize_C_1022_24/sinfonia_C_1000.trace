@@ -1,5 +1,5 @@
 === sinfonia / Freude / C / 81 bpm ===
-L1 SeedForm: bars=26 journey=C-C-G-Dm-C jitter=on
+L1 SeedForm: bars=26 close=2 journey=C-C-G-Dm-C jitter=on
 L2h Harmony: imitative seam bar 9 elides a pivot into G (V/V -> I at bar 10, carried by the episode figure, no cadence)
 L2h Harmony: imitative seam bar 15 elides a pivot into Dm (V/v -> I at bar 16, carried by the episode figure, no cadence)
 L2h Harmony: imitative seam bar 21 elides a pivot into C (V/bVII -> I at bar 22, carried by the episode figure, no cadence)
@@ -37,16 +37,19 @@ L2h Harmony bar 20 Dm i T
 L2h Harmony bar 20.5 Dm VI T
 L2h Harmony bar 21 Dm VII D
 L2h Harmony bar 21.5 Dm V/bVII D
-L2h Harmony bar 22 C I T
-L2h Harmony bar 23 C V/V D prep
-L2h Harmony bar 23.5 C V/V D prep
-L2h Harmony bar 24 C V D prep
-L2h Harmony bar 24.5 C V D prep
-L2h Harmony bar 25 C IV PD
-L2h Harmony bar 25.5 C V D
-L2h Harmony bar 26 C V D
-L2h Harmony bar 26.5 C I T
-L1 Plan: 26 bars | 10 entries | 7 episodes | 1 cadences | 4/4 | tempo=81
+L2h Harmony bar 22 C V D
+L2h Harmony bar 22.5 C vi T
+L2h Harmony bar 23 C I T
+L2h Harmony bar 24 C I T
+L2h Harmony bar 25 C V/V D prep
+L2h Harmony bar 25.5 C V/V D prep
+L2h Harmony bar 26 C V D prep
+L2h Harmony bar 26.5 C V D prep
+L2h Harmony bar 27 C IV PD
+L2h Harmony bar 27.5 C V D
+L2h Harmony bar 28 C V D
+L2h Harmony bar 28.5 C I T
+L1 Plan: 28 bars (26 body + 2 close) | 11 entries | 7 episodes | 1 cadences | 4/4 | tempo=81
 L2 Entry   bar 1 C statement voice=0
 L2 Entry   bar 2 C statement voice=1
 L2 Entry   bar 3 C statement voice=2
@@ -61,21 +64,22 @@ L2 Episode bars 14-15 G -> G
 L2 Entry   bar 16 Dm inversion voice=1
 L2 Episode bars 17-18 Dm -> Dm
 L2 Entry   bar 19 Dm stretto voice=2
-L2 Episode bars 20-21 Dm -> Dm
-L2 Entry   bar 22 C statement voice=0
-L2 Episode bars 23-24 C -> C
-L2 Cadence bar 26 C PAC [final s5 None tells=-]
+L2 Episode bars 20-22 Dm -> C
+L2 Entry   bar 23 C statement voice=0
+L2 Entry   bar 24 C stretto voice=1
+L2 Episode bars 25-26 C -> C
+L2 Cadence bar 28 C PAC [final s5 None tells=-]
 L3 Cadence bar 28 -> 15 notes v0 | 9 notes v1 | 4 notes v2
-L3 Total: 579 notes
+L3 Total: 581 notes
 Faults: 0 error(s), 1 warning(s) (criterion 2 counts errors; D012 tiers)
   bar 28 beat 3: [warning] parallel_perfect -- bass and voice 2: parallel octaves/unisons: G4/G3 -> C4/C3
 Scores:
   hard_fault_count: 0.0000
-  smoothness: 0.7241
-  mean_interval_st: 2.7476
-  harmonic_quality: 0.5917
-  key_correlation: 0.7962
-  tension_dtw: 1.7302
-  smoothness_v0: 0.7457
-  smoothness_v1: 0.6118
-  smoothness_v2: 0.7474
+  smoothness: 0.7237
+  mean_interval_st: 2.7607
+  harmonic_quality: 0.5998
+  key_correlation: 0.7901
+  tension_dtw: 1.7395
+  smoothness_v0: 0.7414
+  smoothness_v1: 0.6235
+  smoothness_v2: 0.7462

@@ -2,9 +2,10 @@
 bars land, and the key journey that follows from them.
 
 Split out of device_schedule_model (M008). Every seam of the model re-derives the same
-skeleton -- resolve_total_bars sizes the piece from it, plan_spine reads the key journey
-off it, build_spans expands each block, render_body asks which bars are solo, and the
-trace re-walks it to explain the run. That re-derivation has to be DETERMINISTIC and
+skeleton -- `body_bars` sizes the BODY from it (the terminal ``D.close``'s bars are the close
+engine's, appended past the body: close_append), plan_spine reads the key journey off it,
+build_spans expands each block, render_body asks which bars are solo, and the trace re-walks
+it to explain the run. That re-derivation has to be DETERMINISTIC and
 identical at every seam (A005), which is exactly why it is one module and not five copies:
 the walk is seeded from the brief, the tiling is proportional to each device's
 ``span_bars``, and the journey steps a fifth at each ``D.modulate`` and nowhere else (the
@@ -110,8 +111,13 @@ def plan_devices(*, brief: ResolvedBrief) -> list[str]:
     return deploy_pre_cadence_gather(devices=devices, brief=brief)
 
 
-def _body(devices: list[str]) -> list[str]:
-    body = [d for d in devices if d != "D.close"]
+def body_devices(*, brief: ResolvedBrief) -> list[str]:
+    """The walked chain's BODY devices: every device but the terminal ``D.close``, whose bars are
+    the close engine's (appended past the body, close_append) and so never body bars. The declared
+    body length (`DeviceScheduleModel.body_bars`) and the tiling (`tiled_blocks`) both read this,
+    so the walk's mined spans and the bars they are tiled over agree (L017). A walk that is the
+    close alone still tiles one body device (the defensive floor the tiling has always had)."""
+    body = [d for d in plan_devices(brief=brief) if d != "D.close"]
     return body or ["D.sequence.down"]
 
 
@@ -124,7 +130,7 @@ def tiled_blocks(
     (A005). ``required_boundaries`` (spine only) forces a block seam at each given bar so the
     planned journey's phase boundaries are always realisable as key changes -- callers must derive
     them identically (deterministically from the seed) to keep the two tilings in lock-step."""
-    body = _body(plan_devices(brief=brief))
+    body = body_devices(brief=brief)
     free = [b for b in range(1, total_bars + 1) if b not in cadence_bars]
     blocks = tile(free_bars=free, devices=body, bars_of=span_bars_of(brief=brief),
                   required_boundaries=required_boundaries)

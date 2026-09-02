@@ -22,7 +22,6 @@ from pathlib import Path
 
 from brief.brief_resolver import resolve
 from close.close_length import ClosePlan, plan_close_length
-from close.close_append import append_final_close
 from close.close_shape import load_close_shape
 from common.constants import HUMANISATION_DEFAULT_PROFILE, MIN_BODY_BARS
 from common.domain import (
@@ -155,19 +154,6 @@ def _weave_body_substituting(
         f"choose another seed")
 
 
-def _append_woven_close(*, plan: FormalPlan, brief: ResolvedBrief,
-                        pair: GeneratedSubjectPair | None) -> FormalPlan:
-    """The close engine (S5.10, docs/Tier3_Design/unified_close.md): for the WOVEN path, append the
-    final cadence after the declared body and extend `total_bars` + the harmonic grid, so
-    `_plan_spans`, the body render, the gate and the writers all see the appended piece. The woven
-    sinfonia lays its whole body, so its close must be appended (it cannot carve out bars the weaver
-    already filled). Block genres keep their carve-out close for now (Stage 3 generalises the append)
-    and are returned unchanged -- byte-identical."""
-    if _is_woven(brief=brief, pair=pair):
-        return append_final_close(plan)
-    return plan
-
-
 def _retrieved_cadence_spans(*, plan: FormalPlan, bl: Fraction) -> tuple[tuple[Fraction, Fraction], ...]:
     """[lo, hi) onset spans owned by a verbatim retrieved cadence gesture (real Bach, not engine
     output) -- the breath pass leaves these untouched."""
@@ -191,10 +177,10 @@ def _render_body_stages(
             brief=brief, plan=plan, pair=pair, scoring=scoring, model=model,
             all_notes=all_notes, tracer=tracer)
         # The unified close (S5.10, docs/Tier3_Design/unified_close.md): the weave lays only the
-        # BODY; the SHARED cadence stage appends the final -- an N-voice retrieved Bach close -- after
-        # it. `append_final_close` (in compose) already moved the plan's final cadence past the body,
-        # so this stamps it in the appended bars. Episodes are woven into the body, so only the
-        # cadence stage runs on the woven path (no adaptive episode render).
+        # BODY; the SHARED cadence stage stamps the final -- an N-voice retrieved Bach close -- after
+        # it. The close engine (close_append, at plan time) already placed the plan's final cadence
+        # past the body, so this stamps it in the appended bars. Episodes are woven into the body, so
+        # only the cadence stage runs on the woven path (no adaptive episode render).
         _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
         return ()
     all_notes.extend(model.render_body(
@@ -335,7 +321,9 @@ def compose(
     # It is a brief-level property so every planning seam of a device_schedule model
     # (body_bars, plan_spine, build_spans) reads the SAME target and the
     # length-targeted walk is deterministic (A005); None -> the length is the model's
-    # own, derived or drawn.
+    # own, derived or drawn. AS BUILT the close engine appends the final's own span (2-3 bars,
+    # close_append), not the S5.3 budget the request is narrowed by, so N is not yet exact --
+    # finding #0346.
     if total_bars is not None:
         close: ClosePlan = plan_close_length(seed=brief.seed, shape=load_close_shape())
         body_request: int = total_bars - close.span_bars
@@ -368,10 +356,10 @@ def compose(
     # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. Only
     # prelude/invention are walk-stamped; canon's degenerate frame (S4.7) and every other genre (a
     # None return) leave `plan` unchanged.
-    # Attach the register plan, then (woven path) append the final cadence after the body (S5.10).
-    plan = _append_woven_close(
-        plan=attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer),
-        brief=brief, pair=pair)
+    # Attach the register plan. The plan arrives with its final cadence already APPENDED past the
+    # body by the close engine (close_append, at plan time -- S5.10 as built, unified_close.md
+    # Stage 3), for every genre alike.
+    plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
 
     all_notes: list[Note] = []
     spans: list[PieceSpan] = _plan_spans(plan=plan)

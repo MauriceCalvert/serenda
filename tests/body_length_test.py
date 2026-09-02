@@ -8,7 +8,7 @@ from fractions import Fraction
 import pytest
 
 from common.domain import HarmonicGrid, HarmonicSlot
-from common.testing.dto_builders import a_figuration_spec, a_plan
+from common.testing.dto_builders import a_entry_spec, a_figuration_spec, a_plan
 from planner.body_length import assert_body_lands_on_tonic
 from planner.plan_invariants import assert_declared_total_matches_spans
 
@@ -19,18 +19,18 @@ def _grid(*, function: str = "T", local_key: str = "C", root_pc: int = 0) -> Har
     """Four bars whose LAST slot carries the given landing."""
     slots = [
         HarmonicSlot(start=Fraction(0), end=_BAR, local_key="C", function="T",
-                     numeral="I", root_pc=0, chord_pcs=(0, 4, 7),
-                     raised_natural_pcs=(), is_dominant_prep=False),
+                     numeral="I", root_pc=0, chord_pcs=frozenset({0, 4, 7}),
+                     raised_natural_pcs=frozenset(), is_dominant_prep=False),
         HarmonicSlot(start=_BAR, end=2 * _BAR, local_key="C", function="PD",
-                     numeral="IV", root_pc=5, chord_pcs=(5, 9, 0),
-                     raised_natural_pcs=(), is_dominant_prep=False),
+                     numeral="IV", root_pc=5, chord_pcs=frozenset({5, 9, 0}),
+                     raised_natural_pcs=frozenset(), is_dominant_prep=False),
         HarmonicSlot(start=2 * _BAR, end=3 * _BAR, local_key="C", function="D",
-                     numeral="V", root_pc=7, chord_pcs=(7, 11, 2),
-                     raised_natural_pcs=(), is_dominant_prep=True),
+                     numeral="V", root_pc=7, chord_pcs=frozenset({7, 11, 2}),
+                     raised_natural_pcs=frozenset(), is_dominant_prep=True),
         HarmonicSlot(start=3 * _BAR, end=4 * _BAR, local_key=local_key,
                      function=function, numeral="I", root_pc=root_pc,
-                     chord_pcs=(root_pc, (root_pc + 4) % 12, (root_pc + 7) % 12),
-                     raised_natural_pcs=(), is_dominant_prep=False),
+                     chord_pcs=frozenset({root_pc, (root_pc + 4) % 12, (root_pc + 7) % 12}),
+                     raised_natural_pcs=frozenset(), is_dominant_prep=False),
     ]
     return HarmonicGrid(slots=tuple(slots))
 
@@ -63,15 +63,17 @@ def check_the_landing_is_read_at_the_body_end_not_the_grid_end() -> None:
     engine appends beyond it, and its slots are not the body's landing."""
     grid = _grid()
     past = HarmonicSlot(start=4 * _BAR, end=5 * _BAR, local_key="G", function="D",
-                        numeral="V", root_pc=7, chord_pcs=(7, 11, 2),
-                        raised_natural_pcs=(), is_dominant_prep=False)
+                        numeral="V", root_pc=7, chord_pcs=frozenset({7, 11, 2}),
+                        raised_natural_pcs=frozenset(), is_dominant_prep=False)
     extended = HarmonicGrid(slots=grid.slots + (past,))
     assert_body_lands_on_tonic(grid=extended, body_bars=4, bar_length=_BAR, home_key="C")
 
 
 # ---- the two totals (S4.7) --------------------------------------------------
-# Exercised at the POST-CLOSE state, which is the only state where the check bites:
-# at plan time `total_bars == body_bars` and `close_bars` is empty, so both assertions
+# The plan is BORN appended (close_append runs in the model's spine, unified_close.md Stage 3),
+# so a cadenced plan already has total_bars != body_bars and the gate is meaningful. The only
+# tautology is a Form with no cadence stamp (the canon: total == body, close_bars empty). These
+# fixtures pin the appended state directly, so both assertions bite:
 # would be tautologies.
 
 def check_declared_total_matching_the_spans_passes() -> None:
@@ -86,6 +88,22 @@ def check_declared_total_short_of_the_spans_is_rejected() -> None:
         start_bar=1, bars=8)], cadences=[], episodes=[], entries=[])
     with pytest.raises(ValueError, match="reach bar 8"):
         assert_declared_total_matches_spans(plan=plan, close_bars=range(10, 16))
+
+
+def check_the_body_reach_counts_imitative_entries() -> None:
+    """An imitative body whose LAST span is an ENTRY (the peroration abutting the close) reaches
+    its declared end through that entry -- the reach the woven and block imitative plans need
+    (unified_close.md Stage 3)."""
+    plan = a_plan(total_bars=10, body_bars=8, entries=[a_entry_spec(bar=7, entry_bars=2)],
+                  episodes=[], cadences=[], figurations=[])
+    assert_declared_total_matches_spans(plan=plan, close_bars=range(9, 11))
+
+
+def check_an_entry_running_past_the_declared_body_is_rejected() -> None:
+    plan = a_plan(total_bars=10, body_bars=8, entries=[a_entry_spec(bar=8, entry_bars=2)],
+                  episodes=[], cadences=[], figurations=[])
+    with pytest.raises(ValueError, match="reach bar 9"):
+        assert_declared_total_matches_spans(plan=plan, close_bars=range(9, 11))
 
 
 def check_a_total_disagreeing_with_the_appended_close_is_rejected() -> None:

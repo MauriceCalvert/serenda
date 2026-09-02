@@ -627,6 +627,22 @@ def check_plan_last_cadence_is_audible_final() -> None:
     assert last.local_key == "C"
 
 
+def check_plan_appends_the_final_past_the_declared_body() -> None:
+    """The close engine (close_append, unified_close.md Stage 3): the body's spans fill exactly
+    `body_bars`, the final cadence starts on the very next bar, and the piece is the body plus
+    the final's own span -- the S5.10 shape the post-close gate asserts on every plan."""
+    plan = _plan()
+    final = max(plan.cadences, key=lambda c: c.bar)
+    assert plan.total_bars == plan.body_bars + final.bars
+    assert final.bar - final.bars + 1 == plan.body_bars + 1
+    reach = max(
+        [e.bar + e.entry_bars - 1 for e in plan.entries]
+        + [ep.start_bar + ep.bars - 1 for ep in plan.episodes]
+    )
+    assert reach == plan.body_bars
+    assert len(plan.arc.tension_curve) == plan.total_bars   # padded over the appended close
+
+
 def check_plan_stretto_iff_delay() -> None:
     plan = _plan()
     for e in plan.entries:

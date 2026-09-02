@@ -30,6 +30,7 @@ from cadence.cadence_policy import assign_slot
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from cadence.cadence_retrieval import draw_retrieved_final
 from cadence.cadence_select import CadenceDraw, draw_final, draw_interior
+from close.close_append import append_final_cadence
 from common.constants import (
     CADENCE_FINAL_FAMILY_PATH,
     CADENCE_SLOT_FINAL,
@@ -245,7 +246,7 @@ def build_cadence_spec(
 def plan_cadences(
     key_journey: list[tuple[int, str]],
     arc: DramaturgicArc,
-    total_bars: int,
+    body_bars: int,
     metre: tuple[int, int],
     scoring: Scoring,
     templates_path: Path,
@@ -256,8 +257,10 @@ def plan_cadences(
     running_subdivision: Fraction | None = None,
     tracer: Tracer = NULL_TRACER,
 ) -> list[CadenceSpec]:
-    """One cadence per key arrival WITHIN THE BUDGET plus the final close at
-    total_bars. Arrivals beyond the budget become passing modulations (v1.3 item 2):
+    """One cadence per key arrival WITHIN THE BUDGET (inside the body) plus the final close,
+    APPENDED past the body by the close engine: planned at ``body_bars`` (the body's last bar) and
+    re-placed to resolve at ``body_bars + its span`` (close_append, unified_close.md Stage 3).
+    Arrivals beyond the budget become passing modulations (v1.3 item 2):
     the key changes inside the episode, no stamp -- lowest-tension arrivals demote
     first (Bach's inventions modulate more than they close).
 
@@ -276,35 +279,37 @@ def plan_cadences(
     if not continuous:
         for arrival_bar, arrival_key in key_journey[1:]:
             resolution: int = arrival_bar - 1
-            if resolution >= total_bars - 1:
+            if resolution >= body_bars - 1:
                 continue  # merges into the final cadence
             tension: float = arc_planner.tension_at(arc=arc, bar=resolution)
             slot: str = assign_slot(is_final=False, is_medial=False, tension=tension)
             local_key: str = key_at_bar(key_journey=key_journey, bar=resolution)
             candidates.append((tension, resolution, slot, local_key))
         candidates = apply_budget_demotion(
-            candidates=candidates, total_bars=total_bars, tracer=tracer,
+            candidates=candidates, total_bars=body_bars, tracer=tracer,
         )
 
-    # Build specs in bar order so the seeded draws are deterministic, then the final.
+    # Build specs in bar order so the seeded draws are deterministic, then the final -- planned
+    # AT the body's last bar (its tension and register seat read the body arc's end) and then
+    # APPENDED past it by the close engine, so it resolves at body_bars + its own span.
     specs: list[CadenceSpec] = []
     for tension, bar, slot, local_key in sorted(candidates, key=lambda c: c[1]):
         specs.append(build_cadence_spec(
             bar=bar, slot=slot, local_key=local_key, tension=tension,
-            arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
+            arc=arc, scoring=scoring, total_bars=body_bars, metre=metre,
             templates_path=templates_path, inversion_interval=inversion_interval,
             cadence_rng=cadence_rng, final_family=final_family,
         ))
     specs.append(build_cadence_spec(
-        bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
-        tension=arc_planner.tension_at(arc=arc, bar=total_bars),
-        arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
+        bar=body_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
+        tension=arc_planner.tension_at(arc=arc, bar=body_bars),
+        arc=arc, scoring=scoring, total_bars=body_bars, metre=metre,
         templates_path=templates_path, inversion_interval=inversion_interval,
         cadence_rng=cadence_rng, final_family=final_family,
         running_subdivision=running_subdivision,
     ))
 
-    specs = resolve_overlaps(specs=specs)
+    specs = append_final_cadence(cadences=resolve_overlaps(specs=specs), body_bars=body_bars)
     for spec in specs:
         _logger.debug(
             "cadence: bar %d %s (%s) slot=%s weight=%s voicing=%s third=%s tells=%s in %s",
@@ -312,9 +317,10 @@ def plan_cadences(
             spec.weight, spec.voicing, spec.third_quality, spec.tells, spec.local_key,
         )
 
-    assert specs[-1].bar == total_bars and specs[-1].cadence_type in CADENCE_TYPES, (
-        f"the last planned cadence must fall at the final bar {total_bars} and be a "
-        f"genuine cadence type (operator ruling 2026-07-21: any distinctly audible "
-        f"cadence may close a piece); got {specs[-1].cadence_type!r} at bar {specs[-1].bar}"
+    assert specs[-1].bar == body_bars + specs[-1].bars and specs[-1].cadence_type in CADENCE_TYPES, (
+        f"the last planned cadence must be the APPENDED final, resolving {specs[-1].bars} bars past "
+        f"the body's last bar {body_bars}, and a genuine cadence type (operator ruling 2026-07-21: "
+        f"any distinctly audible cadence may close a piece); got {specs[-1].cadence_type!r} at bar "
+        f"{specs[-1].bar}"
     )
     return specs

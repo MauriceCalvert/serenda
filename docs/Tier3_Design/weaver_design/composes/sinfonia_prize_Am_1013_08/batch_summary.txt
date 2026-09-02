@@ -1,2 +1,2 @@
 seed  bars  notes  errors  warns  smooth  stepw0  stepw1  mean_iv  harm_q  key_corr
-1000  28    670    0       0      0.822   0.838   0.769   2.81     0.585   0.770   
+1000  28    666    0       0      0.801   0.808   0.776   2.94     0.591   0.787   
