@@ -1,0 +1,50 @@
+name:                canon_third
+# A two-voice canon at the THIRD on the general engine (canon_engine.md Stage 3: non-octave
+# intervals), scored for a DISTINCT-BODY duo so the two lines keep their own registers and timbres.
+# A SIBLING of `canon_engine` (the accompanied octave) and the shipped `canon` through the migration
+# -- all compose, so the operator ranks them by ear. Where the octave pair doubles one line (no
+# harmonic freedom -- the "aimless" complaint), this pair sounds a third apart: real two-part harmony
+# from the interval alone, no accompanying voice (design section 3.4, R-5's 2-voice special case).
+#
+# The consort is the two-instrument answer to a structural crossing (design section 6, R-4): the
+# violin (voice 0, the follower on top) over the cello (voice 1, the leader), their offset compasses
+# seating the third an octave apart -- it sounds at the tenth, Bach's own realisation (Goldberg 9).
+# The distinct bodies give the two canon voices their own timbre, so the ear follows the round
+# (timbral contrast for voice clarity); the violin's wide top holds the appended close's flourish
+# (a narrow treble like the recorder overflows it -- the retrieved final's soprano is not yet
+# compass-clamped, an open close-machinery gap).
+occasion:            canon
+form:                canon_engine
+idiom:               dialogue
+
+canon:
+  preset:            third_above
+
+# The report grid (harmonic_grid: ground): one root per bar, tiled. The pair gates on voice-leading,
+# not on this grid, so a 2-voice canon draws chord_not_stated WARNINGS against it (tolerated, R-5).
+ground:              [1, 4, 5, 1]
+
+metre:               [4, 4]
+voice_count:         2
+tempo:               92
+default_affect:      Freude
+humanisation_intensity: 0.4
+consort:             violin_cello
+
+continuous_flow:     true
+harmonic_rhythm:     bar
+scope:               short
+
+# Subject knobs (the imitative material; the treatment is the engine). Drawn at the 2-voice frame.
+subject_length_bars: 2
+inversion_distances: [7]
+stretto:             none
+opening_degree:      1
+codetta:             none
+subject_modulates:   false
+opening_octave:      4
+answer_interval:     8
+archetype_bias:      [scalar, sequence, triadic]
+
+development_journey_major: [V]
+development_journey_minor: [III]

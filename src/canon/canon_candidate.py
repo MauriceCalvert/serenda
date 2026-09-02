@@ -54,16 +54,24 @@ def image_notes(*, ctx: SolveCtx, gen_line: WeaveLine, body_end: Fraction | None
 
 
 def cell_images(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine, step: int) -> list[Placed]:
-    """The images of `cell` appended at diatonic `step`, without re-minting the generator.
-    The map folds the generator's onset into the delay and its contour offset + degree anchor
-    into the level, so these notes equal the whole-generator mint (Stage 2 direct maps)."""
+    """The images of `cell` appended at diatonic `step`, without re-minting the generator. The map
+    folds the generator's onset into the delay and its contour + degree anchor into the level, so
+    these notes equal the whole-generator mint. The CONTOUR anchor's sign flips under inversion (the
+    mirror runs the image the other way) -- per image voice, since voices may differ in sense; the
+    degree anchor (a seat-base reconciliation, outside the mirror) does not. The fast path assumes
+    scale 1 and no reverse; a time map (Stage 5) must re-mint the whole line."""
     g_onset: Fraction = gen.total()
-    off: int = gen.pitch_levels[-1] + step + (gen.degrees[0] - cell.degrees[0])
+    contour_off: int = gen.pitch_levels[-1] + step
+    deg_off: int = gen.degrees[0] - cell.degrees[0]
     placed: list[Placed] = []
     for v in ctx.spec.voices:
         if v.kind != "image":
             continue
-        m = dataclasses.replace(v.map, delay=v.map.delay + g_onset, level=v.map.level + off)
+        assert v.map.scale == 1 and not v.map.reverse, (
+            "the cell-image fast path is exact only for a scale-1, non-reverse map; a time-scaled "
+            "or crab image (Stage 5) must re-mint the whole generator line, not append a cell")
+        anchor: int = deg_off + (-contour_off if v.map.inversion else contour_off)
+        m = dataclasses.replace(v.map, delay=v.map.delay + g_onset, level=v.map.level + anchor)
         placed += images(line=cell, key=ctx.key, seat_octave=ctx.seats[v.voice], m=m,
                          voice=v.voice, span=cell.total, role="dux", body_end=None)
     return placed

@@ -7,7 +7,22 @@ the brief. Stage 1: the map algebra (`canon_map.image_time`/`image_position`/`co
 minting (`canon_image`), `CanonSolution` (`canon_solution`), and the general derivation invariant
 (`canon_invariant.derivation_breaches`). `canon_map.twisted` is DEFERRED to Stage 6 (spiral: it
 needs a real semitone shift `TransportMap` does not yet carry) and the enigma solver
-(`canon_enigma`) to Stage 7 (its acceptance fixture needs the Stage 2 solver). Stages 2-7 not built.**
+(`canon_enigma`) to Stage 7 (its acceptance fixture needs the Stage 2 solver).**
+
+**Stages 2-3 built (2026-09-02 / 2026-09-03), plus the Stage-4 accompanied-octave slice.** Stage 2:
+the cell solver (`canon_vocab`/`order`/`cost`/`generator`/`window`/`candidate`/`solver`), draw-time
+`admits`, and the `canon_engine` Form — auditioned against the shipped canon (design §11.1). Stage 4
+slice: the accompanied octave canon's free bass (`canon_bass`/`canon_bass_plan`), operator-approved.
+Stage 3 (this session): **non-octave tonal intervals** and **diatonic inversion (contrary motion)** —
+`canon_third` (the interval carries the pair's harmony) and `canon_contrary` (the follower mirrors the
+leader), on **distinct-body consorts** so the voices keep their own registers. New: `canon_compass`
+(§21) derives the per-voice notional compass from the brief (keyboard split, or a consort's per-voice
+instrument compass) at both the draw and the render, so the two solves agree; the octave keyboard canon
+stays byte-identical. `canon_candidate.cell_images`' anchor gains the contour SIGN FLIP the inversion
+mirror needs (exact for tonal maps; a real map gates approximately via `_real_semitones`, the shipped
+octave). The `key_plan: journey` (the harmonic journey — the unanimous next step, §22) and the close's
+per-voice register clamp (a narrow treble overflows the appended final, §22) are NOT built. Stages 5-7
+(scale/reverse; spiral/twist; two generators/enigma) not built.
 A Tier 4 spec states what each module must do, not why (`docs/tier_structure.md`); the why is the
 design. Every module below is NEW (M006 unique names; M008 ≤ 80 SLOC per module, ≤ 30 per
 function — the package is deliberately many small modules), pure (A008), typed, assert-not-raise,
@@ -390,3 +405,48 @@ exempt); `docs/Tier3_Design/register_authority.md` item 8 and `register_authorit
 `docs/Tier3_Design/genre_taxonomy.md` canon rows; `workflow/todo.md` § *Canon needs a subject
 stricter than stretto* (re-based on the audit, design §1.4); finding #0340's operator-note
 paragraph (cite the audit).
+
+---
+
+## 21 · `canon/canon_compass.py` — the notional compass (Stage 3)
+
+```python
+def notional_compass(*, brief: ResolvedBrief) -> dict[int, Band]
+```
+
+The per-voice band the solver **seats and gates in**, derived from the brief so the draw (which cannot
+see the seated scoring) and the render build it identically (a byte-for-byte agreement, else the
+draw's solution fails to re-solve at render). A keyboard (`brief.instrumentation is None`, one shared
+body) returns the shipped two-hand split `KEYBOARD_NOTIONAL = {0: (48, 84), 1: (36, 72)}`; the
+harpsichord's real compass contains it, so the octave canon is byte-unchanged. A distinct-body consort
+returns `{v: voice_compasses(brief.instrumentation)[v]}` — each voice its own instrument's real
+sounding compass, which **is** the render gate's per-voice compass (`Scoring.voice_compass`), so a
+solution clean at the draw is clean at the render. The offset instruments give the two canon voices
+their own registers: the treble/bass separation a non-octave interval canon needs (a shared keyboard
+seats both voices at one octave and they FUSE — the seat moves in whole octaves toward each band's
+centre, and one keyboard's two bands admit the subject at the same octave). Bach's own reason for
+scoring his interval canons on two manuals or two instruments (design §6, R-4). Pure. `build_ctx` /
+`draw_engine_pair` / `solve_pair` all call it; the `range` hard fault keeps the generator inside the
+band, so a narrow-compass consort over-constrains rather than overflowing. Fixture: keyboard returns
+the split; a consort returns each voice's instrument compass, and it equals `Scoring.voice_compass`.
+
+## 22 · The next step — the harmonic journey, and the close's register clamp (NOT built)
+
+**The harmonic journey (`key_plan: journey`) is the unanimous next step.** Across the operator's ear
+and Bob's isolated read of every Stage-2/3 canon (octave, third, contrary), one verdict repeats: the
+counterpoint is clean and the interval carries real *vertical* harmony, but the piece "never leaves the
+room" — **not one accidental, no tonicisation, no modulation, no leading-tone doing real work**. The
+vertical harmony (the interval) is solved; the *horizontal* harmonic direction is absent because the
+generator is composed in ONE key with `journey_labels` returning `[tonic]`. The design's answer is
+§3.3's `key_plan: journey` — the dux composed span-by-span toward each station's harmonic goal, minted
+in that station's LOCAL KEY. For a **non-octave tonal** canon this is self-consonance-safe: both voices
+mint each span in the same local key, so the verticals between them are preserved under the re-key
+(unlike the octave pair, where the journey must live in a free bass — R-5, §11.1). This RE-KEYS the
+solve (a per-span key on `SolveCtx`), the minting (`canon_image` already takes `key`), the derivation
+invariant (re-derive per span with the span's key) and the window gate (a cross-key seam) — an
+invariant-touching, ear-gated layer (build it with the operator's steer, per `way_of_working`; a soft
+register/weight cost is a DEAD lever here and the mole-whack trap). **The close's per-voice register
+clamp is a smaller open gap:** the retrieved appended final seats the soprano from a fixed template
+octave and is not clamped to the treble instrument's compass (`cadence_render_pipeline` clamps only the
+deceptive-cadence bass, #0079), so a narrow treble (recorder, flute — top G6) overflows on a high final
+while a wide one (violin — top C7) holds it. Fix at the cadence realiser, not the canon.

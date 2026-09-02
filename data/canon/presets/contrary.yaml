@@ -1,0 +1,20 @@
+# A canon in CONTRARY MOTION (per motum contrarium / al roverscio -- canon_engine.md Stage 3:
+# inversion). The leader (voice 1) states the subject; the follower (voice 0) answers it turned
+# UPSIDE DOWN -- a diatonic inversion about the tonic -- two bars later. Where the leader climbs the
+# follower descends, so the two lines draw OPPOSITE contours: real contrapuntal independence, not a
+# transposed echo of one shape. Tonal (the mirror stays in key -- Bach's diatonic inversion, Goldberg
+# 12 / 15, Art of Fugue). Corpus: the contrary-motion canons of the Art of Fugue and the Offering.
+#
+# `inversion: true` is a STRUCTURAL crossing class (the mirrored image sweeps through the leader's
+# register), so a genre using this preset needs a DISTINCT-BODY consort (design section 6, R-4). On a
+# treble/bass consort the mirror seats in the upper instrument, so the two contrary lines each hold
+# their own register. Two bars of lead-in (R-9's short lag; body = lag x 4, canon_engine._BODY_CYCLES).
+generators:
+  - {id: dux, material: subject, span: body}
+voices:
+  - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 0, inversion: true, axis: 1}, mode: tonal}
+  - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
+time_structure: {mode: open}
+key_plan: single
+harmonic_grid: ground
+close: appended

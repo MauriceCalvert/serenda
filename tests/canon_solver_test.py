@@ -6,7 +6,7 @@ the solver -- a hand subject solves to a strict, gate-clean octave canon.
 from fractions import Fraction
 
 from canon.canon_admit import admits
-from canon.canon_candidate import SolveCtx
+from canon.canon_candidate import SolveCtx, cell_images, image_notes
 from canon.canon_cost import candidate_cost
 from canon.canon_generator import Generator
 from canon.canon_invariant import derivation_breaches
@@ -31,6 +31,24 @@ def _octave_spec():
     return spec_from_block(block={"distance_bars": 4, "interval_semitones": -12},
                            presets_dir=None, voice_count=2, bar_length=Fraction(1),
                            voice_bodies={0: "kb", 1: "kb"}, ground=(1, 4, 5, 1))
+
+
+def _tonal_spec(*, level, inversion):
+    """A 2-voice TONAL spec: voice 0 a non-octave (Stage 3) image, voice 1 the level-0 leader. Tonal,
+    because the cell-image fast path folds the anchor into `level` -- exact for the tonal
+    (image_position) path, and the mirror flips the contour anchor's sign (the fix under test). A
+    `real` map takes the _real_semitones path instead and gates approximately (the shipped octave)."""
+    base = _octave_spec()
+    v0 = VoiceSpec(voice=0, kind="image", source="dux", rhythm=None,
+                   map=TransportMap(delay=Fraction(2), scale=Fraction(1), reverse=False,
+                                    level=level, inversion=inversion, axis=1, mode="tonal"))
+    v1 = VoiceSpec(voice=1, kind="image", source="dux", rhythm=None,
+                   map=TransportMap(delay=Fraction(0), scale=Fraction(1), reverse=False,
+                                    level=0, inversion=False, axis=1, mode="tonal"))
+    return type(base)(
+        generators=base.generators, voices=(v0, v1), time_structure=base.time_structure,
+        key_plan="single", harmonic_grid="inferred", close="appended", coda_bars=0,
+        presentation="plain", solver=base.solver)
 
 
 def _ctx(spec, *, body_end=Fraction(12)):
@@ -74,6 +92,28 @@ def check_candidate_cost_prefers_head_and_low_excursion():
     head_near = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=0, is_head=True)
     tail_far = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=3, is_head=False)
     assert head_near < tail_far
+
+
+def _tuples(placed):
+    return sorted((p.onset, p.pitch, p.duration, p.voice) for p in placed)
+
+
+def check_cell_images_matches_full_mint_direct_and_inversion():
+    """The fast path (cell_images: mint one appended cell) must equal the whole-generator mint
+    (image_notes of the grown line) -- for a DIRECT map and, since the contour anchor's sign flips
+    under the mirror, for an INVERSION map. The buggy fast path (a fixed + sign) fails the second."""
+    cell = cell_vocabulary(subject=_SUBJECT)[0]
+    step = 1
+    for spec in (_tonal_spec(level=2, inversion=False), _tonal_spec(level=0, inversion=True)):
+        ctx = _ctx(spec)
+        gen = Generator.opening(_SUBJECT)
+        fast = _tuples(cell_images(ctx=ctx, gen=gen, cell=cell, step=step))
+        before = set(_tuples(image_notes(ctx=ctx, gen_line=gen.line(), body_end=None)))
+        gen.append_cell(cell=cell, step=step)
+        appended = sorted(t for t in _tuples(image_notes(ctx=ctx, gen_line=gen.line(),
+                                                         body_end=None)) if t not in before)
+        inverted = spec.voices[0].map.inversion
+        assert appended == fast, f"cell_images != full mint ({'inversion' if inverted else 'direct'})"
 
 
 def check_generator_append_and_pop_round_trip():

@@ -4,8 +4,10 @@
 `CanonSpec` beside `CanonLock`; Stage 1: the map algebra, image minting, and the general derivation
 invariant -- `twisted`/spiral deferred to Stage 6, the enigma solver to Stage 7). Stage 2 (the cell
 solver + the `canon_engine` Form) built and taken through its EAR gate, then carried into a Stage-4
-ACCOMPANIED canon (a free bass, R-5) -- OPERATOR-APPROVED by ear 2026-09-02 (§11.1). Stages 3, 5-7 not
-built.** Companion spec:
+ACCOMPANIED canon (a free bass, R-5) -- OPERATOR-APPROVED by ear 2026-09-02 (§11.1). Stage 3
+(non-octave tonal intervals + diatonic inversion, on distinct-body consorts) built 2026-09-03 (§11.2);
+Bob-clean and register-separated, but harmonically static -- the `key_plan: journey` layer is the
+unanimous next step (§11.2). Stages 5-7 not built.** Companion spec:
 `docs/Tier4_Specs/canon_engine_specs.md` (module contracts, fixtures). This document supersedes
 the 2-voice strict-canon design recorded in finding #0136's resolution and `src/canon/_readme.md`
 for *direction*; the shipped code stays the measurement baseline until the engine below replaces
@@ -698,7 +700,7 @@ treatment deleted — with the operator's explicit approval at that gate.
 | 0 | `canon_spec` v2 loader with the v1 translation; `CanonSpec` on the brief beside `CanonLock` | every current genre resolves byte-unchanged; reject fixtures for every §10.1 refusal |
 | 1 | map algebra (`canon_map`), image minting (`canon_image`), the **general invariant**, the enigma solver | the shipped canon passes the general invariant as the `level: -7, delay: 4 bars` special case; one reject fixture per map term |
 | 2 | the cell solver for one generator, delay-only maps, `open`, `single`, no free voice; the unified close; per-voice register frame | **A/B by ear** vs the shipped canon on the three pinned seeds; the RED test `check_composed_canon_is_strict_and_clean` goes green *by design*, not by edit (R-2) |
-| 3 | intervals ≠ octave, inversion, `journey`; crossing class + consort refusal (R-4) | a Goldberg-model 2-voice canon at the fifth in contrary motion, error-clean, auditioned |
+| 3 | intervals ≠ octave, inversion, `journey`; crossing class + consort refusal (R-4) | a Goldberg-model 2-voice canon at the fifth in contrary motion, error-clean, auditioned — **intervals + inversion BUILT 2026-09-03 (§11.2): `canon_third`, `canon_contrary` on `violin_cello`, distinct-body register via `canon_compass`; `journey` deferred as the next step** |
 | 4 | free voices via `solve_voice`; cantus voices; inferred grid | the accompanied canon (3 voices) and *in unisono* over the royal theme |
 | 5 | `scale`, `reverse`, the outside-in order | crab, augmentation in contrary motion, a mensuration canon |
 | 6 | `periodic`, `spiral`, the twist; engraving rubric + repeat | *per tonos* at a tone and at a minor third, back home after 6 / 4 turns |
@@ -750,6 +752,49 @@ The strict derivation invariant is unchanged and still asserted on every compose
 voice, §9). The report `harmonic_grid` stays the declared `ground`; a 3-voice accompanied canon draws
 `chord_not_stated`/`voice_crossing` WARNINGS (tolerated, R-4/R-5), zero errors. The `inferred` grid
 (§3.3) is still future work. Regression is the determinism diff on `canon_engine C` seeds 1000 / 42.
+
+### 11.2 · As built — Stage 3, non-octave intervals + inversion (2026-09-03)
+
+Built as two `canon_engine` genres, additive siblings of the octave canon (which stays byte-identical):
+`canon_third` (a canon at the third, the follower a third above) and `canon_contrary` (contrary motion,
+the follower a diatonic inversion of the leader), both `voice_count: 2` on the `violin_cello`
+distinct-body consort. Four findings shaped what shipped:
+
+- **The interval carries the pair's harmony (§0, §3.4) — confirmed.** Where the octave pair doubles one
+  line ("aimless"), a non-octave interval makes the two voices sound *different* pitch classes, so the
+  pair states real two-part harmony with no accompanying voice. Bob (isolated, per-`.note`) reads both
+  as "two clear, followable lines"; the contrary-motion pair earns the stronger verdict — "each line has
+  an arc rather than a wriggle... both go somewhere" — the contrapuntal independence a parallel interval
+  cannot give. `cell_images`' fast-path anchor gained the contour SIGN FLIP the inversion mirror needs
+  (exact for tonal maps; the derivation invariant re-derives and agrees, so a contrary canon is strict).
+- **Register is the CONSORT's, not a keyboard cage (§6) — the key Stage-3 mechanism.** A non-octave
+  interval is a *structural* crossing (the images' registers sweep through each other), so a shared
+  keyboard body FUSES the two voices: `seat_octave_for` moves in whole octaves toward each band's centre,
+  and one keyboard's two bands admit the subject at the SAME octave, so the pair collapses (Bob heard the
+  keyboard trial fuse). The corpus answer (R-4, Bach's two manuals / two instruments) is a distinct-body
+  consort: `canon_compass.notional_compass` derives the per-voice band from the brief — a keyboard keeps
+  the shipped split; a consort seats each voice in its own instrument's real compass, the same band the
+  render gate uses. On violin/cello the two lines hold a twelfth of daylight and never fuse. Draw and
+  render derive it identically, so the solve is deterministic; the octave keyboard canon is byte-unchanged.
+- **The harmony is still static — `key_plan: journey` is the unanimous next step.** Every Stage-2/3
+  canon (octave, third, contrary) draws the SAME deep verdict from the operator's ear and Bob's: clean
+  counterpoint, real vertical harmony, but "never leaves the room" — not one accidental, no tonicisation,
+  no modulation, no leading-tone doing real work. The vertical harmony (the interval) is solved; the
+  *horizontal* direction is absent because the dux is composed in one key (`journey_labels == [tonic]`).
+  §3.3's `key_plan: journey` is the fix — the dux composed span-by-span, minted in each station's LOCAL
+  KEY; self-consonance-safe for the non-octave TONAL pair (both voices re-key a span together, verticals
+  preserved), unlike the octave pair whose journey needs the free bass (§11.1). It re-keys the solve,
+  the mint, the invariant and the window gate — an invariant-touching, ear-gated layer to build WITH the
+  operator's steer (a soft register/weight cost is a proven dead lever here — the mole-whack trap). This
+  is the foundation R-9 anticipated, not a later polish.
+- **The appended close is not compass-clamped (an open cadence-machinery gap).** The retrieved final
+  seats its soprano from a fixed template octave; `cadence_render_pipeline` clamps only the deceptive
+  bass (#0079), so a narrow treble (recorder/flute, top G6) overflows on a high tonic final while a wide
+  one (violin, top C7) holds it — the reason these canons are scored on violin/cello, not recorders. Fix
+  at the cadence realiser, not the canon.
+
+The strict derivation invariant is unchanged and still asserted on every compose. Regression is the
+determinism diff on `canon_engine`/`canon_third`/`canon_contrary` `C` seed 1000.
 
 ---
 

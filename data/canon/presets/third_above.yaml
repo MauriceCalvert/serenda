@@ -1,0 +1,23 @@
+# A canon at the THIRD, the follower above (canon_engine.md Stage 3: intervals != octave). The
+# leader (voice 1) states the subject at pitch; the follower (voice 0) answers a third higher, two
+# bars later. The two voices sound DIFFERENT pitch classes (a third apart), so the pair states real
+# two-part harmony (sweet 3rds / 6ths) by construction -- the harmony the octave pair could not have
+# (both its voices are one line: the "aimless" root cause). Tonal, the follower staying in key --
+# Bach's default at every non-octave interval (canon_engine.md section 3.2; real is legal only at
+# the unison / fifth / octaves). Corpus: Goldberg 9 (a canon at the third, tonal).
+#
+# The +2 crossing class is STRUCTURAL (a third < an octave): the voices' registers can sweep through
+# each other, so a genre using this preset needs a DISTINCT-BODY consort (each voice its own
+# instrument, so a crossing is between two players, not lost hands -- design section 6, R-4). On a
+# treble/bass consort the third seats an octave apart (the follower on the treble instrument), so it
+# sounds at the TENTH -- Bach's own realisation of the interval (Goldberg 9, Art of Fugue alla
+# Decima). Two bars of lead-in (R-9's short lag; body = lag x 4, canon_engine._BODY_CYCLES).
+generators:
+  - {id: dux, material: subject, span: body}
+voices:
+  - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 2}, mode: tonal}
+  - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
+time_structure: {mode: open}
+key_plan: single
+harmonic_grid: ground
+close: appended

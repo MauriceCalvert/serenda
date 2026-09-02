@@ -36,3 +36,31 @@ on the imitative Form, whose answer is freely developed (finding #0136).
   shifted by the lock. `render_body` asserts it on every compose, and
   `tests/canon_invariant_test.py` ships the fixtures it must reject (a comes off by a
   semitone, by a beat, by a duration, one dropped, one added).
+
+---
+
+# canon_engine — the general engine (additive sibling)
+
+The general, data-driven derivation engine (`docs/Tier3_Design/canon_engine.md`,
+`docs/Tier4_Specs/canon_engine_specs.md`), staged and ear-gated; the shipped canon above stays the
+measurement baseline until it wins the ear at every stage. A canon is generator lines (composed), image
+voices (each an affine `TransportMap` of a generator), free and cantus voices — the engine branches on
+no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inversion, 2026-09-03):
+
+- **Spec / map / mint** — `common/domain_canon.py` (the frozen `CanonSpec`/`TransportMap` types),
+  `canon_spec.py` + `canon_spec_{v1,parse,time,refuse}.py` (the v2 loader, load refusals L021),
+  `canon_map.py` (the map algebra + crossing class), `canon_image.py` (image minting via the L025
+  `diatonic_pos_to_midi` path), `canon_invariant.py` (the general derivation invariant).
+- **The solver** — `canon_generator.py` (the growing dux), `canon_vocab.py` (subject-slice cells),
+  `canon_order.py`/`canon_cost.py`/`canon_window.py`/`canon_parallel.py`, `canon_candidate.py`
+  (candidate enumeration + the anchor-corrected cell-image fast path — its contour anchor flips sign
+  under inversion), `canon_solver.py` (forward-checking DFS), `canon_admit.py` (draw-time feasibility).
+- **Register** — `canon_compass.py` (`notional_compass`): the per-voice seating/gating band from the
+  brief — a keyboard's two-hand split, or a distinct-body consort's per-voice instrument compass, so
+  interval canons keep their own registers instead of fusing on one keyboard (design §6, R-4).
+- **The engine + free bass** — `canon_engine.py` (the orchestrator: draw + deterministic re-solve),
+  `canon_bass_plan.py`/`canon_bass.py` (the accompanied canon's composed free bass, R-5), and the
+  `canon_engine` Form in `composition_model/canon_engine_model.py`.
+
+Genres: `canon_engine` (accompanied octave), `canon_third` / `canon_contrary` (Stage-3 interval /
+contrary-motion, `violin_cello`). The harmonic journey (`key_plan: journey`) is the next step.
