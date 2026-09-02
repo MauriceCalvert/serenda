@@ -848,6 +848,34 @@ octave pair (the self-consonance gate, not any cost, decides the walk) and it is
 `way_of_working` names. This is the FOUNDATION R-9 anticipated (`key_plan: journey`), ear-gated and
 operator-steered; the interval and inversion of Stage 3 are the surface that will ride it.
 
+### 11.4 · Stage 5 (scale / reverse) — the architecture to confirm before building
+
+Stage 5 adds `scale` (augmentation / diminution / mensuration) and `reverse` (crab, table). Analysis of
+the Stage-2/3 solver surfaces two non-obvious points the build must settle FIRST (transcribe a settled
+design, not discover it under compose — `way_of_working`):
+
+- **A reverse image's SPAN must be the fixed piece length, threaded consistently.** `image_time` places
+  a reverse note at `delay + scale*(span - onset - duration)`, so its position depends on `span`. Today
+  `cell_images` passes the CELL's span, `canon_candidate.image_notes` and `canon_invariant` pass
+  `gen.total` — all fine for a direct map (span-independent) but three DIFFERENT spans for a reverse one.
+  The crab's reverse image belongs to the whole piece, so every mint (solve, final, invariant) must use
+  ONE fixed span = `body_end` (and the generator must fill exactly to it, or the last cell's overshoot
+  shifts the reverse). The cell fast path cannot fold a reverse into a delay (as it does the direct
+  onset) — it computes the reverse onset directly from `body_end`; keep the `scale == 1 and not reverse`
+  assert until this lands, then replace it with the reverse branch. With the fixed span, the FORWARD-grow
+  DFS still works: the forward images fill from 0 and the reverse images from `body_end`, they meet in the
+  middle and are gate-checked there (`canon_order`'s outside-in is an efficiency choice, not a correctness
+  one — any total order is complete). Determinism holds because the span is fixed, not growing.
+- **A `scale` image needs a scale-aware delay fold and a scale-aware body.** The fast-path delay fold
+  becomes `m'.delay = v.map.delay + v.map.scale * g_onset` (identity at `scale == 1`, so Stage-3 is
+  byte-unchanged); position is unaffected by scale. `body_bars_for` must size to the SLOW image's span
+  (an augmented image spans `scale x` the generator, §3.4: "the body is the image's span"), or R016 lops
+  the augmentation's tail. Feasibility is the open risk — a slow image must be consonant with several fast
+  notes it spans, more constrained than a same-speed canon; predict it on a hand subject before the pool.
+
+Neither is built; both are un-auditioned (R-1) and secondary to the journey (§11.3). Recorded so the
+build is a transcription.
+
 ---
 
 ## 12 · Rulings — RULED by the operator, 2026-09-02
