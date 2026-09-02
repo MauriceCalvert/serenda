@@ -445,8 +445,49 @@ mint each span in the same local key, so the verticals between them are preserve
 solve (a per-span key on `SolveCtx`), the minting (`canon_image` already takes `key`), the derivation
 invariant (re-derive per span with the span's key) and the window gate (a cross-key seam) — an
 invariant-touching, ear-gated layer (build it with the operator's steer, per `way_of_working`; a soft
-register/weight cost is a DEAD lever here and the mole-whack trap). **The close's per-voice register
+register/weight cost is a DEAD lever here and the mole-whack trap). **The module contracts for the
+build are §23.** **The close's per-voice register
 clamp is a smaller open gap:** the retrieved appended final seats the soprano from a fixed template
 octave and is not clamped to the treble instrument's compass (`cadence_render_pipeline` clamps only the
 deceptive-cadence bass, #0079), so a narrow treble (recorder, flute — top G6) overflows on a high final
 while a wide one (violin — top C7) holds it. Fix at the cadence realiser, not the canon.
+
+---
+
+## 23 · `key_plan: journey` — the module contracts (the priority build, ear-gated)
+
+The harmonic journey is the unanimous next step (design §11.3; feasibility measured @`7929f28e`). What
+EXISTS: `planner/journey_planner.plan_journey` → `journey_plan.HarmonicJourney` → `as_key_journey`
+(a validated tonic→excursions→tonic itinerary, deterministic per seed); `canon_image.images` already
+takes a `key` per call, so minting a span in a station's key needs no new pitch path (L025). What is
+SINGLE-KEY today and must become per-span: `SolveCtx.key: str`, the solver, the gate, the invariant.
+The generator's `pitch_levels` are key-AGNOSTIC staff positions — the local key enters only at MINTING,
+so both image voices mint a span in the SAME key and the vertical between them is preserved under the
+re-key (design §11.3, self-consonance-safe for the non-octave tonal pair). The contracts:
+
+- **`canon/canon_schedule.py` (spec §7, build it).** `span_schedule(...)` draws `SpanSlot(start, end,
+  key, family)` tiling `[opening_end, body_end)`, each slot's `key` a station of `as_key_journey(...)`
+  (the itinerary allocated over the bar budget). It is the ONE RNG use (A005: the family draw); the keys
+  are deterministic from the journey. Assert the tiling and that each slot lies inside one station.
+- **`SolveCtx` gains the schedule** (`spans: tuple[SpanSlot, ...]`) and a `key_at(onset) -> str` reading
+  it; `key: str` stays as the fallback/home key for `single`. `build_ctx` fills `spans` from the plan's
+  key journey (`[(home, ...)]` for `single` — byte-unchanged).
+- **Mint per span key.** `canon_candidate.cell_images` / `image_notes` call `canon_image.images` with
+  `key = ctx.key_at(onset)` for each note's span (a cell is padded so it never straddles a station seam,
+  R016 at the boundary — the schedule's slot ends are the cell-length filter). `canon_admit.admits` and
+  `canon_window.window_faults` gate in the local key(s) the window spans.
+- **The seam is a real vertical (design §11.3).** Across a station boundary the lagging follower is still
+  in the old key while the leader is in the new — the window gate sees the cross-relation and the solver
+  composes around it or backtracks. Tractable only when phases exceed the lag, hence the ear-gated
+  lag/length retune is step 1 (a longer body; the non-octave pair carries it, measured).
+- **`canon_invariant.derivation_breaches` re-derives per span** with each span's key (today one `key`);
+  it is the LOUD safety net — a mismatched re-key fails the assert on every compose, so a wrong seam
+  cannot ship silently.
+- **`canon_engine_model.journey_labels`** returns `plan_journey(...)`'s itinerary (today `[tonic]`);
+  `body_bars_for` takes the retuned lag/length (step 1).
+
+Fixtures (E007): a 2-station C→G journey composes strict (invariant clean per span) and the G station's
+F# actually sounds (a modulation appears); `single` is byte-identical to Stage 3; a journey whose phase
+is shorter than the lag is refused or gates to a seam-clean solve, never a smeared cross-relation. Gate:
+A/B by ear on the retuned length — the operator's instrument (R-1, ear-gated); Bob confirms correctness
+(the modulation is real and clean), the operator judges the taste.
