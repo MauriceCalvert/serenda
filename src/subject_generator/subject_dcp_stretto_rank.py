@@ -1,11 +1,4 @@
-"""Full-subject stretto RICHNESS scoring + the stretto-genre gate for the
-enumerate-and-rank subject selection (subject_generator.generate).
-
-A stretto genre (stretto "required"/"expected") must not first-pass: the first
-statement-clean subject often strettos loosely or not at all, while a tightly-
-strettoable subject sits further down the deterministic attempt sequence. The
-generator therefore enumerates the first STRETTO_RANK_BUDGET statement-clean
-pairs and returns the one whose FULL subject strettos richest.
+"""Full-subject stretto RICHNESS scoring for the DCP subject ranking.
 
 Pure: reads only a pair's degrees/durations through subject_stretto.
 viable_stretto_offsets (no rendering -- A008/A009: the planner ranks, it never
@@ -16,27 +9,13 @@ is the OffsetResult.quality field (consonant/total), which is serenda's explicit
 """
 from fractions import Fraction
 
-from common.domain import GeneratedSubjectPair, ResolvedBrief
+from common.domain import GeneratedSubjectPair
 from theory.harmony_degrees import melodic_inversion
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import (
     viable_inversion_stretto_offsets,
     viable_stretto_offsets,
 )
-
-# The stretto strengths whose subject is chosen by RANKING full-subject stretto
-# richness rather than first-passing: "required" (fugue) and "expected"
-# (fughetta). "optional" (ricercar -- relaxed stretto) and "none" keep the
-# byte-identical first-passer path. The gate is the stretto FIELD VALUE, not the
-# genre name (ricercar names a stretto but declares it optional).
-STRETTO_RANK_STRENGTHS: frozenset[str] = frozenset({"required", "expected"})
-
-# How many statement-clean pairs to enumerate and rank -- the search budget,
-# bounded above by MAX_PAIR_ATTEMPTS. Strettoable subjects are RARE (seed 42
-# fughetta: 1 of the first 16 passers strettos at all), so the budget must survey
-# enough candidates to catch one. 12 reaches seed 42's strettoable subject (its
-# 6th passer) with margin. The operator's "raise K" lever (brief Design point 3).
-STRETTO_RANK_BUDGET: int = 12
 
 # andante score_stretto weights (0.50 count + 0.30 tightness + 0.20 quality) and
 # the count-saturation ceiling (andante STRETTO_OFFSET_COUNT_CEILING): count
@@ -45,12 +24,6 @@ _COUNT_CEILING: int = 6
 _WEIGHT_COUNT: float = 0.50
 _WEIGHT_TIGHTNESS: float = 0.30
 _WEIGHT_QUALITY: float = 0.20
-
-
-def is_stretto_rank_genre(brief: ResolvedBrief) -> bool:
-    """True iff the brief's stretto strength selects the enumerate-and-rank path
-    (stretto "required" or "expected"); False keeps the first-passer path."""
-    return brief.stretto in STRETTO_RANK_STRENGTHS
 
 
 def _blend_richness(offsets: list[OffsetResult], span: Fraction) -> float:

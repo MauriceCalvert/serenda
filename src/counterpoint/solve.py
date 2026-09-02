@@ -20,7 +20,7 @@ from counterpoint.model_grid import GridModel
 from counterpoint.solve_pref import solve_best, solve_drawn
 
 __all__ = [
-    "enumerate_model", "enumerate_pairs", "is_feasible", "solve_best",
+    "enumerate_model", "enumerate_pairs", "solve_best",
     "solve_drawn", "solve_one",
 ]
 
@@ -56,15 +56,6 @@ def enumerate_pairs(frame: SolveFrame, limit: int) -> list[SolvedPair]:
     cap). Deterministic: a single worker enumerating all solutions."""
     gm, _vt, _md = build_legal_model(frame=frame)
     return enumerate_model(gm=gm, limit=limit)
-
-
-def is_feasible(frame: SolveFrame) -> bool:
-    """True iff the frame admits any legal pair -- the completeness/illegality oracle."""
-    gm, _vt, _md = build_legal_model(frame=frame)
-    solver = cp_model.CpSolver()
-    solver.parameters.num_workers = 1
-    status = solver.solve(gm.model)
-    return status in (cp_model.OPTIMAL, cp_model.FEASIBLE)
 
 
 def solve_one(frame: SolveFrame) -> SolvedPair | None:

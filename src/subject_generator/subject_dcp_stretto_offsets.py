@@ -102,26 +102,3 @@ def viable_inversion_stretto_offsets(
         if r.viable:
             out.append(r)
     return out
-
-
-def select_stretto_offset(
-    subject_degrees: list[int],
-    subject_durations: list[Fraction],
-    answer_degrees: list[int],
-    answer_durations: list[Fraction],
-    metre: tuple[int, int],
-    key: str,
-) -> Fraction | None:
-    """The stretto delay the pair will use: the TIGHTEST viable offset (a stretto
-    is prized for the closeness of its imitation; andante's live selection
-    tie-breaks on the smallest offset). None when the subject strettos viably at
-    no delay -- the entry planner then states it plainly rather than force a
-    dissonant overlap. All returned offsets already clear the quality gate."""
-    offsets: list[OffsetResult] = viable_stretto_offsets(
-        subject_degrees=subject_degrees, subject_durations=subject_durations,
-        answer_degrees=answer_degrees, answer_durations=answer_durations,
-        metre=metre, key=key,
-    )
-    if not offsets:
-        return None
-    return min(offsets, key=lambda r: r.offset).offset

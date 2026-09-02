@@ -25,18 +25,15 @@ _LOG_FORMAT: str = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
 # Per-candidate pipeline loggers quieted to WARNING during a sweep. keep_all
 # walks the FULL head pool, so each unit runs hundreds of statement-gate
-# check_piece calls and cell-table builds; their INFO diagnostics (out-of-
-# compass range notes, parallel rejections, cell dumps, per-candidate "passed
-# all gates") would flood the watched log thousands of lines deep -- a 3-unit
-# confirm run logged 24,704 range lines alone. None are sweep progress and all
+# check_piece calls; their INFO diagnostics (out-of-compass range notes,
+# parallel rejections, per-candidate "passed all gates") would flood the
+# watched log thousands of lines deep -- a 3-unit confirm run logged 24,704
+# range lines alone. None are sweep progress and all
 # are still acted on as return values; the sweep's own INFO lines (head-pool
 # size, the Phase-3 heartbeat, DCP survivors, the per-unit funnel and overall
 # progress) stay. WARNING/ERROR from these loggers still surface.
 _QUIET_LOGGERS: tuple[str, ...] = (
     "checker.piece_checker",
-    "subject_generator.cells_extract",
-    "subject_generator.cell_tables_pair_tables",
-    "subject_generator.generate",
 )
 
 _UnitResult = tuple[int, list[DcpSubjectResult]]

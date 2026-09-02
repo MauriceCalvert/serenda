@@ -20,7 +20,6 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_output import write_top_n
 from subject_generator.subject_dcp_readme import write_frame_readme
 from subject_generator.subject_dcp_render import result_from_survivor
@@ -78,8 +77,3 @@ def finalize_manifest(*, manifest_path: Path, tempo: int) -> int:
         _stamp_prize_stems(text=text, stems=stems), encoding="ascii")
     write_frame_readme(frame_dir=manifest_path.parent)
     return len(stems)
-
-
-def finalize_frame(*, frame_dir: Path, tempo: int) -> int:
-    """Finalize the manifest inside *frame_dir* (the scratch `<frame>/` a sweep wrote)."""
-    return finalize_manifest(manifest_path=frame_dir / PRIZES_MANIFEST, tempo=tempo)

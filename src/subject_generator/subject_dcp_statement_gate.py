@@ -61,22 +61,6 @@ def _realise_statement_notes(
     )
 
 
-def _realise_pair_statement(pair: GeneratedSubjectPair, key: str) -> list:
-    """The pair's canonical statement alignment in *key* (subject above CS)."""
-    return _realise_statement_notes(
-        subject_degrees=pair.subject_degrees,
-        subject_durations=pair.subject_durations,
-        subject_pitch_levels=pair.subject_pitch_levels,
-        cs_degrees=pair.cs1_degrees,
-        cs_durations=pair.cs1_durations,
-        cs_pitch_levels=pair.cs1_pitch_levels,
-        key=key,
-        metre=pair.metre,
-        subject_alteration=pair.subject_alteration,
-        cs_alteration=pair.cs1_alteration,
-    )
-
-
 def _crossed_minor_seconds(notes: list) -> list:
     """Vertical minor 2nds (a semitone) where the lower-role voice (1, the
     countersubject) crosses ABOVE the upper-role voice (0, the subject) --
