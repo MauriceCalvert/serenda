@@ -42,7 +42,7 @@ _LAYERED_DISTANCES: tuple[int, int] = (7, 7)
 _OCTAVE_INTERVAL: int = 8
 
 
-def _select_layer_survivors(*, manifest: dict, max_units: int) -> list[dict]:
+def _select_layer_survivors(*, manifest: dict, mode: str, max_units: int) -> list[dict]:
     """The committed 2-voice survivors to layer CS2 onto: every octave-invertible row across
     BOTH spans of the CURATED manifest -- the `subjects:` span (the --manifest-limit ranked
     top) UNIONED with the `prizes:` span (the full grail stratum), deduped by SUBJECT identity
@@ -50,9 +50,11 @@ def _select_layer_survivors(*, manifest: dict, max_units: int) -> list[dict]:
     admission requires. Reading `subjects:` alone would starve the sweep -- on the 1-bar frame
     that span is the top 500 of 982 prizes, so 482 grail subjects would never be layered; the
     union recovers them (operator ruling 2026-09-01: the CS2 layering input is the curated set,
-    the retired complete `subject_all.yaml` is gone). Capped, when max_units > 0, by
-    INTERLEAVING the two modes so a partial covering sweep reaches both (the ranked list
-    front-loads grail-first, which skews to one mode)."""
+    the retired complete `subject_all.yaml` is gone). The *mode* filter (major|minor|both) is
+    applied BEFORE the max_units cap, so `--mode major --max-units 20` layers 20 MAJOR survivors,
+    not 20 interleaved of which ~10 are major. When both modes survive, the cap INTERLEAVES them
+    so a partial covering sweep reaches both (the ranked list front-loads grail-first, which
+    skews to one mode)."""
     seen: set[tuple] = set()
     rows: list[dict] = []
     for r in (manifest.get("subjects") or []) + (manifest.get("prizes") or []):
@@ -76,14 +78,18 @@ def _select_layer_survivors(*, manifest: dict, max_units: int) -> list[dict]:
             f"2-voice survivor (seed {r.get('seed')}) predates the harmonic_skeleton field; "
             f"re-sweep the 2-voice frame so CS2 layers over its real skeleton"
         )
+    if mode != "both":
+        rows = [r for r in rows if r["home_mode"] == mode]
+        assert rows, (
+            f"no {mode} octave-invertible survivor in the committed 2-voice frame to layer onto"
+        )
     if max_units <= 0:
         return rows
-    majors: list[dict] = [r for r in rows if r["home_mode"] == "major"]
-    minors: list[dict] = [r for r in rows if r["home_mode"] == "minor"]
-    interleaved: list[dict] = [
-        r for pair in zip_longest(majors, minors) for r in pair if r is not None
-    ]
-    return interleaved[:max_units]
+    if mode == "both":
+        majors: list[dict] = [r for r in rows if r["home_mode"] == "major"]
+        minors: list[dict] = [r for r in rows if r["home_mode"] == "minor"]
+        rows = [r for pair in zip_longest(majors, minors) for r in pair if r is not None]
+    return rows[:max_units]
 
 
 def run_layered_sweep(
@@ -110,24 +116,31 @@ def run_layered_sweep(
     )
     manifest: dict = yaml.load(
         src_manifest.read_text(encoding="ascii"), Loader=yaml.CSafeLoader)
-    rows: list[dict] = _select_layer_survivors(manifest=manifest, max_units=max_units)
-    if mode != "both":
-        rows = [r for r in rows if r["home_mode"] == mode]
-    assert rows, f"no {mode} octave-invertible survivor in {src_frame!r} to layer onto"
-    _logger.info("=== SINFONIA layered sweep: %d survivor(s) from %s ===",
-                 len(rows), src_frame)
-    out.mkdir(parents=True, exist_ok=True)
-    clean_output_dir(out)
-    manifest_path: Path = out / PRIZES_MANIFEST
+    rows: list[dict] = _select_layer_survivors(
+        manifest=manifest, mode=mode, max_units=max_units)
+    # The layered sweep KNOWS its frame (this metre/bars/hr at 3 voices), so it names its own
+    # `_3v` subfolder under *out* -- like the campaign path -- rather than trusting --out to be
+    # the correctly-named frame dir. So --out is the PARENT (output/subjects_dcp), matching the
+    # promote/campaign layout, and a 3-voice run can never land in a 2-voice-named folder.
+    frame_out: Path = out / frame_dirname(
+        metre=metre, bars=length_bars, harmonic_rhythm=harmonic_rhythm, voice_count=3)
+    _logger.info("=== SINFONIA layered sweep: %d survivor(s) from %s -> %s ===",
+                 len(rows), src_frame, frame_out)
+    frame_out.mkdir(parents=True, exist_ok=True)
+    clean_output_dir(frame_out)
+    manifest_path: Path = frame_out / PRIZES_MANIFEST
     frame: dict = {"metre": list(metre), "bars": length_bars,
                    "harmonic_rhythm": harmonic_rhythm, "voice_count": 3}
     unit_seeds: list[int] = [_LAYERED_SEED_BASE + i for i in range(len(rows))]
 
-    def _rewrite(ranked: list[DcpSubjectResult], pairs: int) -> None:
+    def _rewrite(ranked: list[DcpSubjectResult], pairs: int,
+                 completed_units: list[tuple[str, int, int]],
+                 failed_units: list[tuple[str, int, int]]) -> None:
         # The curated manifest is the killed-run durable record (small); it is the only
         # manifest the sweep writes (the complete subject_all.yaml is retired).
         write_dcp_manifest(
-            results=ranked, stems=[""] * len(ranked), seeds=unit_seeds,
+            results=ranked, stems=[""] * len(ranked),
+            completed_units=completed_units, failed_units=failed_units,
             pairs_collected=pairs, path=manifest_path,
             skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
         )
@@ -135,18 +148,26 @@ def run_layered_sweep(
     task = partial(layer_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm,
                    distances=_LAYERED_DISTANCES, limit=_LAYERED_DRAW_LIMIT)
-    pairs_collected, ranked = run_pool(
-        seeds=unit_seeds, unit_args=rows, task=task,
-        workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
+    pairs_collected, ranked, completed_units, failed_units = run_pool(
+        seeds=unit_seeds, unit_args=rows,
+        unit_id=lambda s, ua: (ua["home_mode"], int(ua["subject_degrees"][0]), s),
+        task=task, workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
     )
-    stems: list[str] = write_top_n(ranked=ranked, n=n, out=out, tempo=tempo)
+    stems: list[str] = write_top_n(ranked=ranked, n=n, out=frame_out, tempo=tempo)
     write_dcp_manifest(  # curated: the --manifest-limit best triples + prize span
-        results=ranked, stems=stems, seeds=unit_seeds,
+        results=ranked, stems=stems,
+        completed_units=completed_units, failed_units=failed_units,
         pairs_collected=pairs_collected, path=manifest_path,
         skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
     )
-    write_frame_readme(frame_dir=out)
+    write_frame_readme(frame_dir=frame_out)
     _logger.info(
         "SINFONIA DONE: %d survivor(s) layered, %d candidate triple(s), %d ADMITTED, "
-        "demos written to %s", len(rows), pairs_collected, len(ranked), out,
+        "demos written to %s", len(rows), pairs_collected, len(ranked), frame_out,
+    )
+    # A crashed layered unit is recorded (failed_units) with the partial results written, but
+    # the run is not complete -- fail non-zero (never swallowed), like the 2-voice sweep.
+    assert not failed_units, (
+        f"{len(failed_units)} layered unit(s) crashed: {sorted(failed_units)} -- see the "
+        f"manifest's failed_units. Re-run the sweep; the exit is non-zero."
     )

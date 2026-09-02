@@ -24,7 +24,7 @@ from subject_generator.subject_dcp_rhythm_life import (
 )
 from subject_generator.subject_dcp_statement_gate import (
     MAX_LINE_SPAN_DIATONIC,
-    MIN_CS_ONSETS_PER_BAR,
+    cs_meets_onsets_per_bar,
     statement_pair_faults,
 )
 from theory.metre import build_onset_list
@@ -92,10 +92,14 @@ def _cs2_statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) ->
 
 
 def _cs2_has_rhythmic_motion(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
-    """CS2 must MOVE like CS1 -- at least MIN_CS_ONSETS_PER_BAR attacks per bar. The third
-    voice is a subject-bearing imitative line (R1.3), never a bass drone."""
+    """CS2 must MOVE like CS1 -- at least MIN_CS_ONSETS_PER_BAR attacks in EVERY bar
+    (cs_meets_onsets_per_bar, the same per-bar floor CS1 clears). The third voice is a
+    subject-bearing imitative line (R1.3), never a bass drone or a per-bar drone."""
     assert pair.cs2_durations is not None
-    return len(pair.cs2_durations) >= MIN_CS_ONSETS_PER_BAR * brief.subject_length_bars
+    return cs_meets_onsets_per_bar(
+        durations=list(pair.cs2_durations), metre=pair.metre,
+        bars=brief.subject_length_bars,
+    )
 
 
 def triple_admitted(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:

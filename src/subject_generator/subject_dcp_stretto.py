@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import VoiceEvent
+from theory.metre import is_strong_beat_onset
 from subject_generator.subject_checker import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
@@ -50,18 +51,6 @@ _SEMITONE_COST: int = 4
 STRETTO_MIN_QUALITY: Fraction = Fraction(3, 5)
 # A real stretto needs at least this many overlap check-points.
 _MIN_OVERLAP_CHECKS: int = 3
-
-# Strong-beat onsets within a bar, in whole-note units, per metre (andante
-# _STRONG_BEAT_SLOTS): beat 1 always, plus beat 3 in 4/4 and the second
-# dotted-crotchet group in 6/8.
-_STRONG_BEATS: dict[tuple[int, int], frozenset[Fraction]] = {
-    (4, 4): frozenset({Fraction(0), Fraction(1, 2)}),
-    (3, 4): frozenset({Fraction(0)}),
-    (2, 4): frozenset({Fraction(0)}),
-    (6, 8): frozenset({Fraction(0), Fraction(3, 8)}),
-    (3, 8): frozenset({Fraction(0)}),
-    (2, 2): frozenset({Fraction(0), Fraction(1, 2)}),
-}
 
 
 @dataclass(frozen=True)
@@ -101,14 +90,6 @@ def _follower_onsets_aligned(
         if nxt is None or ev.end > nxt:
             return False
     return True
-
-
-def _is_strong(onset: Fraction, metre: tuple[int, int]) -> bool:
-    bar_length: Fraction = Fraction(metre[0], metre[1])
-    strong: frozenset[Fraction] = _STRONG_BEATS.get(
-        metre, frozenset({Fraction(0)}),
-    )
-    return (onset % bar_length) in strong
 
 
 def _check_verdict(*, is_strong: bool, interval_st: int) -> tuple[bool, int, int]:
@@ -173,7 +154,7 @@ def evaluate_stretto_offset(
     cost: int = 0
     for p in points:
         rejected, cons_delta, cost_delta = _check_verdict(
-            is_strong=_is_strong(onset=p.onset, metre=metre),
+            is_strong=is_strong_beat_onset(p.onset, metre),
             interval_st=p.interval_st % 12,
         )
         if rejected:

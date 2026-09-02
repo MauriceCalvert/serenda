@@ -31,12 +31,9 @@ import dataclasses
 import logging
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from counterpoint.certify import InvertibilityProfile
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
+from counterpoint.certify import InvertibilityProfile, triple_profiles
 from counterpoint.select import kopfmotiv_interest
 from subject_generator.subject_dcp_rhythm_life import (
     DOVETAIL_WEIGHT,
@@ -44,7 +41,7 @@ from subject_generator.subject_dcp_rhythm_life import (
 )
 from subject_generator.subject_dcp_statement_gate import (
     MAX_LINE_SPAN_DIATONIC,
-    MIN_CS_ONSETS_PER_BAR,
+    cs_meets_onsets_per_bar,
     statement_pair_faults,
 )
 from subject_generator.subject_dcp_stretto_rank import (
@@ -97,7 +94,13 @@ class DcpSubjectResult:
     # at evaluate time and carried so the manifest emitter (subject_dcp_report_survivor._emit_cs2)
     # reads them instead of recomputing counterpoint.certify.triple_profiles on every rewrite.
     # None for a 2-voice survivor (no CS2); test fixtures of 2-voice results need not set it.
-    triple_profiles: "dict[tuple[int, int], InvertibilityProfile] | None" = None
+    triple_profiles: dict[tuple[int, int], InvertibilityProfile] | None = None
+    # The sweep UNIT this survivor came from -- (mode, opening_degree, seed) -- and its ORDINAL,
+    # the position in that unit's own collection order. Stamped by search_seed/layer_one; the
+    # rank uses them as the final, order-INDEPENDENT tiebreak so a --workers > 1 sweep ranks
+    # identically however the pool completes its units. Defaults so fixtures need not set them.
+    unit: tuple[str, int, int] = ("", 0, 0)
+    ordinal: int = 0
 
     @property
     def cs_rhythm_life(self) -> int:
@@ -187,8 +190,12 @@ def _cs_has_rhythmic_motion(
     and is refused. This respects the prized dovetail texture (one voice sustains
     while the other moves, ruling 2026-07-20): a CS that holds under the subject's
     motion then moves still attacks >= 2/bar, so it clears the floor -- only the
-    wholly inert line is removed."""
-    return len(pair.cs1_durations) >= MIN_CS_ONSETS_PER_BAR * brief.subject_length_bars
+    wholly inert line is removed. The floor is PER BAR (cs_meets_onsets_per_bar): a
+    CS silent through bar 1 then busy in bar 2 is a per-bar drone the total count missed."""
+    return cs_meets_onsets_per_bar(
+        durations=list(pair.cs1_durations), metre=pair.metre,
+        bars=brief.subject_length_bars,
+    )
 
 
 def evaluate_pair(
@@ -274,10 +281,7 @@ def evaluate_pair(
     # The triple's three-pair invertibility profiles, measured once here on the final pair so
     # the manifest emitter reads them off the result rather than recomputing per rewrite. None
     # for a 2-voice pair (no CS2), keeping a 2-voice survivor byte-identical.
-    triple_profs: "dict[tuple[int, int], InvertibilityProfile] | None" = None
-    if pair.cs2_degrees is not None:
-        from counterpoint.certify import triple_profiles
-        triple_profs = triple_profiles(pair)
+    triple_profs = triple_profiles(pair) if pair.cs2_degrees is not None else None
     return DcpSubjectResult(
         pair=pair, brief=brief, seed=seed, certification=certification,
         stretto_offsets=tuple(sorted(offsets, key=lambda r: r.offset)),
@@ -314,13 +318,17 @@ def search_seed(
         brief=brief, seed=seed, harmonic_slots=harmonic_slots,
         per_mode_limit=per_mode_limit,
     )
+    # The unit identity every survivor of this seed carries -- (mode, opening_degree, seed) --
+    # so the rank's tiebreak is independent of process-pool completion order.
+    unit: tuple[str, int, int] = (brief.mode, brief.opening_degree, seed)
     survivors: list[DcpSubjectResult] = []
-    for pair in collected:
+    for ordinal, pair in enumerate(collected):
         result: DcpSubjectResult | None = evaluate_pair(
             pair=pair, brief=brief, seed=seed,
         )
         if result is not None:
-            survivors.append(dataclasses.replace(result, skeleton=tuple(skeleton)))
+            survivors.append(dataclasses.replace(
+                result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))
     n_tenth: int = sum(1 for s in survivors if 9 in s.certification.certified_distances)
     n_twelfth: int = sum(1 for s in survivors if 11 in s.certification.certified_distances)
     n_stretto: int = sum(1 for s in survivors if s.stretto_offsets)

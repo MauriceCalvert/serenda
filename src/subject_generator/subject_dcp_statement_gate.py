@@ -181,6 +181,24 @@ MAX_LINE_SPAN_DIATONIC: int = LINE_SPAN_SAFETY_CEILING
 MIN_CS_ONSETS_PER_BAR: int = 2
 
 
+def cs_meets_onsets_per_bar(
+    *, durations: list, metre: tuple[int, int], bars: int,
+) -> bool:
+    """True iff the CS attacks at least MIN_CS_ONSETS_PER_BAR times in EVERY bar of the
+    subject's span. A PER-BAR floor, not a total: a line that front-loads all its motion into
+    bar 2 (one note in bar 1, five in bar 2) totals enough but leaves bar 1 a drone -- the
+    per-bar test refuses it, where the old `len(durations) >= floor * bars` total let it pass.
+    A bar with no onset at all fails too. Each duration is one onset (no ties)."""
+    from theory.metre import bar_length, build_onset_list
+    bl = bar_length(metre=metre)
+    per_bar: list[int] = [0] * bars
+    for onset in build_onset_list(durations=list(durations)):
+        b: int = int(onset // bl)
+        if 0 <= b < bars:
+            per_bar[b] += 1
+    return all(count >= MIN_CS_ONSETS_PER_BAR for count in per_bar)
+
+
 def statement_pair_faults(
     subject_degrees: list[int],
     subject_durations: list,

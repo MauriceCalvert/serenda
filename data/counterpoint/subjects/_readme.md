@@ -117,9 +117,11 @@ the same shape with `--length-bars 1` (far denser — ≈100 seeds already yield
 
 **3-voice sinfonia frame** (layers CS2 onto the committed 2-voice frame — reads its
 `subject_prizes.yaml`, unioning the prize and subject spans; the 2-voice sibling must be
-swept + promoted first):
+swept + promoted first). `--out` is the **parent**: the layered sweep names its own
+`4-4_1bar_bar_3v` subfolder under it (it knows its frame), so a 3-voice run can never land in
+a 2-voice-named folder:
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_1bar_bar_3v
+.venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp
 ```
 
 Add `--max-units 20` for a quick sanity slice before the full run.
@@ -148,6 +150,17 @@ Every manifest row is a lossless render source (pitch levels + skeleton + frame 
 row rebuilds its demo family without re-solving:
 ```
 .venv\Scripts\python.exe tools\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --stem prize_C_1000_00
+```
+
+### Re-rank a committed frame — `tools\dcp_rerank_manifest.py`
+
+Read-then-report: re-gate and re-rank a committed frame's rows through the CURRENT rules
+(without re-solving) and print the diff — how many rows re-evaluate clean vs are lost to a
+gate the sweep predated, and the prize count before vs after. It writes nothing; promoting a
+re-ranked manifest is a separate operator decision, and only a **re-sweep** recovers pairs the
+old dedup discarded (they are not in the manifest to recover):
+```
+.venv\Scripts\python.exe tools\dcp_rerank_manifest.py data\counterpoint\subjects\4-4_1bar_bar_2v
 ```
 
 ## The knobs — each controls exactly one thing

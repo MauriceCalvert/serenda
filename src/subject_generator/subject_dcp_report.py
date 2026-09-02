@@ -27,7 +27,9 @@ def _count_at(results: list[DcpSubjectResult], distance: int) -> int:
 
 def _emit_header(
     *, lines: list[str], results: list[DcpSubjectResult],
-    seeds: list[int], pairs_collected: int, listed: int,
+    completed_units: list[tuple[str, int, int]],
+    failed_units: list[tuple[str, int, int]],
+    pairs_collected: int, listed: int,
     skeletons_enumerated: int | None,
     frame: dict | None,
 ) -> None:
@@ -62,7 +64,14 @@ def _emit_header(
            f"voice_count: {frame.get('voice_count', 2)}}}")
     if skeletons_enumerated is not None:
         _w(f"skeletons_enumerated: {skeletons_enumerated}")
-    _w(f"searched_seeds: {seeds}")
+    # The units actually SEARCHED (completed), each once as [mode, opening_degree, seed], and
+    # any that CRASHED -- both sorted so the header is byte-identical however the process pool
+    # completed them (A005). This replaces the former `searched_seeds`, which wrote the PLANNED
+    # seed list: it repeated every seed once per (mode, opening_degree) and named units that a
+    # killed or crashed run never reached. `failed_units` is [] on a clean run; a non-empty list
+    # means the run exited non-zero (subject_dcp_run/_layered), so the manifest is partial.
+    _w(f"searched_units: {[list(u) for u in sorted(completed_units)]}")
+    _w(f"failed_units: {[list(u) for u in sorted(failed_units)]}")
     _w(f"pairs_collected: {pairs_collected}")
     _w(f"invertible_subjects: {len(results)}")
     _w(f"invertible_octave: {_count_at(results, 7)}")
@@ -102,9 +111,10 @@ def write_dcp_manifest(
     *,
     results: list[DcpSubjectResult],
     stems: list[str],
-    seeds: list[int],
+    completed_units: list[tuple[str, int, int]],
     pairs_collected: int,
     path: Path,
+    failed_units: list[tuple[str, int, int]] = (),
     skeletons_enumerated: int | None = None,
     list_limit: int = 0,
     frame: dict | None = None,
@@ -117,6 +127,9 @@ def write_dcp_manifest(
     capability tallies always cover every survivor. *frame* is the sweep's
     {metre, bars, harmonic_rhythm} -- recorded so a row can be rendered/rebuilt
     from the manifest alone (the render tool refuses a frame-less manifest).
+    *completed_units* / *failed_units* are the (mode, opening_degree, seed) units that
+    were searched vs crashed -- recorded in the header (sorted) as the TRUTHFUL record
+    of what the run reached, replacing the former planned seed list.
     *include_prizes* (default True) emits the full prize span above `subjects:` -- the
     curated subject_prizes.yaml the sweep writes needs it; passing False writes only the
     `subjects:` span (for a caller whose subjects span already carries every prize)."""
@@ -127,7 +140,8 @@ def write_dcp_manifest(
     listed: int = len(results) if list_limit <= 0 else min(list_limit, len(results))
     lines: list[str] = []
     _emit_header(
-        lines=lines, results=results, seeds=seeds,
+        lines=lines, results=results,
+        completed_units=list(completed_units), failed_units=list(failed_units),
         pairs_collected=pairs_collected, listed=listed,
         skeletons_enumerated=skeletons_enumerated, frame=frame,
     )

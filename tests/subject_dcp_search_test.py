@@ -62,13 +62,14 @@ def _result(
     certified: tuple[int, ...] = (7, 9, 11),
     cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
     mode: str = "major",
+    unit: tuple[str, int, int] = ("", 0, 0), ordinal: int = 0,
 ) -> DcpSubjectResult:
     return DcpSubjectResult(
         pair=_pair(degrees=degrees), brief=a_brief(seed=seed, mode=mode), seed=seed,
         certification=_cert(*certified), stretto_offsets=offsets,
         richness=richness, inversion_stretto_offsets=inversion_offsets,
         inversion_richness=inversion_richness, cs_dovetail=cs_dovetail,
-        cs_rhythm_changes=cs_rhythm_changes,
+        cs_rhythm_changes=cs_rhythm_changes, unit=unit, ordinal=ordinal,
     )
 
 
@@ -309,3 +310,44 @@ def check_grail_leads_and_is_ranked_by_joint_quality() -> None:
                         certified=(7, 9, 11), offsets=off)
     ranked = rank_results(results=[non_grail, grail_lopsided, grail_balanced])
     assert [r.seed for r in ranked] == [0, 1, 2], [r.seed for r in ranked]
+
+
+def check_dedup_keeps_the_best_ranked_pair() -> None:
+    """Stage B: dedup keeps the BEST-ranked pair per subject, not whichever was collected
+    first. A prize and a plain pair of the SAME subject both reach the ranker (many CS per
+    subject); the prize survives whichever order they arrive in -- the falsifier for the old
+    dedup-before-sort, which kept the first-seen pair."""
+    off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    inv = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    prize: DcpSubjectResult = _result(
+        degrees=[1, 2, 3], seed=0, richness=0.8, inversion_richness=0.8,
+        certified=(9, 11), offsets=off, inversion_offsets=inv)
+    plain: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7,))
+    for order in ([prize, plain], [plain, prize]):
+        ranked = rank_results(results=list(order))
+        assert len(ranked) == 1, "the same subject dedups to one row"
+        assert ranked[0].is_prize, "dedup keeps the prize, not the plain pair collected first"
+
+
+def check_dedup_distinguishes_contours_with_equal_degrees() -> None:
+    """Stage B: two subjects sharing a mod-7 degree string but a different unwrapped contour
+    (pitch levels) are DISTINCT subjects, both kept -- the degrees wrap, the realised contour
+    does not, so pitch levels are part of the dedup identity."""
+    import dataclasses
+    a: DcpSubjectResult = _result(degrees=[1, 2, 1], seed=0, richness=0.5)  # levels [0, 1, 0]
+    b_pair = dataclasses.replace(a.pair, subject_pitch_levels=[0, 8, 0])    # the 2 an 8ve up
+    b: DcpSubjectResult = dataclasses.replace(a, pair=b_pair, seed=1)
+    assert len(rank_results(results=[a, b])) == 2, "equal degrees, distinct contour -> distinct"
+
+
+def check_rank_tiebreak_is_the_unit_not_the_seed() -> None:
+    """Stage B: two survivors from DIFFERENT units but the SAME seed value (a --mode both /
+    opening-swept sweep reuses seed integers across units) tie on every rank key but the last.
+    The old `result.seed` tiebreak tied them, so their order depended on which unit the pool
+    happened to finish first under --workers > 1; the (unit, ordinal) tiebreak orders them
+    deterministically, so the ranking is a pure function of the result SET, not its order."""
+    a: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=0, richness=0.5, unit=("major", 5, 0))
+    b: DcpSubjectResult = _result(degrees=[3, 4, 5], seed=0, richness=0.5, unit=("major", 1, 0))
+    forward = [r.unit for r in rank_results(results=[a, b])]
+    backward = [r.unit for r in rank_results(results=[b, a])]
+    assert forward == backward == [("major", 1, 0), ("major", 5, 0)], (forward, backward)

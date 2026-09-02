@@ -80,7 +80,8 @@ def check_manifest_reports_overlap_capability_and_tallies(tmp_path: Path) -> Non
     octave: DcpSubjectResult = _result(degrees=[1, 3, 5], seed=4, certified=(7,))
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(results=[tenth, octave], stems=["dcp_C_3_00", "dcp_C_4_01"],
-                       seeds=[3, 4], pairs_collected=11, path=path)
+                       completed_units=[("major", 1, 3), ("major", 1, 4)],
+                       pairs_collected=11, path=path)
     text: str = path.read_text(encoding="ascii")
     assert "overlap: 0.67" in text, text
     assert "invertible_at: [8, 10]" in text, text  # interval names, not steps
@@ -105,7 +106,8 @@ def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
     without re-solving."""
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(
-        results=[_result(degrees=[1, 2, 3], seed=3)], stems=[""], seeds=[3],
+        results=[_result(degrees=[1, 2, 3], seed=3)], stems=[""],
+        completed_units=[("major", 1, 3)],
         pairs_collected=1, path=path,
         frame={"metre": [4, 4], "bars": 2, "harmonic_rhythm": "bar"},
     )
@@ -131,7 +133,7 @@ def check_manifest_carries_quality_and_skeleton(tmp_path: Path) -> None:
         skeleton=("i", "V", "i"),
     )
     path: Path = tmp_path / "m.yaml"
-    write_dcp_manifest(results=[grail], stems=["prize_C_0_00"], seeds=[0],
+    write_dcp_manifest(results=[grail], stems=["prize_C_0_00"], completed_units=[("major", 1, 0)],
                        pairs_collected=1, path=path)
     text: str = path.read_text(encoding="ascii")
     assert "harmonic_skeleton: ['i', 'V', 'i']" in text, text
@@ -158,7 +160,8 @@ def check_manifest_prizes_span(tmp_path: Path) -> None:
     )
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(results=[grail, plain], stems=["prize_C_0_00", ""],
-                       seeds=[0, 1], pairs_collected=9, path=path)
+                       completed_units=[("major", 1, 0), ("major", 1, 1)],
+                       pairs_collected=9, path=path)
     text: str = path.read_text(encoding="ascii")
     assert "prize_count: 1" in text, text                     # only the grail, not plain
     assert "with_stretto: 2" in text, text                    # both self-stretto
@@ -172,7 +175,8 @@ def check_manifest_prizes_span(tmp_path: Path) -> None:
 def check_manifest_no_prizes(tmp_path: Path) -> None:
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(results=[_result(degrees=[1, 2, 3], seed=0, certified=(7, 9))],
-                       stems=[""], seeds=[0], pairs_collected=3, path=path)
+                       stems=[""], completed_units=[("major", 1, 0)],
+                       pairs_collected=3, path=path)
     text: str = path.read_text(encoding="ascii")
     assert "prize_count: 0" in text, text
     assert "prizes: []" in text, text
@@ -183,7 +187,8 @@ def check_manifest_list_limit_caps_listing_not_tallies(tmp_path: Path) -> None:
         _result(degrees=[1, 2, 3], seed=s, certified=(7,)) for s in range(5)
     ]
     path: Path = tmp_path / "m.yaml"
-    write_dcp_manifest(results=results, stems=[""] * 5, seeds=list(range(5)),
+    write_dcp_manifest(results=results, stems=[""] * 5,
+                       completed_units=[("major", 1, s) for s in range(5)],
                        pairs_collected=20, path=path, list_limit=2)
     text: str = path.read_text(encoding="ascii")
     assert "invertible_subjects: 5" in text, text
@@ -194,4 +199,5 @@ def check_manifest_list_limit_caps_listing_not_tallies(tmp_path: Path) -> None:
 def check_manifest_rejects_non_parallel_stems(tmp_path: Path) -> None:
     with pytest.raises(AssertionError):
         write_dcp_manifest(results=[_result(degrees=[1, 2, 3], seed=3)], stems=[],
-                           seeds=[3], pairs_collected=1, path=tmp_path / "m.yaml")
+                           completed_units=[("major", 1, 3)], pairs_collected=1,
+                           path=tmp_path / "m.yaml")

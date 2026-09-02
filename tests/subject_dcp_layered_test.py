@@ -40,7 +40,7 @@ def check_select_layer_survivors_unions_prizes_absent_from_subjects() -> None:
     prize_only: dict = _row(mode="major", degrees=[1, 2, 3], invertible_at=[8, 10, 12])
     shared: dict = _row(mode="minor", degrees=[3, 2, 1], invertible_at=[8, 10, 12])
     manifest: dict = {"prizes": [prize_only, shared], "subjects": [shared]}
-    rows: list[dict] = _select_layer_survivors(manifest=manifest, max_units=0)
+    rows: list[dict] = _select_layer_survivors(manifest=manifest, mode="both", max_units=0)
     identities: set = {
         (r["home_mode"], tuple(r["subject_degrees"])) for r in rows
     }
@@ -54,7 +54,7 @@ def check_select_layer_survivors_dedups_by_subject_not_stem() -> None:
     a: dict = _row(mode="major", degrees=[1, 2, 3], invertible_at=[8, 10, 12], stem=None)
     b: dict = _row(mode="major", degrees=[3, 2, 1], invertible_at=[8, 10, 12], stem=None)
     rows: list[dict] = _select_layer_survivors(
-        manifest={"prizes": [a, b], "subjects": []}, max_units=0)
+        manifest={"prizes": [a, b], "subjects": []}, mode="both", max_units=0)
     assert len(rows) == 2, "two distinct null-stem prizes must both survive the dedup"
 
 
@@ -65,11 +65,11 @@ def check_select_layer_survivors_keeps_only_octave_invertible() -> None:
     octave: dict = _row(mode="major", degrees=[1, 2, 3], invertible_at=[8, 10])
     no_octave: dict = _row(mode="major", degrees=[5, 6, 7], invertible_at=[10, 12])
     rows: list[dict] = _select_layer_survivors(
-        manifest={"prizes": [octave, no_octave], "subjects": []}, max_units=0)
+        manifest={"prizes": [octave, no_octave], "subjects": []}, mode="both", max_units=0)
     assert [tuple(r["subject_degrees"]) for r in rows] == [(1, 2, 3)], rows
     with pytest.raises(AssertionError, match="octave-invertible"):
         _select_layer_survivors(
-            manifest={"prizes": [no_octave], "subjects": []}, max_units=0)
+            manifest={"prizes": [no_octave], "subjects": []}, mode="both", max_units=0)
 
 
 # --- stage A step 3: promotion refuses an un-finalized manifest -------------------------
@@ -123,7 +123,7 @@ def _mk_result(seed: int) -> DcpSubjectResult:
     )
     return DcpSubjectResult(
         pair=pair, brief=a_brief(seed=seed), seed=seed, certification=cert,
-        stretto_offsets=(), richness=0.5,
+        stretto_offsets=(), richness=0.5, unit=("major", 1, seed), ordinal=0,
     )
 
 
@@ -142,19 +142,24 @@ def check_rewrite_cadence_leaves_the_same_final_ranking(monkeypatch) -> None:
     last_ranked: dict[str, list[int]] = {}
 
     def _capture(name: str):
-        def _rw(ranked: list[DcpSubjectResult], pairs: int) -> None:
+        def _rw(ranked: list[DcpSubjectResult], pairs: int,
+                completed: list, failed: list) -> None:
             last_ranked[name] = [r.seed for r in ranked]
         return _rw
 
+    unit_id = lambda s, ua: (ua[0], ua[1], s)   # noqa: E731 (test-local)
     monkeypatch.setattr(pool, "_REWRITE_EVERY", 25)
-    _, ret_batched = pool.run_pool(
-        seeds=seeds, unit_args=units, task=_cadence_task, workers=1,
+    _, ret_batched, done_b, failed_b = pool.run_pool(
+        seeds=seeds, unit_args=units, unit_id=unit_id, task=_cadence_task, workers=1,
         log_file=None, rewrite_manifest=_capture("batched"))
     monkeypatch.setattr(pool, "_REWRITE_EVERY", 1)
-    _, ret_every = pool.run_pool(
-        seeds=seeds, unit_args=units, task=_cadence_task, workers=1,
+    _, ret_every, done_e, failed_e = pool.run_pool(
+        seeds=seeds, unit_args=units, unit_id=unit_id, task=_cadence_task, workers=1,
         log_file=None, rewrite_manifest=_capture("every"))
 
     assert last_ranked["batched"] == last_ranked["every"], last_ranked
     assert [r.seed for r in ret_batched] == [r.seed for r in ret_every], "return matches too"
     assert len(last_ranked["batched"]) == 3, "the final write covers every unit"
+    assert not failed_b and not failed_e, "no unit crashed"
+    assert sorted(done_b) == sorted(done_e) == [("major", 1, 0), ("major", 1, 1),
+                                                ("major", 1, 2)], "completed units recorded"

@@ -127,26 +127,31 @@ def run_search(
         "metre": list(metre), "bars": length_bars, "harmonic_rhythm": harmonic_rhythm,
     }
 
-    def _rewrite(ranked: list[DcpSubjectResult], pairs: int) -> None:
+    def _rewrite(ranked: list[DcpSubjectResult], pairs: int,
+                 completed_units: list[tuple[str, int, int]],
+                 failed_units: list[tuple[str, int, int]]) -> None:
         # The incremental durable record a killed run keeps is the CURATED file (small,
         # written every _REWRITE_EVERY units); the `_readme.csv` index and the demo files are
         # written once at the end. The complete subject_all.yaml is retired (operator ruling
         # 2026-09-01) -- an uncapped rewrite-per-unit wrote the whole survivor set every unit.
         write_dcp_manifest(
-            results=ranked, stems=[""] * len(ranked), seeds=unit_seeds,
+            results=ranked, stems=[""] * len(ranked),
+            completed_units=completed_units, failed_units=failed_units,
             pairs_collected=pairs, path=manifest_path,
             skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
         )
 
     task = partial(search_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm, per_mode_limit=per_mode_limit)
-    pairs_collected, ranked = run_pool(
-        seeds=unit_seeds, unit_args=unit_args, task=task,
-        workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
+    pairs_collected, ranked, completed_units, failed_units = run_pool(
+        seeds=unit_seeds, unit_args=unit_args,
+        unit_id=lambda s, ua: (ua[0], ua[1], s),   # (mode, opening_degree, seed)
+        task=task, workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
     )
     stems: list[str] = write_top_n(ranked=ranked, n=n, out=out, tempo=tempo)
     write_dcp_manifest(  # curated: the --manifest-limit best + the prize span (compose reads this)
-        results=ranked, stems=stems, seeds=unit_seeds,
+        results=ranked, stems=stems,
+        completed_units=completed_units, failed_units=failed_units,
         pairs_collected=pairs_collected, path=manifest_path,
         skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
     )
@@ -159,4 +164,11 @@ def run_search(
         "%d self-stretto, %d mirror-stretto, %d GRAIL {10&12}+self+mirror stretto), "
         "demos written to %s",
         pairs_collected, len(ranked), tenth, twelfth, stretto, mirror, prizes, out,
+    )
+    # A crashed unit is recorded (failed_units) and the partial results ARE written, but the
+    # run is not complete -- fail non-zero so a batch never mistakes a partial sweep for a
+    # finished one (never swallowed).
+    assert not failed_units, (
+        f"{len(failed_units)} sweep unit(s) crashed: {sorted(failed_units)} -- see the "
+        f"manifest's failed_units. Re-run the sweep (or those units); the exit is non-zero."
     )

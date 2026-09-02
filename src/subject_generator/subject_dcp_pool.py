@@ -114,9 +114,14 @@ def layer_one(
     from subject_generator.subject_dcp_brief import build_search_brief
     from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor
     from subject_generator.subject_dcp_search import evaluate_pair
+    # The layered brief opens on the COMMITTED survivor's own opening degree (its first
+    # subject degree), not the sweep default of 1: a V-opening survivor must layer, answer and
+    # certify as the dominant-opening subject it is, matching the render path (pair_from_survivor).
+    opening_degree: int = int(row["subject_degrees"][0])
     brief = build_search_brief(
         mode=row["home_mode"], seed=seed, length_bars=length_bars,
         metre=metre, harmonic_rhythm=harmonic_rhythm, voice_count=3,
+        opening_degree=opening_degree,
     )
     subject = FrozenVoice(
         degrees=[int(d) for d in row["subject_degrees"]],
@@ -135,11 +140,13 @@ def layer_one(
         brief=brief, subject=subject, cs1=cs1, skeleton=skeleton,
         distances=distances, seed=seed, limit=limit,
     )
+    unit: tuple[str, int, int] = (row["home_mode"], opening_degree, seed)
     survivors: list[DcpSubjectResult] = []
-    for pair in pairs:
+    for ordinal, pair in enumerate(pairs):
         result = evaluate_pair(pair=pair, brief=brief, seed=seed)
         if result is not None:
-            survivors.append(dataclasses.replace(result, skeleton=tuple(skeleton)))
+            survivors.append(dataclasses.replace(
+                result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))
     return len(pairs), survivors
 
 
@@ -169,36 +176,45 @@ def capability_counts(results: list[DcpSubjectResult]) -> tuple[int, int, int]:
     return tenth, twelfth, stretto
 
 
+_Unit = tuple[str, int, int]   # (mode, opening_degree, seed): a sweep unit's identity
+
+
 def _absorb_unit(
-    *, future, unit_seed: int,
-) -> tuple[int, list[DcpSubjectResult]]:
-    """Absorb one completed unit: return (collected-pair count, its survivors). A
-    worker crash yields (0, []) -- logged and swallowed via future.exception() (no
-    try/except, L001). The caller owns accumulation and the per-unit prize stream."""
+    *, future, unit: _Unit,
+) -> tuple[bool, int, list[DcpSubjectResult]]:
+    """Absorb one completed unit: return (failed, collected-pair count, its survivors). A
+    worker crash yields (True, 0, []) -- logged via future.exception() (no try/except, L001),
+    NEVER silently counted as a clean empty unit. The caller records the unit in
+    completed_units or failed_units and owns accumulation and the per-unit prize stream."""
     failure: BaseException | None = future.exception()
     if failure is not None:
-        _logger.error("unit %d FAILED (%s: %s); continuing",
-                      unit_seed, type(failure).__name__, failure)
-        return 0, []
+        _logger.error("unit %s FAILED (%s: %s); continuing",
+                      unit, type(failure).__name__, failure)
+        return True, 0, []
     n_collected, results = future.result()
-    return n_collected, results
+    return False, n_collected, results
 
 
 def run_pool(
     *, seeds: list[int],
     unit_args: list[object],
+    unit_id: Callable[[int, object], _Unit],
     task: Callable[..., _UnitResult], workers: int, log_file: Path | None,
-    rewrite_manifest: Callable[[list[DcpSubjectResult], int], None],
-) -> tuple[int, list[DcpSubjectResult]]:
-    """Stream units on a process pool: as each completes its survivors are
-    absorbed, then the accumulated set re-ranked and
-    *rewrite_manifest(ranked, pairs_collected)* called, so output is durable and
-    visible during the long run. Per-unit fault isolation via future.exception()
-    (L001). A *unit_arg* is opaque to the pool -- the (mode, opening_degree, skeleton)
-    tuple of the 2-voice search (search_one), or a committed survivor row of the
-    3-voice layered sweep (layer_one); each *task* knows its own unit shape."""
+    rewrite_manifest: Callable[[list[DcpSubjectResult], int, list[_Unit], list[_Unit]], None],
+) -> tuple[int, list[DcpSubjectResult], list[_Unit], list[_Unit]]:
+    """Stream units on a process pool: as each completes its survivors are absorbed, then the
+    accumulated set re-ranked and *rewrite_manifest(ranked, pairs_collected, completed_units,
+    failed_units)* called, so output is durable and visible during the long run. Per-unit fault
+    isolation via future.exception() (L001) -- a crashed unit is recorded in *failed_units*, not
+    swallowed as a clean empty. *unit_id(seed, unit_arg)* names each unit as its (mode,
+    opening_degree, seed) identity for the truthful manifest header; a *unit_arg* is otherwise
+    opaque to the pool -- the (mode, opening_degree, skeleton) tuple of the 2-voice search
+    (search_one), or a committed survivor row of the 3-voice layered sweep (layer_one). Returns
+    (pairs_collected, ranked survivors, completed_units, failed_units)."""
     accumulated: list[DcpSubjectResult] = []
     pairs_collected: int = 0
+    completed_units: list[_Unit] = []
+    failed_units: list[_Unit] = []
     total: int = len(seeds)
     meter: ProgressMeter = ProgressMeter(total=total, desc="DCP sweep")
     milestone: int = max(1, total // 20)   # ~5% steps for the detached --log-file view
@@ -214,34 +230,31 @@ def run_pool(
         initializer=_worker_log_init, initargs=(log_file,),
         max_tasks_per_child=1,
     ) as pool:
-        fut_to_seed: dict = {
-            pool.submit(task, s, ua): s for s, ua in zip(seeds, unit_args)
+        fut_to_unit: dict = {
+            pool.submit(task, s, ua): unit_id(s, ua) for s, ua in zip(seeds, unit_args)
         }
         # (invertible, tenth, twelfth, stretto) from the last rewrite -- the meter postfix
         # and the milestone log carry these between rewrites (cosmetic; the final rewrite at
         # done == total always refreshes them).
         last_counts: tuple[int, int, int, int] = (0, 0, 0, 0)
-        for done, future in enumerate(as_completed(fut_to_seed), start=1):
-            n_collected, unit_results = _absorb_unit(
-                future=future, unit_seed=fut_to_seed[future],
-            )
-            pairs_collected += n_collected
-            accumulated.extend(unit_results)
+        for done, future in enumerate(as_completed(fut_to_unit), start=1):
+            unit: _Unit = fut_to_unit[future]
+            failed, n_collected, unit_results = _absorb_unit(future=future, unit=unit)
+            if failed:
+                failed_units.append(unit)
+            else:
+                pairs_collected += n_collected
+                accumulated.extend(unit_results)
+                completed_units.append(unit)
             if done % _REWRITE_EVERY == 0 or done == total:
                 ranked: list[DcpSubjectResult] = rank_results(results=accumulated)
-                rewrite_manifest(ranked, pairs_collected)
-                last_counts = (len(ranked), *capability_counts(ranked))
-            inv, tenth, twelfth, stretto = last_counts
-            meter.update(
-                postfix=f"inv={inv} 10th={tenth} 12th={twelfth} str={stretto}",
-            )
+                rewrite_manifest(ranked, pairs_collected, completed_units, failed_units)
+                last_counts = (len(ranked), *capability_counts(ranked))  # inv,10th,12th,str
+            meter.update(postfix="inv={} 10th={} 12th={} str={}".format(*last_counts))
             # On a TTY the bar is the meter; detached, log a milestone every ~5% so a
             # watched --log-file still shows progress without one line per unit.
             if not meter.on and (done % milestone == 0 or done == total):
-                _logger.info(
-                    "progress: %d/%d units done, %d invertible "
-                    "(%d @tenth, %d @twelfth, %d stretto)",
-                    done, total, inv, tenth, twelfth, stretto,
-                )
+                _logger.info("progress: %d/%d units done, %d invertible "
+                             "(%d @tenth, %d @twelfth, %d stretto)", done, total, *last_counts)
     meter.close()
-    return pairs_collected, rank_results(results=accumulated)
+    return pairs_collected, rank_results(results=accumulated), completed_units, failed_units

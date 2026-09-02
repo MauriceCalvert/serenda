@@ -58,7 +58,8 @@ def _killed_manifest(tmp_path: Path, rows: list[dict]) -> Path:
     path: Path = tmp_path / PRIZES_MANIFEST
     write_dcp_manifest(
         results=results, stems=[""] * len(results),
-        seeds=[r["seed"] for r in rows], pairs_collected=100, path=path,
+        completed_units=[("major", 1, int(r["seed"])) for r in rows],
+        pairs_collected=100, path=path,
         skeletons_enumerated=1, list_limit=0, frame=_FRAME,
     )
     return path
