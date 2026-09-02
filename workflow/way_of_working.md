@@ -117,6 +117,13 @@ that deserves a session of its own, not for the debris of the session you are in
   turn a ruling lands that touches them; never cite a volatile ordinal (cite by subject or by
   stable finding id); when a finding's premise is overturned, say so IN the finding so it is not
   re-raised.
+- **Spawn agents frugally.** A subagent is worth it for a genuine fan-out — a broad search across
+  many files, or independent work whose *conclusion* (not its file dumps) is what you need. It is
+  not free: each one burns tokens and wall-clock and diffuses the single thread of understanding
+  this method depends on. So do not launch dozens, and do not reflexively fire a verifier per
+  finding — folding the check into your own analysis is cheaper than a swarm of confirmers, and a
+  verifier-per-item reflex is whack-a-mole wearing a different hat. One well-scoped agent beats ten
+  redundant ones; if you cannot say what each adds that you could not do inline, do not spawn it.
 
 ## Relationship to CLAUDE.md
 
