@@ -26,24 +26,24 @@ renderer's, called here unchanged.
 
 This module is now a FACADE (M008 size split): the implementation lives in the
 sibling gait_renderer_* modules, and the public surface is re-imported here so
-every external caller resolves ``gait.renderer.X`` unchanged.
+every external caller resolves ``gait.gait_renderer.X`` unchanged.
 """
 
 import logging
 
-from gait.bass import (
+from gait.gait_bass import (
     _BASS_CHORD_OFFSETS,
     _CONSONANT_ABOVE_BASS,
     _gait_bass_pos,
     _seam_bass_position,
 )
-from gait.dev_frame import (
+from gait.gait_dev_frame import (
     _DEV_MAX_DESCENT,
     _DEV_MIN_DESCENT,
     _dev_anchors,
     _dev_harmonic_frame,
 )
-from gait.dev_span import (
+from gait.gait_dev_span import (
     _DEV_BASS_PL_HIGH,
     _DEV_BASS_PL_LOW,
     _dev_melody_walk,
@@ -58,7 +58,7 @@ from gait.gait_span import (
     _melodic_anchors,
     render_gait,
 )
-from gait.melody_walk import (
+from gait.gait_melody_walk import (
     _CHORD_OFFSETS,
     _MELODY_MAX_LEAP,
     _arch_offset,
@@ -68,7 +68,7 @@ from gait.melody_walk import (
     _nearest_chord_tone,
     _walk_melody_pitches,
 )
-from gait.rhythm import (
+from gait.gait_rhythm import (
     _attacks_all_strong_beats,
     _cadence_candidates,
     _gait_motif,

@@ -25,7 +25,7 @@ from fractions import Fraction
 
 from common.constants import PIECE_PERFECT_SEMITONE_CLASSES
 from common.domain import HarmonicGrid, Instrument
-from gait.walk_line import _walk_parallel
+from gait.gait_walk_line import _walk_parallel
 from realizer.spun_thread_figure import RawMidi
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range

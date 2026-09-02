@@ -13,7 +13,7 @@ from __future__ import annotations
 from common.domain import HarmonicGrid, Note
 from register.skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
 from surface.arioso_voicing import _ARIOSO_BASS_TARGET_MIDI, _seat_degree
-from gait.renderer import _strong_beat_offsets
+from gait.gait_renderer import _strong_beat_offsets
 from theory.grid_harmony import slot_at
 
 from surface.surface_companion import companion_line

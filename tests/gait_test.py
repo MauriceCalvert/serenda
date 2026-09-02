@@ -7,7 +7,7 @@ from fractions import Fraction
 import pytest
 
 from driver import compose
-from gait.renderer import (
+from gait.gait_renderer import (
     _attacks_all_strong_beats,
     _gait_bass_pos,
     _gait_motif,
@@ -155,7 +155,7 @@ def check_minuet_phrase_rhythm_has_internal_contrast() -> None:
     rhythm. Falsifiable: the all-primary plan (rank 0) yields one bar rhythm
     (plus the cadence cell); a contrasting plan yields more."""
     from common.domain import GaitVariant
-    from gait.renderer import _phrase_rhythm, _statement_candidates
+    from gait.gait_renderer import _phrase_rhythm, _statement_candidates
 
     bl = Fraction(3, 4)
     metre = (3, 4)

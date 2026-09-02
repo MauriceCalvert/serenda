@@ -19,7 +19,7 @@ symmetry, so the reused assert_asymmetric earns its keep here.
 
 from common.domain import AriosoPlan, FigurationSpec
 from register.skeleton import PosMidi, key_pos_midi
-from gait.renderer import _nearest_chord_tone
+from gait.gait_renderer import _nearest_chord_tone
 from surface.melody_fill import (
     RawNote,
     _bar_onsets,

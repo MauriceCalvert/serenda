@@ -16,7 +16,7 @@ from common.constants import (
 from common.domain import GaitVariant, HarmonicGrid, HarmonicSlot
 from register.skeleton import PosMidi, voice_base_pos
 from gait.gait_span import _MELODY_MAX_OFFSET
-from gait.melody_walk import _nearest_chord_tone
+from gait.gait_melody_walk import _nearest_chord_tone
 from theory.grid_harmony import slot_at
 
 # The development spins the melody DOWN a few diatonic steps across the span (a

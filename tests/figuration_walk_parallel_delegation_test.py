@@ -17,7 +17,7 @@ divergence this guard exists to catch.
 """
 
 from checker.piece_checker import is_parallel_perfect_pair
-from gait.walk_line import _walk_parallel
+from gait.gait_walk_line import _walk_parallel
 
 
 def check_walk_parallel_matches_authority_across_interval_space() -> None:

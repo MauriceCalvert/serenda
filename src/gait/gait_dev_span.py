@@ -32,10 +32,10 @@ from episode.solver_types import (
 from common import voice_layout
 from emission.emit import spell_and_emit
 from register.skeleton import PosMidi, key_pos_midi, voice_base_pos
-from gait.bass import _seam_bass_position
-from gait.dev_frame import _dev_anchors, _dev_harmonic_frame
-from gait.melody_walk import _walk_melody_pitches
-from gait.rhythm import _phrase_rhythm
+from gait.gait_bass import _seam_bass_position
+from gait.gait_dev_frame import _dev_anchors, _dev_harmonic_frame
+from gait.gait_melody_walk import _walk_melody_pitches
+from gait.gait_rhythm import _phrase_rhythm
 from theory.grid_harmony import chord_degrees_in_frame, slot_at
 from theory.harmony import parse_key
 from theory.metre import is_strong_beat_onset

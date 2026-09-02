@@ -26,7 +26,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid
 from register.skeleton import key_pos_midi
-from gait.renderer import _nearest_chord_tone, _walk_melody_pitches
+from gait.gait_renderer import _nearest_chord_tone, _walk_melody_pitches
 from register.melody_skeleton import GoalNote, MelodyFrame
 from theory.gestures import GestureSeed
 from theory.metre import is_strong_beat_onset
