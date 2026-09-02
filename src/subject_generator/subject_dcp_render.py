@@ -21,6 +21,7 @@ scoped: subject_source_dcp imports THIS module for pair_from_survivor on the com
 path and must not pull the solver in transitively.
 """
 
+import dataclasses
 import logging
 from fractions import Fraction
 from pathlib import Path
@@ -71,12 +72,15 @@ def pair_from_survivor(
         opening_degree=opening,
     )
     home_key: str = brief.home_key
-    # The answer type is DERIVED from the subject on the compose path (tonal for a
-    # dominant-emphasising head, else real) -- a V-opening subject is answered tonally.
-    answer_type: str = derive_answer_type(subject_degrees=subj_deg, opening_degree=opening)
+    # The answer type is DERIVED from the subject on the compose path (tonal when degree 5 is in
+    # the head, or a V opening; else real). The HEAD is the row's kopfmotiv -- the SAME head
+    # pair_export used, so the rendered answer matches the certified one (stage D).
+    head_len: int = int(row["kopfmotiv_notes"])
+    answer_type: str = derive_answer_type(
+        subject_degrees=subj_deg, opening_degree=opening, head_len=head_len)
     answer_deg, answer_dur = generate_answer(
         subject_degrees=subj_deg, subject_durations=subj_dur,
-        answer_type=answer_type, opening_degree=opening,
+        answer_type=answer_type, opening_degree=opening, head_len=head_len,
     )
     # DCP counterpoint certifications (absent on a pre-certification manifest -> empty).
     invertible_at: tuple[int, ...] = tuple(int(d) for d in (row.get("invertible_at") or []))
@@ -129,6 +133,14 @@ def pair_from_survivor(
         stretto_offsets=stretto_offsets,
         inversion_stretto_offsets=inversion_stretto_offsets,
     )
+    # The second-entry verdict (stage D): read it off the row on a re-swept frame; a pre-D
+    # manifest omits it, so recompute from the concrete pitches (answer_profile) rather than
+    # assume clean -- the exposition's counter_subject_with_answer relies on a truthful verdict.
+    if "answer_clean" in row:
+        pair = dataclasses.replace(pair, answer_clean=bool(row["answer_clean"]))
+    else:
+        from counterpoint.certify import answer_profile
+        pair = dataclasses.replace(pair, answer_clean=answer_profile(pair))
     return pair, brief
 
 

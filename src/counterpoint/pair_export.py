@@ -18,7 +18,7 @@ import dataclasses
 
 from common.domain import GeneratedSubjectPair, SubjectZones
 from counterpoint.answer import derive_answer_type, generate_answer
-from counterpoint.certify import invertibility_profile
+from counterpoint.certify import answer_profile, invertibility_profile
 from counterpoint.extract import SolvedPair, VoiceLine
 
 
@@ -46,15 +46,18 @@ def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
     cs2: VoiceLine | None = solved.voices[2] if len(solved.voices) >= 3 else None
     head = solved.frame.head  # SolveFrame.head; None on a head-free solve
     opening_degree: int = 5 if subj.degrees[0] == 5 else 1
+    zones: SubjectZones = subject_zones(
+        len(subj.degrees), head_notes=len(head.degrees) if head is not None else None)
     # The answer type is DERIVED from the subject (tonal when the head emphasises the
-    # dominant, else real), never a caller default -- a V-opening subject takes a tonal
-    # answer by construction.
+    # dominant -- degree 5 in the head, or a V opening -- else real), never a caller default.
+    # The HEAD length is the pair's kopfmotiv, so the tonal mutation is bounded to the real head.
     answer_type: str = derive_answer_type(
         subject_degrees=subj.degrees, opening_degree=opening_degree,
+        head_len=zones.kopfmotiv_end,
     )
     answer_degrees, answer_durations = generate_answer(
         subject_degrees=subj.degrees, subject_durations=subj.durations,
-        answer_type=answer_type, opening_degree=opening_degree,
+        answer_type=answer_type, opening_degree=opening_degree, head_len=zones.kopfmotiv_end,
     )
     pair: GeneratedSubjectPair = GeneratedSubjectPair(
         subject_degrees=subj.degrees, subject_durations=subj.durations,
@@ -64,10 +67,7 @@ def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
         cs2_durations=cs2.durations if cs2 is not None else None,
         subject_pitch_levels=subj.pitch_levels, cs1_pitch_levels=cs.pitch_levels,
         cs2_pitch_levels=cs2.pitch_levels if cs2 is not None else None,
-        zones=subject_zones(
-            len(subj.degrees),
-            head_notes=len(head.degrees) if head is not None else None,
-        ),
+        zones=zones,
         home_key=solved.frame.key, metre=solved.frame.metre,
         cs1_transform="counterpoint_solver",
         cs2_transform="counterpoint_solver" if cs2 is not None else None,
@@ -77,10 +77,12 @@ def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
     # Measure the (0,1) S x CS1 invertibility profile ONCE, on the finalised concrete pitches,
     # and stamp it (settled 2026-08-19): downstream reads it off the pair, never re-certifies.
     # A triple's two CS2-pair profiles are NOT stamped -- they are recomputed at emit by
-    # counterpoint.certify.triple_profiles (design S8 sec 4.3, the recompute option).
+    # counterpoint.certify.triple_profiles (design S8 sec 4.3, the recompute option). The
+    # answer_clean verdict (the transported CS1 vs the answer, stage D) is stamped here too.
     profile = invertibility_profile(pair)
     return dataclasses.replace(
         pair,
         invertible_at=profile.distances,
         inversion_shifts=tuple((d, profile.shift_by_distance[d]) for d in profile.distances),
+        answer_clean=answer_profile(pair),
     )

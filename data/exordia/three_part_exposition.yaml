@@ -10,7 +10,7 @@ description: >
 events:
   - {voice: 0, material: subject, onset: "0"}
   - {voice: 1, material: answer, onset: subject_end}
-  - {voice: 0, material: counter_subject, onset: subject_end}
+  - {voice: 0, material: counter_subject_with_answer, onset: subject_end}
   - {voice: 2, material: subject, onset: answer_end}
   - {voice: 1, material: counter_subject, onset: answer_end}
   - {voice: 0, material: counter_subject_2, onset: answer_end}

@@ -136,6 +136,10 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     if pair.cs1_alteration is not None:
         _w(f"    cs_alteration: {list(pair.cs1_alteration)}")
     _emit_cs2(lines=lines, result=result)
+    # The second-entry verdict (stage D): every survivor is answer_clean by construction (the
+    # sweep refuses the rest), so this is True on a re-swept frame; a pre-D manifest omits it and
+    # the render recomputes it. Carried so the render/exposition reads rather than recomputes.
+    _w(f"    answer_clean: {pair.answer_clean}")
     _w(f"    kopfmotiv_notes: {pair.zones.kopfmotiv_end}")
     # The Roman-numeral skeleton the unit SOLVED over -- primary material (the
     # CatalogueEntry .yaml persists it), carried on the row so the manifest is a

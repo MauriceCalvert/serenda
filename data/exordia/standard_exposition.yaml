@@ -10,5 +10,5 @@ events:
     material: answer
     onset: subject_end
   - voice: 0
-    material: counter_subject
+    material: counter_subject_with_answer
     onset: subject_end

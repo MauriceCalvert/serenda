@@ -6,8 +6,8 @@ from common.domain import GeneratedSubjectPair
 from theory.harmony import answer_pitch_levels, compute_pitch_levels
 
 VALID_MATERIALS: frozenset[str] = frozenset({
-    "subject", "answer", "counter_subject", "counter_subject_2",
-    "subject_inverted", "silent",
+    "subject", "answer", "counter_subject", "counter_subject_with_answer",
+    "counter_subject_2", "subject_inverted", "silent",
 })
 
 
@@ -42,6 +42,30 @@ def resolve_material(
             list(pair.cs1_pitch_levels),
             _alt(pair.cs1_alteration),
         )
+    if material == "counter_subject_with_answer":
+        # CS1 TRANSPORTED to sound against the ANSWER (the second entry), by the answer's
+        # per-note diatonic shift (stage D). For a real answer this is a uniform transposition;
+        # a tonal answer's head takes the boundary shift. The alteration is DROPPED -- every
+        # answer shift is a fifth/fourth (non-octave), so a raised leading tone moved to a new
+        # degree is no longer a leading tone (stage C's rule). A pair whose second entry clashes
+        # even transported is refused at the sweep, so a recipe naming this on a non-answer_clean
+        # pair is a library error, not a silent clash.
+        from counterpoint.answer import answer_shift_map, answer_steps, transport_line
+        assert pair.answer_clean, (
+            "recipe uses counter_subject_with_answer but the pair is NOT answer_clean -- its "
+            "transported CS1 carries a hard fault against the answer; the DCP sweep refuses "
+            "such a pair (stage D), so re-sweep the frame or use counter_subject against the "
+            "subject entry"
+        )
+        opening_degree: int = 5 if pair.subject_degrees[0] == 5 else 1
+        steps: list[int] = answer_steps(
+            subject_degrees=list(pair.subject_degrees), opening_degree=opening_degree,
+            answer_type=pair.answer_type, head_len=pair.zones.kopfmotiv_end)
+        shift_map = answer_shift_map(list(pair.subject_durations), steps)
+        t_deg, t_dur, t_pl = transport_line(
+            list(pair.cs1_degrees), list(pair.cs1_durations), list(pair.cs1_pitch_levels),
+            shift_map)
+        return (t_deg, t_dur, t_pl, None)
     if material == "counter_subject_2":
         # The second counter-subject -- the third voice's line under the
         # subject's third entry (three_voice_texture.md). Generated only for a

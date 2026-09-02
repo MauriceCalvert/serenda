@@ -97,6 +97,12 @@ class GeneratedSubjectPair:
     answer_alteration:  list[int] | None = None
     cs1_alteration:     list[int] | None = None
     cs2_alteration:     list[int] | None = None
+    # Whether the SECOND entry is clean: the transported CS1 (shifted to sound against the
+    # ANSWER, counterpoint.answer.transport_line) carries no hard fault against the answer
+    # (counterpoint.certify.answer_profile, stamped by pair_export). The DCP sweep refuses a
+    # pair that is not answer_clean -- the exposition is the one place every subject sounds
+    # (stage D). Defaults True so a non-DCP pair, or one built before this field, is unaffected.
+    answer_clean: bool = True
     # DCP counterpoint certifications, carried from the committed subject library; empty for
     # any non-DCP pair. `invertible_at` names the certified double-counterpoint interval
     # numbers (8 = octave, 10 = tenth, 12 = twelfth). `inversion_shifts` gives, per certified

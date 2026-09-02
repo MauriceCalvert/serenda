@@ -213,10 +213,13 @@ def evaluate_pair(
     all but the rare all-three subject."""
     if not _statement_clean(pair=pair, brief=brief):
         return None
-    # A countersubject that does not MOVE is not a countersubject: refuse the drone
-    # here (before the certification cost) so it never reaches the ranked survivors
-    # or the committed library the compose draw reads.
-    if not _cs_has_rhythmic_motion(pair=pair, brief=brief):
+    # Two cheap refusals before the certification cost. A countersubject that does not MOVE is
+    # not a countersubject (the drone), and the SECOND entry must be clean too (stage D, operator
+    # ruling 2026-09-02: REFUSE): the transported CS1 sounds against the answer in every
+    # exposition, so a struck strong-beat dissonance there disqualifies the pair -- the
+    # exposition is the one place every subject sounds. answer_clean is stamped by pair_export
+    # (True by default, so a pair built without the stamp is not spuriously refused).
+    if not _cs_has_rhythmic_motion(pair=pair, brief=brief) or not pair.answer_clean:
         return None
     certification: DcpCertification = DcpCertification.from_pair(pair)
     if not certification.certified_distances:

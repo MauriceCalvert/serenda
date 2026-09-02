@@ -147,6 +147,50 @@ def invertibility_profile(pair: GeneratedSubjectPair) -> InvertibilityProfile:
     return InvertibilityProfile(distances=tuple(distances), shift_by_distance=shifts)
 
 
+def answer_profile(pair: GeneratedSubjectPair) -> bool:
+    """True when the SECOND entry is clean: CS1 TRANSPORTED to sound against the ANSWER
+    (counterpoint.answer.transport_line, by the answer's per-note diatonic shift) carries no
+    PAIR_GATE_HARD_KIND fault against the answer, realised and judged by the pair gate's
+    authorities in the pair's own key.
+
+    The answer is a diatonic transposition, so it carries NO alteration; the transported CS1's
+    alteration is dropped -- every answer shift is a fifth/fourth (a non-octave move), so a
+    raised leading tone lands on a new degree and is no longer a leading tone (stage C's rule).
+    For a REAL answer the transported verticals reproduce the certified S/CS1 exactly (a uniform
+    transposition); a TONAL answer's mutated head is where a new strong-beat clash can appear --
+    the report's 'struck dissonance at entry 2'.
+
+    A REAL answer is a UNIFORM diatonic transposition of both voices, so the answer-vs-CS
+    verticals are the certified S/CS1 verticals transposed -- every interval class preserved.
+    A pair reaching here is already statement-clean (evaluate_pair gated it), so a real answer
+    is always answer_clean; we return True directly rather than re-realise it in a different
+    register and risk a spurious register-only fault. Only a TONAL answer's mutated head changes
+    the verticals, so only it is re-checked: (answer, transported CS1) realised through the
+    statement realiser (the same authority the S/CS1 gate uses), alteration DROPPED (every
+    answer shift is a non-octave move -- stage C's rule)."""
+    if pair.answer_type == "real":
+        return True
+    from checker.piece_checker import check_piece
+    from theory.harmony import answer_pitch_levels, realise_statement_voices
+    from counterpoint.answer import answer_shift_map, answer_steps, transport_line
+    opening_degree: int = 5 if pair.subject_degrees[0] == 5 else 1
+    steps: list[int] = answer_steps(
+        subject_degrees=list(pair.subject_degrees), opening_degree=opening_degree,
+        answer_type="tonal", head_len=pair.zones.kopfmotiv_end)
+    shift_map = answer_shift_map(list(pair.subject_durations), steps)
+    c_deg, c_dur, c_pl = transport_line(  # CS1 transported to sound against the tonal answer
+        list(pair.cs1_degrees), list(pair.cs1_durations), list(pair.cs1_pitch_levels), shift_map)
+    a_pl: list[int] = answer_pitch_levels(
+        subject_degrees=list(pair.subject_degrees), answer_degrees=list(pair.answer_degrees),
+        subject_pitch_levels=list(pair.subject_pitch_levels))
+    notes = realise_statement_voices(voices=[
+        (list(pair.answer_degrees), list(pair.answer_durations), a_pl, _SUBJECT_ANCHOR_OCT),
+        (c_deg, c_dur, c_pl, _CS_ANCHOR_OCT),
+    ], key=pair.home_key, metre=pair.metre)
+    return not [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
+                if f.kind in PAIR_GATE_HARD_KINDS]
+
+
 # --- The triple certifier (design S8 sec 4.3, nvoice_cs2_source.md) --------------------
 # The three ordered pairs of a triple; each measured by the 2-voice certifier above.
 TRIPLE_PAIRS: tuple[tuple[int, int], ...] = ((0, 1), (0, 2), (1, 2))

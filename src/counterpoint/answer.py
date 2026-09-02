@@ -22,24 +22,29 @@ ANSWER_TYPES: frozenset[str] = frozenset({"tonal", "real", "octave"})
 _HEAD_LEN: int = 2
 
 
-def derive_answer_type(subject_degrees: list[int], opening_degree: int) -> str:
-    """The answer a subject calls for: "tonal" when its HEAD emphasises the dominant --
-    it opens on the dominant, or reaches the dominant region {5,6,7} within its first
-    two notes (the classical tonic<->dominant opening gesture) -- else "real".
+def derive_answer_type(
+    subject_degrees: list[int], opening_degree: int, head_len: int = _HEAD_LEN,
+) -> str:
+    """The answer a subject calls for: "tonal" when its HEAD emphasises the dominant, else
+    "real". A dominant OPENING (degree 5) is always tonal; a tonic-opening subject is tonal
+    only when the actual DOMINANT (degree 5) sounds in its head (the kopfmotiv, or the first
+    two notes when the head is unknown) -- operator ruling 2026-09-02, classical practice: a
+    1-7-1 neighbour head (degrees 6/7 but no 5) is answered REAL, not tonal.
 
-    Mirrors subject_generator.subject_dcp_answer._head_emphasises_dominant, recopied
-    here (like generate_answer itself) so counterpoint never imports the doomed SG."""
+    *head_len* is the head length (zones.kopfmotiv_end, or 2). Mirrors
+    subject_generator.subject_dcp_answer; counterpoint never imports the doomed SG."""
     assert opening_degree in (1, 5), f"opening_degree {opening_degree} must be 1 or 5"
     if opening_degree == 5:
         return "tonal"
-    return "tonal" if any(d in _DOMINANT_REGION for d in subject_degrees[:_HEAD_LEN]) else "real"
+    return "tonal" if 5 in subject_degrees[:head_len] else "real"
 
 
 def generate_answer(
     subject_degrees: list[int], subject_durations: list[Fraction],
-    answer_type: str, opening_degree: int,
+    answer_type: str, opening_degree: int, head_len: int = _HEAD_LEN,
 ) -> tuple[list[int], list[Fraction]]:
-    """(answer_degrees, answer_durations) for a subject. Durations are unchanged."""
+    """(answer_degrees, answer_durations) for a subject. Durations are unchanged. *head_len*
+    bounds the tonal mutation to the head (see _tonal_answer)."""
     assert answer_type in ANSWER_TYPES, f"answer_type {answer_type!r} not in {sorted(ANSWER_TYPES)}"
     assert opening_degree in (1, 5), f"opening_degree {opening_degree} must be 1 or 5"
     assert len(subject_degrees) == len(subject_durations), "degree/duration length mismatch"
@@ -48,27 +53,41 @@ def generate_answer(
     if answer_type == "real":
         degrees = [((deg - 1 + _TONIC_STEP) % 7) + 1 for deg in subject_degrees]
     else:
-        degrees = _tonal_answer(subject_degrees=subject_degrees, opening_degree=opening_degree)
+        degrees = _tonal_answer(
+            subject_degrees=subject_degrees, opening_degree=opening_degree, head_len=head_len)
     assert all(1 <= d <= 7 for d in degrees), "answer degree out of [1,7] -- wrapping bug"
     return degrees, list(subject_durations)
 
 
-def _tonal_answer(subject_degrees: list[int], opening_degree: int) -> list[int]:
-    mut_idx: int = _mutation_point(degrees=subject_degrees, opening_degree=opening_degree)
-    other: int = _DOMINANT_STEP if opening_degree == 1 else _TONIC_STEP
-    out: list[int] = []
-    for i, deg in enumerate(subject_degrees):
-        step: int = _step_for(degree=deg, opening_degree=opening_degree) if i < mut_idx else other
-        out.append(((deg - 1 + step) % 7) + 1)
-    return out
+def answer_steps(
+    subject_degrees: list[int], opening_degree: int, answer_type: str, head_len: int = _HEAD_LEN,
+) -> list[int]:
+    """The per-note diatonic transposition the answer applies to each subject note. Real: a
+    uniform fifth (_TONIC_STEP) on every note. Tonal: the boundary step inside the head, the
+    real fifth after it -- the exact shift a co-sounding countersubject must be transported by
+    to keep its verticals against the answer (answer_shift_map / transport_line)."""
+    if answer_type == "real":
+        return [_TONIC_STEP] * len(subject_degrees)
+    assert answer_type == "tonal", f"answer_steps needs real|tonal, got {answer_type!r}"
+    return [
+        _step_for(degree=deg, opening_degree=opening_degree) if i < head_len else _TONIC_STEP
+        for i, deg in enumerate(subject_degrees)
+    ]
 
 
-def _mutation_point(degrees: list[int], opening_degree: int) -> int:
-    other_region = _DOMINANT_REGION if opening_degree == 1 else _TONIC_REGION
-    for i, deg in enumerate(degrees):
-        if deg in other_region:
-            return i
-    return len(degrees)
+def _tonal_answer(
+    subject_degrees: list[int], opening_degree: int, head_len: int,
+) -> list[int]:
+    """The tonal answer: the tonic<->dominant boundary step is taken ONLY inside the head
+    (a dominant-region head note answers at the complementary interval); every note AFTER
+    the head takes the REAL step (the uniform fifth). This confines the mutation to the
+    opening gesture -- the old code let the boundary step run to the whole tail, over-
+    tonicising every subsequent note (the report's loudest defect)."""
+    steps: list[int] = answer_steps(
+        subject_degrees=subject_degrees, opening_degree=opening_degree,
+        answer_type="tonal", head_len=head_len)
+    return [((deg - 1 + step) % 7) + 1  # lawcheck: L028 diatonic transposition wrap, one unit (scale steps)
+            for deg, step in zip(subject_degrees, steps)]
 
 
 def _step_for(degree: int, opening_degree: int) -> int:
@@ -77,3 +96,63 @@ def _step_for(degree: int, opening_degree: int) -> int:
     if opening_degree == 1:
         return _TONIC_STEP if in_opening else _DOMINANT_STEP
     return _DOMINANT_STEP if in_opening else _TONIC_STEP
+
+
+def answer_shift_map(
+    subject_durations: list[Fraction], shifts_per_note: list[int],
+) -> list[tuple[Fraction, Fraction, int]]:
+    """The per-onset-window diatonic shift that forms the answer: the subject note sounding in
+    [onset_lo, onset_hi) is transposed by `shift`. A co-sounding countersubject note is
+    transported by the shift of the window its onset falls in (transport_line), so its
+    verticals against the ANSWER match its certified verticals against the subject."""
+    assert len(subject_durations) == len(shifts_per_note), (
+        f"subject durations ({len(subject_durations)}) and shifts ({len(shifts_per_note)}) "
+        f"must be parallel")
+    windows: list[tuple[Fraction, Fraction, int]] = []
+    t: Fraction = Fraction(0)
+    for dur, shift in zip(subject_durations, shifts_per_note):
+        windows.append((t, t + dur, shift))
+        t += dur
+    return windows
+
+
+def _shift_at(onset: Fraction, shift_map: list[tuple[Fraction, Fraction, int]]) -> int:
+    """The shift of the subject-note window containing *onset*; the last window's shift for a
+    CS note at or past the subject's end (the tail sounds against the answer's last note)."""
+    for lo, hi, shift in shift_map:
+        if lo <= onset < hi:
+            return shift
+    return shift_map[-1][2]
+
+
+def transport_line(
+    degrees: list[int], durations: list[Fraction], pitch_levels: list[int],
+    shift_map: list[tuple[Fraction, Fraction, int]],
+) -> tuple[list[int], list[Fraction], list[int]]:
+    """Transport a line (the countersubject) so it sounds against the ANSWER instead of the
+    subject: each note is transposed by the diatonic shift of the subject-note window its onset
+    falls in. The transposition is carried in the PITCH LEVELS (the absolute contour the
+    renderers add to the opening anchor, theory.degrees_to_midi_with_octave: pos = anchor +
+    pl) -- NOT in the degrees, whose wrap to 1-7 would lose the octave and desync the line from
+    the answer. The OPENING degree is therefore left as the anchor and the degrees pass through
+    unchanged (the renderer reads only degrees[0] for the anchor and the pitch levels for the
+    contour); durations pass through. Under a REAL answer (a uniform fifth) this is a uniform
+    transposition that reproduces the certified verticals; a TONAL answer's head takes the
+    boundary shift, the rest the fifth.
+
+    Represented the way answer_pitch_levels represents the answer, so the two are consistent:
+    the degrees WRAP 1-7 to the transposed degree (the renderer's opening anchor), and the
+    pitch levels stay RELATIVE to the first note (pl[0] = 0) but carry each note's shift MINUS
+    the first note's shift -- the octave rides in the wrapped opening degree + the renderer's
+    opening octave, and degrees_to_midi_with_octave stays self-consistent (degree == position
+    mod 7). For a uniform shift the pitch-level contour is unchanged (== the original)."""
+    shift0: int = _shift_at(onset=Fraction(0), shift_map=shift_map)
+    out_degrees: list[int] = []
+    out_levels: list[int] = []
+    t: Fraction = Fraction(0)
+    for deg, dur, pl in zip(degrees, durations, pitch_levels):
+        shift: int = _shift_at(onset=t, shift_map=shift_map)
+        out_degrees.append(((deg - 1 + shift) % 7) + 1)
+        out_levels.append(pl + shift - shift0)
+        t += dur
+    return out_degrees, list(durations), out_levels
