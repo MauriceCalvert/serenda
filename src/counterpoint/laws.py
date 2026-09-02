@@ -18,8 +18,10 @@ from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
 from counterpoint.law_head import add_head
+from counterpoint.law_leading_tone import add_leading_tone
 from counterpoint.law_opening import add_opening_degree
 from counterpoint.law_parallels import add_parallel_perfect
+from theory.harmony_scale import parse_key
 from counterpoint.melodic import Melodic, build_melodic
 from counterpoint.model_grid import GridModel, build_grid
 from counterpoint.vertical import Verticals, build_verticals
@@ -37,6 +39,8 @@ def build_legal_model(frame: SolveFrame) -> tuple[GridModel, Verticals, Melodic]
     add_exposed_second(gm=gm, vt=vt, md=md)
     add_voice_crossing(gm=gm, vt=vt)
     add_invertibility(gm=gm, vt=vt, md=md)
+    if parse_key(frame.key)[1] == "minor":
+        add_leading_tone(gm=gm, solved_voices=tuple(range(frame.n_voices)))
     if frame.opening_degree is not None:
         add_opening_degree(gm=gm, degree=frame.opening_degree)
     if frame.head is not None:

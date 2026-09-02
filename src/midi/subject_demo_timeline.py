@@ -11,6 +11,7 @@ from fractions import Fraction
 from common.note_event import NoteEvent
 from midi.subject_demo_seat import GAP_BARS, RawEvent, seat_section
 from theory.harmony import degrees_to_midi_with_octave
+from theory.leading_tone import leading_tone_alterations
 from theory.metre import bar_length as _bar_length
 
 
@@ -58,10 +59,13 @@ class DemoTimeline:
     def solo(self, label: str, *, degrees: list[int], durations: list[Fraction],
              pitch_levels: list[int], opening_octave: int, channel: int,
              velocity: int) -> None:
-        """One voice: degrees realised in the home key at *opening_octave*."""
+        """One voice: degrees realised in the home key at *opening_octave*, spelled by the
+        minor leading-tone rule (theory.leading_tone) so the demo sounds the warranted
+        raise; a major line gets all-zero alterations and is byte-identical."""
         pitches: list[int] = degrees_to_midi_with_octave(
             degrees=degrees, pitch_levels=pitch_levels, home_key=self.home_key,
-            opening_degree=degrees[0], opening_octave=opening_octave)
+            opening_degree=degrees[0], opening_octave=opening_octave,
+            alterations=leading_tone_alterations(degrees, pitch_levels, self.home_key))
         raw: list[RawEvent] = []
         t: Fraction = Fraction(0)
         for p, d in zip(pitches, durations):
@@ -77,7 +81,9 @@ class DemoTimeline:
             pitches: list[int] = degrees_to_midi_with_octave(
                 degrees=ln["degrees"], pitch_levels=ln["pitch_levels"],
                 home_key=self.home_key, opening_degree=ln["degrees"][0],
-                opening_octave=ln["opening_octave"])
+                opening_octave=ln["opening_octave"],
+                alterations=leading_tone_alterations(
+                    ln["degrees"], ln["pitch_levels"], self.home_key))
             t: Fraction = ln.get("offset", Fraction(0))
             for p, d in zip(pitches, ln["durations"]):
                 raw.append((t, d, p, ln["channel"], ln["velocity"]))

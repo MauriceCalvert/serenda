@@ -29,6 +29,7 @@ from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
 from counterpoint.law_freeze import add_frozen_voice
+from counterpoint.law_leading_tone import add_leading_tone
 from counterpoint.law_parallels import add_parallel_perfect
 from counterpoint.law_rhythm import add_attack_pattern
 from counterpoint.melodic import build_melodic
@@ -38,6 +39,7 @@ from counterpoint.objective_melodic import melodic_terms
 from counterpoint.rhythm_draw import draw_durations
 from counterpoint.solve_pref import max_solver
 from counterpoint.vertical import build_verticals
+from theory.harmony_scale import parse_key
 
 # CS2 (voice 2) sounds against S (0) and CS1 (1); the frozen home pair (0,1) is not here.
 _NEW_PAIRS: tuple[tuple[int, int], ...] = ((0, VOICE_CS2), (1, VOICE_CS2))
@@ -82,6 +84,10 @@ def solve_layered(
         add_attack_pattern(gm=gm, v=VOICE_CS2, start_cell=0, durations=draw_durations(
             rng=rng, budget=frame.span_end, window=cs_window,
             note_value_share=CS_NOTE_VALUE_SHARE))
+        # CS2 is the one freely-spelled voice; S and CS1 keep their library-certified spelling
+        # (law_leading_tone clause C spans only the pairs with CS2). A minor frame only.
+        if parse_key(frame.key)[1] == "minor":
+            add_leading_tone(gm=gm, solved_voices=(VOICE_CS2,))
         terms = melodic_terms(gm=gm, md=md)
         for (hi, lo), dist in zip(_NEW_PAIRS, distances):
             vt = build_verticals(gm=gm, hi=hi, lo=lo, tag=f"h{hi}{lo}")

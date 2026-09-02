@@ -29,6 +29,7 @@ from midi.triple_demo import order_label, seated_order, triple_capabilities
 from subject_generator.subject_dcp_stretto_offsets import viable_inversion_stretto_offsets
 from theory.harmony import melodic_inversion
 from theory.harmony_realise import realise_statement_voices
+from theory.leading_tone import leading_tone_alterations
 
 # re-exported so callers reach the layout, its timeline and its seater from one name.
 __all__ = ["DemoTimeline", "build_demo", "canonical_key"]
@@ -48,8 +49,11 @@ def _emit_developments(
         base: int = CS_ANCHOR_OCT * 7 + (c_deg[0] - 1) + shift
         cs_shifted: list[int] = [((d - 1 + shift) % 7) + 1 for d in c_deg]
         deriv = realise_statement_voices(voices=[
-            (cs_shifted, c_dur, c_pl, base // 7),               # CS now on top
-            (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT),           # subject below
+            # CS now on top, re-spelled at its shifted degrees; subject below keeps its own
+            (cs_shifted, c_dur, c_pl, base // 7,
+             leading_tone_alterations(cs_shifted, c_pl, key)),
+            (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT,
+             leading_tone_alterations(s_deg, s_pl, key)),
         ], key=key, metre=metre)
         tl.realised(f"{n}. Invertible @ {interval} (CS over S, shift {shift})",
                     deriv, chan_by_voice={0: 1, 1: 0},
@@ -157,8 +161,9 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
     tl.solo("2. Countersubject", degrees=c_deg, durations=c_dur, pitch_levels=c_pl,
             opening_octave=CS_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW)
     upright = realise_statement_voices(voices=[
-        (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT),
-        (c_deg, c_dur, c_pl, CS_ANCHOR_OCT)], key=key, metre=metre)
+        (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT, leading_tone_alterations(s_deg, s_pl, key)),
+        (c_deg, c_dur, c_pl, CS_ANCHOR_OCT, leading_tone_alterations(c_deg, c_pl, key)),
+    ], key=key, metre=metre)
     tl.realised("3. Upright (S over CS)", upright,
                 chan_by_voice={0: 0, 1: 1}, vel_by_voice={0: V_LEAD, 1: V_FOLLOW})
     _emit_developments(

@@ -1,19 +1,19 @@
 # Key string convention: uppercase root = major, lowercase root + "m" = minor
 
-"""Warrant-aware realised-pitch spelling (design S5).
+"""Realised-pitch spelling and the cell (pos, midi) table (design S5, stage E).
 
 `pc[v,c] = (KEY_PC[the cell's slot local_key] + semitone(deg, mode)) mod 12`,
 anchored on the KEY tonic pc, NOT the chord root (the engine's own
 diatonic_pos_to_midi bases pc on the key tonic; basing it on slot.root_pc would
-mis-spell every non-tonic slot). For a dominant-function slot in a minor key,
-degree 7 takes the warranted raise (slot.raised_natural_pcs: +1 semitone -> the
-leading tone). "Diatonic" here means WARRANT-AWARE, never natural-minor-only.
+mis-spell every non-tonic slot). The base scale is NATURAL (major / natural minor).
 
-The two-stage split is copied from the realisation path (theory.diatonic_pos_to_midi
-spells natural, realizer.spun_cell._sounding_pc applies the +1/-1 warrant): the base
-scale is NATURAL (major / natural minor) and the chromatic raise/lowering is applied
-on top from the slot, so a minor leading tone is reachable and a held note keeps the
-spelling of the slot it was attacked in.
+In a MINOR key the cell table offers degree 6 and degree 7 in BOTH spellings (natural
+and raised) for every slot; `law_leading_tone` picks one from melodic context (the
+purely-melodic rule of theory.leading_tone), so the leading-tone raise is decided by the
+LINE, not the harmonic warrant -- superseding the old V-slot unconditional raise. A MAJOR
+key (degree 7 is already the leading tone) and the minor degrees 1-5 keep the single
+warranted spelling `realised_midi` returns, so they are byte-identical to before stage E.
+A held note keeps the spelling of the cell it was attacked in (the pos/midi carry).
 """
 
 from common.domain import HarmonicSlot
@@ -23,6 +23,7 @@ from theory.harmony_scale import (
     diatonic_pos_to_midi,
     parse_key,
 )
+from theory.leading_tone import LEADING_TONE_DEGREE, SUBMEDIANT_DEGREE
 
 # Diatonic positions scanned when building a cell's (pos, midi) table. Generous
 # enough for any keyboard register; positions outside the voice compass are
@@ -58,20 +59,65 @@ def realised_midi(pos: int, slot: HarmonicSlot, tonic_pc: int, mode: str) -> int
     return base
 
 
+# The two minor degrees whose spelling the melodic leading-tone law decides (stage E):
+# the cell table offers BOTH the natural and the raised form for every slot, and
+# `law_leading_tone` (a hard constraint on gm.pos deltas) picks one. Majors carry no
+# alteration (degree 7 is the leading tone naturally), so they keep the single warranted
+# spelling byte-identically. See theory.leading_tone for the pure rule and definitions.md sec 9.
+_LAW_DECIDED_MINOR_DEGREES: frozenset[int] = frozenset({SUBMEDIANT_DEGREE, LEADING_TONE_DEGREE})
+
+
+def _spellings(pos: int, slot: HarmonicSlot, tonic_pc: int, mode: str) -> list[int]:
+    """The realised MIDIs a diatonic position may sound. In a minor key degrees 6 and 7
+    offer BOTH the natural and the raised form (natural first) -- law_leading_tone decides;
+    every other position, and every major position, is the single warranted spelling
+    (realised_midi), so majors and minor degrees 1-5 are byte-identical to before stage E."""
+    natural: int = natural_midi(pos=pos, tonic_pc=tonic_pc, mode=mode)
+    if mode == "minor" and (pos % 7 + 1) in _LAW_DECIDED_MINOR_DEGREES:  # lawcheck: L028 diatonic position mod 7, +1 -> 1-based degree (an identity, not a period clock)
+        return [natural, natural + 1]
+    return [realised_midi(pos=pos, slot=slot, tonic_pc=tonic_pc, mode=mode)]
+
+
 def cell_pos_midi_table(
     slot: HarmonicSlot, key: str, lo: int, hi: int,
 ) -> list[tuple[int, int]]:
     """The allowed (diatonic pos, realised MIDI) pairs for one cell of one voice,
     filtered to the voice's concert-MIDI compass [lo, hi]. Bound to the model as an
-    AddAllowedAssignments table at attack cells; on sustain the pos/midi carry."""
+    AddAllowedAssignments table at attack cells; on sustain the pos/midi carry. In a minor
+    key a degree-6 or degree-7 position contributes BOTH spellings (stage E)."""
     tonic_pc, mode = tonic_and_mode(key)
     table: list[tuple[int, int]] = []
     for pos in range(_POS_SCAN_LO, _POS_SCAN_HI + 1):
-        midi: int = realised_midi(pos=pos, slot=slot, tonic_pc=tonic_pc, mode=mode)
-        if lo <= midi <= hi:
-            table.append((pos, midi))
+        for midi in _spellings(pos=pos, slot=slot, tonic_pc=tonic_pc, mode=mode):
+            if lo <= midi <= hi:
+                table.append((pos, midi))
     assert table, (
         f"no diatonic position in {key!r} lands in the compass [{lo}, {hi}] for the "
         f"slot at {slot.start}; the voice register cannot state this harmony"
     )
     return table
+
+
+def degree_positions(degree: int) -> tuple[int, ...]:
+    """Every diatonic position in the model's pos domain whose 1-based degree is *degree*
+    (an octave-periodic set) -- law_leading_tone reifies 'the note sounding here is degree
+    N' as membership of gm.pos in this set."""
+    assert 1 <= degree <= 7, f"degree {degree} outside 1..7"
+    return tuple(p for p in range(_POS_SCAN_LO, _POS_SCAN_HI + 1) if p % 7 + 1 == degree)  # lawcheck: L028 diatonic position mod 7, +1 -> 1-based degree (an identity, not a period clock)
+
+
+def raised_rows(key: str, lo: int, hi: int) -> list[tuple[int, int]]:
+    """The (pos, MIDI) rows that are the RAISED spelling of a law-decided minor degree,
+    within the compass [lo, hi] -- law_leading_tone reifies 'this cell sounds raised' as
+    membership of (gm.pos, gm.midi) in this set. Empty in a major key (no raised spelling
+    is offered), so the law is a no-op there."""
+    tonic_pc, mode = tonic_and_mode(key)
+    rows: list[tuple[int, int]] = []
+    if mode != "minor":
+        return rows
+    for degree in sorted(_LAW_DECIDED_MINOR_DEGREES):
+        for pos in degree_positions(degree):
+            midi: int = natural_midi(pos=pos, tonic_pc=tonic_pc, mode=mode) + 1
+            if lo <= midi <= hi:
+                rows.append((pos, midi))
+    return rows

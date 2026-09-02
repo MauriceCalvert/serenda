@@ -203,7 +203,8 @@ vertical, not the abstract degree.
 | `literal_repeat` | C | needs an identical ≥2-pitch `(pitch,duration)` cell tripled with an 8-event floor; near-vacuous at ≤3-bar scope — satisfied by construction / melodic-variety selection. |
 | `bar_shape_repeat` | C | needs a contour unchanged for >2 bars; vacuous at ≤3-bar scope. |
 | `span_boundary` (R016) | C | the solve is per-window by construction; no note crosses the end. |
-| `unwarranted_chromatic`, `cross_relation` | C | the model is **warrant-aware diatonic** (§5): the warranted leading tone is licit; secondary-dominant / mixture chromaticism is deferred (§7), so these are vacuously satisfied. |
+| `unwarranted_chromatic` | C | the only chromatic the minor model spells is the melodic leading tone / raised submediant (§5, `law_leading_tone`); secondary-dominant / mixture chromaticism is deferred (§7). The melodic raise is decided by the LINE, so it can fall in a non-dominant slot `check_piece` would call unwarranted — but that kind is not in `PAIR_GATE_HARD_KINDS`, so it is not a gate; the library carries a consistent melodic leading tone and the compose path re-spells to its own harmony. |
+| `cross_relation` | H (stage E) | actively forbidden by `law_leading_tone` clause C: within one cell no two voices sound degree 7 in different spellings (the false relation). A per-line spelling that would collide is made infeasible, so an emitted pair never carries one. |
 | `chord_not_stated`, `unrooted_arrival` | — | **out of scope** — whole-piece / figure-engine laws that read the chord grid; a two-voice subject implies its harmony (operator ruling 2026-08-17). |
 
 Everything **not** in this table that the current solver enforces (§1.1) is **S** — it moves to
@@ -233,14 +234,20 @@ transition reified constraint.
   `pc[v,c] = (KEY_PC[the cell's slot local_key] + semitone(deg, mode)) mod 12` — an element
   constraint over `MAJOR/MINOR_SEMITONES` anchored on the **key tonic pc**, *not* the chord root
   (the engine's own `diatonic_pos_to_midi` bases pc on `KEY_PC[local_key]`; basing it on
-  `slot.root_pc` would mis-spell every non-tonic slot). For a **dominant-function slot in a minor
-  key**, degree 7 takes the **warranted raise** (`slot.raised_natural_pcs`: +1 semitone → the
-  leading tone). This is load-bearing: a vertical involving the leading tone realises a *different
-  interval class* than the natural-minor degree implies, so `parallel_perfect` and the dissonance
-  classes must be tested on the warranted pc — and minor subjects can reach their leading tone at
-  all. "Diatonic" here means **warrant-aware**, never natural-minor-only. (The leading-tone raise
-  lives downstream at realisation today, `spun_cell.py:198`; it must move into the model so the
-  realised verticals are computed on the sounding pitches.)
+  `slot.root_pc` would mis-spell every non-tonic slot). In a **minor key** the cell table offers
+  degree 6 and degree 7 in **both spellings** (natural and raised) for every slot, and a hard
+  spelling law — `law_leading_tone` (stage E) — picks one from **melodic context** on `pos` deltas:
+  a degree 7 is the raised leading tone unless left by a descending step; a degree 6 stepping up
+  into a raised 7 is raised too (melodic minor); within one cell no two voices sound degree 7 in
+  different spellings. This **supersedes the old V-slot unconditional raise** (`slot.raised_natural_pcs`):
+  the raise is now decided by the LINE, not the harmonic warrant, so the same gesture is spelled the
+  same wherever it falls (the report's mixed bar-1-natural / bar-2-raised prizes gone by construction).
+  It is load-bearing: a vertical involving the leading tone realises a *different interval class*
+  than the natural-minor degree implies, so `parallel_perfect` and the dissonance classes are tested
+  on the sounding (raised) pitch. The rule is the compose-side `spell_line` convention, reified —
+  its pure form is `theory.leading_tone.leading_tone_alterations` (the reference the conformance
+  suite measures the solver against, and the spelling the subject demo sounds). A **major key**
+  (degree 7 is already the leading tone) carries no alteration and is untouched.
 - **Register.** `pl` gives the octave; absolute MIDI = anchor + realised diatonic position,
   threaded from the actuator (`range` compass) — plumbing (§7), not an open question. It is
   what makes `range` and voice-order (crossing) expressible.
@@ -327,10 +334,11 @@ non-over-rejection, never equality; this is the test that makes "feasible = lega
   two-voice free-rhythm legal set is large even at ≤3 bars). Swap-gate metric: invertible /
   prize survivors per unit budget **≥ the current directed search** on the same frame (a coverage
   bar, not a golden file — E008-safe).
-- **Chromatic subjects — the WARRANTED leading tone is IN scope.** The minor-key dominant's leading
-  tone and harmonic/melodic-minor degree 7 are diatonic-functional, carried by
-  `slot.raised_natural_pcs`, and are modelled (§5). Secondary dominants / prepared mixture (the
-  `_pitch_is_licit` warrant beyond the frame) remain a later extension, explicitly out of scope.
+- **Chromatic subjects — the melodic leading tone is IN scope.** The minor leading tone and the
+  melodic-minor raised 6/7 are diatonic-functional and are modelled (§5): both spellings are offered
+  and `law_leading_tone` (stage E) picks one from melodic direction, superseding the old
+  `slot.raised_natural_pcs` warrant. Secondary dominants / prepared mixture (the `_pitch_is_licit`
+  warrant beyond the frame) remain a later extension, explicitly out of scope.
 - **Invertibility — measured as a PROFILE, the prize is a QUERY (superseded 2026-08-19, §12).**
   The modes (§5) survive as solve CONSTRAINTS for when a fill deliberately wants to force a
   capability, but the library's organising unit is no longer the mode. Each pair's invertibility is
@@ -415,9 +423,10 @@ The fresh package `src/counterpoint/` is built and green against the §6 conform
 
 - **The fixed-cell-grid two-voice model (§5).** `model_grid` builds per voice per cell
   `attack`/`pos`/`midi`, sustain propagation, and the corpus-grounded gap cap. `spelling` does
-  warrant-aware realised pitch anchored on the **key tonic**, raising `slot.raised_natural_pcs`
-  (the minor leading tone is reachable — a conformance check pins this). Durations are decision
-  variables; neither voice carries a floor/cap/density rule.
+  realised pitch anchored on the **key tonic**; in minor it offers both spellings of degree 6/7 and
+  `law_leading_tone` picks one by melodic rule (the minor leading tone is reachable and spelled by
+  the line — conformance checks pin this, including a degree-7 set-equality window). Durations are
+  decision variables; neither voice carries a floor/cap/density rule.
 - **The subject-hard laws (§4)** as realised-grid constraints: `parallel_perfect` (cell-to-cell
   comparison reproduces the detector's sustain-aware common-offset walk exactly — a sustaining
   voice self-exempts via Δ=0), `unprepared_dissonance` (treatment via the resolution recurrences,
