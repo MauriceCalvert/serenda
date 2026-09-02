@@ -26,7 +26,8 @@ from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
-from canon.canon_engine import body_bars_for, draw_engine_pair, solve_pair
+from canon.canon_bass import solve_free_bass
+from canon.canon_engine import body_bars_for, draw_engine_pair, solve_pair, subject_line
 from canon.canon_invariant import derivation_breaches
 from weave.weave_note import to_notes
 
@@ -87,17 +88,33 @@ class CanonEngineModel(ImitativeModel):
         scoring: Scoring, bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
         assert brief.canon_spec is not None and pair is not None, "canon_engine needs a spec and pair"
+        spec = brief.canon_spec
         body_end: Fraction = plan.body_bars * bar_length
-        sol = solve_pair(brief=brief, pair=pair, spec=brief.canon_spec,
+        sol = solve_pair(brief=brief, pair=pair, spec=spec,
                          bar_length_=bar_length, body_end=body_end)
-        notes = to_notes(list(sol.placed), brief.home_key)
+        placed = list(sol.placed)
+        # The free bass (accompanied canon, R-5): composed under the fixed pair by the episode
+        # counterpoint solver, carrying the planned harmonic journey the octave pair cannot
+        # (canon_bass). It is a FREE voice -- gate-checked, not derived -- so the strict
+        # derivation invariant below (image voices only) is untouched.
+        free = [v.voice for v in spec.voices if v.kind == "free"]
+        if free:
+            assert len(free) == 1, "Stage 4 composes exactly one free bass"
+            image_delay_bars = [int(v.map.delay / bar_length)
+                                for v in spec.voices if v.kind == "image"]
+            placed += solve_free_bass(
+                pair_placed=list(sol.placed), subject=subject_line(pair), key=brief.home_key,
+                metre=brief.metre, bar_length=bar_length, body_end=body_end, seed=brief.seed,
+                bass_band=scoring.voice_compass()[free[0]], bass_voice=free[0],
+                enter_bar=max(image_delay_bars) + 1)
+        notes = to_notes(placed, brief.home_key)
         breaches = derivation_breaches(
-            notes=notes, solution=sol, spec=brief.canon_spec, key=brief.home_key,
+            notes=notes, solution=sol, spec=spec, key=brief.home_key,
             bar_length=bar_length, body_end=body_end)
         assert not breaches, (
             f"the engine canon is not strict: {breaches[0].detail} (+{len(breaches) - 1} more); "
-            f"the solver minted every voice via canon_image, so a breach is a seam bug")
+            f"the solver minted every image voice via canon_image, so a breach is a seam bug")
         tracer.trace_decision(
             f"canon_engine: solved {len(sol.generators['dux'].degrees)}-note generator, "
-            f"{sol.nodes} nodes, {len(notes)} body notes")
+            f"{sol.nodes} nodes, {len(notes)} notes ({len(free)} free bass)")
         return notes

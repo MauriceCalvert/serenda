@@ -8,23 +8,24 @@ occasion:            canon
 form:                canon_engine
 idiom:               dialogue
 
-# The general canon SPEC (v2), read into brief.canon_spec by canon.canon_spec. `octave_below`
-# is the shipped octave canon as a v2 row (delay 4 bars, level -7). No v1 lock: brief.canon
-# stays None, so the shipped canon path and the register step's guard are untouched.
+# The general canon SPEC (v2), read into brief.canon_spec by canon.canon_spec. `octave_accompanied`
+# is the shipped octave pair PLUS a composed free bass (R-5, Stage 4): the octave pair has no
+# harmonic freedom, so a free bass carries the planned harmonic journey (canon_bass). No v1 lock:
+# brief.canon stays None, so the shipped canon path and the register step's guard are untouched.
 canon:
-  preset:            octave_below
+  preset:            octave_accompanied
 
-# The harmonic ground the report grid tiles (harmonic_grid: ground). The engine's lines do not
-# follow it, so a 2-voice canon draws chord_not_stated WARNINGS (tolerated, R-5); the solver
-# gates on voice-leading, not the grid.
+# The harmonic ground the report grid tiles (harmonic_grid: ground). The pair does not follow it
+# and the free bass follows the planned functional progression, so the report grid draws
+# chord_not_stated WARNINGS (tolerated, R-5); the solver gates on voice-leading, not the grid.
 ground:              [1, 4, 5, 1]
 
 metre:               [4, 4]
-voice_count:         2
+voice_count:         3
 tempo:               92
 default_affect:      Freude
 humanisation_intensity: 0.4
-consort:             harpsichord
+consort:             harpsichord3
 
 continuous_flow:     true
 harmonic_rhythm:     bar
@@ -32,7 +33,9 @@ scope:               short
 
 # Subject knobs (the imitative material; the treatment is the engine).
 subject_length_bars: 2
-inversion_distances: [7]
+# Two entries for the 3 voices (voice_count - 1); the canon composes its pair by MAPS, not by
+# these imitation intervals -- they only certify the drawn subject's invertibility (octave, tenth).
+inversion_distances: [7, 9]
 stretto:             none
 opening_degree:      1
 codetta:             none

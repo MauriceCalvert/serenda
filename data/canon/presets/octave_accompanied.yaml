@@ -1,0 +1,18 @@
+# The ACCOMPANIED octave canon (design canon_engine.md R-5, Stage 4): the shipped octave
+# derivation (a strict pair, voices 0 and 1 -- the delayed unison over the octave-below leader)
+# with a composed FREE BASS beneath (voice 2). The 2-voice octave pair has no harmonic freedom
+# (both voices are one line), so the harmonic JOURNEY is carried by the bass -- the Goldberg
+# accompanied-canon model (canonical.db mvt 597, Canone all'Ottava: an octave pair over a walking
+# bass). The bass is composed by the episode counterpoint solver against the FIXED pair, following
+# the planned functional progression (canon.canon_bass); it is gate-checked, never derived, so the
+# strict derivation invariant (image voices only) is untouched.
+generators:
+  - {id: dux, material: subject, span: body}
+voices:
+  - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 0}, mode: tonal}
+  - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: -7}, mode: real}
+  - {voice: 2, kind: free, rhythm: walking_bass}
+time_structure: {mode: open}
+key_plan: single
+harmonic_grid: ground
+close: appended

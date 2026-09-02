@@ -33,7 +33,16 @@ _NOTIONAL_COMPASS: dict[int, Band] = {0: (48, 84), 1: (36, 72)}
 _STEPS: tuple[int, ...] = (-2, -1, 1, 2)
 _DRAW_ATTEMPTS: int = 8
 _DRAW_SEED_STRIDE: int = 100_003
+# The strict body spans _BODY_CYCLES lags. This is a FEASIBILITY ratio, not decoration: the pair
+# solve backtracks over body/lag self-consonance cycles, and ~4 stays tractable while ~8 thrashes
+# (measured 2026-09-02: delay 4 / 16 bars fast, delay 2 / 16 bars times out). So a shorter lag (a
+# shorter lead-in, R-9) necessarily gives a shorter piece -- the two are coupled by the solve.
 _BODY_CYCLES: int = 4
+# The canon's dux SUBJECT is a two-voice imitative subject (the pair); a free bass, where the
+# preset carries one (the accompanied canon), is COMPOSED by counterpoint, never drawn. So the
+# subject is drawn from the 2-voice frame whatever the genre's sounding voice_count -- the count
+# that drives the scoring and the checker, not the subject library (design R-5, Stage 4).
+_SUBJECT_VOICE_COUNT: int = 2
 # The window gate's lookback (design section 8). One bar leaks a parallel across a cell seam
 # (check_piece's consecutive-pair detection needs the note before the seam); two bars give it
 # that context and stay fast. The final piece gate is the authority; a residual escape is a
@@ -47,7 +56,8 @@ def subject_line(pair: GeneratedSubjectPair) -> WeaveLine:
 
 
 def body_bars_for(*, brief: ResolvedBrief, spec: CanonSpec) -> int:
-    """The strict-body length: the widest image delay, in bars, times `_BODY_CYCLES`."""
+    """The strict-body length: the widest image lag, in bars, times _BODY_CYCLES -- a feasibility
+    ratio (see _BODY_CYCLES), so a shorter lead-in gives a shorter piece."""
     bl: Fraction = bar_length(metre=brief.metre)
     delays = [int(v.map.delay / bl) for v in spec.voices if v.kind == "image" and v.map.delay > 0]
     return max(delays or [1]) * _BODY_CYCLES
@@ -79,7 +89,9 @@ def draw_engine_pair(
 ) -> GeneratedSubjectPair:
     """The first drawn subject the solver builds a strict canon from; refuses after the budget."""
     for attempt in range(_DRAW_ATTEMPTS):
-        seeded = dataclasses.replace(brief, seed=brief.seed + attempt * _DRAW_SEED_STRIDE)
+        seeded = dataclasses.replace(
+            brief, seed=brief.seed + attempt * _DRAW_SEED_STRIDE,
+            voice_count=_SUBJECT_VOICE_COUNT)
         pair = subject_source.generate(brief=seeded)
         subject = subject_line(pair)
         if not admits(subject=subject, spec=spec, key=brief.home_key, metre=brief.metre,

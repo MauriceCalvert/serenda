@@ -1,9 +1,11 @@
 # Canon engine — a general, data-driven derivation engine for every canon type
 
-**Status: DESIGN, 2026-09-02. Stages 0-1 of section 11 built 2026-09-02 (Stage 0: the v2 spec
-loader with the v1 translation, `CanonSpec` beside `CanonLock`; Stage 1: the map algebra, image
-minting, and the general derivation invariant -- `twisted`/spiral deferred to Stage 6, the enigma
-solver to Stage 7); Stages 2-7 not built. Stage 2 is the first EAR gate.** Companion spec:
+**Status: DESIGN, 2026-09-02. Stages 0-1 built (Stage 0: the v2 spec loader with the v1 translation,
+`CanonSpec` beside `CanonLock`; Stage 1: the map algebra, image minting, and the general derivation
+invariant -- `twisted`/spiral deferred to Stage 6, the enigma solver to Stage 7). Stage 2 (the cell
+solver + the `canon_engine` Form) built and taken through its EAR gate, then carried into a Stage-4
+ACCOMPANIED canon (a free bass, R-5) -- OPERATOR-APPROVED by ear 2026-09-02 (§11.1). Stages 3, 5-7 not
+built.** Companion spec:
 `docs/Tier4_Specs/canon_engine_specs.md` (module contracts, fixtures). This document supersedes
 the 2-voice strict-canon design recorded in finding #0136's resolution and `src/canon/_readme.md`
 for *direction*; the shipped code stays the measurement baseline until the engine below replaces
@@ -708,6 +710,46 @@ on uncommitted files), unique filenames (M006), tests written as built and run a
 one confirming compose predicted on paper first, Bob → Chaz, log entry, approval to commit.
 **Regression anchors:** three pinned `--subject` prizes per stage (the weaver's procedure), diffed
 for determinism only — never as acceptance (E008).
+
+### 11.1 · As built — Stage 2 and the accompanied canon (2026-09-02, operator-approved)
+
+Built and taken through the ear gate as the `canon_engine` Form (`data/genres/canon_engine.yaml`); the
+shipped `canon` treatment is UNTOUCHED (still composes; delete only on the operator's word, R-1). Five
+findings shaped what shipped, three of them corrections to this design's assumptions:
+
+- **The 2-voice octave pair cannot carry a journey — the journey lives in a FREE BASS (R-5).** Measured:
+  a register-target cost on the dux walk changed the output BYTE-for-byte nothing on the audition seed
+  (the octave self-consonance gate, not any soft cost, decides the walk) — steering the pair is a dead
+  lever. So the accompanied canon is the journey's home: the strict octave pair (voices 0-1) rides on
+  top, a composed free bass (voice 2) carries the harmony. The pair modulating (§3.3 `key_plan: journey`
+  on the *pair*) is REFUSED for the octave case; the key plan stays `single` and the journey is
+  FUNCTIONAL-in-key (the bass walks `plan_journey` read as functional stations, the pair being diatonic
+  home). `canon_engine` = `octave_accompanied` preset, `voice_count: 3`, consort `harpsichord3`.
+- **`body_bars = lag × 4` is a FEASIBILITY ratio, not decoration.** The pair solve backtracks over
+  `body/lag` self-consonance cycles: ~4 is fast, ~8 thrashes (delay 4 / 16 bars fast; delay 2 / 16 bars
+  timed out). So a shorter lead-in *necessarily* gives a shorter piece — length and lag are coupled by
+  the solve, and `body_bars_for` keeps the coupling. Shipped lag is 2 bars (a 2-bar lead-in) ⇒ ~10-bar
+  piece.
+- **The free bass is the shared episode `CounterpointSolver`, and it is MOTIVIC + alternating.** Not the
+  mined-rhythm free bass of §5.1's first sketch: the bass ALTERNATES motivic subject statements (the
+  subject's rhythm, contour root-anchored via `solve_voice`'s `figure_targets`) with free running
+  passagework (Goldberg-gait walking cells), so all three voices share material (operator: liked both,
+  "can I have both?"). `figure_targets` is a soft pull — it reproduces the subject's rhythm exactly and
+  its contour gesturally, not a literal pitch-quote (a literal quote needs a cell-placer, unbuilt).
+  Modules `canon.canon_bass_plan` (the plan: functional progression + alternating grid) and
+  `canon.canon_bass` (the realisation: anchor, resample the fixed pair as `FrozenNeighbour`s, solve).
+- **Bass register:** seated an octave below the pair's centre (`voice_compass` returns the whole
+  keyboard for every keyboard voice, not a per-voice band); the pair FLOOR is ~2 octaves under the top
+  and overruns the solver's spacing ceiling → no solve. `is_above` neighbours keep the bass under the
+  pair moment to moment.
+- **Voice-count decoupling:** the dux subject is drawn at `voice_count 2` (`_SUBJECT_VOICE_COUNT`,
+  `canon_engine.py`) whatever the genre's sounding count — the subject is the 2-voice pair; the free bass
+  is composed, not drawn, so the 3-voice DCP subject frame is not needed (and is not swept).
+
+The strict derivation invariant is unchanged and still asserted on every compose (it exempts the free
+voice, §9). The report `harmonic_grid` stays the declared `ground`; a 3-voice accompanied canon draws
+`chord_not_stated`/`voice_crossing` WARNINGS (tolerated, R-4/R-5), zero errors. The `inferred` grid
+(§3.3) is still future work. Regression is the determinism diff on `canon_engine C` seeds 1000 / 42.
 
 ---
 

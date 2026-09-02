@@ -11,12 +11,12 @@ cantus voices, a time structure (open / periodic / spiral) and a key plan. Every
 canon type — at the unison … ninth, contrary motion, crab, augmentation, mensuration,
 per tonos, double, enigma — is a row here; the engine branches on no type name (M009/M010).
 
-Presets are added **as they are auditioned**, stage by stage (design §11). Stage 0 ships
-one:
+Presets are added **as they are auditioned**, stage by stage (design §11):
 
 | stem | what |
 |---|---|
-| `octave_below` | the shipped 2-voice octave canon (finding #0136) in v2 form — the same `CanonSpec` the genre's v1 block translates to |
+| `octave_below` | the shipped 2-voice octave canon (finding #0136) in v2 form — the same `CanonSpec` the genre's v1 block translates to (delay 4 bars) |
+| `octave_accompanied` | that octave pair (at a 2-bar lag) **plus a composed free bass** (voice 2, `kind: free`) — the accompanied canon (R-5, §11.1): the bass carries the planned harmonic journey the octave pair cannot, alternating motivic subject statements with free running passagework (`canon.canon_bass`). The `canon_engine` genre's audition preset; operator-approved 2026-09-02 |
 
 Fill defaults, refuse loudly: an unknown key, a real canon at an unattested interval, a
 structural crossing on a shared body, a section split outside an open body — each is a
