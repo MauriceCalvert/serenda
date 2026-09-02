@@ -796,6 +796,51 @@ distinct-body consort. Four findings shaped what shipped:
 The strict derivation invariant is unchanged and still asserted on every compose. Regression is the
 determinism diff on `canon_engine`/`canon_third`/`canon_contrary` `C` seed 1000.
 
+### 11.3 · The harmonic journey — feasibility and the build plan (the unanimous next step)
+
+Every canon the engine composes so far — octave, third, contrary — draws the SAME verdict from the
+operator's ear and from Bob's isolated per-`.note` read: clean counterpoint, the interval carries the
+*vertical* harmony, but the piece "never leaves the room" — not one accidental, no tonicisation, no
+modulation. The vertical harmony is solved; the missing thing is *horizontal* harmonic direction. This
+section settles the two questions a build has to answer first — **is it self-consonance-safe** and **is
+the current geometry feasible** — so the layer is built once, on paper, not by trial.
+
+**The mechanism: a per-region LOCAL KEY, not a per-degree ficta.** `key_plan: journey` composes the dux
+span by span, each span minted in its station's local key (`plan_journey`'s itinerary, e.g. C -> G -> C
+over the body). For a **non-octave TONAL** pair this is self-consonance-safe *within a region*: both
+image voices realise that span in the SAME local key (`canon_image` already keys the mint), so the
+vertical between them is the same scale-step interval merely transposed into the new key — a diatonic
+third stays a consonant third in G exactly as in C. This is the key correction to the earlier framing:
+re-key the REGION (both voices together), do NOT raise a single degree in one voice (§11.1's octave note
+described the octave case, where the two voices are one pitch class so a per-degree raise *is* a shared
+re-key; the non-octave pair is two pitch classes, and only a shared local-key change keeps the verticals
+clean — a lone raised degree in one voice cross-relates against the other).
+
+**The hard part is the SEAM, and it is a geometry problem, not a harmony one.** The follower lags the
+leader, so at a station boundary the leader has entered the new key while the follower is still a lag
+behind in the old one: for the length of the lag the two voices sound in DIFFERENT keys (leader's F#
+against follower's F natural) — a cross-relation the window gate will reject, forcing the solver to
+compose the seam around it or backtrack. This stays tractable only when each **phase is longer than the
+lag**, so the mixed-key overlap is a small fraction of the phase (Bach's modulating canons obey this —
+his phases run tens of bars over a 1-4 bar lag; AoF alla Ottava modulates only across its 179 bars). The
+shipped Stage-3 canon does NOT obey it: `body_bars_for = max_delay x _BODY_CYCLES` gives an 8-bar body at
+a 2-bar lag, so a 3-station journey is ~2.7-bar phases ≈ the lag — the seam dominates. **So the journey
+needs a coordinated lag/length retune first** (longer phases: a longer body, or a shorter lag), and that
+retune is itself the feasibility knob `_BODY_CYCLES` guards — the octave pair timed out at a 16-bar body,
+but the non-octave pair is LESS constrained (the follower is not a rigid echo) and may carry a longer
+body the octave could not. Measure that before committing to a phase count.
+
+**The build plan, in order.** (1) Retune the non-octave canon's lag/length so phases exceed the lag —
+ear-gated, and confirm the solve stays tractable on the freer non-octave form. (2) Thread a per-span
+local key through the solve: `SolveCtx.key: str` becomes a key-by-onset lookup consumed by
+`canon_image` (mint), `canon_window`/`canon_admit` (gate) and `canon_invariant` (re-derive per span with
+that span's key) — the invariant is the safety net (a mismatched re-derivation fails LOUDLY, so a wrong
+seam cannot ship silently). (3) `journey_labels` returns the real itinerary (`plan_journey`), replacing
+`[tonic]`. Do NOT reach for a soft register/weight cost to fake direction — it was measured DEAD on the
+octave pair (the self-consonance gate, not any cost, decides the walk) and it is the mole-whack trap the
+`way_of_working` names. This is the FOUNDATION R-9 anticipated (`key_plan: journey`), ear-gated and
+operator-steered; the interval and inversion of Stage 3 are the surface that will ride it.
+
 ---
 
 ## 12 · Rulings — RULED by the operator, 2026-09-02
