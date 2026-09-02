@@ -85,6 +85,17 @@ once — do it when no session is mid-commit):
 python workflow/tools/install_git_hooks.py
 ```
 
+### The operator's one-word commit: `ship`
+
+`ship` (`ship.cmd` → `workflow/tools/git_ship.py`) is the whole share-my-work gesture in one word:
+it stages the **tracked** changes in the main checkout, commits them (an auto message naming the
+files, or `ship "your message"`), and the `post-commit` hook above promotes the result to
+`master`. So the operator never types `git add`, never writes a routine message, never touches
+`master`. It stages tracked modifications only (`git add --update`), never untracked files — the
+main checkout carries untracked data blobs and orphan frames that must stay out of git, and a
+new file is shared deliberately (`git add` it, then `ship`). It refuses off `maurice`; a worktree
+session commits on its own `s/<topic>` branch.
+
 ### A session bringing `maurice` up to `master`
 
 After an integration ff advances `master`, a session still brings `maurice` forward in the same

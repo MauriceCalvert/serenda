@@ -85,7 +85,8 @@ Full recipes and reasons: `workflow/git_sop.md`.
   content conflict is left in progress for the operator (`sync.cmd` finishes it). Install once with
   `python workflow/tools/install_git_hooks.py`. A session brings `maurice` up to `master` with
   `git rebase --autostash master` from the main checkout (not `merge --ff-only`); on a conflict,
-  leave it and report.
+  leave it and report. The operator's one-word commit is `ship` (`ship.cmd` → `git_ship.py`):
+  stages tracked changes, commits, hook promotes — refuses off `maurice`, never stages untracked.
 - **Prune your own worktree only after the ff lands** and `git log -1 master` shows your commit.
 
 ## Work Tracking
