@@ -36,6 +36,7 @@ from theory.harmony_scale import (
 )
 from theory.harmony_seat import (
     compute_diatonic_bounds,
+    nearest_diatonic_pos,
     line_seats_in_compass,
     max_diatonic_span_for_semitones,
 )

@@ -94,6 +94,8 @@ def _render_free_tail(
             spec=spec, key=ctx.key, root_pc=ctx.root_pc, scale=ctx.scale,
             ft_lead_v=leader_voice, pair_other=follower_voice,
             upper_open=openings.upper_open, lower_open=openings.lower_open,
+            upper_open_oct=openings.prev.upper_opening_octave,
+            lower_open_oct=openings.prev.lower_opening_octave,
             target_upper_pl=target_upper_pl, target_lower_pl=target_lower_pl,
             end_slot=end_slot, end_chord_degrees=end_chord_degrees,
             tail_onset=tail_onset,
@@ -111,7 +113,8 @@ def _render_free_tail(
         tail_l_transform=grids.tail_l_transform,
         leader_voice=leader_voice, bottom_voice=ctx.bottom_voice,
         key=ctx.key, mode=ctx.mode, root_pc=ctx.root_pc, scale=ctx.scale,
-        upper_open=openings.upper_open, start_upper_pl=openings.start_upper_pl,
+        upper_open=openings.upper_open, upper_open_oct=openings.prev.upper_opening_octave,
+        start_upper_pl=openings.start_upper_pl,
         target_upper_pl=target_upper_pl, lf_first=grids.lf_first,
         lf_last=grids.lf_last, cadence_onset=ctx.cadence_onset,
         tail_onset=tail_onset, bar_length=ctx.bar_length,
@@ -137,17 +140,18 @@ def _render_free_tail(
         tail_lower_open_oct = voices.tail_lower_open_oct
     else:
         follower = _free_tail_follower_setup(
-            spec=spec, scoring=ctx.scoring, harmonic_grid=ctx.harmonic_grid,
+            scoring=ctx.scoring, harmonic_grid=ctx.harmonic_grid,
             follower_free_grid=grids.follower_free_grid,
             tail_f_transform=grids.tail_f_transform, leader=leader,
             follower_voice=follower_voice, bottom_voice=ctx.bottom_voice,
             key=ctx.key, mode=ctx.mode, root_pc=ctx.root_pc, scale=ctx.scale,
             lower_open=openings.lower_open,
+            lower_open_oct=openings.prev.lower_opening_octave,
             start_lower_pl=openings.start_lower_pl,
             target_lower_pl=target_lower_pl, ff_first=grids.ff_first,
             ff_last=grids.ff_last, cadence_onset=ctx.cadence_onset,
             tail_onset=tail_onset, bar_length=ctx.bar_length,
-            tail_lower_open_oct=spec.opening_octave[follower_voice],
+            tail_lower_open_oct=openings.prev.lower_opening_octave,
             figure_history=figure_history, tracer=tracer,
         )
         ft_leader, ft_follower = _free_tail_pair_voices(
@@ -182,7 +186,7 @@ def _render_free_tail(
         onset_offset=tail_onset,
         total_cost=ft_leader.total_cost + ft_follower.total_cost,
         upper_opening_degree=openings.upper_open,
-        upper_opening_octave=spec.opening_octave[leader_voice] + leader.ftl_seat,
+        upper_opening_octave=openings.prev.upper_opening_octave + leader.ftl_seat,
         lower_opening_degree=tail_lower_open_deg,
         lower_opening_octave=tail_lower_open_oct,
     )

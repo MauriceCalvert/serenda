@@ -41,6 +41,8 @@ def _free_tail_seam_finals(
     pair_other: int,
     upper_open: int,
     lower_open: int,
+    upper_open_oct: int,
+    lower_open_oct: int,
     target_upper_pl: int,
     target_lower_pl: int,
     end_slot: HarmonicSlot,
@@ -54,8 +56,8 @@ def _free_tail_seam_finals(
     MIDI for both voices. Over a pedal the lower final is the fixed pedal
     pitch; otherwise it is the target's realised pitch. The upper final is
     always the target's realised pitch."""
-    ft_upper_base: int = spec.opening_octave[ft_lead_v] * 7 + (upper_open - 1)
-    ft_lower_base: int = spec.opening_octave[pair_other] * 7 + (lower_open - 1)
+    ft_upper_base: int = upper_open_oct * 7 + (upper_open - 1)
+    ft_lower_base: int = lower_open_oct * 7 + (lower_open - 1)
     ft_tiers: tuple[frozenset[int], ...] = (
         _slot_root_third_degrees(slot=end_slot, frame_key=key),
         end_chord_degrees,
@@ -165,6 +167,8 @@ def _free_tail_seam_targets(
     pair_other: int,
     upper_open: int,
     lower_open: int,
+    upper_open_oct: int,
+    lower_open_oct: int,
     target_upper_pl: int,
     target_lower_pl: int,
     end_slot: HarmonicSlot,
@@ -192,6 +196,7 @@ def _free_tail_seam_targets(
         spec=spec, key=key, root_pc=root_pc, scale=scale,
         ft_lead_v=ft_lead_v, pair_other=pair_other,
         upper_open=upper_open, lower_open=lower_open,
+        upper_open_oct=upper_open_oct, lower_open_oct=lower_open_oct,
         target_upper_pl=target_upper_pl, target_lower_pl=target_lower_pl,
         end_slot=end_slot, end_chord_degrees=end_chord_degrees,
         tail_onset=tail_onset, tail_is_pedal=tail_is_pedal,

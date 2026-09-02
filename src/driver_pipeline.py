@@ -39,6 +39,8 @@ from driver_scoring import (
 from driver_spans import (
     _first_vertical_within,
     _last_vertical_before,
+    _voice_pitches_before,
+    _voice_pitches_within,
 )
 from driver_reprise import _faults_to_trace
 
@@ -202,6 +204,15 @@ def _render_episodes(
                     notes=all_notes, start=next_stamp.start, end=next_stamp.end,
                 )
                 if next_stamp is not None else None
+            ),
+            # Each voice's own boundary pitch (bar23_register): the register the voice arrives
+            # with and the one it must reach, the episode carrier's band endpoints.
+            arrival=_voice_pitches_before(notes=all_notes, boundary=ep_start),
+            departure=(
+                _voice_pitches_within(
+                    notes=all_notes, start=next_stamp.start, end=next_stamp.end,
+                )
+                if next_stamp is not None else {}
             ),
             tracer=tracer,
             tail_span_out=free_tail_spans,

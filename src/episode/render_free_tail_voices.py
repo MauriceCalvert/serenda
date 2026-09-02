@@ -62,6 +62,7 @@ def _free_tail_leader_setup(
     root_pc: int,
     scale: tuple[int, ...],
     upper_open: int,
+    upper_open_oct: int,
     start_upper_pl: int,
     target_upper_pl: int,
     lf_first: Fraction,
@@ -74,7 +75,13 @@ def _free_tail_leader_setup(
 ) -> _FreeTailLeader:
     """Build the leader tail's endpoint knots, seat it once on them (#0111
     Stage 2.3), and read its leading-tone and figure-target context. Mutates
-    `figure_history` in place exactly as the inline block did."""
+    `figure_history` in place exactly as the inline block did. The frame octave
+    is the PREVIOUS REP's stored opening octave (*upper_open_oct*) -- the line's
+    register frame the emit reads (#0111 Stage 2.3) -- not the planner's
+    `opening_octave`: a rep seated in its own band (the arpeggio carrier) stores
+    the octave number of its first note, which need not be the planner's, and a
+    tail re-based on the planner's number started an octave off its rep
+    (bar23_register). Byte-identical for a rep that stores the planner's."""
     ft_l_knots: list[EpisodeKnot] = [
         EpisodeKnot(onset=lf_first, degree=upper_open,
                     pitch_level=start_upper_pl),
@@ -84,9 +91,7 @@ def _free_tail_leader_setup(
             pitch_level=target_upper_pl,
         ),
     ]
-    ft_leader_base_pos: int = (
-        spec.opening_octave[leader_voice] * 7 + (upper_open - 1)
-    )
+    ft_leader_base_pos: int = upper_open_oct * 7 + (upper_open - 1)
     ftl_seat, ftl_comp_lo, ftl_comp_hi, ftl_allowed = seat_voice(
         base_pos=ft_leader_base_pos, knots=ft_l_knots,
         capability=scoring.voice_capability(leader_voice),
@@ -202,7 +207,6 @@ class _FreeTailFollowerFrame:
 
 
 def _free_tail_follower_setup(
-    spec: EpisodeSpec,
     scoring: Scoring,
     harmonic_grid: HarmonicGrid,
     follower_free_grid: TransformedGrid,
@@ -215,6 +219,7 @@ def _free_tail_follower_setup(
     root_pc: int,
     scale: tuple[int, ...],
     lower_open: int,
+    lower_open_oct: int,
     start_lower_pl: int,
     target_lower_pl: int,
     ff_first: Fraction,
@@ -240,7 +245,7 @@ def _free_tail_follower_setup(
         ),
     ]
     ftf_seat, ftf_comp_lo, ftf_comp_hi, ftf_allowed = seat_voice(
-        base_pos=spec.opening_octave[follower_voice] * 7 + (lower_open - 1),
+        base_pos=lower_open_oct * 7 + (lower_open - 1),
         knots=ft_f_knots,
         capability=scoring.voice_capability(follower_voice),
         root_pc=root_pc, scale=scale,
@@ -258,9 +263,7 @@ def _free_tail_follower_setup(
         figure_history=figure_history, bass_voice=bottom_voice,
         leader_contours=leader.ft_l_contours, tracer=tracer,
     )
-    ft_follower_base_pos: int = (
-        spec.opening_octave[follower_voice] * 7 + (lower_open - 1)
-    )
+    ft_follower_base_pos: int = lower_open_oct * 7 + (lower_open - 1)
     return _FreeTailFollowerFrame(
         ft_f_knots=ft_f_knots, ft_follower_base_pos=ft_follower_base_pos,
         ftf_comp_lo=ftf_comp_lo, ftf_comp_hi=ftf_comp_hi,

@@ -69,6 +69,10 @@ class _EpisodeContext:
     harmonic_grid: HarmonicGrid
     prev_seam: dict[int, int] | None
     next_seam: dict[int, int] | None
+    # Each voice's OWN last pitch before the episode / first pitch in the next stamp (the
+    # arpeggio carrier's band endpoints, bar23_register); a voice silent there is absent.
+    arrival: dict[int, int]
+    departure: dict[int, int]
     key: str
     root_pc: int
     mode: str

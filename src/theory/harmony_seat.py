@@ -122,6 +122,26 @@ REFERENCE_SEAT_OCTAVE: int = 4
 MAX_SEAT_OCTAVE_SHIFT: int = 8
 
 
+def nearest_diatonic_pos(
+    target_midi: int,
+    root_pc: int,
+    scale: tuple[int, ...],
+) -> int:
+    """The diatonic position (the `diatonic_pos_to_midi` frame) whose realised pitch lies nearest
+    *target_midi*; on a tie (a target exactly between two adjacent scale steps) the LOWER position,
+    deterministically. The inverse the arpeggio carrier needs to turn a MIDI register centre into a
+    pitch-level frame (`episode.render_certified_arpeggio._register_frame`)."""
+    assert 0 <= target_midi <= 127, f"target MIDI {target_midi} outside [0, 127]"
+    # Positions whose octave lies within two octaves of the target's cover every candidate; the
+    # scan is bounded and exhaustive within that window.
+    lo_pos: int = max(0, (target_midi // 12 - 3) * 7)  # lawcheck: L028 MIDI octave index -> diatonic octave (x7 positions), a frame conversion
+    best: tuple[int, int] = min(
+        (abs(diatonic_pos_to_midi(pos=p, root_pc=root_pc, scale=scale) - target_midi), p)
+        for p in range(lo_pos, lo_pos + 35)
+    )
+    return best[1]
+
+
 def compute_diatonic_bounds(
     lo: int,
     hi: int,

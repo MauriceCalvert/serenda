@@ -88,6 +88,8 @@ def _build_episode_context(
     harmonic_grid: HarmonicGrid,
     prev_seam: dict[int, int] | None,
     next_seam: dict[int, int] | None,
+    arrival: dict[int, int],
+    departure: dict[int, int],
     solver: CounterpointSolver,
 ) -> _EpisodeContext:
     """The episode-invariant context every repetition and the free tail read (M002): the
@@ -106,6 +108,7 @@ def _build_episode_context(
     return _EpisodeContext(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
+        arrival=arrival, departure=departure,
         key=key, root_pc=root_pc, mode=mode, scale=scale,
         transforms=load_transforms(), cadence_onset=config.cadence_onset,
         statement_span=_statement_span(skeleton=spec.skeleton, metre=metre),
@@ -124,6 +127,8 @@ def render_episode(
     harmonic_grid: HarmonicGrid,
     prev_seam: dict[int, int] | None = None,
     next_seam: dict[int, int] | None = None,
+    arrival: dict[int, int] | None = None,
+    departure: dict[int, int] | None = None,
     solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
     tracer: Tracer = NULL_TRACER,
     tail_span_out: list[tuple[Fraction, Fraction]] | None = None,
@@ -146,11 +151,20 @@ def render_episode(
     targets, the last leader tail knot over a pedal, and the last
     follower knot). None disables the corresponding veto.
 
+    arrival / departure (bar23_register, voice-indexed MIDI): each voice's own
+    last pitch before the episode and first pitch in the next stamp -- the
+    endpoints the chord-outlining carrier's register band travels between
+    (`render_certified_arpeggio._register_frame`). A voice absent from both
+    (no adjacent material in that voice; the bare test call) takes its planned
+    register centre.
+
     Asserts: R016 -- no note extends beyond the episode's end boundary.
     """
     ctx: _EpisodeContext = _build_episode_context(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
+        arrival=arrival if arrival is not None else {},
+        departure=departure if departure is not None else {},
         solver=solver,
     )
     key: str = ctx.key

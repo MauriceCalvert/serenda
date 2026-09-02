@@ -150,6 +150,23 @@ def _last_vertical_before(
     )
 
 
+def _voice_pitches_before(notes: list[Note], boundary: Fraction) -> dict[int, int]:
+    """Each voice's OWN last sounded pitch before *boundary* -- the register the voice arrives
+    at the boundary with, as the ear tracks it per line (not the outer pair's last common
+    vertical, which at an offset attack reads the other voice's later note). Voices silent before
+    the boundary are absent."""
+    return {v: vn[-1].pitch for v, vn in _by_voice_sorted(
+        [n for n in notes if n.onset < boundary]).items()}
+
+
+def _voice_pitches_within(notes: list[Note], start: Fraction, end: Fraction) -> dict[int, int]:
+    """Each voice's OWN first sounded pitch inside [start, end) -- where the voice's line resumes
+    in the adjacent stamp (a stretto follower's first note, not the pair's first common attack).
+    Voices silent in the span are absent."""
+    return {v: vn[0].pitch for v, vn in _by_voice_sorted(
+        [n for n in notes if start <= n.onset < end]).items()}
+
+
 def _first_vertical_within(
     notes: list[Note],
     start: Fraction,

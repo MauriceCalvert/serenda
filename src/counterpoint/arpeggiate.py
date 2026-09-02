@@ -7,13 +7,38 @@ A running scale subject moving by seconds cannot state a half-bar-moving triad f
 static two-voice episode leaves each slot's third silent (`chord_not_stated`). Bach's device (BWV
 779 b12-14) is DIVISION OF LABOUR: one voice arpeggiates the local chord as a broken triad while
 the other develops a line, the roles trading each bar. This module builds both:
-  * the CARRIER -- a broken-triad figure re-rooted (NEAREST) onto every half-bar grid slot, so it
-    states that slot's root+third+fifth BY CONSTRUCTION; and
-  * the SUPPORT -- the subject's head contour re-rooted DESCENDING onto each slot at a SPARSE
-    rhythm, so the lower voice sequences a fragment of the subject down the chain (a fonte) and
-    breathes under the carrier instead of holding or looping a cell (Bob's two-read prescription).
+  * the CARRIER -- a broken-triad figure voicing every half-bar grid slot's chord INSIDE ONE FIXED
+    OCTAVE BAND (the voice's register frame), so it states that slot's root+third+fifth BY
+    CONSTRUCTION and never leaves its band; and
+  * the SUPPORT -- the subject's head contour re-rooted onto each slot, in register, at a SPARSE
+    rhythm, so the lower voice sequences a fragment of the subject along the chain and breathes
+    under the carrier instead of holding or looping a cell (Bob's two-read prescription).
 `arpeggio_dovetail_candidates` pairs them and the episode renderer seat-certifies the pairs. The
 stepwise-diminution sibling is `counterpoint.diminish`; the two share `_draw_fill` (rhythm).
+
+REGISTER MODEL (bar23_register, 2026-09-02). Pitch level 0 is the carrying voice's REGISTER FRAME
+for the rep -- the (octave, degree) the caller derives from where the voice arrives and where it
+must depart (`render_certified_arpeggio._register_frame`) -- and the band is the seven pitch levels
+[-3, +3] around it, one per scale degree. The CARRIER voices each chord member at a pitch level
+within the band's reach (the band plus one step), choosing the figure's levels by the smallest
+leaps -- from the voice's previous close into the figure and between its members -- with every
+level beyond the band costing its excess (`_carrier_pls`). So the VOICING follows the register: a
+root that sits high in the band takes its fifth below (BWV 784 b1-2: i = E4-A4-C5 then V =
+E4-B4-D5, both inside E4-E5, the dominant's fifth E4 held as the common tone), while a member at
+the band's edge continues the line (an ascending figure keeps ascending one step past the edge)
+instead of flipping an octave when the frame drifts a step (Bob 2026-09-02, bar 8 C#5->C#4). The
+SUPPORT centres its whole cell (root + contour) on the band -- the cell's midpoint nearest the
+frame, its ends free to overshoot by half its span. The former model
+re-rooted an ASCENDING figure at the root's fixed-octave ladder position, so the register jumped
+by the interval between successive roots -- a V -> i seam dropped the whole tonic figure a fifth
+(invention seed 1000 bar 23, F#5-A#5-C#6 then B4-D5-F#5). The frame
+is pinned by the caller, never by the previous figure, so the placement is drift-free by
+construction (a "nearest the previous root" walk ratchets an octave per I-iii-V-I cycle): both
+lines read the voice's previous close only to choose between candidates that all lie within the
+band's reach (`_carrier_pls`, `_cell_root_pl`). The
+register TRAVELS only as the caller moves the frame between reps. The former within-rep
+"descending fonte" re-root is retired: a descent inside a fixed band is the band voicing (the
+cell follows the slot roots, so a descending root chain still descends).
 """
 from __future__ import annotations
 
@@ -22,13 +47,13 @@ from fractions import Fraction
 
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.diminish import _draw_fill
-from counterpoint.diminish_walk import derived_degrees
 from counterpoint.duration_window import DurationWindow
 
-# Broken-triad arpeggio shapes, as diatonic-step offsets ABOVE the slot root (0=root, 2=third,
-# 4=fifth). The carrier re-roots one of these onto each half-bar slot so the line spells that
-# slot's root+third+fifth. 1-3-1-5-1 is the BWV 779 b12-14 model; the others give the seat/
-# objective alternatives to rank. Deterministic per rep.
+# Broken-triad arpeggio shapes, as chord MEMBERS in diatonic-step offsets from the slot root
+# (0=root, 2=third, 4=fifth) -- the ORDER the carrier visits the members in; each member sounds at
+# its own pitch level inside the voice's band, so the same shape is root-position or an inversion
+# by register. 1-3-1-5-1 is the BWV 779 b12-14 model; the others give the seat/objective
+# alternatives to rank. Deterministic per rep.
 _ARPEGGIO_PATTERNS: tuple[tuple[int, ...], ...] = (
     (0, 2, 0, 4, 0),   # 1-3-1-5-1  (BWV 779)
     (0, 2, 4, 2),      # 1-3-5-3
@@ -37,11 +62,11 @@ _ARPEGGIO_PATTERNS: tuple[tuple[int, ...], ...] = (
 )
 
 # Two-band COMPOUND-MELODY shapes (Device E, bicinium_genre.md S3.3b): a LOW chord-tone axis
-# alternating with a chord tone a FIFTH-or-more away (offsets 4=fifth, 7=octave above the root), so
-# the single line splits into two register bands the ear separates into an implied voice -- Bach's
-# "one line implies several" (D5), the running/bariolage flavor A (leaps >= a 5th). Both bands are
-# chord tones, so the carrier still STATES each slot's chord by construction (finding 0314 stays
-# closed). Wider leaps than the compact arpeggio above -- that width is the compound signature.
+# alternating with a chord tone a FIFTH-or-more away (offsets 4=fifth), so the single line splits
+# into two register bands the ear separates into an implied voice -- Bach's "one line implies
+# several" (D5), the running/bariolage flavor A (leaps >= a 5th). Both bands are chord tones, so the
+# carrier still STATES each slot's chord by construction (finding 0314 stays closed). Wider leaps
+# than the compact arpeggio above -- that width is the compound signature.
 _COMPOUND_PATTERNS: tuple[tuple[int, ...], ...] = (
     (0, 4, 2, 4),      # root, 5th, 3rd, 5th
     (2, 4, 0, 4),      # 3rd, 5th, root, 5th
@@ -62,10 +87,15 @@ _COMPOUND_PATTERNS: tuple[tuple[int, ...], ...] = (
 _HEAD_NOTES: int = 4
 _SUPPORT_SPARSE_MIX: dict[Fraction, float] = {Fraction(1, 8): 0.6, Fraction(1, 4): 0.4}
 
-# Half the diatonic octave: the band [near-3, near+3] holds exactly one pitch level per degree,
-# so a re-rooted arpeggio takes the octave of the slot root NEAREST the previous note (compact,
-# born-in-compass, no register leap at a half-bar seam).
+# Half the diatonic octave: the band [-3, +3] around the register frame holds exactly one pitch
+# level per degree, so every chord member of every slot has ONE place in the voice's band -- the
+# carrier is born in register and cannot leave it at a half-bar seam.
 _HALF_LADDER: int = 3
+# One diatonic step of reach past the band for a line that continues from a previous close: the
+# seam-interpolated frame moves at most a step or so per rep, so a note seated at the band's edge
+# would otherwise flip an octave each time the edge crossed it. Shared by the carrier's member
+# voicing and the support cell's octave choice.
+_EDGE_HYSTERESIS: int = 1
 
 
 def _pl_for_degree(target_deg: int, base_degree: int, near: int) -> int:
@@ -80,75 +110,159 @@ def _pl_for_degree(target_deg: int, base_degree: int, near: int) -> int:
     return pl
 
 
-def _pl_for_degree_descending(target_deg: int, base_degree: int, ceil: int) -> int:
-    """The pitch level of *target_deg* in the octave at or just BELOW *ceil* -- so a re-rooted cell
-    STEPS DOWN at each slot boundary (a descending fonte). The lower voice thus TRAVELS down the
-    chain across the episode's slots instead of holding or looping (finding 0314, Bob's prescription).
-    Result lies in (ceil - 7, ceil]; the seat's range check bounds a too-deep descent (falls back)."""
-    pl: int = (target_deg - base_degree) % 7  # lawcheck: L028 diatonic-degree wrap, an identity not a clock
-    while pl > ceil:
-        pl -= 7
-    while pl <= ceil - 7:
-        pl += 7
-    return pl
+def _cell_root_pl(
+    root_deg: int, frame_deg: int, cell: tuple[int, ...], near: int | None,
+) -> int:
+    """The pitch level of a CELL's root that seats the whole cell (root plus its *cell* offsets)
+    in the register band, among the root's octave candidates: the support's melodic fragment is
+    voiced in register as a whole, not by its root alone -- a head that leaps down a sixth sits its
+    root high so the leap lands in the band. A candidate whose midpoint lies inside the band
+    [-3, +3] is in register; among in-register candidates the one whose first note is nearest
+    *near* -- the voice's previous close, in the frame's pitch levels -- is taken, so the cell does
+    not hop an octave when the frame drifts a step; with no previous close the in-band root stands.
+    With a previous close the register reach is widened by one step of hysteresis: the frame
+    moves at most a step or so per rep, so without it a cell sitting at the band's edge flaps an
+    octave each time the edge crosses it (seed 1000 bar 22 bass: B3-C#4 then B2-C#3 over the same
+    chord). The band still anchors the choice -- a candidate beyond the widened reach never wins on
+    continuity -- so nothing drifts. The bound is on the cell's MIDPOINT: a wide cell's ends may
+    overshoot the band by half its span, and the seat's `range` gate judges them."""
+    mid2: int = min(cell) + max(cell)   # twice the cell's midpoint offset from its root
+    p: int = _pl_for_degree(root_deg, frame_deg, near=0)
+    reach2: int = 2 * _HALF_LADDER + 1 + (0 if near is None else 2 * _EDGE_HYSTERESIS)
+    return min(
+        (
+            max(0, abs(2 * (p + 7 * k) + mid2) - reach2),
+            0 if near is None else abs(p + 7 * k + cell[0] - near),
+            abs(k),
+            p + 7 * k,
+        )
+        for k in (-1, 0, 1)
+    )[3]
+
+
+def _carrier_pls(members: list[int], frame_deg: int, near: int | None) -> list[int]:
+    """The pitch levels of a carrier figure's chord *members* (scale degrees, in order) within the
+    band's reach [-(3+1), +(3+1)] around the frame, chosen to minimise the figure's leaps -- from
+    *near* (the voice's previous close in frame pitch levels, None when it has none) into the first
+    member and between consecutive members -- plus the excess of every level beyond the band
+    [-3, +3]. Ties seat nearest the frame, then lower. A member at the band's edge therefore
+    continues the line one step past the edge rather than flipping an octave (the bar-8 C#5->C#4
+    hop), and a figure with no continuity to serve sits inside the band. The reach is a hard bound,
+    so nothing drifts past the frame's neighbourhood. An exact pass over the figure (a few members,
+    at most three octave candidates each), forward over the members keeping the best path per
+    candidate level."""
+    reach: int = _HALF_LADDER + _EDGE_HYSTERESIS
+    options: list[list[int]] = [
+        [pl for pl in (p - 7, p, p + 7) if abs(pl) <= reach]
+        for p in (_pl_for_degree(m, frame_deg, near=0) for m in members)
+    ]
+    # best path ending at each candidate level of the current member: (cost, nearness, path)
+    paths: dict[int, tuple[int, int, list[int]]] = {
+        pl: ((0 if near is None else abs(pl - near)) + max(0, abs(pl) - _HALF_LADDER), abs(pl), [pl])
+        for pl in options[0]
+    }
+    for opts in options[1:]:
+        paths = {
+            pl: min(
+                (cost + abs(pl - prev) + max(0, abs(pl) - _HALF_LADDER), nearness + abs(pl), path + [pl])
+                for prev, (cost, nearness, path) in paths.items()
+            )
+            for pl in opts
+        }
+    return min(paths.values())[2]
+
+
+def _member_degree(root_deg: int, offset: int) -> int:
+    """The scale degree of the chord member *offset* diatonic steps above *root_deg*."""
+    assert 0 <= offset < 7, f"chord-member offset {offset} is not within one octave of the root"
+    return (root_deg - 1 + offset) % 7 + 1  # lawcheck: L028 diatonic-degree wrap, an identity not a clock
+
+
+def _frame_slice(
+    frame: tuple[int, int], durs: list[Fraction], pls: list[int],
+) -> SliceVoice:
+    """The SliceVoice for pitch levels measured from the (octave, degree) *frame*, re-anchored on
+    its own FIRST note -- the SliceVoice contract every realiser reads (`anchor` is the first note's
+    octave, `pls[0] == 0`, each degree the one its position sounds)."""
+    frame_oct, frame_deg = frame
+    base: int = frame_oct * 7 + (frame_deg - 1)
+    positions: list[int] = [base + pl for pl in pls]
+    first: int = positions[0]
+    degrees: list[int] = [p % 7 + 1 for p in positions]  # lawcheck: L028 diatonic position -> 1-based degree, an identity
+    return (degrees, durs, [p - first for p in positions], first // 7)  # lawcheck: L028 diatonic position -> octave (x7 positions), a frame conversion
 
 
 def _arpeggio_line(
-    anchor: int, span: Fraction, window: DurationWindow, mix: dict[Fraction, float], token: str,
-    *, chord_at: Callable[[Fraction], tuple[int, Fraction]], start_onset: Fraction,
-    base_degree: int, pattern: tuple[int, ...], descend: bool = False,
+    frame: tuple[int, int], span: Fraction, window: DurationWindow, mix: dict[Fraction, float],
+    token: str, *, chord_at: Callable[[Fraction], tuple[int, Fraction]], start_onset: Fraction,
+    pattern: tuple[int, ...], cell: bool = False, near: int | None = None,
 ) -> SliceVoice:
     """A grid-driven line filling *span*: rhythm drawn from the corpus mix (deterministic), pitch
     driven by the moving grid rather than the subject. At each onset the slot's root degree comes
-    from *chord_at* (abs onset -> (root_degree, slot_start)); the *pattern* (diatonic offsets above
-    the root) is re-rooted onto every new half-bar slot. Two re-root modes: NEAREST the previous
-    note (*descend* False, the compact chord-outlining CARRIER that states each slot's
-    root+third+fifth, finding 0314) or at-or-just-BELOW it (*descend* True, the SEQUENCED support
-    that walks a melodic cell DOWN the chain -- a fonte, a developing lower voice)."""
+    from *chord_at* (abs onset -> (root_degree, slot_start)). *frame* is the carrying voice's
+    register frame, the (octave, degree) at pitch level 0. Two mappings into the band [-3, +3]:
+      * the CARRIER (*cell* False): *pattern* names chord MEMBERS (offsets from the slot root);
+        the members' pitch levels are chosen within the band's reach by the smallest leaps from
+        *near* and between members (`_carrier_pls`), so the figure voices each slot's chord in
+        register (root-position or inverted as the band dictates), continues the line across the
+        band's edge, and states root+third+fifth by construction (finding 0314; module doc);
+      * the SUPPORT (*cell* True): *pattern* is a melodic cell (offsets from its root); at each slot
+        the cell is re-rooted in the band (`_cell_root_pl`), continuous with *near* -- the voice's
+        previous close in this frame's pitch levels, None when it has none -- at the rep's first slot
+        and with its own previous note after, so the subject fragment is sequenced across the chain
+        in register without an octave hop at a rep seam."""
+    frame_deg: int = frame[1]
     durs: list[Fraction] = _draw_fill(span, window, mix, token)
     pls: list[int] = []
-    prev_pl: int = 0
+    members: list[int] = []
     cur_slot: Fraction | None = None
+    root_deg: int = frame_deg
     root_pl: int = 0
     pat_i: int = 0
     rel: Fraction = Fraction(0)
     for d in durs:
-        root_deg, slot_start = chord_at(start_onset + rel)
+        slot_root, slot_start = chord_at(start_onset + rel)
         if slot_start != cur_slot:
-            cur_slot = slot_start
-            pat_i = 0
-            root_pl = (
-                _pl_for_degree_descending(root_deg, base_degree, ceil=prev_pl)
-                if descend else _pl_for_degree(root_deg, base_degree, near=prev_pl)
-            )
-        pl: int = root_pl + pattern[pat_i % len(pattern)]
-        pls.append(pl)
-        prev_pl = pl
+            prev: int | None = pls[-1] if pls else near
+            root_pl = _cell_root_pl(slot_root, frame_deg, pattern, prev) if cell else 0
+            cur_slot, root_deg, pat_i = slot_start, slot_root, 0
+        offset: int = pattern[pat_i % len(pattern)]
+        pls.append(root_pl + offset)
+        members.append(root_deg if cell else _member_degree(root_deg, offset))
         pat_i += 1
         rel += d
-    return (derived_degrees(base_degree, 0, pls), durs, pls, anchor)
+    if not cell:
+        pls = _carrier_pls(members, frame_deg, near)
+    return _frame_slice(frame, durs, pls)
 
 
 def arpeggio_dovetail_candidates(
     subject: SliceVoice, span: Fraction, window: DurationWindow,
     sub_mix: dict[Fraction, float], token: str, count: int, *,
     chord_at: Callable[[Fraction], tuple[int, Fraction]], start_onset: Fraction,
-    lead_oct: int, foll_oct: int, arpeggiate_leader: bool, rep_index: int,
-    carrier_patterns: tuple[tuple[int, ...], ...] = _ARPEGGIO_PATTERNS,
+    lead_frame: tuple[int, int], foll_frame: tuple[int, int], arpeggiate_leader: bool,
+    rep_index: int, carrier_patterns: tuple[tuple[int, ...], ...] = _ARPEGGIO_PATTERNS,
+    carrier_near: int | None = None, support_near: int | None = None,
 ) -> tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]]:
     """Division-of-labour (carrier, support) pairs for a static two-voice episode (finding 0314,
     BWV 779 model): the CARRIER voice arpeggiates the moving grid chord (states each half-bar's
-    root+third+fifth) while the SUPPORT voice fills the other seat. *arpeggiate_leader* fixes which
-    physical voice carries this bar (the per-bar role EXCHANGE, from bar parity, not the objective);
-    *rep_index* rotates the arpeggio shape per repetition, so consecutive reps over the SAME chord
-    differ (no carrier `literal_repeat`). The seated pair is (leader_line, follower_line).
+    root+third+fifth) while the SUPPORT voice fills the other seat. *lead_frame* / *foll_frame* are
+    the two voices' register frames (the (octave, degree) at pitch level 0 -- each voice's seam-
+    interpolated register for this rep, `render_certified_arpeggio._register_frame`);
+    *arpeggiate_leader* fixes which physical voice carries this
+    bar (the per-bar role EXCHANGE, from bar parity, not the objective); *rep_index* rotates the
+    arpeggio shape per repetition, so consecutive reps over the SAME chord differ (no carrier
+    `literal_repeat`); *carrier_near* / *support_near* are each voice's previous close in its own
+    frame's pitch levels (None when it has none), the continuity the carrier's member voicing and
+    the support cell's octave choice read. The
+    seated pair is (leader_line, follower_line).
 
     Returns TWO TIERS the caller seats in order (`(primary, fallback)`), because the shared seat
     objective is not development-aware -- offering both supports in one pool lets it pick the wrong one:
       * PRIMARY -- a SEQUENCED SUBJECT-FRAGMENT support (Bob's two-read prescription): the subject's
-        head contour re-rooted DESCENDING onto each slot at a SPARSE (quaver/crotchet) rhythm, so the
-        lower voice DEVELOPS -- it sequences a fragment of the subject down the chain and breathes
-        under the carrier instead of looping a cell. Preferred wherever it seats clean (Bob blind,
+        head contour re-rooted onto each slot, in register, at a SPARSE (quaver/crotchet) rhythm, so
+        the lower voice DEVELOPS -- it sequences a fragment of the subject along the chain and
+        breathes under the carrier instead of looping a cell. Preferred wherever it seats clean (Bob blind,
         seq-preferred: 8/10 formerly-inert episodes become developing/functional).
       * FALLBACK -- a bare-ROOT support (one re-rooted root per slot, sparse). Where the leaping
         sequence would cross/clash/parallel the carrier, this consonant root still lets the ARPEGGIO
@@ -156,9 +270,8 @@ def arpeggio_dovetail_candidates(
         joint path, which does not guarantee chord statement (the family-2 `chord_not_stated`).
     A rep where NEITHER tier seats falls through to the joint path (the additive net), never a degrade
     (L030)."""
-    base_degree: int = chord_at(start_onset)[0]
-    arp_oct: int = lead_oct if arpeggiate_leader else foll_oct
-    supp_oct: int = foll_oct if arpeggiate_leader else lead_oct
+    arp_frame: tuple[int, int] = lead_frame if arpeggiate_leader else foll_frame
+    supp_frame: tuple[int, int] = foll_frame if arpeggiate_leader else lead_frame
     # The sequenced motif is the SUBJECT's head contour (its first pitch-levels, as offsets from the
     # head's opening), re-rooted onto each slot -- a recognizable fragment of the subject, sequenced,
     # not a generic cell. Falls back to a bare root when the subject is too short to have a head.
@@ -173,15 +286,16 @@ def arpeggio_dovetail_candidates(
         # broken-triad figure (no carrier literal_repeat); j spreads the variants within a rep.
         pattern: tuple[int, ...] = carrier_patterns[(rep_index + j) % len(carrier_patterns)]  # lawcheck: L028 plain indices selecting a figure shape, not a musical quantity
         arp: SliceVoice = _arpeggio_line(
-            arp_oct, span, window, sub_mix, f"{token}|arp{j}",
-            chord_at=chord_at, start_onset=start_onset, base_degree=base_degree, pattern=pattern)
+            arp_frame, span, window, sub_mix, f"{token}|arp{j}",
+            chord_at=chord_at, start_onset=start_onset, pattern=pattern, near=carrier_near)
         seq: SliceVoice = _arpeggio_line(
-            supp_oct, span, window, _SUPPORT_SPARSE_MIX, f"{token}|seq{j}",
-            chord_at=chord_at, start_onset=start_onset, base_degree=base_degree,
-            pattern=head_contour, descend=True)
+            supp_frame, span, window, _SUPPORT_SPARSE_MIX, f"{token}|seq{j}",
+            chord_at=chord_at, start_onset=start_onset, pattern=head_contour, cell=True,
+            near=support_near)
         root: SliceVoice = _arpeggio_line(
-            supp_oct, span, window, _SUPPORT_SPARSE_MIX, f"{token}|root{j}",
-            chord_at=chord_at, start_onset=start_onset, base_degree=base_degree, pattern=(0,))
+            supp_frame, span, window, _SUPPORT_SPARSE_MIX, f"{token}|root{j}",
+            chord_at=chord_at, start_onset=start_onset, pattern=(0,), cell=True,
+            near=support_near)
         primary.append((arp, seq) if arpeggiate_leader else (seq, arp))
         fallback.append((arp, root) if arpeggiate_leader else (root, arp))
     return primary, fallback

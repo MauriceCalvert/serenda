@@ -47,12 +47,108 @@ construction, whether as an arpeggio figure or as a running line's structural an
 under an upper chord tone is bare-octave-safe and consonant (root against the figure's third is a
 3rd/10th), so honoring it never fights the texture's consonance aesthetic.
 
+## Carrier register frame (bar-23 register dip, root-caused + built 2026-09-02, ear-gated)
+
+**Symptom.** `invention --seed 1000 --subject prize_Am_10_05`, bar 23 soprano: the dominant figure
+F♯5-A♯5-C♯6 was followed by the tonic figure B4-D5-F♯5 — the whole tonic figure a fifth (its top
+= the dominant's bottom, so the ear hears an octave) below the line it continued; bar 24's entry
+then re-entered at B4. Both halves composed 0 errors: a perceptual fault, ear-flagged.
+
+**Root.** The carrier's pitch-level zero was `(spec.opening_octave[voice], rep-start chord root)`:
+the planner's `opening_octave` is the octave it chose for the **skeleton's opening degree** (the
+first skeleton note nearest the register centre, `episode_planner_octaves._assign_octaves`), an
+octave NUMBER whose meaning is bound to that one degree. The arpeggio path borrowed the number and
+changed the degree — each rep's root sat at *that degree's* rung of the octave-`o` tonic ladder —
+so the register jumped by the interval between successive roots: in B minor at octave 4, degree 5
+is F♯5 and degree 1 is B4. The same ladder put the bar-13 iii figure (E major, octave 3, G♯3)
+**below the bass**, so every candidate was refused for a unison and the rep fell through to the
+grid-blind joint solve; the I figures there only sounded at E4 because `_fit_octave` lifted an
+E3 ladder out of the right hand's compass. "Nearest the previous root" threading (tried, reverted)
+is not a fix: over a rising root chain (I-iii-V-I; i-iv-V-i) the nearest return root is the
+octave above, so the walk ratchets an octave per cycle (bar 14 climbed to B7).
+
+**Corpus.** BWV 784 (Invention 13) bars 1-2: the broken-chord figure voices i (E4-A4-C5) and V
+(E4-B4-D5) **inside one band** E4-E5, the dominant's fifth E4 held as the common tone — the chord
+change re-voices the figure, it never re-roots it a fifth up. BWV 779 bars 13-14: a rise to the
+apex is followed by a stepwise descent, never a figure-wide drop. BWV 772 bars 3-4: a fonte moves
+its band **with the sequence**, a step per unit.
+
+**Model (built).** Two parts, the band and its centre.
+
+*The band* (`counterpoint.arpeggiate`): pitch level 0 is the carrying voice's REGISTER FRAME for
+the rep; the carrier voices every chord member within the band's reach (the seven-level band
+[-3, +3] plus one step), choosing the figure's levels by the smallest leaps — from the voice's
+previous close into the figure and between members — with every level beyond the band costing
+its excess (`_carrier_pls`, an exact pass over the figure). So the voicing follows the register
+(root position or inversion as the band dictates), the chord is still stated by construction,
+and a member at the band's edge continues the line (an ascending figure keeps ascending one step
+past the edge) instead of flipping an octave when the frame drifts a step (Bob's bar-8 C♯5→C♯4;
+built after the operator chose to finish the direction, 2026-09-02). The support voices its whole cell (root + head contour) with the cell's midpoint
+nearest the frame (`_cell_root_pl`); among octave candidates that both lie within the band's reach
+it keeps the one continuous with the voice's previous close, with one step of hysteresis so a cell
+at the band's edge does not flap an octave as the frame drifts a step. The former within-rep
+"descending fonte" re-root is retired (a descent inside a fixed band *is* the band voicing; the
+cell follows the slot roots, so a descending chain still descends).
+
+*The centre* (`render_certified_arpeggio._register_frame`): the voice's register at the
+episode's boundaries, **interpolated across the episode by the rep's position** — from its
+ARRIVAL pitch (the voice's own last note before the episode) to its DEPARTURE pitch (its own first
+note in the next stamp), both threaded by the driver (`driver_spans._voice_pitches_before/
+_within` → `render_episode(arrival=, departure=)` → `_EpisodeContext`). A voice absent from one
+seam holds the other end; absent from both, the planned register centre (`spec.register`) is the
+authority. The endpoints are the voice's OWN notes, not the outer pair's common seam vertical
+(`prev_seam`/`next_seam`, the D013 walk's frame): at a stretto seam the bass's first note is a beat
+before the first common attack and an octave below it. Endpoint-pinned, so drift-free. The centre
+is held inside the voice's compass by the band's half-octave reach (`_interpolated_centre`), so
+the band is playable by construction and no octave is re-decided after it: the former post-hoc
+`_fit_octave` (a second register authority, Chaz 2026-09-02) is deleted; the seat's `range` gate
+still judges the support cell's ends, which may overshoot the band by half the cell's span.
+
+**Why the centre is the seams, not the plan.** The first build pinned every episode to the centre
+of `spec.register` (one number per episode, sampled at the gap's first bar, predecessor-blind —
+register_authority.md). It cured bar 23 but Bob refused it piece-wide: every episode then sat
+E4-C♯5, the register no longer travelled, and new cliffs opened where the surrounding entries sit
+high (bar 29 G5→E6 answered by E4; 32→33; 35→36). The seams carry what the plan does not: where
+the voice *is* when the episode starts and where it must *be* when the next entry opens — the
+operator's stated model ("continue in the register the ear expects") and the free tail's
+directed-toward-the-target semantics, now for the whole episode.
+
+**Free tail (latent defect exposed).** The tail rebuilt its frame from `spec.opening_octave` +
+the last rep's final degree, assuming every rep stores the planner's octave number. The joint path
+does; a band-voiced rep stores its first note's own octave, so the tail re-based the soprano an
+octave low, on top of the bass, and the pair solve was infeasible (`prize_Am_29_903`, bar 5). The
+tail now continues from the previous rep's **stored** opening octaves (`render_free_tail*`), the
+frame the emit already reads (#0111 Stage 2.3); byte-identical for a rep that stores the planner's.
+
+**Confirmed (seed 1000, 0 errors).** Bars 22-23 soprano: B4-D5-F♯5 (as accepted) → E5-B4-G4 →
+F♯4-A♯4-C♯5 → B4-D5-F♯4 → bar 24's B4, no drop, no C♯6 excursion (+14 above the register window);
+bars 13-14 travel from bar 12's B5 to bar 15's E4 (E5-G♯5-B5 … F♯4-D♯4-B3), the iii/V reps now
+seating through the arpeggio path. **Ear gate:** A/B renders in `d:\downloads\serenda\bar23_ab`
+(3 subjects). Every invention episode the current planner emits is static, so the interpolation's
+modulating case has no compose exercising it. When the register script becomes the seat authority
+(register_authority.md S13), the frame's two inputs — the arrival and departure pitches — are the
+substitution point (the script's per-bar window target).
+
+**Bob on the seam-interpolated build (2026-09-02): the bar-23 seam and most of the old
+entry/episode cliffs are gone (5→6, 6→7, 12→13, 15→16, 18→19, 30→31, the low huddles at 7-8 and
+31-32), but "not fit as a replacement" on a NEW class:** octave flips *inside* an episode where a
+pitch class sits at the band's edge as the frame drifts a step (bar 8 beat 3 C♯5→C♯4; the mild
+form is F♯5→F♯4 across bars 22-23), bass hops of the same origin (bars 17, 20), and the joint-path
+reps' own roaming into a seam (bars 28-30 in that build). **The operator chose to finish the
+direction (2026-09-02):** the carrier's members now take the continuity rule above (`_carrier_pls`),
+so an ascending figure keeps ascending across the edge (seed 1000 bar 23: B4-D5-F♯5 continues
+past the band's edge; 0 errors on three subjects). The hops that remain sit in reps that fall
+through to the joint (knot/figure) solve — scalar/neighbour-note passages (bar 8 beat 3, bar 17
+bass, bar 28's scale into bar 29) — a separate, pre-existing class the seams used to hide; the
+band model does not govern them. Ear-gated: A/B renders in `d:\downloads\serenda\bar23_ab`.
+
 ## The current seam — why the root leaks today (root-caused 2026-08-26)
 
 A two-voice episode rep is dispatched (`render_repetition._render_repetition`) to the **chord-
 stating arpeggio path first** (`_arpeggio_mode` is True for every 2-voice episode → `render_
 certified_arpeggio._certified_arpeggio_output`), which states each slot's chord **by construction**
-(the carrier is re-rooted onto every half-bar slot). The leak is a **two-layer fall-through**:
+(the carrier voices every half-bar slot's chord inside the voice's register band — see *Carrier
+register frame* below). The leak is a **two-layer fall-through**:
 
 1. **The arpeggio path falls through** (`_certified_arpeggio_output` → `None`) whenever no candidate
    survives seat / seam-clearance / crossing / cross-rep (finding **0321**: all four `_ARPEGGIO_
