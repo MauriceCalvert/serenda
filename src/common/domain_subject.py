@@ -45,27 +45,6 @@ class ContinuationCandidate:
     gesture: str | None = None    # Phase S S1: source head gesture, if any
 
 @dataclass(frozen=True)
-class SubjectPair:
-    subject_degrees:         list[int]                    # 1-based diatonic degrees
-    subject_durations:       list[Fraction]               # one per note, in beats
-    cs_degrees:              list[int]                    # 1-based diatonic degrees
-    cs_durations:            list[Fraction]               # one per note, in beats
-    bar_length:              Fraction                     # e.g. Fraction(1) for 4/4
-    inversion_interval:      int                          # 7, 9, or 11 diatonic steps
-    skeleton:                list[tuple[Fraction, int]]   # (beat_offset, vertical_interval)
-                                                          # vertical = steps from CS up to subject
-                                                          # orientation 1 (subject above CS)
-    harmonic_annotation:     list[str]                    # Roman numeral per bar, e.g. ["I","V"]
-    tonal_answer_mutations:  list[tuple[int, int]]        # (note_index, delta_diatonic)
-    answer_type:             str                          # "tonal" | "real"
-    stretto_offsets:         list[tuple[Fraction, float]] # (beat_offset, quality 0-1)
-                                                          # viable stretto offsets; empty = not viable
-    cs2_degrees:             list[int] | None             # 1-based degrees for second CS; None if absent
-    cs2_durations:           list[Fraction] | None        # one per note, in beats
-    cs2_inversion_interval:  int | None                   # 7, 9, or 11; None if cs2 absent
-    cs2_skeleton:            list[tuple[Fraction, int]] | None  # same format as skeleton; None if cs2 absent
-
-@dataclass(frozen=True)
 class GeneratedSubjectPair:
     subject_degrees:   list[int]              # 1-based diatonic degrees
     subject_durations: list[Fraction]         # one per note, whole-note units

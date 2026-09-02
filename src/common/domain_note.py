@@ -48,27 +48,3 @@ class ParallelFault:
     key:            str
     stretto_offset: Fraction | None
 
-@dataclass(frozen=True)
-class EntryValidityMap:
-    faults: tuple[ParallelFault, ...]
-
-@dataclass(frozen=True)
-class CellStretchMap:
-    cell_a_clean: frozenset[tuple[int, Fraction]]
-    cell_b_clean: frozenset[tuple[int, Fraction]] | None
-
-@dataclass(frozen=True)
-class CompatEntry:
-    """One transposition level's clean offsets for a cell pair."""
-    transposition: int
-    clean_offsets: frozenset[Fraction]
-
-@dataclass(frozen=True)
-class CellTables:
-    """Vertical compatibility + horizontal chaining tables for episode cells."""
-    cells: tuple                                       # tuple[Cell, ...]
-    vertical: dict[tuple[int, int], list]              # (i,j) -> list[CompatEntry]
-    horizontal: dict[tuple[int, int], float]           # (i,j) -> boundary smoothness (ordered)
-    episode_fit_cells: frozenset[int]                  # cells in at least one clean vertical pair
-    best_pair: tuple[int, int]
-    best_pair_clean_count: int

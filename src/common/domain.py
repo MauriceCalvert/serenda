@@ -9,10 +9,6 @@
 # `from common.domain import <name>` resolves unchanged for every caller.
 
 from common.domain_note import (
-    CellStretchMap,
-    CellTables,
-    CompatEntry,
-    EntryValidityMap,
     IntervalPoint,
     Note,
     ParallelFault,
@@ -22,7 +18,6 @@ from common.domain_subject import (
     ContinuationCandidate,
     GeneratedSubjectPair,
     GestureCell,
-    SubjectPair,
     SubjectScore,
     SubjectZones,
 )

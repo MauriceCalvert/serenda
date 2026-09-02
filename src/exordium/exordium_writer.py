@@ -1,4 +1,4 @@
-"""Write exordium listening demos and cell parade from a single generation.
+"""Write exordium listening demos from a single generation.
 
 Run from the serenda root:
     python tools/exordium/exordium_writer_cli_entry.py [--seed N] [--key C] [--tempo 100]
@@ -9,7 +9,6 @@ Produces in output/exordium/:
     <key>_<seed>.subject.yaml       -- reloadable subject pair with both answers
     invention_<key>_<seed>.mid/.note -- exordium demo (octave answer)
     fugue_<key>_<seed>.mid/.note   -- exordium demo (fifth answer)
-    <key>_<seed>.cells.mid/.note     -- cell pair parade (top vertical pairs)
 
 This module is a FACADE: the generation, octave/tessitura math, MIDI/.note writers,
 and CLI orchestration live in ``exordium_*`` siblings and are re-imported below so
@@ -40,11 +39,6 @@ from exordium.exordium_safe_octave import _find_safe_octave
 from exordium.exordium_events import (
     _build_exordium_events,
     _make_pair_for_genre,
-)
-from exordium.exordium_cell_parade import (
-    CELL_PARADE_GAP,
-    CELL_PARADE_MAX_PAIRS,
-    _build_cell_parade_events,
 )
 from exordium.exordium_perf import (
     _apply_chord_roll,
