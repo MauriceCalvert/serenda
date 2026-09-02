@@ -51,23 +51,53 @@ out, the ff is a cheap ref update: on a race (another session advanced `master` 
 re-read its tip and retry — never hold the merge window open. Run any slow check (e.g. the
 full `runtests.cmd`) on your branch FIRST, then do the atomic ff.
 
-## `maurice` follows `master`
+## `maurice` is auto-published to `master`
 
-Operator ruling 2026-06-27, superseding "a session never syncs `maurice`". After the
-integration ff advances `master`, bring `maurice` up to it in the same close-out so the
-operator's branch tracks the integration line: from the **main checkout**, with a clean
-`maurice` tree, `git merge --ff-only master`.
+Operator ruling 2026-09-02, superseding the earlier "commit on `maurice`, then a session
+ff-follows" model. The operator works directly in the main checkout on `maurice`, and his
+changes are meant for the whole team — so they must reach `master`, the shared line. But
+`maurice` sits **downstream** of `master`: a commit left on it reaches nobody, and it makes
+`maurice` diverge, which is exactly what used to make the follow-step refuse. So `maurice` no
+longer *carries* work — it is **auto-published**.
 
-Committing on `maurice` to keep it current is sanctioned; never rewrite its history or force
-it. If `maurice`'s tree is dirty, or it carries its own commits not in `master` so the
-`--ff-only` refuses, do **not** force — leave it untouched and report, and the operator
-reconciles.
+A `post-commit` hook (`workflow/tools/git_hooks/post-commit` → `workflow/tools/git_publish.py`)
+fires on every commit. When — and only when — the checkout is on `maurice`, it promotes the new
+commit onto `master` with a **compare-and-swap ref move**: `master` is never checked out and the
+working tree is never touched, so the change is on the shared line the instant it is committed,
+and every worktree picks it up on its next `git rebase master`. In a worktree (HEAD on
+`s/<topic>`) the hook is a fast no-op — hooks are shared across worktrees, so the branch guard is
+what keeps it inert there.
 
-The one sanctioned force is content-checked: when `--ff-only` refuses but
-`git diff master maurice --name-status` (excluding files `master` itself just added) shows
-**nothing unique** to `maurice`, its divergence is stale and `git reset --hard master` brings it
-forward safely. Any file genuinely unique to `maurice` → do not force, report and let the
-operator reconcile.
+If a parallel session advanced `master` in the gap, the promote **auto-reconciles**: it rebases
+`maurice` onto the new `master` (`--autostash`, so uncommitted edits ride through) and retries the
+CAS. Rewriting `maurice`'s history this way is safe *here specifically* — the repo is fully local,
+`maurice` has no upstream, and nothing branches off it, so the rebase only ever replays the
+operator's own just-made commits. The one thing it cannot resolve is a genuine **content conflict**
+(the operator's change and another session's touching the same lines): there it leaves the rebase
+in progress and prints how to finish — resolve, `git rebase --continue`, then `sync.cmd`.
+`sync.cmd` is the manual entry to the same logic — run it to force a promote, or to finish a
+conflicted reconcile.
+
+Install the hook once (hooks are shared, so this covers the main checkout and every worktree at
+once — do it when no session is mid-commit):
+
+```
+python workflow/tools/install_git_hooks.py
+```
+
+### A session bringing `maurice` up to `master`
+
+After an integration ff advances `master`, a session still brings `maurice` forward in the same
+close-out, so the operator's checkout reflects the latest — now with
+
+```
+git rebase --autostash master        # from the main checkout
+```
+
+not `merge --ff-only`. Because the operator's own commits are already on `master` (auto-published),
+`maurice` never carries un-promoted work, so this no longer refuses on divergence; `--autostash`
+additionally carries the operator's uncommitted edits through instead of refusing on a dirty tree.
+A true content conflict is the only stop — leave it and report, and the operator reconciles.
 
 ## Before/after baseline in a worktree
 

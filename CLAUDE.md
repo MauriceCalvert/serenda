@@ -79,8 +79,13 @@ Full recipes and reasons: `workflow/git_sop.md`.
 - **Run everything with the checkout's own `.venv\Scripts\python.exe`**, never a bare `python`.
 - **Integrate by ff into `master` only**; slow checks on your branch first. On a race, re-read
   its tip and retry.
-- **`maurice` follows `master`** — `git merge --ff-only master` from the main checkout. Never
-  force; if it refuses, leave it and report.
+- **`maurice` is auto-published to `master`** (`git_sop.md` § *maurice is auto-published*). A
+  `post-commit` hook promotes every `maurice` commit onto `master` as a compare-and-swap ref move
+  (`master` stays unchecked-out), auto-reconciling by `rebase --autostash` on a race; a true
+  content conflict is left in progress for the operator (`sync.cmd` finishes it). Install once with
+  `python workflow/tools/install_git_hooks.py`. A session brings `maurice` up to `master` with
+  `git rebase --autostash master` from the main checkout (not `merge --ff-only`); on a conflict,
+  leave it and report.
 - **Prune your own worktree only after the ff lands** and `git log -1 master` shows your commit.
 
 ## Work Tracking

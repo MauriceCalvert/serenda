@@ -1,0 +1,22 @@
+#!/bin/sh
+# serenda post-commit hook: promote a maurice commit onto the shared master line.
+#
+# Install once (hooks live in the shared common git dir, so this covers the main
+# checkout AND every worktree at the same time -- do it when no session is
+# mid-commit):
+#   python workflow/tools/install_git_hooks.py
+#
+# Hooks are SHARED across worktrees, so this fires in worktrees too -- where HEAD
+# is an s/<topic> branch, not maurice. The branch guard below makes those a fast
+# no-op without paying to start python. git runs hooks through its bundled sh on
+# Windows regardless of any exec bit, so no chmod is needed.
+#
+# GIT_INDEX_FILE can leak from the just-finished commit into a nested git call;
+# clearing it keeps the promote's plumbing reading the real index.
+unset GIT_INDEX_FILE
+
+branch="$(git symbolic-ref --short -q HEAD)" || exit 0
+[ "$branch" = "maurice" ] || exit 0
+
+root="$(git rev-parse --show-toplevel)"
+exec python "$root/workflow/tools/git_publish.py" --from-hook

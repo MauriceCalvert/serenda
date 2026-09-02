@@ -46,3 +46,9 @@ src/analysis/workflows/*.js  text eol=lf
 # `git add` of the file. The script that installs the law checkers must not be
 # the one that arrives broken.
 workflow/tools/lawcheck/pre-commit.sample  text eol=lf
+
+# The post-commit auto-publish hook: identical constraint, a third consumer. A
+# POSIX sh script copied VERBATIM into .git/hooks/ by install_git_hooks.py, so a
+# CR in the shebang would make it an invalid interpreter path. Pin LF so the
+# installed copy runs regardless of a contributor's core.autocrlf.
+workflow/tools/git_hooks/post-commit  text eol=lf
