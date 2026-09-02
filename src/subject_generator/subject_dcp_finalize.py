@@ -57,7 +57,7 @@ def finalize_manifest(*, manifest_path: Path, tempo: int) -> int:
     a killed-run manifest (every prize stem null); a partly-finalized one is refused by
     the stamp's count check."""
     text: str = manifest_path.read_text(encoding="ascii")
-    manifest: dict = yaml.safe_load(text)
+    manifest: dict = yaml.load(text, Loader=yaml.CSafeLoader)
     assert "frame" in manifest, (
         f"{manifest_path} has no `frame:` header -- not a renderable manifest"
     )

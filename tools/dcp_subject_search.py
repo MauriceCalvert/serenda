@@ -22,13 +22,13 @@ the production statement walk, then certified for DCP at 7/9/11 directly on
 the realised derivative combinations. Survivors are ranked twelfth-capable
 first, then tenth-capable, then breadth, then stretto, and written like
 subject_writer.py: <out>/{subject,prize}_<key>_<seed>_<NN>.mid / .note / .pdf / .yaml,
-plus TWO sweep manifests: the CURATED <out>/subject_prizes.yaml (the --manifest-limit
-top-ranked subjects + the full prize span; rewritten after every unit so it is the live,
-durable record a killed run keeps) and the COMPLETE <out>/subject_all.yaml (every admitted
-survivor, uncapped; written once at the end -- this is what the layered CS2 sweep reads).
-The demo files and the `_readme.csv` index are written once, at the end, over the deduped
-ranked catalogue -- a killed run keeps subject_prizes.yaml, from which any row is
-re-renderable via tools/dcp_render_entry.py.
+plus ONE sweep manifest: the CURATED <out>/subject_prizes.yaml (the --manifest-limit
+top-ranked subjects + the full prize span; rewritten periodically so it is the live,
+durable record a killed run keeps). The layered CS2 sweep (--voices 3) reads this same
+curated manifest, unioning its prize and subject spans (operator ruling 2026-09-01; the
+retired complete subject_all.yaml is gone). The demo files and the `_readme.csv` index are
+written once, at the end, over the deduped ranked catalogue -- a killed run keeps
+subject_prizes.yaml, from which any row is re-renderable via tools/dcp_render_entry.py.
 
 This is a MECHANICAL search: it needs no genre, affect or key. Invertible
 double counterpoint is a transposition-invariant interval property, so the tool
@@ -149,11 +149,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-units", type=int, default=0,
                         help="Cap the units actually run (0 = all); a quick slice")
     parser.add_argument("--manifest-limit", type=int, default=_MANIFEST_LIST_DEFAULT,
-                        help=f"Curated subject_prizes.yaml only: how many top-ranked "
-                             f"subjects to list in full beside the prize span (0 = all; "
-                             f"default: {_MANIFEST_LIST_DEFAULT}). The complete "
-                             f"subject_all.yaml is ALWAYS uncapped (layered CS2 reads it); "
-                             f"tallies always cover every survivor")
+                        help=f"How many top-ranked subjects to list in full beside the prize "
+                             f"span in subject_prizes.yaml (0 = all; default: "
+                             f"{_MANIFEST_LIST_DEFAULT}). The prize span is ALWAYS full, so "
+                             f"the layered CS2 pool (--voices 3 unions both spans) is bounded "
+                             f"only for NON-prize subjects; tallies cover every survivor")
     parser.add_argument("--per-mode-limit", type=int, default=PER_MODE_LIMIT,
                         help=f"Sample budget per invertibility mode per unit "
                              f"(default: {PER_MODE_LIMIT}). Design S7 is COVERAGE, not "

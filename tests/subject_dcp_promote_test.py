@@ -85,24 +85,18 @@ def check_promote_mirrors_demos_and_clears_stale(tmp_path: Path) -> None:
     assert {"subject_prizes.yaml", "provenance.json"} <= present  # not treated as demos
 
 
-def check_promote_copies_the_complete_subject_all_beside_the_curated(tmp_path: Path) -> None:
-    """When the sweep wrote both manifests, promotion mirrors the COMPLETE subject_all.yaml
-    verbatim beside the curated subject_prizes.yaml -- the layered CS2 sweep reads the former,
-    and its shared .yaml suffix must not get it skipped OR copied as a demo."""
+def check_promote_refuses_an_unfinalized_prize_span(tmp_path: Path) -> None:
+    """FALSIFIABLE: a prize row with an empty stem is an un-finalized sweep; promotion
+    refuses it (naming the finalizer) rather than committing a manifest whose prizes have
+    no rendered demos. A subjects-only manifest (no prizes span) is unaffected."""
     src: Path = tmp_path / "subject_prizes.yaml"
-    src.write_text(yaml.safe_dump(
-        {"frame": _FRAME, "subjects": [_row(seed=0, home_mode="major")]}), "utf-8")
-    all_text: str = yaml.safe_dump(
-        {"frame": _FRAME,
-         "subjects": [_row(seed=0, home_mode="major"), _row(seed=1, home_mode="minor")]})
-    (tmp_path / "subject_all.yaml").write_text(all_text, encoding="utf-8")
-
-    frame_dir: str = promote_manifest(
-        src=src, dest_root=tmp_path / "committed", git_rev="x")
-
-    committed_all: Path = tmp_path / "committed" / frame_dir / "subject_all.yaml"
-    assert committed_all.read_text("utf-8") == all_text          # verbatim, not skipped
-    assert len(yaml.safe_load(committed_all.read_text("utf-8"))["subjects"]) == 2
+    src.write_text(yaml.safe_dump({
+        "frame": _FRAME,
+        "prizes": [dict(_row(seed=0, home_mode="major"), stem=None)],
+        "subjects": [_row(seed=0, home_mode="major")],
+    }), encoding="utf-8")
+    with pytest.raises(AssertionError, match="empty stem"):
+        promote_manifest(src=src, dest_root=tmp_path / "committed", git_rev="x")
 
 
 def check_promote_rejects_frameless_manifest(tmp_path: Path) -> None:

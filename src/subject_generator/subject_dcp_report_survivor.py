@@ -83,7 +83,6 @@ def _emit_cs2(*, lines: list[str], result: DcpSubjectResult) -> None:
     if pair.cs2_degrees is None:
         return
     assert pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
-    from counterpoint.certify import triple_profiles
     from midi.triple_demo import PAIR_NAMES
     _w = lines.append
     _w(f"    cs2_degrees: {list(pair.cs2_degrees)}")
@@ -93,7 +92,13 @@ def _emit_cs2(*, lines: list[str], result: DcpSubjectResult) -> None:
         _w(f"    cs2_alteration: {list(pair.cs2_alteration)}")
     _w(f"    cs2_dovetail: {result.cs2_dovetail}")
     _w(f"    cs2_rhythm_changes: {result.cs2_rhythm_changes}")
-    profiles = triple_profiles(pair)
+    # The three pairs' invertibility profiles are carried on the result (computed once at
+    # evaluate_pair time), not recomputed here on every manifest rewrite.
+    profiles = result.triple_profiles
+    assert profiles is not None, (
+        "a triple survivor (cs2 present) must carry triple_profiles -- evaluate_pair computes "
+        "it once at evaluate time; a result built without it cannot be emitted"
+    )
     _w("    triple_invertible_at:")
     for key in ((0, 1), (0, 2), (1, 2)):
         prof = profiles[key]

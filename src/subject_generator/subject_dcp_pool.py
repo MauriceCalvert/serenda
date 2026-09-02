@@ -41,6 +41,12 @@ _QUIET_LOGGERS: tuple[str, ...] = (
 
 _UnitResult = tuple[int, list[DcpSubjectResult]]
 
+# The durable manifest is re-ranked and rewritten every this-many completed units, not
+# per unit: the accumulated survivor set grows to hundreds of rows, so a per-unit rank +
+# whole-file rewrite is quadratic in the unit count. The killed-run record a run keeps
+# survives at this granularity; the final rewrite always covers the full set.
+_REWRITE_EVERY: int = 25
+
 
 def configure_logging(*, log_file: Path | None) -> None:
     """Console INFO logging, optionally mirrored to *log_file* so a detached
@@ -211,17 +217,23 @@ def run_pool(
         fut_to_seed: dict = {
             pool.submit(task, s, ua): s for s, ua in zip(seeds, unit_args)
         }
+        # (invertible, tenth, twelfth, stretto) from the last rewrite -- the meter postfix
+        # and the milestone log carry these between rewrites (cosmetic; the final rewrite at
+        # done == total always refreshes them).
+        last_counts: tuple[int, int, int, int] = (0, 0, 0, 0)
         for done, future in enumerate(as_completed(fut_to_seed), start=1):
             n_collected, unit_results = _absorb_unit(
                 future=future, unit_seed=fut_to_seed[future],
             )
             pairs_collected += n_collected
             accumulated.extend(unit_results)
-            ranked: list[DcpSubjectResult] = rank_results(results=accumulated)
-            rewrite_manifest(ranked, pairs_collected)
-            tenth, twelfth, stretto = capability_counts(ranked)
+            if done % _REWRITE_EVERY == 0 or done == total:
+                ranked: list[DcpSubjectResult] = rank_results(results=accumulated)
+                rewrite_manifest(ranked, pairs_collected)
+                last_counts = (len(ranked), *capability_counts(ranked))
+            inv, tenth, twelfth, stretto = last_counts
             meter.update(
-                postfix=f"inv={len(ranked)} 10th={tenth} 12th={twelfth} str={stretto}",
+                postfix=f"inv={inv} 10th={tenth} 12th={twelfth} str={stretto}",
             )
             # On a TTY the bar is the meter; detached, log a milestone every ~5% so a
             # watched --log-file still shows progress without one line per unit.
@@ -229,7 +241,7 @@ def run_pool(
                 _logger.info(
                     "progress: %d/%d units done, %d invertible "
                     "(%d @tenth, %d @twelfth, %d stretto)",
-                    done, total, len(ranked), tenth, twelfth, stretto,
+                    done, total, inv, tenth, twelfth, stretto,
                 )
     meter.close()
     return pairs_collected, rank_results(results=accumulated)

@@ -9,14 +9,10 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
 
 ```
 <metre>_<bars>bar_<harmonic_rhythm>_<N>v/
-    subject_prizes.yaml     curated view: the --manifest-limit best-ranked subjects + the
-                            full prize span. COMPOSE reads this; browsably small.
-    subject_all.yaml        complete view: EVERY admitted survivor, uncapped. The layered
-                            CS2 sweep reads this; large (tens of MB). Absent on 3v frames
-                            (nothing layers onto them) and on any pre-split library --
-                            The 2026-09-01 re-sweep of 4-4_2bar_bar_2v produced one
-                            (290 MB; held OUT of git pending a size ruling -- it lives
-                            beside the frame locally); 4-4_1bar_bar_2v is still pre-split.
+    subject_prizes.yaml     the ONE manifest: the --manifest-limit best-ranked subjects + the
+                            full prize span. COMPOSE reads it, and the layered CS2 sweep
+                            (--voices 3) reads it too, unioning the prize and subject spans;
+                            browsably small.
     _readme.csv             one row per prize, the browsable index.
     provenance.json         git rev + sweep tallies of the run that produced the frame.
     prize_<key>_<seed>_<NN>.{mid,note,pdf,yaml}    rendered prize demos.
@@ -32,14 +28,16 @@ self-labelling:
 
 `cs2_reference/` is a hand-kept reference, not a swept frame.
 
-## The two manifests — why the split
+## One manifest — the CS2 layerer unions its two spans
 
+A sweep writes a single `subject_prizes.yaml` (operator ruling 2026-09-01; the retired
+complete `subject_all.yaml` is gone — the complete set OOMs structurally). It carries two
+spans: the full **prize** stratum and the `--manifest-limit` ranked **subjects** top.
 `subject_dcp_layered` (the CS2 sweep) lays a third line onto **every octave-invertible
-survivor**, so it must see the complete set, not a curated top. The curated
-`subject_prizes.yaml` starves it (only `--manifest-limit` rows). So a sweep writes **both**:
-the curated file for compose/browsing, and `subject_all.yaml` — the uncapped complete set —
-for the layerer. `--manifest-limit` governs **only** the curated file; `subject_all.yaml` is
-always complete.
+survivor**, so it reads this file and **unions** the two spans (deduped by subject identity),
+which recovers every prize even when `--manifest-limit` truncates the subject span — on the
+1-bar frame that span is the top 500 of 982 prizes. `--manifest-limit` therefore bounds only
+the non-prize tail the layerer sees; the prize span is always full.
 
 ## The pipeline — search → (finalize) → promote
 
@@ -87,7 +85,7 @@ axis 2 deeply. The two modes are not rivals; they cover different axes:
   lives in axis 2, which only seeds (or a large `--per-mode-limit`) reach.
 
 **Both committed 2-voice libraries were built by seed SWEEPS (the 1-bar ≈100 seeds / ≈80k pairs;
-the 2-bar ≈500 seeds / ≈400k pairs, re-swept 2026-09-01 with the two-manifest writer), not
+the 2-bar ≈500 seeds / ≈400k pairs, re-swept 2026-09-01), not
 `--skeletons`** — and prize density is **frame-intrinsic**:
 
 | frame | pairs | with self-stretto | prizes | prize rate |
@@ -118,7 +116,8 @@ the same shape with `--length-bars 1` (far denser — ≈100 seeds already yield
 ```
 
 **3-voice sinfonia frame** (layers CS2 onto the committed 2-voice frame — reads its
-`subject_all.yaml`; the 2-voice sibling must be swept + promoted first):
+`subject_prizes.yaml`, unioning the prize and subject spans; the 2-voice sibling must be
+swept + promoted first):
 ```
 .venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_1bar_bar_3v
 ```
@@ -129,14 +128,14 @@ Add `--max-units 20` for a quick sanity slice before the full run.
 
 A run killed before its final stage leaves `subject_prizes.yaml` with unrendered prize stems
 and no demos. This renders the prize demos and stamps their stems, from the manifest alone —
-no re-solve. (It completes the curated file only; `subject_all.yaml` needs a completed run.)
+no re-solve.
 ```
 .venv\Scripts\python.exe tools\dcp_finalize_manifest.py output\subjects_dcp\4-4_1bar_bar_2v
 ```
 
 ### 3 · promote — `tools\dcp_promote_subjects.py`
 
-Copies both manifests + the demos + a provenance stamp verbatim from the scratch `--src` into
+Copies the manifest + the demos + a provenance stamp verbatim from the scratch `--src` into
 the committed library here, keyed by each manifest's frame header. `--src` is the **parent**
 of the frame folder(s).
 ```
@@ -160,7 +159,7 @@ row rebuilds its demo family without re-solving:
 | `--skeletons` | enumerate every harmonic skeleton **once** (deterministic, complete, no redundancy) instead of the seed sweep. Right only for **≥3-slot** frames; on a 1-skeleton frame it runs 4 units and finds ~no prizes (see *Two sweep modes*) |
 | `--per-mode-limit` | rhythm-template draw budget per invertibility mode per unit (divided across the ~20-head pool). The *other* realization-depth lever; raise to hunt prizes deeper. Cost ~linear |
 | `--max-units` | how much of the sweep space actually runs (cost / coverage; `0` = all) |
-| `--manifest-limit` | size of the **curated** `subject_prizes.yaml` only (`0` = all; default 500). Never affects `subject_all.yaml` or the layerer |
+| `--manifest-limit` | how many top-ranked subjects `subject_prizes.yaml` lists in full beside the always-full prize span (`0` = all; default 500). Bounds only the non-prize tail the CS2 layerer sees |
 | `--demos` | how many top-ranked survivors are **rendered** as demo files (every prize is rendered on top regardless). Affects neither manifest |
 | `--voices` | `2` = fresh S+CS1 sweep; `3` = layer CS2 onto the committed 2-voice frame |
 

@@ -17,7 +17,6 @@ from pathlib import Path
 import yaml
 
 from subject_generator.subject_dcp_frame import (
-    ALL_MANIFEST,
     PRIZES_MANIFEST,
     frame_dirname,
 )
@@ -39,7 +38,7 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     under *dest_root*/<frame>/; write a provenance stamp and return the frame
     directory name."""
     text: str = src.read_text(encoding="utf-8")
-    manifest: dict = yaml.safe_load(text)
+    manifest: dict = yaml.load(text, Loader=yaml.CSafeLoader)
     frame: dict = manifest.get("frame", {})
     assert all(k in frame for k in ("metre", "bars", "harmonic_rhythm")), (
         f"{src} has no usable frame header (metre/bars/harmonic_rhythm) -- "
@@ -47,6 +46,7 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     )
     subjects: list = manifest.get("subjects", [])
     assert subjects, f"{src} lists no subjects to promote"
+    _refuse_unfinalized(src=src, manifest=manifest)
     # voice_count keys the frame folder (frame_dirname always suffixes `_Nv`): a 3-voice
     # sinfonia manifest (design S8) promotes into `_3v`, a 2-voice invention into `_2v`, so
     # they never overwrite each other. A frame header without voice_count defaults to 2.
@@ -58,11 +58,6 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     dest: Path = dest_root / frame_dir
     dest.mkdir(parents=True, exist_ok=True)
     (dest / PRIZES_MANIFEST).write_text(text, encoding="utf-8")  # verbatim curated record
-    # The complete subject_all.yaml sits beside the curated file; copy it verbatim too so
-    # the committed library carries the full survivor set the layered CS2 sweep reads.
-    all_src: Path = src.parent / ALL_MANIFEST
-    if all_src.is_file():
-        (dest / ALL_MANIFEST).write_text(all_src.read_text(encoding="utf-8"), encoding="utf-8")
     provenance: dict = {
         "source": str(src), "git_rev": git_rev, "frame": frame,
         "subjects": len(subjects),
@@ -76,10 +71,34 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     return frame_dir
 
 
+def _refuse_unfinalized(*, src: Path, manifest: dict) -> None:
+    """Refuse a manifest whose prize span is not finalized: a prize row with an empty stem
+    is an un- or partly-finalized sweep, and a prize stem whose `.mid` is absent beside the
+    manifest is a manifest divorced from its demos (the empty-stem, demo-less
+    3-4_2bar_bar_3v state). Promotion mirrors the demos VERBATIM and must not fabricate
+    them, so both are hard refusals that name the finalizer as the fix."""
+    prizes: list = manifest.get("prizes") or []
+    unstamped: list = [p for p in prizes if not p.get("stem")]
+    assert not unstamped, (
+        f"{src} has {len(unstamped)} of {len(prizes)} prize row(s) with an empty stem -- an "
+        f"un-finalized or partly-finalized sweep. Render the prize demos and stamp their "
+        f"stems first (tools/dcp_finalize_manifest.py <sweep-dir>), then promote."
+    )
+    missing: list = [
+        p["stem"] for p in prizes if not (src.parent / f"{p['stem']}.mid").is_file()
+    ]
+    assert not missing, (
+        f"{src} names {len(missing)} prize demo(s) with no `.mid` beside it (e.g. "
+        f"{missing[0]}.mid) -- the manifest is divorced from its demos. Re-render them "
+        f"(tools/dcp_finalize_manifest.py <sweep-dir>) before promoting; promotion mirrors "
+        f"the demos verbatim and will not fabricate them."
+    )
+
+
 def _is_demo(path: Path) -> bool:
     """A per-subject demonstration file beside the manifest -- never the manifest or
     the provenance stamp themselves (both would otherwise match a demo suffix)."""
-    if path.name in (PRIZES_MANIFEST, ALL_MANIFEST, PROVENANCE_NAME):
+    if path.name in (PRIZES_MANIFEST, PROVENANCE_NAME):
         return False
     return any(path.name.endswith(sfx) for sfx in _DEMO_SUFFIXES)
 

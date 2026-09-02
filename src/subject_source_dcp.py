@@ -178,7 +178,8 @@ class DcpSubjectSource:
             f"Sweep the frame (tools/dcp_subject_search.py) then promote it "
             f"(tools/dcp_promote_subjects.py) -- DCP is the sole subject source."
         )
-        manifest: dict = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+        manifest: dict = yaml.load(
+            manifest_path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
         row: dict = _select_row(
             manifest=manifest, brief=brief, frame_dir=frame_dir,
             manifest_path=manifest_path,

@@ -117,9 +117,9 @@ def write_dcp_manifest(
     capability tallies always cover every survivor. *frame* is the sweep's
     {metre, bars, harmonic_rhythm} -- recorded so a row can be rendered/rebuilt
     from the manifest alone (the render tool refuses a frame-less manifest).
-    *include_prizes* emits the full prize span above `subjects:` (the curated
-    subject_prizes.yaml); the complete subject_all.yaml passes False -- every row
-    already sits in its uncapped `subjects:`, so a prize span would only duplicate."""
+    *include_prizes* (default True) emits the full prize span above `subjects:` -- the
+    curated subject_prizes.yaml the sweep writes needs it; passing False writes only the
+    `subjects:` span (for a caller whose subjects span already carries every prize)."""
     assert len(results) == len(stems), (
         f"results ({len(results)}) and stems ({len(stems)}) must be parallel; "
         f"pass one stem per survivor (empty string for unwritten ones)"

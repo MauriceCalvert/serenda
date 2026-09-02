@@ -17,9 +17,9 @@ from output.subject_demo_pdf import write_demo_pdf
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# The two survivor stem prefixes write_top_n emits. Both manifests
-# (subject_dcp_frame: "subject_prizes.yaml" / "subject_all.yaml") share SUBJECT_STEM_PREFIX,
-# so a run OWNS exactly the files under these two globs -- survivor demos and manifests alike.
+# The two survivor stem prefixes write_top_n emits. The curated manifest
+# (subject_dcp_frame: "subject_prizes.yaml") shares SUBJECT_STEM_PREFIX,
+# so a run OWNS exactly the files under these two globs -- survivor demos and manifest alike.
 PRIZE_STEM_PREFIX: str = "prize"
 SUBJECT_STEM_PREFIX: str = "subject"
 

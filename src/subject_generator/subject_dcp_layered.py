@@ -15,7 +15,6 @@ from itertools import zip_longest
 from pathlib import Path
 
 from subject_generator.subject_dcp_frame import (
-    ALL_MANIFEST,
     PRIZES_MANIFEST,
     frame_dirname,
 )
@@ -44,14 +43,30 @@ _OCTAVE_INTERVAL: int = 8
 
 
 def _select_layer_survivors(*, manifest: dict, max_units: int) -> list[dict]:
-    """The committed 2-voice survivors to layer CS2 onto: those whose S x CS1 is
-    octave-invertible (the (0,1) octave the triple's admission requires). Capped, when
-    max_units > 0, by INTERLEAVING the two modes so a partial covering sweep reaches both
-    (the ranked list front-loads grail-first, which skews to one mode)."""
-    rows: list[dict] = [
-        r for r in manifest.get("subjects", [])
-        if _OCTAVE_INTERVAL in {int(x) for x in (r.get("invertible_at") or [])}
-    ]
+    """The committed 2-voice survivors to layer CS2 onto: every octave-invertible row across
+    BOTH spans of the CURATED manifest -- the `subjects:` span (the --manifest-limit ranked
+    top) UNIONED with the `prizes:` span (the full grail stratum), deduped by SUBJECT identity
+    (a prize appears in both spans). The octave (0,1) invertibility is what the triple's
+    admission requires. Reading `subjects:` alone would starve the sweep -- on the 1-bar frame
+    that span is the top 500 of 982 prizes, so 482 grail subjects would never be layered; the
+    union recovers them (operator ruling 2026-09-01: the CS2 layering input is the curated set,
+    the retired complete `subject_all.yaml` is gone). Capped, when max_units > 0, by
+    INTERLEAVING the two modes so a partial covering sweep reaches both (the ranked list
+    front-loads grail-first, which skews to one mode)."""
+    seen: set[tuple] = set()
+    rows: list[dict] = []
+    for r in (manifest.get("subjects") or []) + (manifest.get("prizes") or []):
+        if _OCTAVE_INTERVAL not in {int(x) for x in (r.get("invertible_at") or [])}:
+            continue
+        # Dedup by the SUBJECT (mode + degree-contour + rhythm), the same identity
+        # subject_dcp_result_rank._dedup_key ranks on -- NOT by `stem`, which is null for
+        # every row beyond the demo write-cap and would collapse them all into one.
+        identity: tuple = (
+            r["home_mode"], tuple(r["subject_degrees"]), tuple(r["subject_durations"]))
+        if identity in seen:
+            continue
+        seen.add(identity)
+        rows.append(r)
     assert rows, (
         "the committed 2-voice frame has no octave-invertible survivor to layer CS2 onto -- "
         "the triple's admission needs S x CS1 octave-invertible; re-check the 2-voice library"
@@ -84,14 +99,17 @@ def run_layered_sweep(
     import yaml
     src_frame: str = frame_dirname(
         metre=metre, bars=length_bars, harmonic_rhythm=harmonic_rhythm, voice_count=2)
-    # CS2 lays over the COMPLETE admitted set, not the curated top -- read subject_all.yaml.
-    src_manifest: Path = LIBRARY_ROOT / src_frame / ALL_MANIFEST
+    # CS2 lays over the CURATED set (operator ruling 2026-09-01): _select_layer_survivors
+    # unions the manifest's `prizes:` and `subjects:` spans, so the curated file carries the
+    # whole layerable population -- the retired `subject_all.yaml` is gone.
+    src_manifest: Path = LIBRARY_ROOT / src_frame / PRIZES_MANIFEST
     assert src_manifest.is_file(), (
-        f"no complete 2-voice survivor set {src_frame!r}/{ALL_MANIFEST} to layer CS2 onto "
-        f"(expected {src_manifest}); sweep + promote the 2-voice invention frame with the "
-        f"current writer (a pre-split library has only {PRIZES_MANIFEST} -- re-sweep it)"
+        f"no committed 2-voice survivor set {src_frame!r}/{PRIZES_MANIFEST} to layer CS2 onto "
+        f"(expected {src_manifest}); sweep + promote the 2-voice invention frame first "
+        f"(tools/dcp_subject_search.py then tools/dcp_promote_subjects.py)"
     )
-    manifest: dict = yaml.safe_load(src_manifest.read_text(encoding="ascii"))
+    manifest: dict = yaml.load(
+        src_manifest.read_text(encoding="ascii"), Loader=yaml.CSafeLoader)
     rows: list[dict] = _select_layer_survivors(manifest=manifest, max_units=max_units)
     if mode != "both":
         rows = [r for r in rows if r["home_mode"] == mode]
@@ -101,13 +119,13 @@ def run_layered_sweep(
     out.mkdir(parents=True, exist_ok=True)
     clean_output_dir(out)
     manifest_path: Path = out / PRIZES_MANIFEST
-    all_manifest_path: Path = out / ALL_MANIFEST
     frame: dict = {"metre": list(metre), "bars": length_bars,
                    "harmonic_rhythm": harmonic_rhythm, "voice_count": 3}
     unit_seeds: list[int] = [_LAYERED_SEED_BASE + i for i in range(len(rows))]
 
     def _rewrite(ranked: list[DcpSubjectResult], pairs: int) -> None:
-        # Curated file is the killed-run durable record (small); subject_all.yaml at the end.
+        # The curated manifest is the killed-run durable record (small); it is the only
+        # manifest the sweep writes (the complete subject_all.yaml is retired).
         write_dcp_manifest(
             results=ranked, stems=[""] * len(ranked), seeds=unit_seeds,
             pairs_collected=pairs, path=manifest_path,
@@ -126,11 +144,6 @@ def run_layered_sweep(
         results=ranked, stems=stems, seeds=unit_seeds,
         pairs_collected=pairs_collected, path=manifest_path,
         skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
-    )
-    write_dcp_manifest(  # complete: every admitted triple, uncapped
-        results=ranked, stems=stems, seeds=unit_seeds,
-        pairs_collected=pairs_collected, path=all_manifest_path,
-        skeletons_enumerated=None, list_limit=0, frame=frame, include_prizes=False,
     )
     write_frame_readme(frame_dir=out)
     _logger.info(

@@ -31,6 +31,10 @@ import dataclasses
 import logging
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from counterpoint.certify import InvertibilityProfile
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.select import kopfmotiv_interest
@@ -89,6 +93,11 @@ class DcpSubjectResult:
     # the result so the catalogue writes the REAL skeleton, never the per-bar heuristic
     # annotation that used to stand in for it. Empty only in test fixtures.
     skeleton: tuple[str, ...] = ()
+    # The three sounding pairs' invertibility profiles of a TRIPLE (design S8), computed ONCE
+    # at evaluate time and carried so the manifest emitter (subject_dcp_report_survivor._emit_cs2)
+    # reads them instead of recomputing counterpoint.certify.triple_profiles on every rewrite.
+    # None for a 2-voice survivor (no CS2); test fixtures of 2-voice results need not set it.
+    triple_profiles: "dict[tuple[int, int], InvertibilityProfile] | None" = None
 
     @property
     def cs_rhythm_life(self) -> int:
@@ -262,6 +271,13 @@ def evaluate_pair(
     dovetail, changes = cs_rhythm_life_metrics(pair=pair)
     cs2_dovetail, cs2_changes = (
         cs2_rhythm_life_metrics(pair=pair) if pair.cs2_degrees is not None else (0, 0))
+    # The triple's three-pair invertibility profiles, measured once here on the final pair so
+    # the manifest emitter reads them off the result rather than recomputing per rewrite. None
+    # for a 2-voice pair (no CS2), keeping a 2-voice survivor byte-identical.
+    triple_profs: "dict[tuple[int, int], InvertibilityProfile] | None" = None
+    if pair.cs2_degrees is not None:
+        from counterpoint.certify import triple_profiles
+        triple_profs = triple_profiles(pair)
     return DcpSubjectResult(
         pair=pair, brief=brief, seed=seed, certification=certification,
         stretto_offsets=tuple(sorted(offsets, key=lambda r: r.offset)),
@@ -271,6 +287,7 @@ def evaluate_pair(
         cs_dovetail=dovetail, cs_rhythm_changes=changes,
         cs2_dovetail=cs2_dovetail, cs2_rhythm_changes=cs2_changes,
         subject_interest=_head_interest(pair=pair, brief=brief),
+        triple_profiles=triple_profs,
     )
 
 

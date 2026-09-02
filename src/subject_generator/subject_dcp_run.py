@@ -19,7 +19,7 @@ from subject_generator.subject_dcp_pool import (
     run_pool,
     search_one,
 )
-from subject_generator.subject_dcp_frame import ALL_MANIFEST, PRIZES_MANIFEST
+from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_output import (
     clean_output_dir,
     write_top_n,
@@ -121,7 +121,6 @@ def run_search(
     # orphans that make the directory misrepresent this run's result (file count > prizes).
     clean_output_dir(out)
     manifest_path: Path = out / PRIZES_MANIFEST
-    all_manifest_path: Path = out / ALL_MANIFEST
     # The sweep frame, recorded in the manifest so any row is renderable from the
     # file alone (dcp_render_entry) -- including from a killed run's manifest.
     frame: dict = {
@@ -130,9 +129,9 @@ def run_search(
 
     def _rewrite(ranked: list[DcpSubjectResult], pairs: int) -> None:
         # The incremental durable record a killed run keeps is the CURATED file (small,
-        # written every unit); the complete subject_all.yaml, the `_readme.csv` index and
-        # the demo files are written once at the end (an uncapped rewrite-per-unit would
-        # write the whole survivor set every unit -- untenable).
+        # written every _REWRITE_EVERY units); the `_readme.csv` index and the demo files are
+        # written once at the end. The complete subject_all.yaml is retired (operator ruling
+        # 2026-09-01) -- an uncapped rewrite-per-unit wrote the whole survivor set every unit.
         write_dcp_manifest(
             results=ranked, stems=[""] * len(ranked), seeds=unit_seeds,
             pairs_collected=pairs, path=manifest_path,
@@ -150,11 +149,6 @@ def run_search(
         results=ranked, stems=stems, seeds=unit_seeds,
         pairs_collected=pairs_collected, path=manifest_path,
         skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
-    )
-    write_dcp_manifest(  # complete: every admitted survivor, uncapped (layered CS2 reads this)
-        results=ranked, stems=stems, seeds=unit_seeds,
-        pairs_collected=pairs_collected, path=all_manifest_path,
-        skeletons_enumerated=enumerated, list_limit=0, frame=frame, include_prizes=False,
     )
     write_frame_readme(frame_dir=out)   # final index, now with the rendered prize stems
     tenth, twelfth, stretto = capability_counts(ranked)
