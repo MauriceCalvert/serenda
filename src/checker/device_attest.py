@@ -1,5 +1,5 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
-"""Genre-scoped device attestation for the duetto (bicinium_genre.md S4.2).
+"""Device attestation for scheduled grail devices (bicinium_genre.md S4.2; deployed for the duetto).
 
 The deploy-without-degrade rule (S4.1) proves a scheduled grail device was PLACED; this proves it
 SURVIVES AUDIBLY IN THE NOTES -- the mirror stretto, the self-stretto, and each certified voice
@@ -9,7 +9,7 @@ says what was scheduled, the NOTES say what sounds, and the two must agree. A ST
 (operator ruling 2026-08-23: not a universal PIECE_FAULT_KIND), wired beside E010's
 assert_audition_clean in publisher.publish, so a duetto whose grail did not sound throws before render.
 
-The per-device recovery lives in checker.duetto_attest_recover (M008 split); this owns the
+The per-device recovery lives in checker.device_attest_recover (M008 split); this owns the
 plan-driven enumeration and the whole-piece verdict.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from common.domain import EntrySpec, EpisodeSpec, FormalPlan, Note, ResolvedBrief
-from checker.duetto_attest_recover import (
+from checker.device_attest_recover import (
     DeviceVerdict,
     recover_delayed_imitation,
     recover_exchange,
@@ -40,7 +40,7 @@ class AttestationVerdict:
         return tuple(v for v in self.verdicts if not v.holds)
 
 
-def attest_duetto(
+def attest_devices(
     *, brief: ResolvedBrief, plan: FormalPlan, notes: list[Note],
 ) -> AttestationVerdict:
     """Recover every scheduled grail device from the rendered notes (bicinium_genre.md S4.2). Called

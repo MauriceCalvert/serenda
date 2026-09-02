@@ -9,7 +9,7 @@ import pytest
 
 from collections import Counter
 
-from planner.invention_journey import draw_route
+from imitative.imitative_journey import draw_route
 from planner.journey_mode_balance import (
     MODE_EXCURSION_BAR_FRACTION_MAX,
     keeps_home_mode_dominant,

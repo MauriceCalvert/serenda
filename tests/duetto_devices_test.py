@@ -172,7 +172,7 @@ def _mirror_plan():
 def check_attestation_refuses_a_mirror_stretto_that_did_not_sound() -> None:
     """The attestation REFUSES when a scheduled mirror stretto is not recovered in the notes -- here
     the follower copies the leader's direction (a self-stretto, not a mirror)."""
-    from checker.duetto_attest import attest_duetto
+    from checker.device_attest import attest_devices
     brief, plan = _mirror_brief(), _mirror_plan()
     # leader RISES; follower (voice 1) also RISES at the delay -> NOT an inversion.
     notes = [
@@ -181,13 +181,13 @@ def check_attestation_refuses_a_mirror_stretto_that_did_not_sound() -> None:
         a_note(pitch=72, onset=_Q, duration=_Q, voice=1),      # follower enters at delay 1/4
         a_note(pitch=76, onset=Fraction(1, 2), duration=_Q, voice=1),  # ...and RISES too
     ]
-    verdict = attest_duetto(brief=brief, plan=plan, notes=notes)
+    verdict = attest_devices(brief=brief, plan=plan, notes=notes)
     assert not verdict.holds, "the attestation passed a mirror stretto whose follower did not invert"
 
 
 def check_attestation_holds_on_a_real_mirror_stretto() -> None:
     """The converse: a follower that enters at the delay and INVERTS the leader's direction holds."""
-    from checker.duetto_attest import attest_duetto
+    from checker.device_attest import attest_devices
     brief, plan = _mirror_brief(), _mirror_plan()
     notes = [
         a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=0),
@@ -195,7 +195,7 @@ def check_attestation_holds_on_a_real_mirror_stretto() -> None:
         a_note(pitch=72, onset=_Q, duration=_Q, voice=1),          # follower enters at 1/4
         a_note(pitch=67, onset=Fraction(1, 2), duration=_Q, voice=1),   # ...and FALLS (inverted)
     ]
-    verdict = attest_duetto(brief=brief, plan=plan, notes=notes)
+    verdict = attest_devices(brief=brief, plan=plan, notes=notes)
     assert verdict.holds, f"a genuine mirror stretto was refused: {[v.reason for v in verdict.failures]}"
 
 

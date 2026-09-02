@@ -59,6 +59,6 @@ consort:             sinfonia_trio
 
 # The development key journey is a dwell-weighted draw from the corpus-mined per-mode key-area
 # alphabet (data/mined/inventions/invention_journey.yaml), composed in
-# planner.invention_journey.draw_route -- shared with the two-part invention.
+# imitative.imitative_journey.draw_route -- shared with the two-part invention.
 
 archetype_bias: [scalar, sequence, triadic, compound]

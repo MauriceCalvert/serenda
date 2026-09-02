@@ -328,7 +328,7 @@ fault (§4). The exhibition is exhaustive in *coverage*, never in *dissonance*.
 - **Close ≈ 2 bars** (`planner_authority_rejected.md` §1: median 2, 42% one bar, p99 = 10). The
   self-stretto peroration folds into this — the tightening *is* the approach to the PAC.
 - **Key journey** reuses the invention's mined per-mode dwell (`invention_journey.yaml`,
-  `planner.invention_journey.draw_route`): open home, travel to V/vi (major) or v/III/VII (minor),
+  `imitative.imitative_journey.draw_route`): open home, travel to V/vi (major) or v/III/VII (minor),
   return home. The exchange seats ride the journey's arrivals rather than inventing key targets —
   this keeps the tonal plan corpus-mined even though the *device placement* is authored.
 
@@ -764,7 +764,7 @@ design above (the divergences are the honest record CLAUDE.md doc-drift requires
   `DeviceSchedule` carrier threaded to the entry and episode planners.
 - **Spec invariants** — `StrettoIffDelay` WIDENED (a mirror_stretto entry carries a delay too),
   `MirrorStrettoIffOffset`, `ExchangeIffShift`; mirrored in `validation/formal_plan.als`.
-- **§4.2 attestation** — `analysis.proof.duetto_attest`, a genre-scoped publish gate that recovers
+- **§4.2 attestation** — `checker.device_attest`, a publish gate that recovers
   each scheduled device from the notes (the delayed inverted follower; the certified interval class)
   and refuses vacuously. Wired beside E010 in `publish_piece`.
 - **Additive proof (§1.5)** — the invention is **byte-identical** (pristine-baseline vs branch

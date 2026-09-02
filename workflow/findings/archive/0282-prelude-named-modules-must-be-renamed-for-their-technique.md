@@ -2,7 +2,7 @@
 id: 0282
 slug: prelude-named-modules-must-be-renamed-for-their-technique
 severity: medium
-disposition: wontfix
+disposition: implemented
 scope: src/common/constants_prelude.py, src/analysis/proof/prelude_pin.py
 rules: [M009, A007]
 blocked_by: []
@@ -213,3 +213,38 @@ toward error-free pieces, the operator closed the entire open-findings queue and
 harmonic-plan checks (`chord_not_stated` / `unrooted_arrival`) from error to warning:
 "perfection is not reachable." No code change for this finding. Reopen only on an explicit
 operator decision to resume this specific problem.
+
+## Resolution — REOPENED and CLOSED 2026-09-02 (rename_hygiene.md, Phase 1)
+
+Operator reopened via `rename_hygiene.md`. The five modules the 2026-08-25 update left open are
+now all dispatched — each name RULED (E007) by the operator before any `git mv`:
+
+- `checker/duetto_attest.py` → **`checker/device_attest.py`**, and
+  `checker/duetto_attest_recover.py` → **`checker/device_attest_recover.py`** (E007: names its
+  own vocabulary, "device attestation", general over grail devices — stretto + exchange). The
+  genre-named public function `attest_duetto` → **`attest_devices`**; classes
+  (`AttestationVerdict` / `DeviceVerdict`) were already technique-neutral. Importers swept:
+  `publisher/publish.py`, `tests/duetto_devices_test.py`. Doc fixed: `bicinium_genre.md` §4.2
+  cited a stale `analysis.proof.duetto_attest` path (the module lives in `checker/`) — corrected
+  to `checker.device_attest` in the same commit.
+- `planner/invention_journey.py` → **`src/imitative/imitative_journey.py`** (E007: it serves the
+  whole imitative Form — invention / duetto / sinfonia — not the invention genre; renamed for the
+  Form, a cleared technique word, and homed in the canonical `src/<f>/` package per the naming
+  scheme). The dotted-path references (`planner.invention_journey.draw_route`) were swept in
+  `composition_model/imitative.py`, `planner/journey_mode_balance.py`,
+  `tests/journey_mode_balance_test.py`, the three genre YAMLs (invention/duetto/sinfonia),
+  `bicinium_genre.md`, `harmonic_grammar_campaign.md`. The invention-**mined** provenance is
+  deliberately KEPT: the data file `data/mined/inventions/invention_journey.yaml`, the miner
+  `tools/mine_invention_journey.py`, and the `invention_dwell` / `INVENTION_JOURNEY_PATH` symbols
+  denote invention-sourced data, not the Form.
+- `composition_model/prelude_arch.py` → **operator ruled an INTENTIONAL KEEP** (M009-cleared).
+  It was re-introduced under this exact name post-migration; the live Form (MODELS key,
+  `form: prelude_arch`, `PreludeArchModel`, `legality.yaml`) stays untouched. Not a violation.
+- `analysis/device/prelude_suitability.py` → **operator ruled a CORPUS-ANALYSIS keep** (M009
+  corpus-namespace exemption). Offline mining scan, not on the compose path; name stays.
+
+`constants_prelude` → `constants_phase_bank_arch` and `prelude_pin` → `opening_cell_pin` landed
+2026-08-25 (recorded above). With the five above ruled and executed, the finding's whole scope is
+resolved. Verified: lawcheck green, `validate.py` green, M006/M009 clean on the moved files,
+targeted tests 30/30, and the refactor is byte-identical on the invention / duetto / sinfonia
+compose anchors (pure rename, no behaviour change).

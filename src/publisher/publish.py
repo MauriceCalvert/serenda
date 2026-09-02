@@ -160,8 +160,8 @@ def publish_piece(
         # schedule, so no other genre's publish is touched.
         assert brief is not None
         if brief.deploy_exchange or brief.deploy_mirror_stretto or brief.pseudo_third_voice:
-            from checker.duetto_attest import attest_duetto
-            attestation = attest_duetto(brief=brief, plan=result.plan, notes=result.notes)
+            from checker.device_attest import attest_devices
+            attestation = attest_devices(brief=brief, plan=result.plan, notes=result.notes)
             assert attestation.holds, (
                 f"{trace_name} (seed {seed}): the duetto device attestation REFUSES -- a scheduled "
                 f"grail device did not sound in the notes: "

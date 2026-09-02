@@ -3238,7 +3238,7 @@ the `II` (E major) the resolver cannot express. Mined non-tonic dwell (bars):
 `ROMAN_OFFSETS`, so the draw skips it. Recorded for honesty; a route cannot state a key it
 cannot spell.)
 
-**The draw.** `planner.invention_journey.draw_route` replaces the hardcoded list with a
+**The draw.** `imitative.imitative_journey.draw_route` replaces the hardcoded list with a
 dwell-weighted draw over the mined alphabet: enumerate every guard-passing development route of
 length 3 and 2, weight each by the PRODUCT of its tokens' dwell (weighted-sampling-without-
 replacement restricted to the admissible set), and seed-pick. The **0.44 opposite-mode guard**

@@ -42,7 +42,7 @@ confirm_key_seams:   true
 archetype_bias:      [scalar, sequence, triadic, compound]
 
 # The development key journey reuses the invention's corpus-mined per-mode dwell
-# (data/mined/inventions/invention_journey.yaml, planner.invention_journey.draw_route): the
+# (data/mined/inventions/invention_journey.yaml, imitative.imitative_journey.draw_route): the
 # exchange seats ride the journey's arrivals rather than inventing key targets (bicinium_genre.md
 # S2.3). No hardcoded development_journey_* list -- the mined draw applies, as for the invention.
 

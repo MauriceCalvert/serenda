@@ -45,7 +45,7 @@ from exordium.exordium_recipe import load_recipe
 from exordium.exordium_span import render_exordium
 from entry.entry_renderer import render_entry
 from planner import entry_planner
-from planner.invention_journey import draw_route, invention_dwell
+from imitative.imitative_journey import draw_route, invention_dwell
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
 from planner.progression_planner import assign_episode_progressions
@@ -152,10 +152,10 @@ class ImitativeModel(CompositionModel):
         # per-mode key-area alphabet (data/mined/inventions/invention_journey.yaml),
         # not a hardcoded genre list: the visited keys track Bach's rate while the
         # 0.44 opposite-mode guard keeps the home mode dominant and the no-fallback
-        # law throws if no route qualifies (planner.invention_journey; the retired
+        # law throws if no route qualifies (imitative.imitative_journey; the retired
         # development_journey_{mode} lists mis-served the relative major / bVII).
         # `scope` no longer bounds length here -- the mined route length is fixed at
-        # the corpus-typical (planner.invention_journey._ROUTE_LEN).
+        # the corpus-typical (imitative.imitative_journey._ROUTE_LEN).
         return draw_route(
             dwell=invention_dwell(),
             home_mode=mode_key,

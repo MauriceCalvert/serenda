@@ -8,7 +8,7 @@ Bound measured on canonical.db (15 inventions, operator 2026-08-21): non-home-
 mode bar fraction mean 0.255, median 0.238, MAX 0.44; 0/15 reach 0.50. A route
 whose opposite-mode bars exceed Bach's ceiling is refused at the draw, never
 repaired at source. This module owns only the CAP; the invention route drawer
-(`planner.invention_journey.draw_route`) composes candidate routes and keeps only
+(`imitative.imitative_journey.draw_route`) composes candidate routes and keeps only
 the ones `keeps_home_mode_dominant` admits, throwing if none does (no-fallback).
 
 The fraction is estimated from the journey's Roman-numeral labels using the
@@ -63,7 +63,7 @@ def non_home_mode_bar_fraction(*, journey_labels: list[str], home_mode: str) -> 
 
 def keeps_home_mode_dominant(*, journey_labels: list[str], home_mode: str) -> bool:
     """True iff the opposite-mode bars stay within Bach's measured ceiling. The one admissibility
-    test every route drawer applies (planner.invention_journey.draw_route): the cap is the
+    test every route drawer applies (imitative.imitative_journey.draw_route): the cap is the
     ruling; how a route is composed is the drawer's concern, not this guard's."""
     fraction: float = non_home_mode_bar_fraction(
         journey_labels=journey_labels, home_mode=home_mode,
