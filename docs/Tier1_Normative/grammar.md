@@ -217,7 +217,57 @@ genre           ::= name: STRING
                     archetype_bias: [STRING+]
                     # instrument_profile RETIRED: a genre authors no instrument
                     # profile; physical facts come from the instrument YAML.
+                    ground: [DEGREE+]                     # optional harmonic ground, one root per bar
+                    consort: STRING                       # optional data/consorts/<stem> binding
+                    canon: canon_block                    # optional: the canon Form's derivation
 ```
+
+### The `canon:` block and data/canon/presets/*.yaml
+
+The optional genre `canon:` block declares a derivation (the canon Form). Read by
+`canon.canon_spec.spec_from_block`; a preset is one row under `data/canon/presets/`
+(`docs/Tier3_Design/canon_engine.md` sections 10.1-10.2). Two forms:
+
+```
+canon_block     ::= distance_bars: POS_INT               # v1: the shipped octave lock,
+                    interval_semitones: INT               #     interval a non-zero multiple of 12
+                  | preset: STRING                        # v2: data/canon/presets/<stem>.yaml, overlaid
+                  | canon_v2                              # v2: inline (a preset may also carry these keys)
+
+canon_v2        ::= generators: [generator+]
+                    voices: [voice+]                      # exactly voice_count entries, indices 0..N-1 once each
+                    time_structure: time_structure
+                    key_plan: "single" | "journey" | "spiral"        # default "single"
+                    harmonic_grid: "ground" | "inferred"             # default "inferred"; "ground" needs `ground:`
+                    close: "follower_completes" | "appended" | "free_coda" | "perpetual"   # default "appended"
+                    coda_bars: POS_INT                    # close: free_coda only; default 0
+                    sections: POS_INT                     # default 1; > 1 only for an open time structure
+                    exchange: [[INT+]+]                   # one image-voice permutation per section after the first
+                    presentation: "plain" | "enigma"      # default "plain"; enigma forbids close: appended
+                    solver: { node_budget: POS_INT, w_clash: NUM, w_arch: NUM, w_fidelity: NUM }
+                    crossing_exempt: BOOL                 # opt a shared-body structural crossing in (L004, R-4)
+
+generator       ::= id: STRING
+                    material: "subject" | "cantus"        # default "subject"
+                    cantus: STRING                        # data/cantus/<stem>.yaml; required iff material == "cantus"
+                    span: "body" | "cycle"                # default "body"
+
+voice           ::= voice: INT                            # 0 = top voice
+                    kind: "image" | "free"                # default "image"
+                    from: STRING                          # a generator id; required iff kind == "image"
+                    time: { delay: FRACTION, scale: FRACTION, reverse: BOOL }    # whole-note units; defaults 0, 1, false
+                    pitch: { level: INT, inversion: BOOL, axis: DEGREE }         # diatonic steps; defaults 0, false, 1
+                    mode: "tonal" | "real"                # default "tonal"; "real" only at level 0/+-4/+-7k, under
+                                                          # inversion, or in a spiral (design section 3.2)
+                    rhythm: STRING                        # free voices only: a mined rhythm-family stem
+
+time_structure  ::= { mode: "open" }
+                  | { mode: "periodic", cycle_bars: POS_INT, cycles: POS_INT }
+                  | { mode: "spiral",   cycle_bars: POS_INT, step_semitones: INT, cycles: POS_INT? }
+```
+
+A v1 block is translated to a v2 `CanonSpec` (`canon_spec_v1`), so the shipped genre
+keeps resolving. Every clause above refuses at load with a message naming the fix (L021).
 
 ### data/rhetoric/affects/*.yaml
 

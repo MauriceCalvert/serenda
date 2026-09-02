@@ -40,7 +40,15 @@ from common.domain_exordium import (
 )
 from common.domain_brief import ResolvedBrief
 from common.domain_arioso import AriosoPlan
-from common.domain_canon import CanonLock
+from common.domain_canon import (
+    CanonLock,
+    CanonSpec,
+    GeneratorSpec,
+    SolverWeights,
+    TimeStructure,
+    TransportMap,
+    VoiceSpec,
+)
 from common.domain_surface import SurfaceRecipe
 from common.domain_plan import (
     DeviceSchedule,

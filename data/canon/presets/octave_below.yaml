@@ -1,0 +1,19 @@
+# The shipped strict canon (finding #0136), in the v2 form of the general engine
+# (docs/Tier3_Design/canon_engine.md section 10.2). It resolves to the SAME CanonSpec the
+# genre's v1 `{distance_bars: 4, interval_semitones: -12}` block translates to
+# (canon_spec_v1): one composed `dux` generator, two images -- voice 0 the generator
+# delayed four bars at the unison, voice 1 the generator at the octave below (a real
+# level) -- over an open body with a ground grid, closed by the unified appended close.
+#
+# Wired to no genre in Stage 0: the canon genre keeps its v1 block until the general
+# engine is auditioned against the shipped treatment (design section 11). The corpus
+# 1-bar-delay retuning (R-9) is a Stage 2+ audition decision, not encoded here.
+generators:
+  - {id: dux, material: subject, span: body}
+voices:
+  - {voice: 0, kind: image, from: dux, time: {delay: 4}, pitch: {level: 0}, mode: tonal}
+  - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: -7}, mode: real}
+time_structure: {mode: open}
+key_plan: single
+harmonic_grid: ground
+close: appended

@@ -1,0 +1,23 @@
+# `data/canon/presets/` — canon rows (A003)
+
+Each file is one **row** of the general canon model (`docs/Tier3_Design/canon_engine.md`
+§10.2), not a module: a `canon:` block that `canon.canon_spec.spec_from_block` parses into
+a `CanonSpec`. A genre selects one with `canon: {preset: <stem>}` (and may overlay
+individual keys); `--canon-preset <stem>` overlays at the brief. Grammar: `docs/Tier1_Normative/grammar.md` §10.1.
+
+A preset names a **derivation**, never a treatment: generators (composed subject lines or
+given cantus firmi), image voices (each an affine `TransportMap` of a generator), free and
+cantus voices, a time structure (open / periodic / spiral) and a key plan. Every named
+canon type — at the unison … ninth, contrary motion, crab, augmentation, mensuration,
+per tonos, double, enigma — is a row here; the engine branches on no type name (M009/M010).
+
+Presets are added **as they are auditioned**, stage by stage (design §11). Stage 0 ships
+one:
+
+| stem | what |
+|---|---|
+| `octave_below` | the shipped 2-voice octave canon (finding #0136) in v2 form — the same `CanonSpec` the genre's v1 block translates to |
+
+Fill defaults, refuse loudly: an unknown key, a real canon at an unattested interval, a
+structural crossing on a shared body, a section split outside an open body — each is a
+load refusal naming the fix (`canon_spec_refuse`, L021).

@@ -1,6 +1,7 @@
 # Canon engine — a general, data-driven derivation engine for every canon type
 
-**Status: DESIGN, 2026-09-02. Report-only session; nothing here is built.** Companion spec:
+**Status: DESIGN, 2026-09-02. Stage 0 of section 11 built 2026-09-02 (the v2 spec loader with the
+v1 translation, `CanonSpec` on the brief beside `CanonLock`); Stages 1-7 not built.** Companion spec:
 `docs/Tier4_Specs/canon_engine_specs.md` (module contracts, fixtures). This document supersedes
 the 2-voice strict-canon design recorded in finding #0136's resolution and `src/canon/_readme.md`
 for *direction*; the shipped code stays the measurement baseline until the engine below replaces

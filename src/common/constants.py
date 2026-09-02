@@ -304,3 +304,7 @@ from common.constants_notation import (
     NOTATION_TEXT_FONT,
     PITCH_CLASS_NAMES,
 )
+
+from common.constants_canon import (
+    CANON_SOLVER_DEFAULTS,
+)

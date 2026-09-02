@@ -1,6 +1,9 @@
 # Canon engine — module specifications
 
-**Status: SPEC, 2026-09-02, for the design `docs/Tier3_Design/canon_engine.md`. Nothing built.**
+**Status: SPEC, 2026-09-02, for the design `docs/Tier3_Design/canon_engine.md`. Stage 0 built
+2026-09-02 (module 1 `common/domain_canon.py`, module 2 `canon/canon_spec.py` + its splits
+`canon_spec_{v1,parse,time,refuse}`, the `canon_map` crossing predicate, `CANON_SOLVER_DEFAULTS`,
+the `octave_below` preset, `CanonSpec` on the brief beside `CanonLock`); Stages 1-7 not built.**
 A Tier 4 spec states what each module must do, not why (`docs/tier_structure.md`); the why is the
 design. Every module below is NEW (M006 unique names; M008 ≤ 80 SLOC per module, ≤ 30 per
 function — the package is deliberately many small modules), pure (A008), typed, assert-not-raise,

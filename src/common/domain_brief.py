@@ -12,7 +12,7 @@ from common.constants import (
     INTRICACY_DEFAULT,
     LEAD_STRATEGY_DEFAULT,
 )
-from common.domain_canon import CanonLock
+from common.domain_canon import CanonLock, CanonSpec
 from common.domain_instrument import (
     IntervalVocabulary,
 )
@@ -312,6 +312,12 @@ class ResolvedBrief:
     # against the genre's `ground:` by canon.canon_lock.lock_from_block. Only the canon
     # Form reads it; defaults None, so every other genre is untouched.
     canon:                  "CanonLock | None" = None
+    # The general canon SPEC (docs/Tier3_Design/canon_engine.md), resolved beside the
+    # CanonLock through the staged migration (design section 11): the shipped v1 block is
+    # TRANSLATED to it, a v2 block or preset parsed into it. Carried unused until the
+    # general engine consumes it (Stage 2); defaults None, so every non-canon genre is
+    # untouched and the v1 CanonLock path stays byte-identical.
+    canon_spec:             "CanonSpec | None" = None
     # A PINNED DCP subject: the `stem` of one committed library row (e.g.
     # "prize_C_4_250"). When set, `DcpSubjectSource` returns exactly that subject
     # instead of the seed-indexed draw -- the sanctioned way to compose a NAMED
