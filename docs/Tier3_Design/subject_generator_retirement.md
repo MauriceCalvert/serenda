@@ -1,7 +1,7 @@
 # Retiring `subject_generator` (the old kopfmotiv/cell/gesture engine) + `subject_gestures`
 
-**Status:** DONE (session 2026-08-19, branch `s/sg-retire`; on the main checkout still awaiting the
-ff to `master`). Phase 1 @8c6b1b97. Phases 2 & 3 @123379e1 (DCP↔OLD severed, byte-identical DCP build;
+**Status:** DONE (session 2026-08-19, branch `s/sg-retire`; landed on `master` @128812bf,
+2026-08-19). Phase 1 @8c6b1b97. Phases 2 & 3 @123379e1 (DCP↔OLD severed, byte-identical DCP build;
 `subject_writer*` → `src/midi/`). Phase 5a @d5fceccf (prelude cell retired to the mined vocab +
 variety-first draw, ear-approved). **Phases 4 + 5b + 6** (this final commit): the OLD kopfmotiv bucket
 (73 modules) + 21 old-core tests deleted; the head-gesture vocabulary cut (`GestureSeed` kept); the
@@ -12,9 +12,10 @@ the original plan by three rulings this session (see the callout).** Verified: t
 prelude + invention with ZERO OLD modules at runtime; DCP build byte-identical; lawcheck + tests green.
 
 > **OUTSTANDING (flagged, not done):** the lab "Subjects" audition tab (`tools/lab/subject_runner.py`
-> + its `tools/lab/lab_core.py` spawn) still imports the deleted OLD generator, so that tab will fail
-> until it is repointed to the DCP subject source or retired — a user-facing decision left for a
-> follow-up. Nothing on the compose/render pipeline depends on it. Minor: a handful of provenance
+> + its `tools/lab/lab_core.py` spawn) still imports the deleted OLD generator, so that tab will fail.
+> Moot as of the operator's 2026-09-03 ruling that **the lab will be rewritten from scratch** — the
+> whole `tools/lab/*` tree is left untouched until then. Nothing on the compose/render pipeline
+> depends on it. Minor: a handful of provenance
 > docstrings in the keep-modules and reference docs (`corpus/reference/subject_gestures.md`,
 > `gesture_design.md`, `gesture_extraction.md`) still name retired modules as history.
 

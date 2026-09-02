@@ -27,9 +27,8 @@ ear.
 
 **The demo writer**
 
-- `exordium_writer.py`, `exordium_writer_cli.py` — write listening demos and the cell parade
+- `exordium_writer.py`, `exordium_writer_cli.py` — write listening demos
   from a single generation.
-- `exordium_cell_parade.py` — render the top vertical cell pairs as two-voice clips.
 - `exordium_perf.py` — performance passes on the raw event list (chord roll, consort spread).
 - `exordium_shape.py` — those passes applied in order, then the playability guard on the
   result: no voice may re-attack a pitch it is still sounding.

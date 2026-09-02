@@ -1,5 +1,11 @@
 # Spec: subject_checker.py
 
+> **SUPERSEDED (Stage F, 2026-09-03).** The `subject_checker` facade and its `_cells`/`_treatments`
+> satellites were removed in the Stage F dead-code sweep; only `subject_checker_voices` /
+> `subject_checker_pitch` survive as the stretto gate's parallel-fault probe. The live authority
+> for the counterpoint checks is `docs/Tier3_Design/counterpoint_solver_legal_set.md`. Kept for
+> history; scheduled for deletion after Stage G.
+
 **Responsibility:** Detect parallel perfect intervals (unisons, fifths,
 octaves) between the subject voice and the CS voice at subject-pair
 registration time, across every (treatment, key, stretto_offset)

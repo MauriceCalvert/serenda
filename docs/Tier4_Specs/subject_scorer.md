@@ -1,5 +1,10 @@
 # Spec: subject_scorer.py
 
+> **SUPERSEDED (Stage F, 2026-09-03).** `subject_scorer.py` is retired; scoring/ranking now
+> lives in the DCP sweep (`subject_generator.subject_dcp_*`) and the counterpoint solver's
+> objective. The live authority is `docs/Tier3_Design/counterpoint_solver_legal_set.md`. Kept
+> for history; scheduled for deletion after Stage G.
+
 **Responsibility:** Assess a `GeneratedSubjectPair` using the per-genre
 priority table from subject_architecture.md §18 and the pair quality
 metrics from pair_design.md §4 and pair_rules.md. Returns a `SubjectScore`.

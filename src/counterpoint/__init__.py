@@ -1,7 +1,7 @@
 """The counterpoint solver: feasible set = the subject-legal set.
 
-A fresh package (docs/Tier3_Design/counterpoint_solver_legal_set.md). Two voices
-on a fixed realised-pitch cell grid; every CP-SAT hard constraint admits exactly
+A fresh package (docs/Tier3_Design/counterpoint_solver_legal_set.md). Two or three
+voices on a fixed realised-pitch cell grid; every CP-SAT hard constraint admits exactly
 the counterpoint-clean subject set -- no stricter, no looser -- for a given
 harmonic frame and a corpus-grounded duration window. Taste is a separate
 selection layer, never a constraint here.

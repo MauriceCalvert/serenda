@@ -1,8 +1,12 @@
 # Design: the counterpoint solver's feasible set = the subject-legal set
 
-**Status:** Design, revised 2026-08-17 after operator review. No code yet. Supersedes the
-subject-rhythm-vocabulary work (mining/classifying/capping head durations, worktree
-`s/dcp-archetypes`), which was treating a symptom of this fault.
+**Status:** Design + implementation, revised 2026-08-17 after operator review. The solver, the
+DCP subject library and the sweep tooling are BUILT and on `master` (build + audition history
+below); this document is the live authority for the subject-generation subsystem and supersedes
+the retired `subject_generator` specs (`docs/Tier4_Specs/subject_{generator,scorer,checker,library}.md`,
+`src/subject_generator/rules.md`). Supersedes the subject-rhythm-vocabulary work
+(mining/classifying/capping head durations, worktree `s/dcp-archetypes`), which was treating a
+symptom of this fault.
 
 **Operator rulings (2026-08-17):**
 
@@ -257,7 +261,7 @@ transition reified constraint.
   coverability / empty-feasible-set hazard entirely.
 - **The lines: subject, countersubject, and the answer.** The model carries the subject `S` and
   its countersubject `CS1` as the two free voices, plus the **answer** `A` — the subject under the
-  answer transform (tonal/real, `answer_generator`, copied per §8) — as a derived line. `CS1` must
+  answer transform (tonal/real, `counterpoint.answer`, copied per §8) — as a derived line. `CS1` must
   be clean against **both** `S` (the recombination pair the solver is named for) and `A` (where
   `CS1` actually sounds first, in the exposition — operator ruling 2026-08-17: **answer-vs-CS is a
   solver constraint**, #0056). The co-legality generalises to the whole legal-set principle:

@@ -1,5 +1,11 @@
 # Spec: subject_generator (CP-SAT pipeline)
 
+> **SUPERSEDED (Stage F, 2026-09-03).** This spec describes the retired `subject_generator`
+> pipeline. The live authority for subject generation is
+> `docs/Tier3_Design/counterpoint_solver_legal_set.md` (the counterpoint solver = the
+> subject-legal set), with the committed DCP library documented under
+> `data/counterpoint/subjects/_readme.md`. Kept for history; scheduled for deletion after Stage G.
+
 **Responsibility:** Generate a baroque subject, countersubjects, and answer
 from a `ResolvedBrief` using OR-Tools CP-SAT constraint programming.
 Every pitch sequence (subject, CS1, CS2, ..., CS_N) is produced by a

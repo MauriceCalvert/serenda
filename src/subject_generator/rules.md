@@ -1,5 +1,11 @@
 # Subject Generator Rules
 
+> **SUPERSEDED (Stage F, 2026-09-03).** This catalogues the retired `subject_generator` pipeline's
+> rules. The live legality authority is the counterpoint solver
+> (`docs/Tier3_Design/counterpoint_solver_legal_set.md`): legality is the subject-hard set, every
+> preference is the objective or the selection layer. Kept for history; scheduled for deletion
+> after Stage G.
+
 This document catalogues every rule, constraint, and heuristic enforced
 by the subject generator pipeline (`src/subject_generator/`).
 

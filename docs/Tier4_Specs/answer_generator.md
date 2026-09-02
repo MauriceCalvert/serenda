@@ -1,5 +1,11 @@
 # Spec: answer_generator.py
 
+> **SUPERSEDED (Stage F, 2026-09-03).** `src/subject_generator/answer_generator.py` was removed as
+> a duplicate; the live tonal/real/octave answer transform is `src/counterpoint/answer.py`
+> (`counterpoint.answer`, wrapped by `subject_dcp_answer.py`), tested by
+> `tests/counterpoint/answer_derive_test.py` and `tests/subject_dcp_answer_test.py`. Kept for
+> history.
+
 **Responsibility:** Generate the tonal or real answer for a subject.
 Replaces and supersedes `motifs/answer_generator.py`, which is not
 carried forward into `src/`.

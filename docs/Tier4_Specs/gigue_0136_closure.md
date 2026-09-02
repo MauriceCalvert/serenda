@@ -250,9 +250,9 @@ byte-for-byte**:
 
 - `episode/solver_types_grid.py:59-67` `classify_beat` — compound: strong via
   `is_strong_beat_onset`, intra-beat eighths labelled *weak* (today wrongly *moderate*).
-- `subject_generator/subject_checker_cells.py:35-47` `_strong_beat_offsets_in_bar` —
-  additive compound-beat offset (feeds the stretto `CellStretchMap`); simple metres
-  unchanged.
+- `subject_generator/subject_checker_cells.py` `_strong_beat_offsets_in_bar` — additive
+  compound-beat offset (fed the stretto `CellStretchMap`); simple metres unchanged. *(Both the
+  helper and `CellStretchMap` were removed in the Stage F dead-code sweep, 2026-09-03.)*
 - `subject_generator/cell_tables_tick_geometry.py:84` `strong_set` — exposition path;
   derive from `is_strong_beat_onset` (no-op at 4/4 and 6/8; corrects 9/8/12/8).
 

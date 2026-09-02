@@ -101,6 +101,12 @@ code path sets it to True.
 
 ### `validate_pair(pair: SubjectPair) -> None`
 
+> **SUPERSEDED (Stage F, 2026-09-03).** `subject_library` and the hand-authored `SubjectPair`
+> DTO were removed; the DCP sweep now certifies pairs at source and the counterpoint solver owns
+> legality (`docs/Tier3_Design/counterpoint_solver_legal_set.md`). The `subject_library.validate_pair`
+> delegation described below is historical — the structural checks no longer run through that
+> module.
+
 Step 1: call `subject_library.validate_pair(pair)`. This runs the 15
 structural checks (degree bounds, duration invariants, skeleton
 consonance, cs2 consistency, etc.). All structural validation is owned

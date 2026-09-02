@@ -1,5 +1,11 @@
 # Spec: subject_library.py
 
+> **SUPERSEDED (Stage F, 2026-09-03).** `subject_library*.py` was removed in the Stage F
+> dead-code sweep (the DCP sweep replaced the hand-authored `SubjectPair` library). The committed
+> subject library is now `data/counterpoint/subjects/` (see its `_readme.md`), governed by
+> `docs/Tier3_Design/counterpoint_solver_legal_set.md`. Kept for history; scheduled for deletion
+> after Stage G.
+
 **Responsibility:** Load, store, and validate SubjectPair objects. Enforce
 the invertibility skeleton invariant. Provide access by name.
 
