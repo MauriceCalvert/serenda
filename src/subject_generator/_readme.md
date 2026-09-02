@@ -43,10 +43,12 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
 
 **Shared infrastructure**
 
-- `answer_generator.py` — the tonal / real / octave answer transform (pure).
-- `subject_checker*.py` — the falsifiable checks: cells, pitch, treatments, voices.
-- `subject_library*.py` — the admitted subject library, its consonance and validation rules,
-  the second countersubject, and YAML persistence.
+- `subject_checker_voices.py` / `subject_checker_pitch.py` — the falsifiable parallel-fault
+  checks (voice events, common offsets, intervals) and key/degree→MIDI resolution.
+
+The tonal / real / octave answer transform is `counterpoint.answer` (wrapped by
+`subject_dcp_answer.py`); the retired duplicate `answer_generator.py` and the unused
+`subject_library*.py` / `subject_checker` facade were removed in the Stage F dead-code sweep.
 
 MIDI / `.note` / YAML serialisation (the former `subject_writer*`) moved to `src/midi/`
 (retirement Phase 3).

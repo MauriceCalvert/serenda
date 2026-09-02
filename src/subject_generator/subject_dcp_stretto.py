@@ -27,7 +27,7 @@ from fractions import Fraction
 
 from common.domain import VoiceEvent
 from theory.metre import is_strong_beat_onset
-from subject_generator.subject_checker import (
+from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
