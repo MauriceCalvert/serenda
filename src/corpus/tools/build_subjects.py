@@ -43,18 +43,29 @@ _SYNTH_TRACK = 1        # the extracted top line -- the subject (upper voice)
 _SYNTH_BASS_TRACK = 2   # the concurrent bass under it (lower voice), when the source has one
 
 
-def _voice_rows(voice: list[Note], start: Fraction, semitones: int, factor: int,
+def _voice_rows(voice: list[Note], origin: Fraction, semitones: int, factor: int,
                 barlen: Fraction, den: int, track: int
                 ) -> list[tuple[Fraction, Fraction, int, int, Fraction, int]]:
-    """One voice rebased on the SUBJECT's start, speed-normalised, transposed and tagged with
-    *track*. Sharing `start`/`factor` across voices keeps the subject and its bass aligned."""
+    """One voice rebased on *origin* (the BAR LINE at/before the subject's first note, not the
+    first note itself), speed-normalised, transposed and tagged with *track*. Rebasing on the
+    bar line PRESERVES each note's metric position, so an anacrusis opening keeps its true beat
+    (offset 0 = the notional bar-1 downbeat) instead of being flattened onto beat 1. Sharing
+    `origin`/`factor` across voices keeps the subject and its bass aligned."""
     rows: list[tuple[Fraction, Fraction, int, int, Fraction, int]] = []
     for off, midi, dur, _ in voice:
-        rebased = (off - start) * factor
+        rebased = (off - origin) * factor
         bar = int(rebased // barlen) + 1
         beat = (rebased % barlen) * den + 1
         rows.append((rebased, dur * factor, track, bar, beat, midi + semitones))
     return rows
+
+
+def _bar_line_at(offset: Fraction, barlen: Fraction) -> Fraction:
+    """The bar line at or before *offset*: the downbeat of the bar it falls in. On the
+    notional grid (source offset 0 = bar 1 beat 1) this is `floor(offset/barlen)*barlen`, so a
+    downbeat opening (offset 0) rebases on 0 unchanged, while an anacrusis (first note off the
+    downbeat) rebases on its bar's downbeat and keeps the pickup at its true beat."""
+    return (offset // barlen) * barlen
 
 
 def _write_subject(header: dict[str, str], chosen: list[Note], bass: list[Note],
@@ -64,17 +75,21 @@ def _write_subject(header: dict[str, str], chosen: list[Note], bass: list[Note],
     bass (track 2, absent when the source is single-track) as `.note`, then its `.mid`.
 
     Offsets and durations are scaled by `factor` (>1 slows a double-speed piece back to true
-    note values); bar/beat are recomputed from the scaled offset. Both voices share the
-    subject's `start` so they stay aligned."""
-    start = chosen[0][0]
-    rows = _voice_rows(chosen, start, semitones, factor, barlen, den, _SYNTH_TRACK)
-    rows += _voice_rows(bass, start, semitones, factor, barlen, den, _SYNTH_BASS_TRACK)
+    note values); bar/beat are recomputed from the scaled offset. Both voices are rebased on the
+    BAR LINE at/before the subject's first note (not the first note itself), so an anacrusis
+    opening keeps its true metric position; the pickup span is recorded in an `## anacrusis`
+    header (0 on a downbeat opening) so the geometry analysis can split its tables by it."""
+    origin = _bar_line_at(chosen[0][0], barlen)
+    rows = _voice_rows(chosen, origin, semitones, factor, barlen, den, _SYNTH_TRACK)
+    rows += _voice_rows(bass, origin, semitones, factor, barlen, den, _SYNTH_BASS_TRACK)
+    anacrusis: Fraction = (chosen[0][0] - origin) * factor  # rebased offset of the first note
     tonic = "C" if header.get("infermode", "").lower() == "major" else "A"
     head = [f"## sourceFile {header.get('sourcefile', '')}"]
     for field in META_FIELDS:
         key = field.lower()
         value = tonic if key == "inferpitch" else header.get(key, "")
         head.append(f"## {key} {value}")
+    head.append(f"## anacrusis {anacrusis}")
     out_note.write_text("\n".join(head + [HEADER] + data_lines(rows)) + "\n", encoding="utf-8")
     convert_note_to_midi(out_note)                       # writes a sibling .midi
     out_note.with_suffix(".midi").replace(out_note.with_suffix(".mid"))

@@ -87,6 +87,9 @@ _ONSET_GRID: int = 96
 _LONG_NOTE_MIN: Fraction = Fraction(1, 4)   # LONG_NOTE_MIN_DURATION -- the plodding measure
 _WEIGHT_GATE: Fraction = Fraction(1, 8)     # add_resolution's long-note gate
 _HEAD_SHAPE_TOP: int = 40                   # most-frequent head contours to list
+_HEAD_SOURCE_TOP: int = 40                  # most-frequent entries in the mined head-source tables
+_ARTIFACT_LEAP_ST: int = 12                 # largest melodic leap kept (an octave): above it is a
+                                            # cross-voice envelope jump, not a melodic interval
 
 
 # --------------------------------------------------------------------------------------
@@ -628,6 +631,83 @@ def _head(subjects: list[Subject]) -> dict[str, object]:
     }
 
 
+def _bach_clean(subjects: list[Subject]) -> list[Subject]:
+    """Bach subjects free of the cross-voice artifact: their largest melodic leap is at most an
+    octave (_ARTIFACT_LEAP_ST semitones). The head-source tables draw from this set so a
+    homophonic opening's cross-voice jump (the caveat's ~60-semitone tail) never enters the
+    mined head vocabulary."""
+    out: list[Subject] = []
+    for s in subjects:
+        if s.composer != "bach":
+            continue
+        moves = _motion(s)
+        if moves and max(abs(st) for _, st in moves) > _ARTIFACT_LEAP_ST:
+            continue
+        out.append(s)
+    return out
+
+
+def _note_value_by_position(clean: list[Subject]) -> dict[str, object]:
+    """Note-value class distribution per IN-BAR position (sixteenths of the bar), and split by the
+    solver's strong-beat read -- the metric-conditioned rhythm table stage H draws its cells from.
+    Correct only because the anacrusis fix rebased every onset onto the true bar grid (a pickup no
+    longer masquerades as a downbeat)."""
+    by_pos: dict[str, list[str]] = {}
+    by_strong: dict[str, list[str]] = {"strong": [], "weak": []}
+    for s in clean:
+        num, den = s.metre
+        bar_len = Fraction(num, den)
+        for onset, dur in zip(s.onsets, s.durations):
+            snapped = _snap_onset(onset)
+            bar_off = snapped % bar_len
+            key = str(Fraction(round(float(bar_off / bar_len) * 16), 16))
+            cls = _snap_duration(dur)
+            by_pos.setdefault(key, []).append(cls)
+            side = "strong" if is_strong_beat_onset(onset=snapped, metre=s.metre) else "weak"
+            by_strong[side].append(cls)
+    positions = {k: histogram(v) for k, v in sorted(by_pos.items(), key=lambda kv: Fraction(kv[0]))}
+    return {
+        "by_position_sixteenths": positions,
+        "by_strong_flag": {k: histogram(v) for k, v in by_strong.items() if v},
+    }
+
+
+def _head_source(subjects: list[Subject]) -> dict[str, object]:
+    """The corpus-mined head-source tables (Bach, artifact-filtered) the head-pool rebuild draws
+    from (design G2): the most frequent head pitch-level SHAPES and opening RHYTHMS at n = 3..6,
+    a signed diatonic-interval BIGRAM for growing 5-/6-note heads a step at a time, and the
+    note-value distribution PER IN-BAR POSITION (the anacrusis-corrected metric read stage H
+    conditions its rhythm cells on). Distinct from the all-composer `contour`/`timing` tables:
+    this set is Bach-only and leap-filtered because it becomes the generator's vocabulary."""
+    clean = _bach_clean(subjects)
+    assert clean, "no Bach subjects survived the artifact filter; run build_subjects_cli first"
+    head_shape_top: dict[str, object] = {}
+    opening_rhythm: dict[str, object] = {}
+    for n in (3, 4, 5, 6):
+        shapes = [tuple(s.pitch_levels[:n]) for s in clean if len(s.pitch_levels) >= n]
+        if shapes:  # a length no subject reaches emits no table, never an empty histogram
+            head_shape_top[f"head{n}"] = histogram(shapes, top=_HEAD_SOURCE_TOP)
+        rhythms = ["|".join(_snap_duration(d) for d in s.durations[:n])
+                   for s in clean if len(s.durations) >= n]
+        if rhythms:
+            opening_rhythm[f"first{n}"] = histogram(rhythms, top=_HEAD_SOURCE_TOP)
+    bigram: list[str] = []
+    for s in clean:
+        steps = [dia for dia, _ in _motion(s)]
+        for a, b in zip(steps, steps[1:]):
+            bigram.append(f"{a}->{b}")
+    out: dict[str, object] = {
+        "n_bach_clean": len(clean),
+        "filter": f"Bach only; largest melodic leap <= an octave ({_ARTIFACT_LEAP_ST} semitones)",
+        "head_shape_top": head_shape_top,
+        "opening_rhythm_firstN": opening_rhythm,
+        "note_value_by_position": _note_value_by_position(clean),
+    }
+    if bigram:
+        out["signed_diatonic_interval_bigram"] = histogram(bigram, top=_HEAD_SOURCE_TOP)
+    return out
+
+
 def _by_composer(subjects: list[Subject]) -> dict[str, object]:
     out: dict[str, object] = {}
     for composer in _COMPOSERS:
@@ -852,6 +932,7 @@ def build_report(subjects: list[Subject]) -> dict[str, object]:
         "intervals": _intervals(subjects),
         "contour": _contour(subjects),
         "head": _head(subjects),
+        "head_source": _head_source(subjects),
         "bass": _bass(subjects),
         "two_voice_relationship": _relationship(subjects),
         "by_composer_summary": _by_composer(subjects),
