@@ -18,6 +18,8 @@ from theory.metre import bar_length
 from canon.canon_admit import admits
 from canon.canon_candidate import SolveCtx
 from canon.canon_compass import notional_compass
+from canon.canon_rhythm import has_sub_fast, max_fast_run as subject_fast_run
+from canon.canon_schedule import key_spans
 from canon.canon_solution import CanonSolution
 from canon.canon_solver import solve
 from canon.canon_vocab import cell_vocabulary
@@ -32,13 +34,11 @@ from weave.weave_place import seat_octave_for
 # from the brief so the two solves agree. Stage 3 seats interval canons on their consort's own
 # registers; the keyboard octave canon keeps the shipped split (byte-unchanged).
 _STEPS: tuple[int, ...] = (-2, -1, 1, 2)
-_DRAW_ATTEMPTS: int = 8
+# A breathing non-octave canon (section 11.5) rejects a drawn subject with a 32nd or an unbroken
+# fast run, so it needs more draws to find one; the octave canon still returns on the first draw
+# (byte-unchanged). The draw refuses honestly if none of these qualify.
+_DRAW_ATTEMPTS: int = 40
 _DRAW_SEED_STRIDE: int = 100_003
-# The strict body spans _BODY_CYCLES lags. This is a FEASIBILITY ratio, not decoration: the pair
-# solve backtracks over body/lag self-consonance cycles, and ~4 stays tractable while ~8 thrashes
-# (measured 2026-09-02: delay 4 / 16 bars fast, delay 2 / 16 bars times out). So a shorter lag (a
-# shorter lead-in, R-9) necessarily gives a shorter piece -- the two are coupled by the solve.
-_BODY_CYCLES: int = 4
 # The canon's dux SUBJECT is a two-voice imitative subject (the pair); a free bass, where the
 # preset carries one (the accompanied canon), is COMPOSED by counterpoint, never drawn. So the
 # subject is drawn from the 2-voice frame whatever the genre's sounding voice_count -- the count
@@ -62,18 +62,23 @@ def subject_line(pair: GeneratedSubjectPair) -> WeaveLine:
 
 
 def body_bars_for(*, brief: ResolvedBrief, spec: CanonSpec) -> int:
-    """The strict-body length: the widest image lag, in bars, times _BODY_CYCLES -- a feasibility
-    ratio (see _BODY_CYCLES), so a shorter lead-in gives a shorter piece."""
+    """The strict-body length: the widest image lag, in bars, times the preset's
+    `time_structure.body_cycles` -- a feasibility ratio (see CANON_DEFAULT_BODY_CYCLES), so a
+    shorter lead-in gives a shorter piece and the non-octave journey preset can ask for a longer
+    body than the octave echo could solve."""
     bl: Fraction = bar_length(metre=brief.metre)
     delays = [int(v.map.delay / bl) for v in spec.voices if v.kind == "image" and v.map.delay > 0]
-    return max(delays or [1]) * _BODY_CYCLES
+    return max(delays or [1]) * spec.time_structure.body_cycles
 
 
 def build_ctx(
-    *, spec: CanonSpec, subject: WeaveLine, key: str, metre: tuple[int, int],
-    bar_length_: Fraction, body_end: Fraction, compass: dict[int, Band],
+    *, spec: CanonSpec, subject: WeaveLine, key: str, key_journey: list[tuple[int, str]],
+    metre: tuple[int, int], bar_length_: Fraction, body_end: Fraction, compass: dict[int, Band],
 ) -> SolveCtx:
-    """The solve context both the draw and the render build identically."""
+    """The solve context both the draw and the render build identically. `key_journey` (the
+    pipeline's `allocate_key_bars` arrivals, so the melody mints in the harmonic grid's own keys)
+    becomes the per-span journey schedule -- a single-arrival journey is one span, so a `single`
+    plan is byte-unchanged (design section 11.3)."""
     seats: dict[int, int] = {}
     for v in spec.voices:
         if v.kind != "image":
@@ -84,16 +89,20 @@ def build_ctx(
             centre=(band[0] + band[1]) // 2)
     return SolveCtx(
         spec=spec, key=key, metre=metre, compass=compass, seats=seats,
-        vocab=cell_vocabulary(subject=subject), steps=_STEPS, weights=spec.solver,
+        vocab=cell_vocabulary(subject=subject, run_cap=spec.solver.max_fast_run),
+        steps=_STEPS, weights=spec.solver,
         lookback=_LOOKBACK_BARS * bar_length_, body_end=body_end,
-        node_budget=spec.solver.node_budget, target_pl=0, arch_span=_DUX_ARCH_SPAN)
+        node_budget=spec.solver.node_budget, target_pl=0, arch_span=_DUX_ARCH_SPAN,
+        spans=key_spans(key_journey=key_journey, body_end=body_end, bar_length=bar_length_))
 
 
 def draw_engine_pair(
     *, brief: ResolvedBrief, subject_source: SubjectSource, spec: CanonSpec,
-    body_end: Fraction, bar_length_: Fraction,
+    key_journey: list[tuple[int, str]], body_end: Fraction, bar_length_: Fraction,
 ) -> GeneratedSubjectPair:
-    """The first drawn subject the solver builds a strict canon from; refuses after the budget."""
+    """The first drawn subject the solver builds a strict canon from; refuses after the budget. The
+    `key_journey` is the pipeline's harmonic-grid journey, reproduced here so the draw solves the
+    SAME journey the render will (else the pair that solved at the draw fails at render)."""
     compass = notional_compass(brief=brief)
     for attempt in range(_DRAW_ATTEMPTS):
         seeded = dataclasses.replace(
@@ -101,10 +110,14 @@ def draw_engine_pair(
             voice_count=_SUBJECT_VOICE_COUNT)
         pair = subject_source.generate(brief=seeded)
         subject = subject_line(pair)
+        cap: int = spec.solver.max_fast_run
+        if cap and (has_sub_fast(subject.durations) or subject_fast_run(subject.durations) > cap):
+            continue                      # breathing canon: no 32nds, no unbroken fast run (11.5)
         if not admits(subject=subject, spec=spec, key=brief.home_key, metre=brief.metre,
                       compass=compass):
             continue
-        ctx = build_ctx(spec=spec, subject=subject, key=brief.home_key, metre=brief.metre,
+        ctx = build_ctx(spec=spec, subject=subject, key=brief.home_key,
+                        key_journey=key_journey, metre=brief.metre,
                         bar_length_=bar_length_, body_end=body_end, compass=compass)
         if solve(ctx=ctx, subject=subject) is not None:
             return pair
@@ -117,12 +130,13 @@ def draw_engine_pair(
 
 def solve_pair(
     *, brief: ResolvedBrief, pair: GeneratedSubjectPair, spec: CanonSpec,
-    bar_length_: Fraction, body_end: Fraction,
+    key_journey: list[tuple[int, str]], bar_length_: Fraction, body_end: Fraction,
 ) -> CanonSolution:
     """Re-solve the drawn pair (deterministic -> the draw's solution)."""
     subject = subject_line(pair)
     compass = notional_compass(brief=brief)
-    ctx = build_ctx(spec=spec, subject=subject, key=brief.home_key, metre=brief.metre,
+    ctx = build_ctx(spec=spec, subject=subject, key=brief.home_key,
+                    key_journey=key_journey, metre=brief.metre,
                     bar_length_=bar_length_, body_end=body_end, compass=compass)
     sol = solve(ctx=ctx, subject=subject)
     assert sol is not None, (

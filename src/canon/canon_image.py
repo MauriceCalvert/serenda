@@ -15,6 +15,8 @@ CHROMATIC inversion (the Offering riddle) is refused here until Stage 3, where i
 """
 
 from fractions import Fraction
+from functools import lru_cache
+from typing import Callable
 
 from theory.harmony_scale import (
     MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key)
@@ -26,6 +28,47 @@ from weave.weave_note import Placed
 
 _DEGREES_PER_OCTAVE = 7
 _SEMITONES_PER_OCTAVE = 12
+# Applied accidentals stay within a double sharp/flat -- the speller's fold cap (#0179). A station
+# more than this from home would need a re-spell (enharmonic modulation), which is not built; the
+# journey keeps to closely-related keys where every alteration is a single accidental.
+_MAX_ALTERATION = 2
+
+
+@lru_cache(maxsize=None)
+def _scale_of(key: str) -> tuple[int, tuple[int, ...]]:
+    """The (root pitch class, scale) a key names on its own."""
+    root_pc, mode = parse_key(key=key)
+    return root_pc, (MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST)
+
+
+@lru_cache(maxsize=None)
+def _region_tables(home_key: str, local_key: str) -> tuple[int, tuple[int, ...]]:
+    """The (root pc, scale) that mints the HOME lattice INFLECTED to a station's local key -- the
+    corpus mechanism for the harmonic journey (design section 11.3): keep the home root and letters
+    and apply the local key's accidentals as small alterations (C->G raises degree 4, F->F#), NEVER
+    re-root. A re-root transposes the whole line, so the melody LEAPS a fifth at every station seam
+    and every degree is re-counted (the shipped canon's flaw); the alteration keeps the line in place
+    and spells the station as tonicising accidentals over the home degrees. Both image voices take
+    the SAME alteration (self-consonance-safe), and each altered note stays within a double accidental
+    of its home letter, so the speller folds it (no #0179). Cached; identity when local == home
+    (the `single` plan, byte-unchanged)."""
+    home_root, home_scale = _scale_of(home_key)
+    if local_key == home_key:
+        return home_root, home_scale
+    local_root, local_scale = _scale_of(local_key)
+    local_pcs = frozenset((local_root + s) % _SEMITONES_PER_OCTAVE for s in local_scale)
+    region: list[int] = []
+    for s in home_scale:
+        home_pc = (home_root + s) % _SEMITONES_PER_OCTAVE
+        alt = next((a for a in (0, 1, -1, 2, -2)
+                    if (home_pc + a) % _SEMITONES_PER_OCTAVE in local_pcs), None)
+        assert alt is not None and abs(alt) <= _MAX_ALTERATION, (
+            f"journey station {local_key!r} lies more than a double accidental from the home "
+            f"{home_key!r} at pitch class {home_pc}; a distant modulation needs enharmonic "
+            f"respelling (not built) -- keep the itinerary to closely-related keys"
+        )
+        region.append(s + alt)
+    return home_root, tuple(region)
 
 
 def _real_semitones(level: int) -> int:
@@ -60,16 +103,22 @@ def _kept_duration(*, onset: Fraction, dur: Fraction, body_end: Fraction | None)
 def images(
     *, line: WeaveLine, key: str, seat_octave: int, m: TransportMap, voice: int,
     span: Fraction, role: str, body_end: Fraction | None,
+    key_at: Callable[[Fraction], str] | None = None, gen_base: Fraction = Fraction(0),
 ) -> list[Placed]:
     """Mint `line`'s image under `m` in `voice`, seated at `seat_octave`, truncated at
-    `body_end` (R016). Pure and deterministic."""
-    root_pc, mode = parse_key(key=key)
-    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    `body_end` (R016). `key` is the HOME key. For the harmonic journey (design section 11.3) each
+    note's home lattice is INFLECTED to the station key `key_at(gen_base + t)` (t the note's
+    line-local / generator-time onset) via `_region_tables` -- the applied-accidental alteration, not
+    a re-root, so the melody stays in place and the station reads as a tonicisation; the leader and
+    follower pass the SAME (gen_base, t) and take the same alteration (self-consonance-safe).
+    `key_at=None` is the single home key (byte-unchanged). Pure and deterministic."""
     base: int = seat_octave * _DEGREES_PER_OCTAVE + (line.degrees[0] - 1)
     out: list[Placed] = []
     local: Fraction = Fraction(0)
     for i in range(len(line.degrees)):
         onset, dur = image_time(m=m, onset=local, duration=line.durations[i], span=span)
+        local_key = key if key_at is None else key_at(gen_base + local)
+        root_pc, scale = _region_tables(key, local_key)
         local += line.durations[i]
         kept = _kept_duration(onset=onset, dur=dur, body_end=body_end)
         if kept is None:

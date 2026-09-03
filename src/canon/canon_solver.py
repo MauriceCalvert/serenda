@@ -12,8 +12,20 @@ from canon.canon_candidate import (
     SolveCtx, cell_faults, image_notes, ordered_candidates,
 )
 from canon.canon_generator import Generator
+from canon.canon_rhythm import leading_fast, trailing_fast
 from canon.canon_solution import CanonSolution
 from weave.weave_line import WeaveLine
+
+
+def _breathes(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine) -> bool:
+    """True iff appending `cell` keeps the dux's fast run within the breathing cap (design 11.5): a
+    run of more than `max_fast_run` consecutive fast notes across the seam is refused, so a longer
+    note must break every fast passage and the offset voices attack apart (Bach's staggered canon
+    surface). `max_fast_run` 0 disables it (the octave canon, byte-unchanged)."""
+    cap: int = ctx.spec.solver.max_fast_run
+    if not cap:
+        return True
+    return trailing_fast(gen.durations) + leading_fast(cell.durations) <= cap
 
 
 def _within_arch(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine, step: int) -> bool:
@@ -39,6 +51,8 @@ def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int]) -> bool:
     fixed = image_notes(ctx=ctx, gen_line=gen.line(), body_end=None)
     for _cost, cell, step in ordered_candidates(ctx=ctx, gen=gen):
         if not _within_arch(ctx=ctx, gen=gen, cell=cell, step=step):
+            continue
+        if not _breathes(ctx=ctx, gen=gen, cell=cell):
             continue
         if cell_faults(ctx=ctx, gen=gen, cell=cell, step=step, fixed=fixed):
             continue

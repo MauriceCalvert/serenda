@@ -820,7 +820,26 @@ its ROOT (never a post-hoc clamp -- D008):
   lead-in is STRUCTURAL (its distance must equal its ground period, CI-1) and one more reason the
   engine's decoupled delay supersedes it (R-1). The engine complies; no engine preset delays past 2 bars.
 
-### 11.3 · The harmonic journey — feasibility and the build plan (the unanimous next step)
+### 11.3 · The harmonic journey — feasibility and the build plan (BUILT, then PARKED)
+
+**STATUS (2026-09-03): BUILT and it modulates — then PARKED on the operator's ear.** The layer below
+was built entire: `canon_schedule.py` (per-span key = the pipeline's `allocate_key_bars` journey, so
+the melody mints in the harmonic grid's own keys), `canon_image._region_tables` (the per-note key —
+**home-lattice + applied-leading-tone ALTERATION, never a re-root**: a re-root transposes the line, so
+it leaps a fifth at every seam and the speller rejects it beyond a double accidental — the correction to
+this section's original "re-key the region" shorthand), threaded through `SolveCtx.key_at` / the cell
+mint / the window gate / the derivation invariant, over a per-preset `body_cycles` (×8 = a 16-bar body,
+so phases exceed the lag). `canon_contrary` C/1000 modulated C→G→C, strict, error-clean, 18 F#s doing
+the dominant's leading-tone work; the octave canon stayed byte-identical. **It was KILLED BY THE SEAM,
+not the harmony:** a strict follower lags a whole phase into the OLD key while the leader is in the NEW,
+so at the return the two voices sound a *simultaneous* F♮/F♯ held a quarter (bar 15) — operator "horrid",
+Bob "a grinding false relation", and the piece checker MIS-DEMOTED it to a `cross_relation` WARNING
+instead of an error (a checker gap: a simultaneous same-letter chromatic clash is not a mild false
+relation). Deeper, the operator drove the root past the seam: **the canon surface IS the subject, and
+the drawn subjects are gestureless** (finding #0349) — a journey on a noodling subject is still
+noodling. So `key_plan: journey` is removed from the genres (the code is retained, parked); the journey
+is re-auditioned once a gesture-first subject exists (§11.5, #0349). The design below stands as the
+mechanism; the STATUS above is what shipped.
 
 Every canon the engine composes so far — octave, third, contrary — draws the SAME verdict from the
 operator's ear and from Bob's isolated per-`.note` read: clean counterpoint, the interval carries the
@@ -897,6 +916,29 @@ design, not discover it under compose — `way_of_working`):
 
 Neither is built; both are un-auditioned (R-1) and secondary to the journey (§11.3). Recorded so the
 build is a transcription.
+
+### 11.5 · Breathing — the fast-run cap (BUILT, LIVE on the non-octave presets)
+
+The operator's verdict on every engine canon: **too dissonant**, even off-beat. Measured on the
+static non-octave canons: **38–45 % of vertical dyads dissonant** (third 45, contrary 38), against
+Bach's own 2-voice canons at **12–27 %** — roughly double. The root is *lockstep*: the two strict
+voices attack apart only 50–53 % of the time versus Bach's **75–79 %** (`data/mined/canon2v`), so
+every dissonance is an exposed fresh dyad instead of a passing tone against a held note. Bach's
+non-octave canons breathe because they are 8th-based with fast (≤ 16th) notes in short runs of 2–4
+before a longer note — one voice holds while the other passes, and the offset copy interlocks.
+
+`canon_rhythm.py` + `SolverWeights.max_fast_run` (0 = off, the octave canon's default; the non-octave
+presets set 4) cap the dux's consecutive fast run: the draw drops a subject with a 32nd or an unbroken
+fast run, the vocab drops a cell whose own fast run exceeds the cap, and the walk refuses a cell that
+would push the run past the cap across the seam (`canon_solver._breathes`). A longer note therefore
+breaks every fast passage. **This is a partial lever, and it is recorded as such:** the cap trims the
+worst runs but leaves the BASE a 16th (measured 45 %→41 % dissonant, 51 %→51 % 16ths), because the
+surface's note values ARE the subject's (the continuation is re-tiled subject slices) and the drawn
+subjects are 16th-based. Augmentation (mint the base at 2×) was rejected as *papering over* the same
+root. The real fix is a gesture-first subject whose base is an 8th that breathes at the gesture seams
+(finding #0349); the cap stays as the complement that keeps 16th flourishes short, and rides on that
+subject. `CANON_FAST_NOTE` (a 16th) is the fast threshold; the cap value 4 is grounded in Bach's third
+(runs dominantly of 4).
 
 ---
 

@@ -19,6 +19,7 @@ from weave.weave_note import Placed
 from canon.canon_cost import candidate_cost
 from canon.canon_generator import Generator
 from canon.canon_image import images
+from canon.canon_schedule import SpanSlot, key_at as schedule_key_at
 from canon.canon_window import window_faults
 from common.domain_canon import CanonSpec, SolverWeights
 from weave.weave_line import WeaveLine
@@ -42,6 +43,12 @@ class SolveCtx:
     target_pl: int
     arch_span: int          # the register ARCH: the dux stays within +-arch_span of target_pl, so it
     #                         cannot drift monotonically out of its register (design section 6)
+    spans: tuple[SpanSlot, ...]   # the harmonic-journey key schedule (design 11.3); one span == single
+
+    def key_at(self, onset: Fraction) -> str:
+        """The local key minting a generator-time onset -- the journey's per-span station key, or the
+        home key everywhere for a `single` (one-span) plan."""
+        return schedule_key_at(spans=self.spans, onset=onset)
 
 
 def image_notes(*, ctx: SolveCtx, gen_line: WeaveLine, body_end: Fraction | None) -> list[Placed]:
@@ -51,7 +58,8 @@ def image_notes(*, ctx: SolveCtx, gen_line: WeaveLine, body_end: Fraction | None
         if v.kind != "image":
             continue
         placed += images(line=gen_line, key=ctx.key, seat_octave=ctx.seats[v.voice], m=v.map,
-                         voice=v.voice, span=gen_line.total, role="dux", body_end=body_end)
+                         voice=v.voice, span=gen_line.total, role="dux", body_end=body_end,
+                         key_at=ctx.key_at)
     return placed
 
 
@@ -75,7 +83,8 @@ def cell_images(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine, step: int) ->
         anchor: int = deg_off + (-contour_off if v.map.inversion else contour_off)
         m = dataclasses.replace(v.map, delay=v.map.delay + g_onset, level=v.map.level + anchor)
         placed += images(line=cell, key=ctx.key, seat_octave=ctx.seats[v.voice], m=m,
-                         voice=v.voice, span=cell.total, role="dux", body_end=None)
+                         voice=v.voice, span=cell.total, role="dux", body_end=None,
+                         key_at=ctx.key_at, gen_base=g_onset)
     return placed
 
 
@@ -100,4 +109,4 @@ def cell_faults(
     """The hard faults appending `cell` at `step` would make against the fixed notes."""
     return window_faults(
         fixed=fixed, candidate=cell_images(ctx=ctx, gen=gen, cell=cell, step=step),
-        key=ctx.key, metre=ctx.metre, compass=ctx.compass, lookback=ctx.lookback)
+        key=ctx.key_at(gen.total()), metre=ctx.metre, compass=ctx.compass, lookback=ctx.lookback)

@@ -7,7 +7,7 @@ search weights, each defensive against faulty external data.
 
 from math import gcd
 
-from common.constants import CANON_SOLVER_DEFAULTS
+from common.constants import CANON_DEFAULT_BODY_CYCLES, CANON_SOLVER_DEFAULTS
 from common.domain_canon import SolverWeights, TimeStructure
 
 _SEMITONES_PER_OCTAVE = 12
@@ -45,9 +45,12 @@ def time_structure_from_block(
         f"canon time_structure must be a mapping with a `mode`, got {raw!r}"
     )
     mode = str(raw["mode"])
+    body_cycles = _int_field(
+        raw=raw.get("body_cycles", CANON_DEFAULT_BODY_CYCLES),
+        field="time_structure.body_cycles")
     if mode == "open":
         return TimeStructure(
-            mode="open", cycle_bars=0, step_semitones=0, cycles=1,
+            mode="open", cycle_bars=0, step_semitones=0, cycles=1, body_cycles=body_cycles,
             sections=sections, exchange=exchange,
         )
     step = _int_field(raw=raw.get("step_semitones", 0), field="time_structure.step_semitones")
@@ -55,7 +58,7 @@ def time_structure_from_block(
         mode=mode,
         cycle_bars=_int_field(raw=raw.get("cycle_bars"), field="time_structure.cycle_bars"),
         step_semitones=step, cycles=_cycles_for(raw=raw, mode=mode, step=step),
-        sections=sections, exchange=exchange,
+        body_cycles=body_cycles, sections=sections, exchange=exchange,
     )
 
 
@@ -73,4 +76,5 @@ def solver_from_block(*, raw: object) -> SolverWeights:
     return SolverWeights(
         node_budget=int(base["node_budget"]), w_clash=float(base["w_clash"]),
         w_arch=float(base["w_arch"]), w_fidelity=float(base["w_fidelity"]),
+        max_fast_run=int(base["max_fast_run"]),
     )

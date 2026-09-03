@@ -8,13 +8,19 @@
 # `inversion: true` is a STRUCTURAL crossing class (the mirrored image sweeps through the leader's
 # register), so a genre using this preset needs a DISTINCT-BODY consort (design section 6, R-4). On a
 # treble/bass consort the mirror seats in the upper instrument, so the two contrary lines each hold
-# their own register. Two bars of lead-in (R-9's short lag; body = lag x 4, canon_engine._BODY_CYCLES).
+# their own register. Two bars of lead-in (R-9's short lag). Body = lag x 8 (body_cycles below): the
+# non-octave pair carries the longer body the harmonic journey needs, its phases exceeding the lag
+# (canon_engine.md 11.3; the octave default is CANON_DEFAULT_BODY_CYCLES = 4, which times out here).
 generators:
   - {id: dux, material: subject, span: body}
 voices:
   - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 0, inversion: true, axis: 1}, mode: tonal}
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
-time_structure: {mode: open}
+time_structure: {mode: open, body_cycles: 8}
 key_plan: single
 harmonic_grid: ground
 close: appended
+# Breathing (canon_engine.md 11.5): a longer note must break every run of more than 4 fast (16th)
+# notes, and 32nds are dropped, so the two voices attack apart (Bach's contrary canon runs fast
+# notes in bursts of ~2-4, is 8th-based, and stays ~19% dissonant vs the lock-step engine's ~40%).
+solver: {max_fast_run: 4}

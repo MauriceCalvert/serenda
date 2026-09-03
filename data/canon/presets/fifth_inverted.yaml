@@ -16,3 +16,7 @@ time_structure: {mode: open}
 key_plan: single
 harmonic_grid: ground
 close: appended
+# Breathing (canon_engine.md 11.5): a longer note must break every run of more than 4 fast (16th)
+# notes, and 32nds are dropped, so the two voices attack apart (Bach's canon at the twelfth is
+# 8th-based, only 2% 16ths, and ~12% dissonant).
+solver: {max_fast_run: 4}

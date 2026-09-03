@@ -98,6 +98,7 @@ its own session.
 
 ## Related
 
-- The run-cap (`SolverWeights.max_fast_run`, breathing presets) and the harmonic journey
-  (`canon_schedule`, `key_plan: journey`) are built but ear-gated / parked on branch `s/canon-journey`
-  pending this subject work; both ride ON a good subject.
+- The run-cap (`SolverWeights.max_fast_run`, breathing presets — LIVE) and the harmonic journey
+  (`canon_schedule` / `canon_image._region_tables` / `key_plan: journey` — built, PARKED off, seam-killed)
+  are LANDED on master as parked infrastructure (canon_engine.md §11.3, §11.5); both ride ON a good
+  subject and are re-auditioned once this subject work lands.

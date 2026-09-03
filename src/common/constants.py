@@ -306,6 +306,8 @@ from common.constants_notation import (
 )
 
 from common.constants_canon import (
+    CANON_DEFAULT_BODY_CYCLES,
+    CANON_FAST_NOTE,
     CANON_SIMILAR_RUN_LIMIT,
     CANON_SOLVER_DEFAULTS,
 )

@@ -13,6 +13,7 @@ condition of the shipped lock is preserved (any other interval is still refused)
 
 from fractions import Fraction
 
+from common.constants import CANON_DEFAULT_BODY_CYCLES
 from common.domain_canon import (
     CanonSpec,
     GeneratorSpec,
@@ -59,7 +60,8 @@ def translate_v1(*, block: dict, bar_length: Fraction) -> CanonSpec:
     return CanonSpec(
         generators=(dux,), voices=(leader, follower),
         time_structure=TimeStructure(
-            mode="open", cycle_bars=0, step_semitones=0, cycles=1, sections=1, exchange=(),
+            mode="open", cycle_bars=0, step_semitones=0, cycles=1,
+            body_cycles=CANON_DEFAULT_BODY_CYCLES, sections=1, exchange=(),
         ),
         key_plan="single", harmonic_grid="ground", close="appended", coda_bars=0,
         presentation="plain", solver=solver_from_block(raw=None),

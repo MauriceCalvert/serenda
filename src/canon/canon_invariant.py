@@ -19,6 +19,7 @@ from fractions import Fraction
 from common.domain import Note
 from common.domain_canon import CanonLock, CanonSpec
 from canon.canon_image import images
+from canon.canon_schedule import SpanSlot, key_at as schedule_key_at
 from canon.canon_solution import CanonSolution
 
 
@@ -105,6 +106,7 @@ def _diff(*, derived: Counter, actual: Counter, voice: int) -> list[CanonBreach]
 def derivation_breaches(
     *, notes: list[Note], solution: CanonSolution, spec: CanonSpec, key: str,
     bar_length: Fraction, body_end: Fraction | None,
+    spans: tuple[SpanSlot, ...] | None = None,
 ) -> list[CanonBreach]:
     """The GENERAL derivation invariant (design section 9): for every image voice, the
     multiset of sounds re-derived from the solution's generator line under the voice's map
@@ -112,7 +114,11 @@ def derivation_breaches(
     notes over the strict body. A cantus voice is an image of a cantus-material generator
     (identity map), so it re-derives the same way; a free voice is exempt (gate-checked,
     not derived). Exact Fractions, no tolerance. `bar_length` is reserved for the
-    periodic/spiral wrap copies built at Stage 6. Empty iff the canon is strict."""
+    periodic/spiral wrap copies built at Stage 6. `spans` re-derives each note in its journey
+    station's local key (design section 11.3) -- the LOUD safety net, a mismatched re-key fails on
+    every compose so a wrong seam cannot ship; None (or a single span) is the single home key.
+    Empty iff the canon is strict."""
+    key_at = None if spans is None else (lambda o: schedule_key_at(spans=spans, onset=o))
     breaches: list[CanonBreach] = []
     for v in spec.voices:
         if v.kind == "free":
@@ -121,7 +127,7 @@ def derivation_breaches(
         derived = Counter(
             (p.onset, p.pitch, p.duration) for p in images(
                 line=gen, key=key, seat_octave=solution.seats[v.voice], m=v.map,
-                voice=v.voice, span=gen.total, role=v.source, body_end=body_end))
+                voice=v.voice, span=gen.total, role=v.source, body_end=body_end, key_at=key_at))
         actual = _sounds(notes, v.voice, before=body_end)
         breaches.extend(_diff(derived=derived, actual=actual, voice=v.voice))
     breaches.sort(key=lambda b: (b.onset, b.detail))

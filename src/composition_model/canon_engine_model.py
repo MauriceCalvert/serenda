@@ -12,15 +12,18 @@ are later stages; the harmonic grid here is the declared ground (a report grid -
 gates on voice-leading, not chords).
 """
 
+import random
 from fractions import Fraction
 from pathlib import Path
 
 from composition_model.base import PlanSpans
 from composition_model.imitative import ImitativeModel
+from common.constants import SEED_FORM_JITTER_SALT
 from common.domain import (
     CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan, GeneratedSubjectPair, Note, Scoring,
 )
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.key_planner import allocate_key_bars
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from theory.metre import bar_length
@@ -29,7 +32,19 @@ from tracer import NULL_TRACER, Tracer
 from canon.canon_bass import solve_free_bass
 from canon.canon_engine import body_bars_for, draw_engine_pair, solve_pair, subject_line
 from canon.canon_invariant import derivation_breaches
+from canon.canon_schedule import key_spans
 from weave.weave_note import to_notes
+
+
+def _aligned_key_journey(brief, body_bars: int) -> list[tuple[int, str]]:
+    """The harmonic-grid key journey (base `plan_spine`'s `allocate_key_bars`), REPRODUCED so the
+    engine's per-span minting keys are the grid's own -- a station's accidental is diatonic to the
+    chord the grid declares there, warranted not unwarranted. Deterministic (the same seed-salted
+    jitter `formal_planner` seeds), so the draw and the render agree. A single-key path merges to one
+    arrival (byte-unchanged for the octave / single plan)."""
+    return allocate_key_bars(
+        keys=brief.subject_key_path, total_bars=body_bars,
+        jitter_rng=random.Random(brief.seed + SEED_FORM_JITTER_SALT))
 
 
 class CanonEngineModel(ImitativeModel):
@@ -43,7 +58,16 @@ class CanonEngineModel(ImitativeModel):
         self, *, merged: dict, mode_key: str, tonic: str, dominant_label: str,
         answer_interval: int, seed: int, scope: str,
     ) -> list[str]:
-        return [tonic]                       # a single key (Stage 2)
+        canon: dict = merged.get("canon") or {}
+        if canon.get("key_plan") != "journey":
+            return [tonic]                   # a single key: the octave pair cannot modulate (R-5)
+        # key_plan: journey (the non-octave TONAL pair, design section 11.3): a 3-part arch --
+        # establish the tonic, excurse to the genre's mined development key (V major / III minor),
+        # return home. Both image voices re-key each span together, so the vertical between them is
+        # preserved (self-consonance-safe); the follower's lag makes the station SEAM a real
+        # cross-key vertical, which the window gate composes around.
+        excursion: list[str] = merged.get("development_journey_" + mode_key) or [dominant_label]
+        return [tonic, *excursion, tonic]
 
     def align_journey(
         self, *, key_journey: list[tuple[int, str]], pair: GeneratedSubjectPair | None,
@@ -60,9 +84,11 @@ class CanonEngineModel(ImitativeModel):
     ) -> GeneratedSubjectPair | None:
         assert brief.canon_spec is not None, "canon_engine genre declares no canon: spec"
         bl: Fraction = bar_length(metre=brief.metre)
+        body_bars: int = self.body_bars(brief=brief)
         return draw_engine_pair(
             brief=brief, subject_source=subject_source, spec=brief.canon_spec,
-            body_end=self.body_bars(brief=brief) * bl, bar_length_=bl)
+            key_journey=_aligned_key_journey(brief, body_bars),
+            body_end=body_bars * bl, bar_length_=bl)
 
     def build_spans(
         self, *, brief, pair: GeneratedSubjectPair | None, scoring: Scoring,
@@ -90,7 +116,8 @@ class CanonEngineModel(ImitativeModel):
         assert brief.canon_spec is not None and pair is not None, "canon_engine needs a spec and pair"
         spec = brief.canon_spec
         body_end: Fraction = plan.body_bars * bar_length
-        sol = solve_pair(brief=brief, pair=pair, spec=spec,
+        key_journey = _aligned_key_journey(brief, plan.body_bars)
+        sol = solve_pair(brief=brief, pair=pair, spec=spec, key_journey=key_journey,
                          bar_length_=bar_length, body_end=body_end)
         placed = list(sol.placed)
         # The free bass (accompanied canon, R-5): composed under the fixed pair by the episode
@@ -108,9 +135,13 @@ class CanonEngineModel(ImitativeModel):
                 bass_band=scoring.voice_compass()[free[0]], bass_voice=free[0],
                 enter_bar=max(image_delay_bars) + 1)
         notes = to_notes(placed, brief.home_key)
+        # Re-derive per journey station: the same schedule the solve keyed by (built from the same
+        # aligned key journey and body_end), so the invariant re-mints each span in its local key and
+        # a mismatched seam fails LOUDLY here rather than shipping (design section 11.3).
+        spans = key_spans(key_journey=key_journey, body_end=body_end, bar_length=bar_length)
         breaches = derivation_breaches(
             notes=notes, solution=sol, spec=spec, key=brief.home_key,
-            bar_length=bar_length, body_end=body_end)
+            bar_length=bar_length, body_end=body_end, spans=spans)
         assert not breaches, (
             f"the engine canon is not strict: {breaches[0].detail} (+{len(breaches) - 1} more); "
             f"the solver minted every image voice via canon_image, so a breach is a seam bug")

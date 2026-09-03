@@ -9,6 +9,7 @@ from canon.canon_image import images
 from canon.canon_invariant import derivation_breaches
 from canon.canon_solution import CanonSolution
 from canon.canon_spec import spec_from_block
+from common.constants import CANON_DEFAULT_BODY_CYCLES
 from common.domain import Note
 from common.domain_canon import (
     CanonSpec, GeneratorSpec, SolverWeights, TimeStructure, TransportMap, VoiceSpec,
@@ -45,7 +46,8 @@ def _spec(v1map, generators=("dux",)):
     return CanonSpec(
         generators=gens, voices=voices,
         time_structure=TimeStructure(mode="open", cycle_bars=0, step_semitones=0, cycles=1,
-                                     sections=1, exchange=()),
+                                     body_cycles=CANON_DEFAULT_BODY_CYCLES, sections=1,
+                                     exchange=()),
         key_plan="single", harmonic_grid="inferred", close="appended", coda_bars=0,
         presentation="plain",
         solver=SolverWeights(node_budget=1, w_clash=0.0, w_arch=0.0, w_fidelity=0.0))

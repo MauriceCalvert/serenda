@@ -11,6 +11,11 @@ idiom:               dialogue
 
 canon:
   preset:            contrary
+  # The harmonic journey (design 11.3) is BUILT (canon_schedule / per-span mint / invariant) but
+  # PARKED: at a station seam the lagging follower and the leader are briefly in different keys and
+  # collide (a simultaneous F-natural/F-sharp), which the operator's ear rejected. Re-enable it by
+  # restoring `key_plan: journey` here once the seam is handled; the static single-key canon comes
+  # first, with breathing (the solver: block in the preset).
 
 # The report grid (harmonic_grid: ground): one root per bar, tiled. The pair gates on voice-leading,
 # not on this grid, so a 2-voice canon draws chord_not_stated WARNINGS against it (tolerated, R-5).

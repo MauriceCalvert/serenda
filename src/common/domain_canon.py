@@ -109,12 +109,17 @@ class VoiceSpec:
 @dataclass(frozen=True)
 class TimeStructure:
     """The body's time shape: finite (`open`), circular (`periodic`) or spiralling
-    (`spiral`, per tonos). `sections` splits an `open` body for the midpoint exchange."""
+    (`spiral`, per tonos). `sections` splits an `open` body for the midpoint exchange.
+    `body_cycles` sets the strict body's LENGTH in image-lag multiples (body_bars = the
+    widest lag x body_cycles) -- a feasibility ratio, not the periodic `cycles` (turn count):
+    a per-preset knob so the non-octave journey canon can carry a longer body the octave
+    echo cannot (design section 11.3)."""
 
     mode: str                  # "open" | "periodic" | "spiral"
     cycle_bars: int            # 0 for open
     step_semitones: int        # 0 unless spiral
     cycles: int                # 1 for open
+    body_cycles: int           # >= 1; strict body length = max image lag x this (feasibility ratio)
     sections: int              # >= 1; > 1 only for open (design section 3.3)
     exchange: tuple[tuple[int, ...], ...]   # one image-voice permutation per section after the first
 
@@ -122,20 +127,27 @@ class TimeStructure:
         assert self.mode in ("open", "periodic", "spiral"), (
             f"TimeStructure.mode must be open/periodic/spiral, got {self.mode!r}"
         )
-        assert self.cycle_bars >= 0 and self.cycles >= 1 and self.sections >= 1, (
-            f"TimeStructure needs cycle_bars>=0, cycles>=1, sections>=1; got "
-            f"cycle_bars={self.cycle_bars} cycles={self.cycles} sections={self.sections}"
+        assert (self.cycle_bars >= 0 and self.cycles >= 1 and self.sections >= 1
+                and self.body_cycles >= 1), (
+            f"TimeStructure needs cycle_bars>=0, cycles>=1, sections>=1, body_cycles>=1; got "
+            f"cycle_bars={self.cycle_bars} cycles={self.cycles} sections={self.sections} "
+            f"body_cycles={self.body_cycles}"
         )
 
 
 @dataclass(frozen=True)
 class SolverWeights:
-    """The search budget and cost weights (design section 4.3); one row of genre data."""
+    """The search budget, cost weights and rhythmic caps (design section 4.3); one row of genre
+    data. `max_fast_run` (design 11.5) is 0 for OFF -- the longest run of consecutive fast (<= a
+    16th) notes the breathing dux may hold before a longer note must break it; a non-octave canon
+    sets a small run so the offset voices attack apart, the octave canon leaves it 0 (its dense 16th
+    surface is its character, and 0 keeps it byte-unchanged)."""
 
     node_budget: int
     w_clash: float
     w_arch: float
     w_fidelity: float
+    max_fast_run: int = 0
 
     def __post_init__(self) -> None:
         assert self.node_budget > 0, (
@@ -144,6 +156,9 @@ class SolverWeights:
         assert self.w_clash >= 0 and self.w_arch >= 0 and self.w_fidelity >= 0, (
             f"SolverWeights costs must be >= 0; got clash={self.w_clash} "
             f"arch={self.w_arch} fidelity={self.w_fidelity}"
+        )
+        assert self.max_fast_run >= 0, (
+            f"SolverWeights.max_fast_run must be >= 0 (0 = off), got {self.max_fast_run}"
         )
 
 

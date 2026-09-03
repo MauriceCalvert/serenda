@@ -11,13 +11,19 @@
 # instrument, so a crossing is between two players, not lost hands -- design section 6, R-4). On a
 # treble/bass consort the third seats an octave apart (the follower on the treble instrument), so it
 # sounds at the TENTH -- Bach's own realisation of the interval (Goldberg 9, Art of Fugue alla
-# Decima). Two bars of lead-in (R-9's short lag; body = lag x 4, canon_engine._BODY_CYCLES).
+# Decima). Two bars of lead-in (R-9's short lag). Body = lag x 8 (body_cycles below): the non-octave
+# pair carries the longer body the harmonic journey needs, its phases exceeding the lag
+# (canon_engine.md 11.3; the octave default is CANON_DEFAULT_BODY_CYCLES = 4, which times out here).
 generators:
   - {id: dux, material: subject, span: body}
 voices:
   - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 2}, mode: tonal}
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
-time_structure: {mode: open}
+time_structure: {mode: open, body_cycles: 8}
 key_plan: single
 harmonic_grid: ground
 close: appended
+# Breathing (canon_engine.md 11.5): a longer note must break every run of more than 4 fast (16th)
+# notes, and 32nds are dropped, so the two voices attack apart (Bach's canon at the tenth is 34%
+# 16ths / 8th-based and ~27% dissonant, vs the lock-step engine's ~45%).
+solver: {max_fast_run: 4}
