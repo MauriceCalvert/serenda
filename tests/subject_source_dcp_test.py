@@ -252,3 +252,48 @@ def check_intricacy_empty_stratum_is_refused(tmp_path: Path) -> None:
     with pytest.raises(AssertionError, match="no major subject at intricacy"):
         DcpSubjectSource(library_root=root).generate(
             brief=_major_brief(seed=0, intricacy="tour_de_force"))
+
+
+# --- the answer-clean draw gate (fixes the committed-library crash) --------------------
+
+def _ac_row(*, seed: int, clean: bool) -> dict:
+    """A major row carrying an explicit answer_clean field (pair_from_survivor reads it), so a
+    test can place a NON-answer-clean row at a chosen seed index."""
+    return dict(_row(seed=seed, home_mode="major", degrees=[1, 4, 2, 3, 5]), answer_clean=clean)
+
+
+def _exp_brief(*, seed: int, exordium: str):
+    return dataclasses.replace(
+        a_brief(mode="major", home_key="C", metre=(4, 4), subject_length_bars=1,
+                harmonic_rhythm="bar", seed=seed),
+        exordium=exordium)
+
+
+def check_answer_recipe_skips_non_answer_clean_row(tmp_path: Path) -> None:
+    """A `standard_exposition` sounds the countersubject against the ANSWER, so the draw must skip
+    a non-answer-clean row: seed 0 indexes pool[0] (non-clean), the walk substitutes pool[1] (clean),
+    never handing the recipe a pair it would throw on (the committed-library C/1000 crash)."""
+    root = _library(tmp_path, [_ac_row(seed=0, clean=False), _ac_row(seed=1, clean=True)])
+    out = DcpSubjectSource(library_root=root).generate(
+        brief=_exp_brief(seed=0, exordium="standard_exposition"))
+    assert out.answer_clean, "the draw returned a non-answer-clean pair for an answer-based recipe"
+
+
+def check_non_answer_recipe_takes_seed_row_byte_identical(tmp_path: Path) -> None:
+    """A `stretto_exposition` uses the countersubject against the SUBJECT (answer-clean-agnostic), so
+    the draw takes the seed-indexed row directly -- here the non-clean pool[0] -- unchanged by the
+    answer-clean gate."""
+    root = _library(tmp_path, [_ac_row(seed=0, clean=False), _ac_row(seed=1, clean=True)])
+    out = DcpSubjectSource(library_root=root).generate(
+        brief=_exp_brief(seed=0, exordium="stretto_exposition"))
+    assert not out.answer_clean, (
+        "a non-answer recipe must draw the seed-indexed row (pool[0], non-clean here), not skip it")
+
+
+def check_answer_recipe_refuses_when_no_clean_row(tmp_path: Path) -> None:
+    """FALSIFIABLE: an answer recipe over a pool with NO answer-clean row is refused with the
+    re-sweep / other-exposition fix named -- never silently handed a non-clean pair."""
+    root = _library(tmp_path, [_ac_row(seed=0, clean=False), _ac_row(seed=1, clean=False)])
+    with pytest.raises(AssertionError, match="is answer_clean"):
+        DcpSubjectSource(library_root=root).generate(
+            brief=_exp_brief(seed=0, exordium="standard_exposition"))

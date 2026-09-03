@@ -811,6 +811,51 @@ UNTIL the ear approves; THEN the old path is deleted in its own commit") the clo
   TENDENCIES on the grid (validated by the render, not a unit invariant); the checker is the floor
   (attack subjects are legal by construction — the feasible set is unchanged), never the gate.
 
+## 11.13 Gesture-first SUBJECT + the COMPLEX product B (SG Sessions 1–2, 2026-09-03)
+
+The rut synthesis (`docs/Tier3_Design/sg_engaging_subjects_solution.md`) split the one joint solve
+into **two products**: a SUBJECT (product A) composed gesture-first (construct, don't solve) and a
+COMPLEX (product B) = a subject FROZEN + its countersubject solved against it. Legality is unchanged
+— product A is checked by its own single-line gate (`counterpoint.gesture_legal`), the pair by the
+same subject-hard legal set as the joint fill.
+
+- **Product A (Session 1, LANDED)** — `counterpoint/gesture_*` compose a head (a class drawn by the
+  corpus-prior quota, `gesture_class`) developed by spin operators into a broadened close
+  (`gesture_compose`), realised and CHECKED legal, never solved. `Subject` DTO in `common.domain`.
+
+- **The SOLO rung (Session 2)** — `INTRICACY_SOLO` is the loosest ladder rung (below `ordinary`). A
+  solo brief is served ON DEMAND, no committed library (operator ruling 2026-09-03):
+  `DcpSubjectSource.generate_subject(brief)` composes one product-A subject per seed;
+  `.generate()` short-circuits a solo brief to a subject-only pair (`_pair_from_subject`,
+  `cs1_transform="solo"`) so the canon family draws a fresh gesture subject with `--intricacy solo`
+  and no sweep. Byte-identical off (default `ordinary` reads the manifest exactly as before).
+
+- **Product B / the COMPLEX (Session 2)** — `counterpoint.solve_complex.solve_frozen_subject` is the
+  2-voice sibling of `solve_layered`'s frozen CS2 fill: the composed subject is FROZEN to voice 0
+  (`law_freeze`) and only CS1 is solved, per invertibility mode, so the subject is **never bent for
+  its countersubject** (the rut's second cause, §1/synthesis 2.2). It reuses `build_legal_model`
+  (identical legal set → comparable profiles) with the new additive `leading_tone_voices` param
+  restricting the minor leading-tone raise to the free CS voice (the frozen subject keeps its
+  composed spelling). `library.fill_library(subject=…)` routes to it; the bridge composes a batch
+  per unit and freezes each (`_collect_complex_pairs`), behind the `SG_SUBJECT_PRODUCT` env
+  (`joint` default / `complex`), exposed as `tools/dcp_subject_search.py --product complex`. The
+  invertibility profile, answer-clean verdict and stretto/mirror-stretto (GRAIL) stamps come from
+  the UNCHANGED `pair_export` / certify / stretto machinery — so `subject_capabilities` needs no new
+  module; the ladder (§12) reads the complex rows exactly as the joint ones.
+
+- **Measured (product B, 1-bar 4/4 major).** 36 composed subjects → **636 clean complex pairs**
+  (~18 CS/subject), **60 % rich** (10th ∧ 12th), **99 % answer-clean** (higher than the joint path's
+  ~71 %, because tonic-opening subjects take REAL answers — no head mutation to conflict with the
+  transported CS; non-tonic openings are Session 3, fork 5). A 2-seed sweep through the full
+  curation produced 2 self-stretto, 6 mirror-stretto and **2 GRAIL** subjects — the grail is
+  reachable; its per-unit count scales with `--per-mode-limit`/seeds.
+
+- **Ear gate + open.** Product-B inventions compose error-clean (`compose --genre invention --seed
+  1000` on the swept complex manifest: 37 bars, 0 errors). Still ear-gated: the operator ranks
+  product-B vs the committed-library invention; the old joint subject path and enumerated head pool
+  retire only after that (fork 7, Session 4). Truthful zones for a frozen subject (`pair_export`
+  still uses the head-length heuristic) and per-genre currency/frame/close are Session 3.
+
 ## 12. Invertibility re-framed: a capability PROFILE, not a linear prize (2026-08-19)
 
 Operator ruling: re-frame invertibility from a linear "triple" prize to a capability

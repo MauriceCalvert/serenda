@@ -26,6 +26,7 @@ the CONSUMER side (subject_generator), so importing counterpoint here is the all
 direction (counterpoint never imports subject_generator)."""
 
 import logging
+import os
 import random
 from collections.abc import Callable
 from fractions import Fraction
@@ -61,6 +62,32 @@ _DOMINANT: str = "V"
 # max(1, PER_MODE_LIMIT // pool) solutions per mode, so the sweep cost stays at the
 # pre-head-first order while the pool spreads the budget over memorable openings.
 PER_MODE_LIMIT: int = 40
+
+# The SUBJECT PRODUCT switch (sg_engaging_subjects_solution.md 4.1/4.5): 'joint' is the head-first
+# S+CS solve (the committed library's origin, default -- byte-identical); 'complex' composes product-A
+# subjects (gesture-first) and solves a CS against each FROZEN subject (product B). Read per unit (an
+# env, so a DCP worker child inherits it), exactly as SG_HEAD_SOURCE. Set once at the sweep CLI.
+_PRODUCT_ENV: str = "SG_SUBJECT_PRODUCT"
+# Product B, per UNIT: how many product-A subjects to compose and, per (subject, mode), how many CS
+# rhythm draws to solve. The product of these across the modes keeps a unit's solve cost near the
+# joint path's PER_MODE_LIMIT order; a subject admitting no clean CS at a mode simply yields no row.
+_COMPLEX_SUBJECTS_PER_UNIT: int = 12
+_COMPLEX_CS_DRAWS_PER_MODE: int = 4
+
+
+def subject_product_mode() -> str:
+    """The active subject product ('joint' default), read per unit so a DCP worker inherits it."""
+    mode: str = os.environ.get(_PRODUCT_ENV, "joint")
+    assert mode in ("joint", "complex"), (
+        f"{_PRODUCT_ENV} must be 'joint' or 'complex', got {mode!r}")
+    return mode
+
+
+def set_subject_product_mode(mode: str) -> None:
+    """Select the subject product for this process AND its future worker children (sets the env)."""
+    assert mode in ("joint", "complex"), (
+        f"subject product must be 'joint' or 'complex', got {mode!r}")
+    os.environ[_PRODUCT_ENV] = mode
 
 
 def _solver_ranges(brief: ResolvedBrief) -> dict[int, tuple[int, int]]:
@@ -142,6 +169,41 @@ def _fitting_heads(*, brief: ResolvedBrief, seed: int, rng: random.Random) -> li
     return fitting
 
 
+def _collect_complex_pairs(
+    *, brief: ResolvedBrief, seed: int, slots: tuple[HarmonicSlot, ...],
+    ranges: dict[int, tuple[int, int]], modes: tuple[str, ...],
+) -> list[GeneratedSubjectPair]:
+    """Product B (sg_engaging_subjects_solution.md 4.3) for ONE unit: compose a batch of product-A
+    subjects (gesture-first) and, FREEZING each, solve a countersubject against it across the
+    invertibility modes (fill_library `subject=`). The subject is never bent for its CS; a subject
+    admitting no clean CS at a mode contributes no row there (reject-on-infeasible). Deterministic in
+    *seed*: the batch and the CS draws both derive from it."""
+    from counterpoint.gesture_compose import compose_batch
+    subjects = compose_batch(
+        n=_COMPLEX_SUBJECTS_PER_UNIT, metre=brief.metre, n_bars=brief.subject_length_bars,
+        home_key=brief.home_key, opening_degree=brief.opening_degree,
+        archetype=brief.archetype, seed=seed)
+    window = default_window()
+
+    def frame_for_mode(mode: str) -> SolveFrame:
+        # head-free / opening-free: the whole subject is composed and frozen (solve_complex asserts it).
+        return SolveFrame(
+            metre=brief.metre, window=window, slots=slots, voice_ranges=ranges,
+            n_bars=brief.subject_length_bars, invertibility=mode)
+
+    rng: random.Random = random.Random(seed)
+    pairs: list[GeneratedSubjectPair] = []
+    for subj in subjects:
+        frozen = FrozenVoice(
+            degrees=list(subj.degrees), durations=list(subj.durations),
+            pitch_levels=list(subj.pitch_levels),
+            alteration=list(subj.alteration) if subj.alteration is not None else None)
+        pairs.extend(fill_library(
+            frame_for_mode=frame_for_mode, per_mode_limit=_COMPLEX_CS_DRAWS_PER_MODE,
+            rng=rng, modes=modes, subject=frozen))
+    return pairs
+
+
 def collect_pairs_via_solver(
     *, brief: ResolvedBrief, seed: int, harmonic_slots: list[str] | None = None,
     per_mode_limit: int = PER_MODE_LIMIT, modes: tuple[str, ...] = INVERTIBILITY_MODES,
@@ -166,6 +228,10 @@ def collect_pairs_via_solver(
         n_bars=brief.subject_length_bars, metre=brief.metre,
     )
     ranges = _solver_ranges(brief=brief)
+    # Product B: compose subjects and solve a CS against each frozen subject (no head pool).
+    if subject_product_mode() == "complex":
+        return _collect_complex_pairs(
+            brief=brief, seed=seed, slots=slots, ranges=ranges, modes=modes), skeleton
     heads: list[Head] = _fitting_heads(brief=brief, seed=seed, rng=rng)
     per_head_limit: int = max(1, per_mode_limit // len(heads))
     pairs: list[GeneratedSubjectPair] = []

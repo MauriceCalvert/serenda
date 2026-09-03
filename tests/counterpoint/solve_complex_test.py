@@ -1,0 +1,76 @@
+# Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
+
+"""The frozen-subject COMPLEX (product B) solve: CS1 grown against a FROZEN composed subject.
+
+Falsifiers (sg_engaging_subjects_solution.md 6, session 2): the frozen subject comes back
+byte-for-byte -- the CS solve must NEVER alter it (a subject bent for its CS is the rut's second
+cause); a feasible draw is a CLEAN, distinct countersubject (the hard laws); and an invertibility
+MODE stratifies the fill (an octave draw certifies at the octave, exactly as the joint solve).
+"""
+import random
+
+from counterpoint.duration_window import default_window
+from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
+from counterpoint.gesture_compose import compose_subject
+from counterpoint.pair_export import to_generated_pair
+from counterpoint.solve_complex import solve_frozen_subject
+from counterpoint.solve_layered import FrozenVoice
+from subject_generator.subject_dcp_bridge import _resolve_slots, _solver_ranges
+
+
+class _Brief:
+    """The minimum surface _solver_ranges reads (keyboard scoring by voice_count)."""
+    voice_count = 2
+
+
+def _frozen_subject():
+    """One legal 1-bar product-A subject (C major), and its FrozenVoice."""
+    for cls in ("arpeggio", "resolved_leap", "scale"):
+        for seed in range(1000, 1030):
+            s = compose_subject(cls=cls, metre=(4, 4), n_bars=1, home_key="C",
+                                opening_degree=1, rng=random.Random(seed))
+            if s is not None:
+                return s, FrozenVoice(
+                    degrees=list(s.degrees), durations=list(s.durations),
+                    pitch_levels=list(s.pitch_levels),
+                    alteration=list(s.alteration) if s.alteration is not None else None)
+    assert False, "no legal 1-bar product-A subject composed to freeze"
+
+
+def _frame(invertibility: str) -> SolveFrame:
+    return SolveFrame(
+        metre=(4, 4), window=default_window(),
+        slots=_resolve_slots(home_key="C", skeleton=["I"], n_bars=1, metre=(4, 4)),
+        voice_ranges=_solver_ranges(brief=_Brief()), n_bars=1, invertibility=invertibility)
+
+
+def check_frozen_subject_is_never_altered() -> None:
+    """THE Session-2 falsifier: the CS solve pins the subject; the exported voice 0 recovers the
+    composed subject's degrees, contour and rhythm byte-for-byte, and voice 1 is a real, distinct CS."""
+    subject, frozen = _frozen_subject()
+    solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen,
+                                  rng=random.Random(42), limit=6)
+    assert solved, "the frozen-subject solve produced no feasible pair in 6 plain draws"
+    s = solved[0]
+    assert s.voices[0].degrees == frozen.degrees, "the CS solve ALTERED the frozen subject's degrees"
+    assert s.voices[0].pitch_levels == frozen.pitch_levels, "the CS solve altered the subject contour"
+    assert s.voices[0].durations == frozen.durations, "the CS solve altered the subject rhythm"
+    pair = to_generated_pair(s)
+    assert pair.subject_degrees == list(subject.degrees)
+    assert pair.subject_pitch_levels == list(subject.pitch_levels)
+    assert pair.cs1_degrees, "a complex pair must carry a countersubject"
+    assert (pair.cs1_degrees, pair.cs1_pitch_levels) != (pair.subject_degrees, pair.subject_pitch_levels), (
+        "the countersubject must be a distinct line, not a copy of the subject")
+
+
+def check_octave_mode_pairs_certify_at_the_octave() -> None:
+    """An OCTAVE-mode draw, when feasible, produces a pair the certifier reads as octave-invertible
+    (8 in its stamped profile) -- the mode stratifies the complex library exactly as the joint solve
+    (solver == checker)."""
+    _subject, frozen = _frozen_subject()
+    solved = solve_frozen_subject(frame=_frame(MODE_OCTAVE), subject=frozen,
+                                  rng=random.Random(42), limit=8)
+    for s in solved:
+        pair = to_generated_pair(s)
+        assert 8 in pair.invertible_at, (
+            f"an octave-mode pair certified invertible_at {pair.invertible_at}, missing the octave")

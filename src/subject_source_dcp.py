@@ -17,6 +17,14 @@ levels, keyless, so the row records `home_mode` (major/minor) and the draw match
 to the brief's mode; "realise to key" then stamps the brief's key on the pair, nothing
 transposed.
 
+The SOLO rung (`intricacy: solo`, sg_engaging_subjects_solution.md 4.1) is the exception:
+a bare product-A subject is COMPOSED ON DEMAND (`generate_subject`, gesture-first
+construction), never read from a manifest -- there is no committed solo library (operator
+ruling 2026-09-03). `generate` short-circuits a solo brief to `_pair_from_subject`, so a
+consumer that reads only the subject line (the canon family) gets a fresh subject per seed
+with no sweep. A pinned `subject_stem` always names a committed row, so it bypasses the
+solo route.
+
 `pair_from_survivor` (the row->pair reconstruction) is lazy-imported inside
 `.generate()`: it pulls the DCP bridge (and, until the severing phase, the old
 generator), so a module-level edge would reintroduce the composition_model <->
@@ -24,6 +32,7 @@ subject_generator import cycle the subject-source seam exists to break. The
 frame-directory naming is a LEAF import (no engine), safe at module scope.
 """
 import dataclasses
+import random
 from pathlib import Path
 
 import yaml
@@ -34,9 +43,10 @@ from common.constants import (
     INTRICACY_LEVELS,
     INTRICACY_ORDINARY,
     INTRICACY_RICH,
+    INTRICACY_SOLO,
     INTRICACY_TOUR_DE_FORCE,
 )
-from common.domain import GeneratedSubjectPair, ResolvedBrief
+from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST, frame_dirname
 from subject_source_admits import consort_admits
 from subject_source_register_admits import register_admits
@@ -54,6 +64,37 @@ _WEAVE_VOICE_FLOOR: int = 3
 # capability, never a requirement (settled 2026-08-19).
 _RICH_DISTANCES: frozenset[int] = frozenset({10, 12})
 
+# On-demand SOLO (product-A) composition: one subject drawn per seed, no committed library
+# (operator ruling 2026-09-03). The head class is the archetype's corpus-prior schedule
+# (gesture_class.schedule) indexed at the seed; the composer is tried down the schedule until one
+# comes out legal (compose_subject refuses an illegal draw). The slot count cycles each class
+# several times so a seed reliably reaches a composable class; the seed mix decorrelates the
+# per-attempt rng across the canon draw's seed stride.
+_SOLO_CLASS_TRIES: int = 24
+_SOLO_SEED_MIX: int = 997
+
+
+def _pair_from_subject(subject: Subject) -> GeneratedSubjectPair:
+    """Wrap a product-A `Subject` as a subject-only `GeneratedSubjectPair` for the consumers that
+    read ONLY the subject line (the canon family; sg_engaging_subjects_solution.md 4.5 -- they
+    derive their follower and free bass themselves). The answer and CS fields carry the subject's
+    own line as a legal placeholder, marked `cs1_transform='solo'`; no consumer of a solo pair
+    reads them. Keeps the canon pipeline byte-identical (it still receives a pair)."""
+    deg: list[int] = list(subject.degrees)
+    dur = list(subject.durations)
+    pl: list[int] = list(subject.pitch_levels)
+    alt: list[int] | None = list(subject.alteration) if subject.alteration is not None else None
+    return GeneratedSubjectPair(
+        subject_degrees=deg, subject_durations=dur,
+        answer_degrees=list(deg), answer_durations=list(dur), answer_type="octave",
+        cs1_degrees=list(deg), cs1_durations=list(dur),
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=pl, cs1_pitch_levels=list(pl), cs2_pitch_levels=None,
+        zones=subject.zones, home_key=subject.home_key, metre=subject.metre,
+        cs1_transform="solo", gesture=subject.gesture,
+        subject_alteration=alt, cs1_alteration=alt,
+    )
+
 
 def _meets_intricacy(*, row: dict, level: str) -> bool:
     """Does the committed *row* satisfy intricacy *level*? An ORDERED rung over the row's
@@ -66,8 +107,8 @@ def _meets_intricacy(*, row: dict, level: str) -> bool:
     assert level in INTRICACY_LEVELS, (
         f"unknown intricacy level {level!r}; expected one of {list(INTRICACY_LEVELS)}"
     )
-    if level == INTRICACY_ORDINARY:
-        return True
+    if level in (INTRICACY_SOLO, INTRICACY_ORDINARY):
+        return True     # solo (any subject, on-demand) and ordinary (any legal pair) admit all rows
     invertible: set[int] = {int(x) for x in (row.get("invertible_at") or [])}
     if not _RICH_DISTANCES <= invertible:
         return False
@@ -79,6 +120,27 @@ def _meets_intricacy(*, row: dict, level: str) -> bool:
         return True
     # grail: also a viable mirror stretto (the fourth capability)
     return bool(row.get("inversion_stretto_offsets"))
+
+
+def _recipe_needs_answer_clean(exordium: str) -> bool:
+    """Does the brief's exposition recipe sound a countersubject against the ANSWER? Only the
+    recipes that use `counter_subject_with_answer` (standard / three-part exposition) require an
+    answer-clean pair -- `inverted_answer` / `stretto_exposition` use the countersubject against
+    the SUBJECT and are answer-clean-agnostic (exordium_recipe_material). Lazy-imported: the
+    exordium loader is a leaf (common.domain + material resolver), no engine, cycle-safe."""
+    from exordium.exordium_recipe import load_recipe
+    recipe = load_recipe(name=exordium)
+    return any(spec.material == "counter_subject_with_answer" for spec in recipe.events)
+
+
+def _row_answer_clean(row: dict, frame: dict) -> bool:
+    """Whether a committed row's reconstructed pair is answer-clean: the row's stamped field when
+    present, else RECOMPUTED (pair_from_survivor already recomputes answer_profile for a legacy row
+    that predates the stamp). The seam that filters a non-answer-clean row out of an answer-recipe
+    draw -- the DCP sweep refuses such pairs (subject_dcp_search), but the committed library predates
+    that gate and carries ~30% non-clean rows."""
+    from subject_generator.subject_dcp_render import pair_from_survivor
+    return pair_from_survivor(row, frame)[0].answer_clean
 
 
 def _select_row(
@@ -151,8 +213,25 @@ def _select_row(
                 f"the frame within the arch, or widen the consort's register."
             )
             pool = under_arch
-    index: int = (brief.seed + brief.draw_offset) % len(pool)  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
-    return pool[index]
+    # When the exposition sounds a countersubject against the ANSWER, the drawn pair must be
+    # answer-clean or the recipe throws (exordium_recipe_material) -- a NECESSARY draw property, like
+    # the consort/register gates. Walk forward from the seed index (substitute-on-refuse) to the
+    # first answer-clean row; a recipe that does not need it takes the seed-indexed row directly
+    # (byte-identical). The pinned-stem path above bypasses this (a pin names one exact row).
+    require_answer_clean: bool = _recipe_needs_answer_clean(brief.exordium)
+    frame: dict = manifest["frame"]
+    n: int = len(pool)
+    for k in range(n):
+        index: int = (brief.seed + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
+        row: dict = pool[index]
+        if not require_answer_clean or _row_answer_clean(row, frame):
+            return row
+    assert False, (
+        f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy {brief.intricacy!r} "
+        f"is answer_clean, which the {brief.exordium!r} exposition requires (it sounds the "
+        f"countersubject against the answer). Re-sweep the frame (the sweep refuses non-answer-clean "
+        f"pairs) or choose an exposition that does not use counter_subject_with_answer."
+    )
 
 
 class DcpSubjectSource:
@@ -163,9 +242,39 @@ class DcpSubjectSource:
     def __init__(self, *, library_root: Path = LIBRARY_ROOT) -> None:
         self._root: Path = library_root
 
+    def generate_subject(self, *, brief: ResolvedBrief) -> Subject:
+        """Compose ONE product-A subject on-demand (no committed library): a head class drawn from
+        the archetype's corpus-prior schedule at the seed offset, developed by spin operators into
+        a broadened close and CHECKED legal (counterpoint.gesture_compose -- construct, do not
+        solve; sg_engaging_subjects_solution.md 4.2). Deterministic in brief.seed; loops down the
+        schedule until one comes out legal (compose_subject refuses an illegal draw, D008/L021),
+        asserting loudly if none does. The canon family calls this via the `solo` route below."""
+        from counterpoint.gesture_class import schedule
+        from counterpoint.gesture_compose import compose_subject
+        order: list[str] = schedule(_SOLO_CLASS_TRIES, brief.archetype)
+        for j in range(len(order)):
+            cls: str = order[(brief.seed + j) % len(order)]  # lawcheck: L028 deterministic class index (seed + walk offset) into the corpus-prior schedule, not a musical quantity
+            subject: Subject | None = compose_subject(
+                cls=cls, metre=tuple(brief.metre), n_bars=brief.subject_length_bars,
+                home_key=brief.home_key, opening_degree=brief.opening_degree,
+                rng=random.Random(brief.seed * _SOLO_SEED_MIX + j))
+            if subject is not None:
+                return subject
+        assert False, (
+            f"no legal product-A subject composed for archetype {brief.archetype!r} in "
+            f"{brief.home_key} at {brief.subject_length_bars}-bar/{tuple(brief.metre)} "
+            f"(seed {brief.seed}) after {len(order)} class draws; widen the class schedule, "
+            f"the frame, or the composer's legality window -- do not relax the check"
+        )
+
     def generate(
         self, *, brief: ResolvedBrief, max_attempts: int | None = None,
     ) -> GeneratedSubjectPair:
+        # SOLO (product A): compose the subject on demand and wrap it as a subject-only pair --
+        # no committed library, no manifest (operator ruling 2026-09-03). A pinned subject_stem
+        # still names a committed row, so it bypasses the solo route and reads the manifest below.
+        if brief.intricacy == INTRICACY_SOLO and brief.subject_stem is None:
+            return _pair_from_subject(self.generate_subject(brief=brief))
         frame_dir: str = frame_dirname(
             metre=tuple(brief.metre), bars=brief.subject_length_bars,
             harmonic_rhythm=brief.harmonic_rhythm, voice_count=brief.voice_count,

@@ -186,6 +186,11 @@ TRIPLE_INVERSION_WARNING: str = (
 # `tour_de_force` requires that AND a viable stretto (the prize). The OCTAVE is a measured
 # capability, never a rung requirement. Default `ordinary`, so intricacy is OPT-IN and
 # every existing brief is unaffected.
+# The SOLO rung (sg_engaging_subjects_solution.md 4.1): a bare product-A SUBJECT, no
+# countersubject/answer/invertibility required -- the loosest rung, BELOW ordinary. A solo
+# draw is composed ON DEMAND (gesture-first construction, no committed library -- operator
+# ruling 2026-09-03), so it needs no swept manifest; the canon family draws it.
+INTRICACY_SOLO: str = "solo"
 INTRICACY_ORDINARY: str = "ordinary"
 INTRICACY_RICH: str = "rich"
 INTRICACY_TOUR_DE_FORCE: str = "tour_de_force"
@@ -196,7 +201,7 @@ INTRICACY_TOUR_DE_FORCE: str = "tour_de_force"
 INTRICACY_GRAIL: str = "grail"
 INTRICACY_DEFAULT: str = INTRICACY_ORDINARY
 INTRICACY_LEVELS: tuple[str, ...] = (
-    INTRICACY_ORDINARY, INTRICACY_RICH, INTRICACY_TOUR_DE_FORCE, INTRICACY_GRAIL,
+    INTRICACY_SOLO, INTRICACY_ORDINARY, INTRICACY_RICH, INTRICACY_TOUR_DE_FORCE, INTRICACY_GRAIL,
 )
 
 # The chromatic family (S5.2: a REAL chromatic exemplar, not scalar-vs-triadic):

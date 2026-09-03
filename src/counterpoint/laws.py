@@ -27,10 +27,19 @@ from counterpoint.model_grid import GridModel, build_grid
 from counterpoint.vertical import Verticals, build_verticals
 
 
-def build_legal_model(frame: SolveFrame) -> tuple[GridModel, Verticals, Melodic]:
+def build_legal_model(
+    frame: SolveFrame, leading_tone_voices: tuple[int, ...] | None = None,
+) -> tuple[GridModel, Verticals, Melodic]:
     """The grid + the subject-hard laws + the invertibility mode. The returned model is
     feasible exactly on the subject-legal set for the frame (further narrowed by the
-    opening-degree and head-first contracts when the frame sets them)."""
+    opening-degree and head-first contracts when the frame sets them).
+
+    *leading_tone_voices* names which voices the minor leading-tone raise constrains; None
+    (the default) constrains every voice, so an ordinary joint solve is byte-identical. The
+    FROZEN-subject complex solve (solve_complex) passes the FREE voice only -- the pinned
+    subject already carries its own composed spelling, and re-raising a pinned midi could
+    conflict where the melodic-direction raise (gesture_compose) and the slot-context raise
+    (add_leading_tone) disagree, so the frozen voice is left to its own warrant."""
     gm: GridModel = build_grid(frame=frame)
     vt: Verticals = build_verticals(gm=gm)
     md: Melodic = build_melodic(gm=gm)
@@ -40,7 +49,9 @@ def build_legal_model(frame: SolveFrame) -> tuple[GridModel, Verticals, Melodic]
     add_voice_crossing(gm=gm, vt=vt)
     add_invertibility(gm=gm, vt=vt, md=md)
     if parse_key(frame.key)[1] == "minor":
-        add_leading_tone(gm=gm, solved_voices=tuple(range(frame.n_voices)))
+        voices: tuple[int, ...] = (
+            tuple(range(frame.n_voices)) if leading_tone_voices is None else leading_tone_voices)
+        add_leading_tone(gm=gm, solved_voices=voices)
     if frame.opening_degree is not None:
         add_opening_degree(gm=gm, degree=frame.opening_degree)
     if frame.head is not None:

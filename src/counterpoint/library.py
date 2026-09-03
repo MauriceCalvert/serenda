@@ -24,6 +24,8 @@ from common.domain import GeneratedSubjectPair
 from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve import solve_drawn
+from counterpoint.solve_complex import solve_frozen_subject
+from counterpoint.solve_layered import FrozenVoice
 
 
 def _dedup_key(pair: GeneratedSubjectPair) -> tuple:
@@ -42,21 +44,32 @@ def fill_library(
     per_mode_limit: int,
     rng: random.Random,
     modes: tuple[str, ...] = INVERTIBILITY_MODES,
+    subject: FrozenVoice | None = None,
 ) -> list[GeneratedSubjectPair]:
     """Fill the library by solving each invertibility mode and collecting its survivors,
     each carrying the invertibility profile pair_export stamped on it. The same pair
     content can be solved under several modes; it is kept once (dedup by content -- the
     profile is a function of the pitches, identical across the modes that yield it). Each
-    mode contributes *per_mode_limit* corpus-rhythm draws (solve_drawn, deterministic in
-    *rng*), each solved to the objective's best pitches. The answer type is DERIVED per
-    pair inside to_generated_pair (tonal for a dominant-emphasising head, else real)."""
+    mode contributes *per_mode_limit* corpus-rhythm draws, each solved to the objective's best
+    pitches. The answer type is DERIVED per pair inside to_generated_pair (tonal for a
+    dominant-emphasising head, else real).
+
+    When *subject* is given (a FrozenVoice, the COMPLEX product B, sg_engaging_subjects_solution.md
+    4.3), that composed subject is FROZEN to voice 0 and only CS1 is solved per mode
+    (solve_complex.solve_frozen_subject) -- the subject is never bent for its countersubject. When it
+    is None the joint S+CS solve fills (solve_drawn), byte-identical to before this parameter."""
     seen: dict[tuple, GeneratedSubjectPair] = {}
     for mode in modes:
         frame: SolveFrame = frame_for_mode(mode)
         assert frame.invertibility == mode, (
             f"frame_for_mode({mode!r}) returned a frame in mode {frame.invertibility!r}"
         )
-        for solved in solve_drawn(frame=frame, limit=per_mode_limit, rng=rng):
+        solved_pairs = (
+            solve_frozen_subject(frame=frame, subject=subject, rng=rng, limit=per_mode_limit)
+            if subject is not None
+            else solve_drawn(frame=frame, limit=per_mode_limit, rng=rng)
+        )
+        for solved in solved_pairs:
             pair: GeneratedSubjectPair = to_generated_pair(solved=solved)
             seen.setdefault(_dedup_key(pair), pair)
     return list(seen.values())

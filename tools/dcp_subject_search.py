@@ -80,7 +80,7 @@ for _var in _BLAS_THREAD_VARS:
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
 from counterpoint.head_gesture import set_head_source_mode
-from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
+from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT, set_subject_product_mode
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_run import run_search
 
@@ -166,12 +166,20 @@ def _build_parser() -> argparse.ArgumentParser:
                              "memorability-ranked shape enumeration) or 'gesture' (subject_gesture_first: "
                              "a RESOLVED-LEAP shape on a DISTINCTIVE rhythm, selected from the corpus "
                              "shoulder). Set once; inherited by the worker processes. EAR-gated")
+    parser.add_argument("--product", choices=("joint", "complex"), default="joint",
+                        help="How the subject is produced (sg_engaging_subjects_solution.md 4): 'joint' "
+                             "(default) is the head-first S+CS solve -- the committed library's origin, "
+                             "byte-identical; 'complex' (product B) composes product-A subjects "
+                             "gesture-first and solves a countersubject against each FROZEN subject, so "
+                             "the subject is never bent for its CS. Set once; inherited by the workers. "
+                             "EAR-gated (--head-source is inert under 'complex' -- no head pool)")
     return parser
 
 
 def main() -> None:
     args = _build_parser().parse_args()
     set_head_source_mode(args.head_source)  # before the pool starts, so every worker inherits it
+    set_subject_product_mode(args.product)  # ditto: the subject product (joint / complex product B)
     start: float = time.perf_counter()
     if args.configs is not None:
         run_campaign(

@@ -102,3 +102,21 @@ its own session.
   (`canon_schedule` / `canon_image._region_tables` / `key_plan: journey` — built, PARKED off, seam-killed)
   are LANDED on master as parked infrastructure (canon_engine.md §11.3, §11.5); both ride ON a good
   subject and are re-auditioned once this subject work lands.
+
+## Update 2026-09-03 — the good subject now exists; a static-canon `literal_repeat` surfaced
+
+SG Session 2 Phase 1 landed the on-demand gesture-first product-A subject the canon draws
+(`--intricacy solo` → `DcpSubjectSource.generate_subject`, worktree `s/sg-complex`). The gesture
+subject IS the shape this finding asked for (a crotchet head + arpeggio/leap → tonic close, not a
+16th run). Auditioning them (`compose --genre canon_contrary/canon_third --home-key C --intricacy
+solo`, seeds 1000/42/7) surfaced a SECOND, related defect: **the static single-key canon collapses
+into a `literal_repeat` loop on self-similar subjects** — 3/6 solo pieces (contrary 42/7, third 7:
+a 2-event cell walked ×38), and **the library baseline hits it too (`third_42`)**, so it is a
+PRE-EXISTING canon-engine defect the static canon has always carried, merely triggered more often
+by the (correctly) more cell-self-similar gesture subjects. This is the same root this finding
+names — the static canon has no variety mechanism — and its fix is the parked harmonic journey
+(each repetition in a new key is not a literal repeat). Operator ruling 2026-09-03: **leave the
+`literal_repeat` to the journey re-audition** (this finding's own next step), and proceed with the
+Session-2 complex (product B) first. So the journey re-audition now has both its blockers resolved
+in principle: a gesture subject exists, and the `literal_repeat` it exposes is exactly what the
+journey breaks.
