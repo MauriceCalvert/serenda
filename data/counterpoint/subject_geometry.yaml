@@ -24,2877 +24,4795 @@ meta:
     strong_beat: theory.metre.is_strong_beat_onset (the solver's own read)
     head_interest: counterpoint.select.kopfmotiv_interest on head pitch-levels
     vertical_interval: soprano midi - bass midi at each soprano onset (negative = crossing)
-  n_subjects: 2495
-  n_subjects_with_bass: 1772
-  n_notes: 32934
+  n_subjects: 1788
+  n_subjects_with_bass: 1329
+  n_notes: 22904
 corpus:
   by_composer:
-    bach: 1679
+    bach: 972
     telemann: 98
     handel: 408
     scarlatti: 121
     vivaldi: 189
   by_mode:
-    major: 1591
-    minor: 904
+    major: 1249
+    minor: 539
   by_metre:
-    total: 2495
-    cardinality: 29
+    total: 1788
+    cardinality: 23
     mode: 4/4
     distribution:
       4/4:
-        count: 1254
-        share: 0.50261
+        count: 933
+        share: 0.52181
       3/4:
-        count: 441
-        share: 0.17675
+        count: 332
+        share: 0.18568
       3/8:
-        count: 149
-        share: 0.05972
+        count: 122
+        share: 0.06823
       2/4:
-        count: 115
-        share: 0.04609
+        count: 91
+        share: 0.05089
       12/8:
-        count: 102
-        share: 0.04088
+        count: 74
+        share: 0.04139
       6/8:
-        count: 89
-        share: 0.03567
+        count: 69
+        share: 0.03859
       2/2:
-        count: 83
-        share: 0.03327
-      1/4:
-        count: 73
-        share: 0.02926
+        count: 67
+        share: 0.03747
       3/2:
-        count: 49
-        share: 0.01964
-      1/8:
-        count: 41
-        share: 0.01643
+        count: 28
+        share: 0.01566
       9/8:
-        count: 30
-        share: 0.01202
+        count: 16
+        share: 0.00895
+      1/8:
+        count: 13
+        share: 0.00727
       6/4:
-        count: 22
-        share: 0.00882
-      1/16:
-        count: 8
-        share: 0.00321
+        count: 12
+        share: 0.00671
+      1/4:
+        count: 10
+        share: 0.00559
       12/16:
-        count: 8
-        share: 0.00321
-      1/2:
-        count: 6
-        share: 0.0024
-      4/2:
-        count: 4
-        share: 0.0016
-      8/4:
-        count: 4
-        share: 0.0016
+        count: 5
+        share: 0.0028
       8/8:
-        count: 3
-        share: 0.0012
-      5/4:
         count: 2
-        share: 0.0008
+        share: 0.00112
+      8/4:
+        count: 2
+        share: 0.00112
       9/16:
         count: 2
-        share: 0.0008
+        share: 0.00112
+      4/2:
+        count: 2
+        share: 0.00112
+      5/4:
+        count: 2
+        share: 0.00112
       13/8:
         count: 2
-        share: 0.0008
-      2/8:
-        count: 1
-        share: 0.0004
-      16/16:
-        count: 1
-        share: 0.0004
-      24/16:
-        count: 1
-        share: 0.0004
-      6/16:
-        count: 1
-        share: 0.0004
+        share: 0.00112
       4/16:
         count: 1
-        share: 0.0004
+        share: 0.00056
       7/8:
         count: 1
-        share: 0.0004
+        share: 0.00056
       17/32:
         count: 1
-        share: 0.0004
+        share: 0.00056
       4/8:
         count: 1
-        share: 0.0004
+        share: 0.00056
   note_count_distribution:
-    total: 2495
+    total: 1788
     cardinality: 14
     mode: '16'
     distribution:
       '16':
-        count: 786
-        share: 0.31503
+        count: 458
+        share: 0.25615
       '12':
-        count: 403
-        share: 0.16152
+        count: 253
+        share: 0.1415
       '15':
-        count: 281
-        share: 0.11263
+        count: 211
+        share: 0.11801
       '14':
-        count: 238
-        share: 0.09539
+        count: 191
+        share: 0.10682
       '13':
-        count: 182
-        share: 0.07295
-      '9':
-        count: 154
-        share: 0.06172
+        count: 161
+        share: 0.09004
       '10':
-        count: 153
-        share: 0.06132
+        count: 122
+        share: 0.06823
+      '9':
+        count: 113
+        share: 0.0632
       '11':
-        count: 139
-        share: 0.05571
+        count: 113
+        share: 0.0632
       '8':
-        count: 99
-        share: 0.03968
+        count: 75
+        share: 0.04195
       '7':
-        count: 33
-        share: 0.01323
+        count: 41
+        share: 0.02293
       '6':
-        count: 14
-        share: 0.00561
+        count: 18
+        share: 0.01007
       '5':
-        count: 6
-        share: 0.0024
+        count: 14
+        share: 0.00783
       '4':
-        count: 6
-        share: 0.0024
+        count: 9
+        share: 0.00503
       '3':
-        count: 1
-        share: 0.0004
+        count: 9
+        share: 0.00503
 subject_scalars:
   note_count:
-    n: 2495
+    n: 1788
     min: 3.0
     max: 16.0
-    mean: 13.2
-    median: 14.0
-    std: 2.7197
+    mean: 12.8098
+    median: 13.0
+    std: 2.9406
     p10: 9.0
-    p25: 12.0
+    p25: 11.0
     p75: 16.0
     p90: 16.0
     cardinality: 14
   total_span_wholenotes:
-    n: 2495
-    min: 0.25
-    max: 7.75
-    mean: 1.6845
+    n: 1788
+    min: 0.1542
+    max: 13.375
+    mean: 1.6865
     median: 1.5
-    std: 0.8372
-    p10: 0.875
-    p25: 1.0625
-    p75: 2.125
-    p90: 2.8125
-    cardinality: 160
+    std: 0.9271
+    p10: 0.8125
+    p25: 1.0
+    p75: 2.0625
+    p90: 2.75
+    cardinality: 259
   ambitus_semitones:
-    n: 2495
+    n: 1788
     min: 0.0
-    max: 60.0
-    mean: 18.0585
-    median: 17.0
-    std: 9.3411
-    p10: 8.0
-    p25: 12.0
+    max: 58.0
+    mean: 17.6644
+    median: 16.0
+    std: 9.338
+    p10: 7.0
+    p25: 10.0
     p75: 24.0
     p90: 31.0
-    cardinality: 50
+    cardinality: 48
   ambitus_diatonic_steps:
-    n: 2495
+    n: 1788
     min: 0.0
-    max: 35.0
-    mean: 10.4814
-    median: 10.0
-    std: 5.4475
+    max: 33.0
+    mean: 10.3199
+    median: 9.0
+    std: 5.4356
     p10: 4.0
-    p25: 7.0
+    p25: 6.0
     p75: 14.0
     p90: 18.0
-    cardinality: 32
+    cardinality: 30
   lowest_midi:
-    n: 2495
-    min: 24.0
-    max: 100.0
-    mean: 58.2737
+    n: 1788
+    min: 29.0
+    max: 96.0
+    mean: 58.5699
     median: 60.0
-    std: 10.17
-    p10: 47.0
+    std: 10.1796
+    p10: 45.0
     p25: 50.0
-    p75: 65.0
+    p75: 67.0
     p90: 72.0
     cardinality: 54
   highest_midi:
-    n: 2495
-    min: 39.0
+    n: 1788
+    min: 48.0
     max: 115.0
-    mean: 76.3323
+    mean: 76.2343
     median: 77.0
-    std: 7.0594
+    std: 7.0192
     p10: 67.0
     p25: 72.0
     p75: 81.0
     p90: 84.0
-    cardinality: 49
+    cardinality: 47
   mean_midi:
-    n: 2495
-    min: 35.75
-    max: 104.7333
-    mean: 69.0488
-    median: 69.25
-    std: 7.1135
-    p10: 60.1982
-    p25: 64.5
-    p75: 73.8462
-    p90: 77.8075
-    cardinality: 1172
+    n: 1788
+    min: 44.75
+    max: 97.5556
+    mean: 69.0203
+    median: 69.6
+    std: 7.0101
+    p10: 59.98
+    p25: 64.375
+    p75: 73.75
+    p90: 77.3278
+    cardinality: 1038
   distinct_degrees_used:
-    n: 2495
+    n: 1788
     min: 1.0
     max: 7.0
-    mean: 4.8417
+    mean: 5.028
     median: 5.0
-    std: 1.2403
+    std: 1.3512
     p10: 3.0
     p25: 4.0
     p75: 6.0
-    p90: 6.0
+    p90: 7.0
     cardinality: 7
   distinct_note_values_used:
-    n: 2495
+    n: 1788
     min: 1.0
-    max: 7.0
-    mean: 2.7876
+    max: 10.0
+    mean: 2.9502
     median: 3.0
-    std: 1.0672
+    std: 1.252
     p10: 1.0
     p25: 2.0
-    p75: 3.0
-    p90: 4.0
-    cardinality: 7
+    p75: 4.0
+    p90: 5.0
+    cardinality: 10
   direction_reversals:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 14.0
-    mean: 5.7271
+    mean: 5.6365
     median: 6.0
-    std: 2.9514
+    std: 2.9687
     p10: 2.0
-    p25: 4.0
-    p75: 8.0
+    p25: 3.0
+    p75: 7.0
     p90: 10.0
     cardinality: 15
   chromatic_note_count:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 14.0
-    mean: 1.8088
-    median: 1.0
-    std: 2.1951
+    mean: 1.1365
+    median: 0.0
+    std: 1.8766
     p10: 0.0
     p25: 0.0
-    p75: 3.0
-    p90: 5.0
+    p75: 2.0
+    p90: 4.0
     cardinality: 15
   chromatic_rate:
-    n: 2495
+    n: 1788
     min: 0.0
-    max: 1.0
-    mean: 0.1368
-    median: 0.0833
-    std: 0.1617
+    max: 0.9091
+    mean: 0.0872
+    median: 0.0
+    std: 0.1406
     p10: 0.0
     p25: 0.0
-    p75: 0.25
-    p90: 0.375
-    cardinality: 65
+    p75: 0.1333
+    p90: 0.2685
+    cardinality: 59
   plodding_share: 0.0
   long_note_fraction:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 0.6
-    mean: 0.1587
-    median: 0.125
-    std: 0.1607
+    mean: 0.151
+    median: 0.1111
+    std: 0.1577
     p10: 0.0
     p25: 0.0
     p75: 0.25
     p90: 0.4
-    cardinality: 49
+    cardinality: 48
   leaps_per_subject:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 15.0
-    mean: 5.879
+    mean: 5.6303
     median: 5.0
-    std: 3.4042
-    p10: 2.0
+    std: 3.5041
+    p10: 1.0
     p25: 3.0
     p75: 8.0
     p90: 11.0
     cardinality: 16
   leap_rate:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 1.0
-    mean: 0.4807
-    median: 0.4667
-    std: 0.2503
-    p10: 0.1429
-    p25: 0.2857
-    p75: 0.6548
-    p90: 0.8333
+    mean: 0.4766
+    median: 0.4615
+    std: 0.2663
+    p10: 0.1333
+    p25: 0.2667
+    p75: 0.6667
+    p90: 0.8667
     cardinality: 73
   step_rate:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 1.0
-    mean: 0.3561
-    median: 0.3333
-    std: 0.246
+    mean: 0.3934
+    median: 0.375
+    std: 0.27
     p10: 0.0
     p25: 0.1667
-    p75: 0.5333
-    p90: 0.7273
+    p75: 0.6
+    p90: 0.7692
     cardinality: 73
   repeat_rate:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 1.0
-    mean: 0.1632
-    median: 0.1111
-    std: 0.1902
+    mean: 0.13
+    median: 0.0667
+    std: 0.1914
     p10: 0.0
     p25: 0.0
-    p75: 0.25
-    p90: 0.4286
+    p75: 0.2
+    p90: 0.4
     cardinality: 64
   max_leap_semitones:
-    n: 2495
+    n: 1788
     min: 0.0
-    max: 60.0
-    mean: 14.321
+    max: 58.0
+    mean: 14.0151
     median: 12.0
-    std: 9.2109
-    p10: 5.0
+    std: 9.0576
+    p10: 4.0
     p25: 7.0
     p75: 20.0
-    p90: 28.0
-    cardinality: 47
+    p90: 27.0
+    cardinality: 44
   max_leap_diatonic_steps:
-    n: 2495
+    n: 1788
     min: 0.0
-    max: 35.0
-    mean: 8.3491
+    max: 33.0
+    mean: 8.1745
     median: 7.0
-    std: 5.3464
+    std: 5.2717
     p10: 3.0
     p25: 4.0
-    p75: 12.0
+    p75: 11.0
     p90: 16.0
-    cardinality: 30
+    cardinality: 27
   head_interest_score:
-    n: 2495
+    n: 1788
     min: 0.175
     max: 0.875
-    mean: 0.6116
+    mean: 0.6047
     median: 0.6375
-    std: 0.1386
-    p10: 0.4333
-    p25: 0.5375
+    std: 0.1466
+    p10: 0.3833
+    p25: 0.525
     p75: 0.7125
     p90: 0.7625
-    cardinality: 43
+    cardinality: 41
 pitch:
   opening_degree:
-    total: 2495
+    total: 1788
     cardinality: 7
-    mode: '3'
+    mode: '1'
     distribution:
-      '3':
-        count: 684
-        share: 0.27415
       '1':
-        count: 644
-        share: 0.25812
-      '4':
-        count: 362
-        share: 0.14509
+        count: 703
+        share: 0.39318
       '5':
-        count: 291
-        share: 0.11663
-      '7':
-        count: 255
-        share: 0.1022
+        count: 341
+        share: 0.19072
+      '3':
+        count: 324
+        share: 0.18121
+      '4':
+        count: 150
+        share: 0.08389
       '6':
-        count: 216
-        share: 0.08657
+        count: 138
+        share: 0.07718
+      '7':
+        count: 93
+        share: 0.05201
       '2':
-        count: 43
-        share: 0.01723
+        count: 39
+        share: 0.02181
   final_degree:
-    total: 2495
+    total: 1788
     cardinality: 7
-    mode: '3'
+    mode: '1'
     distribution:
-      '3':
-        count: 419
-        share: 0.16794
-      '4':
-        count: 416
-        share: 0.16673
-      '7':
-        count: 374
-        share: 0.1499
       '1':
-        count: 366
-        share: 0.14669
-      '6':
-        count: 361
-        share: 0.14469
+        count: 319
+        share: 0.17841
+      '4':
+        count: 277
+        share: 0.15492
+      '3':
+        count: 276
+        share: 0.15436
       '5':
-        count: 315
-        share: 0.12625
+        count: 263
+        share: 0.14709
       '2':
-        count: 244
-        share: 0.0978
+        count: 234
+        share: 0.13087
+      '7':
+        count: 212
+        share: 0.11857
+      '6':
+        count: 207
+        share: 0.11577
   degree_usage_all_notes:
-    total: 32934
+    total: 22904
     cardinality: 7
-    mode: '3'
+    mode: '1'
     distribution:
-      '3':
-        count: 5940
-        share: 0.18036
-      '4':
-        count: 5822
-        share: 0.17678
       '1':
-        count: 5700
-        share: 0.17307
-      '7':
-        count: 4362
-        share: 0.13245
-      '6':
-        count: 4347
-        share: 0.13199
+        count: 4898
+        share: 0.21385
+      '3':
+        count: 3888
+        share: 0.16975
       '5':
-        count: 3891
-        share: 0.11815
+        count: 3722
+        share: 0.1625
+      '4':
+        count: 3081
+        share: 0.13452
+      '6':
+        count: 2560
+        share: 0.11177
       '2':
-        count: 2872
-        share: 0.0872
+        count: 2511
+        share: 0.10963
+      '7':
+        count: 2244
+        share: 0.09797
   scale_position_from_tonic_semitones:
-    total: 32934
+    total: 22904
     cardinality: 12
     mode: '0'
     distribution:
       '0':
-        count: 5078
-        share: 0.15419
-      '5':
-        count: 4176
-        share: 0.1268
+        count: 4693
+        share: 0.2049
       '7':
-        count: 3671
-        share: 0.11147
+        count: 3502
+        share: 0.1529
       '4':
-        count: 3154
-        share: 0.09577
-      '3':
-        count: 2930
-        share: 0.08897
-      '10':
-        count: 2842
-        share: 0.08629
+        count: 2507
+        share: 0.10946
+      '5':
+        count: 2490
+        share: 0.10871
       '2':
-        count: 2728
-        share: 0.08283
+        count: 2392
+        share: 0.10444
       '9':
-        count: 2273
-        share: 0.06902
+        count: 1717
+        share: 0.07497
       '11':
-        count: 2200
-        share: 0.0668
-      '6':
-        count: 1646
-        share: 0.04998
+        count: 1569
+        share: 0.0685
+      '3':
+        count: 1500
+        share: 0.06549
+      '10':
+        count: 1006
+        share: 0.04392
       '8':
-        count: 1614
-        share: 0.04901
+        count: 732
+        share: 0.03196
+      '6':
+        count: 591
+        share: 0.0258
       '1':
-        count: 622
-        share: 0.01889
+        count: 205
+        share: 0.00895
   chromatic_scale_positions:
-    total: 4513
+    total: 2032
     cardinality: 8
     mode: '6'
     distribution:
       '6':
-        count: 1646
-        share: 0.36472
+        count: 591
+        share: 0.29085
       '11':
-        count: 967
-        share: 0.21427
+        count: 425
+        share: 0.20915
       '10':
-        count: 680
-        share: 0.15068
-      '1':
-        count: 622
-        share: 0.13782
+        count: 331
+        share: 0.16289
       '8':
         count: 220
-        share: 0.04875
-      '4':
-        count: 184
-        share: 0.04077
+        share: 0.10827
+      '1':
+        count: 205
+        share: 0.10089
       '3':
-        count: 144
-        share: 0.03191
+        count: 119
+        share: 0.05856
       '9':
-        count: 50
-        share: 0.01108
+        count: 74
+        share: 0.03642
+      '4':
+        count: 67
+        share: 0.03297
   register_midi_all_notes:
-    n: 32934
-    min: 24.0
+    n: 22904
+    min: 29.0
     max: 115.0
-    mean: 69.0926
+    mean: 69.1044
     median: 71.0
-    std: 9.4365
-    p10: 56.0
+    std: 9.29
+    p10: 57.0
     p25: 64.0
     p75: 76.0
     p90: 79.0
-    cardinality: 76
+    cardinality: 74
 timing:
   note_value_class_share:
-    total: 32934
-    cardinality: 8
+    total: 22904
+    cardinality: 17
     mode: 1/16
     distribution:
       1/16:
-        count: 13912
-        share: 0.42242
+        count: 8571
+        share: 0.37421
       1/8:
-        count: 11445
-        share: 0.34751
+        count: 7896
+        share: 0.34474
       1/4:
-        count: 3769
-        share: 0.11444
+        count: 2377
+        share: 0.10378
       1/32:
-        count: 1970
-        share: 0.05982
+        count: 1106
+        share: 0.04829
       1/2:
-        count: 1111
-        share: 0.03373
-      1/64:
-        count: 409
-        share: 0.01242
-      '1':
-        count: 299
-        share: 0.00908
+        count: 542
+        share: 0.02366
       irregular:
-        count: 19
-        share: 0.00058
+        count: 492
+        share: 0.02148
+      1/12:
+        count: 439
+        share: 0.01917
+      3/16:
+        count: 330
+        share: 0.01441
+      3/32:
+        count: 315
+        share: 0.01375
+      1/24:
+        count: 220
+        share: 0.00961
+      3/8:
+        count: 179
+        share: 0.00782
+      '1':
+        count: 142
+        share: 0.0062
+      1/64:
+        count: 115
+        share: 0.00502
+      3/64:
+        count: 64
+        share: 0.00279
+      1/6:
+        count: 62
+        share: 0.00271
+      3/4:
+        count: 32
+        share: 0.0014
+      1/3:
+        count: 22
+        share: 0.00096
   note_value_continuous_wholenotes:
-    n: 32934
-    min: 0.0156
-    max: 2.0
-    mean: 0.1276
+    n: 22904
+    min: 0.0005
+    max: 10.25
+    mean: 0.1317
     median: 0.125
-    std: 0.1335
+    std: 0.1695
     p10: 0.0625
     p25: 0.0625
     p75: 0.125
     p90: 0.25
-    cardinality: 8
-  weight_gate_share_ge_eighth: 0.5053
+    cardinality: 205
+  weight_gate_share_ge_eighth: 0.5122
   opening_rhythm_first2:
-    total: 2495
-    cardinality: 46
+    total: 1788
+    cardinality: 122
     mode: 1/8|1/8
     distribution:
       1/8|1/8:
-        count: 469
-        share: 0.18798
+        count: 322
+        share: 0.18009
       1/16|1/16:
-        count: 443
-        share: 0.17756
+        count: 277
+        share: 0.15492
       1/4|1/8:
-        count: 241
-        share: 0.09659
+        count: 156
+        share: 0.08725
       1/8|1/16:
-        count: 210
-        share: 0.08417
+        count: 132
+        share: 0.07383
       1/4|1/16:
-        count: 187
-        share: 0.07495
+        count: 114
+        share: 0.06376
       1/4|1/4:
-        count: 158
-        share: 0.06333
+        count: 103
+        share: 0.05761
       1/8|1/4:
-        count: 90
-        share: 0.03607
+        count: 56
+        share: 0.03132
       1/2|1/8:
-        count: 73
-        share: 0.02926
-      1/2|1/16:
-        count: 64
-        share: 0.02565
-      1|1/8:
-        count: 63
-        share: 0.02525
-      1/32|1/32:
-        count: 57
-        share: 0.02285
-      1/2|1/4:
-        count: 49
-        share: 0.01964
-      1|1/16:
         count: 42
-        share: 0.01683
-      1/2|1/2:
-        count: 41
-        share: 0.01643
-      1/8|1/32:
-        count: 40
-        share: 0.01603
-      1/16|1/4:
-        count: 32
-        share: 0.01283
-      1/16|1/8:
-        count: 29
-        share: 0.01162
+        share: 0.02349
+      1/2|1/16:
+        count: 38
+        share: 0.02125
+      1/2|1/4:
+        count: 31
+        share: 0.01734
+      1/32|1/32:
+        count: 31
+        share: 0.01734
+      1|1/8:
+        count: 27
+        share: 0.0151
+      irregular|1/8:
+        count: 22
+        share: 0.0123
       1/16|1/32:
-        count: 28
-        share: 0.01122
-      1/8|1/2:
-        count: 18
-        share: 0.00721
-      1/4|1/2:
-        count: 18
-        share: 0.00721
-      1/4|1/32:
+        count: 22
+        share: 0.0123
+      irregular|irregular:
+        count: 20
+        share: 0.01119
+      1/8|1/32:
+        count: 19
+        share: 0.01063
+      irregular|1/16:
+        count: 17
+        share: 0.00951
+      1/16|1/8:
         count: 16
-        share: 0.00641
-      1|1/4:
-        count: 13
-        share: 0.00521
-      1/64|1/64:
+        share: 0.00895
+      1/2|1/2:
+        count: 16
+        share: 0.00895
+      1/12|1/12:
+        count: 15
+        share: 0.00839
+      1/8|irregular:
         count: 12
-        share: 0.00481
-      1|1:
+        share: 0.00671
+      1|1/16:
+        count: 12
+        share: 0.00671
+      1/24|1/24:
         count: 11
-        share: 0.00441
-      1/2|1:
-        count: 8
-        share: 0.00321
-    listed_coverage: 0.96673
-    tail_count: 83
+        share: 0.00615
+      3/16|1/16:
+        count: 11
+        share: 0.00615
+      3/16|3/16:
+        count: 10
+        share: 0.00559
+    listed_coverage: 0.85682
+    tail_count: 256
   opening_rhythm_first3:
-    total: 2495
-    cardinality: 180
+    total: 1788
+    cardinality: 314
     mode: 1/8|1/8|1/8
     distribution:
       1/8|1/8|1/8:
-        count: 356
-        share: 0.14269
+        count: 248
+        share: 0.1387
       1/16|1/16|1/16:
-        count: 353
-        share: 0.14148
+        count: 218
+        share: 0.12192
       1/8|1/16|1/16:
-        count: 157
-        share: 0.06293
+        count: 100
+        share: 0.05593
       1/4|1/16|1/16:
-        count: 152
-        share: 0.06092
+        count: 88
+        share: 0.04922
       1/4|1/8|1/8:
-        count: 132
-        share: 0.05291
+        count: 86
+        share: 0.0481
       1/4|1/4|1/4:
-        count: 74
-        share: 0.02966
-      1/16|1/16|1/8:
-        count: 57
-        share: 0.02285
-      1/2|1/16|1/16:
-        count: 57
-        share: 0.02285
+        count: 48
+        share: 0.02685
       1/4|1/8|1/4:
-        count: 53
-        share: 0.02124
-      1/2|1/8|1/8:
-        count: 51
-        share: 0.02044
-      1/8|1/8|1/16:
-        count: 50
-        share: 0.02004
-      1|1/8|1/8:
-        count: 46
-        share: 0.01844
-      1/8|1/4|1/8:
-        count: 41
-        share: 0.01643
-      1/4|1/4|1/8:
-        count: 39
-        share: 0.01563
-      1|1/16|1/16:
-        count: 39
-        share: 0.01563
-      1/4|1/8|1/16:
-        count: 36
-        share: 0.01443
-      1/8|1/8|1/4:
-        count: 33
-        share: 0.01323
-      1/8|1/16|1/8:
+        count: 34
+        share: 0.01902
+      1/2|1/16|1/16:
         count: 32
-        share: 0.01283
-      1/4|1/4|1/16:
-        count: 30
-        share: 0.01202
-      1/8|1/32|1/32:
-        count: 22
-        share: 0.00882
-      1/16|1/8|1/16:
+        share: 0.0179
+      1/8|1/8|1/16:
+        count: 31
+        share: 0.01734
+      1/8|1/4|1/8:
+        count: 29
+        share: 0.01622
+      1/16|1/16|1/8:
+        count: 28
+        share: 0.01566
+      1/4|1/4|1/8:
+        count: 27
+        share: 0.0151
+      1/2|1/8|1/8:
+        count: 27
+        share: 0.0151
+      1/8|1/8|1/4:
+        count: 23
+        share: 0.01286
+      1/4|1/8|1/16:
         count: 21
-        share: 0.00842
-      1/8|1/4|1/16:
-        count: 21
-        share: 0.00842
-      1/16|1/16|1/32:
-        count: 20
-        share: 0.00802
-      1/8|1/4|1/4:
-        count: 20
-        share: 0.00802
-      1/2|1/4|1/4:
+        share: 0.01174
+      1/8|1/16|1/8:
         count: 19
-        share: 0.00762
-      1/16|1/4|1/16:
-        count: 19
-        share: 0.00762
-      1/8|1/8|1/32:
-        count: 18
-        share: 0.00721
-      1/32|1/32|1/8:
-        count: 18
-        share: 0.00721
-      1/4|1/16|1/8:
+        share: 0.01063
+      irregular|1/8|1/8:
+        count: 17
+        share: 0.00951
+      1|1/8|1/8:
+        count: 17
+        share: 0.00951
+      irregular|1/16|1/16:
         count: 15
-        share: 0.00601
-      1/32|1/32|1/32:
-        count: 14
-        share: 0.00561
-    listed_coverage: 0.7996
-    tail_count: 500
+        share: 0.00839
+      1/4|1/4|1/16:
+        count: 15
+        share: 0.00839
+      1/8|1/4|1/16:
+        count: 15
+        share: 0.00839
+      1/12|1/12|1/12:
+        count: 12
+        share: 0.00671
+      1/2|1/4|1/4:
+        count: 12
+        share: 0.00671
+      1/4|1/16|1/8:
+        count: 12
+        share: 0.00671
+      1/16|1/8|1/16:
+        count: 12
+        share: 0.00671
+      1|1/16|1/16:
+        count: 11
+        share: 0.00615
+      1/8|1/32|1/32:
+        count: 10
+        share: 0.00559
+      irregular|irregular|irregular:
+        count: 10
+        share: 0.00559
+      1/16|1/16|1/32:
+        count: 10
+        share: 0.00559
+      1/2|1/4|1/8:
+        count: 9
+        share: 0.00503
+    listed_coverage: 0.69128
+    tail_count: 552
   note_value_bigram:
-    total: 30439
-    cardinality: 57
+    total: 21116
+    cardinality: 235
     mode: 1/16->1/16
     distribution:
       1/16->1/16:
-        count: 9722
-        share: 0.31939
+        count: 5797
+        share: 0.27453
       1/8->1/8:
-        count: 6552
-        share: 0.21525
+        count: 4544
+        share: 0.21519
       1/8->1/16:
-        count: 1868
-        share: 0.06137
+        count: 1171
+        share: 0.05546
       1/16->1/8:
-        count: 1662
-        share: 0.0546
+        count: 1045
+        share: 0.04949
       1/4->1/8:
-        count: 1463
-        share: 0.04806
+        count: 930
+        share: 0.04404
       1/8->1/4:
-        count: 1249
-        share: 0.04103
-      1/4->1/16:
-        count: 965
-        share: 0.0317
-      1/32->1/32:
-        count: 888
-        share: 0.02917
+        count: 806
+        share: 0.03817
       1/4->1/4:
-        count: 845
-        share: 0.02776
+        count: 525
+        share: 0.02486
+      1/4->1/16:
+        count: 511
+        share: 0.0242
+      1/32->1/32:
+        count: 463
+        share: 0.02193
       1/16->1/4:
-        count: 698
-        share: 0.02293
+        count: 374
+        share: 0.01771
       1/16->1/32:
-        count: 500
-        share: 0.01643
-      1/2->1/8:
-        count: 429
-        share: 0.01409
+        count: 288
+        share: 0.01364
+      1/12->1/12:
+        count: 277
+        share: 0.01312
       1/32->1/16:
-        count: 387
-        share: 0.01271
-      1/8->1/2:
-        count: 358
-        share: 0.01176
-      1/8->1/32:
-        count: 342
-        share: 0.01124
+        count: 226
+        share: 0.0107
       1/32->1/8:
-        count: 333
-        share: 0.01094
+        count: 189
+        share: 0.00895
+      1/8->1/32:
+        count: 187
+        share: 0.00886
+      1/2->1/8:
+        count: 187
+        share: 0.00886
+      irregular->irregular:
+        count: 178
+        share: 0.00843
+      3/32->3/32:
+        count: 154
+        share: 0.00729
+      1/8->1/2:
+        count: 138
+        share: 0.00654
+      3/16->1/16:
+        count: 134
+        share: 0.00635
       1/2->1/16:
-        count: 271
-        share: 0.0089
-      1/64->1/64:
-        count: 227
-        share: 0.00746
-      1/16->1/2:
-        count: 177
-        share: 0.00581
+        count: 130
+        share: 0.00616
+      3/8->1/8:
+        count: 92
+        share: 0.00436
+      1/24->1/24:
+        count: 87
+        share: 0.00412
+      irregular->1/16:
+        count: 85
+        share: 0.00403
+      1/16->3/16:
+        count: 84
+        share: 0.00398
+      irregular->1/8:
+        count: 83
+        share: 0.00393
       1/2->1/4:
-        count: 163
-        share: 0.00535
-      1/2->1/2:
-        count: 153
-        share: 0.00503
-      1->1/8:
-        count: 133
-        share: 0.00437
-      1/32->1/4:
-        count: 124
-        share: 0.00407
-      1/4->1/32:
-        count: 116
-        share: 0.00381
-      1/4->1/2:
-        count: 104
-        share: 0.00342
-      1->1/16:
-        count: 75
-        share: 0.00246
-      1/16->1/64:
-        count: 63
-        share: 0.00207
-      1/64->1/16:
-        count: 62
-        share: 0.00204
-      1/8->1:
-        count: 51
-        share: 0.00168
-      1/32->1/2:
-        count: 48
-        share: 0.00158
-    listed_coverage: 0.9865
-    tail_count: 411
+        count: 77
+        share: 0.00365
+      1/8->3/8:
+        count: 73
+        share: 0.00346
+      1/8->3/16:
+        count: 69
+        share: 0.00327
+      1/16->1/2:
+        count: 69
+        share: 0.00327
+    listed_coverage: 0.89851
+    tail_count: 2143
   onset_density_notes_per_wholenote:
-    n: 2495
-    min: 1.8065
-    max: 23.814
-    mean: 9.3016
-    median: 8.2963
-    std: 3.8955
-    p10: 4.9231
-    p25: 6.2857
-    p75: 11.7614
-    p90: 16.0
-    cardinality: 432
+    n: 1788
+    min: 1.1963
+    max: 22.1539
+    mean: 9.0823
+    median: 8.0
+    std: 3.7679
+    p10: 4.9155
+    p25: 6.2439
+    p75: 11.4286
+    p90: 15.3742
+    cardinality: 477
   notes_per_bar:
-    n: 2495
-    min: 0.3137
-    max: 37.9259
-    mean: 8.0844
-    median: 7.3846
-    std: 4.2657
-    p10: 3.5556
-    p25: 5.0576
-    p75: 10.6667
-    p90: 14.2222
-    cardinality: 602
+    n: 1788
+    min: 0.8333
+    max: 28.8
+    mean: 7.9902
+    median: 7.2
+    std: 3.9366
+    p10: 3.7895
+    p25: 5.1429
+    p75: 10.0
+    p90: 13.7143
+    cardinality: 571
   longest_note_position_normalised:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 1.0
-    mean: 0.1764
+    mean: 0.1839
     median: 0.0
-    std: 0.2843
+    std: 0.2819
     p10: 0.0
     p25: 0.0
-    p75: 0.2667
-    p90: 0.6821
+    p75: 0.2857
+    p90: 0.6667
     cardinality: 73
   shortest_note_position_normalised:
-    n: 2495
+    n: 1788
     min: 0.0
     max: 1.0
-    mean: 0.2107
-    median: 0.1
-    std: 0.2464
+    mean: 0.2179
+    median: 0.1111
+    std: 0.2508
     p10: 0.0
     p25: 0.0
     p75: 0.3333
-    p90: 0.6
+    p90: 0.6154
     cardinality: 73
   max_same_value_run:
-    n: 2495
+    n: 1788
     min: 1.0
     max: 16.0
-    mean: 6.0465
-    median: 5.0
-    std: 3.9074
+    mean: 5.6655
+    median: 4.0
+    std: 3.7741
     p10: 2.0
     p25: 3.0
-    p75: 8.0
+    p75: 7.0
     p90: 12.0
     cardinality: 16
   metric_placement:
-    strong_beat_share: 0.2555
-    on_beat_share: 0.4354
-    downbeat_share: 0.1535
-    offbeat_share: 0.5646
-    long_note_on_strong_share: 0.3651
-    leap_arrival_on_strong_share: 0.2016
+    strong_beat_share: 0.2491
+    on_beat_share: 0.4449
+    downbeat_share: 0.1352
+    offbeat_share: 0.5551
+    long_note_on_strong_share: 0.3593
+    leap_arrival_on_strong_share: 0.1974
     onset_position_in_bar_sixteenths:
-      total: 32934
+      total: 22904
       cardinality: 17
       mode: '0'
       distribution:
         '0':
-          count: 5235
-          share: 0.15895
+          count: 3257
+          share: 0.1422
         1/2:
-          count: 3760
-          share: 0.11417
+          count: 2578
+          share: 0.11256
         1/4:
-          count: 2614
-          share: 0.07937
+          count: 1860
+          share: 0.08121
         3/4:
-          count: 2452
-          share: 0.07445
+          count: 1839
+          share: 0.08029
         11/16:
-          count: 2290
-          share: 0.06953
+          count: 1738
+          share: 0.07588
         5/16:
-          count: 2199
-          share: 0.06677
-        3/8:
-          count: 1754
-          share: 0.05326
-        13/16:
-          count: 1693
-          share: 0.05141
-        3/16:
-          count: 1685
-          share: 0.05116
+          count: 1574
+          share: 0.06872
         7/8:
-          count: 1641
-          share: 0.04983
+          count: 1289
+          share: 0.05628
+        3/8:
+          count: 1267
+          share: 0.05532
+        13/16:
+          count: 1224
+          share: 0.05344
         5/8:
-          count: 1626
-          share: 0.04937
-        1/8:
-          count: 1596
-          share: 0.04846
-        9/16:
-          count: 1162
-          share: 0.03528
-        7/16:
+          count: 1161
+          share: 0.05069
+        3/16:
           count: 1132
-          share: 0.03437
+          share: 0.04942
+        1/8:
+          count: 1064
+          share: 0.04645
         15/16:
-          count: 1047
-          share: 0.03179
+          count: 811
+          share: 0.03541
+        7/16:
+          count: 734
+          share: 0.03205
+        9/16:
+          count: 725
+          share: 0.03165
         1/16:
-          count: 958
-          share: 0.02909
+          count: 586
+          share: 0.02559
         '1':
-          count: 90
-          share: 0.00273
+          count: 65
+          share: 0.00284
 leaps:
-  overall_leap_share_of_transitions: 0.4819
-  subjects_opening_with_a_leap_share: 0.6104
+  overall_leap_share_of_transitions: 0.4767
+  subjects_opening_with_a_leap_share: 0.6186
   leap_size_diatonic_steps:
-    n: 14668
+    n: 10067
     min: 2.0
-    max: 35.0
-    mean: 5.2608
+    max: 33.0
+    mean: 5.2935
     median: 4.0
-    std: 4.1378
+    std: 4.1264
     p10: 2.0
     p25: 2.0
     p75: 7.0
     p90: 11.0
-    cardinality: 29
+    cardinality: 25
   leap_size_semitones:
-    n: 14668
+    n: 10067
     min: 2.0
-    max: 60.0
-    mean: 8.8598
-    median: 6.0
-    std: 7.2417
+    max: 58.0
+    mean: 8.9933
+    median: 7.0
+    std: 7.1382
     p10: 3.0
     p25: 4.0
     p75: 12.0
     p90: 19.0
-    cardinality: 46
+    cardinality: 42
   leap_size_diatonic_histogram:
-    total: 14668
-    cardinality: 29
+    total: 10067
+    cardinality: 25
     mode: '2'
     distribution:
       '2':
-        count: 4226
-        share: 0.28811
+        count: 2885
+        share: 0.28658
       '3':
-        count: 3040
-        share: 0.20725
+        count: 1999
+        share: 0.19857
       '4':
-        count: 1782
-        share: 0.12149
-      '5':
-        count: 1050
-        share: 0.07158
+        count: 1212
+        share: 0.12039
       '7':
-        count: 1023
-        share: 0.06974
+        count: 774
+        share: 0.07688
+      '5':
+        count: 774
+        share: 0.07688
       '6':
-        count: 535
-        share: 0.03647
-      '10':
-        count: 465
-        share: 0.0317
+        count: 352
+        share: 0.03497
       '11':
-        count: 436
-        share: 0.02972
+        count: 309
+        share: 0.03069
+      '10':
+        count: 296
+        share: 0.0294
       '9':
-        count: 394
-        share: 0.02686
+        count: 295
+        share: 0.0293
       '8':
-        count: 313
-        share: 0.02134
-      '14':
-        count: 289
-        share: 0.0197
+        count: 210
+        share: 0.02086
       '12':
-        count: 274
-        share: 0.01868
+        count: 203
+        share: 0.02016
+      '14':
+        count: 192
+        share: 0.01907
       '13':
-        count: 207
-        share: 0.01411
-      '18':
-        count: 153
-        share: 0.01043
+        count: 141
+        share: 0.01401
       '16':
-        count: 114
-        share: 0.00777
-      '15':
-        count: 101
-        share: 0.00689
+        count: 87
+        share: 0.00864
+      '18':
+        count: 85
+        share: 0.00844
       '17':
-        count: 98
-        share: 0.00668
+        count: 66
+        share: 0.00656
+      '15':
+        count: 63
+        share: 0.00626
       '21':
-        count: 53
-        share: 0.00361
-      '20':
         count: 35
-        share: 0.00239
+        share: 0.00348
       '19':
-        count: 34
-        share: 0.00232
-      '23':
-        count: 14
-        share: 0.00095
-      '22':
-        count: 13
-        share: 0.00089
+        count: 27
+        share: 0.00268
+      '20':
+        count: 23
+        share: 0.00228
       '25':
+        count: 11
+        share: 0.00109
+      '23':
+        count: 11
+        share: 0.00109
+      '22':
         count: 9
-        share: 0.00061
+        share: 0.00089
       '24':
-        count: 5
-        share: 0.00034
-      '35':
-        count: 1
-        share: 7.0e-05
-      '27':
-        count: 1
-        share: 7.0e-05
-      '32':
-        count: 1
-        share: 7.0e-05
-      '26':
-        count: 1
-        share: 7.0e-05
+        count: 7
+        share: 0.0007
       '33':
         count: 1
-        share: 7.0e-05
+        share: 0.0001
   leap_size_semitone_histogram:
-    total: 14668
-    cardinality: 46
+    total: 10067
+    cardinality: 42
     mode: '5'
     distribution:
       '5':
-        count: 2475
-        share: 0.16873
-      '4':
-        count: 1838
-        share: 0.12531
+        count: 1783
+        share: 0.17711
       '3':
-        count: 1668
-        share: 0.11372
+        count: 1428
+        share: 0.14185
+      '4':
+        count: 1273
+        share: 0.12645
       '7':
-        count: 1488
-        share: 0.10145
-      '2':
-        count: 1202
-        share: 0.08195
+        count: 1064
+        share: 0.10569
       '12':
-        count: 957
-        share: 0.06524
+        count: 748
+        share: 0.0743
       '8':
-        count: 684
-        share: 0.04663
+        count: 478
+        share: 0.04748
       '9':
-        count: 676
-        share: 0.04609
-      '17':
-        count: 370
-        share: 0.02522
-      '10':
-        count: 356
-        share: 0.02427
+        count: 434
+        share: 0.04311
+      '2':
+        count: 327
+        share: 0.03248
       '19':
-        count: 354
-        share: 0.02413
+        count: 259
+        share: 0.02573
+      '17':
+        count: 246
+        share: 0.02444
+      '10':
+        count: 227
+        share: 0.02255
       '24':
-        count: 275
-        share: 0.01875
-      '16':
-        count: 251
-        share: 0.01711
+        count: 189
+        share: 0.01877
       '15':
-        count: 234
-        share: 0.01595
-      '14':
-        count: 216
-        share: 0.01473
+        count: 172
+        share: 0.01709
+      '16':
+        count: 169
+        share: 0.01679
       '6':
-        count: 196
-        share: 0.01336
-      '21':
-        count: 174
-        share: 0.01186
+        count: 154
+        share: 0.0153
+      '14':
+        count: 144
+        share: 0.0143
       '20':
-        count: 165
-        share: 0.01125
+        count: 117
+        share: 0.01162
+      '21':
+        count: 117
+        share: 0.01162
       '22':
-        count: 159
-        share: 0.01084
+        count: 107
+        share: 0.01063
       '31':
-        count: 141
-        share: 0.00961
+        count: 86
+        share: 0.00854
       '11':
-        count: 94
-        share: 0.00641
+        count: 70
+        share: 0.00695
       '18':
-        count: 90
-        share: 0.00614
+        count: 62
+        share: 0.00616
       '28':
-        count: 85
-        share: 0.00579
+        count: 61
+        share: 0.00606
       '29':
-        count: 82
-        share: 0.00559
+        count: 59
+        share: 0.00586
       '13':
-        count: 72
-        share: 0.00491
+        count: 53
+        share: 0.00526
       '26':
-        count: 63
-        share: 0.0043
+        count: 49
+        share: 0.00487
       '27':
-        count: 60
-        share: 0.00409
+        count: 36
+        share: 0.00358
       '36':
-        count: 50
-        share: 0.00341
+        count: 35
+        share: 0.00348
       '23':
-        count: 34
-        share: 0.00232
-      '32':
-        count: 22
-        share: 0.0015
-      '34':
-        count: 21
-        share: 0.00143
-      '25':
         count: 20
-        share: 0.00136
-      '30':
-        count: 19
-        share: 0.0013
-      '33':
+        share: 0.00199
+      '34':
         count: 16
+        share: 0.00159
+      '32':
+        count: 11
         share: 0.00109
-      '35':
-        count: 13
-        share: 0.00089
-      '39':
-        count: 9
-        share: 0.00061
-      '40':
-        count: 9
-        share: 0.00061
+      '33':
+        count: 11
+        share: 0.00109
       '43':
-        count: 9
-        share: 0.00061
-      '38':
-        count: 6
-        share: 0.00041
-      '37':
-        count: 5
-        share: 0.00034
+        count: 11
+        share: 0.00109
+      '25':
+        count: 10
+        share: 0.00099
       '41':
+        count: 7
+        share: 0.0007
+      '38':
+        count: 7
+        share: 0.0007
+      '35':
+        count: 7
+        share: 0.0007
+      '40':
+        count: 6
+        share: 0.0006
+      '30':
+        count: 6
+        share: 0.0006
+      '39':
         count: 5
-        share: 0.00034
-      '60':
-        count: 1
-        share: 7.0e-05
-      '47':
-        count: 1
-        share: 7.0e-05
-      '55':
-        count: 1
-        share: 7.0e-05
-      '45':
-        count: 1
-        share: 7.0e-05
+        share: 0.0005
+      '37':
+        count: 2
+        share: 0.0002
       '58':
         count: 1
-        share: 7.0e-05
+        share: 0.0001
   leap_direction_share:
-    up: 0.5033
-    down: 0.4967
+    up: 0.5066
+    down: 0.4934
   leap_position_normalised:
-    n: 14668
+    n: 10067
     min: 0.0
     max: 1.0
-    mean: 0.4974
+    mean: 0.4926
     median: 0.5
-    std: 0.3208
+    std: 0.3227
     p10: 0.0
     p25: 0.2143
     p75: 0.7857
     p90: 0.9286
     cardinality: 65
   leap_by_transition_index:
-    total: 14668
+    total: 10067
     cardinality: 15
     mode: '0'
     distribution:
       '0':
-        count: 1523
-        share: 0.10383
-      '7':
-        count: 1170
-        share: 0.07977
-      '6':
-        count: 1168
-        share: 0.07963
-      '4':
-        count: 1131
-        share: 0.07711
-      '3':
-        count: 1121
-        share: 0.07642
-      '2':
-        count: 1116
-        share: 0.07608
+        count: 1106
+        share: 0.10986
       '1':
-        count: 1109
-        share: 0.07561
+        count: 815
+        share: 0.08096
+      '3':
+        count: 808
+        share: 0.08026
+      '6':
+        count: 793
+        share: 0.07877
+      '7':
+        count: 793
+        share: 0.07877
+      '4':
+        count: 788
+        share: 0.07828
+      '2':
+        count: 782
+        share: 0.07768
       '5':
-        count: 1090
-        share: 0.07431
+        count: 764
+        share: 0.07589
       '8':
-        count: 1084
-        share: 0.0739
+        count: 728
+        share: 0.07232
       '9':
-        count: 923
-        share: 0.06293
+        count: 633
+        share: 0.06288
       '10':
-        count: 896
-        share: 0.06109
-      '12':
-        count: 721
-        share: 0.04915
+        count: 598
+        share: 0.0594
       '11':
-        count: 691
-        share: 0.04711
+        count: 471
+        share: 0.04679
+      '12':
+        count: 443
+        share: 0.04401
       '13':
-        count: 523
-        share: 0.03566
+        count: 321
+        share: 0.03189
       '14':
-        count: 402
-        share: 0.02741
-  post_leap_step_opposite_share: 0.1324
-  pre_leap_approached_by_step_share: 0.2333
+        count: 224
+        share: 0.02225
+  post_leap_step_opposite_share: 0.1544
+  pre_leap_approached_by_step_share: 0.2432
 intervals:
   motion_type_share:
-    repeat: 0.1587
-    step: 0.3594
-    leap: 0.4819
+    repeat: 0.1264
+    step: 0.3969
+    leap: 0.4767
   direction_share:
-    up: 0.427
-    down: 0.4143
-    same: 0.1587
+    up: 0.443
+    down: 0.4306
+    same: 0.1264
   signed_diatonic_step_histogram:
-    total: 30439
-    cardinality: 55
+    total: 21116
+    cardinality: 52
     mode: '1'
     distribution:
       '1':
-        count: 5615
-        share: 0.18447
+        count: 4254
+        share: 0.20146
       '-1':
-        count: 5324
-        share: 0.17491
+        count: 4126
+        share: 0.1954
       '0':
-        count: 4832
-        share: 0.15874
+        count: 2669
+        share: 0.1264
       '-2':
-        count: 2232
-        share: 0.07333
+        count: 1500
+        share: 0.07104
       '2':
-        count: 1994
-        share: 0.06551
+        count: 1385
+        share: 0.06559
       '3':
-        count: 1682
-        share: 0.05526
+        count: 1116
+        share: 0.05285
       '-3':
-        count: 1358
-        share: 0.04461
-      '4':
-        count: 892
-        share: 0.0293
+        count: 883
+        share: 0.04182
       '-4':
-        count: 890
-        share: 0.02924
-      '5':
-        count: 535
-        share: 0.01758
+        count: 619
+        share: 0.02931
+      '4':
+        count: 593
+        share: 0.02808
       '-7':
-        count: 535
-        share: 0.01758
+        count: 412
+        share: 0.01951
+      '5':
+        count: 401
+        share: 0.01899
       '-5':
-        count: 515
-        share: 0.01692
+        count: 373
+        share: 0.01766
       '7':
-        count: 488
-        share: 0.01603
+        count: 362
+        share: 0.01714
       '6':
-        count: 270
-        share: 0.00887
-      '-6':
-        count: 265
-        share: 0.00871
-      '-10':
-        count: 248
-        share: 0.00815
+        count: 189
+        share: 0.00895
       '11':
-        count: 226
-        share: 0.00742
-      '10':
-        count: 217
-        share: 0.00713
-      '-11':
-        count: 210
-        share: 0.0069
+        count: 168
+        share: 0.00796
+      '-6':
+        count: 163
+        share: 0.00772
+      '-10':
+        count: 162
+        share: 0.00767
       '9':
-        count: 209
-        share: 0.00687
+        count: 155
+        share: 0.00734
+      '-11':
+        count: 141
+        share: 0.00668
       '-9':
-        count: 185
-        share: 0.00608
+        count: 140
+        share: 0.00663
+      '10':
+        count: 134
+        share: 0.00635
       '8':
-        count: 180
-        share: 0.00591
-      '-14':
-        count: 156
-        share: 0.00513
+        count: 120
+        share: 0.00568
       '-12':
-        count: 145
-        share: 0.00476
-      '-8':
-        count: 133
-        share: 0.00437
-      '14':
-        count: 133
-        share: 0.00437
+        count: 109
+        share: 0.00516
+      '-14':
+        count: 105
+        share: 0.00497
       '12':
-        count: 129
-        share: 0.00424
+        count: 94
+        share: 0.00445
+      '-8':
+        count: 90
+        share: 0.00426
+      '14':
+        count: 87
+        share: 0.00412
       '-13':
-        count: 108
-        share: 0.00355
+        count: 73
+        share: 0.00346
       '13':
-        count: 99
-        share: 0.00325
-      '-18':
-        count: 79
-        share: 0.0026
-      '18':
-        count: 74
-        share: 0.00243
-      '-16':
-        count: 57
-        share: 0.00187
+        count: 68
+        share: 0.00322
       '16':
-        count: 57
-        share: 0.00187
-      '15':
-        count: 56
-        share: 0.00184
-      '17':
-        count: 49
-        share: 0.00161
-      '-17':
-        count: 49
-        share: 0.00161
-      '-15':
         count: 45
-        share: 0.00148
-      '21':
-        count: 28
-        share: 0.00092
-      '-21':
-        count: 25
-        share: 0.00082
-      '20':
-        count: 23
-        share: 0.00076
+        share: 0.00213
+      '-18':
+        count: 43
+        share: 0.00204
+      '-16':
+        count: 42
+        share: 0.00199
+      '18':
+        count: 42
+        share: 0.00199
+      '15':
+        count: 39
+        share: 0.00185
+      '17':
+        count: 36
+        share: 0.0017
+      '-17':
+        count: 30
+        share: 0.00142
+      '-15':
+        count: 24
+        share: 0.00114
       '-19':
-        count: 21
-        share: 0.00069
+        count: 18
+        share: 0.00085
+      '-21':
+        count: 18
+        share: 0.00085
+      '21':
+        count: 17
+        share: 0.00081
+      '20':
+        count: 16
+        share: 0.00076
       '19':
-        count: 13
+        count: 9
         share: 0.00043
-      '-20':
-        count: 12
-        share: 0.00039
-      '22':
-        count: 9
-        share: 0.0003
-      '23':
-        count: 9
-        share: 0.0003
       '25':
         count: 7
-        share: 0.00023
+        share: 0.00033
+      '23':
+        count: 7
+        share: 0.00033
+      '-20':
+        count: 7
+        share: 0.00033
+      '22':
+        count: 6
+        share: 0.00028
       '-23':
-        count: 5
-        share: 0.00016
-      '-24':
-        count: 5
-        share: 0.00016
-      '-22':
         count: 4
-        share: 0.00013
+        share: 0.00019
       '-25':
-        count: 2
-        share: 7.0e-05
-      '35':
-        count: 1
-        share: 3.0e-05
-      '-27':
-        count: 1
-        share: 3.0e-05
-      '-32':
-        count: 1
-        share: 3.0e-05
-      '26':
-        count: 1
-        share: 3.0e-05
+        count: 4
+        share: 0.00019
+      '-24':
+        count: 4
+        share: 0.00019
+      '24':
+        count: 3
+        share: 0.00014
+      '-22':
+        count: 3
+        share: 0.00014
       '33':
         count: 1
-        share: 3.0e-05
+        share: 5.0e-05
   signed_semitone_histogram:
-    total: 30439
-    cardinality: 90
+    total: 21116
+    cardinality: 86
     mode: '2'
     distribution:
       '2':
-        count: 4117
-        share: 0.13525
+        count: 2796
+        share: 0.13241
       '-2':
-        count: 4082
-        share: 0.1341
-      '-1':
-        count: 2736
-        share: 0.08988
-      '1':
-        count: 2698
-        share: 0.08864
+        count: 2750
+        share: 0.13023
       '0':
-        count: 2618
-        share: 0.08601
+        count: 2076
+        share: 0.09831
+      '-1':
+        count: 1791
+        share: 0.08482
+      '1':
+        count: 1775
+        share: 0.08406
       '5':
-        count: 1440
-        share: 0.04731
+        count: 1033
+        share: 0.04892
       '-3':
-        count: 1269
-        share: 0.04169
+        count: 859
+        share: 0.04068
       '3':
-        count: 1121
-        share: 0.03683
+        count: 757
+        share: 0.03585
       '-5':
-        count: 1035
-        share: 0.034
+        count: 750
+        share: 0.03552
       '-4':
-        count: 919
-        share: 0.03019
+        count: 652
+        share: 0.03088
       '4':
-        count: 919
-        share: 0.03019
+        count: 621
+        share: 0.02941
       '-7':
-        count: 772
-        share: 0.02536
+        count: 546
+        share: 0.02586
       '7':
-        count: 716
-        share: 0.02352
+        count: 518
+        share: 0.02453
       '-12':
-        count: 499
-        share: 0.01639
+        count: 401
+        share: 0.01899
       '12':
-        count: 458
-        share: 0.01505
-      '9':
-        count: 353
-        share: 0.0116
+        count: 347
+        share: 0.01643
       '8':
-        count: 351
-        share: 0.01153
+        count: 240
+        share: 0.01137
       '-8':
-        count: 333
-        share: 0.01094
+        count: 238
+        share: 0.01127
+      '9':
+        count: 234
+        share: 0.01108
       '-9':
-        count: 323
-        share: 0.01061
-      '10':
-        count: 198
-        share: 0.0065
-      '-17':
-        count: 198
-        share: 0.0065
+        count: 200
+        share: 0.00947
       '19':
-        count: 186
+        count: 140
+        share: 0.00663
+      '-17':
+        count: 132
+        share: 0.00625
+      '10':
+        count: 129
         share: 0.00611
-      '17':
-        count: 172
-        share: 0.00565
       '-19':
-        count: 168
-        share: 0.00552
-      '-10':
-        count: 158
-        share: 0.00519
+        count: 119
+        share: 0.00564
+      '17':
+        count: 114
+        share: 0.0054
       '-24':
-        count: 148
-        share: 0.00486
-      '16':
-        count: 133
-        share: 0.00437
-      '14':
-        count: 131
-        share: 0.0043
-      '24':
-        count: 127
-        share: 0.00417
-      '15':
-        count: 125
-        share: 0.00411
-      '-16':
-        count: 118
-        share: 0.00388
+        count: 103
+        share: 0.00488
+      '-10':
+        count: 98
+        share: 0.00464
       '-6':
-        count: 117
-        share: 0.00384
+        count: 90
+        share: 0.00426
+      '14':
+        count: 88
+        share: 0.00417
+      '16':
+        count: 87
+        share: 0.00412
+      '15':
+        count: 86
+        share: 0.00407
       '-15':
-        count: 109
-        share: 0.00358
+        count: 86
+        share: 0.00407
+      '24':
+        count: 86
+        share: 0.00407
+      '-16':
+        count: 82
+        share: 0.00388
       '-21':
-        count: 101
-        share: 0.00332
-      '-14':
-        count: 85
-        share: 0.00279
-      '20':
-        count: 84
-        share: 0.00276
-      '-20':
-        count: 81
-        share: 0.00266
-      '22':
-        count: 80
-        share: 0.00263
+        count: 68
+        share: 0.00322
       '6':
-        count: 79
-        share: 0.0026
+        count: 64
+        share: 0.00303
+      '20':
+        count: 64
+        share: 0.00303
+      '-14':
+        count: 56
+        share: 0.00265
       '-22':
-        count: 79
+        count: 55
         share: 0.0026
-      '-31':
-        count: 76
-        share: 0.0025
-      '21':
-        count: 73
-        share: 0.0024
-      '31':
-        count: 65
-        share: 0.00214
-      '-18':
+      '-20':
         count: 53
-        share: 0.00174
+        share: 0.00251
+      '22':
+        count: 52
+        share: 0.00246
+      '21':
+        count: 49
+        share: 0.00232
+      '-31':
+        count: 45
+        share: 0.00213
       '11':
-        count: 51
-        share: 0.00168
-      '-28':
-        count: 44
-        share: 0.00145
-      '-11':
         count: 43
-        share: 0.00141
-      '26':
-        count: 43
-        share: 0.00141
-      '-29':
-        count: 42
-        share: 0.00138
-      '28':
+        share: 0.00204
+      '31':
         count: 41
-        share: 0.00135
-      '29':
-        count: 40
-        share: 0.00131
-      '-13':
-        count: 38
-        share: 0.00125
-      '18':
-        count: 37
-        share: 0.00122
-      '13':
+        share: 0.00194
+      '-18':
+        count: 36
+        share: 0.0017
+      '26':
         count: 34
-        share: 0.00112
-      '-27':
-        count: 31
-        share: 0.00102
-      '27':
+        share: 0.00161
+      '28':
+        count: 32
+        share: 0.00152
+      '29':
+        count: 32
+        share: 0.00152
+      '13':
         count: 29
-        share: 0.00095
-      '36':
+        share: 0.00137
+      '-28':
+        count: 29
+        share: 0.00137
+      '-11':
+        count: 27
+        share: 0.00128
+      '-29':
+        count: 27
+        share: 0.00128
+      '18':
         count: 26
-        share: 0.00085
-      '-36':
+        share: 0.00123
+      '-13':
         count: 24
-        share: 0.00079
+        share: 0.00114
+      '-36':
+        count: 18
+        share: 0.00085
+      '-27':
+        count: 18
+        share: 0.00085
+      '27':
+        count: 18
+        share: 0.00085
+      '36':
+        count: 17
+        share: 0.00081
       '-26':
-        count: 20
-        share: 0.00066
-      '23':
-        count: 19
-        share: 0.00062
+        count: 15
+        share: 0.00071
       '34':
-        count: 15
-        share: 0.00049
+        count: 11
+        share: 0.00052
       '-23':
-        count: 15
-        share: 0.00049
-      '-32':
-        count: 13
-        share: 0.00043
-      '-25':
-        count: 12
-        share: 0.00039
-      '35':
         count: 10
-        share: 0.00033
-      '30':
+        share: 0.00047
+      '23':
         count: 10
-        share: 0.00033
+        share: 0.00047
       '-33':
-        count: 10
-        share: 0.00033
-      '-30':
-        count: 9
-        share: 0.0003
-      '32':
-        count: 9
-        share: 0.0003
-      '25':
         count: 8
-        share: 0.00026
+        share: 0.00038
+      '-32':
+        count: 7
+        share: 0.00033
       '43':
         count: 7
-        share: 0.00023
-      '33':
+        share: 0.00033
+      '-25':
         count: 6
-        share: 0.0002
+        share: 0.00028
       '-34':
-        count: 6
-        share: 0.0002
-      '40':
-        count: 6
-        share: 0.0002
+        count: 5
+        share: 0.00024
       '38':
         count: 5
-        share: 0.00016
-      '39':
+        share: 0.00024
+      '35':
         count: 5
-        share: 0.00016
-      '-39':
+        share: 0.00024
+      '40':
+        count: 5
+        share: 0.00024
+      '32':
         count: 4
-        share: 0.00013
+        share: 0.00019
+      '25':
+        count: 4
+        share: 0.00019
+      '-43':
+        count: 4
+        share: 0.00019
+      '30':
+        count: 4
+        share: 0.00019
       '-41':
         count: 4
-        share: 0.00013
-      '-40':
+        share: 0.00019
+      '33':
         count: 3
-        share: 0.0001
-      '-37':
+        share: 0.00014
+      '-39':
         count: 3
-        share: 0.0001
-      '-35':
-        count: 3
-        share: 0.0001
-      '37':
-        count: 2
-        share: 7.0e-05
-      '-43':
-        count: 2
-        share: 7.0e-05
-      '60':
-        count: 1
-        share: 3.0e-05
-      '-47':
-        count: 1
-        share: 3.0e-05
-      '-55':
-        count: 1
-        share: 3.0e-05
-      '45':
-        count: 1
-        share: 3.0e-05
+        share: 0.00014
       '41':
+        count: 3
+        share: 0.00014
+      '39':
+        count: 2
+        share: 9.0e-05
+      '-30':
+        count: 2
+        share: 9.0e-05
+      '-38':
+        count: 2
+        share: 9.0e-05
+      '-35':
+        count: 2
+        share: 9.0e-05
+      '-40':
         count: 1
-        share: 3.0e-05
+        share: 5.0e-05
+      '-37':
+        count: 1
+        share: 5.0e-05
+      '37':
+        count: 1
+        share: 5.0e-05
       '58':
         count: 1
-        share: 3.0e-05
-      '-38':
-        count: 1
-        share: 3.0e-05
+        share: 5.0e-05
   abs_diatonic_class_histogram:
-    total: 30439
-    cardinality: 31
+    total: 21116
+    cardinality: 27
     mode: '1'
     distribution:
       '1':
-        count: 10939
-        share: 0.35937
-      '0':
-        count: 4832
-        share: 0.15874
+        count: 8380
+        share: 0.39686
       '2':
-        count: 4226
-        share: 0.13884
+        count: 2885
+        share: 0.13663
+      '0':
+        count: 2669
+        share: 0.1264
       '3':
-        count: 3040
-        share: 0.09987
+        count: 1999
+        share: 0.09467
       '4':
-        count: 1782
-        share: 0.05854
-      '5':
-        count: 1050
-        share: 0.0345
+        count: 1212
+        share: 0.0574
       '7':
-        count: 1023
-        share: 0.03361
+        count: 774
+        share: 0.03665
+      '5':
+        count: 774
+        share: 0.03665
       '6':
-        count: 535
-        share: 0.01758
-      '10':
-        count: 465
-        share: 0.01528
+        count: 352
+        share: 0.01667
       '11':
-        count: 436
-        share: 0.01432
+        count: 309
+        share: 0.01463
+      '10':
+        count: 296
+        share: 0.01402
       '9':
-        count: 394
-        share: 0.01294
+        count: 295
+        share: 0.01397
       '8':
-        count: 313
-        share: 0.01028
-      '14':
-        count: 289
-        share: 0.00949
+        count: 210
+        share: 0.00995
       '12':
-        count: 274
-        share: 0.009
+        count: 203
+        share: 0.00961
+      '14':
+        count: 192
+        share: 0.00909
       '13':
-        count: 207
-        share: 0.0068
-      '18':
-        count: 153
-        share: 0.00503
+        count: 141
+        share: 0.00668
       '16':
-        count: 114
-        share: 0.00375
-      '15':
-        count: 101
-        share: 0.00332
+        count: 87
+        share: 0.00412
+      '18':
+        count: 85
+        share: 0.00403
       '17':
-        count: 98
-        share: 0.00322
+        count: 66
+        share: 0.00313
+      '15':
+        count: 63
+        share: 0.00298
       '21':
-        count: 53
-        share: 0.00174
-      '20':
         count: 35
-        share: 0.00115
+        share: 0.00166
       '19':
-        count: 34
-        share: 0.00112
-      '23':
-        count: 14
-        share: 0.00046
-      '22':
-        count: 13
-        share: 0.00043
+        count: 27
+        share: 0.00128
+      '20':
+        count: 23
+        share: 0.00109
       '25':
+        count: 11
+        share: 0.00052
+      '23':
+        count: 11
+        share: 0.00052
+      '22':
         count: 9
-        share: 0.0003
+        share: 0.00043
       '24':
-        count: 5
-        share: 0.00016
-      '35':
-        count: 1
-        share: 3.0e-05
-      '27':
-        count: 1
-        share: 3.0e-05
-      '32':
-        count: 1
-        share: 3.0e-05
-      '26':
-        count: 1
-        share: 3.0e-05
+        count: 7
+        share: 0.00033
       '33':
         count: 1
-        share: 3.0e-05
+        share: 5.0e-05
   opening_interval_diatonic_histogram:
-    total: 2495
-    cardinality: 49
+    total: 1788
+    cardinality: 45
     mode: '0'
     distribution:
       '0':
-        count: 410
-        share: 0.16433
+        count: 272
+        share: 0.15213
       '1':
-        count: 315
-        share: 0.12625
+        count: 218
+        share: 0.12192
       '-1':
-        count: 247
-        share: 0.099
-      '-3':
-        count: 185
-        share: 0.07415
-      '3':
-        count: 170
-        share: 0.06814
+        count: 192
+        share: 0.10738
       '2':
-        count: 158
-        share: 0.06333
-      '-2':
+        count: 141
+        share: 0.07886
+      '3':
         count: 131
-        share: 0.05251
-      '4':
+        share: 0.07327
+      '-3':
+        count: 125
+        share: 0.06991
+      '-2':
         count: 102
-        share: 0.04088
-      '-4':
-        count: 94
-        share: 0.03768
+        share: 0.05705
       '-7':
-        count: 89
-        share: 0.03567
+        count: 74
+        share: 0.04139
+      '-4':
+        count: 73
+        share: 0.04083
       '7':
-        count: 89
-        share: 0.03567
+        count: 69
+        share: 0.03859
+      '4':
+        count: 64
+        share: 0.03579
       '11':
-        count: 45
-        share: 0.01804
+        count: 30
+        share: 0.01678
       '14':
-        count: 44
-        share: 0.01764
-      '-5':
-        count: 40
-        share: 0.01603
-      '-10':
-        count: 35
-        share: 0.01403
-      '-11':
-        count: 27
-        share: 0.01082
-      '5':
-        count: 26
-        share: 0.01042
-      '-14':
-        count: 25
-        share: 0.01002
+        count: 30
+        share: 0.01678
       '9':
-        count: 24
-        share: 0.00962
-      '-9':
-        count: 21
-        share: 0.00842
-      '-8':
-        count: 20
-        share: 0.00802
-      '8':
-        count: 19
-        share: 0.00762
-      '-13':
-        count: 19
-        share: 0.00762
-      '18':
-        count: 19
-        share: 0.00762
-      '-6':
-        count: 18
-        share: 0.00721
-      '-18':
+        count: 29
+        share: 0.01622
+      '-10':
+        count: 27
+        share: 0.0151
+      '-5':
+        count: 25
+        share: 0.01398
+      '5':
+        count: 22
+        share: 0.0123
+      '-11':
         count: 16
-        share: 0.00641
-      '-12':
+        share: 0.00895
+      '-14':
         count: 15
-        share: 0.00601
-      '10':
-        count: 14
-        share: 0.00561
-      '-16':
+        share: 0.00839
+      '-9':
+        count: 15
+        share: 0.00839
+      '-12':
+        count: 13
+        share: 0.00727
+      '-6':
+        count: 12
+        share: 0.00671
+      '18':
         count: 11
-        share: 0.00441
-      '6':
+        share: 0.00615
+      '-8':
+        count: 11
+        share: 0.00615
+      '-13':
         count: 10
-        share: 0.00401
+        share: 0.00559
+      '-18':
+        count: 8
+        share: 0.00447
       '21':
-        count: 9
-        share: 0.00361
+        count: 7
+        share: 0.00391
+      '10':
+        count: 7
+        share: 0.00391
       '-21':
-        count: 5
-        share: 0.002
+        count: 6
+        share: 0.00336
+      '-16':
+        count: 4
+        share: 0.00224
       '-17':
-        count: 5
-        share: 0.002
-      '-15':
-        count: 5
-        share: 0.002
-      '16':
         count: 4
-        share: 0.0016
-      '15':
-        count: 4
-        share: 0.0016
-      '-20':
-        count: 3
-        share: 0.0012
-      '20':
-        count: 3
-        share: 0.0012
+        share: 0.00224
       '25':
         count: 3
-        share: 0.0012
-      '23':
-        count: 2
-        share: 0.0008
-      '-23':
-        count: 2
-        share: 0.0008
-      '-19':
-        count: 2
-        share: 0.0008
-      '-22':
-        count: 2
-        share: 0.0008
+        share: 0.00168
+      '16':
+        count: 3
+        share: 0.00168
       '12':
+        count: 3
+        share: 0.00168
+      '6':
+        count: 3
+        share: 0.00168
+      '-20':
         count: 2
-        share: 0.0008
+        share: 0.00112
+      '-15':
+        count: 2
+        share: 0.00112
       '-24':
         count: 2
-        share: 0.0008
-      '35':
+        share: 0.00112
+      '23':
         count: 1
-        share: 0.0004
-      '-27':
+        share: 0.00056
+      '-23':
         count: 1
-        share: 0.0004
-      '13':
+        share: 0.00056
+      '-22':
         count: 1
-        share: 0.0004
+        share: 0.00056
+      '-19':
+        count: 1
+        share: 0.00056
       '-25':
         count: 1
-        share: 0.0004
+        share: 0.00056
+      '8':
+        count: 1
+        share: 0.00056
+      '15':
+        count: 1
+        share: 0.00056
   opening_interval_semitone_histogram:
-    total: 2495
-    cardinality: 62
+    total: 1788
+    cardinality: 59
     mode: '0'
     distribution:
       '0':
-        count: 343
-        share: 0.13747
+        count: 253
+        share: 0.1415
       '2':
-        count: 236
-        share: 0.09459
-      '-1':
-        count: 178
-        share: 0.07134
+        count: 168
+        share: 0.09396
       '5':
-        count: 160
-        share: 0.06413
+        count: 128
+        share: 0.07159
       '-5':
-        count: 139
-        share: 0.05571
+        count: 112
+        share: 0.06264
+      '-1':
+        count: 110
+        share: 0.06152
       '-2':
-        count: 134
-        share: 0.05371
+        count: 102
+        share: 0.05705
       '4':
-        count: 121
-        share: 0.0485
-      '-7':
-        count: 90
-        share: 0.03607
-      '7':
-        count: 89
-        share: 0.03567
-      '12':
-        count: 89
-        share: 0.03567
-      '3':
-        count: 89
-        share: 0.03567
+        count: 85
+        share: 0.04754
       '-12':
-        count: 86
-        share: 0.03447
-      '-4':
-        count: 81
-        share: 0.03246
-      '1':
-        count: 68
-        share: 0.02725
-      '-3':
+        count: 73
+        share: 0.04083
+      '12':
+        count: 69
+        share: 0.03859
+      '-7':
         count: 67
-        share: 0.02685
+        share: 0.03747
+      '3':
+        count: 64
+        share: 0.03579
+      '7':
+        count: 61
+        share: 0.03412
+      '1':
+        count: 53
+        share: 0.02964
+      '-4':
+        count: 53
+        share: 0.02964
+      '-3':
+        count: 53
+        share: 0.02964
       '19':
-        count: 46
-        share: 0.01844
+        count: 30
+        share: 0.01678
       '24':
-        count: 44
-        share: 0.01764
+        count: 30
+        share: 0.01678
       '-17':
-        count: 32
-        share: 0.01283
-      '8':
-        count: 31
-        share: 0.01242
+        count: 23
+        share: 0.01286
       '-8':
-        count: 29
-        share: 0.01162
-      '16':
-        count: 28
-        share: 0.01122
-      '-9':
-        count: 25
-        share: 0.01002
-      '-24':
-        count: 25
-        share: 0.01002
-      '-19':
         count: 22
-        share: 0.00882
-      '15':
-        count: 22
-        share: 0.00882
-      '31':
+        share: 0.0123
+      '8':
         count: 19
-        share: 0.00762
-      '-31':
-        count: 16
-        share: 0.00641
-      '-16':
+        share: 0.01063
+      '16':
+        count: 18
+        share: 0.01007
+      '-24':
         count: 15
-        share: 0.00601
-      '9':
+        share: 0.00839
+      '-19':
         count: 15
-        share: 0.00601
-      '-15':
+        share: 0.00839
+      '15':
         count: 14
-        share: 0.00561
+        share: 0.00783
+      '31':
+        count: 11
+        share: 0.00615
+      '-9':
+        count: 11
+        share: 0.00615
       '-20':
-        count: 14
-        share: 0.00561
+        count: 10
+        share: 0.00559
+      '-16':
+        count: 10
+        share: 0.00559
+      '-15':
+        count: 10
+        share: 0.00559
       '-21':
-        count: 13
-        share: 0.00521
-      '-22':
-        count: 11
-        share: 0.00441
-      '-28':
-        count: 11
-        share: 0.00441
-      '36':
-        count: 9
-        share: 0.00361
-      '-14':
+        count: 10
+        share: 0.00559
+      '-31':
         count: 8
-        share: 0.00321
+        share: 0.00447
+      '9':
+        count: 8
+        share: 0.00447
       '-10':
         count: 8
-        share: 0.00321
-      '-13':
+        share: 0.00447
+      '36':
         count: 7
-        share: 0.00281
-      '17':
+        share: 0.00391
+      '-28':
         count: 6
-        share: 0.0024
+        share: 0.00336
       '-36':
+        count: 6
+        share: 0.00336
+      '-14':
         count: 5
-        share: 0.002
-      '27':
-        count: 5
-        share: 0.002
-      '-29':
+        share: 0.0028
+      '-13':
         count: 4
-        share: 0.0016
-      '-11':
-        count: 3
-        share: 0.0012
-      '10':
-        count: 3
-        share: 0.0012
-      '28':
-        count: 3
-        share: 0.0012
-      '-34':
-        count: 3
-        share: 0.0012
-      '35':
-        count: 3
-        share: 0.0012
-      '-25':
-        count: 3
-        share: 0.0012
+        share: 0.00224
+      '-22':
+        count: 4
+        share: 0.00224
       '43':
         count: 3
-        share: 0.0012
-      '39':
-        count: 2
-        share: 0.0008
-      '-40':
-        count: 2
-        share: 0.0008
-      '-32':
-        count: 2
-        share: 0.0008
-      '-37':
-        count: 2
-        share: 0.0008
-      '-26':
-        count: 2
-        share: 0.0008
+        share: 0.00168
+      '-11':
+        count: 3
+        share: 0.00168
       '21':
+        count: 3
+        share: 0.00168
+      '17':
+        count: 3
+        share: 0.00168
+      '28':
         count: 2
-        share: 0.0008
+        share: 0.00112
+      '27':
+        count: 2
+        share: 0.00112
+      '-34':
+        count: 2
+        share: 0.00112
+      '-29':
+        count: 2
+        share: 0.00112
       '-41':
         count: 2
-        share: 0.0008
-      '60':
+        share: 0.00112
+      '39':
         count: 1
-        share: 0.0004
-      '-47':
+        share: 0.00056
+      '18':
         count: 1
-        share: 0.0004
-      '-27':
+        share: 0.00056
+      '-40':
         count: 1
-        share: 0.0004
+        share: 0.00056
       '-18':
         count: 1
-        share: 0.0004
+        share: 0.00056
+      '-25':
+        count: 1
+        share: 0.00056
+      '-37':
+        count: 1
+        share: 0.00056
+      '-32':
+        count: 1
+        share: 0.00056
       '-43':
         count: 1
-        share: 0.0004
+        share: 0.00056
+      '-26':
+        count: 1
+        share: 0.00056
       '14':
         count: 1
-        share: 0.0004
+        share: 0.00056
+      '10':
+        count: 1
+        share: 0.00056
 contour:
   net_direction_share:
-    total: 2495
+    total: 1788
     cardinality: 3
     mode: ascending
     distribution:
       ascending:
-        count: 1181
-        share: 0.47335
+        count: 859
+        share: 0.48043
       descending:
-        count: 1037
-        share: 0.41563
+        count: 721
+        share: 0.40324
       flat:
-        count: 277
-        share: 0.11102
+        count: 208
+        share: 0.11633
   whole_subject_contour_class:
-    total: 2495
+    total: 1788
     cardinality: 6
     mode: arch
     distribution:
       arch:
-        count: 738
-        share: 0.29579
+        count: 539
+        share: 0.30145
       valley:
-        count: 558
-        share: 0.22365
+        count: 386
+        share: 0.21588
       rising:
-        count: 535
-        share: 0.21443
+        count: 384
+        share: 0.21477
       falling:
-        count: 505
-        share: 0.2024
+        count: 356
+        share: 0.19911
       other:
-        count: 152
-        share: 0.06092
+        count: 116
+        share: 0.06488
       static:
         count: 7
-        share: 0.00281
+        share: 0.00391
   reversal_count_histogram:
-    total: 2495
+    total: 1788
     cardinality: 15
     mode: '6'
     distribution:
       '6':
-        count: 352
-        share: 0.14108
+        count: 237
+        share: 0.13255
       '7':
-        count: 309
-        share: 0.12385
+        count: 231
+        share: 0.12919
       '5':
-        count: 294
-        share: 0.11784
-      '4':
-        count: 285
-        share: 0.11423
+        count: 209
+        share: 0.11689
       '3':
-        count: 278
-        share: 0.11142
+        count: 200
+        share: 0.11186
+      '4':
+        count: 197
+        share: 0.11018
       '8':
-        count: 216
-        share: 0.08657
+        count: 149
+        share: 0.08333
       '2':
-        count: 172
-        share: 0.06894
+        count: 128
+        share: 0.07159
       '9':
-        count: 144
-        share: 0.05772
+        count: 105
+        share: 0.05872
       '10':
-        count: 126
-        share: 0.0505
+        count: 87
+        share: 0.04866
       '1':
-        count: 104
-        share: 0.04168
+        count: 86
+        share: 0.0481
       '11':
-        count: 74
-        share: 0.02966
+        count: 55
+        share: 0.03076
       '0':
-        count: 63
-        share: 0.02525
+        count: 54
+        share: 0.0302
       '14':
-        count: 38
-        share: 0.01523
+        count: 20
+        share: 0.01119
       '12':
-        count: 28
-        share: 0.01122
+        count: 18
+        share: 0.01007
       '13':
         count: 12
-        share: 0.00481
+        share: 0.00671
   head_shape_top:
-    total: 2495
-    cardinality: 1743
+    total: 1788
+    cardinality: 1459
     mode: (0, 0, 0, 0, 0, 0)
     distribution:
       (0, 0, 0, 0, 0, 0):
-        count: 37
-        share: 0.01483
+        count: 29
+        share: 0.01622
       (0, 1, 2, 3, 4, 5):
-        count: 18
-        share: 0.00721
+        count: 25
+        share: 0.01398
+      (0, -1, -2, -3, -4, -5):
+        count: 15
+        share: 0.00839
       (0, -2, -3, -2, -3, -2):
         count: 13
-        share: 0.00521
-      (0, -1, -2, -3, -4, -5):
-        count: 12
-        share: 0.00481
+        share: 0.00727
       (0, -1, 0, -1, 0, -1):
-        count: 10
-        share: 0.00401
-      (0, 1, 1, 3, 4, 4):
         count: 8
-        share: 0.00321
-      (0, 0, 1, 2, 3, 4):
-        count: 7
-        share: 0.00281
-      (0, 1, 0, 1, 0, 1):
-        count: 7
-        share: 0.00281
-      (0, -2, -3, -3, -4, -6):
-        count: 7
-        share: 0.00281
-      (0, 2, 4, 7, 9, 4):
+        share: 0.00447
+      (0, 1, 2, 3, 4, 3):
         count: 6
-        share: 0.0024
-      (0, 2, 4, 7, 6, 7):
-        count: 6
-        share: 0.0024
-      (0, 0, 0, 0, -1, -3):
-        count: 6
-        share: 0.0024
-      (0, 1, 1, 3, 1, 1):
-        count: 6
-        share: 0.0024
-      (0, 7, 8, 9, 10, 11):
-        count: 6
-        share: 0.0024
-      (0, 3, 4, 5, 4, 5):
-        count: 6
-        share: 0.0024
-      (0, 2, 4, 7, 4, 2):
-        count: 6
-        share: 0.0024
-      (0, -1, 0, 1, 1, 1):
-        count: 6
-        share: 0.0024
-      (0, 1, 2, 3, 2, 3):
+        share: 0.00336
+      (0, -1, 0, 1, 2, 3):
         count: 5
-        share: 0.002
-      (0, 1, 2, 3, 2, 1):
-        count: 5
-        share: 0.002
-      (0, 1, 1, 3, 4, 5):
-        count: 5
-        share: 0.002
-      (0, -4, 3, 1, 0, 0):
-        count: 5
-        share: 0.002
-      (0, 0, -1, -2, -3, -2):
-        count: 5
-        share: 0.002
-      (0, 0, 0, -2, -3, -3):
-        count: 5
-        share: 0.002
-      (0, 0, 0, 0, 1, 1):
-        count: 5
-        share: 0.002
-      (0, 4, 4, 3, 2, 3):
-        count: 5
-        share: 0.002
+        share: 0.0028
+      (0, 0, 0, 3, 3, 3):
+        count: 4
+        share: 0.00224
       (0, 7, 6, 7, 8, 9):
-        count: 5
-        share: 0.002
-      (0, 0, 0, 1, 2, 3):
-        count: 5
-        share: 0.002
-      (0, 0, 1, 1, 4, 4):
-        count: 5
-        share: 0.002
-      (0, -1, 0, -3, 0, -1):
-        count: 5
-        share: 0.002
-      (0, -1, -2, -3, -5, -5):
-        count: 5
-        share: 0.002
-      (0, 3, 3, 3, 3, 3):
-        count: 5
-        share: 0.002
+        count: 4
+        share: 0.00224
+      (0, 1, 0, -1, -2, -3):
+        count: 4
+        share: 0.00224
+      (0, 2, 4, 7, 11, 14):
+        count: 4
+        share: 0.00224
       (0, 1, 2, 1, 2, 1):
-        count: 5
-        share: 0.002
-      (0, 2, 4, 2, 0, 4):
-        count: 5
-        share: 0.002
-      (0, 14, 15, 16, 11, 16):
-        count: 5
-        share: 0.002
-      (0, -3, -3, -3, -3, -3):
-        count: 5
-        share: 0.002
-      (0, 2, 4, 7, 6, 5):
         count: 4
-        share: 0.0016
-      (0, -1, 0, 0, 1, 1):
+        share: 0.00224
+      (0, -1, 0, -1, -2, -1):
         count: 4
-        share: 0.0016
-      (0, 3, 0, 3, 0, 3):
+        share: 0.00224
+      (0, 1, 2, 1, 0, -1):
         count: 4
-        share: 0.0016
-      (0, -1, 0, 1, 1, 3):
+        share: 0.00224
+      (0, 1, 2, 1, 0, 4):
         count: 4
-        share: 0.0016
-      (0, 10, 10, 10, 9, 10):
+        share: 0.00224
+      (0, 0, -1, -2, -3, -4):
         count: 4
-        share: 0.0016
-    listed_coverage: 0.11102
-    tail_count: 2218
+        share: 0.00224
+      (0, 3, 3, 3, 3, 3):
+        count: 4
+        share: 0.00224
+      (0, 0, -1, -2, -3, -2):
+        count: 4
+        share: 0.00224
+      (0, -3, 0, 1, 2, 1):
+        count: 4
+        share: 0.00224
+      (0, 1, 0, 1, 0, 1):
+        count: 4
+        share: 0.00224
+      (0, 3, 4, 5, 4, 5):
+        count: 4
+        share: 0.00224
+      (0, 1, 0, -1, 0, 1):
+        count: 3
+        share: 0.00168
+      (0, -3, 2, 0, -3, 2):
+        count: 3
+        share: 0.00168
+      (0, 1, 2, 1, 0, 1):
+        count: 3
+        share: 0.00168
+      (0, 3, 4, 5, 5, 4):
+        count: 3
+        share: 0.00168
+      (0, 2, 4, 7, 4, 2):
+        count: 3
+        share: 0.00168
+      (0, 0, 0, 0, -1, -2):
+        count: 3
+        share: 0.00168
+      (0, -1, 0, -3, 0, -1):
+        count: 3
+        share: 0.00168
+      (0, -1, 0, -1, -2, -3):
+        count: 3
+        share: 0.00168
+      (0, 2, 1, 3, 2, 4):
+        count: 3
+        share: 0.00168
+      (0, -1, 0, 1, 0, -1):
+        count: 3
+        share: 0.00168
+      (0, 1, 0, 0, 0, 1):
+        count: 3
+        share: 0.00168
+      (0, 3, 3, 3, 3, 4):
+        count: 3
+        share: 0.00168
+      (0, 2, 4, 7, 9, 11):
+        count: 3
+        share: 0.00168
+      (0, 0, -1, 0, -1, 0):
+        count: 3
+        share: 0.00168
+      (0, 1, 2, 3, 2, 3):
+        count: 3
+        share: 0.00168
+      (0, 7, 8, 9, 10, 11):
+        count: 3
+        share: 0.00168
+      (0, -2, -4, 1, 0, -1):
+        count: 3
+        share: 0.00168
+      (0, -2, 0, 3, 0, -2):
+        count: 3
+        share: 0.00168
+      (0, 0, 0, 0, 1, 1):
+        count: 3
+        share: 0.00168
+    listed_coverage: 0.11969
+    tail_count: 1574
   head3_shape_top:
-    total: 2495
-    cardinality: 383
-    mode: (0, 0, 0)
+    total: 1788
+    cardinality: 343
+    mode: (0, 1, 2)
     distribution:
-      (0, 0, 0):
-        count: 166
-        share: 0.06653
-      (0, -1, 0):
-        count: 160
-        share: 0.06413
       (0, 1, 2):
-        count: 104
-        share: 0.04168
-      (0, 1, 1):
-        count: 98
-        share: 0.03928
+        count: 120
+        share: 0.06711
+      (0, -1, 0):
+        count: 114
+        share: 0.06376
+      (0, 0, 0):
+        count: 110
+        share: 0.06152
       (0, 2, 4):
-        count: 74
-        share: 0.02966
+        count: 61
+        share: 0.03412
       (0, -1, -2):
-        count: 53
-        share: 0.02124
+        count: 56
+        share: 0.03132
       (0, 1, 0):
-        count: 52
-        share: 0.02084
-      (0, 0, -1):
-        count: 51
-        share: 0.02044
-      (0, -3, 0):
-        count: 49
-        share: 0.01964
-      (0, 0, 1):
         count: 45
-        share: 0.01804
-      (0, 3, 4):
-        count: 37
-        share: 0.01483
-      (0, 3, 2):
-        count: 37
-        share: 0.01483
-      (0, -2, -3):
-        count: 35
-        share: 0.01403
-      (0, -3, -3):
-        count: 30
-        share: 0.01202
+        share: 0.02517
+      (0, 0, -1):
+        count: 41
+        share: 0.02293
+      (0, -3, 0):
+        count: 34
+        share: 0.01902
       (0, 2, 1):
-        count: 29
-        share: 0.01162
-      (0, 7, 8):
-        count: 27
-        share: 0.01082
-      (0, -4, -3):
-        count: 27
-        share: 0.01082
-      (0, -2, 0):
-        count: 26
-        share: 0.01042
-      (0, 4, 7):
-        count: 25
-        share: 0.01002
-      (0, 3, 3):
-        count: 25
-        share: 0.01002
-      (0, -3, -5):
+        count: 31
+        share: 0.01734
+      (0, 3, 2):
+        count: 28
+        share: 0.01566
+      (0, 0, 1):
         count: 24
-        share: 0.00962
-      (0, 0, -3):
+        share: 0.01342
+      (0, -2, -3):
         count: 23
-        share: 0.00922
-      (0, 4, 4):
+        share: 0.01286
+      (0, 3, 4):
+        count: 23
+        share: 0.01286
+      (0, 1, 1):
         count: 22
-        share: 0.00882
-      (0, 0, 2):
-        count: 21
-        share: 0.00842
-      (0, 3, 0):
+        share: 0.0123
+      (0, -3, -5):
         count: 20
-        share: 0.00802
-    listed_coverage: 0.50501
-    tail_count: 1235
+        share: 0.01119
+      (0, -3, -3):
+        count: 20
+        share: 0.01119
+      (0, -2, 0):
+        count: 19
+        share: 0.01063
+      (0, 4, 7):
+        count: 18
+        share: 0.01007
+      (0, 3, 5):
+        count: 18
+        share: 0.01007
+      (0, -2, -4):
+        count: 18
+        share: 0.01007
+      (0, 0, 2):
+        count: 18
+        share: 0.01007
+      (0, -4, -3):
+        count: 17
+        share: 0.00951
+      (0, 3, 3):
+        count: 17
+        share: 0.00951
+      (0, 3, 0):
+        count: 15
+        share: 0.00839
+      (0, 0, -3):
+        count: 14
+        share: 0.00783
+    listed_coverage: 0.5179
+    tail_count: 862
   head4_shape_top:
-    total: 2495
-    cardinality: 946
+    total: 1788
+    cardinality: 825
     mode: (0, 0, 0, 0)
     distribution:
       (0, 0, 0, 0):
-        count: 83
-        share: 0.03327
-      (0, -1, 0, 1):
-        count: 49
-        share: 0.01964
+        count: 63
+        share: 0.03523
       (0, 1, 2, 3):
-        count: 47
-        share: 0.01884
-      (0, 2, 4, 7):
-        count: 36
-        share: 0.01443
-      (0, 1, 1, 3):
-        count: 31
-        share: 0.01242
-      (0, 1, 1, 1):
-        count: 31
-        share: 0.01242
+        count: 52
+        share: 0.02908
+      (0, -1, 0, 1):
+        count: 35
+        share: 0.01957
       (0, -1, -2, -3):
-        count: 30
-        share: 0.01202
-      (0, -1, 0, -3):
-        count: 26
-        share: 0.01042
-      (0, 3, 2, 3):
-        count: 25
-        share: 0.01002
-      (0, 0, -1, 0):
-        count: 23
-        share: 0.00922
-      (0, -1, 0, -1):
-        count: 23
-        share: 0.00922
+        count: 33
+        share: 0.01846
+      (0, 2, 4, 7):
+        count: 31
+        share: 0.01734
       (0, 1, 2, 1):
-        count: 21
-        share: 0.00842
-      (0, -2, -3, -2):
+        count: 26
+        share: 0.01454
+      (0, -1, 0, -1):
         count: 20
-        share: 0.00802
-      (0, 1, 1, 0):
+        share: 0.01119
+      (0, 3, 2, 3):
         count: 19
-        share: 0.00762
-      (0, 3, 3, 3):
+        share: 0.01063
+      (0, 0, -1, 0):
         count: 18
-        share: 0.00721
-      (0, -1, 0, 0):
-        count: 18
-        share: 0.00721
-      (0, 3, 4, 5):
-        count: 18
-        share: 0.00721
-      (0, 0, 0, -1):
-        count: 17
-        share: 0.00681
-      (0, 0, 1, 2):
-        count: 17
-        share: 0.00681
-      (0, 0, -1, -2):
-        count: 17
-        share: 0.00681
-      (0, 0, 1, 1):
-        count: 17
-        share: 0.00681
+        share: 0.01007
       (0, 2, 1, 0):
+        count: 18
+        share: 0.01007
+      (0, 1, 0, -1):
         count: 17
-        share: 0.00681
+        share: 0.00951
+      (0, -1, 0, -3):
+        count: 17
+        share: 0.00951
+      (0, 3, 4, 5):
+        count: 15
+        share: 0.00839
+      (0, 0, -1, -2):
+        count: 15
+        share: 0.00839
+      (0, -2, -3, -2):
+        count: 15
+        share: 0.00839
+      (0, 1, 2, 0):
+        count: 14
+        share: 0.00783
       (0, 1, 0, 1):
-        count: 16
-        share: 0.00641
-      (0, -1, -2, -1):
-        count: 15
-        share: 0.00601
+        count: 14
+        share: 0.00783
+      (0, -3, 0, 1):
+        count: 12
+        share: 0.00671
+      (0, 0, 1, 2):
+        count: 11
+        share: 0.00615
+      (0, 7, 9, 11):
+        count: 11
+        share: 0.00615
+      (0, 7, 8, 9):
+        count: 10
+        share: 0.00559
       (0, 0, 0, 1):
-        count: 15
-        share: 0.00601
-    listed_coverage: 0.26012
-    tail_count: 1846
+        count: 10
+        share: 0.00559
+      (0, 1, 0, 0):
+        count: 10
+        share: 0.00559
+      (0, 3, 3, 3):
+        count: 10
+        share: 0.00559
+      (0, -3, -5, -7):
+        count: 10
+        share: 0.00559
+    listed_coverage: 0.283
+    tail_count: 1282
 head:
   head_note_count:
-    n: 2495
+    n: 1788
     min: 3.0
     max: 6.0
-    mean: 5.9916
+    mean: 5.967
     median: 6.0
-    std: 0.1247
+    std: 0.2687
     p10: 6.0
     p25: 6.0
     p75: 6.0
     p90: 6.0
     cardinality: 4
   head_span_wholenotes:
-    n: 2495
-    min: 0.0938
-    max: 6.0
-    mean: 0.8573
+    n: 1788
+    min: 0.125
+    max: 11.5
+    mean: 0.8825
     median: 0.75
-    std: 0.522
+    std: 0.6368
     p10: 0.375
-    p25: 0.5
+    p25: 0.5312
     p75: 1.0
     p90: 1.5
-    cardinality: 106
+    cardinality: 200
   head_net_direction_share:
-    total: 2495
+    total: 1788
     cardinality: 3
     mode: ascending
     distribution:
       ascending:
-        count: 1219
-        share: 0.48858
+        count: 877
+        share: 0.49049
       descending:
-        count: 980
-        share: 0.39279
+        count: 697
+        share: 0.38982
       flat:
-        count: 296
-        share: 0.11864
+        count: 214
+        share: 0.11969
+head_source:
+  n_bach_clean: 556
+  filter: Bach only; largest melodic leap <= an octave (12 semitones)
+  head_shape_top:
+    head3:
+      total: 556
+      cardinality: 105
+      mode: (0, 1, 2)
+      distribution:
+        (0, 1, 2):
+          count: 67
+          share: 0.1205
+        (0, -1, 0):
+          count: 48
+          share: 0.08633
+        (0, 0, 0):
+          count: 37
+          share: 0.06655
+        (0, 2, 4):
+          count: 27
+          share: 0.04856
+        (0, -1, -2):
+          count: 27
+          share: 0.04856
+        (0, 1, 0):
+          count: 23
+          share: 0.04137
+        (0, 0, -1):
+          count: 21
+          share: 0.03777
+        (0, 3, 2):
+          count: 16
+          share: 0.02878
+        (0, 0, 1):
+          count: 11
+          share: 0.01978
+        (0, 2, 1):
+          count: 10
+          share: 0.01799
+        (0, -2, 0):
+          count: 9
+          share: 0.01619
+        (0, 3, 5):
+          count: 8
+          share: 0.01439
+        (0, 2, 0):
+          count: 8
+          share: 0.01439
+        (0, 0, 2):
+          count: 8
+          share: 0.01439
+        (0, 7, 8):
+          count: 7
+          share: 0.01259
+        (0, 3, 4):
+          count: 7
+          share: 0.01259
+        (0, 7, 6):
+          count: 7
+          share: 0.01259
+        (0, -3, 0):
+          count: 7
+          share: 0.01259
+        (0, 7, 9):
+          count: 6
+          share: 0.01079
+        (0, 4, 2):
+          count: 6
+          share: 0.01079
+        (0, -3, -2):
+          count: 6
+          share: 0.01079
+        (0, -2, -4):
+          count: 6
+          share: 0.01079
+        (0, 0, 3):
+          count: 5
+          share: 0.00899
+        (0, 4, 7):
+          count: 5
+          share: 0.00899
+        (0, -2, -1):
+          count: 5
+          share: 0.00899
+        (0, -4, -2):
+          count: 5
+          share: 0.00899
+        (0, -3, -5):
+          count: 5
+          share: 0.00899
+        (0, 1, 1):
+          count: 5
+          share: 0.00899
+        (0, 0, 4):
+          count: 5
+          share: 0.00899
+        (0, 0, -5):
+          count: 4
+          share: 0.00719
+        (0, 5, 4):
+          count: 4
+          share: 0.00719
+        (0, -2, 1):
+          count: 4
+          share: 0.00719
+        (0, 2, 5):
+          count: 4
+          share: 0.00719
+        (0, 1, -1):
+          count: 4
+          share: 0.00719
+        (0, 5, 7):
+          count: 4
+          share: 0.00719
+        (0, -4, -3):
+          count: 3
+          share: 0.0054
+        (0, -4, -4):
+          count: 3
+          share: 0.0054
+        (0, 3, 0):
+          count: 3
+          share: 0.0054
+        (0, -1, 1):
+          count: 3
+          share: 0.0054
+        (0, 1, -3):
+          count: 3
+          share: 0.0054
+      listed_coverage: 0.80216
+      tail_count: 110
+    head4:
+      total: 549
+      cardinality: 245
+      mode: (0, 1, 2, 3)
+      distribution:
+        (0, 1, 2, 3):
+          count: 33
+          share: 0.06011
+        (0, 0, 0, 0):
+          count: 21
+          share: 0.03825
+        (0, -1, -2, -3):
+          count: 18
+          share: 0.03279
+        (0, 2, 4, 7):
+          count: 16
+          share: 0.02914
+        (0, 1, 2, 1):
+          count: 16
+          share: 0.02914
+        (0, 1, 0, -1):
+          count: 15
+          share: 0.02732
+        (0, -1, 0, 1):
+          count: 14
+          share: 0.0255
+        (0, -1, 0, -3):
+          count: 13
+          share: 0.02368
+        (0, 3, 2, 3):
+          count: 12
+          share: 0.02186
+        (0, 0, -1, -2):
+          count: 10
+          share: 0.01821
+        (0, -1, 0, -1):
+          count: 8
+          share: 0.01457
+        (0, 1, 2, 0):
+          count: 7
+          share: 0.01275
+        (0, 0, -1, 0):
+          count: 7
+          share: 0.01275
+        (0, 7, 8, 9):
+          count: 6
+          share: 0.01093
+        (0, 2, 4, 2):
+          count: 6
+          share: 0.01093
+        (0, 0, 1, 2):
+          count: 6
+          share: 0.01093
+        (0, 7, 9, 11):
+          count: 6
+          share: 0.01093
+        (0, 7, 6, 7):
+          count: 6
+          share: 0.01093
+        (0, 3, 4, 5):
+          count: 5
+          share: 0.00911
+        (0, 3, 5, 4):
+          count: 5
+          share: 0.00911
+        (0, 1, 2, 2):
+          count: 5
+          share: 0.00911
+        (0, 1, 0, 1):
+          count: 5
+          share: 0.00911
+        (0, 0, 0, 1):
+          count: 5
+          share: 0.00911
+        (0, -1, -2, -1):
+          count: 5
+          share: 0.00911
+        (0, 2, 0, 4):
+          count: 4
+          share: 0.00729
+        (0, 2, 1, 2):
+          count: 4
+          share: 0.00729
+        (0, 2, 1, 0):
+          count: 4
+          share: 0.00729
+        (0, 0, 2, 2):
+          count: 4
+          share: 0.00729
+        (0, -1, 0, 2):
+          count: 3
+          share: 0.00546
+        (0, -3, -5, -3):
+          count: 3
+          share: 0.00546
+        (0, 0, 4, 4):
+          count: 3
+          share: 0.00546
+        (0, -1, 0, -5):
+          count: 3
+          share: 0.00546
+        (0, 0, 1, 0):
+          count: 3
+          share: 0.00546
+        (0, -4, -2, 0):
+          count: 3
+          share: 0.00546
+        (0, 1, 0, 0):
+          count: 3
+          share: 0.00546
+        (0, 3, 2, 1):
+          count: 3
+          share: 0.00546
+        (0, 1, 1, 2):
+          count: 3
+          share: 0.00546
+        (0, 2, 3, 4):
+          count: 3
+          share: 0.00546
+        (0, -3, 0, 1):
+          count: 3
+          share: 0.00546
+        (0, 5, 4, 3):
+          count: 2
+          share: 0.00364
+      listed_coverage: 0.54827
+      tail_count: 248
+    head5:
+      total: 542
+      cardinality: 360
+      mode: (0, 1, 2, 3, 4)
+      distribution:
+        (0, 1, 2, 3, 4):
+          count: 25
+          share: 0.04613
+        (0, -1, -2, -3, -4):
+          count: 11
+          share: 0.0203
+        (0, 1, 0, -1, 0):
+          count: 9
+          share: 0.01661
+        (0, 1, 2, 1, 0):
+          count: 9
+          share: 0.01661
+        (0, 0, 0, 0, 0):
+          count: 8
+          share: 0.01476
+        (0, 2, 4, 7, 4):
+          count: 7
+          share: 0.01292
+        (0, -1, 0, 1, 2):
+          count: 7
+          share: 0.01292
+        (0, 3, 2, 3, 0):
+          count: 6
+          share: 0.01107
+        (0, 1, 0, -1, -2):
+          count: 6
+          share: 0.01107
+        (0, -1, 0, -3, 0):
+          count: 5
+          share: 0.00923
+        (0, -1, 0, -1, -2):
+          count: 5
+          share: 0.00923
+        (0, 0, 0, 0, 1):
+          count: 5
+          share: 0.00923
+        (0, -1, 0, 1, 0):
+          count: 4
+          share: 0.00738
+        (0, 7, 6, 7, 8):
+          count: 4
+          share: 0.00738
+        (0, 1, 2, 3, 2):
+          count: 4
+          share: 0.00738
+        (0, 0, -1, -2, -3):
+          count: 4
+          share: 0.00738
+        (0, 0, 2, 2, 4):
+          count: 4
+          share: 0.00738
+        (0, 3, 4, 5, 5):
+          count: 3
+          share: 0.00554
+        (0, 0, 0, 0, -1):
+          count: 3
+          share: 0.00554
+        (0, 2, 1, 2, 0):
+          count: 3
+          share: 0.00554
+        (0, -1, -2, -3, -2):
+          count: 3
+          share: 0.00554
+        (0, 0, 1, 0, 1):
+          count: 3
+          share: 0.00554
+        (0, 0, -1, -2, -2):
+          count: 3
+          share: 0.00554
+        (0, 0, -1, 0, 1):
+          count: 3
+          share: 0.00554
+        (0, 1, 2, 1, 2):
+          count: 3
+          share: 0.00554
+        (0, 2, 4, 7, 9):
+          count: 3
+          share: 0.00554
+        (0, 2, 4, 7, 11):
+          count: 3
+          share: 0.00554
+        (0, 1, 2, 0, 4):
+          count: 3
+          share: 0.00554
+        (0, -3, 0, 1, 2):
+          count: 3
+          share: 0.00554
+        (0, 2, 4, 2, 3):
+          count: 2
+          share: 0.00369
+        (0, 5, 4, 3, 2):
+          count: 2
+          share: 0.00369
+        (0, 1, 2, 0, -3):
+          count: 2
+          share: 0.00369
+        (0, 7, 9, 11, 14):
+          count: 2
+          share: 0.00369
+        (0, 0, 1, 2, 1):
+          count: 2
+          share: 0.00369
+        (0, 2, 4, 7, 6):
+          count: 2
+          share: 0.00369
+        (0, -1, 0, 2, 1):
+          count: 2
+          share: 0.00369
+        (0, 2, 0, 4, 0):
+          count: 2
+          share: 0.00369
+        (0, 1, 2, 2, 3):
+          count: 2
+          share: 0.00369
+        (0, -2, 1, 0, 3):
+          count: 2
+          share: 0.00369
+        (0, -2, 0, -3, 0):
+          count: 2
+          share: 0.00369
+      listed_coverage: 0.33395
+      tail_count: 361
+    head6:
+      total: 534
+      cardinality: 439
+      mode: (0, 1, 2, 3, 4, 5)
+      distribution:
+        (0, 1, 2, 3, 4, 5):
+          count: 18
+          share: 0.03371
+        (0, -1, -2, -3, -4, -5):
+          count: 9
+          share: 0.01685
+        (0, 0, 0, 0, 0, 0):
+          count: 7
+          share: 0.01311
+        (0, 1, 2, 3, 4, 3):
+          count: 4
+          share: 0.00749
+        (0, 7, 6, 7, 8, 9):
+          count: 4
+          share: 0.00749
+        (0, 1, 0, -1, -2, -3):
+          count: 4
+          share: 0.00749
+        (0, 1, 0, -1, 0, 1):
+          count: 3
+          share: 0.00562
+        (0, 3, 4, 5, 5, 4):
+          count: 3
+          share: 0.00562
+        (0, 2, 4, 7, 4, 2):
+          count: 3
+          share: 0.00562
+        (0, 0, 0, 0, -1, -2):
+          count: 3
+          share: 0.00562
+        (0, -1, 0, -3, 0, -1):
+          count: 3
+          share: 0.00562
+        (0, -1, 0, -1, -2, -3):
+          count: 3
+          share: 0.00562
+        (0, 1, 2, 1, 0, -1):
+          count: 3
+          share: 0.00562
+        (0, 0, -1, -2, -3, -4):
+          count: 3
+          share: 0.00562
+        (0, 0, 2, 2, 4, 4):
+          count: 3
+          share: 0.00562
+        (0, 2, 4, 7, 6, 5):
+          count: 2
+          share: 0.00375
+        (0, 1, 2, 2, 3, 4):
+          count: 2
+          share: 0.00375
+        (0, 2, 1, 2, 0, 2):
+          count: 2
+          share: 0.00375
+        (0, -1, 0, 1, 0, -1):
+          count: 2
+          share: 0.00375
+        (0, 0, 0, 1, 1, 1):
+          count: 2
+          share: 0.00375
+        (0, -1, -2, -3, -2, -3):
+          count: 2
+          share: 0.00375
+        (0, -1, 0, 1, 2, 3):
+          count: 2
+          share: 0.00375
+        (0, 1, 0, 0, 0, 1):
+          count: 2
+          share: 0.00375
+        (0, 3, 2, 3, 4, 5):
+          count: 2
+          share: 0.00375
+        (0, 0, -1, -2, -2, -3):
+          count: 2
+          share: 0.00375
+        (0, -3, -5, -7, -8, -7):
+          count: 2
+          share: 0.00375
+        (0, -1, -2, -3, 2, 1):
+          count: 2
+          share: 0.00375
+        (0, 1, 2, 3, 2, 3):
+          count: 2
+          share: 0.00375
+        (0, 1, 2, 1, 2, 3):
+          count: 2
+          share: 0.00375
+        (0, 2, 4, 7, 11, 14):
+          count: 2
+          share: 0.00375
+        (0, 7, 8, 9, 10, 11):
+          count: 2
+          share: 0.00375
+        (0, 1, 2, 3, 2, 1):
+          count: 2
+          share: 0.00375
+        (0, -1, 0, -1, 0, -1):
+          count: 2
+          share: 0.00375
+        (0, -2, 0, 3, 0, -2):
+          count: 2
+          share: 0.00375
+        (0, 1, 2, 1, 0, 2):
+          count: 2
+          share: 0.00375
+        (0, -7, -6, -5, -4, -3):
+          count: 2
+          share: 0.00375
+        (0, 1, 2, 0, 4, 0):
+          count: 2
+          share: 0.00375
+        (0, 1, 2, 1, 0, 4):
+          count: 2
+          share: 0.00375
+        (0, 2, 4, 7, 9, 11):
+          count: 2
+          share: 0.00375
+        (0, 7, 9, 11, 9, 7):
+          count: 2
+          share: 0.00375
+      listed_coverage: 0.23034
+      tail_count: 411
+  opening_rhythm_firstN:
+    first3:
+      total: 556
+      cardinality: 155
+      mode: 1/8|1/8|1/8
+      distribution:
+        1/8|1/8|1/8:
+          count: 113
+          share: 0.20324
+        1/16|1/16|1/16:
+          count: 89
+          share: 0.16007
+        1/8|1/16|1/16:
+          count: 32
+          share: 0.05755
+        1/4|1/4|1/4:
+          count: 18
+          share: 0.03237
+        1/4|1/16|1/16:
+          count: 16
+          share: 0.02878
+        1/4|1/8|1/8:
+          count: 15
+          share: 0.02698
+        1/16|1/16|1/8:
+          count: 12
+          share: 0.02158
+        irregular|1/8|1/8:
+          count: 10
+          share: 0.01799
+        irregular|1/16|1/16:
+          count: 8
+          share: 0.01439
+        1/2|1/8|1/8:
+          count: 8
+          share: 0.01439
+        1/2|1/16|1/16:
+          count: 7
+          share: 0.01259
+        1/12|1/12|1/12:
+          count: 7
+          share: 0.01259
+        irregular|irregular|irregular:
+          count: 7
+          share: 0.01259
+        1/8|1/8|1/4:
+          count: 4
+          share: 0.00719
+        1/2|1/4|1/4:
+          count: 4
+          share: 0.00719
+        3/4|1/8|1/8:
+          count: 4
+          share: 0.00719
+        1/8|3/16|1/16:
+          count: 4
+          share: 0.00719
+        1|1/8|1/8:
+          count: 4
+          share: 0.00719
+        1/16|1/8|1/16:
+          count: 4
+          share: 0.00719
+        1/4|1/4|1/8:
+          count: 4
+          share: 0.00719
+        3/32|3/32|3/32:
+          count: 4
+          share: 0.00719
+        3/16|1/16|1/16:
+          count: 3
+          share: 0.0054
+        1/32|1/32|3/16:
+          count: 3
+          share: 0.0054
+        1/4|1/8|1/16:
+          count: 3
+          share: 0.0054
+        1/32|1/32|irregular:
+          count: 3
+          share: 0.0054
+        3/16|1/16|3/16:
+          count: 3
+          share: 0.0054
+        1/4|1/4|1/16:
+          count: 3
+          share: 0.0054
+        3/16|1/16|1/8:
+          count: 3
+          share: 0.0054
+        1/24|1/24|1/6:
+          count: 3
+          share: 0.0054
+        1/8|1/8|1/16:
+          count: 3
+          share: 0.0054
+        3/16|3/16|1/4:
+          count: 3
+          share: 0.0054
+        1/4|1/4|1/32:
+          count: 3
+          share: 0.0054
+        3/16|3/32|3/32:
+          count: 2
+          share: 0.0036
+        1/6|1/12|1/12:
+          count: 2
+          share: 0.0036
+        1/8|1/8|3/16:
+          count: 2
+          share: 0.0036
+        1/16|1/16|1/24:
+          count: 2
+          share: 0.0036
+        1/8|irregular|irregular:
+          count: 2
+          share: 0.0036
+        1/8|1/32|1/32:
+          count: 2
+          share: 0.0036
+        1/4|3/8|1/8:
+          count: 2
+          share: 0.0036
+        1/4|1/2|1/4:
+          count: 2
+          share: 0.0036
+      listed_coverage: 0.76079
+      tail_count: 133
+    first4:
+      total: 549
+      cardinality: 207
+      mode: 1/8|1/8|1/8|1/8
+      distribution:
+        1/8|1/8|1/8|1/8:
+          count: 102
+          share: 0.18579
+        1/16|1/16|1/16|1/16:
+          count: 82
+          share: 0.14936
+        1/8|1/16|1/16|1/8:
+          count: 17
+          share: 0.03097
+        1/8|1/16|1/16|1/16:
+          count: 13
+          share: 0.02368
+        1/4|1/16|1/16|1/16:
+          count: 11
+          share: 0.02004
+        1/4|1/8|1/8|1/8:
+          count: 10
+          share: 0.01821
+        1/16|1/16|1/8|1/8:
+          count: 9
+          share: 0.01639
+        irregular|1/8|1/8|1/8:
+          count: 8
+          share: 0.01457
+        irregular|1/16|1/16|1/16:
+          count: 7
+          share: 0.01275
+        1/12|1/12|1/12|1/12:
+          count: 7
+          share: 0.01275
+        1/4|1/4|1/4|1/4:
+          count: 7
+          share: 0.01275
+        1/4|1/4|1/4|1/8:
+          count: 7
+          share: 0.01275
+        1/2|1/8|1/8|1/8:
+          count: 7
+          share: 0.01275
+        1/2|1/16|1/16|1/16:
+          count: 5
+          share: 0.00911
+        1/2|1/4|1/4|1/4:
+          count: 4
+          share: 0.00729
+        1/4|1/16|1/16|1/8:
+          count: 4
+          share: 0.00729
+        3/4|1/8|1/8|1/8:
+          count: 4
+          share: 0.00729
+        irregular|irregular|irregular|irregular:
+          count: 4
+          share: 0.00729
+        1/4|1/8|1/8|1/4:
+          count: 4
+          share: 0.00729
+        1/8|1/8|1/8|1/16:
+          count: 4
+          share: 0.00729
+        1/32|1/32|3/16|1/16:
+          count: 3
+          share: 0.00546
+        1/8|1/8|1/8|1/4:
+          count: 3
+          share: 0.00546
+        1/4|1/8|1/16|1/16:
+          count: 3
+          share: 0.00546
+        3/16|1/16|3/16|1/16:
+          count: 3
+          share: 0.00546
+        1/4|1/4|1/16|1/16:
+          count: 3
+          share: 0.00546
+        1/24|1/24|1/6|1/8:
+          count: 3
+          share: 0.00546
+        1/8|1/8|1/4|1/8:
+          count: 3
+          share: 0.00546
+        1/8|1/8|1/16|1/16:
+          count: 3
+          share: 0.00546
+        1/4|1/4|1/8|1/8:
+          count: 3
+          share: 0.00546
+        3/32|3/32|3/32|3/32:
+          count: 3
+          share: 0.00546
+        1/4|1/4|1/32|1/32:
+          count: 3
+          share: 0.00546
+        3/16|3/32|3/32|3/32:
+          count: 2
+          share: 0.00364
+        1/6|1/12|1/12|1/12:
+          count: 2
+          share: 0.00364
+        1/8|1/8|3/16|1/8:
+          count: 2
+          share: 0.00364
+        3/16|1/16|1/16|1/16:
+          count: 2
+          share: 0.00364
+        1/8|irregular|irregular|irregular:
+          count: 2
+          share: 0.00364
+        1/8|1/32|1/32|3/16:
+          count: 2
+          share: 0.00364
+        1/16|1/16|1/16|1/8:
+          count: 2
+          share: 0.00364
+        irregular|irregular|irregular|1/16:
+          count: 2
+          share: 0.00364
+        1/32|1/32|irregular|1/8:
+          count: 2
+          share: 0.00364
+      listed_coverage: 0.66849
+      tail_count: 182
+    first5:
+      total: 542
+      cardinality: 254
+      mode: 1/8|1/8|1/8|1/8|1/8
+      distribution:
+        1/8|1/8|1/8|1/8|1/8:
+          count: 86
+          share: 0.15867
+        1/16|1/16|1/16|1/16|1/16:
+          count: 74
+          share: 0.13653
+        1/8|1/16|1/16|1/16|1/16:
+          count: 12
+          share: 0.02214
+        1/8|1/16|1/16|1/8|1/8:
+          count: 10
+          share: 0.01845
+        1/4|1/16|1/16|1/16|1/16:
+          count: 8
+          share: 0.01476
+        1/8|1/8|1/8|1/8|1/16:
+          count: 8
+          share: 0.01476
+        1/4|1/8|1/8|1/8|1/8:
+          count: 8
+          share: 0.01476
+        1/12|1/12|1/12|1/12|1/12:
+          count: 7
+          share: 0.01292
+        1/16|1/16|1/8|1/8|1/8:
+          count: 7
+          share: 0.01292
+        irregular|1/8|1/8|1/8|1/8:
+          count: 7
+          share: 0.01292
+        1/16|1/16|1/16|1/16|1/8:
+          count: 5
+          share: 0.00923
+        1/4|1/4|1/4|1/8|1/8:
+          count: 5
+          share: 0.00923
+        1/2|1/16|1/16|1/16|1/16:
+          count: 5
+          share: 0.00923
+        1/8|1/8|1/8|1/8|1/4:
+          count: 5
+          share: 0.00923
+        1/8|1/16|1/16|1/8|1/16:
+          count: 5
+          share: 0.00923
+        irregular|1/16|1/16|1/16|1/16:
+          count: 4
+          share: 0.00738
+        3/4|1/8|1/8|1/8|1/8:
+          count: 4
+          share: 0.00738
+        1/8|1/8|1/8|1/16|1/16:
+          count: 4
+          share: 0.00738
+        1/4|1/4|1/4|1/4|1/8:
+          count: 3
+          share: 0.00554
+        1/32|1/32|3/16|1/16|1/16:
+          count: 3
+          share: 0.00554
+        1/2|1/8|1/8|1/8|1/8:
+          count: 3
+          share: 0.00554
+        3/16|1/16|3/16|1/16|3/16:
+          count: 3
+          share: 0.00554
+        1/4|1/4|1/4|1/4|1/4:
+          count: 3
+          share: 0.00554
+        1/24|1/24|1/6|1/8|1/24:
+          count: 3
+          share: 0.00554
+        1/8|1/8|1/4|1/8|1/8:
+          count: 3
+          share: 0.00554
+        3/16|3/32|3/32|3/32|3/32:
+          count: 2
+          share: 0.00369
+        1/6|1/12|1/12|1/12|1/12:
+          count: 2
+          share: 0.00369
+        1/8|1/32|1/32|3/16|1/8:
+          count: 2
+          share: 0.00369
+        irregular|irregular|irregular|1/16|1/16:
+          count: 2
+          share: 0.00369
+        irregular|1/16|1/16|1/16|1/8:
+          count: 2
+          share: 0.00369
+        1/2|1/4|1/4|1/4|1/2:
+          count: 2
+          share: 0.00369
+        1/8|1/8|1/8|1/4|1/8:
+          count: 2
+          share: 0.00369
+        1/32|1/32|irregular|1/8|1/8:
+          count: 2
+          share: 0.00369
+        1/4|1/16|1/16|1/8|1/16:
+          count: 2
+          share: 0.00369
+        1/4|1/4|1/16|1/16|1/16:
+          count: 2
+          share: 0.00369
+        1/4|1/16|1/16|1/8|1/8:
+          count: 2
+          share: 0.00369
+        1/8|3/16|1/16|1/8|1/16:
+          count: 2
+          share: 0.00369
+        1/8|3/16|1/16|1/16|1/16:
+          count: 2
+          share: 0.00369
+        1/16|3/16|1/16|3/16|1/16:
+          count: 2
+          share: 0.00369
+        1/8|3/8|1/8|1/8|1/8:
+          count: 2
+          share: 0.00369
+      listed_coverage: 0.58118
+      tail_count: 227
+    first6:
+      total: 534
+      cardinality: 271
+      mode: 1/8|1/8|1/8|1/8|1/8|1/8
+      distribution:
+        1/8|1/8|1/8|1/8|1/8|1/8:
+          count: 76
+          share: 0.14232
+        1/16|1/16|1/16|1/16|1/16|1/16:
+          count: 70
+          share: 0.13109
+        1/8|1/16|1/16|1/16|1/16|1/16:
+          count: 8
+          share: 0.01498
+        1/8|1/8|1/8|1/8|1/16|1/16:
+          count: 8
+          share: 0.01498
+        1/4|1/16|1/16|1/16|1/16|1/16:
+          count: 7
+          share: 0.01311
+        1/12|1/12|1/12|1/12|1/12|1/12:
+          count: 7
+          share: 0.01311
+        1/8|1/16|1/16|1/8|1/8|1/8:
+          count: 7
+          share: 0.01311
+        irregular|1/8|1/8|1/8|1/8|1/8:
+          count: 7
+          share: 0.01311
+        1/4|1/8|1/8|1/8|1/8|1/8:
+          count: 6
+          share: 0.01124
+        1/8|1/8|1/8|1/8|1/8|1/16:
+          count: 6
+          share: 0.01124
+        1/16|1/16|1/16|1/16|1/8|1/8:
+          count: 5
+          share: 0.00936
+        1/8|1/8|1/8|1/8|1/4|1/8:
+          count: 5
+          share: 0.00936
+        1/8|1/16|1/16|1/8|1/16|1/16:
+          count: 5
+          share: 0.00936
+        irregular|1/16|1/16|1/16|1/16|1/16:
+          count: 4
+          share: 0.00749
+        1/2|1/16|1/16|1/16|1/16|1/16:
+          count: 4
+          share: 0.00749
+        1/16|1/16|1/8|1/8|1/8|1/16:
+          count: 4
+          share: 0.00749
+        3/4|1/8|1/8|1/8|1/8|1/8:
+          count: 4
+          share: 0.00749
+        1/4|1/4|1/4|1/4|1/8|1/8:
+          count: 3
+          share: 0.00562
+        1/8|1/16|1/16|1/16|1/16|1/8:
+          count: 3
+          share: 0.00562
+        1/32|1/32|3/16|1/16|1/16|1/16:
+          count: 3
+          share: 0.00562
+        1/4|1/4|1/4|1/8|1/8|1/8:
+          count: 3
+          share: 0.00562
+        3/16|1/16|3/16|1/16|3/16|1/16:
+          count: 3
+          share: 0.00562
+        1/24|1/24|1/6|1/8|1/24|1/24:
+          count: 3
+          share: 0.00562
+        1/8|1/8|1/4|1/8|1/8|1/4:
+          count: 3
+          share: 0.00562
+        1/16|1/16|1/8|1/8|1/8|1/8:
+          count: 3
+          share: 0.00562
+        1/8|1/16|1/16|1/8|1/8|1/16:
+          count: 3
+          share: 0.00562
+        3/16|3/32|3/32|3/32|3/32|3/16:
+          count: 2
+          share: 0.00375
+        1/6|1/12|1/12|1/12|1/12|1/12:
+          count: 2
+          share: 0.00375
+        1/8|1/32|1/32|3/16|1/8|1/32:
+          count: 2
+          share: 0.00375
+        irregular|irregular|irregular|1/16|1/16|1/16:
+          count: 2
+          share: 0.00375
+        irregular|1/16|1/16|1/16|1/8|1/8:
+          count: 2
+          share: 0.00375
+        1/8|1/8|1/8|1/4|1/8|1/8:
+          count: 2
+          share: 0.00375
+        1/32|1/32|irregular|1/8|1/8|1/8:
+          count: 2
+          share: 0.00375
+        1/4|1/16|1/16|1/8|1/16|1/16:
+          count: 2
+          share: 0.00375
+        1/4|1/4|1/16|1/16|1/16|1/16:
+          count: 2
+          share: 0.00375
+        1/4|1/4|1/4|1/4|1/4|1/4:
+          count: 2
+          share: 0.00375
+        1/8|3/16|1/16|1/8|1/16|1/16:
+          count: 2
+          share: 0.00375
+        1/16|3/16|1/16|3/16|1/16|3/16:
+          count: 2
+          share: 0.00375
+        1/8|3/8|1/8|1/8|1/8|1/8:
+          count: 2
+          share: 0.00375
+        1/4|1/8|1/16|1/16|1/8|1/16:
+          count: 2
+          share: 0.00375
+      listed_coverage: 0.53933
+      tail_count: 246
+  note_value_by_position:
+    by_position_sixteenths:
+      '0':
+        total: 833
+        cardinality: 16
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 260
+            share: 0.31212
+          1/4:
+            count: 147
+            share: 0.17647
+          1/16:
+            count: 133
+            share: 0.15966
+          irregular:
+            count: 56
+            share: 0.06723
+          1/2:
+            count: 50
+            share: 0.06002
+          3/16:
+            count: 48
+            share: 0.05762
+          3/8:
+            count: 28
+            share: 0.03361
+          1/12:
+            count: 24
+            share: 0.02881
+          1/32:
+            count: 23
+            share: 0.02761
+          '1':
+            count: 18
+            share: 0.02161
+          1/24:
+            count: 13
+            share: 0.01561
+          3/32:
+            count: 11
+            share: 0.01321
+          1/6:
+            count: 7
+            share: 0.0084
+          3/4:
+            count: 7
+            share: 0.0084
+          1/64:
+            count: 5
+            share: 0.006
+          1/3:
+            count: 3
+            share: 0.0036
+      1/16:
+        total: 175
+        cardinality: 12
+        mode: 1/16
+        distribution:
+          1/16:
+            count: 97
+            share: 0.55429
+          irregular:
+            count: 23
+            share: 0.13143
+          1/8:
+            count: 18
+            share: 0.10286
+          1/32:
+            count: 11
+            share: 0.06286
+          1/24:
+            count: 6
+            share: 0.03429
+          1/12:
+            count: 6
+            share: 0.03429
+          1/6:
+            count: 3
+            share: 0.01714
+          '1':
+            count: 3
+            share: 0.01714
+          3/16:
+            count: 2
+            share: 0.01143
+          3/8:
+            count: 2
+            share: 0.01143
+          3/32:
+            count: 2
+            share: 0.01143
+          1/4:
+            count: 2
+            share: 0.01143
+      1/8:
+        total: 278
+        cardinality: 10
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 122
+            share: 0.43885
+          1/16:
+            count: 108
+            share: 0.38849
+          irregular:
+            count: 14
+            share: 0.05036
+          3/32:
+            count: 11
+            share: 0.03957
+          1/12:
+            count: 6
+            share: 0.02158
+          1/32:
+            count: 5
+            share: 0.01799
+          1/4:
+            count: 4
+            share: 0.01439
+          1/24:
+            count: 3
+            share: 0.01079
+          1/6:
+            count: 3
+            share: 0.01079
+          3/16:
+            count: 2
+            share: 0.00719
+      3/16:
+        total: 357
+        cardinality: 14
+        mode: 1/16
+        distribution:
+          1/16:
+            count: 196
+            share: 0.54902
+          1/8:
+            count: 124
+            share: 0.34734
+          1/12:
+            count: 10
+            share: 0.02801
+          3/32:
+            count: 5
+            share: 0.01401
+          irregular:
+            count: 4
+            share: 0.0112
+          1/24:
+            count: 3
+            share: 0.0084
+          1/32:
+            count: 3
+            share: 0.0084
+          3/16:
+            count: 3
+            share: 0.0084
+          1/4:
+            count: 3
+            share: 0.0084
+          1/3:
+            count: 2
+            share: 0.0056
+          1/2:
+            count: 1
+            share: 0.0028
+          3/4:
+            count: 1
+            share: 0.0028
+          3/8:
+            count: 1
+            share: 0.0028
+          3/64:
+            count: 1
+            share: 0.0028
+      1/4:
+        total: 507
+        cardinality: 13
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 196
+            share: 0.38659
+          1/16:
+            count: 156
+            share: 0.30769
+          1/4:
+            count: 56
+            share: 0.11045
+          1/12:
+            count: 22
+            share: 0.04339
+          3/16:
+            count: 17
+            share: 0.03353
+          3/32:
+            count: 13
+            share: 0.02564
+          1/2:
+            count: 10
+            share: 0.01972
+          irregular:
+            count: 10
+            share: 0.01972
+          1/32:
+            count: 9
+            share: 0.01775
+          3/8:
+            count: 8
+            share: 0.01578
+          1/24:
+            count: 5
+            share: 0.00986
+          1/6:
+            count: 4
+            share: 0.00789
+          1/64:
+            count: 1
+            share: 0.00197
+      5/16:
+        total: 485
+        cardinality: 15
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 179
+            share: 0.36907
+          1/16:
+            count: 171
+            share: 0.35258
+          1/4:
+            count: 29
+            share: 0.05979
+          1/12:
+            count: 27
+            share: 0.05567
+          3/16:
+            count: 19
+            share: 0.03918
+          3/32:
+            count: 18
+            share: 0.03711
+          1/24:
+            count: 10
+            share: 0.02062
+          3/8:
+            count: 10
+            share: 0.02062
+          irregular:
+            count: 7
+            share: 0.01443
+          1/2:
+            count: 5
+            share: 0.01031
+          1/32:
+            count: 4
+            share: 0.00825
+          1/6:
+            count: 2
+            share: 0.00412
+          3/64:
+            count: 2
+            share: 0.00412
+          1/64:
+            count: 1
+            share: 0.00206
+          '1':
+            count: 1
+            share: 0.00206
+      3/8:
+        total: 330
+        cardinality: 12
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 173
+            share: 0.52424
+          1/16:
+            count: 115
+            share: 0.34848
+          3/32:
+            count: 13
+            share: 0.03939
+          irregular:
+            count: 8
+            share: 0.02424
+          1/12:
+            count: 7
+            share: 0.02121
+          1/32:
+            count: 5
+            share: 0.01515
+          1/24:
+            count: 3
+            share: 0.00909
+          3/64:
+            count: 2
+            share: 0.00606
+          3/8:
+            count: 1
+            share: 0.00303
+          1/4:
+            count: 1
+            share: 0.00303
+          1/64:
+            count: 1
+            share: 0.00303
+          3/16:
+            count: 1
+            share: 0.00303
+      7/16:
+        total: 225
+        cardinality: 10
+        mode: 1/16
+        distribution:
+          1/16:
+            count: 143
+            share: 0.63556
+          1/8:
+            count: 40
+            share: 0.17778
+          1/12:
+            count: 21
+            share: 0.09333
+          irregular:
+            count: 7
+            share: 0.03111
+          1/32:
+            count: 5
+            share: 0.02222
+          1/24:
+            count: 4
+            share: 0.01778
+          3/64:
+            count: 2
+            share: 0.00889
+          3/32:
+            count: 1
+            share: 0.00444
+          3/16:
+            count: 1
+            share: 0.00444
+          1/6:
+            count: 1
+            share: 0.00444
+      1/2:
+        total: 761
+        cardinality: 17
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 324
+            share: 0.42576
+          1/16:
+            count: 205
+            share: 0.26938
+          1/4:
+            count: 88
+            share: 0.11564
+          1/12:
+            count: 31
+            share: 0.04074
+          1/2:
+            count: 21
+            share: 0.0276
+          3/32:
+            count: 18
+            share: 0.02365
+          3/16:
+            count: 16
+            share: 0.02102
+          3/8:
+            count: 14
+            share: 0.0184
+          1/32:
+            count: 10
+            share: 0.01314
+          irregular:
+            count: 9
+            share: 0.01183
+          1/24:
+            count: 7
+            share: 0.0092
+          1/64:
+            count: 5
+            share: 0.00657
+          1/6:
+            count: 5
+            share: 0.00657
+          '1':
+            count: 3
+            share: 0.00394
+          3/4:
+            count: 2
+            share: 0.00263
+          3/64:
+            count: 2
+            share: 0.00263
+          1/3:
+            count: 1
+            share: 0.00131
+      9/16:
+        total: 227
+        cardinality: 11
+        mode: 1/16
+        distribution:
+          1/16:
+            count: 143
+            share: 0.62996
+          1/8:
+            count: 35
+            share: 0.15419
+          1/12:
+            count: 17
+            share: 0.07489
+          1/24:
+            count: 8
+            share: 0.03524
+          irregular:
+            count: 7
+            share: 0.03084
+          1/32:
+            count: 6
+            share: 0.02643
+          1/64:
+            count: 3
+            share: 0.01322
+          3/64:
+            count: 3
+            share: 0.01322
+          3/32:
+            count: 2
+            share: 0.00881
+          1/6:
+            count: 2
+            share: 0.00881
+          3/16:
+            count: 1
+            share: 0.00441
+      5/8:
+        total: 349
+        cardinality: 11
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 152
+            share: 0.43553
+          1/16:
+            count: 143
+            share: 0.40974
+          1/32:
+            count: 20
+            share: 0.05731
+          3/32:
+            count: 8
+            share: 0.02292
+          1/12:
+            count: 8
+            share: 0.02292
+          1/24:
+            count: 6
+            share: 0.01719
+          irregular:
+            count: 5
+            share: 0.01433
+          3/16:
+            count: 2
+            share: 0.00573
+          1/4:
+            count: 2
+            share: 0.00573
+          1/6:
+            count: 2
+            share: 0.00573
+          3/64:
+            count: 1
+            share: 0.00287
+      11/16:
+        total: 585
+        cardinality: 13
+        mode: 1/16
+        distribution:
+          1/16:
+            count: 235
+            share: 0.40171
+          1/8:
+            count: 194
+            share: 0.33162
+          1/4:
+            count: 39
+            share: 0.06667
+          1/12:
+            count: 33
+            share: 0.05641
+          3/16:
+            count: 27
+            share: 0.04615
+          3/32:
+            count: 21
+            share: 0.0359
+          1/32:
+            count: 11
+            share: 0.0188
+          1/24:
+            count: 9
+            share: 0.01538
+          irregular:
+            count: 9
+            share: 0.01538
+          1/64:
+            count: 3
+            share: 0.00513
+          3/64:
+            count: 2
+            share: 0.00342
+          1/3:
+            count: 1
+            share: 0.00171
+          1/2:
+            count: 1
+            share: 0.00171
+      3/4:
+        total: 575
+        cardinality: 14
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 245
+            share: 0.42609
+          1/16:
+            count: 158
+            share: 0.27478
+          1/4:
+            count: 67
+            share: 0.11652
+          1/12:
+            count: 28
+            share: 0.0487
+          3/8:
+            count: 14
+            share: 0.02435
+          3/16:
+            count: 14
+            share: 0.02435
+          1/32:
+            count: 12
+            share: 0.02087
+          3/32:
+            count: 9
+            share: 0.01565
+          irregular:
+            count: 9
+            share: 0.01565
+          1/24:
+            count: 7
+            share: 0.01217
+          1/6:
+            count: 6
+            share: 0.01043
+          1/2:
+            count: 3
+            share: 0.00522
+          3/64:
+            count: 2
+            share: 0.00348
+          1/64:
+            count: 1
+            share: 0.00174
+      13/16:
+        total: 415
+        cardinality: 11
+        mode: 1/16
+        distribution:
+          1/16:
+            count: 211
+            share: 0.50843
+          1/8:
+            count: 154
+            share: 0.37108
+          1/12:
+            count: 14
+            share: 0.03373
+          3/32:
+            count: 11
+            share: 0.02651
+          irregular:
+            count: 7
+            share: 0.01687
+          1/32:
+            count: 5
+            share: 0.01205
+          1/24:
+            count: 4
+            share: 0.00964
+          3/64:
+            count: 4
+            share: 0.00964
+          1/4:
+            count: 3
+            share: 0.00723
+          3/16:
+            count: 1
+            share: 0.00241
+          1/2:
+            count: 1
+            share: 0.00241
+      7/8:
+        total: 389
+        cardinality: 11
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 197
+            share: 0.50643
+          1/16:
+            count: 145
+            share: 0.37275
+          1/12:
+            count: 13
+            share: 0.03342
+          3/32:
+            count: 11
+            share: 0.02828
+          1/32:
+            count: 8
+            share: 0.02057
+          irregular:
+            count: 5
+            share: 0.01285
+          1/24:
+            count: 3
+            share: 0.00771
+          3/16:
+            count: 2
+            share: 0.00514
+          1/4:
+            count: 2
+            share: 0.00514
+          3/64:
+            count: 2
+            share: 0.00514
+          1/6:
+            count: 1
+            share: 0.00257
+      15/16:
+        total: 288
+        cardinality: 9
+        mode: 1/16
+        distribution:
+          1/16:
+            count: 209
+            share: 0.72569
+          1/8:
+            count: 44
+            share: 0.15278
+          1/32:
+            count: 15
+            share: 0.05208
+          1/12:
+            count: 10
+            share: 0.03472
+          1/24:
+            count: 3
+            share: 0.01042
+          irregular:
+            count: 2
+            share: 0.00694
+          3/32:
+            count: 2
+            share: 0.00694
+          3/64:
+            count: 2
+            share: 0.00694
+          3/16:
+            count: 1
+            share: 0.00347
+      '1':
+        total: 12
+        cardinality: 6
+        mode: 1/32
+        distribution:
+          1/32:
+            count: 5
+            share: 0.41667
+          1/8:
+            count: 2
+            share: 0.16667
+          1/12:
+            count: 2
+            share: 0.16667
+          irregular:
+            count: 1
+            share: 0.08333
+          1/16:
+            count: 1
+            share: 0.08333
+          1/2:
+            count: 1
+            share: 0.08333
+    by_strong_flag:
+      strong:
+        total: 1630
+        cardinality: 16
+        mode: 1/8
+        distribution:
+          1/8:
+            count: 633
+            share: 0.38834
+          1/16:
+            count: 311
+            share: 0.1908
+          1/4:
+            count: 259
+            share: 0.1589
+          3/16:
+            count: 86
+            share: 0.05276
+          1/2:
+            count: 63
+            share: 0.03865
+          1/12:
+            count: 57
+            share: 0.03497
+          irregular:
+            count: 53
+            share: 0.03252
+          3/8:
+            count: 40
+            share: 0.02454
+          3/32:
+            count: 37
+            share: 0.0227
+          1/32:
+            count: 22
+            share: 0.0135
+          1/24:
+            count: 21
+            share: 0.01288
+          '1':
+            count: 18
+            share: 0.01104
+          1/6:
+            count: 10
+            share: 0.00613
+          3/4:
+            count: 9
+            share: 0.00552
+          1/64:
+            count: 8
+            share: 0.00491
+          1/3:
+            count: 3
+            share: 0.00184
+      weak:
+        total: 5161
+        cardinality: 17
+        mode: 1/16
+        distribution:
+          1/16:
+            count: 2258
+            share: 0.43751
+          1/8:
+            count: 1826
+            share: 0.35381
+          1/12:
+            count: 222
+            share: 0.04301
+          1/4:
+            count: 184
+            share: 0.03565
+          1/32:
+            count: 135
+            share: 0.02616
+          irregular:
+            count: 130
+            share: 0.02519
+          3/32:
+            count: 119
+            share: 0.02306
+          1/24:
+            count: 73
+            share: 0.01414
+          3/16:
+            count: 71
+            share: 0.01376
+          3/8:
+            count: 38
+            share: 0.00736
+          1/2:
+            count: 30
+            share: 0.00581
+          1/6:
+            count: 26
+            share: 0.00504
+          3/64:
+            count: 25
+            share: 0.00484
+          1/64:
+            count: 12
+            share: 0.00233
+          '1':
+            count: 7
+            share: 0.00136
+          1/3:
+            count: 4
+            share: 0.00078
+          3/4:
+            count: 1
+            share: 0.00019
+  signed_diatonic_interval_bigram:
+    total: 5679
+    cardinality: 186
+    mode: 1->1
+    distribution:
+      1->1:
+        count: 657
+        share: 0.11569
+      -1->-1:
+        count: 609
+        share: 0.10724
+      -1->1:
+        count: 478
+        share: 0.08417
+      1->-1:
+        count: 339
+        share: 0.05969
+      0->0:
+        count: 204
+        share: 0.03592
+      1->-2:
+        count: 153
+        share: 0.02694
+      1->0:
+        count: 110
+        share: 0.01937
+      0->-1:
+        count: 108
+        share: 0.01902
+      2->-1:
+        count: 100
+        share: 0.01761
+      0->1:
+        count: 100
+        share: 0.01761
+      -2->1:
+        count: 89
+        share: 0.01567
+      -2->2:
+        count: 83
+        share: 0.01462
+      2->-2:
+        count: 79
+        share: 0.01391
+      1->-3:
+        count: 79
+        share: 0.01391
+      2->2:
+        count: 76
+        share: 0.01338
+      -2->-2:
+        count: 68
+        share: 0.01197
+      3->-1:
+        count: 67
+        share: 0.0118
+      -1->2:
+        count: 61
+        share: 0.01074
+      3->-3:
+        count: 61
+        share: 0.01074
+      -3->1:
+        count: 56
+        share: 0.00986
+      2->3:
+        count: 55
+        share: 0.00968
+      -3->3:
+        count: 53
+        share: 0.00933
+      1->2:
+        count: 52
+        share: 0.00916
+      -1->0:
+        count: 47
+        share: 0.00828
+      -3->-2:
+        count: 46
+        share: 0.0081
+      -2->-1:
+        count: 45
+        share: 0.00792
+      0->2:
+        count: 44
+        share: 0.00775
+      0->-2:
+        count: 40
+        share: 0.00704
+      3->2:
+        count: 40
+        share: 0.00704
+      2->-4:
+        count: 40
+        share: 0.00704
+      1->-4:
+        count: 40
+        share: 0.00704
+      3->1:
+        count: 39
+        share: 0.00687
+      -2->0:
+        count: 37
+        share: 0.00652
+      0->3:
+        count: 36
+        share: 0.00634
+      2->0:
+        count: 36
+        share: 0.00634
+      -1->-2:
+        count: 33
+        share: 0.00581
+      -2->3:
+        count: 33
+        share: 0.00581
+      3->0:
+        count: 32
+        share: 0.00563
+      5->-1:
+        count: 31
+        share: 0.00546
+      2->1:
+        count: 31
+        share: 0.00546
+    listed_coverage: 0.7725
+    tail_count: 1292
 bass:
-  n_subjects_with_bass: 1772
+  n_subjects_with_bass: 1329
   note_value_class_share:
-    total: 12299
-    cardinality: 8
+    total: 9119
+    cardinality: 17
     mode: 1/8
     distribution:
       1/8:
-        count: 5366
-        share: 0.4363
+        count: 3939
+        share: 0.43196
       1/16:
-        count: 3003
-        share: 0.24417
+        count: 1909
+        share: 0.20934
       1/4:
-        count: 2671
-        share: 0.21717
+        count: 1785
+        share: 0.19575
       1/2:
-        count: 598
-        share: 0.04862
+        count: 312
+        share: 0.03421
       1/32:
-        count: 363
-        share: 0.02951
-      '1':
-        count: 252
-        share: 0.02049
-      1/64:
-        count: 25
-        share: 0.00203
+        count: 223
+        share: 0.02445
+      3/16:
+        count: 187
+        share: 0.02051
       irregular:
-        count: 21
-        share: 0.00171
+        count: 148
+        share: 0.01623
+      '1':
+        count: 118
+        share: 0.01294
+      1/12:
+        count: 113
+        share: 0.01239
+      3/32:
+        count: 109
+        share: 0.01195
+      3/8:
+        count: 100
+        share: 0.01097
+      1/24:
+        count: 88
+        share: 0.00965
+      1/6:
+        count: 32
+        share: 0.00351
+      3/4:
+        count: 25
+        share: 0.00274
+      1/3:
+        count: 19
+        share: 0.00208
+      1/64:
+        count: 7
+        share: 0.00077
+      3/64:
+        count: 5
+        share: 0.00055
   note_value_continuous_wholenotes:
-    n: 12299
-    min: 0.0156
-    max: 4.0
-    mean: 0.1737
+    n: 9119
+    min: 0.0021
+    max: 20.25
+    mean: 0.184
     median: 0.125
-    std: 0.1833
+    std: 0.3748
     p10: 0.0625
-    p25: 0.0625
+    p25: 0.0833
     p75: 0.25
     p90: 0.25
-    cardinality: 9
+    cardinality: 89
   note_count:
-    n: 1772
+    n: 1329
     min: 1.0
-    max: 36.0
-    mean: 6.9407
+    max: 30.0
+    mean: 6.8616
     median: 6.0
-    std: 4.2057
+    std: 4.077
     p10: 2.0
     p25: 4.0
     p75: 9.0
     p90: 12.0
-    cardinality: 24
+    cardinality: 21
   onset_density_notes_per_wholenote:
-    n: 1772
-    min: 0.25
-    max: 32.0
-    mean: 6.7141
-    median: 6.4
-    std: 4.326
+    n: 1329
+    min: 0.0494
+    max: 64.0
+    mean: 6.7902
+    median: 6.5185
+    std: 4.5448
     p10: 2.0
     p25: 4.0
     p75: 8.0
-    p90: 12.2308
-    cardinality: 220
+    p90: 12.0
+    cardinality: 243
   motion_type_share:
-    repeat: 0.2047
-    step: 0.3547
-    leap: 0.4406
+    repeat: 0.1843
+    step: 0.3852
+    leap: 0.4304
   leap_size_diatonic_steps:
-    n: 4638
+    n: 3353
     min: 2.0
     max: 27.0
-    mean: 4.0856
+    mean: 4.0722
     median: 3.0
-    std: 2.427
+    std: 2.4049
     p10: 2.0
     p25: 2.0
     p75: 6.0
     p90: 7.0
-    cardinality: 22
+    cardinality: 21
   long_note_fraction:
-    n: 1772
+    n: 1329
     min: 0.0
     max: 1.0
-    mean: 0.4413
-    median: 0.3333
-    std: 0.4233
+    mean: 0.4103
+    median: 0.25
+    std: 0.4205
     p10: 0.0
     p25: 0.0
     p75: 1.0
     p90: 1.0
-    cardinality: 59
+    cardinality: 55
   lowest_midi:
-    n: 1772
-    min: 12.0
+    n: 1329
+    min: 21.0
     max: 82.0
-    mean: 46.0694
-    median: 48.0
-    std: 8.7649
-    p10: 36.0
-    p25: 41.0
-    p75: 52.0
-    p90: 59.0
-    cardinality: 51
+    mean: 45.2852
+    median: 45.0
+    std: 8.9307
+    p10: 35.0
+    p25: 40.0
+    p75: 50.0
+    p90: 57.0
+    cardinality: 49
   highest_midi:
-    n: 1772
-    min: 12.0
+    n: 1329
+    min: 21.0
     max: 92.0
-    mean: 54.987
+    mean: 54.1257
     median: 55.0
-    std: 9.5182
+    std: 9.8664
     p10: 41.0
     p25: 48.0
     p75: 60.0
     p90: 65.0
-    cardinality: 54
+    cardinality: 55
   net_direction_share:
-    total: 1772
+    total: 1329
     cardinality: 3
     mode: ascending
     distribution:
       ascending:
-        count: 711
-        share: 0.40124
+        count: 529
+        share: 0.39804
       descending:
-        count: 583
-        share: 0.32901
+        count: 459
+        share: 0.34537
       flat:
-        count: 478
-        share: 0.26975
+        count: 341
+        share: 0.25658
   metric_placement:
-    strong_beat_share: 0.3777
-    on_beat_share: 0.5946
-    offbeat_share: 0.4054
+    strong_beat_share: 0.38
+    on_beat_share: 0.6236
+    offbeat_share: 0.3764
 two_voice_relationship:
   bass_over_soprano_median_duration_ratio:
-    n: 1772
-    min: 0.25
-    max: 64.0
-    mean: 3.0103
-    median: 2.0
-    std: 4.6603
+    n: 1329
+    min: 0.125
+    max: 324.0
+    mean: 3.4636
+    median: 1.5
+    std: 11.3106
     p10: 1.0
     p25: 1.0
-    p75: 4.0
+    p75: 2.0
     p90: 8.0
-    cardinality: 9
+    cardinality: 63
   soprano_over_bass_onset_density_ratio:
-    n: 1772
-    min: 0.3065
-    max: 30.1176
-    mean: 1.9985
-    median: 1.3636
-    std: 1.9885
-    p10: 0.8
+    n: 1329
+    min: 0.1528
+    max: 324.0
+    mean: 2.2505
+    median: 1.3333
+    std: 9.2848
+    p10: 0.807
     p25: 1.0
-    p75: 2.2
-    p90: 4.0
-    cardinality: 762
+    p75: 2.0392
+    p90: 3.7366
+    cardinality: 669
   vertical_interval_class_share:
-    total: 22458
+    total: 16438
     cardinality: 12
     mode: '0'
     distribution:
       '0':
-        count: 7448
-        share: 0.33164
+        count: 5413
+        share: 0.3293
       '7':
-        count: 3031
-        share: 0.13496
+        count: 2247
+        share: 0.1367
       '3':
-        count: 2320
-        share: 0.1033
+        count: 1766
+        share: 0.10743
       '4':
-        count: 2300
-        share: 0.10241
-      '5':
-        count: 1462
-        share: 0.0651
-      '9':
-        count: 1414
-        share: 0.06296
+        count: 1752
+        share: 0.10658
       '8':
-        count: 1376
-        share: 0.06127
+        count: 1045
+        share: 0.06357
+      '9':
+        count: 1018
+        share: 0.06193
+      '5':
+        count: 1012
+        share: 0.06156
       '2':
-        count: 1212
-        share: 0.05397
+        count: 821
+        share: 0.04995
       '10':
-        count: 769
-        share: 0.03424
+        count: 580
+        share: 0.03528
       '11':
-        count: 539
-        share: 0.024
+        count: 365
+        share: 0.0222
       '6':
-        count: 412
-        share: 0.01835
+        count: 283
+        share: 0.01722
       '1':
-        count: 175
-        share: 0.00779
+        count: 136
+        share: 0.00827
   vertical_interval_semitones:
-    n: 22458
-    min: -17.0
-    max: 71.0
-    mean: 18.2395
+    n: 16438
+    min: -21.0
+    max: 67.0
+    mean: 19.1291
     median: 19.0
-    std: 11.8702
+    std: 12.044
     p10: 0.0
     p25: 12.0
     p75: 27.0
-    p90: 33.0
-    cardinality: 78
-  voice_crossing_share: 0.0028
+    p90: 36.0
+    cardinality: 74
+  voice_crossing_share: 0.0038
   part_motion_share:
-    contrary: 0.155
-    parallel_or_similar: 0.2635
-    oblique: 0.5815
+    contrary: 0.1608
+    parallel_or_similar: 0.2644
+    oblique: 0.5748
 by_composer_summary:
   bach:
-    n_subjects: 1679
-    note_count_mean: 13.27
-    leap_rate_mean: 0.4793
-    long_note_fraction_mean: 0.1513
-    opening_degree_mode: 3
+    n_subjects: 972
+    note_count_mean: 12.603
+    leap_rate_mean: 0.4706
+    long_note_fraction_mean: 0.1318
+    opening_degree_mode: 1
     top_note_values:
     - 1/16
     - 1/8
     - 1/4
-    - 1/32
+    - irregular
   telemann:
     n_subjects: 98
     note_count_mean: 12.49
