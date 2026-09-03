@@ -757,6 +757,40 @@ descending and tails are all scalar runs with no rhythmic variety."* Measured an
   the DEMO WRITER re-realises at `opening_octave=4` — solver register does not reach the
   demo, a non-issue.)
 
+## 11.12 The per-attack objective (Stage I, 2026-09-03, EAR-GATED — behind a switch)
+
+The §11.10 objective fires its melodic rewards PER CELL and prices/rewards every voice the same,
+which the study report (§5 item 7, findings #10/#22) measured as two residual faults: run
+continuity pays only between ADJACENT cells (so a direction sustained across a held note earns
+nothing — only a 16th-run monoculture accrues it), and the countersubject, rewarded for steps and
+priced for repeats exactly like the subject, comes out a second soprano (94% stepwise) not a bass.
+
+Stage I adds a PER-ATTACK objective beside the per-cell one (additive; `objective.set_objective_mode`
++ the sweep's `--objective {cell,attack}` flag, carried in the `SG_OBJECTIVE_MODE` env var so the
+recycled worker processes inherit it; default `cell`, so every existing caller and the whole §6
+conformance suite are untouched):
+
+- **`counterpoint/objective_attack.py`** — per-voice melodic terms fired per ATTACK/MOVE, PROFILED
+  by voice. Continuity is rebuilt with a carry (`last_up`/`ever`): the reward fires when a move
+  continues the direction of the most recent PRIOR move, so it spans a held note. The subject
+  (voice 0) keeps the soprano profile (STEP 40 / LEAP 10 / RE-ART −25); the countersubject
+  (voice ≥ 1) takes a BASS profile — STEP 25 / LEAP 25 (equal) / RE-ART 0 (repeats un-priced),
+  grounded in corpus bass motion 35% step / 44% leap / 20% repeat.
+- **`counterpoint/objective_attack_duet.py`** — CONTRARY 30 and SUSPENSION 40 as before, but
+  IMPERFECT (15, doubled on strong) rewarded only where a voice ATTACKS into the third, so a
+  SUSTAINED third no longer out-earns contrary motion (#22). DOVETAIL is DROPPED (fork 4, operator
+  ruling 2026-09-03): under the pinned production rhythm the attack pattern is fixed, so the
+  dovetail booleans are constants — they add the same amount to every solution and cannot move the
+  argmax, so removing them is behaviour-neutral on the production path.
+- **Tests** — `objective_attack_test.py`: the switch round-trips through the env without leaking,
+  attack mode still solves the legal set, and the subject still moves and never walls. The bass
+  profile's un-priced repeat and the per-attack continuity are ear-gated TENDENCIES (validated by
+  the A/B render, not a unit invariant).
+- **The gate is the ear.** Run the sweep twice (`--objective cell` vs `attack`), render the ranked
+  demos, the operator ranks blind; the per-cell path is deleted only after the ear approves. The
+  checker is the floor (attack-mode subjects are legal by construction — the feasible set is
+  unchanged), never the gate.
+
 ## 12. Invertibility re-framed: a capability PROFILE, not a linear prize (2026-08-19)
 
 Operator ruling: re-frame invertibility from a linear "triple" prize to a capability
