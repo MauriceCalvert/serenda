@@ -1,0 +1,37 @@
+{
+  "slice": {
+    "name": "canon2v",
+    "catalog": "",
+    "numbers": [],
+    "ordinals": [],
+    "genre": "canon",
+    "work_genre": "",
+    "limit": 0,
+    "max_actuators": 2,
+    "voice_roles": "keyboard_2hand"
+  },
+  "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+      "decorate@2.0.0@2026-08-03T17:58:17",
+      "load@2.0.0@2026-08-03T17:58:17",
+      "pin@2.0.0@2026-08-03T17:58:17",
+      "quantise@2.0.0@2026-08-03T17:58:17",
+      "select@2.0.0@2026-08-03T17:58:17"
+    ]
+  },
+  "movements": [
+    176,
+    177,
+    178,
+    179,
+    202,
+    206,
+    529,
+    530,
+    531,
+    532,
+    600
+  ]
+}

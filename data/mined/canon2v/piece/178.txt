@@ -1,0 +1,32 @@
+### BWV 1080 CANON alla Duodecima in Contrapunto alla Quinta  (id 178)
+metre 4/4 | 145 bars | 1897 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 1153 slots | 1138 filled | occupancy 0.987 | longest gap 4 @ 1.125
+
+STREAMS
+  491        C#2-D4    25st  974 notes
+  490        A3-A#5   25st  923 notes
+
+CURRENCY
+  8th x1183 | 0.0833 x372 | quarter x234 | 16th x44 | d-quarter x32 | 0.6250 x22 | 0.3125 x4 | half x4 | whole x2
+
+TEXTURE
+  crossings 0 | dovetail 1122
+  doubling  none
+
+LANDMARKS
+  climax  A#5 b37 (490)
+  nadir   C#2 b33 (491)
+
+RECURRENCE (151 bar pairs)
+  literal    b9~b76[+0,+0] b10~b77[+0,+0] b11~b78[+0,+0] b12~b79[+0,+0] b13~b80[+0,+0] b14~b81[+0,+0] b15~b82[+0,+0] b16~b83[+0,+0] b17~b84[+0,+0] b18~b85[+0,+0] b19~b60[+0,+0] b19~b86[+0,+0]  (+75 more)
+  transposed b13~b38[+5,+5] b13~b105[+5,+5] b14~b39[+5,+5] b14~b106[+5,+5] b15~b40[+5,+5] b15~b107[+5,+5] b16~b41[+5,+5] b16~b108[+5,+5] b16~b144[+5,-7] b27~b52[+5,+5] b27~b119[+5,+5] b38~b80[-5,-5]  (+12 more)
+  exchanged  b9~b42[-19,+24] b9~b109[-19,+24] b11~b44[-19,+24] b11~b111[-19,+24] b26~b59[-19,+24] b26~b126[-19,+24] b28~b61[-19,+24] b28~b128[-19,+24] b29~b62[-19,+24] b29~b129[-19,+24] b31~b64[-19,+24] b31~b131[-19,+24]  (+16 more)
+  loose      b15~b143[+5,+5] b25~b50[+5,+5] b25~b117[+5,+5] b34~b68[-24,+31] b34~b135[-24,+31] b40~b143[+0,+0] b50~b92[-5,-5] b68~b101[-31,+24] b82~b143[+5,+5] b92~b117[+5,+5] b101~b135[-24,+31] b107~b143[+0,+0]
+
+HYGIENE
+  rare duration 'whole' (2x)
+  stranded onset at 1.625 (5 grid units clear)
+  stranded onset at 2.625 (5 grid units clear)

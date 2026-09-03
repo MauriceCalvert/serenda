@@ -1,0 +1,26 @@
+### BWV 1087 4  (id 532)
+metre 2/4 | 11 bars | 36 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.25 wn | 20 slots | 20 filled | occupancy 1.0 | longest gap 0 @ 0.25
+
+STREAMS
+  2523       D3-D4    12st  20 notes
+  2522       G3-G4    12st  16 notes
+
+CURRENCY
+  quarter x34 | half x2
+
+TEXTURE
+  crossings 0 | dovetail 0
+  doubling  none
+
+LANDMARKS
+  climax  G4 b3 (2522)
+  nadir   D3 b1 (2523)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration 'half' (2x)

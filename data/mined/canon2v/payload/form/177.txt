@@ -1,0 +1,31 @@
+### Piece 177  (piece_id 177)
+key D minor | metre 12/8 | 81 bars | 1417 notes | 2 voices
+  (home key STATED by the corpus on tier2-keyarea authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       8th     2.8    11:0   0.0   50-58      F      
+b5  -8       8th     14.5   11:47  0.21  49-74      F      
+b9  -12      8th     14.5   47:11  0.21  53-81      A      
+b13 -16      8th     13.2   11:42  0.12  50-77      F      
+b17 -20      16th    15.5   42:20  0.29  48-86      E      
+b21 -24      16th    18.0   20:52  0.13  55-81      A      
+b25 -28      16th    19.8   52:27  0.27  55-86      A      
+b29 -32      16th    19.5   27:51  0.31  57-86      C#     
+b33 -36      16th    21.5   51:35  0.39  55-86      A      
+b37 -40      16th    26.8   32:75  0.27  49-86      F      
+b41 -44      0.0417  17.5   20:50  0.22  50-70      F      
+b45 -48      8th     14.5   38:20  0.26  49-77      F      
+b49 -52      8th     14.2   19:38  0.24  50-79      F      
+b53 -56      8th     13.5   35:19  0.17  55-82      A      
+b57 -60      16th    16.8   32:35  0.31  48-82      E      
+b61 -64      16th    18.8   43:32  0.23  53-81      A      
+b65 -68      16th    19.0   34:42  0.26  55-82      A      
+b69 -72      16th    22.5   57:33  0.39  55-82      A      
+b73 -76      16th    21.2   28:57  0.33  57-82      C#     
+b77 -80      32nd    29.8   96:23  0.2   45-82      A      
+b81 -81      whole   0.5    1:1    1.0   38-62      D      
+
+TONAL PATH (bass-root per 4-bar window): F F A F E A A C# A F F F F A E A A A C# A D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

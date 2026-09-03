@@ -1,0 +1,103 @@
+---
+id: 349
+slug: canon-subject-lacks-gesture
+severity: medium
+disposition: open
+scope: canon.canon_engine
+rules: [D020]
+blocked_by: []
+---
+
+## Problem
+
+The canon engine's surface **is** its subject, and the drawn subjects have no *gesture* — they are
+legal 16th-note runs that satisfy the invertibility checker but carry none of the shape a real canon
+subject has. Every complaint the operator's ear raised on the engine's canons traces to this one
+place:
+
+- **Too dissonant.** Measured on `canon_third`/`canon_contrary` C/1000 (16-bar body): **38–45 % of
+  vertical dyads are dissonant**, with 25–27 harsh (semitone/tritone) per piece and runs of up to 5
+  consecutive dissonances. Bach's own 2-voice canons are **12–27 %** (AoF: octave 20, third 27,
+  fifth 12, contrary 19). Roughly double the rate.
+- **Never breathes.** The two voices attack apart only **50–53 %** of the time versus Bach's
+  **75–79 %** — the engine is near-lockstep, so every dissonance is an exposed fresh dyad instead of
+  a passing tone against a held note. Bob (isolated) independently: *"the motion never breathes —
+  wall to wall, motoric."*
+- **Noodles.** Bob on the same file: *"the opening subject genuinely wriggles — an aimless,
+  unmemorable subject."*
+
+Because the cell solver's continuation is nothing but re-tiled contiguous slices of the drawn
+subject (`canon_vocab.cell_vocabulary` → `canon_generator.append_cell`), the surface's rhythm and
+contour ARE the subject's. A surface-side lever cannot fix it:
+
+- A **run-cap** (break every fast run > 4 with a longer note — built, `SolverWeights.max_fast_run`)
+  trims the worst runs but leaves the base a 16th: dissonance moved 45 %→41 %, staggering 53 %→53 %,
+  16th-fraction 51 %→51 %. Measured, not guessed.
+- **Augmentation** (mint the base at 2× so 16ths become 8ths) would slow the noodling without making
+  it music — papering over the higher-level problem (operator, 2026-09-03).
+
+D020 is satisfied (the canon does draw from the subject generator) — this is not a provenance
+breach; it is that the generator's output for a canon has the *counterpoint* of a subject and none
+of the *gesture*.
+
+## What a real canon subject IS (corpus)
+
+Mined slice `data/mined/canon2v/` — 11 two-voice canons (AoF alla Ottava/Decima/Duodecima/
+Augmentation mvts 176–179, BWV 1075/1086 mvts 202/206, the BWV 1087 ground-canons 529–532, BWV 988
+mvt 600). Genre-bound (a lower bound). The engine failed at phase-10 grammar mining *correctly*: a
+canon is not a ground-plus-episodes texture — its pervasive devices are **modulate + trade**, not a
+single ground. Faithfulness was checked (the notes were read right); musical value is the operator's
+ear.
+
+**Vocabulary — the atomic figures** (from the six substantial openings, leader before the follower
+enters):
+
+- **A head LEAP** that sets the tonal + register frame: down a 5th (176 octave, 177 third), up a 6th
+  (179 contrary), up a 4th then an 8ve (202), or a filled 5th (206). This is the mined `leap` marginal
+  (300, dominant) — a frame-setting attack, not noodling.
+- **Stepwise spin (Fortspinnung)** immediately after, usually filling or continuing the leap
+  (`A→D`, then `D-C#-D-E-D-E-F-G`, 176).
+- **Neighbour turn** — a 3–4 note oscillation round a scale tone (`D-C#-D-E-D`).
+- **Arpeggio** outlining the harmony (`D-F-A`, 177).
+- **Arch** — descent-then-ascent (206) or ascent-then-descent (202).
+
+**Grammar — how they combine:**
+
+- **HEAD → SPIN → cadence.** A *weighted* head (the leap on a longer note: dotted-8th to dotted-half),
+  then stepwise spinning-out decorated with neighbour turns and arpeggios, arching to a landmark
+  (177's climax is bar 18, then a long descent to the nadir at the final bar).
+- **8th-based, and it breathes.** Bach's non-octave canon subjects are 8th/quarter music with longer
+  notes interspersed — 177 opens on dotted-*halves*, 179 threads *halves* between its 8ths/16ths, 202
+  is steady quarters, 206 dotted-half + quarters. Only the octave canon (176) is 16th-dense — and
+  that is the one texture the engine imitates for *all* of them. Mined currency, 177: **684 eighths to
+  453 sixteenths**.
+- **Dovetail.** Imitation degree 0.64; the conversation table shows one voice running while the other
+  holds ("other"). The staggering is *built into the subject's rhythm* so the offset copy interlocks
+  (177 dovetails 1752 times).
+
+Caveat (dial, not law): the AoF canons are deliberately disjunct contrapuntal studies (leap-heavy
+aggregate), while BWV 1086 is purely scalar — how singable vs how disjunct is set by ear.
+
+## The fix (own session)
+
+Compose the canon's subject **gesture-first**, then check it for canon-legality — the reverse of the
+current enumerate-then-rank. In order: **a frame-setting head leap → a stepwise spin that fills it →
+neighbour/arpeggio decoration → over an 8th base with longer notes breathing at the gesture seams.**
+This connects to the operator's gesture-first subject-generator rethink (MEMORY `LIVE DIRECTION`,
+"RETHINK SUBJECTS GESTURE-FIRST") and to the harmonic-journey spine already built for the canon
+(`canon_schedule`, parked). It is a subject-generation problem, not a canon-surface one, so it earns
+its own session.
+
+## Evidence / repro
+
+- Mined analysis: `data/mined/canon2v/` (`gesture_grammar.yaml`, `piece/*.txt`, `provenance.json` —
+  stamp it against the corpus in front of you; ids do not survive a rebuild).
+- Surface measurement: `compose --genre canon_third --home-key C --seed 1000`, then measure vertical
+  dyads and staggered onsets on the `.note` (script in the 2026-09-03 session) — 45 % dissonant / 53 %
+  staggered, versus Bach's 27 % / 79 %.
+
+## Related
+
+- The run-cap (`SolverWeights.max_fast_run`, breathing presets) and the harmonic journey
+  (`canon_schedule`, `key_plan: journey`) are built but ear-gated / parked on branch `s/canon-journey`
+  pending this subject work; both ride ON a good subject.

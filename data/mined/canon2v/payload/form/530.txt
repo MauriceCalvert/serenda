@@ -1,0 +1,13 @@
+### Piece 530  (piece_id 530)
+key G major | metre 2/4 | 9 bars | 32 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       quarter 3.5    7:7    1.0   50-62      E      
+b5  -8       quarter 4.0    8:8    1.0   50-62      D      
+b9  -9       half    0.5    1:1    1.0   50-62      D      
+
+TONAL PATH (bass-root per 4-bar window): E D D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.
