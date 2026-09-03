@@ -106,6 +106,27 @@ class GeneratedSubjectPair:
     # already does), so a 3-voice pair adds no field and a 2-voice pair is byte-identical.
 
 @dataclass(frozen=True)
+class Subject:
+    """Product A (subject_gesture_first.md / sg_engaging_subjects_solution.md sec 4.1): a SOLO
+    subject COMPOSED gesture-first (a head developed by spin operators into a close) and CHECKED
+    legal on the realised line -- never solved. It carries no countersubject, answer or
+    invertibility: those are the `complex` product (GeneratedSubjectPair), built on top of a
+    frozen Subject in a later session. Conventions match the pair: `degrees` 1-based, `pitch_levels`
+    the cumulative signed diatonic contour (pl[0]==0), `durations` whole-note Fractions summing to
+    the frame span, `alteration` per-note semitones or None (diatonic). `zones` is the TRUTHFUL
+    Kopf/Fortspinnung/Kadenz split (no codetta), `gesture` the construction provenance string
+    (e.g. 'arpeggio(0,2,4)+seq(-1,x2)+neighbour+close'), `home_key` the realisation key."""
+    degrees:      tuple[int, ...]
+    pitch_levels: tuple[int, ...]
+    durations:    tuple[Fraction, ...]
+    alteration:   tuple[int, ...] | None
+    zones:        SubjectZones
+    gesture:      str
+    home_key:     str
+    metre:        tuple[int, int]
+
+
+@dataclass(frozen=True)
 class SubjectScore:
     inversion_consonance:       float  # [0, 1]; fraction of strong beats consonant at all distances
     tonal_answer_compat:        float  # [0, 1]; 1 = stretto also passes against tonal answer

@@ -18,6 +18,7 @@ from common.domain_subject import (
     ContinuationCandidate,
     GeneratedSubjectPair,
     GestureCell,
+    Subject,
     SubjectScore,
     SubjectZones,
 )

@@ -1,9 +1,14 @@
 # Subject generation, gesture-first — a design (2026-09-03)
 
-> **STATUS: APPROVED 2026-09-03 ("subject_gesture_first.md is the way to try … write it and
-> implement"). Building head-first.** A build authority beside `counterpoint_solver_legal_set.md`
-> (the DCP legal set), which it EXTENDS, not replaces. Corpus-grounded below with measured numbers,
-> and the forks settled by operator ruling.
+> **STATUS: APPROVED 2026-09-03; head-first landed (`6dbb3971`), then SUPERSEDED IN PART by the
+> CONSTRUCT approach of `D:\Downloads\sg_engaging_subjects_solution.md` (the rut synthesis).** A §7
+> "measure first" probe (2026-09-03) validated construct-first — the head-cell restatement metric
+> moves 0.00 (library) → 1.00 (constructed) vs Bach 0.27, and freely-constructed subjects admit an
+> invertible countersubject at a healthy rate — so **fork 2 is REVERSED: the tail is CONSTRUCTED by
+> spin operators, not a CP-SAT figure-placement constraint** (see §5 and §10 step 3 below).
+> **Session 1 (the product-A subject composer) is BUILT** — see "Session 1 — the composer (LANDED)"
+> at the end. A build authority beside `counterpoint_solver_legal_set.md` (the DCP legal set) and
+> `sg_engaging_subjects_solution.md` (the construct design it now follows).
 
 ## 1. The verdict this answers
 
@@ -127,9 +132,15 @@ wrong choice here is another month of whack-a-mole.
 
 - **Fork 1 (head select vs compose): SELECT.** "pick heads from the shoulder, not by frequency" — a
   character gate over the corpus head classes, not a gesture-grammar walk (that walk is #0118, §8).
-- **Fork 2 (fortspinnung constraint vs objective): HARD CONSTRAINT.** "no more tails are runs by
-  construction" — figure-placement is a structural requirement (≥1 head-cell restatement), the
-  step-reward demoted to a smoothing term. An objective knob is the proven dead lever (§8).
+- **Fork 2 (fortspinnung constraint vs objective): ~~HARD CONSTRAINT~~ → CONSTRUCT (reversed
+  2026-09-03).** The original settlement made figure-placement a CP-SAT hard constraint on the
+  solved tail. The rut synthesis (`sg_engaging_subjects_solution.md` §4.2) and the §7 probe reverse
+  this: the tail is not solved at all — it is CONSTRUCTED by spin operators (a bounded sequence of
+  the head's own cell + a neighbour decoration), then CHECKED legal. "No more tails are runs by
+  construction" is still the goal, now met by construction rather than a constraint. The reason:
+  once the cell positions and rhythm are fixed the pitch freedom a solver would keep is the
+  connective notes, which it turns back into runs; a constructed line carries its own provenance
+  and is predictable on paper. An objective knob remains the proven dead lever (§8).
 - **Fork 3 (invertibility regime): decided by the §6 measurement**, not a priori (see §9).
 - **Fork 4 (cell source): the head's OWN cell** — a subject spins its own opening; `cell_vocabulary`
   is the character prior, not the per-subject cell.
@@ -231,3 +242,44 @@ ear gates before the next. Legality and the 8/10/12 invertibility machinery are 
 4. **Kadenz.** Cadential broadening so the subject arrives.
 5. **Ruler floor.** Compose pieces from the survivors; check they sit in Bach's gesture region
    (a floor, not the taste gate — the ear stays final).
+
+## 11. Session 1 — the composer (LANDED 2026-09-03)
+
+The product-A subject composer (`sg_engaging_subjects_solution.md` §4.2 / §6 Session 1). It CONSTRUCTS
+a subject — never solves it — and CHECKS the realised line legal. Pure and deterministic (A005/A008),
+no CP-SAT, additive: an entirely new path that leaves the DCP subject solve (enumerated + the
+`head_gesture` step-1 switch) untouched, so the default output is byte-identical.
+
+**Modules** (`src/counterpoint/`, all under the M008 cap):
+- `gesture_source.py` — the shared Bach `head_source` reader (shapes + distinctive rhythms per
+  note-count) and the head-shape CLASSIFIER (the six classes of §3, by interval content).
+- `gesture_class.py` — the class QUOTA: the corpus share of each class (classified head_source
+  counts) scaled by the genre `archetype_bias`, apportioned by largest remainder into an exact,
+  evenly-spread per-draw schedule (#0350: select across classes, never sample the peak).
+- `gesture_figure.py` — the mined figure currencies + run-length bands (`figure_recipes.yaml`).
+- `gesture_head.py` — head SELECTION per class (widens `head_gesture`'s resolved-leap-only case to
+  all six), a count-weighted corpus shape on a distinctive window-legal rhythm.
+- `gesture_spin.py` — the spin operators: a bounded fixed-transposition DESCENT sequence of the
+  head's own cell (not a step-link — that made a rising arpeggio climb its ambitus away, the probe
+  defect) and a neighbour DECORATION about a chord-tone axis; currency-drawn, run-capped.
+- `gesture_close.py` — the Kadenz: broaden onto tonic-triad chord tones, land on the tonic.
+- `gesture_legal.py` — single-line legality (compass, ambitus ≤ a twelfth, the octave leap ceiling,
+  no augmented second, D006 asymmetry). Its must-reject fixtures ship in the test (E007). This
+  re-enters only the composer's own accept/reject; the DCP legal set is untouched (commitment 3).
+- `gesture_compose.py` — `compose_subject` (head → sequence → breath → decoration → close, budget-
+  exact, refuse-and-redraw) and `compose_batch` (over the class schedule). Returns `common.domain.Subject`.
+
+**DTO:** `common.domain_subject.Subject` (product A: degrees / pitch_levels / durations / alteration /
+truthful `SubjectZones` / a `gesture` provenance string / home_key / metre). No CS, answer or
+invertibility — those are the `complex` product built on a frozen Subject in Session 2.
+
+**Tool:** `tools/gesture_subjects.py` emits a batch as bare single-line `.mid` (WIP ear-gate) and
+prints the Session-1 predictions (head cell restated, long notes on the beat, ends on a broadened
+tonic). Measured on a confirming run: 1-bar restatement ≈ 0.42 (Bach ≈ 0.36), 2-bar ≈ 1.00, ends-on-
+tonic 1.00, ambitus 4.8–6.8 diatonic (Bach clean ≈ 6.8), all in the corpus band.
+
+**NOT in Session 1 (deferred):** the countersubject / complex product, `DcpSubjectSource.generate_subject`
+and the `solo` library rung (Session 2); `subject_capabilities` (self/mirror stretto, `canon_admits` —
+built where it is consumed); per-genre currency/frame/close tuning (Session 3); the ruler floor and
+the retirement of the old paths (Session 4). `head_gesture.py` stays as the DCP step-1 selector; a
+later pass may fold it onto `gesture_head`/`gesture_source` (both parse `head_source`).

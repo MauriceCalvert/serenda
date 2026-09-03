@@ -1,0 +1,106 @@
+"""Emit gesture-first subjects (product A) as bare .mid + the Session-1 prediction summary.
+
+Composes a batch via counterpoint.gesture_compose and renders each subject as a bare single-line
+.mid for the ear gate (unhumanised WIP audition is enough, per the operator). Prints the Session-1
+predictions so a run CONFIRMS what was designed (way_of_working.md): the head cell is restated,
+long notes sit on the beat grid, and the subject ends on a broadened tonic (never mid-run).
+
+Run with the worktree venv (never a bare .cmd):
+    .venv\\Scripts\\python.exe tools\\gesture_subjects.py --count 20 --bars 2 --out <dir>
+"""
+import argparse
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+import mido
+
+from counterpoint.gesture_compose import compose_batch
+from midi.subject_writer_shared import TICKS_PER_QUARTER, TICKS_PER_WHOLE
+from theory.harmony_realise import realise_statement_voices
+from theory.leading_tone import leading_tone_alterations
+
+_ANCHOR_OCT: int = 3
+_BEAT: Fraction = Fraction(1, 4)
+_LONG: Fraction = Fraction(1, 8)
+
+
+def _render(subject, path: Path) -> None:
+    """A bare single-line .mid of the subject (spelled, leading-tone raise applied)."""
+    alt = list(subject.alteration) if subject.alteration else leading_tone_alterations(
+        list(subject.degrees), list(subject.pitch_levels), subject.home_key)
+    notes = realise_statement_voices(
+        voices=[(list(subject.degrees), list(subject.durations),
+                 list(subject.pitch_levels), _ANCHOR_OCT, alt)],
+        key=subject.home_key, metre=subject.metre)
+    mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
+    track = mido.MidiTrack()
+    mid.tracks.append(track)
+    prev = 0
+    for note in notes:
+        on = int(note.onset * TICKS_PER_WHOLE)
+        off = int((note.onset + note.duration) * TICKS_PER_WHOLE)
+        track.append(mido.Message("note_on", note=note.pitch, velocity=72, time=on - prev))
+        prev = on
+        track.append(mido.Message("note_off", note=note.pitch, velocity=0, time=off - prev))
+        prev = off
+    path.parent.mkdir(parents=True, exist_ok=True)
+    mid.save(str(path))
+
+
+def _restates_head(pls: tuple[int, ...]) -> bool:
+    """The head's first 3-note cell (its two intervals) recurs later, non-overlapping."""
+    if len(pls) < 6:
+        return False
+    deltas = [pls[i + 1] - pls[i] for i in range(len(pls) - 1)]
+    head = (deltas[0], deltas[1])
+    return any((deltas[i], deltas[i + 1]) == head for i in range(3, len(deltas) - 1))
+
+
+def _summary(subjects: list) -> None:
+    n = len(subjects)
+    assert n, "no subjects composed"
+    restated = sum(_restates_head(s.pitch_levels) for s in subjects) / n
+    ambitus = sum(max(s.pitch_levels) - min(s.pitch_levels) for s in subjects) / n
+    ends_tonic = sum(1 for s in subjects
+                     if s.degrees[-1] == 1 and s.durations[-1] >= Fraction(1, 8)) / n
+    long_on, long_tot = 0, 0
+    for s in subjects:
+        at = Fraction(0)
+        for dur in s.durations:
+            if dur >= _LONG:
+                long_tot += 1
+                long_on += 1 if (at % _BEAT) == 0 else 0
+            at += dur
+    # L016 exemption: a CLI's deliberate stdout summary (as wt.py annotates).
+    print(f"composed {n} subjects", file=sys.stdout)
+    print(f"  head cell restated:        {restated:.2f}", file=sys.stdout)
+    print(f"  ends on broadened tonic:   {ends_tonic:.2f}", file=sys.stdout)
+    print(f"  long notes on the beat:    {long_on / long_tot:.2f}" if long_tot else "  (no long notes)",
+          file=sys.stdout)
+    print(f"  mean ambitus (diatonic):   {ambitus:.1f}", file=sys.stdout)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Emit gesture-first product-A subjects as .mid.")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--bars", type=int, default=2)
+    parser.add_argument("--key", default="C", help="home key, e.g. C or Am")
+    parser.add_argument("--archetype", default="mixed")
+    parser.add_argument("--opening-degree", type=int, default=1)
+    parser.add_argument("--seed", type=int, default=1000)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    subjects = compose_batch(n=args.count, metre=(4, 4), n_bars=args.bars, home_key=args.key,
+                             opening_degree=args.opening_degree, archetype=args.archetype,
+                             seed=args.seed)
+    out = Path(args.out)
+    for i, subject in enumerate(subjects):
+        _render(subject, out / f"gesture_{args.key}_{args.bars}bar_seed{args.seed}_{i:02d}.mid")
+    _summary(subjects)
+    print(f"rendered {len(subjects)} .mid -> {out}", file=sys.stdout)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,53 @@
+# Degree convention: 1-based (tonic=1, leading tone=7)
+# Duration convention: whole-note units (Fraction(1,4) = crotchet)
+
+"""Single-line legality for a constructed subject (sg_engaging_subjects_solution.md 4.2 step 6).
+
+The composed line is REALISED (spelled, leading-tone raise applied) and CHECKED -- never solved.
+A line failing any check is refused and the composer draws again (D008/L021); nothing is patched.
+Checks: compass, ambitus (a subject spans no more than a twelfth), the stylistic leap ceiling, no
+augmented second, D006 asymmetry (no four-note oscillation, no palindrome across the line). These
+re-enter only the composer's own accept/reject -- the DCP legal set is untouched (design commitment 3).
+"""
+from fractions import Fraction
+
+from theory.harmony_realise import realise_statement_voices
+from theory.leading_tone import leading_tone_alterations
+
+_ANCHOR_OCT: int = 3          # SUBJECT_ANCHOR_OCT (midi.subject_demo_seat)
+_COMPASS_LO: int = 45
+_COMPASS_HI: int = 90
+_AMBITUS_CAP_ST: int = 19     # a perfect twelfth (probe ear-tuned: bounds the arpeggio wander)
+_LEAP_CEILING_ST: int = 12    # the stylistic octave leap ceiling (subject_dcp_brief _MAX_LEAP_SEMITONES)
+_AUG2_ST: int = 3             # a diatonic second (|Delta pitch-level| == 1) stretched to 3 semitones
+
+
+def realise(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
+            durations: tuple[Fraction, ...], key: str,
+            metre: tuple[int, int]) -> tuple[list[int], list[int]]:
+    """Spelled MIDI and per-note alteration for one subject line (leading-tone raise applied)."""
+    alt = leading_tone_alterations(list(degrees), list(pitch_levels), key)
+    notes = realise_statement_voices(
+        voices=[(list(degrees), list(durations), list(pitch_levels), _ANCHOR_OCT, alt)],
+        key=key, metre=metre)
+    return [n.pitch for n in notes], alt
+
+
+def is_legal(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
+             durations: tuple[Fraction, ...], key: str,
+             metre: tuple[int, int]) -> bool:
+    """True iff the realised single line passes every subject-legality check above."""
+    midi, _alt = realise(degrees, pitch_levels, durations, key, metre)
+    if any(m < _COMPASS_LO or m > _COMPASS_HI for m in midi):
+        return False
+    if max(midi) - min(midi) > _AMBITUS_CAP_ST:
+        return False
+    if any(abs(midi[i + 1] - midi[i]) > _LEAP_CEILING_ST for i in range(len(midi) - 1)):
+        return False
+    if any(abs(pitch_levels[i + 1] - pitch_levels[i]) == 1 and abs(midi[i + 1] - midi[i]) == _AUG2_ST
+           for i in range(len(midi) - 1)):
+        return False
+    iv = [pitch_levels[i + 1] - pitch_levels[i] for i in range(len(pitch_levels) - 1)]
+    oscillation = any(iv[i] == iv[i + 2] == -iv[i + 1] and iv[i] != 0 for i in range(len(iv) - 2))
+    palindrome = list(pitch_levels) == list(pitch_levels)[::-1] and len(set(pitch_levels)) > 1
+    return not (oscillation or palindrome)
