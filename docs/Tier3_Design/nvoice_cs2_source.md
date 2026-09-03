@@ -4,7 +4,7 @@ Status: **BUILT, 2026-08-29** (sub-stages 1 the layered solver, 2 the triple cer
 pipeline — §4.3 and §5 carry the BUILT notes). This is the R5.3 **entry
 condition** of `nvoice_readiness.md` — "re-establish a cs2 SOURCE" — and the concrete build of the
 long-deferred **"design S8"** the counterpoint solver has named at every wall
-(`frame.py:83`, `vertical.py:41`, `objective_duet.py:56`, `counterpoint_solver_legal_set.md` §8).
+(`frame.py:83`, `vertical.py:41`, `objective_attack_duet.py`, `counterpoint_solver_legal_set.md` §8).
 
 Authority chain (precedence order):
 
@@ -161,13 +161,14 @@ For each certified `S+CS1` survivor in the committed library (per frame, per see
 
 ### 3.2 The CS2 objective
 
-`objective_melodic` is already per-voice general (`objective_melodic.py:41` loops
-`range(n_voices)`) — it scores CS2's line (stepwise/leap/run/re-articulation) for free. The
-inter-voice `objective_duet` terms (contrary 30 / dovetail 15 / suspension 40 / imperfect 15) must be
-summed over the **two new pairs** `(0,2)`, `(1,2)` (the `1-v` dovetail idiom is 2-voice-only and is
-reworked to "voice 2 attacks while ≥1 frozen neighbour sustains"). Because S and CS1 are frozen, the
-objective optimises **only CS2** — a well-posed single-free-voice maximised solve, exactly like the
-old `generate_countersubject`.
+`attack_melodic_terms` (the per-attack objective §11.12) is per-voice general — it loops
+`range(n_voices)` and scores CS2's line (step/leap/run/re-articulation) for free, and CS2, the
+bass-drawn voice ≥ 1, takes the BASS profile (step == leap, repeats un-priced) that objective was
+built for. The inter-voice `duet_attack_terms` (contrary 30 / suspension 40 / imperfect 15, **no
+dovetail** — fork 4) are summed over the **two new pairs** `(0,2)`, `(1,2)`. Because S and CS1 are
+frozen, the objective optimises **only CS2** — a well-posed single-free-voice maximised solve,
+exactly like the old `generate_countersubject`.  (The 3-voice migration to the attack objective is
+un-audited pending an ear-check — §11.12.)
 
 **Objective-balance note (a risk, §7):** summing two pairs doubles the inter-voice magnitude vs the
 per-voice melodic terms; the weights (adapted from the old SG, §11.10/§11.11) were balanced for one
@@ -194,7 +195,7 @@ change. The walls, in dependency order:
 | 1 | `frame.py:80` `assert n_voices == 2` | allow `n_voices in (2, 3)`; add `VOICE_CS2 = 2` |
 | 2 | `vertical.py:41` assert + single `Verticals` | build one `Verticals` per sounding pair; `build_verticals(off0,off1,tag)` already parameterised |
 | 3 | law modules reading the single `vt` (`law_parallels`, `law_dissonance`, `law_exposed`, `law_crossing`, `invertibility`) | run per pair; thread the pair's voice indices where a law reads `md.up[0]/[1]` (`invertibility._forbid_parallel_family`) |
-| 4 | `objective_duet.py:56` assert + `1-v` idiom | sum contrary/dovetail/suspension/imperfect over the pairs; rework dovetail |
+| 4 | `objective_attack_duet.py` assert + `1-v` idiom | sum contrary/dovetail/suspension/imperfect over the pairs; rework dovetail |
 | 5 | `certify.py` (2-voice profile; `exchange_shift`/`_UNBOUNDED_RANGE` pairwise) | certify **per pair**; realise all three lines through `check_piece`; extend the range dict to `{0,1,2}` (§4.3) |
 | 6 | `pair_export.py:42-43,60-61,69` (`voices[0]/[1]`, `cs2=None`) | read `voices[2]`; fill `cs2_degrees/durations/pitch_levels/alteration`; stamp the CS2 profiles; extend `library._dedup_key` |
 
@@ -447,8 +448,8 @@ rhythm-draw kept it off the all-16th wall (§8b.2 discharged). Three findings, c
 2. **CS2 line direction — a SOFT source signal, an objective decision (not a gate-tune).** Both reads
    flag CS2 (and, for prize01, the frozen CS1 — a bare scale, unchangeable library material)
    *"wobbling on neighbours"* rather than travelling to a goal. The CS2 objective
-   (`objective_melodic` + the `objective_duet` terms over the new pairs) rewards step/run/contrary/
-   dovetail/imperfect but carries **no term for span-level direction** (an arch / a placed apex). A
+   (`attack_melodic_terms` + the `duet_attack_terms` over the new pairs) rewards step/run/contrary/
+   imperfect (bass-profiled CS2, no dovetail) but carries **no term for span-level direction** (an arch / a placed apex). A
    direction-shaping term is a deliberate design addition, operator-gated — never a weight tweak to
    pass this probe (`planner_authority_rejected` §8, the named hard-stop). Held for a ruling.
 3. **No recede / no call-and-response / no arch / verbatim repeats — DEPLOYMENT (dep-b), expected.**
@@ -468,7 +469,7 @@ gate-tune, and is not built here.
 
 - `counterpoint_solver_legal_set.md` **§8** ("CS2 — out of scope now, folds in later") and **§12**
   ("Out of scope … CS2 / ≥3-voice") → point to this doc; the CS2 build is no longer deferred.
-- `frame.py:83`, `vertical.py:41`, `objective_duet.py:56` "(design S8)" comments → reference this doc
+- `frame.py:83`, `vertical.py:41`, `objective_attack_duet.py` "(design S8)" comments → reference this doc
   and the relaxed `n_voices in (2,3)`.
 - `nvoice_readiness.md` **R5.3** (mark the entry condition built), **R2.6(a)** (the chord-context
   fourth built here), and the R2 EXIT / R2.6 "awaits the spacing re-ruling" note the handoff flags.

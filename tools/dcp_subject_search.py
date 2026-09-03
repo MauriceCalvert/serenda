@@ -79,7 +79,6 @@ for _var in _BLAS_THREAD_VARS:
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
-from counterpoint.objective import set_objective_mode
 from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_run import run_search
@@ -161,17 +160,11 @@ def _build_parser() -> argparse.ArgumentParser:
                              f"exhaustion: the solver draws this many rhythm templates per "
                              f"mode, spread over the head pool. Raise it to hunt the rare "
                              f"grail deeper -- cost scales ~linearly with it")
-    parser.add_argument("--objective", choices=("cell", "attack"), default="cell",
-                        help="Which preference objective the pitch solve maximises: 'cell' "
-                             "(default, per-cell) or 'attack' (Stage I: per-attack rewards + a "
-                             "bass-profiled countersubject, no dovetail). Set once; inherited by "
-                             "the worker processes. EAR-gated -- run an A/B and let the ear decide")
     return parser
 
 
 def main() -> None:
     args = _build_parser().parse_args()
-    set_objective_mode(args.objective)  # before the pool starts, so every worker inherits it
     start: float = time.perf_counter()
     if args.configs is not None:
         run_campaign(

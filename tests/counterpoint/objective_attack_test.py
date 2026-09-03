@@ -1,63 +1,53 @@
-"""The per-attack objective (Stage I) and its A/B switch.
+# Duration convention: whole-note units (Fraction(1,4) = crotchet)
 
-The attack objective must (a) be selectable through the environment switch without leaking to
-other solves, (b) leave the feasible set exactly the legal set -- it still solves -- and (c) keep
-the SUBJECT (voice 0) on the soprano profile (moving, no re-articulated wall). The countersubject's
-bass profile (repeats un-priced) and per-attack continuity are ear-gated tendencies, not unit
-invariants, so they are validated by the A/B render, not asserted here.
-"""
-import os
+"""THE objective layer (design S11.12): solve_best ranks the unchanged legal set and the
+ranked front is music-shaped. The per-attack objective profiles the voices, so the SUBJECT
+(voice 0, soprano profile) moves and never re-articulates a wall; the countersubject's bass
+profile (repeats un-priced, leaps == steps) is an ear-gated tendency, not a unit invariant, so
+it is validated by the A/B render, not asserted here. Feasibility is objective-independent: the
+front is the unchanged legal set, so it out-moves the bare DFS drone corner (the S11.9 fixture)
+and the distinctness cut separates successive solutions."""
 
-import pytest
-
-from counterpoint.objective import objective_mode, set_objective_mode
-from counterpoint.solve import solve_best
+from counterpoint.solve import enumerate_pairs, solve_best
 from tests.counterpoint.support import make_frame
 
 
-@pytest.fixture(autouse=True)
-def _reset_objective_mode():
-    """Never let a test's mode leak into the next solve (the switch is a process env var)."""
-    yield
-    os.environ.pop("SG_OBJECTIVE_MODE", None)
-
-
 def _rearticulations(voice) -> int:
+    """Attacked repeats of the sounding pitch (the 'wall of repeated notes')."""
     return sum(1 for i in range(1, len(voice.midis)) if voice.midis[i] == voice.midis[i - 1])
 
 
-def check_default_mode_is_cell() -> None:
-    assert objective_mode() == "cell", "the per-cell objective is the untouched default"
-
-
-def check_set_objective_mode_roundtrips() -> None:
-    set_objective_mode("attack")
-    assert objective_mode() == "attack"
-    set_objective_mode("cell")
-    assert objective_mode() == "cell"
-
-
-def check_bad_mode_is_refused() -> None:
-    with pytest.raises(AssertionError):
-        set_objective_mode("bogus")
-    assert objective_mode() == "cell", "a refused mode must not have changed the environment"
-
-
-def check_attack_objective_still_solves_and_subject_moves() -> None:
-    # The objective only REORDERS the legal set: attack mode must still return a legal pair, and
-    # the subject (soprano profile, unchanged) must move and never re-articulate a wall.
-    set_objective_mode("attack")
+def check_subject_moves_and_never_rearticulates() -> None:
+    # On a free tonic frame a stepwise move always beats a repeat under the SOPRANO profile
+    # (the price plus the forgone move reward), so the subject carries zero walls and real
+    # motion. The bass CS may repeat (un-priced) -- an ear-gated tendency, not asserted here.
     pairs = solve_best(frame=make_frame(n_bars=1), limit=1)
-    assert pairs, "attack-mode objective must still solve the legal set"
+    assert pairs, "a tonic 1-bar frame must solve"
     subject = pairs[0].voices[0]
-    assert _rearticulations(subject) == 0, f"subject walls under attack mode: {subject.midis}"
-    assert len(set(subject.midis)) >= 4, f"subject barely moves under attack mode: {subject.midis}"
+    assert _rearticulations(subject) == 0, f"the subject re-articulates: {subject.midis}"
+    assert len(set(subject.midis)) >= 4, f"the subject barely moves: {subject.midis}"
 
 
-def check_attack_and_cell_both_solve_the_same_frame() -> None:
-    # Feasibility is objective-independent: both modes return a solved pair for the same frame.
+def check_front_is_not_the_dfs_corner() -> None:
+    # The feasibility walk's first solution is the drone corner (the S11.9 fixture); the
+    # objective front must move more.
     frame = make_frame(n_bars=1)
-    set_objective_mode("cell")
-    assert solve_best(frame=frame, limit=1), "cell mode must solve"
-    set_objective_mode("attack")
-    assert solve_best(frame=frame, limit=1), "attack mode must solve the same legal set"
+    corner = enumerate_pairs(frame=frame, limit=1)[0]
+    best = solve_best(frame=frame, limit=1)[0]
+    corner_moves = sum(len(set(v.midis)) for v in corner.voices)
+    best_moves = sum(len(set(v.midis)) for v in best.voices)
+    assert best_moves > corner_moves, (
+        f"objective front ({best_moves} distinct pitches) does not out-move the "
+        f"DFS corner ({corner_moves})"
+    )
+
+
+def check_solve_best_yields_distinct_pairs() -> None:
+    pairs = solve_best(frame=make_frame(n_bars=1), limit=3)
+    assert len(pairs) == 3
+    surfaces = {
+        (tuple(p.voices[0].midis), tuple(p.voices[1].midis),
+         tuple(p.voices[0].onsets), tuple(p.voices[1].onsets))
+        for p in pairs
+    }
+    assert len(surfaces) == 3, "the distinctness cut failed to separate solutions"

@@ -34,8 +34,8 @@ from counterpoint.law_parallels import add_parallel_perfect
 from counterpoint.law_rhythm import add_attack_pattern
 from counterpoint.melodic import build_melodic
 from counterpoint.model_grid import GridModel, build_grid
-from counterpoint.objective_duet import duet_terms
-from counterpoint.objective_melodic import melodic_terms
+from counterpoint.objective_attack import attack_melodic_terms
+from counterpoint.objective_attack_duet import duet_attack_terms
 from counterpoint.rhythm_draw import draw_durations
 from counterpoint.solve_pref import max_solver
 from counterpoint.vertical import build_verticals
@@ -88,7 +88,7 @@ def solve_layered(
         # (law_leading_tone clause C spans only the pairs with CS2). A minor frame only.
         if parse_key(frame.key)[1] == "minor":
             add_leading_tone(gm=gm, solved_voices=(VOICE_CS2,))
-        terms = melodic_terms(gm=gm, md=md)
+        terms = attack_melodic_terms(gm=gm, md=md)
         for (hi, lo), dist in zip(_NEW_PAIRS, distances):
             vt = build_verticals(gm=gm, hi=hi, lo=lo, tag=f"h{hi}{lo}")
             # The third sounding voice -- the chord context the fourth relaxation reads
@@ -103,7 +103,7 @@ def solve_layered(
             add_voice_crossing(gm=gm, vt=vt)
             add_invertibility(gm=gm, vt=vt, md=md, hi=hi, lo=lo,
                               mode=_MODE_FOR_DISTANCE[dist], clamp_span=False)
-            terms.extend(duet_terms(gm=gm, vt=vt, md=md, hi=hi, lo=lo))
+            terms.extend(duet_attack_terms(gm=gm, vt=vt, md=md, hi=hi, lo=lo))
         gm.model.maximize(sum(terms))
         solver = max_solver()
         if solver.solve(gm.model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):

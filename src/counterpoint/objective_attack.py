@@ -1,12 +1,11 @@
-"""Per-ATTACK melodic objective + a bass-profiled countersubject (design S11 repair, Stage I).
+"""THE per-ATTACK melodic objective + a bass-profiled countersubject (design S11.12).
 
-The per-cell objective (`counterpoint.objective_melodic`) pays run-continuity only between
-ADJACENT cells, so a direction continued across a held note earns nothing -- only a 16th-run
-monoculture accrues it. And it prices a re-articulated repeat and rewards a step for EVERY voice,
-so the countersubject comes out a second soprano (94% stepwise) instead of a bass.
-
-This module fires the melodic rewards per ATTACK/MOVE instead of per cell, and profiles the
-weights by voice:
+The objective fires the melodic rewards per ATTACK/MOVE and profiles the weights by voice. The
+retired per-cell objective (`objective_melodic`/`objective_duet`, deleted 2026-09-03) paid
+run-continuity only between ADJACENT cells, so a direction continued across a held note earned
+nothing -- only a 16th-run monoculture accrued it; and it priced a re-articulated repeat and
+rewarded a step for EVERY voice, so the countersubject came out a second soprano (94% stepwise)
+instead of a bass. This objective fixes both:
 
   * CONTINUITY spans held notes -- a carry (`last_up`) tracks the direction of the most recent
     MOVE, so an 8th following an 8th in the same direction earns continuity, not only a 16th run.
@@ -16,10 +15,10 @@ weights by voice:
   * The DUET terms (contrary, suspension, per-ATTACK imperfect; dovetail dropped, fork 4) live in
     `objective_attack_duet` (M008 split).
 
-Additive: selected by `objective.set_objective_mode('attack')` behind the sweep's --objective
-switch; the per-cell path (`counterpoint.objective`) is the default and is untouched. Hard
-constraints are unchanged -- the feasible set stays exactly the subject-legal set (S6 conformance
-verbatim); the objective only reorders it (S2 commitment 3).
+`add_attack_objective` is the full attach (all voices + the 2-voice S+CS1 duet); `solve_layered`
+reuses `attack_melodic_terms` and sums `duet_attack_terms` over its own new pairs. Hard constraints
+are untouched -- the feasible set stays exactly the subject-legal set (S6 conformance verbatim); the
+objective only reorders it (S2 commitment 3).
 """
 
 from ortools.sat.python import cp_model
@@ -42,12 +41,20 @@ def _profile(v: int) -> int:
     return 0 if v == 0 else 1
 
 
-def add_attack_objective(gm: GridModel, vt: Verticals, md: Melodic) -> None:
-    """Attach the per-attack maximised objective: per-voice melodic terms (profiled soprano vs
-    bass) plus the duet terms (contrary, suspension, per-attack imperfect; no dovetail)."""
+def attack_melodic_terms(gm: GridModel, md: Melodic) -> list[cp_model.LinearExpr]:
+    """The per-attack melodic terms for EVERY voice (profiled soprano vs bass), in emission order.
+    Public so the layered CS2 solve can reuse the melodic half and sum its own per-pair duets."""
     terms: list[cp_model.LinearExpr] = []
     for v in range(gm.n_voices):
         terms.extend(_voice_terms(gm=gm, md=md, v=v))
+    return terms
+
+
+def add_attack_objective(gm: GridModel, vt: Verticals, md: Melodic) -> None:
+    """Attach the per-attack maximised objective: per-voice melodic terms (profiled soprano vs
+    bass) plus the 2-voice S+CS1 duet terms (contrary, suspension, per-attack imperfect; no
+    dovetail)."""
+    terms: list[cp_model.LinearExpr] = attack_melodic_terms(gm=gm, md=md)
     terms.extend(duet_attack_terms(gm=gm, vt=vt, md=md))
     gm.model.maximize(sum(terms))
 

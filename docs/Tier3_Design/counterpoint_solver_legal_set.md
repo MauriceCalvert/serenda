@@ -700,6 +700,10 @@ Hard constraints stay exactly the subject-legal set.
 
 ## 11.10 The objective layer built (2026-08-17, operator-directed: "learning from the old SG")
 
+> **RETIRED 2026-09-03** — `objective_melodic.py` and `objective_duet.py` are DELETED,
+> superseded everywhere by the per-attack objective (§11.12). This section is the historical
+> record of the first (per-cell) build; the module names below no longer exist.
+
 - **`counterpoint/objective_melodic.py`** — per-voice terms, weights copied from the old
   SG's ear-tuned scale (`theory.sg_constants`): STEP reward 40 (`STEPWISE_WEIGHT`), LEAP
   reward 10 (`LEAP_BONUS`), RUN continuity 40 (#0088 `continuity_weight`; on the grid it
@@ -757,39 +761,55 @@ descending and tails are all scalar runs with no rhythmic variety."* Measured an
   the DEMO WRITER re-realises at `opening_octave=4` — solver register does not reach the
   demo, a non-issue.)
 
-## 11.12 The per-attack objective (Stage I, 2026-09-03, EAR-GATED — behind a switch)
+## 11.12 The per-attack objective — now THE objective (Stage I, EAR-APPROVED + closed 2026-09-03)
 
-The §11.10 objective fires its melodic rewards PER CELL and prices/rewards every voice the same,
+The §11.10 objective fired its melodic rewards PER CELL and priced/rewarded every voice the same,
 which the study report (§5 item 7, findings #10/#22) measured as two residual faults: run
-continuity pays only between ADJACENT cells (so a direction sustained across a held note earns
-nothing — only a 16th-run monoculture accrues it), and the countersubject, rewarded for steps and
-priced for repeats exactly like the subject, comes out a second soprano (94% stepwise) not a bass.
+continuity paid only between ADJACENT cells (so a direction sustained across a held note earned
+nothing — only a 16th-run monoculture accrued it), and the countersubject, rewarded for steps and
+priced for repeats exactly like the subject, came out a second soprano (94% stepwise) not a bass.
 
-Stage I adds a PER-ATTACK objective beside the per-cell one (additive; `objective.set_objective_mode`
-+ the sweep's `--objective {cell,attack}` flag, carried in the `SG_OBJECTIVE_MODE` env var so the
-recycled worker processes inherit it; default `cell`, so every existing caller and the whole §6
-conformance suite are untouched):
+The PER-ATTACK objective fixes both, and after the A/B (below) is now the SOLE objective:
 
 - **`counterpoint/objective_attack.py`** — per-voice melodic terms fired per ATTACK/MOVE, PROFILED
   by voice. Continuity is rebuilt with a carry (`last_up`/`ever`): the reward fires when a move
   continues the direction of the most recent PRIOR move, so it spans a held note. The subject
   (voice 0) keeps the soprano profile (STEP 40 / LEAP 10 / RE-ART −25); the countersubject
   (voice ≥ 1) takes a BASS profile — STEP 25 / LEAP 25 (equal) / RE-ART 0 (repeats un-priced),
-  grounded in corpus bass motion 35% step / 44% leap / 20% repeat.
+  grounded in corpus bass motion 35% step / 44% leap / 20% repeat. `attack_melodic_terms` is the
+  public per-voice half; `add_attack_objective` sums it with the 2-voice S+CS1 duet.
 - **`counterpoint/objective_attack_duet.py`** — CONTRARY 30 and SUSPENSION 40 as before, but
   IMPERFECT (15, doubled on strong) rewarded only where a voice ATTACKS into the third, so a
   SUSTAINED third no longer out-earns contrary motion (#22). DOVETAIL is DROPPED (fork 4, operator
   ruling 2026-09-03): under the pinned production rhythm the attack pattern is fixed, so the
   dovetail booleans are constants — they add the same amount to every solution and cannot move the
   argmax, so removing them is behaviour-neutral on the production path.
-- **Tests** — `objective_attack_test.py`: the switch round-trips through the env without leaking,
-  attack mode still solves the legal set, and the subject still moves and never walls. The bass
-  profile's un-priced repeat and the per-attack continuity are ear-gated TENDENCIES (validated by
-  the A/B render, not a unit invariant).
-- **The gate is the ear.** Run the sweep twice (`--objective cell` vs `attack`), render the ranked
-  demos, the operator ranks blind; the per-cell path is deleted only after the ear approves. The
-  checker is the floor (attack-mode subjects are legal by construction — the feasible set is
-  unchanged), never the gate.
+
+**The A/B, and the close-out (2026-09-03).** The gate was the ear: the sweep ran `--objective cell`
+vs `attack` on the 2-voice subject solve, the operator auditioned the raw-`.mid` demos, and
+**approved attack**. Per the additive ruling ("a new mechanism sits beside the old behind a switch
+UNTIL the ear approves; THEN the old path is deleted in its own commit") the close-out then:
+
+- flipped the 2-voice solve to attack and **deleted** the `--objective`/`SG_OBJECTIVE_MODE` switch
+  (`objective.add_objective` now delegates unconditionally to `add_attack_objective`);
+- **migrated the two other cell consumers** to attack — `solve_layered` (the 3-voice CS2 sweep,
+  §8) now sums `attack_melodic_terms` + `duet_attack_terms` over its new pairs, and
+  `objective_realised` (the episode-exchange realised scorer, §15/§16) now ports the per-attack,
+  voice-profiled weights (subject prices repeats, bass does not; imperfect per onset; no dovetail);
+- **deleted** `objective_melodic.py` and `objective_duet.py`.
+
+  ⚠ **Un-audited migration (ear-check owed).** The A/B covered only the 2-voice subject solve. The
+  3-voice layered library and every episode-exchange piece now rank under the attack objective
+  WITHOUT their own A/B — a texture change the operator authorised at close-out (2026-09-03,
+  "migrate everything"), to be ear-checked on a real audition. The bass profile is well-motivated
+  for both (CS2 is bass-drawn; the episode CS is the lower line), but the ear has not yet ruled.
+
+- **Tests** — `objective_attack_test.py` is now THE objective grid test (`solve_best` solves the
+  legal set, the SUBJECT moves and never walls, the front out-moves the DFS corner, the cut
+  separates pairs); `objective_realised_test.py` adds the bass-profile and imperfect-third
+  fixtures. The bass profile's un-priced repeat and the per-attack continuity remain ear-gated
+  TENDENCIES on the grid (validated by the render, not a unit invariant); the checker is the floor
+  (attack subjects are legal by construction — the feasible set is unchanged), never the gate.
 
 ## 12. Invertibility re-framed: a capability PROFILE, not a linear prize (2026-08-19)
 
@@ -1005,8 +1025,8 @@ subject/CS: head / cell / tail) × *transposition* (a ~1-bar diatonic sequence r
 planned harmony) × *arrangement* (plain, or voices exchanged at a certified interval read off the
 drawn pair's `inversion_shifts`, §12) × *rhythm* (drawn per §3/D018, a selection axis, never
 solved). Each candidate is realised and run through `certify_slice`; the clean ones are RANKED by
-the taste objective already built for the offline solver (`counterpoint.objective_melodic` /
-`objective_duet`), and the top is seated. This is the §2 principle — *feasible = legal, taste
+the taste objective already built for the offline solver (its realised port `objective_realised`,
+now the per-attack objective §11.12), and the top is seated. This is the §2 principle — *feasible = legal, taste
 selects* — lifted to episode construction. No organum: a prize subject's fragment×rung×arrangement
 space makes a clean, musical exchange available at every bar.
 
@@ -1102,8 +1122,9 @@ selection over a stable-hash-sampled candidate set, never an RNG through the eng
 rep: generate a small candidate set of figured `(subject, cs)` variants (a minimal tail-filled
 variant plus stable-hash-sampled diminutions), run the whole product through the existing
 `certified_exchanges` (arrangement × `certify_slice`), and rank ALL clean candidates by the same
-`objective_realised` (step 40 / leap 10 / run 40 / re-articulation −25; contrary 30 / dovetail 15 /
-suspension 40) — the ear-tuned scale that *rewards flowing stepwise runs and dovetail and prices
+`objective_realised` (the per-attack, voice-profiled scale §11.12: subject 40/10/−25, bass
+25/25/0, run 40; contrary 30 / suspension 40 / imperfect 15, no dovetail) — the ear-tuned scale
+that *rewards flowing profiled runs, contrary motion and the sounded third and prices the subject's
 repeats*, so it selects the flowing exchange without a new knob. Seat the global best; keep both
 seam gates (`_clears_seams`). Empty ⇒ fall through to the existing cascade (additive; §15 step 3's
 organum retirement is a later step, not this one).
