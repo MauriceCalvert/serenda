@@ -49,6 +49,11 @@ _SUBJECT_VOICE_COUNT: int = 2
 # that context and stay fast. The final piece gate is the authority; a residual escape is a
 # demoted warning, never an error.
 _LOOKBACK_BARS: int = 2
+# The dux's register ARCH half-width (design section 6): the composed dux stays within +-_DUX_ARCH_SPAN
+# diatonic steps of its opening register, so the cell-walk cannot drift monotonically to the compass
+# extreme. Two octaves of total range (a real dux's span); without it a descending drift, mirrored by
+# an inversion image, drives the follower to the instrument's shrill top (the too-high-follower root).
+_DUX_ARCH_SPAN: int = 7
 
 
 def subject_line(pair: GeneratedSubjectPair) -> WeaveLine:
@@ -81,7 +86,7 @@ def build_ctx(
         spec=spec, key=key, metre=metre, compass=compass, seats=seats,
         vocab=cell_vocabulary(subject=subject), steps=_STEPS, weights=spec.solver,
         lookback=_LOOKBACK_BARS * bar_length_, body_end=body_end,
-        node_budget=spec.solver.node_budget, target_pl=0)
+        node_budget=spec.solver.node_budget, target_pl=0, arch_span=_DUX_ARCH_SPAN)
 
 
 def draw_engine_pair(

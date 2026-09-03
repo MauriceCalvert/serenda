@@ -60,7 +60,7 @@ def _ctx(spec, *, body_end=Fraction(12)):
         spec=spec, key=_KEY, metre=_METRE, compass=_COMPASS, seats=seats,
         vocab=cell_vocabulary(subject=_SUBJECT), steps=(-2, -1, 1, 2),
         weights=SolverWeights(node_budget=50000, w_clash=1.0, w_arch=0.25, w_fidelity=0.1),
-        lookback=Fraction(2), body_end=body_end, node_budget=50000, target_pl=0)
+        lookback=Fraction(2), body_end=body_end, node_budget=50000, target_pl=0, arch_span=99)
 
 
 # --- leaf modules -----------------------------------------------------------------
@@ -155,5 +155,20 @@ def check_solver_refuses_over_constrained_within_budget():
     tight = type(ctx)(
         spec=ctx.spec, key=ctx.key, metre=ctx.metre, compass={0: (60, 61), 1: (48, 49)},
         seats=ctx.seats, vocab=ctx.vocab, steps=(1,), weights=ctx.weights,
-        lookback=ctx.lookback, body_end=ctx.body_end, node_budget=200, target_pl=0)
+        lookback=ctx.lookback, body_end=ctx.body_end, node_budget=200, target_pl=0, arch_span=99)
     assert solve(ctx=tight, subject=_SUBJECT) is None
+
+
+def check_arch_span_bounds_the_dux_register():
+    """The register arch keeps the composed dux within +-arch_span of its opening -- a solve under a
+    tight arch never wanders past it (the too-high-follower root fix, design section 6)."""
+    spec = _octave_spec()
+    ctx = _ctx(spec, body_end=Fraction(8))
+    tight = type(ctx)(
+        spec=ctx.spec, key=ctx.key, metre=ctx.metre, compass=ctx.compass, seats=ctx.seats,
+        vocab=ctx.vocab, steps=ctx.steps, weights=ctx.weights, lookback=ctx.lookback,
+        body_end=ctx.body_end, node_budget=ctx.node_budget, target_pl=0, arch_span=4)
+    sol = solve(ctx=tight, subject=_SUBJECT)
+    assert sol is not None
+    pls = sol.generators["dux"].pitch_levels
+    assert max(pls) <= 4 and min(pls) >= -4, f"dux left its +-4 arch: {(min(pls), max(pls))}"

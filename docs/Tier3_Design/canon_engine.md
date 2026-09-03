@@ -798,6 +798,28 @@ consort, all error-clean. Four findings shaped what shipped:
 The strict derivation invariant is unchanged and still asserted on every compose. Regression is the
 determinism diff on `canon_engine`/`canon_third`/`canon_contrary` `C` seed 1000.
 
+**Audition-feedback fixes (operator ear, 2026-09-03).** Three register/lead-in defects, each fixed at
+its ROOT (never a post-hoc clamp -- D008):
+
+- **The octave canon sat an octave too low.** The keyboard notional band was a fixed absolute split
+  `{0: (48,84), 1: (36,72)}` -- a footgun that also overflows a tighter keyboard. Now `canon_compass`
+  DERIVES the split from the instrument's right-hand `tessitura_high` (voice 0 an octave-and-a-half
+  below the comfortable top, voice 1 an octave under it), read from the consort's keyboard or the
+  harpsichord default. The octave canon rises into its singing register (~C5) and the band tracks any
+  keyboard's own compass -- no absolute constant to overflow.
+- **A contrary-canon follower climbed to the violin's C7.** Root cause (measured): the cell-walk dux
+  DRIFTS monotonically -- in A minor it descended to the cello floor -- and the inversion image mirrors
+  that descent into the follower's ascent to the compass extreme. Not a register to clamp: a register
+  ARCH on the dux. `canon_solver._within_arch` keeps the composed dux within +-`_DUX_ARCH_SPAN` (two
+  octaves) of its opening register, so it cannot wander out of its register; the follower then stays in
+  the comfortable range (E6, not C7) by construction, and the dux gains a real melodic register (a Bach
+  dux does not drift three octaves). Bounds only the drift -- a canon that already arched is unchanged
+  in shape, re-solved cleanly.
+- **A 4-bar lead-in is never acceptable (ruling).** The engine's presets delay the follower 2 bars
+  (`octave_accompanied`/`third_above`/`contrary`/`fifth_inverted`); the shipped `canon` Form's 4-bar
+  lead-in is STRUCTURAL (its distance must equal its ground period, CI-1) and one more reason the
+  engine's decoupled delay supersedes it (R-1). The engine complies; no engine preset delays past 2 bars.
+
 ### 11.3 · The harmonic journey — feasibility and the build plan (the unanimous next step)
 
 Every canon the engine composes so far — octave, third, contrary — draws the SAME verdict from the

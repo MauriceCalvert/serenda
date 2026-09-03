@@ -417,8 +417,12 @@ def notional_compass(*, brief: ResolvedBrief) -> dict[int, Band]
 The per-voice band the solver **seats and gates in**, derived from the brief so the draw (which cannot
 see the seated scoring) and the render build it identically (a byte-for-byte agreement, else the
 draw's solution fails to re-solve at render). A keyboard (`brief.instrumentation is None`, one shared
-body) returns the shipped two-hand split `KEYBOARD_NOTIONAL = {0: (48, 84), 1: (36, 72)}`; the
-harpsichord's real compass contains it, so the octave canon is byte-unchanged. A distinct-body consort
+body) DERIVES a two-hand split from the instrument's right-hand **tessitura** — voice 0 in the
+comfortable upper register (a fixed span below `tessitura_high`), voice 1 an octave below — read from
+the consort's keyboard or the harpsichord default (`_resolve_scoring`). A fixed absolute split (the
+first cut, `{0: (48, 84), 1: (36, 72)}`) was a footgun: it overflows a tighter keyboard and seated the
+octave canon an octave too low (operator ear, 2026-09-03); anchoring to the instrument's own tessitura
+tracks a narrower compass down and lifts the octave canon into its singing register. A distinct-body consort
 returns `{v: voice_compasses(brief.instrumentation)[v]}` — each voice its own instrument's real
 sounding compass, which **is** the render gate's per-voice compass (`Scoring.voice_compass`), so a
 solution clean at the draw is clean at the render. The offset instruments give the two canon voices

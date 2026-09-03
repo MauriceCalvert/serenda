@@ -40,6 +40,8 @@ class SolveCtx:
     body_end: Fraction
     node_budget: int
     target_pl: int
+    arch_span: int          # the register ARCH: the dux stays within +-arch_span of target_pl, so it
+    #                         cannot drift monotonically out of its register (design section 6)
 
 
 def image_notes(*, ctx: SolveCtx, gen_line: WeaveLine, body_end: Fraction | None) -> list[Placed]:

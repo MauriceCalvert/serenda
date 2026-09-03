@@ -1,17 +1,22 @@
 """The notional per-voice compass the canon solver seats and gates in (canon.canon_compass, design
-section 6, Stage 3): a keyboard keeps the shipped two-hand split; a distinct-body consort seats each
-voice in its own instrument's real sounding compass. Pure -- no solve, no compose."""
+section 6, Stage 3): a keyboard derives its two-hand split from the instrument's own tessitura; a
+distinct-body consort seats each voice in its own instrument's real sounding compass. Pure -- no
+solve, no compose."""
 
 from types import SimpleNamespace
 
-from canon.canon_compass import KEYBOARD_NOTIONAL, notional_compass
+from canon.canon_compass import notional_compass
 
 
-def check_keyboard_is_the_shipped_two_hand_split():
-    # instrumentation is None == a keyboard (one shared body): the octave canon's register, unchanged.
-    kb = notional_compass(brief=SimpleNamespace(instrumentation=None))
-    assert kb is KEYBOARD_NOTIONAL
-    assert kb == {0: (48, 84), 1: (36, 72)}
+def check_keyboard_band_is_derived_from_the_instrument():
+    # instrumentation None == a keyboard: voice 0 in the harpsichord's upper tessitura (84), voice 1 an
+    # octave below -- DERIVED from the instrument, so a tighter keyboard's band drops with its tessitura
+    # instead of a fixed absolute band overflowing the narrower compass (the footgun this replaces).
+    kb = notional_compass(brief=SimpleNamespace(instrumentation=None, consort=None))
+    assert set(kb) == {0, 1}
+    assert kb[0][1] == 84, f"voice 0 tops at the harpsichord right-hand tessitura_high, got {kb[0]}"
+    assert kb[1] == (kb[0][0] - 12, kb[0][1] - 12), f"voice 1 is an octave below voice 0, got {kb}"
+    assert kb[0][0] > kb[1][0], "voice 0 sits above voice 1"
 
 
 def check_consort_seats_each_voice_in_its_own_instrument():

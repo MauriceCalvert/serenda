@@ -16,6 +16,17 @@ from canon.canon_solution import CanonSolution
 from weave.weave_line import WeaveLine
 
 
+def _within_arch(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine, step: int) -> bool:
+    """True iff appending `cell` a diatonic `step` on keeps the dux inside its register ARCH (design
+    section 6): no note drifts beyond +-arch_span of the target register. Without it the cell-walk
+    wanders monotonically to the compass extreme -- and, mirrored, drives an inversion follower to the
+    instrument's shrill top (the root of the too-high follower, not a post-hoc clamp)."""
+    off: int = gen.pitch_levels[-1] + step
+    lo: int = off + min(cell.pitch_levels)
+    hi: int = off + max(cell.pitch_levels)
+    return ctx.target_pl - ctx.arch_span <= lo and hi <= ctx.target_pl + ctx.arch_span
+
+
 def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int]) -> bool:
     """Grow the generator until it fills the body; True on success, False on a dead end or
     an exhausted budget. Forward-checking DFS: candidates in cheap-cost order, the gate run
@@ -27,6 +38,8 @@ def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int]) -> bool:
     counter[0] += 1
     fixed = image_notes(ctx=ctx, gen_line=gen.line(), body_end=None)
     for _cost, cell, step in ordered_candidates(ctx=ctx, gen=gen):
+        if not _within_arch(ctx=ctx, gen=gen, cell=cell, step=step):
+            continue
         if cell_faults(ctx=ctx, gen=gen, cell=cell, step=step, fixed=fixed):
             continue
         added = gen.append_cell(cell=cell, step=step)
