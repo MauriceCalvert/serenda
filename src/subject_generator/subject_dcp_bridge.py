@@ -34,6 +34,7 @@ from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief
 from counterpoint.duration_window import default_window
 from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
 from counterpoint.head import Head
+from counterpoint.head_gesture import gesture_head_pool, head_source_mode
 from counterpoint.head_pool import head_pool
 from counterpoint.library import fill_library
 from counterpoint.pair_export import to_generated_pair
@@ -122,7 +123,8 @@ def _fitting_heads(*, brief: ResolvedBrief, seed: int, rng: random.Random) -> li
     unit pins a different memorable pool), filtered to heads that fit the solve window.
     Dropped heads are logged, never silently capped -- a 1-bar debug frame cannot seat
     a head longer than its bar."""
-    pool: list[Head] = head_pool(
+    source = head_pool if head_source_mode() == "enumerated" else gesture_head_pool
+    pool: list[Head] = source(
         window=default_window(), start_degree=brief.opening_degree,
         contour=brief.contour, rng=rng,
     )

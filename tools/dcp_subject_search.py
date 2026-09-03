@@ -79,6 +79,7 @@ for _var in _BLAS_THREAD_VARS:
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
+from counterpoint.head_gesture import set_head_source_mode
 from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_run import run_search
@@ -160,11 +161,17 @@ def _build_parser() -> argparse.ArgumentParser:
                              f"exhaustion: the solver draws this many rhythm templates per "
                              f"mode, spread over the head pool. Raise it to hunt the rare "
                              f"grail deeper -- cost scales ~linearly with it")
+    parser.add_argument("--head-source", choices=("enumerated", "gesture"), default="enumerated",
+                        help="Where the opening head comes from: 'enumerated' (default, the "
+                             "memorability-ranked shape enumeration) or 'gesture' (subject_gesture_first: "
+                             "a RESOLVED-LEAP shape on a DISTINCTIVE rhythm, selected from the corpus "
+                             "shoulder). Set once; inherited by the worker processes. EAR-gated")
     return parser
 
 
 def main() -> None:
     args = _build_parser().parse_args()
+    set_head_source_mode(args.head_source)  # before the pool starts, so every worker inherits it
     start: float = time.perf_counter()
     if args.configs is not None:
         run_campaign(
