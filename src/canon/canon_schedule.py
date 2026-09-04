@@ -13,9 +13,10 @@ The schedule is built from the SAME key journey the harmonic grid uses -- the pi
 `allocate_key_bars(subject_key_path, body_bars, jitter)` (bar, key) arrivals -- so a melodic
 station's accidental is WARRANTED by the grid's chord in that bar, not flagged as an unwarranted
 chromatic. The draw and the render reproduce that journey deterministically (the same seed-salted
-jitter), so a solution clean at the draw re-solves at the render. Stage 2 defers the richer
-span-schedule cell-family RNG of spec 7; this ships only the keys the journey needs (additive). A
-single-arrival journey is one span, so the `single` plan is byte-unchanged. Pure.
+jitter), so a solution clean at the draw re-solves at the render. A single-arrival journey is one
+span, so the `single` plan reads one key everywhere. This module is the KEY stations only; the
+material span schedule that subdivides them -- spec section 7's cell-family RNG, deferred at Stage 2
+and built in design section 11.8 -- is `canon_span_plan`. Pure.
 """
 
 from dataclasses import dataclass
@@ -24,12 +25,16 @@ from fractions import Fraction
 
 @dataclass(frozen=True)
 class SpanSlot:
-    """One key station over a half-open generator-time span. Hashable, so a tuple of these rides
+    """One station over a half-open generator-time span. Hashable, so a tuple of these rides
     the frozen SolveCtx."""
 
     start: Fraction            # generator-time, inclusive
     end: Fraction              # generator-time, exclusive
     key: str
+    # The cell family this span prefers (spec section 7), "" on a bare KEY station. `key_spans`
+    # below tiles the body into key stations; `canon_span_plan.span_schedule` subdivides those into
+    # the MATERIAL spans the solver walks, each carrying its station's key and a drawn family.
+    family: str = ""
 
 
 def key_spans(

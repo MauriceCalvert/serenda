@@ -35,6 +35,27 @@ def sounding_within(*, notes: list[Note], start: Fraction, end: Fraction) -> lis
     return [n for n in notes if n.onset < end and n.onset + n.duration > start]
 
 
+def soft_counts(
+    *, candidate: list[Note], fixed: list[Note], metre: tuple[int, int],
+) -> tuple[int, int]:
+    """`(soft_clashes, unisons)` a candidate makes against every FIXED note it sounds with -- the
+    two soft counts the cost weighs (spec section 9). `_clashes` below is the shipped soft counter,
+    here generalised from the one comes voice to all fixed voices. A UNISON is not a clash (the
+    unison is consonant), so it is counted separately: two independent voices collapsing to one
+    pitch is the #0325 fault the checker names `voice_unison` and demotes to a warning, which is
+    exactly the "steer but do not gate" a cost term is for."""
+    soft: int = 0
+    unisons: int = 0
+    for note in candidate:
+        soft += _clashes(candidate=note, comes=fixed, metre=metre)[1]
+        end: Fraction = note.onset + note.duration
+        unisons += sum(
+            1 for other in sounding_within(notes=fixed, start=note.onset, end=end)
+            if other.pitch == note.pitch and other.voice != note.voice
+        )
+    return soft, unisons
+
+
 def _clashes(
     *, candidate: Note, comes: list[Note], metre: tuple[int, int],
 ) -> tuple[int, int]:

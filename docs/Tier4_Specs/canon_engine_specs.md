@@ -187,12 +187,19 @@ strategies; a non-permutation is rejected by the assert.
 ## 6 · `canon/canon_vocab.py` — the cell vocabulary (Stage 2)
 
 ```python
-def cell_vocabulary(*, pair: GeneratedSubjectPair, min_notes: int = 2) -> tuple[WeaveLine, ...]
+def cell_vocabulary(
+    *, subject: WeaveLine, extras: tuple[WeaveLine, ...] = (), min_notes: int = 2, run_cap: int = 0,
+) -> tuple[WeaveLine, ...]
+def cell_family(name: str) -> str        # "head" | "tail" | "cs", read off the slice name
 ```
 
-Every contiguous slice of the subject line with ≥ `min_notes` notes (`weave_line.sliced`), then
-the CS1 (and CS2 when present) slices, names carrying their origin (`S[2:5]`, `CS1[0:3]`).
-Deterministic order. Fixture: the count of slices for a 4-note subject is 6 at `min_notes 2`.
+Every contiguous slice of `subject` with ≥ `min_notes` notes (`weave_line.sliced`), then each of
+`extras` (the CS1 / CS2 lines, which `canon_engine.countersubject_lines` builds from the pair),
+names carrying their origin (`S[2:5]`, `CS1[0:3]`). `run_cap` drops a slice whose own fast run
+exceeds the breathing cap (design 11.5). Deterministic order. AS BUILT the lines are passed
+directly rather than the pair, so the vocabulary needs no subject-domain import (A009). Fixtures:
+the count of slices for a 4-note subject is 6 at `min_notes 2`; a 4-note subject plus a 3-note CS
+gives 9, covering all three families.
 
 ---
 
@@ -200,19 +207,30 @@ Deterministic order. Fixture: the count of slices for a 4-note subject is 6 at `
 
 ```python
 @dataclass(frozen=True)
-class SpanSlot:
-    start: Fraction; end: Fraction; key: str; family: str   # "head" | "tail" | "cs"
+class SpanSlot:                                            # canon_schedule.py
+    start: Fraction; end: Fraction; key: str; family: str = ""   # "head" | "tail" | "cs"
 
-def span_schedule(
-    *, spec: CanonSpec, body_end: Fraction, opening_end: Fraction,
-    key_journey: list[tuple[int, str]], bar_length: Fraction, rng: RngSource,
+def span_schedule(                                         # canon_span_plan.py
+    *, keys: tuple[SpanSlot, ...], opening_end: Fraction, body_end: Fraction,
+    bar_length: Fraction, families: tuple[str, ...], rng: RngSource,
 ) -> tuple[SpanSlot, ...]
+def span_at(*, schedule: tuple[SpanSlot, ...], onset: Fraction) -> SpanSlot
 ```
 
-The ONE RNG use of the engine (A005): draws each span's cell family from the genre's
-`archetype_bias`-style distribution and the span lengths from a whole-bar / half-bar grid so that
-spans tile `[opening_end, body_end)` exactly, each inside one key station. Asserts tiling.
-Fixture: two runs with the same seed tile identically; a schedule leaves no gap.
+The ONE RNG use of the engine (A005): draws each span's cell family from the spec's
+`cell_families` (an `archetype_bias`-style list, multiplicity = weight, defaulted at the domain and
+overridable per preset) and the span lengths from a whole-bar / half-bar grid so that spans tile
+`[opening_end, body_end)` exactly, each inside one key station of `keys`. Asserts tiling. Fixtures:
+two runs with the same seed tile identically; a schedule leaves no gap; an opening that fills the
+body refuses; an empty family distribution refuses.
+
+**AS BUILT (design 11.8) a span is a REGION, not a one-cell slot.** The solver fills it with one or
+more cells, the last optionally link-padded to its end. Requiring one cell to fill a span exactly
+was built first and measured: it terminates only when the vocabulary's DURATIONS are dense (the real
+19-note audition subject solves a 16-bar body in 21 nodes with no backtracking; an 8-note
+all-quarter line thrashes at a clean branching factor of 1.9 over 16 spans). The equality buys no
+music — the family preference that breaks the limit cycle works the same over a region — and costs
+feasibility. `span_at` is how the solver reads the region a generator-time onset falls in.
 
 ---
 
@@ -236,14 +254,21 @@ parallel fifth with a fixed note attacking inside the previous bar is caught.
 
 ```python
 def candidate_cost(
-    *, weights: SolverWeights, soft_clashes: int, unisons: int, seat_distance: int, is_head: bool,
+    *, weights: SolverWeights, soft_clashes: int, unisons: int, seat_distance: int, in_family: bool,
 ) -> float
+def soft_counts(*, candidate: list[Note], fixed: list[Note], metre) -> tuple[int, int]  # canon_gate
 ```
 
-`w_clash * (soft_clashes + unisons) + w_arch * seat_distance + w_fidelity * (0 if is_head else 1)`.
-`soft_clashes` are the shipped `canon_gate._clashes` soft count (kept, generalised over all fixed
-voices); `unisons` the count of `voice_unison` faults in the window. Pure arithmetic; fixture on
-the ordering of two candidates.
+`w_clash * (soft_clashes + unisons) + w_arch * seat_distance + w_fidelity * (0 if in_family else 1)`.
+`soft_clashes` and `unisons` come from `canon_gate.soft_counts` — the shipped `_clashes` soft count,
+generalised over all fixed voices, plus the same-pitch verticals a unison is. Pure arithmetic;
+fixtures on the ordering of two candidates and on a clash costing more than none.
+
+**`in_family` replaces `is_head` (design 11.8).** The fidelity term was written as "a head cell over
+a tail" before the span schedule existed, which is its DEGENERATE case: one family for the whole
+body never varies with position, so it cannot break a walk out of a repeated cell. Read against the
+span's own drawn family it is the same term made position-dependent — the engine's only lever on
+which material sounds where.
 
 ---
 

@@ -8,6 +8,7 @@ declared defaults.
 
 from fractions import Fraction
 
+from common.constants import CANON_CELL_FAMILIES
 from common.domain_canon import CanonSpec, GeneratorSpec, TransportMap, VoiceSpec
 from canon.canon_spec_time import solver_from_block, time_structure_from_block
 
@@ -58,6 +59,17 @@ def _voice(*, raw: object) -> VoiceSpec:
     )
 
 
+def _cell_families(raw: object) -> tuple[str, ...]:
+    """The span schedule's family distribution, multiplicity = weight (spec section 7). Absent
+    leaves the domain's own default, so a v1 lock and a v2 preset resolve alike."""
+    if raw is None:
+        return CANON_CELL_FAMILIES
+    assert isinstance(raw, list) and raw, (
+        f"canon `cell_families` must be a non-empty list of family names, got {raw!r}"
+    )
+    return tuple(str(f) for f in raw)
+
+
 def _exchange(raw: object) -> tuple[tuple[int, ...], ...]:
     if raw is None:
         return ()
@@ -84,4 +96,5 @@ def parse_v2(*, mapping: dict) -> CanonSpec:
         close=str(mapping.get("close", "appended")), coda_bars=int(mapping.get("coda_bars", 0)),
         presentation=str(mapping.get("presentation", "plain")),
         solver=solver_from_block(raw=mapping.get("solver")),
+        cell_families=_cell_families(mapping.get("cell_families")),
     )

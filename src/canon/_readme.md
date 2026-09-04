@@ -51,10 +51,17 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   `canon_spec.py` + `canon_spec_{v1,parse,time,refuse}.py` (the v2 loader, load refusals L021),
   `canon_map.py` (the map algebra + crossing class), `canon_image.py` (image minting via the L025
   `diatonic_pos_to_midi` path), `canon_invariant.py` (the general derivation invariant).
-- **The solver** — `canon_generator.py` (the growing dux), `canon_vocab.py` (subject-slice cells),
-  `canon_order.py`/`canon_cost.py`/`canon_window.py`/`canon_parallel.py`, `canon_candidate.py`
-  (candidate enumeration + the anchor-corrected cell-image fast path — its contour anchor flips sign
-  under inversion), `canon_solver.py` (forward-checking DFS), `canon_admit.py` (draw-time feasibility).
+- **The span schedule** — `canon_schedule.py` (the per-span KEY stations of the harmonic journey)
+  and `canon_span_plan.py` (`span_schedule`: the MATERIAL spans that subdivide them, each drawing a
+  cell family — the engine's one RNG use, A005). Deferred at Stage 2 and built 2026-09-04: without
+  it the continuation is a memoryless walk over a constraint field periodic in the canon distance,
+  so the dux enters a limit cycle and repeats itself verbatim (design §11.7/§11.8).
+- **The solver** — `canon_generator.py` (the growing dux), `canon_vocab.py` (subject- and
+  countersubject-slice cells + their family), `canon_order.py`/`canon_cost.py`/`canon_window.py`/
+  `canon_parallel.py`, `canon_candidate.py` (the solve context + the anchor-corrected cell-image
+  fast path — its contour anchor flips sign under inversion), `canon_span_domain.py` (one span's
+  candidates: cells, link notes, true cost), `canon_solver.py` (forward-checking DFS over the
+  spans), `canon_admit.py` (draw-time feasibility).
 - **Register** — `canon_compass.py` (`notional_compass`): the per-voice seating/gating band from the
   brief — a keyboard's two-hand split, or a distinct-body consort's per-voice instrument compass, so
   interval canons keep their own registers instead of fusing on one keyboard (design §6, R-4).

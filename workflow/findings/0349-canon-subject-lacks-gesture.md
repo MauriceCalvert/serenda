@@ -184,3 +184,179 @@ Session `s/canon-accompany`. The RESIDUAL above is now built, and the ear surfac
    that). Reopens the §11.1 functional-in-key decision, ear-gated. Related: the third's longer body
    (`body_cycles 8`, carried from `third_above`) noodles up top (blind-Bob: *"patrols a flat ceiling"*) —
    a candidate `body_cycles 8→4` when the journey is taken up.
+
+## Update 2026-09-04c — ROOT CAUSE: the dux is a limit cycle, because the span schedule was never
+built. The journey is downstream of this.
+
+Session `s/canon-repeat`. Operator, on `canon_third_accompanied` C/1000: *"bars 5 onwards soprano
+melody is repeated verbatim several times (validator should have caught this) … i think we're not
+respecting the specs, due to whack a mole? … fiddling with the bass won't fix these problems."*
+All three readings are confirmed. Full diagnosis with every citation: canon_engine.md **§11.7**.
+No code changed this session — the change reopens ruled decisions and needs the operator.
+
+**Measured** (`.note` track 1, the dux, 202 notes / 18 bars): 85 % of its notes lie inside a
+repeated 8-note (pitch,duration) figure; a 31-note block repeats verbatim mid-phrase (bar 3 b1 →
+bar 6 b4.75); the most-common 8-gram recurs **13 times**, and all 23 of its repeated grams sit at
+**one** pitch level; 10 distinct pitches, 7 pitch classes, **zero notes outside C major**. Real
+Bach canon leaders, first statement, sectional repeat stripped: **0–6 %** coverage (AoF 176–179),
+25 % (Goldberg 27); longest verbatim self-repeat 1–12 notes; recurrences at 2–3 pitch levels
+(Bach *sequences* the shape); 11–12 pitch classes. The free bass reads **0 %** — inside Bach's
+band. **The rut is entirely in the strict pair.**
+
+**Root — one cause.** The continuation is a memoryless greedy walk over a periodic constraint
+field, so it is a finite-state machine and must cycle:
+
+1. **Tier4 §7's `span_schedule` was never built.** The spec's `SpanSlot` carries
+   `family: "head"|"tail"|"cs"` and `span_schedule(…, rng)` is *"the ONE RNG use of the engine
+   (A005)"*. The built `SpanSlot` has `start/end/key` only; `span_schedule` exists nowhere in
+   `src/`. Deferred in Stage-2 commit `2adebc8c` and never returned to. `canon_solver._extend` has
+   no spans at all. **The engine's only designed source of span-to-span contrast does not exist.**
+2. `ordered_candidates` reads exactly one piece of state — `gen.pitch_levels[-1]`. Nothing records
+   what has already been played.
+3. The images are the generator delayed by the canon distance, so the field is periodic by
+   construction (`canon_spans`: *"the chord at bar b equals the chord at bar b − distance"*).
+   `_within_arch` and `_breathes` add only bounded state, so the machine is small and cycles fast:
+   it enters the cycle at note 21 — the first note after the subject — and never leaves.
+   `sol.nodes = 87` for ~30 appends: the DFS takes the first candidate almost every time.
+4. **The only force opposing the cycle is the checker, inside the solver's own gate.**
+   `literal_repeat` ∈ `PAIR_GATE_HARD_KINDS` fires at 3 consecutive strict-period copies, so the
+   walk converges on the most repetitive line that stays legal: **every periodic run in the dux is
+   exactly 2 copies** (the period-8 run is 23 events where 24 would fault). The piece is
+   checker-clean because the generator optimises the checker — the failure mode
+   `way_of_working.md` names.
+
+**Three more spec items unbuilt**, each sharpening the cycle: `soft_clashes`/`unisons` are
+hardcoded `0` at the sole call site, so `w_clash` (1.0, the largest weight) multiplies zero — the
+`canon_gate._clashes` the spec names is reachable only from the retiring v1 stack; the
+countersubject slices never reach the vocabulary (`extras` never passed); and there are **no link
+notes** (Tier4 §10: *"opening + cells + links"*), so nothing perturbs a repeated cell choice.
+
+**Whack-a-mole, named.** Each ear complaint was answered with a constraint on the walk rather than
+the missing plan, and every constraint **shrank the state space and tightened the loop**:
+`CANON_SIMILAR_RUN_LIMIT` (the bars 7–9 weakness), `_breathes` (§11.5), `_within_arch` (§11.2, the
+shrill Am follower — a register clamp, the "knob" the hard stops forbid). Fixing register made
+repetition worse.
+
+**§11.1's decisive measurement was invalid.** *"A register-target cost on the dux walk changed the
+output BYTE-for-byte nothing … steering the pair is a dead lever"* — it changed nothing because the
+cost's dominant term is a hardcoded zero. It measured a stub. R-5 as a *conclusion*, the free bass
+as the journey's only home, §11.1's functional-in-key holding, and this finding's own briefed next
+step all rest on that void inference. The `third_accompanied.yaml` comment already conceded it in
+writing: *"a self-similar gesture subject loops (literal_repeat, #0349). The free bass carries the
+harmonic VARIETY."*
+
+**§11.3 is narrower than stated.** Our own §2.1 corpus table: Bach's imperfect-interval locks are
+tonal and **give at cadences** (Goldberg 6 f 0.86, 15 f 0.69, 21 f 0.72, with the break bars
+listed). Goldberg 27 is a strict 2-voice canon with **no free bass** that modulates G→D→G→D→A→D,
+PAC in D at bar 16, its leader sounding C♯ eleven times. The engine holds f = **1.00** and asserts
+it. True: an f = 1.00 lock cannot modulate. Not established: that a canon cannot.
+
+**The checker is not defective — it has a blind spot the corpus can close.** No shipped rule was
+violated: `literal_repeat` missed by one note; `bar_shape_repeat` picks the lead by mean pitch
+(here v0, the *image*, not the dux) and compares only adjacent bars, while the repeating cell is
+⅝ of a bar and so out of phase with the bar grid by construction; `monotone_pitch_field` needs 32
+bars, the piece is 18. What separates cleanly is **non-periodic quasi-repeat coverage** plus a
+per-voice distinct-pitch floor: 0.851 for this dux against median 0.080 / max 0.356 over 76 real
+two-part invention streams and ≤ 0.064 over the AoF canon lines (the only high real-Bach values are
+written-out `|: :|` repeats — performance, not composition, A004). Scope: the **dux only** — the
+image is a derived verbatim copy and must be exempt wholesale. No canon-scoped repetition check
+exists today.
+
+**Consequence: the previously-briefed next step is superseded.** Giving the free bass a tonicizing
+itinerary would put travel underneath a line that is a loop. The pair is the voice the ear follows,
+and it is the pair that is stuck. The journey is downstream of the walk.
+
+**Proposed order (operator's ruling):** (1) build the unbuilt spec — `span_schedule` with its
+`family` draw, the real `soft_clashes`, `extras`, the links; (2) add the canon-scoped dux
+repetition measure with its Bach-calibrated floors as a fixture-backed checker; (3) *then* reopen
+the journey, deciding separately whether the lock may give at a cadence as Bach's does.
+`body_cycles 8→4` on the third stays a candidate but is now cosmetic against the above.
+
+## Update 2026-09-04d — the span schedule BUILT; the rut is gone, the JOURNEY is what remains
+
+Operator ruling on the 11.7 diagnosis: **build the unbuilt spec only; the journey is downstream and
+stays parked.** Done, same session — `canon_engine.md` **section 11.8**. Built: Tier4 section 7's
+`span_schedule` (each span drawing a cell FAMILY — the engine's one RNG use, A005), the real
+`soft_clashes` from `canon_gate.soft_counts` (hardcoded 0 since Stage 2, so `w_clash` at 1.0 ordered
+nothing), the countersubject slices in the vocabulary (`extras` never passed), and the link notes
+(design 4.1/4.2, never built). The fidelity term reads against the span's drawn family, which is the
+same term made position-dependent.
+
+One design correction, forced by measurement and recorded in `canon_span_plan.span_at`: a span is a
+REGION filled by one or more cells, not a slot holding exactly one. The literal one-cell tiling
+terminates only when the vocabulary's durations are dense (the real audition subject solves a 16-bar
+body in 21 nodes with no backtracking; an 8-note all-quarter line thrashes). The node budget is
+re-scaled 50000 -> 2000: a span node does ~100x a Stage-2 node's work, and the budget bounds an
+honest refusal.
+
+**Measured, `canon_third_accompanied` C/1000 dux** — repeated-8-note-figure coverage **85.1% ->
+11.7%** (real Bach 0-6% AoF, 25% Goldberg 27), longest verbatim self-repeat **31 -> 10** notes
+(Bach 1-12), most-repeated figure **13x -> 2x** (Bach 2-3), repeated figures 23 -> 3. On the bare
+`canon_third` the composed BODY alone goes **52.0% -> 0.0%**. Scores: smoothness 0.575 -> 0.729,
+stepwise 0.48 -> 0.70, harmonic quality 0.516 -> 0.679, key correlation 0.795 -> 0.900. **Zero
+errors on every engine canon** (octave, third, fifth, contrary + all three accompanied); none
+refuses; solve effort unchanged (84 nodes vs 87). No canon is byte-identical -- every body is
+re-composed, which is the point.
+
+**WHAT REMAINS OPEN, and it is this finding's core.** Two things did not move, both correctly:
+
+1. **No journey.** The dux still sounds 10 distinct pitches, 7 pitch classes, **not one note outside
+   C major** -- unchanged. A `single` key plan has no accidental to reach for, so material variety
+   cannot make a line travel. Bach's leaders reach 11-12 pitch classes in the same window.
+2. **No SEQUENCE.** 11.7 predicted the link would let a repeated figure re-enter a step higher
+   (Bach's shapes recur at 2-3 pitch levels; ours at 1). Measured after: shapes recurring at more
+   than one level, still **0**. The cycle broke so completely that almost nothing recurs to sequence
+   (3 repeated figures, each twice). Neither rut nor sequence is not sequence -- a deliberate
+   Fortspinnung operator on the span schedule is the remaining design section 8 work.
+
+So the next session on this finding is the JOURNEY plus Fortspinnung, on a dux that is no longer a
+loop. The 11.7 question of whether the tonal lock may GIVE at a cadence as Bach's does (f 0.69-0.93,
+Goldberg 27 modulating as a bare 2-voice pair) is still the operator's to rule.
+
+Surfaced and filed separately, neither caused nor cured here: **#0352** (the 2-voice appended close
+hammers the final tonic as 28 32nd-note attacks, byte-identical before and after) and **#0351** (the
+repetition gate flags 10 of 1221 real Bach openings, all ground-bass or ostinato).
+
+### Bob (blind, on the rebuilt piece) — and the arithmetic that blocks the briefed journey plan
+
+Bob was fed only `canon_third_accompanied_C_1000.note` and his rubric. He does **not** report the
+verbatim repetition — the complaint that opened this session is gone from his hearing. What he
+reports instead, and what measurement confirms:
+
+**The decisive one, and it is NEW.** *"Ten of the fourteen body bars contain all seven scale degrees
+within the canonic pair alone. When every note of the key sounds in every bar, no chord is implied,
+no dominant can be prepared, no key can be tonicised. The free bass could not modulate even if it
+wanted to."* **Measured, and true — and PRE-EXISTING**: bars in which the strict pair alone sounds
+all seven pitch classes are **13 of 16 before, 9 of 16 after** (the span walk improved it; it did not
+cause it). This is an arithmetic obstacle to the plan this finding carried into the session — *give
+the FREE BASS a tonicizing itinerary against the fixed pair*. A bass cannot tonicise under a pair
+that is already sounding every degree of the key in most bars. So the journey work must FIRST thin
+the pair's per-bar degree content (a chord-tone preference per span is the obvious lever, and the
+span schedule is now the place to put one), or find the travel somewhere other than the bass.
+
+The rest of his verdict, each traced (Chaz):
+
+- *"Fourteen bars without a rest, without a long note"* — the vocabulary is slices of a 16th/8th
+  subject and carries no rest and no long value; `max_fast_run` breaks a fast RUN with a longer note
+  but cannot introduce silence. `canon_vocab.cell_vocabulary`, `canon_rhythm`. Section 11.5 already
+  measured this insufficient. Unchanged by this session.
+- *"The top line bumps the same ceiling; three parallel corridors of three semitones"* — the comes IS
+  the dux plus nine diatonic steps, so its tessitura is the dux's translated; the dux is held by
+  `within_arch` (`_DUX_ARCH_SPAN` 7) around `target_pl` 0, a restoring spring. Loosening the arch
+  re-opens the shrill-follower drift it was built to stop (section 11.2). Unchanged.
+- *"The bass is a pump — 81 of 101 notes inside a minor third"* — `canon_bass_plan.progression` holds
+  one goal degree per journey phase and `mixed_grid` alternates a motivic statement with drawn
+  walking cells; nothing gives it a line. This is the journey work. Unchanged.
+- *"Three sour ninths"* — struck compound seconds between the dux and the free bass, none flagged
+  (`unprepared_dissonance` is cadence-scoped). Measured **30 before, 9 after**: improved, not caused.
+- *"The idea disappears after bar 7; bars 8-16 are undifferentiated spinning"* — the flip side of the
+  fix, and the honest cost of it. The schedule draws a FAMILY per span; nothing RESTATES a placed
+  cell transposed. That is the Fortspinnung operator the previous update named as remaining.
+- *"The ending falls over — the top voice drops an octave onto a unison with the middle voice"* — the
+  appended close is composed outside the canon with no register continuity from the body's last bar
+  (`close_append`), the 3-voice sibling of #0352.
+
+**Nothing Bob names is a regression from this session, and nothing he names is the defect it fixed.**
+Everything on his list is either parked by ruling (the journey), already-recorded remaining work
+(Fortspinnung, breathing), or pre-existing and separately filed (the close). The two things he
+measured that DID move both moved the right way.

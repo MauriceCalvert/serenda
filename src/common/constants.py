@@ -307,8 +307,12 @@ from common.constants_notation import (
 )
 
 from common.constants_canon import (
+    CANON_CELL_FAMILIES,
     CANON_DEFAULT_BODY_CYCLES,
     CANON_FAST_NOTE,
+    CANON_LINK_MAX_BEATS,
+    CANON_LINK_STEPS,
     CANON_SIMILAR_RUN_LIMIT,
     CANON_SOLVER_DEFAULTS,
+    CANON_SPAN_GRID,
 )

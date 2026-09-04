@@ -24,7 +24,13 @@ str, tuple), so `CanonSpec` rides the frozen `ResolvedBrief` (A009).
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants_canon import CANON_CELL_FAMILIES
+
 _DEGREES_PER_OCTAVE = 7
+
+# The cell families a span may prefer (design section 8): a slice of the subject's HEAD, of its
+# TAIL, or of a countersubject. The vocabulary classifies every cell into exactly one.
+CELL_FAMILIES: frozenset[str] = frozenset({"head", "tail", "cs"})
 
 
 @dataclass(frozen=True)
@@ -176,8 +182,16 @@ class CanonSpec:
     coda_bars: int                         # 0 unless close == "free_coda"
     presentation: str                      # "plain" | "enigma"
     solver: SolverWeights
+    # The cell FAMILIES the span schedule draws from, multiplicity = weight (design section 8,
+    # `archetype_bias`-style). Defaulted HERE, not in the parser, so a v1 lock translation and a v2
+    # preset resolve to the same spec; a preset declares its own list to override.
+    cell_families: tuple[str, ...] = CANON_CELL_FAMILIES
 
     def __post_init__(self) -> None:
+        assert all(f in CELL_FAMILIES for f in self.cell_families), (
+            f"canon cell_families must be drawn from {sorted(CELL_FAMILIES)}; got "
+            f"{sorted(set(self.cell_families) - CELL_FAMILIES)}"
+        )
         indices = [v.voice for v in self.voices]
         assert indices == list(range(len(self.voices))), (
             f"canon voices must be indices 0..{len(self.voices) - 1} once each, in order; "

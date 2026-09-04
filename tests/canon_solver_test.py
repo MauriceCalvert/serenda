@@ -3,26 +3,40 @@ cell vocabulary, placement order, cost, the growing generator, draw-time admissi
 the solver -- a hand subject solves to a strict, gate-clean octave canon.
 """
 
+import dataclasses
+import random
 from fractions import Fraction
 
 from canon.canon_admit import admits
 from canon.canon_candidate import SolveCtx, cell_images, image_notes
 from canon.canon_cost import candidate_cost
+from canon.canon_gate import soft_counts
 from canon.canon_generator import Generator
 from canon.canon_invariant import derivation_breaches
 from canon.canon_order import placement_order
-from canon.canon_schedule import key_spans
+from canon.canon_schedule import SpanSlot, key_spans
 from canon.canon_solver import solve
+from canon.canon_span_domain import linked
+from canon.canon_span_plan import span_schedule
 from canon.canon_spec import spec_from_block
-from canon.canon_vocab import cell_vocabulary
+from canon.canon_vocab import cell_family, cell_vocabulary
+from common.constants import CANON_CELL_FAMILIES
+from common.domain import Note
 from common.domain_canon import SolverWeights, TransportMap, VoiceSpec
 from weave.weave_gate import gate_faults
 from weave.weave_line import WeaveLine
 from weave.weave_note import to_notes
 from weave.weave_place import seat_octave_for
 
-_SUBJECT = WeaveLine(degrees=(1, 2, 3, 1, 5, 4, 3, 2), durations=(Fraction(1, 4),) * 8,
-                     pitch_levels=(0, 1, 2, 0, 4, 3, 2, 1), name="S")
+# A one-bar subject with the RHYTHMIC GRAIN a drawn subject has -- 16ths and 8ths, not eight bare
+# quarters. The grain is load-bearing since the span schedule landed: a span's domain is the cells
+# that fit its budget, so an all-quarter subject can only ever fill a half-bar span with a two-note
+# cell, and the search thrashes on a fixture no engine ever sees (design section 11.7).
+_SUBJECT = WeaveLine(
+    degrees=(1, 2, 3, 4, 5, 4, 3, 2),
+    durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 16), Fraction(1, 16), Fraction(1, 8),
+               Fraction(1, 8), Fraction(1, 8), Fraction(1, 4)),
+    pitch_levels=(0, 1, 2, 3, 4, 3, 2, 1), name="S")
 _KEY = "C"
 _METRE = (4, 4)
 _COMPASS = {0: (48, 84), 1: (36, 72)}
@@ -57,12 +71,16 @@ def _ctx(spec, *, body_end=Fraction(12)):
                                       band=_COMPASS[v.voice],
                                       centre=(_COMPASS[v.voice][0] + _COMPASS[v.voice][1]) // 2)
              for v in spec.voices}
+    keys = key_spans(key_journey=[(1, _KEY)], body_end=body_end, bar_length=Fraction(1))
     return SolveCtx(
         spec=spec, key=_KEY, metre=_METRE, compass=_COMPASS, seats=seats,
         vocab=cell_vocabulary(subject=_SUBJECT), steps=(-2, -1, 1, 2),
         weights=SolverWeights(node_budget=50000, w_clash=1.0, w_arch=0.25, w_fidelity=0.1),
         lookback=Fraction(2), body_end=body_end, node_budget=50000, target_pl=0, arch_span=99,
-        spans=key_spans(key_journey=[(1, _KEY)], body_end=body_end, bar_length=Fraction(1)))
+        spans=keys, link_max=Fraction(1, 4), link_steps=(-1, 1),
+        schedule=span_schedule(
+            keys=keys, opening_end=_SUBJECT.total, body_end=body_end, bar_length=Fraction(1),
+            families=CANON_CELL_FAMILIES, rng=random.Random(0)))
 
 
 # --- leaf modules -----------------------------------------------------------------
@@ -89,11 +107,20 @@ def check_placement_order_outside_in_with_reverse():
     assert placement_order(spec=spec, span_count=5) == (0, 4, 1, 3, 2)
 
 
-def check_candidate_cost_prefers_head_and_low_excursion():
+def check_candidate_cost_prefers_in_family_and_low_excursion():
     w = SolverWeights(node_budget=1, w_clash=1.0, w_arch=1.0, w_fidelity=1.0)
-    head_near = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=0, is_head=True)
-    tail_far = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=3, is_head=False)
-    assert head_near < tail_far
+    near = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=0, in_family=True)
+    far = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=3, in_family=False)
+    assert near < far
+
+
+def check_candidate_cost_weighs_soft_clashes():
+    """The Stage-2 engine passed `soft_clashes=0` at its only call site, so w_clash -- the LARGEST
+    weight -- multiplied zero and ordered nothing (design section 11.7). A clash must cost."""
+    w = SolverWeights(node_budget=1, w_clash=1.0, w_arch=0.25, w_fidelity=0.1)
+    clean = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=0, in_family=True)
+    rubbed = candidate_cost(weights=w, soft_clashes=2, unisons=1, seat_distance=0, in_family=True)
+    assert rubbed > clean
 
 
 def _tuples(placed):
@@ -154,11 +181,8 @@ def check_solver_deterministic():
 def check_solver_refuses_over_constrained_within_budget():
     spec = _octave_spec()
     ctx = _ctx(spec, body_end=Fraction(8))
-    tight = type(ctx)(
-        spec=ctx.spec, key=ctx.key, metre=ctx.metre, compass={0: (60, 61), 1: (48, 49)},
-        seats=ctx.seats, vocab=ctx.vocab, steps=(1,), weights=ctx.weights,
-        lookback=ctx.lookback, body_end=ctx.body_end, node_budget=200, target_pl=0, arch_span=99,
-        spans=ctx.spans)
+    tight = dataclasses.replace(
+        ctx, compass={0: (60, 61), 1: (48, 49)}, steps=(1,), node_budget=200, arch_span=99)
     assert solve(ctx=tight, subject=_SUBJECT) is None
 
 
@@ -167,12 +191,109 @@ def check_arch_span_bounds_the_dux_register():
     tight arch never wanders past it (the too-high-follower root fix, design section 6)."""
     spec = _octave_spec()
     ctx = _ctx(spec, body_end=Fraction(8))
-    tight = type(ctx)(
-        spec=ctx.spec, key=ctx.key, metre=ctx.metre, compass=ctx.compass, seats=ctx.seats,
-        vocab=ctx.vocab, steps=ctx.steps, weights=ctx.weights, lookback=ctx.lookback,
-        body_end=ctx.body_end, node_budget=ctx.node_budget, target_pl=0, arch_span=4,
-        spans=ctx.spans)
+    tight = dataclasses.replace(ctx, target_pl=0, arch_span=4)
     sol = solve(ctx=tight, subject=_SUBJECT)
     assert sol is not None
     pls = sol.generators["dux"].pitch_levels
     assert max(pls) <= 4 and min(pls) >= -4, f"dux left its +-4 arch: {(min(pls), max(pls))}"
+
+
+# --- the span schedule and its cells (design section 11.7: the deferral that made the rut) -------
+
+def check_span_schedule_tiles_the_body_after_the_opening():
+    keys = key_spans(key_journey=[(1, _KEY)], body_end=Fraction(12), bar_length=Fraction(1))
+    spans = span_schedule(keys=keys, opening_end=Fraction(2), body_end=Fraction(12),
+                          bar_length=Fraction(1), families=CANON_CELL_FAMILIES,
+                          rng=random.Random(0))
+    assert spans[0].start == Fraction(2) and spans[-1].end == Fraction(12)
+    for a, b in zip(spans, spans[1:]):
+        assert a.end == b.start, f"the schedule leaves a gap at {a.end}..{b.start}"
+    assert all(s.end > s.start for s in spans)
+
+
+def check_span_schedule_is_deterministic_per_seed():
+    """The draw and the render each build the schedule from the brief's seed; a schedule that
+    differed between them would make the pair that solved at the draw fail at render."""
+    keys = key_spans(key_journey=[(1, _KEY)], body_end=Fraction(12), bar_length=Fraction(1))
+    args = dict(keys=keys, opening_end=Fraction(2), body_end=Fraction(12),
+                bar_length=Fraction(1), families=CANON_CELL_FAMILIES)
+    assert (span_schedule(**args, rng=random.Random(7))
+            == span_schedule(**args, rng=random.Random(7)))
+
+
+def check_span_schedule_refuses_an_opening_that_fills_the_body():
+    """A subject as long as the body leaves no continuation to schedule -- refuse, never tile
+    nothing (L021: the message names the fix)."""
+    keys = key_spans(key_journey=[(1, _KEY)], body_end=Fraction(4), bar_length=Fraction(1))
+    try:  # lawcheck: L001 an assert is the refusal under test; catching it IS the fixture
+        span_schedule(keys=keys, opening_end=Fraction(4), body_end=Fraction(4),
+                      bar_length=Fraction(1), families=CANON_CELL_FAMILIES, rng=random.Random(0))
+    except AssertionError:
+        return
+    assert False, "a body with no room after the opening must refuse"
+
+
+def check_span_schedule_refuses_an_empty_family_distribution():
+    keys = key_spans(key_journey=[(1, _KEY)], body_end=Fraction(12), bar_length=Fraction(1))
+    try:  # lawcheck: L001 an assert is the refusal under test; catching it IS the fixture
+        span_schedule(keys=keys, opening_end=Fraction(2), body_end=Fraction(12),
+                      bar_length=Fraction(1), families=(), rng=random.Random(0))
+    except AssertionError:
+        return
+    assert False, "an empty family distribution must refuse"
+
+
+def check_cell_family_reads_the_slice_name():
+    assert cell_family("S[0:4]") == "head"
+    assert cell_family("S[3:8]") == "tail"
+    assert cell_family("CS1[0:4]") == "cs"      # a CS slice is cs even when it opens its line
+    assert cell_family("CS2[2:5]") == "cs"
+
+
+def check_cell_vocabulary_takes_countersubject_extras():
+    """Design section 8's cells are slices of the subject AND its countersubjects; the Stage-2
+    engine never passed `extras`, so every cell shared one contour and one rhythm (11.7)."""
+    four = WeaveLine((1, 2, 3, 4), (Fraction(1, 4),) * 4, (0, 1, 2, 3), "S")
+    cs = WeaveLine((5, 4, 3), (Fraction(1, 2),) * 3, (0, -1, -2), "CS1")   # a line opens on 0
+    vocab = cell_vocabulary(subject=four, extras=(cs,), min_notes=2)
+    assert len(vocab) == 6 + 3                       # 4-note line: 6 slices; 3-note line: 3
+    assert {cell_family(c.name) for c in vocab} == {"head", "tail", "cs"}
+
+
+def check_linked_pads_the_cell_by_one_step_note():
+    cell = cell_vocabulary(subject=_SUBJECT)[0]
+    out = linked(cell=cell, step=1, pad=Fraction(1, 4))
+    assert out.total == cell.total + Fraction(1, 4)
+    assert len(out.degrees) == len(cell.degrees) + 1
+    assert out.pitch_levels[-1] == cell.pitch_levels[-1] + 1   # a STEP, never a leap
+    down = linked(cell=cell, step=-1, pad=Fraction(1, 4))
+    assert down.pitch_levels[-1] == cell.pitch_levels[-1] - 1
+
+
+def check_soft_counts_sees_a_rub_and_a_unison_and_spares_a_consonance():
+    """The soft counts the cost weighs (spec section 9): a second is a rub, a same-pitch vertical
+    in another voice is a unison, a third is neither."""
+    def note(pitch, voice):
+        return Note(pitch=pitch, onset=Fraction(0), duration=Fraction(1, 4), voice=voice,
+                    degree=1, local_key=_KEY)
+    assert soft_counts(candidate=[note(60, 0)], fixed=[note(62, 1)], metre=_METRE) == (1, 0)
+    assert soft_counts(candidate=[note(60, 0)], fixed=[note(60, 1)], metre=_METRE) == (0, 1)
+    assert soft_counts(candidate=[note(60, 0)], fixed=[note(64, 1)], metre=_METRE) == (0, 0)
+
+
+def check_span_family_changes_which_cell_is_cheapest():
+    """The mechanism that breaks the limit cycle (design section 11.7): the SAME generator state at
+    two spans of different family must order its candidates differently. Without the schedule the
+    cost read one integer, so identical state gave an identical choice -- forever."""
+    from canon.canon_span_domain import span_candidates
+    ctx = _ctx(_octave_spec())
+    gen = Generator.opening(_SUBJECT)
+    fixed = image_notes(ctx=ctx, gen_line=gen.line(), body_end=None)
+    span = ctx.schedule[0]
+    best = {}
+    for family in ("head", "tail"):
+        ranked = span_candidates(ctx=ctx, gen=gen,
+                                 span=dataclasses.replace(span, family=family), fixed=fixed)
+        assert ranked, f"no candidate fills the first span for family {family}"
+        best[family] = cell_family(ranked[0][1].name)
+    assert best["head"] != best["tail"], f"the drawn family did not change the choice: {best}"

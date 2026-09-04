@@ -10,6 +10,7 @@ delay-only maps, a single key, no free voice.
 """
 
 import dataclasses
+import random
 from fractions import Fraction
 
 from subject_source import SubjectSource
@@ -22,7 +23,9 @@ from canon.canon_rhythm import has_sub_fast, max_fast_run as subject_fast_run
 from canon.canon_schedule import key_spans
 from canon.canon_solution import CanonSolution
 from canon.canon_solver import solve
+from canon.canon_span_plan import span_schedule
 from canon.canon_vocab import cell_vocabulary
+from common.constants import CANON_LINK_MAX_BEATS, CANON_LINK_STEPS
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from common.domain_canon import CanonSpec
 from weave.weave_gate import Band
@@ -54,11 +57,28 @@ _LOOKBACK_BARS: int = 2
 # extreme. Two octaves of total range (a real dux's span); without it a descending drift, mirrored by
 # an inversion image, drives the follower to the instrument's shrill top (the too-high-follower root).
 _DUX_ARCH_SPAN: int = 7
+# The span schedule's seed salt (spec section 7, A005: the engine's ONE RNG use). Salted off the
+# brief's seed so the DRAW and the RENDER tile identically -- a schedule differing between them
+# would make the pair that solved at the draw fail at render.
+_SPAN_SALT: int = 0x5A17
 
 
 def subject_line(pair: GeneratedSubjectPair) -> WeaveLine:
     return WeaveLine(tuple(pair.subject_degrees), tuple(pair.subject_durations),
                      tuple(pair.subject_pitch_levels), "S")
+
+
+def countersubject_lines(pair: GeneratedSubjectPair) -> tuple[WeaveLine, ...]:
+    """The pair's countersubject line(s), the cell vocabulary's EXTRAS (design section 8: cells are
+    slices of the subject "and of its countersubjects, CS1/CS2 from the 2v/3v library frames"). The
+    canon draws at `_SUBJECT_VOICE_COUNT` 2 so CS2 is normally absent; both are read where present.
+    Without them every cell slices ONE line and so shares its single contour and rhythm."""
+    return tuple(
+        WeaveLine(tuple(degrees), tuple(durations), tuple(levels), name)
+        for name, degrees, durations, levels in (
+            ("CS1", pair.cs1_degrees, pair.cs1_durations, pair.cs1_pitch_levels),
+            ("CS2", pair.cs2_degrees, pair.cs2_durations, pair.cs2_pitch_levels))
+        if degrees and durations and levels)
 
 
 def body_bars_for(*, brief: ResolvedBrief, spec: CanonSpec) -> int:
@@ -72,13 +92,19 @@ def body_bars_for(*, brief: ResolvedBrief, spec: CanonSpec) -> int:
 
 
 def build_ctx(
-    *, spec: CanonSpec, subject: WeaveLine, key: str, key_journey: list[tuple[int, str]],
-    metre: tuple[int, int], bar_length_: Fraction, body_end: Fraction, compass: dict[int, Band],
+    *, spec: CanonSpec, subject: WeaveLine, extras: tuple[WeaveLine, ...], key: str,
+    key_journey: list[tuple[int, str]], metre: tuple[int, int], bar_length_: Fraction,
+    body_end: Fraction, compass: dict[int, Band], seed: int,
 ) -> SolveCtx:
     """The solve context both the draw and the render build identically. `key_journey` (the
     pipeline's `allocate_key_bars` arrivals, so the melody mints in the harmonic grid's own keys)
-    becomes the per-span journey schedule -- a single-arrival journey is one span, so a `single`
-    plan is byte-unchanged (design section 11.3)."""
+    becomes the per-span journey schedule -- a single-arrival journey is one span (design section
+    11.3) -- which the MATERIAL span schedule then subdivides, drawing a cell family per span from
+    `seed` (spec section 7)."""
+    assert spec.cell_families, (
+        "the canon spec carries no cell_families, so no span schedule can be drawn; a v2 canon "
+        "block fills the default at parse -- a spec reaching the engine without one is a v1 lock"
+    )
     seats: dict[int, int] = {}
     for v in spec.voices:
         if v.kind != "image":
@@ -87,13 +113,18 @@ def build_ctx(
         seats[v.voice] = seat_octave_for(
             line=subject, key=key, level=v.map.level, band=band,
             centre=(band[0] + band[1]) // 2)
+    keys = key_spans(key_journey=key_journey, body_end=body_end, bar_length=bar_length_)
     return SolveCtx(
         spec=spec, key=key, metre=metre, compass=compass, seats=seats,
-        vocab=cell_vocabulary(subject=subject, run_cap=spec.solver.max_fast_run),
+        vocab=cell_vocabulary(subject=subject, extras=extras, run_cap=spec.solver.max_fast_run),
         steps=_STEPS, weights=spec.solver,
         lookback=_LOOKBACK_BARS * bar_length_, body_end=body_end,
         node_budget=spec.solver.node_budget, target_pl=0, arch_span=_DUX_ARCH_SPAN,
-        spans=key_spans(key_journey=key_journey, body_end=body_end, bar_length=bar_length_))
+        spans=keys, link_max=CANON_LINK_MAX_BEATS * Fraction(1, metre[1]),
+        link_steps=CANON_LINK_STEPS,
+        schedule=span_schedule(
+            keys=keys, opening_end=subject.total, body_end=body_end, bar_length=bar_length_,
+            families=spec.cell_families, rng=random.Random(seed + _SPAN_SALT)))
 
 
 def draw_engine_pair(
@@ -116,9 +147,10 @@ def draw_engine_pair(
         if not admits(subject=subject, spec=spec, key=brief.home_key, metre=brief.metre,
                       compass=compass):
             continue
-        ctx = build_ctx(spec=spec, subject=subject, key=brief.home_key,
-                        key_journey=key_journey, metre=brief.metre,
-                        bar_length_=bar_length_, body_end=body_end, compass=compass)
+        ctx = build_ctx(spec=spec, subject=subject, extras=countersubject_lines(pair),
+                        key=brief.home_key, key_journey=key_journey, metre=brief.metre,
+                        bar_length_=bar_length_, body_end=body_end, compass=compass,
+                        seed=brief.seed)
         if solve(ctx=ctx, subject=subject) is not None:
             return pair
     assert False, (
@@ -135,9 +167,10 @@ def solve_pair(
     """Re-solve the drawn pair (deterministic -> the draw's solution)."""
     subject = subject_line(pair)
     compass = notional_compass(brief=brief)
-    ctx = build_ctx(spec=spec, subject=subject, key=brief.home_key,
-                    key_journey=key_journey, metre=brief.metre,
-                    bar_length_=bar_length_, body_end=body_end, compass=compass)
+    ctx = build_ctx(spec=spec, subject=subject, extras=countersubject_lines(pair),
+                    key=brief.home_key, key_journey=key_journey, metre=brief.metre,
+                    bar_length_=bar_length_, body_end=body_end, compass=compass,
+                    seed=brief.seed)
     sol = solve(ctx=ctx, subject=subject)
     assert sol is not None, (
         "the pair that solved at the draw no longer solves at render -- the draw and "

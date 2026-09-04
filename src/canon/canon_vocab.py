@@ -4,10 +4,28 @@
 countersubjects, where the library supplies them) with at least `min_notes` notes -- the
 cells the solver fills the generator's continuation with (design section 8, Fortspinnung
 of the head). Deterministic order (line, then start, then length). Pure.
+
+Each cell also carries a FAMILY -- head, tail or cs -- read off the slice's own name, which
+`weave_line.sliced` stamps as `<line>[start:stop]`. The span schedule (design section 8) draws a
+family per span and the cost prefers a cell of that family, so the continuation changes material
+across the body instead of re-choosing one cheapest cell forever.
 """
 
 from canon.canon_rhythm import max_fast_run as _fast_run
 from weave.weave_line import WeaveLine, sliced
+
+# A countersubject line is named `CS1` / `CS2` by the engine, a subject line `S`; a slice keeps its
+# origin in its own name, so the family is read off the name and never re-derived from the notes.
+_CS_PREFIX: str = "CS"
+_HEAD_MARK: str = "[0:"
+
+
+def cell_family(name: str) -> str:
+    """The family of a cell, from the slice name `weave_line.sliced` stamps: a countersubject
+    slice is `cs`, a slice opening its line is a `head`, anything else a `tail`."""
+    if name.startswith(_CS_PREFIX):
+        return "cs"
+    return "head" if _HEAD_MARK in name else "tail"
 
 
 def cell_vocabulary(

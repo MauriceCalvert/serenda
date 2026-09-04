@@ -1,12 +1,12 @@
 # Degree convention: 1-based. Duration convention: whole-note units.
 
-"""Candidate enumeration and the window check for the canon solver (design section 4.2-4.3).
+"""The solve CONTEXT and image minting for the canon solver (design section 4.2-4.3).
 
-A candidate extends the generator by one cell placed a diatonic `step` from its last note.
-Candidates are ordered by a CHEAP cost (register excursion, head fidelity) so the DFS
-forward-checks the promising ones first and runs the gate lazily; a candidate's images are
-minted directly (the anchor-corrected fast path, byte-equal to minting the whole generator)
-so the gate sees exactly what the render and the invariant will (D008, L017).
+A candidate extends the generator by one cell placed a diatonic `step` from its last note, padded
+by a link note to the end of its scheduled span. Its images are minted directly (the
+anchor-corrected fast path, byte-equal to minting the whole generator) so the gate sees exactly
+what the render and the invariant will (D008, L017). The candidates for one span, ordered by their
+true cost, are `canon_span_domain.span_candidates`; the expensive hard gate stays lazy here.
 """
 
 import dataclasses
@@ -16,7 +16,6 @@ from fractions import Fraction
 from weave.weave_gate import Band
 from weave.weave_note import Placed
 
-from canon.canon_cost import candidate_cost
 from canon.canon_generator import Generator
 from canon.canon_image import images
 from canon.canon_schedule import SpanSlot, key_at as schedule_key_at
@@ -44,6 +43,10 @@ class SolveCtx:
     arch_span: int          # the register ARCH: the dux stays within +-arch_span of target_pl, so it
     #                         cannot drift monotonically out of its register (design section 6)
     spans: tuple[SpanSlot, ...]   # the harmonic-journey key schedule (design 11.3); one span == single
+    schedule: tuple[SpanSlot, ...]   # the MATERIAL span schedule the solver walks (spec section 7):
+    #                         one slot per span, carrying its station's key and its drawn cell family
+    link_max: Fraction      # the longest LINK note that may pad a cell to its span's end (4.2)
+    link_steps: tuple[int, ...]      # the diatonic steps a link may take from the cell's last note
 
     def key_at(self, onset: Fraction) -> str:
         """The local key minting a generator-time onset -- the journey's per-span station key, or the
@@ -88,25 +91,12 @@ def cell_images(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine, step: int) ->
     return placed
 
 
-def ordered_candidates(*, ctx: SolveCtx, gen: Generator) -> list[tuple[float, WeaveLine, int]]:
-    """Every (cell, step) by ascending cheap cost -- the order the DFS forward-checks."""
-    last_pl: int = gen.pitch_levels[-1]
-    out: list[tuple[float, WeaveLine, int]] = []
-    for cell in ctx.vocab:
-        is_head = "[0:" in cell.name
-        for step in ctx.steps:
-            cost = candidate_cost(
-                weights=ctx.weights, soft_clashes=0, unisons=0,
-                seat_distance=abs(last_pl + step - ctx.target_pl), is_head=is_head)
-            out.append((cost, cell, step))
-    out.sort(key=lambda t: (t[0], t[1].name, t[2]))
-    return out
-
-
-def cell_faults(
-    *, ctx: SolveCtx, gen: Generator, cell: WeaveLine, step: int, fixed: list[Placed],
+def candidate_faults(
+    *, ctx: SolveCtx, gen: Generator, images: list[Placed], fixed: list[Placed],
 ) -> list:
-    """The hard faults appending `cell` at `step` would make against the fixed notes."""
+    """The hard faults a candidate's already-minted `images` would make against the fixed notes.
+    The images come from `canon_span_domain`, which minted them to cost the candidate, so the gate
+    never mints twice."""
     return window_faults(
-        fixed=fixed, candidate=cell_images(ctx=ctx, gen=gen, cell=cell, step=step),
-        key=ctx.key_at(gen.total()), metre=ctx.metre, compass=ctx.compass, lookback=ctx.lookback)
+        fixed=fixed, candidate=images, key=ctx.key_at(gen.total()), metre=ctx.metre,
+        compass=ctx.compass, lookback=ctx.lookback)

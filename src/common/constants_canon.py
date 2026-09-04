@@ -16,7 +16,14 @@ from fractions import Fraction
 # 16th surface, byte-unchanged); the non-octave breathing presets set it to a small run so a longer
 # note breaks each fast passage (design section 11.5). Provisional until the Stage 2 ear gate.
 CANON_SOLVER_DEFAULTS: dict[str, float] = {
-    "node_budget": 50000,
+    # RE-SCALED with the span walk (design section 11.7). A Stage-2 node ordered its candidates by a
+    # cost that read one integer and gated them lazily; a span node builds its whole domain, mints
+    # every candidate's images and measures its real soft counts -- ~100x the work, ~100 ms against
+    # ~1 ms. The budget bounds an honest REFUSAL, and a refusal must stay seconds (the draw then
+    # tries the next subject, up to 40 times), so it comes down by that factor. Measured on the real
+    # audition subject: a whole 16-bar body solves in 21 nodes with NO backtracking, so 2000 is two
+    # orders of headroom over the healthy case while capping a hopeless one at ~3 minutes.
+    "node_budget": 2000,
     "w_clash": 1.0,
     "w_arch": 0.25,
     "w_fidelity": 0.1,
@@ -42,3 +49,29 @@ CANON_DEFAULT_BODY_CYCLES: int = 4
 # hold similar motion in short bursts (18-28% overall, canonical.db); an extended run is the
 # parallel-motion weakness this bounds. Three moves (four verticals) is the classic limit.
 CANON_SIMILAR_RUN_LIMIT: int = 3
+
+# The cell FAMILIES a span schedule draws from (design section 8, spec section 7), as an
+# `archetype_bias`-style list whose MULTIPLICITY is the weight. Head-dominant because a canon's
+# leader is motivically saturated by its head (design section 4.1, "Bach's canons are made of the
+# head") and its continuation is that head SEQUENCED (design section 8, Fortspinnung); tail and
+# countersubject slices carry the contrast that keeps the walk off one figure. A preset overrides
+# it with its own `cell_families:` list. Provisional magnitudes, ear-tunable at the gate.
+CANON_CELL_FAMILIES: tuple[str, ...] = ("head", "head", "tail", "cs")
+
+# The span-length grid the schedule draws from, in BAR fractions (spec section 7: "a whole-bar /
+# half-bar grid"). Two lengths so a span boundary falls on a bar or its midpoint -- the metric
+# positions a baroque phrase articulates at -- and so the drawn lengths tile a whole body.
+CANON_SPAN_GRID: tuple[Fraction, ...] = (Fraction(1, 2), Fraction(1))
+
+# The LINK's ceiling, in BEAT UNITS -- the metre denominator's note value, `Fraction(1, den)`, the
+# same beat `theory.metre.is_strong_beat_onset` counts in (design sections 4.1/8: links are "at most
+# a beat", "a gesture, not a walk"). A cell that leaves more than this unfilled does not fit its
+# span's budget and is refused there; a cell that fits exactly takes no link. The link note is the
+# one place per-note freedom survives, and the one thing that lets a repeated cell re-enter at a NEW
+# pitch level -- Bach's sequencing, which a butt-jointed cell walk cannot do.
+CANON_LINK_MAX_BEATS: int = 1
+
+# The diatonic steps a LINK note may take from the cell's last note (design section 4.1: "scale
+# seats by step from the cell's last note"). A step either way -- the link is a joining gesture, so
+# it neither leaps nor stands still.
+CANON_LINK_STEPS: tuple[int, ...] = (-1, 1)
