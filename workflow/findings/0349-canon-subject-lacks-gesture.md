@@ -149,3 +149,38 @@ subject there will `literal_repeat` too; they want the same accompaniment (`thir
 `fifth_accompanied` presets, the same one-line free-bass voice). The finding's "8th base with holds"
 sub-goal was tried as a per-genre currency slice and REVERTED (it regressed dissonance without the holds
 and did not move the ear); the shape verbs supersede it as the subject-quality fix.
+
+## Update 2026-09-04b — accompanied third/fifth built (on harpsichord) + the free-bass register FLOAT
+fixed; the JOURNEY is confirmed still open
+
+Session `s/canon-accompany`. The RESIDUAL above is now built, and the ear surfaced the deeper problem.
+
+1. **`third_accompanied` / `fifth_accompanied` built — scored for HARPSICHORD, not a distinct-body
+   trio.** Operator ruling 2026-09-04: *"compose solely for harpsichord… a harpsichord is allowed to play
+   up to 4 voices."* A canon at the third/fifth is a structural crossing, so a shared keyboard body is
+   refused (L004) unless the preset declares the crossing PLANNED — `crossing_exempt: true` (honest for a
+   canon: its images are invertible by construction). Both genres are `voice_count 3` on `harpsichord3`
+   (the Goldberg accompanied-canon texture — two hands, one keyboard), error-clean, no `literal_repeat`.
+   The two-staff engraving (PianoStaff, treble+bass, voices by stem direction) already handles the three
+   voices — compose voices, engrave staves.
+2. **The free-bass FLOAT is fixed at the root — as an ATTRACTOR, not a band (operator steer).** On a
+   keyboard every voice's hard compass is the whole keyboard (a hand reaches anywhere), so register
+   separation is a SOFT concern: the solver's spacing cost (ideal 7–14 semitones, `solver_config.yaml`)
+   is the attractor-to-ideal / repellor-from-clash. The float was a mis-seeded anchor: `_bass_anchor`
+   seeded the free bass an octave below the PAIR CENTRE, which a non-octave follower (a tenth/twelfth
+   ABOVE the leader) skews upward, planting the bass in the leader's register where its motivic statement
+   climbs over the leader (blind-Bob: *"the bass keeps abandoning its register… no low anchor"*, 21
+   leader/bass warnings on the third). Fix (`canon.canon_bass._bass_anchor`): seed an octave below the
+   LOWER STRICT VOICE, and let the spacing repellor keep the wandering bass clear — no fixed bands, no
+   clamping. Result: third 21→3 warnings, fifth 8→3, octave (`canon_engine`) 4→1 with its strict PAIR
+   **byte-identical**; `contrary_accompanied` **byte-identical**. Additive across every accompanied canon.
+3. **The JOURNEY is the remaining core — confirmed by ear.** Operator on all three (2026-09-04): *"they
+   are all rather repetitive… there's no journey."* The register fix is texture; it does not make the
+   music travel. The strict pair cannot modulate (the seam, §11.3), and the free bass is held to
+   FUNCTIONAL-IN-KEY harmony (canon_engine.md §11.1) to avoid clashing with the home-key pair — harmonic
+   rhythm, no harmonic travel. NEXT SESSION (this finding's own): give the free bass a real tonicizing /
+   modulating itinerary (secondary dominants leaning to V/vi, real accidentals), composed against the
+   fixed pair so the solver gates out the clash — travel without a full key change (the seam still blocks
+   that). Reopens the §11.1 functional-in-key decision, ear-gated. Related: the third's longer body
+   (`body_cycles 8`, carried from `third_above`) noodles up top (blind-Bob: *"patrols a flat ceiling"*) —
+   a candidate `body_cycles 8→4` when the journey is taken up.

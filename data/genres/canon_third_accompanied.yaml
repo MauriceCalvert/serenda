@@ -1,0 +1,52 @@
+name:                canon_third_accompanied
+# The ACCOMPANIED canon at the THIRD (canon_engine.md R-5): the two-voice third round of `canon_third`
+# -- the follower answers the leader a third above, two bars later -- now with a composed FREE BASS
+# beneath it. The third already makes the pair harmonic, but a strict round still cannot change key
+# cleanly (the lagging follower is briefly a key behind and clashes), so the strict pair loops in one
+# key while the free bass carries the harmonic VARIETY: it walks a freely-modulating progression and
+# quotes the subject, so a self-similar gesture subject DEVELOPS instead of looping (the static-canon
+# literal_repeat, #0349). ADDITIVE sibling of `canon_third` (which stays the bare 2-voice round) --
+# the operator ranks them by ear.
+occasion:            canon
+form:                canon_engine
+idiom:               dialogue
+
+canon:
+  preset:            third_accompanied
+
+# The report grid (harmonic_grid: ground), one root per bar tiled; the free bass follows the planned
+# functional progression, the strict pair gates on voice-leading, so the report grid draws
+# chord_not_stated WARNINGS (tolerated, R-5).
+ground:              [1, 4, 5, 1]
+
+metre:               [4, 4]
+# THREE voices on ONE harpsichord (two hands): the third pair (follower on top, leader in the middle)
+# over the free bass -- the Goldberg accompanied-canon texture, one keyboard. The +2 crossing is a
+# PLANNED, invertible canon crossing (preset crossing_exempt), so the pair may ride a shared keyboard
+# body. Auditioned solely on harpsichord (the operator's uniform-timbre condition); a distinct-body
+# trio (each line its own timbre) is a later consort decision, not this genre's.
+voice_count:         3
+tempo:               92
+default_affect:      Freude
+humanisation_intensity: 0.4
+consort:             harpsichord3
+
+continuous_flow:     true
+harmonic_rhythm:     bar
+scope:               short
+
+# Subject knobs (the imitative material; the treatment is the engine). Drawn at the 2-voice frame.
+subject_length_bars: 2
+# Two entries for the 3 voices (voice_count - 1): they CERTIFY the drawn subject's invertibility
+# (octave 7, tenth 9), like canon_engine -- the canon composes its pair by MAPS, not these intervals.
+inversion_distances: [7, 9]
+stretto:             none
+opening_degree:      1
+codetta:             none
+subject_modulates:   false
+opening_octave:      4
+answer_interval:     8
+archetype_bias:      [scalar, sequence, triadic]
+
+development_journey_major: [V]
+development_journey_minor: [III]

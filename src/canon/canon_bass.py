@@ -54,14 +54,24 @@ def _active(sorted_notes: list[Placed], onset: Fraction) -> Placed:
 
 
 def _bass_anchor(*, pair_placed: list[Placed], bass_band: Band, span_start: Fraction, pm) -> int:
-    """The bass's tonic anchor position: seated an OCTAVE below the pair's centre (voice_compass is
-    the whole keyboard, not a per-voice band) -- a continuo distance that stays inside the solver's
-    spacing ceiling (a bass at the pair FLOOR sits ~2 octaves under the top and overruns it -> no
-    solve). The solver's `is_above` neighbours then keep it under the pair moment to moment."""
+    """The bass's tonic anchor position -- its register SEED, an octave below the LOWER strict voice
+    (not the pair centre). The follower of a non-octave canon sits a tenth/twelfth ABOVE the leader,
+    so a pair-centre reference is skewed upward and seeds the bass only a few semitones under the
+    leader -- inside the solver's critical-spacing zone, where the motivic statement then tips it over
+    the leader (the free-bass float, #0349). Referencing the lower voice seeds an octave of daylight
+    down; the solver's spacing cost (the soft attractor-to-ideal / repellor-from-clash, ideal 7-14,
+    solver_config.yaml) then keeps the WANDERING bass clear -- no hard register cage. The `is_above`
+    neighbours keep it under the pair moment to moment. This is a SEED, not a bound: the bass ranges
+    freely from here, held off the leader by the cost, not clamped."""
     lo, hi = bass_band
-    region = sorted(p.pitch for p in pair_placed if p.onset >= span_start)
-    centre: int = region[len(region) // 2] if region else (lo + hi) // 2
-    target: int = min(hi, max(lo + _DEGREES_PER_OCTAVE, centre - 12))
+    per_voice: dict[int, list[int]] = {}
+    for p in pair_placed:
+        if p.onset >= span_start:
+            per_voice.setdefault(p.voice, []).append(p.pitch)
+    # The lower strict voice's median register: min over voices of each voice's own median pitch.
+    lower_ref: int = (min(sorted(pitches)[len(pitches) // 2] for pitches in per_voice.values())
+                      if per_voice else (lo + hi) // 2)
+    target: int = min(hi, max(lo + _DEGREES_PER_OCTAVE, lower_ref - 12))
     return min((octave * _DEGREES_PER_OCTAVE for octave in range(0, 12) if lo <= pm(octave * 7) <= hi),
                key=lambda pos: abs(pm(pos) - target))
 

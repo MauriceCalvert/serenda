@@ -1,0 +1,28 @@
+# The ACCOMPANIED canon at the THIRD (canon_engine.md R-5, Stage 4 slice): the strict THIRD pair
+# (voices 0/1 -- the follower a third above the leader, two bars later) with a composed FREE BASS
+# beneath (voice 2). The third makes the pair harmonic on its own, but a strict pair still cannot
+# modulate cleanly (the follower lags a key behind across a seam -- the parked journey, canon_engine.md
+# 11.3), so a self-similar gesture subject loops (literal_repeat, #0349). The free bass carries the
+# harmonic VARIETY: it walks a freely-modulating functional progression and alternates subject
+# statements with running passagework (canon.canon_bass), COMPOSED against the fixed pair and
+# gate-checked, never derived -- so the strict derivation invariant (image voices only) is untouched.
+# Exactly the octave_accompanied / contrary_accompanied model, over the third pair instead.
+generators:
+  - {id: dux, material: subject, span: body}
+voices:
+  - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 2}, mode: tonal}
+  - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
+  - {voice: 2, kind: free, rhythm: walking_bass}
+# body_cycles: 8 mirrors the bare `third_above` pair (the non-octave pair carries the longer body;
+# the octave default of 4 times out here -- canon_engine.md 11.3).
+time_structure: {mode: open, body_cycles: 8}
+key_plan: single
+harmonic_grid: ground
+close: appended
+# The follower crosses the leader by construction (a canon's images are invertible), so this is a
+# PLANNED crossing (L004 invertible): declaring it lets the pair ride a shared keyboard body (the
+# Goldberg accompanied-canon texture -- two hands, one harpsichord), not only a distinct-body consort.
+crossing_exempt: true
+# Breathing (canon_engine.md 11.5): a longer note breaks every run of more than 4 fast (16th) notes,
+# so the two strict voices attack apart (Bach's canon at the tenth runs fast notes in bursts of ~2-4).
+solver: {max_fast_run: 4}
