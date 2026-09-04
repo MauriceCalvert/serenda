@@ -360,3 +360,51 @@ The rest of his verdict, each traced (Chaz):
 Everything on his list is either parked by ruling (the journey), already-recorded remaining work
 (Fortspinnung, breathing), or pre-existing and separately filed (the close). The two things he
 measured that DID move both moved the right way.
+
+
+## Update 2026-09-04e — the blocker this finding carried is REFUTED by the corpus
+
+**The premise Update 04d closed on is wrong, and the corpus is what says so.** That update recorded
+Bob's blind verdict — *"ten of the fourteen body bars contain all seven scale degrees within the
+canonic pair alone ... a free bass cannot tonicise under a pair sounding the whole key"* — and
+concluded the journey was **arithmetically blocked** behind thinning the pair. Measured over
+`canonical.db`'s nine Goldberg and four Art of Fugue canons (897 bars; pair identified by lag+shift
+alignment, every free bass aligning at <= 0.27, section 2.1's own test):
+
+| pair alone, per BAR | Bach accompanied (8 mvts) | Bach unaccompanied (5) | ours |
+|---|---|---|---|
+| distinct pitch classes | 5.77 | 6.97 | 6.38 |
+| share of bars sounding all seven | **0.397** (0.194 - **0.929**) | 0.718 | **0.562** |
+
+Goldberg 3 reads **0.929**, Goldberg 21 0.875, Goldberg 12 0.767, Goldberg 9 0.714 -- all over our
+0.562, all with a free bass that tonicises freely. Removing the bass makes his pair DENSER (0.718).
+The statistic is a proxy for note density: above ~12 pair notes per bar Bach sounds all seven degrees
+in two bars of three. **The bar is not where Bach thins and the journey was never blocked.** Where he
+does thin is the BEAT -- on-beat non-chord-tone fraction 0.177 against 0.379 at the bar.
+
+**Where the engine IS out of band is the FREE BASS**, on four axes at 3.2-4.7 sd: on-beat chord
+agreement 0.372 against his 0.692 (0.567-0.858); chromatic pitch classes per bar **0.000** against
+0.466 (his floor is 0.156 and none of his eight reads zero); 6 distinct pitches against 12-25; a
+9-semitone span against 20-36. Detail and method: `canon_engine.md` section 11.9.
+
+**Also recorded there:** the engine has no harmonic plan at all -- three degenerate surrogates, one
+of which (`canon_bass_plan.progression`) holds ONE goal degree per journey phase, literally
+`[1]x7 + [5]x3 + [1]x6` for C/1000, and discards `plan_journey`'s own `tonicises` flag.
+
+**And a correction to this finding's own numbers.** Updates 04c/04d reported *"shapes recurring at
+more than one pitch level, still 0"* and concluded the engine never sequences. That was measured at
+the eight-note FIGURE width; a sequence re-states one CELL a step on, and a cell is four or five
+notes, so an eight-note window straddles the seam and cannot match a sequenced cell whatever the line
+does. At cell width the same piece reads **7**. The claim was a property of the window.
+
+**The harness now exists.** Every figure this finding has been judged by came from a scratch script
+and none was reproducible. `canon/canon_metrics.py` (pure, fixture-backed) and
+`tools/canon_measure.py` print each statistic beside its `canonical.db` band.
+
+**An attempt to build the plan was made in the same session and THROWN AWAY.** It measured better on
+paper (the bass from 6 distinct pitches to 12, its span 9 to 18 semitones, the first F sharp the
+engine has sounded, zero false relations) and never cleared Bob, whose verdict is unchanged and whose
+root cause this finding has not addressed: the drawn subject is unbroken figuration, so under a
+strict canon no voice can rest, hold, or punctuate. The attempt is written up as an OPEN PROBLEM in
+`docs/Tier3_Design/canon_breathing_brief.md`, including every approach that was tried and measured to
+fail, so none of them is re-proposed. **That brief, not this finding, is where the work resumes.**

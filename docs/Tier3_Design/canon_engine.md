@@ -1214,6 +1214,118 @@ every compose and holds; the gate authorities are untouched (`weave_gate`, `PAIR
 `canon_solver_test` carries the new fixtures, including the two refusals `span_schedule` must make
 and the check that a span's drawn family changes which cell is cheapest — the mechanism, falsifiable.
 
+### 11.9 · CORPUS — the "thin the pair" blocker is refuted, and where Bach actually thins (2026-09-04)
+
+Analysis only; **no code changed by this section** beyond the measurement harness it names. It
+overturns the premise §11.8 closed on and re-aims the journey work.
+
+**The premise that fails.** §11.8 closed on Bob's blind verdict — *"Ten of the fourteen body bars
+contain all seven scale degrees within the canonic pair alone … a free bass cannot tonicise under a
+pair sounding the whole key"* — measured at 9 of 16 body bars (56 %), and #0349 recorded the journey
+as **arithmetically blocked** behind thinning the pair. Measured against `canonical.db` — the nine
+Goldberg canons and the four Art of Fugue canons, 897 bars, pair identified by lag+shift alignment
+(every free bass aligns at ≤ 0.27, §2.1's own test):
+
+| pair alone, per BAR | Bach accompanied (8 mvts, 350 bars) | Bach unaccompanied (5, 547) | ours |
+|---|---|---|---|
+| distinct pitch classes, mean | 5.77 | 6.97 | **6.38** |
+| share of bars sounding all 7 | **0.397** (0.194 – **0.929**) | 0.718 | **0.562** |
+| non-chord-tone fraction | 0.411 | 0.458 | 0.495 |
+
+Goldberg 3 sounds all seven degrees in **92.9 %** of its bars, Goldberg 21 in 87.5 %, Goldberg 12 in
+76.7 %, Goldberg 9 in 71.4 % — every one **over** our 56 %, and every one carrying a free bass that
+tonicises freely. Removing the bass makes the pair *denser*, not thinner (0.718 against 0.397). And
+the count is a saturating function of note density:
+
+| pair notes in the bar | 0–3 | 4–7 | 8–11 | 12–15 | 16–19 | 20–23 | 24–31 |
+|---|---|---|---|---|---|---|---|
+| share sounding all 7 pcs | 0.000 | 0.018 | 0.408 | 0.669 | 0.804 | 0.887 | 0.94–1.00 |
+
+Above ~12 pair notes per bar Bach's pair sounds all seven degrees in two bars out of three. **The bar
+is not where Bach thins, the statistic is a proxy for note count, and the journey was never
+arithmetically blocked.**
+
+**Where he does thin: the BEAT.** Re-fitting the best triad per metrical window over the same 897
+bars (dotted beats in compound metres):
+
+| window | pcs/window | share at 7 pcs | NCT all | **NCT on-beat** | NCT off-beat |
+|---|---|---|---|---|---|
+| bar | 6.50 | 0.593 | 0.440 | 0.379 | 0.510 |
+| half-bar | 4.85 | 0.097 | 0.379 | 0.318 | 0.446 |
+| **beat** | **3.68** | **0.012** | 0.304 | **0.177** | 0.421 |
+
+Per movement, on-beat NCT at the beat runs 0.056–0.313: **82–94 % of the pair's metrically strong
+notes are chord tones of one triad**, and every extra degree is off the beat. A chord is implied per
+beat, never per bar. `harmonic_rhythm: bar` on every canon genre denies the bass that unit.
+
+**The FREE BASS, same eight accompanied movements — and this is where the engine is really out.**
+Best triad fitted per beat to all three voices, the bass then scored against it; 16-bar windows from
+the comes' entry, so the register figures compare against a 16-bar body.
+
+| free bass | Bach | ours (`canon_third_accompanied` C/1000) |
+|---|---|---|
+| on-beat notes that are chord tones (beat window) | 0.813 pooled, 0.647–0.924 | — |
+| the same at the BAR window | 0.692 pooled, 0.567–0.858 | **0.372** |
+| chromatic pitch classes per bar | 0.466 pooled, **floor 0.156, none reads zero** | **0.000** |
+| share of bars carrying an accidental | 0.359 | **0.000** |
+| distinct pitches | 12–25 (mean 18) | **6** |
+| MIDI span | 20–36 st (mean 27) | **9 st** |
+| share of notes in its 3 commonest pitches | 0.26–0.51 | **0.82** |
+
+Of his free bass's chromatic notes (8.8 % of all its notes), **85 % of the semitone-resolving ones
+resolve upward** — leading-tone behaviour — and 26.5 % are literally the major third of a
+major/dominant-quality slot whose root is not the home tonic. **Our free bass is 3.2–4.7 sd out on
+register and reads a flat zero on chromatic content; the pair's per-bar saturation is in band.** The
+defect was never the pair.
+
+**And the engine has no harmonic plan.** Three degenerate surrogates stand in for one:
+
+1. `canon_engine_model.build_spans` tiles `ground: [1, 4, 5, 1]` into a report grid nothing reads —
+   its own comment says so: *"the engine's lines gate on voice-leading, not on it"*.
+2. `canon_schedule.key_spans` carries one station (`key_plan: single`).
+3. `canon_bass_plan.progression` maps `plan_journey`'s phases onto the body **one goal degree per
+   phase**. For C/1000 that is literally `[1,1,1,1,1,1,1,5,5,5,1,1,1,1,1,1]` — **thirteen bars of
+   tonic and three of dominant over a sixteen-bar body.** The bass has one chord to walk in. The
+   same function reads `plan_journey`'s `HarmonicGoal` and **discards its `key` and `tonicises`
+   fields**: the planner says *tonicise the dominant at bar 14* and the canon throws it away.
+
+The v1 canon had a plan and the general engine dropped it. `canon_lock` refuses a brief whose
+`distance_bars` is not the ground's period — *"or the comes replays its model over a different chord
+and no subject admits a strict canon"*; `canon_seat.sequenced_degree` sequences the motive onto the
+slot's chord, with its own measurement in the docstring (*"Without this the ground is INAUDIBLE in
+the dux: two bars of a I-IV-V-I ground come out literally identical"*); `canon_seat.slot_pc` offers
+a slot-raised degree and withdraws its natural. `SolveCtx` carries a key and a key schedule and **no
+chord anywhere**.
+
+**One thing settled arithmetically, so it need not be re-derived.** A strict pair cannot carry a
+time-varying accidental at all: voice `v` sounds generator time `u − d_v` at real time `u`, so two
+image voices agree on an alteration schedule `A` at every instant **iff `A(u) = A(u − Δ)` for the lag
+difference `Δ`** — iff `A` is periodic in the lag, i.e. a fixed colour and not a journey. So §11.3
+stands exactly as narrowed, the pair's 0.00 chromatic pitch classes per bar is a consequence of the
+f = 1.00 lock, and **the travel has to live in the free bass** (R-5), which is also where the corpus
+says the deficit is.
+
+**A measurement correction, in §11.7/§11.8's own numbers.** Both reported *"shapes recurring at more
+than one pitch level, still 0"* and concluded the engine never sequences. That was measured at the
+eight-note FIGURE width. A Fortspinnung sequence re-states one CELL a step on, and a cell is four or
+five notes, so an eight-note window straddles the cell seam and **cannot match a sequenced cell
+whatever the line does**. At cell width the same piece reads **7**. The claim was a property of the
+window. `canon_metrics.CELL_NOTES` carries the correction and `canon_metrics_test` the falsifier.
+
+**The harness.** Every figure §11.7 and §11.8 judged the canon by came from a session's scratch
+script and none was reproducible. They are now `canon/canon_metrics.py` (pure, fixture-backed) and
+`tools/canon_measure.py`, which prints each statistic **beside the `canonical.db` band above**, so a
+run says whether a number is in or out of band instead of leaving that to memory:
+
+```
+.venv\Scripts\python.exe tools\canon_measure.py <piece>.note --pair 0,1 --leader 1 --bass 2 \
+    --key C --metre 4/4 --body-bars 16
+```
+
+**What this section does NOT do.** It changes no engine code and it does not build the plan. An
+attempt to build one is written up as a separate brief — `canon_breathing_brief.md` — including
+every approach that was tried and measured to fail, so none of them is re-proposed.
+
 ---
 
 ## 12 · Rulings — RULED by the operator, 2026-09-02
