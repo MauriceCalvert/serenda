@@ -841,6 +841,22 @@ noodling. So `key_plan: journey` is removed from the genres (the code is retaine
 is re-auditioned once a gesture-first subject exists (§11.5, #0349). The design below stands as the
 mechanism; the STATUS above is what shipped.
 
+**UPDATE (2026-09-04): the re-audition happened, and the journey does NOT rescue a strict pair — the
+accompanied canon (R-5) is the answer instead.** With the subjects now SHAPED (`gesture_shape`: the
+head's gesture develops into a leap-fill arch or a broken-chord arpeggio, not a flat wiggle — #0349),
+the journey was re-enabled on `canon_contrary` and split into two failure modes, neither clean: a
+subject that USES the altered degree modulates, but the lagging follower sounds the old-key spelling
+against the new-key grid (an `unwarranted_chromatic` ERROR — the seam, now caught as an error, not the
+mis-demoted warning above); a chord-tone subject that DODGES the clash also dodges the modulation (C
+and G are the same notes when F is never touched) and just `literal_repeat`s. This is structural: a
+STRICT pair is either static or clashing, whatever the subject. So the strict pair's variety comes from
+an ACCOMPANYING FREE BASS (R-5, §11.1), exactly as the octave pair's does — the new
+`contrary_accompanied` preset / `canon_contrary_accompanied` genre (the `contrary` pair plus a
+`kind: free` walking bass on the distinct-body `sinfonia_trio`), operator-approved by ear 2026-09-04,
+error-clean and free of `literal_repeat`. `key_plan: journey` stays parked as built: it is the variety
+mechanism for a FREELY-composed line (the free bass reads it as functional stations, §11.1), never for
+the strict pair.
+
 Every canon the engine composes so far — octave, third, contrary — draws the SAME verdict from the
 operator's ear and from Bob's isolated per-`.note` read: clean counterpoint, the interval carries the
 *vertical* harmony, but the piece "never leaves the room" — not one accidental, no tonicisation, no

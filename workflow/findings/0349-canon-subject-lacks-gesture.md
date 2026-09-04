@@ -120,3 +120,32 @@ names — the static canon has no variety mechanism — and its fix is the parke
 Session-2 complex (product B) first. So the journey re-audition now has both its blockers resolved
 in principle: a gesture subject exists, and the `literal_repeat` it exposes is exactly what the
 journey breaks.
+
+## Update 2026-09-04 — shape landed; the journey ruled out for a strict pair; accompany it instead
+
+Session `s/subject-shape`, all operator-approved by ear:
+
+1. **Shape (the subject's gesture) — LANDED.** The composer's spin was a fixed `sequence + neighbour`
+   chain that flattened every head into a tonic wiggle (design §4.2 step 2 was only half-built). Added
+   the two SHAPE verbs the design names — `gesture_shape.leap_fill` (a leap answered by a run, an arch)
+   and `gesture_shape.arpeggio` (a broken tonic triad) — keyed to the head's gesture (scale/hammer →
+   leap-fill, leap/triadic → arpeggio, neighbour stays a gentle turn), register-aware so they stay in
+   compass whatever the head's register. Bare subjects now go somewhere (ambitus ~a 7th, cell restated,
+   arrive on the tonic); operator: "shape is right".
+2. **The journey does NOT rescue the strict canon (re-auditioned, RULED OUT).** A shaped clean-cell
+   subject makes the static canon's repetition an exact `literal_repeat` error — the checker now agrees
+   with the ear. Re-enabling `key_plan: journey` on the shaped subjects split into two failure modes,
+   neither clean: an F-using subject modulates but the lagging follower clashes (`unwarranted_chromatic`);
+   a chord-tone subject that dodges the clash also dodges the modulation (C and G identical) and still
+   `literal_repeat`s. A strict pair is either static or clashing — structural (canon_engine.md §11.3).
+3. **The fix: accompany the strict pair with a free bass (R-5) — LANDED (operator's call).** New
+   `contrary_accompanied` preset / `canon_contrary_accompanied` genre = the `contrary` pair + a
+   `kind: free` walking bass (the `octave_accompanied` model over the contrary pair), on the distinct-body
+   `sinfonia_trio`. Error-clean, no `literal_repeat`; the free bass carries the variety the strict pair
+   cannot. Operator-approved by ear 2026-09-04.
+
+RESIDUAL (finding kept OPEN): `canon_third` / `canon_fifth` are still bare strict pairs — a shaped solo
+subject there will `literal_repeat` too; they want the same accompaniment (`third_accompanied` /
+`fifth_accompanied` presets, the same one-line free-bass voice). The finding's "8th base with holds"
+sub-goal was tried as a per-genre currency slice and REVERTED (it regressed dissonance without the holds
+and did not move the ear); the shape verbs supersede it as the subject-quality fix.

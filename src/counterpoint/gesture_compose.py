@@ -3,12 +3,13 @@
 
 """The subject COMPOSER (product A) -- construct, do not solve (sg_engaging_subjects_solution.md 4.2).
 
-One subject = a head (gesture_head) developed by spin operators (gesture_spin: a bounded sequence
-of the head's own cell, then a neighbour decoration, with an F.hold breath at the seam) into a
-broadened close (gesture_close), realised and CHECKED legal (gesture_legal), never solved. Budget-
-exact on the window grid; deterministic in its rng (A005/A008). A line that will not come out legal
-in `attempts` draws returns None (the caller draws the next class) -- nothing is patched.
-Zones are TRUTHFUL: kopfmotiv = the head, kadenz = the close, fortspinnung the spin between.
+One subject = a head (gesture_head) developed by spin operators (a bounded gesture_spin.sequence of
+the head's own cell, then a SHAPE tail keyed to the head's gesture -- leap-fill for a scale/hammer
+head, arpeggio for a leap/triadic head, a neighbour oscillation for a neighbour head -- with an
+F.hold breath at the seam) into a broadened close (gesture_close), realised and CHECKED legal
+(gesture_legal), never solved. Budget-exact on the window grid; deterministic in its rng (A005/A008).
+A line that will not come out legal in `attempts` draws returns None (the caller draws the next
+class) -- nothing is patched. Zones are TRUTHFUL: kopfmotiv = head, kadenz = close, fortspinnung between.
 """
 import random
 from fractions import Fraction
@@ -20,9 +21,10 @@ from counterpoint.gesture_close import chord_tone_level, close
 from counterpoint.gesture_figure import currency, run_band
 from counterpoint.gesture_head import draw_head
 from counterpoint.gesture_legal import is_legal
+from counterpoint.gesture_shape import arpeggio, leap_fill
 from counterpoint.gesture_source import (
     ARPEGGIO, HAMMER, NEIGHBOUR, OCTAVE_FRAME, RESOLVED_LEAP, SCALE)
-from counterpoint.gesture_spin import Currency, decorate, sequence
+from counterpoint.gesture_spin import Currency, Note, decorate, sequence
 from theory.leading_tone import leading_tone_alterations
 
 # head class -> the mined spin figure whose currency the tail draws (F.scale 16ths, F.arpeggio
@@ -31,11 +33,35 @@ _CLASS_FIGURE: dict[str, str] = {
     SCALE: "F.scale", RESOLVED_LEAP: "F.scale", NEIGHBOUR: "V.neighbour",
     HAMMER: "V.neighbour", ARPEGGIO: "F.arpeggio", OCTAVE_FRAME: "F.arpeggio",
 }
+# head class -> the SHAPE verb that develops its gesture into the tail (S4.2 step 2), so the tail is
+# NOT a flat wiggle: a STEP/repeated-note head (scale, hammer) LEAP-FILLS -- a leap answered by a run
+# ADDS the range it lacks; a LEAP/chord head (resolved-leap, arpeggio, octave-frame) ARPEGGIATES --
+# a broken chord DEVELOPS the harmony it opened with, in range (a second leap would overflow the
+# compass). A neighbour head keeps the small neighbour oscillation -- a turn is a valid quiet subject,
+# and its gesture is already small-motion. Both shape verbs are register-aware (gesture_spin), so
+# whatever the head's register the tail arcs back into compass.
+_TAIL_LEAP_FILL, _TAIL_ARPEGGIO, _TAIL_NEIGHBOUR = "leap_fill", "arpeggio", "neighbour"
+_CLASS_TAIL: dict[str, str] = {
+    SCALE: _TAIL_LEAP_FILL, HAMMER: _TAIL_LEAP_FILL,
+    RESOLVED_LEAP: _TAIL_ARPEGGIO, ARPEGGIO: _TAIL_ARPEGGIO, OCTAVE_FRAME: _TAIL_ARPEGGIO,
+    NEIGHBOUR: _TAIL_NEIGHBOUR,
+}
 _CLOSE_RESERVE: int = 4       # cells kept for the kadenz
 _BREATH_CELLS: int = 4        # an F.hold crotchet breath at the seam
 _SEQ_STEPS: tuple[int, ...] = (1, 2)
 _SEQ_REPS: tuple[int, ...] = (2, 3)
 _HAMMER_CELLS: tuple[list[int], ...] = ([1, 1], [-1, -1], [2, 2])   # a real cell for a null head
+
+
+def _spin_tail(*, tail_kind: str, last_pl: int, opening_degree: int, draw: Currency,
+               budget_cells: int, rng: random.Random) -> list[Note]:
+    """The head's SHAPE tail (S4.2 step 2), by _CLASS_TAIL: a broken-chord `arpeggio` (leap/triadic
+    head), a `leap_fill` arch (scale/hammer head), or a small `decorate` neighbour oscillation."""
+    if tail_kind == _TAIL_ARPEGGIO:
+        return arpeggio(last_pl, opening_degree, currency=draw, budget_cells=budget_cells)
+    if tail_kind == _TAIL_LEAP_FILL:
+        return leap_fill(last_pl, currency=draw, budget_cells=budget_cells, rng=rng)
+    return decorate(chord_tone_level(last_pl, opening_degree), currency=draw, budget_cells=budget_cells)
 
 
 def _draft(*, cls: str, unit: Fraction, total: int, curr_dist: dict[int, float],
@@ -58,14 +84,15 @@ def _draft(*, cls: str, unit: Fraction, total: int, curr_dist: dict[int, float],
     if used <= total - _CLOSE_RESERVE - _BREATH_CELLS:
         pls.append(chord_tone_level(pls[-1], opening_degree))
         cells.append(_BREATH_CELLS); used += _BREATH_CELLS
-    for pl, c in decorate(chord_tone_level(pls[-1], opening_degree),
-                          currency=draw, budget_cells=total - used - _CLOSE_RESERVE):
+    tail_kind = _CLASS_TAIL[cls]
+    for pl, c in _spin_tail(tail_kind=tail_kind, last_pl=pls[-1], opening_degree=opening_degree,
+                            draw=draw, budget_cells=total - used - _CLOSE_RESERVE, rng=rng):
         pls.append(pl); cells.append(c); used += c
     fort_end = len(pls)
     for pl, c in close(pls[-1], opening_degree, total - used):
         pls.append(pl); cells.append(c); used += c
     assert used == total, f"budget {used} != {total}"
-    gesture = f"{cls}{tuple(head.pitch_levels)}+seq(x{len(cell)})+neighbour+close"
+    gesture = f"{cls}{tuple(head.pitch_levels)}+seq(x{len(cell)})+{tail_kind}+close"
     return pls, cells, len(head.pitch_levels), fort_end, gesture
 
 

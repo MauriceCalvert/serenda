@@ -1,18 +1,17 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 # Duration convention: whole-note units; work is in GRID CELLS (window.unit each)
 
-"""Spin operators -- the Fortspinnung verbs (sg_engaging_subjects_solution.md section 4.2).
+"""Spin operators -- the small-motion Fortspinnung verbs (sg_engaging_subjects_solution.md 4.2 step 2).
 
-Two operators, both applied to the head's OWN interval cell, both currency-drawn from the mined
-figures (gesture_figure) and run-capped by the figure's notes-per-run band:
+Each is currency-drawn from the mined figures (gesture_figure) and run-capped by the figure's
+notes-per-run band; a note is a (pitch_level, cells) pair the caller converts to a duration. The SHAPE
+verbs that make a leap/triadic head GO somewhere (leap_fill, arpeggio) are gesture_shape's.
 
 * `sequence` -- restate the cell transposed DOWN by a fixed diatonic step per restatement (a
   bounded fixed-transposition descent, NOT a step-link from the last note: a step-link makes a
   rising cell climb its ambitus away, the probe's arpeggio defect).
 * `decorate` -- a neighbour oscillation about a chord-tone axis, starting ON the neighbour so it
   never repeats the incoming note; it bounds the register and breaks the mechanical restatement.
-
-A note is a (pitch_level, cells) pair; the caller converts cells to durations at the window unit.
 """
 import random
 from fractions import Fraction
