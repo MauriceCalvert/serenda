@@ -39,6 +39,44 @@ def muddy_crossing_count(
     )
 
 
+# Bach's own two-part inventions (BWV 772-786) crossed at 6 of 5795 shared attacks -- 0.1%, with
+# 9 of the 15 never crossing at all -- and NEVER deeper than 4 semitones (median 3, max 4). So a
+# crossing deeper than this is not a device, an idiom, or a brief tail-dip: it is the two parts
+# swapping roles. Measured 2026-09-05 from canonical.db for finding #0358.
+DEEP_INVERSION_SEMITONES: int = 4
+
+
+def deep_inversion_count(
+    *, notes: list[Note], lead_voice: int, cs_voice: int,
+) -> int:
+    """Common offsets where the upper-role voice sounds MORE than a major third below the
+    lower-role one -- the two parts swapping places, not crossing.
+
+    The entry grid searches `lead_drop in (0, 12, 5, 17)`, so it can seat the lead a whole octave
+    down; and for a self-imitation DEVICE (stretto, mirror stretto) `crossing_vertical_count` and
+    `muddy_crossing_count` are both deliberately exempt, because the device's vertical is the canon's
+    own relationship and optimising it would second-guess the certified offset. That exemption is
+    right about the OFFSET and wrong about the OCTAVE: `lead_drop` is a free register choice, not the
+    device, and with the crossing terms zeroed nothing priced it -- `voice_crossing` is also dropped
+    from the entry tally (development entries are crossing-exempt at the final gate, #0318) and a
+    keyboard's two hands share one UNION compass (S001), so an octave-dropped soprano is neither a
+    fault nor out of range. #0358: invention C/1000 put the bass up to 15 semitones ABOVE the soprano
+    for half of bars 27 and 33, at 0 errors.
+
+    This term prices exactly that and nothing else. It is NOT exempt for a device -- a canon may
+    cross, it may not turn upside down -- and Bach's own inventions score 0 on it by construction, so
+    it cannot penalise idiomatic writing."""
+    upper: int = min(lead_voice, cs_voice)
+    lower: int = max(lead_voice, cs_voice)
+    verticals = _verticals_for_pair(
+        va=upper, vb=lower,
+        a_notes=[n for n in notes if n.voice == upper],
+        b_notes=[n for n in notes if n.voice == lower],
+    )
+    return sum(1 for vp in verticals
+               if vp.nb.pitch - vp.na.pitch > DEEP_INVERSION_SEMITONES)
+
+
 def crossing_vertical_count(
     *, notes: list[Note], lead_voice: int, cs_voice: int,
 ) -> int:

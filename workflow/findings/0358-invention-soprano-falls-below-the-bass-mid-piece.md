@@ -2,8 +2,8 @@
 id: 358
 slug: invention-soprano-falls-below-the-bass-mid-piece
 severity: medium
-disposition: open
-scope: planner.register, episode
+disposition: implemented
+scope: planner.entry_planner
 rules: [L021]
 blocked_by: []
 ---
@@ -79,3 +79,91 @@ line -- the episode/figure layer that generates the descent, or a register gate 
 whose voices have swapped -- and whether crossing should stay a warning with a MAGNITUDE threshold
 (depth x duration) promoting it to an error. Ear-gated either way: the descent may be carrying a real
 sequence, and simply clamping it would flatten the line.
+
+## Root cause (2026-09-05) — the entry grid may drop the lead an octave, and for a DEVICE nothing prices it
+
+Not the episode layer, and not the register plan. Both crossing bars are **stretto ENTRIES in voice 0**
+(`L2d Entry bar 27 / bar 33: treatment=stretto`), and the register plan is innocent: at bar 33
+`_registers_for_entry` gives voice 0 `(64, 73)` against voice 1 `(41, 50)` -- cleanly separated, S10
+passes with 14 semitones to spare.
+
+The defect is in the entry SELECTION grid (`entry_planner_build._best_entry`):
+
+```python
+for delay in delay_candidates:
+    for lead_drop in (0, 12, 5, 17):        # may seat the lead a whole OCTAVE down
+```
+
+and every term that could price an octave-dropped lead is switched off for a device:
+
+1. `voice_crossing` is stripped from the fault tally for **every** entry -- development entries are
+   crossing-exempt at the final gate (#0318), which is correct.
+2. `crossing` and `muddy`, the two register tiebreakers, are **zeroed for `GRAIL_DEVICE_TREATMENTS`**
+   (stretto, mirror stretto) so as not to second-guess the certified offset.
+3. `voice_compass()` returns a keyboard's two hands' **UNION** (S001: a hand in the other's register
+   is performance practice), so an octave-dropped soprano is never out of range either.
+
+The device exemption is right about the **offset** -- that is the canon's own relationship -- and
+wrong about the **octave**: `lead_drop` is a free register choice, not the device. With every term
+zeroed, a `lead_drop=12` candidate wins whenever it shaves a single warning. The correlation is exact
+and exclusive across seeds: every entry whose two voices get the SAME octave produces exactly 4
+crossed attacks, every crossing in the piece is at such an entry, and all are strettos (seeds 1002 and
+1003 have neither).
+
+| piece | entry bar | treatment | octaves | crossed |
+|---|---|---|---|---|
+| invention C/1000 | 27 | stretto | `{0: 5, 1: 5}` | 4 |
+| invention C/1000 | 33 | stretto | `{0: 4, 1: 4}` | 4 |
+| invention C/1001 | 27 | stretto | `{0: 4, 1: 4}` | 4 |
+| invention C/1001 | 33 | stretto | `{0: 4, 1: 4}` | 4 |
+
+## The corpus sets the threshold
+
+Bach's fifteen two-part inventions (BWV 772-786, 5795 shared attacks, from `canonical.db`): the parts
+cross at **6 attacks -- 0.1%** -- nine of the fifteen **never** cross, and the deepest crossing in any
+of them is **4 semitones** (median 3). The generated piece crossed at 4.3% of attacks, up to **15**.
+So Bach crosses ~40x less often and never beyond a major third: a crossing deeper than 4 semitones is
+not a device, an idiom or a tail-dip, it is the parts swapping roles.
+
+## Resolution (2026-09-05)
+
+`entry_planner_crossing.deep_inversion_count` counts verticals where the upper-role voice sounds more
+than `DEEP_INVERSION_SEMITONES = 4` below the lower-role one, and it joins the entry-selection key as
+`(errors, inverted, warning_count, crossing, muddy)`.
+
+Two deliberate choices:
+
+- **NOT exempt for a device.** A canon may cross; it may not turn upside down. The exemption that
+  protects the certified offset must not also unprice the free octave.
+- **Ranked ABOVE `warning_count`.** The warnings it trades against are calibrated Bach-LEGAL
+  (`checker_bach_calibration.md`), whereas Bach's own inventions score **0** on this term by
+  construction -- so it cannot penalise idiomatic writing, and the trade is the right way round.
+
+Measured, `invention C/1000`, same seed, predicted then composed once:
+
+| | before | after |
+|---|---|---|
+| entry octaves, bars 27 / 33 | `{0:5, 1:5}` / `{0:4, 1:4}` | `{0:5, 1:4}` / `{0:5, 1:4}` |
+| crossed attacks | 8 / 188 (4.3%) | 4 / 190 (2.1%) |
+| **deeper than 4 st** | **6** | **0** |
+| max crossing depth | **15 st** | **3 st** |
+| soprano floor | 48 | **60** |
+| bar 33 soprano | 48-65 | 60-77 |
+
+37 bars, **0 errors** both times; warnings 2 -> 4, which is precisely the designed trade. The residual
+4 crossings are all <= 3 semitones -- inside Bach's own range.
+
+**No collateral:** `duetto G/1000` and `sinfonia Am/1000` recompose **BYTE-IDENTICAL** -- the guard
+changes a selection only where a candidate was actually inverted.
+
+## Residual, recorded not chased
+
+`duetto G/1000` still carries 3 inversions of 6-7 semitones, all at bar 33 -- a **mirror_stretto**.
+Because that file is byte-identical, the guard already picked the minimum: every candidate for that
+entry is inverted, which is what a mirror stretto does by construction (the two lines are mirror
+images at close quarters). Milder than the invention's 15 semitones and not removable by ranking
+alone; it would need the offset or the register plan to change, which is the thing the device
+exemption exists to protect.
+
+Separately: at 2.1% crossed attacks the invention still crosses ~20x more often than Bach's 0.1%,
+though now only shallowly. That is a frequency question, not the role-swap this finding is about.

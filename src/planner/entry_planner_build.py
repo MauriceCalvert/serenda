@@ -21,7 +21,11 @@ from common.domain import (
     Note,
     Scoring,
 )
-from planner.entry_planner_crossing import crossing_vertical_count, muddy_crossing_count
+from planner.entry_planner_crossing import (
+    crossing_vertical_count,
+    deep_inversion_count,
+    muddy_crossing_count,
+)
 from planner.entry_planner_lines import _fit_and_assign, certified_stretto_delays
 from planner.entry_planner_mirror import (
     device_proposals,
@@ -187,7 +191,7 @@ def _search_anchor_grid(
 
     best_spec: EntrySpec | None = None
     best_errors: list | None = None
-    best_key: tuple[int, int, int, int] | None = None
+    best_key: tuple[int, int, int, int, int] | None = None
     for delay in delay_candidates:
         for lead_drop in (0, 12, 5, 17):
             for delta in CS_ANCHOR_CANDIDATES:
@@ -259,10 +263,25 @@ def _search_anchor_grid(
                     )
                     if treatment not in GRAIL_DEVICE_TREATMENTS else 0
                 )
-                if not errors and warning_count == 0 and crossing == 0 and muddy == 0:
+                # ROLE INVERSION (#0358) -- NOT exempt for a device, and ranked above warnings.
+                # The grid may seat the lead a whole octave down (`lead_drop` 12/17), and for a
+                # stretto every term that could price that is switched off: voice_crossing is
+                # dropped from the tally above, and crossing/muddy are zeroed for the device. The
+                # device exemption is right about the certified OFFSET and wrong about the free
+                # OCTAVE, so an octave-dropped lead used to win whenever it shaved one warning --
+                # invention C/1000 put the bass 15 semitones ABOVE the soprano through bars 27 and
+                # 33 at 0 errors. Above `warning_count` because the warnings it trades against are
+                # calibrated Bach-LEGAL (checker_bach_calibration.md) while turning the parts upside
+                # down is not a thing Bach does: his fifteen two-part inventions cross at 0.1% of
+                # shared attacks and never beyond 4 semitones, so they score 0 on this term.
+                inverted: int = deep_inversion_count(
+                    notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                )
+                if (not errors and inverted == 0 and warning_count == 0
+                        and crossing == 0 and muddy == 0):
                     return candidate, []
-                key: tuple[int, int, int, int] = (
-                    len(errors), warning_count, crossing, muddy,
+                key: tuple[int, int, int, int, int] = (
+                    len(errors), inverted, warning_count, crossing, muddy,
                 )
                 if best_key is None or key < best_key:
                     best_key = key
