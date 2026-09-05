@@ -175,3 +175,23 @@ genre. Fixed there; with it, the same close seats at C5/G2.
 
 Item 3 of the sketch (put the surface-tolerance question to the operator's ear) is **not needed**: the
 minor pool tripled without touching the tolerance.
+
+## Follow-up 2026-09-05 — the re-mine surfaced a missing ceiling on the seat
+
+The wider vocabulary regressed `prelude Bb/22` to **1 error**: `bar 25: range (soprano) -- G6 is
+outside this voice's range F1-F6`. Confirmed mine by A/B (the old library recomposes the same seed at
+0 errors, 1 warning), so it was fixed at once rather than filed.
+
+Not a vocabulary defect. `cadence_gesture_render._octave_shift` carried two **RAISE-only** safeties
+(bass floor, and #0316's soprano-not-into-the-bass) and no ceiling, while the gather centring aims the
+**resolving sonority** at the target and never looks at the gesture's **peak**. A final whose soprano
+climbs above where it resolves could therefore be seated over the top voice's compass with nothing
+able to bring it down; the old vocabulary happened to contain no such final for this seed.
+
+A third safety now LOWERS by whole octaves while the peak breaches `sounding_high`, and only while
+that does not push the bass back under its floor -- a gesture too wide for the compass to hold at all
+is left where it is for the checker to report (D015), never squeezed. `prelude Bb/22` returns to
+**0 errors, 0 warnings** with the close soprano at 58-79, inside the body's own 62-82; `invention
+C/1000` and `duetto G/1000` recompose **byte-identical**. Fixtures in
+`tests/close_handover_register_test.py`, including the two must-rejects: a final already inside the
+compass must be seated exactly as before, and the bass floor must win over the ceiling.

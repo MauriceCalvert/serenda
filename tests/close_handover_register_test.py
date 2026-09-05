@@ -120,3 +120,50 @@ def check_render_retrieved_honours_the_gather_target() -> None:
     bass_floored = min(n.pitch for n in floored)       # the lo line = layout.bass
     bass_handed = min(n.pitch for n in handed)
     assert abs(bass_handed - 47) < abs(bass_floored - 47), (bass_handed, bass_floored)
+
+
+# a_scoring: rh sounding_high 89 (top ceiling) -- the third safety, which LOWERS (#0347 follow-up).
+_TOP_CEILING: int = 89
+
+
+def _peaking(*, peak: int, resolve_hi: int, lo_midi: int) -> RetrievedFinal:
+    """A retrieved final whose soprano CLIMBS above where it resolves -- the shape the gather
+    centring cannot see, because it aims the resolving sonority and never looks at the peak."""
+    return RetrievedFinal(
+        bwv="test", source_tonic_pc=0, bars=1,
+        lines=(((Fraction(0), _Q, peak), (_Q, _Q, resolve_hi)),
+               ((Fraction(0), _Q, lo_midi), (_Q, _Q, lo_midi))))
+
+
+def check_octave_shift_lowers_a_final_that_would_breach_the_ceiling() -> None:
+    """`prelude Bb/22` closed on G6 against an F6 ceiling: the resolving note sat on its gather
+    target while the gesture's PEAK went 2 semitones over the top voice's compass. The ceiling
+    safety drops it by whole octaves until the peak fits."""
+    r = _peaking(peak=91, resolve_hi=79, lo_midi=60)
+    seated = _octave_shift(
+        retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
+        top_target=79, bass_target=60, top_ceiling=_TOP_CEILING)
+    assert 91 + seated <= _TOP_CEILING, seated
+    assert 60 + seated >= _BASS_FLOOR, seated
+
+
+def check_the_ceiling_safety_does_not_fire_when_the_final_already_fits() -> None:
+    """The must-reject: a gesture inside the compass is seated exactly as before, so the safety
+    cannot quietly pull every close down an octave."""
+    r = _peaking(peak=79, resolve_hi=72, lo_midi=55)
+    without = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
+                            top_target=72, bass_target=52)
+    with_ceiling = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR,
+                                 top_floor=_TOP_FLOOR, top_target=72, bass_target=52,
+                                 top_ceiling=_TOP_CEILING)
+    assert with_ceiling == without, (with_ceiling, without)
+
+
+def check_the_ceiling_never_pushes_the_bass_under_its_floor() -> None:
+    """A gesture too wide for the compass to hold is LEFT where it is for the checker to report
+    (D015), never squeezed by breaking the bass floor to satisfy the ceiling."""
+    r = _peaking(peak=91, resolve_hi=88, lo_midi=33)   # dropping an octave would put the bass at 21
+    seated = _octave_shift(
+        retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
+        top_target=88, bass_target=33, top_ceiling=_TOP_CEILING)
+    assert 33 + seated >= _BASS_FLOOR, seated          # the floor holds

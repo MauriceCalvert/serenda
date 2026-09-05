@@ -38,6 +38,7 @@ def _degree(pitch: int, root_pc: int, scale: tuple[int, ...]) -> int:
 def _octave_shift(
     retrieved: RetrievedFinal, delta_pc: int, bass_floor: int, top_floor: int,
     top_target: int | None = None, bass_target: int | None = None,
+    top_ceiling: int | None = None,
 ) -> int:
     """The whole-gesture octave shift (a multiple of 12) that seats the retrieved final.
 
@@ -54,7 +55,15 @@ def _octave_shift(
 
     Both modes then apply two RAISE-only safeties: the bass never below its own floor, and (0316)
     the soprano never below the top voice's floor -- spacing preserved, both voices born in
-    compass. The safeties are no-ops for a real prelude, whose gather target sits above both."""
+    compass. The safeties are no-ops for a real prelude, whose gather target sits above both.
+
+    A third safety LOWERS, and it is the one the raise-only pair was missing: the gather centring
+    aims the RESOLVING sonority at the target and never looks at the gesture's PEAK, so a final whose
+    soprano climbs well above where it resolves can be seated over the top voice's ceiling with
+    nothing to bring it back -- `prelude Bb/22` closed on G6 against an F6 ceiling, 9 semitones above
+    the body's own peak. It drops by whole octaves only while that does not push the bass back under
+    its floor; a gesture too wide for the compass to hold at all is left where it is for the checker
+    to report (D015), never silently squeezed."""
     hi_low: int = min(m for _, _, m in retrieved.hi) + delta_pc
     lo_low: int = min(m for _, _, m in retrieved.lo) + delta_pc
     if top_target is None or bass_target is None:
@@ -68,6 +77,10 @@ def _octave_shift(
         shift += 12
     while hi_low + shift < top_floor:                 # 0316 safety: soprano not into the bass
         shift += 12
+    hi_high: int = max(m for _o, _d, m in retrieved.hi) + delta_pc
+    while (top_ceiling is not None and hi_high + shift > top_ceiling
+           and lo_low + shift - 12 >= bass_floor):    # ceiling safety: soprano inside its compass
+        shift -= 12
     return shift
 
 
@@ -139,9 +152,10 @@ def render_retrieved(
     gather: dict[int, int] | None = spec.gather_target
     top_target: int | None = gather.get(layout.top) if gather is not None else None
     bass_target: int | None = gather.get(layout.bass) if gather is not None else None
+    top_ceiling: int = scoring.assignments[layout.top].sounding_high
     shift: int = _octave_shift(
         retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
-        top_target=top_target, bass_target=bass_target)
+        top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling)
     transpose: int = delta_pc + shift
 
     bl: Fraction = bar_length(metre=metre)
