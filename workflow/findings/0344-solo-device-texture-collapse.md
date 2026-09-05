@@ -101,3 +101,19 @@ solo device specifically.
 **Gate:** ear-gated (a texture change; operator's taste, not just Bob's correctness). Bob can
 confirm the fixed solo reads as coherent moto-perpetuo; the operator's ear ratifies before merge
 (memory: do not merge ear-gated texture changes without the operator).
+
+## Update 2026-09-05 — citations re-anchored (rename hygiene moved the module)
+
+Re-verified at `b5e79e44`. The mechanism is intact and the diagnosis stands unchanged; two paths in
+the Root cause section were moved by the rename-hygiene phases that landed after this finding was
+written (2026-09-02, `1e8d5a1`-era sweep), so they are repointed here rather than left to misdirect
+the session that picks this up:
+
+| cited above | actual, verified at `b5e79e44` |
+|---|---|
+| `device_isa.py` (the "solo is a spin whose bass is dropped" docstring) | `src/device_schedule/device_schedule_device_isa.py` |
+| `device_schedule_model.render_model_body` seam 3b, ~L386 | `src/composition_model/device_schedule_model.py:369` (def), the voice-1 drop at **:388** |
+| `device_schedule_geometry.solo_bars` | unchanged — `src/composition_model/device_schedule_geometry.py:185` |
+
+The by-design bass drop is still the one line `span_notes = [n for n in span_notes if n.voice == 0]`.
+Direction (A), the S13.7 figure-byte-identity constraint, and the ear gate are all unaffected.

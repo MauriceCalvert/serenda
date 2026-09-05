@@ -44,3 +44,27 @@ Rename `resolve_total_bars` -> `body_bars` at lines 66, 421, 551, drop the `_DEV
 `_CADENCE_ALLOWANCE_BARS` mentions (those constants are gone), and reconcile the length section with
 the current `device_schedule_model.body_bars` + `close_append` append. One focused doc pass; no code
 change.
+
+## Update 2026-09-05 — WIDER than doc-only: the same stale name is in 5 source comments
+
+The Problem section says "there is no `resolve_total_bars` in `src/` (verified by grep)". True of the
+**function** — no definition, no call site — but not of the **text**: re-grepped at `b5e79e44`, the
+retired name is still narrated in five source comments/docstrings, which drift exactly as the design
+doc does and mislead a reader tracing the length model from the code side:
+
+```
+src/composition_model/device_schedule_geometry.py:96   "...so plan_spine, resolve_total_bars and build_spans get the same plan."
+src/planner/formal_planner.py:118                      "device_schedule self-sizes via resolve_total_bars (sum of the walked devices'"
+src/planner/formal_planner.py:121                      "canon (finding #0136) self-sizes via resolve_total_bars to a whole number of"
+src/planner/formal_planner.py:134                      "device_schedule self-sizes (resolve_total_bars); this range is the required"
+src/planner/formal_planner.py:137                      "canon self-sizes (resolve_total_bars draws 5-7 ground cycles); this range is"
+```
+
+The live method is `composition_model.base.body_bars` (`src/composition_model/base.py:138`), overridden
+per model. So the Fix sketch's "one focused doc pass; no code change" becomes **one pass over the doc
+plus these five comments** — still no behaviour change. Doc drift is a defect wherever it is written,
+and a comment naming a function that does not exist is the same defect as a doc naming it.
+
+Two of the five also carry the canon length model (`formal_planner.py:121,137`), which the canon
+reduction/restructure is about to change — so this pass should be sequenced AFTER that lands, or
+scoped to the three non-canon references, to avoid writing a comment that is stale again next week.

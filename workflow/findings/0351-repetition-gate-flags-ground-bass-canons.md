@@ -65,3 +65,17 @@ and this finding cited — it does not encode a verdict on the trade.
 - Finding #0349 and `canon_engine.md` section 11.7 — the generated-side rut this gate exists for.
   Nothing here weakens that: the engine's dux was flagged by no rule at all, which is the separate
   blind spot 11.7 names.
+
+## Update 2026-09-05 — stays open through the canon reduction; the canon dependency is only the CURE
+
+Reviewed when #0349 was closed `wontfix` for the canon stream's reduction/restructure. This finding
+does **not** ride with it and stays open: the defect is in `checker.repetition`, and the evidence is
+**10 real Bach corpus openings** (`corpus/samples/bach`), not engine output. Nothing here depends on
+the canon engine existing.
+
+What the restructure does touch is the *proposed cure*. The suggested exemption — "spare a voice the
+plan DECLARES as a ground" — was pinned to `canon_spec`'s `cantus` voices, and that spec is in the
+reduction's blast radius. So the exemption must be re-sited on whatever survives as the plan-level
+declaration of a ground/ostinato voice, and it must not be re-proposed as a canon-shaped fix. Until
+then the guard stands as it is: `tests/repetition_test.py::check_real_bach_openings_are_clean` holds
+the false-positive CEILING (2%, currently 0.8%), which encodes no verdict on the trade.

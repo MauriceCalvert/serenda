@@ -464,3 +464,15 @@ canon); the audition set is the octave and the three `_accompanied` genres. Reco
 
 The register axis (the free bass's span against Bach's 20–36 semitones) is stated as a known residual
 in §11.11 and is not this finding's to carry further.
+
+### Two findings that cite this one did NOT close with it
+
+Recorded here so the canon close-out is not read as closing them (verified 2026-09-05):
+
+- **#0352** (2-voice close hammers the final tonic) — its "2-voice canons only" scope claim is
+  **refuted**: `invention C/1000` (a 2-voice, non-canon genre, 0 errors) shows the identical
+  28-attack `C3` run of 32nds in bars 36–37. The root is the shared `cadence.close_append` 2-voice
+  path. Open.
+- **#0351** (repetition gate flags ground-bass canons) — `scope: checker.repetition`; the evidence
+  is 10 real Bach corpus openings, not engine output. Only its proposed CURE was canon-shaped (an
+  exemption pinned to `canon_spec`'s `cantus` voices) and must be re-sited on what survives. Open.
