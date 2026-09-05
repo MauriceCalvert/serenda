@@ -117,3 +117,55 @@ the session that picks this up:
 
 The by-design bass drop is still the one line `span_notes = [n for n in span_notes if n.voice == 0]`.
 Direction (A), the S13.7 figure-byte-identity constraint, and the ear gate are all unaffected.
+
+## Update 2026-09-05 — the defect reproduces; the "PINNED" root cause does NOT hold
+
+Re-run at `ef1a05f5`. The **symptom is exactly as described** and is still worth fixing:
+
+```
+bar 21-22  (D.sequence.up)  tk0 = 6 notes/bar @ 0.125, beats 1.0 1.5 2.0 2.5 3.0 3.5
+bar 23-24  (D.solo)         tk0 = 3 notes/bar @ 0.25,  beats 1.0 2.0 3.0   tk1 = 0 (TACET)
+```
+
+`prelude Bb/22` now composes **0 errors, 0 warnings** (it briefly regressed to 1 range error under the
+#0347 re-mine; fixed at `ef1a05f5`, the retrieved-final seat had floors but no ceiling).
+
+**But the Root cause section above is wrong on both of its claims, and was internally inconsistent.**
+
+1. **Not harmonic-slot granularity.** It asserts the body carries HALF-BAR slots (two chords/bar) and
+   the solo FULL-BAR slots. The brief is `harmonic_rhythm: bar`, so `theory.metre.slots_per_bar`
+   returns **1 for every bar of the piece** -- body and solo alike. The same section already said as
+   much ("one root/bar ... `build_spans` hands every device `body_roots[spent:spent + bars]`") and
+   then drew the opposite conclusion.
+2. **There is no "pre-cadence harmonic-rhythm broadening" in the figuration path.** Grepping
+   `broaden` across `src/` returns only cadence-side hits (`CADENCE_BROADENING_DURATIONS`,
+   `cadence_retrieval`'s landed-final test). No figuration or device layer broadens anything.
+
+## What the difference actually is
+
+The drawn cell is `(5, -2)` with mined durations `['1/2', '1/8', '1/8']` -- span **3/4**. Both regions
+preserve that span and re-cut it differently:
+
+| region | notes | each | span |
+|---|---|---|---|
+| body (b21-22) | 6 | 1/8 | 3/4 |
+| solo (b23-24) | 3 | 1/4 | 3/4 |
+
+Neither matches the cell's own `1/2 + 1/8 + 1/8`, so **both regions are re-rhythmed** by a layer
+between the cell and the notes; the solo's note VALUE is simply twice the body's. So this is a
+figure-RATE (currency) difference, not a slot or grid difference -- which happens to be what direction
+(A) proposed to fix, but for the wrong stated reason.
+
+One structural difference is confirmed and is the place to look next: the solo is **ONE
+`FigurationSpec` spanning both bars**, where the body devices carry one spec per bar (visible in the
+trace as `realise spun_dialogue` with no `/bNN-NN` suffix -- `_realise_leaf` prints the span only when
+a block holds several specs, and the note count is keyed on `spec.start_bar`, so `6 v0` is the total
+for the whole 2-bar spec, i.e. 3/bar).
+
+## What is still owed before code
+
+Which layer assigns the note value inside a spec's span, and why a 2-bar solo spec gets 1/4 where a
+1-bar body spec gets 1/8. Until that is named, direction (A) ("keep the solo's figure RATE at body
+density") has no identified seam to change, and the S13.7 figure-byte-identity constraint means
+guessing is expensive. The bass-drop half of the diagnosis is unaffected and still correct
+(`device_schedule_model` seam 3b, `render_model_body`, drops voice 1 on `solo_bars`).
