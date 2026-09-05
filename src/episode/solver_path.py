@@ -2,7 +2,9 @@
 
 `solve_episode_voice` optimises ONE voice against an ordered tuple of frozen
 neighbours (the two-voice follower lifts to a single reg_off==0 neighbour).
-`_find_path` is its beam-search DP core.
+`_find_path` is its beam-search DP core. Pitch-class facts are folded over every
+neighbour; register facts are measured against the ADJACENT ones only
+(`solver_adjacency.adjacent_neighbours`).
 
 `_find_path` deliberately INLINES the melodic soft-cost terms in its hot loop
 (config hoisted to locals, abs unrolled, run_penalty dropped to cap the DP
@@ -19,6 +21,7 @@ from fractions import Fraction
 
 from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
+from episode.solver_adjacency import adjacent_neighbours
 from episode.solver_costs import melodic_tritone_penalty
 from episode.solver_types import (
     INF,
@@ -108,9 +111,14 @@ def _find_path(
     # Frozen multi-voice context (three_voice_texture.md T1b sub-step 2).
     # `neighbours` is empty for a solo line and a one-element tuple for the
     # two-voice case (where it is byte-identical to the old single
-    # `ExistingVoiceGrid` path). Every pairwise cost term folds over all
+    # `ExistingVoiceGrid` path). Every PITCH-CLASS cost term folds over all
     # neighbours: a hard veto fires if ANY neighbour forbids the move, and the
-    # soft costs sum each neighbour's contribution in tuple order. Per-neighbour
+    # soft costs sum each neighbour's contribution in tuple order. The three
+    # REGISTER facts -- the spacing cost, the hard spacing ceiling and the
+    # voice-crossing cost -- are measured against the ADJACENT neighbours only
+    # (`solver_adjacency.adjacent_neighbours`, recomputed per grid position): a fold there
+    # charges this voice for gaps it does not stand in, which is what pinned the
+    # accompanied canon's free bass under its pair. Per-neighbour
     # frozen arrays are hoisted here, out of the hot loop. `nb_pre` resolves the
     # parallel-check pre-attack samples to the attack-sampled pls where a
     # neighbour gives none, so the inner loop reads one array unconditionally
@@ -303,6 +311,12 @@ def _find_path(
         lpd: list[int] = [((nb_lod1[j] + lpv[j]) % 7) + 1 for j in range(n_nb)]
         lpard: list[int] = [((nb_lod1[j] + lpar[j]) % 7) + 1 for j in range(n_nb)]
         lreg: list[int] = [lcv[j] + nb_reg[j] for j in range(n_nb)]
+        # `reg_adj` flags the neighbour immediately above and the one immediately below
+        # the solved voice HERE (`solver_adjacency.adjacent_neighbours`). The three REGISTER facts read it
+        # so they price this voice against the voices it actually stands between; every
+        # pitch-class fact below stays folded over all of them. It depends only on the
+        # frozen neighbours, so it is computed once per position, not per candidate.
+        reg_adj: list[bool] = adjacent_neighbours(lreg, nb_above)
 
         curr_cost_map: dict[State, float] = {}
         curr_pred_map: dict[State, State | None] = {}
@@ -384,11 +398,10 @@ def _find_path(
                     f_dir: int = diff
                     vetoed: bool = False
                     for j in range(n_nb):
-                        # HC2: spacing ceiling (realised frame, #0059).
-                        sp_dist: int = cpl - lreg[j]
-                        if sp_dist < 0:
-                            sp_dist = -sp_dist
-                        if sp_dist > cfg_max_spacing:
+                        # HC2: spacing ceiling (realised frame, #0059) -- against the
+                        # ADJACENT neighbour only. A voice further up the texture does
+                        # not bound this one's register; the voice between them does.
+                        if reg_adj[j] and abs(cpl - lreg[j]) > cfg_max_spacing:
                             vetoed = True
                             break
 
@@ -590,14 +603,15 @@ def _find_path(
                     total_c += soft_last_pull * d_anchor
 
                 # === PAIRWISE COSTS (only with leader) ===
-                # Folded over every frozen neighbour: each contributes its full
-                # pairwise cost, summed in tuple order. For a single neighbour
-                # (the two-voice case) the loop runs once and every term is
-                # added in the same order as the old block, so the result is
-                # byte-identical. Register costs (spacing, crossing) read the
-                # neighbour in the realised frame (lreg, #0059); pitch-class
-                # costs (motion, direct-perfect, dissonance, interval-quality)
-                # are anchor-independent.
+                # Folded over every frozen neighbour: each contributes its
+                # pitch-class terms, summed in tuple order. For a single
+                # neighbour (the two-voice case) the loop runs once and every
+                # term is added in the same order as the old block, so the
+                # result is byte-identical. Register costs (spacing, crossing)
+                # read the neighbour in the realised frame (lreg, #0059) and
+                # only where it is ADJACENT (reg_adj); pitch-class costs
+                # (motion, direct-perfect, dissonance, interval-quality) are
+                # anchor-independent and are charged by every neighbour.
                 if has_leader:
                     f_dir2: int = diff
                     for j in range(n_nb):
@@ -667,14 +681,14 @@ def _find_path(
                                     wc *= cfg_mod_mult
                                 total_c += wc + tri_cost
 
-                        # Spacing cost (realised frame)
-                        sp_d: int = cpl - lreg_j
-                        if sp_d < 0:
-                            sp_d = -sp_d
-                        total_c += _spacing_cost(
-                            sp_d, sp_crit, sp_tight, sp_il, sp_ih, sp_wide,
-                            csp_crit, csp_tight, csp_wide, csp_extreme,
-                        )
+                        # Spacing cost (realised frame) -- ADJACENT neighbour only,
+                        # so the width this voice is priced on is the one a listener
+                        # hears it against, not the sum of every gap above it.
+                        if reg_adj[j]:
+                            total_c += _spacing_cost(
+                                abs(cpl - lreg_j), sp_crit, sp_tight, sp_il, sp_ih, sp_wide,
+                                csp_crit, csp_tight, csp_wide, csp_extreme,
+                            )
 
                         # Interval quality (strong beats)
                         if curr_bi == 2:
@@ -685,11 +699,14 @@ def _find_path(
                             if iv_q in PERFECT_INTERVAL_CLASSES:
                                 total_c += cfg_perfect_strong
 
-                        # Voice crossing (realised frame)
-                        if above_j and cpl > lreg_j:
+                        # Voice crossing (realised frame) -- ADJACENT neighbour only.
+                        # Passing the voice next to this one is the crossing; once past
+                        # it, being past the voices beyond it is the same event, not a
+                        # second one.
+                        if reg_adj[j] and above_j and cpl > lreg_j:
                             depth: int = cpl - lreg_j
                             total_c += cfg_vc_base + cfg_vc_per * depth
-                        elif not above_j and cpl < lreg_j:
+                        elif reg_adj[j] and not above_j and cpl < lreg_j:
                             depth = lreg_j - cpl
                             total_c += cfg_vc_base + cfg_vc_per * depth
 
@@ -822,9 +839,14 @@ def solve_episode_voice(
 
     `frozen_neighbours` (three_voice_texture.md T1b sub-step 2) solves this
     voice against an ordered tuple of frozen neighbours -- the middle voice of
-    a three-voice texture against its frozen outer pair. Every pairwise cost
-    folds over all of them. It is mutually exclusive with `existing_voice`
-    (the two-voice convenience), which lifts to a single reg_off==0 neighbour.
+    a three-voice texture against its frozen outer pair, or the accompanied
+    canon's free bass under both canonic voices. Every PITCH-CLASS cost folds
+    over all of them; the three REGISTER facts (the spacing cost, the HC2
+    spacing ceiling, the voice-crossing cost) are measured against the
+    ADJACENT neighbour on each side, chosen per grid position by
+    `solver_adjacency.adjacent_neighbours`. It is mutually exclusive with `existing_voice`
+    (the two-voice convenience), which lifts to a single reg_off==0 neighbour
+    -- trivially adjacent, so that path is byte-identical either way.
 
     `cadence_strong_consonance` (#0100) HARD-vetoes an unprepared strong-beat
     dissonance against any frozen neighbour inside the cadence zone, the

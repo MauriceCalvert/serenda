@@ -22,6 +22,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from canon import canon_metrics as cm
+from canon import canon_metrics_rhythm as cr
 from checker.note_stream_reader import NoteRow, read_voices
 
 # The corpus bands, measured 2026-09-04 over canonical.db's nine Goldberg and four Art of Fugue
@@ -31,8 +32,17 @@ _BAND_LONGEST: str = "Bach 1-12 notes"
 _BAND_RECUR: str = "Bach 2-3x"
 _BAND_BAR_PCS: str = "Bach accompanied 5.8 pcs/bar, 40% of bars at 7 (up to 93%)"
 _BAND_BEAT_PCS: str = "Bach 3.0-4.5 pcs/beat, ~1% of beats at 7"
-_BAND_NCT_BEAT: str = "Bach on-beat 0.18-0.20, off-beat 0.37-0.46"
-_BAND_NCT_BAR: str = "Bach on-beat 0.38, all 0.44"
+# The NCT bands were measured with the TWELVE-ROOT chord reader that `canon_metrics.best_triad`
+# replaced (it scored all twelve roots by three qualities). The reader is now the diatonic one the
+# inferred grid is built with (theory.harmony_infer, L017 -- a printed number and a planned grid
+# must read chords the same way), and a diatonic-only candidate set explains less of a window, so it
+# reads a HIGHER non-chord-tone fraction on identical notes. These two bands are therefore NOT
+# commensurable with the numbers printed beside them until they are re-measured with the new reader;
+# they are kept, labelled, so the report cannot quietly mislead. Re-measuring them is finding #0353.
+_BAND_NCT_BEAT: str = ("Bach on-beat 0.18-0.20, off-beat 0.37-0.46 -- MEASURED WITH THE OLD "
+                       "12-ROOT READER, not comparable (#0353)")
+_BAND_NCT_BAR: str = ("Bach on-beat 0.38, all 0.44 -- MEASURED WITH THE OLD 12-ROOT READER, "
+                      "not comparable (#0353)")
 _BAND_CHROM: str = "Bach pair 0.12-2.07 chromatic pcs/bar"
 # The FREE BASS bands, from the same pass over the eight ACCOMPANIED Goldberg canons (16-bar
 # windows from the comes' entry, so they compare against a 16-bar body).
@@ -40,6 +50,17 @@ _BAND_BASS_DISTINCT: str = "Bach 12-25 distinct pitches (mean 18)"
 _BAND_BASS_SPAN: str = "Bach 20-36 semitones (mean 27)"
 _BAND_BASS_TOP3: str = "Bach 0.26-0.51 of notes in its 3 commonest pitches"
 _BAND_BASS_CHROM: str = "Bach 0.156-1.50 chromatic pcs/bar (pooled 0.466); NONE reads zero"
+# The BREATHING bands (design canon_breathing_solution.md section 2.1, the same thirteen
+# movements): how long the canonic voices HOLD, how much of the time they REST, and how often only
+# one of the pair attacks. Bob's "fourteen bars without a rest, without a long note" is these three
+# numbers at their floor.
+_BAND_REST: str = "Bach pair 0.04-0.20 (Goldberg), 0.02-0.09 (AoF)"
+_BAND_LONGEST_IOI: str = ">= 1/2 in every canonic voice"
+_BAND_GE_QUARTER: str = "0.08-0.18 (Goldberg 18: 0.55)"
+_BAND_GE_MINIM: str = "0.00-0.09 (Goldberg 18: 0.43)"
+_BAND_BASE: str = "a 16th in 8 of 13 movements; an 8th in the rest"
+_BAND_STAGGER: str = "0.75-0.79"
+_BAND_DISSONANT: str = "Bach pair ~0.12 (12th) to ~0.27 (10th)"
 
 
 def _voices(arg: str) -> tuple[int, ...]:
@@ -68,13 +89,37 @@ def _report_repetition(*, leader: tuple[NoteRow, ...]) -> None:
               f"[Fortspinnung, asked at CELL width -- a sequenced cell is invisible at w=8]")
 
 
+def _report_breathing(*, voice: int, rows: tuple[NoteRow, ...]) -> None:
+    """One voice's BREATH: its base value, how much of it is long, its longest held inter-onset
+    interval, and how much of its elapsed time is silence -- each beside its corpus band."""
+    ge_quarter, ge_minim, ge_fast, longest, base = cr.value_shares(rows)
+    print(f"BREATHING (voice {voice})")
+    print(f"  base value / <= 1/16 share    {str(base):<6} / {ge_fast:.3f}   [{_BAND_BASE}]")
+    print(f"  IOI >= 1/4 share             {ge_quarter:.3f}        [{_BAND_GE_QUARTER}]")
+    print(f"  IOI >= 1/2 share             {ge_minim:.3f}        [{_BAND_GE_MINIM}]")
+    print(f"  longest IOI                  {str(longest):<6}       [{_BAND_LONGEST_IOI}]")
+    print(f"  rest share of time           {cr.rest_time_share(rows):.3f}        [{_BAND_REST}]")
+
+
+def _report_pair_texture(
+    *, voices: tuple[int, ...], a: tuple[NoteRow, ...], b: tuple[NoteRow, ...],
+) -> None:
+    """The two strict voices AGAINST each other: how often only one attacks (the oblique motion a
+    held note makes) and how dissonant the sounding dyad is at those attacks."""
+    print(f"PAIR TEXTURE (voices {voices[0]},{voices[1]})")
+    print(f"  staggered attacks            {cr.staggered_attack_share(a, b):.3f}        "
+          f"[{_BAND_STAGGER}]")
+    print(f"  dissonant dyads at attacks   {cr.dissonant_dyad_share(a, b):.3f}        "
+          f"[{_BAND_DISSONANT}]")
+
+
 def _report_windows(
     *, name: str, pair: tuple[NoteRow, ...], unit: Fraction, beat: Fraction, end: Fraction,
     key: str, pcs_band: str, nct_band: str, chrom: bool,
 ) -> None:
     buckets = cm.windows(pair, unit=unit, end=end)
     mean_pcs, saturated = cm.saturation(buckets)
-    nct_all, nct_on, nct_off = cm.nct_split(buckets=buckets, unit=unit, beat=beat)
+    nct_all, nct_on, nct_off = cm.nct_split(buckets=buckets, unit=unit, beat=beat, key=key)
     print(f"  per {name:<9} pcs {mean_pcs:.2f}  at-7 {saturated:.3f}      [{pcs_band}]")
     print(f"  per {name:<9} NCT all {nct_all:.3f} on {nct_on:.3f} off {nct_off:.3f}  "
           f"[{nct_band}]")
@@ -111,6 +156,13 @@ def main() -> None:
           f"metre {args.metre[0]}/{args.metre[1]}")
     print(f"LEADER (voice {args.leader}) -- repetition")
     _report_repetition(leader=leader)
+    for voice in args.pair:
+        _report_breathing(voice=voice, rows=_body(voices[voice], end))
+    assert len(args.pair) == 2, (
+        f"--pair names {len(args.pair)} voices; the breathing pair statistics are between the TWO "
+        f"strict image voices of a canon (a wider canon is measured pair by pair)")
+    _report_pair_texture(
+        voices=args.pair, a=_body(voices[args.pair[0]], end), b=_body(voices[args.pair[1]], end))
     print(f"PAIR (voices {','.join(str(v) for v in args.pair)}) -- harmonic content")
     _report_windows(name="bar", pair=pair, unit=bar, beat=beat, end=end, key=args.key,
                     pcs_band=_BAND_BAR_PCS, nct_band=_BAND_NCT_BAR, chrom=True)

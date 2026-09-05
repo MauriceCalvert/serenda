@@ -93,6 +93,7 @@ def parse_v2(*, mapping: dict) -> CanonSpec:
         ),
         key_plan=str(mapping.get("key_plan", "single")),
         harmonic_grid=str(mapping.get("harmonic_grid", "inferred")),
+        inferred_unit=str(mapping.get("inferred_unit", "beat")),
         close=str(mapping.get("close", "appended")), coda_bars=int(mapping.get("coda_bars", 0)),
         presentation=str(mapping.get("presentation", "plain")),
         solver=solver_from_block(raw=mapping.get("solver")),

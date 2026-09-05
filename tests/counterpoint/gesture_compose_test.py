@@ -13,6 +13,7 @@ from fractions import Fraction
 from counterpoint.duration_window import default_window
 from counterpoint.gesture_class import class_weights, schedule
 from counterpoint.gesture_compose import compose_batch, compose_subject
+from counterpoint.gesture_rhythm import RhythmSource
 from counterpoint.gesture_head import draw_head
 from counterpoint.gesture_legal import is_legal
 from counterpoint.gesture_source import (
@@ -108,7 +109,8 @@ def check_compose_subject_is_legal_and_arrives() -> None:
     """A composed subject is legal, ends on a broadened tonic, has truthful ordered zones, and
     fills the frame exactly."""
     subject = compose_subject(cls=RESOLVED_LEAP, metre=(4, 4), n_bars=2, home_key="C",
-                              opening_degree=1, rng=random.Random(1000))
+                              opening_degree=1, rng=random.Random(1000),
+                              rhythm=RhythmSource(name="inventions", metre=(4, 4)))
     assert subject is not None
     assert is_legal(subject.degrees, subject.pitch_levels, subject.durations,
                     key="C", metre=(4, 4))
@@ -122,7 +124,8 @@ def check_compose_subject_is_legal_and_arrives() -> None:
 def check_compose_is_deterministic() -> None:
     """Same seed, same batch (A005/A008)."""
     kw = dict(n=12, metre=(4, 4), n_bars=1, home_key="C", opening_degree=1,
-              archetype="mixed", seed=1)
+              archetype="mixed", seed=1,
+              rhythm=RhythmSource(name="inventions", metre=(4, 4)))
     first = compose_batch(**kw)
     second = compose_batch(**kw)
     assert [s.pitch_levels for s in first] == [s.pitch_levels for s in second]

@@ -10,17 +10,22 @@ F.hold breath at the seam) into a broadened close (gesture_close), realised and 
 (gesture_legal), never solved. Budget-exact on the window grid; deterministic in its rng (A005/A008).
 A line that will not come out legal in `attempts` draws returns None (the caller draws the next
 class) -- nothing is patched. Zones are TRUTHFUL: kopfmotiv = head, kadenz = close, fortspinnung between.
+
+The duration window, the seam breath, that breath's REST and the close's arrival value are ONE draw
+per subject from a mined rhythm table (`counterpoint.gesture_rhythm`, canon_breathing_solution.md
+Stage A1/A2). The `inventions` source draws exactly the constants this module used to hold, so a
+caller that does not ask for the canon table composes what it always did.
 """
 import random
 from fractions import Fraction
 
 from common.domain import Subject, SubjectZones
-from counterpoint.duration_window import default_window
 from counterpoint.gesture_class import schedule
 from counterpoint.gesture_close import chord_tone_level, close
 from counterpoint.gesture_figure import currency, run_band
 from counterpoint.gesture_head import draw_head
 from counterpoint.gesture_legal import is_legal
+from counterpoint.gesture_rhythm import RhythmDraw, RhythmSource
 from counterpoint.gesture_shape import arpeggio, leap_fill
 from counterpoint.gesture_source import (
     ARPEGGIO, HAMMER, NEIGHBOUR, OCTAVE_FRAME, RESOLVED_LEAP, SCALE)
@@ -46,8 +51,9 @@ _CLASS_TAIL: dict[str, str] = {
     RESOLVED_LEAP: _TAIL_ARPEGGIO, ARPEGGIO: _TAIL_ARPEGGIO, OCTAVE_FRAME: _TAIL_ARPEGGIO,
     NEIGHBOUR: _TAIL_NEIGHBOUR,
 }
-_CLOSE_RESERVE: int = 4       # cells kept for the kadenz
-_BREATH_CELLS: int = 4        # an F.hold crotchet breath at the seam
+# The kadenz reserve and the seam breath stood here as the constants 4 and 4 (a crotchet each), so a
+# composed subject could never hold longer than a crotchet and could never rest. Both are DRAWN per
+# subject now (`RhythmDraw`, A003/D018); nothing else about the construction changed.
 _SEQ_STEPS: tuple[int, ...] = (1, 2)
 _SEQ_REPS: tuple[int, ...] = (2, 3)
 _HAMMER_CELLS: tuple[list[int], ...] = ([1, 1], [-1, -1], [2, 2])   # a real cell for a null head
@@ -64,13 +70,16 @@ def _spin_tail(*, tail_kind: str, last_pl: int, opening_degree: int, draw: Curre
     return decorate(chord_tone_level(last_pl, opening_degree), currency=draw, budget_cells=budget_cells)
 
 
-def _draft(*, cls: str, unit: Fraction, total: int, curr_dist: dict[int, float],
-           band: tuple[int, int], opening_degree: int, rng: random.Random) -> tuple | None:
+def _draft(*, cls: str, total: int, curr_dist: dict[int, float], band: tuple[int, int],
+           opening_degree: int, drawn: RhythmDraw, rng: random.Random) -> tuple | None:
     """One construction draft (head -> sequence -> breath -> decoration -> close), budget-exact.
-    Returns (pitch_levels, cells, kopf_end, fort_end, gesture) or None if the head will not fit."""
-    head = draw_head(cls=cls, window=default_window(), start_degree=opening_degree, rng=rng)
+    Returns (pitch_levels, cells, breath_index, kopf_end, fort_end, gesture) or None if the head
+    will not fit. `breath_index` is the note that may REST; None when no breath fitted the frame."""
+    unit: Fraction = drawn.window.unit
+    reserve: int = drawn.close_final_cells
+    head = draw_head(cls=cls, window=drawn.window, start_degree=opening_degree, rng=rng)
     cells = [int(d / unit) for d in head.durations]
-    if sum(cells) > total - _CLOSE_RESERVE:            # head does not fit the frame
+    if sum(cells) > total - reserve:                   # head does not fit the frame
         return None
     pls = list(head.pitch_levels)
     cell = [pls[i + 1] - pls[i] for i in range(len(pls) - 1)]
@@ -79,37 +88,54 @@ def _draft(*, cls: str, unit: Fraction, total: int, curr_dist: dict[int, float],
     draw = Currency(curr_dist, unit, band, rng)
     used = sum(cells)
     for pl, c in sequence(cell, seq_step=rng.choice(_SEQ_STEPS), reps=rng.choice(_SEQ_REPS),
-                          currency=draw, budget_cells=total - used - _CLOSE_RESERVE):
+                          currency=draw, budget_cells=total - used - reserve):
         pls.append(pl); cells.append(c); used += c
-    if used <= total - _CLOSE_RESERVE - _BREATH_CELLS:
+    breath_index: int | None = None
+    if used <= total - reserve - drawn.breath_cells:
+        breath_index = len(pls)
         pls.append(chord_tone_level(pls[-1], opening_degree))
-        cells.append(_BREATH_CELLS); used += _BREATH_CELLS
+        cells.append(drawn.breath_cells); used += drawn.breath_cells
     tail_kind = _CLASS_TAIL[cls]
     for pl, c in _spin_tail(tail_kind=tail_kind, last_pl=pls[-1], opening_degree=opening_degree,
-                            draw=draw, budget_cells=total - used - _CLOSE_RESERVE, rng=rng):
+                            draw=draw, budget_cells=total - used - reserve, rng=rng):
         pls.append(pl); cells.append(c); used += c
     fort_end = len(pls)
-    for pl, c in close(pls[-1], opening_degree, total - used):
+    for pl, c in close(pls[-1], opening_degree, total - used, reserve):
         pls.append(pl); cells.append(c); used += c
     assert used == total, f"budget {used} != {total}"
-    gesture = f"{cls}{tuple(head.pitch_levels)}+seq(x{len(cell)})+{tail_kind}+close"
-    return pls, cells, len(head.pitch_levels), fort_end, gesture
+    held: str = "" if breath_index is None else f"+hold({drawn.breath_cells * unit})"
+    gesture = (f"{cls}{tuple(head.pitch_levels)}+seq(x{len(cell)})+{tail_kind}"
+               f"{held}+close({reserve * unit})")
+    return pls, cells, breath_index, len(head.pitch_levels), fort_end, gesture
+
+
+def _sounding(*, durations: tuple[Fraction, ...], breath_index: int | None,
+              drawn: RhythmDraw) -> tuple[Fraction, ...] | None:
+    """The per-note SOUNDING lengths when the drawn breath rests (Stage A2), else None (legato).
+    Only the breath note rests: the seam is where a canonic voice stops to let the other speak, and
+    it is where the corpus puts Bach's own rests (design section 2.1)."""
+    if breath_index is None or not drawn.rest_cells:
+        return None
+    rest: Fraction = drawn.rest_cells * drawn.window.unit
+    return tuple(d - rest if i == breath_index else d for i, d in enumerate(durations))
 
 
 def compose_subject(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: str,
-                    opening_degree: int, rng: random.Random, attempts: int = 16) -> Subject | None:
+                    opening_degree: int, rng: random.Random, rhythm: RhythmSource,
+                    attempts: int = 16) -> Subject | None:
     """Compose one product-A subject of head class *cls*, or None if none comes out legal."""
-    unit = default_window().unit
+    drawn: RhythmDraw = rhythm.draw(rng=rng)
+    unit: Fraction = drawn.window.unit
     # frame span in grid cells: (bar_length * n_bars) / grid unit -- a same-unit (time/time)
     # coordinate conversion, the frame.span_end / window.unit idiom.
     total = int(Fraction(metre[0], metre[1]) * n_bars / unit)  # lawcheck: L028 frame span (time) over grid unit (time)
     curr_dist, band = currency(_CLASS_FIGURE[cls]), run_band(_CLASS_FIGURE[cls])
     for _ in range(attempts):
-        draft = _draft(cls=cls, unit=unit, total=total, curr_dist=curr_dist, band=band,
-                       opening_degree=opening_degree, rng=rng)
+        draft = _draft(cls=cls, total=total, curr_dist=curr_dist, band=band,
+                       opening_degree=opening_degree, drawn=drawn, rng=rng)
         if draft is None:
             continue
-        pls, cells, kopf_end, fort_end, gesture = draft
+        pls, cells, breath_index, kopf_end, fort_end, gesture = draft
         degrees = tuple(((opening_degree - 1 + pl) % 7) + 1 for pl in pls)
         durations = tuple(c * unit for c in cells)
         if not is_legal(degrees, tuple(pls), durations, key=home_key, metre=metre):
@@ -120,18 +146,21 @@ def compose_subject(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: 
             alteration=(tuple(alt) if any(alt) else None),
             zones=SubjectZones(kopfmotiv_end=kopf_end, fortspinnung_end=fort_end,
                                kadenz_end=len(pls), codetta_end=None),
-            gesture=gesture, home_key=home_key, metre=metre)
+            gesture=gesture, home_key=home_key, metre=metre,
+            sounding=_sounding(durations=durations, breath_index=breath_index, drawn=drawn))
     return None
 
 
 def compose_batch(*, n: int, metre: tuple[int, int], n_bars: int, home_key: str,
-                  opening_degree: int, archetype: str, seed: int) -> list[Subject]:
+                  opening_degree: int, archetype: str, seed: int,
+                  rhythm: RhythmSource) -> list[Subject]:
     """Compose up to *n* subjects across the class schedule for *archetype* (deterministic in
     *seed*). Skips a class draw that will not come out legal; returns the successful subjects."""
     out: list[Subject] = []
     for i, cls in enumerate(schedule(n, archetype)):
         subject = compose_subject(cls=cls, metre=metre, n_bars=n_bars, home_key=home_key,
-                                  opening_degree=opening_degree, rng=random.Random(seed + i))
+                                  opening_degree=opening_degree, rng=random.Random(seed + i),
+                                  rhythm=rhythm)
         if subject is not None:
             out.append(subject)
     return out

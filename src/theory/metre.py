@@ -147,3 +147,28 @@ def split_to_valid(dur: Fraction) -> list[Fraction]:
         if remainder > Fraction(0) and remainder in VALID_DURATIONS:
             return [v, remainder]
     return [nearest_valid_duration(dur=dur)]
+
+
+_SIMPLE_DENOMINATORS: tuple[int, ...] = (2, 4)
+_TRIPLE_SIMPLE: tuple[int, int] = (3, 8)
+
+
+def metre_class(metre: tuple[int, int]) -> str:
+    """The metre's rhythmic class: `compound` (a dotted beat), `simple` (a denominator of 2 or 4),
+    or `triple_simple` (3/8 -- one beat of three eighths, which is neither).
+
+    Neutral theory, and it has to be: the canon rhythm MINE writes its tables keyed by this class
+    and the subject composer READS them by it, so if the two computed it differently the composer
+    would draw from a table built for another metre. It lived in `analysis.device.
+    extract_canon_rhythm`, which made `counterpoint` import `analysis` -- an A009 inversion, since
+    analysis produces `data/` and `docs/` and the engine consumes them. One function here, two
+    readers, no edge (L017)."""
+    if is_compound_metre(metre=metre):
+        return "compound"
+    if metre[1] in _SIMPLE_DENOMINATORS:
+        return "simple"
+    assert metre == _TRIPLE_SIMPLE, (
+        f"metre {metre[0]}/{metre[1]} falls in no rhythm class: the classes are compound (a dotted "
+        f"beat), simple (denominator 2 or 4) and triple_simple (3/8). Add its class to "
+        f"theory.metre.metre_class before mining or composing a metre that carries it.")
+    return "triple_simple"

@@ -13,6 +13,8 @@ from common.constants import (
     INTRICACY_LEVELS,
     PIECE_VALID_METRE_DENOMINATORS,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
+    SUBJECT_RHYTHM_DEFAULT,
+    SUBJECT_RHYTHM_SOURCES,
     VALID_BASS_IDIOMS,
     VALID_TEMPO_TERMS,
 )
@@ -30,17 +32,22 @@ from surface.surface_recipe import surface_recipe_from_block
 logger = logging.getLogger(__name__)
 
 
-def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool, bool]:
+def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool, bool, str]:
     """The cadence / dance flow knobs read off the merged genre (defensive: external
     data). Returns (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
-    confirm_key_seams).
+    confirm_key_seams, subject_rhythm_source).
 
     - continuous_flow (D017): a continuous idiom flows to one final cadence -- default
       it on from an inline idiom too, unless the YAML pins it.
     - final_family (cadence_redesign.md sec 6.2): which region of the final family this
       genre closes from. Defaults "authentic"; validated in cadence_select.draw_final.
     - bass_idiom / bass_drone: the fortspinnung/periodic bass options (byte-neutral
-      defaults)."""
+      defaults).
+    - subject_rhythm_source (canon_breathing_solution.md Stage A1): WHICH mined rhythm
+      table the product-A subject composer draws its duration window, breath and close
+      arrival from. A genre key only -- no CLI flag: the source is a property of the
+      TREATMENT (a canon's material must be able to hold and to rest), not a per-run
+      choice. A bad value throws with the two legal sources named."""
     continuous_flow = bool(
         merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
     )
@@ -53,8 +60,13 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool, bool]
     )
     bass_drone = bool(merged.get("bass_drone", False))
     confirm_key_seams = bool(merged.get("confirm_key_seams", False))
+    subject_rhythm_source = str(merged.get("subject_rhythm_source", SUBJECT_RHYTHM_DEFAULT))
+    assert subject_rhythm_source in SUBJECT_RHYTHM_SOURCES, (
+        f"subject_rhythm_source must be one of {list(SUBJECT_RHYTHM_SOURCES)}, got "
+        f"{subject_rhythm_source!r}; fix the genre file"
+    )
     return (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
-            confirm_key_seams)
+            confirm_key_seams, subject_rhythm_source)
 
 
 # The certified double-counterpoint interval NUMBERS an exchange may be staged at (octave,
@@ -123,10 +135,11 @@ def resolve(
     merged = genre.merged
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
-    # The cadence / dance flow knobs (continuous_flow, final_family, da_capo,
-    # bass_idiom, bass_drone, confirm_key_seams) -- read defensively off the merged genre.
+    # The cadence / dance flow knobs (continuous_flow, final_family, da_capo, bass_idiom,
+    # bass_drone, confirm_key_seams) and the subject composer's rhythm source -- read
+    # defensively off the merged genre.
     (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
-     confirm_key_seams) = _resolve_flow_knobs(merged)
+     confirm_key_seams, subject_rhythm_source) = _resolve_flow_knobs(merged)
     # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
     # every genre without a `duetto:` block.
     deploy_exchange, deploy_mirror_stretto, pseudo_third_voice, implied_polyphony = (
@@ -275,6 +288,7 @@ def resolve(
         # through to DcpSubjectSource. None (the default) for every normal brief.
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
         intricacy=intricacy,
+        subject_rhythm_source=subject_rhythm_source,
         deploy_exchange=deploy_exchange,
         deploy_mirror_stretto=deploy_mirror_stretto,
         pseudo_third_voice=pseudo_third_voice,

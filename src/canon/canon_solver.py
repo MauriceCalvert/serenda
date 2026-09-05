@@ -15,7 +15,10 @@ section 11.7, finding #0349). Walking the schedule makes the search's state incl
 body it stands, which is what a cost alone can never supply.
 """
 
-from canon.canon_candidate import SolveCtx, candidate_faults, image_notes
+from tracer import NULL_TRACER, Tracer
+
+from canon.canon_candidate import SolveCtx, anchor_of, candidate_faults, image_notes
+from canon.canon_progress import progress
 from canon.canon_generator import Generator
 from canon.canon_solution import CanonSolution
 from canon.canon_span_domain import span_candidates
@@ -37,8 +40,12 @@ def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int]) -> bool:
     counter[0] += 1
     fixed = image_notes(ctx=ctx, gen_line=gen.line(), body_end=None)
     span = span_at(schedule=ctx.schedule, onset=gen.total())
+    # The anchor is snapshot here, before the loop mutates the generator: the candidate stream is
+    # LAZY, so a candidate evaluated mid-descent must mint from where it was queued, not from where
+    # the generator has since walked to.
+    anchor = anchor_of(gen)
     for _cost, line, step, images in span_candidates(ctx=ctx, gen=gen, span=span, fixed=fixed):
-        if candidate_faults(ctx=ctx, gen=gen, images=images, fixed=fixed):
+        if candidate_faults(ctx=ctx, anchor=anchor, images=images, fixed=fixed):
             continue
         added = gen.append_cell(cell=line, step=step)
         if _extend(ctx=ctx, gen=gen, counter=counter):
@@ -47,12 +54,23 @@ def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int]) -> bool:
     return False
 
 
-def solve(*, ctx: SolveCtx, subject: WeaveLine) -> CanonSolution | None:
+def solve(
+    *, ctx: SolveCtx, subject: WeaveLine, tracer: Tracer = NULL_TRACER,
+) -> CanonSolution | None:
     """The strict-body canon for `subject`, or None when the budget refuses (the draw then
-    tries the next subject)."""
+    tries the next subject).
+
+    A refusal is TRACED, never silent. The draw tries forty subjects and each exhausted attempt
+    costs the whole node budget, so a genre whose material the gate cannot satisfy spends minutes
+    looking exactly like a hang -- which is what it did, until a debugger said otherwise
+    (2026-09-05). The number that distinguishes the two was always here and was thrown away."""
     gen = Generator.opening(subject)
     counter: list[int] = [0]
     if not _extend(ctx=ctx, gen=gen, counter=counter):
+        progress(tracer=tracer, line=(
+            f"L1 CanonSolve: REFUSED after {counter[0]} nodes "
+            f"(budget {ctx.node_budget}, {len(ctx.vocab)} cells, "
+            f"{len(ctx.schedule)} spans, cap {ctx.spec.solver.max_fast_run})"))
         return None
     gen_line: WeaveLine = gen.line("G")
     placed = image_notes(ctx=ctx, gen_line=gen_line, body_end=ctx.body_end)

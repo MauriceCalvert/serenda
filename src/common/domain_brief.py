@@ -11,6 +11,7 @@ from common.constants import (
     HUMANISATION_DEFAULT_INTENSITY,
     INTRICACY_DEFAULT,
     LEAD_STRATEGY_DEFAULT,
+    SUBJECT_RHYTHM_DEFAULT,
 )
 from common.domain_canon import CanonLock, CanonSpec
 from common.domain_instrument import (
@@ -326,6 +327,14 @@ class ResolvedBrief:
     # seed-indexed draw to the chosen stratum. Default `ordinary`, so intricacy is OPT-IN and
     # every existing brief is unaffected. Inert when a `subject_stem` pin names one exact row.
     intricacy:              str = INTRICACY_DEFAULT
+    # WHICH mined rhythm table the product-A subject COMPOSER draws from (canon_breathing_solution.md
+    # Stage A1): `inventions` (the default -- the invention/sinfonia grammar the composer was built
+    # on, a crotchet ceiling and no rests) or `canon` (the canon rhythm mine, where a canonic voice
+    # holds at least a minim and rests 4-20% of the time). Read from the genre YAML
+    # `subject_rhythm_source:` and consumed by `DcpSubjectSource.generate_subject`, which builds the
+    # `RhythmSource` the composer draws its window, breath and close arrival from. Default
+    # `inventions`, so every existing genre composes what it always did.
+    subject_rhythm_source:  str = SUBJECT_RHYTHM_DEFAULT
 
     # --- The duetto/bicinium device schedule (bicinium_genre.md S1.2-1.3) -------------
     # The DISPLAY genre's identity: it EXHIBITS a grail subject's certified double-counterpoint

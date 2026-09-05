@@ -13,19 +13,28 @@ Cost is the spec's own (`canon_cost.candidate_cost`) with its soft counts actual
 the Stage-2 engine hardcoded to zero -- so `w_clash`, the largest weight, ordered nothing. Ordering
 is by TRUE cost; the expensive hard gate stays lazy in the solver, run in that order, which is
 design section 4.4's "candidates by ascending cost, forward-checked".
+
+The COSTING is lazy too (`canon_span_order`). Only the clash term needs the minted images; the arch
+and fidelity terms are a lower bound on the total, so a candidate waits in a heap under that bound
+and is minted and measured only when the bound alone brings it to the front. The search takes the
+first clean candidate almost always, so a few dozen of the one-to-three thousand are ever evaluated.
+The yielded ORDER is identical to the full sort, ties included -- which is what makes this a
+determinism change and not a musical one.
 """
 
 from fractions import Fraction
+from typing import Iterator
 
 from weave.weave_line import WeaveLine
-from weave.weave_note import Placed, to_notes
+from weave.weave_note import Placed
 
-from canon.canon_candidate import SolveCtx, cell_images
-from canon.canon_cost import candidate_cost
-from canon.canon_gate import soft_counts
+from canon.canon_candidate import GenAnchor, SolveCtx, anchor_of, cell_images
+from canon.canon_cost import candidate_bound, candidate_cost
+from canon.canon_gate import VerticalWindow, soft_counts, vertical_window
 from canon.canon_generator import Generator
 from canon.canon_rhythm import leading_fast, trailing_fast
 from canon.canon_schedule import SpanSlot
+from canon.canon_span_order import ordered_candidates
 from canon.canon_vocab import cell_family
 
 _DEGREES_PER_OCTAVE: int = 7
@@ -38,9 +47,12 @@ def linked(*, cell: WeaveLine, step: int, pad: Fraction) -> WeaveLine:
     what lets a repeated cell re-enter at a NEW pitch level next span -- a figure SEQUENCED rather
     than merely restated, which is what the corpus separates a real canon leader by (11.7)."""
     pl: int = cell.pitch_levels[-1] + step
+    # The link note itself is LEGATO -- it exists to carry the line into the next span, and a link
+    # that stopped short would put a rest where the cell's own breath is not (Stage A2).
+    sounding = None if cell.sounding is None else cell.sounding + (pad,)
     return WeaveLine(
         cell.degrees + (((cell.degrees[0] - 1 + pl) % _DEGREES_PER_OCTAVE) + 1,),
-        cell.durations + (pad,), cell.pitch_levels + (pl,), f"{cell.name}~{step:+d}")
+        cell.durations + (pad,), cell.pitch_levels + (pl,), f"{cell.name}~{step:+d}", sounding)
 
 
 def within_arch(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine, step: int) -> bool:
@@ -76,13 +88,26 @@ def _lines_for(*, ctx: SolveCtx, cell: WeaveLine, budget: Fraction) -> list[Weav
 
 def span_candidates(
     *, ctx: SolveCtx, gen: Generator, span: SpanSlot, fixed: list[Placed],
-) -> list[Candidate]:
-    """Every (cost, line, step, images) filling `span`, by ascending true cost. The minted images
-    ride along so the solver's gate never re-mints them."""
-    budget: Fraction = span.end - gen.total()
-    last_pl: int = gen.pitch_levels[-1]
-    near = to_notes(_near(ctx=ctx, fixed=fixed, start=gen.total(), end=span.end), span.key)
-    out: list[Candidate] = []
+) -> Iterator[Candidate]:
+    """Every `(cost, line, step, images)` filling `span`, yielded by ascending true cost.
+
+    The domain (which cells, which links, which steps survive the arch and breathing filters) is
+    built eagerly -- those tests are arithmetic on the line. The COST is not: minting a candidate's
+    images and counting its soft clashes against the fixed notes is the expensive part, and the
+    search takes the first clean candidate almost always. So each candidate is queued under
+    `candidate_bound` and evaluated only when that bound brings it to the front; the order is the
+    full sort's, exactly (`canon_span_order`). The minted images ride along so the solver's gate
+    never re-mints them."""
+    anchor: GenAnchor = anchor_of(gen)
+    budget: Fraction = span.end - anchor.onset
+    # Indexed ONCE for the whole span, then bisected per candidate note: `soft_counts` is the
+    # solve's hot loop and it used to walk this whole list twice for every note of every
+    # candidate (canon_breathing P3b). The notes are the minted `Placed` themselves -- the gate
+    # reads only pitch/onset/duration/voice, so converting each candidate to `Note` first bought
+    # nothing and allocated per image note per node.
+    near: VerticalWindow = vertical_window(
+        _near(ctx=ctx, fixed=fixed, start=anchor.onset, end=span.end))
+    entries: list[tuple[float, str, int, tuple]] = []
     for cell in ctx.vocab:
         in_family: bool = cell_family(cell.name) == span.family
         for line in _lines_for(ctx=ctx, cell=cell, budget=budget):
@@ -91,16 +116,21 @@ def span_candidates(
                     continue
                 if not breathes(ctx=ctx, gen=gen, cell=line):
                     continue
-                images = cell_images(ctx=ctx, gen=gen, cell=line, step=step)
-                soft, unisons = soft_counts(
-                    candidate=to_notes(images, span.key), fixed=near, metre=ctx.metre)
-                out.append((
-                    candidate_cost(
-                        weights=ctx.weights, soft_clashes=soft, unisons=unisons,
-                        seat_distance=abs(last_pl + step - ctx.target_pl), in_family=in_family),
-                    line, step, images))
-    out.sort(key=lambda c: (c[0], c[1].name, c[2]))
-    return out
+                seat: int = abs(anchor.last_pl + step - ctx.target_pl)
+                entries.append((
+                    candidate_bound(weights=ctx.weights, seat_distance=seat, in_family=in_family),
+                    line.name, step, (line, step, seat, in_family)))
+
+    def _evaluate(payload: tuple) -> tuple[float, list[Placed]]:
+        line, step, seat, in_family = payload
+        images = cell_images(ctx=ctx, anchor=anchor, cell=line, step=step)
+        soft, unisons = soft_counts(candidate=images, window=near, metre=ctx.metre)
+        return candidate_cost(
+            weights=ctx.weights, soft_clashes=soft, unisons=unisons, seat_distance=seat,
+            in_family=in_family), images
+
+    for cost, payload, images in ordered_candidates(entries=entries, evaluate=_evaluate):
+        yield cost, payload[0], payload[1], images
 
 
 def _near(*, ctx: SolveCtx, fixed: list[Placed], start: Fraction, end: Fraction) -> list[Placed]:

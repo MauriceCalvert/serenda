@@ -1,6 +1,6 @@
 """Proto slots -- the construction intermediate of the harmonic grid.
 
-A _Proto records one bar (or half-bar) owner's harmonic intent before the
+A Proto records one bar (or half-bar) owner's harmonic intent before the
 resolve pass turns it into a HarmonicSlot with pcs, raised pcs and numerals.
 Hoisted out of harmonic_planner (M008); the per-owner proto builders
 (harmonic_planner_cadence, harmonic_planner_lines) and the dominant-prep and
@@ -12,7 +12,7 @@ from fractions import Fraction
 
 
 @dataclass(frozen=True)
-class _Proto:
+class Proto:
     start:            Fraction
     end:              Fraction
     local_key:        str

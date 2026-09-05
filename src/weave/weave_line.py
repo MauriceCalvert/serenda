@@ -21,6 +21,12 @@ class WeaveLine:
     durations: tuple[Fraction, ...]
     pitch_levels: tuple[int, ...]
     name: str
+    # Per-note SOUNDING length (canon_breathing_solution.md Stage A2). ``durations`` is the
+    # inter-onset interval, so a line carrying only it can never rest: the next note simply
+    # follows. ``sounding[i] <= durations[i]`` is how long note i is HELD, the difference being
+    # silence. ``None`` -- the default, and every line built before this field -- means legato,
+    # so the geometry, the transports and the placer are all byte-unchanged without it.
+    sounding: tuple[Fraction, ...] | None = None
 
     def __post_init__(self) -> None:
         n: int = len(self.degrees)
@@ -34,6 +40,11 @@ class WeaveLine:
             assert (self.degrees[i] - self.degrees[0]) % 7 == self.pitch_levels[i] % 7, (  # lawcheck: L028 degree-difference vs pitch-level, both diatonic-step units mod 7 (the line's defining identity)
                 f"{self.name}: degree/pitch-level disagree at {i} "
                 f"(degree {self.degrees[i]}, pitch_level {self.pitch_levels[i]})")
+        assert self.sounding is None or (
+            len(self.sounding) == n
+            and all(0 < s <= d for s, d in zip(self.sounding, self.durations))), (
+            f"{self.name}: sounding lengths {self.sounding} must be one per note and each "
+            f"within (0, its duration] of {self.durations}")
 
     @property
     def total(self) -> Fraction:
@@ -44,7 +55,8 @@ def transposed(line: WeaveLine, level: int) -> WeaveLine:
     """The line moved ``level`` diatonic steps: degrees rotate mod 7, the contour is kept (the
     register is chosen at placement). ``level`` 0 returns an equal line under a new name."""
     degrees: tuple[int, ...] = tuple(((d - 1 + level) % 7) + 1 for d in line.degrees)
-    return WeaveLine(degrees, line.durations, line.pitch_levels, f"{line.name}@{level:+d}")
+    return WeaveLine(degrees, line.durations, line.pitch_levels, f"{line.name}@{level:+d}",
+                     line.sounding)
 
 
 def sliced(line: WeaveLine, start: int, stop: int) -> WeaveLine:
@@ -55,7 +67,8 @@ def sliced(line: WeaveLine, start: int, stop: int) -> WeaveLine:
     return WeaveLine(
         line.degrees[start:stop], line.durations[start:stop],
         tuple(pl - base for pl in line.pitch_levels[start:stop]),
-        f"{line.name}[{start}:{stop}]")
+        f"{line.name}[{start}:{stop}]",
+        None if line.sounding is None else line.sounding[start:stop])
 
 
 def breathe_tail(line: WeaveLine, delta: Fraction) -> int:
@@ -84,4 +97,4 @@ def inverted(line: WeaveLine, axis: int) -> WeaveLine:
     line the placer seats."""
     degrees: tuple[int, ...] = tuple(((axis - (d - 1)) % 7) + 1 for d in line.degrees)
     return WeaveLine(degrees, line.durations, tuple(-pl for pl in line.pitch_levels),
-                     f"{line.name}inv{axis}")
+                     f"{line.name}inv{axis}", line.sounding)

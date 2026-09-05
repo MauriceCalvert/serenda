@@ -128,17 +128,31 @@ def slot_at(grid: HarmonicGrid, onset: Fraction) -> HarmonicSlot:
 def chord_degrees_in_frame(
     slot: HarmonicSlot,
     frame_key: str,
+    declared_only: bool = False,
 ) -> frozenset[int]:
     """The slot chord as 1-based degrees of *frame_key*'s natural scale.
 
     A chord pc one semitone above a natural pc maps to that natural
     degree: the solver then favours the leading tone's DEGREE, and the
-    renderer raises the pitch at emission (spell_line)."""
+    renderer raises the pitch at emission (spell_line).
+
+    That second reading OVER-ADMITS when it is used as a target rather than as a
+    permission (canon_breathing_solution.md brief section 4.9). In C, a plain tonic
+    triad {0, 4, 7} makes degree 7 a "chord tone" -- because B is a semitone below C --
+    so a voice pulled toward chord tones is pulled onto the leading tone under a chord
+    that does not contain it, and the harmony it states goes vague. With
+    *declared_only* the semitone-below reading applies ONLY where the slot actually
+    declares that raise (`raised_natural_pcs`), which is exactly where `spell_line`
+    will raise the note: target and realisation then agree by construction.
+
+    Default False, so every existing caller is byte-identical."""
     pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
     out: set[int] = set()
     for d in range(1, 8):
         nat: int = pcs[d - 1]
-        if nat in slot.chord_pcs or (nat + 1) % 12 in slot.chord_pcs:
+        raised_here: bool = (nat + 1) % 12 in slot.chord_pcs and (
+            not declared_only or nat in slot.raised_natural_pcs)
+        if nat in slot.chord_pcs or raised_here:
             out.add(d)
     return frozenset(out)
 
@@ -147,6 +161,7 @@ def chord_context_at_onsets(
     harmonic_grid: HarmonicGrid,
     frame_key: str,
     onsets: list[Fraction],
+    declared_only: bool = False,
 ) -> list[frozenset[int]]:
     """Chord-tone degrees (in *frame_key*) at each onset, read from the
     HarmonicGrid slot sounding there. The onset-addressable form of the
@@ -159,6 +174,7 @@ def chord_context_at_onsets(
     return [
         chord_degrees_in_frame(
             slot=slot_at(grid=harmonic_grid, onset=o), frame_key=frame_key,
+            declared_only=declared_only,
         )
         for o in onsets
     ]

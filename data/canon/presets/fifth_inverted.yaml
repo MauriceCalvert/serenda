@@ -5,8 +5,9 @@
 # Bach's diatonic inversion). It verifies the engine composes a COMBINED level + inversion map, not
 # just one transform.
 #
-# Structural crossing (any inversion), so a distinct-body consort (design section 6, R-4). Two bars of
-# lead-in (R-9's short lag; body = lag x 4, canon_engine._BODY_CYCLES).
+# Structural crossing (any inversion), so a distinct-body consort -- or a `crossing_exempt: true`
+# preset on one keyboard, which is what `fifth_accompanied` does (design section 6, R-4; #0354). Two
+# bars of lead-in (R-9's short lag; body = lag x 4, canon_engine._BODY_CYCLES).
 generators:
   - {id: dux, material: subject, span: body}
 voices:
@@ -14,7 +15,14 @@ voices:
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
 time_structure: {mode: open}
 key_plan: single
-harmonic_grid: ground
+# The harmony is INFERRED from the strict pair itself, per BEAT (canon_engine.md R-5,
+# canon_breathing_solution.md Stage B). The pair is asked for nothing -- the grid is a reading of
+# what it already sounds -- and that one grid then serves the free bass, the checker and the close,
+# so the piece stops harmonising a declared ground it contradicts. The beat is the corpus unit:
+# 82-94% of Bach's canonic pair's ON-BEAT notes are chord tones of one triad, while at the bar the
+# same pair sounds all seven degrees in 40% of its bars (canon_engine.md 11.9).
+harmonic_grid: inferred
+inferred_unit: beat
 close: appended
 # Breathing (canon_engine.md 11.5): a longer note must break every run of more than 4 fast (16th)
 # notes, and 32nds are dropped, so the two voices attack apart (Bach's canon at the twelfth is

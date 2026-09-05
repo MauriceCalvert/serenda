@@ -16,13 +16,28 @@ slice: the accompanied octave canon's free bass (`canon_bass`/`canon_bass_plan`)
 Stage 3 (this session): **non-octave tonal intervals** and **diatonic inversion (contrary motion)** —
 `canon_third` (the interval carries the pair's harmony) and `canon_contrary` (the follower mirrors the
 leader), on **distinct-body consorts** so the voices keep their own registers. New: `canon_compass`
-(§21) derives the per-voice notional compass from the brief (keyboard split, or a consort's per-voice
-instrument compass) at both the draw and the render, so the two solves agree; the octave keyboard canon
-stays byte-identical. `canon_candidate.cell_images`' anchor gains the contour SIGN FLIP the inversion
-mirror needs (exact for tonal maps; a real map gates approximately via `_real_semitones`, the shipped
-octave). The `key_plan: journey` (the harmonic journey — the unanimous next step, §22) and the close's
+(§21) derives the register from the brief at both the draw and the render, so the two solves agree; the
+octave keyboard canon stays byte-identical. (Rewritten 2026-09-05 by #0354 into the gate compass and
+the seat plan; the "keyboard split" it originally shipped is superseded.) `canon_candidate.cell_images`' anchor gains the contour SIGN FLIP the inversion
+mirror needs (exact for tonal maps; a real map gates approximately via `real_semitones`, the shipped
+octave -- made public by #0354 so `canon_compass` transports its seat centres with the same function). The `key_plan: journey` (the harmonic journey — the unanimous next step, §22) and the close's
 per-voice register clamp (a narrow treble overflows the appended final, §22) are NOT built. Stages 5-7
 (scale/reverse; spiral/twist; two generators/enigma) not built.
+**The BREATHING stages built 2026-09-05** (`docs/Tier3_Design/canon_breathing_solution.md`; the
+companion spec `canon_breathing_specs.md` is folded into the sections it named and is superseded by
+them). Stage 0: the breathing measurements (§24) and the canon rhythm mine
+(`data/mined/_corpus/canon_rhythm.yaml`). Stage A1: the seven engine genres draw a COMPOSED
+product-A subject (`intricacy: solo`) whose duration window, seam breath and close arrival come from
+that mine (`subject_rhythm_source: canon`), and a solo pair's non-existent countersubject stops
+being fed back as material (§6/§7). Stage A2: the REST channel -- `WeaveLine.sounding`, carried by
+the slice, the transports, the generator and the image mint, so a canonic voice can stop. Stage B:
+the INFERRED harmonic grid (§14) at the beat, in the home key, the free bass solved and SPELLED
+against it (§13), and the pair solved ONCE at plan time (§17). Stage C: SEQUENCED cells --
+Fortspinnung as vocabulary (§6). **Scope ruling 2026-09-05** (`canon_breathing_solution.md`, "Scope
+ruling"): harmonic travel in the accompanied canon (the journey's applied dominants on the inferred
+grid) and a free-bass register trajectory are DROPPED, not parked; every preset runs the default four
+lag-cycles; the audition set is the octave and the three `_accompanied` genres.
+
 A Tier 4 spec states what each module must do, not why (`docs/tier_structure.md`); the why is the
 design. Every module below is NEW (M006 unique names; M008 ≤ 80 SLOC per module, ≤ 30 per
 function — the package is deliberately many small modules), pure (A008), typed, assert-not-raise,
@@ -189,8 +204,14 @@ strategies; a non-permutation is rejected by the assert.
 ```python
 def cell_vocabulary(
     *, subject: WeaveLine, extras: tuple[WeaveLine, ...] = (), min_notes: int = 2, run_cap: int = 0,
+    sequences: tuple[tuple[int, int], ...] = (),
 ) -> tuple[WeaveLine, ...]
-def cell_family(name: str) -> str        # "head" | "tail" | "cs", read off the slice name
+def cell_family(name: str) -> str        # "seq" | "head" | "tail" | "cs", read off the slice name
+
+def sequenced(*, cell: WeaveLine, step: int, reps: int) -> WeaveLine        # canon_vocab_seq.py
+def sequenced_cells(
+    *, subject: WeaveLine, sequences: tuple[tuple[int, int], ...], min_notes: int, run_cap: int,
+) -> tuple[WeaveLine, ...]
 ```
 
 Every contiguous slice of `subject` with ≥ `min_notes` notes (`weave_line.sliced`), then each of
@@ -200,6 +221,23 @@ exceeds the breathing cap (design 11.5). Deterministic order. AS BUILT the lines
 directly rather than the pair, so the vocabulary needs no subject-domain import (A009). Fixtures:
 the count of slices for a 4-note subject is 6 at `min_notes 2`; a 4-note subject plus a 3-note CS
 gives 9, covering all three families.
+
+**SEQUENCED cells (Stage C, folded from `canon_breathing_specs.md` S4.1).** `sequenced` restates
+`cell` `reps` times, restatement r seated `step * r` diatonic steps DOWN, durations and `sounding`
+kept verbatim, name `f"{cell.name}~seq({-step:+d}x{reps})"`; asserts `step >= 1`, `reps >= 2`.
+`sequenced_cells` spins every HEAD slice (`[0:k]`, `min_notes <= k <= 5`) through every
+`(step, reps)`, applying the run cap to the CONCATENATION -- three restatements of a fast head make
+one long fast run across their seams, which is the unbroken passage the breathing cap refuses.
+`cell_vocabulary` appends them; `sequences=()` (the default) is byte-unchanged. `cell_family` tests
+`~seq(` FIRST, because a sequenced head carries `[0:` too and what it IS is a sequence. The alphabet
+is `constants_canon.CANON_SEQUENCE_SHAPES = ((1, 2), (1, 3), (2, 2))` -- written in the design with
+the sign of the SHIFT (`(-1,2)`, `(-1,3)`, `(-2,2)`), which is what the minted NAMES read; the
+`step >= 1` contract here takes the magnitude, and the two agree cell for cell. Without this family
+nothing in the vocabulary restates a placed cell TRANSPOSED, so however the schedule is drawn the
+idea can only recur at pitch or not at all (Bob: *"the idea disappears after bar 7"*). Fixtures:
+a 3-note head at `(1, 3)` gives 9 notes whose restatements are exact step-down copies; a 4-note
+subject at `((1, 2),)` gains exactly 3 `seq` cells; a sequence over the run cap is absent; a `seq`
+cell's images pass `derivation_breaches` under a direct and an inverted map.
 
 ---
 
@@ -232,6 +270,15 @@ all-quarter line thrashes at a clean branching factor of 1.9 over 16 spans). The
 music — the family preference that breaks the limit cycle works the same over a region — and costs
 feasibility. `span_at` is how the solver reads the region a generator-time onset falls in.
 
+**AS BUILT (Stage A1, folded from S1.4) the distribution is narrowed to the families that HAVE
+material.** `canon_engine._families_with_material` filters the spec's declared `cell_families` to
+those the drawn vocabulary classifies into. A solo pair has no countersubject, so `cs` names
+nothing, and a span drawn `cs` would prefer a cell that cannot be found -- the fidelity term then
+reads the same for every candidate there and that span contributes nothing to breaking the walk.
+This is the distribution defined over its own support, not a fallback; an EMPTY result refuses,
+because a vocabulary classifying into no declared family is a vocabulary bug. `SpanSlot.family` is
+now `"head" | "tail" | "cs" | "seq"`.
+
 ---
 
 ## 8 · `canon/canon_window.py` — the windowed gate (Stage 2)
@@ -256,13 +303,31 @@ parallel fifth with a fixed note attacking inside the previous bar is caught.
 def candidate_cost(
     *, weights: SolverWeights, soft_clashes: int, unisons: int, seat_distance: int, in_family: bool,
 ) -> float
-def soft_counts(*, candidate: list[Note], fixed: list[Note], metre) -> tuple[int, int]  # canon_gate
+def candidate_bound(*, weights: SolverWeights, seat_distance: int, in_family: bool) -> float
+def soft_counts(                                                                    # canon_gate
+    *, candidate: list[Vertical], window: VerticalWindow, metre) -> tuple[int, int]
 ```
 
 `w_clash * (soft_clashes + unisons) + w_arch * seat_distance + w_fidelity * (0 if in_family else 1)`.
 `soft_clashes` and `unisons` come from `canon_gate.soft_counts` — the shipped `_clashes` soft count,
 generalised over all fixed voices, plus the same-pitch verticals a unison is. Pure arithmetic;
 fixtures on the ordering of two candidates and on a clash costing more than none.
+
+**`candidate_bound` is the cost less its clash term, and therefore a LOWER BOUND on it** (soft counts
+and `w_clash` are both non-negative). That is what lets `canon_span_domain.span_candidates` yield
+lazily through `canon_span_order.ordered_candidates`: a candidate waits in a heap under its bound and
+is minted and measured only when the bound alone brings it to the front, so a node that takes its
+first clean candidate never costs the whole domain. **The yielded order is the full sort's exactly,
+ties included**, which is why it is verified by recomposing and diffing the `.note` rather than by
+any golden file (E008). Its ceiling is `w_arch * _DUX_ARCH_SPAN + w_fidelity` = 1.85 against a clash
+weight of 1.0, so it prunes nothing at a node whose cheapest candidate already carries two clashes —
+laziness helps material that breathes, and dense material still measures its whole domain.
+
+`soft_counts` reads notes through the `Vertical` protocol (`pitch`/`onset`/`duration`/`voice`), which
+both `Note` and `Placed` satisfy, so the solver measures its minted `Placed` directly. Its `window` is
+a `VerticalWindow` — the fixed notes ordered by onset beside the longest duration among them — built
+once per span and bisected per candidate note, the overlap query narrowed by `start - longest` as an
+exact lower bracket. Same counts, same order; measured as the solve's hot loop before the change.
 
 **`in_family` replaces `is_head` (design 11.8).** The fidelity term was written as "a head cell over
 a tail" before the span schedule existed, which is its DEGENERATE case: one family for the whole
@@ -307,13 +372,22 @@ def solve(
 ## 11 · `canon/canon_admit.py` — draw-time feasibility (Stage 2)
 
 ```python
-def admits(*, subject: WeaveLine, spec: CanonSpec, key: str, metre: tuple[int, int], compass: dict[int, Band]) -> bool
+def refusal(*, subject: WeaveLine, spec: CanonSpec, key: str, metre: tuple[int, int],
+            compass: dict[int, Band], centres: dict[int, int]) -> str | None
 ```
 
-True iff the subject's own images under every image map, over the subject's span (seated by
-`weave_place.seat_octave_for` toward each compass centre), are `weave_gate.is_clean`. Generalises
-`weave_stretto.stretto_entries` to arbitrary maps. Fixture: a subject known to stretto with itself
-at the fifth admits `{delay: 1/2, level: 4}` and refuses `{delay: 1/4, level: 1}`.
+The reason the subject cannot found this canon, or `None` when it admits: every image seats in its
+voice's `compass` (§21) — toward that voice's `centres` entry, the register PLAN, not the band's
+midpoint — and the images over the subject's span are `weave_gate.is_clean`. Generalises
+`weave_stretto.stretto_entries` to arbitrary maps.
+
+It returns a REASON rather than a bool (#0354) because a subject wider than the instrument and a
+subject that clashes with its own image are different problems with different fixes, and one shared
+"rejected by canon_admit" progress line named neither. The two strings are `"no seat -- …"` and
+`"images clash -- …"`, and `draw_engine_pair` prints whichever it gets beside the breathing filter's
+own refusal and the solve's, so a burnt draw says which of the three gates burnt it (L031's D003
+corollary). Fixtures (`tests/canon_solver_test.py`): the octave subject returns `None`; a four-octave
+line in a 36-semitone band returns a reason that `startswith("no seat")`. A clash fixture is owed.
 
 ## 12 · `canon/canon_draw.py` — the draw loop (kept; Stage 2)
 
@@ -337,17 +411,92 @@ voice (`episode/solver_types_data.py`), `chord_tones_per_beat` from `grid`, and 
 `solver.solve_voice(...)`; a `None` result is a refusal naming the voice and the span. Output is
 `Placed` with `role="free"`. Fixture: a bass under two fixed consonant voices is gate-clean.
 
-## 14 · `canon/canon_grid_infer.py` — the inferred grid (Stage 4)
+**AS BUILT (Stage B, folded from S3.4) the module is `canon/canon_bass.py` and the entry point is**
 
 ```python
-def infer_grid(*, placed: list[Placed], key_journey: list[tuple[int, str]], harmonic_rhythm: str, metre: tuple[int, int], total: Fraction) -> HarmonicGrid
+def solve_free_voice(
+    *, pair_placed: list[Placed], subject: WeaveLine, grid: HarmonicGrid, key: str,
+    metre: tuple[int, int], bar_length: Fraction, body_end: Fraction, seed: int, bass_band: Band,
+    bass_voice: int, enter_bar: int, solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
+) -> list[Placed]
 ```
 
-One `HarmonicSlot` per `slots_per_bar(harmonic_rhythm, metre)` slot: `local_key` from the journey,
-the root and numeral by the checker's own harmony reading (`piece_checker_harmony` authorities —
-never a private chord detector, L017), `raised_natural_pcs` from the leading tone under a dominant.
-Asserts the grid is contiguous over `[0, total)`. Fixture: two voices spelling I–V–I yield those
-numerals.
+The alternating motivic/running texture (`canon_bass_plan.mixed_grid`, operator-approved) is KEPT;
+what changed is what it harmonises. Each motivic unit's `figure_targets` anchor to the INFERRED
+grid's own root at that unit's start (`canon_bass_plan.slot_root_degree`), not to a private per-phase
+surrogate; `chord_tones_per_beat = chord_context_at_onsets(grid, key, onsets, declared_only=True)`
+and `leading_tone_per_beat = leading_tone_context_at_onsets(grid, key, onsets)` are the checker's own
+authorities. `canon_bass_plan.progression` and `triad`, and the prelude-journey vocabulary import
+they needed, are DELETED with the plan they served.
+
+`theory/grid_harmony.chord_degrees_in_frame(slot, frame_key, declared_only=False)`: with
+`declared_only`, a natural a semitone BELOW a chord pc counts only where the slot declares that
+raise. Default False is byte-identical for every other caller. Without it a plain tonic makes
+degree 7 a "chord tone" (B is a semitone under C), so a voice pulled toward chord tones is pulled
+onto a leading tone under a chord that has none.
+
+**Realisation goes through `spell_line(midis, onsets_abs, grid)`** -- the L025 raise component --
+before `Placed` is built. This is the CHANNEL the free bass never had: every note used to realise
+straight through a diatonic position map, so a declared accidental could not sound whatever the plan
+said, and the bass's chromatic content was a structural zero rather than a musical one. The degree
+stays the diatonic degree the solver chose; only the pitch is spelled.
+
+Fixtures: a bass on degree 4 under a declared V/V is spelled a semitone up and the piece checker
+files no `unwarranted_chromatic`; the same degree under a plain I slot is NOT raised;
+`chord_degrees_in_frame(declared_only=True)` on a plain tonic returns `{1, 3, 5}` (today `{1, 3, 5, 7}`);
+a slot root outside the key refuses rather than rounding.
+
+## 14 · `canon/canon_grid_infer.py` — the inferred grid (Stage 4)
+
+**AS BUILT (Stage B, folded from S3.2/S3.3).** The unit is not the genre's `harmonic_rhythm` (which
+names the SUBJECT frame) but the preset's own `inferred_unit`, because the corpus implies harmony at
+the BEAT: 82–94 % of Bach's canonic pair's on-beat notes are chord tones of ONE triad, while at the
+bar the same pair sounds all seven degrees in 40 % of its bars (design §11.9). A bar-wide reading
+finds nearly nothing; a beat-wide one finds the real chord.
+
+```python
+def inferred_unit_length(*, name: str, metre: tuple[int, int]) -> Fraction
+def infer_grid(
+    *, placed: list[Placed], key: str, unit: Fraction, metre: tuple[int, int], body_end: Fraction,
+    cadences: list[CadenceSpec], total: Fraction,
+) -> HarmonicGrid
+
+def implied_root(                                          # theory/harmony_infer.py
+    *, notes: list[Note], window: tuple[Fraction, Fraction], key: str, previous_root: int | None,
+    beat: Fraction,
+) -> int
+def triad_scores(*, weights: dict[int, Fraction], key: str) -> dict[int, Fraction]
+```
+
+Windows of `unit` tile `[0, body_end)`; per window the sounding `placed` notes give a root through
+`implied_root`, and a window in which NEITHER voice sounds inherits the previous root (the harmony
+has not changed, the voices have stopped). The first window must sound: the leader states the
+subject from the body's first instant, so an empty one is a refusal, not an inheritance. The body
+stays in the HOME KEY; then the appended close's bars take `harmonic_planner_cadence`'s own cadence
+protos (the close is composed outside the canon); then `harmonic_planner_resolve.resolve_protos`
+(the B2 forced dominant rides in with it, so a minor-key degree-5 slot before a tonic declares its
+leading tone). **No dominant-prep override on body slots** -- the pair sounds what it sounds.
+`_resolve` and `_Proto` are made PUBLIC in the planner (`resolve_protos`, `Proto`) rather than
+copied (L017); the rename carries no behaviour. Asserts the grid tiles `[0, total)`.
+
+`implied_root` scores the seven DIATONIC triads of the key and nothing else -- the restriction that
+makes the reading falsifiable, since a chromatic pitch class then belongs to no candidate and can
+never be explained away as a chord of its own. Score is sounding DURATION inside the window, so a
+held minim states its chord and a passing semiquaver does not. Ties break by the lowest note
+attacking on a beat, then by continuity with the previous slot, then by the lowest degree.
+`canon_metrics.best_triad` is RE-BASED on the same scorer, so a printed number and a planned grid
+read chords with one function; this narrows the measurement's candidate set from all twelve roots by
+three qualities, and NCT figures printed before and after are not comparable.
+
+An applied-dominant pass (`canon_grid_applied.declare_applied_dominants`, the planned journey's
+tonicisations declared where the pair sounded no contradicting natural) was built on this grid,
+measured over a 16-bar body to declare nothing -- a strict pair sounding the whole key leaves the
+bass no beat to tonicise on -- and DROPPED by operator ruling 2026-09-05 with the journey it served
+(`canon_breathing_solution.md`, "Scope ruling"). The grid declares nothing the home key does not own.
+
+Fixtures: a pair spelling I–V–I over three beats yields those numerals; a window with both voices
+resting inherits; a silent opening window refuses; a minor-key degree-5 slot before a tonic carries
+its raised leading tone; no body slot carries a secondary target.
 
 ---
 
@@ -400,6 +549,22 @@ Keeps `name = "canon"` and the `ImitativeModel` base (material seam). Overrides:
 - `render_model_body` → images from the solution, `solve_free_voice` per free voice,
   `derivation_breaches == []`, `tracer.trace_render_span` per entry.
 
+**AS BUILT (Stage B, folded from S3.5): the canon is SOLVED ONCE, at plan time.** The order is
+forced -- an `inferred` grid is read off the notes the pair sounds, so the solve must precede the
+grid, and the grid must precede the free bass that harmonises it. `CanonEngineModel.build_spans`
+therefore calls `solve_pair`, builds the grid from `sol.placed`, and returns
+`PlanSpans(..., canon=sol)`; `planner.formal_planner` threads it to `FormalPlan.canon` (both fields
+typed `object | None` so `common.domain` keeps no dependency on `canon/`, A009);
+`render_model_body` asserts the plan carries a `CanonSolution` and mints from it. The render's
+re-solve is GONE -- with it goes the seam in which a render-time re-solve could disagree with the
+grid the plan was built on and nothing would say so. The DRAW's feasibility solve stays
+(infeasibility is settled at the draw, L021).
+
+`FigurationSpec.progression` -- the model-supplied through-composed harmony a span REPORTS -- is
+read off the grid (`_reported_progression`, one root degree per body bar), because under an inferred
+grid the declared `ground:` describes nothing and reporting it would state what the music
+contradicts. The seven engine genres therefore drop `ground:` entirely.
+
 ## 18 · Readers outside the package
 
 - `brief/brief_resolver._resolve_canon_lock` → `_resolve_canon_spec` calling `canon_spec.spec_from_block`.
@@ -419,6 +584,12 @@ Keeps `name = "canon"` and the `ImitativeModel` base (material seam). Overrides:
   technique, the M009-legal direction).
 - `common/constants.py` — `CANON_SOLVER_DEFAULTS`, the enigma candidate grid bounds, the window
   lookback (cross-module constants; nothing inline).
+- `data/mined/_corpus/canon_rhythm.yaml` — the canon RHYTHM grammar (§24), read live by
+  `counterpoint/gesture_rhythm_table.py`. Regenerable: `python tools/mine_canon_rhythm.py`.
+- The seven engine genre files declare `intricacy: solo` and `subject_rhythm_source: canon`, and
+  declare NO `ground:`; each preset they use declares `harmonic_grid: inferred` and
+  `inferred_unit: beat`. `data/genres/canon.yaml` and `data/canon/presets/octave_below.yaml` are
+  UNTOUCHED (R-1: the shipped v1 lock is the measurement baseline).
 
 ## 20 · Documents to update in the landing commits (doc drift is a defect)
 
@@ -433,31 +604,121 @@ paragraph (cite the audit).
 
 ---
 
-## 21 · `canon/canon_compass.py` — the notional compass (Stage 3)
+## 21 · `canon/canon_compass.py` — the gate compass and the seat plan (Stage 3; rewritten by #0354)
 
 ```python
 def notional_compass(*, brief: ResolvedBrief) -> dict[int, Band]
+def seat_centres(*, brief: ResolvedBrief, spec: CanonSpec) -> dict[int, int]
 ```
 
-The per-voice band the solver **seats and gates in**, derived from the brief so the draw (which cannot
-see the seated scoring) and the render build it identically (a byte-for-byte agreement, else the
-draw's solution fails to re-solve at render). A keyboard (`brief.instrumentation is None`, one shared
-body) DERIVES a two-hand split from the instrument's right-hand **tessitura** — voice 0 in the
-comfortable upper register (a fixed span below `tessitura_high`), voice 1 an octave below — read from
-the consort's keyboard or the harpsichord default (`_resolve_scoring`). A fixed absolute split (the
-first cut, `{0: (48, 84), 1: (36, 72)}`) was a footgun: it overflows a tighter keyboard and seated the
-octave canon an octave too low (operator ear, 2026-09-03); anchoring to the instrument's own tessitura
-tracks a narrower compass down and lifts the octave canon into its singing register. A distinct-body consort
-returns `{v: voice_compasses(brief.instrumentation)[v]}` — each voice its own instrument's real
-sounding compass, which **is** the render gate's per-voice compass (`Scoring.voice_compass`), so a
-solution clean at the draw is clean at the render. The offset instruments give the two canon voices
-their own registers: the treble/bass separation a non-octave interval canon needs (a shared keyboard
-seats both voices at one octave and they FUSE — the seat moves in whole octaves toward each band's
-centre, and one keyboard's two bands admit the subject at the same octave). Bach's own reason for
-scoring his interval canons on two manuals or two instruments (design §6, R-4). Pure. `build_ctx` /
-`draw_engine_pair` / `solve_pair` all call it; the `range` hard fault keeps the generator inside the
-band, so a narrow-compass consort over-constrains rather than overflowing. Fixture: keyboard returns
-the split; a consort returns each voice's instrument compass, and it equals `Scoring.voice_compass`.
+TWO decisions, and one function making both with one authored octave is what caged the keyboard
+canons. Both are derived from the brief (and, for the seat, the spec) so the draw — which cannot see
+the seated scoring — and the render build them identically; a byte-for-byte agreement, else the
+draw's solution fails to re-solve at render.
+
+**`notional_compass` — the hard GATE compass.** A keyboard (`brief.instrumentation is None`, one
+shared body) gates in the INSTRUMENT's own compass, and takes it from the very `Scoring` the render
+gates through: `driver_scoring.keyboard_scoring` for the harpsichord default, `scoring_from_consort`
+for a keyboard consort — `_resolve_scoring`'s own keyboard branch, called rather than re-derived, so
+the two cannot drift (L017). Harpsichord: `(29, 89)` for every scored voice, since both hands ride one
+body and `Scoring.voice_compass` unions it (S001: a hand in the other's register is performance
+practice, not a fault). A distinct-body consort returns `{v: voice_compasses(brief.instrumentation)[v]}`
+— each voice its own instrument's real sounding compass, which likewise **is**
+`Scoring.voice_compass`. The `range` hard fault then keeps the generator inside the instrument, so a
+narrow-compass consort over-constrains rather than overflowing.
+
+**`seat_centres` — the register PLAN.** The MIDI each image voice's seat octave is drawn toward. On a
+keyboard the UPPER image voice centres on the **tessitura anchor** — `voice_planning_band`'s ceiling
+(the right hand's `tessitura_high`) less `_KEYBOARD_ANCHOR_DROP` = 9, which is exactly where the
+former upper band's centre sat — and every other image voice is TRANSPORTED from it by
+`canon_image.real_semitones` of its offset difference, the offset being `image_position(m, pos=0)`:
+that reads a direct map as its level and folds an inverted map's mirror about the axis into the same
+number, so one rule serves both. A distinct-body consort keeps the band midpoint it always had.
+
+The authored octave this replaced applied the OCTAVE canon's interval to every keyboard canon,
+whatever its preset declared. It was a cage, not a collision: the two bands' intersection is 14
+semitones for the third against 18 for the octave, and the subject already occupies 10 to 15, so
+nearly every candidate failed the range gate and the search visited its whole domain at every node
+(`canon_third_accompanied` never completed; #0354). Bach's canons at the second, third and fourth on
+one manual keep the pair in ONE register and let it cross — which the presets already declare with
+`crossing_exempt`.
+
+Pure. `draw_engine_pair` and `solve_pair` call both and pass them into `build_ctx`, which receives
+them. Fixtures (`tests/canon_compass_test.py`): the keyboard gate is `(29, 89)` on every voice and
+equals `keyboard_scoring(...).voice_compass()`; a consort's equals `Scoring.voice_compass`; the
+`harpsichord3` consort branch resolves to the same keyboard as the no-consort default; the octave
+canon's centres are `{0: 75, 1: 63}` (unmoved); a third seats its pair 3–5 semitones apart; an
+inverted `level: 4, axis: 1` map seats +7 and `axis: 3` seats +13, so the mirror is read, not ignored.
+
+> **Open, #0355:** the seat SEARCH (`weave_place.seat_octave_for`) still probes `line` transposed by
+> `level`, not the mirrored image `canon_image` mints, so an inverted map's octave is chosen against a
+> pitch set the piece never sounds. Pre-existing; the old narrow bands caught it as a `range` fault
+> and the instrument compass no longer does.
+
+## 24 · The BREATHING measurements and the canon rhythm mine (Stage 0)
+
+Folded from `canon_breathing_specs.md` S0.1–S0.3. Bob's *"fourteen bars without a rest, without a
+long note"* had no band until the corpus was measured; this is the instrument that band is read
+with, and the data the composer then DRAWS from (A003/D018 — never a constant).
+
+### 24.1 `canon/canon_metrics_rhythm.py`
+
+```python
+def ioi_events(rows: tuple[NoteRow, ...]) -> list[tuple[Fraction, Fraction, Fraction]]  # (onset, ioi, gap)
+def value_shares(rows) -> tuple[float, float, float, Fraction, Fraction]  # >=1/4, >=1/2, <=1/16, longest, base
+def rest_time_share(rows) -> float
+def staggered_attack_share(a: tuple[NoteRow, ...], b: tuple[NoteRow, ...]) -> float
+def dissonant_dyad_share(a, b) -> float
+```
+
+An IOI is measured between CONSECUTIVE ONSETS, so a voice of n notes has n−1 and the final note's
+length is never invented. `gap = next.onset − (onset + duration)`; a gap is a REST iff it reaches
+`CANON_REST_MIN` (1/32 — below that it is a player's detache, not silence).
+`rest_time_share = Σ rests / Σ iois`; `base` is the modal IOI. `staggered_attack_share` is, over the
+union of two voices' attack instants, the share at which exactly ONE attacks — what a held note in
+one voice against motion in the other produces. `dissonant_dyad_share` judges the sounding dyad at
+each such instant by `PIECE_CONSONANT_SEMITONE_CLASSES`, the piece checker's own set (L017). Pure;
+`tools/canon_measure.py` prints a BREATHING block per voice and a PAIR TEXTURE block, each beside
+its corpus band. Fixtures: all-legato reads rest 0; a real minim interval reads as the longest and
+in the ≥ 1/2 share; two voices attacking together read stagger 0 and apart 1; a fifth reads
+consonant and a second dissonant; a voice too short to carry an interval refuses.
+
+### 24.2 The mine → `data/mined/_corpus/canon_rhythm.yaml`
+
+`tools/mine_canon_rhythm.py` (the argv shell, A010) over
+`analysis/device/extract_canon_rhythm{,_table,_io,_emit}.py` and `canon_rhythm_types.py`.
+Population: `SELECT ID FROM vMovement WHERE genre = 'canon' AND actuators IN (2, 3) ORDER BY ID`
+(23 movements as at 2026-09-05) — `genre` here is the CORPUS's own column, a different namespace
+from `data/genres` (M010). Canonic voices are actuator ordinals 1–2 and the free bass ordinal 3,
+the bass **asserted by register** (its median MIDI below both), never taken from its ordinal, which
+is MIDI order (CLAUDE.md). `Duration` in the corpus is the inter-onset interval and so can never
+show a rest, so the sounding length comes from `release_tick − onset_tick` over the movement's
+`ppq`; simultaneous notes of one actuator collapse to one attack sounding until the last releases.
+A movement whose metre is absent or changes mid-piece is EXCLUDED and counted (its 2-bar windows
+have no single bar length); nothing is substituted for it.
+
+Metre classes: `simple` (denominator 2 or 4), `triple_simple` (3/8), `compound`
+(`theory.metre.is_compound_metre`). Per class × {`canonic`, `bass`}: `value_share`,
+`long_value_share` (the relative mix of `CANON_LONG_VALUES` = 1/4, 3/8, 1/2, 3/4, 1, with
+`long_unlisted` counting the ≥ 1/4 intervals outside that alphabet), `rest_time_share`
+(median_low/p10/p90), `rest_length_share` (quantised to the 1/16 grid — a release is a MIDI gate
+time, so a raw rest length carries articulation, not a notated value), `two_bar_window`
+(`with_minim`/`with_quarter`/`with_rest` over sliding 2-bar windows stepping ONE bar — the unit the
+composer draws at), and the per-voice census behind them. A table below
+`CANON_MINE_MIN_MOVEMENTS` (3) is written `{insufficient_n: true, movements: n}` and REFUSES at the
+draw. Every share is rounded to `CANON_MINE_SHARE_PRECISION` (6) decimals, and the reader's
+sum-to-one tolerance is DERIVED from that (`N × 10⁻⁶`) rather than authored beside it — an absolute
+1e-6 is tighter than the file the emitter can write.
+
+**Measured on the current corpus (2026-09-05), `simple/canonic` — the class the 4/4 canon genres
+draw at:** 17 movements, 34 voices; 2-bar windows with a minim **0.365**, with a crotchet 0.851,
+with a rest **0.346**; `long_value_share` `{1/4: 0.696, 3/8: 0.120, 1/2: 0.080, 3/4: 0.065, 1:
+0.039}`. `triple_simple` (one movement) and `compound/bass` (two) are `insufficient_n`.
+
+The run prints one row per movement and voice — base value, ≥ 1/4, ≥ 1/2, longest, rest share —
+which reproduces the design's own §2.1 table; reading it IS the Stage-0 gate.
+
+---
 
 ## 22 · The next step — the harmonic journey, and the close's register clamp (NOT built)
 
@@ -503,7 +764,7 @@ re-key (design §11.3, self-consonance-safe for the non-octave tonal pair). The 
   key journey (`[(home, ...)]` for `single` — byte-unchanged).
 - **Mint per span key.** `canon_candidate.cell_images` / `image_notes` call `canon_image.images` with
   `key = ctx.key_at(onset)` for each note's span (a cell is padded so it never straddles a station seam,
-  R016 at the boundary — the schedule's slot ends are the cell-length filter). `canon_admit.admits` and
+  R016 at the boundary — the schedule's slot ends are the cell-length filter). `canon_admit.refusal` and
   `canon_window.window_faults` gate in the local key(s) the window spans.
 - **The seam is a real vertical (design §11.3).** Across a station boundary the lagging follower is still
   in the old key while the leader is in the new — the window gate sees the cross-relation and the solver

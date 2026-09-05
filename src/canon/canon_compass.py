@@ -1,64 +1,119 @@
 # Duration convention: whole-note units.
 
-"""The notional per-voice compass the canon solver seats and gates in (design section 6, Stage 3).
+"""The compass the canon solver GATES in, and the centre it SEATS toward (design section 6,
+Stage 3; finding #0354). Two decisions, and one function used to make both with one authored
+octave -- which is what caged the keyboard canons.
 
-The draw cannot see the seated scoring, so the draw and the render derive ONE compass identically --
-from the brief alone -- and it is a subset of the render gate's per-voice compass, so a solution clean
-at the draw is clean at the render. Two cases:
+- **The gate's range.** On a keyboard the compass is the INSTRUMENT's: both hands ride one body,
+  a hand straying into the other's register is performance practice (S001), and
+  `Scoring.voice_compass` unions the body for exactly that reason. This module builds the SAME
+  Scoring the render scores through (`driver_pipeline._resolve_scoring`'s keyboard branch), so
+  draw and render agree by construction rather than by a re-derivation that can drift (L017). A
+  distinct-body consort keeps its per-voice instrument compass, which is that same union's
+  non-degenerate case.
+- **The seat.** A register PLAN, and it is the preset's MAP that says how far apart the images
+  sit. The upper image voice centres on the keyboard's tessitura anchor; every other image voice
+  is TRANSPORTED from it by its own map -- `image_position` at the generator's identity register,
+  which reads a direct map as its level and folds an inverted one's mirror about the axis into the
+  same number, converted to real semitones. A canon at the third then seats its follower a third
+  above its leader, in the right-hand register, crossing as the preset already declares with
+  `crossing_exempt`.
 
-- A distinct-body consort seats each voice in its OWN instrument's real sounding compass
-  (`playability.voice_compasses`), the same band the render gate (`Scoring.voice_compass`) uses.
-- A keyboard (one shared body) seats voice 0 in the keyboard's comfortable UPPER register and voice 1
-  an octave below (the octave canon's two images seat an octave apart). The register is ANCHORED to the
-  keyboard's right-hand tessitura, DERIVED from the instrument -- never a fixed absolute band: a fixed
-  band tuned for a wide harpsichord would overflow a narrower keyboard (a clavichord, a small organ),
-  the footgun this replaces. A narrower keyboard's lower tessitura simply drops the band with it.
+What the authored octave cost, measured on twenty composed subjects (#0354): under the third
+canon's bands seven could not be seated at all, the whole 16-bar walk had four semitones of free
+room, and the pair sounded a TENTH where Bach's canon at the third on one manual sounds a third
+(Goldberg 9: +5 semitones). It was a cage, not a collision -- the intersection of the two bands is
+14 semitones against a subject occupying 10 to 15 of it, so nearly every candidate failed the range
+gate and the solve visited its whole domain at every node. The octave canon lives in the same cage
+with two more semitones of slack, which is why it composed and the third did not. Bach's canons at
+the second, third and fourth on one manual keep the pair in ONE register and let it cross.
 
-The keyboard the render scores through is `driver_pipeline._resolve_scoring`'s: the consort's instrument
-(a keyboard consort names one two-hand instrument for every voice), or the harpsichord default when the
-genre declares no consort. Pure and deterministic.
+Pure and deterministic.
 """
 
-import yaml
-
+from driver_scoring import keyboard_scoring, scoring_from_consort
+from mix.consort_loader import load_consort_binding
 from playability.playability_vertical_veto import voice_compasses
-from common.constants import CONSORTS_DIR, INSTRUMENTS_DIR
-from common.domain import ResolvedBrief
+
+from common.constants import KEYBOARD_DEFAULT_INSTRUMENT
+
+from canon.canon_image import real_semitones
+from canon.canon_map import image_position
+from common.domain import ResolvedBrief, Scoring
+from common.domain_canon import CanonSpec
 from weave.weave_gate import Band
 
-_OCTAVE = 7 + 5   # semitones
-# The dux's working span below the keyboard's comfortable top: an octave and a half, the register a
-# keyboard canon's upper voice ranges over. A SPAN relative to the instrument's own tessitura, never an
-# absolute register -- so the band tracks a tighter keyboard down instead of overflowing it.
-_KEYBOARD_DUX_SPAN = 18
-_KEYBOARD_DEFAULT = "harpsichord"   # the keyboard `driver_pipeline._resolve_scoring` defaults to
+# The TESSITURA ANCHOR: the upper image voice's seat centre sits this far below the keyboard's
+# comfortable top (`voice_planning_band`'s ceiling -- the right hand's `tessitura_high`). It is
+# exactly where the former upper band's centre sat (half that band's 18-semitone span), so the
+# octave canon -- the one canon the former octave-apart rule was written for -- seats unchanged.
+_KEYBOARD_ANCHOR_DROP: int = 9
+# Every voice of a keyboard rides ONE body, so each voice's planning band IS that body's union and
+# any voice reads the same anchor; voice 0 is present in every layout.
+_ANCHOR_VOICE: int = 0
+# The generator position each image's offset is read at: the dux's IDENTITY register, the same
+# reference `canon_map.crossing_class` measures a map against. At pos 0 a direct map's offset is
+# its level and an inverted map's is its mirror about the axis, so one reading serves both.
+_REFERENCE_POS: int = 0
 
 
-def _keyboard_instrument(*, brief: ResolvedBrief) -> str:
-    """The two-hand keyboard the render scores through: the consort's instrument, or the harpsichord
-    default when the genre names no consort (both per `_resolve_scoring`)."""
+def _keyboard_scoring(*, brief: ResolvedBrief) -> Scoring:
+    """The Scoring the RENDER scores this keyboard piece through -- `_resolve_scoring`'s own
+    keyboard branch, called rather than re-derived so the draw's compass and the render gate's
+    cannot drift apart (L017). A keyboard consort is a render-only binding, so the brief carries
+    no instrumentation and the piece keeps the default keyboard scoring."""
     if brief.consort is None:
-        return _KEYBOARD_DEFAULT
-    data = yaml.safe_load((CONSORTS_DIR / f"{brief.consort}.yaml").read_text(encoding="utf-8"))
-    return str(data["voices"][0]["instrument"])
-
-
-def _keyboard_bands(*, brief: ResolvedBrief) -> dict[int, Band]:
-    """Voice 0 in the keyboard's upper tessitura, voice 1 an octave below -- both derived from the
-    instrument's own hands so a tighter compass drops the band instead of overflowing it."""
-    data = yaml.safe_load(
-        (INSTRUMENTS_DIR / f"{_keyboard_instrument(brief=brief)}.yaml").read_text(encoding="utf-8"))
-    hands = {a["name"]: a for a in data["actuators"]}
-    right, left = hands["right_hand"], hands["left_hand"]
-    top: int = int(right.get("tessitura_high") or right["range"][1])
-    floor: int = int(left["range"][0])
-    high: Band = (top - _KEYBOARD_DUX_SPAN, top)
-    low: Band = (max(floor, high[0] - _OCTAVE), high[1] - _OCTAVE)
-    return {0: high, 1: low}
+        return keyboard_scoring(KEYBOARD_DEFAULT_INSTRUMENT, voice_count=brief.voice_count)
+    return scoring_from_consort(
+        load_consort_binding(brief.consort, voice_count=brief.voice_count))
 
 
 def notional_compass(*, brief: ResolvedBrief) -> dict[int, Band]:
-    """The per-voice seating/gating band, identical at the draw and the render (from the brief)."""
+    """The per-voice HARD compass the draw and the render both gate in, derived from the brief so
+    the two build it identically. A keyboard gates in the instrument's own compass (the render
+    gate's body union); a distinct-body consort in each voice's own instrument's sounding compass.
+    A subject wider than the instrument is still refused; a 15-semitone one is not."""
     if brief.instrumentation is None:
-        return _keyboard_bands(brief=brief)
+        return _keyboard_scoring(brief=brief).voice_compass()
     return {v: band for v, band in enumerate(voice_compasses(brief.instrumentation))}
+
+
+def _image_offsets(*, spec: CanonSpec) -> dict[int, int]:
+    """Each image voice's diatonic offset from the generator's identity register: how far apart the
+    preset's own maps put the images, before any seat."""
+    offsets: dict[int, int] = {
+        v.voice: image_position(m=v.map, pos=_REFERENCE_POS)
+        for v in spec.voices if v.kind == "image"}
+    assert offsets, (
+        "the canon spec declares no image voice, so there is nothing to seat; a canon IS its image "
+        "voices (canon_spec refuses a spec without one) -- fix the preset, not the seating"
+    )
+    return offsets
+
+
+def _keyboard_centres(*, scoring: Scoring, offsets: dict[int, int]) -> dict[int, int]:
+    """Seat by the MAP: the upper image voice on the tessitura anchor, every other transported from
+    it by the real semitones of its offset difference (the mirror about the axis already folded in
+    for an inverted map). A centre is a TARGET, not a bound -- `seat_octave_for` takes the in-compass
+    octave nearest it -- so the reference-scale reading of a diatonic size is exact where it must be
+    (the octave) and a semitone's approximation at a third."""
+    anchor: int = scoring.voice_planning_band()[_ANCHOR_VOICE][1] - _KEYBOARD_ANCHOR_DROP
+    top: int = max(offsets.values())
+    return {voice: anchor + real_semitones(offset - top) for voice, offset in offsets.items()}
+
+
+def seat_centres(*, brief: ResolvedBrief, spec: CanonSpec) -> dict[int, int]:
+    """The MIDI each image voice's seat octave is drawn toward -- the register PLAN, identical at
+    the draw and the render. A distinct-body consort centres each voice in its own instrument's
+    band, exactly as before; a keyboard seats by the preset's maps off the tessitura anchor."""
+    offsets: dict[int, int] = _image_offsets(spec=spec)
+    if brief.instrumentation is None:
+        return _keyboard_centres(scoring=_keyboard_scoring(brief=brief), offsets=offsets)
+    compass: dict[int, Band] = notional_compass(brief=brief)
+    missing = sorted(set(offsets) - set(compass))
+    assert not missing, (
+        f"the canon spec images voice(s) {missing}, which the consort "
+        f"{list(brief.instrumentation)} does not score (it names {len(compass)} voices); a preset "
+        f"and its genre's consort must agree on the voice count -- fix the genre, not the seating"
+    )
+    return {voice: (compass[voice][0] + compass[voice][1]) // 2 for voice in offsets}

@@ -7,6 +7,7 @@ from fractions import Fraction
 
 import pytest
 
+from episode.solver_path import adjacent_neighbours
 from episode.episode_solver import (
     PERFECT_INTERVAL_CLASSES,
     EpisodeKnot,
@@ -1151,10 +1152,14 @@ class CheckSolveEpisodePair:
 
 class CheckFrozenMultiVoiceContext:
     """The middle voice of a three-voice texture is solved against the frozen
-    OUTER PAIR, so `_find_path` folds every pairwise constraint over an
+    OUTER PAIR, so `_find_path` folds every PITCH-CLASS constraint over an
     ordered tuple of neighbours. The singular-context solver saw ONE
     neighbour, so a clash against the OTHER outer voice was its blind spot;
-    the fold must close it."""
+    the fold must close it. (The REGISTER facts do not fold -- they are
+    measured against the adjacent neighbour on each side; every context in
+    this class is one neighbour, or one per side, so all of them are adjacent
+    and this class is unaffected. See
+    `CheckRegisterFactsUseTheAdjacentNeighbourOnly`.)"""
 
     # A fully-pinned ascending middle line (degrees 1-2-3). Every grid
     # position is a knot, so the path is determined and the solve is purely a
@@ -1199,10 +1204,12 @@ class CheckFrozenMultiVoiceContext:
         # The parallel fifth makes the line infeasible against that voice.
         assert self._solve((self._NB_PARALLEL,)) is None
 
-    def check_fold_rejects_clash_with_non_adjacent_neighbour(self) -> None:
+    def check_fold_rejects_clash_with_the_second_neighbour(self) -> None:
         # THE falsifiable case: the line is fine against the oblique voice but
         # parallels the OTHER outer voice. A solver that consulted only the
         # first neighbour would wrongly accept it; the fold must reject it.
+        # (A parallel is a PITCH-CLASS fact, so it folds over both neighbours
+        # whether or not the line is adjacent to them.)
         assert self._solve((self._NB_OBLIQUE, self._NB_PARALLEL)) is None
         # Order independence: the clashing voice in either slot is caught.
         assert self._solve((self._NB_PARALLEL, self._NB_OBLIQUE)) is None
@@ -1332,3 +1339,136 @@ class CheckOrientedAndSoftLastKnot:
         # spacing ceiling (<= 21 above the neighbour at pl 0).
         assert soft.pitch_levels[-1] != 25
         assert soft.pitch_levels[-1] <= 21
+
+
+# ---------------------------------------------------------------------------
+# 9.x Adjacent-neighbour register facts (canon_breathing_solution.md Stop 3's
+#     ruling): spacing, the spacing ceiling and voice crossing are measured
+#     against the nearest neighbour on each side, never folded over the lot.
+# ---------------------------------------------------------------------------
+
+
+class CheckAdjacentNeighbourSelection:
+    """`adjacent_neighbours` picks, per grid position, the lowest neighbour
+    flagged above and the highest flagged below. One neighbour per side is
+    trivially adjacent, which is the byte-identity guarantee for the two-voice
+    solve and for the three-voice middle voice between its outer pair."""
+
+    def check_single_neighbour_is_adjacent(self) -> None:
+        assert adjacent_neighbours([9], [True]) == [True]
+        assert adjacent_neighbours([-9], [False]) == [True]
+
+    def check_one_neighbour_each_side_are_both_adjacent(self) -> None:
+        # The three-voice middle voice: nothing is skipped, so its path is
+        # exactly the path the full fold gave.
+        assert adjacent_neighbours([7, -5], [True, False]) == [True, True]
+
+    def check_two_above_keeps_only_the_lower(self) -> None:
+        assert adjacent_neighbours([10, 19], [True, True]) == [True, False]
+        # Tuple order does not decide it; the realised level does.
+        assert adjacent_neighbours([19, 10], [True, True]) == [False, True]
+
+    def check_two_below_keeps_only_the_higher(self) -> None:
+        assert adjacent_neighbours([-10, -19], [False, False]) == [True, False]
+        assert adjacent_neighbours([-19, -10], [False, False]) == [False, True]
+
+    def check_adjacency_follows_the_realised_levels_where_a_pair_crosses(self) -> None:
+        # An inverted canon's voices swap places; the neighbour the solved line
+        # is adjacent to swaps with them, position by position.
+        before: list[bool] = adjacent_neighbours([8, 15], [True, True])
+        after: list[bool] = adjacent_neighbours([15, 8], [True, True])
+        assert before == [True, False]
+        assert after == [False, True]
+
+    def check_a_tie_takes_the_earlier_tuple_position(self) -> None:
+        # Two voices in unison on one side: the choice must be deterministic.
+        assert adjacent_neighbours([12, 12], [True, True]) == [True, False]
+
+    def check_sides_are_read_from_the_flag_not_the_sign(self) -> None:
+        # `is_above` is the neighbour's declared side; the level only orders
+        # the neighbours within a side.
+        assert adjacent_neighbours([4, 6], [False, False]) == [False, True]
+
+
+class CheckRegisterFactsUseTheAdjacentNeighbourOnly:
+    """The canon free bass's case: TWO frozen neighbours, both above it, a
+    tenth or an octave apart. The register facts must be charged by the lower
+    one alone -- the voice the bass actually stands under. Every line here is
+    fully pinned (each grid position is a knot), so the path is determined and
+    the solve reports only what the costs and the hard vetoes did."""
+
+    _GRID: list[tuple[Fraction, Fraction]] = [
+        (Fraction(0), Fraction(1, 4)),
+        (Fraction(1, 4), Fraction(1, 4)),
+        (Fraction(1, 2), Fraction(1, 4)),
+    ]
+    _KNOTS: list[EpisodeKnot] = [
+        EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+        EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+        EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+    ]
+
+    @staticmethod
+    def _above(reg_off: int) -> FrozenNeighbour:
+        """An oblique voice sounding `reg_off` diatonic steps above the solved
+        line's anchor. Oblique so it can neither parallel nor direct-perfect:
+        the only thing its distance can change is a REGISTER fact."""
+        return FrozenNeighbour(
+            degrees=(1, 1, 1), pitch_levels=(0, 0, 0),
+            opening_degree=1, is_above=True, reg_off=reg_off,
+        )
+
+    def _solve(self, neighbours: tuple[FrozenNeighbour, ...]):
+        return solve_episode_voice(
+            rhythm_grid=self._GRID, knots=self._KNOTS, existing_voice=None,
+            pl_low=-7, pl_high=7, opening_degree=1, metre=(4, 4), mode="major",
+            frozen_neighbours=neighbours,
+        )
+
+    def check_spacing_ignores_the_far_neighbour(self) -> None:
+        # Same adjacent voice (a tenth above), the FAR voice moved from 19 to
+        # 21 steps up. Its pitch-class contribution is identical either way
+        # (same degrees, same motion), so a fold over both would price the two
+        # solves differently -- the summed spacing well is 24.0 deeper at 21
+        # than at 19. Adjacent-only, they are the same solve.
+        near = self._above(10)
+        a = self._solve((near, self._above(19)))
+        b = self._solve((near, self._above(21)))
+        assert a is not None and b is not None
+        assert a.pitch_levels == b.pitch_levels
+        assert a.total_cost == b.total_cost
+
+    def check_the_far_neighbour_does_not_veto_on_the_spacing_ceiling(self) -> None:
+        # THE falsifiable case. The line sits 16-18 steps under the near voice
+        # -- inside the ceiling -- and 25-27 under the far one, outside it. A
+        # fold applies the ceiling against the far voice and the line does not
+        # exist at all; that is the bound that stopped the accompanied canon's
+        # bass sinking under its pair.
+        near = self._above(18)
+        far = self._above(27)
+        assert self._solve((near, far)) is not None
+        # Order-independent: the far voice is far whichever slot it occupies.
+        assert self._solve((far, near)) is not None
+        # The control that keeps this honest -- the ceiling itself is intact.
+        # With the far voice ALONE it is the adjacent one, and it vetoes.
+        assert self._solve((far,)) is None
+        assert self._solve((near,)) is not None
+
+    def check_a_neighbour_on_each_side_stays_charged(self) -> None:
+        # The guard against over-pruning, and the three-voice invariant read
+        # from the other end: with one voice above and one below, BOTH are
+        # adjacent, so moving the lower one still moves the cost. A gate that
+        # silently dropped it would make these two solves equal.
+        above = self._above(10)
+        below_near = FrozenNeighbour(
+            degrees=(1, 1, 1), pitch_levels=(0, 0, 0),
+            opening_degree=1, is_above=False, reg_off=-16,
+        )
+        below_far = FrozenNeighbour(
+            degrees=(1, 1, 1), pitch_levels=(0, 0, 0),
+            opening_degree=1, is_above=False, reg_off=-18,
+        )
+        a = self._solve((above, below_near))
+        b = self._solve((above, below_far))
+        assert a is not None and b is not None
+        assert a.total_cost != b.total_cost

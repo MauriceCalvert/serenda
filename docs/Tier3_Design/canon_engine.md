@@ -458,8 +458,9 @@ refuses with a message naming the map, the span and the fix (L021).
 
 ### 4.5 Feasibility at the draw (kept from #0136, generalised)
 
-`admits(subject, maps)`: the subject's own images under the map set, over the subject's span,
-are gate-clean -- the weaver's stretto table (`weave_stretto.stretto_entries`, §4.4 of its design)
+`canon_admit.refusal(subject, spec, compass, centres)`: the reason the subject's own images under
+the map set, over the subject's span, are NOT gate-clean -- or `None` when they are; the reason names
+which gate refused, the seat or the clash (#0354). The images are gate-clean -- the weaver's stretto table (`weave_stretto.stretto_entries`, §4.4 of its design)
 generalised from `{delay in {1/4, 1/2, 3/4}, direct}` to the canon's `(delay, level, inversion,
 scale, reverse)`. A subject that fails is not this canon's subject; the draw moves on. This is the
 operator's *stricter than stretto* requirement made exact: the library's stretto certification is
@@ -487,7 +488,7 @@ canon package changes shape; four seams gain a canon *reader*.
 | Seam | Today | General engine |
 |---|---|---|
 | `brief_resolver._resolve_canon_lock` → `ResolvedBrief.canon` | `CanonLock(distance_bars, interval_semitones)` from the `canon:` block, validated against `ground:` | `CanonSpec` (§10) from the `canon:` block or a preset, validated against `voice_count`, metre and the consort's body topology. `brief.canon is not None` stays the M010-clean membership signal every other seam already keys on (#0340). A v1 block is **translated**, not refused: `distance_bars: 4` → `delay = 4 · bar_length`; `interval_semitones: -12` → `level: -7, mode: real` |
-| `generate_pair` | `draw_canon_pair`: rehearse the whole piece per subject | `canon_draw`: `admits(subject, spec)` per subject (§4.5); the whole solve is NOT run at the draw |
+| `generate_pair` | `draw_canon_pair`: rehearse the whole piece per subject | `canon_engine.draw_engine_pair`: `canon_admit.refusal(subject, spec, ...)` per subject (§4.5); the whole solve is NOT run at the draw |
 | `body_bars` | `canon_length`: 5–7 ground cycles + 2 | `open`: `--bars`/scope minus the appended final (#0346 pattern), else the corpus-mined canon length band (§2). `periodic`/`spiral`: `cycles · cycle_bars` |
 | `plan_spine` | one key, zero cadences | `key_plan` → the key journey (`single` / `journey` via the inherited `journey_labels` + `allocate_key_bars` / `spiral`); `open` → ONE final `CadenceSpec` at `body_bars`, then `close_append.append_final_cadence` (the ritornello pattern, `ritornello_model.py:109-118`); `periodic`/`spiral` → zero cadences |
 | `build_spans` | tiles the ground; `plan_harmonic_grid` | draws the **span schedule** (A005: the one RNG use), runs the **solver** (deterministic), stores the `CanonSolution` on the plan (generators as `WeaveLine`s, maps, seats), and returns `PlanSpans` whose `entries` are one `EntrySpec` per image entry (`delay` = the map's delay — the slot already exists, `domain_plan.EntrySpec.delay`; `treatment` from `TREATMENT_VOCABULARY`: `imitation`/`stretto`/`inversion`/`augmentation`/`diminution`/`retrograde`), and whose `harmonic_grid` is the `ground` grid or the **inferred** grid read off the solution (`canon_grid_infer`) |
@@ -509,11 +510,26 @@ counterpoint solver behind the injected `counterpoint_solver.CounterpointSolver`
 `solve_voice(rhythm_grid, knots, existing_voice, pl_low, pl_high, opening_degree, metre, mode,
 config, chord_tones_per_beat=…, frozen_neighbours=…)` (`src/counterpoint_solver.py:41-66`) —
 one line through a rhythm grid against an `ExistingVoiceGrid` plus an ordered tuple of
-`FrozenNeighbour`s (`episode/solver_types_data.py:22-60`), with spacing, crossing, dissonance and
-parallel-perfect costs folded over every neighbour. That is exactly "a bass under two fixed
-canonic voices". Its inputs are the inferred grid's chord tones per beat, a rhythm from the span
+`FrozenNeighbour`s (`episode/solver_types_data.py:22-60`). The PITCH-CLASS costs — dissonance,
+parallel-perfect, direct-perfect, interval quality — fold over every neighbour; the REGISTER facts —
+the spacing cost, the hard spacing ceiling and the voice-crossing cost — are measured against the
+ADJACENT neighbours only, the nearest voice on each side at that grid position
+(`episode.solver_adjacency.adjacent_neighbours`, 2026-09-05). For the free bass that is the LOWER canonic
+voice: it does not stand in the gap to the voice a tenth or an octave above that one, so it is not
+priced on it and is not bounded by it. That is exactly "a bass under two fixed canonic voices". Its inputs are the inferred grid's chord tones per beat, a rhythm from the span
 schedule (the free bass's rhythm is *data*: the Goldberg bass walks in crotchets and quavers — §2),
-and the fixed voices as neighbours. The weaver is **not** the free-voice realiser: it has no
+and the fixed voices as neighbours.
+
+*(Built §11.10, and this is what the accompanied genres now do.)* The chord tones it is pulled
+toward come from the piece's ONE grid — inferred from the pair itself (`canon_grid_infer`) — read
+with `declared_only=True`, so a natural a semitone below a chord pitch class counts only where the
+slot declares that raise; without that a plain tonic makes degree 7 a "chord tone" and the bass is
+pulled onto a leading tone under a chord that has none. Each motivic statement anchors to that
+grid's own root at the statement's start rather than to a per-phase surrogate. And the realised MIDI
+passes through `spell_line` against the grid before the note is built: that is the CHANNEL the free
+bass never had. Every note used to realise straight through a diatonic position map, so a declared
+accidental could not sound whatever the plan said, and the bass's zero chromatic content was a
+structural fact about the code rather than a musical fact about the piece. The weaver is **not** the free-voice realiser: it has no
 input for externally fixed lines (`weaver.py:80-107`, `_assemble` accumulates only its own
 candidates) and its contract forbids one (`weaver_algorithm.md` §0).
 
@@ -525,7 +541,12 @@ The band cage goes (CI-5). Register is the **seating layer's** business, per ima
 
 - each image voice seats its material by `weave_place.seat_to_apex` inside its **own compass**
   (`Scoring.voice_compass()`, per body) under the arc's `register_apex`, or by `seat_octave_for`
-  toward a centre when no apex is planned;
+  toward a centre when no apex is planned. **That centre is the preset's own map, not an authored
+  interval** (`canon_compass.seat_centres`, #0354): the upper image voice takes the instrument's
+  tessitura anchor and every other is transported from it by the real semitones of its offset
+  difference, an inverted map's mirror about the axis folded into the same number. On a keyboard the
+  compass the seat sits INSIDE is the whole instrument -- both hands are one body -- so the register
+  is chosen, never clamped, exactly as the next bullet says;
 - the seat is a solver variable per span (§4.2), and `|seat − register_target|` is a cost term, so
   the register arch is *chosen*, never clamped (the register campaign's #0335 lesson);
 - **unison collapse** is a cost (count of `voice_unison` faults in the window), never a cage.
@@ -582,16 +603,35 @@ named, found by search rather than demanded of the library.
   library frames) under transport: heads sequenced by step (Fortspinnung), tails, inversions where
   the map set already contains inversion (so the material and the device agree). The cell vocabulary
   is `sliced(subject, a, b)` for every window of ≥ 2 notes, plus the CS slices; the planner's span
-  schedule draws *which* family (head / tail / CS) each span prefers (a distribution, A005), the
-  solver chooses the instance.
+  schedule draws *which* family each span prefers (a distribution, A005), the solver chooses the
+  instance. *(Built §11.10: **Fortspinnung is a family**, `seq` — a head cell restated a fixed
+  diatonic step down, two or three times (`canon_vocab_seq`). Until it existed, "heads sequenced by
+  step" was written here and nowhere else: nothing in the vocabulary restated a placed cell
+  TRANSPOSED, so however the schedule was drawn the idea could only recur at pitch or not at all.
+  A solo pair has no countersubject, so `cs` is filtered out of its distribution rather than
+  mislabelling more of the same line.)*
 - **Links** between cells are ≤ one beat, by step from the cell's last note, scale seats of the
   slot — a gesture, not a walk. *(Built §11.8: `canon_span_domain.linked`, offered wherever a link
   completes the span the cell sits in. Unbuilt from Stage 2 until then, which is why every cell butted
   onto the last and no figure could re-enter at a new pitch level.)*
 - **Rhythm** is the cell's own; augmentation / diminution / mensuration scale it per image; the
   free bass's rhythm is a mined per-type distribution (§2).
-- **The library** stays the sole subject source (`subject_source.DEFAULT_SUBJECT_SOURCE`); the draw
-  filter is `admits(subject, spec)` (§4.5). The prize certificate (invertible at 10 and 12, self- and
+- **A voice may STOP.** *(Built §11.10.)* `durations` is the inter-onset interval, so a line
+  carrying only it can never rest: the next note simply follows. `WeaveLine.sounding` is the
+  per-note SOUNDING length beside it — `sounding[i] ≤ durations[i]`, the difference being silence,
+  `None` meaning legato — and the rest travels through the canon like every other property of the
+  material: the slice keeps it, the transports carry it, the generator appends it, the image mint
+  takes its ONSETS from the interval and its LENGTHS from the sounding, and the derivation invariant
+  re-mints through the same function, so a strict canon stays strict while breathing. Nothing
+  downstream shortens a note (D008): by the time the notation path sees it the voice simply has a
+  gap, which `output.rest_fill` already engraves and `hidden_rest_indices` already declines to hide.
+- **The library is no longer the source for the ENGINE genres.** *(Built §11.10.)* All seven draw a
+  COMPOSED product-A subject (`intricacy: solo`, the sg design's own line — the canon family draws
+  product A), whose duration window, seam breath, that breath's rest and close arrival are one draw
+  per subject from the CANON rhythm mine (`subject_rhythm_source: canon`). Every measurement in
+  §11.6–§11.9 and Bob's verdict were made on a library sixteenth prize, which is the material Bob's
+  *"fourteen bars without a rest, without a long note"* was describing. The shipped `canon` genre
+  keeps the library (R-1). The draw filter is `canon_admit.refusal(subject, spec, ...)` (§4.5). The prize certificate (invertible at 10 and 12, self- and
   mirror-strettable) is a good *prior* for canonic subjects and is kept as the pool; it is not the
   test, because `evaluate_stretto_offset` cannot parametrise the imitation interval
   (`subject_dcp_stretto.py`, fixed reference registers) — `canon_admit` is the general test and may
@@ -708,7 +748,7 @@ treatment deleted — with the operator's explicit approval at that gate.
 | 0 | `canon_spec` v2 loader with the v1 translation; `CanonSpec` on the brief beside `CanonLock` | every current genre resolves byte-unchanged; reject fixtures for every §10.1 refusal |
 | 1 | map algebra (`canon_map`), image minting (`canon_image`), the **general invariant**, the enigma solver | the shipped canon passes the general invariant as the `level: -7, delay: 4 bars` special case; one reject fixture per map term |
 | 2 | the cell solver for one generator, delay-only maps, `open`, `single`, no free voice; the unified close; per-voice register frame | **A/B by ear** vs the shipped canon on the three pinned seeds; the RED test `check_composed_canon_is_strict_and_clean` goes green *by design*, not by edit (R-2) |
-| 3 | intervals ≠ octave, inversion, `journey`; crossing class + consort refusal (R-4) | a Goldberg-model 2-voice canon at the fifth in contrary motion, error-clean, auditioned — **intervals + inversion BUILT 2026-09-03 (§11.2): `canon_third`, `canon_contrary` on `violin_cello`, distinct-body register via `canon_compass`; `journey` deferred as the next step** |
+| 3 | intervals ≠ octave, inversion, `journey`; crossing class + consort refusal (R-4) | a Goldberg-model 2-voice canon at the fifth in contrary motion, error-clean, auditioned — **intervals + inversion BUILT 2026-09-03 (§11.2): `canon_third`, `canon_contrary` on `violin_cello`, distinct-body register via `canon_compass`; `journey` deferred as the next step. Register REWRITTEN 2026-09-05 (#0354): the keyboard gate is the instrument's compass and the seat is the preset's map, so a keyboard canon at the third is no longer refused at the draw** |
 | 4 | free voices via `solve_voice`; cantus voices; inferred grid | the accompanied canon (3 voices) and *in unisono* over the royal theme |
 | 5 | `scale`, `reverse`, the outside-in order | crab, augmentation in contrary motion, a mensuration canon |
 | 6 | `periodic`, `spiral`, the twist; engraving rubric + repeat | *per tonos* at a tone and at a minor third, back home after 6 / 4 turns |
@@ -751,8 +791,10 @@ findings shaped what shipped, three of them corrections to this design's assumpt
   `canon.canon_bass` (the realisation: anchor, resample the fixed pair as `FrozenNeighbour`s, solve).
 - **Bass register:** seated an octave below the pair's centre (`voice_compass` returns the whole
   keyboard for every keyboard voice, not a per-voice band); the pair FLOOR is ~2 octaves under the top
-  and overruns the solver's spacing ceiling → no solve. `is_above` neighbours keep the bass under the
-  pair moment to moment.
+  and overran the solver's spacing ceiling → no solve. *(The ceiling half of that no longer holds: since
+  2026-09-05 the ceiling is measured against the ADJACENT neighbour only, so the voice at the top of the
+  pair no longer bounds how far the bass may sink — §11.10.)* The `is_above` neighbours keep the bass
+  under the pair moment to moment, the lower of them charging the register facts.
 - **Voice-count decoupling:** the dux subject is drawn at `voice_count 2` (`_SUBJECT_VOICE_COUNT`,
   `canon_engine.py`) whatever the genre's sounding count — the subject is the 2-voice pair; the free bass
   is composed, not drawn, so the 3-voice DCP subject frame is not needed (and is not swept).
@@ -787,6 +829,17 @@ consort, all error-clean. Four findings shaped what shipped:
   the shipped split; a consort seats each voice in its own instrument's real compass, the same band the
   render gate uses. On violin/cello the two lines hold a twelfth of daylight and never fuse. Draw and
   render derive it identically, so the solve is deterministic; the octave keyboard canon is byte-unchanged.
+
+  > **NARROWED 2026-09-05 (#0354).** The *fusion* was real but it was the AUTHORED OCTAVE's doing, not
+  > the shared body's: both keyboard bands were an octave apart by construction, whatever interval the
+  > preset declared, so a keyboard third sounded at the tenth and a keyboard fifth-by-inversion at the
+  > twelfth. Seat the pair by its OWN map and a keyboard third sounds a third, in one register,
+  > crossing -- which is what Bach's canons at the second, third and fourth on one manual do (the nine
+  > Goldberg canons' pair medians: unison +1, second -2, third +5, fourth +10, fifth by inversion -12,
+  > sixth -8, seventh +10, octave +12, ninth on two manuals +14 semitones; the bass 8 to 22 semitones
+  > below the lower canonic voice). A distinct-body consort is still the right answer where the two
+  > lines should hold their own registers; it is no longer the ONLY answer, and the preset's
+  > `crossing_exempt: true` is the shared-body one. The R-4 load refusal is unchanged.
 - **The harmony is still static — `key_plan: journey` is the unanimous next step.** Every Stage-2/3
   canon (octave, third, contrary) draws the SAME deep verdict from the operator's ear and Bob's: clean
   counterpoint, real vertical harmony, but "never leaves the room" — not one accidental, no tonicisation,
@@ -958,8 +1011,10 @@ every dissonance is an exposed fresh dyad instead of a passing tone against a he
 non-octave canons breathe because they are 8th-based with fast (≤ 16th) notes in short runs of 2–4
 before a longer note — one voice holds while the other passes, and the offset copy interlocks.
 
-`canon_rhythm.py` + `SolverWeights.max_fast_run` (0 = off, the octave canon's default; the non-octave
-presets set 4) cap the dux's consecutive fast run: the draw drops a subject with a 32nd or an unbroken
+`canon_rhythm.py` + `SolverWeights.max_fast_run` (0 = off; **REQUIRED of every preset, with no
+default** — L031, and the octave `octave_accompanied` was ruled onto 4 with its siblings on
+2026-09-05 after omitting the key cost it its feasibility; the v1 lock declares 0 and means it) cap
+the dux's consecutive fast run: the draw drops a subject with a 32nd or an unbroken
 fast run, the vocab drops a cell whose own fast run exceeds the cap, and the walk refuses a cell that
 would push the run past the cap across the seam (`canon_solver._breathes`). A longer note therefore
 breaks every fast passage. **This is a partial lever, and it is recorded as such:** the cap trims the
@@ -985,15 +1040,22 @@ direction, assigned by pitch) — **compose voices, engrave staves**, the two la
 
 **The free-bass register FLOAT — fixed at the root, as an attractor, not a band.** On a keyboard every
 voice's hard compass is the whole instrument (a hand reaches anywhere — `domain_scoring.voice_compass`,
-S001), so register separation is a SOFT matter: the solver's spacing cost (ideal 7–14 semitones,
-`solver_config.yaml`) is the attractor-to-ideal and repellor-from-clash, and voices wander freely under
-it. The float was a mis-seeded anchor, not a missing cage: `canon_bass._bass_anchor` seeded the free bass
-an octave below the PAIR CENTRE, which a non-octave follower (a tenth/twelfth ABOVE the leader) skews
+S001; since #0354 the canon's own draw-time gate reads that same union, so the draw no longer
+contradicts it), so register separation is a SOFT matter: the solver's spacing cost (ideal 7–14 DIATONIC STEPS —
+one to two octaves, not semitones; `solver_config.yaml`) is the attractor-to-ideal and
+repellor-from-clash, and voices wander freely under it. Since 2026-09-05 that attractor is a voice's
+ADJACENT neighbour only (§11.10), so a bass under a pair has ONE well, not two summed. The float was a mis-seeded anchor, not a missing cage: `canon_bass._bass_anchor` seeded the free bass
+an octave below the PAIR CENTRE, which a non-octave follower (then a tenth/twelfth ABOVE the leader) skews
 upward, planting the bass in the leader's own register where its motivic subject-statement then climbs
 over the leader (blind-Bob: *"the bass keeps abandoning its register… no low anchor"*; 21 leader/bass
 warnings on the third). The octave canon escaped only because its follower isn't up there skewing the
-centre. Fix: seed an octave below the **lower strict voice** (not the pair centre) and let the spacing
-repellor keep the wandering bass clear — no fixed register band, no clamp. Result, all C/1000: third
+centre. *(#0354, 2026-09-05: on a keyboard that follower now sits a third or a fifth above the leader,
+not a tenth or a twelfth — the skew this fix diagnosed was the authored octave's, and the §11.6
+measurement below was taken under that superseded seating. The fix itself stands: seeding off the LOWER
+strict voice is right whatever the interval above it.)* Fix: seed an octave below the **lower strict voice** (not the pair centre) and let the spacing
+repellor keep the wandering bass clear — no fixed register band, no clamp. Result, all C/1000
+(**measured 2026-09-02, under the then-uniform neighbour fold**; §11.10 re-scoped the register facts to
+the adjacent neighbour on 2026-09-05 and its own measurements supersede these): third
 21→3 warnings, fifth 8→3, octave `canon_engine` 4→1 with its strict PAIR **byte-identical**;
 `contrary_accompanied` **byte-identical**. Additive across every accompanied canon; the approved
 octave/contrary derivations are untouched (only their free bass reseats, lower and cleaner).
@@ -1272,6 +1334,10 @@ the comes' entry, so the register figures compare against a 16-bar body.
 | MIDI span | 20–36 st (mean 27) | **9 st** |
 | share of notes in its 3 commonest pitches | 0.26–0.51 | **0.82** |
 
+*(The "ours" column is the 2026-09-04 measurement, taken on `canon_third_accompanied` — a genre that
+does not compose today, #0354 — under the then-uniform neighbour fold. The register rows are
+re-measured on the three genres that do compose in §11.10; they have not moved into band.)*
+
 Of his free bass's chromatic notes (8.8 % of all its notes), **85 % of the semitone-resolving ones
 resolve upward** — leading-tone behaviour — and 26.5 % are literally the major third of a
 major/dominant-quality slot whose root is not the home tonic. **Our free bass is 3.2–4.7 sd out on
@@ -1325,6 +1391,108 @@ run says whether a number is in or out of band instead of leaving that to memory
 **What this section does NOT do.** It changes no engine code and it does not build the plan. An
 attempt to build one is written up as a separate brief — `canon_breathing_brief.md` — including
 every approach that was tried and measured to fail, so none of them is re-proposed.
+
+---
+
+### 11.10 · As built — register facts are measured against the ADJACENT neighbour; the bass still does not travel (2026-09-05)
+
+**The ruling.** The episode solver folds every pairwise term over every frozen neighbour
+(`solver_path._find_path`). That is right for PITCH-CLASS facts — a dissonance or a parallel is a
+fact between two voices however many lie between them — and wrong for the three REGISTER facts. A
+bass under two upper voices was priced on the gap to a voice it does not stand next to, and the hard
+spacing ceiling of 21 diatonic steps was applied across that voice too, so it could never sink more
+than `21 − (the pair's own span)` steps under the leader. The fix is in the neighbour MODEL, not in a
+weight: per grid position, among the neighbours flagged above take the one whose realised level is
+lowest, among those flagged below the highest, and measure the spacing cost, the spacing ceiling and
+the voice-crossing cost against those two only. Every configured value is untouched — the critical,
+tight, ideal and wide bands and the ceiling.
+
+**Built** as `episode.solver_adjacency.adjacent_neighbours`, read once per grid position beside `lreg`
+and gating exactly three sites: HC2, `_spacing_cost`, and the crossing charge. Adjacency is read from
+the realised levels (`pl + reg_off`) the solve already holds, so an inverted pair changes which voice
+is adjacent where its voices cross; a tie takes the earlier tuple position. Fixtures:
+`CheckAdjacentNeighbourSelection` and `CheckRegisterFactsUseTheAdjacentNeighbourOnly` in
+`tests/episode_solver_test.py` — the second one's ceiling case is infeasible under the old fold and
+solves under the new one, and both hold the guard that a voice with one neighbour on each side keeps
+BOTH charged.
+
+**Byte-identity, measured, not assumed.** One neighbour is trivially adjacent, so every two-voice
+solve is unchanged, and a middle voice between its outer pair has both neighbours adjacent, so the
+three-voice fixtures are unchanged. Confirmed on the six composing canon genres at `--home-key C
+--seed 1000`: `canon_third`, `canon_fifth`, `canon_contrary` (no free bass) are byte-identical
+`.note`; on the three accompanied genres the strict PAIR is byte-identical and only track 2 moves.
+417 targeted tests pass; no new lawcheck violation on the changed files; all six compose **0 errors**.
+
+**And the prediction is NOT met — this is a hard stop.** The ruling predicted the bass's distinct
+pitches rising from 6 toward 10–12 and its span from 6–12 semitones toward 15–20. Body window,
+`tools/canon_measure.py`, baseline = the same tree with the fold restored:
+
+| genre | distinct pitches | span (semitones) | predicted |
+|---|---|---|---|
+| `canon_engine` | 5 → **6** | 6 → **8** | 10–12 / 15–20 |
+| `canon_fifth_accompanied` | 7 → **7** | 11 → **11** | 10–12 / 15–20 |
+| `canon_contrary_accompanied` | 8 → **7** | 12 → **10** | 10–12 / 15–20 |
+
+**Why, measured on the same pieces.** Reproducing the ruling's own probe — the spacing cost the
+chosen path pays against each canonic voice, in the solver's diatonic-step frame with
+`solver_config.yaml`'s bands — does not reproduce its premise. On `canon_engine` C/1000 the baseline
+path pays **176** against the LOWER (adjacent) voice and **198** against the upper one: the far voice
+charges about half, not the 95–96 % the ruling measured. And the distribution is the other way round
+from the one it describes: 16 of 43 bass notes sit in the TIGHT or CRITICAL band, 4–6 diatonic steps
+under the adjacent voice, paying 10–45 apiece to be there. The bass is not held at a fixed offset by
+a far well pulling it up; it is held ABOVE its own free zone, paying the adjacent voice's own
+spacing cost to stay there. Releasing the far voice therefore removes a cost the path was paying but
+not the term that was DECIDING it (`canon_engine`: adjacent-voice cost 176 → 154, notes in the ideal
+7–14 band 27 → 30).
+
+**What decides it, from the code.** Half the bass's notes are motivic-statement notes carrying a
+`figure_target` (`canon_bass_plan.mixed_grid`, alternating units), pulled at `figure_target_cost`
+= 5.0 per diatonic step — the strongest pull in this solve, above any spacing band. Each statement's
+root is seated by `_root_pos` in the octave NEAREST `unit_target` = the lower strict voice's pitch
+less an octave, i.e. at 7 diatonic steps, the TOP EDGE of the free band; the subject's own rising
+contour then carries the statement above it, into the tight band. The other half (running
+passagework) carries no figure target and is pulled by `contour_cost_per_step` = 1.5 toward an arch
+computed over the whole compass. Neither is a register fact, so neither moved.
+
+This is the third term measured and the third that is not the binding one: Stop 1 named the
+pitch-level BOUND, Stop 3 named the spacing COST, and this measurement names the FIGURE TARGET and
+its octave-nearest seat. The remedy is a design decision and belongs with §7's parked
+register-authority work; nothing was reached for here — no weight, no band, no arch, no budget.
+Full record and the operator's open question: `canon_breathing_solution.md` § Stops, Stop 4.
+
+### 11.11 · RULED — scope (operator, 2026-09-05): the canon journey was too ambitious
+
+After two days and four stops (§11.10, `canon_breathing_solution.md` § Stops) the operator ruled the
+scope down, and the ruling cut the ambition rather than the rows: the seven genres are data on one
+engine, and every hard part lived in the shared machinery. Landed with this ruling:
+
+- **Kept, because it landed and the ear approved it or the checker did:** the span schedule (§11.8);
+  the accompanied texture on all four intervals; the composed product-A subject as the engine genres'
+  material, with the mined duration window, seam breath and rest (breathing stages 0, A1, A2); the
+  inferred harmonic grid at the beat as the ONE grid the bass, the checker and the close read (Stage B,
+  in the home key); the sequenced-cell family (Stage C); the keyboard reseat (#0354); the adjacency rule
+  for register facts in the episode solver (§11.10 — design-correct on its own terms, though not the
+  pump's cause).
+- **Dropped, not parked:** harmonic TRAVEL in the accompanied canon — the journey's applied dominants
+  declared on the inferred grid (`canon_grid_applied`, deleted; it declared nothing on a pair that
+  sounds the whole key), any seventh/flat-side channel, a canon journey vocabulary. A strict pair under
+  an f = 1.00 lock cannot travel, and making the bass travel under it produced arithmetic, not music.
+- **Dropped, not parked:** the free bass's register TRAJECTORY. The two inert Problem-2 changes (the
+  compass-wide solve range, which framed the contour arch in the pair's register, and the per-unit
+  octave-nearest seat, which selects the same octave) are reverted; the bass keeps its anchor and its
+  figure-target frame. Its span stays short of Bach's 20–36 semitones, and that is now stated, not
+  worked.
+- **Length back to the corpus:** every preset runs the default four lag-cycles (an 8-bar body). The
+  16-bar bodies existed only so a journey's phases could exceed the lag; Bach's own short canons (the
+  fourteen on the Goldberg ground) run 9 to 13 bars in one key, the corpus median for a canon movement
+  is 13 bars, and at that length a single key with a cadence is idiomatic.
+- **The audition set** is the octave and the three `_accompanied` genres. The bare two-voice rows keep
+  composing as R-5's special case and are no longer tuned.
+
+What this leaves for a later design pass, if travel is ever wanted back: the engine composes the pair
+first and infers the harmony afterwards, where Bach composed every accompanied canon we measured OVER a
+given bass skeleton (the Goldberg aria's), so the harmony existed before the pair. That is the cantus
+row §3.4 already holds and R-8 already rules mined; it would replace the inferred grid, not extend it.
 
 ---
 

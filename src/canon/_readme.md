@@ -57,18 +57,58 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   it the continuation is a memoryless walk over a constraint field periodic in the canon distance,
   so the dux enters a limit cycle and repeats itself verbatim (design §11.7/§11.8).
 - **The solver** — `canon_generator.py` (the growing dux), `canon_vocab.py` (subject- and
-  countersubject-slice cells + their family), `canon_order.py`/`canon_cost.py`/`canon_window.py`/
+  countersubject-slice cells + their family) with `canon_vocab_seq.py` (SEQUENCED cells: a head
+  restated a fixed diatonic step down, two or three times — Fortspinnung as vocabulary, so the idea
+  can RETURN transposed instead of disappearing), `canon_order.py`/`canon_cost.py`/`canon_window.py`/
   `canon_parallel.py`, `canon_candidate.py` (the solve context + the anchor-corrected cell-image
   fast path — its contour anchor flips sign under inversion), `canon_span_domain.py` (one span's
   candidates: cells, link notes, true cost), `canon_solver.py` (forward-checking DFS over the
   spans), `canon_admit.py` (draw-time feasibility).
-- **Register** — `canon_compass.py` (`notional_compass`): the per-voice seating/gating band from the
-  brief — a keyboard's two-hand split, or a distinct-body consort's per-voice instrument compass, so
-  interval canons keep their own registers instead of fusing on one keyboard (design §6, R-4).
-- **The engine + free bass** — `canon_engine.py` (the orchestrator: draw + deterministic re-solve),
-  `canon_bass_plan.py`/`canon_bass.py` (the accompanied canon's composed free bass, R-5), and the
-  `canon_engine` Form in `composition_model/canon_engine_model.py`.
+- **Register** — `canon_compass.py`, TWO decisions from the brief so the draw and the render agree:
+  `notional_compass` (the hard GATE compass — on a keyboard the INSTRUMENT's own, read off the very
+  `Scoring` the render gates through; on a distinct-body consort each voice's instrument) and
+  `seat_centres` (the register PLAN — the upper image voice on the keyboard's tessitura anchor, every
+  other transported from it by its own MAP, an inverted map's mirror about the axis included; a consort
+  keeps its band centre). Making both decisions with one authored octave seated every keyboard canon as
+  if it were the octave canon, which caged the third's solve until it never completed (design §6, R-4,
+  #0354). Open there: `weave_place.seat_octave_for` still probes an inverted image by level, not by map
+  (#0355).
+- **The inferred harmonic grid** — `canon_grid_infer.py` (`infer_grid`: the harmony the strict pair
+  IMPLIES, read off it per beat into the one `HarmonicGrid` the free bass, the checker and the close
+  all read — R-5, replacing the declared `ground:` the piece contradicted). It stays in the HOME KEY:
+  a planned journey's applied dominants were built on it, measured to declare nothing on a pair that
+  sounds the whole key, and dropped by ruling 2026-09-05 (`canon_breathing_solution.md`, "Scope
+  ruling"). The chord reading itself is `theory/harmony_infer.py`, shared with the measurement
+  harness so a run and a plan read chords with one function (L017).
+- **The solve's cost, and what makes it affordable** — `canon_cost.py` (`candidate_cost`, and
+  `candidate_bound`: the same cost less its clash term, hence a LOWER bound on it),
+  `canon_span_order.py` (`ordered_candidates`: the span's candidates yielded in the full sort's
+  exact order but EVALUATED lazily, so a node that takes its first clean candidate never mints the
+  whole domain) and `canon_image_cache.py` (one mint per line/offset/voice/local-keys per solve,
+  re-onset per node — keyed on the LINE, because a link-padded cell's pad is its span's own room and
+  so its name does not determine its durations). `canon_gate.soft_counts` reads its fixed notes
+  through a `VerticalWindow` — indexed once per span, bisected per candidate note — and both counts
+  share that one narrowing; it was the solve's hot loop before that.
+- **Saying so while it runs** — `canon_progress.py` (`progress`: a line to the tracer AND to the
+  logger). The trace is serialised when a compose ENDS, so a draw grinding through forty exhausted
+  budgets used to write nothing at all and a slow solve was indistinguishable from a deadlock. The
+  draw now reports every attempt, its rejection reason, and the cap / vocabulary / spans / budget it
+  is working under (L031's D003 corollary).
+- **Measurement** — `canon_metrics.py` (repetition and harmonic content) and
+  `canon_metrics_rhythm.py` (BREATHING: long values, rests, staggered attacks, dissonant dyads),
+  printed by `tools/canon_measure.py` beside their corpus bands.
+- **The engine + free bass** — `canon_engine.py` (the orchestrator: the draw, and the ONE
+  deterministic solve the plan stores), `canon_bass_plan.py`/`canon_bass.py` (the accompanied
+  canon's composed free bass, R-5 — it harmonises the inferred grid and is SPELLED against it, which
+  is the only channel by which its accidentals can sound), and the `canon_engine` Form in
+  `composition_model/canon_engine_model.py`.
 
 Genres: `canon_engine` (accompanied octave), `canon_third` / `canon_contrary` / `canon_fifth` (Stage-3
-interval / contrary-motion / fifth-by-inversion, `violin_cello`). The harmonic journey (`key_plan:
-journey`) is the next step.
+interval / contrary-motion / fifth-by-inversion, `violin_cello`), and the three `_accompanied`
+siblings. All seven draw a COMPOSED product-A subject (`intricacy: solo`) whose rhythm comes from the
+canon rhythm mine (`subject_rhythm_source: canon`), so their material can hold a minim and breathe.
+Every preset runs the default four lag-cycles (an 8-bar body, the corpus length of a short canon).
+**Scope ruling 2026-09-05:** the audition set is the octave and the three `_accompanied` genres; the
+bare two-voice rows keep composing as R-5's special case and are not tuned. Harmonic travel (a journey
+on the pair, applied dominants in the bass) and a bass register trajectory are dropped, not parked:
+`canon_breathing_solution.md` "Scope ruling".

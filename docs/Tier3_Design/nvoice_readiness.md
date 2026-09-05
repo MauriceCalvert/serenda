@@ -494,7 +494,15 @@ then the ear.
 
 - **R5.1 — What SURVIVES the excision (use it, do not rewrite it):** the frozen
   multi-voice context fold in the episode solver — built, tested, two-voice
-  byte-identical, with the singular-context blind-spot fixture green (T1b sub-step 2);
+  byte-identical, with the singular-context blind-spot fixture green (T1b sub-step 2).
+  **Since 2026-09-05 the fold is PITCH-CLASS ONLY**: the spacing cost, the HC2 spacing
+  ceiling and the voice-crossing cost are measured against the ADJACENT neighbour on each
+  side, per grid position (`solver_adjacency.adjacent_neighbours`, `episode_solver.md` §5.10a).
+  Two-voice and middle-between-its-outers solves are still byte-identical — one neighbour
+  per side is trivially adjacent — so R5.1 stands; a texture with two neighbours on one
+  side is what changed. This is a GENERATOR measurement scope and is unrelated to (c)
+  adjacent-pair spacing in `nvoice_checker_rules.md`, which is a CHECKER rule and stays
+  un-reinstated pending the operator's re-ruling (decision #6);
   oriented interval classes (an outer voice a fifth *above* the middle reads as a fifth);
   the merged-attack-grid layering rationale (closes the realised-parallel leak); the
   outer-pair-carries-the-skeleton decision. Read the T1b build notes before writing any

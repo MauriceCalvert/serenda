@@ -384,7 +384,7 @@ def hard_constraint_cost(
 | ID | Name | Condition |
 |---|---|---|
 | HC1 | Anti-stasis | any `prev_pl == curr_pl` repeat — EXCEPT under the suspension license below |
-| HC2 | Spacing ceiling | `abs(curr_pl - leader_curr_pl) > config.max_spacing` |
+| HC2 | Spacing ceiling | `abs(curr_pl - leader_curr_pl) > config.max_spacing`. In a multi-neighbour solve this is measured against the ADJACENT neighbour only (§5.10a), never folded over every frozen voice. |
 | HC3 | Parallel perfects | Both voices move, same perfect interval class at t-1 and t. The leader's t-1 vertical is read at the common offset just BEFORE this voice's attack (`ExistingVoiceGrid.pre_pitch_levels`) when supplied, not its attack-sampled value, so a leader move landing during this voice's sustain — a figure or neighbour the attack-sampled resample collapses — is still seen (#0023 realised-parallel leak). Falls back to the attack-sampled previous when `pre_pitch_levels` is None. |
 | HC6 | Similar-motion leaps | Both voices leap >= third (step >= 2) in same direction into perfect consonance |
 | HC7 | Strong-beat parallels | Same perfect interval on consecutive strong/moderate beats separated by one weak beat |
@@ -602,7 +602,8 @@ def spacing_cost(
 `distance = abs(follower_pl - leader_pl)`.
 
 Graduated ramp identical in structure to Andante, with diatonic
-thresholds from config:
+thresholds from config (they are DIATONIC STEPS, not semitones: ideal
+7-14 is one to two octaves, and `max_spacing` 21 is three):
 
 - Below critical: `cost_spacing_critical * (critical - distance) + cost_spacing_tight * (tight - critical)`
 - Below tight: `cost_spacing_tight * (tight - distance)`
@@ -610,6 +611,48 @@ thresholds from config:
 - In ideal zone: 0.0
 - Above ideal_high, below wide: `cost_spacing_wide * (distance - ideal_high)`
 - Above wide: above cost + `cost_spacing_extreme * (distance - wide)`
+
+### 5.10a Which neighbour a REGISTER fact is measured against
+
+`_find_path` solves one voice against an ordered tuple of
+`FrozenNeighbour`s. The PITCH-CLASS facts — dissonance, parallel
+perfects, similar-motion leaps into a perfect, direct perfects,
+interval quality, motion — fold over EVERY neighbour: a clash is a
+clash however many voices lie between the two that make it.
+
+The three REGISTER facts do not. `spacing_cost` (§5.10), the HC2
+spacing ceiling (§4) and `voice_crossing_cost` (§5.12) are measured
+against the ADJACENT neighbours only, chosen per grid position by
+`solver_adjacency.adjacent_neighbours`: among the neighbours flagged
+`is_above` the one whose REALISED level (`pitch_levels[t] + reg_off`)
+is lowest, among those flagged below it the highest. Adjacency is read
+from the realised levels, so a neighbour pair that crosses — the
+inverted canons — changes which of them is adjacent exactly where it
+crosses; a tie takes the earlier tuple position, so the choice is
+deterministic.
+
+The reason is that a spacing width is a fact about the gap a voice
+stands IN. Folding it charged a voice for gaps on the far side of its
+neighbour, and summed two wells whose minimum is a point rather than
+leaving the one octave-wide free band the adjacent voice gives; the
+ceiling, folded, bounded a bass by `max_spacing` less the span of the
+pair above it. Measured on the accompanied canon's free bass, the
+non-adjacent voice was charging 28-53 % of the spacing cost the path
+paid (`canon_engine.md` §11.10).
+
+A one-neighbour context (the two-voice follower, and every
+`existing_voice` call lifted by `_neighbour_from_existing`) is
+trivially adjacent, and a middle voice between one neighbour above and
+one below has both adjacent — so both are byte-identical to the
+uniform fold. Only a voice with two or more neighbours on the SAME
+side is affected.
+
+**Fixtures:** `CheckAdjacentNeighbourSelection` (the selection rule,
+including the crossing and tie cases) and
+`CheckRegisterFactsUseTheAdjacentNeighbourOnly` (two neighbours above a
+tenth apart: the far one charges no spacing and vetoes no ceiling; one
+neighbour on each side keeps both charged) in
+`tests/episode_solver_test.py`.
 
 ### 5.11 Interval Quality Cost
 
@@ -1689,6 +1732,8 @@ src/episode/
     solver_constraints.py    # hard_constraint_cost, transition_cost (tested
                              #   reference), oriented dissonance helpers
     solver_path.py           # _find_path + solve_episode_voice (single voice)
+    solver_adjacency.py      # adjacent_neighbours (which neighbours a
+                             #   REGISTER fact is measured against, §5.10a)
     solver_pair.py           # solve_episode_pair / solve_episode_joint,
                              #   PairVoiceInput, PairBoundary,
                              #   _voice_melodic_cost, PAIR_SPIKE_SINK

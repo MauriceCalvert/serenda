@@ -243,6 +243,27 @@ ear gates before the next. Legality and the 8/10/12 invertibility machinery are 
 5. **Ruler floor.** Compose pieces from the survivors; check they sit in Bach's gesture region
    (a floor, not the taste gate — the ear stays final).
 
+## 11a · The rhythm envelope is DRAWN, not authored (built 2026-09-05)
+
+The composer's duration window, its seam breath and its close arrival stood in `gesture_compose` as
+the constants `(1/4, 1/4)`, `4` and `4`. A composed subject therefore could not hold a note longer
+than a crotchet and could not rest at all — which is what Bob was describing on the canons
+(*"fourteen bars without a rest, without a long note"*), and it was a property of this module rather
+than of the music. All three are now one DRAW per subject from a mined table
+(`counterpoint/gesture_rhythm.py`, A003/D018), and WHICH table is a genre key
+(`subject_rhythm_source`): `inventions` returns exactly the old three constants for every rng, so
+every genre that has not opted in composes what it always did; `canon` reads
+`data/mined/_corpus/canon_rhythm.yaml`, where Bach's canonic voices hold at least a minim in every
+one of the thirteen canons and rest 4–20 % of the time.
+
+The rest is carried as `Subject.sounding` — a per-note SOUNDING length beside `durations`, the
+difference being silence, `None` meaning legato. `durations` stays the inter-onset interval, so the
+frame arithmetic, the zones and the legality checks are all untouched by a breath.
+
+See `docs/Tier3_Design/canon_breathing_solution.md` Stages A1/A2 and
+`docs/Tier4_Specs/canon_engine_specs.md` §24 for the mine.
+
+
 ## 11. Session 1 — the composer (LANDED 2026-09-03)
 
 The product-A subject composer (`sg_engaging_subjects_solution.md` §4.2 / §6 Session 1). It CONSTRUCTS

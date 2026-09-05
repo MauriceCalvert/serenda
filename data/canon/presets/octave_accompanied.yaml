@@ -14,5 +14,21 @@ voices:
   - {voice: 2, kind: free, rhythm: walking_bass}
 time_structure: {mode: open}
 key_plan: single
-harmonic_grid: ground
+# The harmony is INFERRED from the strict pair itself, per BEAT (canon_engine.md R-5,
+# canon_breathing_solution.md Stage B). The pair is asked for nothing -- the grid is a reading of
+# what it already sounds -- and that one grid then serves the free bass, the checker and the close,
+# so the piece stops harmonising a declared ground it contradicts. The beat is the corpus unit:
+# 82-94% of Bach's canonic pair's ON-BEAT notes are chord tones of one triad, while at the bar the
+# same pair sounds all seven degrees in 40% of its bars (canon_engine.md 11.9).
+harmonic_grid: inferred
+inferred_unit: beat
+# Breathing (canon_engine.md 11.5): a longer note breaks every run of more than 4 fast
+# (16th) notes, so the two strict voices attack apart. Declared here for the same reason as
+# in every sibling preset, and DECLARED rather than inherited: the default is 0, which means
+# NO cap, and it silently disables three things at once -- the draw's dense-subject filter
+# (canon_engine.draw_engine_pair), the candidate breathing filter (canon_span_domain.breathes)
+# and the vocabulary's run cap. Omitting it admitted unbroken-16th subjects that the window
+# gate then rejected candidate after candidate, so a solve ground through its whole node
+# budget forty times over (operator ruling 2026-09-05).
+solver: {max_fast_run: 4}
 close: appended

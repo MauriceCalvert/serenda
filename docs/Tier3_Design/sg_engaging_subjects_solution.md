@@ -291,7 +291,17 @@ Two consequences, both intended:
 | sinfonia | 1 bar, 3 voices | triple | as invention | as invention, octave-invertible triple | as invention |
 | duetto | 1 bar | grail | as invention | stretto-friendly heads (arpeggio, hammer) | as invention |
 | canon (shipped) | 2 bars, cells re-tiled per bar | solo | eighth base with holds | frame-setting leap, spin, decoration | tonic (the coda is appended) |
-| canon_engine family | 2 bars | solo (+ `canon_admits` per preset) | eighth base, staggered rhythm so the image dovetails | head leap of a 5th/6th/octave, stepwise spin, neighbour/arpeggio | as above |
+| canon_engine family | 2 bars | solo (+ `canon_admits` per preset) | **BUILT 2026-09-05: a SIXTEENTH base with HOLDS and RESTS, drawn per subject from the canon rhythm mine** | head leap of a 5th/6th/octave, stepwise spin, neighbour/arpeggio | as above |
+
+**The "eighth base" in that row was wrong, and the correction is measured** (`canon_breathing_solution.md`
+§2.1). It came from the AoF-heavy `canon2v` slice; over the thirteen canons the base is a SIXTEENTH in
+eight of them, including six of the nine Goldberg canons the `_accompanied` genres model. That is why the
+S3 eighth-base currency slice was auditioned "boring" and reverted — it slowed the base, which Bach does
+not, and omitted what he does: hold and rest. What is built instead is `subject_rhythm_source: canon`,
+which leaves the base alone and draws the duration WINDOW (a minim admitted 36.5 % of the time), the seam
+BREATH, that breath's REST (34.6 %) and the close ARRIVAL from `data/mined/_corpus/canon_rhythm.yaml`.
+Measured over 100 draws at the 2-bar 4/4 frame: 24.3 % of composed subjects hold longer than a crotchet
+and 30.0 % rest, against 0 % and 0 % on the invention grammar.
 
 The genre YAMLs already carry `archetype_bias` (`scalar`, `sequence`, `triadic`, `compound`), inert on the DCP
 path today; it becomes the class-quota key. The currency distribution is per mined slice (`inventions`,
@@ -400,8 +410,11 @@ start; if they move but the frozen-subject CS yield is near zero, the hybrid for
    as a second genre preset.
 5. **Opening degree 3.** Recommended: admit it in the composer now; the answer transform needs the fork-6 rule
    before an imitative genre draws it.
-6. **Subject window.** Recommended: `longest` drawn (crotchet mostly, minim sometimes) so the canon's held
-   heads exist. Alternative: a per-genre fixed window.
+6. **Subject window.** ~~Recommended~~ **BUILT 2026-09-05** (`canon_breathing_solution.md` Stage A1):
+   `longest` is drawn per subject — crotchet mostly, minim sometimes — from the canon rhythm mine's own
+   2-bar-window minim share, so the canon's held heads exist. `counterpoint/gesture_rhythm.py` is the
+   draw; `subject_rhythm_source` is the genre key that selects the table, and `inventions` (the default)
+   draws exactly the constants the composer used to hold, so every non-canon genre is unchanged.
 7. **Deletion of the enumerated head path and the joint subject solve.** After the session-2 ear gate, never
    before.
 
@@ -411,8 +424,11 @@ start; if they move but the frozen-subject CS yield is near zero, the hybrid for
 
 - **Affect.** The class quota is per genre; keying it by affect (Klage walks, Freude leaps) is a later, cheap
   extension of the same schedule.
-- **Rests inside a subject.** The grid has no rest variable; a subject that opens after a rest or breathes with
-  a rest is out of scope until the grid carries rests.
+- ~~**Rests inside a subject.**~~ **BUILT 2026-09-05** (Stage A2). The grid still has no rest variable and
+  did not need one: the rest is not a slot but a SOUNDING LENGTH beside the inter-onset interval
+  (`Subject.sounding`, `WeaveLine.sounding`), so the composer's budget arithmetic is untouched and the note
+  simply stops early. A subject breathes at its seam; a subject that OPENS after a rest is still out of
+  scope, and so is a rest anywhere but the breath.
 - **Chromatic subjects** (the chromatic fourth, secondary dominants) stay out of scope, as the legal-set design
   §7 rules.
 - **Metres other than 4/4.** The operators are metre-agnostic and the 3/4 strong-beat model was fixed in Stage

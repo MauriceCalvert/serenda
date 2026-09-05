@@ -11,7 +11,12 @@ seats). Budget-exact in cells.
 from counterpoint.gesture_spin import Note
 
 _CHORD_DEGREES = frozenset({1, 3, 5})
-_MAX_CLOSE_CELLS = 4   # a crotchet -- the broadened arrival value
+# The longest LEAD note of the close -- a crotchet on the composer's 1/16 grid. The ARRIVAL value
+# is no longer this: it is drawn per subject from the mined rhythm table and passed as
+# `final_cells` (canon_breathing_solution.md Stage A1), because Bach's canonic voices arrive on a
+# minim as readily as on a crotchet. The lead cap stays a crotchet: the notes BEFORE the arrival
+# are the approach, and broadening them too would leave the Kadenz nothing to broaden into.
+_MAX_LEAD_CELLS = 4
 
 
 def _degree(pitch_level: int, start_degree: int) -> int:
@@ -31,16 +36,19 @@ def chord_tone_level(near: int, start_degree: int, *, tonic: bool = False) -> in
     return best
 
 
-def close(cur_pl: int, start_degree: int, budget_cells: int) -> list[Note]:
+def close(cur_pl: int, start_degree: int, budget_cells: int, final_cells: int) -> list[Note]:
     """A broadened cadence filling exactly *budget_cells*: chord-tone lead notes (<= a crotchet
-    each), the final note the tonic and the largest value (the arrival)."""
+    each), the final note the tonic and *final_cells* long (the drawn arrival value)."""
     assert budget_cells >= 1, f"close budget {budget_cells} cells < 1"
-    final = min(_MAX_CLOSE_CELLS, budget_cells)
+    assert final_cells >= 1, (
+        f"the close arrival is at least one cell, got {final_cells}; the value is DRAWN "
+        f"(counterpoint.gesture_rhythm), so a zero means the draw or its table is wrong")
+    final = min(final_cells, budget_cells)
     lead = budget_cells - final
     out: list[Note] = []
     cur = cur_pl
     while lead > 0:
-        take = min(_MAX_CLOSE_CELLS, lead)
+        take = min(_MAX_LEAD_CELLS, lead)
         cur = chord_tone_level(cur, start_degree)
         out.append((cur, take))
         lead -= take

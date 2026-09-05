@@ -1,6 +1,6 @@
 """Resolve pass: proto slots -> HarmonicSlots.
 
-Each _Proto becomes a HarmonicSlot with chord pcs, raised pcs and a numeral.
+Each Proto becomes a HarmonicSlot with chord pcs, raised pcs and a numeral.
 A diatonic degree-5 D slot is upgraded to the true dominant when it resolves
 down a fifth into a T slot (B2: the leading tone exists where the dominant
 functions). Hoisted out of harmonic_planner (M008); the force-detection and
@@ -20,7 +20,7 @@ import random
 
 from common.domain import HarmonicSlot
 from planner.harmonic_planner_functions import _load_function_table
-from planner.harmonic_planner_proto import _Proto
+from planner.harmonic_planner_proto import Proto
 from planner.quality_draw import draw_quality
 from planner.quality_table import QualityTable
 from theory.chord_spelling import quality_pcs
@@ -63,8 +63,8 @@ class QualityContext:
 
 def _should_force_dominant(
     *,
-    proto: _Proto,
-    protos: list[_Proto],
+    proto: Proto,
+    protos: list[Proto],
     i: int,
     table: dict[str, dict[int, tuple[str, str]]],
     function: str,
@@ -75,7 +75,7 @@ def _should_force_dominant(
     A slot already flagged force_dominant stays forced; a secondary
     dominant, a non-D function, a non-fifth degree, or a last slot never
     upgrades."""
-    p: _Proto = proto
+    p: Proto = proto
     if (
         p.force_dominant
         or p.secondary_target is not None
@@ -84,7 +84,7 @@ def _should_force_dominant(
         or i + 1 >= len(protos)
     ):
         return p.force_dominant
-    nxt: _Proto = protos[i + 1]
+    nxt: Proto = protos[i + 1]
     nxt_mode: str = parse_key(key=nxt.local_key)[1]
     nxt_function: str = table[nxt_mode][nxt.root_degree][1]
     root_pc: int = natural_scale_pcs(key=p.local_key)[p.root_degree - 1]
@@ -96,7 +96,7 @@ def _should_force_dominant(
 
 def _next_authored_quality(
     *,
-    protos: list[_Proto],
+    protos: list[Proto],
     i: int,
     table: dict[str, dict[int, tuple[str, str]]],
 ) -> frozenset[str]:
@@ -110,7 +110,7 @@ def _next_authored_quality(
     """
     if i + 1 >= len(protos):
         return frozenset()
-    nxt: _Proto = protos[i + 1]
+    nxt: Proto = protos[i + 1]
     if nxt.secondary_target is not None:
         return frozenset({_DOMINANT_BRANCH_QUALITY})
     nxt_mode: str = parse_key(key=nxt.local_key)[1]
@@ -123,7 +123,7 @@ def _next_authored_quality(
 
 def _drawn_chord(
     *,
-    proto: _Proto,
+    proto: Proto,
     root_pc: int,
     function: str,
     previous: str | None,
@@ -157,7 +157,7 @@ def _drawn_chord(
 
 def _resolve_chord(
     *,
-    proto: _Proto,
+    proto: Proto,
     force: bool,
     numeral: str,
     function: str,
@@ -166,7 +166,7 @@ def _resolve_chord(
     secondary dominant, forced dominant, or plain diatonic triad. The
     diatonic branch keeps the table function and numeral (numeral_override
     substituting the numeral where present)."""
-    p: _Proto = proto
+    p: Proto = proto
     if p.secondary_target is not None:
         chord: frozenset[int] = dominant_triad_pcs(key=p.secondary_target)
         assert p.numeral_override is not None, (
@@ -192,8 +192,8 @@ def _resolve_chord(
     return chord, out_numeral, function, root_pc
 
 
-def _resolve(
-    protos: list[_Proto], quality: QualityContext | None = None,
+def resolve_protos(
+    protos: list[Proto], quality: QualityContext | None = None,
 ) -> list[HarmonicSlot]:
     """Proto slots -> HarmonicSlots with chord pcs, raised pcs, numerals.
 

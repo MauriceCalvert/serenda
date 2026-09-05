@@ -1,22 +1,30 @@
 # The ACCOMPANIED contrary canon (canon_engine.md R-5, Stage 4): the strict CONTRARY pair (voices
 # 0/1 -- the follower a diatonic inversion of the leader, two bars later) with a composed FREE BASS
 # beneath (voice 2). A strict canon cannot modulate cleanly -- the follower lags a key behind across
-# a seam -- so the strict pair loops in one key and the harmonic VARIETY is carried by the free bass,
-# which walks a freely-modulating functional progression and alternates subject statements with
-# running passagework (canon.canon_bass). This is what breaks the static-canon literal_repeat (#0349)
-# WITHOUT the seam clash the journey hits: the bass is COMPOSED against the fixed pair, not derived,
-# so it modulates with no strict copy behind it. Gate-checked, never derived, so the strict
-# derivation invariant (image voices only) is untouched -- exactly the octave_accompanied model, over
-# the contrary pair instead of the octave pair.
+# a seam -- so the strict pair stays in one key and the free bass harmonises the grid INFERRED from it,
+# alternating subject statements with running passagework (canon.canon_bass). The bass is COMPOSED
+# against the fixed pair, not derived: gate-checked, never derived, so the strict derivation invariant
+# (image voices only) is untouched -- exactly the octave_accompanied model, over the contrary pair
+# instead of the octave pair. Harmonic TRAVEL in the bass was built and dropped by ruling 2026-09-05
+# (canon_breathing_solution.md "Scope ruling"): a short canon stays in one key, as Bach's own do.
 generators:
   - {id: dux, material: subject, span: body}
 voices:
   - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 0, inversion: true, axis: 1}, mode: tonal}
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
   - {voice: 2, kind: free, rhythm: walking_bass}
-time_structure: {mode: open, body_cycles: 8}
+# Body = lag x 4 (CANON_DEFAULT_BODY_CYCLES), an 8-bar body: the corpus length of a short canon. The
+# 16-bar body it carried existed for the journey's phases; dropped with the journey (ruling 2026-09-05).
+time_structure: {mode: open}
 key_plan: single
-harmonic_grid: ground
+# The harmony is INFERRED from the strict pair itself, per BEAT (canon_engine.md R-5,
+# canon_breathing_solution.md Stage B). The pair is asked for nothing -- the grid is a reading of
+# what it already sounds -- and that one grid then serves the free bass, the checker and the close,
+# so the piece stops harmonising a declared ground it contradicts. The beat is the corpus unit:
+# 82-94% of Bach's canonic pair's ON-BEAT notes are chord tones of one triad, while at the bar the
+# same pair sounds all seven degrees in 40% of its bars (canon_engine.md 11.9).
+harmonic_grid: inferred
+inferred_unit: beat
 close: appended
 # Breathing (canon_engine.md 11.5): a longer note breaks every run of more than 4 fast (16th) notes,
 # so the two strict voices attack apart (Bach's contrary canon runs fast notes in bursts of ~2-4).

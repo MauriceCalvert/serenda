@@ -56,3 +56,10 @@ class FormalPlan:
     # way. Typed loosely to keep `common.domain` free of a dependency on `close/`,
     # which sits above it (A009).
     close_plan:         object | None = None
+    # The SOLVED canon carried from `PlanSpans.canon` (canon_engine.md spec section 17): the
+    # generator lines, the per-voice seat octaves and every placed image note. The canon engine
+    # solves once at plan time -- its harmonic grid is INFERRED from these notes, so the solve has
+    # to precede the grid -- and the render mints from this rather than re-solving. Typed loosely to
+    # keep `common.domain` free of a dependency on `canon/`, which sits above it (A009); None for
+    # every non-canon plan.
+    canon:              object | None = None

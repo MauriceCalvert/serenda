@@ -6,10 +6,10 @@ engine by ear). One generator is composed by the cell solver so its images are g
 the derived voices are minted from it. Thin: the engine lives in `canon.canon_engine` and the
 solver in `canon.canon_*`.
 
-Stage 2: one generator, delay-only maps, a single key, no free voice, the unified appended
-close (built by the base spine, rendered by the driver). Register frame and inferred grid
-are later stages; the harmonic grid here is the declared ground (a report grid -- the solver
-gates on voice-leading, not chords).
+The pair is SOLVED ONCE, at plan time (`build_spans`), because the harmonic grid is INFERRED from
+the notes it sounds (canon_engine.md R-5, canon_breathing_solution.md Stage B) and so cannot exist
+before them. The solution rides the plan (`FormalPlan.canon`) and the render mints from it, so a
+render-time re-solve can no longer disagree with the grid the plan was built on.
 """
 
 import random
@@ -20,20 +20,48 @@ from composition_model.base import PlanSpans
 from composition_model.imitative import ImitativeModel
 from common.constants import SEED_FORM_JITTER_SALT
 from common.domain import (
-    CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan, GeneratedSubjectPair, Note, Scoring,
+    CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan, GeneratedSubjectPair, HarmonicGrid,
+    Note, Scoring,
 )
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import allocate_key_bars
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
+from theory.grid_harmony import natural_scale_pcs, slot_at
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
-from canon.canon_bass import solve_free_bass
+from canon.canon_bass import solve_free_voice
 from canon.canon_engine import body_bars_for, draw_engine_pair, solve_pair, subject_line
+from canon.canon_grid_infer import infer_grid, inferred_unit_length
 from canon.canon_invariant import derivation_breaches
 from canon.canon_schedule import key_spans
+from canon.canon_solution import CanonSolution
 from weave.weave_note import to_notes
+
+_OCTAVE: int = 12
+
+
+def _reported_progression(
+    *, grid: HarmonicGrid, key: str, bars: int, bl: Fraction,
+) -> tuple[int, ...]:
+    """One root degree per body bar, READ OFF the grid the piece was planned against.
+
+    `FigurationSpec.progression` is the model-supplied through-composed harmony -- what the span
+    REPORTS it is playing. Under an inferred grid the declared `ground:` no longer describes the
+    piece at all (the pair follows its own harmony, the bass follows the grid), so reporting it
+    would state something the music contradicts. The bar's first slot is its root, which is the same
+    reading `harmonic_planner_lines._figuration_bar_proto` takes of a declared progression."""
+    scale: tuple[int, ...] = natural_scale_pcs(key=key)
+    out: list[int] = []
+    for bar in range(bars):
+        root_pc: int = slot_at(grid=grid, onset=bar * bl).root_pc % _OCTAVE
+        assert root_pc in scale, (
+            f"the grid's slot at bar {bar + 1} is rooted on pitch class {root_pc}, not a natural "
+            f"degree of {key!r}; a figuration span reports DEGREES, so a borrowed root cannot be "
+            f"reported here -- it belongs in the slot's own declaration")
+        out.append(scale.index(root_pc) + 1)
+    return tuple(out)
 
 
 def _aligned_key_journey(brief, body_bars: int) -> list[tuple[int, str]]:
@@ -88,26 +116,58 @@ class CanonEngineModel(ImitativeModel):
         return draw_engine_pair(
             brief=brief, subject_source=subject_source, spec=brief.canon_spec,
             key_journey=_aligned_key_journey(brief, body_bars),
-            body_end=body_bars * bl, bar_length_=bl)
+            body_end=body_bars * bl, bar_length_=bl, tracer=tracer)
 
     def build_spans(
         self, *, brief, pair: GeneratedSubjectPair | None, scoring: Scoring,
         arc: DramaturgicArc, cadences: list[CadenceSpec], key_journey: list[tuple[int, str]],
         total_bars: int, content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
-        # The body spans up to the first close bar; the appended cadence carries the close's
-        # harmony. The figuration reports the declared ground; the engine's lines gate on
-        # voice-leading, not on it.
-        ground = brief.ground_degrees
+        """Rehearse the canon ONCE and build the harmonic grid from what it sounds.
+
+        The order is forced: an `inferred` grid is read off the solved pair, so the solve must
+        precede the grid, and both must precede the free bass that harmonises it. The solution is
+        returned on the spans so the render mints from it rather than re-solving (spec section 17).
+        """
+        assert brief.canon_spec is not None and pair is not None, (
+            "canon_engine needs a spec and a drawn pair to plan its spans")
+        spec = brief.canon_spec
+        bl: Fraction = bar_length(metre=brief.metre)
         body_span: int = total_bars - (cadences[-1].bars if cadences else 0)
-        reps = (body_span + len(ground) - 1) // len(ground)
+        body_end: Fraction = body_span * bl
+        sol = solve_pair(
+            brief=brief, pair=pair, spec=spec,
+            key_journey=_aligned_key_journey(brief, body_span), bar_length_=bl, body_end=body_end)
+        grid = self._grid(
+            brief=brief, spec=spec, sol=sol, cadences=cadences, key_journey=key_journey,
+            body_end=body_end, total_bars=total_bars, bl=bl, tracer=tracer)
         figs = [FigurationSpec(
             start_bar=1, bars=body_span, from_key=brief.home_key, lead_voice=0,
-            progression=tuple((ground * reps)[:body_span]))]
-        grid = plan_harmonic_grid(
-            key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
-            total_bars=total_bars, metre=brief.metre, figurations=figs, tracer=tracer)
-        return PlanSpans(entries=[], episodes=[], figurations=figs, harmonic_grid=grid)
+            progression=_reported_progression(
+                grid=grid, key=brief.home_key, bars=body_span, bl=bl))]
+        return PlanSpans(entries=[], episodes=[], figurations=figs, harmonic_grid=grid, canon=sol)
+
+    def _grid(
+        self, *, brief, spec, sol: CanonSolution, cadences: list[CadenceSpec],
+        key_journey: list[tuple[int, str]], body_end: Fraction, total_bars: int, bl: Fraction,
+        tracer: Tracer,
+    ) -> HarmonicGrid:
+        """The piece's ONE harmonic grid: inferred from the solved pair (R-5), or -- for a preset
+        that still declares `harmonic_grid: ground` -- the declared ground as a report grid."""
+        if spec.harmonic_grid != "inferred":
+            ground = brief.ground_degrees
+            bars: int = int(body_end / bl)  # lawcheck: L028 a time span over a bar length -- how many bars tile the body, a same-unit coordinate conversion (the reading canon_grid_infer already declares)
+            reps = (bars + len(ground) - 1) // len(ground)
+            figs = [FigurationSpec(
+                start_bar=1, bars=bars, from_key=brief.home_key, lead_voice=0,
+                progression=tuple((ground * reps)[:bars]))]
+            return plan_harmonic_grid(
+                key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
+                total_bars=total_bars, metre=brief.metre, figurations=figs, tracer=tracer)
+        return infer_grid(
+            placed=list(sol.placed), key=brief.home_key,
+            unit=inferred_unit_length(name=spec.inferred_unit, metre=brief.metre),
+            metre=brief.metre, body_end=body_end, cadences=cadences, total=total_bars * bl)
 
     def render_model_body(
         self, *, brief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
@@ -117,8 +177,12 @@ class CanonEngineModel(ImitativeModel):
         spec = brief.canon_spec
         body_end: Fraction = plan.body_bars * bar_length
         key_journey = _aligned_key_journey(brief, plan.body_bars)
-        sol = solve_pair(brief=brief, pair=pair, spec=spec, key_journey=key_journey,
-                         bar_length_=bar_length, body_end=body_end)
+        # The canon was SOLVED at plan time (the inferred grid is read off its notes), so the render
+        # mints from that one solution -- it never re-solves, and cannot disagree with the grid.
+        sol = plan.canon
+        assert isinstance(sol, CanonSolution), (
+            f"the plan carries no solved canon ({sol!r}); `build_spans` rehearses the pair once and "
+            f"stores it, because the harmonic grid is inferred from the notes it sounds")
         placed = list(sol.placed)
         # The free bass (accompanied canon, R-5): composed under the fixed pair by the episode
         # counterpoint solver, carrying the planned harmonic journey the octave pair cannot
@@ -129,8 +193,9 @@ class CanonEngineModel(ImitativeModel):
             assert len(free) == 1, "Stage 4 composes exactly one free bass"
             image_delay_bars = [int(v.map.delay / bar_length)
                                 for v in spec.voices if v.kind == "image"]
-            placed += solve_free_bass(
-                pair_placed=list(sol.placed), subject=subject_line(pair), key=brief.home_key,
+            placed += solve_free_voice(
+                pair_placed=list(sol.placed), subject=subject_line(pair),
+                grid=plan.harmonic_grid, key=brief.home_key,
                 metre=brief.metre, bar_length=bar_length, body_end=body_end, seed=brief.seed,
                 bass_band=scoring.voice_compass()[free[0]], bass_voice=free[0],
                 enter_bar=max(image_delay_bars) + 1)

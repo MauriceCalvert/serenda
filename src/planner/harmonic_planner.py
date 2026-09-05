@@ -70,8 +70,8 @@ from planner.harmonic_planner_lines import (
     _episode_bar_protos,
     _figuration_bar_proto,
 )
-from planner.harmonic_planner_proto import _Proto, _bar_window
-from planner.harmonic_planner_resolve import QualityContext, _resolve
+from planner.harmonic_planner_proto import Proto, _bar_window
+from planner.harmonic_planner_resolve import QualityContext, resolve_protos
 from planner.quality_invariants import validate_quality_invariants
 from planner.key_planner import key_at_bar
 from theory.metre import bar_length
@@ -117,7 +117,7 @@ def _bar_protos(
     bar: int, key: str, bl: Fraction,
     pair: GeneratedSubjectPair | None,
     is_key_arrival: bool = False,
-) -> list[_Proto]:
+) -> list[Proto]:
     """The harmony prototypes for one bar, dispatched on its owner *kind*
     (A001: early-return dispatch, not a registry-shaped if/elif chain). A
     cadence bar splits into one or more protos; entry/figuration/episode bars
@@ -151,11 +151,11 @@ def _bar_protos(
 
 
 def _apply_harmony_passes(
-    *, protos: list[_Proto], cadences: list[CadenceSpec],
+    *, protos: list[Proto], cadences: list[CadenceSpec],
     key_journey: list[tuple[int, str]], owner: dict[int, tuple[str, object]],
     total_bars: int, bl: Fraction, tonicise_key_seams: bool, applied_dominants: bool,
     pivot_seams: bool, tracer: Tracer,
-) -> list[_Proto]:
+) -> list[Proto]:
     """The chromatic/dominant proto overrides in order: the cadence dominant-prep, then the opt-in
     seam-tonicisation, sequence applied-dominant, and elided-pivot passes. Split from
     plan_harmonic_grid (M008); each pass is a no-op unless its flag/cadence calls for it."""
@@ -278,7 +278,7 @@ def plan_harmonic_grid(
     # arrival: an entry there is harmonised as the tonic it establishes, not the
     # best-fit chord its melody happens to outline (see _entry_bar_proto).
     key_arrival_bars: set[int] = {b for b, _ in key_journey}
-    protos: list[_Proto] = []
+    protos: list[Proto] = []
     for bar in range(1, total_bars + 1):
         key: str = key_at_bar(key_journey=key_journey, bar=bar)
         kind, spec = owner[bar]
@@ -293,7 +293,7 @@ def plan_harmonic_grid(
         applied_dominants=applied_dominants, pivot_seams=pivot_seams, tracer=tracer,
     )
 
-    slots: list[HarmonicSlot] = _resolve(protos=protos, quality=quality)
+    slots: list[HarmonicSlot] = resolve_protos(protos=protos, quality=quality)
     _validate(slots=slots, total_bars=total_bars, bl=bl)
     grid = HarmonicGrid(slots=tuple(slots))
     if quality is not None:

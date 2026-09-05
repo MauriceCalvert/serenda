@@ -73,6 +73,11 @@ class GeneratedSubjectPair:
     # realised MIDI after degrees_to_midi_with_octave, so a degree still names
     # the diatonic scale step and the alteration colours it (+1 = a sharp).
     subject_alteration: list[int] | None = None
+    # The subject line's per-note SOUNDING lengths (canon_breathing_solution.md Stage A2), parallel
+    # to `subject_durations`; None means legato, which is what every pair before this field meant.
+    # Only the SUBJECT carries it: the canon family is the one consumer, and it reads only the
+    # subject line (sg_engaging_subjects_solution.md 4.5).
+    subject_sounding:   list[Fraction] | None = None
     answer_alteration:  list[int] | None = None
     cs1_alteration:     list[int] | None = None
     cs2_alteration:     list[int] | None = None
@@ -124,6 +129,20 @@ class Subject:
     gesture:      str
     home_key:     str
     metre:        tuple[int, int]
+    # Per-note SOUNDING length, parallel to `durations` (canon_breathing_solution.md Stage A2).
+    # `durations` is the inter-onset interval -- what the next note waits for -- so a line that
+    # only carries it can never rest. `sounding[i] <= durations[i]` is how long note i is HELD;
+    # the difference is silence. None (the default) means legato, every note sounding its whole
+    # interval, which is what every subject built before this field meant and still means.
+    sounding:     tuple[Fraction, ...] | None = None
+
+    def __post_init__(self) -> None:
+        assert self.sounding is None or (
+            len(self.sounding) == len(self.durations)
+            and all(0 < s <= d for s, d in zip(self.sounding, self.durations))), (
+            f"subject sounding lengths {self.sounding} must be one per note and each within "
+            f"(0, its duration] of {self.durations}; a note cannot sound longer than the "
+            f"interval before the next attack, nor for no time at all")
 
 
 @dataclass(frozen=True)

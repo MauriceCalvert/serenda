@@ -64,5 +64,10 @@ def translate_v1(*, block: dict, bar_length: Fraction) -> CanonSpec:
             body_cycles=CANON_DEFAULT_BODY_CYCLES, sections=1, exchange=(),
         ),
         key_plan="single", harmonic_grid="ground", close="appended", coda_bars=0,
-        presentation="plain", solver=solver_from_block(raw=None),
+        presentation="plain",
+        # The v1 lock declares NO breathing cap and says so. `max_fast_run` has no default
+        # any more, because a default of 0 is a default that DISABLES (L031): the v1 octave
+        # derivation genuinely wants its dense 16th surface, which is a decision, not an
+        # omission. Byte-identical -- 0 is what it inherited before.
+        solver=solver_from_block(raw={"max_fast_run": 0}),
     )

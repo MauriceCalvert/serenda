@@ -16,4 +16,9 @@ voices:
 time_structure: {mode: open}
 key_plan: single
 harmonic_grid: ground
+# 0 = NO breathing cap, declared rather than inherited: this is the v1-lock derivation and
+# its dense 16th surface is its character (R-1, the measurement baseline). `max_fast_run` has
+# no default, so every preset states its own -- a default of 0 would mean silence disables
+# the cap, which is how `octave_accompanied` lost its feasibility (2026-09-05).
+solver: {max_fast_run: 0}
 close: appended

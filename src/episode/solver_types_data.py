@@ -44,19 +44,24 @@ class FrozenNeighbour:
     (three_voice_texture.md T1b sub-step 2). The single-voice solver
     optimises one line against ONE fixed `ExistingVoiceGrid`; the middle
     voice of a three-voice texture must be solved against the frozen OUTER
-    PAIR, so `_find_path` folds every pairwise cost term (spacing, crossing,
-    dissonance, parallel-perfect) over an ordered tuple of these.
+    PAIR, so `_find_path` folds every pitch-class cost term (dissonance,
+    parallel-perfect) over an ordered tuple of these.
 
     Carries the same data as `ExistingVoiceGrid` plus `reg_off`, the diatonic
     offset that brings this neighbour's pitch levels into the SOLVED voice's
     realisation frame (#0059): `neighbour.base_pos - solved.base_pos`. Register
-    facts (spacing, voice-crossing) are measured on the realised positions, so
-    the neighbour's pl is compared as `pl + reg_off`. Pitch-class facts
-    (dissonance, parallels) go through `_pl_to_degree` and are anchor-
-    independent, so they ignore `reg_off`. When the two voices share an anchor
+    facts (the spacing cost, the spacing ceiling, voice-crossing) are measured on
+    the realised positions, so the neighbour's pl is compared as `pl + reg_off`
+    -- and only against the ADJACENT neighbours, the nearest one on each side at
+    that grid position (`solver_adjacency.adjacent_neighbours`), because a voice with
+    another voice between it and this one bounds neither this one's spacing nor
+    its register. Pitch-class facts (dissonance, parallels) go through
+    `_pl_to_degree` and are anchor-independent, so they ignore `reg_off` and are
+    charged by every neighbour. When the two voices share an anchor
     (`reg_off == 0`) every comparison reduces to the raw-pl one -- so a context
     of one `reg_off == 0` neighbour is byte-identical to the old single
-    `ExistingVoiceGrid` path (the two-voice invariant)."""
+    `ExistingVoiceGrid` path (the two-voice invariant), one neighbour being
+    trivially adjacent."""
     degrees: tuple[int, ...]
     pitch_levels: tuple[int, ...]
     opening_degree: int

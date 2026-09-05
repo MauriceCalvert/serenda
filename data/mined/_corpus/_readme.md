@@ -51,6 +51,31 @@ onto every `spun_dialogue` span. Mined over the two-actuator clavier corpus by
   contributes a density but no profile; a metre below the profiling floor is dropped and
   counted.
 
+## canon_rhythm.yaml
+
+How Bach's canonic voices BREATHE, per metre class. Read **live from here** by
+**`counterpoint/gesture_rhythm_table.py`** (`_TABLE_PATH = .../data/mined/_corpus/canon_rhythm.
+yaml`) and drawn from by `counterpoint.gesture_rhythm`, which gives the product-A subject composer
+its duration window, its seam breath, that breath's rest and its close arrival value -- so a subject
+composed for a canon can hold a minim and stop, which the invention constants it used to carry made
+impossible. Population is every `canon` movement of 2 or 3 actuators (the bare pair, and the
+accompanied pair plus free bass); which actuator is the bass is ASSERTED by register, never taken
+from its ordinal. Regenerable: `python tools/mine_canon_rhythm.py`.
+
+- `meta` — the `corpus` stamp, the `population` query verbatim, the `movement_floor` below which a
+  table is unusable, and the `excluded` census (a movement whose metre is absent or changes
+  mid-piece has no single bar length, so its 2-bar windows cannot be measured).
+- `classes` — `class -> role -> table`. The classes are `simple` (denominator 2 or 4),
+  `triple_simple` (3/8) and `compound` (a dotted beat); the roles are `canonic` (the strict pair,
+  actuator ordinals 1-2) and `bass` (the free bass, ordinal 3). A table with fewer movements than
+  `movement_floor` is written `{insufficient_n: true, movements: n}` and REFUSES at the draw.
+- Each table carries `value_share` (the inter-onset value mix), `long_value_share` (the relative
+  mix of the values a voice HOLDS -- 1/4, 3/8, 1/2, 3/4, 1 -- with `long_unlisted` counting the
+  long values outside that alphabet), `rest_time_share` (`median_low`/`p10`/`p90` of the share of
+  a voice's time that is silence), `rest_length_share`, `two_bar_window`
+  (`with_minim`/`with_quarter`/`with_rest` over sliding 2-bar windows, the unit the composer draws
+  at), and the per-voice census behind them (`rest_per_voice`, `longest_ioi_per_voice`).
+
 ## close_shape.yaml
 
 The piece-CLOSE grammar (how many bars the close runs, and its two-voice final interval).

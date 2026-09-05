@@ -1,6 +1,6 @@
 """Per-bar harmony prototypes for cadence-owned bars.
 
-A cadence bar splits into one or more _Proto slots by cadence type: Phrygian
+A cadence bar splits into one or more Proto slots by cadence type: Phrygian
 (iv6 | V), HC (V, or I | IV on the approach), the 3-bar grand final's own
 harmonic rhythm, and the 2-bar full cadences (PD | D approach, D | T/vi
 resolution). Hoisted out of harmonic_planner (M008).
@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from common.constants import CADENCE_THIRD_MAJOR
 from common.domain import CadenceSpec
-from planner.harmonic_planner_proto import _Proto, _bar_window
+from planner.harmonic_planner_proto import Proto, _bar_window
 from theory.harmony import parse_key
 
 
@@ -18,7 +18,7 @@ def _cadence_bar_protos(
     bar: int,
     cadence: CadenceSpec,
     bl: Fraction,
-) -> list[_Proto]:
+) -> list[Proto]:
     """Slots for one bar owned by *cadence*."""
     start, end = _bar_window(bar=bar, bl=bl)
     key: str = cadence.local_key
@@ -32,27 +32,27 @@ def _cadence_bar_protos(
         # spells cleanly.
         half_p: Fraction = start + bl / 2
         return [
-            _Proto(start=start, end=half_p, local_key=key, root_degree=4,
+            Proto(start=start, end=half_p, local_key=key, root_degree=4,
                    force_dominant=False, secondary_target=None,
                    numeral_override=None, is_dominant_prep=False),
-            _Proto(start=half_p, end=end, local_key=key, root_degree=5,
+            Proto(start=half_p, end=end, local_key=key, root_degree=5,
                    force_dominant=True, secondary_target=None,
                    numeral_override=None, is_dominant_prep=False),
         ]
 
     if cadence.cadence_type == "HC":
         if is_resolution:
-            return [_Proto(
+            return [Proto(
                 start=start, end=end, local_key=key, root_degree=5,
                 force_dominant=True, secondary_target=None,
                 numeral_override=None, is_dominant_prep=False,
             )]
         half: Fraction = start + bl / 2
         return [
-            _Proto(start=start, end=half, local_key=key, root_degree=1,
+            Proto(start=start, end=half, local_key=key, root_degree=1,
                    force_dominant=False, secondary_target=None,
                    numeral_override=None, is_dominant_prep=False),
-            _Proto(start=half, end=end, local_key=key, root_degree=4,
+            Proto(start=half, end=end, local_key=key, root_degree=4,
                    force_dominant=False, secondary_target=None,
                    numeral_override=None, is_dominant_prep=False),
         ]
@@ -71,28 +71,28 @@ def _cadence_bar_protos(
         offset: int = cadence.bar - bar
         if offset == 2:        # bar 1: pre-dominant build (IV | ii)
             return [
-                _Proto(start=start, end=h3, local_key=key, root_degree=4,
+                Proto(start=start, end=h3, local_key=key, root_degree=4,
                        force_dominant=False, secondary_target=None,
                        numeral_override=None, is_dominant_prep=False),
-                _Proto(start=h3, end=end, local_key=key, root_degree=2,
+                Proto(start=h3, end=end, local_key=key, root_degree=2,
                        force_dominant=False, secondary_target=None,
                        numeral_override=None, is_dominant_prep=False),
             ]
         if offset == 1:        # bar 2: the dominant, held
             return [
-                _Proto(start=start, end=h3, local_key=key, root_degree=5,
+                Proto(start=start, end=h3, local_key=key, root_degree=5,
                        force_dominant=True, secondary_target=None,
                        numeral_override=None, is_dominant_prep=False),
-                _Proto(start=h3, end=end, local_key=key, root_degree=5,
+                Proto(start=h3, end=end, local_key=key, root_degree=5,
                        force_dominant=True, secondary_target=None,
                        numeral_override=None, is_dominant_prep=False),
             ]
         # offset 0: bar 3, the tonic (the dominant resolved at the barline), full bar
         return [
-            _Proto(start=start, end=h3, local_key=key, root_degree=1,
+            Proto(start=start, end=h3, local_key=key, root_degree=1,
                    force_dominant=False, secondary_target=None,
                    numeral_override=None, is_dominant_prep=False),
-            _Proto(start=h3, end=end, local_key=key, root_degree=1,
+            Proto(start=h3, end=end, local_key=key, root_degree=1,
                    force_dominant=False, secondary_target=None,
                    numeral_override=None, is_dominant_prep=False),
         ]
@@ -109,10 +109,10 @@ def _cadence_bar_protos(
     half = start + bl / 2
     if not is_resolution:
         return [
-            _Proto(start=start, end=half, local_key=key, root_degree=4,
+            Proto(start=start, end=half, local_key=key, root_degree=4,
                    force_dominant=False, secondary_target=None,
                    numeral_override=None, is_dominant_prep=False),
-            _Proto(start=half, end=end, local_key=key, root_degree=5,
+            Proto(start=half, end=end, local_key=key, root_degree=5,
                    force_dominant=True, secondary_target=None,
                    numeral_override=None, is_dominant_prep=False),
         ]
@@ -132,18 +132,18 @@ def _cadence_bar_protos(
         # matches the sounded tonic, rather than the composta-style held dominant that
         # would leave the downbeat C-sharp chromatic in the dominant half.
         return [
-            _Proto(start=start, end=half, local_key=key, root_degree=1, force_dominant=False,
+            Proto(start=start, end=half, local_key=key, root_degree=1, force_dominant=False,
                    secondary_target=None, numeral_override=None, is_dominant_prep=False,
                    picardy_third=True),
-            _Proto(start=half, end=end, local_key=key, root_degree=1, force_dominant=False,
+            Proto(start=half, end=end, local_key=key, root_degree=1, force_dominant=False,
                    secondary_target=None, numeral_override=None, is_dominant_prep=False,
                    picardy_third=True),
         ]
     return [
-        _Proto(start=start, end=half, local_key=key, root_degree=5,
+        Proto(start=start, end=half, local_key=key, root_degree=5,
                force_dominant=True, secondary_target=None,
                numeral_override=None, is_dominant_prep=False),
-        _Proto(start=half, end=end, local_key=key, root_degree=resolution_root,
+        Proto(start=half, end=end, local_key=key, root_degree=resolution_root,
                force_dominant=False, secondary_target=None,
                numeral_override=None, is_dominant_prep=False),
     ]

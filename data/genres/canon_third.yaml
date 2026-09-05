@@ -8,7 +8,10 @@ name:                canon_third
 #
 # The consort is the two-instrument answer to a structural crossing (design section 6, R-4): the
 # violin (voice 0, the follower on top) over the cello (voice 1, the leader), their offset compasses
-# seating the third an octave apart -- it sounds at the tenth, Bach's own realisation (Goldberg 9).
+# seating the third an octave apart -- it sounds at the TENTH, Bach's own realisation of the interval
+# on two instruments (Art of Fugue alla Decima). On ONE manual he writes the plain third instead
+# (Goldberg 9, +5 semitones), which is what the keyboard sibling `canon_third_accompanied` now sounds
+# (#0354); this genre's tenth is the distinct-body reading and is unchanged by it.
 # The distinct bodies give the two canon voices their own timbre, so the ear follows the round
 # (timbral contrast for voice clarity); the violin's wide top holds the appended close's flourish
 # (a narrow treble like the recorder overflows it -- the retrieved final's soprano is not yet
@@ -25,9 +28,17 @@ canon:
   # restoring `key_plan: journey` here once the seam is handled; the static single-key canon comes
   # first, with breathing (the solver: block in the preset).
 
-# The report grid (harmonic_grid: ground): one root per bar, tiled. The pair gates on voice-leading,
-# not on this grid, so a 2-voice canon draws chord_not_stated WARNINGS against it (tolerated, R-5).
-ground:              [1, 4, 5, 1]
+# No `ground:`. The harmonic grid is INFERRED from the strict pair itself (the preset's
+# `harmonic_grid: inferred`), so there is no declared progression for the piece to contradict: the
+# free bass, the checker and the close all read the harmony the pair actually sounds
+# (canon_breathing_solution.md Stage B).
+
+# The MATERIAL: a composed product-A subject (`intricacy: solo`, sg_engaging_subjects_solution.md
+# 4.4 -- the canon family draws product A), whose rhythm is drawn from the CANON rhythm mine rather
+# than the invention grammar. That is what lets a canon subject hold a minim and breathe at its seam
+# the way every one of Bach's thirteen canonic voices does (canon_breathing_solution.md Stage A).
+intricacy:           solo
+subject_rhythm_source: canon
 
 metre:               [4, 4]
 voice_count:         2

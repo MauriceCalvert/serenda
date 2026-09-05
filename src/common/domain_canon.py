@@ -8,7 +8,11 @@ Two models live here, side by side through the staged migration
   * `CanonLock` -- the shipped 2-voice octave lock (finding #0136):
     comes(t) == dux(t - distance) + interval, EVERYWHERE. Kept unchanged until the
     general engine has been auditioned against it, then deleted at the design's
-    deletion gate.
+    deletion gate. It LIVES in `common.domain_canon_lock` and is re-exported here, so
+    the deletion gate removes a file rather than editing this one, and every importer
+    reads it from where it always did (M008: this module passed the size cap as the
+    general model gained its breathing fields, and the cut falls between the two
+    models rather than through either).
   * the general model (`CanonSpec` and its parts) -- a canon as generator lines,
     image voices (each an affine `TransportMap` of a generator), cantus and free
     voices, over a `TimeStructure` and a key plan. Every named canon type is a row
@@ -25,22 +29,19 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants_canon import CANON_CELL_FAMILIES
+from common.domain_canon_lock import CanonLock  # noqa: F401  (re-exported: see below)
 
 _DEGREES_PER_OCTAVE = 7
 
 # The cell families a span may prefer (design section 8): a slice of the subject's HEAD, of its
-# TAIL, or of a countersubject. The vocabulary classifies every cell into exactly one.
-CELL_FAMILIES: frozenset[str] = frozenset({"head", "tail", "cs"})
+# TAIL, of a countersubject, or a SEQUENCED head (a head cell restated a fixed diatonic step down,
+# `canon_vocab_seq`). The vocabulary classifies every cell into exactly one.
+CELL_FAMILIES: frozenset[str] = frozenset({"head", "tail", "cs", "seq"})
 
-
-@dataclass(frozen=True)
-class CanonLock:
-    """The shipped dux/comes lock: comes(t) == dux(t - distance_bars) +
-    interval_semitones, EVERYWHERE. Frozen (hashable) so it rides the frozen
-    ResolvedBrief."""
-
-    distance_bars: int
-    interval_semitones: int
+# The windows an INFERRED harmonic grid may be read at (design section 4 Stage B). The beat is the
+# one the corpus attests; the wider two exist so the reading can be measured against them rather
+# than asserted.
+_INFERRED_UNITS: frozenset[str] = frozenset({"beat", "half_bar", "bar"})
 
 
 @dataclass(frozen=True)
@@ -144,16 +145,22 @@ class TimeStructure:
 @dataclass(frozen=True)
 class SolverWeights:
     """The search budget, cost weights and rhythmic caps (design section 4.3); one row of genre
-    data. `max_fast_run` (design 11.5) is 0 for OFF -- the longest run of consecutive fast (<= a
-    16th) notes the breathing dux may hold before a longer note must break it; a non-octave canon
-    sets a small run so the offset voices attack apart, the octave canon leaves it 0 (its dense 16th
-    surface is its character, and 0 keeps it byte-unchanged)."""
+    data.
+
+    `max_fast_run` (design 11.5) is the longest run of consecutive fast (<= a 16th) notes the
+    breathing dux may hold before a longer note must break it, and 0 means OFF. It has NO DEFAULT,
+    here or in `CANON_SOLVER_DEFAULTS`, because a default of 0 would be a default that DISABLES:
+    every caller must say which it wants. Leaving it unsaid once cost an engine genre its
+    feasibility -- unbroken-16th subjects admitted at the draw, no breathing filter on candidates
+    and an uncapped vocabulary, so the solve exhausted its budget on all forty draws (2026-09-05).
+    The operator ruled the octave canon onto a cap of 4 with its siblings; a preset that genuinely
+    wants none writes 0 and says so."""
 
     node_budget: int
     w_clash: float
     w_arch: float
     w_fidelity: float
-    max_fast_run: int = 0
+    max_fast_run: int
 
     def __post_init__(self) -> None:
         assert self.node_budget > 0, (
@@ -186,8 +193,18 @@ class CanonSpec:
     # `archetype_bias`-style). Defaulted HERE, not in the parser, so a v1 lock translation and a v2
     # preset resolve to the same spec; a preset declares its own list to override.
     cell_families: tuple[str, ...] = CANON_CELL_FAMILIES
+    # The window an `inferred` grid reads the pair's implied harmony at: "beat" (the corpus fact --
+    # 82-94% of Bach's canonic pair's ON-BEAT notes are chord tones of ONE triad, while at the bar
+    # the same pair sounds all seven degrees in 40% of its bars), "half_bar" or "bar". Inert when
+    # harmonic_grid is "ground". Defaulted, like cell_families above, so a v1 lock translation and a
+    # v2 preset resolve to the same spec.
+    inferred_unit: str = "beat"
 
     def __post_init__(self) -> None:
+        assert self.inferred_unit in _INFERRED_UNITS, (
+            f"canon inferred_unit must be one of {sorted(_INFERRED_UNITS)}, got "
+            f"{self.inferred_unit!r}"
+        )
         assert all(f in CELL_FAMILIES for f in self.cell_families), (
             f"canon cell_families must be drawn from {sorted(CELL_FAMILIES)}; got "
             f"{sorted(set(self.cell_families) - CELL_FAMILIES)}"

@@ -14,6 +14,10 @@ decisions are made here, only computations.
 - `harmony_realise.py` — realise degree / pitch-level voices into tied MIDI statements.
 - `grid_harmony.py`, `grid_harmony_spelling.py` — pure harmonic-grid query and coordinated
   chromatic spelling.
+- `harmony_infer.py` — the ONE reader of "which diatonic triad do these sounding notes imply".
+  Candidates are the seven diatonic triads of the key and nothing else, so a chromatic pitch class
+  can never be explained away as a chord of its own. Read by the canon's inferred grid and by the
+  measurement harness, which is what makes a printed number and a planned grid agree (L017).
 - `chord_ladder.py` — the chord-tone ladder and pitch-class seat for a figure spun on absolute
   MIDI.
 

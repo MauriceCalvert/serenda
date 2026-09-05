@@ -204,6 +204,19 @@ INTRICACY_LEVELS: tuple[str, ...] = (
     INTRICACY_SOLO, INTRICACY_ORDINARY, INTRICACY_RICH, INTRICACY_TOUR_DE_FORCE, INTRICACY_GRAIL,
 )
 
+# WHICH mined rhythm table the product-A subject composer draws its duration window, its breath
+# and its close arrival from (canon_breathing_solution.md Stage A1, a genre YAML key beside
+# `intricacy:` above). `inventions` is the invention/sinfonia grammar the composer was built on --
+# a crotchet ceiling and a crotchet breath, which is what every non-canon caller keeps. `canon` is
+# the canon rhythm mine (`data/mined/_corpus/canon_rhythm.yaml`): Bach's canonic voices hold at
+# least a minim in every one of the thirteen canons and rest 4-20% of the time, and a subject
+# composed for a canon must be able to do the same. Default `inventions`, so the source is OPT-IN
+# and every existing genre is byte-identical.
+SUBJECT_RHYTHM_INVENTIONS: str = "inventions"
+SUBJECT_RHYTHM_CANON: str = "canon"
+SUBJECT_RHYTHM_DEFAULT: str = SUBJECT_RHYTHM_INVENTIONS
+SUBJECT_RHYTHM_SOURCES: tuple[str, ...] = (SUBJECT_RHYTHM_INVENTIONS, SUBJECT_RHYTHM_CANON)
+
 # The chromatic family (S5.2: a REAL chromatic exemplar, not scalar-vs-triadic):
 # each strong/landing eighth is a chord tone, each weak eighth is the chromatic
 # LOWER NEIGHBOUR of the next chord tone (a semitone below it), resolving up by

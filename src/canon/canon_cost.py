@@ -22,6 +22,21 @@ def candidate_cost(
     """`w_clash*(soft_clashes+unisons) + w_arch*seat_distance + w_fidelity*(0 if in_family else 1)`."""
     return (
         weights.w_clash * (soft_clashes + unisons)
-        + weights.w_arch * seat_distance
+        + candidate_bound(weights=weights, seat_distance=seat_distance, in_family=in_family)
+    )
+
+
+def candidate_bound(
+    *, weights: SolverWeights, seat_distance: int, in_family: bool,
+) -> float:
+    """The part of the cost that needs no images -- and therefore a LOWER BOUND on the whole of it.
+
+    The clash term is `w_clash * (soft_clashes + unisons)` with both counts at or above zero and
+    `w_clash` likewise (`SolverWeights` asserts it), so the total can only rise from here. That is
+    what lets a span's candidates be ordered without minting them all (`canon_span_order`): a
+    candidate waits under this bound and is measured only when the bound alone brings it to the
+    front, and the resulting order is the full sort's exactly."""
+    return (
+        weights.w_arch * seat_distance
         + weights.w_fidelity * (0.0 if in_family else 1.0)
     )

@@ -2,7 +2,7 @@
 id: 349
 slug: canon-subject-lacks-gesture
 severity: medium
-disposition: open
+disposition: implemented
 scope: canon.canon_engine
 rules: [D020]
 blocked_by: []
@@ -165,8 +165,11 @@ Session `s/canon-accompany`. The RESIDUAL above is now built, and the ear surfac
    voices — compose voices, engrave staves.
 2. **The free-bass FLOAT is fixed at the root — as an ATTRACTOR, not a band (operator steer).** On a
    keyboard every voice's hard compass is the whole keyboard (a hand reaches anywhere), so register
-   separation is a SOFT concern: the solver's spacing cost (ideal 7–14 semitones, `solver_config.yaml`)
-   is the attractor-to-ideal / repellor-from-clash. The float was a mis-seeded anchor: `_bass_anchor`
+   separation is a SOFT concern: the solver's spacing cost (ideal 7–14 DIATONIC STEPS — one to two
+   octaves, not semitones — `solver_config.yaml`) is the attractor-to-ideal / repellor-from-clash.
+   *(Since 2026-09-05 that attractor is the ADJACENT neighbour only, so the free bass has ONE well
+   rather than two summed: `canon_engine.md` §11.10. It did not widen the bass; see Update
+   2026-09-05 below.)* The float was a mis-seeded anchor: `_bass_anchor`
    seeded the free bass an octave below the PAIR CENTRE, which a non-octave follower (a tenth/twelfth
    ABOVE the leader) skews upward, planting the bass in the leader's register where its motivic statement
    climbs over the leader (blind-Bob: *"the bass keeps abandoning its register… no low anchor"*, 21
@@ -408,3 +411,56 @@ root cause this finding has not addressed: the drawn subject is unbroken figurat
 strict canon no voice can rest, hold, or punctuate. The attempt is written up as an OPEN PROBLEM in
 `docs/Tier3_Design/canon_breathing_brief.md`, including every approach that was tried and measured to
 fail, so none of them is re-proposed. **That brief, not this finding, is where the work resumes.**
+
+## Update 2026-09-05 — the free bass's register: the spacing cost is measured against the ADJACENT neighbour now, and it was not the cause
+
+The episode solver folded every pairwise term over every frozen neighbour. For the accompanied
+canon's free bass — two neighbours, both above it — that priced its register on the gap to a voice it
+does not stand next to, and applied the 21-diatonic-step spacing ceiling across that voice, so the
+bass could never sink more than `21 −` the pair's own span under the leader. Ruled and built
+2026-09-05: the spacing cost, the HC2 ceiling and the voice-crossing cost are measured against the
+ADJACENT neighbour on each side, per grid position (`episode.solver_path._adjacent_neighbours`,
+`episode_solver.md` §5.10a). Pitch-class facts keep the full fold. No configured value changed.
+Two-voice and middle-between-outers solves are byte-identical, and so is every strict PAIR.
+
+**It did not widen the bass.** Body window, `tools/canon_measure.py`, against the same tree with the
+fold restored: `canon_engine` 5 → 6 distinct pitches and 6 → 8 semitones; `canon_fifth_accompanied`
+7 → 7 and 11 → 11; `canon_contrary_accompanied` 8 → **7** and 12 → **10**. Bach is 12–25 distinct and
+20–36 semitones. All three compose 0 errors.
+
+**The measurement that matters for this finding.** Recomputing the spacing cost each path pays, per
+canonic voice, in the solver's own diatonic-step frame: the far voice was charging 28–53 % of it, not
+the 95 % the ruling assumed — and **16 of 43 bass notes (22/43, 42/97 on the other two) sit 4–6
+diatonic steps under the ADJACENT voice, inside the tight or critical band, paying 10–45 apiece.**
+The bass is not held at a fixed offset by a distant well; it is held ABOVE its own free zone, paying
+its neighbour's own cost to stay there. What puts it there is `canon_bass_plan`: half its notes carry
+a `figure_target` at `figure_target_cost` = 5.0 per diatonic step — stronger than any spacing band —
+seated by `_root_pos` in the octave nearest the lower strict voice less an octave, which is the TOP
+EDGE of the free band, and the subject's own rising contour then carries the statement above it.
+
+**So the register axis of this finding is still open, and the term to address is the seat, not a
+cost.** Three probes have now named three different terms (the pitch-level bound, the spacing cost,
+the figure target) and only the third survives a remove-the-term test. Full record:
+`canon_breathing_solution.md` Stop 4 and `canon_engine.md` §11.10.
+
+## Resolution (2026-09-05)
+
+**The subject axis — the finding's title — is resolved and landed.** The seven engine canon genres draw
+a COMPOSED product-A subject by default (`intricacy: solo`), with its duration window, seam breath,
+breath-rest and close arrival drawn per subject from the mined canon rhythm table
+(`data/mined/_corpus/canon_rhythm.yaml`, `subject_rhythm_source: canon`) — so a canon subject has a
+head gesture, can hold a minim and can rest, which is what every one of Bach's thirteen canonic voices
+does (`canon_breathing_solution.md` §2, Stop 1: six of seven genres hold a minim and five of seven rest
+inside the 0.04–0.20 band at C/1000, all 0-error). The "8th base" this finding named was corrected by
+the corpus: the base IS a sixteenth in 8 of 13 canons; what Bach adds is the hold and the rest.
+
+**The journey axis this finding accreted is CLOSED BY RULING, not built.** Operator, 2026-09-05: the
+canon journey was too ambitious. Harmonic travel for the accompanied canon (a key journey on the strict
+pair; applied dominants declared on the inferred grid — built, measured to declare nothing on a pair
+that sounds the whole key, deleted) and a free-bass register trajectory are dropped, not parked; every
+preset runs the default four lag-cycles (an 8-bar body, the corpus length of a short single-key
+canon); the audition set is the octave and the three `_accompanied` genres. Record:
+`canon_breathing_solution.md` "Scope ruling", `canon_engine.md` §11.11.
+
+The register axis (the free bass's span against Bach's 20–36 semitones) is stated as a known residual
+in §11.11 and is not this finding's to carry further.

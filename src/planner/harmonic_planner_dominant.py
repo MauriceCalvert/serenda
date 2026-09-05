@@ -16,7 +16,7 @@ from common.constants import (
     DOMINANT_PREP_BARS_INTERMEDIATE,
 )
 from common.domain import CadenceSpec
-from planner.harmonic_planner_proto import _Proto, _bar_window
+from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.key_planner import dominant, key_at_bar
 from tracer import NULL_TRACER, Tracer
 
@@ -92,11 +92,11 @@ def _prep_zone(
 def _prep_stamps(
     *,
     zone: list[int],
-    protos: list[_Proto],
+    protos: list[Proto],
     cadence: CadenceSpec,
     is_final: bool,
     bl: Fraction,
-) -> list[tuple[int, _Proto]]:
+) -> list[tuple[int, Proto]]:
     """(index, replacement) pairs stamping *zone* to the V prolongation.
 
     The final cadence's earliest prep bar carries the V/V (#0049); it resolves into the
@@ -108,7 +108,7 @@ def _prep_stamps(
     is a dominant prolongation exactly as before the episode split (a figuration prep bar still
     has its single whole-bar proto -- one index)."""
     c: CadenceSpec = cadence
-    stamps: list[tuple[int, _Proto]] = []
+    stamps: list[tuple[int, Proto]] = []
     for j, bar in enumerate(zone):
         lo, hi = _bar_window(bar=bar, bl=bl)
         idxs: list[int] = [i for i, p in enumerate(protos) if lo <= p.start < hi]
@@ -126,20 +126,20 @@ def _prep_stamps(
 
 
 def _apply_dominant_prep(
-    protos: list[_Proto],
+    protos: list[Proto],
     cadences: list[CadenceSpec],
     owner: dict[int, tuple[str, object]],
     total_bars: int,
     bl: Fraction,
     tracer: Tracer = NULL_TRACER,
-) -> list[_Proto]:
+) -> list[Proto]:
     """Override episode bars before full cadences with a V prolongation.
 
     Final close: V/V then V (2 bars). Intermediate full cadences: one
     bar of V. Bars owned by entries are never overridden (the subject
     statement takes precedence); a cadence with no episode bar before
     it gets no prep, and the skip is traced."""
-    out: list[_Proto] = list(protos)
+    out: list[Proto] = list(protos)
     for c in sorted(cadences, key=lambda c: c.bar):
         if c.bars != 2:
             continue  # HC arrives on V already
@@ -147,7 +147,7 @@ def _apply_dominant_prep(
         zone: list[int] = _prep_zone(
             cadence=c, is_final=is_final, owner=owner, tracer=tracer,
         )
-        stamps: list[tuple[int, _Proto]] = _prep_stamps(
+        stamps: list[tuple[int, Proto]] = _prep_stamps(
             zone=zone, protos=protos,
             cadence=c, is_final=is_final, bl=bl,
         )
@@ -157,13 +157,13 @@ def _apply_dominant_prep(
 
 
 def _apply_seam_tonicisation(
-    protos: list[_Proto],
+    protos: list[Proto],
     key_journey: list[tuple[int, str]],
     owner: dict[int, tuple[str, object]],
     total_bars: int,
     bl: Fraction,
     tracer: Tracer = NULL_TRACER,
-) -> list[_Proto]:
+) -> list[Proto]:
     """Turn each key-area SEAM into a subtle authentic cadence into the new key
     (operator 2026-07-08: "a subtle cadence when switching keys, without losing
     rhythm"). At every figuration->figuration key change, the LAST bar of the
@@ -182,7 +182,7 @@ def _apply_seam_tonicisation(
     by_window: dict[tuple[Fraction, Fraction], int] = {
         (p.start, p.end): i for i, p in enumerate(protos)
     }
-    out: list[_Proto] = list(protos)
+    out: list[Proto] = list(protos)
     for b in range(2, total_bars + 1):
         incoming: str = key_at_bar(key_journey=key_journey, bar=b)
         if incoming == key_at_bar(key_journey=key_journey, bar=b - 1):
@@ -208,12 +208,12 @@ def _apply_seam_tonicisation(
 
 
 def _apply_sequence_applied_dominants(
-    protos: list[_Proto],
+    protos: list[Proto],
     owner: dict[int, tuple[str, object]],
     total_bars: int,
     bl: Fraction,
     tracer: Tracer = NULL_TRACER,
-) -> list[_Proto]:
+) -> list[Proto]:
     """Bloom the descending-fifths SEQUENCE's approach into its LOCAL DOMINANT as a secondary
     dominant V/V -- the corpus-authentic enrichment of a spun 2-voice fifths chain (elaboration_
     rhetoric.md #2; corpus 2026-07-20: BWV999/925/779 spin the chain DIATONICALLY and add ONE
@@ -232,7 +232,7 @@ def _apply_sequence_applied_dominants(
     by_window: dict[tuple[Fraction, Fraction], int] = {
         (p.start, p.end): i for i, p in enumerate(protos)
     }
-    out: list[_Proto] = list(protos)
+    out: list[Proto] = list(protos)
     for b in range(1, total_bars):                      # need bar b+1 as the resolution target
         if owner[b][0] != "figuration" or owner[b + 1][0] != "figuration":
             continue
@@ -242,8 +242,8 @@ def _apply_sequence_applied_dominants(
         if getattr(owner[b][1], "figure_family", None) in _APPLIED_DOMINANT_SKIP_FAMILIES:
             continue
         idx: int = by_window[_bar_window(bar=b, bl=bl)]
-        nxt: _Proto = out[by_window[_bar_window(bar=b + 1, bl=bl)]]
-        pb: _Proto = out[idx]
+        nxt: Proto = out[by_window[_bar_window(bar=b + 1, bl=bl)]]
+        pb: Proto = out[idx]
         if pb.local_key != nxt.local_key:               # a key change owns its own tonicisation (the seam)
             continue
         if pb.root_degree != 2 or nxt.root_degree != 5:  # the V/V location in the (1,4,7,3,6,2,5) cycle

@@ -6,19 +6,35 @@
 # 12 / 15, Art of Fugue). Corpus: the contrary-motion canons of the Art of Fugue and the Offering.
 #
 # `inversion: true` is a STRUCTURAL crossing class (the mirrored image sweeps through the leader's
-# register), so a genre using this preset needs a DISTINCT-BODY consort (design section 6, R-4). On a
-# treble/bass consort the mirror seats in the upper instrument, so the two contrary lines each hold
-# their own register. Two bars of lead-in (R-9's short lag). Body = lag x 8 (body_cycles below): the
-# non-octave pair carries the longer body the harmonic journey needs, its phases exceeding the lag
-# (canon_engine.md 11.3; the octave default is CANON_DEFAULT_BODY_CYCLES = 4, which times out here).
+# register), so a genre using this preset either gives each voice its own instrument (design section
+# 6, R-4) or declares the crossing planned:
+# needs a distinct-body consort OR the preset's own `crossing_exempt: true`, which declares the
+# PLANNED crossing and lets the pair ride one keyboard body (L004's "intentional and marked"
+# clause). Before #0354 the keyboard was not really an option: both bands were seated an octave
+# apart whatever the interval, so a keyboard third sounded at the tenth and its solve never
+# completed. `canon_compass.seat_centres` now seats by the preset's own map, so a keyboard pair
+# sits in ONE register and crosses -- which is what Bach's canons at the second, third and fourth
+# on one manual do.
+# On a treble/bass consort the mirror seats in the upper instrument, so the two contrary lines each
+# hold their own register -- which is why the `canon_contrary` genre keeps `violin_cello`. Two bars of lead-in (R-9's short lag). Body = lag x 4
+# (CANON_DEFAULT_BODY_CYCLES): an 8-bar body, the corpus length of a short single-key canon. It carried
+# 8 while the harmonic journey needed phases longer than the lag; the journey was dropped by ruling
+# 2026-09-05 (canon_breathing_solution.md "Scope ruling") and the length went back with it.
 generators:
   - {id: dux, material: subject, span: body}
 voices:
   - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 0, inversion: true, axis: 1}, mode: tonal}
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
-time_structure: {mode: open, body_cycles: 8}
+time_structure: {mode: open}
 key_plan: single
-harmonic_grid: ground
+# The harmony is INFERRED from the strict pair itself, per BEAT (canon_engine.md R-5,
+# canon_breathing_solution.md Stage B). The pair is asked for nothing -- the grid is a reading of
+# what it already sounds -- and that one grid then serves the free bass, the checker and the close,
+# so the piece stops harmonising a declared ground it contradicts. The beat is the corpus unit:
+# 82-94% of Bach's canonic pair's ON-BEAT notes are chord tones of one triad, while at the bar the
+# same pair sounds all seven degrees in 40% of its bars (canon_engine.md 11.9).
+harmonic_grid: inferred
+inferred_unit: beat
 close: appended
 # Breathing (canon_engine.md 11.5): a longer note must break every run of more than 4 fast (16th)
 # notes, and 32nds are dropped, so the two voices attack apart (Bach's contrary canon runs fast

@@ -15,7 +15,7 @@ from fractions import Fraction
 from types import SimpleNamespace
 
 from planner.harmonic_planner_seam import _apply_seam_applied_dominant
-from planner.harmonic_planner_proto import _Proto
+from planner.harmonic_planner_proto import Proto
 from planner.key_planner import dominant
 
 _BL: Fraction = Fraction(1)              # one whole-bar slot per bar (4/4)
@@ -23,8 +23,8 @@ _HOME: str = "C"
 _DOM: str = dominant(key=_HOME)          # the incoming key of a fifth-up modulation
 
 
-def _proto(bar: int, key: str, degree: int) -> _Proto:
-    return _Proto(
+def _proto(bar: int, key: str, degree: int) -> Proto:
+    return Proto(
         start=(bar - 1) * _BL, end=bar * _BL, local_key=key, root_degree=degree,
         force_dominant=False, secondary_target=None, numeral_override=None,
         is_dominant_prep=False,

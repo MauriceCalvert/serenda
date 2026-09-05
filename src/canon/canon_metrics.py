@@ -28,6 +28,8 @@ from collections import Counter
 from fractions import Fraction
 
 from checker.note_stream_reader import NoteRow
+from theory.grid_harmony import triad_pcs
+from theory.harmony_infer import triad_scores
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 
 _OCTAVE: int = 12
@@ -41,10 +43,11 @@ FIGURE_NOTES: int = 8
 # whatever the line does. Sections 11.7/11.8 measured "shapes at more than one pitch level, still
 # 0" at the figure width and drew that conclusion from the window, not from the music.
 CELL_NOTES: tuple[int, ...] = (4, 5)
-# The three triad qualities a bar of two-voice counterpoint can imply. Augmented is excluded: it is
-# not a diatonic triad of any major or minor scale, so admitting it would let the best-fit search
-# explain a chromatic rub as a chord.
-_TRIAD_OFFSETS: tuple[tuple[int, ...], ...] = ((0, 4, 7), (0, 3, 7), (0, 3, 6))
+# The candidate set is the seven DIATONIC triads of the window's key, and the scoring is
+# `theory.harmony_infer` -- the same reader the inferred harmonic grid is built with, so the number
+# a run prints and the plan the piece was composed against read chords identically (L017).
+# It used to be all twelve roots by three qualities, which admits a chord on every chromatic root
+# and so could explain a rub as harmony; that reading is gone.
 
 
 def _grams(rows: tuple[NoteRow, ...], width: int) -> list[tuple[tuple[int, Fraction], ...]]:
@@ -112,35 +115,36 @@ def windows(rows: tuple[NoteRow, ...], unit: Fraction, end: Fraction) -> list[li
     return out
 
 
-def best_triad(pcs: list[int]) -> frozenset[int]:
-    """The triad explaining the most of `pcs` (ties to the lowest root, then major). A window with
-    no note has no chord, so the caller skips it."""
+def best_triad(pcs: list[int], key: str) -> frozenset[int]:
+    """The DIATONIC triad of `key` explaining the most of `pcs`, ties to the lowest root degree. A
+    window with no note has no chord, so the caller skips it."""
     assert pcs, "best_triad needs at least one pitch class -- an empty window implies no chord"
-    counted = Counter(pcs)
-    return max(
-        (frozenset((root + o) % _OCTAVE for o in offs)
-         for root in range(_OCTAVE) for offs in _TRIAD_OFFSETS),
-        key=lambda triad: (sum(n for pc, n in counted.items() if pc in triad),
-                           -min(triad), -len(triad)))
+    counted: Counter = Counter(pcs)
+    weights = {pc: Fraction(n) for pc, n in counted.items()}
+    scores = triad_scores(weights=weights, key=key)
+    best = max(scores.values())
+    return triad_pcs(key=key, root_degree=min(d for d, v in scores.items() if v == best))
 
 
 def nct_split(
-    *, buckets: list[list[NoteRow]], unit: Fraction, beat: Fraction,
+    *, buckets: list[list[NoteRow]], unit: Fraction, beat: Fraction, key: str,
 ) -> tuple[float, float, float]:
     """`(all, on-beat, off-beat)` non-chord-tone fractions over the windows -- each window fitted
-    with its own best triad, each note scored against it, and split on whether the note attacks on
-    a `beat` multiple. Bach's pair, at the beat unit: 0.30 / 0.18 / 0.42."""
+    with its own best DIATONIC triad of `key`, each note scored against it, and split on whether the
+    note attacks on a `beat` multiple. Bach's pair, at the beat unit: 0.30 / 0.18 / 0.42."""
     tallies: dict[str, list[int]] = {"all": [0, 0], "on": [0, 0], "off": [0, 0]}
     for bucket in buckets:
         if not bucket:
             continue
-        triad = best_triad([r.midi % _OCTAVE for r in bucket])
+        triad = best_triad([r.midi % _OCTAVE for r in bucket], key)
         for r in bucket:
             off_chord: int = 0 if r.midi % _OCTAVE in triad else 1
             on_beat: str = "on" if r.onset % beat == 0 else "off"
-            for key in ("all", on_beat):
-                tallies[key][0] += off_chord
-                tallies[key][1] += 1
+            # NOT `key`: that names the musical key this window's triad is read in, and rebinding it
+            # here made the next bucket ask for the triads of "off".
+            for tally in ("all", on_beat):
+                tallies[tally][0] += off_chord
+                tallies[tally][1] += 1
     return tuple(t[0] / t[1] if t[1] else 0.0 for t in tallies.values())  # type: ignore[return-value]
 
 

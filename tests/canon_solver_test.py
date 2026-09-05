@@ -7,10 +7,10 @@ import dataclasses
 import random
 from fractions import Fraction
 
-from canon.canon_admit import admits
-from canon.canon_candidate import SolveCtx, cell_images, image_notes
+from canon.canon_admit import refusal
+from canon.canon_candidate import SolveCtx, anchor_of, cell_images, image_notes
 from canon.canon_cost import candidate_cost
-from canon.canon_gate import soft_counts
+from canon.canon_gate import soft_counts, vertical_window
 from canon.canon_generator import Generator
 from canon.canon_invariant import derivation_breaches
 from canon.canon_order import placement_order
@@ -52,7 +52,7 @@ def _tonal_spec(*, level, inversion):
     """A 2-voice TONAL spec: voice 0 a non-octave (Stage 3) image, voice 1 the level-0 leader. Tonal,
     because the cell-image fast path folds the anchor into `level` -- exact for the tonal
     (image_position) path, and the mirror flips the contour anchor's sign (the fix under test). A
-    `real` map takes the _real_semitones path instead and gates approximately (the shipped octave)."""
+    `real` map takes the real_semitones path instead and gates approximately (the shipped octave)."""
     base = _octave_spec()
     v0 = VoiceSpec(voice=0, kind="image", source="dux", rhythm=None,
                    map=TransportMap(delay=Fraction(2), scale=Fraction(1), reverse=False,
@@ -75,7 +75,8 @@ def _ctx(spec, *, body_end=Fraction(12)):
     return SolveCtx(
         spec=spec, key=_KEY, metre=_METRE, compass=_COMPASS, seats=seats,
         vocab=cell_vocabulary(subject=_SUBJECT), steps=(-2, -1, 1, 2),
-        weights=SolverWeights(node_budget=50000, w_clash=1.0, w_arch=0.25, w_fidelity=0.1),
+        weights=SolverWeights(node_budget=50000, w_clash=1.0, w_arch=0.25, w_fidelity=0.1,
+                              max_fast_run=0),
         lookback=Fraction(2), body_end=body_end, node_budget=50000, target_pl=0, arch_span=99,
         spans=keys, link_max=Fraction(1, 4), link_steps=(-1, 1),
         schedule=span_schedule(
@@ -108,7 +109,7 @@ def check_placement_order_outside_in_with_reverse():
 
 
 def check_candidate_cost_prefers_in_family_and_low_excursion():
-    w = SolverWeights(node_budget=1, w_clash=1.0, w_arch=1.0, w_fidelity=1.0)
+    w = SolverWeights(node_budget=1, w_clash=1.0, w_arch=1.0, w_fidelity=1.0, max_fast_run=0)
     near = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=0, in_family=True)
     far = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=3, in_family=False)
     assert near < far
@@ -117,7 +118,7 @@ def check_candidate_cost_prefers_in_family_and_low_excursion():
 def check_candidate_cost_weighs_soft_clashes():
     """The Stage-2 engine passed `soft_clashes=0` at its only call site, so w_clash -- the LARGEST
     weight -- multiplied zero and ordered nothing (design section 11.7). A clash must cost."""
-    w = SolverWeights(node_budget=1, w_clash=1.0, w_arch=0.25, w_fidelity=0.1)
+    w = SolverWeights(node_budget=1, w_clash=1.0, w_arch=0.25, w_fidelity=0.1, max_fast_run=0)
     clean = candidate_cost(weights=w, soft_clashes=0, unisons=0, seat_distance=0, in_family=True)
     rubbed = candidate_cost(weights=w, soft_clashes=2, unisons=1, seat_distance=0, in_family=True)
     assert rubbed > clean
@@ -137,7 +138,7 @@ def check_cell_images_matches_full_mint_direct_and_inversion():
                  _tonal_spec(level=4, inversion=True)):   # a combined level + inversion map
         ctx = _ctx(spec)
         gen = Generator.opening(_SUBJECT)
-        fast = _tuples(cell_images(ctx=ctx, gen=gen, cell=cell, step=step))
+        fast = _tuples(cell_images(ctx=ctx, anchor=anchor_of(gen), cell=cell, step=step))
         before = set(_tuples(image_notes(ctx=ctx, gen_line=gen.line(), body_end=None)))
         gen.append_cell(cell=cell, step=step)
         appended = sorted(t for t in _tuples(image_notes(ctx=ctx, gen_line=gen.line(),
@@ -155,8 +156,22 @@ def check_generator_append_and_pop_round_trip():
     assert gen.line().degrees == before
 
 
+_CENTRES = {v: (_COMPASS[v][0] + _COMPASS[v][1]) // 2 for v in _COMPASS}
+
+
 def check_admits_octave_subject():
-    assert admits(subject=_SUBJECT, spec=_octave_spec(), key=_KEY, metre=_METRE, compass=_COMPASS)
+    assert refusal(subject=_SUBJECT, spec=_octave_spec(), key=_KEY, metre=_METRE,
+                   compass=_COMPASS, centres=_CENTRES) is None
+
+
+def check_refuses_a_subject_wider_than_the_compass_and_says_so():
+    """The fixture the seat gate must REJECT: a four-octave line seats in no octave of a
+    36-semitone band, and the refusal must name the SEAT -- not the clash it never reached."""
+    wide = WeaveLine(degrees=(1, 1, 1, 1, 1), durations=(Fraction(1, 4),) * 5,
+                     pitch_levels=(0, 7, 14, 21, 28), name="S")
+    reason = refusal(subject=wide, spec=_octave_spec(), key=_KEY, metre=_METRE,
+                     compass=_COMPASS, centres=_CENTRES)
+    assert reason is not None and reason.startswith("no seat"), reason
 
 
 # --- the solver -------------------------------------------------------------------
@@ -276,9 +291,38 @@ def check_soft_counts_sees_a_rub_and_a_unison_and_spares_a_consonance():
     def note(pitch, voice):
         return Note(pitch=pitch, onset=Fraction(0), duration=Fraction(1, 4), voice=voice,
                     degree=1, local_key=_KEY)
-    assert soft_counts(candidate=[note(60, 0)], fixed=[note(62, 1)], metre=_METRE) == (1, 0)
-    assert soft_counts(candidate=[note(60, 0)], fixed=[note(60, 1)], metre=_METRE) == (0, 1)
-    assert soft_counts(candidate=[note(60, 0)], fixed=[note(64, 1)], metre=_METRE) == (0, 0)
+    def counts(fixed):
+        return soft_counts(candidate=[note(60, 0)], window=vertical_window(fixed), metre=_METRE)
+    assert counts([note(62, 1)]) == (1, 0)
+    assert counts([note(60, 1)]) == (0, 1)
+    assert counts([note(64, 1)]) == (0, 0)
+
+
+def check_the_indexed_window_finds_a_long_note_that_opened_long_before():
+    """The bisect's lower bracket (canon_breathing P3b). Ordering by onset makes the UPPER bound
+    exact, but a note may open far earlier and still be sounding -- so the scan starts at
+    `start - longest`, never at `start`. A held note that opened four bars ago and a note that
+    ended before the query are the two sides this must get right, or the solve's soft counts change
+    and the canon changes with them."""
+    from canon.canon_gate import sounding_in_window, sounding_within
+    held = Note(pitch=60, onset=Fraction(0), duration=Fraction(4), voice=1, degree=1,
+                local_key=_KEY)
+    gone = Note(pitch=62, onset=Fraction(0), duration=Fraction(1, 4), voice=1, degree=2,
+                local_key=_KEY)
+    later = Note(pitch=64, onset=Fraction(9), duration=Fraction(1, 4), voice=1, degree=3,
+                 local_key=_KEY)
+    fixed = [held, gone, later]
+    start, end = Fraction(3), Fraction(4)
+    got = sounding_in_window(window=vertical_window(fixed), start=start, end=end)
+    assert got == [held], f"the held note must survive the bracket and the others must not: {got}"
+    # The indexed answer is the plain scan's answer, over every window the solve can ask for.
+    for lo in range(0, 10):
+        for span in (Fraction(1, 4), Fraction(1), Fraction(3)):
+            a = sounding_within(notes=fixed, start=Fraction(lo), end=Fraction(lo) + span)
+            b = sounding_in_window(window=vertical_window(fixed), start=Fraction(lo),
+                                   end=Fraction(lo) + span)
+            assert sorted(a, key=lambda n: n.pitch) == sorted(b, key=lambda n: n.pitch), (
+                f"indexed and scanned disagree at [{lo}, {lo + span}): {a} vs {b}")
 
 
 def check_span_family_changes_which_cell_is_cheapest():
@@ -292,8 +336,9 @@ def check_span_family_changes_which_cell_is_cheapest():
     span = ctx.schedule[0]
     best = {}
     for family in ("head", "tail"):
-        ranked = span_candidates(ctx=ctx, gen=gen,
-                                 span=dataclasses.replace(span, family=family), fixed=fixed)
-        assert ranked, f"no candidate fills the first span for family {family}"
-        best[family] = cell_family(ranked[0][1].name)
+        cheapest = next(span_candidates(ctx=ctx, gen=gen,
+                                        span=dataclasses.replace(span, family=family),
+                                        fixed=fixed), None)
+        assert cheapest is not None, f"no candidate fills the first span for family {family}"
+        best[family] = cell_family(cheapest[1].name)
     assert best["head"] != best["tail"], f"the drawn family did not change the choice: {best}"

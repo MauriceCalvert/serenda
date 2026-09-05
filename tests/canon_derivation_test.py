@@ -50,7 +50,8 @@ def _spec(v1map, generators=("dux",)):
                                      exchange=()),
         key_plan="single", harmonic_grid="inferred", close="appended", coda_bars=0,
         presentation="plain",
-        solver=SolverWeights(node_budget=1, w_clash=0.0, w_arch=0.0, w_fidelity=0.0))
+        solver=SolverWeights(node_budget=1, w_clash=0.0, w_arch=0.0, w_fidelity=0.0,
+                              max_fast_run=0))
 
 
 def _mint(spec, gens):

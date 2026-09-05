@@ -1,31 +1,32 @@
 # Degree convention: 1-based. Duration convention: whole-note units.
 
-"""The accompanied canon's bass PLAN (design section 5.1, R-5): WHAT the free bass plays -- the
-planned functional progression and the alternating motivic/running grid. The realisation (the
-counterpoint solve against the fixed pair) is `canon.canon_bass`; this module is pure planning.
+"""The accompanied canon's bass GRID (design section 5.1, R-5): WHEN the free bass attacks and WHAT
+each motivic statement anchors to. The realisation (the counterpoint solve against the fixed pair)
+is `canon.canon_bass`; this module is pure planning.
 
-The progression is the planned itinerary (`plan_journey`) read as FUNCTIONAL stations in the home
-key -- the octave pair is diatonic home and cannot modulate, so the achievable journey is
-functional-in-key (a dwelt-on V, a pre-dominant ii), not a key journey. The grid ALTERNATES motivic
-subject statements (its rhythm + contour, root-anchored) with free running passagework (operator
-2026-09-02: liked both, "can I have both?").
+The grid ALTERNATES motivic subject statements (its rhythm + contour, root-anchored) with free
+running passagework (operator 2026-09-02: liked both, "can I have both?").
+
+What a statement anchors to is now the piece's OWN harmony: the inferred `HarmonicGrid` slot
+sounding where that statement begins (canon_breathing_solution.md Stage B). It used to be a private
+per-bar surrogate -- one goal degree per journey phase, held for the whole phase -- which neither the
+pair, the checker nor the close read, so the bass harmonised a plan nothing else in the piece agreed
+with and its root changed three or four times in sixteen bars. That surrogate (`progression`, its
+`triad` companion and the prelude-journey vocabulary import) is deleted with the plan it served.
 """
 
 import random
 from fractions import Fraction
-from pathlib import Path
 
-from planner.journey_planner import plan_journey
-from planner.journey_vocabulary import load_journey_vocabulary
+from common.domain import HarmonicGrid
+from theory.grid_harmony import natural_scale_pcs, slot_at
 from weave.weave_line import WeaveLine
 
-# The planned-itinerary vocabulary (as canon_arch / device_schedule_spine locate it; canon must
-# not import analysis, A009 -- path from this file's location).
-_VOCAB_PATH: Path = (
-    Path(__file__).resolve().parents[2] / "data" / "mined" / "preludes" / "prelude_journey.yaml"
-)
-_JOURNEY_MODE: str = "backbone"          # a clear single arch for the first audition (ear-tunable)
 _DEGREES_PER_OCTAVE: int = 7
+_OCTAVE: int = 12
+# Octaves to consider when seating a degree: twelve covers every MIDI pitch, so the search over
+# them is exhaustive rather than merely wide.
+_MAX_OCTAVES: int = 12
 _BASS_RHYTHM_SALT: int = 0x0BA5
 # Running-passage rhythm cells (fractions of a bar), Goldberg-gait (eighth-dominant, quarters, the
 # odd longer value; canonical.db mvt 597). Used on the FREE connective spans of the alternating bass.
@@ -39,35 +40,39 @@ _BAR_PATTERNS: tuple[tuple[Fraction, ...], ...] = (
 _PATTERN_WEIGHTS: tuple[int, ...] = (1, 3, 3, 2, 1)   # eighth-mixed walks favoured; Goldberg gait
 
 
-def triad(degree: int) -> frozenset[int]:
-    """The diatonic triad on a 1-based scale degree, as 1-based degrees."""
-    return frozenset(((degree - 1 + k) % _DEGREES_PER_OCTAVE) + 1 for k in (0, 2, 4))
+def slot_root_degree(*, grid: HarmonicGrid, key: str, onset: Fraction) -> int:
+    """The 1-based degree of `key` the grid's slot at `onset` is rooted on.
+
+    The inferred grid is diatonic to the home key by construction (`canon_grid_infer` reads only the
+    home key's own triads), so a root outside the scale means the grid was built by something else --
+    a refusal, not a rounding."""
+    root_pc: int = slot_at(grid=grid, onset=onset).root_pc % _OCTAVE
+    scale: tuple[int, ...] = natural_scale_pcs(key=key)
+    assert root_pc in scale, (
+        f"the harmonic slot at {onset} is rooted on pitch class {root_pc}, not a natural degree of "
+        f"{key!r} (scale {list(scale)}); the free bass anchors its statements to a DEGREE, so a "
+        f"borrowed root must be declared through the slot rather than resolved here")
+    return scale.index(root_pc) + 1
 
 
-def progression(*, seed: int, home_key: str, total_bars: int) -> list[int]:
-    """Per-bar chord-root degree from the PLANNED itinerary, as functional stations in the home
-    key. The journey's phase boundaries -- scaled to the body -- change the harmonic goal; within
-    a phase the goal degree holds."""
-    journey = plan_journey(
-        vocabulary=load_journey_vocabulary(_VOCAB_PATH),
-        seed=seed, home_key=home_key, mode=_JOURNEY_MODE)
-    jt: int = journey.total_bars
-    out: list[int] = []
-    for bar in range(total_bars):
-        frac: float = bar / total_bars  # lawcheck: L028 normalise a bar index to [0,1) to map body bars onto the journey's phases (bars to bars, one length to another)
-        degree: int = journey.phases[-1].goal.degree
-        for ph in journey.phases:
-            if (ph.start_bar - 1) / jt <= frac < (ph.start_bar - 1 + ph.bars) / jt:
-                degree = ph.goal.degree
-                break
-        out.append(degree)
-    return out
+def _root_pos(*, pm, degree: int, near_midi: int, band: tuple[int, int]) -> int:
+    """The diatonic position of a 1-based `degree` in the octave whose pitch is nearest `near_midi`,
+    restricted to the octaves the bass's own compass can actually play.
 
-
-def _root_pos(*, pm, degree: int, near: int) -> int:
-    """The diatonic position of a 1-based `degree` in the octave whose pitch is nearest `near`."""
-    return min((octave * _DEGREES_PER_OCTAVE + (degree - 1) for octave in range(0, 12)),
-               key=lambda pos: abs(pm(pos) - pm(near)))
+    `near_midi` is the bass's register anchor (`canon_bass._bass_anchor`, an octave below the lower
+    strict voice's median). A per-unit anchor read off the pair at each statement's start was tried
+    and measured inert -- the seat is octave-granular and the texture moves less than an octave over
+    a body (canon_breathing_solution.md Stop 3) -- so the one anchor stays. Restricting to playable
+    octaves is the difference between a target and a wish: a root seated outside the compass is one the
+    solver can never reach."""
+    lo, hi = band
+    playable: list[int] = [
+        octave * _DEGREES_PER_OCTAVE + (degree - 1) for octave in range(_MAX_OCTAVES)
+        if lo <= pm(octave * _DEGREES_PER_OCTAVE + (degree - 1)) <= hi]
+    assert playable, (
+        f"degree {degree} sounds nowhere inside the free bass's compass {band}; the consort has "
+        f"seated a voice that cannot play a scale degree -- fix the scoring, not the plan")
+    return min(playable, key=lambda pos: abs(pm(pos) - near_midi))
 
 
 def _append_run(
@@ -89,12 +94,16 @@ def _append_run(
 
 
 def mixed_grid(
-    *, subject: WeaveLine, prog: list[int], span_start: Fraction, body_end: Fraction,
-    bar_length: Fraction, bass_base0: int, pm, seed: int,
+    *, subject: WeaveLine, grid: HarmonicGrid, key: str, span_start: Fraction,
+    body_end: Fraction, bar_length: Fraction, bass_base0: int, pm, seed: int,
+    band: tuple[int, int],
 ) -> tuple[list[Fraction], list[Fraction], list[int | None]]:
-    """The ALTERNATING bass grid: odd units STATE the subject (its rhythm, contour root-anchored ->
-    a `figure_target` per note), even units RUN freely (walking passagework -> no figure target).
-    Returns (onsets_abs, durations, figs) -- both the motivic and the running bass in one line."""
+    """The ALTERNATING bass grid: odd units STATE the subject (its rhythm, its contour anchored to
+    the inferred grid's own root at the unit's start -> a `figure_target` per note), even units RUN
+    freely (walking passagework -> no figure target). Returns (onsets_abs, durations, figs).
+
+    Each statement's root is seated in the octave nearest the bass's anchor `bass_base0`, inside the
+    bass's own compass `band`."""
     rng = random.Random(seed + _BASS_RHYTHM_SALT)
     subj_dur: Fraction = sum(subject.durations, Fraction(0))
     onsets: list[Fraction] = []
@@ -103,8 +112,9 @@ def mixed_grid(
     t: Fraction = span_start
     unit: int = 0
     while t < body_end:
-        root_deg: int = prog[min(int(t / bar_length), len(prog) - 1)]
-        root_off: int = _root_pos(pm=pm, degree=root_deg, near=bass_base0) - bass_base0
+        root_off: int = _root_pos(
+            pm=pm, degree=slot_root_degree(grid=grid, key=key, onset=t),
+            near_midi=pm(bass_base0), band=band) - bass_base0
         if unit % 2 == 0:  # lawcheck: L028 alternate motivic statement / running passagework by unit parity -- an authored bass texture (operator "can I have both?"), ear-gated
             for pl, dur in zip(subject.pitch_levels, subject.durations):
                 if t >= body_end:

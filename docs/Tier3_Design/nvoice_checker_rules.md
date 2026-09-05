@@ -95,6 +95,11 @@ and a doubled *non-sensitive* degree (doubled tonic) ⇒ clean.
 
 ## 3 · (c) Adjacent-pair spacing — **OPERATOR RE-RULING REQUIRED · do NOT reinstate**
 
+*(Terminology guard, 2026-09-05: the episode SOLVER now measures its spacing cost, spacing ceiling
+and crossing cost against the adjacent neighbour on each side (`episode_solver.md` §5.10a). That is a
+generator cost's measurement scope. It is **not** this rule, it adds no checker verdict, and it does
+not touch the operator's removal of the vertical-spacing gate.)*
+
 **The history that makes this a decision, not a build.** There is **no** spacing check in the
 checker: the operator **personally removed** the vertical-spacing gate on 2026-07-11 on 2-voice-ear
 grounds (Bach's own WTC preludes exceed it — it flagged real music). `piece_checker_geometry.py`

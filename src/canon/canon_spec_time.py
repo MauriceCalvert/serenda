@@ -7,7 +7,8 @@ search weights, each defensive against faulty external data.
 
 from math import gcd
 
-from common.constants import CANON_DEFAULT_BODY_CYCLES, CANON_SOLVER_DEFAULTS
+from common.constants import (
+    CANON_DEFAULT_BODY_CYCLES, CANON_SOLVER_DEFAULTS, CANON_SOLVER_REQUIRED)
 from common.domain_canon import SolverWeights, TimeStructure
 
 _SEMITONES_PER_OCTAVE = 12
@@ -63,14 +64,28 @@ def time_structure_from_block(
 
 
 def solver_from_block(*, raw: object) -> SolverWeights:
-    """The solver weights: the constants default, overlaid by a `solver:` block's keys."""
+    """The solver weights: the constants default, overlaid by a `solver:` block's keys.
+
+    `CANON_SOLVER_REQUIRED` keys have no default and must be DECLARED. Their absent value would
+    disable rather than soften -- `max_fast_run` unsaid meant 0 meant no cap, which silently turned
+    off the draw's dense-subject filter, the candidate breathing filter and the vocabulary run cap
+    at once. So omission refuses here, at parse, in milliseconds, instead of surfacing as a solve
+    that exhausts its budget forty times over (L021: refuse, never fall back)."""
     base: dict[str, float] = dict(CANON_SOLVER_DEFAULTS)
     assert raw is None or isinstance(raw, dict), (
         f"canon `solver` must be a mapping of weights, got {raw!r}"
     )
-    unknown = set(raw or {}) - set(base)
+    legal: set[str] = set(base) | set(CANON_SOLVER_REQUIRED)
+    unknown = set(raw or {}) - legal
     assert not unknown, (
-        f"unknown canon.solver key(s) {sorted(unknown)}; the keys are {sorted(base)}"
+        f"unknown canon.solver key(s) {sorted(unknown)}; the keys are {sorted(legal)}"
+    )
+    missing = [k for k in CANON_SOLVER_REQUIRED if k not in (raw or {})]
+    assert not missing, (
+        f"canon `solver` must declare {missing}: the key has no default because its absent value "
+        f"would DISABLE rather than soften (max_fast_run 0 = no breathing cap, which also turns "
+        f"off the draw's dense-subject filter and the vocabulary run cap). Write the cap the "
+        f"preset wants -- 4 in every breathing preset -- or 0 to mean off, and mean it"
     )
     base.update(raw or {})
     return SolverWeights(

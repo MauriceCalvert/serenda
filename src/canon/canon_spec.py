@@ -22,8 +22,8 @@ from canon.canon_spec_v1 import translate_v1
 _V1_KEYS = frozenset({"distance_bars", "interval_semitones"})
 _V2_KEYS = frozenset({
     "preset", "generators", "voices", "time_structure", "key_plan", "harmonic_grid",
-    "close", "coda_bars", "sections", "exchange", "presentation", "solver", "crossing_exempt",
-    "cell_families",
+    "inferred_unit", "close", "coda_bars", "sections", "exchange", "presentation", "solver",
+    "crossing_exempt", "cell_families",
 })
 
 

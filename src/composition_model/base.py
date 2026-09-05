@@ -74,6 +74,12 @@ class PlanSpans:
     episodes: list[EpisodeSpec]
     figurations: list[FigurationSpec]
     harmonic_grid: HarmonicGrid
+    # The SOLVED canon (canon_engine.md spec section 17, canon_breathing_solution.md Stage B): the
+    # canon engine rehearses its pair once, at plan time, because the harmonic grid is INFERRED from
+    # the solved notes and so cannot exist before them. The render then reads the solution off the
+    # plan instead of re-solving -- one solve per piece, and no way for a render-time re-solve to
+    # disagree with the grid the plan was built on. None for every other model.
+    canon: "object | None" = None
 
 
 class CompositionModel(ABC):

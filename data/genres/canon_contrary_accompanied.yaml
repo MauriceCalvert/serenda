@@ -2,9 +2,10 @@ name:                canon_contrary_accompanied
 # The ACCOMPANIED contrary canon (canon_engine.md R-5): the two-voice contrary round of
 # `canon_contrary` -- the follower answers the leader turned UPSIDE DOWN, two bars later -- now with
 # a composed FREE BASS beneath it. A strict round cannot change key cleanly (the lagging follower is
-# briefly a key behind the leader and clashes), so the strict pair loops in one key while the free
-# bass carries the harmonic VARIETY: it walks a freely-modulating progression and quotes the subject,
-# so a self-similar subject DEVELOPS instead of looping (the static-canon literal_repeat, #0349).
+# briefly a key behind the leader and clashes), so the strict pair stays in one key while the free
+# bass harmonises the grid inferred from it and quotes the subject, so a self-similar subject
+# DEVELOPS instead of looping (the static-canon literal_repeat, #0349). One key throughout: a short
+# canon's shape in the corpus (ruling 2026-09-05, canon_breathing_solution.md "Scope ruling").
 # ADDITIVE sibling of `canon_contrary` (which stays the bare 2-voice round) -- the operator ranks
 # them by ear.
 occasion:            canon
@@ -14,10 +15,17 @@ idiom:               dialogue
 canon:
   preset:            contrary_accompanied
 
-# The report grid (harmonic_grid: ground), one root per bar tiled; the free bass follows the planned
-# functional progression, the strict pair gates on voice-leading, so the report grid draws
-# chord_not_stated WARNINGS (tolerated, R-5).
-ground:              [1, 4, 5, 1]
+# No `ground:`. The harmonic grid is INFERRED from the strict pair itself (the preset's
+# `harmonic_grid: inferred`), so there is no declared progression for the piece to contradict: the
+# free bass, the checker and the close all read the harmony the pair actually sounds
+# (canon_breathing_solution.md Stage B).
+
+# The MATERIAL: a composed product-A subject (`intricacy: solo`, sg_engaging_subjects_solution.md
+# 4.4 -- the canon family draws product A), whose rhythm is drawn from the CANON rhythm mine rather
+# than the invention grammar. That is what lets a canon subject hold a minim and breathe at its seam
+# the way every one of Bach's thirteen canonic voices does (canon_breathing_solution.md Stage A).
+intricacy:           solo
+subject_rhythm_source: canon
 
 metre:               [4, 4]
 # THREE voices: the contrary pair (follower on top, leader in the middle) over the free bass. The

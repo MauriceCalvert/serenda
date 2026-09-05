@@ -37,19 +37,10 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import (
-    _ROOT,
-    INTRICACY_GRAIL,
-    INTRICACY_LEVELS,
-    INTRICACY_ORDINARY,
-    INTRICACY_RICH,
-    INTRICACY_SOLO,
-    INTRICACY_TOUR_DE_FORCE,
-)
+from common.constants import _ROOT, INTRICACY_SOLO
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST, frame_dirname
-from subject_source_admits import consort_admits
-from subject_source_register_admits import register_admits
+from subject_source_dcp_select import _select_row
 
 LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
 
@@ -84,6 +75,7 @@ def _pair_from_subject(subject: Subject) -> GeneratedSubjectPair:
     dur = list(subject.durations)
     pl: list[int] = list(subject.pitch_levels)
     alt: list[int] | None = list(subject.alteration) if subject.alteration is not None else None
+    snd: list | None = list(subject.sounding) if subject.sounding is not None else None
     return GeneratedSubjectPair(
         subject_degrees=deg, subject_durations=dur,
         answer_degrees=list(deg), answer_durations=list(dur), answer_type="octave",
@@ -92,145 +84,7 @@ def _pair_from_subject(subject: Subject) -> GeneratedSubjectPair:
         subject_pitch_levels=pl, cs1_pitch_levels=list(pl), cs2_pitch_levels=None,
         zones=subject.zones, home_key=subject.home_key, metre=subject.metre,
         cs1_transform="solo", gesture=subject.gesture,
-        subject_alteration=alt, cs1_alteration=alt,
-    )
-
-
-def _meets_intricacy(*, row: dict, level: str) -> bool:
-    """Does the committed *row* satisfy intricacy *level*? An ORDERED rung over the row's
-    stamped invertibility profile: `ordinary` admits any legal subject; `rich` requires
-    double counterpoint at the tenth AND twelfth; `tour_de_force` requires that AND a
-    viable stretto (the prize); `grail` requires that AND a viable MIRROR stretto (the
-    subject strettos against its own melodic inversion -- the full four-capability grail,
-    bicinium_genre.md S1.4). The prize/grail is thus a QUERY over the profile, not a stored
-    list (settled 2026-08-19), so the draw needs no re-sweep."""
-    assert level in INTRICACY_LEVELS, (
-        f"unknown intricacy level {level!r}; expected one of {list(INTRICACY_LEVELS)}"
-    )
-    if level in (INTRICACY_SOLO, INTRICACY_ORDINARY):
-        return True     # solo (any subject, on-demand) and ordinary (any legal pair) admit all rows
-    invertible: set[int] = {int(x) for x in (row.get("invertible_at") or [])}
-    if not _RICH_DISTANCES <= invertible:
-        return False
-    if level == INTRICACY_RICH:
-        return True
-    if not row.get("stretto_offsets"):        # tour_de_force and grail: a viable stretto
-        return False
-    if level == INTRICACY_TOUR_DE_FORCE:
-        return True
-    # grail: also a viable mirror stretto (the fourth capability)
-    return bool(row.get("inversion_stretto_offsets"))
-
-
-def _recipe_needs_answer_clean(exordium: str) -> bool:
-    """Does the brief's exposition recipe sound a countersubject against the ANSWER? Only the
-    recipes that use `counter_subject_with_answer` (standard / three-part exposition) require an
-    answer-clean pair -- `inverted_answer` / `stretto_exposition` use the countersubject against
-    the SUBJECT and are answer-clean-agnostic (exordium_recipe_material). Lazy-imported: the
-    exordium loader is a leaf (common.domain + material resolver), no engine, cycle-safe."""
-    from exordium.exordium_recipe import load_recipe
-    recipe = load_recipe(name=exordium)
-    return any(spec.material == "counter_subject_with_answer" for spec in recipe.events)
-
-
-def _row_answer_clean(row: dict, frame: dict) -> bool:
-    """Whether a committed row's reconstructed pair is answer-clean: the row's stamped field when
-    present, else RECOMPUTED (pair_from_survivor already recomputes answer_profile for a legacy row
-    that predates the stamp). The seam that filters a non-answer-clean row out of an answer-recipe
-    draw -- the DCP sweep refuses such pairs (subject_dcp_search), but the committed library predates
-    that gate and carries ~30% non-clean rows."""
-    from subject_generator.subject_dcp_render import pair_from_survivor
-    return pair_from_survivor(row, frame)[0].answer_clean
-
-
-def _select_row(
-    *, manifest: dict, brief: ResolvedBrief, frame_dir: str, manifest_path: Path,
-) -> dict:
-    """The library row this brief draws. A pinned `subject_stem` names one row
-    exactly (from any listed span -- prizes or ranked subjects); otherwise a
-    mode-filtered, seed-indexed draw (one row per frame/mode/seed)."""
-    if brief.subject_stem is not None:
-        listed: list[dict] = manifest.get("prizes", []) + manifest.get("subjects", [])
-        named: list[dict] = [r for r in listed if r.get("stem") == brief.subject_stem]
-        assert named, (
-            f"pinned subject_stem {brief.subject_stem!r} is not in committed frame "
-            f"{frame_dir!r} ({manifest_path}) -- check the stem, or re-mine/promote "
-            f"the frame so it lists that subject."
-        )
-        return named[0]
-    by_mode: list[dict] = [
-        row for row in manifest.get("subjects", [])
-        if row["home_mode"] == brief.mode
-    ]
-    assert by_mode, (
-        f"committed frame {frame_dir!r} has no {brief.mode} subject: re-sweep the "
-        f"frame with a mode covering {brief.mode} and re-promote it."
-    )
-    # The intricacy rung filters the mode pool to the chosen stratum of the invertibility
-    # profile BEFORE the seed-index -- the prize is a query over the committed rows, not a
-    # stored list (settled 2026-08-19). `ordinary` is the whole pool (byte-identical draw).
-    pool: list[dict] = [row for row in by_mode if _meets_intricacy(row=row, level=brief.intricacy)]
-    assert pool, (
-        f"committed frame {frame_dir!r} has no {brief.mode} subject at intricacy "
-        f"{brief.intricacy!r} ({len(by_mode)} exist at 'ordinary'): draw a lower rung "
-        f"(ordinary < rich < tour_de_force), or re-sweep/re-promote a frame that reaches it."
-    )
-    # Consort admissibility (#0345, Tier-1 NECESSARY gate): when the brief binds a real
-    # per-voice consort (a monophonic-instrument list -- a KEYBOARD consort leaves
-    # `instrumentation` None, so this is a no-op and the draw stays byte-identical), skip
-    # rows the consort physically cannot play (compass) BEFORE the seed index, so the
-    # seed never lands on an unplayable subject. Developability still owns the rest (the solve).
-    if brief.instrumentation is not None:
-        playable: list[dict] = [
-            row for row in pool
-            if not consort_admits(row=row, instruments=brief.instrumentation, mode=brief.mode)
-        ]
-        assert playable, (
-            f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
-            f"{brief.intricacy!r} is playable by consort {list(brief.instrumentation)} "
-            f"({len(pool)} exist ignoring the consort) -- re-sweep the frame within a "
-            f"consort-playable compass, or bind a wider consort."
-        )
-        pool = playable
-        # Register-arch admissibility (operator ruling 2026-08-31): the apex-seating weave
-        # path (the N-voice imitative sinfonia) screeches a subject whose line perforates the
-        # register arch in EVERY voice -- its head seats under the apex nowhere, so it sounds
-        # above the register plan wherever the imitative scheme deploys it. Drop those rows
-        # BEFORE the seed index so a blind seed never lands on one; a PINNED subject bypasses
-        # (this filter narrows only the random draw). The 2-voice block path neither seats to
-        # apex nor perforates, so it keeps the byte-identical draw.
-        if brief.composition_model == "imitative" and brief.voice_count >= _WEAVE_VOICE_FLOOR:
-            under_arch: list[dict] = [
-                row for row in pool
-                if not register_admits(
-                    row=row, instrumentation=brief.instrumentation,
-                    key=brief.home_key, metre=brief.metre)
-            ]
-            assert under_arch, (
-                f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
-                f"{brief.intricacy!r} seats under the register arch of consort "
-                f"{list(brief.instrumentation)} ({len(pool)} are consort-playable) -- re-sweep "
-                f"the frame within the arch, or widen the consort's register."
-            )
-            pool = under_arch
-    # When the exposition sounds a countersubject against the ANSWER, the drawn pair must be
-    # answer-clean or the recipe throws (exordium_recipe_material) -- a NECESSARY draw property, like
-    # the consort/register gates. Walk forward from the seed index (substitute-on-refuse) to the
-    # first answer-clean row; a recipe that does not need it takes the seed-indexed row directly
-    # (byte-identical). The pinned-stem path above bypasses this (a pin names one exact row).
-    require_answer_clean: bool = _recipe_needs_answer_clean(brief.exordium)
-    frame: dict = manifest["frame"]
-    n: int = len(pool)
-    for k in range(n):
-        index: int = (brief.seed + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
-        row: dict = pool[index]
-        if not require_answer_clean or _row_answer_clean(row, frame):
-            return row
-    assert False, (
-        f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy {brief.intricacy!r} "
-        f"is answer_clean, which the {brief.exordium!r} exposition requires (it sounds the "
-        f"countersubject against the answer). Re-sweep the frame (the sweep refuses non-answer-clean "
-        f"pairs) or choose an exposition that does not use counter_subject_with_answer."
+        subject_alteration=alt, cs1_alteration=alt, subject_sounding=snd,
     )
 
 
@@ -251,13 +105,19 @@ class DcpSubjectSource:
         asserting loudly if none does. The canon family calls this via the `solo` route below."""
         from counterpoint.gesture_class import schedule
         from counterpoint.gesture_compose import compose_subject
+        from counterpoint.gesture_rhythm import RhythmSource
+        # WHICH mined rhythm table the composer draws its window, breath and close from -- a genre
+        # key (canon_breathing_solution.md Stage A1). The canon genres declare `canon`, so a canon
+        # subject can hold a minim and breathe where Bach's canonic voices do; every other genre
+        # keeps `inventions`, whose draw is the composer's own former constants.
+        rhythm = RhythmSource(name=brief.subject_rhythm_source, metre=tuple(brief.metre))
         order: list[str] = schedule(_SOLO_CLASS_TRIES, brief.archetype)
         for j in range(len(order)):
             cls: str = order[(brief.seed + j) % len(order)]  # lawcheck: L028 deterministic class index (seed + walk offset) into the corpus-prior schedule, not a musical quantity
             subject: Subject | None = compose_subject(
                 cls=cls, metre=tuple(brief.metre), n_bars=brief.subject_length_bars,
                 home_key=brief.home_key, opening_degree=brief.opening_degree,
-                rng=random.Random(brief.seed * _SOLO_SEED_MIX + j))
+                rng=random.Random(brief.seed * _SOLO_SEED_MIX + j), rhythm=rhythm)
             if subject is not None:
                 return subject
         assert False, (

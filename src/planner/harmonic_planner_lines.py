@@ -1,11 +1,11 @@
 """Per-bar harmony prototypes derived from the sounding line.
 
 Entry bars take the best-fit chord of the lead voice's strong-beat degrees;
-episode bars take a moving-bass progression, one root per HALF-bar (two _Proto per
+episode bars take a moving-bass progression, one root per HALF-bar (two Proto per
 bar), so the chord-tone figure stops tiling one held chord across the bar (operator
 ruling 2026-08-21); figuration bars take the span's through-composed progression
 degree. Hoisted out of harmonic_planner (M008); the entry/figuration builders emit
-one whole-bar _Proto, the episode builder two half-bar protos.
+one whole-bar Proto, the episode builder two half-bar protos.
 """
 
 from fractions import Fraction
@@ -16,7 +16,7 @@ from common.domain import (
     FigurationSpec,
     GeneratedSubjectPair,
 )
-from planner.harmonic_planner_proto import _Proto, _bar_window
+from planner.harmonic_planner_proto import Proto, _bar_window
 
 # Tie-break preference for best-fit roots: tonic first, then the
 # functional anchors (D, PD), then the substitutes.
@@ -63,7 +63,7 @@ def _entry_bar_proto(
     bl: Fraction,
     pair: GeneratedSubjectPair,
     is_key_arrival: bool = False,
-) -> _Proto:
+) -> Proto:
     """Best-fit chord of the lead line's strong-beat degrees in this
     bar (v1_3_plan item 5 -- replaces the tonic-half/dominant-half
     guess that declared dominants over content outlining nothing of
@@ -81,7 +81,7 @@ def _entry_bar_proto(
     was tagged IV -- an inverted-IV label the ear hears as plain tonic C."""
     start, end = _bar_window(bar=bar, bl=bl)
     if is_key_arrival:
-        return _Proto(
+        return Proto(
             start=start, end=end, local_key=key, root_degree=1,
             force_dominant=False, secondary_target=None,
             numeral_override=None, is_dominant_prep=False,
@@ -102,7 +102,7 @@ def _entry_bar_proto(
     if root is None:
         i: int = bar - entry.bar
         root = 1 if i < entry.entry_bars - entry.entry_bars // 2 else 5
-    return _Proto(
+    return Proto(
         start=start, end=end, local_key=key, root_degree=root,
         force_dominant=False, secondary_target=None,
         numeral_override=None, is_dominant_prep=False,
@@ -114,7 +114,7 @@ def _episode_bar_protos(
     episode: EpisodeSpec,
     key: str,
     bl: Fraction,
-) -> list[_Proto]:
+) -> list[Proto]:
     """The two HALF-bar harmony prototypes for one episode bar -- a moving bass.
 
     Reads `episode.harmonic_progression`, one root DEGREE per half-bar over the whole
@@ -145,7 +145,7 @@ def _episode_bar_protos(
     start, end = _bar_window(bar=bar, bl=bl)
     mid: Fraction = start + bl / 2
     return [
-        _Proto(
+        Proto(
             start=lo, end=hi, local_key=key, root_degree=prog[2 * i + h],
             force_dominant=False, secondary_target=None,
             numeral_override=None, is_dominant_prep=False,
@@ -159,7 +159,7 @@ def _figuration_bar_proto(
     figuration: FigurationSpec,
     key: str,
     bl: Fraction,
-) -> _Proto:
+) -> Proto:
     """Chord for one bar of a figuration span (prelude_probe.md S4.4).
 
     The root is the bar's degree of the span's through-composed
@@ -188,7 +188,7 @@ def _figuration_bar_proto(
         f"{figuration.bars} bars (progression_planner must emit one per bar)"
     )
     root: int = figuration.progression[idx]
-    return _Proto(
+    return Proto(
         start=start, end=end, local_key=key, root_degree=root,
         force_dominant=False, secondary_target=None,
         numeral_override=None, is_dominant_prep=False,

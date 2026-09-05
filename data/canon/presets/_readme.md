@@ -16,14 +16,31 @@ Presets are added **as they are auditioned**, stage by stage (design §11):
 | stem | what |
 |---|---|
 | `octave_below` | the shipped 2-voice octave canon (finding #0136) in v2 form — the same `CanonSpec` the genre's v1 block translates to (delay 4 bars) |
-| `octave_accompanied` | that octave pair (at a 2-bar lag) **plus a composed free bass** (voice 2, `kind: free`) — the accompanied canon (R-5, §11.1): the bass carries the planned harmonic journey the octave pair cannot, alternating motivic subject statements with free running passagework (`canon.canon_bass`). The `canon_engine` genre's audition preset; operator-approved 2026-09-02 |
-| `third_above` | a canon at the THIRD, the follower a third above the leader (Stage 3, §11.2): the interval makes the pair harmonic on its own — no accompanying voice. Tonal; a structural crossing, so a genre using it needs a distinct-body consort (the `canon_third` genre uses `violin_cello`) |
-| `contrary` | a canon in CONTRARY MOTION (Stage 3, §11.2): the follower a diatonic inversion (about the tonic) of the leader — the two lines draw opposite contours. Tonal; structural crossing (needs a distinct-body consort — the `canon_contrary` genre uses `violin_cello`) |
-| `fifth_inverted` | a canon at the FIFTH BY INVERSION (Stage 3 gate example / Goldberg 15's type, §11.2): the follower a fifth away AND inverted — both transforms at once (level 4 + inversion). Tonal; structural crossing (the `canon_fifth` genre uses `violin_cello`) |
+| `octave_accompanied` | that octave pair (at a 2-bar lag) **plus a composed free bass** (voice 2, `kind: free`) — the accompanied canon (R-5, §11.1): the bass harmonises the grid inferred from the pair, in the home key, alternating motivic subject statements with free running passagework (`canon.canon_bass`). The `canon_engine` genre's audition preset; operator-approved 2026-09-02. Every preset runs the default four lag-cycles and stays in one key (ruling 2026-09-05, `canon_breathing_solution.md` "Scope ruling") |
+| `third_above` | a canon at the THIRD, the follower a third above the leader (Stage 3, §11.2): the interval makes the pair harmonic on its own — no accompanying voice. Tonal; a structural crossing, so a genre using it either takes a distinct-body consort (the `canon_third` genre uses `violin_cello`) or declares the crossing planned with `crossing_exempt: true` and rides one keyboard (`third_accompanied`, #0354) |
+| `contrary` | a canon in CONTRARY MOTION (Stage 3, §11.2): the follower a diatonic inversion (about the tonic) of the leader — the two lines draw opposite contours. Tonal; structural crossing (a distinct-body consort — the `canon_contrary` genre uses `violin_cello` — or a `crossing_exempt` preset on one keyboard, #0354) |
+| `fifth_inverted` | a canon at the FIFTH BY INVERSION (Stage 3 gate example / Goldberg 15's type, §11.2): the follower a fifth away AND inverted — both transforms at once (level 4 + inversion). Tonal; structural crossing (the `canon_fifth` genre uses `violin_cello`; `fifth_accompanied` takes the `crossing_exempt` keyboard route instead) |
 | `contrary_accompanied` | the `contrary` pair **plus a composed free bass** (voice 2, `kind: free`) — the accompanied contrary canon (R-5, §11.1) applied to the non-octave pair. A strict pair cannot modulate cleanly (the lagging follower carries the old key across a seam — the parked journey, §11.3), so a self-similar subject would loop (`literal_repeat`, #0349); the free bass carries the variety instead, alternating subject statements with running passagework (`canon.canon_bass`). Structural crossing, so a distinct-body trio — the `canon_contrary_accompanied` genre uses `sinfonia_trio` (flute follower / bass-recorder leader / bassoon bass); operator-approved by ear 2026-09-04 |
-| `third_accompanied` | the `third_above` pair **plus a composed free bass** (voice 2, `kind: free`) — the accompanied canon at the third (R-5, §11.6). `crossing_exempt: true`: a canon's images cross by construction (invertible), so declaring the PLANNED crossing lets the pair ride a SHARED KEYBOARD body — the `canon_third_accompanied` genre scores it on `harpsichord3` (the Goldberg accompanied-canon texture, two hands / one keyboard), auditioned solely on harpsichord. The free bass seeds an octave below the lower strict voice (`canon_bass._bass_anchor`) and the solver's spacing cost keeps it clear — no register cage (#0349 update b) |
+| `third_accompanied` | the `third_above` pair **plus a composed free bass** (voice 2, `kind: free`) — the accompanied canon at the third (R-5, §11.6). `crossing_exempt: true`: a canon's images cross by construction (invertible), so declaring the PLANNED crossing lets the pair ride a SHARED KEYBOARD body — the `canon_third_accompanied` genre scores it on `harpsichord3` (the Goldberg accompanied-canon texture, two hands / one keyboard), auditioned solely on harpsichord. Since #0354 the pair actually sits a THIRD apart on that keyboard (`canon_compass.seat_centres` seats by this preset's own map, not by an authored octave), which is what made the genre composable at all — and it is why the flag's checker half is now owed (#0356). The free bass seeds an octave below the lower strict voice (`canon_bass._bass_anchor`) and the solver's spacing cost keeps it clear — no register cage (#0349 update b) |
 | `fifth_accompanied` | the `fifth_inverted` pair **plus a composed free bass** (voice 2, `kind: free`) — the accompanied canon at the fifth by inversion (R-5, §11.6). Same shape as `third_accompanied`: `crossing_exempt: true`, scored on `harpsichord3` by the `canon_fifth_accompanied` genre |
 
+Every preset a live genre uses now declares `harmonic_grid: inferred` and `inferred_unit: beat`
+(canon_breathing_solution.md Stage B): the harmony is READ OFF the strict pair per beat rather than
+declared as a ground the pair contradicts, and that one grid serves the free bass, the checker and
+the close. `octave_below` keeps `harmonic_grid: ground`: it is the reference form of the shipped v1
+lock's translation (R-1, the measurement baseline) and no genre reads it.
+
+**Every preset must DECLARE `solver: {max_fast_run: N}`** — it has no default, and omission
+refuses at parse (L031: a default may not select a disabling value). `0` means no breathing cap and
+is legal, but it must be written and meant: `octave_below` declares 0 because the v1 lock's dense
+16th surface is its character (R-1), while every live preset declares 4. `octave_accompanied` was
+the one that omitted the key, and that silence disabled three guards at once — the draw's
+dense-subject filter, the candidate breathing filter and the vocabulary's run cap — so its solve
+exhausted the node budget on all forty draws and looked from outside like a hang. The operator ruled
+it onto 4 with its siblings (2026-09-05); it now composes in 8 s, and its subject changed with the
+cap, so it is ear-gated.
+
 Fill defaults, refuse loudly: an unknown key, a real canon at an unattested interval, a
-structural crossing on a shared body, a section split outside an open body — each is a
-load refusal naming the fix (`canon_spec_refuse`, L021).
+structural crossing on a shared body, a section split outside an open body, a `solver:` block
+omitting a required key — each is a load refusal naming the fix (`canon_spec_refuse`,
+`canon_spec_time`, L021).

@@ -1,6 +1,16 @@
 # The canon does not breathe — a problem brief
 
-**Status: OPEN PROBLEM. Nothing here is built.** Written 2026-09-04 after an attempt that produced
+**Status: SUPERSEDED for direction by `canon_breathing_solution.md`, which was built 2026-09-05;
+KEPT as the failure log.** Every approach recorded in §4 was tried and measured to fail and must not
+be re-proposed — that is what this document is for now. The solution took none of them: it built the
+three pieces of specified design that had never been built (the canon genres drawing a COMPOSED
+subject that can hold and rest; the inferred harmonic grid at the beat with the free bass solved and
+SPELLED against it; Fortspinnung as a cell family). §4's escape hatch — *decline a raise the pair
+contradicts at that instant* — was built as a rule of construction for the journey's applied
+dominants, measured to fire nowhere on a pair that sounds the whole key, and dropped with the journey
+by operator ruling 2026-09-05 (`canon_breathing_solution.md`, "Scope ruling").
+
+**Status when written: OPEN PROBLEM. Nothing here is built.** Written 2026-09-04 after an attempt that produced
 measurable improvement on paper and was thrown away, because it never cleared the ear and because
 the way it was arrived at was whack-a-mole. This document is the handover: the problem, the
 evidence, the arithmetic that constrains any solution, and **every approach that was tried and
@@ -149,15 +159,19 @@ rediscover them:
    The subject generator is the `sg` composer (`docs/Tier3_Design/sg_engaging_subjects_solution.md`,
    sessions 1–3 landed). The question to answer is whether a canon-admissible subject can be
    *composed* with rests and long values, and what that costs the derivation invariant and the draw
-   (`canon_admit.admits`). §11.5 already tried and measured a surface knob — `max_fast_run`, a cap
+   (`canon_admit.refusal`). §11.5 already tried and measured a surface knob — `max_fast_run`, a cap
    on consecutive fast notes — **and recorded it as insufficient**: it can break a fast run with a
    longer note but cannot introduce silence.
 3. **The free bass's remaining register.** Even un-caged it reads 18 semitones against Bach's 20–36.
-   What holds it now is the spacing cost keeping it 7–14 semitones under a pair that is itself
-   compressed into ~14 semitones by the register arch (`_DUX_ARCH_SPAN` = 7, `w_arch`) that §11.2
-   added to stop a shrill-follower drift. **Widening that arch is the knob §11.7 forbids** — it
-   re-opens a fault the operator has already heard — so this is a texture/register-budget ruling,
-   not a tuning job.
+   What holds it now is the spacing cost keeping it 7–14 DIATONIC STEPS (one to two octaves, not
+   semitones) under a pair that is itself compressed into ~14 semitones by the register arch
+   (`_DUX_ARCH_SPAN` = 7, `w_arch`) that §11.2 added to stop a shrill-follower drift. **Widening that
+   arch is the knob §11.7 forbids** — it re-opens a fault the operator has already heard — so this is
+   a texture/register-budget ruling, not a tuning job. *(SUPERSEDED 2026-09-05: the spacing cost is
+   not what holds it. The register facts were re-scoped to the ADJACENT neighbour — `canon_engine.md`
+   §11.10, `canon_breathing_solution.md` Stop 4 — and the span moved by 0–2 semitones. What holds the
+   line is the `figure_target` at 5.0 per step and the octave-nearest seat `canon_bass_plan._root_pos`
+   gives it. The conclusion survives — a register ruling, not a tuning job — the mechanism does not.)*
 4. **A shared harmonic plan is still owed**, and §11.9 documents why (three degenerate surrogates,
    one of which holds a single chord for thirteen of sixteen bars and throws away the planner's own
    `tonicises` flag). But it is worth less than (1) and (2): the previous attempt built one, moved

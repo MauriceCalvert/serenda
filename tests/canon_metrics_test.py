@@ -86,9 +86,9 @@ def check_a_sequence_is_invisible_at_the_figure_width():
 
 
 def check_best_triad_explains_the_notes_it_can():
-    assert cm.best_triad([0, 4, 7, 0]) == frozenset({0, 4, 7})
-    assert cm.best_triad([9, 0, 4, 9]) == frozenset({9, 0, 4})       # A minor
-    assert cm.best_triad([0, 4, 7, 2]) == frozenset({0, 4, 7})       # the D is the odd one out
+    assert cm.best_triad([0, 4, 7, 0], "C") == frozenset({0, 4, 7})
+    assert cm.best_triad([9, 0, 4, 9], "C") == frozenset({9, 0, 4})       # vi in C: A minor
+    assert cm.best_triad([0, 4, 7, 2], "C") == frozenset({0, 4, 7})       # the D is the odd one out
 
 
 def check_windows_bucket_by_onset():
@@ -107,7 +107,8 @@ def check_nct_split_separates_on_beat_from_off_beat():
         for i, m in enumerate([60, 62, 64, 65, 67, 69, 72, 71])
     )
     buckets = cm.windows(rows, unit=Fraction(1), end=Fraction(1))
-    _all_, on_beat, off_beat = cm.nct_split(buckets=buckets, unit=Fraction(1), beat=_Q)
+    _all_, on_beat, off_beat = cm.nct_split(
+        buckets=buckets, unit=Fraction(1), beat=_Q, key="C")
     assert on_beat == 0.0
     assert off_beat == 1.0
 

@@ -35,10 +35,33 @@ def _image(voice, *, delay=0, level=0, scale=1, reverse=False, inversion=False, 
 
 
 def _v2(voices, **top):
+    # `solver.max_fast_run` is REQUIRED of every v2 block (L031: a default may not disable), so the
+    # helper declares it once; the fixture that omits it is `check_a_block_omitting_the_breathing_
+    # cap_refuses` below, which is the whole point of having no default.
     block = {"generators": [{"id": "dux"}], "voices": voices,
-             "time_structure": {"mode": "open"}, "harmonic_grid": "inferred"}
+             "time_structure": {"mode": "open"}, "harmonic_grid": "inferred",
+             "solver": {"max_fast_run": 0}}
     block.update(top)
     return block
+
+
+def check_a_block_omitting_the_breathing_cap_refuses():
+    """The rejection fixture for L031 (E007). `max_fast_run` unsaid used to mean 0, which means NO
+    cap -- and that one silence disabled the draw's dense-subject filter, the candidate breathing
+    filter and the vocabulary run cap together. `octave_accompanied` omitted it and its solve
+    exhausted the node budget on all forty draws, which from outside was indistinguishable from a
+    hang (2026-09-05). Omission must be a parse error, not a slow afternoon."""
+    bare = {"generators": [{"id": "dux"}], "voices": [_image(0), _image(1, delay=2)],
+            "time_structure": {"mode": "open"}, "harmonic_grid": "inferred"}
+    with pytest.raises(AssertionError, match="max_fast_run"):
+        _load(bare)
+
+
+def check_declaring_the_cap_zero_is_accepted_and_means_off():
+    """0 stays legal -- the law is that it must be SAID, not that it is forbidden."""
+    spec = _load(_v2([_image(0), _image(1, delay=2)], solver={"max_fast_run": 0}),
+                 voice_bodies=_DISTINCT)
+    assert spec.solver.max_fast_run == 0
 
 
 # --- v1 translation ---------------------------------------------------------------

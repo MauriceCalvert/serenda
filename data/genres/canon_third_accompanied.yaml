@@ -2,10 +2,11 @@ name:                canon_third_accompanied
 # The ACCOMPANIED canon at the THIRD (canon_engine.md R-5): the two-voice third round of `canon_third`
 # -- the follower answers the leader a third above, two bars later -- now with a composed FREE BASS
 # beneath it. The third already makes the pair harmonic, but a strict round still cannot change key
-# cleanly (the lagging follower is briefly a key behind and clashes), so the strict pair loops in one
-# key while the free bass carries the harmonic VARIETY: it walks a freely-modulating progression and
-# quotes the subject, so a self-similar gesture subject DEVELOPS instead of looping (the static-canon
-# literal_repeat, #0349). ADDITIVE sibling of `canon_third` (which stays the bare 2-voice round) --
+# cleanly (the lagging follower is briefly a key behind and clashes), so the strict pair stays in one
+# key while the free bass harmonises the grid inferred from it and quotes the subject, so a
+# self-similar gesture subject DEVELOPS instead of looping (the static-canon literal_repeat, #0349).
+# One key throughout: a short canon's shape in the corpus (ruling 2026-09-05,
+# canon_breathing_solution.md "Scope ruling"). ADDITIVE sibling of `canon_third` (the bare 2-voice round) --
 # the operator ranks them by ear.
 occasion:            canon
 form:                canon_engine
@@ -14,16 +15,25 @@ idiom:               dialogue
 canon:
   preset:            third_accompanied
 
-# The report grid (harmonic_grid: ground), one root per bar tiled; the free bass follows the planned
-# functional progression, the strict pair gates on voice-leading, so the report grid draws
-# chord_not_stated WARNINGS (tolerated, R-5).
-ground:              [1, 4, 5, 1]
+# No `ground:`. The harmonic grid is INFERRED from the strict pair itself (the preset's
+# `harmonic_grid: inferred`), so there is no declared progression for the piece to contradict: the
+# free bass, the checker and the close all read the harmony the pair actually sounds
+# (canon_breathing_solution.md Stage B).
+
+# The MATERIAL: a composed product-A subject (`intricacy: solo`, sg_engaging_subjects_solution.md
+# 4.4 -- the canon family draws product A), whose rhythm is drawn from the CANON rhythm mine rather
+# than the invention grammar. That is what lets a canon subject hold a minim and breathe at its seam
+# the way every one of Bach's thirteen canonic voices does (canon_breathing_solution.md Stage A).
+intricacy:           solo
+subject_rhythm_source: canon
 
 metre:               [4, 4]
-# THREE voices on ONE harpsichord (two hands): the third pair (follower on top, leader in the middle)
-# over the free bass -- the Goldberg accompanied-canon texture, one keyboard. The +2 crossing is a
+# THREE voices on ONE harpsichord (two hands): the third pair (follower on top, leader a third under
+# it) over the free bass -- the Goldberg accompanied-canon texture, one keyboard. The +2 crossing is a
 # PLANNED, invertible canon crossing (preset crossing_exempt), so the pair may ride a shared keyboard
-# body. Auditioned solely on harpsichord (the operator's uniform-timbre condition); a distinct-body
+# body. Since #0354 the pair is seated by the preset's own MAP -- a THIRD apart, in one right-hand
+# register, crossing -- not by the authored octave that made it sound at the tenth and made its solve
+# never complete. Ear-gated: this is where the genre SOUNDS changed. Auditioned solely on harpsichord (the operator's uniform-timbre condition); a distinct-body
 # trio (each line its own timbre) is a later consort decision, not this genre's.
 voice_count:         3
 tempo:               92

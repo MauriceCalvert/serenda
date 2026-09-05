@@ -65,6 +65,12 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   leave. Declines any device whose detector reports a point rather than a duration
   (`D.imitate`, `D.close`) and says so in the emitted comments.
 - `device_recover.py` — round-trip: recover the device chain from a *generated* `.note`.
+- `extract_canon_rhythm.py` + `extract_canon_rhythm_table.py` + `extract_canon_rhythm_io.py` +
+  `extract_canon_rhythm_emit.py` (types in `canon_rhythm_types.py`) — how Bach's canonic voices
+  BREATHE: the per-voice measurement (inter-onset values, the gaps that are rests, sliding 2-bar
+  windows), the pooling into one table per metre class and role, the corpus reader and the YAML
+  emitter. Driven by `tools/mine_canon_rhythm.py` into `data/mined/_corpus/canon_rhythm.yaml`, which
+  the subject composer draws its duration window, seam breath and close arrival from.
 
 ## Outputs
 

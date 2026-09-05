@@ -236,6 +236,7 @@ def _finalize_plan(
         cadences=cadences,
         arc=arc,
         harmonic_grid=spans.harmonic_grid,
+        canon=spans.canon,
         coverage_validated=True,
         figurations=spans.figurations,
         # A figuration/tour genre carries its modulating journey inside its tower

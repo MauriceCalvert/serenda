@@ -16,6 +16,7 @@ from pathlib import Path
 import mido
 
 from counterpoint.gesture_compose import compose_batch
+from counterpoint.gesture_rhythm import RhythmSource
 from midi.subject_writer_shared import TICKS_PER_QUARTER, TICKS_PER_WHOLE
 from theory.harmony_realise import realise_statement_voices
 from theory.leading_tone import leading_tone_alterations
@@ -79,6 +80,11 @@ def _summary(subjects: list) -> None:
     print(f"  long notes on the beat:    {long_on / long_tot:.2f}" if long_tot else "  (no long notes)",
           file=sys.stdout)
     print(f"  mean ambitus (diatonic):   {ambitus:.1f}", file=sys.stdout)
+    longest = [max(s.durations) for s in subjects]
+    held = sum(1 for d in longest if d >= Fraction(1, 2)) / n
+    rests = sum(1 for s in subjects if s.sounding is not None) / n
+    print(f"  longest value >= a minim:  {held:.2f}", file=sys.stdout)
+    print(f"  subjects that rest:        {rests:.2f}", file=sys.stdout)
 
 
 def main() -> int:
@@ -89,11 +95,17 @@ def main() -> int:
     parser.add_argument("--archetype", default="mixed")
     parser.add_argument("--opening-degree", type=int, default=1)
     parser.add_argument("--seed", type=int, default=1000)
+    parser.add_argument(
+        "--rhythm", choices=["inventions", "canon"], default="inventions",
+        help="which mined rhythm table the composer draws its duration window, seam breath and "
+             "close arrival from; `canon` reads data/mined/_corpus/canon_rhythm.yaml, so a subject "
+             "may hold a minim and rest at its seam (canon_breathing_solution.md Stage A)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     subjects = compose_batch(n=args.count, metre=(4, 4), n_bars=args.bars, home_key=args.key,
                              opening_degree=args.opening_degree, archetype=args.archetype,
-                             seed=args.seed)
+                             seed=args.seed,
+                             rhythm=RhythmSource(name=args.rhythm, metre=(4, 4)))
     out = Path(args.out)
     for i, subject in enumerate(subjects):
         _render(subject, out / f"gesture_{args.key}_{args.bars}bar_seed{args.seed}_{i:02d}.mid")

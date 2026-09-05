@@ -11,7 +11,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from planner.harmonic_planner_dominant import _APPLIED_DOMINANT_SKIP_FAMILIES
-from planner.harmonic_planner_proto import _Proto, _bar_window
+from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.key_planner import dominant, is_major, key_at_bar, tonic_midi_class
 from tracer import NULL_TRACER, Tracer
 
@@ -31,13 +31,13 @@ def _applied_dominant_numeral(*, from_key: str, incoming: str) -> str:
 
 
 def _apply_seam_applied_dominant(
-    protos: list[_Proto],
+    protos: list[Proto],
     key_journey: list[tuple[int, str]],
     owner: dict[int, tuple[str, object]],
     total_bars: int,
     bl: Fraction,
     tracer: Tracer = NULL_TRACER,
-) -> list[_Proto]:
+) -> list[Proto]:
     """Voice each interior key SEAM as an ELIDED harmonic pivot, carried by the running figure with
     no cadence and no change of rhythm (operator 2026-07-08: "a subtle cadence when switching keys,
     without losing rhythm"; 2026-08-14: an elided pivot carried by the surface -- Bach never states a
@@ -58,7 +58,7 @@ def _apply_seam_applied_dominant(
     by_window: dict[tuple[Fraction, Fraction], int] = {
         (p.start, p.end): i for i, p in enumerate(protos)
     }
-    out: list[_Proto] = list(protos)
+    out: list[Proto] = list(protos)
     for b in range(2, total_bars + 1):
         incoming: str = key_at_bar(key_journey=key_journey, bar=b)
         from_key: str = key_at_bar(key_journey=key_journey, bar=b - 1)
@@ -79,7 +79,7 @@ def _apply_seam_applied_dominant(
             f"seam bar {b - 1} has no whole-bar proto (figuration bars are whole-bar slots)"
         )
         idx: int = by_window[window]
-        pb: _Proto = out[idx]
+        pb: Proto = out[idx]
         if pb.is_dominant_prep or pb.force_dominant or pb.secondary_target is not None:
             continue                                    # already a functioning dominant (a cadence's prep abuts)
         out[idx] = replace(pb, secondary_target=incoming, numeral_override="V/V")
@@ -91,13 +91,13 @@ def _apply_seam_applied_dominant(
 
 
 def _apply_seam_applied_dominant_imitative(
-    protos: list[_Proto],
+    protos: list[Proto],
     key_journey: list[tuple[int, str]],
     owner: dict[int, tuple[str, object]],
     total_bars: int,
     bl: Fraction,
     tracer: Tracer = NULL_TRACER,
-) -> list[_Proto]:
+) -> list[Proto]:
     """The elided pivot for the IMITATIVE model, whose modulating span before an arrival is an
     EPISODE (half-bar protos), not the device schedule's whole-bar figuration. Sibling of
     `_apply_seam_applied_dominant`: each no-ops on the OTHER model's owners (this one needs an
@@ -117,7 +117,7 @@ def _apply_seam_applied_dominant_imitative(
     by_window: dict[tuple[Fraction, Fraction], int] = {
         (p.start, p.end): i for i, p in enumerate(protos)
     }
-    out: list[_Proto] = list(protos)
+    out: list[Proto] = list(protos)
     for b in range(2, total_bars + 1):
         incoming: str = key_at_bar(key_journey=key_journey, bar=b)
         from_key: str = key_at_bar(key_journey=key_journey, bar=b - 1)
@@ -135,7 +135,7 @@ def _apply_seam_applied_dominant_imitative(
             tracer.trace_decision(
                 f"L2h Harmony: imitative seam bar {b - 1} has no second half-bar proto -- skipped")
             continue
-        pb: _Proto = out[by_window[window]]
+        pb: Proto = out[by_window[window]]
         if pb.secondary_target is not None or pb.force_dominant or pb.is_dominant_prep:
             continue                    # already a functioning dominant
         numeral: str = _applied_dominant_numeral(from_key=from_key, incoming=incoming)

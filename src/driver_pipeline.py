@@ -15,7 +15,7 @@ from checker.piece_checker import (
     check_piece,
     report_faults,
 )
-from common.constants import CADENCE_TEMPLATES_PATH
+from common.constants import CADENCE_TEMPLATES_PATH, KEYBOARD_DEFAULT_INSTRUMENT
 from common.domain import (
     Instrument,
     Note,
@@ -71,7 +71,7 @@ def _resolve_scoring(
     elif brief.instrumentation is not None:
         scoring = scoring_from_instrumentation(brief.instrumentation)
     else:
-        scoring = keyboard_scoring("harpsichord", voice_count=brief.voice_count)
+        scoring = keyboard_scoring(KEYBOARD_DEFAULT_INSTRUMENT, voice_count=brief.voice_count)
     _assert_compass_overlap(brief=brief, scoring=scoring)
     return scoring, consort_mix, effective_profile
 

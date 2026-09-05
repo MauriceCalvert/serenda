@@ -71,10 +71,15 @@ def _region_tables(home_key: str, local_key: str) -> tuple[int, tuple[int, ...]]
     return home_root, tuple(region)
 
 
-def _real_semitones(level: int) -> int:
+def real_semitones(level: int) -> int:
     """The chromatic size of a `level`-step diatonic interval in the reference (major)
     scale -- the fixed shift a `real` image transposes by. Exact at the intervals real is
-    legal at (unison, fifth, octaves)."""
+    legal at (unison, fifth, octaves).
+
+    Also the SEAT transport `canon_compass` measures one image voice's centre from another's
+    by (#0354): a centre is a target the nearest in-compass octave is taken toward, never a
+    bound, so the reference-scale reading is exact where a seat must be exact (the octave) and
+    a semitone's approximation at a third."""
     return (_SEMITONES_PER_OCTAVE * (level // _DEGREES_PER_OCTAVE)
             + MAJOR_SCALE_ST[level % _DEGREES_PER_OCTAVE])
 
@@ -88,7 +93,7 @@ def _midi(*, m: TransportMap, base: int, pl: int, root_pc: int, scale: tuple[int
         "canon_image mints tonal inversions and direct real/tonal images only"
     )
     leader = diatonic_pos_to_midi(pos=base + pl, root_pc=root_pc, scale=scale)
-    return leader + _real_semitones(m.level)
+    return leader + real_semitones(m.level)
 
 
 def _kept_duration(*, onset: Fraction, dur: Fraction, body_end: Fraction | None) -> Fraction | None:
@@ -98,6 +103,12 @@ def _kept_duration(*, onset: Fraction, dur: Fraction, body_end: Fraction | None)
     if onset >= body_end:
         return None
     return body_end - onset
+
+
+def _sounding_at(*, line: WeaveLine, index: int) -> Fraction:
+    """How long note `index` of `line` is HELD -- its own sounding length where the line breathes
+    (Stage A2), else its whole inter-onset interval (legato, every line before that field)."""
+    return line.durations[index] if line.sounding is None else line.sounding[index]
 
 
 def images(
@@ -116,11 +127,15 @@ def images(
     out: list[Placed] = []
     local: Fraction = Fraction(0)
     for i in range(len(line.degrees)):
-        onset, dur = image_time(m=m, onset=local, duration=line.durations[i], span=span)
+        # The ONSET comes from the inter-onset interval (WHEN the next note attacks) and the
+        # DURATION from the sounding length (how long this one is held); a breathing line makes the
+        # two differ, and R016 truncates the sounding length, never the interval.
+        onset, _ioi = image_time(m=m, onset=local, duration=line.durations[i], span=span)
         local_key = key if key_at is None else key_at(gen_base + local)
         root_pc, scale = _region_tables(key, local_key)
         local += line.durations[i]
-        kept = _kept_duration(onset=onset, dur=dur, body_end=body_end)
+        kept = _kept_duration(
+            onset=onset, dur=m.scale * _sounding_at(line=line, index=i), body_end=body_end)
         if kept is None:
             continue
         pos = base + image_position(m=m, pos=line.pitch_levels[i])

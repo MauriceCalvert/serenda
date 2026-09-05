@@ -115,6 +115,16 @@ Open, in order:
 
 ## Canon needs a subject stricter than stretto (operator note 2026-08-28, from #0340)
 
+**Re-based again 2026-09-05 by the breathing build** (`canon_breathing_solution.md` §6). "Are some
+subjects impossible for a canon?" is now answered and the engine treats it as a fact to REFUSE on,
+never to bend around (L021): `canon_admit.refusal` tests the subject against its own image at the
+draw, and where the images do not overlap (a 2-bar subject at a 2-bar lag) the burden moves to the
+CONTINUATION — the solver returns `None` within its node budget and the draw takes the next subject,
+up to 40 times, then refuses naming the fix. What makes a subject hard is dense unbroken sixteenths
+(many verticals, few gate-clean continuations); what makes one easy is long values and rests. The
+engine genres now COMPOSE their subject with both, so a refusal after this is a surprise to analyse,
+not a budget to raise.
+
 `compose --genre canon` is a supported target only for its **dux/comes invariant**, not whole-piece
 counterpoint cleanliness (operator ruling 2026-08-28). Now that the S13.7 crash is fixed (#0340),
 canon composes end to end but carries hard realization faults (`voice_unison`, `parallel_perfect` --

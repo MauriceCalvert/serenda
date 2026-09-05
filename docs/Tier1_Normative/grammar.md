@@ -219,6 +219,17 @@ genre           ::= name: STRING
                     # profile; physical facts come from the instrument YAML.
                     ground: [DEGREE+]                     # optional harmonic ground, one root per bar
                     consort: STRING                       # optional data/consorts/<stem> binding
+                    intricacy: "solo" | "ordinary" | "rich" | "tour_de_force" | "grail"
+                                                          # optional; default "ordinary". The rung the
+                                                          # DCP subject draw filters to; "solo" composes
+                                                          # a product-A subject on demand.
+                    subject_rhythm_source: "inventions" | "canon"
+                                                          # optional; default "inventions". WHICH mined
+                                                          # table the product-A composer draws its
+                                                          # duration window, seam breath and close
+                                                          # arrival from. "canon" reads
+                                                          # data/mined/_corpus/canon_rhythm.yaml, so a
+                                                          # canon subject may hold a minim and rest.
                     canon: canon_block                    # optional: the canon Form's derivation
 ```
 
@@ -239,12 +250,24 @@ canon_v2        ::= generators: [generator+]
                     time_structure: time_structure
                     key_plan: "single" | "journey" | "spiral"        # default "single"
                     harmonic_grid: "ground" | "inferred"             # default "inferred"; "ground" needs `ground:`
+                    inferred_unit: "beat" | "half_bar" | "bar"      # default "beat"; the window an
+                                                          # inferred grid reads the pair's implied
+                                                          # harmony at. Inert under "ground".
                     close: "follower_completes" | "appended" | "free_coda" | "perpetual"   # default "appended"
                     coda_bars: POS_INT                    # close: free_coda only; default 0
                     sections: POS_INT                     # default 1; > 1 only for an open time structure
                     exchange: [[INT+]+]                   # one image-voice permutation per section after the first
                     presentation: "plain" | "enigma"      # default "plain"; enigma forbids close: appended
-                    solver: { node_budget: POS_INT, w_clash: NUM, w_arch: NUM, w_fidelity: NUM }
+                    solver: { node_budget: POS_INT, w_clash: NUM, w_arch: NUM, w_fidelity: NUM,
+                              max_fast_run: NAT }         # max_fast_run is REQUIRED of every v2 canon
+                                                          # block and has NO default: 0 means off, and a
+                                                          # default that disables is forbidden (L031).
+                                                          # Omitting it refuses at parse naming the fix.
+                    cell_families: [FAMILY+]              # default ["head","head","tail","cs","seq"];
+                                                          # FAMILY is head | tail | cs | seq, and the
+                                                          # MULTIPLICITY of a name is its weight. A
+                                                          # family with no material in the drawn subject
+                                                          # is dropped at build_ctx, not drawn.
                     crossing_exempt: BOOL                 # opt a shared-body structural crossing in (L004, R-4)
 
 generator       ::= id: STRING
