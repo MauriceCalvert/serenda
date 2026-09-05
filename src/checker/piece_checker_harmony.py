@@ -71,7 +71,8 @@ def _missing(slot: HarmonicSlot, notes: list[Note]) -> frozenset[int]:
 
 def _monophonic(slot: HarmonicSlot, notes: list[Note]) -> bool:
     """Only ONE voice sounds across the slot -- a deliberately monophonic passage (a `D.solo`
-    with its bass tacet). A single line cannot sound a triad, only arpeggiate one over time, so
+    with one voice tacet -- either one, #0359). A single line cannot sound a triad, only
+    arpeggiate one over time, so
     its harmony is IMPLIED, not stated (finding 0329, operator ruling 2026-08-25). The same
     exemption `check_rooted_arrivals` already makes for a monophonic arrival. A genuine TWO-voice
     slot that merely omits the root is NOT scoped out (two voices sound), so a rootless

@@ -60,7 +60,12 @@ def _op_modulate(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> 
 
 
 def _op_solo(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
-    return f"{_cell_sig(specs)}  develop={recipe.develop}  solo (bass tacet)"
+    """Which voice is TACET is now drawn per piece (#0359), so the trace states the one that
+    actually falls silent rather than the literal "bass" it used to assume. A bass-led solo
+    keeps the figure in the lower register and rests the soprano."""
+    assert specs, "a D.solo device realises at least one figuration spec; got none"
+    tacet: str = "soprano" if specs[0].lead_role == "bass" else "bass"
+    return f"{_cell_sig(specs)}  develop={recipe.develop}  solo ({tacet} tacet)"
 
 
 def _op_pedal(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:

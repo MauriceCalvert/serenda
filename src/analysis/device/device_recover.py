@@ -82,7 +82,7 @@ def _detect(*, is_last: bool, present: set[int], bass: int, density: list[tuple[
     if is_last:
         return "D.close"
     if bass not in present or len(present) <= 1:
-        return "D.solo"                              # the bass is tacet
+        return "D.solo"                    # one line sounds alone (either voice, #0359)
     if roots and len(set(roots)) <= 1:
         return "D.pedal"                             # the bass holds one pitch-class
     if any(bass_n > treble_n for treble_n, bass_n in density):

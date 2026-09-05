@@ -12,7 +12,7 @@ gate, device_schedule_roundtrip_test.py):
   sequence.down/up : SPIN the invariant cell down/up the fifths (a descending/ascending rosalia)
   trade            : CARRIER-SWAP -- the figure hands between the voices (alternating lead_role)
   pedal            : a real HELD pedal degree (bass sustains while the upper arpeggiates)
-  solo             : a SINGLE unaccompanied voice (the bass is tacet)
+  solo             : a SINGLE unaccompanied voice (which one is drawn per piece, #0359)
   modulate         : a real KEY CHANGE (the schedule-driven key journey steps here)
   close            : the final cadence (shared cadence planner)
 
@@ -62,6 +62,7 @@ from composition_model.device_schedule_spine import (
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_gather import apply_gather
 from composition_model.device_schedule_seat import seat_spun_cell
+from composition_model.device_schedule_solo import solo_figure_voice, solo_lead_role
 from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
 from device_schedule.device_schedule_device_isa import realise_device
@@ -97,7 +98,7 @@ _DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (sepa
 # none. A block of this family carries the piece's drawn rising peer-density trajectory, so
 # its far point is already intensified and the climax diminution is declined there.
 _MOVING_PEER_FAMILY: str = "spun_dialogue"
-# The device whose block drops the bass in seam 3b (`solo_bars`): a solo block is already a
+# The device whose block sheds a voice in seam 3b (`solo_bars`): a solo block is already a
 # density collapse, so it declines the liquidation augment (#0344).
 _SOLO_DEVICE: str = "D.solo"
 
@@ -273,7 +274,7 @@ class DeviceScheduleModel(CompositionModel):
             # (a moving-peer family carries the piece's drawn rising density trajectory): the corpus
             # states the far-point break devices as alternatives, so a piece takes one, not both.
             # The AUGMENT is declined the same way when the liquidation block is a D.solo: that
-            # block drops the bass in seam 3b, which already IS the closing density collapse, so
+            # block sheds a voice in seam 3b, which already IS the closing density collapse, so
             # augmenting as well thins the same two bars twice (#0344).
             block_cell: GestureCell = transform_block_cell(
                 index=i, climax=climax, liquidation=liquidation, probe=probe,
@@ -295,6 +296,10 @@ class DeviceScheduleModel(CompositionModel):
                 recipe=recipe, start_bar=start, bars=bars, key=key,
                 cell=block_cell, progression=body_roots[spent:spent + bars],
                 total_bars=total_bars, develop_plan=develop_plan,
+                # WHICH register carries an unaccompanied passage (#0359): one draw per
+                # PIECE, so every solo block commits together as a Bach movement does. Pure in
+                # the seed, so asking per block costs nothing and carries no state.
+                lead_role=(solo_lead_role(brief=brief) if dev == _SOLO_DEVICE else "soprano"),
             ))
             spent += bars
         validate_figuration_invariants(
@@ -371,7 +376,7 @@ class DeviceScheduleModel(CompositionModel):
         )
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
 
-    # --- Seam 3b: render (shared figure engine; solo drops the bass voice; emit the trace tree) ---
+    # --- Seam 3b: render (shared engine; a solo keeps its FIGURE alone; emit the trace tree) ---
 
     def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
@@ -391,8 +396,15 @@ class DeviceScheduleModel(CompositionModel):
                 fg=fg, brief=brief, plan=plan, scoring=scoring, bar_length=bar_length,
                 resolved=resolved, carry=carry, spun_carry=spun, tracer=tracer,
             )
-            if fg.start_bar in solo:                   # a solo device: drop the bass voice
-                span_notes = [n for n in span_notes if n.voice == 0]
+            if fg.start_bar in solo:                   # a solo device: keep the FIGURE alone
+                # The surviving line is the one carrying the FIGURE, whichever register that is
+                # -- `span_roles` resolves it from the span's lead_role (#0359). It was the
+                # literal voice 0, which agreed with the spec only because a plain state spin was
+                # itself hardcoded soprano-led: two literals that happened to match. Read the role
+                # and they cannot drift, and a bass-led solo keeps the figure instead of stranding
+                # the walk -- an unaccompanied ACCOMPANIMENT, the #0344 collapse in a new place.
+                span_notes = [n for n in span_notes
+                              if n.voice == solo_figure_voice(spec=fg, scoring=scoring)]
             spun = next_spun_carry(notes=span_notes, spec=fg)
             notes.extend(span_notes)
             counts[fg.start_bar] = voice_counts(notes=span_notes, voice_count=plan.voice_count)

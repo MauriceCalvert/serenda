@@ -69,3 +69,30 @@ TWO_VOICE_BUSY_TARGET: dict[str, float] = {
 # the value survives ONLY as this coprimality seed, and 7 -- prime, coprime to every role period
 # the swap produces -- still serves. It lives beside the swap ratio, its one reader's neighbour.
 CARRIER_SWAP_COPRIME_BARS: int = 7
+
+# Which voice survives a SINGLE-LINE bar -- the share of two-voice prelude movements that let the
+# LOWER line carry an unaccompanied passage at all (`D.solo`'s carrier, finding #0359).
+#
+# Measured 2026-09-05 over the mined preludes slice (`data/mined/preludes/provenance.json`, 96
+# movements) with the A007 instrument -- `analysis.io.canonical_reader.load_movement` +
+# `analysis.piece.piece_recurrence.bar_streams` -- streams ranked by median pitch, a single-line
+# bar being one where exactly one stream sounds. Of the 35 movements with exactly two actuators,
+# 21 carry at least one single-line bar and 4 of those let the lower voice take one.
+#
+# **This is a MOVEMENT share, and that distinction is the measurement.** The per-BAR share is not
+# a stable quantity: it reads 12.8% (19/149) over movements with exactly two actuators and 30.1%
+# (56/186) over movements that merely never exceed two concurrent streams, because ONE movement
+# contributes 37 lower single-line bars and flips it. The MOVEMENT share barely moves across the
+# same two selections -- 19.0% (4/21) and 22.7% (5/22) -- because the behaviour is bimodal: a
+# movement that gives the lower voice a solo gives it nearly all of them (0/37, 0/9, 1/8) and the
+# other seventeen never do it once. Drawing per bar at a pooled bar rate would scatter what the
+# corpus concentrates, and reproduce no individual prelude -- the failure this file's header
+# records for the "equal" class, for chromaticism (section 5.12) and for the register seat
+# (section 5.17's adversary). So it is ONE draw per piece, at this rate.
+#
+# Finding #0359 published 18.8% (28/149) for the bar share; that reading is NOT reproducible from
+# this slice by either two-voice selection (it reports 51 two-voice movements where the slice
+# holds 35 with two actuators and 36 never exceeding two concurrent streams). The movement-level
+# conclusion is unaffected -- 18.8% sits inside the same band the two bar-share readings straddle,
+# and all three cluster near a fifth -- but the number the draw takes is the movement share.
+SOLO_LOWER_VOICE_PIECE_SHARE: float = 0.19

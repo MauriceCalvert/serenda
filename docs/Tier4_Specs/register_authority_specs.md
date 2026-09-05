@@ -1481,7 +1481,7 @@ Net over Bb 1–24: 3 seeds change the SEAT, exactly **1** (seed 24) changes the
 lines — inaudible. Zero new faults; byte-identical on 23/24 seeds. The operator heard the identity.
 
 **What it revealed (the useful residue).** The ending's register is owned by the FIGURE trajectory
-(S2-protected), the SOLO/GATHERING (which drops the bass entirely before the close), and the CADENCE
+(S2-protected), the SOLO/GATHERING (which sheds the accompanying voice entirely before the close -- the bass in most pieces, the soprano where the solo is bass-led, #0359), and the CADENCE
 GESTURE (Phase 1) — never the support walk. Bob (isolated, no context) named the real ending defect on
 seed 9: the final is a bare Bb-octave sixteenth with NO held/broadened tonic — a non-arrival, a
 cadence-gesture/duration concern, out of any walk-voice reach. Any future "endings flow" work aims

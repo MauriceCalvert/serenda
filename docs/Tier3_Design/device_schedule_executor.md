@@ -210,7 +210,7 @@ does*, not by swapping the figure:
   "standard, and often the only, structural escalation", placed at the form dossier's climax PRESS
   (55-75% of the span). Without it a mined 33-bar ground device is seventeen identical exchanges.
 - `modulate` → the key journey steps a fifth here (the harmony op), `develop: descend`.
-- `solo` → `render_body` drops the bass voice in its bars (already realised).
+- `solo` → `render_body` keeps the FIGURE alone in its bars (already realised). Which voice that is follows the span's `lead_role`, drawn per piece (#0359): the soprano in ~4 pieces of 5, the bass in the rest.
 
 `expands` is genuinely **consulted** where a policy draws (the `pedal` upper figure, the `close`
 tells); for `spin` it is descriptive corpus data — the figure IS the cell, not a drawn figure
@@ -268,7 +268,7 @@ must preserve each signature; §4's enrichments touch only the material the reco
 
 | device | signature the recovery reads | preserved because |
 |---|---|---|
-| `solo` | bass voice absent | `render_body` still drops the bass in solo bars |
+| `solo` | one voice absent | `render_body` keeps the figure's voice in solo bars (#0359) |
 | `pedal` | bass holds one pitch-class | `F.hold` holds `degree` across the span (moving harmony above) |
 | `trade` | the running (dense) voice migrates between voices | `lead_role` still alternates; the swap is the carrier |
 | `modulate` | the section's implied key differs from the previous | the key journey still steps a fifth here |

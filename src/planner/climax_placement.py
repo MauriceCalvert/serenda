@@ -138,7 +138,7 @@ def climax_block(
 # A donor block the climax may NOT absorb, because absorbing it would move something the widen is
 # not allowed to move. A `D.modulate` carries a KEY STEP (its start bar is where the journey steps
 # a fifth), so eating one would silently re-key the panel; a `D.solo` is re-derived independently
-# downstream (``device_schedule_geometry.solo_bars`` walks the ORIGINAL tiling to drop the bass),
+# downstream (``device_schedule_geometry.solo_bars`` walks the ORIGINAL tiling to shed a voice),
 # so a widened panel that ate solo bars would disagree with that re-derivation.
 _UNABSORBABLE: frozenset[str] = frozenset({"D.modulate", "D.solo"})
 

@@ -6,8 +6,9 @@ each device binds to ONE policy that decides how its figures tile its span.
   spin  -- the invariant cell (spun_gesture) spun per chord over a descending-fifths grid;
            the device's ``develop`` (state/descend/ascend) and, for a trade, its swap period
            are the only differences. modulate is a spin whose key journey steps a fifth here
-           (stamped upstream by the key journey); solo is a spin whose bass is dropped in
-           render_body. sequence.down descends (rosalia), sequence.up ASCENDS (the mirror).
+           (stamped upstream by the key journey); solo is a spin whose ACCOMPANIMENT is
+           dropped in render_body, leaving the figure alone on the register the planner drew
+           for it (#0359 -- usually the soprano, a fifth of pieces the bass). sequence.down descends (rosalia), sequence.up ASCENDS (the mirror).
   pedal -- the arpeggio figure over a held pedal ``degree`` (figuration_pedal).
 
 The cadence policy (D.close) is realised by the cadence planner, not here (the close is a
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 from math import gcd
 
+from common.constants import FIGURATION_LEAD_ROLES
 from common.constants_two_voice_texture import (
     CARRIER_SWAP_COPRIME_BARS,
     TWO_VOICE_UPPER_LOWER_RATIO,
@@ -84,7 +86,7 @@ def press_bar(*, recipe: DeviceRecipe, total_bars: int) -> "int | None":
 def realise_device(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
-    develop_plan: "tuple[str, ...] | None" = None,
+    develop_plan: "tuple[str, ...] | None" = None, lead_role: str = "soprano",
 ) -> list[FigurationSpec]:
     """One device -> its complete, distinct realisation (1+ figuration spans).
 
@@ -101,7 +103,15 @@ def realise_device(
     planner draws for a CARRIER-SWAP ground so its figure varies across the span instead of pinning
     to one mode (planner.develop_schedule; operator ruling 2026-08-13). None -> the device's own
     recipe develop for every bar (the directional devices keep their defining mode; a flat plan is
-    byte-identical to the un-planned ground)."""
+    byte-identical to the un-planned ground).
+
+    *lead_role* is which register carries the figure across a PLAIN state spin, drawn by the
+    planner (A005 -- this module draws nothing). It exists for `D.solo`: the surviving line of an
+    unaccompanied passage is the figure's, and which voice that is, is a musical decision the
+    corpus states (finding #0359, `SOLO_LOWER_VOICE_PIECE_SHARE`) rather than a literal. Default
+    "soprano" keeps every other caller byte-identical. A carrier swap computes its own per-turn
+    roles and a develop rosalia is defined soprano-led, so neither accepts an override -- passing
+    one is a caller bug, and asserted as such rather than silently dropped."""
     assert len(progression) == bars, (
         f"device {recipe.name!r} at bar {start_bar} was handed {len(progression)} root degrees for "
         f"{bars} bars. The piece-level plan (planner.harmonic_grammar) must be sliced exactly to "
@@ -111,6 +121,21 @@ def realise_device(
         f"device {recipe.name!r} spans {bars} bars inside a piece of {total_bars} -- a block "
         f"cannot be longer than its piece. The caller passed the wrong frame."
     )
+    assert lead_role in FIGURATION_LEAD_ROLES, (
+        f"device {recipe.name!r} at bar {start_bar} was handed lead_role {lead_role!r}; "
+        f"the roles are {sorted(FIGURATION_LEAD_ROLES)}."
+    )
+    assert lead_role == "soprano" or (
+        recipe.policy == "spin" and recipe.swap_period_bars is None
+        and _SPUN_DEVELOP[recipe.develop] is None
+    ), (
+        f"device {recipe.name!r} was handed lead_role {lead_role!r}, but only a PLAIN state spin "
+        f"(policy 'spin', no swap_period_bars, develop 'state') carries the figure on a drawn "
+        f"register. This device is policy {recipe.policy!r}, swap "
+        f"{recipe.swap_period_bars!r}, develop {recipe.develop!r}: a carrier swap sets its own "
+        f"per-turn roles and a develop rosalia is soprano-led by definition, so the override "
+        f"would be silently dropped. Draw the role only for the device that reads it (#0359)."
+    )
     policy = _POLICY_REALISE.get(recipe.policy)
     assert policy is not None, (
         f"device {recipe.name!r} has policy {recipe.policy!r}, which realise_device cannot "
@@ -118,13 +143,14 @@ def realise_device(
         f"cadence planner's job, not the figuration body). Fix the recipe or the tiling."
     )
     return policy(recipe=recipe, start_bar=start_bar, bars=bars, key=key, cell=cell,
-                  progression=progression, total_bars=total_bars, develop_plan=develop_plan)
+                  progression=progression, total_bars=total_bars, develop_plan=develop_plan,
+                  lead_role=lead_role)
 
 
 def _spin(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
-    develop_plan: "tuple[str, ...] | None",
+    develop_plan: "tuple[str, ...] | None", lead_role: str = "soprano",
 ) -> list[FigurationSpec]:
     """Spin the invariant cell. A trade (swap_period_bars set) hands the figure between the voices
     every swap period, halving that period once at the piece's intensification if the recipe asks,
@@ -144,7 +170,7 @@ def _spin(
     develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
     if develop is None:
         return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                           progression=progression, role="soprano", develop=None, family=family)]
+                           progression=progression, role=lead_role, develop=None, family=family)]
     return _develop_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
                           progression=progression, develop=develop, family=family)
 
@@ -289,7 +315,7 @@ def _spun_spec(
 def _pedal(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
-    develop_plan: "tuple[str, ...] | None" = None,
+    develop_plan: "tuple[str, ...] | None" = None, lead_role: str = "soprano",
 ) -> list[FigurationSpec]:
     """A held pedal: the bass sustains ``harmony.degree`` while the arpeggio figure moves above
     it over the planned progression -- a dominant prolongation, the gather into the close.
@@ -297,7 +323,9 @@ def _pedal(
     ``total_bars`` is taken for the shared policy contract and not consumed: only the carrier swap
     escalates, and a pedal has no exchange period to halve. ``develop_plan`` is likewise for the
     shared policy contract -- a pedal's figure is the arpeggio, not the spun cell, so it has no
-    develop mode to schedule."""
+    develop mode to schedule. ``lead_role`` the same: the pedal's registers are its own (the bass
+    holds the degree, the arpeggio moves above it), so `realise_device` refuses a non-default one
+    here rather than letting it look effective."""
     degree: int = recipe.harmony.degree if recipe.harmony.degree is not None else 1
     return [FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,

@@ -36,7 +36,9 @@ _GLOSS: dict[str, str] = {
     "D.sequence.up":   "spin the cell up the fifths",
     "D.trade":         "carrier-swap: the figure hands between the voices",
     "D.modulate":      "modulate a fifth, spinning on",
-    "D.solo":          "a single unaccompanied line (bass tacet)",
+    # WHICH voice is tacet is drawn per piece (#0359) and stated on the op line, which can see
+    # the specs; this header gloss cannot, so it names the texture alone.
+    "D.solo":          "a single unaccompanied line",
     "D.pedal":         "dominant pedal (5^) -- the gather into the close",
 }
 
@@ -84,7 +86,12 @@ def block_node(
     rules = TraceNode(label="rules    " + "  ".join(rule_labels))
     op = TraceNode(label="op       " + op_line(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key))
     family: str = specs[0].figure_family if specs else ""
-    accomp = TraceNode(label="accomp   " + _ACCOMP_TEXTURE.get(family, family))
+    # A D.solo has NO second voice -- seam 3b keeps the figure alone -- so naming the family's
+    # accompaniment texture here would describe a line the run then drops (D003: the run's own
+    # explanation must state what it did). Say what is actually absent instead.
+    accomp = TraceNode(label="accomp   " + (
+        "none -- the accompanying voice is tacet across this block"
+        if device == "D.solo" else _ACCOMP_TEXTURE.get(family, family)))
     figures: list[str] = bar_figures(recipe=recipe, bars=bars)
     bar_nodes: list[TraceNode] = []
     prev_lead: "str | None" = None

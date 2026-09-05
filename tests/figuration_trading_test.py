@@ -25,6 +25,7 @@ from fractions import Fraction
 
 from checker.piece_checker import is_parallel_perfect_pair
 from composition_model.device_schedule_geometry import solo_bars
+from composition_model.device_schedule_solo import solo_figure_voice
 from driver import compose
 from gait.gait_walk_line import _first_legal_bass
 
@@ -127,13 +128,19 @@ def check_no_voice_crossing_in_any_trading_bar() -> None:
     line (L004). Falsifiable: routing the low figure to voice 0 (a naive
     lead-voice swap) would put the figure's top above the slow line and cross.
 
-    A `D.solo` block is exempt BY DEFINITION, not by tolerance: the device is "a
-    single unaccompanied line (bass tacet)" and `render_model_body` drops voice 1
-    across it, so there is no vertical pair to compare. The exemption is drawn
-    from the plan's own re-derivation (`solo_bars`) and is itself asserted --
-    a solo bar MUST be bass-tacet and MUST still sound its upper line -- so a
-    renderer that silently lost a voice cannot hide behind it, and a non-solo
-    bar keeps the original both-voices-sound precondition unweakened.
+    A `D.solo` block is exempt BY DEFINITION, not by tolerance: the device is a
+    single unaccompanied line, so there is no vertical pair to compare. The
+    exemption is drawn from the plan's own re-derivation (`solo_bars`) and is
+    itself asserted -- a solo bar MUST sound EXACTLY ONE voice, and it must be
+    the FIGURE's (`solo_figure_voice`) -- so a renderer that silently lost a
+    voice, or that kept the WALK and dropped the figure, cannot hide behind it.
+    A non-solo bar keeps the original both-voices-sound precondition unweakened.
+
+    Until 2026-09-05 this asserted the surviving voice was 0. That was the
+    retired literal, not the law: which register carries an unaccompanied line
+    is drawn per piece (#0359), so the test now pins it to the span's role the
+    same way the renderer does, and a bass-led solo is a pass rather than a
+    failure.
 
     Until 2026-08-16 this asserted `up and dn` on EVERY figuration bar. Both
     prelude schedules have always carried `D.solo` in their transition tables,
@@ -149,9 +156,15 @@ def check_no_voice_crossing_in_any_trading_bar() -> None:
         up = [n.pitch for n in r.notes if n.voice == 0 and lo <= n.onset < hi]
         dn = [n.pitch for n in r.notes if n.voice == 1 and lo <= n.onset < hi]
         if bar in solo:
-            assert up and not dn, (
-                f"bar {bar} is a D.solo bar, so voice 1 must be tacet and voice 0 "
-                f"must sound; got {len(up)} v0 / {len(dn)} v1"
+            fg = next(f for f in r.plan.figurations
+                      if f.start_bar <= bar < f.start_bar + f.bars)
+            assert r.scoring is not None, "compose must surface the resolved scoring"
+            kept: int = solo_figure_voice(spec=fg, scoring=r.scoring)
+            sounding = {0: up, 1: dn}
+            assert sounding[kept] and not sounding[1 - kept], (
+                f"bar {bar} is a D.solo bar on a {fg.lead_role}-led span, so the FIGURE's "
+                f"voice {kept} must sound alone; got {len(up)} v0 / {len(dn)} v1 -- keeping "
+                f"the other voice would strand the walk (#0359)"
             )
             continue
         assert up and dn, f"bar {bar}: a voice is empty under trading"
