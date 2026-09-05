@@ -114,6 +114,24 @@ def _closes_rooted_triad(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
     return all((m - tonic_pc) % 12 in triad for m in sounding)  # lawcheck: L028 pc relative to tonic
 
 
+def _sounds_a_third(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
+    """True when the resolution actually SOUNDS the triad's third -- not three doublings of the root.
+
+    `_closes_rooted_triad` admits a close where every voice's final pitch class is *a* triad member,
+    so an all-root `[0, 0, 0]` passes as a "full rooted triad" and a three-voice piece ends on bare
+    octaves. An isolated perceptual read caught exactly that on both C-major sinfonia anchors:
+    "bare octaves (C-C-C) with no fifth ... missing the third" (#0347 addendum). This is the RANKING
+    that separates them; it admits nothing new, so the drawn set is unchanged.
+    """
+    bass: tuple = lines[-1]
+    bass_onset, _bass_dur, _bass_midi = bass[-1]
+    sounding: list[int] = [
+        m for line in lines
+        for onset, dur, m in line if onset <= bass_onset < onset + dur]
+    third: int = 3 if mode == "minor" else 4
+    return any((m - tonic_pc) % 12 in (third, 4) for m in sounding)  # lawcheck: L028 pc relative to tonic
+
+
 def _n_voice_appropriate(
     entry: dict, *, mode: str, metre: tuple[int, int], subdivision: Fraction,
 ) -> bool:
@@ -152,15 +170,29 @@ def draw_voices(
     )
     count: int = len(survivors)
     start: int = variant % count  # lawcheck: L028 plain counts -- an index, not a musical quantity
-    for step in range(count):
-        cand: dict = survivors[(start + step) % count]  # lawcheck: L028 survivor-list index, not a musical quantity
-        lines: tuple = _reduce_to_n_voices(_monophonic_voices(cand), voice_count)
-        if (_composable_on_grid(lines)
-                and _closes_rooted_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
-                and _lines_fit(lines)
-                and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])):
-            return RetrievedFinal(
-                bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)
+
+    def _walk(*, require_third: bool) -> RetrievedFinal | None:
+        """The seeded walk over the survivors, returning the first STAMPABLE, FIT, LANDING one."""
+        for step in range(count):
+            cand: dict = survivors[(start + step) % count]  # lawcheck: L028 survivor-list index, not a musical quantity
+            lines: tuple = _reduce_to_n_voices(_monophonic_voices(cand), voice_count)
+            if (_composable_on_grid(lines)
+                    and _closes_rooted_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
+                    and _lines_fit(lines)
+                    and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])
+                    and (not require_third
+                         or _sounds_a_third(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"]))):
+                return RetrievedFinal(
+                    bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)
+        return None
+
+    # Two tiers, not two filters (#0347 addendum): prefer a survivor whose resolution SOUNDS the
+    # third -- a full triad -- over one that closes on bare octaves, and fall to the full set when
+    # none does. The admitted set is identical either way, so this cannot empty a pool; the seeded
+    # index stays the tiebreak WITHIN each tier, the same discipline cadence_retrieval uses.
+    drawn: RetrievedFinal | None = _walk(require_third=True) or _walk(require_third=False)
+    if drawn is not None:
+        return drawn
     assert False, (
         f"no STAMPABLE, FIT, LANDING {voice_count}-voice Bach final for mode={mode} "
         f"metre={metre[0]}/{metre[1]}: none of the {count} candidates reduce to voices that are "

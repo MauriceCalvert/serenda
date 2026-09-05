@@ -2,7 +2,7 @@
 id: 347
 slug: minor-three-voice-final-vocabulary-thin
 severity: medium
-disposition: open
+disposition: implemented
 scope: tools.extract_bach_finals
 rules: [L030, D010]
 blocked_by: []
@@ -107,3 +107,71 @@ prefer one whose resolution sounds a third (and fifth) -- a full triad -- over a
 the seeded index only as the tiebreak within each tier (the same "seed demoted to a tiebreak over an
 already-fitting set" discipline `cadence_retrieval` uses). Ear-gated; the operator has approved the
 bare-octave anchors, so this is an improvement to offer, not a regression to fix.
+
+## Resolution (2026-09-05) — the miner deleted the final chord, it did not shorten it
+
+**Root, sharper than the Problem section stated.** `vNoteStrict.Duration` is NULL wherever
+`durationDoubt` is set, and the miner's `where ... Duration is not null` did not give those notes a
+truncated length — it **removed them from the query**. Measured: **399,068 of the 2,007,005 notes**
+in Bach's final-cadence movements (20%), touching **987 of 1077** movements. In BWV 528, BWV 1000 and
+BWV 543 *every voice of the final chord* carries a doubtful duration, so the closing window was built
+with the final sonority missing entirely and the stored close reported whatever sounded before it.
+That is the whole explanation for `[7,7,7]`, `[2,4,9]` and `[8,2,2]`.
+
+BWV 913 is the second sub-case: no doubt, but the final notes' `Duration` is itself derived from the
+MIDI gate when a voice never attacks again (measured: gate 110 ticks at ppq 480 -> the stored
+0.0625), so a held final chord reads as a sixteenth and the voices release at four different offsets.
+
+### Fix (items 1 and 2 of the sketch)
+
+`tools/bach_finals_window.py` (new; M008 split off the miner):
+
+- **`sounding_rows`** re-admits a doubtful note only where its absence is the defect — when it is
+  still sounding at the movement's **last onset**, i.e. it belongs to the final chord. Its gate
+  answers only that yes/no question and is **never stored as a length**: a first attempt that stored
+  gate-derived durations put off-grid values into the window and `is_dyadic` then rejected whole
+  gestures, costing **305 of 537** entries. The stored length is notational and runs to the close.
+- **`_hold_final_chord`** extends to the window end every voice sounding at the window's last attack.
+  A voice that dropped out earlier is left alone, which the >=3-voice draw depends on.
+- **`_arrives`** (item 2) refuses, counts and names any final whose frame bass is off the tonic.
+  These were never usable — `_appropriate` already requires `final_pc_lo == tonic_pc` for every voice
+  count — but the N-voice path never checked it, which is how finals whose stored "final" was simply
+  the wrong sonority were surviving the walk. D010: the miner prevents, it does not leave the draw to
+  detect. 210 dropped, named in the run output.
+
+### A defect this uncovered in #0352's own change, fixed here
+
+`distinctness` was `sum(1 for a, b in zip(hi, lo) if a[2] != b[2]) / len(hi)`. Since #0352 the strata
+rejoin held notes **per line**, so `hi` and `lo` have different lengths — zipping them paired
+unrelated positions and divided by the wrong denominator. Miner-only (the draw reads the stored
+value), so no composed piece was ever affected, but this re-mine would have baked it in. It is now
+measured per attack off the verticals, which is coalescing-independent.
+
+### Re-mined once, and the result
+
+| | before | after |
+|---|---|---|
+| library size | 537 | **405** |
+| minor 4/4, >=3 voices, surviving the walk | **1** (`578`, always) | **3** (`578`, `599`, `639`) |
+| major 4/4, same | 8 | **10** |
+
+The minor sinfonia's close is no longer seed-invariant, which was this finding's headline.
+
+### Addendum (the bare octave) — a RANKING, as specified
+
+`draw_voices` now walks its survivors twice: first requiring `_sounds_a_third`, then without it. The
+admitted set is unchanged, so no pool can be emptied, and the seeded index stays the tiebreak within
+each tier. Measured on the re-mined library, 3-voice 4/4 at subdivision 1/16: **every major variant
+now sounds the third** (BWV 553's `[0,0,0]` no longer drawn; variant 2 gives a full `[0,4,7]`), and
+minor falls to the second tier because none of its three survivors sounds one.
+
+### What the re-mine exposed, and did not cause
+
+The re-mine changes which final is drawn, and on `invention C/1000` the new draw was seated onto the
+compass floor (C4/G1, below the body). That is **not** a vocabulary problem and **not** a frame-span
+problem — Bach's own two-part invention finals span 24-45 semitones and the offending close spans 29.
+It is [[0357-close-handover-gated-on-figurations]]: the close handover was skipped for every imitative
+genre. Fixed there; with it, the same close seats at C5/G2.
+
+Item 3 of the sketch (put the surface-tolerance question to the operator's ear) is **not needed**: the
+minor pool tripled without touching the tolerance.

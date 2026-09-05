@@ -43,19 +43,7 @@ from bach_finals_features import (
     mode,
     tonic_pc,
 )
-
-
-def _actuated_window(rows: list, bar_whole: float) -> list:
-    """The last WINDOW_BARS bars as (actuator, onset, duration, midi), each sustained-in note clipped
-    to the window start so the gesture is exactly that span (onsets normalise into it)."""
-    end: float = max(o + d for _a, o, d, _m in rows)
-    start: float = end - WINDOW_BARS * bar_whole
-    clipped: list = []
-    for actuator, o, d, m in rows:
-        if o + d > start:
-            onset: float = max(o, start)
-            clipped.append((actuator, round(onset - start, 6), round(o + d - onset, 6), m))
-    return clipped
+from bach_finals_window import actuated_window, sounding_rows
 
 
 def _final_gesture(conn: Connection, movement_id: int, key: str,
@@ -70,13 +58,17 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
     performs (#0352), so the miner judges exactly the lines a two-voice piece will sound. Reducing
     the stored verticals instead would judge a held note as a run of re-attacks."""
     rows = list(conn.execute(
-        "select actuator, Offset, Duration, midiNote from vNoteStrict "
-        "where movement=? and Offset is not null and Duration is not null "
-        "order by Offset", (movement_id,)))
+        "select n.actuator, n.Offset, n.Duration, n.midiNote, n.onset_tick, n.release_tick, f.ppq "
+        "from vNoteStrict n "
+        "join tActuator a on a.ID = n.actuator "
+        "join tMovement mv on mv.ID = a.movement "
+        "join tFile f on f.ID = mv.file "
+        "where n.movement=? and n.Offset is not null "
+        "order by n.Offset", (movement_id,)))
     if len(rows) < 4:
         return None
-    notes: list = [(int(a), float(o), float(d), int(m)) for a, o, d, m in rows]
-    awindow: list = _actuated_window(notes, metre[0] / metre[1])
+    notes: list = sounding_rows(rows, metre[0] / metre[1])
+    awindow: list = actuated_window(notes, metre[0] / metre[1])
     window: list[tuple[float, float, int]] = [(o, d, m) for _a, o, d, m in awindow]
     if len(window) < 2:
         return None
@@ -86,7 +78,10 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
     # Distinctness gates out solo/monophonic finals that slip past the actuator
     # count (a solo movement notated in two tracks): if the two frame lines
     # coincide almost everywhere there is no cadence PAIR, only a line doubled.
-    distinct: float = sum(1 for a, b in zip(hi, lo) if a[2] != b[2]) / len(hi)
+    # Measured PER ATTACK off the verticals, never by zipping the two strata: since #0352 the
+    # strata rejoin held notes independently, so hi and lo have different lengths and zipping
+    # them would pair unrelated positions and divide by the wrong denominator.
+    distinct: float = sum(1 for _o, _s, p in vert if p[0] != p[-1]) / len(vert)
     if distinct < 0.5:
         return None
     # Dyadic timing only: a triplet/irregular gesture drifts into overlapping
@@ -116,6 +111,19 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
         "voices": [
             [[round(o, 6), round(d, 6), m] for o, d, m in line] for line in voices],
     }
+
+
+def _arrives(gesture: dict) -> bool:
+    """True when the stored close actually ARRIVES: the frame's bass lands on the movement's tonic.
+
+    The legality gate (#0343) judges counterpoint and says nothing about WHERE the music lands, so a
+    mis-keyed or mis-windowed movement entered the vocabulary as a "final" closing somewhere else --
+    BWV 528 read [7,7,7], BWV 1000 [2,4,9], BWV 543 [8,2,2] (pitch classes over the stored tonic).
+    Every one was then refused at the draw by `_closes_rooted_triad`, invisibly, after being counted
+    as vocabulary. D010: the miner PREVENTS, the draw's guard only detects -- so it is refused here,
+    counted and named, rather than silently thinning every draw's pool.
+    """
+    return (gesture["final_pc_lo"] - gesture["tonic_pc"]) % 12 == 0  # lawcheck: L028 pitch-class wrap
 
 
 _CHECKABLE_DENOM: frozenset[int] = frozenset({2, 4, 8})
@@ -157,6 +165,7 @@ def extract(db: Path) -> list[dict]:
         "order by m.catalog_number"))
     library: list[dict] = []
     illegal: int = 0
+    unarrived: list[str] = []
     for movement_id, bwv, num, den, key, actuators in finals:
         assert num is not None and den is not None, f"movement {movement_id} has no metre"
         gesture = _final_gesture(
@@ -165,6 +174,9 @@ def extract(db: Path) -> list[dict]:
             continue
         gesture["bwv"] = str(bwv)
         gesture["voice_count"] = int(actuators)
+        if not _arrives(gesture):
+            unarrived.append(f"BWV {bwv} (mvt {movement_id})")
+            continue
         if not _is_legal(gesture):
             illegal += 1
             continue
@@ -172,6 +184,8 @@ def extract(db: Path) -> list[dict]:
     conn.close()
     print(f"dropped {illegal} illegal finals (checker errors: out-of-range / unplayable leap / "
           f"literal repeat -- reduction artefacts)")
+    print(f"dropped {len(unarrived)} finals that do not ARRIVE (frame bass off the tonic): "
+          f"{', '.join(unarrived[:12])}{' ...' if len(unarrived) > 12 else ''}")
     return library
 
 
