@@ -115,10 +115,10 @@ _LENGTH_DEBT_MODELS: frozenset[str] = frozenset({"imitative", "periodic", "prelu
 # ranges stay EVEN (the binary midpoint splits two symmetric halves).
 _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     "imitative": 12, "periodic": 8,
-    # device_schedule self-sizes via resolve_total_bars (sum of the walked devices'
-    # spans + the final cadence); this floor is the required registry entry, not the sizer.
+    # device_schedule self-sizes via body_bars (sum of the walked devices' spans; the final
+    # cadence is APPENDED past it); this floor is the required registry entry, not the sizer.
     "device_schedule": 8,
-    # canon (finding #0136) self-sizes via resolve_total_bars to a whole number of
+    # canon (finding #0136) self-sizes via body_bars to a whole number of
     # ground cycles (the ground's period IS the canon distance), so this floor is the
     # required registry entry, not the sizer. Two cycles is the least that is a canon
     # at all: one for the dux alone before the comes enters, one for the comes alone.
@@ -131,10 +131,10 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
-    # device_schedule self-sizes (resolve_total_bars); this range is the required
+    # device_schedule self-sizes (body_bars); this range is the required
     # registry entry, not the sizer -- the walk's emergent length overrides it.
     "device_schedule": (16, 30),
-    # canon self-sizes (resolve_total_bars draws 5-7 ground cycles); this range is
+    # canon self-sizes (body_bars draws 5-7 ground cycles); this range is
     # the required registry entry, not the sizer.
     "canon": (20, 32),
     # canon_engine authors body_bars; this range is the required registry entry, not the sizer.

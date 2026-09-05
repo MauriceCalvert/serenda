@@ -35,7 +35,7 @@ from statistics import median
 
 from checker.piece_checker import check_piece
 from common.domain import Note
-from cadence.finals_geometry import strata_lines, verticals, voice_lines
+from cadence.finals_geometry import strata_from_window, verticals, voice_lines
 
 from bach_finals_features import (
     WINDOW_BARS,
@@ -64,10 +64,11 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
     a usable gesture (fragmentary, monophonic, or triplet-timed).
 
     The window is stored two ways: the true per-actuator VOICES (`finals_geometry.voice_lines`, the
-    source of a three-or-more-voice close) and the sounding VERTICALS (the source of the two-voice
-    outer strata frame). The DROP gates (distinctness, dyadic timing, legality below) are evaluated
-    on the two-voice OUTER reduction (`strata_lines(vert, 2)`, the retired `outer_lines`), so the
-    pool a two-voice draw sees is exactly the one it saw before this change."""
+    source of a three-or-more-voice close) and the sounding VERTICALS (a projection kept as the
+    readable artefact). The DROP gates (distinctness, dyadic timing, legality below) are evaluated on
+    the two-voice OUTER reduction -- `strata_from_window(window, 2)`, the SAME reduction the draw
+    performs (#0352), so the miner judges exactly the lines a two-voice piece will sound. Reducing
+    the stored verticals instead would judge a held note as a run of re-attacks."""
     rows = list(conn.execute(
         "select actuator, Offset, Duration, midiNote from vNoteStrict "
         "where movement=? and Offset is not null and Duration is not null "
@@ -81,7 +82,7 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
         return None
     voices: tuple = voice_lines(awindow)
     vert: list = verticals(window)
-    hi, lo = strata_lines(vert, 2)
+    hi, lo = strata_from_window(window, 2)
     # Distinctness gates out solo/monophonic finals that slip past the actuator
     # count (a solo movement notated in two tracks): if the two frame lines
     # coincide almost everywhere there is no cadence PAIR, only a line doubled.
@@ -130,7 +131,8 @@ def _is_legal(gesture: dict) -> bool:
     num, den = gesture["metre"]
     if den not in _CHECKABLE_DENOM:
         return True
-    hi, lo = strata_lines(gesture["verticals"], 2)
+    hi, lo = strata_from_window(
+        [(o, d, m) for line in gesture["voices"] for o, d, m in line], 2)
     notes: list[Note] = [
         Note(pitch=int(m), onset=Fraction(o).limit_denominator(1024),
              duration=Fraction(d).limit_denominator(1024) or Fraction(1, 64), voice=v, degree=1)

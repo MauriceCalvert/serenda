@@ -93,7 +93,7 @@ def span_bars_of(*, brief: ResolvedBrief) -> Callable[[str], int]:
 
 def plan_devices(*, brief: ResolvedBrief) -> list[str]:
     """Walk the schedule -> the device plan (incl the terminal D.close). Deterministic from
-    the seed (A005), so plan_spine, resolve_total_bars and build_spans get the same plan.
+    the seed (A005), so plan_spine, body_bars and build_spans get the same plan.
     When ``brief.schedule_bars`` is set the walk is LENGTH-TARGETED (draws mined devices to
     fill that many bars), so the SEED varies content and the REQUEST fixes length (any seed ->
     ~schedule_bars); otherwise length is EMERGENT from R."""

@@ -4,10 +4,11 @@ Every filter ships with an entry it must REJECT: a validator that never fails
 proves nothing. The positive draws read the real committed vocabulary
 (data/cadences/bach_finals.json) -- the retrieval's contract is over that data.
 
-A final is stored two ways: the sounding VERTICALS (the source of the two-voice outer strata frame)
-and the per-actuator VOICES (the source of a three-or-more-voice close). A `_entry()` builds a fake
-entry from hi/lo pairs (its verticals) for the two-voice filters; the voices path is tested against
-the real vocabulary and small hand-built voice lists.
+A final is stored two ways: the per-actuator VOICES (the source of BOTH the two-voice outer strata
+frame and a three-or-more-voice close) and the sounding VERTICALS (a projection of the same window,
+kept as the readable artefact). `_entry()` builds a fake entry from hi/lo pairs -- carrying both --
+for the two-voice filters; the N-voice path is tested against the real vocabulary and small
+hand-built voice lists. The reduction itself is tested in cadence_finals_geometry_test.py.
 """
 
 from fractions import Fraction
@@ -24,8 +25,9 @@ _SIXTEENTH: Fraction = Fraction(1, 16)
 
 def _entry(**over: object) -> dict:
     """A minimal appropriate 4/4-major-running entry; override one field to make it inappropriate.
-    The default hi/lo are grid-clean half-note pairs closing on the tonic (pc 0); the entry's
-    VERTICALS are built from them, so `cr._lines(entry, 2)` recovers the outer frame."""
+    The default hi/lo are grid-clean half-note pairs closing on the tonic (pc 0). They are the
+    entry's two true VOICES -- which is what `cr._lines(entry, 2)` reduces (#0352) -- and its
+    VERTICALS are the projection of the same window, stored beside them as the real miner does."""
     hi: list = list(over.pop("hi", [[0.0, 0.5, 72], [0.5, 0.5, 72]]))
     lo: list = list(over.pop("lo", [[0.0, 0.5, 48], [0.5, 0.5, 48]]))
     verts = _mk_verticals([tuple(n) for n in hi] + [tuple(n) for n in lo])
@@ -34,6 +36,7 @@ def _entry(**over: object) -> dict:
         "tonic_pc": 0, "final_pc_lo": 0, "final_pc_hi": 0,
         "distinctness": 1.0, "hi_range": 14,
         "verticals": [[o, s, list(p)] for o, s, p in verts],
+        "voices": [[list(n) for n in hi], [list(n) for n in lo]],
     }
     base.update(over)
     return base

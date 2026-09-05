@@ -67,7 +67,7 @@ from common.constants import (
 )
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
-from cadence.finals_geometry import strata_lines
+from cadence.finals_geometry import strata_from_window
 from theory.metre import bar_length
 
 # The onset/duration grid the stored floats round to: musical durations are
@@ -92,11 +92,20 @@ def _frac(x: float) -> Fraction:
 
 def _lines(entry: dict, voice_count: int) -> tuple:
     """The ``voice_count`` register-strata of ``entry`` as exact-Fraction (onset, dur, midi) lines,
-    top -> bottom (`finals_geometry.strata_lines` over the stored verticals). ``voice_count == 2`` is
-    the outer framework the two-voice draw has always used (the retired hi/lo)."""
-    vert: list = [(_frac(o), _frac(s), tuple(int(m) for m in pitches))
-                  for o, s, pitches in entry["verticals"]]
-    return strata_lines(vert, voice_count)
+    top -> bottom. ``voice_count == 2`` is the outer framework the two-voice draw has always used
+    (the retired hi/lo).
+
+    Reduced from the entry's true ``voices`` -- the notes themselves -- and NOT from the stored
+    ``verticals``, because a vertical is a per-attack pitch SAMPLE that cannot say whether a pitch
+    is a note being held or a note being struck again: reducing it emitted one attack per sample and
+    re-articulated Bach's held bass as a stream of repeated notes (#0352). `strata_from_window`
+    carries each sample's note identity and rejoins the held ones. The two are otherwise the same
+    window -- ``verticals`` is a projection of it -- so the pool, the filters and the seeded walk
+    are unchanged; only a note Bach held stops being restruck.
+    """
+    window: list = [(_frac(o), _frac(d), int(m))
+                    for line in entry["voices"] for o, d, m in line]
+    return strata_from_window(window, voice_count)
 
 
 def _composable_on_grid(lines: tuple) -> bool:

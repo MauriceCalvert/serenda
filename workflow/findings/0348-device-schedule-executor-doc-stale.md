@@ -2,7 +2,7 @@
 id: 348
 slug: device-schedule-executor-doc-stale
 severity: low
-disposition: open
+disposition: implemented
 scope: docs
 rules: []
 blocked_by: []
@@ -68,3 +68,46 @@ and a comment naming a function that does not exist is the same defect as a doc 
 Two of the five also carry the canon length model (`formal_planner.py:121,137`), which the canon
 reduction/restructure is about to change — so this pass should be sequenced AFTER that lands, or
 scoped to the three non-canon references, to avoid writing a comment that is stale again next week.
+
+## Resolution (2026-09-05)
+
+Renamed where the text describes the LIVE system, annotated where it records HISTORY — the
+distinction the Fix sketch missed, and the reason line 105 was already exempt.
+
+**Live descriptions renamed to `body_bars`** (`composition_model.base.body_bars`, `base.py:144`,
+overridden in `canon_model`, `canon_engine_model`, `device_schedule_model`):
+
+- `docs/Tier3_Design/device_schedule_executor.md:66` — the pipeline-seam table row. Also corrected
+  on the substance: it said "length = Σ per-device span"; the live method sums the **BODY** devices
+  only and the final cadence is APPENDED past it (unified-close Stage 3), which §1.2's own body text
+  already said.
+- `docs/Tier3_Design/device_schedule_executor.md:551` — "without a recipe … throw".
+- The **five source comments** the 2026-09-05 update added to this finding's scope:
+  `device_schedule_geometry.py:96`, `formal_planner.py:118,121,134,137`. `formal_planner.py:118` also
+  got the same body-vs-total correction ("sum of the walked devices' spans; the final cadence is
+  APPENDED past it"). `grep resolve_total_bars src/` is now **empty**.
+
+**Historical records annotated, not rewritten:**
+
+- `device_schedule_executor.md:421` is a change-LOG row saying what that design did to the module;
+  rewriting it would falsify the record, so it now reads `resolve_total_bars` *(the historical name;
+  `body_bars` today)*. Its `_DEVICE_SPAN_BARS`/`_CADENCE_ALLOWANCE_BARS` mention is correct as
+  history — it says they were **dropped**, and `grep` confirms neither exists in `src/`.
+- `:105` was already explicitly historical and is untouched.
+
+**Out of scope, recorded so it is not lost.** Three references live in OTHER documents and were not
+touched (this finding names the executor doc, and two of the three are superseded design proposals
+where the retired name is the point):
+
+```
+docs/Tier3_Design/harmonic_journey_spine.md:79    "Replaces: resolve_total_bars / Sigma device.span_bars"
+docs/Tier3_Design/harmonic_journey_spine.md:286   "retiring resolve_total_bars's device-walk sum"
+docs/Tier3_Design/fortspinnung_circle_of_fifths.md:59  "base resolve_total_bars (honours N)"
+```
+
+The first two are a design stating what it replaces — correct as written. The **third reads as a
+live claim about the base model and is stale**; it belongs to whoever next touches that design.
+`docs/Tier4_Specs/planner_authority_specs.md`'s several mentions all record the deletion itself and
+are correct.
+
+No behaviour change; no test touched.

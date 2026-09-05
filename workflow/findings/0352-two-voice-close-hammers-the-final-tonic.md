@@ -2,8 +2,8 @@
 id: 352
 slug: two-voice-close-hammers-the-final-tonic
 severity: medium
-disposition: open
-scope: cadence.close_append
+disposition: implemented
+scope: cadence.finals_geometry
 rules: [D012]
 blocked_by: []
 ---
@@ -101,3 +101,80 @@ to carry the harmony"). The canon repro was simply the first place it was notice
    2-voice genre, which raises this above the "canon cosmetic" it could have been read as.
 
 Repro artefacts: `invention_C_1000.note`, composed at `s/findings-canon-wontfix` off `b5e79e44`.
+
+## Resolution (2026-09-05) — a stratum sampled pitches, not notes
+
+**Root cause.** The 2-voice retrieved close is the outer *strata frame*, and a stratum was a per-attack
+**pitch sample**, not a note. `finals_geometry.verticals` deliberately samples every **sounding** pitch
+at each attack (held notes included — that is what stops a sustaining voice being dropped into a false
+unison), and `strata_lines` then emitted **one note per sample**. A pitch a source voice HOLDS across
+k attacks is sampled k times, so it came out as **k re-attacks**. Bach's held tonic pedal under a
+running upper voice became 26 consecutive 32nds of the same pitch.
+
+That is also exactly why the finding measured 28 on 2-voice and 1–2 on 3-voice: the `n >= 3` draw uses
+`finals_geometry.voice_lines` — the **true per-actuator voices with their real durations** — while only
+the `n == 2` frame went through the lossy sampling. The asymmetry WAS the defect.
+
+**Measured on the committed library (537 finals), before the fix:**
+
+| | |
+|---|---|
+| 2-voice strata attacks that were re-articulated holds | **4854 of 16700 = 29.1%** |
+| finals whose lower line carried a same-pitch run >= 8 | 72 / 537 (13.4%); >= 16: 18 (3.4%); max **32** |
+| finals whose UPPER line did too | 36 / 537 (6.7%); max 24 |
+
+So nearly a third of every retrieved 2-voice close was fabricated re-articulation, and the invention
+was not a corner case — it was the median outcome.
+
+**The fix, at source.** A stratum now carries the sounding note's **IDENTITY**, and consecutive samples
+of the same note rejoin into one held note:
+
+- `finals_geometry.identified_verticals(window)` — verticals whose sounding entries are `(midi, note_id)`,
+  sorted `(-midi, note_id)` so ties are deterministic (A005). `verticals()` is now literally this with
+  the identities projected away, so the stored artefact is byte-identical and there is one truth.
+- `finals_geometry.strata_from_window(window, n)` replaces `strata_lines(vert, n)`: same geometry
+  (`_strata_indices`, same short-vertical doubling), but consecutive samples of one note become one note
+  whose span is their total.
+- `cadence_retrieval._lines` reduces the entry's true **`voices`**, not the stored `verticals` —
+  verified: `voices` reconstructs `verticals` **exactly for 536 of 537** finals (the one difference is
+  the miner's 6-dp rounding on write), so nothing is lost and no re-mine is needed to adopt it.
+- `tools/extract_bach_finals.py` gates on `strata_from_window` too, so the miner's legality check
+  (#0343) judges **the same lines the draw will sound** — reducing the stored verticals would have
+  judged a held note as a run of re-attacks.
+
+**Identity, not pitch equality, is the test** — the discriminator that makes this a fix and not a blind
+coalescer. A pitch Bach genuinely strikes twice has two identities and stays two notes. Of the 108
+long runs in the library, **37 are genuine re-attacks** and survive untouched; only the 71 real holds
+rejoin. `tests/cadence_finals_geometry_test.py` ships the must-reject pair: a held bass must come back
+as ONE note, and a four-times-struck bass must come back as FOUR.
+
+**Confirming compose — `invention C/1000`, predicted then run once:**
+
+| | before | after |
+|---|---|---|
+| lower voice, longest same-pitch run | **28** | **2** |
+| upper voice, longest same-pitch run | 5 | 2 |
+| notes | 701 | 672 |
+| bars / errors / warnings | 37 / 0 / 2 | 37 / 0 / 2 |
+| body, bars 1–35 | — | **BYTE-IDENTICAL** |
+| final drawn | — | **same final, same pitch sequence** |
+
+The close's lower voice is now a whole-note C3 in bar 36 into the final C3 — Bach's held bass. The upper
+line's pitch sequence is unchanged; its genuine re-attack at bar 36 beat 2.12 correctly survives while
+its held head rejoins. `duetto G/1000` (the other 2-voice genre): 0 errors, longest close run 2.
+
+**One behavioural consequence, measured and deliberate.** Rejoining changes what
+`_no_unwarranted_chromatic` sees — a chromatic tone that was "followed by itself" now shows its real
+resolution — so **21 finals newly clear that gate**, and across every (mode, metre, subdivision,
+variant) combination **42 of 600 draws change** (7%; 558 unchanged). All the changes are on the SLOWER
+surfaces (subdivision 1/8 and 1/4); the running 1/16 surfaces the invention/duetto/prelude use are
+unchanged. One combination — `major 12/8, subdivision 1/16, variant 0` — went from **NO SURVIVOR**
+(an L030 hard compose failure) to a valid draw, so the fix also removes a latent crash.
+
+**Not re-mined.** The library still carries the DROP set the old flattened legality gate produced, so
+it may be missing finals that are legal under the corrected reduction (a conservatively small pool,
+never an invalid entry). Re-mining needs `canonical.db` and therefore the main checkout; it is the same
+prerequisite #0347 carries and should ride with it.
+
+Ear gate: the close of every 2-voice piece changes. Checker gate passed (0 errors on invention and
+duetto); `docs/Tier3_Design/unified_close.md` reconciled in the same commit.

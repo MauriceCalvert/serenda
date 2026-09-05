@@ -54,8 +54,15 @@ register-sorted) for the N-voice close. Scalar descriptors unchanged.
 wherever they cross or one rests (a 32-semitone "inner voice"). Per-actuator lines are Bach's actual
 voices — coherent, each within a singable ambit — and are what fit a consort.
 
-**Reduction.** `strata_lines(verticals, 2)` is byte-identical to the retired `outer_lines`, so
-**2-voice inventions are unchanged** (verified: invention C/1000 byte-for-byte vs master).
+**Reduction.** `strata_from_window(window, 2)` is the outer framework (the retired `outer_lines`),
+reduced from the entry's true `voices` and NOT from the stored `verticals`. A vertical is a per-attack
+pitch *sample*: it cannot say whether a pitch is a note being held or a note being struck again, so
+reducing it emitted one attack per sample and re-articulated Bach's held bass as a stream of repeated
+notes — 29% of the library's 2-voice strata attacks were such fabricated re-attacks, and the audible
+symptom was a 2-voice close hammering the tonic as 26 consecutive 32nds (finding #0352). Each sample
+now carries its note's IDENTITY and consecutive samples of the same note rejoin into one held note;
+because the test is identity and not pitch equality, a pitch Bach genuinely strikes twice stays two
+notes. The pool, the filters and the seeded walk are unchanged.
 `_reduce_to_n_voices(voices, n)` keeps the essential `n` **monophonic** voices by register —
 soprano, bass, and the inner voice(s) nearest the evenly-spaced middle — so Bach's four- and
 five-part closes reduce to three cleanly (keyboard/organ actuators, being polyphonic, are dropped

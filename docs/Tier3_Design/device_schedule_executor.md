@@ -63,7 +63,7 @@ grammar-engine design — while the SCHEDULE (the form) is per slice, as is each
 
 | Pipeline seam (driver.compose) | VM stage | RNG? |
 |---|---|---|
-| `resolve_total_bars` | walk the schedule → device chain → **length = Σ per-device span** (§1.2) | A005 (planner) |
+| `body_bars` | walk the schedule → device chain → **body length = Σ per-device span over the BODY devices** (§1.2); the final cadence is APPENDED past it | A005 (planner) |
 | `plan_spine` | tile devices into bar blocks; derive the key journey (a fifth per `D.modulate`) | A005 |
 | `build_spans` | **expand** each block: device ISA → figure schedule → `FigurationSpec`s; select rules-in-scope; **build the trace tree**; plan the harmonic grid | A005 |
 | `render_body` | realise each `FigurationSpec` (pure); report per-section note counts to the tracer | none (pure) |
@@ -418,7 +418,7 @@ SCORES  smoothness=0.146  mean_interval=4.30st  harmonic_quality=0.571  key_corr
 
 | module | change |
 |---|---|
-| `composition_model/device_schedule_model.py` | `_realize` → data-driven via `device_isa`; `resolve_total_bars` → clean Σ `span_bars` over the walked chain (§1.2), dropping `_DEVICE_SPAN_BARS`/`_CADENCE_ALLOWANCE_BARS`; `build_spans` builds+emits the tree; spin devices set `develop`; `sequence.up` ascends |
+| `composition_model/device_schedule_model.py` | `_realize` → data-driven via `device_isa`; `resolve_total_bars` (the historical name; `body_bars` today) → clean Σ `span_bars` over the walked chain (§1.2), dropping `_DEVICE_SPAN_BARS`/`_CADENCE_ALLOWANCE_BARS`; `build_spans` builds+emits the tree; spin devices set `develop`; `sequence.up` ascends |
 | `common/domain_plan.py` | `FigurationSpec.spun_develop` enum gains `"ascend"` (+ the `__post_init__` assert) |
 | `figuration/figuration_spun_cell.py` | add `spin_bar_ascend` (mirror of `spin_bar_descend`) |
 | `figuration/figuration_spun_gesture.py` | dispatch `spun_develop=="ascend"` → `spin_bar_ascend` |
@@ -548,7 +548,7 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
 
 - **`D.imitate` gets a placeholder SPIN recipe.** Real two-voice imitation is deferred (S11) and
   unreachable in the fortspinnung matrix, but the ONE executor also serves the imitative TYPE,
-  whose schedule emits `D.imitate`; without a recipe `resolve_total_bars` / `realise_device` throw.
+  whose schedule emits `D.imitate`; without a recipe `body_bars` / `realise_device` throw.
   It is bound to a state spin (the prior executor's fallback) so every type still composes; the
   imitative rework re-binds it.
 
