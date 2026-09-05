@@ -23,7 +23,7 @@ from planner.climax_placement import climax_block, liquidation_block, widen_clim
 
 def transform_block_cell(
     *, index: int, climax: "int | None", liquidation: "int | None", probe: GestureCell,
-    peer_carries_lift: bool,
+    peer_carries_lift: bool, block_drops_bass: bool = False,
 ) -> GestureCell:
     """The cell a block spins: the DIMINISHED probe at the climax panel (the density wave), the
     AUGMENTED probe at the terminal liquidation (the closing density ritard), and the plain probe
@@ -46,9 +46,19 @@ def transform_block_cell(
     voice is a HELD support has no such carrier -- the diminution is then the only intensifier the
     engine can state there, and it stands. The panel itself is untouched either way: its mined
     4-bar width, its sustain and its descending-fifths motion (#0207 phase 2) are the climax; only
-    the currency halving is conditional."""
+    the currency halving is conditional.
+
+    **The AUGMENTATION is declined by the same rule, for the ritard** (#0344). `liquidation_block`
+    is always the LAST walked block, and the walk may put `D.solo` there -- a block that drops the
+    bass entirely in render_body. The mined contract the augment serves is a DENSITY collapse of
+    2-5x into the close, and a solo block already delivers one by going from two sounding voices to
+    one. Stacking the augment on top collapses it twice: `prelude Bb/22` fell from six eighths a bar
+    to three bare crotchets with no bass under them, which the operator's ear rejected as
+    "completely out of place". The solo keeps the running figure and states the ritard by its own
+    tacet, so the contract is honoured once rather than twice -- exactly the alternatives-not-a-stack
+    reasoning above, applied to the other end of the arch."""
     if index == liquidation:
-        return augment_cell(cell=probe)
+        return probe if block_drops_bass else augment_cell(cell=probe)
     if index == climax and not peer_carries_lift:
         return diminish_cell(cell=probe)
     return probe

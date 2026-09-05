@@ -2,7 +2,7 @@
 id: 344
 slug: solo-device-texture-collapse
 severity: medium
-disposition: open
+disposition: implemented
 scope: composition_model.device_schedule
 rules: []
 blocked_by: []
@@ -169,3 +169,59 @@ Which layer assigns the note value inside a spec's span, and why a 2-bar solo sp
 density") has no identified seam to change, and the S13.7 figure-byte-identity constraint means
 guessing is expensive. The bass-drop half of the diagnosis is unaffected and still correct
 (`device_schedule_model` seam 3b, `render_model_body`, drops voice 1 on `solo_bars`).
+
+## Resolution (2026-09-05) — two density collapses stacked on the same two bars
+
+The real root is three layers from where the Root cause section looked, and neither mechanism
+involved is wrong on its own.
+
+`climax_placement.liquidation_block` returns **the LAST walked block**, and
+`device_schedule_climax.transform_block_cell` AUGMENTS that block's cell -- the slice's one universal
+contract, *"CLOSE with a written-out ritard of 1-3 bars: density collapses 2-5x to the piece
+minimum"* (15/15 movements). Mined, deliberate, correct.
+
+The walk placed `D.solo` last. So the liquidation panel **is** the solo panel: the augment halves the
+note count, and seam 3b drops the bass. Two density collapses land on the same two bars, and a
+moto-perpetuo prelude plays three bare crotchets with nothing under them.
+
+**The fix already had its own precedent in the same function.** The DIMINUTION is declined where the
+peer already carries the lift -- *"the corpus states the far-point break devices as ALTERNATIVES, not
+a stack: a piece states one break device"* (2026-08-15). `transform_block_cell` now applies that rule
+to the other end of the arch: a solo block already states the ritard by its own tacet, so it keeps
+the running figure and the contract is honoured once instead of twice.
+
+Measured, `prelude Bb/22`, predicted then composed once:
+
+| | before | after |
+|---|---|---|
+| solo bars 23-24, upper voice | 3 @ 1/4 | **6 @ 1/8** (the body's rate) |
+| solo bars, lower voice | tacet | tacet -- unchanged, a solo is still a solo |
+| body b21-22 / close b25 | 6 @ 1/8 / 12 @ 1/16 | unchanged |
+| bars / errors / warnings | 26 / 0 / 0 | 26 / 0 / 0 |
+
+Seeds 23, 24, 25 and 26 recompose **BYTE-IDENTICAL** -- the rule fires only where the last block is a
+solo. Operator ear gate PASSED. This is direction (A) of the Fix sketch ("keep the solo's figure RATE
+at body density"), reached by the correct mechanism, and it needed no change to the figure trajectory,
+so the S13.7 byte-identity proof is untouched.
+
+### Two wrong turns, discarded rather than shipped
+
+* **Relief was blamed first and cleared by measurement.** The instrument reproduced S10.2 exactly (78
+  movements, 4245 bars, 218 relief bars, 5.14% pooled), and the new numbers say Bach's relief runs are
+  **80.9% isolated** but runs of 2-3 are ordinary (7.6%, 3.8%) -- so a 2-bar run is not anomalous. A
+  guard excluding solo bars from relief was built, composed, and **changed nothing** (this piece's
+  relief set is empty), so it was reverted.
+* One measurement from that detour is worth keeping: **94.5% of Bach's relief bars keep the
+  movement's usual stream count** (206 of 218). He does not augment and drop a voice at once, which
+  independently corroborates that stacking two thinnings is the defect.
+* A regression of this session's own making blocked the repro first -- the #0347 re-mine put
+  `prelude Bb/22` at 1 range error because the retrieved-final seat had floors but no ceiling. Fixed
+  at `ef1a05f5` before this work continued.
+
+### Not fixed here
+
+The bass-drop half of the original diagnosis stands and is untouched. But the SURVIVING voice is a
+hardcoded `voice == 0`, so a `D.solo` can only ever be a soprano solo, where Bach's two-voice
+preludes leave the **bass** alone in 18.8% of their single-line bars. Filed separately as
+[[0359-solo-device-is-always-the-soprano]] -- a different axis (which voice, not what rate), with a
+register-frame interaction that needs measuring before a draw is wired.
