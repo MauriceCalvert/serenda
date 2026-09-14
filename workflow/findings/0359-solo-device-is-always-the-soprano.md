@@ -143,5 +143,13 @@ and why the draw is per piece rather than per block or per bar.
 * `tests/figuration_trading_test.py` asserted the retired literal ("voice 1 must be tacet"); it
   now pins the surviving voice to the span's role, which is strictly stronger.
 
-**Ear gate: NOT YET PASSED.** A bass solo before the close is a genuinely different sound and the
-operator decides whether the corpus's fifth is worth stating. A/B prepared on seeds 1023/1077/1094.
+**Ear gate: PASSED 2026-09-14.** A/B on seeds 1023/1077/1094 (`d:\downloads\serenda\solo_carrier_ab`,
+A = the old soprano solo, B = the drawn bass). Operator verdict on all three:
+*"bass is deliberate, fresh, good"* -- the bass solo reads as a CHOICE, not as a dropped voice,
+which was the one question the gate had to settle. The corpus's fifth is worth stating, and the
+draw stays at `SOLO_LOWER_VOICE_PIECE_SHARE`.
+
+That also settles a dimension this finding never measured. It asked WHICH voice and never WHERE,
+and in all three audition seeds the solo block sits immediately before the close -- so a bad
+verdict could have meant placement rather than register. It did not: the pre-cadence bass solo is
+accepted as heard. Nobody need re-open placement on this evidence.
