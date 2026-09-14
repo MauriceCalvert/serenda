@@ -16,7 +16,8 @@ import pytest
 from common.constants import INTRICACY_ORDINARY, INTRICACY_SOLO
 from common.domain import GeneratedSubjectPair, Subject
 from common.testing.dto_builders import a_brief
-from subject_source_dcp import DcpSubjectSource, _meets_intricacy
+from subject_source_dcp import DcpSubjectSource
+from subject_source_dcp_select import _meets_intricacy
 
 
 def _solo_brief(*, seed: int, archetype: str = "sequence", n_bars: int = 2, home_key: str = "C"):
