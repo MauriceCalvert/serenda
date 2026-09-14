@@ -1,5 +1,53 @@
 # Subject Architecture
 
+> **SUPERSEDED AS AN IMPLEMENTATION REFERENCE (banner added 2026-09-14; engine deleted
+> @`128812bf`, 2026-08-19).** The pipeline this document specifies — harmonic skeleton →
+> kopfmotiv rhythm enumeration → exhaustive kopfmotiv search → CP-SAT continuation →
+> transformation-guided CP-SAT countersubject (§21) — does not exist. `128812bf`
+> ("retirement Phases 4/5b/6") deleted 73 kopfmotiv / cell / solver / continuation /
+> countersubject / transform / scorer / objective modules plus 21 old-core tests.
+> `src/subject_generator/` now holds ONLY the DCP bridge (`subject_dcp_*.py`) and the two
+> shared checkers `subject_checker_pitch.py` / `subject_checker_voices.py` — see
+> `src/subject_generator/_readme.md`. Every `sg_*.py` the build plan in §§22–23 names
+> (`sg_kopfmotiv.py`, `sg_solver.py`, `sg_objective.py`, `sg_cells.py`,
+> `sg_countersubject.py`, `sg_relaxation.py`, …), and `generate.py` / `countersubject.py`
+> with them, is gone. Do not grep for them; do not build from §§21–23.
+>
+> **Where subject work goes now** (CLAUDE.md routes it here).
+> `docs/Tier3_Design/counterpoint_solver_legal_set.md` is the live authority — legality is
+> the counterpoint solver's subject-hard set, preference is the objective/selection layer —
+> with the committed library documented at `data/counterpoint/subjects/_readme.md`. The
+> compose-time draw is `DcpSubjectSource` (`src/subject_source_dcp.py:91`) behind the
+> `SubjectSource` port (`src/subject_source.py:38`,
+> `DEFAULT_SUBJECT_SOURCE = DcpSubjectSource()`). The on-demand product-A route
+> (`intricacy: solo` with no pinned `subject_stem` — operator ruling 2026-09-03, no
+> committed solo library) is `generate_subject` (`src/subject_source_dcp.py:99`) →
+> `compose_subject` (`src/counterpoint/gesture_compose.py:123`), designed in
+> `docs/Tier3_Design/sg_engaging_subjects_solution.md`. The retirement itself is
+> `docs/Tier3_Design/subject_generator_retirement.md`. The four Tier4 siblings
+> (`subject_{generator,scorer,checker,library}.md`) and `src/subject_generator/rules.md`
+> already carry the matching "SUPERSEDED (Stage F, 2026-09-03)" banner; this Tier2 parent
+> was missed by that sweep.
+>
+> **The pointers that still land here.** Four live specs dereference this document BY
+> SECTION NUMBER — `Tier4_Specs/brief_resolver.md:5,41,52,120,136` (§§7, 9, 10, 15),
+> `Tier4_Specs/domain.md:266,343,359,401` (§§11, 15, 18), `design.md:208,671` (§§18, 11.9),
+> `Tier3_Design/pair_design.md:39`. Read them with this split in mind: the brief / genre /
+> zone / affect / archetype vocabulary (§§2–10, 13–14, 16–17, 19–20) is still what
+> `src/brief/brief_resolver.py` resolves, but §§11, 12, 15 and 18 describe how the RETIRED
+> engine produced those fields. The fields themselves survive —
+> `GeneratedSubjectPair`, `CellTable`, `cell_catalogue`, `zones` in
+> `src/common/domain_subject.py` — and are now populated by the lossless DCP row rebuild
+> (`pair_from_survivor`, `src/subject_generator/subject_dcp_render.py:45`), never by a
+> CP-SAT solve.
+>
+> **Still true and still worth reading:** §1 — contrapuntal viability before melodic
+> quality, and THE PAIR IS THE UNIT. That doctrine outlived its own engine: it is exactly
+> the criterion the committed DCP library admits on (double-counterpoint invertibility).
+> The one sanctioned exception is the solo product-A route above, which returns a
+> subject-only pair marked `cs1_transform='solo'` for the consumers that read only the
+> subject line (the canon family). Kept entire per the no-deletion ruling.
+
 This document is the normative design specification for the subject generator.
 It defines what a baroque subject is, how every parameter governing generation
 is derived, and what constraints apply at each stage. It is the authoritative

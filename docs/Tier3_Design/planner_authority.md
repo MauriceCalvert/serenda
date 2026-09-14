@@ -804,6 +804,32 @@ no rhythm plan. It depends only on the Tier-1 ruling in §10.7.
 | 6 | **placement** (§10.5) | small; every position is already in scope | the shape, without which the rate scatters |
 | 7 | **the gate** — `>= 10 distinct pcs at >= 32 bars` | cheap | measures the result; not part of it |
 
+> **CORRECTION 2026-09-14 — STEP 3 WAS BUILT AND THEN DELETED, ITS GATING CLAIM DID NOT SURVIVE IT,
+> AND 3a DID NOT FOLLOW.** Row by row, what is true now:
+>
+> * **Step 3, the lowered channel** — built at `b3b1f2f4`, **removed entire at `8706b0f9`** (#0360,
+>   the operator's sharp-only ruling). Internal spelling has no flat side, so there is nothing for a
+>   second channel to say: `alterations_from_chord` returns ONE set
+>   (`src/theory/grid_harmony.py:52-55`) and `raised_natural_pcs` is the only alteration channel
+>   (`src/common/domain_harmony.py:28-34`). **Do not rebuild it.** The reject fixture this row asks
+>   for was already proved impossible (§10.3b, §11.4 item 1).
+> * **Step 3a, `iv` in major — NOT built, and no longer reachable through the draw.** The quality
+>   route landed at `420af09c`, but the palette was narrowed to `locally_complete_qualities` at
+>   `0c4d6f20`, and MAJOR unions a single scale form (`src/theory/locally_complete.py:21`), so
+>   `minor` on degree 4 of a major key is hard-vetoed (`src/planner/quality_draw.py:176-177`). A
+>   borrowed `iv` is a PREPARED mixture carrying a neighbour dependency, which `quality_layering.md`
+>   §§3-4 place with the PLANNER, not with the neighbour-blind draw. **Its cost line "none, once 3
+>   exists" is wrong in both halves** — 3 does not exist, and 3a is planner work, not draw work.
+> * **Steps 4-7 stand unbuilt and unchanged, and step 4 is now the head of this list.**
+>   `root_degree` is still 1..7 with `root_pc = natural_scale_pcs(key=...)[root_degree - 1]`
+>   (`src/planner/harmonic_planner_resolve.py:204, 210`), so `bVII` / `bVI` / `bIII` / `bII` are
+>   still unnameable. The engine's one chromatic root is `_drawn_chord`'s +1-semitone reseat of a
+>   quality that is locally complete only through a RAISED scale form
+>   (`src/planner/harmonic_planner_resolve.py:170-174`, #0360 part 2) — three combinations in minor,
+>   a spelling fix, not a representation.
+> * **Step 1 (outstanding item 12, the one `local_key` stamp) is untouched**, and its rationale
+>   survives the deletion unchanged: the frame it protects is now the RAISED one.
+
 **The withdrawn step 0, kept because the error is more useful than the claim was.** This table first
 put `iv` in major *before* the lowered channel, reasoning that its flat sixth *"arrives as a chord
 tone, not a root"*, so no channel was needed. **The premise is true and the conclusion does not
@@ -879,6 +905,42 @@ series** — "generator 4", never "the fourth".
 
 ### 11.1 The state, in one paragraph
 
+> **CORRECTION 2026-09-14 — THE PARAGRAPH BELOW IS A DATED SNAPSHOT (2026-08-08). BOTH OF ITS
+> FACTS HAVE MOVED, ONE OF THEM BY DELETION. §11.7 ONWARDS IS THE LIVE RECORD.**
+>
+> **The lowered alteration channel is GONE. Do not build on it, and do not re-add it.** Built at
+> `b3b1f2f4` (2026-08-07), **removed entire at `8706b0f9`** (2026-09-14) under the operator's
+> sharp-only ruling — finding #0360, `## Resolution` part 1. What went with it:
+> `HarmonicSlot.lowered_natural_pcs` and its `__post_init__` guard, `alterations_from_chord`'s
+> `lowers` parameter and lowering branch, `declared_alterations` entirely, `spell_line` pass 3, and
+> the checker's flat licence in `piece_checker_chromatic._natural_form`. What stands now:
+> `alterations_from_chord(chord_pcs, local_key) -> frozenset[int]`, ONE set
+> (`src/theory/grid_harmony.py:52-55`); `raised_natural_pcs` documented as *the only alteration
+> channel* (`src/common/domain_harmony.py:28-34`); one reader covering every branch
+> (`src/planner/harmonic_planner_resolve.py:252-262`); no third, lowering pass in the speller
+> (`src/theory/grid_harmony_spelling.py:60-64`); no flat branch in the checker
+> (`src/checker/piece_checker_chromatic.py:67-95`). **The defect that killed it:** a G-minor slot
+> declared pc 6 a "lowered G" while `pitch_name` — an unconditional sharp table — named it F-sharp,
+> and the chromatic checker licensed the unwarranted note through the flat reading. **Modal mixture
+> is unaffected in PITCH** — a lowered-7 in C is pc 10, which the sharp-only reading states as a
+> raised A. Only the label changed.
+>
+> **"Inert" is equally out of date: the quality route landed at `420af09c`** (2026-08-07).
+> `device_schedule_model` passes `quality=quality_context(seed=brief.seed)` into
+> `plan_harmonic_grid` (`src/composition_model/device_schedule_model.py:310, 328`), and §11.7
+> measured `distinct_pcs` **8 -> 11**, inside Bach's 9..12..12, on prelude/C/1000. **Read that
+> number as of its date.** The draw's palette was narrowed to `locally_complete_qualities` at
+> `0c4d6f20` (2026-08-14, `src/planner/quality_draw.py:176-177`), and MAJOR unions a single scale
+> form (`src/theory/locally_complete.py:21`), so in a major key every drawn quality is now diatonic
+> and the route's own chromatic contribution there is nil — a major-key prelude's chromaticism
+> comes from `applied_dominants` / `pivot_seams`. In MINOR the harmonic and melodic forms raise 6
+> and 7, and the route does produce non-diatonic pcs.
+>
+> **What is still unbuilt in the ceiling:** §10.8 steps 3a and 4-7 — see the correction marker
+> under that table. **§11.2's unit is spent**: item 1 is void, item 2 landed, item 3 is moot.
+
+*As written 2026-08-08, retained:*
+
 The lowered alteration channel exists and is **inert** — wired end to end, byte-identical on all
 seven genres, because nothing declares a lowering yet. The chromaticism oracle exists and **already
 reports the defect**: Bach's band is `distinct_pcs 9 .. 12 .. 12`, the post-P1a prelude scores **8**.
@@ -891,9 +953,28 @@ is untestable beyond fixtures, and the route without the producer misfiles 75.9%
 (§10.3c's table). Together they are provable, and they deliver the first audible chromaticism this
 engine has had.
 
-1. **The producer.** For a drawn chord, declare which naturals it raises and which it lowers, from
+1. **The producer.** ~~For a drawn chord, declare which naturals it raises and which it lowers, from
    `quality` and `root_degree`. Feed both sets to `alterations_from_chord`, which today receives
-   neither.
+   neither.~~
+
+   **VOID 2026-09-14 (#0360, `8706b0f9`) — THERE IS NO "BOTH SETS", AND THERE IS NO PRODUCER TO
+   WRITE.** `alterations_from_chord` takes `chord_pcs` + `local_key` and returns the ONE raised set
+   (`src/theory/grid_harmony.py:52-55`). The direction question this item exists to answer has a
+   single internal answer: internal spelling is sharp-only, so a non-diatonic chord pc is a raised
+   natural, and the flat reading of that same pc is an ENGRAVING decision taken downstream against
+   context. The set is **DERIVED from the chord, never declared by a model** — all four production
+   producers go through that one function (`harmonic_planner_resolve.py:262`,
+   `device_schedule_gather_harmony.py:97`, `subject_dcp_bridge.py:116`,
+   `chromatic/panel_render.py:62`); only the test DTO builder (`common/testing/dto_builders.py:94`)
+   can construct a slot they cannot. **Items 2 and 3 go with it**: item 2, the route, landed at
+   `420af09c` (`src/composition_model/device_schedule_model.py:310, 328`), and item 3's "validate
+   instead of infer" is moot because nothing infers any more.
+
+   **The `dim7` table below SURVIVES the deletion and is still the settled answer** — §11.4 item 5
+   pins it, and the natural-pc reading it chose is exactly the reading the sharp-only ruling made
+   the only one (`alterations_from_chord` keys on `(pc - 1) % 12`, a natural). Read it as the record
+   of why `alteration ∈ {-1, 0}` never had to hold, not as a spec for a discriminator anyone should
+   now build.
 
    **THE FIRST CONSTRAINT ON IT, SETTLED IN ADVANCE — read this before writing a line of the
    discriminator.** There are two candidate readings and they disagree; only one fits what is built.

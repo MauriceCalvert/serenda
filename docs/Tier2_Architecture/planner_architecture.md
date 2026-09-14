@@ -4,6 +4,63 @@
 
 *Genre-specific assembly rules live in Tier3_Design/templates/.*
 
+> **Dead pointer (2026-09-14).** `docs/Tier3_Design/templates/` does not exist. It held
+> exactly one file, `templates/imitative.md`, pruned at `6d27e2b8` (2026-07-09); the
+> `sectional` / `binary` / `cantus_firmus` siblings tabulated in §9.3 were never written.
+> The same dead path recurs at §6.3 and §9.3. Genre-specific assembly now lives in the
+> composition_model strategies themselves — `src/composition_model/` (see its `_readme.md`;
+> registry dispatch on `brief.composition_model`) — and in their Tier3 design docs:
+> `Tier3_Design/planner_authority.md` (the live design authority, per CLAUDE.md),
+> `canon_engine.md`, `prelude_subject_spine.md`, `bicinium_genre.md`,
+> `telemann_fantaisie_genre.md`. `data/rhetoric/dispositio/` (§6) is dead the same way —
+> `data/rhetoric/` holds `affects/`, `km_rhythm_templates.yaml` and `tension_curves.yaml`,
+> nothing else.
+
+> **STALE STRUCTURE — do not implement from this document (2026-09-14).** The plan SHAPE
+> specified here never landed. `FormalRegion`, `SectionSpec` and `PieceSkeleton` do not
+> exist: `grep -rn 'FormalRegion\|SectionSpec\|PieceSkeleton' src/ tests/ --include=*.py`
+> returns nothing. Tier 1 retires the name outright —
+> `Tier1_Normative/definitions.md` §17: *"The planner tiles a piece with an atomic unit
+> called a **span** … 'Span' is the ratified name (operator, 2026-07-22; rename.md §B) …
+> The code now uses `build_spans` / `span_boundary` (R016) / `PieceSpan` / `PlanSpans`
+> throughout; 'section' no longer names the atomic tile anywhere."* Per `tier_structure.md`,
+> no document in any other tier may contradict Tier 1, so where this file and definitions.md
+> disagree, definitions.md wins.
+>
+> **What the planner actually builds.** `FormalPlan` (`src/common/domain_form.py:18`) is
+> FLAT — there is no region level. It carries parallel typed span lists (`entries`,
+> `episodes`, `cadences`, `figurations`) alongside `arc`, `harmonic_grid`, `key_areas`,
+> `total_bars` / `body_bars`, `close_plan`, `canon` and `crossing_exempt_pairs`. The atomic
+> tile is the SPAN: `PlanSpans` (`src/composition_model/base.py:67`) at plan time,
+> `PieceSpan` (`src/checker/piece_checker_faults.py:16`) at check time.
+>
+> **What the planner actually does.** `plan` (`src/planner/formal_planner.py:265`):
+> resolve the body length (`_resolve_body_length` — genre bounds plus the conditional close
+> draw) → `arc_planner.plan_arc` (`src/planner/arc_planner.py:77`) → the model's OWN spine
+> `model.plan_spine` (key journey + cadences) → `model.build_spans` → the model's invariant
+> subset (`src/planner/plan_invariants.py`, mirroring `validation/formal_plan.als`) → the
+> harmonic grid over those spans → the appended close (`src/close/close_append.py`,
+> `Tier3_Design/unified_close.md`). That is NOT the five-phase
+> coarse-arc → skeleton → refined-arc → fill → validate pipeline of §3: there is no skeleton
+> pass and no two-pass arc, and the Form-axis grammar — not the planner — owns the spine and
+> the spans (registry dispatch; law A001 forbids model branching in orchestrators).
+>
+> **Never built, or since removed:** `skeleton_planner` (§15), the dispositio labels and
+> `data/rhetoric/dispositio/` (§6), the region continuity rule (§5.3), cell-to-region
+> assignment (§5.5), regional shape functions and transfer functions (§§7.4–7.5), exit
+> anchors / seam pitch threading (§8) — none appears in `src/` under those names, by grep.
+>
+> **Still true, and still worth reading:** §1's declare-then-fill DOCTRINE (every musical
+> decision is made in the planner; if a piece sounds wrong the error is in the planner, not
+> the renderers) and §2's frozen-plan rule — `FormalPlan` is still a frozen dataclass;
+> §4.4 (total bars is an OUTPUT, not an input — `_resolve_body_length` still derives it,
+> and `body_bars` versus `total_bars` exists precisely to keep the two comparable after the
+> close is appended); §5.6's lead rotation, which survives as `EntrySpec.lead_voice`
+> (`src/common/domain_plan.py:77`) and `LeadSchedule` (`:85`); and §13's tiling invariants,
+> still enforced by `plan_invariants.assert_declared_total_matches_spans`
+> (`src/planner/plan_invariants.py:244`) and the R016 span-boundary checks. Kept entire per
+> the no-deletion ruling.
+
 ---
 
 ## 1. Purpose
@@ -669,6 +726,17 @@ renderers are executors.
 ---
 
 ## 12. Data Types
+
+> **Correction 2026-09-14 — the three tables below describe types that do not exist.**
+> `FormalRegion`, `SectionSpec` and `PieceSkeleton` are absent from `src/` and `tests/`
+> (grep returns zero), and the `FormalPlan` table below is wrong in both directions: the
+> real `FormalPlan` (`src/common/domain_form.py:18`) has no `regions` field and no `metre`
+> field, and it carries `body_bars`, `entries`, `episodes`, `cadences`, `figurations`,
+> `harmonic_grid`, `key_areas`, `close_plan`, `canon` and `crossing_exempt_pairs`, none of
+> which appear here. Read `src/common/domain_form.py` and `src/common/domain_plan.py` for
+> the live field sets, and `src/composition_model/base.py:67` (`PlanSpans`) /
+> `src/checker/piece_checker_faults.py:16` (`PieceSpan`) for the span types that replaced
+> the region/section pair. Tables kept as design history per the no-deletion ruling.
 
 ### FormalPlan (Level 1: Piece)
 

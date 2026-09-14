@@ -20,8 +20,17 @@ leader), on **distinct-body consorts** so the voices keep their own registers. N
 octave keyboard canon stays byte-identical. (Rewritten 2026-09-05 by #0354 into the gate compass and
 the seat plan; the "keyboard split" it originally shipped is superseded.) `canon_candidate.cell_images`' anchor gains the contour SIGN FLIP the inversion
 mirror needs (exact for tonal maps; a real map gates approximately via `real_semitones`, the shipped
-octave -- made public by #0354 so `canon_compass` transports its seat centres with the same function). The `key_plan: journey` (the harmonic journey — the unanimous next step, §22) and the close's
-per-voice register clamp (a narrow treble overflows the appended final, §22) are NOT built. Stages 5-7
+octave -- made public by #0354 so `canon_compass` transports its seat centres with the same function). The `key_plan: journey` per-span key stations (§23) WERE built entire @`647bf774` and PARKED on the
+operator's ear 2026-09-03/04 (design §11.3) — `canon_schedule.key_spans`/`key_at`, `SolveCtx.spans`
+and `key_at` (`src/canon/canon_candidate.py:46`, `:56`), the per-span cell mint, the per-span
+`canon_invariant` re-derivation — and nothing reaches them: all eight presets carry `key_plan: single`
+(`data/canon/presets/*.yaml`). The HARMONIC TRAVEL that §22 and §23 below call "the unanimous next
+step" is REFUSED WORK, not pending work — the journey's applied dominants on the inferred grid
+(`canon_grid_applied`, DELETED), any seventh/flat-side channel and a canon journey vocabulary were
+DROPPED, NOT PARKED, by the operator's scope ruling of 2026-09-05 (design §11.11, and the ruling
+paragraph lower in this banner; the rationale is restated in `src/canon/canon_grid_infer.py`'s
+docstring). Do not re-propose it. STILL genuinely unbuilt: the close's per-voice register clamp (a
+narrow treble overflows the appended final, §22). Stages 5-7
 (scale/reverse; spiral/twist; two generators/enigma) not built.
 **The BREATHING stages built 2026-09-05** (`docs/Tier3_Design/canon_breathing_solution.md`; the
 companion spec `canon_breathing_specs.md` is folded into the sections it named and is superseded by
@@ -724,6 +733,16 @@ which reproduces the design's own §2.1 table; reading it IS the Stage-0 gate.
 
 ## 22 · The next step — the harmonic journey, and the close's register clamp (NOT built)
 
+> **SUPERSEDED 2026-09-05 — the harmonic journey is REFUSED, not pending.** The operator's scope
+> ruling (design §11.11; `canon_breathing_solution.md` § "Scope ruling") DROPPED, NOT PARKED, the
+> accompanied canon's harmonic travel: the applied dominants on the inferred grid
+> (`canon_grid_applied`) were deleted and the grid stays in the HOME key
+> (`src/canon/canon_grid_infer.py:20-24`). The melodic `key_plan: journey` layer this section argues
+> for was itself built @`647bf774` and parked 2026-09-03/04 (design §11.3); all eight
+> `data/canon/presets/*.yaml` carry `key_plan: single`. **Do not build from this section.** What
+> survives it as real open work is the SECOND half — the close's per-voice register clamp. The rest is
+> kept as the 2026-09-04 record of the verdict that motivated it.
+
 **The harmonic journey (`key_plan: journey`) is the unanimous next step.** Across the operator's ear
 and Bob's isolated read of every Stage-2/3 canon (octave, third, contrary), one verdict repeats: the
 counterpoint is clean and the interval carries real *vertical* harmony, but the piece "never leaves the
@@ -747,6 +766,15 @@ while a wide one (violin — top C7) holds it. Fix at the cadence realiser, not 
 ---
 
 ## 23 · `key_plan: journey` — the module contracts (the priority build, ear-gated)
+
+> **SUPERSEDED 2026-09-05 — BUILT, then PARKED, and the travel it served is DROPPED.** Every contract
+> below shipped @`647bf774`: `canon_schedule.key_spans` / `key_at` (imported by `canon_candidate.py:22`,
+> `canon_engine.py:25`, `canon_invariant.py:22`, `canon_span_domain.py:36`, `canon_span_plan.py:23`),
+> `SolveCtx.spans` and `key_at` (`src/canon/canon_candidate.py:46`, `:56`), the per-span mint in
+> `canon_candidate.cell_images`, the per-span re-derivation in `canon_invariant`. It is unreachable by
+> data — all eight `data/canon/presets/*.yaml` carry `key_plan: single` — and the accompanied canon's
+> harmonic travel it was to serve is refused work (design §11.11). **Read this as the record of what
+> was built, never as a build order.**
 
 The harmonic journey is the unanimous next step (design §11.3; feasibility measured @`7929f28e`). What
 EXISTS: `planner/journey_planner.plan_journey` → `journey_plan.HarmonicJourney` → `as_key_journey`

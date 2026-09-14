@@ -5,9 +5,16 @@ layering: concept → architecture → design → specification → code.
 Each tier constrains the one below. Decisions flow top-down; failures
 propagate bottom-up.
 
-**Governance** (outside the tiers): `workflow/conductor.md` and the
-Principles of Baroque Music. These govern everything. Not numbered
+**Governance** (outside the tiers): `CLAUDE.md` — the binding read-when
+table — and `workflow/way_of_working.md`. These govern everything. Not numbered
 because they sit above the hierarchy.
+
+> **Route corrected 2026-09-14.** This paragraph used to name `workflow/conductor.md` and
+> "the Principles of Baroque Music". `conductor.md` is no longer read: it lives at
+> `workflow/archive/conductor.md`, where its *Principles of Baroque Music* section survives
+> as history. Governance today is `CLAUDE.md`'s read-when table plus
+> `workflow/way_of_working.md` (analysis-first, predict-before-run, one confirming compose,
+> stop on surprise), both binding over every tier below.
 
 ---
 
@@ -28,6 +35,13 @@ require auditing every downstream document.
 | `definitions.md` | Encoding conventions, vocabulary, piece decomposition |
 | `grammar.md` | Formal grammar for YAML and domain types |
 | `ontology.md` | Domain concept relationships |
+| `vocabulary.md` | Canonical **terms** — what each word means and how a piece decomposes. Wins every terminology disagreement; the other document is the one that gets fixed |
+| `axes.md` | The genre parameter model — the axes, their types, and which named things are presets rather than axes. Authoritative on anything genre-shaped |
+
+> **Rows added 2026-09-14.** `vocabulary.md` and `axes.md` are binding Tier 1 authorities and
+> were never listed here: CLAUDE.md's read-when table routes every terminology question to the
+> first and everything genre-shaped to the second, and each file's own header declares "Tier 1,
+> Normative". The index was wrong, not the doctrine.
 
 ---
 
@@ -72,10 +86,19 @@ for that family.
 
 | Document | Genres covered |
 |---|---|
-| `templates/imitative.md` | invention, fugue, ricercar, canzona |
+| ~~`templates/imitative.md`~~ | invention, sinfonia, duetto — **never written** (marked 2026-09-14). The live Form description is `src/composition_model/_readme.md` + `src/composition_model/imitative.py`, parameterised per genre by `data/genres/*.yaml` `form: imitative` |
 | `templates/sectional.md` | toccata, fantasia *(planned)* |
 | `templates/binary.md` | minuet, gavotte, bourree, sarabande *(planned)* |
 | `templates/cantus_firmus.md` | chorale *(planned)* |
+
+> **Correction 2026-09-14 — there is no `docs/Tier3_Design/templates/` directory**, so all four
+> rows above are dead routes; only `imitative.md` was ever presented as written. Per-genre form
+> is not a document tier any more: it is a registered Form class (the closed `MODELS` set,
+> `src/composition_model/__init__.py:25`) chosen by the `form:` key of a genre YAML, with the
+> taxonomy in `docs/Tier3_Design/genre_taxonomy.md` and the parameter model in
+> `docs/Tier1_Normative/axes.md`. The *sectional* (toccata, fantasia) and *variation* Forms
+> listed as "planned" were deleted outright by the VM migration — see the `MODELS` comment and
+> `docs/Tier3_Design/vm_migration.md` §5.6, which records the genre line that restores each.
 
 ### 3b — Design Documents
 
@@ -84,8 +107,13 @@ for that family.
 | `pair_design.md` | Pair structure, CS derivation, invertibility |
 | `pair_rules.md` | Consolidated pair constraints (hard/soft/preference) |
 | ~~`exordium_design.md`~~ | Opening section design — **archived** to `docs/archive/`; the live contract is Tier4 `exordium_recipe.md` |
-| `pitch_realization.md` | Pitch pipeline: tessitura, voice separation, octave placement |
-| `harmonic_grammar_campaign.md` | The fifths-fabric rework: measurements, analysis gates, build order, checks |
+| ~~`pitch_realization.md`~~ | Pitch pipeline: tessitura, voice separation, octave placement — **no such file anywhere in the repo, `docs/archive/` included** (marked 2026-09-14): never written, not moved. The live authority is `register_authority.md` (APPROVED 2026-08-27) executed per `docs/Tier4_Specs/register_authority_specs.md`; voice→instrument seating is `voice_layout_unify.md` + `voice_instrument_model.md` |
+| `harmonic_grammar_campaign.md` | The fifths-fabric rework: measurements, analysis gates, build order, checks — **superseded for direction 2026-08-05**; kept as the measurement log and the record of what was tried |
+| `planner_authority.md` | **The live design** — what to build and who decides what. `planner_authority_measurements.md` holds every number; `planner_authority_rejected.md` holds what must not be re-proposed |
+
+> **Scope note 2026-09-14.** This 3b table names five documents; `docs/Tier3_Design/` holds 66.
+> It is a sample, not an inventory. The live routes are CLAUDE.md's read-when table and
+> `todo.cmd`; each package's `_readme.md` is the route from a document into the code.
 
 ---
 

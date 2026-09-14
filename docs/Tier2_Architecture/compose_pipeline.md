@@ -16,6 +16,20 @@ function's location with grep before trusting a line number here. If you
 change the control flow, update this map in the same commit (doc drift
 is a defect).
 
+> **Correction 2026-09-14 — stages 3, 4 and 8 name DELETED modules, not drifted lines.**
+> Two excisions landed without sweeping this map. (1) The OLD kopfmotiv/CP-SAT subject
+> engine went at `128812bf` (2026-08-19): `src/subject_generator/generate.py` and
+> `countersubject.py` no longer exist, so stage 3's whole owner block is orphaned. (2) The
+> contrapuntal-function model went at `86f059ca` (2026-06-28 — the same day as this
+> snapshot): `src/planner/function_preferences.py`, `function_schedule.py`, the
+> `FunctionSchedule` class, the `FUNCTIONS` constants, `data/texture/*.yaml` and the plan's
+> `function_schedule` field are all gone. `grep -rn 'def generate_countersubject\|def
+> build_function_schedule' src/` returns nothing — these are deletions, not renames, and
+> the drift caveat above does not cover them. The stage SEQUENCE and the A005 boundary are
+> unaffected; only the ownership pointers in stages 3, 4 and 8 and in the §5 source map.
+> Each is corrected in place below with a dated marker, the superseded prose kept as
+> written.
+
 ---
 
 ## 1. The two phases and the `.note` boundary
@@ -96,7 +110,42 @@ validates its invariant subset, and builds the harmonic grid.
 salted to decorrelate from the form and cadence draws) is passed to the
 model as `content_rng`; periodic consumes it, others ignore it. **Pre-`.note`.**
 
-### Stage 3 — Generate subject  ·  `src/subject_generator` (CP-SAT)
+### Stage 3 — Draw subject  ·  `src/subject_source_dcp.py`, `src/counterpoint`
+
+> **Corrected 2026-09-14.** Heading was "Generate subject · `src/subject_generator`
+> (CP-SAT)". There is no compose-time CP-SAT subject solve any more. `compose()` calls
+> `model.generate_pair` (`src/driver.py:310`; the port is
+> `src/composition_model/base.py:143`), `ImitativeModel.generate_pair`
+> (`src/composition_model/imitative.py:178`) draws through the injected `SubjectSource`
+> seam (`src/subject_source.py:38` — `DEFAULT_SUBJECT_SOURCE = DcpSubjectSource()`), and
+> `DcpSubjectSource.generate` (`src/subject_source_dcp.py:130`) takes one of exactly two
+> routes:
+>
+> - **Committed library (the default).** Resolve the brief to a frame directory
+>   (`frame_dirname`), read `data/counterpoint/subjects/<frame>/subject_prizes.yaml`,
+>   filter that pool by mode, intricacy rung, consort playability (`consort_admits`) and —
+>   on the apex-seating weave path — the register arch, pick one by seed (`_select_row`,
+>   `src/subject_source_dcp_select.py:85`), rebuild the pair losslessly
+>   (`pair_from_survivor`, `src/subject_generator/subject_dcp_render.py:45`) and stamp the
+>   brief's key. The rows come from an OFFLINE sweep — `tools/dcp_subject_search.py` then
+>   `tools/dcp_promote_subjects.py` — so the CP-SAT in `src/counterpoint/solve*.py` runs at
+>   SWEEP time. Inside `compose()` a subject is read back, never re-solved.
+> - **On-demand product A** (`intricacy: solo` with no pinned `subject_stem`; operator
+>   ruling 2026-09-03, `Tier3_Design/sg_engaging_subjects_solution.md`). No manifest exists
+>   for it. `generate_subject` (`src/subject_source_dcp.py:99`) takes a head class from the
+>   archetype's corpus-prior schedule (`src/counterpoint/gesture_class.py:58`) and
+>   CONSTRUCTS the subject with `compose_subject`
+>   (`src/counterpoint/gesture_compose.py:123`) — construct, do not solve — walking down
+>   the schedule until one comes out legal and asserting loudly if none does.
+>   `_pair_from_subject` wraps it as a subject-only pair (`cs1_transform='solo'`) for the
+>   consumers that read only the subject line, the canon family.
+>
+> **RNG:** unchanged in kind — still pre-`.note`, still a pure function of `brief.seed`.
+> The library route picks its row by seed; the solo route seeds
+> `random.Random(brief.seed * 997 + j)` per attempt. The paragraph and bullets below
+> describe the engine deleted at `128812bf` and are kept as history. Legality authority:
+> `Tier3_Design/counterpoint_solver_legal_set.md`; retirement record:
+> `Tier3_Design/subject_generator_retirement.md`.
 
 For imitative models, runs the full CP-SAT subject-pair pipeline:
 harmonic skeleton → kopfmotiv rhythm enumeration → kopfmotiv search →
@@ -135,13 +184,35 @@ journey with bar allocation, cadence placement and selection per
 tension, the harmonic grid by bar ownership, and — for consorts — the
 texture-function schedule (voice roles per phrase via a constrained DP).
 
-- `formal_planner.plan` — `src/planner/formal_planner.py:86` — the
+- `formal_planner.plan` — `src/planner/formal_planner.py:265` — the
   orchestrator; seeds all form-level draws, delegates to
   `model.plan_spine` and `model.build_spans`.
-- `arc_planner.plan_arc` — `src/planner/arc_planner.py:61` — arc from a
+- `arc_planner.plan_arc` — `src/planner/arc_planner.py:77` — arc from a
   named tension-curve template (`data/rhetoric/tension_curves.yaml`).
 - `build_function_schedule` — `src/planner/function_preferences.py:443`
   — consort role assignment (lead/follow/inner/lowest) per phrase.
+
+> **Corrected 2026-09-14 — the third bullet, and the paragraph's last clause, are dead.**
+> There is no texture-function schedule and no constrained DP. The contrapuntal-function
+> model (the road2 lead / follower / walking / filler schedule) was the failed direction and
+> was excised entire at `86f059ca` (2026-06-28): `function_preferences.py`,
+> `function_schedule.py`, the `FunctionSchedule` class, the `FUNCTIONS` vocabulary
+> constants, `data/texture/*.yaml`, the plan's `function_schedule` field and the driver's
+> build/wire, plus the three-voice consort ensembles. Nothing replaced it INSIDE the plan —
+> `FormalPlan` (`src/common/domain_form.py:18`) carries no role schedule. The one surviving
+> consumer was the render-mix lead, rewired to the subject/entry rotation (`lead_timeline`,
+> `src/mix/mix_resolve_timeline.py:15`, stage 8 — the #0108 fix: the duck now tracks the
+> active material). The kept planner-side lead source is `LeadSchedule`
+> (`src/common/domain_plan.py:85`), drawn at `src/planner/entry_planner_sequence.py:39`.
+>
+> What `plan` really does, in order: `_resolve_body_length` (genre bounds + the conditional
+> close draw) → `arc_planner.plan_arc` → `model.plan_spine` (key journey + cadences, owned
+> by the Form-axis grammar, not by the planner) → `model.build_spans` → the model's
+> invariant subset (`src/planner/plan_invariants.py`, mirroring
+> `validation/formal_plan.als`) → the harmonic grid over the spans → the appended close
+> (`src/close/close_append.py`, `Tier3_Design/unified_close.md`), which is why
+> `total_bars` is the PIECE after the append while `body_bars` stays what the model
+> declared.
 
 **RNG:** all remaining form RNG is consumed here, via salted draws —
 form bars (`SEED_FORM_BARS_SALT`), key-arrival jitter
@@ -255,9 +326,15 @@ performed `.mid`.
 - `_write_mid` — `src/exordium/exordium_writer.py:902` — emits the MIDI:
   program changes, note on/off, optional CC curves (dynamic + ducking),
   chord-roll/keyswitch transforms. (Called from `src/driver.py` ≈ 1021.)
-- `resolve_mix_plan` — `src/mix/resolve.py:317` — builds per-voice lead
-  spans and level rides from consort + function schedule,
-  deterministically.
+- `resolve_mix_plan` — `src/mix/resolve.py:91` — builds per-voice lead
+  spans and level rides from the consort, deterministically.
+  **Corrected 2026-09-14:** the `function_schedule` parameter was dropped at
+  `86f059ca` together with the function model itself. The lead timeline now
+  foregrounds the most-recent subject ENTRY per phrase — voice 0 for
+  subject-free genres — via `lead_timeline`
+  (`src/mix/mix_resolve_timeline.py:15`, called from `resolve.py:106`). That
+  was the #0108 fix: the duck tracks the active material. The subject-statement
+  exemption is unchanged.
 - `_apply_played_length` — `src/exordium/exordium_writer.py` —
   reshapes note lengths + lead/duck velocity from articulation labels for any
   consort render (the mix `fill`; not keyswitch-only — operator 2026-07-09).
@@ -292,8 +369,8 @@ recorder consort).
 |---|---|---|---|
 | 1 Resolve brief | `src/brief` | `resolve` | `brief/brief_resolver.py:47` |
 | 2 Choose Form model | `src/composition_model` | `get_model` | `composition_model/__init__.py:29` |
-| 3 Generate subject | `src/subject_generator` | `generate` | `subject_generator/generate.py:1110` |
-| 4 Plan the form | `src/planner` | `formal_planner.plan` | `planner/formal_planner.py:86` |
+| 3 Draw subject | `src/subject_source_dcp.py · counterpoint` | `DcpSubjectSource.generate` | `subject_source_dcp.py:130` — was `subject_generator/generate.py:1110`, deleted @`128812bf` |
+| 4 Plan the form | `src/planner` | `formal_planner.plan` | `planner/formal_planner.py:265` |
 | 5 Render the lines | `src/exordium · entry · cadence · episode` | `render_exordium` / `render_entry` / `render_cadence` / `render_episode` | `exordium/exordium_span.py:38`, `entry/entry_renderer.py:105`, `cadence/cadence_renderer.py:128`, `episode/episode_renderer.py:187` |
 | 6 Check & score | `src/checker · scorer` | `check_piece` / `score_piece` | `checker/piece_checker.py:88`, `scorer/evaluation_scorer.py:49` |
 | — `.note` | `src/exordium` | `_write_note` | `exordium/exordium_writer.py:1026` |
@@ -315,8 +392,14 @@ Driver call order (read this if a line number above looks stale):
 - `design.md` §5 — the two-layer (Specification / Realisation) rationale
   this pipeline implements.
 - `planner_architecture.md` — declare-then-fill, the skeleton concept,
-  seam threading.
+  seam threading. **Read its 2026-09-14 banner first:** the
+  FormalRegion/SectionSpec/PieceSkeleton structure it teaches never landed and
+  is contradicted by `Tier1_Normative/definitions.md` §17 (spans, not sections);
+  the declare-then-fill doctrine itself still holds.
 - `subject_architecture.md` — the subject/pair generation pipeline (stage 3).
+  **Read its 2026-09-14 banner first:** it specifies the engine deleted at
+  `128812bf`. Live authority:
+  `Tier3_Design/counterpoint_solver_legal_set.md`.
 - `Tier5_Guides/humanisation.md` — the performance pass (stage 7).
 - `Tier1_Normative/laws.md` — A005 (RNG/determinism), A004 (repeats),
   D012 (severity scoping), D015 (faults never abort), L025 (explicit

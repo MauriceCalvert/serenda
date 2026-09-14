@@ -1,13 +1,33 @@
 # Canon engine — a general, data-driven derivation engine for every canon type
 
-**Status: DESIGN, 2026-09-02. Stages 0-1 built (Stage 0: the v2 spec loader with the v1 translation,
+**Status: DESIGN 2026-09-02, SCOPE-RULED 2026-09-05 (§11.11 — read that before proposing anything).
+Stages 0-1 built (Stage 0: the v2 spec loader with the v1 translation,
 `CanonSpec` beside `CanonLock`; Stage 1: the map algebra, image minting, and the general derivation
 invariant -- `twisted`/spiral deferred to Stage 6, the enigma solver to Stage 7). Stage 2 (the cell
 solver + the `canon_engine` Form) built and taken through its EAR gate, then carried into a Stage-4
 ACCOMPANIED canon (a free bass, R-5) -- OPERATOR-APPROVED by ear 2026-09-02 (§11.1). Stage 3
 (non-octave tonal intervals + diatonic inversion, on distinct-body consorts) built 2026-09-03 (§11.2);
-Bob-clean and register-separated, but harmonically static -- the `key_plan: journey` layer is the
-unanimous next step (§11.2). Stages 5-7 not built.** Companion spec:
+Bob-clean and register-separated, but harmonically static (§11.2). The BREATHING stages then landed
+@`55af8e76` (2026-09-05, `canon_breathing_solution.md`): the seven engine genres draw a COMPOSED
+product-A subject with the mined duration window, seam breath and a REST channel
+(`subject_rhythm_source: canon` on all seven genre rows; `WeaveLine.sounding`); the INFERRED harmonic
+grid at the BEAT, in the HOME key, as the ONE grid the free bass, the checker and the close read
+(`src/canon/canon_grid_infer.py`); the bass solved and SPELLED against it; the sequenced-cell family
+(`canon_vocab_seq.py`); the span schedule (§11.8); the #0354 keyboard reseat (`canon_compass.py`); the
+#0356 pair-scoped checker crossing @`ef6e562e`. Stages 5-7 not built. THE HARMONIC JOURNEY IS NOT THE
+NEXT STEP — IT IS REFUSED WORK (§11.11); DO NOT RE-PROPOSE IT. Two layers, two fates. (a)
+`key_plan: journey`, the melodic per-span key stations, was BUILT ENTIRE @`647bf774` and PARKED on the
+operator's ear 2026-09-03/04 (§11.3): the code stands — `canon_schedule.key_spans`/`key_at`,
+`SolveCtx.spans` and `key_at` (`src/canon/canon_candidate.py:46`, `:56`), the per-span cell mint, the
+per-span `canon_invariant` re-derivation — but nothing reaches it, because all eight presets carry
+`key_plan: single` (`data/canon/presets/*.yaml`); a strict pair under an f = 1.00 lock is either
+static or clashing whatever the subject. (b) Harmonic TRAVEL in the accompanied canon — the journey's
+applied dominants declared on the inferred grid (`canon_grid_applied`, DELETED, never committed), any
+seventh/flat-side channel, a canon journey vocabulary — together with the free bass's register
+trajectory and the 16-bar bodies, was DROPPED, NOT PARKED, by the operator's scope ruling of
+2026-09-05 (§11.11): every preset now runs the default four lag-cycles (an 8-bar body) and the
+audition set is the octave plus the three `_accompanied` genres. Remaining canon work is the open
+findings queue (`todo.cmd`), not a journey.** Companion spec:
 `docs/Tier4_Specs/canon_engine_specs.md` (module contracts, fixtures). This document supersedes
 the 2-voice strict-canon design recorded in finding #0136's resolution and `src/canon/_readme.md`
 for *direction*; the shipped code stays the measurement baseline until the engine below replaces
@@ -841,7 +861,12 @@ consort, all error-clean. Four findings shaped what shipped:
   > lines should hold their own registers; it is no longer the ONLY answer, and the preset's
   > `crossing_exempt: true` is the shared-body one. The R-4 load refusal is unchanged, and since #0356
   the same declaration also reaches the checker, pair-scoped to the images.
-- **The harmony is still static — `key_plan: journey` is the unanimous next step.** Every Stage-2/3
+- **The harmony is still static — `key_plan: journey` is the unanimous next step.** *(SUPERSEDED
+  2026-09-05 — it is NOT the next step. `key_plan: journey` was built entire @`647bf774` and parked on
+  the operator's ear 2026-09-03/04, §11.3; the accompanied canon's harmonic travel — the applied
+  dominants on the inferred grid, `canon_grid_applied` — was DROPPED, not parked, and deleted, §11.11.
+  The grid stays in the home key, `src/canon/canon_grid_infer.py`. Kept below as the 2026-09-03 record
+  of why it looked like the next step.)* Every Stage-2/3
   canon (octave, third, contrary) draws the SAME deep verdict from the operator's ear and Bob's: clean
   counterpoint, real vertical harmony, but "never leaves the room" — not one accidental, no tonicisation,
   no modulation, no leading-tone doing real work. The vertical harmony (the interval) is solved; the
