@@ -31,8 +31,18 @@ archived). Each is valid and bears on the VM/realizer direction.
   the VM migration runs, and the home for the primitive-authoring discipline (construction
   contract + isolation harness) that answers the tractability lesson. Fold genres onto
   `render_surface` one at a time, ear-gated.
+  **TRIGGER — the DANCE family (operator ruling 2026-09-14): unshelving the dances must
+  resuscitate the surface algebra in the same breath.** The dance family is `render_surface`'s
+  natural and only remaining user — the melody-led genres that exercised it were excised under
+  D3, so no shipping genre declares a `surface:` block and the design's §8 "minutes" acceptance
+  test is unproven on a live genre. `src/surface/` (18 modules, ~1400 lines) is BUILT, wired and
+  dormant behind the opt-in at [`periodic.py:322`](../src/composition_model/periodic.py), so
+  resuscitation is a `surface:` block on ONE dance plus an audition — not a build. The failure
+  to avoid: unshelving the dances onto a bespoke `render_gait` path and leaving the algebra
+  dormant a second time, which is how it got here.
 - **Arioso prelude — a melody-led capability the VM lacks** (`docs/Tier3_Design/arioso_prelude.md`).
-  Built (`figuration/arioso_*.py`, `periodic_arioso.py`) but a **melody-led** cantabile texture
+  Built (`src/surface/arioso_*.py`, `src/common/domain_arioso.py` — corrected 2026-09-14; the
+  old `figuration/` path was deleted by the VM migration) but a **melody-led** cantabile texture
   (singing top + pulsing triad) the figuration/broken-chord VM does not cover. Its primitives
   (`cantabile`, `voice_led_cantabile`, `pulsing_triad`, `voice_led_veto`) are surface_algebra's
   first extraction targets — the reference for what the VM must absorb when arioso migrates.
