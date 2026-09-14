@@ -11,14 +11,14 @@ is exactly what buried ~2,000 retardations in Bach under the label `passing`.
 
 from fractions import Fraction
 
-from theory.artefact_detect import (
+from theory.artefact_detect import detect
+from theory.artefact_vocabulary import (
     ARTEFACT_ANTICIPATION,
+    ARTEFACT_BY_CELL,
     ARTEFACT_KINDS,
     ARTEFACT_PEDAL,
     ARTEFACT_RETARDATION,
     ARTEFACT_SUSPENSION,
-    _NAME_BY_CELL,
-    detect,
 )
 from common.domain import HarmonicGrid
 from common.testing.dto_builders import a_grid, a_note, a_slot
@@ -30,11 +30,19 @@ _H: Fraction = Fraction(1, 2)
 # smallest grid on which "the harmony moved under this note" is expressible at all.
 _C_MAJOR: frozenset[int] = frozenset({0, 4, 7})
 _G_MAJOR: frozenset[int] = frozenset({7, 11, 2})
+_F_MAJOR: frozenset[int] = frozenset({5, 9, 0})
 
 
 def _two_slot_grid(second: frozenset[int]) -> HarmonicGrid:
     return a_grid(slots=(
         a_slot(start=Fraction(0), end=_H, chord_pcs=_C_MAJOR),
+        a_slot(start=_H, end=Fraction(1), chord_pcs=second, numeral="V", root_pc=7),
+    ))
+
+
+def _two_slot_grid_from(first: frozenset[int], second: frozenset[int]) -> HarmonicGrid:
+    return a_grid(slots=(
+        a_slot(start=Fraction(0), end=_H, chord_pcs=first, numeral="IV", root_pc=5),
         a_slot(start=_H, end=Fraction(1), chord_pcs=second, numeral="V", root_pc=7),
     ))
 
@@ -144,6 +152,45 @@ def check_a_long_note_consonant_throughout_is_not_a_pedal() -> None:
 
 
 # ---------------------------------------------------------------------------
+# A suspension straddles a harmony change -- so the pedal test must not claim it
+# ---------------------------------------------------------------------------
+
+
+def check_a_suspension_that_spans_a_harmony_change_is_not_a_pedal() -> None:
+    """THE REGRESSION GUARD, and the reason `_classify` reads the step geometry first.
+
+    A suspension straddles a chord change BY DEFINITION -- being caught by the moving
+    harmony is what turns the held tone dissonant -- so `_spans_a_change` is true of every
+    suspension ever written. A detector that asks "does it span a change?" before "does it
+    resolve?" therefore labels the entire species `pedal`. This is not hypothetical: it
+    masked the real 9-8 at the final cadence of prelude_arch C/4007, where A4 is prepared
+    over IV, re-struck against the dominant and resolves down to G4.
+
+    Here the held A sounds from inside the F-major slot across into the G-major one, where
+    it is foreign, and then steps down. It is a suspension, and the pedal test must yield."""
+    grid = _two_slot_grid_from(_F_MAJOR, _G_MAJOR)
+    notes = [
+        a_note(pitch=69, onset=Fraction(1, 8), duration=_Q, voice=0),   # prepared, consonant
+        a_note(pitch=69, onset=Fraction(3, 8), duration=_Q, voice=0),   # spans the change
+        a_note(pitch=67, onset=Fraction(5, 8), duration=_Q, voice=0),   # resolves down a step
+    ]
+    found = detect(notes=notes, grid=grid)
+    assert len(found) == 1, found
+    assert found[0].kind == ARTEFACT_SUSPENSION, found[0].kind
+    assert found[0].kind != ARTEFACT_PEDAL
+
+
+def check_a_tone_that_spans_a_change_without_resolving_is_still_a_pedal() -> None:
+    """The other side of the same rule: strip the step resolution and the pedal reading is
+    correct again. Without this the fix would simply have deleted the pedal."""
+    grid = _two_slot_grid_from(_F_MAJOR, _G_MAJOR)
+    notes = [a_note(pitch=69, onset=Fraction(1, 8), duration=Fraction(3, 4), voice=0)]
+    found = detect(notes=notes, grid=grid)
+    assert len(found) == 1, found
+    assert found[0].kind == ARTEFACT_PEDAL
+
+
+# ---------------------------------------------------------------------------
 # Totality: the reason there is no residual branch
 # ---------------------------------------------------------------------------
 
@@ -156,8 +203,8 @@ def check_every_step_geometry_cell_has_a_name() -> None:
     moving = ("step_up", "step_down", "leap_up", "leap_down")
     for approach in moving:
         for departure in moving:
-            assert (approach, departure) in _NAME_BY_CELL, (approach, departure)
+            assert (approach, departure) in ARTEFACT_BY_CELL, (approach, departure)
     for departure in moving:
-        assert ("retained", departure) in _NAME_BY_CELL, departure
-    assert len(_NAME_BY_CELL) == len(moving) * len(moving) + len(moving)
-    assert set(_NAME_BY_CELL.values()) <= ARTEFACT_KINDS
+        assert ("retained", departure) in ARTEFACT_BY_CELL, departure
+    assert len(ARTEFACT_BY_CELL) == len(moving) * len(moving) + len(moving)
+    assert set(ARTEFACT_BY_CELL.values()) <= ARTEFACT_KINDS

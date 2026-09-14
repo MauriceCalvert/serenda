@@ -1,12 +1,6 @@
 """Dissonance-artefact detection over a composed piece -- the read-only measurement stage.
 
-The artefact VOCABULARY is a closed enumeration fixed by geometry, so it belongs in code: a
-non-chord tone is named by how it is ENTERED (by step, by leap, or by retaining the previous
-pitch), how it is LEFT, and the DIRECTION of its departure. Crossing those exhausts the space,
-so there is no residual branch and no confidence score -- every populated cell has a name. That
-closure is the point: the corpus interpreter's residual branch is exactly what mislabelled
-~2,000 held-tones-resolving-up as `passing` at confidence 0.2, because it had no cell for the
-retardation.
+Names what the engine ACTUALLY produced, against the vocabulary in `artefact_vocabulary`.
 
 Chord membership is read from the SLOT and nowhere else: `HarmonicSlot.chord_pcs` is the
 authority on what the harmony is at an onset. A trace line or an engraved annotation is prose
@@ -23,60 +17,16 @@ byte-identical whether or not it is detected.
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants import PIECE_STEP_MAX_SEMITONES
 from common.domain import HarmonicGrid, Note
+from theory.artefact_vocabulary import (
+    ARTEFACT_ANTICIPATION,
+    ARTEFACT_BY_CELL,
+    ARTEFACT_KINDS,
+    ARTEFACT_PEDAL,
+    RETAINED,
+    motion,
+)
 from theory.grid_harmony import slot_at
-
-# The artefact names, ASCII-canonical (L026: code carries no glyphs). Closed -- a new name
-# means a new geometric cell, which means this set and `_NAME_BY_CELL` move together.
-ARTEFACT_SUSPENSION:   str = "suspension"
-ARTEFACT_RETARDATION:  str = "retardation"
-ARTEFACT_PASSING:      str = "passing"
-ARTEFACT_NEIGHBOUR:    str = "neighbour"
-ARTEFACT_APPOGGIATURA: str = "appoggiatura"
-ARTEFACT_ESCAPE:       str = "escape"
-ARTEFACT_ANTICIPATION: str = "anticipation"
-ARTEFACT_PEDAL:        str = "pedal"
-ARTEFACT_FREE:         str = "free"
-
-ARTEFACT_KINDS: frozenset[str] = frozenset({
-    ARTEFACT_SUSPENSION, ARTEFACT_RETARDATION, ARTEFACT_PASSING, ARTEFACT_NEIGHBOUR,
-    ARTEFACT_APPOGGIATURA, ARTEFACT_ESCAPE, ARTEFACT_ANTICIPATION, ARTEFACT_PEDAL,
-    ARTEFACT_FREE,
-})
-
-# The three ways a tone is entered or left. `RETAINED` is the same sounding pitch again --
-# the articulation a suspension leans from and an anticipation lands on.
-_STEP_UP:   str = "step_up"
-_STEP_DOWN: str = "step_down"
-_LEAP_UP:   str = "leap_up"
-_LEAP_DOWN: str = "leap_down"
-_RETAINED:  str = "retained"
-
-# The closed cross-product. Absent keys are the two retained-departure cells, which are
-# decided before this table is consulted (anticipation and pedal are not step geometry).
-_NAME_BY_CELL: dict[tuple[str, str], str] = {
-    (_RETAINED,  _STEP_DOWN): ARTEFACT_SUSPENSION,
-    (_RETAINED,  _STEP_UP):   ARTEFACT_RETARDATION,
-    (_RETAINED,  _LEAP_UP):   ARTEFACT_FREE,
-    (_RETAINED,  _LEAP_DOWN): ARTEFACT_FREE,
-    (_STEP_UP,   _STEP_UP):   ARTEFACT_PASSING,
-    (_STEP_DOWN, _STEP_DOWN): ARTEFACT_PASSING,
-    (_STEP_UP,   _STEP_DOWN): ARTEFACT_NEIGHBOUR,
-    (_STEP_DOWN, _STEP_UP):   ARTEFACT_NEIGHBOUR,
-    (_LEAP_UP,   _STEP_UP):   ARTEFACT_APPOGGIATURA,
-    (_LEAP_UP,   _STEP_DOWN): ARTEFACT_APPOGGIATURA,
-    (_LEAP_DOWN, _STEP_UP):   ARTEFACT_APPOGGIATURA,
-    (_LEAP_DOWN, _STEP_DOWN): ARTEFACT_APPOGGIATURA,
-    (_STEP_UP,   _LEAP_UP):   ARTEFACT_ESCAPE,
-    (_STEP_UP,   _LEAP_DOWN): ARTEFACT_ESCAPE,
-    (_STEP_DOWN, _LEAP_UP):   ARTEFACT_ESCAPE,
-    (_STEP_DOWN, _LEAP_DOWN): ARTEFACT_ESCAPE,
-    (_LEAP_UP,   _LEAP_UP):   ARTEFACT_FREE,
-    (_LEAP_UP,   _LEAP_DOWN): ARTEFACT_FREE,
-    (_LEAP_DOWN, _LEAP_UP):   ARTEFACT_FREE,
-    (_LEAP_DOWN, _LEAP_DOWN): ARTEFACT_FREE,
-}
 
 
 @dataclass(frozen=True)
@@ -94,40 +44,52 @@ class DetectedArtefact:
         assert self.duration > 0, f"artefact at {self.onset} has duration {self.duration}"
 
 
-def _motion(semitones: int) -> str:
-    if semitones == 0:
-        return _RETAINED
-    if 0 < semitones <= PIECE_STEP_MAX_SEMITONES:
-        return _STEP_UP
-    if -PIECE_STEP_MAX_SEMITONES <= semitones < 0:
-        return _STEP_DOWN
-    return _LEAP_UP if semitones > 0 else _LEAP_DOWN
+def _covered(*, note: Note, grid: HarmonicGrid) -> list:
+    """Every slot this note sounds in, not merely the one it is struck in."""
+    end: Fraction = note.onset + note.duration
+    slots = [s for s in grid.slots if s.start < end and s.end > note.onset]
+    assert slots, f"note at {note.onset} covers no harmonic slot"
+    return slots
 
 
-def _is_chord_tone(*, note: Note, grid: HarmonicGrid) -> bool:
+def _is_chord_tone_at_onset(*, note: Note, grid: HarmonicGrid) -> bool:
+    """Membership of the chord the note is STRUCK in -- the right question only about ARRIVAL,
+    since an anticipation is defined by belonging to the harmony it lands in."""
     return note.pitch % 12 in slot_at(  # lawcheck: L028 midi -> pitch class, the fold chord_pcs is stated in
         grid=grid, onset=note.onset).chord_pcs
 
 
+def _is_foreign_while_sounding(*, note: Note, grid: HarmonicGrid) -> bool:
+    """True if some chord this note sounds THROUGH does not contain it.
+
+    Onset membership is the wrong test for a held tone, and that error hid a whole species: a
+    properly-prepared suspension is CONSONANT when struck and turns dissonant only once the
+    harmony moves under it, so the onset chord contains it and it reads as an ordinary chord
+    tone. The harmony can also move mid-note while the bass has already changed, which is
+    exactly how a real 9-8 cadence escaped detection."""
+    return any(
+        note.pitch % 12 not in s.chord_pcs  # lawcheck: L028 midi -> pitch class, the fold chord_pcs is stated in
+        for s in _covered(note=note, grid=grid)
+    )
+
+
 def _spans_a_change(*, note: Note, grid: HarmonicGrid) -> bool:
-    """True if this note sounds across a slot boundary into a chord it does NOT belong to --
-    a tone the harmony moves underneath, which is what a pedal is. Read from the slots the
-    note actually covers, never from its length alone."""
-    end: Fraction = note.onset + note.duration
-    covered = [s for s in grid.slots if s.start < end and s.end > note.onset]
-    assert covered, f"note at {note.onset} covers no harmonic slot"
-    if len(covered) < 2:
+    """True if this note sounds across a slot boundary into a chord it does NOT belong to.
+
+    NECESSARY for a pedal but nowhere near sufficient, and that is the whole subtlety: a
+    SUSPENSION straddles a harmony change too -- being caught by the moving harmony is exactly
+    what turns the held tone dissonant. So this alone catches every suspension ever written,
+    and `_classify` must name the step geometry FIRST."""
+    if len(_covered(note=note, grid=grid)) < 2:
         return False
-    return any(note.pitch % 12 not in s.chord_pcs  # lawcheck: L028 midi -> pitch class, the fold chord_pcs is stated in
-               for s in covered)
+    return _is_foreign_while_sounding(note=note, grid=grid)
 
 
 def detect(*, notes: list[Note], grid: HarmonicGrid) -> tuple[DetectedArtefact, ...]:
     """Every artefact the piece carries, ascending by (onset, voice).
 
-    A note is an artefact only where the SLOT says it is not a chord tone -- so a piece whose
-    surface is entirely chord tones yields an empty tuple, which is a true report and not a
-    detector failure.
+    A note is an artefact only where the SLOT says it is foreign -- so a piece whose surface is
+    entirely chord tones yields an empty tuple, which is a true report and not a failure.
     """
     by_voice: dict[int, list[Note]] = {}
     for n in notes:
@@ -150,14 +112,26 @@ def detect(*, notes: list[Note], grid: HarmonicGrid) -> tuple[DetectedArtefact, 
 
 
 def _classify(*, seq: list[Note], i: int, grid: HarmonicGrid) -> str | None:
-    """The kind of artefact `seq[i]` is, or None when it is an ordinary chord tone or the
-    geometry is unreadable (a voice's first or last note has only one neighbour)."""
-    note: Note = seq[i]
-    # The pedal is read first: it is defined by the harmony MOVING under a held tone, not by
-    # how the tone was approached, so the step table cannot express it.
-    if _spans_a_change(note=note, grid=grid):
+    """The kind of artefact `seq[i]` is, or None when it is an ordinary chord tone.
+
+    ORDER IS LOAD-BEARING. A dissonance that RESOLVES is named by its resolution; a pedal is
+    one that does not -- the harmony moves under it and it simply sits. Testing for the pedal
+    first labels every suspension a pedal (see `_spans_a_change`), so the step geometry is
+    read first and wins wherever it names the tone."""
+    named: str | None = _named_by_geometry(seq=seq, i=i, grid=grid)
+    if named is not None:
+        return named
+    if _spans_a_change(note=seq[i], grid=grid):
         return ARTEFACT_PEDAL
-    if _is_chord_tone(note=note, grid=grid):
+    return None
+
+
+def _named_by_geometry(*, seq: list[Note], i: int, grid: HarmonicGrid) -> str | None:
+    """The artefact the step geometry names, or None where the geometry cannot speak: an
+    ordinary chord tone, a voice's first or last note, a tone with a rest beside it, or a
+    repeat that lands nowhere."""
+    note: Note = seq[i]
+    if not _is_foreign_while_sounding(note=note, grid=grid):
         return None
     if i == 0 or i + 1 >= len(seq):
         return None
@@ -169,11 +143,11 @@ def _classify(*, seq: list[Note], i: int, grid: HarmonicGrid) -> str | None:
         return None
     if note.onset + note.duration != nxt.onset:
         return None
-    approach: str = _motion(note.pitch - prev.pitch)
-    departure: str = _motion(nxt.pitch - note.pitch)
+    approach: str = motion(note.pitch - prev.pitch)
+    departure: str = motion(nxt.pitch - note.pitch)
     # A retained DEPARTURE onto a chord tone is the next harmony arriving early.
-    if departure == _RETAINED and _is_chord_tone(note=nxt, grid=grid):
+    if departure == RETAINED and _is_chord_tone_at_onset(note=nxt, grid=grid):
         return ARTEFACT_ANTICIPATION
-    if departure == _RETAINED:
+    if departure == RETAINED:
         return None
-    return _NAME_BY_CELL[(approach, departure)]
+    return ARTEFACT_BY_CELL[(approach, departure)]
