@@ -6,6 +6,12 @@ Loose work items without a single repro. A concrete defect goes to
 fixed at the next clean state instead. Run `todo.cmd` at the repo root for the
 queue.
 
+**Project-wide inventory (2026-09-14):** `survey_2026-09-14_uncompleted_work.md` holds 116
+catalogued items -- 104 adversarially verified, 12 unverified leads -- grouped by kind
+(unreachable code, doc-status drift, dead knobs, test gaps, open ear gates). It is a
+one-off survey to triage FROM, not a queue: nothing in it is a finding, and it is not
+maintained. Re-run the sweep rather than trusting it once the tree has moved on.
+
 ## VM-adjacent design work kept from the Tier3 cull (2026-08-13)
 
 Three `docs/Tier3_Design/` docs kept as LIVE work when the folder was culled (the rest
