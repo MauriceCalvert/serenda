@@ -846,6 +846,60 @@ def check_crossing_exempt_span_stays_silent() -> None:
     assert "voice_crossing" not in _kinds(faults)
 
 
+def check_exempt_pairs_excuses_only_the_named_pair() -> None:
+    """#0356: a span may name WHICH pairs its exemption covers. The accompanied canon's
+    strict images are each other's invertible image, so their crossing is planned; its free
+    bass is COMPOSED against them, so a crossing between the bass and a strict voice is not.
+    Three voices on one keyboard, voices 0 and 1 crossing AND voice 0 crossing voice 2: the
+    span declares only (0, 1), so exactly one of the two must survive."""
+    notes: list[Note] = [
+        _n(60, Fraction(0), H, 0), _n(60, H, H, 0),      # C4 -- under both others
+        _n(64, Fraction(0), H, 1), _n(65, H, H, 1),      # E4 F4 above voice 0
+        _n(67, Fraction(0), H, 2), _n(69, H, H, 2),      # G4 A4 above voice 0
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        voice_bodies={0: "harpsichord", 1: "harpsichord", 2: "harpsichord"},
+        spans=[PieceSpan(
+            name="figuration@1", start=Fraction(0), end=Fraction(1),
+            crossing_exempt=True, exempt_pairs=frozenset({(0, 1)}),
+        )],
+    )
+    crossed: set[tuple[int, ...]] = {
+        f.voices for f in faults if f.kind == "voice_crossing"}
+    assert (0, 2) in crossed, (
+        f"the UNDECLARED pair (0, 2) -- the composed bass against a strict voice -- must "
+        f"still be flagged; a pair-scoped exemption that swallows it is the bug #0356 "
+        f"warns against: {faults}"
+    )
+    assert (0, 1) not in crossed, (
+        f"the DECLARED pair (0, 1) must be silent: {faults}"
+    )
+
+
+def check_exempt_pairs_none_still_excuses_every_pair() -> None:
+    """#0356's compatibility half: `exempt_pairs=None` -- the default, and what
+    `driver_spans` stamps on an imitative ENTRY span -- exempts every pair, because an
+    entry is the whole texture rearranging itself. Falsifiable contrast with
+    check_exempt_pairs_excuses_only_the_named_pair: the SAME three-voice geometry, the only
+    difference being the absent pair set, and now BOTH crossings go silent."""
+    notes: list[Note] = [
+        _n(60, Fraction(0), H, 0), _n(60, H, H, 0),
+        _n(64, Fraction(0), H, 1), _n(65, H, H, 1),
+        _n(67, Fraction(0), H, 2), _n(69, H, H, 2),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        voice_bodies={0: "harpsichord", 1: "harpsichord", 2: "harpsichord"},
+        spans=[PieceSpan(
+            name="entry@1", start=Fraction(0), end=Fraction(1), crossing_exempt=True,
+        )],
+    )
+    assert "voice_crossing" not in _kinds(faults), (
+        f"an unqualified crossing_exempt span must excuse every pair: {faults}"
+    )
+
+
 def check_persistent_crossing_on_shared_body_still_flagged() -> None:
     """#0103: the SAME persistent crossing as check_persistent_crossing_flagged,
     but with both voices declared on one physical body (a keyboard's two hands).

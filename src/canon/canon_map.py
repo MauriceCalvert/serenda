@@ -13,7 +13,7 @@ built where spiral is (design section 3.3). Pure, deterministic.
 
 from fractions import Fraction
 
-from common.domain_canon import TransportMap
+from common.domain_canon import CanonSpec, TransportMap
 
 _DEGREES_PER_OCTAVE = 7
 
@@ -80,3 +80,24 @@ def pair_crossing_class(*, a: TransportMap, b: TransportMap) -> str:
         and abs(a.level - b.level) >= _DEGREES_PER_OCTAVE
     )
     return "seatable" if seatable else "structural"
+
+
+def image_pairs(*, spec: CanonSpec) -> tuple[tuple[int, int], ...]:
+    """Every IMAGE voice pair of `spec`, ascending -- the pairs whose crossing is a
+    construction fact rather than an accident. One definition, two users (L017): the R-4 load
+    refusal walks them looking for a structural crossing on a shared body, and
+    `planned_crossing_pairs` below filters them for the checker. A `free` voice -- the
+    accompanied canon's composed bass -- is never here: it is harmonised against the pair, not
+    derived from it, so its crossing with a strict voice is unplanned. `spec.voices` is
+    index-sorted and dense (CanonSpec.__post_init__), so a voice index is its own position."""
+    images: list[int] = [v.voice for v in spec.voices if v.kind == "image"]
+    return tuple((a, b) for i, a in enumerate(images) for b in images[i + 1:])
+
+
+def planned_crossing_pairs(*, spec: CanonSpec) -> tuple[tuple[int, int], ...]:
+    """The voice pairs whose crossing this preset DECLARES planned -- L004's "intentional and
+    marked" clause, R-4's `crossing_exempt: true` (#0356). Empty unless the preset says so, so
+    the checker's exemption is the preset's own statement and nothing else. The declaration used
+    to be read off the raw mapping at load and go no further, which licensed the shared-body
+    SEATING while leaving every crossing it caused reported as unplanned."""
+    return image_pairs(spec=spec) if spec.crossing_exempt else ()

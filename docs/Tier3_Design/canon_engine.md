@@ -495,7 +495,7 @@ canon package changes shape; four seams gain a canon *reader*.
 | `render_model_body` | `build_canon` again, then the invariant | emit the images from the solution (`weave_place.realize_line` per image, pure), truncate past `body_bars` (R016), solve the free voices (§5.1), assert the derivation invariant (§9), trace `Placed.role`/`prov` per voice |
 | `register_driver_step._canon_plan` | one band for both voices | a per-voice `RegisterFrame` from the solution's seats (still report-only, regime `legacy`, until the N-voice frame of `register_authority.md` §6.8 lands); `attach_register_plan`'s `brief.canon` guard unchanged |
 | close (`driver._render_cadences`) | none (private coda) | the unified appended close, N-voice retrieved final (`unified_close.md` §"The canonical target"); nothing canon-specific |
-| checker (`driver_pipeline._gate_and_score`) | `check_piece` with `harmonic_grid=plan.harmonic_grid` | unchanged call; `voice_bodies` from the consort decides L004; the canon adds `crossing_exempt` spans only under ruling R-4 (§12) |
+| checker (`driver_pipeline._gate_and_score`) | `check_piece` with `harmonic_grid=plan.harmonic_grid` | unchanged call; `voice_bodies` from the consort decides L004; a `crossing_exempt` preset (R-4, §12) declares its IMAGE pairs on the plan, and `driver_spans` stamps them on the body spans as a pair-scoped exemption -- the free bass is not an image, so its crossings still report (#0356) |
 | annotation | none | `annotation.model.Span` on `LAYER_THEMATIC` per image voice: `"dux"`, `"comes a 5 sopra, 1 bar"`, `"cantus firmus"`, `"free"` — from the solution, so the label always matches the music (the annotation validator's rule) |
 | CLI | `--genre canon` | unchanged; variants are genre YAMLs or `--canon-preset <name>` (a `data/canon/presets/*.yaml` stem overlaying the genre's `canon:` block, A003). There is no `--voices`; voice count stays a genre scalar (axes.md §6) |
 
@@ -839,7 +839,8 @@ consort, all error-clean. Four findings shaped what shipped:
   > sixth -8, seventh +10, octave +12, ninth on two manuals +14 semitones; the bass 8 to 22 semitones
   > below the lower canonic voice). A distinct-body consort is still the right answer where the two
   > lines should hold their own registers; it is no longer the ONLY answer, and the preset's
-  > `crossing_exempt: true` is the shared-body one. The R-4 load refusal is unchanged.
+  > `crossing_exempt: true` is the shared-body one. The R-4 load refusal is unchanged, and since #0356
+  the same declaration also reaches the checker, pair-scoped to the images.
 - **The harmony is still static — `key_plan: journey` is the unanimous next step.** Every Stage-2/3
   canon (octave, third, contrary) draws the SAME deep verdict from the operator's ear and Bob's: clean
   counterpoint, real vertical harmony, but "never leaves the room" — not one accidental, no tonicisation,
@@ -1505,7 +1506,7 @@ All ten were ruled on the proposal as written below; the proposals are now the d
 | R-1 | **Build the general engine**, staged and additive; the old treatment is deleted only after the Stage 2 ear gate, with approval. |
 | R-2 | The red test **stays red, unedited**, until Stage 2 turns it green by design. |
 | R-3 | **Keep `voice_count ∈ {2,3,4}`**; the 5- and 6-voice rows (canon a 4 over a bass, BWV 1076/1077/1087 #11/#13) are parked pending an engine-wide N-voice ruling. |
-| R-4 | A structural crossing class on a shared-body consort is **refused by default**, naming the fix; `crossing_exempt: true` on the preset opts a keyboard canon in deliberately. |
+| R-4 | A structural crossing class on a shared-body consort is **refused by default**, naming the fix; `crossing_exempt: true` on the preset opts a keyboard canon in deliberately -- both at LOAD (the refusal) and at the CHECKER, which exempts exactly the declared image pairs over the body (#0356). |
 | R-5 | **Inferred harmony; the 3-voice accompanied canon is the default genre**; 2-voice rows are the special case, `chord_not_stated` tolerated there. |
 | R-6 | `--bars` on periodic / spiral: **whole turns, rounded down**, never a partial turn. |
 | R-7 | The enigma as a draw objective is **deferred past Stage 7**; the riddle engraving and the solver ship. |

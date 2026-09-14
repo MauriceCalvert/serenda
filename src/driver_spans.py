@@ -57,11 +57,23 @@ def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
             start=(ep.start_bar - 1) * bl,
             end=(ep.start_bar - 1 + ep.bars) * bl,
         ))
+    # The plan's PLANNED crossings (#0356), carried from the model that declared them. They ride the
+    # FIGURATION spans because those are the body -- a `crossing_exempt` canon emits exactly one,
+    # `[bar 1, body_bars)`, ending where the appended close begins. That boundary is the point: the
+    # close is composed, not derived, so the images' invertibility does not hold across it and a
+    # crossing there is unplanned. `None` is not the same as `()` here: None would exempt EVERY pair
+    # (the entry span's meaning), so an empty declaration must leave the span unexempt entirely,
+    # which keeps every non-canon genre's span grid byte-identical.
+    planned: frozenset[tuple[int, int]] | None = (
+        frozenset(plan.crossing_exempt_pairs) if plan.crossing_exempt_pairs else None
+    )
     for fg in plan.figurations:
         spans.append(PieceSpan(
             name=f"figuration@{fg.start_bar}",
             start=(fg.start_bar - 1) * bl,
             end=(fg.start_bar - 1 + fg.bars) * bl,
+            crossing_exempt=planned is not None,
+            exempt_pairs=planned,
         ))
     for c in plan.cadences:
         spans.append(PieceSpan(

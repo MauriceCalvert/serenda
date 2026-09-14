@@ -141,7 +141,9 @@ def spec_from_block(
   `harmonic_grid == "ground"` with `ground is None`; `presentation == "enigma"` with
   `close == "appended"`; a `structural` crossing class (`canon_map.crossing_class`) between two
   images whose `voice_bodies` are equal, unless the block carries `crossing_exempt: true`
-  (design R-4).
+  (design R-4). The flag is parsed onto `CanonSpec.crossing_exempt` and read from there by the
+  refusal, because it has a SECOND reader: `canon_map.planned_crossing_pairs` turns it into the
+  image pairs the plan declares to the checker (#0356), so one declaration serves both halves.
 - Output is fully resolved: defaults filled (`scale 1`, `reverse false`, `level 0`, `inversion
   false`, `axis 1`, `mode tonal`, solver weights from `common/constants.py` `CANON_SOLVER_DEFAULTS`).
 

@@ -683,7 +683,9 @@ in **12 s at 81 nodes, 0 errors** (it never completed before); `canon_engine` is
 seats, same 32 nodes, same placed notes); all seven engine canons are 0-error in 7–14 s. **The ear gate
 runs on four of four.** Two findings were filed off it: #0355 (an inverted image is seated against a
 line it never sounds — pre-existing, and the old bands were hiding it) and #0356 (the presets' declared
-`crossing_exempt` never reaches the checker, so the pair's now-real crossings read as unplanned).
+`crossing_exempt` never reaches the checker, so the pair's now-real crossings read as unplanned --
+since fixed: the declaration rides the spec to the plan and is exempted PAIR-SCOPED over the body
+spans, so the images go silent and the composed free bass does not).
 
 ### Stop 3 - Problem 2 built as ruled, and the bass did not move at all (2026-09-05)
 

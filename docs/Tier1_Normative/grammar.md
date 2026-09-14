@@ -268,7 +268,10 @@ canon_v2        ::= generators: [generator+]
                                                           # MULTIPLICITY of a name is its weight. A
                                                           # family with no material in the drawn subject
                                                           # is dropped at build_ctx, not drawn.
-                    crossing_exempt: BOOL                 # opt a shared-body structural crossing in (L004, R-4)
+                    crossing_exempt: BOOL                 # opt a shared-body structural crossing in (L004, R-4).
+                                                          # Two readers: the load refusal, and the checker, which
+                                                          # exempts exactly the IMAGE pairs over the body spans
+                                                          # (#0356) -- never a `free` voice's pair with an image.
 
 generator       ::= id: STRING
                     material: "subject" | "cantus"        # default "subject"

@@ -61,11 +61,11 @@ def spec_from_block(
     )
     if set(block) == _V1_KEYS:
         spec = translate_v1(block=block, bar_length=bar_length)
-        refuse_context(spec=spec, mapping={}, voice_count=voice_count, ground=ground,
+        refuse_context(spec=spec, voice_count=voice_count, ground=ground,
                        voice_bodies=voice_bodies)
         return spec
     mapping = _overlay_preset(block=block, presets_dir=presets_dir)
     spec = parse_v2(mapping=mapping)
-    refuse_context(spec=spec, mapping=mapping, voice_count=voice_count, ground=ground,
+    refuse_context(spec=spec, voice_count=voice_count, ground=ground,
                    voice_bodies=voice_bodies)
     return spec

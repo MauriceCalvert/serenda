@@ -65,7 +65,11 @@ contiguous run of common offsets of ANY length
 2026-08-22: any unplanned crossing is illegal — an ERROR, not a
 warning). Sections with `crossing_exempt=True` (the driver marks
 development/peroration entries led by voice 1 — intentional invertible
-counterpoint) are silent. The entry realisation gate prefers the fewest
+counterpoint) are silent. The exemption is PAIR-SCOPED: `PieceSpan.exempt_pairs`
+names the ascending voice pairs it covers, and `None` — an entry span's value —
+covers every pair. A `crossing_exempt` canon preset declares its IMAGE pairs over
+the body spans (#0356: `FormalPlan.crossing_exempt_pairs`), so the accompanied
+canon's composed free bass keeps reporting its crossings with the strict voices. The entry realisation gate prefers the fewest
 warnings among error-free anchor candidates, so huddling/crossing
 candidates lose deterministically.
 
@@ -78,8 +82,8 @@ audible line — a texture collapse, an ERROR by parity with crossing.
 Shares the crossing check's engine, its zero-tolerance threshold, and
 its shared-body topology scoping (#0103) — silent on distinct-body
 consorts, fired on a keyboard's two hands (the duetto, which surfaced
-#0325, is a harpsichord). It exempts a `crossing_exempt` span AND a
-CADENCE span (`name` starts with `cadence`): two voices converging on
+#0325, is a harpsichord). It exempts a `crossing_exempt` span (under the same
+pair scoping) AND a CADENCE span (`name` starts with `cadence`): two voices converging on
 the tonic at a cadence is an idiomatic arrival (the species rule permits
 a unison on the final note), not a mid-phrase collapse — so mid-flow
 collapses fire while a cadential unison does not. A single

@@ -18,11 +18,20 @@ class PieceSpan:
 
     crossing_exempt marks intentional inverted-register spans (L004:
     invertible counterpoint -- entries whose lead is the lower voice),
-    where the voice_crossing check stays silent."""
+    where the voice_crossing check stays silent.
+
+    exempt_pairs narrows that exemption to named voice pairs. None -- the default and
+    the imitative entry span's value -- exempts EVERY pair, which is right there: an
+    entry is the whole texture rearranging itself. A canon names its pairs instead
+    (#0356): its IMAGES are each other's invertible image by construction, but the
+    accompanied canon's free bass is composed against them, so a crossing between the
+    bass and a strict voice is unplanned and must still be reported. Pairs are
+    ascending voice-index tuples, matching the applicator's canonical vertical."""
     name:  str
     start: Fraction
     end:   Fraction
     crossing_exempt: bool = False
+    exempt_pairs: frozenset[tuple[int, int]] | None = None
 
 
 @dataclass(frozen=True)

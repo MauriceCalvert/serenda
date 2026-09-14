@@ -7,7 +7,7 @@ assert naming the fix (L021). The purely structural refusals live in the domain
 `__post_init__` (voice indices, image sources, scale > 0).
 """
 
-from canon.canon_map import pair_crossing_class
+from canon.canon_map import image_pairs, pair_crossing_class
 from common.domain_canon import CanonSpec, VoiceSpec
 
 _REAL_LEVELS = (0, 4, -4)
@@ -57,23 +57,25 @@ def _refuse_modes(*, spec: CanonSpec) -> None:
         )
 
 
-def _refuse_crossings(*, spec: CanonSpec, mapping: dict, voice_bodies: dict[int, str]) -> None:
-    if bool(mapping.get("crossing_exempt", False)):
+def _refuse_crossings(*, spec: CanonSpec, voice_bodies: dict[int, str]) -> None:
+    # Read off the SPEC, not the raw mapping (#0356): the declaration now has a second reader --
+    # the checker, which takes it as `crossing_exempt_pairs` on the plan -- and one fact may not
+    # have two sources (L017).
+    if spec.crossing_exempt:
         return
-    images = _image_voices(spec)
-    for i, a in enumerate(images):
-        for b in images[i + 1:]:
-            same_body = voice_bodies[a.voice] == voice_bodies[b.voice]
-            structural = pair_crossing_class(a=a.map, b=b.map) == "structural"
-            assert not (same_body and structural), (
-                f"canon images at voices {a.voice} and {b.voice} must cross (a structural "
-                f"crossing class) yet ride the same physical body; choose a distinct-body "
-                f"consort, or mark the preset crossing_exempt: true (L004)"
-            )
+    for a, b in image_pairs(spec=spec):
+        same_body = voice_bodies[a] == voice_bodies[b]
+        structural = pair_crossing_class(
+            a=spec.voices[a].map, b=spec.voices[b].map) == "structural"
+        assert not (same_body and structural), (
+            f"canon images at voices {a} and {b} must cross (a structural "
+            f"crossing class) yet ride the same physical body; choose a distinct-body "
+            f"consort, or mark the preset crossing_exempt: true (L004)"
+        )
 
 
 def refuse_context(
-    *, spec: CanonSpec, mapping: dict, voice_count: int,
+    *, spec: CanonSpec, voice_count: int,
     ground: tuple[int, ...] | None, voice_bodies: dict[int, str],
 ) -> None:
     """Apply every contextual load refusal to a parsed CanonSpec."""
@@ -99,4 +101,4 @@ def refuse_context(
     )
     _refuse_time(spec=spec)
     _refuse_modes(spec=spec)
-    _refuse_crossings(spec=spec, mapping=mapping, voice_bodies=voice_bodies)
+    _refuse_crossings(spec=spec, voice_bodies=voice_bodies)

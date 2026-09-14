@@ -63,3 +63,9 @@ class FormalPlan:
     # keep `common.domain` free of a dependency on `canon/`, which sits above it (A009); None for
     # every non-canon plan.
     canon:              object | None = None
+    # The voice pairs whose crossing is PLANNED, carried from `PlanSpans.crossing_exempt_pairs`
+    # (#0356). `driver_spans._plan_spans` stamps them on the BODY spans -- the appended close is
+    # composed, not derived, so a crossing there is unplanned and stays a fault -- and the checker
+    # exempts exactly those pairs there (L004's "intentional and marked" clause). Empty for every
+    # genre but a `crossing_exempt` canon.
+    crossing_exempt_pairs: tuple[tuple[int, int], ...] = ()

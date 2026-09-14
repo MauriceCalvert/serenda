@@ -237,6 +237,7 @@ def _finalize_plan(
         arc=arc,
         harmonic_grid=spans.harmonic_grid,
         canon=spans.canon,
+        crossing_exempt_pairs=spans.crossing_exempt_pairs,
         coverage_validated=True,
         figurations=spans.figurations,
         # A figuration/tour genre carries its modulating journey inside its tower

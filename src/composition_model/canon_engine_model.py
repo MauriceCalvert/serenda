@@ -35,6 +35,7 @@ from canon.canon_bass import solve_free_voice
 from canon.canon_engine import body_bars_for, draw_engine_pair, solve_pair, subject_line
 from canon.canon_grid_infer import infer_grid, inferred_unit_length
 from canon.canon_invariant import derivation_breaches
+from canon.canon_map import planned_crossing_pairs
 from canon.canon_schedule import key_spans
 from canon.canon_solution import CanonSolution
 from weave.weave_note import to_notes
@@ -145,7 +146,14 @@ class CanonEngineModel(ImitativeModel):
             start_bar=1, bars=body_span, from_key=brief.home_key, lead_voice=0,
             progression=_reported_progression(
                 grid=grid, key=brief.home_key, bars=body_span, bl=bl))]
-        return PlanSpans(entries=[], episodes=[], figurations=figs, harmonic_grid=grid, canon=sol)
+        return PlanSpans(
+            entries=[], episodes=[], figurations=figs, harmonic_grid=grid, canon=sol,
+            # The preset's declaration reaching the checker (#0356). It used to die at load, where
+            # it only ever licensed the shared-body SEATING; a crossing the preset planned must be
+            # declared where the crossing is JUDGED as well. `image_pairs` excludes the free bass,
+            # which is composed against the pair, so its crossing with a strict voice still reports.
+            crossing_exempt_pairs=planned_crossing_pairs(spec=spec),
+        )
 
     def _grid(
         self, *, brief, spec, sol: CanonSolution, cadences: list[CadenceSpec],

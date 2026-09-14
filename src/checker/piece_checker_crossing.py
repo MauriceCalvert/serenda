@@ -62,12 +62,19 @@ def _persistent_relation_faults(
     from common.constants import VOICE_CROSSING_MIN_BAR_FRACTION
 
     min_span: Fraction = bar_length(metre=metre) * VOICE_CROSSING_MIN_BAR_FRACTION
-    exempt_windows: list[tuple[Fraction, Fraction]] = [
-        (s.start, s.end) for s in (spans or []) if span_is_exempt(s)
+    # (start, end, pairs): `pairs` None exempts EVERY pair in the window -- the imitative entry
+    # span, where the whole texture rearranges itself. A set names exactly the pairs the window
+    # covers (#0356: a canon exempts its own images, never the composed bass against one of them).
+    exempt_windows: list[tuple[Fraction, Fraction, frozenset[tuple[int, int]] | None]] = [
+        (s.start, s.end, s.exempt_pairs) for s in (spans or []) if span_is_exempt(s)
     ]
 
-    def exempt(t: Fraction) -> bool:
-        return any(start <= t < end for start, end in exempt_windows)
+    def exempt(t: Fraction, va: int, vb: int) -> bool:
+        pair: tuple[int, int] = (min(va, vb), max(va, vb))
+        return any(
+            start <= t < end and (pairs is None or pair in pairs)
+            for start, end, pairs in exempt_windows
+        )
 
     def rule(verticals: list[VerticalPair]) -> list[PieceFault]:
         faults: list[PieceFault] = []
@@ -85,7 +92,7 @@ def _persistent_relation_faults(
                 ))
 
         for vp in verticals:
-            hit: bool = relation(vp) and not exempt(vp.t)
+            hit: bool = relation(vp) and not exempt(vp.t, vp.va, vp.vb)
             if hit:
                 if run_start is None:
                     run_start = vp.t

@@ -199,6 +199,17 @@ class CanonSpec:
     # harmonic_grid is "ground". Defaulted, like cell_families above, so a v1 lock translation and a
     # v2 preset resolve to the same spec.
     inferred_unit: str = "beat"
+    # The preset DECLARES its images' crossing planned (L004's "intentional and marked" clause,
+    # canon_engine.md R-4). A canon's images are each other's invertible image by construction, so
+    # a preset that says so may ride a SHARED physical body -- the Goldberg accompanied-canon
+    # texture, two hands on one keyboard. Carried on the spec, not read out of the raw mapping at
+    # load, because BOTH halves of the declaration need it: the load refusal
+    # (`canon_spec_refuse._refuse_crossings`) and the checker's exemption, which reaches the
+    # crossing rule as `FormalPlan.crossing_exempt_pairs` over the body spans (#0356 -- the flag
+    # used to die at load, so every planned crossing was reported unplanned).
+    # The pairs it names are `canon_map.planned_crossing_pairs`, which lives with the rest of the
+    # crossing-class algebra rather than here (this module is at its M008 cap).
+    crossing_exempt: bool = False
 
     def __post_init__(self) -> None:
         assert self.inferred_unit in _INFERRED_UNITS, (

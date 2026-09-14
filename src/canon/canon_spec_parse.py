@@ -98,4 +98,5 @@ def parse_v2(*, mapping: dict) -> CanonSpec:
         presentation=str(mapping.get("presentation", "plain")),
         solver=solver_from_block(raw=mapping.get("solver")),
         cell_families=_cell_families(mapping.get("cell_families")),
+        crossing_exempt=bool(mapping.get("crossing_exempt", False)),
     )

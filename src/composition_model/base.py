@@ -80,6 +80,12 @@ class PlanSpans:
     # plan instead of re-solving -- one solve per piece, and no way for a render-time re-solve to
     # disagree with the grid the plan was built on. None for every other model.
     canon: "object | None" = None
+    # The voice pairs whose crossing this model PLANS over the body (L004's "intentional and
+    # marked" clause, #0356). A model declares it; only the canon engine does, and only when its
+    # preset says `crossing_exempt: true` -- the images are each other's invertible image, so their
+    # register inversion is the design, not a fault. Empty everywhere else, so the driver's span
+    # grid is byte-identical for every other genre.
+    crossing_exempt_pairs: tuple[tuple[int, int], ...] = ()
 
 
 class CompositionModel(ABC):
