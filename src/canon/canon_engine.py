@@ -32,7 +32,7 @@ from common.domain import GeneratedSubjectPair, ResolvedBrief
 from common.domain_canon import CanonSpec
 from weave.weave_gate import Band
 from weave.weave_line import WeaveLine
-from weave.weave_place import seat_octave_for
+from canon.canon_image_seat import image_seat_octave
 
 # The register is two decisions, both from `canon_compass` and both derived from the brief so the
 # draw's solve and the render's agree: the hard GATE compass (`notional_compass` -- a keyboard's
@@ -129,8 +129,10 @@ def build_ctx(
     for v in spec.voices:
         if v.kind != "image":
             continue
-        seats[v.voice] = seat_octave_for(
-            line=subject, key=key, level=v.map.level, band=compass[v.voice],
+        # The seat realises the IMAGE (#0355) -- the same search `canon_admit` screened with,
+        # so the octave the engine builds on is the octave that was admitted.
+        seats[v.voice] = image_seat_octave(
+            line=subject, key=key, m=v.map, band=compass[v.voice],
             centre=centres[v.voice])
     keys = key_spans(key_journey=key_journey, body_end=body_end, bar_length=bar_length_)
     vocab = cell_vocabulary(subject=subject, extras=extras, run_cap=spec.solver.max_fast_run,

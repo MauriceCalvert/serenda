@@ -96,6 +96,27 @@ def _midi(*, m: TransportMap, base: int, pl: int, root_pc: int, scale: tuple[int
     return leader + real_semitones(m.level)
 
 
+def image_midis(*, line: WeaveLine, key: str, seat_octave: int, m: TransportMap) -> list[int]:
+    """The MIDI pitches `line`'s image under `m` SOUNDS at `seat_octave` -- the register
+    search's read, minting no notes.
+
+    It shares `_midi` with `images`, which is the whole point (L017, #0355): the seat used to
+    be chosen with `weave_place.realized_midis`, which realises `base + level + pl` because the
+    weaver seats by a diatonic LEVEL and knows nothing of a map. Under an inversion the mint
+    realises `base + level + (2*(axis - 1) - pl)` instead, so probe and mint differed by
+    `2*(axis - 1) - 2*pl` and the octave was chosen to put a pitch set the piece never sounds
+    nearest the planned centre. Asking the same function both questions makes that class of
+    disagreement unrepresentable rather than merely fixed.
+
+    Every note is read, with no R016 truncation and no journey inflection: a seat is a REGISTER
+    decision over the whole line in its home key, and a truncated or station-inflected read would
+    seat the line against a fragment of itself. `images` owns those; this owns pitch alone."""
+    root_pc, scale = _region_tables(key, key)
+    base: int = seat_octave * _DEGREES_PER_OCTAVE + (line.degrees[0] - 1)
+    return [_midi(m=m, base=base, pl=pl, root_pc=root_pc, scale=scale)
+            for pl in line.pitch_levels]
+
+
 def _kept_duration(*, onset: Fraction, dur: Fraction, body_end: Fraction | None) -> Fraction | None:
     """R016 truncation: the note's kept duration, or None when it starts at/after body_end."""
     if body_end is None or onset + dur <= body_end:

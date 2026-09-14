@@ -94,7 +94,7 @@ def _image_offsets(*, spec: CanonSpec) -> dict[int, int]:
 def _keyboard_centres(*, scoring: Scoring, offsets: dict[int, int]) -> dict[int, int]:
     """Seat by the MAP: the upper image voice on the tessitura anchor, every other transported from
     it by the real semitones of its offset difference (the mirror about the axis already folded in
-    for an inverted map). A centre is a TARGET, not a bound -- `seat_octave_for` takes the in-compass
+    for an inverted map). A centre is a TARGET, not a bound -- `canon_image_seat.image_seat_octave` takes the in-compass
     octave nearest it -- so the reference-scale reading of a diatonic size is exact where it must be
     (the octave) and a semitone's approximation at a third."""
     anchor: int = scoring.voice_planning_band()[_ANCHOR_VOICE][1] - _KEYBOARD_ANCHOR_DROP

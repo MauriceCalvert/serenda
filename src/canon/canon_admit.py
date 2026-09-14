@@ -17,7 +17,7 @@ problems with different fixes, and one shared "canon_admit" line named neither.
 
 from weave.weave_gate import Band, gate_faults
 from weave.weave_note import to_notes
-from weave.weave_place import seatable, seat_octave_for
+from canon.canon_image_seat import image_seat_octave, image_seatable
 
 from canon.canon_image import images
 from common.domain_canon import CanonSpec
@@ -35,11 +35,13 @@ def refusal(
         if v.kind != "image":
             continue
         band = compass[v.voice]
-        if not seatable(line=subject, key=key, level=v.map.level, band=band):
+        # Probed as the IMAGE, not as a level-shifted subject (#0355): under an inversion
+        # the two are different pitch sets, and this gate must screen the one that sounds.
+        if not image_seatable(line=subject, key=key, m=v.map, band=band):
             return (f"no seat -- v{v.voice}@{v.map.level:+d} fits no octave of the compass "
                     f"{band}, so the subject is wider than the instrument")
-        seat = seat_octave_for(line=subject, key=key, level=v.map.level, band=band,
-                               centre=centres[v.voice])
+        seat = image_seat_octave(line=subject, key=key, m=v.map, band=band,
+                                 centre=centres[v.voice])
         placed += images(line=subject, key=key, seat_octave=seat, m=v.map, voice=v.voice,
                          span=subject.total, role="S", body_end=None)
     faults = gate_faults(notes=to_notes(placed, key), metre=metre, compass=compass)
