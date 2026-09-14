@@ -52,66 +52,44 @@ _HALF_OCTAVE: int = 6      # folds a pc difference into -5..6, so direction is s
 def alterations_from_chord(
     chord_pcs: frozenset[int],
     local_key: str,
-    lowers: frozenset[int] = frozenset(),
-) -> tuple[frozenset[int], frozenset[int]]:
-    """The natural pcs of *local_key* this chord raises and lowers, as `(raised, lowered)`.
+) -> frozenset[int]:
+    """The natural pcs of *local_key* this chord RAISES -- the only alteration the engine
+    states internally.
 
-    **This replaced `raised_from_chord`, a checker that could not fail** (planner_authority.md
-    S10.3a). That function read every non-diatonic pc as `(pc - 1) % 12` raised and asserted
-    the result was diatonic -- but a FLAT-side pc is always a semitone above some diatonic pc,
-    so the assert passed on the entire flat side and filed it under the wrong name. In C,
-    A-flat became "G raised", engraved G-sharp, and reverted to a plain G wherever a line
-    descended into it. It could not reject what it existed to reject.
+    **There is no flat side, and that is the point** (operator ruling 2026-09-14). The engine's
+    internal spelling is sharp-only (CLAUDE.md "Musical Notation"; definitions.md S9, L026): a
+    non-diatonic pitch class is a RAISED natural, always, and the flat reading of the same pitch
+    class is an ENGRAVING decision taken downstream against context. The direction question this
+    function used to put to its caller -- through a `lowers` set, because "pc 8 in C is 'G raised'
+    and 'A lowered' equally" -- has exactly one internal answer, so there is nothing to declare
+    and no ambiguity to resolve.
 
-    **The alteration is DECLARED, never inferred, and that is the repair.** A chord alone cannot
-    say which reading is meant: pc 8 in C is "G raised" and "A lowered" equally, and no amount
-    of looking at `chord_pcs` separates them. So *lowers* carries the caller's intent -- the
-    natural pcs this chord means to lower -- and **a declared lowering wins over the raised
-    reading**. Inferring it here would be a function that "fixes" what its caller failed to say
-    (D010: the guard detects what construction prevents).
+    **What the flat side cost** (finding #0360). `lowered_natural_pcs` let a slot declare a pitch
+    class one way while `pitch_name` -- an unconditional sharp table -- named it the other, with
+    nothing reconciling the two. A G-minor prelude slot declared pc 6 a "lowered G"; the note
+    engraved as F-sharp; and the chromatic checker licensed it through the flat reading. An
+    unwarranted F-sharp passed as a warranted G-flat and the piece reported error-clean.
 
-    **What this does NOT do, stated because the obvious reading is wrong.** It does not make the
-    undeclared case detectable, and the surviving assert below is **unfalsifiable in every key**:
-    measured over all twelve pcs in C, Am, G and Fm, *every* chromatic pc is a semitone above
-    some diatonic pc, so `natural in scale` always holds. That is not an oversight to fix here --
-    the ambiguity is irreducible. Pc 8 in C is "G raised" and "A lowered" equally, and pc 8 in Am
-    is the leading tone of a genuine dominant, which must keep working with nothing declared.
-    **A chord cannot be asked which it meant; only its author can.**
+    **This does NOT remove modal mixture.** A lowered-7 in C is pitch class 10, which the
+    sharp-only reading states as a RAISED A. Same pitch class; only the label changes.
 
-    So the repair is not "the checker now fails". It is that **the inference the checker was
-    pretending to validate is gone**: raised is now a documented DEFAULT for an undeclared
-    non-diatonic pc, not a deduction, and the flat side has a way to say so. The full repair --
-    every caller declaring BOTH sides, so this validates rather than infers and an undeclared
-    alteration is rejectable -- is real and is follow-on work (planner_authority.md S10.3a); it
-    touches the forced-dominant and secondary-dominant branches, which is why it is not folded in
-    here.
-    """
+    **The assert below is unfalsifiable, and is kept as a construction contract rather than sold
+    as a safety net.** Measured over all twelve pcs in C, Am, G and Fm, every chromatic pc is a
+    semitone above some diatonic pc, so `natural in scale` always holds. It exists for a widened
+    chord vocabulary (planner_authority.md S10.3a)."""
     scale: frozenset[int] = frozenset(natural_scale_pcs(key=local_key))
-    assert lowers <= scale, (
-        f"lowers {sorted(lowers - scale)} are not diatonic to {local_key!r}. A lowering is "
-        f"declared against the NATURAL degree it alters, so the caller has passed pitch "
-        f"classes in the wrong frame -- probably the altered pcs rather than their naturals."
-    )
     raised: set[int] = set()
-    lowered: set[int] = set()
     for pc in chord_pcs:
         if pc in scale:
             continue
-        # The declared lowering is tested FIRST. Both readings are arithmetically available for
-        # most flat-side pcs, and preferring the raised one is precisely the old defect.
-        above: int = (pc + 1) % 12
-        if above in lowers:
-            lowered.add(above)
-            continue
         natural: int = (pc - 1) % 12
         assert natural in scale, (
-            f"chord pc {pc} in {local_key!r} is neither diatonic, nor a declared lowering "
-            f"(lowers={sorted(lowers)}), nor a semitone above a diatonic pc "
-            f"(chord {sorted(chord_pcs)}). Declare the lowering at the planner, or the chord "
-            f"is wrong."
+            f"chord pc {pc} in {local_key!r} is neither diatonic nor a semitone above a diatonic "
+            f"pc (chord {sorted(chord_pcs)}). The chord is wrong, or the alteration alphabet has "
+            f"to widen -- it is one semitone, sharp-side only."
         )
         raised.add(natural)
-    return frozenset(raised), frozenset(lowered)
+    return frozenset(raised)
 
 
 def slot_at(grid: HarmonicGrid, onset: Fraction) -> HarmonicSlot:
@@ -214,59 +192,3 @@ def leading_tone_context_at_onsets(
 # theory.grid_harmony unchanged. The back-import is last so grid_harmony's own
 # natural_scale_pcs / slot_at are bound before the spelling module reads them.
 from theory.grid_harmony_spelling import spell_line, spell_lines  # noqa: E402
-
-
-def declared_alterations(
-    chord_pcs: frozenset[int],
-    root_pc: int,
-    local_key: str,
-) -> tuple[frozenset[int], frozenset[int]]:
-    """Which naturals of *local_key* this chord raises and lowers, as `(raised, lowered)`.
-
-    **The PRODUCER of the declaration `alterations_from_chord` cannot infer.** A chord's sounding
-    pitch classes cannot say which way a non-diatonic pc reads -- pc 8 in C is "G raised" and "A
-    lowered" equally -- but the chord's own TERTIAN STACK can, because each member has a position
-    (root, third, fifth, seventh) and each position has a diatonic reference in the key. Comparing
-    a member against the reference at ITS OWN position gives the direction with no guess. So the
-    ambiguity is irreducible from `chord_pcs` and resolvable from the chord's structure, which is
-    why this belongs at the draw and nowhere downstream (planner_authority.md S10.3d/S10.3e).
-
-    **Keyed on NATURALS, not on stack positions, and the difference is load-bearing.** A `dim7`'s
-    seventh is DOUBLY flattened -- two semitones below its stack reference -- which a one-semitone
-    alteration alphabet cannot express. It never arises here because that seventh always lands on a
-    pitch class that is already diatonic (A in C for `dim7` on I), so the loop skips it before the
-    direction is ever asked for. Measured over **1,176 combinations** -- 21 keys x 8 qualities x 7
-    degrees -- **no non-diatonic member ever sits further than one semitone from its own stack
-    reference.**
-
-    That measurement is also why the guard below is stated as a construction contract rather than
-    sold as a safety net: **under the current quality vocabulary it cannot fire.** It exists for the
-    vocabulary being EXTENDED -- an augmented sixth, a chord with a doubly-altered member that does
-    not land diatonic -- and its fixture passes such a chord directly, which is why this function
-    takes `chord_pcs` rather than a quality name (planner_authority.md S10.3a: a checker's rejection
-    set must be shown non-empty before the checker is trusted).
-    """
-    scale: tuple[int, ...] = natural_scale_pcs(key=local_key)
-    assert root_pc in scale, (
-        f"root pc {root_pc} is not diatonic to {local_key!r} (scale {sorted(scale)}). This producer "
-        f"reads a chord's stack against the degrees of its own key; a BORROWED root has no degree "
-        f"there and is the representation step's work, not this one."
-    )
-    degree0: int = scale.index(root_pc)
-    stack: list[int] = sorted(chord_pcs, key=lambda pc: (pc - root_pc) % _OCTAVE)
-    raised: set[int] = set()
-    lowered: set[int] = set()
-    for position, pc in enumerate(stack):
-        if pc in scale:
-            continue
-        reference: int = scale[(degree0 + 2 * position) % len(scale)]
-        step: int = (pc - reference + _HALF_OCTAVE) % _OCTAVE - _HALF_OCTAVE
-        assert abs(step) == 1, (
-            f"chord member {pc} sits {step} semitones from {reference}, the diatonic pitch at its "
-            f"own stack position ({position}) in {local_key!r} -- and it is not diatonic itself, so "
-            f"it needs a declaration this alphabet cannot make. Alterations are one semitone; a "
-            f"doubly-altered member must land on a diatonic pc (as dim7's seventh does) or the "
-            f"alteration model has to widen. Chord {sorted(chord_pcs)} on root {root_pc}."
-        )
-        (raised if step > 0 else lowered).add(reference)
-    return frozenset(raised), frozenset(lowered)

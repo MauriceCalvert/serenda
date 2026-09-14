@@ -21,12 +21,12 @@ _METRE: tuple[int, int] = (4, 4)
 
 
 def _slot(*, root_pc: int, chord_pcs: frozenset[int],
-          lowered: frozenset[int] = frozenset(),
+          raised: frozenset[int] = frozenset(),
           start: Fraction = Fraction(0), end: Fraction = Fraction(1)) -> HarmonicSlot:
+    # Raises only: the slot has no flat side (#0360).
     return HarmonicSlot(
         start=start, end=end, local_key="C", function="T", numeral="I", root_pc=root_pc,
-        chord_pcs=chord_pcs, raised_natural_pcs=frozenset(), is_dominant_prep=False,
-        lowered_natural_pcs=lowered)
+        chord_pcs=chord_pcs, raised_natural_pcs=raised, is_dominant_prep=False)
 
 
 def _weave(notes: list[RawNote], slot: HarmonicSlot, *, base_pos: int) -> list[RawNote]:
@@ -55,15 +55,19 @@ def check_a_plain_triad_is_byte_identical():
 
 
 def check_an_altered_seventh_takes_one_weak_onset():
-    """C7 in a C frame: the seventh Bb is LOWERED B (natural 11 -> 10). The weave must move
-    exactly one weak note onto natural B in the nearest octave (the speller lowers it), and
-    the opening + both strong beats must stand untouched. The winner is the step-tied
-    candidate nearest its target: D4 on beat 2 -> B3 (displacement 2, step from the opening C4)."""
-    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), lowered=frozenset({11}))
+    """C7 in a C frame: the seventh is pitch class 10, and sharp-side that is a RAISED A --
+    degree 6 -- not a lowered B (#0360). The weave must move exactly one weak note onto
+    natural A in the nearest octave (the speller raises it to B-flat), and the opening +
+    both strong beats must stand untouched.
+
+    The winner moved with the target: reaching A instead of B, the nearest step-tied weak
+    candidate is E4 on the second half of beat 3, not D4 on beat 2. Same discharge, same
+    sounding pitch, one degree across."""
+    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), raised=frozenset({9}))
     out = _weave(list(_RUN), slot, base_pos=28)
-    assert out[1] == (Fraction(1, 4), Fraction(1, 8), 59, 7), (
-        f"the weave must land D4 on B3 (natural 59, degree 7); got {out[1]}")
-    assert [out[i] for i in (0, 2, 3, 4, 5)] == [_RUN[i] for i in (0, 2, 3, 4, 5)], (
+    assert out[4] == (Fraction(3, 4), Fraction(1, 8), 69, 6), (
+        f"the weave must land E4 on A4 (natural 69, degree 6); got {out[4]}")
+    assert [out[i] for i in (0, 1, 2, 3, 5)] == [_RUN[i] for i in (0, 1, 2, 3, 5)], (
         "everything but the one woven note must be byte-identical")
 
 
@@ -88,7 +92,7 @@ def check_a_diatonic_seventh_takes_one_weak_onset():
 def check_the_weave_is_idempotent():
     """A woven bar owes nothing -- weaving it again must be byte-identical (the postcondition
     the checker's essential set reads)."""
-    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), lowered=frozenset({11}))
+    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), raised=frozenset({9}))
     once = _weave(list(_RUN), slot, base_pos=28)
     assert _weave(list(once), slot, base_pos=28) == once
 
@@ -97,7 +101,7 @@ def check_a_bar_with_no_weak_onset_declines():
     """Two half-notes on the strong beats: no weak onset exists, so the weave must decline
     (the honest ceiling -- the relief gate keeps this shape off quality-bearing bars)."""
     relief = [(Fraction(0), Fraction(1, 2), 64, 3), (Fraction(1, 2), Fraction(1, 2), 60, 1)]
-    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), lowered=frozenset({11}))
+    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), raised=frozenset({9}))
     assert _weave(list(relief), slot, base_pos=28) == relief
 
 
@@ -106,20 +110,22 @@ def check_the_stutter_guard_refuses_an_equal_neighbour():
     (a B3 just OUTSIDE the slot window, so it discharges nothing): the weave must decline
     rather than emit a repeated-note stutter. With that neighbour a step away instead, the
     same candidate is taken -- the pair falsifies the guard in both directions."""
-    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), lowered=frozenset({11}),
+    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), raised=frozenset({9}),
                  end=Fraction(3, 8))
+    # The duplicate is A3, not B3: sharp-side the owed tone is reached through degree 6
+    # (#0360), so that is the pitch a candidate would stutter against.
     stutter = [
         (Fraction(0), Fraction(1, 4), 60, 1),
         (Fraction(1, 4), Fraction(1, 8), 62, 2),   # the only in-window weak candidate
-        (Fraction(3, 8), Fraction(1, 8), 59, 7),   # B3, outside the slot window
+        (Fraction(3, 8), Fraction(1, 8), 57, 6),   # A3, outside the slot window
         (Fraction(1, 2), Fraction(1, 2), 64, 3),
     ]
     assert _weave(list(stutter), slot, base_pos=28) == stutter
     clear = [stutter[0], stutter[1],
-             (Fraction(3, 8), Fraction(1, 8), 57, 6),   # A3 instead: no stutter
+             (Fraction(3, 8), Fraction(1, 8), 59, 7),   # B3 instead: no stutter
              stutter[3]]
     out = _weave(list(clear), slot, base_pos=28)
-    assert out[1] == (Fraction(1, 4), Fraction(1, 8), 59, 7)
+    assert out[1] == (Fraction(1, 4), Fraction(1, 8), 57, 6)
 
 
 def check_an_unreachable_owed_tone_is_REJECTED():

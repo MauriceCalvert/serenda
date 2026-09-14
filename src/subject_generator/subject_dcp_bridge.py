@@ -113,14 +113,13 @@ def _resolve_slots(
     for i, numeral in enumerate(skeleton):
         root_degree: int = _ROMAN_ROOT_DEGREE[numeral]
         chord = dominant_triad_pcs(home_key) if numeral == _DOMINANT else triad_pcs(home_key, root_degree)
-        raised, lowered = alterations_from_chord(chord_pcs=chord, local_key=home_key)
+        raised = alterations_from_chord(chord_pcs=chord, local_key=home_key)
         function: str = "D" if numeral == _DOMINANT else ("T" if root_degree == 1 else "PD")
         slots.append(HarmonicSlot(
             start=slot_dur * i, end=slot_dur * (i + 1), local_key=home_key,
             function=function, numeral=numeral,
             root_pc=natural_scale_pcs(home_key)[root_degree - 1], chord_pcs=chord,
             raised_natural_pcs=raised, is_dominant_prep=(numeral == _DOMINANT),
-            lowered_natural_pcs=lowered,
         ))
     return tuple(slots)
 

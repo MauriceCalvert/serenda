@@ -29,12 +29,12 @@ def _slot_stated(*, heard: frozenset[int], slot: HarmonicSlot) -> bool:
     checker-clean either way). So this is a quality bias for the showcase, not the piece's error
     standard: the root and a dim/aug fifth are essential in both; the third only here.
 
-    Raise/lower emulation: the rep realises in ONE frame key (`result_notes`, natural scale -- the
-    S15 slice deferral), and a warranted leading tone / modal-mixture tone is spelled chromatic only
-    at `_finalise_notes`. A raised or lowered chord tone is therefore counted stated when its NATURAL
-    scale form sounds AND the slot warrants that alteration (`raised_natural_pcs` /
-    `lowered_natural_pcs`) -- exactly the pitch class the spelled note the piece checker reads will
-    carry."""
+    Raise emulation: the rep realises in ONE frame key (`result_notes`, natural scale -- the S15
+    slice deferral), and a warranted leading tone is spelled chromatic only at `_finalise_notes`.
+    A raised chord tone is therefore counted stated when its NATURAL scale form sounds AND the slot
+    warrants that raise (`raised_natural_pcs`) -- exactly the pitch class the spelled note the piece
+    checker reads will carry. There is no lowered counterpart: the slot declares raises only
+    (#0360, sharp-only internal)."""
     omissible_fifth: int = (slot.root_pc + 7) % 12  # lawcheck: L028 pitch-class wrap -- identity
     for cp in slot.chord_pcs:
         if cp == omissible_fifth:
@@ -43,8 +43,6 @@ def _slot_stated(*, heard: frozenset[int], slot: HarmonicSlot) -> bool:
             continue
         if (cp - 1) % 12 in heard and (cp - 1) % 12 in slot.raised_natural_pcs:  # lawcheck: L028 pitch-class wrap
             continue  # sounds natural now, spelled UP to cp (warranted leading tone)
-        if (cp + 1) % 12 in heard and (cp + 1) % 12 in slot.lowered_natural_pcs:  # lawcheck: L028 pitch-class wrap
-            continue  # sounds natural now, spelled DOWN to cp (modal mixture)
         return False
     return True
 

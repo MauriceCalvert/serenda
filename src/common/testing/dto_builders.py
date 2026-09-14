@@ -85,7 +85,6 @@ def a_slot(
     root_pc: int = 0, chord_pcs: frozenset[int] | None = None,
     raised_natural_pcs: frozenset[int] | None = None,
     is_dominant_prep: bool = False,
-    lowered_natural_pcs: frozenset[int] | None = None,
 ) -> HarmonicSlot:
     """A one-whole-note tonic slot in C major."""
     return HarmonicSlot(
@@ -96,9 +95,6 @@ def a_slot(
             raised_natural_pcs if raised_natural_pcs is not None else frozenset()
         ),
         is_dominant_prep=is_dominant_prep,
-        lowered_natural_pcs=(
-            lowered_natural_pcs if lowered_natural_pcs is not None else frozenset()
-        ),
     )
 
 

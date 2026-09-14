@@ -94,10 +94,10 @@ def apply_gather_arc_harmony(
         bar_index: int = int(s.start / bar_length) - (gather_start - 1)
         chord, root_pc, function, numeral = _arc_chord(
             kind=kinds[bar_index], home_key=home_key)
-        raised, lowered = alterations_from_chord(chord_pcs=chord, local_key=home_key)
+        raised = alterations_from_chord(chord_pcs=chord, local_key=home_key)
         out.append(replace(
             s, local_key=home_key, function=function, numeral=numeral, root_pc=root_pc,
-            chord_pcs=chord, raised_natural_pcs=raised, lowered_natural_pcs=lowered,
+            chord_pcs=chord, raised_natural_pcs=raised,
             is_dominant_prep=True,
         ))
     return HarmonicGrid(slots=tuple(out))

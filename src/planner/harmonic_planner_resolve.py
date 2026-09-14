@@ -24,11 +24,11 @@ from planner.harmonic_planner_proto import Proto
 from planner.quality_draw import draw_quality
 from planner.quality_table import QualityTable
 from theory.chord_spelling import quality_pcs
+from theory.locally_complete import unstatable_members
 from theory.grid_harmony import (
     dominant_triad_pcs,
     natural_scale_pcs,
     alterations_from_chord,
-    declared_alterations,
     triad_pcs,
 )
 from theory.harmony import parse_key
@@ -129,8 +129,9 @@ def _drawn_chord(
     previous: str | None,
     forbid: frozenset[str],
     quality: QualityContext,
-) -> tuple[frozenset[int], str]:
-    """The diatonic slot's chord pcs and the quality drawn for it (S18 Q1b/Q2/Q3).
+) -> tuple[frozenset[int], str, int]:
+    """The diatonic slot's chord pcs, the quality drawn for it, and the ROOT it is
+    stacked on (S18 Q1b/Q2/Q3).
 
     Only the DIATONIC branch draws. The forced and secondary dominants are the B2
     leading-tone contract -- a deliberate major triad on a chromatic root -- and a drawn
@@ -138,6 +139,20 @@ def _drawn_chord(
     `alterations_from_chord` both depend on. Their qualities are not mined against their roots
     either: the mined rows are keyed by scale degree in the LOCAL key, and a secondary
     dominant's root is not a degree of it.
+
+    **The root is the drawn quality's, not the degree's** (#0360). `locally_complete_qualities`
+    unions the third-stack of each of the mode's scale FORMS, and in minor two of those forms
+    RAISE the degree the stack is built on -- harmonic minor raises 7, melodic raises 6. A
+    quality that reaches the palette only through such a form stacks correctly on the RAISED
+    pitch and not on the natural one: `vii` in G minor is F-sharp/A/C, and rooting it on the
+    natural degree 7 gives F/A-flat/C-flat, whose third and fifth both sit a semitone BELOW
+    their own stack references. Sharp-only internal spelling (definitions.md S9, L026) has no
+    way to write that, so the chord had no internal representation -- it was merely DESCRIBED,
+    by the flat-side alteration channel that has since been removed.
+
+    So when the natural root leaves a member unstatable, the root goes up a semitone, which is
+    exactly the alteration that put the quality in the palette. Three combinations in minor are
+    affected and none in major, so 34 of the 37 locally-complete combinations are untouched.
     """
     drawn: str = draw_quality(
         degree=str(proto.root_degree),
@@ -152,7 +167,11 @@ def _drawn_chord(
         span=proto.end - proto.start,
         forbid=forbid,
     )
-    return (quality_pcs(root_pc=root_pc, quality=drawn), drawn)
+    stacked_root: int = root_pc
+    if unstatable_members(mode=parse_key(key=proto.local_key)[1],
+                          degree=proto.root_degree, quality=drawn):
+        stacked_root = (root_pc + 1) % 12  # lawcheck: L028 pitch-class wrap -- a coordinate fold
+    return (quality_pcs(root_pc=stacked_root, quality=drawn), drawn, stacked_root)
 
 
 def _resolve_chord(
@@ -223,24 +242,24 @@ def resolve_protos(
         # The Picardy tonic is a FIXED major triad (like the forced dominant): it does
         # not draw its quality, so the raised third survives the S18 draw.
         if quality is not None and is_diatonic and not p.picardy_third:
-            chord, previous = _drawn_chord(
+            chord, previous, root_pc = _drawn_chord(
                 proto=p, root_pc=root_pc, function=function, previous=previous,
                 forbid=_next_authored_quality(protos=protos, i=i, table=table),
                 quality=quality,
             )
         if quality is not None and (not is_diatonic or p.picardy_third):
             previous = _DOMINANT_BRANCH_QUALITY
-        # WHICH alterations this chord declares. On the DIATONIC branch the producer reads them
-        # off the chord's own tertian stack (S10.3d) -- the only thing that can say whether a
-        # non-diatonic pc is a raised or a lowered natural, since the pcs alone cannot. The two
-        # dominant branches keep the inferring reader: a secondary dominant's root is not a degree
-        # of the local key, so it has no stack to read, and their alterations are raised-side
-        # leading tones, which the default reading files correctly.
-        raised, lowered = (
-            declared_alterations(chord_pcs=chord, root_pc=root_pc, local_key=p.local_key)
-            if is_diatonic else
-            alterations_from_chord(chord_pcs=chord, local_key=p.local_key)
-        )
+        # WHICH naturals this chord raises. ONE reader for every branch (#0360): internal
+        # spelling is sharp-only, so a non-diatonic pc is a raised natural and the direction
+        # question has a single answer. The diatonic branch used to read the chord's tertian
+        # stack (`declared_alterations`, S10.3d) to decide raised-vs-lowered; that function is
+        # gone with the flat side it fed. It was the engine's only producer of a lowering, and
+        # what it produced was wrong: on a G-minor VI whose third sits on pc 6 it declared "G
+        # lowered", so the slot called F-sharp a G-flat while `pitch_name` -- an unconditional
+        # sharp table -- named it F-sharp, and the chromatic checker licensed an unwarranted
+        # note through the flat reading (#0360). The sharp reading of the same chord declares
+        # F raised, which is what the note actually is.
+        raised = alterations_from_chord(chord_pcs=chord, local_key=p.local_key)
         slots.append(HarmonicSlot(
             start=p.start,
             end=p.end,
@@ -249,14 +268,7 @@ def resolve_protos(
             numeral=numeral,
             root_pc=root_pc,
             chord_pcs=chord,
-            # Both alteration sets, from the one authority (S10.3). `lowers` is not supplied
-            # here YET: no planner path declares a lowering until the representation step
-            # gives a root its `alteration`, so `lowered` is empty and every slot is
-            # unchanged. The channel is wired now, deliberately -- a step that moves no notes
-            # today is what lets the next one move any, and building the producer first would
-            # have engraved the flat side sharp and deleted it on every descent.
             raised_natural_pcs=raised,
-            lowered_natural_pcs=lowered,
             is_dominant_prep=p.is_dominant_prep,
         ))
     return slots

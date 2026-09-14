@@ -60,7 +60,7 @@ def build_grid(regions: tuple[ChordRegion, ...], bar_length: Fraction) -> Harmon
             root_pc=_region_root_pc(region=region),
             chord_pcs=chord,
             raised_natural_pcs=alterations_from_chord(
-                chord_pcs=chord, local_key=region.key)[0],
+                chord_pcs=chord, local_key=region.key),
             is_dominant_prep=False,
         ))
     assert slots and slots[0].start == Fraction(0), "grid must start at bar 1"

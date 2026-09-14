@@ -54,8 +54,7 @@ def _check_cross_relations(
                             onset=max(na.onset, nb.onset),
                             voices=(va, vb),
                             detail=(
-                                f"{'raised' if natural in slot.raised_natural_pcs else 'lowered'}"
-                                f" {midi(na.pitch)} against its natural "
+                                f"raised {midi(na.pitch)} against its natural "
                                 f"{midi(nb.pitch)} inside the {slot.numeral} slot at "
                                 f"{at(onset=slot.start, metre=metre)} "
                                 f"(R014 class 4 false relation)"
@@ -66,41 +65,35 @@ def _check_cross_relations(
 
 
 def _natural_form(pc: int, slot: HarmonicSlot) -> int | None:
-    """The natural pitch class *pc* is the ALTERATION OF, according to the slot's
-    own declaration -- or None when the slot declares no alteration that reaches it.
+    """The natural pitch class *pc* is the RAISE OF, according to the slot's own
+    declaration -- or None when the slot declares no raise that reaches it.
 
-    **Which natural a chromatic pc alters cannot be inferred from the pc.** The old
-    code took `(pc - 1) % 12` and called the answer "the raised diatonic"; that
-    inference is never false and never informative, because the diatonic step pattern
-    2,2,1,2,2,2,1 puts EVERY chromatic pc a semitone above a diatonic one, in every
-    key and every mode (the proof S10.3b records for `raised_from_chord`). So Bb in C
-    read as a raised A, and the flat side was described -- and checked -- as if it
-    were the sharp side.
-
-    The slot declares both directions, so it is asked rather than guessed."""
+    **There is one direction to ask about** (operator ruling 2026-09-14, #0360). Internal
+    spelling is sharp-only, so a non-diatonic pitch class is a raised natural; the flat
+    reading of the same pitch class is an engraving decision and never a warrant. This used
+    to consult a second, LOWERED channel, and that is precisely how the bug it now rejects
+    got through: a G-minor slot declared pc 6 a "lowered G", `pitch_name` named the note
+    F-sharp, and this function licensed the F-sharp by way of the G-flat -- an unwarranted
+    chromatic passing as warranted modal mixture, with the piece reporting error-clean."""
     raised_from: int = (pc - 1) % 12
     if raised_from in slot.raised_natural_pcs:
         return raised_from
-    lowered_from: int = (pc + 1) % 12
-    if lowered_from in slot.lowered_natural_pcs:
-        return lowered_from
     return None
 
 
 def _pitch_is_licit(pitch: int, slot: HarmonicSlot) -> bool:
     """A pitch licensed by its slot's HARMONIC warrant (amended L007/L010):
-    diatonic to the slot's natural scale, an altered diatonic the slot requires
-    (raised_natural_pcs or lowered_natural_pcs), or the melodic-minor 6th in a
-    slot that raises the 7th.
+    diatonic to the slot's natural scale, a RAISED diatonic the slot requires
+    (raised_natural_pcs), or the melodic-minor 6th in a slot that raises the 7th.
 
-    **MODAL MIXTURE IS A WARRANT, not an exemption** (planner_authority.md S10.3).
-    This knew only the raised warrant, because raises were the only chromatic
-    channel that existed when it was written; every declared lowering therefore
-    read as unwarranted. Lowered-6 and lowered-7 are 61% of Bach's major-mode
-    chromatic content and mixture is 75.9% of it, so the omission blinded the
-    check exactly where the corpus is busiest. A lowering the slot did NOT
-    declare is still a fault -- the warrant licenses what the planner asked for,
-    never chromaticism at large."""
+    **Modal mixture is still a warrant; it is just not a separate channel** (#0360).
+    A lowered-7 in C is pitch class 10, which the sharp-only internal reading states
+    as a raised A -- the same pitch class, declared the one way the engine declares
+    anything. The `lowered_natural_pcs` branch this used to carry did not widen what
+    could be licensed, it widened HOW: it let a slot license a pitch class under a
+    name the speller never gives it. A chromatic the slot did NOT declare is still a
+    fault -- the warrant licenses what the planner asked for, never chromaticism at
+    large."""
     scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
     pc: int = pitch % 12
     if pc in scale:

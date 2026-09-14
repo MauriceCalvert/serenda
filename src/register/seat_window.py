@@ -11,6 +11,7 @@ A007, and a seat budget that drifted between the gate and the render is exactly 
 """
 from __future__ import annotations
 
+from common.constants import CHROMATIC_RAISE_SEMITONES
 from common.domain import Instrument
 
 # Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
@@ -55,9 +56,24 @@ def fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, i
     This budget exists so the cell cannot fall off the KEYBOARD, which is a physical bound.
     Where the line LIVES is the register target's business, and the ear's answer for a
     bass-led spun figure is that it lives IN THE BASS.
+
+    **THE CEILING RESERVES THE CHROMATIC RAISE** (#0360). It used to be the bare
+    ``sounding_high``, and that was the one bound this function did not reason about -- three
+    paragraphs go to the floor and the top was a constant. A figure seated on the very top key
+    is legal by reach; if the slot then declares that note's pitch class RAISED, emission spells
+    it a semitone up and it leaves the instrument, which `range_guard` rejects as a
+    born-in-compass bug (measured: prelude Bb/1005 seated F6 = 89, the harpsichord's top key,
+    and the slot raised it to 90).
+
+    The reservation is UNCONDITIONAL because this is a SPAN budget, not a per-note one: the
+    window must hold a whole tiled cell, and any pitch class in that cell may be the raised one,
+    so there is no single pc to test. That is also how the scripted window states it
+    (`planner.register_script_costs`, which reserves ORNAMENT_HEADROOM_ST + this on every
+    window); `realizer.spun_parallel` can afford the per-note form because it seats its shadow
+    one note at a time. This seat was the only one of the three reserving nothing.
     """
     return (
         up + _REACH_CUSHION,
         fig_inst.sounding_low + 2 * (down + _REACH_CUSHION),
-        fig_inst.sounding_high,
+        fig_inst.sounding_high - CHROMATIC_RAISE_SEMITONES,
     )

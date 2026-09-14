@@ -11,12 +11,12 @@ from common.domain import HarmonicSlot
 from episode.render_certified_exchange import _slot_stated
 
 
-def _slot(root_pc, chord_pcs, raised=frozenset(), lowered=frozenset()):
+def _slot(root_pc, chord_pcs, raised=frozenset()):
+    # Raises only: the slot has no flat side (#0360).
     return HarmonicSlot(
         start=Fraction(0), end=Fraction(1, 2), local_key="C", function="T",
         numeral="I", root_pc=root_pc, chord_pcs=frozenset(chord_pcs),
         raised_natural_pcs=frozenset(raised), is_dominant_prep=False,
-        lowered_natural_pcs=frozenset(lowered),
     )
 
 
@@ -62,19 +62,21 @@ class CheckSlotStatedWarrantedRaise:
         assert _slot_stated(heard=frozenset({11, 3, 6}), slot=slot)
 
 
-class CheckSlotStatedLowered:
-    """A modal-mixture tone: the chord needs a LOWERED pc; the rep sounds its natural, spelled
-    down only where the slot warrants it. Chord {0, 3, 7}, third E flat = 3, natural E = 4."""
+class CheckSlotStatedAlteredThird:
+    """A modal-mixture tone, stated SHARP-SIDE (#0360). The chord needs pitch class 3; the
+    engine has no flat channel, so that is a RAISED D (2), not a lowered E (4). The rep sounds
+    the natural D and `_finalise_notes` spells it up, exactly as it does for a leading tone.
+    Chord {0, 3, 7}; the altered third is 3, its natural is 2."""
 
     _CHORD = {0, 3, 7}
 
-    def check_natural_states_when_the_lowering_is_warranted(self) -> None:
-        slot = _slot(0, self._CHORD, lowered={4})   # E (4) is lowered to Eb (3)
-        assert _slot_stated(heard=frozenset({0, 4, 7}), slot=slot)
+    def check_natural_states_when_the_raise_is_warranted(self) -> None:
+        slot = _slot(0, self._CHORD, raised={2})   # D (2) is raised to pc 3
+        assert _slot_stated(heard=frozenset({0, 2, 7}), slot=slot)
 
     def check_natural_is_rejected_without_the_warrant(self) -> None:
         slot = _slot(0, self._CHORD)
-        assert not _slot_stated(heard=frozenset({0, 4, 7}), slot=slot)
+        assert not _slot_stated(heard=frozenset({0, 2, 7}), slot=slot)
 
 
 class CheckSlotStatedEssentialColourTones:

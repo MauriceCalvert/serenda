@@ -497,15 +497,28 @@ def check_spell_line_raises_the_ascending_leading_tone() -> None:
     assert spelled == [68, 69]
 
 
-def check_spell_line_keeps_the_descending_natural_form() -> None:
+def check_spell_line_lets_the_HARMONY_win_over_the_descent() -> None:
+    """The stepwise-descent exception yields where the raised form is a CHORD TONE (#0360).
+
+    This used to assert [69, 67, 65] -- A -> G -> F kept natural, "natural minor descent, no
+    G#" -- and that was wrong against the harmony it sits on. The slot is V of A minor, E
+    major {4, 8, 11}: pitch class 8 IS the chord's third, so a G natural in the same slot is a
+    false relation against the chord, not a melodic-minor inflection.
+
+    The exception survives for a raise the harmony does NOT ask for; under the current
+    producers there is no such raise, because `raised_natural_pcs` is derived from
+    `chord_pcs`. What forced the change was the reverse case: a G-minor slot planning the
+    melodic `vi` had its own ROOT deleted by this exception and reported `chord_not_stated`.
+    """
     grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
-    # A -> G -> F falling by step: natural minor descent, no G#.
     spelled: list[int] = spell_line(
         midis=[69, 67, 65],
         onsets=[Fraction(0), Fraction(1, 4), Fraction(1, 2)],
         grid=grid,
     )
-    assert spelled == [69, 67, 65]
+    assert spelled == [69, 68, 65], (
+        "over V of A minor the chord's own third (G#) must sound, whichever way the line moves"
+    )
 
 
 def check_spell_line_raises_the_sixth_ascending_into_the_seventh() -> None:
@@ -555,9 +568,11 @@ def check_pc_helpers() -> None:
     assert triad_pcs(key="C", root_degree=5) == frozenset({7, 11, 2})
     # True dominant of A minor: E major = E, G#, B.
     assert dominant_triad_pcs(key="Am") == frozenset({4, 8, 11})
+    # ONE set, the raised side: there is no flat channel (#0360). E major in A minor
+    # raises G to G-sharp.
     assert alterations_from_chord(
         chord_pcs=frozenset({4, 8, 11}), local_key="Am",
-    ) == (frozenset({7}), frozenset())
+    ) == frozenset({7})
 
 
 

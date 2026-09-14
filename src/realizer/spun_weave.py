@@ -165,8 +165,8 @@ def weave_quality_tones(
     assert not unreachable, (
         f"slot at {slot.start} ({slot.numeral} in {slot.local_key!r}) owes quality tone(s) "
         f"{sorted(unreachable)} that no diatonic degree of the span's frame reaches, even after "
-        f"its declared alterations (raised {sorted(slot.raised_natural_pcs)}, lowered "
-        f"{sorted(slot.lowered_natural_pcs)}). The chord and the alteration channel disagree; "
+        f"its declared alterations (raised {sorted(slot.raised_natural_pcs)}). The chord and "
+        f"the alteration channel disagree -- there is no lowering channel (#0360); "
         f"fix the planner that built this slot (the same contract chord_snap_offsets enforces)."
     )
     lo: int = min(m for _o, _d, m, _g in notes)

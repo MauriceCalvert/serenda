@@ -47,15 +47,14 @@ def natural_midi(pos: int, tonic_pc: int, mode: str) -> int:
 
 
 def realised_midi(pos: int, slot: HarmonicSlot, tonic_pc: int, mode: str) -> int:
-    """Sounding MIDI: natural, then the slot's warrant raise/lowering applied to the
-    natural pc (mirrors realizer.spun_cell._sounding_pc). A raised leading tone sounds
-    one semitone above its natural degree; the degree identity (pos) is unchanged."""
+    """Sounding MIDI: natural, then the slot's warrant raise applied to the natural pc
+    (mirrors realizer.spun_cell._sounding_pc). A raised leading tone sounds one semitone
+    above its natural degree; the degree identity (pos) is unchanged. There is no lowering
+    branch -- the slot declares raises only (#0360, sharp-only internal)."""
     base: int = natural_midi(pos=pos, tonic_pc=tonic_pc, mode=mode)
     pc: int = base % 12
     if pc in slot.raised_natural_pcs:
         return base + 1
-    if pc in slot.lowered_natural_pcs:
-        return base - 1
     return base
 
 

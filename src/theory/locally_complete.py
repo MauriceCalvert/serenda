@@ -13,7 +13,7 @@ neither the scale arithmetic nor this policy pushes the other past the M008 stat
 """
 from __future__ import annotations
 
-from theory.chord_spelling import identify_quality
+from theory.chord_spelling import QUALITY_OFFSETS, identify_quality
 from theory.harmony_scale import (
     MAJOR_SCALE_ST, MINOR_HARMONIC_ST, MINOR_MELODIC_ST, MINOR_SCALE_ST,
 )
@@ -78,3 +78,59 @@ def locally_complete_qualities(*, mode: str, degree: int) -> frozenset[str]:
         if seventh_quality in found and (mode, degree) not in home:
             found.discard(seventh_quality)
     return frozenset(found)
+
+
+# The reference key each mode's statability is computed in. Statability is a statement about
+# INTERVALS -- a member's distance from its own stack reference -- so it is transposition
+# invariant, and one key per mode answers for all twelve.
+_STATABLE_REFERENCE_KEY: dict[str, tuple[int, ...]] = {
+    "major": MAJOR_SCALE_ST, "minor": MINOR_SCALE_ST}
+
+
+def unstatable_members(*, mode: str, degree: int, quality: str) -> tuple[int, ...]:
+    """The members of *quality* on diatonic *degree* that the engine cannot SPELL internally.
+
+    A chord member is statable iff it is diatonic to the key, or sits exactly one semitone
+    ABOVE its own tertian stack reference (root = degree d, third = d+2, fifth = d+4, seventh
+    = d+6). A member a semitone BELOW its reference needs a FLAT, and internal spelling is
+    sharp-only (CLAUDE.md "Musical Notation"; definitions.md S9, L026) -- so such a chord has
+    no internal representation at all. Returns the offending pitch classes; empty means
+    statable.
+
+    **Why any locally-complete quality can be unstatable** (finding #0360). The palette unions
+    the third-stack of each of the mode's scale FORMS, and in minor two of those forms RAISE
+    the degree the stack is built on: harmonic minor raises 7, melodic raises 6. The stack is
+    then correct only when rooted on the RAISED pitch -- `vii` in G minor is F-sharp/A/C -- but
+    the builder roots every chord on the NATURAL degree, giving F/A-flat/C-flat. Three
+    combinations are affected, all in minor: `diminished` on 6, and `diminished` / `dim7` on 7.
+    They were invisible while `HarmonicSlot` carried a flat-side alteration channel, which
+    described the offending members as "lowered" naturals and let every consumer agree.
+
+    This predicate is about SPELLING, not taste: it rejects only what cannot be written down,
+    and is why `alterations_from_chord` can be sharp-only without ever meeting a chord it
+    cannot describe."""
+    assert mode in _STATABLE_REFERENCE_KEY, f"mode must be major|minor, got {mode!r}"
+    assert 1 <= degree <= 7, f"scale degree must be 1-7, got {degree}"
+    assert quality in QUALITY_OFFSETS, f"unknown chord quality {quality!r}"
+    scale: tuple[int, ...] = _STATABLE_REFERENCE_KEY[mode]
+    root: int = scale[degree - 1]
+    out: list[int] = []
+    for position, offset in enumerate(sorted(QUALITY_OFFSETS[quality])):
+        member: int = (root + offset) % 12
+        if member in scale:
+            continue
+        reference: int = scale[(degree - 1 + 2 * position) % len(scale)]
+        # Both are PITCH CLASSES, so their difference folded mod 12 is the semitone
+        # distance between them -- a coordinate difference in one unit, not a quantity
+        # derived across two. "Exactly 1" is "a semitone ABOVE its reference".
+        if (member - reference) % 12 != 1:  # lawcheck: L028 pitch-class difference, one unit
+            out.append(member)
+    return tuple(out)
+
+
+def statable_qualities(*, mode: str, degree: int) -> frozenset[str]:
+    """The qualities on *degree* the engine can SPELL -- `locally_complete_qualities` less the
+    ones with a member it has no sharp-side form for (#0360). In major this removes nothing."""
+    return frozenset(
+        q for q in locally_complete_qualities(mode=mode, degree=degree)
+        if not unstatable_members(mode=mode, degree=degree, quality=q))

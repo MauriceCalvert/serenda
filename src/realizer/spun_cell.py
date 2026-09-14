@@ -191,9 +191,9 @@ def rotation_anchors(
 def _sounding_pc(*, natural_midi: int, slot: HarmonicSlot) -> int:
     """The pitch class *natural_midi* SOUNDS as in *slot*, after the slot's declared
     alterations. It mirrors ``grid_harmony_spelling.spell_line``'s own test -- a pitch-class
-    lookup against ``raised_natural_pcs`` / ``lowered_natural_pcs``, deliberately NOT a
-    degree lookup in ``local_key`` -- so this reads a note exactly as the speller will, even
-    where the span's frame key and the slot's local key differ.
+    lookup against ``raised_natural_pcs``, deliberately NOT a degree lookup in ``local_key``
+    -- so this reads a note exactly as the speller will, even where the span's frame key and
+    the slot's local key differ. There is ONE alteration channel, not two (#0360).
 
     The speller's melodic exceptions (a raise suppressed on a stepwise descent, the
     cross-voice false-relation suppression) are NOT reproduced here and must not be: those
@@ -201,12 +201,8 @@ def _sounding_pc(*, natural_midi: int, slot: HarmonicSlot) -> int:
     offers -- the planner's declared harmony, which is also what `chord_not_stated` measures
     the piece against."""
     pc: int = natural_midi % 12
-    raised_form: int = (pc + 1) % _CHROMATIC_PCS
-    lowered_form: int = (pc - 1) % _CHROMATIC_PCS
     if pc in slot.raised_natural_pcs:
-        return raised_form
-    if pc in slot.lowered_natural_pcs:
-        return lowered_form
+        return (pc + 1) % _CHROMATIC_PCS
     return pc
 
 
@@ -241,10 +237,10 @@ def chord_snap_offsets(
     assert not unreachable, (
         f"slot at {slot.start} ({slot.numeral} in {slot.local_key!r}) plans pitch class(es) "
         f"{sorted(unreachable)} that no diatonic degree of the span's frame reaches, even "
-        f"after its declared alterations (raised {sorted(slot.raised_natural_pcs)}, lowered "
-        f"{sorted(slot.lowered_natural_pcs)}). The chord and the alteration channel disagree: "
-        f"a chord tone off the frame's naturals must be declared as a raise or a lowering of "
-        f"the natural it alters. Fix the planner that built this slot -- the degrees reachable "
+        f"after its declared alterations (raised {sorted(slot.raised_natural_pcs)}). The chord "
+        f"and the alteration channel disagree: a chord tone off the frame's naturals must be "
+        f"declared as a RAISE of the natural it alters -- there is no lowering channel (#0360). "
+        f"Fix the planner that built this slot -- the degrees reachable "
         f"here are {sorted(set(reached.values()))}."
     )
     return frozenset(d for d, pc in reached.items() if pc in slot.chord_pcs)

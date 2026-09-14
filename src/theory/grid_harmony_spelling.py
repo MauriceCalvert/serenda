@@ -30,26 +30,45 @@ def spell_line(
     line scope because the melodic-minor convention needs neighbours:
 
     - Pass 1, chord raises: a natural pc listed in the slot's
-      raised_natural_pcs is raised one semitone, EXCEPT when the line
-      falls away from it by step (descending lines keep the natural
-      form; a falling leading tone is no leading tone).
+      raised_natural_pcs is raised one semitone. The old exception --
+      keep the natural form when the line falls away by step, because
+      "a falling leading tone is no leading tone" -- now yields to the
+      harmony, and applies only where the RAISED form is not a chord
+      tone of the slot (#0360).
+
+    **Why the exception had to yield.** It was deleting chord tones. A
+    G-minor slot planning the melodic `vi` (E / G / B-flat) declares
+    E-flat raised; a descending figure passing E-flat to D took the
+    exception, kept E-flat, and the chord's own ROOT never sounded --
+    `chord_not_stated`, with the planner and the speller each locally
+    right. Over a chord that CONTAINS the raised degree, the natural
+    form is not a melodic-minor inflection but a non-chord tone
+    clashing with the harmony underneath.
+
+    **Under the current producers this makes the exception unreachable,
+    and that is stated rather than hidden.** `raised_natural_pcs` has
+    one producer, `alterations_from_chord`, which derives it as
+    `{(cp - 1) % 12 for cp in chord_pcs if cp not in scale}` -- so for
+    every pc it lists, the raised form IS a chord pc by construction.
+    The condition is kept explicit instead of deleted because a test
+    builder can construct a slot the producers cannot, and because a
+    future producer that declares a raise NOT backed by a chord tone
+    would want exactly this behaviour.
     - Pass 2, ascending submediant: a natural 6th stepping up into a
       raised leading tone is raised too, removing the augmented
       second pass 1 would otherwise create.
-    - Pass 3, chord LOWERS: a natural pc listed in the slot's
-      lowered_natural_pcs drops one semitone, with **no descent
-      exception** -- see below.
+    There is no third, LOWERING pass. It existed to drop a natural pc
+    listed in the slot's `lowered_natural_pcs`, and that channel is gone
+    (operator ruling 2026-09-14, #0360): internal spelling is sharp-only,
+    so a non-diatonic pitch class is a raised natural, never a lowered
+    one, and the flat reading is an engraving decision taken downstream.
 
-    **Why pass 3 has no descent exception, and why it runs last.**
-    Pass 1's exception exists for the leading tone: a falling leading
-    tone is no leading tone. Modal mixture is the opposite case --
-    lowered-7 and lowered-6 are 61% of Bach's major-mode chromatic
-    content and are DESCENDING gestures by nature, so inheriting that
-    exception would delete them exactly where the corpus puts them
-    (planner_authority.md S10.3). And it runs after passes 1 and 2 so
-    those two see only raises: pass 2 detects "the next note was
-    raised" by comparing against the input, and a note lowered before
-    it ran would read as raised to it.
+    Modal mixture is unaffected in PITCH -- a lowered-7 in C is pitch
+    class 10, which the sharp-only reading reaches as a raised A -- but
+    it now passes through pass 1 and so inherits pass 1's descent
+    exception, which the lowering pass deliberately did not have.
+    Whether that exception should apply to every raise, or only to the
+    leading tone it was written for, is the open question #0360 leaves.
     """
     assert len(midis) == len(onsets), (
         f"spell_line: {len(midis)} midis vs {len(onsets)} onsets"
@@ -62,10 +81,10 @@ def spell_line(
         pc: int = midi % 12
         if pc not in slot.raised_natural_pcs:
             continue
-        if i + 1 < len(midis):
+        if i + 1 < len(midis) and (pc + 1) % 12 not in slot.chord_pcs:  # lawcheck: L028 pitch-class wrap
             nxt: int = midis[i + 1]
             if nxt < midi and midi - nxt <= 2:
-                continue  # stepwise descent: natural form
+                continue  # stepwise descent, and the harmony does not ask: natural form
         out[i] = midi + 1
     for i in range(len(out) - 1):
         if out[i] != midis[i]:
@@ -84,17 +103,6 @@ def spell_line(
             and out[i + 1] % 12 == (scale[6] + 1) % 12
         ):
             out[i] = midis[i] + 1
-    for i, (midi, slot) in enumerate(zip(midis, slots)):
-        low_pc: int = midi % 12
-        if low_pc not in slot.lowered_natural_pcs:
-            continue
-        assert out[i] == midi, (
-            f"note {i} (midi {midi}) was raised by pass 1 or 2 and is also declared lowered "
-            f"in the slot at {slot.start} -- HarmonicSlot's own guard should have rejected a "
-            f"pc in both sets, so this means the two passes disagree about which pc they "
-            f"touched. Do not resolve it here; fix the slot."
-        )
-        out[i] = midi - 1  # lawcheck: L028 a semitone off a MIDI number is a MIDI number -- the same unit pass 1's `+ 1` works in
     return out
 
 

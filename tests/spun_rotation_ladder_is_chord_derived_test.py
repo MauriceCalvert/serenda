@@ -47,7 +47,7 @@ _PM = key_pos_midi(_KEY)
 # The four-note tonic of the measured defect: C E G Bb, the lowered seventh arriving through the
 # modal-mixture channel, so the slot declares B natural lowered.
 _C7_PCS: frozenset[int] = frozenset({0, 4, 7, 10})
-_B_NATURAL_PC: int = 11
+_A_NATURAL_PC: int = 9
 _TRIAD_PCS: frozenset[int] = frozenset({0, 4, 7})
 
 # Diatonic degrees in an octave -- the modulus an offset wraps on, spelled here rather than
@@ -56,7 +56,9 @@ _DEGREES: int = 7
 
 
 def _c7_slot():
-    return a_slot(chord_pcs=_C7_PCS, lowered_natural_pcs=frozenset({_B_NATURAL_PC}))
+    # C7's seventh is pitch class 10. The engine states that SHARP-SIDE, as a raised A
+    # (pc 9 + 1), not as a lowered B -- there is no flat channel (#0360).
+    return a_slot(chord_pcs=_C7_PCS, raised_natural_pcs=frozenset({_A_NATURAL_PC}))
 
 
 def _triad_slot():

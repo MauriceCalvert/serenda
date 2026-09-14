@@ -165,6 +165,14 @@ def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
     # draw is neighbour-blind and may only choose a quality that imposes no dependency).
     # Subtracting the complement keeps it in the same `hard_vetoed` set the dead-end assert
     # reports on. Unemittability and Q2 (no minor-flavoured dominant) are the others.
+    #
+    # The palette stays `locally_complete_qualities`. A quality that is locally complete only
+    # through an ALTERED scale form (harmonic minor raises 7, melodic raises 6) is NOT vetoed
+    # here -- it is legal, and it is the ROOT that was wrong: `_drawn_chord` now roots such a
+    # quality on the altered degree, which is where its stack actually sits (#0360). Vetoing
+    # them instead was tried and is wrong twice over: it deletes `vii` from minor, and it
+    # leaves degrees 6 and 7 with `major` as their only short-span option, so an adjacent
+    # VI->VII cannot satisfy Q3 at all.
     hard_vetoed: set[str] = set(UNEMITTABLE_QUALITIES) | (
         set(table.qualities) - locally_complete_qualities(mode=mode, degree=int(degree)))
     if function == "dominant":
