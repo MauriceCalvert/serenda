@@ -136,17 +136,31 @@ class CheckSpellLineReuseProof:
         out = spell_voice(midis=raised, degrees=[6, 7, 1], local_keys=keys, onsets=onsets, voice=0)
         assert [s[:2] for s in out] == [("F", 1), ("G", 1), ("A", 0)]
 
-    def check_descending_melodic_minor_stays_natural(self) -> None:
+    def check_descending_keeps_the_natural_only_where_the_harmony_allows(self) -> None:
+        """The stepwise-descent exception -- "a falling leading tone is no leading tone" --
+        YIELDS to the harmony (#0360 part 3, operator ruling 2026-09-14): it survives only
+        where the RAISED form is not a chord tone of the slot. Over this V (E / G# / B) the
+        descending A-G-F-E therefore splits: the G is raised, a natural G there being no
+        melodic inflection but a non-chord tone against the chord's own G# underneath (the
+        fault that killed the old rule -- the chord's root deleted, chord_not_stated); the
+        F keeps its natural form, F# being no chord tone of this slot.
+
+        Both readings then pass through the letter layer UNCHANGED -- it spells what
+        spell_line decided and re-decides no raise of its own (S11.3)."""
         grid = self._am_dominant_grid()
         onsets = [Fraction(i, 4) for i in range(4)]
         raised = spell_line(midis=[69, 67, 65, 64], onsets=onsets, grid=grid)
-        assert raised == [69, 67, 65, 64], "descent must keep the natural form"
+        assert raised == [69, 68, 65, 64], (
+            "the descent must raise where the chord holds the raised form and keep the "
+            "natural where it does not"
+        )
         keys = [grid.slots[0].local_key] * 4
         out = spell_voice(
             midis=raised, degrees=[1, 7, 6, 5], local_keys=keys, onsets=onsets, voice=0,
         )
-        assert [s[:2] for s in out] == [("A", 0), ("G", 0), ("F", 0), ("E", 0)], (
-            "a G# on the descent is the forked-raise REJECT fixture"
+        assert [s[:2] for s in out] == [("A", 0), ("G", 1), ("F", 0), ("E", 0)], (
+            "an F# here is the forked-raise REJECT fixture: the letter layer re-raising "
+            "what spell_line deliberately left natural"
         )
 
 

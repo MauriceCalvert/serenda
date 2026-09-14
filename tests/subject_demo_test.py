@@ -3,7 +3,8 @@
 build_demo must lay out one section per capability the pair carries (subject / CS /
 upright / an EXCHANGE per certified interval / a direct stretto per viable offset /
 the inverted subject), render every note in the accidental-free canonical key of the
-pair's mode (all white notes), and seat each section for tessitura.
+pair's mode -- its naturals, plus in MINOR the melodic raise theory.leading_tone warrants
+on degrees 6 and 7 and nothing else -- and seat each section for tessitura.
 """
 import dataclasses
 from fractions import Fraction
@@ -14,6 +15,13 @@ from midi.subject_demo import build_demo, canonical_key
 from midi.subject_demo_seat import seat_section
 
 _WHITE: frozenset[int] = frozenset({0, 2, 4, 5, 7, 9, 11})
+# F# and G#: the raised submediant and leading tone of the canonical A minor -- the ONLY
+# non-natural pitch classes any demonstration may sound (theory.leading_tone).
+_RAISED_IN_A_MINOR: frozenset[int] = frozenset({6, 8})
+# A subject rising to the octave: it reaches degree 7 from below (so the leading tone is
+# raised) through degree 6 (so the melodic-minor 6th is raised with it).
+_RISING_DEGREES: list[int] = [1, 2, 3, 4, 5, 6, 7, 1]
+_RISING_LEVELS: list[int] = [0, 1, 2, 3, 4, 5, 6, 7]
 
 
 def _pair(*, home_key: str = "C") -> GeneratedSubjectPair:
@@ -36,6 +44,14 @@ def _pair(*, home_key: str = "C") -> GeneratedSubjectPair:
         inversion_shifts=((8, 14), (10, 16), (12, 18)),
         stretto_offsets=((Fraction(1, 8), 0.5, 0.8),),
     )
+
+
+def _rising_pair(*, home_key: str) -> GeneratedSubjectPair:
+    """*_pair* with a subject rising to the octave -- the fixture that exercises the minor
+    melodic raise (the plain pair's line stops at degree 5, so it never reaches it)."""
+    return dataclasses.replace(
+        _pair(home_key=home_key), subject_degrees=_RISING_DEGREES,
+        subject_pitch_levels=_RISING_LEVELS, answer_degrees=_RISING_DEGREES)
 
 
 def check_canonical_key_is_mode_not_key() -> None:
@@ -64,11 +80,30 @@ def check_a_10_12_only_pair_skips_the_octave_exchange() -> None:
     assert any("Invertible @ 10 " in l for l in labels), labels
 
 
-def check_demo_pitches_are_white_notes_in_the_canonical_key() -> None:
-    for home in ("C", "Cm"):        # major -> C, minor -> A minor; both all-white
-        tl = build_demo(_pair(home_key=home), a_brief(seed=0))
-        bad = [e.pitch for e in tl.events if e.pitch % 12 not in _WHITE]
-        assert not bad, (home, bad)
+def check_demo_pitches_are_the_canonical_key_naturals() -> None:
+    """A major demo is entirely white; a minor demo adds ONLY the raises theory.leading_tone
+    warrants -- F# and G#, no other accidental. This pair reaches the raisable degrees in
+    its EXCHANGE sections, where the CS is shifted up a 10th and a 12th.
+
+    (Until stage E no demo sounded any raise, and this test asserted all-white for both
+    modes; it has been red since, which is how the score writer -- whose speller still
+    knew only white notes -- came to assert out mid-sweep.)"""
+    major = {e.pitch % 12 for e in build_demo(_pair(home_key="C"), a_brief(seed=0)).events}
+    assert not major - _WHITE, sorted(major)
+    minor = {e.pitch % 12 for e in build_demo(_pair(home_key="Cm"), a_brief(seed=0)).events}
+    assert minor - _WHITE == _RAISED_IN_A_MINOR, sorted(minor)
+
+
+def check_a_minor_subject_rising_to_the_octave_sounds_its_leading_tone() -> None:
+    """The rule's primary clause, on the SUBJECT line rather than a shifted CS: a degree 7
+    reached from below is the raised leading tone, and the degree 6 stepping up into it is
+    raised with it (the melodic-minor ascent). The same line in major sounds no alteration."""
+    heard = {e.pitch % 12 for e in build_demo(_rising_pair(home_key="Cm"),
+                                              a_brief(seed=0)).events}
+    assert heard - _WHITE == _RAISED_IN_A_MINOR, sorted(heard)
+    major = {e.pitch % 12 for e in build_demo(_rising_pair(home_key="C"),
+                                              a_brief(seed=0)).events}
+    assert not major - _WHITE, sorted(major)
 
 
 def check_seat_section_pulls_a_high_solo_into_compass() -> None:

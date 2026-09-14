@@ -2,7 +2,8 @@
 
 The score counterpart of the default subject renderer: one labelled section per
 capability, the 'what you hear' label riding above the grand staff as a rehearsal mark.
-Properly METERED (4/4): reuses the engine's beat-revealing splitter (output.rhythm_split
+Properly METERED in the demonstration's OWN metre (DemoTimeline.metre -- the subject's,
+3/4 as readily as 4/4): reuses the engine's beat-revealing splitter (output.rhythm_split
 via subject_demo_spell) and rest-fill, so barlines land right, a delayed stretto entry
 splits-and-ties across the barline, and LilyPond auto-beams by beat. The engraved
 pitches ARE the demo's seated sounding pitches; voice->staff comes from build_demo's
@@ -23,8 +24,6 @@ from output.score_types import NotatedNote
 from output.subject_demo_spell import KEY_ROOT, label_parts, ly_dur, ly_pitch, mode_of, split_note
 from theory.metre import bar_length as _bar_length
 
-_ENGRAVE_METRE: tuple[int, int] = (4, 4)     # subjects are 4/4 (bar-rate); one bar = 1 whole
-
 _DOC = '''\\version "2.24.0"
 #(set-global-staff-size 15)
 
@@ -44,13 +43,13 @@ _DOC = '''\\version "2.24.0"
 \\score {{
   \\new PianoStaff <<
     \\new Staff = "top" {{
-      \\clef treble {lykey} \\time 4/4
+      \\clef treble {lykey} \\time {time}
       \\override Score.RehearsalMark.self-alignment-X = #LEFT
       \\override Score.RehearsalMark.direction = #UP
       \\override Score.NonMusicalPaperColumn.line-break-permission = ##f
     {top}
     }}
-    \\new Staff = "bottom" {{ \\clef bass {lykey} \\time 4/4
+    \\new Staff = "bottom" {{ \\clef bass {lykey} \\time {time}
     {bot}
     }}
   >>
@@ -77,7 +76,8 @@ def _sections(tl: DemoTimeline, gap: Fraction):
     return out
 
 
-def _layout(tl: DemoTimeline, gap: Fraction, bar: Fraction, mode: str):
+def _layout(tl: DemoTimeline, gap: Fraction, bar: Fraction, mode: str,
+            metre: tuple[int, int]):
     """Lay sections onto consecutive bars: return (notated notes, start/end/label maps,
     total_bars). Each section's higher-median voice -> voice 0 (treble), lower -> 1."""
     raw: list[tuple[Fraction, Fraction, int, int]] = []
@@ -98,7 +98,7 @@ def _layout(tl: DemoTimeline, gap: Fraction, bar: Fraction, mode: str):
         starts[idx], ends[idx], labels[idx] = cur, cur + used - 1, lab
         cur += used
     total: int = cur - 1
-    geo = BarGeometry(metre=_ENGRAVE_METRE, total_bars=total, anacrusis=Fraction(0))
+    geo = BarGeometry(metre=metre, total_bars=total, anacrusis=Fraction(0))
     notated: list[NotatedNote] = []
     for onset, dur, midi, voice in raw:
         notated.extend(split_note(onset, dur, midi, voice, geo, mode))
@@ -138,13 +138,15 @@ def _emit_voice(notated, voice, *, starts, ends, labels, total, mode, marks) -> 
 def build_ly(tl: DemoTimeline, *, stem: str) -> str:
     """The LilyPond score for the demonstration timeline."""
     mode: str = mode_of(tl.home_key)
-    bar: Fraction = _bar_length(metre=_ENGRAVE_METRE)
-    notated, starts, ends, labels, total = _layout(tl, bar * GAP_BARS, bar, mode)
+    metre: tuple[int, int] = tuple(tl.metre)
+    bar: Fraction = _bar_length(metre=metre)
+    notated, starts, ends, labels, total = _layout(tl, bar * GAP_BARS, bar, mode, metre)
     kw = dict(starts=starts, ends=ends, labels=labels, total=total, mode=mode)
     return _DOC.format(
         title=f"Double counterpoint on {stem}",
         subtitle="invertible at 8ve / 10th / 12th, direct + mirror stretto",
         lykey=f"\\key {KEY_ROOT[mode]} \\{mode}",
+        time=f"{metre[0]}/{metre[1]}",
         top=_emit_voice(notated, 0, marks=True, **kw),
         bot=_emit_voice(notated, 1, marks=False, **kw))
 
