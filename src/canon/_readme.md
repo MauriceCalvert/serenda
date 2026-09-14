@@ -97,11 +97,25 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
 - **Measurement** — `canon_metrics.py` (repetition and harmonic content) and
   `canon_metrics_rhythm.py` (BREATHING: long values, rests, staggered attacks, dissonant dyads),
   printed by `tools/canon_measure.py` beside their corpus bands.
-- **The engine + free bass** — `canon_engine.py` (the orchestrator: the draw, and the ONE
-  deterministic solve the plan stores), `canon_bass_plan.py`/`canon_bass.py` (the accompanied
-  canon's composed free bass, R-5 — it harmonises the inferred grid and is SPELLED against it, which
-  is the only channel by which its accidentals can sound), and the `canon_engine` Form in
-  `composition_model/canon_engine_model.py`.
+- **Selection at the draw** — `canon_select.py`. The draw was sound in what it GUARANTEED and blind
+  in what it SELECTED: it filtered a drawn subject for breathing, admitted it, and took the first
+  that solved, with nothing anywhere asking whether a subject makes a GOOD canon at its preset's
+  (delay, interval, inversion). It now RANKS the admitted candidates against corpus bands
+  (`data/mined/_corpus/canon_register.yaml`, `tools/mine_canon_register.py`) and solves them in that
+  order — still returning the first that SOLVES, so no gate is relaxed and no candidate is dropped;
+  only the order changes. Two terms, and the asymmetry is the measurement's own: a subject's median
+  must LEAVE its opening (Bach does so in 14 of his 15 shaped canon subjects; the composed draw
+  parks 48% of its subjects at median == opening), and a DIRECT image pair's realised gap must land
+  within 2 semitones of the interval its maps name (Bach's residue over eleven canons). An INVERTED
+  image is not judged on a gap at all — `gap = axis - 2 * median(leader)`, so a pitch sets the
+  register and his eight inverted canons scatter across 27 semitones; the mine records
+  `target: none` and selecting toward one would be aiming at a number he does not observe.
+- **The engine + free bass** — `canon_engine.py` (the orchestrator: the draw, the RANKING, and the
+  ONE deterministic solve the plan stores; `image_seats` is the single seat definition its solve
+  context, `canon_admit`'s screen and the ranking all read), `canon_bass_plan.py`/`canon_bass.py`
+  (the accompanied canon's composed free bass, R-5 — it harmonises the inferred grid and is SPELLED
+  against it, which is the only channel by which its accidentals can sound), and the `canon_engine`
+  Form in `composition_model/canon_engine_model.py`.
 
 Genres: `canon_engine` (accompanied octave), `canon_third` / `canon_contrary` / `canon_fifth` (Stage-3
 interval / contrary-motion / fifth-by-inversion, `violin_cello`), and the three `_accompanied`

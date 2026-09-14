@@ -22,11 +22,27 @@ octave -- which is what caged the keyboard canons.
 What the authored octave cost, measured on twenty composed subjects (#0354): under the third
 canon's bands seven could not be seated at all, the whole 16-bar walk had four semitones of free
 room, and the pair sounded a TENTH where Bach's canon at the third on one manual sounds a third
-(Goldberg 9: +5 semitones). It was a cage, not a collision -- the intersection of the two bands is
-14 semitones against a subject occupying 10 to 15 of it, so nearly every candidate failed the range
-gate and the solve visited its whole domain at every node. The octave canon lives in the same cage
-with two more semitones of slack, which is why it composed and the third did not. Bach's canons at
-the second, third and fourth on one manual keep the pair in ONE register and let it cross.
+(Goldberg 9 realises -5 semitones: the follower a third BELOW). It was a cage, not a collision --
+the intersection of the two bands is 14 semitones against a subject occupying 10 to 15 of it, so
+nearly every candidate failed the range gate and the solve visited its whole domain at every node.
+The octave canon lives in the same cage with two more semitones of slack, which is why it composed
+and the third did not. Bach's canons at the second, third and fourth on one manual keep the pair in
+ONE register and let it cross.
+
+**How much of `seat_centres` the corpus actually warrants** (measured 2026-09-14,
+`tools/mine_canon_register.py` -> `data/mined/_corpus/canon_register.yaml`; the canonic pair
+detected from the notes, the titles the independent check):
+
+- For a DIRECT map the plan is corpus-correct, and precisely so. Bach's realised median gap IS the
+  canonic interval, within 2 semitones over eleven canons from the unison to the twelfth -- which
+  is exactly what `_keyboard_centres` computes (the map's own offset in `real_semitones`). Nothing
+  here is a guess.
+- For an INVERTED map it is an ARBITRARY NUMBER, and must not be read as more. An inverted canon's
+  gap is `axis - 2 * median(leader)`: a PITCH sets the register, not an interval, and Bach's eight
+  inverted canons scatter across 27 semitones with no target at all (the mine records
+  `target: none`). So the `+7` this module hands `fifth_inverted` is a defensible CENTRING HINT --
+  the seat must aim somewhere, and the nearest in-compass octave to it is as good as any -- but it
+  is not a target the corpus supports, and `canon_select` deliberately does not select toward it.
 
 Pure and deterministic.
 """

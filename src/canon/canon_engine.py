@@ -23,6 +23,7 @@ from canon.canon_compass import notional_compass, seat_centres
 from canon.canon_progress import progress
 from canon.canon_rhythm import has_sub_fast, max_fast_run as subject_fast_run
 from canon.canon_schedule import key_spans
+from canon.canon_select import load_bands, rank_key
 from canon.canon_solution import CanonSolution
 from canon.canon_solver import solve
 from canon.canon_span_plan import span_schedule
@@ -111,6 +112,21 @@ def body_bars_for(*, brief: ResolvedBrief, spec: CanonSpec) -> int:
     return max(delays or [1]) * spec.time_structure.body_cycles
 
 
+def image_seats(
+    *, spec: CanonSpec, subject: WeaveLine, key: str, compass: dict[int, Band],
+    centres: dict[int, int],
+) -> dict[int, int]:
+    """Each image voice's seat octave. The seat realises the IMAGE (#0355) -- the same search
+    `canon_admit` screened the draw with, so the octave the engine builds on is the octave that was
+    admitted. ONE definition, three readers (L017): the solve context, `canon_admit`'s screen, and
+    the draw's selection ranking, which must judge a candidate at the very register it would sound
+    at or it is ranking a piece that will not be composed."""
+    return {
+        v.voice: image_seat_octave(line=subject, key=key, m=v.map, band=compass[v.voice],
+                                   centre=centres[v.voice])
+        for v in spec.voices if v.kind == "image"}
+
+
 def build_ctx(
     *, spec: CanonSpec, subject: WeaveLine, extras: tuple[WeaveLine, ...], key: str,
     key_journey: list[tuple[int, str]], metre: tuple[int, int], bar_length_: Fraction,
@@ -125,15 +141,8 @@ def build_ctx(
         "the canon spec carries no cell_families, so no span schedule can be drawn; a v2 canon "
         "block fills the default at parse -- a spec reaching the engine without one is a v1 lock"
     )
-    seats: dict[int, int] = {}
-    for v in spec.voices:
-        if v.kind != "image":
-            continue
-        # The seat realises the IMAGE (#0355) -- the same search `canon_admit` screened with,
-        # so the octave the engine builds on is the octave that was admitted.
-        seats[v.voice] = image_seat_octave(
-            line=subject, key=key, m=v.map, band=compass[v.voice],
-            centre=centres[v.voice])
+    seats: dict[int, int] = image_seats(
+        spec=spec, subject=subject, key=key, compass=compass, centres=centres)
     keys = key_spans(key_journey=key_journey, body_end=body_end, bar_length=bar_length_)
     vocab = cell_vocabulary(subject=subject, extras=extras, run_cap=spec.solver.max_fast_run,
                             sequences=CANON_SEQUENCE_SHAPES)
@@ -169,22 +178,18 @@ def _families_with_material(*, spec: CanonSpec, vocab: tuple[WeaveLine, ...]) ->
     return families
 
 
-def draw_engine_pair(
+def _admitted(
     *, brief: ResolvedBrief, subject_source: SubjectSource, spec: CanonSpec,
-    key_journey: list[tuple[int, str]], body_end: Fraction, bar_length_: Fraction,
-    tracer: Tracer = NULL_TRACER,
-) -> GeneratedSubjectPair:
-    """The first drawn subject the solver builds a strict canon from; refuses after the budget. The
-    `key_journey` is the pipeline's harmonic-grid journey, reproduced here so the draw solves the
-    SAME journey the render will (else the pair that solved at the draw fails at render).
+    compass: dict[int, Band], centres: dict[int, int], tracer: Tracer,
+) -> list[tuple[GeneratedSubjectPair, WeaveLine, str]]:
+    """Every drawn subject the breathing filter and `canon_admit` accept, in draw order.
 
     EVERY attempt is traced, with the reason it was rejected and the material it was rejected on.
     The loop used to discard all forty silently, so a genre whose subjects the gate cannot satisfy
     presented as a hang rather than as forty honest refusals, and the effective configuration that
     caused it -- the breathing cap, the vocabulary size -- appeared nowhere in the artefacts
     (2026-09-05). A refusal is a decision and D003 says a decision is traceable."""
-    compass = notional_compass(brief=brief)
-    centres = seat_centres(brief=brief, spec=spec)
+    out: list[tuple[GeneratedSubjectPair, WeaveLine, str]] = []
     for attempt in range(_DRAW_ATTEMPTS):
         seeded = dataclasses.replace(
             brief, seed=brief.seed + attempt * _DRAW_SEED_STRIDE,
@@ -205,13 +210,49 @@ def draw_engine_pair(
         if refused is not None:
             progress(tracer=tracer, line=f"{label}: rejected by canon_admit -- {refused}")
             continue
+        out.append((pair, subject, label))
+    return out
+
+
+def draw_engine_pair(
+    *, brief: ResolvedBrief, subject_source: SubjectSource, spec: CanonSpec,
+    key_journey: list[tuple[int, str]], body_end: Fraction, bar_length_: Fraction,
+    tracer: Tracer = NULL_TRACER,
+) -> GeneratedSubjectPair:
+    """The BEST-RANKED drawn subject the solver builds a strict canon from; refuses after the
+    budget. The `key_journey` is the pipeline's harmonic-grid journey, reproduced here so the draw
+    solves the SAME journey the render will (else the pair that solved at the draw fails at render).
+
+    The admitted candidates are RANKED before any is solved (`canon_select`, against the corpus
+    bands in `data/mined/_corpus/canon_register.yaml`) and solved in that order. This is selection,
+    not repair: every candidate the old draw would have tried is still tried, no gate is relaxed,
+    no note is moved, and the answer is still the first subject that SOLVES -- only the ORDER in
+    which they are offered to the solver changes, so the same solve budget now spends itself on the
+    subjects that make the better canon first. Ranking is stable, so a preset whose first solving
+    candidate already sits in both corpus bands composes byte-identically."""
+    compass = notional_compass(brief=brief)
+    centres = seat_centres(brief=brief, spec=spec)
+    bands = load_bands()
+    admitted = _admitted(brief=brief, subject_source=subject_source, spec=spec, compass=compass,
+                         centres=centres, tracer=tracer)
+    ranked = sorted(
+        admitted, reverse=True,
+        key=lambda c: rank_key(
+            line=c[1], key=brief.home_key, spec=spec, bands=bands,
+            seats=image_seats(spec=spec, subject=c[1], key=brief.home_key, compass=compass,
+                              centres=centres)))
+    progress(tracer=tracer, line=(
+        f"L1 CanonSelect: {len(admitted)}/{_DRAW_ATTEMPTS} admitted, ranked by the corpus bands "
+        f"(shape {bands.shape_abs}, direct gap error {bands.gap_error}); solving in that order"))
+    for pair, subject, label in ranked:
         ctx = build_ctx(spec=spec, subject=subject, extras=countersubject_lines(pair),
                         key=brief.home_key, key_journey=key_journey, metre=brief.metre,
                         bar_length_=bar_length_, body_end=body_end, compass=compass,
                         centres=centres, seed=brief.seed)
+        rank = rank_key(line=subject, key=brief.home_key, spec=spec, bands=bands, seats=ctx.seats)
         progress(tracer=tracer, line=(
             f"{label}: solving {len(subject.degrees)} notes, {len(ctx.vocab)} cells, "
-            f"{len(ctx.schedule)} spans, cap {cap}, budget {ctx.node_budget}"))
+            f"{len(ctx.schedule)} spans, rank (shape, gap) = {rank}, budget {ctx.node_budget}"))
         sol = solve(ctx=ctx, subject=subject, tracer=tracer)
         if sol is not None:
             progress(tracer=tracer, line=f"{label}: SOLVED in {sol.nodes} nodes")

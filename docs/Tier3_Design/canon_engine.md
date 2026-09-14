@@ -1522,6 +1522,61 @@ row §3.4 already holds and R-8 already rules mined; it would replace the inferr
 
 ---
 
+### 11.12 · As built — SELECTION at the draw (2026-09-14)
+
+**The gap this closes.** The draw was sound in what it guaranteed and blind in what it selected.
+`draw_engine_pair` filtered a drawn subject for breathing (§11.5), admitted it (§4.5), and took the
+**first that solved**. Nothing anywhere asked whether a subject makes a *good* canon at its preset's
+(delay, interval, inversion). Measured over 40 draws at four presets: 23 of 40 clear breathing,
+`canon_admit` then accepts **92 of 92** (that gate is vacuous at every shipped preset — #0363), and
+the first survivor wins. The engine was picking blind from a pool it had never ranked.
+
+**The corpus first.** `tools/mine_canon_register.py` measures the canon movements of `canonical.db`
+with 2 or 3 actuators, **detecting** the canonic pair from the notes — a strict time lag between two
+actuators, scored symmetrically over both voices' onsets — never assuming it from an actuator
+ordinal. 19 of 23 detect; the movement titles are the independent check and every detection agrees
+with its title, compound intervals included (`alla Decima` → +15/+16, `alla Duodecima` → +19/+18,
+`alla Nona` → +14/+13, every `in Contrario Motu` classified as a mirror axis). Output:
+`data/mined/_corpus/canon_register.yaml`.
+
+Three results, and the third is the one that changed the design:
+
+1. **DIRECT canons: the realised median gap IS the canonic interval.** Residue min −2, max +2, mean
+   0.82 over eleven canons from the unison to the twelfth. `canon_compass._keyboard_centres` already
+   plans exactly this. **The target was right; it is unchanged.**
+2. **INVERTED canons: there is no target.** `gap = axis − 2·median(leader)` — a *pitch* sets the
+   register, not an interval — and Bach's eight scatter over 27 semitones (−10 … +17). The mine
+   records `target: none`. So `_keyboard_centres`' `+7` for `fifth_inverted` is a centring hint with
+   no corpus warrant, and **selection deliberately does not aim at it**. This killed the obvious
+   criterion ("pick the subject whose realised gap matches the plan") for half the presets.
+3. **What Bach's canon subjects have that composed ones lack: their median LEAVES their opening.**
+   `median − opening`, over the leader's material through one lag: Bach `zero_share` **0.067** (one
+   of fifteen), spread symmetrically −7…+7, mean |offset| 2.9. The composed draw over 475 breathing
+   survivors: `zero_share` **0.482**, mean |offset| 1.68. Nearly half our canon subjects hover on
+   their first note.
+
+**As built.** `canon/canon_select.py` — pure, 41 SLOC, reads the bands live. `draw_engine_pair`
+splits into `_admitted` (the unchanged breathing + admit filters, still tracing every refusal) and a
+ranked solve loop. `rank_key` is two booleans and **no weights**: the corpus supplies two bands and
+no exchange rate between them, so a weighted sum would be an invented number wearing a
+measurement's clothes. `image_seats` is lifted out of `build_ctx` as the one seat definition the
+solve context, `canon_admit`'s screen and the ranking all read (L017).
+
+**Why this is additive.** Every candidate the old draw would have tried is still tried; no gate is
+relaxed, no note moves, no seat changes, and the answer is still *the first subject that SOLVES*.
+Only the ORDER changes — so the same solve budget spends itself on the better candidates first.
+Ranking is stable, so a preset whose first solving candidate already sits in both bands composes
+**byte-identically**: confirmed at `canon_engine` C/1000, `.note` and `.mid` identical to the base
+tip. Over a 52-cell sweep (4 keys × 13 seeds) **25 change and 27 are byte-identical**; every change
+replaces a `smed == 0` subject with one in band, and two are the direct-gap guard firing on a pair
+whose seats had split a whole octave.
+
+**Open, carried as findings:** #0364 (the canon RHYTHM mine assumes the pair is actuator ordinals
+1-2; the detector shows it is not, and re-mining moves every canon) and #0365 (the seat is chosen
+from the 2-bar subject and applied to the 8-bar solved dux).
+
+---
+
 ## 12 · Rulings — RULED by the operator, 2026-09-02
 
 All ten were ruled on the proposal as written below; the proposals are now the decisions.

@@ -8,10 +8,11 @@ canonical corpus (or a texture-defined subset of it), and each is regenerable by
 `tools/mine_*.py` script. Every file carries a `corpus:`/`meta.corpus` stamp (schema, db
 label, `derivations`) so a stale artefact read against a later corpus is caught.
 
-These are **staged** mine outputs. Two of the four are read live straight from here (a
-deliberate choice — the engine reads what was actually mined, not a promoted copy nobody
-compared against); the other two have their live loader pointed at `data/grammars/`, and the
-`_corpus` copy is the staging output awaiting a separate, considered promotion.
+Four of the six are read live straight from here (a deliberate choice — the engine reads what
+was actually mined, not a promoted copy nobody compared against): `chord_quality`,
+`peer_rhythm`, `canon_rhythm` and `canon_register`. The other two (`close_shape`,
+`genre_length`) have their live loader pointed at `data/grammars/`, and the `_corpus` copy is
+the **staged** mine output awaiting a separate, considered promotion.
 
 ## chord_quality.yaml
 
@@ -75,6 +76,38 @@ from its ordinal. Regenerable: `python tools/mine_canon_rhythm.py`.
   a voice's time that is silence), `rest_length_share`, `two_bar_window`
   (`with_minim`/`with_quarter`/`with_rest` over sliding 2-bar windows, the unit the composer draws
   at), and the per-voice census behind them (`rest_per_voice`, `longest_ioi_per_voice`).
+
+> **Known defect, #0364:** `canonic` above is taken to be actuator ordinals 1-2 and `bass`
+> ordinal 3. Ordinal is MIDI order, not role. `tools/mine_canon_register.py` DETECTS the pair
+> from the notes and finds it at other ordinals in several movements (clearest: movement 536,
+> BWV 1087/8, where the pair is ordinals 3 and 1 at perfect match, so ordinal 2 is not canonic
+> at all) — so those movements are pooled into the wrong role here. Re-mining moves every
+> composed canon subject, hence every canon, so it is its own ear-gated session.
+
+## canon_register.yaml
+
+The REGISTER relationship of Bach's canonic pairs, and the shape of his canon SUBJECTS. Read
+**live from here** by **`canon/canon_select.py`** (`BANDS_PATH = .../data/mined/_corpus/
+canon_register.yaml`), which ranks the canon draw's admitted candidates against it before any is
+solved. Same population as `canon_rhythm.yaml` — but the canonic pair is **DETECTED** here (a
+strict time lag between two actuators, scored symmetrically over both voices' onsets), never taken
+from an ordinal; the movement title is the independent check on that detection and never its
+source. Regenerable: `python tools/mine_canon_register.py`.
+
+- `meta` — the `corpus` stamp, the `population` query verbatim, how many movements were
+  `detected` of those queried, and `min_subject_notes` (a one-note subject's median IS its
+  opening by construction, so it carries no shape evidence and is excluded from the band).
+- `direct` — the canons whose follower is a TRANSPOSITION. `gap_error` is the residue of
+  `median(follower) - median(leader)` against the interval the maps name: **min -2, max +2 over
+  eleven canons from the unison to the twelfth**. The realised gap IS the canonic interval; Bach
+  does not seat the image a register away from its model.
+- `inverted` — the canons whose follower is a MIRROR. `target: none`, and that is the
+  load-bearing line: `gap = axis - 2 * median(leader)`, so a PITCH sets the register rather than
+  an interval, and `gap_values` scatters across 27 semitones. **Do not average it into a target** —
+  a selection aimed at one would be aiming at a number Bach does not observe.
+- `subject_median_offset` — the subject's `median - opening` in semitones, over the leader's
+  material through one lag. `zero_share` 0.067: Bach's canon subject LEAVES its opening, in
+  fourteen of his fifteen shaped ones. `abs_band` is the range he observes when it is not zero.
 
 ## close_shape.yaml
 

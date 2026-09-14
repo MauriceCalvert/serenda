@@ -661,10 +661,18 @@ equals `keyboard_scoring(...).voice_compass()`; a consort's equals `Scoring.voic
 canon's centres are `{0: 75, 1: 63}` (unmoved); a third seats its pair 3–5 semitones apart; an
 inverted `level: 4, axis: 1` map seats +7 and `axis: 3` seats +13, so the mirror is read, not ignored.
 
-> **Open, #0355:** the seat SEARCH (`weave_place.seat_octave_for`) still probes `line` transposed by
-> `level`, not the mirrored image `canon_image` mints, so an inverted map's octave is chosen against a
-> pitch set the piece never sounds. Pre-existing; the old narrow bands caught it as a `range` fault
-> and the instrument compass no longer does.
+> **Closed, #0355** (implemented): the seat search no longer probes `line` transposed by `level`.
+> `canon/canon_image_seat.py` owns it, realising the IMAGE through the same `canon_image` mint the
+> piece sounds, so an inverted map's octave is chosen against the pitch set that actually sounds.
+> `canon_engine.image_seats` is the single call site the solve context, `canon_admit`'s screen and
+> the draw's selection ranking all read (L017).
+>
+> **What the seat plan is and is not warranted by** (measured 2026-09-14, §11.12 of the design):
+> for a DIRECT map `seat_centres` aims at the canonic interval and Bach realises exactly that
+> (residue ±2 over eleven canons). For an INVERTED map there is NO corpus target —
+> `gap = axis − 2·median(leader)`, so a pitch sets the register and his eight inverted canons
+> scatter over 27 semitones. The `+7` an inverted `level: 4, axis: 1` map seats at is therefore a
+> centring hint, not a target, and `canon_select` does not rank toward it.
 
 ## 24 · The BREATHING measurements and the canon rhythm mine (Stage 0)
 

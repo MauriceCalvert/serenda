@@ -1,0 +1,37 @@
+# Canon REGISTER bands, mined by tools/mine_canon_register.py over the canon movements of
+# the canonical corpus (2 or 3 actuators). The canonic pair is DETECTED from the notes --
+# a strict time lag between two actuators -- never assumed from actuator ordinal, and the
+# movement title is the CHECK on that detection, never its source.
+#
+# `direct` (the follower is a transposition of the leader): the two voices' realised
+# median gap IS the canonic interval. Bach does not seat the image a register away from
+# its model. `gap_error` is the residue, and it is what a draw-time guard may bound.
+#
+# `inverted` (the follower is a mirror): there is NO target. gap = axis - 2*median(leader),
+# so a PITCH sets the register, not an interval, and Bach chose it freely per piece. Do not
+# average the scatter below into a number; it is not one.
+#
+# `subject_median_offset` is the SUBJECT's own shape: median minus opening, in semitones,
+# over the leader's material through one lag. It is the corpus counterpart of a composed
+# subject's median pitch level (pitch levels are stated against the opening degree).
+# Regenerable: python tools/mine_canon_register.py
+meta:
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
+  movements: 23
+  detected: 19
+  population: "SELECT ID FROM vMovement WHERE genre = 'canon' AND actuators IN (2, 3) ORDER BY ID"
+  min_subject_notes: 2
+direct:
+  movements: 11
+  gap_error: {min: -2, max: 2, mean_abs: 0.8182}
+  gap_error_values: [0, -1, 2, -2, 0, -1, 0, -2, -1, 0, 0]
+inverted:
+  movements: 8
+  target: none
+  gap_values: [-10, -9, -2, 6, 7, 12, 14, 17]
+subject_median_offset:
+  movements: 15
+  values: [-7, -4, -4, -2, -2, -1, 0, 1, 1, 2, 2, 2, 4, 4, 7]
+  zero_share: 0.0667
+  mean_abs: 2.8667
+  abs_band: [1, 7]
