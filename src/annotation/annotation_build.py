@@ -6,8 +6,9 @@ It never feeds back into composition; it only reports the plan. Deterministic
 build the same annotation, so an annotated score is reproducible run-to-run.
 """
 
+from theory.artefact_detect import DetectedArtefact, detect
 from annotation import build_header, build_running, tonal, tonal_bands
-from annotation.model import Annotation
+from annotation.model import Annotation, Artefact
 from annotation.provenance import Provenance
 from common.domain import FormalPlan, Note, ResolvedBrief
 from scorer.evaluation_scorer import PieceScores
@@ -40,4 +41,20 @@ def build_annotation(
         header=header, marks=marks, spans=spans,
         keys=tonal_bands.key_bands(grid=plan.harmonic_grid),
         chords=tonal_bands.chord_bands(grid=plan.harmonic_grid),
+        artefacts=_artefact_labels(notes=notes, plan=plan),
+    )
+
+
+def _artefact_labels(*, notes: list[Note], plan: FormalPlan) -> tuple[Artefact, ...]:
+    """The observed dissonance artefacts as IR labels.
+
+    The detector lives in `analysis.artefact` because the artefact vocabulary is a closed
+    GEOMETRY shared with corpus measurement, not an annotation concern; this function is only
+    the adapter onto the IR. Reading it here keeps `build_annotation` a pure function of its
+    arguments (A008) -- the detector alters nothing and returns the same tuple for the same
+    notes and grid."""
+    found: tuple[DetectedArtefact, ...] = detect(notes=notes, grid=plan.harmonic_grid)
+    return tuple(
+        Artefact(voice=a.voice, start=a.onset, end=a.onset + a.duration, text=a.kind)
+        for a in found
     )

@@ -18,6 +18,7 @@ from annotation.model import Annotation
 from annotation.provenance import Provenance, brief_hash
 from annotation.validate import assert_annotation_valid
 from common.domain import FormalPlan, HarmonicGrid, Note, ResolvedBrief, Scoring
+from output.bar_geometry import BarGeometry
 from output.layout_check import check_layout
 from output.layout_types import LayoutConfig
 from output.lilypond_writer import write_lilypond
@@ -44,6 +45,44 @@ def _gen_commit() -> str:
         capture_output=True, text=True,
     )
     return proc.stdout.strip() if proc.returncode == 0 and proc.stdout.strip() else "unknown"
+
+
+def _write_artefact_sheet(
+    *, annotation: Annotation, out_stem: Path, metre: tuple[int, int],
+    total_bars: int, anacrusis: Fraction,
+) -> None:
+    """Write `<stem>.artefacts`: where every detected dissonance artefact is, grouped by kind
+    with the RAREST kind first.
+
+    The operator judges by ear and cannot read a score, so a label engraved under a note only
+    helps if he can find it: this sheet is the index into the PDF. Rarest-first because the
+    common artefacts (passing, neighbour) run to dozens per piece and the point of the sheet is
+    the handful that are worth hunting for. A piece with no artefacts writes no sheet."""
+    if not annotation.artefacts:
+        return
+    geometry = BarGeometry(metre=metre, total_bars=total_bars, anacrusis=anacrusis)
+    beat_len: Fraction = Fraction(1, metre[1])
+    by_kind: dict[str, list[str]] = {}
+    for a in sorted(annotation.artefacts, key=lambda x: (x.start, x.voice)):
+        bar: int = geometry.bar_of(a.start)
+        beat: Fraction = (a.start - geometry.bar_start(bar)) / beat_len + 1
+        where: str = f"bar {bar:>3} beat {float(beat):>5.2f}  voice {a.voice}"
+        by_kind.setdefault(a.text, []).append(where)
+    lines: list[str] = [
+        f"# Artefact sheet -- {out_stem.name}",
+        "#",
+        "# What the engine ACTUALLY produced, detected against the harmonic grid",
+        "# (HarmonicSlot.chord_pcs decides chord membership; nothing here is planned).",
+        "# The same labels are engraved under the notes in the PDF and as per-bar",
+        "# text in the .mxl. Rarest kind first.",
+        "",
+    ]
+    for kind, wheres in sorted(by_kind.items(), key=lambda kv: (len(kv[1]), kv[0])):
+        lines.append(f"{kind.upper()}  ({len(wheres)})")
+        lines.extend(f"    {w}" for w in wheres)
+        lines.append("")
+    out_stem.with_suffix(".artefacts").write_text("\n".join(lines), encoding="utf-8")
+    _LOG.info("artefact sheet: %s", out_stem.with_suffix(".artefacts"))
 
 
 def engrave_score(
@@ -126,6 +165,10 @@ def engrave_score(
             ),
         )
         assert_annotation_valid(annotation=annotation, plan=plan, brief=brief)
+        _write_artefact_sheet(
+            annotation=annotation, out_stem=out_stem, metre=brief.metre,
+            total_bars=total_bars, anacrusis=anacrusis,
+        )
     mxl_path: Path = out_stem.with_suffix(".mxl")
     lilypond_path: Path = out_stem.with_suffix(".ly")
     write_musicxml(

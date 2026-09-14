@@ -73,7 +73,29 @@ def measure_directions(
         placement: str = "above" if staff == _KEY_STAFF else "below"
         out.setdefault(span.start_bar, []).append(
             (placement, staff, vocab.to_glyphs(span.text), False))
+    for bar, staff, text in _artefacts_by_bar(annotation, geometry=geometry, homes=homes):
+        placement = "above" if staff == _KEY_STAFF else "below"
+        out.setdefault(bar, []).append((placement, staff, text, False))
     return out
+
+
+def _artefacts_by_bar(
+    annotation: Annotation, *, geometry: BarGeometry, homes: dict[int, int],
+) -> list[tuple[int, int, str]]:
+    """`(bar, staff, joined text)` per bar and staff for the artefact channel.
+
+    A `<direction>` anchors to a MEASURE, not to a note, so several artefacts in one bar join
+    into one readable label ("passing neighbour") rather than stacking directions the importer
+    would overprint. The `.ly` keeps the onset-precise line (each label under its own note);
+    this is the coarser MuseScore-auditioning view of the same data, and the difference is
+    deliberate -- MusicXML's `<lyric>` sink is the one that broke the import (retired
+    2026-07-10), so the overlay stays in `<direction>` words."""
+    grouped: dict[tuple[int, int], list[str]] = {}
+    for a in annotation.artefacts:
+        staff: int = homes.get(a.voice, _KEY_STAFF)
+        bar: int = _bar_of(offset=a.start, geometry=geometry)
+        grouped.setdefault((bar, staff), []).append(vocab.to_glyphs(a.text))
+    return [(bar, staff, " ".join(texts)) for (bar, staff), texts in sorted(grouped.items())]
 
 
 def bar_directions(*, annotation: "Annotation | None", geometry: BarGeometry,

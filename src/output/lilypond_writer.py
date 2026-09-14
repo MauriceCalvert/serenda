@@ -163,6 +163,12 @@ def _grand_body(
         annotation_ly.band_lyric_lines(annotation)
         if annotation is not None else {1: [], 2: []}
     )
+    # The artefact line names individual NOTES, so it rides nearest the staff -- innermost of
+    # the three analysis channels on each side.
+    artefact_lines: dict[int, list[str]] = (
+        annotation_ly.artefact_lyric_lines(annotation, homes)
+        if annotation is not None else {1: [], 2: []}
+    )
     vacancies: dict[int, set[int]] = vacant_bars(notes, tags, geometry)
     lines: list[str] = ["  \\new PianoStaff <<"]
     for staff, name, clef in ((1, "up", "treble"), (2, "down", "bass")):
@@ -173,10 +179,12 @@ def _grand_body(
         )
         if blocks or filler is not None:
             lines.extend(staff_block(name, blocks, clef, filler))
+        # Upper staff lines stack UPWARD from the staff, lower staff lines DOWNWARD, so the
+        # nearest-the-staff channel is last above and first below.
         ordered: list[str] = (
-            band_lines.get(staff, []) + span_lines.get(staff, [])
+            band_lines.get(staff, []) + span_lines.get(staff, []) + artefact_lines.get(staff, [])
             if staff == 1 else
-            span_lines.get(staff, []) + band_lines.get(staff, [])
+            artefact_lines.get(staff, []) + span_lines.get(staff, []) + band_lines.get(staff, [])
         )
         lines.extend(f"    {line}" for line in ordered)
     lines.append("  >>")

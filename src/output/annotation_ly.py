@@ -14,7 +14,7 @@ the timeline (the 2026-07-09 policy; the span lyric sink re-homed to LilyPond
 from fractions import Fraction
 
 from annotation import vocab
-from annotation.model import Annotation, Band, Span
+from annotation.model import Annotation, Artefact, Band, Span
 from annotation.annotation_render import marks_by_bar
 from output.bar_geometry import BarGeometry
 
@@ -81,6 +81,46 @@ def band_lyric_lines(annotation: Annotation) -> dict[int, list[str]]:
     if annotation.chords:
         out[_CHORD_STAFF].append(
             _band_line(annotation.chords, staff=_CHORD_STAFF, style="\\sans \\fontsize #-2"))
+    return out
+
+
+def artefact_lyric_lines(
+    annotation: Annotation, homes: dict[int, int],
+) -> dict[int, list[str]]:
+    """Per staff (1 upper / 2 lower), one ``\\new Lyrics`` context per voice naming the
+    dissonance ARTEFACTS that voice carries (S5b).
+
+    Onset-precise rather than bar-granular, because that is the entire point of the line: a bar
+    may carry three artefacts and each label has to sit under the note it names. Placed nearest
+    the staff by the writer, so the reading order down a system is journey -> role -> notes ->
+    artefacts -> chords. Empty artefacts -> no lines (clean urtext)."""
+    grouped: dict[int, list[Artefact]] = {}
+    for a in annotation.artefacts:
+        grouped.setdefault(a.voice, []).append(a)
+    out: dict[int, list[str]] = {1: [], 2: []}
+    for voice, items in sorted(grouped.items()):
+        staff: int = homes.get(voice, 1)
+        toks: list[str] = []
+        cursor: Fraction = Fraction(0)
+        for a in sorted(items, key=lambda x: x.start):
+            # A voice is a monophonic strand, so its artefacts cannot overlap; two syllables
+            # cannot occupy one instant, and a silent clamp here would print a label under the
+            # wrong note rather than say so.
+            assert a.start >= cursor, (
+                f"voice {voice} artefact {a.text!r} starts at {a.start}, inside the previous "
+                f"label which runs to {cursor} -- artefacts within a voice must not overlap"
+            )
+            if a.start > cursor:
+                toks.append(f"\\skip 1*{_multiplier(a.start - cursor)}")
+            label: str = _quote(vocab.to_glyphs(a.text))
+            toks.append(
+                f"\\markup {{ \\sans \\fontsize #-3 {label} }} "
+                f"1*{_multiplier(a.end - a.start)}"
+            )
+            cursor = a.end
+        align: str = 'alignAboveContext = "up"' if staff == 1 else 'alignBelowContext = "down"'
+        out[staff].append(
+            f"\\new Lyrics \\with {{ {align} }} \\lyricmode {{ " + " ".join(toks) + " }")
     return out
 
 

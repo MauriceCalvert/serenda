@@ -105,6 +105,29 @@ class Band:
 
 
 @dataclass(frozen=True)
+class Artefact:
+    """A VOICE-anchored, ONSET-precise label -- the FOURTH annotation shape (S5b).
+
+    A `Span` is voice-anchored but bar-granular; a `Band` is onset-precise but belongs to no
+    voice. A dissonance artefact is both at once: it names ONE note in ONE voice, and a bar
+    carrying three of them would print all three labels under its downbeat if the shape were
+    bar-granular. It is deliberately NOT a `Span` with a narrow bar range for that reason.
+
+    Artefacts are OBSERVED, not planned: the detector reads them off the realised notes against
+    the harmonic grid, so this channel reports what the engine did, never what it intended."""
+    voice: int
+    start: Fraction   # absolute onset, whole-note units (the coordinates HarmonicSlot uses)
+    end:   Fraction   # exclusive -- the labelled note's own end
+    text:  str        # ASCII-canonical artefact name
+
+    def __post_init__(self) -> None:
+        assert self.voice >= 0, f"Artefact voice {self.voice} is not 0-based"
+        assert self.start >= 0, f"Artefact starts at {self.start}, before the piece"
+        assert self.start < self.end, f"Artefact [{self.start}, {self.end}) is empty"
+        assert self.text, "Artefact carries empty text"
+
+
+@dataclass(frozen=True)
 class Annotation:
     """The whole annotation: the header plus the running views."""
     header:   PlanHeader
@@ -115,3 +138,6 @@ class Annotation:
     # real builder always fills both.
     keys:     tuple[Band, ...] = ()   # the tonal journey, one band per key area
     chords:   tuple[Band, ...] = ()   # the harmonic grid, one band per slot
+    # The observed dissonance artefacts, ascending by (start, voice). Defaulted empty so an
+    # annotation built without a detector pass stays constructible and prints clean urtext.
+    artefacts: tuple[Artefact, ...] = ()
