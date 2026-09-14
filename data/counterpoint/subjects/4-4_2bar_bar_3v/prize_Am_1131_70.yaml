@@ -1,0 +1,38 @@
+# DCP catalogue entry -- seed 1131, Am. Derived tables (cells/chaining/vertical) are rebuilt at instantiation.
+frame: {metre: [4, 4], bars: 2, harmonic_rhythm: bar, mode: minor}
+home_key: Am
+seed: 1131
+
+subject:
+  degrees: [5, 1, 6, 7, 1, 7, 6, 5, 3, 4, 5, 6, 5, 4, 3, 4, 5, 6]
+  durations: ['3/16', '1/16', '3/16', '1/16', '1/8', '1/16', '1/16', '1/16', '1/8', '1/4', '1/16', '1/8', '1/16', '1/8', '1/8', '1/16', '1/8', '1/8']
+  pitch_levels: [0, 3, 1, 2, 3, 2, 1, 0, -2, -1, 0, 1, 0, -1, -2, -1, 0, 1]
+  kopfmotiv_notes: 4
+counter_subject:
+  degrees: [3, 2, 3, 4, 3, 2, 1, 2, 3, 2, 1]
+  durations: ['1/2', '1/8', '1/16', '1/8', '1/8', '1/4', '1/4', '1/16', '1/4', '1/8', '1/8']
+  pitch_levels: [0, -1, 0, 1, 0, -1, -2, -1, 0, -1, -2]
+  rhythm: {changes: 7, dovetail: 5}
+counter_subject_2:
+  degrees: [5, 6, 7, 1, 7, 6, 5, 2, 1, 7, 1, 2, 3, 4]
+  durations: ['1/2', '1/4', '1/16', '1/8', '1/16', '1/16', '1/16', '1/8', '1/16', '1/4', '1/8', '1/8', '1/16', '1/8']
+  pitch_levels: [0, 1, 2, 3, 2, -6, -7, -10, -11, -12, -11, -10, -9, -8]
+  alteration: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+
+answer:
+  optimal: tonal
+  degrees: [1, 4, 2, 3, 4, 3, 2, 1, 6, 7, 1, 2, 1, 7, 6, 7, 1, 2]
+  mutations: [[0, -1], [1, -1], [2, -1], [3, -1], [4, -1], [5, -1], [6, -1], [7, -1], [8, -1], [9, 6], [10, -1], [11, -1], [12, -1], [13, 6], [14, -1], [15, 6], [16, -1], [17, -1]]
+  alternative: real
+
+harmonic_skeleton: ['i', 'V']
+triple_counterpoint:
+  clean_orderings: ['S / CS1 / CS2', 'CS2 / CS1 / S']
+  pair_invertible_at:
+    S x CS1: {intervals: [8, 10, 12], shifts: {8: 21, 10: 16, 12: 18}}
+    S x CS2: {intervals: [8, 12], shifts: {8: 28, 12: 25}}
+    CS1 x CS2: {intervals: [8, 12], shifts: {8: 21, 12: 25}}
+stretto_offsets:
+  - {offset: '15/16', quality: 0.73}
+inversion_stretto_offsets:
+  - {offset: '15/16', quality: 0.64}

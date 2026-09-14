@@ -102,3 +102,10 @@ tools/composition_guide/missing_slugs.txt
 # projects whenever one is opened to be re-pointed or re-voiced. Generated, never
 # source -- the committed asset is the .rpp itself.
 /src/publisher/fx_sources/Backups/
+
+# The DCP subject search's FULL dump, one per frame. The committed artefact is the
+# curated `subject_prizes.yaml` manifest beside it (plus the renders and the readme);
+# `subject_all.yaml` is the generator's intermediate and has never been tracked for any
+# frame. It is also unbounded: the 4-4_2bar_bar_2v search collected 398,762 pairs and
+# left a 290 MB file, which in git history would be permanent.
+data/counterpoint/subjects/*/subject_all.yaml
