@@ -1,8 +1,13 @@
 """Compose a planned harmonic journey from the mined vocabulary (layers 1-2, v1).
 
 Design: docs/Tier3_Design/harmonic_journey_spine.md S1.1/S1.2. Deterministic per seed
-(A005: RNG in the planner, determinism in the executor). Standalone -- it produces a
-validated `HarmonicJourney`; nothing wires it into compose yet, so it changes no output.
+(A005: RNG in the planner, determinism in the executor). LIVE: `plan_journey` is called by
+`composition_model.device_schedule_spine.spine_phase_keys`, so every compose whose schedule_type
+ships a mined journey artifact plans its key journey here -- the prelude does, the invention does
+not (`has_journey_spine` is the data-driven gate; operator ruling 2026-08-15 retired the
+`use_journey_spine` flag). The journey's own `total_bars` is an INTERNAL budget: the spine
+rescales these phase boundaries onto the piece length, which `piece_total_bars` still decides
+(harmonic_journey_spine.md S4 wiring item 3 -- the journey setting the length -- is unbuilt).
 
 **This is a FIRST CUT. The three marked choices are taste the operator will shape:**
   (T1) which backbone shape to draw (here: weighted by corpus count, mode-matched);

@@ -1,7 +1,13 @@
 # The planned harmonic journey — the prelude's organizing spine
 
-**Status: DESIGN, consolidation source-of-truth. Awaiting operator approval before code, and
-two layer inputs (peer-rhythm binding, far-point repeat-checker).** Lead session `bca2544a`
+**Status: PARTLY LANDED — the KEY journey is live; the LENGTH and PROGRESSION layers are not.**
+Landed: `plan_journey` + `journey_vocabulary` + `as_key_journey` compose the key journey on every
+prelude compose through `device_schedule_spine`, always-on since the 2026-08-15 ruling retired the
+`use_journey_spine` flag (`0c83e858`), and the planned phase boundaries are forced as block seams.
+NOT landed: S4 wiring item 3 (the journey's phase spans setting `total_bars` — the spine rescales
+onto a piece length decided elsewhere) and the device-tiling/phase ALIGNMENT named at the end of
+§4. S4 wiring item 4 is RETIRED, not pending: `plan_phrased_body` supersedes it (see below). Per-item status is
+marked inline below. Lead session `bca2544a`
 (VM terminology origin / harmonic-journey). This document unifies four parallel sessions'
 work under one architecture; it does not restate the sub-designs it cites
 (`quality_layering.md`, `peer_rhythm_grammar.md`) — it says how they become layers of one spine.
@@ -284,9 +290,14 @@ below still records the intended full wiring; not all of it is landed — see §
    (interior stays elided — `continuous_flow`) and `plan_harmonic_grid` (with `pivot_seams` firing at
    the journey's *tonicising* phase boundaries — gated to the mined ~1-in-5 rate, §1.3). The journey's
    phase spans set `total_bars`, retiring `resolve_total_bars`'s device-walk sum.
-4. `journey_to_progression(journey, rng)` → the per-bar root degrees (`body_roots`), each phase
-   walked in its own local key. *(built, `journey_progression.py`; v1 fill reuses
-   `plan_grammar_progression` per phase — the quality-to-goal shaping of §1.3 replaces it later.)*
+4. The per-bar root degrees (`body_roots`), each phase walked in its own local key.
+   *(LANDED by a different route, and item 4 as written is RETIRED.* `planner.phrase_plan.
+   plan_phrased_body` takes the same `key_journey`, cuts the body into phrases that each close in a
+   named key, and walks each phrase in that key — additionally carrying `max_root_run` (the §2.1
+   no-repeat rule; the prelude passes 1) and the terminal-home contract (#0053), neither of which the
+   `journey_progression.py` v1 fill had. That module was a standalone adapter, never called, and was
+   DELETED 2026-09-14 rather than wired — wiring it would have regressed both invariants. The
+   quality-to-goal shaping of §1.3 still replaces the current fill later.)*
 
 **The real remaining piece — device-tiling / phase ALIGNMENT (the substantive subordination).**
 Building the adapters surfaced the constraint: the figuration seats per device BLOCK, and a key may
@@ -417,6 +428,9 @@ ear-gated texture change merged.
 - **Both pipeline bridges are built (§4).** `as_key_journey(journey)` (`journey_plan.py`) → the
   `list[(bar, key)]` and `journey_to_progression(journey, rng)` (`journey_progression.py`) → the
   per-bar `body_roots`; the bar apportionment is a correct largest-remainder split.
+  *(Superseded — the second bridge was never called and `journey_progression.py` was DELETED
+  2026-09-14; `plan_phrased_body` derives the progression from the key journey instead, as the
+  always-on bullet below already records. The first bridge is live.)*
 - **The spine is WIRED end-to-end and ALWAYS-ON for the prelude (flag retired 2026-08-15).** The gate
   is `device_schedule_spine.has_journey_spine` — true iff the schedule_type ships a mined journey
   artifact (`data/mined/<schedule_type>/*_journey.yaml`); the prelude does, the invention does not.

@@ -2,12 +2,15 @@
 
 Design: docs/Tier3_Design/harmonic_journey_spine.md. A `HarmonicJourney` is an ordered
 list of `Phase`s; each phase dwells on / travels to one `HarmonicGoal` for a contiguous
-bar span, and the phases tile the piece from bar 1 with no gap. sum phase bars = piece
-length -- the journey SETS the length (the device walk no longer decides it).
+bar span, and the phases tile the journey from bar 1 with no gap, so sum phase bars ==
+`total_bars`. That total is the journey's OWN budget, NOT the piece length: the design's
+"the journey sets the length" (harmonic_journey_spine.md S4 wiring item 3) is UNBUILT, and
+the live consumer `device_schedule_spine.spine_phase_keys` rescales these boundaries onto a
+piece length `piece_total_bars` decides independently from the body and the appended close.
 
-This module is pure data + structural validation. The itinerary/bar-budget PLANNERS
-that COMPOSE a journey from the mined vocabulary are separate: they need the mine and
-are built once the prelude-slice analysis lands. Here we fix only the shape the planner
+This module is pure data + structural validation. The itinerary/bar-budget PLANNERS that
+COMPOSE a journey from the mined vocabulary are separate and BUILT: `journey_planner.py`
+over the mined alphabet in `journey_vocabulary.py`. Here we fix only the shape the planner
 must produce and the invariants the rest of the engine may rely on.
 """
 from __future__ import annotations
