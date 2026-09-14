@@ -24,6 +24,13 @@ class SopranoClose:
     suspension: bool           # whether a drawn suspension applies (imperfect => False)
     weight:     str            # the gesture tier it belongs to (full | grand)
     landing:    int            # the degree it lands on (1 | 3)
+    # The suspension FIGURE this clausula sounds ("4-3" | "7-6" | "9-8"), when the
+    # clausula knows it. The figure is fixed by the template's soprano-degree-over-
+    # dominant, not by the planner's tension table, so a clausula that was written FOR
+    # a figure declares it here and the spec carries the interval the ear actually gets.
+    # None leaves the legacy `cadence_planner.suspension_for` tension draw in charge --
+    # every pre-existing close is byte-identical.
+    figure:     str | None = None
 
 
 @dataclass(frozen=True)

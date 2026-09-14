@@ -36,7 +36,12 @@ def plan_lines(*, plan: FormalPlan, tempo: int) -> list[str]:
         prov: str = ""
         if c.slot is not None:
             tells: str = "+".join(c.tells) if c.tells else "-"
-            prov = f" [{c.slot} s{c.strength} {c.template} tells={tells}]"
+            # The FIGURE the spec carries, beside the tells. The tell string is a policy
+            # KEY (data/cadences/policy.yaml gates realisation on `suspension-4-3`), so it
+            # stays fixed even when the sounded interval is a 7-6 or a 9-8 -- printing the
+            # figure is what tells the reader which interval the ear actually gets.
+            figure: str = "" if c.suspension is None else f" susp={c.suspension}"
+            prov = f" [{c.slot} s{c.strength} {c.template} tells={tells}{figure}]"
         spans.append((
             c.bar - c.bars + 1,
             f"L2 Cadence bar {c.bar} {c.local_key} {c.cadence_type}{prov}",

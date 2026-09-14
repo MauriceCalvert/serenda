@@ -39,6 +39,11 @@ class CadenceDraw:
     voicing:       str | None   # octave | tenth | None (open closes carry none)
     third_quality: str | None   # major | minor | None (only a tenth sounds a third)
     suspension_ok: bool         # whether a drawn suspension may attach to this gesture
+    # The FIGURE the drawn clausula sounds, when it declares one (final_family.yaml
+    # `figure`). None = the clausula does not know its interval, so the planner's
+    # legacy tension table decides. Defaulted so every positional construction below
+    # -- the open closes, the interior, the forced draw -- is unchanged.
+    suspension_figure: str | None = None
 
 
 _MASK32: int = 0xFFFFFFFF
@@ -128,7 +133,7 @@ def draw_final(
         close = cur.pick(grand_closes)
         return CadenceDraw(
             "PAC", close.template, CADENCE_WEIGHT_GRAND, close.close,
-            CADENCE_VOICING_OCTAVE, None, close.suspension,
+            CADENCE_VOICING_OCTAVE, None, close.suspension, close.figure,
         )
 
     # 3. Full close: voicing governs (octave -> perfect/land 1; tenth -> imperfect/land 3),
@@ -157,7 +162,7 @@ def draw_final(
             else CADENCE_THIRD_MINOR
         )
     return CadenceDraw("PAC" if landing == 1 else ctype, close.template, "full",
-                       close.close, voicing, third, close.suspension)
+                       close.close, voicing, third, close.suspension, close.figure)
 
 
 def draw_interior(

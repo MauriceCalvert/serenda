@@ -207,10 +207,18 @@ def build_cadence_spec(
     )
     bars: int = template.bars
     gesture = weight_model.gesture[draw.weight]
-    suspension: str | None = (
-        suspension_for(tension=tension, inversion_interval=inversion_interval)
-        if draw.suspension_ok and gesture.suspension else None
-    )
+    # The figure a clausula DECLARES wins over the tension table. The sounded interval
+    # is fixed by the template's soprano-degree-over-dominant (a degree-5 soprano over
+    # the dominant is a ninth, a degree-3 a sixth, a degree-7 a third), so a clausula
+    # written FOR a figure knows its own; `suspension_for` only ever guessed from
+    # tension and could never name the ninth. Legacy closes declare nothing and keep
+    # the guess, so their specs are byte-identical.
+    suspension: str | None = None
+    if draw.suspension_ok and gesture.suspension:
+        suspension = (
+            draw.suspension_figure if draw.suspension_figure is not None
+            else suspension_for(tension=tension, inversion_interval=inversion_interval)
+        )
     tells: tuple[str, ...] = _tells_for(
         draw=draw, weight_model=weight_model, is_triple=is_triple, suspension=suspension,
     )

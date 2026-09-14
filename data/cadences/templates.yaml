@@ -588,3 +588,92 @@ final_neighbour:
     bass:
       degrees: [4, 5, 1]
       durations: ["3/8", "3/4", "9/8"]
+
+# The 9-8 close (land_3). The ONLY final clausula that sounds a ninth over the
+# dominant, and the reason it lands on the TENTH rather than the octave: a 9-8
+# resolves onto the octave above the bass (soprano degree 5 over bass degree 5),
+# so a land_1 continuation would take both voices 5 -> 1 into consecutive octaves.
+# Landing on 3 moves the soprano DOWN a third against the bass's rising fourth --
+# contrary motion into a consonant tenth, the same sonority the `tenth` close ends on.
+#
+# The preparation is REAL, not synthesised: the soprano's own degree 6 already sounds
+# over the subdominant bass (degree 4), where it is a consonant third. `_insert_suspension`
+# splits the degree-5 note into (degree 6, degree 5), so the 6 is RE-STRUCK on the
+# dominant -- the idiomatic harpsichord realisation of a tie -- turning the prepared
+# consonance into a ninth that resolves down by step. In minor the flat sixth over the
+# dominant is a minor ninth, and it is the third of iv where it prepares, so both modes
+# are legal. Durations mirror `final_neighbour` (identical bass 4-5-1); every metre's
+# split half is in VALID_DURATIONS.
+final_ninth:
+  "3/4":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["1/4", "1/2", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/2", "3/4"]
+  "4/4":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["1/2", "1/2", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+  "3/8":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["1/8", "1/4", "3/8"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/8", "1/4", "3/8"]
+  "6/8":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["3/8", "3/8", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["3/8", "3/8", "3/4"]
+  "6/4":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["1/2", "1", "3/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1", "3/2"]
+  "3/2":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["1/2", "1", "3/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1", "3/2"]
+  "2/4":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["1/4", "1/4", "1/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/4", "1/2"]
+  "2/2":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["1/2", "1/2", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+  "9/8":
+    bars: 2
+    soprano:
+      degrees: [6, 5, 3]
+      durations: ["3/8", "3/4", "9/8"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["3/8", "3/4", "9/8"]

@@ -126,6 +126,12 @@ CADENCE_TEMPLATES_SELF_PREPARED: frozenset[str] = frozenset({
     # the dominant (bass 5-1), so it IS its own dominant -- a stamped prep would only
     # redouble it and break the light gesture D017 wants; it is self-prepared too.
     "final_neighbour", "comma",
+    # The 9-8 close (final_ninth) shares the neighbour's 4-5-1 bass, so it is
+    # self-prepared for the same reason. Here the guard is also load-bearing on the
+    # SUSPENSION: the soprano's degree 6 is prepared as a consonant third against
+    # that opening degree-4 bass, so a stamped dominant prep in front of it would
+    # displace the preparation the ninth leans from, not merely retrogress (#0053).
+    "final_ninth",
 })
 
 # ---------------------------------------------------------------------------

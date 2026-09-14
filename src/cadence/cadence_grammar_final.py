@@ -19,6 +19,7 @@ from cadence.cadence_grammar_model import (
     _MODES,
 )
 from common.constants import (
+    CADENCE_SUSPENSION_TYPES,
     CADENCE_VOICING_OCTAVE,
     CADENCE_VOICING_TENTH,
     CADENCE_WEIGHT_FULL,
@@ -87,9 +88,20 @@ def _parse_soprano_menu(raw: object, path: Path) -> dict[int, tuple[SopranoClose
                 f"Final family {path}: close {e['close']!r} weight {weight!r} must be "
                 f"{CADENCE_WEIGHT_FULL!r} or {CADENCE_WEIGHT_GRAND!r} (a final is never light)"
             )
+            suspension: bool = bool(e.get("suspension", False))
+            figure: str | None = None if e.get("figure") is None else str(e["figure"])
+            assert figure is None or figure in CADENCE_SUSPENSION_TYPES, (
+                f"Final family {path}: close {e['close']!r} declares figure {figure!r}; "
+                f"expected one of {sorted(CADENCE_SUSPENSION_TYPES)}"
+            )
+            assert figure is None or suspension, (
+                f"Final family {path}: close {e['close']!r} declares figure {figure!r} but "
+                f"suspension is false -- a declared figure is only sounded when a suspension "
+                f"is drawn, so the two disagree; set suspension: true or drop the figure"
+            )
             closes.append(SopranoClose(
                 close=str(e["close"]), template=str(e["template"]), modes=modes,
-                suspension=bool(e.get("suspension", False)), weight=weight, landing=landing,
+                suspension=suspension, weight=weight, landing=landing, figure=figure,
             ))
         out[landing] = tuple(closes)
     # sec 7.8 loader guard: the perfect-neighbour close (1-7-1, the commonest Bach

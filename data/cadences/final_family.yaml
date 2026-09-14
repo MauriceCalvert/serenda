@@ -30,6 +30,15 @@ soprano_menu:
     # dissonance as a suspension-less final; the neighbour line avoids both.) An
     # imperfect close carries no added suspension (it is the lighter final, sec 6.2).
     - {close: tenth,     template: final_neighbour, modes: [major, minor], suspension: false, weight: full}
+    # The 9-8 close. The ONE imperfect close that DOES carry a suspension, and the
+    # exception is the point of it: the ninth is the whole gesture -- without the drawn
+    # suspension `final_ninth` is a bare 6-5-3 descent with no ache. It lands on 3 because
+    # a 9-8 resolves onto the octave above the bass, so a land_1 continuation would take
+    # both voices 5 -> 1 in consecutive octaves (see templates.yaml `final_ninth`). It is the
+    # only close that DECLARES its figure: the sounded interval is fixed by the template's
+    # soprano-over-dominant degree, not by the planner's tension guess (`suspension_for`),
+    # so the spec carries the figure the ear actually gets.
+    - {close: ninth,     template: final_ninth,     modes: [major, minor], suspension: true,  figure: "9-8", weight: full}
 
 # The bass-clausula menu (sec 4.6), an independent axis (D004). The 2-bar final
 # templates above pair the soprano with the commonest self-prepared bass (4-5-1,
