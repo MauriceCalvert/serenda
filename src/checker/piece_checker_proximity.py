@@ -52,7 +52,7 @@ from checker.piece_checker_consonance import chord_context_consonant
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
-from checker.piece_checker_timeline import _note_sounding_at
+from checker.piece_checker_timeline import _sounding_walk
 
 KIND: str = "masked_resolution"
 
@@ -65,21 +65,18 @@ _EQUIDISTANT_SPARE_MIN_ST: int = 4
 
 
 def _nearest_masker(
-    *, cur: Note, leap: int, others: list[int], by_voice: dict[int, list[Note]],
+    *, cur: Note, leap: int, sounding: list[tuple[int, Note]],
 ) -> tuple[int, Note] | None:
     """The (voice, pitch) of the nearest OTHER voice that masks *cur*'s leap-resolution: *cur*
     must be dissonant against at least one sounding voice, and the nearest sounding voice must lie
-    closer to *cur* than the resolution, OR equidistant but VERY close. Equidistant is CLEAN
-    (operator ruling 2026-08-24): when the masking pitch is exactly as far as the leap-resolution
-    the ear has no proximity cue to prefer the phantom cross-voice reading, so the notated
-    resolution stands -- UNLESS the two lie within `_EQUIDISTANT_SPARE_MIN_ST`, where a voice that
-    close still grabs the resolution. So a masker flags iff it is strictly nearer (< *leap*), or
-    equidistant (== *leap*) and under `_EQUIDISTANT_SPARE_MIN_ST`. None otherwise (clean)."""
-    sounding: list[tuple[int, Note]] = []
-    for w in others:
-        p: Note | None = _note_sounding_at(vnotes=by_voice[w], position=cur.onset)
-        if p is not None:
-            sounding.append((w, p))
+    closer to *cur* than the resolution, OR equidistant but VERY close. *sounding* is each other
+    voice's note sounding at *cur*'s onset, in voice order (a resting voice is absent). Equidistant
+    is CLEAN (operator ruling 2026-08-24): when the masking pitch is exactly as far as the
+    leap-resolution the ear has no proximity cue to prefer the phantom cross-voice reading, so the
+    notated resolution stands -- UNLESS the two lie within `_EQUIDISTANT_SPARE_MIN_ST`, where a
+    voice that close still grabs the resolution. So a masker flags iff it is strictly nearer
+    (< *leap*), or equidistant (== *leap*) and under `_EQUIDISTANT_SPARE_MIN_ST`. None otherwise
+    (clean)."""
     if not sounding:
         return None
     # A chord-supported fourth (a 6/3 triad's upper two notes) is CONSONANT (R2.6(a), #0100),
@@ -134,8 +131,11 @@ def _check_masked_resolutions(
     faults: list[PieceFault] = []
     voices: list[int] = sorted(by_voice)
     for v in voices:
-        others: list[int] = [w for w in voices if w != v]
         vnotes: list[Note] = by_voice[v]
+        # Each other voice's sounding note at every onset of this voice, walked once (no rescan).
+        onsets: list[Fraction] = [n.onset for n in vnotes]
+        walks: list[tuple[int, list[Note | None]]] = [
+            (w, _sounding_walk(vnotes=by_voice[w], positions=onsets)) for w in voices if w != v]
         for idx in range(len(vnotes) - 1):
             cur: Note = vnotes[idx]
             if _in_spans(cur.onset, free_tail_spans):
@@ -146,7 +146,9 @@ def _check_masked_resolutions(
             leap: int = abs(nxt.pitch - cur.pitch)
             if leap <= PIECE_STEP_MAX_SEMITONES:
                 continue                       # resolves by step, not by leap
-            masker = _nearest_masker(cur=cur, leap=leap, others=others, by_voice=by_voice)
+            sounding: list[tuple[int, Note]] = [
+                (w, p) for w, p in ((w, walk[idx]) for w, walk in walks) if p is not None]
+            masker = _nearest_masker(cur=cur, leap=leap, sounding=sounding)
             if masker is None:
                 continue
             near_w, near_p = masker

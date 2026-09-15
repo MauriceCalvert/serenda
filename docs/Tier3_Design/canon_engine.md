@@ -550,7 +550,7 @@ passes through `spell_line` against the grid before the note is built: that is t
 bass never had. Every note used to realise straight through a diatonic position map, so a declared
 accidental could not sound whatever the plan said, and the bass's zero chromatic content was a
 structural fact about the code rather than a musical fact about the piece. The weaver is **not** the free-voice realiser: it has no
-input for externally fixed lines (`weaver.py:80-107`, `_assemble` accumulates only its own
+input for externally fixed lines (`weaver_search._assemble` accumulates only its own
 candidates) and its contract forbids one (`weaver_algorithm.md` §0).
 
 ---

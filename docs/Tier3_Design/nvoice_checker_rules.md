@@ -43,8 +43,8 @@ unconditional-fourth was measured to produce **part of the first 3-voice failure
 `_check_pair_dissonance`; immediately before the `unprepared_dissonance` append, add a guard scoped
 to `iv == 5` **only**: skip the fault when some **third** voice (id ∉ {va, vb}) sounds, at offset
 `t`, a note a **major or minor third (3 or 4 semitones) below `min(na.pitch, nb.pitch)`** — i.e. the
-fourth is the upper interval of a 6-3. Pure vertical geometry (`_note_sounding_at` over the other
-voices); no harmonic grid needed. Constants (fourth = 5; third classes {3,4}) at module-private scope.
+fourth is the upper interval of a 6-3. Pure vertical geometry (the notes the other voices sound at
+`t`); no harmonic grid needed. Constants (fourth = 5; third classes {3,4}) at module-private scope.
 
 **Precise boundary.** The exemption keys on a **third below specifically**, not any consonance below:
 a P4 over a **sixth** (a 6-4 second-inversion, the classic dissonant six-four) or over a fifth stays

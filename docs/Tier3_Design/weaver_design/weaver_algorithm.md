@@ -224,7 +224,7 @@ direction ∈ {−1,+1}). **`Perforation`** (`weave_register_check.py`) — a di
 weave_realise.realise_notes            driver entry: cx = complex_from_scoring; warn perforations;
   └─ weaver.weave                       raw surface = the plan-driven itinerary + de-mud
        ├─ weaver._register_planned      attach the per-voice apex to cx (planned_apex)
-       ├─ weaver.weave_itinerary        the Step-3 backtracking assembler
+       ├─ weaver_search.weave_itinerary the Step-3 backtracking assembler (an unplaceable fixed station refuses at once)
        │    ├─ weaver_exposition.exposition_candidates   staggered fugal exposition
        │    ├─ weaver_episode.march_candidates           voice-exchanged cell marches
        │    └─ weaver_station.entry_candidates           development entries (device-or-substitute)
@@ -319,8 +319,14 @@ genre.
 ordering certifies (**orbit non-empty**); at least **two** non-zero transposition levels certify
 (stations exist); at least **one** sequence model certifies (episodes exist); and a non-zero level is
 at most a one-note repair (the answer). Stretto/displacement are **genre-dependent** (deploy-or-
-substitute), so they are *not* admission blockers. An inadmissible complex is refused **here, upstream**
-— never patched in the realizer.
+substitute), so they are *not* admission blockers.
+
+**As built, nothing calls `admissible`, and it could not decide a piece** (finding #0376). Whether an
+itinerary can be placed depends on the PLAN as well: each development entry needs an orbit order with
+the subject in *that entry's* lead voice. The finding measured a complex whose orbit only ever puts the
+subject on top, drawn against a plan whose bar-7 entry leads from the middle voice, and one whose orbit
+is empty. The refusal a piece actually gets is per itinerary, inside the search: a fixed station with
+no candidate refuses at once (`Unplaceable`, §7).
 
 ---
 
@@ -412,7 +418,7 @@ not the doubled bass root, nearest the previous dwell), each dwell gate-checked 
 
 ---
 
-## 7 · The assembler — Step-3 global gate-repair (`weaver.py`)
+## 7 · The assembler — Step-3 global gate-repair (`weaver_search.py`)
 
 The assembler is a **backtracking first-fit over the geometry**. It assembles left to right, gates the
 whole surface, and on any fault advances the offending block to its next certified candidate; on
@@ -424,11 +430,16 @@ runs `weave_itinerary`, then `_demud`. `weave_itinerary(cx, entries, body_bars)`
 `len(entries) >= n` (an exposition needs at least `n` entries) and calls `_assemble` with a fresh node
 budget; when no gate-clean assembly exists in budget the complex does not admit this itinerary, and
 `weave` / `realise_notes` return **`None`** — the **honest refuse**. Since 2026-08-31 the driver
-answers that None by **substituting the next pool subject** (`_weave_body_substituting`): the plan is
-FORM (pair-invariant across the frame), so it is reused, and only the drawn MATERIAL advances (the
-brief's `draw_offset`), until one assembles or the whole pool refuses (the automated "choose another
-seed"). ~40% of the certified triples refuse a given seed's journey, so the substitution is what makes
-a blind seed reliably yield a piece; the refuse was a bare assert until the loop made it a signal.
+answers that None by **substituting the next pool subject** (`driver_weave._weave_body_substituting`):
+the plan is FORM (pair-invariant across the frame), so it is reused, and only the drawn MATERIAL
+advances (the brief's `draw_offset`), until one assembles or the whole pool refuses (the automated
+"choose another seed"). ~40% of the certified triples refuse a given seed's journey, so the
+substitution is what makes a blind seed reliably yield a piece; the refuse was a bare assert until the
+loop made it a signal.
+
+A draw whose weave material (`weave_complex.pair_material`: the three lines, key and metre) has
+already refused is **not woven again** (finding #0376). The pool's answer-clean walk lands several draw
+offsets on one row, and the weave is deterministic, so a repeat can only refuse again.
 
 **`_assemble(cx, entries, body_bars, prefix, k, used, budget)`** — `k` is the next development entry to
 place. The phases:
@@ -447,6 +458,21 @@ place. The phases:
 **`_try(...)`** takes the first `(block, coord)` from the stream that (a) keeps the surface clean
 (`_clean_with`) and (b) lets the rest assemble (recursive `_assemble` with `used | {coord}`); else it
 advances. The node budget (`_NODE_CAP = 20000`) decrements per candidate and refuses on exhaustion.
+
+**The proven refusal (`Unplaceable`, finding #0376).** An exposition step or a development entry is a
+**fixed station**: it is placed at its plan bar, and its candidates do not depend on the blocks before
+it. The exposition reads only the complex and the entry list; a plain statement ignores the novelty
+set; only stretto and inversion candidates skip a used coordinate.
+
+When a fixed station's stream yields nothing, `_try` asks the same generator again with the novelty
+set empty. If that is empty too, no prefix can place the station, and every complete assembly must
+place it. So `_try` returns `Unplaceable(station)`, not `None`. Being non-`None`, it returns through
+every ancestor at once, and `weave_itinerary` logs the station and refuses.
+
+The search therefore stops at its first arrival instead of enumerating every combination of the blocks
+in front of it. Measured: the empty station is reached after 10–176 nodes, where the old search went on
+for 6,500 nodes and more, up to the 20,000 cap. A march is never fixed: its onset and copies follow the
+previous block's real end.
 
 **`_clean_with(cx, prefix, block)`** gates the block over a **local window** (the new block against only
 the last `_GATE_WINDOW_BARS = 6` bars, plus the block itself) at the **deployment compass** — a hard
@@ -534,9 +560,12 @@ Every one of these is a real defect the build hit; each is closed by a specific,
    over **two looped statements** (the seam is inside the certification).
 8. **Doubled-root dwell (consecutive octaves).** Avoided by the dwell law (`dwell_candidates` forbids the
    bass root's pitch class and takes only chord tones consonant with the whole sounding copy).
-9. **Table emptiness ("what if a search returns nothing?").** Closed honestly by **Step-0 admission**:
-   table non-emptiness is part of the input contract, not a realizer patch. A device with an empty table
-   is *substituted*, never forced; an inadmissible complex is refused upstream.
+9. **Table emptiness ("what if a search returns nothing?").** A device with an empty table is
+   *substituted*, never forced. A development entry or exposition step with NO candidate at all (no
+   orbit order puts the subject in the plan's lead voice, or no line seats) is closed per itinerary
+   by the search's **proven refusal** (`Unplaceable`, §7). The search stops at its first arrival
+   instead of thrashing the blocks before it, which cost a sinfonia compose tens of minutes (finding
+   #0376). The Step-0 `admissible` predicate is not wired and could not catch it (§4.7).
 10. **Fixing at the wrong place.** The weaver never edits a note to silence a fault named by the gate,
     never rests a note because a fault named it, and never "clamps" an out-of-range note (it refuses,
     L030). Every correction is either a *different certified candidate* (in the search) or a *principled
@@ -640,9 +669,11 @@ not a weaver regression. The weaver itself (`weaver.weave`) is untouched.
 
 ```
 weave(cx, plan)                          weaver.py         entry: plan → woven body (de-mudded)
-weave_itinerary(cx, entries, body_bars)  weaver.py         the backtracking assembler
-_assemble / _try / _clean_with / _next_chunk / _end / _demud            weaver.py
-_register_planned(cx, plan)              weaver.py         attach the apex
+weave_itinerary(cx, entries, body_bars)  weaver_search.py  the backtracking assembler
+_assemble / _try / _clean_with / _next_chunk / _end / Unplaceable     weaver_search.py
+_demud / _register_planned(cx, plan)     weaver.py         de-mud; attach the apex
+_weave_body_substituting                 driver_weave.py   substitute-on-refuse (skips refused material)
+pair_material / from_pair                weave_complex.py  the pair fields the weave reads
 orbit / orbit_for_lead / admissible      weaver_tables.py  register-permutation table + Step-0
 transposition_levels / _answer_repair / tonal_answer_ficta / level_feasible / entry_notes   weave_entry.py
 displacements / certify_complex          weave_displace.py dovetail table + band-clear

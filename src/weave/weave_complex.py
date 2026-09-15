@@ -110,14 +110,22 @@ def example_c() -> WeaveComplex:
         compass=_C_COMPASS, bands=_C_BANDS, centres=_C_CENTRES)
 
 
+def pair_material(pair: GeneratedSubjectPair) -> tuple:
+    """Everything of ``pair`` the weave reads -- its three lines (degrees, durations, pitch levels),
+    its home key and its metre -- as one hashable value. ``from_pair`` builds the complex from exactly
+    this, so two pairs with equal material weave identically against the same scoring and plan (A005):
+    the driver's substitution loop reads it to never re-weave a subject that already refused."""
+    lines: tuple = tuple((tuple(deg), tuple(dur), tuple(pl)) for deg, dur, pl in triple_lines(pair))
+    return lines, pair.home_key, pair.metre
+
+
 def from_pair(
     *, pair: GeneratedSubjectPair, compass: dict[int, Band], bands: dict[int, Band],
     centres: dict[int, int],
 ) -> WeaveComplex:
-    """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``."""
-    lines = tuple(
-        WeaveLine(tuple(deg), tuple(dur), tuple(pl), _NAMES[i])
-        for i, (deg, dur, pl) in enumerate(triple_lines(pair)))
+    """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``, built from its
+    weave material (``pair_material``) and nothing else."""
+    lines, key, metre = pair_material(pair)
     return WeaveComplex(
-        lines=lines, key=pair.home_key, metre=pair.metre,
-        compass=compass, bands=bands, centres=centres)
+        lines=tuple(WeaveLine(deg, dur, pl, _NAMES[i]) for i, (deg, dur, pl) in enumerate(lines)),
+        key=key, metre=metre, compass=compass, bands=bands, centres=centres)

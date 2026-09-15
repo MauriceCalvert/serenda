@@ -19,10 +19,10 @@ from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import (
-    _is_pedal_at,
+    _is_pedal_index,
     _note_index_at,
-    _note_sounding_at,
-    _pair_common_offsets,
+    _pair_vertical_indices,
+    _sounding_walk,
 )
 
 # The tritone is the ONE dissonant interval class that is also a genuine chord
@@ -64,13 +64,15 @@ def _check_pair_dissonance(
 ) -> list[PieceFault]:
     faults: list[PieceFault] = []
     bl: Fraction = bar_length(metre=metre)
-    offsets: list[Fraction] = _pair_common_offsets(a_notes=a_notes, b_notes=b_notes)
-    for t in offsets:
+    verticals: list[tuple[Fraction, int, int]] = _pair_vertical_indices(a_notes=a_notes, b_notes=b_notes)
+    # Every OTHER voice's sounding note at each common offset, walked once per voice (no rescan).
+    offsets: list[Fraction] = [t for t, _ia, _ib in verticals]
+    others: list[list[Note | None]] = [
+        _sounding_walk(vnotes=wn, positions=offsets) for wn in (other_voices or {}).values()]
+    for k, (t, ia, ib) in enumerate(verticals):
         if not is_strong_beat_onset(onset=t, metre=metre):
             continue
-        na: Note | None = _note_sounding_at(vnotes=a_notes, position=t)
-        nb: Note | None = _note_sounding_at(vnotes=b_notes, position=t)
-        assert na is not None and nb is not None, "common offset lost a note"
+        na, nb = a_notes[ia], b_notes[ib]
         # Verbatim retrieved-gesture INTERIOR: both members attacked inside the same
         # retrieved cadence span. The gesture is real Bach seated by ONE rigid whole-
         # gesture transpose, so no internal vertical can be a seating collision -- the
@@ -90,11 +92,7 @@ def _check_pair_dissonance(
         # Chord-context consonance (R2.6(a), #0100): a bare consonance always passes; a
         # fourth passes only when a THIRD voice sounds a third below its lower member (a 6/3
         # triad). Two-voice byte-identical -- an empty other_voices leaves a fourth flagged.
-        others: dict[int, list[Note]] = other_voices or {}
-        other_pitches: list[int] = [
-            sounding.pitch for wn in others.values()
-            for sounding in (_note_sounding_at(vnotes=wn, position=t),) if sounding is not None
-        ]
+        other_pitches: list[int] = [s.pitch for s in (walk[k] for walk in others) if s is not None]
         if chord_context_consonant(
             iv_class=iv, lower_pitch=min(na.pitch, nb.pitch), other_pitches=other_pitches,
         ):
@@ -110,23 +108,19 @@ def _check_pair_dissonance(
         # dissonance over a pedal point is assessed among the voices
         # ABOVE the pedal; in two-voice texture the interval against
         # the pedal itself is exempt.
-        lower_notes: list[Note] = a_notes if na.pitch <= nb.pitch else b_notes
-        if _is_pedal_at(vnotes=lower_notes, position=t, bl=bl):
+        lower_notes, lower_idx = (a_notes, ia) if na.pitch <= nb.pitch else (b_notes, ib)
+        if _is_pedal_index(vnotes=lower_notes, idx=lower_idx, bl=bl):
             continue
         # Arpeggiated tritone: a dominant-seventh / diminished chord tone the
         # ear hears as harmony, not a non-chord dissonance needing melodic
         # treatment (real Bach arpeggiates the dominant seventh, BWV785). Narrow
         # to the tritone -- a leapt-around SECOND or SEVENTH stays flagged.
         if iv == _TRITONE_CLASS and (
-            _is_arpeggiated(vnotes=a_notes, position=t)
-            or _is_arpeggiated(vnotes=b_notes, position=t)
+            _is_arpeggiated(vnotes=a_notes, idx=ia) or _is_arpeggiated(vnotes=b_notes, idx=ib)
         ):
             continue
-        ok: bool = (
-            _dissonance_justified(vnotes=a_notes, position=t)
-            or _dissonance_justified(vnotes=b_notes, position=t)
-        )
-        if ok:
+        if (_justified_index(vnotes=a_notes, idx=ia, position=t)
+                or _justified_index(vnotes=b_notes, idx=ib, position=t)):
             continue
         faults.append(PieceFault(
             kind="unprepared_dissonance",
@@ -141,13 +135,12 @@ def _check_pair_dissonance(
     return faults
 
 
-def _is_arpeggiated(vnotes: list[Note], position: Fraction) -> bool:
-    """True if this voice LEAPS into AND out of its note at *position* over
+def _is_arpeggiated(vnotes: list[Note], idx: int) -> bool:
+    """True if this voice LEAPS into AND out of its note at *idx* over
     contiguous neighbours -- an arpeggiation, so the note is a chord tone
     (chords are outlined by leap; non-chord tones are approached or left by
     step). Used only to spare an arpeggiated tritone (a chord tone)."""
-    idx: int | None = _note_index_at(vnotes=vnotes, position=position)
-    if idx is None or idx == 0 or idx + 1 >= len(vnotes):
+    if idx == 0 or idx + 1 >= len(vnotes):
         return False
     prv: Note = vnotes[idx - 1]
     cur: Note = vnotes[idx]
@@ -187,8 +180,11 @@ def _dissonance_justified(
     cases the checker keeps rejecting.
     """
     idx: int | None = _note_index_at(vnotes=vnotes, position=position)
-    if idx is None:
-        return False
+    return idx is not None and _justified_index(vnotes=vnotes, idx=idx, position=position)
+
+
+def _justified_index(vnotes: list[Note], idx: int, position: Fraction) -> bool:
+    """`_dissonance_justified` for the note at *idx*, the one sounding at *position*."""
     cur: Note = vnotes[idx]
     nxt: Note | None = vnotes[idx + 1] if idx + 1 < len(vnotes) else None
     contiguous_next: bool = (

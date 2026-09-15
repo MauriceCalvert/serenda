@@ -18,10 +18,9 @@ from theory.metre import bar_length, is_strong_beat_onset
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import (
-    _is_pedal_at,
+    _is_pedal_index,
     _note_index_at,
-    _note_sounding_at,
-    _pair_common_offsets,
+    _pair_vertical_indices,
 )
 
 
@@ -41,8 +40,11 @@ def _voice_leap_isolated(
     and leaps straight back out, the second is still audible as a wrong note.
     A sustained note (a held consonance or a suspension) is never isolated."""
     idx: int | None = _note_index_at(vnotes=vnotes, position=position)
-    if idx is None:
-        return False
+    return idx is not None and _leap_isolated_index(vnotes=vnotes, idx=idx, position=position)
+
+
+def _leap_isolated_index(vnotes: list[Note], idx: int, position: Fraction) -> bool:
+    """`_voice_leap_isolated` for the note at *idx*, the one sounding at *position*."""
     cur: Note = vnotes[idx]
     if cur.onset < position:
         return False
@@ -93,16 +95,14 @@ def _check_exposed_pair(
 ) -> list[PieceFault]:
     faults: list[PieceFault] = []
     bl: Fraction = bar_length(metre=metre)
-    offsets: list[Fraction] = _pair_common_offsets(a_notes=a_notes, b_notes=b_notes)
-    for t in offsets:
+    for t, ia, ib in _pair_vertical_indices(a_notes=a_notes, b_notes=b_notes):
         # Strong beats are the existing guard's job; a strong-beat exposed
         # second is already an unprepared_dissonance. This is the weak-beat
         # complement, so they never double-flag.
         if is_strong_beat_onset(onset=t, metre=metre):
             continue
-        na: Note | None = _note_sounding_at(vnotes=a_notes, position=t)
-        nb: Note | None = _note_sounding_at(vnotes=b_notes, position=t)
-        assert na is not None and nb is not None, "common offset lost a note"
+        na: Note = a_notes[ia]
+        nb: Note = b_notes[ib]
         # A LITERAL adjacent second only -- the muddy close clash the ear
         # catches, not a compound 9th and not the wider dissonances (4ths,
         # 7ths) that are idiomatic in passing on a weak beat.
@@ -110,12 +110,12 @@ def _check_exposed_pair(
             continue
         if min(na.duration, nb.duration) < PIECE_VERTICAL_MIN_DURATION:
             continue
-        lower_notes: list[Note] = a_notes if na.pitch <= nb.pitch else b_notes
-        if _is_pedal_at(vnotes=lower_notes, position=t, bl=bl):
+        lower_notes, lower_idx = (a_notes, ia) if na.pitch <= nb.pitch else (b_notes, ib)
+        if _is_pedal_index(vnotes=lower_notes, idx=lower_idx, bl=bl):
             continue
         if not (
-            _voice_leap_isolated(vnotes=a_notes, position=t)
-            or _voice_leap_isolated(vnotes=b_notes, position=t)
+            _leap_isolated_index(vnotes=a_notes, idx=ia, position=t)
+            or _leap_isolated_index(vnotes=b_notes, idx=ib, position=t)
         ):
             continue
         faults.append(PieceFault(

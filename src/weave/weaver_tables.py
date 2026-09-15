@@ -1,13 +1,19 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""The certified tables and the Step-0 admission gate (weave_solution_from_fable Step 0/1).
+"""The certified tables and the Step-0 admission predicate (weave_solution_from_fable Step 0/1).
 
 The weave draws every note from certified tables of the complex, computed once (deterministic): the
 ORBIT (register permutations that certify, looped so the seam is included), the TRANSPOSITION levels,
 the tonal-answer repair, the DISPLACEMENT dovetail shifts, the STRETTO deltas, and the SEQUENCE
 models. This module owns the two that were missing (orbit, admission) and re-exports the rest so the
-engine reads one table surface. ``admissible`` is the Step-0 contract: a complex that cannot supply
-stations, episodes and a repairable answer is refused HERE, upstream, not patched in the realizer.
+engine reads one table surface.
+
+``admissible`` states the Step-0 contract for a complex ON ITS OWN (stations, episodes and a
+repairable answer exist). The realizer does NOT call it, and it could not decide a piece: whether an
+itinerary can be placed depends on the PLAN too -- each development entry needs an orbit order with the
+subject in THAT entry's lead voice (a complex whose orbit only ever puts the subject on top cannot
+place an entry the plan leads from the middle). The refusal the weave makes is per itinerary, in
+``weaver_search``: a fixed station with no candidate refuses the search at once (finding #0376).
 """
 from fractions import Fraction
 from itertools import permutations
@@ -57,8 +63,8 @@ def admissible(cx: WeaveComplex) -> bool:
     register ordering certifies (orbit non-empty), at least TWO whole-complex transposition levels
     besides 0 certify (stations exist), at least one sequence model certifies (episodes exist), and a
     non-zero level is at most a one-note repair (the tonal answer). The stretto/displacement tables
-    are genre-dependent (deploy-or-substitute), so they are NOT admission blockers. An inadmissible
-    complex is refused here, upstream -- never patched in the realizer."""
+    are genre-dependent (deploy-or-substitute), so they are NOT admission blockers. NOT called by the
+    realizer (module docstring): the refusal a piece gets is ``weaver_search``'s, per itinerary."""
     if not orbit(cx):
         return False
     if len([lvl for lvl in transposition_levels(cx) if lvl != 0]) < 2:

@@ -4,6 +4,12 @@ The low-level note/voice sampling every check group draws on: group notes
 by voice, ask what a voice sounds at an instant, walk the common offsets of
 a pair, and recognise a pedal point. Split out of piece_checker (M008);
 re-exported from checker.piece_checker for external callers.
+
+A check that visits many instants walks them ONCE (`_sounding_index_walk`,
+`_pair_vertical_indices`) and hands the note's INDEX to its predicates
+(`_is_pedal_index`), instead of rescanning the voice per instant with
+`_note_sounding_at` / `_note_index_at` -- those rescans made the checker
+O(n^2) in the notes it gates (finding #0376).
 """
 
 from fractions import Fraction
@@ -99,8 +105,11 @@ def _is_pedal_at(
     interruption) for at least one full bar (R015 as amended,
     v1_3_plan item 10)."""
     idx: int | None = _note_index_at(vnotes=vnotes, position=position)
-    if idx is None:
-        return False
+    return idx is not None and _is_pedal_index(vnotes=vnotes, idx=idx, bl=bl)
+
+
+def _is_pedal_index(vnotes: list[Note], idx: int, bl: Fraction) -> bool:
+    """`_is_pedal_at` for the note at *idx* -- the caller's walk already knows which note sounds."""
     pitch: int = vnotes[idx].pitch
     start: int = idx
     while (
@@ -123,46 +132,66 @@ def _is_pedal_at(
     return span >= bl
 
 
-def _sounding_walk(
+def _sounding_index_walk(
     vnotes: list[Note],
     positions: list[Fraction],
-) -> list[Note | None]:
-    """The note of *vnotes* sounding at each of *positions*, or None per rest.
+) -> list[int | None]:
+    """The index in *vnotes* of the note sounding at each of *positions*, or None per rest.
 
-    *positions* MUST be sorted ascending and *vnotes* sorted by onset and
-    non-overlapping (the monophonic-voice invariant `_split_by_voice`
-    asserts). One monotonic pointer then replaces `_note_sounding_at`'s
-    per-position linear scan, so a common-offset walk over n attacks is O(n),
-    not O(n2). Byte-identical: at each position it yields exactly the note (or
-    None) `_note_sounding_at` would -- a note sounds at *t* iff
-    `onset <= t < onset + duration`, so a note ending exactly at *t* is past."""
-    out: list[Note | None] = []
+    *positions* MUST be sorted ascending and *vnotes* sorted by onset. One monotonic pointer
+    serves every position, so the walk is O(len(vnotes) + len(positions)), not a rescan per
+    position. At each position it yields exactly the index `_note_index_at` would: the pointer
+    rests on the first note not yet ended at *t* (a note sounds at *t* iff
+    `onset <= t < onset + duration`, so a note ending exactly at *t* is past), and on an
+    onset-sorted list that is the first note that can contain *t* -- the one the scan finds."""
+    out: list[int | None] = []
     i: int = 0
     n: int = len(vnotes)
     for t in positions:
         while i < n and vnotes[i].onset + vnotes[i].duration <= t:
             i += 1
-        out.append(vnotes[i] if i < n and vnotes[i].onset <= t else None)
+        out.append(i if i < n and vnotes[i].onset <= t else None)
     return out
+
+
+def _sounding_walk(
+    vnotes: list[Note],
+    positions: list[Fraction],
+) -> list[Note | None]:
+    """The note of *vnotes* sounding at each of *positions*, or None per rest: the note
+    `_note_sounding_at` names at each, found by one `_sounding_index_walk` (same
+    preconditions) instead of a rescan per position."""
+    return [
+        None if i is None else vnotes[i]
+        for i in _sounding_index_walk(vnotes=vnotes, positions=positions)
+    ]
+
+
+def _pair_vertical_indices(
+    a_notes: list[Note],
+    b_notes: list[Note],
+) -> list[tuple[Fraction, int, int]]:
+    """Every common offset of a voice pair, with the index of each voice's sounding note there.
+
+    D013: the offsets are the attack onsets of either voice where both voices are sounding --
+    when one voice sustains while the other attacks, they share an offset that is not an attack
+    of the sustaining voice. Checking attacks alone misses these cases. The indices let a rule
+    read a note's neighbours directly."""
+    attacks: list[Fraction] = sorted(
+        {n.onset for n in a_notes} | {n.onset for n in b_notes}
+    )
+    a_at: list[int | None] = _sounding_index_walk(vnotes=a_notes, positions=attacks)
+    b_at: list[int | None] = _sounding_index_walk(vnotes=b_notes, positions=attacks)
+    return [
+        (t, ia, ib) for t, ia, ib in zip(attacks, a_at, b_at)
+        if ia is not None and ib is not None
+    ]
 
 
 def _pair_common_offsets(
     a_notes: list[Note],
     b_notes: list[Note],
 ) -> list[Fraction]:
-    """All attack onsets of either voice where both voices are sounding.
-
-    D013: parallels are checked at common offsets -- when one voice
-    sustains while the other attacks, they share an offset that is not
-    an attack of the sustaining voice. Checking attacks alone misses
-    these cases.
-    """
-    attacks: list[Fraction] = sorted(
-        {n.onset for n in a_notes} | {n.onset for n in b_notes}
-    )
-    a_sound: list[Note | None] = _sounding_walk(vnotes=a_notes, positions=attacks)
-    b_sound: list[Note | None] = _sounding_walk(vnotes=b_notes, positions=attacks)
-    return [
-        t for t, na, nb in zip(attacks, a_sound, b_sound)
-        if na is not None and nb is not None
-    ]
+    """All attack onsets of either voice where both voices are sounding (D013; the
+    offsets of `_pair_vertical_indices`, which also names the sounding notes)."""
+    return [t for t, _ia, _ib in _pair_vertical_indices(a_notes=a_notes, b_notes=b_notes)]

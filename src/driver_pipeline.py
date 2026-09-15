@@ -149,7 +149,7 @@ def _draw_pair(
     the piece plays, or that it was composed on demand (subject_provenance.describe_subject). A
     Form that states no subject returns None and has nothing to name. A non-zero
     ``brief.draw_offset`` is the weave's substitute-on-refuse re-draw
-    (driver._weave_body_substituting) and the line says so, so the LAST ``L1 Subject`` line
+    (driver_weave._weave_body_substituting) and the line says so, so the LAST ``L1 Subject`` line
     names the subject that played."""
     pair: GeneratedSubjectPair | None = model.generate_pair(brief=brief, tracer=tracer)
     if pair is None:
