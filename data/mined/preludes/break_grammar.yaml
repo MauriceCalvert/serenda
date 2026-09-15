@@ -61,6 +61,7 @@ preludes:
   "BWV 1006":
     movement: 736   # home "E major", 3/4, 138 bars, 4 streams
     flag:     lute
+    bars:     138
     contract: swap_dialogue
     opening:  {treble: 32, bass: 6, bass_leap: 0.0, bass_running: 1.0}
     busy:     {upper: 1, lower: 0, equal: 0}
@@ -71,6 +72,7 @@ preludes:
   "BWV 539":
     movement: 1242   # home "D minor", 4/4, 43 bars, 3 streams
     flag:     motion
+    bars:     43
     contract: interlocked_bass_engine
     opening:  {treble: 15, bass: 17, bass_leap: 0.062, bass_running: 0.765}
     busy:     {upper: 16, lower: 21, equal: 6}
@@ -81,6 +83,7 @@ preludes:
   "BWV 806":
     movement: 1892   # home "A major", 12/8, 37 bars, 2 streams
     flag:     suite
+    bars:     37
     contract: interlocked_bass_engine
     opening:  {treble: 28, bass: 54, bass_leap: 0.377, bass_running: 0.963}
     busy:     {upper: 21, lower: 9, equal: 4}
@@ -91,6 +94,7 @@ preludes:
   "BWV 807":
     movement: 1902   # home "A minor", 3/4, 164 bars, 2 streams
     flag:     suite
+    bars:     164
     contract: swap_dialogue
     opening:  {treble: 43, bass: 21, bass_leap: 0.75, bass_running: 0.381}
     busy:     {upper: 132, lower: 12, equal: 11}
@@ -101,6 +105,7 @@ preludes:
   "BWV 808":
     movement: 442   # home "G minor", 3/8, 213 bars, 4 streams
     flag:     suite
+    bars:     213
     contract: swap_dialogue
     opening:  {treble: 19, bass: 7, bass_leap: 0.667, bass_running: 0.0}
     busy:     {upper: 12, lower: 0, equal: 0}
@@ -111,6 +116,7 @@ preludes:
   "BWV 809":
     movement: 1918   # home "F major", 4/4, 108 bars, 2 streams
     flag:     suite
+    bars:     108
     contract: swap_dialogue
     opening:  {treble: 58, bass: 37, bass_leap: 0.222, bass_running: 0.703}
     busy:     {upper: 71, lower: 29, equal: 7}
@@ -121,6 +127,7 @@ preludes:
   "BWV 810":
     movement: 1925   # home "E minor", 6/8, 156 bars, 2 streams
     flag:     suite
+    bars:     156
     contract: swap_dialogue
     opening:  {treble: 42, bass: 12, bass_leap: 0.091, bass_running: 1.0}
     busy:     {upper: 79, lower: 20, equal: 42}
@@ -131,6 +138,7 @@ preludes:
   "BWV 811":
     movement: 1932   # home "D minor", 9/8, 195 bars, 2 streams
     flag:     suite
+    bars:     195
     contract: swap_dialogue
     opening:  {treble: 43, bass: 15, bass_leap: 0.5, bass_running: 0.467}
     busy:     {upper: 127, lower: 46, equal: 15}
@@ -141,6 +149,7 @@ preludes:
   "BWV 818a":
     movement: 1420   # home "A minor", 2/2, 58 bars, 2 streams
     flag:     suite
+    bars:     58
     contract: swap_dialogue
     opening:  {treble: 33, bass: 16, bass_leap: 0.067, bass_running: 1.0}
     busy:     {upper: 30, lower: 15, equal: 6}
@@ -151,6 +160,7 @@ preludes:
   "BWV 821":
     movement: 1436   # home "A# major", 4/4, 18 bars, 4 streams
     flag:     suite
+    bars:     18
     contract: interlocked_bass_engine
     opening:  {treble: 10, bass: 28, bass_leap: 0.148, bass_running: 0.75}
     busy:     {upper: 2, lower: 0, equal: 0}
@@ -161,6 +171,7 @@ preludes:
   "BWV 823":
     movement: 1447   # home "F minor", 3/8, 57 bars, 3 streams
     flag:     suite
+    bars:     57
     contract: swap_dialogue
     opening:  {treble: 29, bass: 12, bass_leap: 0.182, bass_running: 0.0}
     busy:     {upper: 32, lower: 13, equal: 2}
@@ -171,6 +182,7 @@ preludes:
   "BWV 829":
     movement: 1479   # home "G major", 3/4, 95 bars, 2 streams
     flag:     partita
+    bars:     95
     contract: slow_bass
     opening:  {treble: 29, bass: 7, bass_leap: 0.5, bass_running: 0.0}
     busy:     {upper: 51, lower: 17, equal: 7}
@@ -181,6 +193,7 @@ preludes:
   "BWV 833":
     movement: 1506   # home "F major", 3/2, 17 bars, 4 streams
     flag:     motion
+    bars:     17
     contract: interlocked_bass_engine
     opening:  {treble: 10, bass: 11, bass_leap: 0.6, bass_running: 0.0}
     busy:     {upper: 8, lower: 0, equal: 0}
@@ -191,6 +204,7 @@ preludes:
   "BWV 846":
     movement: 1525   # home "C major", 4/4, 35 bars, 3 streams
     flag:     motion
+    bars:     35
     contract: slow_bass
     opening:  {treble: 48, bass: 8, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 35, lower: 0, equal: 0}
@@ -201,6 +215,7 @@ preludes:
   "BWV 846a":
     movement: 95   # home "C major", 4/4, 35 bars, 3 streams
     flag:     motion
+    bars:     35
     contract: slow_bass
     opening:  {treble: 48, bass: 8, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 34, lower: 1, equal: 0}
@@ -211,6 +226,7 @@ preludes:
   "BWV 847":
     movement: 1103   # home "C minor", 4/4, 39 bars, 2 streams
     flag:     motion
+    bars:     39
     contract: interlocked_bass_engine
     opening:  {treble: 64, bass: 64, bass_leap: 0.492, bass_running: 1.0}
     busy:     {upper: 2, lower: 0, equal: 28}
@@ -221,6 +237,7 @@ preludes:
   "BWV 848":
     movement: 1529   # home "C# major", 3/8, 104 bars, 2 streams
     flag:     motion
+    bars:     104
     contract: fixed_leaping_bass
     opening:  {treble: 24, bass: 8, bass_leap: 1.0, bass_running: 0.0}
     busy:     {upper: 65, lower: 30, equal: 5}
@@ -231,6 +248,7 @@ preludes:
   "BWV 849":
     movement: 1124   # home "C# minor", 6/4, 39 bars, 4 streams
     flag:     motion
+    bars:     39
     contract: slow_bass
     opening:  {treble: 27, bass: 4, bass_leap: 0.333, bass_running: 0.0}
     busy:     {upper: 24, lower: 11, equal: 1}
@@ -241,6 +259,7 @@ preludes:
   "BWV 850":
     movement: 1533   # home "D major", 4/4, 35 bars, 2 streams
     flag:     motion
+    bars:     35
     contract: fixed_leaping_bass
     opening:  {treble: 63, bass: 16, bass_leap: 1.0, bass_running: 0.0}
     busy:     {upper: 32, lower: 0, equal: 0}
@@ -251,6 +270,7 @@ preludes:
   "BWV 851":
     movement: 1130   # home "D minor", 4/4, 26 bars, 4 streams
     flag:     motion
+    bars:     26
     contract: swap_dialogue
     opening:  {treble: 91, bass: 32, bass_leap: 0.387, bass_running: 0.0}
     busy:     {upper: 25, lower: 0, equal: 1}
@@ -261,6 +281,7 @@ preludes:
   "BWV 852":
     movement: 1133   # home "D# major", 4/4, 70 bars, 4 streams
     flag:     motion
+    bars:     70
     contract: slow_bass
     opening:  {treble: 25, bass: 1, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 26, lower: 24, equal: 10}
@@ -271,6 +292,7 @@ preludes:
   "BWV 853":
     movement: 1539   # home "D# minor", 3/4, 79 bars, 3 streams
     flag:     motion
+    bars:     79
     contract: interlocked_bass_engine
     opening:  {treble: 8, bass: 14, bass_leap: 1.0, bass_running: 0.0}
     busy:     {upper: 14, lower: 14, equal: 1}
@@ -281,6 +303,7 @@ preludes:
   "BWV 854":
     movement: 1139   # home "E major", 12/8, 24 bars, 4 streams
     flag:     motion
+    bars:     24
     contract: slow_bass
     opening:  {treble: 64, bass: 16, bass_leap: 0.6, bass_running: 0.0}
     busy:     {upper: 20, lower: 3, equal: 1}
@@ -291,6 +314,7 @@ preludes:
   "BWV 855":
     movement: 1073   # home "E minor", 4/4, 41 bars, 4 streams
     flag:     motion
+    bars:     41
     contract: interlocked_bass_engine
     opening:  {treble: 31, bass: 64, bass_leap: 0.238, bass_running: 0.0}
     busy:     {upper: 3, lower: 1, equal: 0}
@@ -301,6 +325,7 @@ preludes:
   "BWV 856":
     movement: 1076   # home "F major", 12/8, 18 bars, 2 streams
     flag:     motion
+    bars:     18
     contract: swap_dialogue
     opening:  {treble: 108, bass: 80, bass_leap: 0.418, bass_running: 0.75}
     busy:     {upper: 9, lower: 3, equal: 6}
@@ -311,6 +336,7 @@ preludes:
   "BWV 857":
     movement: 1547   # home "F minor", 4/4, 22 bars, 4 streams
     flag:     motion
+    bars:     22
     contract: slow_bass
     opening:  {treble: 60, bass: 11, bass_leap: 0.4, bass_running: 0.0}
     busy:     {upper: 16, lower: 2, equal: 1}
@@ -321,6 +347,7 @@ preludes:
   "BWV 858":
     movement: 1082   # home "F# major", 12/16, 30 bars, 2 streams
     flag:     motion
+    bars:     30
     contract: swap_dialogue
     opening:  {treble: 33, bass: 18, bass_leap: 0.412, bass_running: 0.333}
     busy:     {upper: 26, lower: 4, equal: 0}
@@ -331,6 +358,7 @@ preludes:
   "BWV 859":
     movement: 1551   # home "F# minor", 4/4, 24 bars, 3 streams
     flag:     motion
+    bars:     24
     contract: swap_dialogue
     opening:  {treble: 49, bass: 43, bass_leap: 0.381, bass_running: 0.837}
     busy:     {upper: 10, lower: 11, equal: 3}
@@ -341,6 +369,7 @@ preludes:
   "BWV 860":
     movement: 1088   # home "G major", 4/4, 19 bars, 2 streams
     flag:     motion
+    bars:     19
     contract: swap_dialogue
     opening:  {treble: 86, bass: 34, bass_leap: 0.758, bass_running: 0.353}
     busy:     {upper: 9, lower: 8, equal: 1}
@@ -351,6 +380,7 @@ preludes:
   "BWV 861":
     movement: 1091   # home "G minor", 4/4, 19 bars, 4 streams
     flag:     motion
+    bars:     19
     contract: slow_bass
     opening:  {treble: 131, bass: 22, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 2, lower: 1, equal: 0}
@@ -361,6 +391,7 @@ preludes:
   "BWV 862":
     movement: 1094   # home "G# major", 3/4, 44 bars, 3 streams
     flag:     motion
+    bars:     44
     contract: interlocked_bass_engine
     opening:  {treble: 6, bass: 18, bass_leap: 0.647, bass_running: 1.0}
     busy:     {upper: 19, lower: 18, equal: 7}
@@ -371,6 +402,7 @@ preludes:
   "BWV 863":
     movement: 1097   # home "G# minor", 6/8, 29 bars, 4 streams
     flag:     motion
+    bars:     29
     contract: swap_dialogue
     opening:  {treble: 38, bass: 18, bass_leap: 0.235, bass_running: 0.333}
     busy:     {upper: 10, lower: 15, equal: 2}
@@ -381,6 +413,7 @@ preludes:
   "BWV 864":
     movement: 1100   # home "A major", 4/4, 24 bars, 3 streams
     flag:     motion
+    bars:     24
     contract: swap_dialogue
     opening:  {treble: 58, bass: 26, bass_leap: 0.4, bass_running: 0.346}
     busy:     {upper: 10, lower: 13, equal: 1}
@@ -391,6 +424,7 @@ preludes:
   "BWV 865":
     movement: 1106   # home "A minor", 9/8, 28 bars, 3 streams
     flag:     motion
+    bars:     28
     contract: interlocked_bass_engine
     opening:  {treble: 36, bass: 36, bass_leap: 0.486, bass_running: 0.889}
     busy:     {upper: 13, lower: 5, equal: 5}
@@ -401,6 +435,7 @@ preludes:
   "BWV 866":
     movement: 1109   # home "A# major", 4/4, 20 bars, 3 streams
     flag:     motion
+    bars:     20
     contract: swap_dialogue
     opening:  {treble: 86, bass: 42, bass_leap: 0.366, bass_running: 0.429}
     busy:     {upper: 15, lower: 3, equal: 2}
@@ -411,6 +446,7 @@ preludes:
   "BWV 867":
     movement: 1112   # home "A# minor", 4/4, 24 bars, 4 streams
     flag:     motion
+    bars:     24
     contract: swap_dialogue
     opening:  {treble: 55, bass: 36, bass_leap: 0.0, bass_running: 1.0}
     busy:     {upper: 13, lower: 5, equal: 5}
@@ -421,6 +457,7 @@ preludes:
   "BWV 868":
     movement: 1115   # home "B major", 4/4, 19 bars, 4 streams
     flag:     motion
+    bars:     19
     contract: swap_dialogue
     opening:  {treble: 39, bass: 20, bass_leap: 0.474, bass_running: 0.75}
     busy:     {upper: 1, lower: 1, equal: 0}
@@ -431,6 +468,7 @@ preludes:
   "BWV 869":
     movement: 1118   # home "B minor", 4/4, 94 bars, 3 streams
     flag:     motion
+    bars:     94
     contract: interlocked_bass_engine
     opening:  {treble: 12, bass: 32, bass_leap: 0.161, bass_running: 1.0}
     busy:     {upper: 4, lower: 86, equal: 2}
@@ -441,6 +479,7 @@ preludes:
   "BWV 870":
     movement: 1142   # home "C major", 4/4, 34 bars, 4 streams
     flag:     motion
+    bars:     34
     contract: swap_dialogue
     opening:  {treble: 44, bass: 18, bass_leap: 0.353, bass_running: 0.722}
     busy:     {upper: 17, lower: 11, equal: 3}
@@ -451,6 +490,7 @@ preludes:
   "BWV 871":
     movement: 1575   # home "C minor", 4/4, 28 bars, 2 streams
     flag:     motion
+    bars:     28
     contract: swap_dialogue
     opening:  {treble: 55, bass: 40, bass_leap: 0.538, bass_running: 0.4}
     busy:     {upper: 21, lower: 6, equal: 1}
@@ -461,6 +501,7 @@ preludes:
   "BWV 872":
     movement: 1577   # home "C# major", 4/4, 34 bars, 4 streams
     flag:     motion
+    bars:     34
     contract: slow_bass
     opening:  {treble: 24, bass: 8, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 28, lower: 5, equal: 0}
@@ -471,6 +512,7 @@ preludes:
   "BWV 873":
     movement: 1579   # home "C# major", 9/8, 62 bars, 3 streams
     flag:     motion
+    bars:     62
     contract: swap_dialogue
     opening:  {treble: 30, bass: 21, bass_leap: 0.45, bass_running: 0.667}
     busy:     {upper: 20, lower: 34, equal: 7}
@@ -481,6 +523,7 @@ preludes:
   "BWV 874":
     movement: 1581   # home "D major", 12/8, 56 bars, 3 streams
     flag:     motion
+    bars:     56
     contract: swap_dialogue
     opening:  {treble: 25, bass: 9, bass_leap: 1.0, bass_running: 0.0}
     busy:     {upper: 21, lower: 30, equal: 4}
@@ -491,6 +534,7 @@ preludes:
   "BWV 875":
     movement: 1193   # home "D minor", 3/4, 61 bars, 2 streams
     flag:     motion
+    bars:     61
     contract: swap_dialogue
     opening:  {treble: 47, bass: 17, bass_leap: 0.812, bass_running: 0.118}
     busy:     {upper: 35, lower: 23, equal: 3}
@@ -501,6 +545,7 @@ preludes:
   "BWV 876":
     movement: 1196   # home "D# major", 9/8, 71 bars, 3 streams
     flag:     motion
+    bars:     71
     contract: interlocked_bass_engine
     opening:  {treble: 19, bass: 21, bass_leap: 0.7, bass_running: 1.0}
     busy:     {upper: 50, lower: 18, equal: 2}
@@ -511,6 +556,7 @@ preludes:
   "BWV 877":
     movement: 1587   # home "D# minor", 4/4, 36 bars, 2 streams
     flag:     motion
+    bars:     36
     contract: swap_dialogue
     opening:  {treble: 55, bass: 44, bass_leap: 0.395, bass_running: 0.795}
     busy:     {upper: 23, lower: 7, equal: 6}
@@ -521,6 +567,7 @@ preludes:
   "BWV 878":
     movement: 1589   # home "E major", 3/4, 54 bars, 3 streams
     flag:     motion
+    bars:     54
     contract: swap_dialogue
     opening:  {treble: 21, bass: 14, bass_leap: 0.385, bass_running: 0.5}
     busy:     {upper: 17, lower: 23, equal: 8}
@@ -531,6 +578,7 @@ preludes:
   "BWV 879":
     movement: 1591   # home "E minor", 3/8, 108 bars, 2 streams
     flag:     motion
+    bars:     108
     contract: swap_dialogue
     opening:  {treble: 19, bass: 13, bass_leap: 0.417, bass_running: 0.846}
     busy:     {upper: 49, lower: 37, equal: 21}
@@ -541,6 +589,7 @@ preludes:
   "BWV 881":
     movement: 1595   # home "F minor", 2/4, 71 bars, 3 streams
     flag:     motion
+    bars:     71
     contract: swap_dialogue
     opening:  {treble: 16, bass: 7, bass_leap: 0.833, bass_running: 0.0}
     busy:     {upper: 46, lower: 14, equal: 5}
@@ -551,6 +600,7 @@ preludes:
   "BWV 882":
     movement: 1597   # home "F# major", 3/4, 75 bars, 2 streams
     flag:     motion
+    bars:     75
     contract: swap_dialogue
     opening:  {treble: 30, bass: 24, bass_leap: 0.478, bass_running: 0.5}
     busy:     {upper: 49, lower: 17, equal: 9}
@@ -561,6 +611,7 @@ preludes:
   "BWV 883":
     movement: 1599   # home "F# minor", 3/4, 43 bars, 3 streams
     flag:     motion
+    bars:     43
     contract: slow_bass
     opening:  {treble: 48, bass: 13, bass_leap: 0.167, bass_running: 0.077}
     busy:     {upper: 40, lower: 2, equal: 0}
@@ -571,6 +622,7 @@ preludes:
   "BWV 884":
     movement: 1159   # home "G major", 3/4, 96 bars, 3 streams
     flag:     motion
+    bars:     96
     contract: swap_dialogue
     opening:  {treble: 36, bass: 13, bass_leap: 0.833, bass_running: 0.923}
     busy:     {upper: 46, lower: 24, equal: 12}
@@ -581,6 +633,7 @@ preludes:
   "BWV 885":
     movement: 1162   # home "G minor", 4/4, 21 bars, 4 streams
     flag:     motion
+    bars:     21
     contract: swap_dialogue
     opening:  {treble: 11, bass: 8, bass_leap: 0.714, bass_running: 0.0}
     busy:     {upper: 15, lower: 4, equal: 1}
@@ -591,6 +644,7 @@ preludes:
   "BWV 886":
     movement: 1605   # home "G# major", 3/4, 77 bars, 4 streams
     flag:     motion
+    bars:     77
     contract: swap_dialogue
     opening:  {treble: 32, bass: 20, bass_leap: 0.474, bass_running: 0.6}
     busy:     {upper: 42, lower: 28, equal: 7}
@@ -601,6 +655,7 @@ preludes:
   "BWV 887":
     movement: 1167   # home "G# minor", 4/4, 100 bars, 3 streams
     flag:     motion
+    bars:     100
     contract: interlocked_bass_engine
     opening:  {treble: 38, bass: 42, bass_leap: 0.805, bass_running: 0.905}
     busy:     {upper: 42, lower: 54, equal: 4}
@@ -611,6 +666,7 @@ preludes:
   "BWV 888":
     movement: 1169   # home "A major", 12/8, 33 bars, 3 streams
     flag:     motion
+    bars:     33
     contract: interlocked_bass_engine
     opening:  {treble: 31, bass: 34, bass_leap: 0.333, bass_running: 0.647}
     busy:     {upper: 8, lower: 17, equal: 6}
@@ -621,6 +677,7 @@ preludes:
   "BWV 889":
     movement: 1174   # home "A minor", 4/4, 64 bars, 2 streams
     flag:     motion
+    bars:     64
     contract: swap_dialogue
     opening:  {treble: 52, bass: 39, bass_leap: 0.263, bass_running: 0.333}
     busy:     {upper: 30, lower: 30, equal: 4}
@@ -631,6 +688,7 @@ preludes:
   "BWV 890":
     movement: 1613   # home "A# major", 6/8, 87 bars, 3 streams
     flag:     motion
+    bars:     87
     contract: swap_dialogue
     opening:  {treble: 31, bass: 24, bass_leap: 0.261, bass_running: 0.708}
     busy:     {upper: 36, lower: 35, equal: 16}
@@ -641,6 +699,7 @@ preludes:
   "BWV 891":
     movement: 1178   # home "A# minor", 2/2, 83 bars, 3 streams
     flag:     motion
+    bars:     83
     contract: interlocked_bass_engine
     opening:  {treble: 12, bass: 19, bass_leap: 0.111, bass_running: 0.842}
     busy:     {upper: 22, lower: 46, equal: 7}
@@ -651,6 +710,7 @@ preludes:
   "BWV 892":
     movement: 1180   # home "B major", 4/4, 46 bars, 3 streams
     flag:     motion
+    bars:     46
     contract: swap_dialogue
     opening:  {treble: 66, bass: 43, bass_leap: 0.381, bass_running: 0.558}
     busy:     {upper: 31, lower: 11, equal: 4}
@@ -661,6 +721,7 @@ preludes:
   "BWV 893":
     movement: 1182   # home "B minor", 2/2, 66 bars, 2 streams
     flag:     motion
+    bars:     66
     contract: swap_dialogue
     opening:  {treble: 31, bass: 21, bass_leap: 0.5, bass_running: 0.429}
     busy:     {upper: 42, lower: 16, equal: 8}
@@ -671,6 +732,7 @@ preludes:
   "BWV 894":
     movement: 1621   # home "A minor", 4/4, 98 bars, 3 streams
     flag:     motion
+    bars:     98
     contract: slow_bass
     opening:  {treble: 89, bass: 26, bass_leap: 0.32, bass_running: 0.0}
     busy:     {upper: 49, lower: 28, equal: 16}
@@ -681,6 +743,7 @@ preludes:
   "BWV 895":
     movement: 1623   # home "A minor", 4/4, 13 bars, 4 streams
     flag:     motion
+    bars:     13
     contract: interlocked_bass_engine
     opening:  {treble: 21, bass: 30, bass_leap: 0.31, bass_running: 0.7}
     busy:     {upper: 8, lower: 0, equal: 3}
@@ -691,6 +754,7 @@ preludes:
   "BWV 896":
     movement: 1625   # home "A major", 4/4, 12 bars, 3 streams
     flag:     motion
+    bars:     12
     contract: swap_dialogue
     opening:  {treble: 32, bass: 15, bass_leap: 0.0, bass_running: 0.6}
     busy:     {upper: 11, lower: 0, equal: 0}
@@ -701,6 +765,7 @@ preludes:
   "BWV 899":
     movement: 804   # home "D minor", 3/4, 27 bars, 4 streams
     flag:     motion
+    bars:     27
     contract: slow_bass
     opening:  {treble: 23, bass: 1, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 11, lower: 4, equal: 2}
@@ -711,6 +776,7 @@ preludes:
   "BWV 900":
     movement: 1632   # home "E minor", 4/4, 18 bars, 3 streams
     flag:     motion
+    bars:     18
     contract: swap_dialogue
     opening:  {treble: 50, bass: 39, bass_leap: 0.553, bass_running: 0.41}
     busy:     {upper: 7, lower: 7, equal: 3}
@@ -721,6 +787,7 @@ preludes:
   "BWV 901":
     movement: 1634   # home "F major", 12/8, 16 bars, 3 streams
     flag:     motion
+    bars:     16
     contract: swap_dialogue
     opening:  {treble: 59, bass: 28, bass_leap: 0.148, bass_running: 0.214}
     busy:     {upper: 10, lower: 4, equal: 2}
@@ -731,6 +798,7 @@ preludes:
   "BWV 902":
     movement: 1636   # home "G major", 4/4, 56 bars, 4 streams
     flag:     motion
+    bars:     56
     contract: swap_dialogue
     opening:  {treble: 31, bass: 17, bass_leap: 0.438, bass_running: 0.353}
     busy:     {upper: 9, lower: 5, equal: 0}
@@ -741,6 +809,7 @@ preludes:
   "BWV 924":
     movement: 1681   # home "C major", 4/4, 18 bars, 2 streams
     flag:     motion
+    bars:     18
     contract: swap_dialogue
     opening:  {treble: 48, bass: 42, bass_leap: 0.293, bass_running: 0.667}
     busy:     {upper: 8, lower: 3, equal: 0}
@@ -751,6 +820,7 @@ preludes:
   "BWV 924a":
     movement: 1682   # home "C major", 4/4, 14 bars, 2 streams
     flag:     motion
+    bars:     14
     contract: slow_bass
     opening:  {treble: 48, bass: 16, bass_leap: 0.6, bass_running: 0.0}
     busy:     {upper: 13, lower: 0, equal: 0}
@@ -761,6 +831,7 @@ preludes:
   "BWV 925":
     movement: 1683   # home "D major", 4/4, 18 bars, 3 streams
     flag:     motion
+    bars:     18
     contract: swap_dialogue
     opening:  {treble: 42, bass: 40, bass_leap: 0.462, bass_running: 0.8}
     busy:     {upper: 6, lower: 10, equal: 1}
@@ -771,6 +842,7 @@ preludes:
   "BWV 926":
     movement: 1684   # home "D minor", 3/4, 48 bars, 2 streams
     flag:     motion
+    bars:     48
     contract: swap_dialogue
     opening:  {treble: 24, bass: 8, bass_leap: 0.429, bass_running: 0.5}
     busy:     {upper: 39, lower: 2, equal: 4}
@@ -781,6 +853,7 @@ preludes:
   "BWV 927":
     movement: 802   # home "F major", 4/4, 15 bars, 2 streams
     flag:     motion
+    bars:     15
     contract: interlocked_bass_engine
     opening:  {treble: 49, bass: 57, bass_leap: 0.911, bass_running: 0.614}
     busy:     {upper: 13, lower: 2, equal: 0}
@@ -791,6 +864,7 @@ preludes:
   "BWV 928":
     movement: 1686   # home "F major", 4/4, 24 bars, 3 streams
     flag:     motion
+    bars:     24
     contract: swap_dialogue
     opening:  {treble: 48, bass: 35, bass_leap: 0.559, bass_running: 0.657}
     busy:     {upper: 15, lower: 7, equal: 2}
@@ -801,6 +875,7 @@ preludes:
   "BWV 930":
     movement: 1688   # home "G minor", 3/4, 42 bars, 4 streams
     flag:     motion
+    bars:     42
     contract: swap_dialogue
     opening:  {treble: 17, bass: 13, bass_leap: 1.0, bass_running: 0.692}
     busy:     {upper: 27, lower: 3, equal: 6}
@@ -811,6 +886,7 @@ preludes:
   "BWV 933":
     movement: 1691   # home "C major", 4/4, 32 bars, 3 streams
     flag:     motion
+    bars:     32
     contract: interlocked_bass_engine
     opening:  {treble: 38, bass: 43, bass_leap: 0.738, bass_running: 0.0}
     busy:     {upper: 18, lower: 14, equal: 0}
@@ -821,6 +897,7 @@ preludes:
   "BWV 934":
     movement: 1692   # home "C minor", 3/4, 40 bars, 2 streams
     flag:     motion
+    bars:     40
     contract: swap_dialogue
     opening:  {treble: 26, bass: 10, bass_leap: 0.889, bass_running: 0.0}
     busy:     {upper: 34, lower: 4, equal: 2}
@@ -831,6 +908,7 @@ preludes:
   "BWV 935":
     movement: 1693   # home "D minor", 3/8, 48 bars, 2 streams
     flag:     motion
+    bars:     48
     contract: swap_dialogue
     opening:  {treble: 27, bass: 12, bass_leap: 0.545, bass_running: 1.0}
     busy:     {upper: 24, lower: 16, equal: 6}
@@ -841,6 +919,7 @@ preludes:
   "BWV 936":
     movement: 1694   # home "D major", 2/4, 48 bars, 3 streams
     flag:     motion
+    bars:     48
     contract: interlocked_bass_engine
     opening:  {treble: 12, bass: 16, bass_leap: 0.267, bass_running: 1.0}
     busy:     {upper: 21, lower: 20, equal: 4}
@@ -851,6 +930,7 @@ preludes:
   "BWV 937":
     movement: 1695   # home "E major", 4/4, 20 bars, 2 streams
     flag:     motion
+    bars:     20
     contract: interlocked_bass_engine
     opening:  {treble: 48, bass: 49, bass_leap: 0.542, bass_running: 0.694}
     busy:     {upper: 8, lower: 12, equal: 0}
@@ -861,6 +941,7 @@ preludes:
   "BWV 938":
     movement: 1696   # home "E minor", 3/8, 48 bars, 2 streams
     flag:     motion
+    bars:     48
     contract: interlocked_bass_engine
     opening:  {treble: 17, bass: 18, bass_leap: 0.765, bass_running: 0.778}
     busy:     {upper: 27, lower: 18, equal: 3}
@@ -871,6 +952,7 @@ preludes:
   "BWV 939":
     movement: 1697   # home "C major", 4/4, 16 bars, 2 streams
     flag:     motion
+    bars:     16
     contract: swap_dialogue
     opening:  {treble: 29, bass: 9, bass_leap: 1.0, bass_running: 0.778}
     busy:     {upper: 7, lower: 4, equal: 3}
@@ -881,6 +963,7 @@ preludes:
   "BWV 940":
     movement: 1698   # home "D minor", 4/4, 10 bars, 4 streams
     flag:     motion
+    bars:     10
     contract: interlocked_bass_engine
     opening:  {treble: 25, bass: 32, bass_leap: 0.097, bass_running: 0.781}
     busy:     {upper: 4, lower: 4, equal: 1}
@@ -891,6 +974,7 @@ preludes:
   "BWV 941":
     movement: 1699   # home "E minor", 3/4, 22 bars, 3 streams
     flag:     motion
+    bars:     22
     contract: swap_dialogue
     opening:  {treble: 16, bass: 13, bass_leap: 0.75, bass_running: 0.846}
     busy:     {upper: 7, lower: 13, equal: 2}
@@ -901,6 +985,7 @@ preludes:
   "BWV 942":
     movement: 1700   # home "A minor", 9/8, 17 bars, 2 streams
     flag:     motion
+    bars:     17
     contract: swap_dialogue
     opening:  {treble: 39, bass: 25, bass_leap: 0.667, bass_running: 0.72}
     busy:     {upper: 12, lower: 2, equal: 3}
@@ -911,6 +996,7 @@ preludes:
   "BWV 943":
     movement: 1701   # home "C major", 3/4, 58 bars, 3 streams
     flag:     motion
+    bars:     58
     contract: swap_dialogue
     opening:  {treble: 20, bass: 11, bass_leap: 0.2, bass_running: 1.0}
     busy:     {upper: 11, lower: 35, equal: 5}
@@ -921,6 +1007,7 @@ preludes:
   "BWV 966":
     movement: 1739   # home "A minor", 4/4, 17 bars, 3 streams
     flag:     sonata
+    bars:     17
     contract: interlocked_bass_engine
     opening:  {treble: 33, bass: 42, bass_leap: 0.39, bass_running: 0.476}
     busy:     {upper: 10, lower: 4, equal: 2}
@@ -931,6 +1018,7 @@ preludes:
   "BWV 995":
     movement: 1870   # home "G minor", 2/2, 100 bars, 2 streams
     flag:     lute
+    bars:     100
     contract: swap_dialogue
     opening:  {treble: 33, bass: 10, bass_leap: 0.444, bass_running: 0.3}
     busy:     {upper: 84, lower: 4, equal: 0}
@@ -941,6 +1029,7 @@ preludes:
   "BWV 997":
     movement: 1882   # home "C minor", 4/4, 56 bars, 2 streams
     flag:     lute
+    bars:     56
     contract: slow_bass
     opening:  {treble: 34, bass: 8, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 55, lower: 0, equal: 0}
@@ -951,6 +1040,7 @@ preludes:
   "BWV 998":
     movement: 833   # home "D# major", 12/8, 48 bars, 4 streams
     flag:     lute
+    bars:     48
     contract: slow_bass
     opening:  {treble: 45, bass: 5, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 2, lower: 3, equal: 3}
@@ -961,6 +1051,7 @@ preludes:
   "BWV 999":
     movement: 1890   # home "C minor", 3/4, 43 bars, 2 streams
     flag:     lute
+    bars:     43
     contract: fixed_leaping_bass
     opening:  {treble: 36, bass: 12, bass_leap: 1.0, bass_running: 0.0}
     busy:     {upper: 43, lower: 0, equal: 0}

@@ -90,6 +90,7 @@ def _pieces(*, pieces: list[dict]) -> list[str]:
                 f"    movement: {p['movement']}   # home \"{p['home']}\", {p['metre']}, "
                 f"{p['bars']} bars, {p['voices']} streams",
                 f"    flag:     {p['flag']}",
+                f"    bars:     {p['bars']}",
                 f"    contract: {p['contract']}",
                 f"    opening:  {{treble: {o['treble']}, bass: {o['bass']}, bass_leap: {o['bass_leap']}, "
                 f"bass_running: {o['bass_running']}}}",

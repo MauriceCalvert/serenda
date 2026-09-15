@@ -67,10 +67,8 @@ from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
 from device_schedule.device_schedule_device_isa import realise_device
 from planner.cadence_planner import plan_cadences
-from composition_model.device_schedule_climax import (
-    plan_and_sustain_climax,
-    transform_block_cell,
-)
+from composition_model.device_schedule_break import plan_break, seam_bars
+from composition_model.device_schedule_climax import transform_block_cell
 from planner.develop_schedule import plan_develop_runs
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_grammar import TONIC_CLOSE
@@ -261,9 +259,12 @@ class DeviceScheduleModel(CompositionModel):
         # (device_schedule_climax): the mined diminution wave and density-ritard laws, the #0207
         # phase-2 sustain that gives a lone far-point arrival room to crest, and the descending-fifths
         # motion that keeps the widened panel's harmony moving so it does not pad into a literal repeat.
-        blocks, body_roots, climax, liquidation = plan_and_sustain_climax(
+        # ... UNDER the drawn BREAK PLAN (device_schedule_break, prelude_break_plan.md): the
+        # diminution fires only as a drawn swell, the migration hands the ground's figure to the
+        # bass over its run, the seam lifts the peer before the close. Empty off a break grammar.
+        blocks, body_roots, climax, liquidation, break_plan = plan_break(
             blocks=blocks, probe=probe, key_journey=key_journey, home=brief.home_key,
-            total_bars=total_bars, body_roots=body_roots,
+            total_bars=total_bars, body_roots=body_roots, brief=brief, tracer=tracer,
         )
         for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
@@ -299,6 +300,7 @@ class DeviceScheduleModel(CompositionModel):
                 # The piece's two-voice CONTRACT (prelude_break_plan.md B1, a genre preset):
                 # the swap dialogue leaves every device byte-identical.
                 contract=brief.contract,
+                migration=break_plan.migration,
                 # WHICH register carries an unaccompanied passage (#0359): one draw per
                 # PIECE, so every solo block commits together as a Bach movement does. Pure in
                 # the seed, so asking per block costs nothing and carries no state.
@@ -370,7 +372,8 @@ class DeviceScheduleModel(CompositionModel):
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars,
         ), rng=content_rng, harmonic_grid=harmonic_grid, metre=brief.metre),
-            seed=brief.seed, metre=brief.metre, total_bars=total_bars, handover=handover)
+            seed=brief.seed, metre=brief.metre, total_bars=total_bars, handover=handover,
+            lift_bars=seam_bars(plan=break_plan, blocks=blocks))
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).
         # LAST, so no stamp pass drops the headroom; a no-op off the gather (byte-identical elsewhere).

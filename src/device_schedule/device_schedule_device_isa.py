@@ -90,6 +90,7 @@ def realise_device(
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
     develop_plan: "tuple[str, ...] | None" = None, lead_role: str = "soprano",
     contract: str = CONTRACT_SWAP_DIALOGUE,
+    migration: "tuple[int, int] | None" = None,
 ) -> list[FigurationSpec]:
     """One device -> its complete, distinct realisation (1+ figuration spans).
 
@@ -147,7 +148,7 @@ def realise_device(
     )
     return policy(recipe=recipe, start_bar=start_bar, bars=bars, key=key, cell=cell,
                   progression=progression, total_bars=total_bars, develop_plan=develop_plan,
-                  lead_role=lead_role, contract=contract)
+                  lead_role=lead_role, contract=contract, migration=migration)
 
 
 def _spin(
@@ -155,6 +156,7 @@ def _spin(
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
     develop_plan: "tuple[str, ...] | None", lead_role: str = "soprano",
     contract: str = CONTRACT_SWAP_DIALOGUE,
+    migration: "tuple[int, int] | None" = None,
 ) -> list[FigurationSpec]:
     """Spin the invariant cell. A trade (swap_period_bars set) hands the figure between the voices
     every swap period, halving that period once at the piece's intensification if the recipe asks,
@@ -177,7 +179,8 @@ def _spin(
             bars=bars, swap=swap, start_bar=start_bar,
             halve_from=press_bar(recipe=recipe, total_bars=total_bars))
         return _trade_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                            progression=progression, develops=develops, roles=roles,
+                            progression=progression, develops=develops,
+                            roles=_migrate(roles=roles, start_bar=start_bar, migration=migration),
                             family=family)
     develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
     if develop is None:
@@ -206,6 +209,19 @@ def _swap_roles(
         remaining -= chunk
         role = "bass" if role == "soprano" else "soprano"
     return roles
+
+
+def _migrate(*, roles: list[str], start_bar: int, migration: "tuple[int, int] | None") -> list[str]:
+    """The break plan's MIGRATION (prelude_break_plan.md A2): over its run -- `(first bar, bars)`,
+    the mined crest window -- the figure sinks into the BASS whatever the swap schedule says, and
+    comes back after. This is where the "bass turn never outruns the soprano's" contract of
+    `_bass_led_bars` is lifted, for a migration piece only (operator decision 4, its condition met by
+    the mine: Bach's per-piece lower-busier share disperses at X2/df 5.6-8, so a bass-led section
+    is his, not the pooled ratio's). Off a migration (None) the roles are byte-identical."""
+    if migration is None:
+        return roles
+    first, run = migration
+    return ["bass" if first <= start_bar + i < first + run else role for i, role in enumerate(roles)]
 
 
 def _trade_specs(
@@ -330,6 +346,7 @@ def _pedal(
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
     develop_plan: "tuple[str, ...] | None" = None, lead_role: str = "soprano",
     contract: str = CONTRACT_SWAP_DIALOGUE,
+    migration: "tuple[int, int] | None" = None,
 ) -> list[FigurationSpec]:
     """A held pedal: the bass sustains ``harmony.degree`` while the arpeggio figure moves above
     it over the planned progression -- a dominant prolongation, the gather into the close.

@@ -88,6 +88,20 @@ def check_the_trade_progression_runs_continuously_across_the_splits() -> None:
     assert stitched == prog, f"the slices must stitch back to the whole progression, got {stitched}"
 
 
+def check_a_migration_hands_the_figure_to_the_bass_over_its_run() -> None:
+    """The break plan's migration (A2): over `(first bar, run)` every bar is bass-led whatever the
+    swap said; outside it the swap's own roles stand, so a piece without a migration is
+    byte-identical. Falsifiable against the un-lifted `_bass_led_bars` contract (a bass turn never
+    longer than the soprano's)."""
+    from device_schedule.device_schedule_device_isa import _migrate
+    roles = _swap_roles(bars=12, swap=2, start_bar=1, halve_from=None)
+    assert _migrate(roles=roles, start_bar=1, migration=None) == roles
+    out = _migrate(roles=roles, start_bar=1, migration=(5, 4))
+    assert out[4:8] == ["bass"] * 4 and out[:4] == roles[:4] and out[8:] == roles[8:]
+    later = _migrate(roles=roles, start_bar=9, migration=(5, 4))     # a block starting past the run
+    assert later == roles
+
+
 def check_the_swap_period_halves_at_the_escalation() -> None:
     """`_swap_roles` still escalates: from `halve_from` on, the soprano turn halves (the piece's
     one structural press). Before the boundary the turn is the mined period; after, half of it."""

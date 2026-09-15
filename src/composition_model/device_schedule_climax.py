@@ -121,6 +121,18 @@ def plan_and_sustain_climax(
         climax_block(blocks=blocks, key_journey=key_journey, home=home, total_bars=total_bars)
         if can_diminish(cell=probe) else None
     )
+    return sustain_climax(
+        blocks=blocks, probe=probe, key_journey=key_journey, body_roots=body_roots, climax=climax)
+
+
+def sustain_climax(
+    *, blocks: list[tuple[int, int, str]], probe, key_journey: list[tuple[int, str]],
+    body_roots: tuple[int, ...], climax: "int | None",
+) -> tuple[list[tuple[int, int, str]], tuple[int, ...], "int | None", "int | None"]:
+    """The sustain half for a GIVEN climax block (None: no panel): the terminal liquidation, the
+    widened panel and its descending-fifths motion. Shared with the break plan
+    (device_schedule_break), which chooses the climax as a drawn SWELL at the block nearest the
+    swell's mined crest (operator decision 6) rather than at the far point."""
     liquidation: "int | None" = (
         liquidation_block(blocks=blocks) if can_augment(cell=probe) else None
     )

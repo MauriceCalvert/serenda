@@ -88,6 +88,7 @@ def _position_scale(
 def stamp_peer_grammar(
     *, spans: list[FigurationSpec], seed: int, metre: tuple[int, int], total_bars: int,
     handover: frozenset[int] = frozenset(), path: Path = PEER_RHYTHM_TABLE_PATH,
+    lift_bars: frozenset[int] = frozenset(),
 ) -> list[FigurationSpec]:
     """Draw the piece's peer rhythm on its own salt and stamp it onto every spun_dialogue span
     (A005: drawn once in the planner, read by the executor).
@@ -149,6 +150,13 @@ def stamp_peer_grammar(
         )
         for b in range(bars)
     )
+    # The break plan's SEAM (prelude_break_plan.md A4): over `lift_bars` (1-based, the last bars of
+    # the body) the peer's drawn slot set is raised to EVERY slot -- the figure's onset cap, which
+    # `spun_peer.peer_onsets_in_bar` still enforces -- so the bass doubles its onsets into the close
+    # as BWV 850's does (64:16 -> 64:32). Applied after the draw, so the stream is byte-identical
+    # and an empty set leaves every pattern untouched.
+    patterns = tuple(tuple(range(len(rates))) if (b + 1) in lift_bars else p
+                     for b, p in enumerate(patterns))
     grammar = PeerBarGrammar(patterns=patterns, rates=rates, handover_bars=handover)
     return [
         replace(sp, peer_grammar=grammar) if sp.figure_family == _DIALOGUE_FAMILY else sp
