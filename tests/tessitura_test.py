@@ -164,6 +164,56 @@ def check_degrees_to_midi_or_none_screens_out_of_range() -> None:
     ) is None
 
 
+def check_octave_dodge_skips_a_candidate_whose_line_leaves_midi() -> None:
+    """#0395: the dodge prices EVERY octave of its sweep (it exits early only on a
+    penalty of exactly 0.0), so a far candidate whose line leaves MIDI [0, 127] used to
+    reach the STRICT converter and abort the whole compose -- duetto G/1005, the
+    counter-subject transported against the answer, probed at octave 7. A non-viable
+    octave is now screened out (L003), so the search returns a seat that can sound.
+
+    Falsifiable: this very fixture raises AssertionError on the old code, from
+    degrees_to_midi_with_octave inside the pricing."""
+    degrees: list[int] = [1, 1]
+    # A six-octave span, so octaves 5 and up drive the top note past MIDI 127. The
+    # pitch level is a MULTIPLE OF 7 so it still reads degree 1: the degree/pitch-level
+    # agreement is a real invariant and is asserted in BOTH converters -- only the MIDI
+    # range screens -- so an inconsistent fixture would never reach the screen at all.
+    pls: list[int] = [0, 42]
+    durations: list[Fraction] = [Fraction(1, 4), Fraction(1, 4)]
+    base4: int = degrees_to_midi_with_octave(
+        degrees=[1], pitch_levels=[0], home_key="C",
+        opening_degree=1, opening_octave=4,
+    )[0]
+    # A collision at the default seat, so the sweep cannot stop at a zero penalty and
+    # must walk out to the far octaves -- the path that used to crash.
+    events: list[_Event] = [
+        _Event(onset=Fraction(0), duration=Fraction(1, 2),
+               pitch=base4 + 1, channel=1, velocity=80),
+    ]
+    chosen: int = _find_safe_octave(
+        degrees=degrees, pitch_levels=pls, durations=durations,
+        other_events=events, home_key="C", default_octave=4,
+    )
+    assert degrees_to_midi_or_none(
+        degrees=degrees, pitch_levels=pls, home_key="C",
+        opening_degree=1, opening_octave=chosen,
+    ) is not None, f"the dodge seated octave {chosen}, whose line leaves valid MIDI"
+
+
+def check_octave_dodge_refuses_when_no_octave_seats_the_line() -> None:
+    """The other half of the must-reject: when EVERY octave drives the line out of MIDI
+    there is no seat to return. Screening must not become a fallback that hands back an
+    unplayable octave -- the search refuses and names the seat (L003/L021)."""
+    with pytest.raises(AssertionError, match="no opening octave"):
+        _find_safe_octave(
+            # 203 = 29 * 7, so the second note still reads degree 1 (the invariant the
+            # converters assert) while leaving MIDI at every octave of the sweep.
+            degrees=[1, 1], pitch_levels=[0, 203],
+            durations=[Fraction(1, 4), Fraction(1, 4)],
+            other_events=[], home_key="C", default_octave=4,
+        )
+
+
 def check_register_apex_is_per_voice_over_three_instruments() -> None:
     """plan_arc gives EACH voice an apex at the 80th percentile of its OWN
     instrument band; a stepped 3-instrument scoring seats three DISTINCT,

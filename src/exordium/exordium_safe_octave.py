@@ -8,7 +8,7 @@ unchanged. The band constants and the collision/crossing primitives live in
 from fractions import Fraction
 
 from common.note_event import NoteEvent as _Event
-from theory.harmony import degrees_to_midi_with_octave
+from theory.harmony import degrees_to_midi_or_none
 from exordium.exordium_octave import (
     CEILING_EXCESS_LINEAR,
     CEILING_EXCESS_QUADRATIC,
@@ -41,19 +41,32 @@ def _score_octave_penalty(
     voice_below: bool,
     floor: int,
     ceiling: int,
-) -> float:
+) -> float | None:
     """The blended cost of opening this voice at *oct* against *other_events*:
     a fixed collision charge, a per-note crossing charge (only when
     *voice_below*), superlinear ceiling-excess + linear floor-deficit register
     pricing, and a charge for hanging more than two octaves below the other
-    voice. Pure -- no caller state is mutated."""
-    my_midi: list[int] = degrees_to_midi_with_octave(
+    voice. Pure -- no caller state is mutated.
+
+    None when the line does not FIT at *oct* -- some note leaves valid MIDI
+    [0, 127]. That is a physical bound, so it excludes the octave from the
+    search rather than pricing it (L003, #0395): a seat that cannot sound is
+    not a cheap seat, it is not a seat. The conversion therefore reads the
+    SCREENING `degrees_to_midi_or_none`, the variant written for exactly this
+    octave-fit probe, as the three sibling sweeps in `exordium_octave`
+    (`_least_breach_octave`, `_pick_voice_octave`, `_octaves_in_band`) already
+    do; the strict converter asserted here and aborted the compose instead
+    (duetto G/1005: the counter-subject transported against the answer,
+    probed at octave 7)."""
+    my_midi: list[int] | None = degrees_to_midi_or_none(
         degrees=degrees,
         pitch_levels=pitch_levels,
         home_key=home_key,
         opening_degree=degrees[0],
         opening_octave=oct,
     )
+    if my_midi is None:
+        return None
     collision: bool = _has_collision_with_events(
         my_midi=my_midi,
         my_onsets=my_onsets,
@@ -125,7 +138,15 @@ def _find_safe_octave(
     never drive a consort line off its instrument. The keyboard frame floor
     is a SOFT preference (the left hand lives below it), so the keyboard
     leaves band_is_hard False and the historic soft pricing stands --
-    byte-identical. Voice-agnostic (D011)."""
+    byte-identical. Voice-agnostic (D011).
+
+    Separately from that band, an octave whose line leaves valid MIDI [0, 127]
+    is EXCLUDED from the sweep at every call, hard band or not (L003, #0395):
+    `_score_octave_penalty` returns None for it. This cannot change a piece that
+    composes today -- pricing such an octave asserted and aborted the compose, so
+    no surviving output ever depended on one -- and when NO octave in the sweep
+    can sound, this refuses naming the seat rather than returning an unplayable
+    one."""
     assert floor < ceiling, (
         f"_find_safe_octave: band floor {floor} must be below ceiling "
         f"{ceiling}; fix the instrument compass passed by the caller"
@@ -157,15 +178,32 @@ def _find_safe_octave(
                 # The consort-compass hard bound (R014) excludes this octave
                 # while a compliant one exists -- never let the dodge breach it.
                 continue
-            penalty: float = _score_octave_penalty(
+            penalty: float | None = _score_octave_penalty(
                 oct=oct, degrees=degrees, pitch_levels=pitch_levels,
                 durations=durations, other_events=other_events,
                 home_key=home_key, my_onsets=my_onsets,
                 voice_below=voice_below, floor=floor, ceiling=ceiling,
             )
+            if penalty is None:
+                # The line leaves valid MIDI at this octave: a physical bound
+                # EXCLUDES the candidate, it does not price it (L003, #0395).
+                continue
             if penalty < best_penalty:
                 best_penalty = penalty
                 best_oct = oct
             if penalty == 0.0:
                 return oct
+    # Nothing in the sweep could sound. `allowed` is not None only on the consort
+    # path, where `best_oct` was pre-seeded from `in_band_octaves` -- a line inside
+    # [floor, ceiling] is inside MIDI by construction, so that seat is viable and
+    # this does not fire. Otherwise there is no octave to return, and inventing one
+    # would be a fallback (L021): refuse, naming the seat.
+    assert best_penalty < float("inf") or allowed is not None, (
+        f"_find_safe_octave: no opening octave seats this line in valid MIDI -- "
+        f"opening degree {degrees[0]}, key {home_key}, default octave "
+        f"{default_octave}, band [{floor}, {ceiling}]; every octave of "
+        f"{default_octave - 3}..{default_octave + 3} (clamped to 1..7) drives a note "
+        f"outside [0, 127]. Fix the line or the seat that produced it; never price an "
+        f"unplayable octave, and never seat one (L003/L021, fallback is a sin)"
+    )
     return best_oct
