@@ -33,6 +33,17 @@ left a fork:
   bass. The grid is now the one spelling authority on the grid path; the renderer raises
   only in its pre-grid rule (`_cadential_raise`), and `_assert_drawn_third` asserts the
   drawn third sounded on both paths.
+  **Corrected by #0393 (2026-09-15):** the grid's cadence slots were a fixed half-bar
+  split (IV | V, then a held V | I) whatever template was stamped -- a second harmonic
+  rhythm (L017). In every triple metre `final_neighbour`'s dominant and its soprano
+  leading tone enter on beat 2, before the half bar, so the 7 was spelled in the IV slot
+  and stayed natural (and the Picardy tenth then leapt a tritone to its raised third);
+  every downbeat-landing final carried a planned V under its downbeat tonic. The
+  template is now the one authority: each planned harmony starts where its bass arrives
+  (`cadence_template.bass_harmonic_rhythm`, `harmonic_grid.md`), and the renderer refuses
+  a grid split where the bass does not move. Corpus: every minor triple-metre final in
+  `data/mined` sounds the raised leading tone over a dominant that enters on a beat, and
+  lands the tonic on the downbeat.
 - **Interior lightness (D017):** every interior draws `comma`/`light` only; the binary
   dance's medial is now a one-bar comma, not the two-bar `cadenza_doppia` anvil.
 

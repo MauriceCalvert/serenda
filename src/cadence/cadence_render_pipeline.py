@@ -19,7 +19,6 @@ from pathlib import Path
 from common.constants import (
     CADENCE_SUSPENSION_TYPES,
     CADENCE_TELL_TRILL,
-    CADENCE_TEMPLATE_FOR_TYPE,
     CADENCE_TYPES,
     ORNAMENT_TRILL,
     TRILL_WRITTEN_OUT_TEMPLATES,
@@ -36,9 +35,14 @@ from theory.harmony import (
 )
 from theory.metre import bar_length
 
-from cadence.cadence_template import CadenceTemplate, load_cadence_template
+from cadence.cadence_template import (
+    CadenceTemplate,
+    load_cadence_template,
+    stamp_template_name,
+)
 from cadence.cadence_voice_geometry import (
     _assert_drawn_third,
+    _assert_grid_states_rhythm,
     _cadential_raise,
     _insert_suspension,
     _tie_suspension,
@@ -167,6 +171,8 @@ def _select_pitches(
     mode: str,
     harmonic_grid: HarmonicGrid | None,
     third_quality: str | None,
+    template: CadenceTemplate,
+    bl: Fraction,
 ) -> tuple[
     list[tuple[Fraction, int, int, Fraction]],
     list[tuple[Fraction, int, int, Fraction]],
@@ -182,7 +188,11 @@ def _select_pitches(
     here adds to it -- a second, post-spelling raise once put that third a semitone
     too high, a fourth above the bass. Without a grid, `_cadential_raise` stands in
     for the grid's two raises (the leading tone, and the Picardy third the spec's
-    `third_quality` drew)."""
+    `third_quality` drew).
+
+    A grid is spelled against only if it states the stamp's own harmonic rhythm
+    (`_assert_grid_states_rhythm`, #0393): a slot boundary where the bass does not
+    move put a beat-2 leading tone into the pre-dominant slot and left it natural."""
     # Both voices spelled TOGETHER when a grid is given (v1_3_plan
     # item 4): one mode per slot, no false relations inside the stamp.
     sop_raw: list[tuple[Fraction, int, int, Fraction]] = _voice_raw(
@@ -194,7 +204,10 @@ def _select_pitches(
         root_pc=root_pc, mode=mode,
     )
     if harmonic_grid is not None:
-        spelled: list[list[int]] = spell_lines(
+        _assert_grid_states_rhythm(
+            grid=harmonic_grid, template=template, start_offset=start_offset, bl=bl,
+        )
+        sop_pitches, bass_pitches = spell_lines(
             lines=[
                 ([m for _o, m, _g, _d in sop_raw],
                  [o for o, _m, _g, _d in sop_raw]),
@@ -203,7 +216,6 @@ def _select_pitches(
             ],
             grid=harmonic_grid,
         )
-        sop_pitches, bass_pitches = spelled
     else:
         sop_pitches = _cadential_raise(
             positions=sop_positions, midis=[m for _o, m, _g, _d in sop_raw],
@@ -304,10 +316,7 @@ def render_cadence(
 
     template: CadenceTemplate = load_cadence_template(
         templates_path=templates_path,
-        name=(
-            spec.template if spec.template is not None
-            else CADENCE_TEMPLATE_FOR_TYPE[spec.cadence_type]
-        ),
+        name=stamp_template_name(spec=spec),
         metre=metre,
     )
     assert template.bars == spec.bars, (
@@ -343,6 +352,7 @@ def render_cadence(
         sop_positions=sop_positions, bass_positions=bass_positions,
         start_offset=start_offset, root_pc=root_pc, mode=mode,
         harmonic_grid=harmonic_grid, third_quality=spec.third_quality,
+        template=template, bl=bl,
     )
     _assert_drawn_third(
         spec=spec, sop_raw=sop_raw, sop_pitches=sop_pitches, root_pc=root_pc,

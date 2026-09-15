@@ -75,8 +75,16 @@ def render_cadence(
     spec: CadenceSpec,
     metre: tuple[int, int],
     templates_path: Path,
+    harmonic_grid: HarmonicGrid | None = None,
+    scoring: Scoring | None = None,
 ) -> list[Note]:
 ```
+
+- `harmonic_grid` is the grid the stamp is spelled against (the driver
+  path); `None` takes the pre-grid rules (Minor mode, below).
+- `scoring` supplies the bass instrument's compass for the deceptive-6
+  fit, and seats a retrieved final's register (a retrieved final
+  requires it).
 
 - The cadence occupies bars `[spec.bar - spec.bars + 1 .. spec.bar]`
   (1-based; resolution bar last); offsets
@@ -122,11 +130,13 @@ strong beats by design (composta 5-5, doppia's doubled dominant, trillata
 harpsichord is ear-gated (#0361 A/B); `realizer/spun_suspension.py`
 deliberately keeps its own downbeat suspension re-struck.
 
-The suspension TYPE is planner metadata for the trace: the template's
-own voice-leading fixes the vertical interval, so all three types
-insert the same +1-step preparation. The type distinction becomes
-structural when the HarmonicGrid lands (post-v1,
-docs/Tier5_Guides/harmony_design.md).
+The suspension TYPE is metadata. The trace prints it (`susp=`), and a
+clausula written for one figure declares it (`final_family.yaml`
+`figure`: `final_ninth`'s 9-8). No render code branches on it: the
+template's own voice-leading fixes the vertical interval, so all three
+types insert the same +1-step preparation. The harmonic grid spells the
+preparation's pitch like any other note of the stamp; it does not
+choose the interval either.
 
 ## Minor mode
 
@@ -136,7 +146,18 @@ With a `harmonic_grid` (the driver path, v1.2), chromatic spelling
 comes from the grid ALONE via `spell_lines` (amended L007/L010,
 OD-1/B2): degree-7 pitches over the cadence's D slots are raised
 unless the line falls away from them by step, and an ascending
-natural 6th into the raised 7th is raised too. A minor **Picardy**
+natural 6th into the raised 7th is raised too.
+
+**The grid states the stamp's harmonic rhythm (L017, #0393).** The
+harmonic planner starts each cadence slot where the template's bass
+moves to a new degree (`harmonic_grid.md`), so a D slot begins exactly
+where the stamp's dominant does: `final_neighbour`'s beat-2 leading tone
+in a triple metre is spelled raised, as Bach sounds it. Before spelling,
+the renderer asserts the contract (`_assert_grid_states_rhythm`): inside
+the cadence window a slot may start only on a bass onset of the template
+or on a barline. A grid split anywhere else -- the fixed half-bar split
+that left that leading tone natural in the IV slot -- throws rather than
+being spelled. A minor **Picardy**
 close (`third_quality: major`, the tenth close, cadence_redesign.md
 §7.4) sounds its raised third the same way: the harmonic planner
 builds its resolution bar as a MAJOR tonic slot (`picardy_third`),

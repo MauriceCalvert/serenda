@@ -9,9 +9,11 @@ chord-tone context from it, the renderers take chromatic spelling
 chromatic warrant from it.
 
 Slot assignment by bar owner:
-- cadence bars: approach bar splits PD | D (harmonic-rhythm
-  acceleration, item 5); resolution bar is T (PAC/IAC), the
-  submediant (DC) or the dominant (HC).
+- cadence bars: the cadence's planned harmonies (PD -> D -> T for a
+  full cadence, vi for a DC; the dominant for an HC; harmonic-rhythm
+  acceleration, item 5), each starting where the stamped template's
+  bass arrives on it -- the template is the one authority for the
+  cadence's harmonic rhythm (harmonic_planner_cadence, #0393).
 - entry bars: tonic for the first half of the entry, dominant-rooted
   for the second (the convention the subject generator's own
   harmonic_annotation heuristic states).
@@ -113,17 +115,19 @@ def _validate(
 
 def _bar_protos(
     kind: str, spec: object, *,
-    bar: int, key: str, bl: Fraction,
+    bar: int, key: str, metre: tuple[int, int],
     pair: GeneratedSubjectPair | None,
     is_key_arrival: bool = False,
 ) -> list[Proto]:
     """The harmony prototypes for one bar, dispatched on its owner *kind*
     (A001: early-return dispatch, not a registry-shaped if/elif chain). A
-    cadence bar splits into one or more protos; entry/figuration/episode bars
-    each contribute one."""
+    cadence bar splits into one or more protos at its template's own harmonic
+    rhythm (the template is keyed by metre); entry/figuration bars contribute
+    one, episode bars two."""
     if kind == "cadence":
         assert isinstance(spec, CadenceSpec)
-        return _cadence_bar_protos(bar=bar, cadence=spec, bl=bl)
+        return _cadence_bar_protos(bar=bar, cadence=spec, metre=metre)
+    bl: Fraction = bar_length(metre=metre)
     if kind == "entry":
         assert isinstance(spec, EntrySpec)
         assert pair is not None, "entry harmony needs the subject pair"
@@ -271,7 +275,7 @@ def plan_harmonic_grid(
         key: str = key_at_bar(key_journey=key_journey, bar=bar)
         kind, spec = owner[bar]
         protos.extend(_bar_protos(
-            kind=kind, spec=spec, bar=bar, key=key, bl=bl, pair=pair,
+            kind=kind, spec=spec, bar=bar, key=key, metre=metre, pair=pair,
             is_key_arrival=bar in key_arrival_bars,
         ))
 

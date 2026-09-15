@@ -16,7 +16,10 @@ clausula shapes. The planner (`src/planner/cadence_planner.py`) owns the seed an
 cadence sits (A005: RNG in the planner). `src/cadence/` loads, decides, and renders:
 `cadence_grammar.py` parses the two tables into frozen models (defensively — assume the YAML is
 faulty), `cadence_select.py` runs the pure family draw, and `cadence_template.py` /
-`cadence_renderer.py` stamp the chosen shape into absolute-time Notes. The minor Picardy third
+`cadence_renderer.py` stamp the chosen shape into absolute-time Notes. A template's BASS
+durations are also its cadence's harmonic rhythm: the harmonic grid starts each cadence harmony
+where the bass moves to a new degree, and the renderer refuses a grid split anywhere else
+(#0393), so retiming a template's bass retimes its grid with it. The minor Picardy third
 is raised ONCE: on the driver path by the harmonic grid's major tonic slot, without a grid by
 the renderer's pre-grid rule (#0387). The enumeration names, file paths and thresholds are code constants in
 `src/common/constants_cadence.py` — only the tables are data (A003).

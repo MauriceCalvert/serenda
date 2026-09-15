@@ -4668,7 +4668,8 @@ reason is noise wearing the shape of a pattern.
 
 **"Consecutive chords" and "consecutive slots" are not the same thing, and reading Q3 as slots is
 false of this grid** (corrected 2026-08-07, found when the checker first met real output). A chord
-spans two slots wherever a bar splits — the authored cadence V occupies `PD | D` — so a slot-wise
+spans two slots wherever a bar splits — the authored cadence V held across a barline (`cadenza_composta`)
+occupies one slot per bar — so a slot-wise
 reading reports one sustained dominant as three `major -> major` violations. Q3 compares **across a
 chord change only**, and §18.2's own words are the justification: a chord that never changed has not
 *repeated* anything, and the sustain case is the prolongation the operator ruled out of scope. The

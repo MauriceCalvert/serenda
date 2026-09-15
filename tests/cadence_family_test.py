@@ -38,7 +38,6 @@ from common.domain import CadenceSpec, HarmonicGrid
 from planner.harmonic_planner_cadence import _cadence_bar_protos
 from planner.harmonic_planner_resolve import resolve_protos
 from planner.plan_invariants import validate_cadence_invariants
-from theory.metre import bar_length
 
 _FAMILY = load_final_family(CADENCE_FINAL_FAMILY_PATH)
 _WEIGHT = load_weight_model(CADENCE_WEIGHT_PATH)
@@ -258,9 +257,8 @@ def _picardy_close(template: str, suspension: str | None) -> CadenceSpec:
 def _close_grid(spec: CadenceSpec, metre: tuple[int, int]) -> HarmonicGrid:
     """The harmonic planner's own slots for the close's bars -- the grid the driver path spells
     the stamp against, Picardy major tonic slot included."""
-    bl: Fraction = bar_length(metre=metre)
     protos = [p for b in range(spec.bar - spec.bars + 1, spec.bar + 1)
-              for p in _cadence_bar_protos(bar=b, cadence=spec, bl=bl)]
+              for p in _cadence_bar_protos(bar=b, cadence=spec, metre=metre)]
     return HarmonicGrid(slots=tuple(resolve_protos(protos=protos)))
 
 

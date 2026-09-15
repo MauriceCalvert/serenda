@@ -219,7 +219,8 @@ def infer_grid(*, placed: list[Placed], key: str, unit: Fraction, metre: tuple[i
   inherits the previous proto's root (the first window always has the leader's opening).
 - The body stays in the home key (S3.3 dropped by ruling).
 - The close's bars `[body_end, total)` take `harmonic_planner_cadence._cadence_bar_protos(bar, cadence,
-  bl)` for the appended final (the planner's own cadence protos). **No `_apply_dominant_prep` on body
+  metre)` for the appended final (the planner's own cadence protos; the metre selects a stamped
+  close's template, whose bass sets the slots, #0393). **No `_apply_dominant_prep` on body
   protos.**
 - `harmonic_planner_resolve.resolve_protos(protos)` (the pass `_resolve`, made public by rename; likewise
   `Proto` for `_Proto` — no behaviour change) → `HarmonicGrid`. Assert contiguity over `[0, total)`.

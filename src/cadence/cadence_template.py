@@ -4,6 +4,10 @@ A CadenceTemplate is the structural soprano+bass line of one cadence formula
 for one metre, loaded and validated defensively from the YAML. The renderer
 (cadence_renderer / cadence_render_pipeline) stamps it into absolute-time Notes.
 
+The template is also the ONE authority for its cadence's harmonic rhythm: the
+harmonic planner builds the cadence's grid slots from `bass_harmonic_rhythm`, and
+the renderer refuses a grid that splits the stamp anywhere else (L017, #0393).
+
 Split out of cadence_renderer for M008; the public names re-import back through
 that facade so external callers resolve unchanged.
 """
@@ -14,7 +18,8 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import CADENCE_BROADENING_DURATIONS
+from common.constants import CADENCE_BROADENING_DURATIONS, CADENCE_TEMPLATE_FOR_TYPE
+from common.domain import CadenceSpec
 from theory.metre import bar_length
 from theory.sg_constants import VALID_DURATIONS
 
@@ -89,3 +94,29 @@ def load_cadence_template(
         soprano=lines["soprano"],
         bass=lines["bass"],
     )
+
+
+def stamp_template_name(*, spec: CadenceSpec) -> str:
+    """The template a template cadence stamps: the one its spec names, else its type's default
+    (`CADENCE_TEMPLATE_FOR_TYPE`). One reading for the renderer and the harmonic planner, so the
+    grid is built from the very stamp the renderer plays (L017, #0393)."""
+    return spec.template if spec.template is not None else CADENCE_TEMPLATE_FOR_TYPE[spec.cadence_type]
+
+
+def bass_harmonic_rhythm(*, template: CadenceTemplate) -> tuple[Fraction, ...]:
+    """The stamp's harmonic rhythm: the onsets, in whole notes from its first downbeat, at which its
+    BASS moves to a new degree (#0393). A re-struck degree (composta's 5-5 across the barline) is one
+    harmony held, so it adds no onset; the first onset is always 0.
+
+    The bass is the reading because a two-voice cadence's harmony IS its bass clausula (4-5-1,
+    6-5, 5-1): the soprano's passing and neighbour notes move inside a harmony, the bass moves
+    between them."""
+    onsets: list[Fraction] = []
+    at: Fraction = Fraction(0)
+    previous: int | None = None
+    for degree, duration in zip(template.bass.degrees, template.bass.durations):
+        if degree != previous:
+            onsets.append(at)
+        previous = degree
+        at += duration
+    return tuple(onsets)

@@ -3,8 +3,9 @@
 These helpers turn a template's (degree, octave, duration) triples into diatonic
 positions, insert a suspension preparation (and, once spelled, tie it over into its
 dissonance), resolve positions to natural MIDI, apply the pre-grid cadential raises
-(the leading tone and the Picardy third), and assert that a tenth close sounds the
-third its spec drew. All are deterministic and depend only on explicit inputs (L025).
+(the leading tone and the Picardy third), assert that a grid states the stamp's own
+harmonic rhythm before it spells it, and assert that a tenth close sounds the third its
+spec drew. All are deterministic and depend only on explicit inputs (L025).
 
 Split out of cadence_renderer for M008; the private names re-import back through
 that facade so the existing test imports resolve unchanged.
@@ -12,8 +13,9 @@ that facade so the existing test imports resolve unchanged.
 
 from fractions import Fraction
 
+from cadence.cadence_template import CadenceTemplate, bass_harmonic_rhythm
 from common.constants import CADENCE_THIRD_MAJOR, CADENCE_THIRD_MINOR
-from common.domain import CadenceSpec, Note
+from common.domain import CadenceSpec, HarmonicGrid, Note
 from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -52,11 +54,13 @@ def _insert_suspension(
 
     Preparation pitch = resolution + one diatonic step (pos + 1), in
     the same explicit octave frame -- computed, never inferred from
-    register context. The suspension TYPE (4-3/7-6/9-8) is planner
-    metadata; the template's own voice-leading fixes the vertical
-    interval, so all types insert the same +1-step preparation. The
-    distinction becomes structural when the HarmonicGrid lands
-    (post-v1, docs/Tier5_Guides/harmony_design.md).
+    register context. The suspension TYPE (4-3/7-6/9-8) is metadata:
+    the trace prints it (`susp=`), and a clausula written for one figure
+    declares it (final_family.yaml `figure`, `final_ninth`'s 9-8). No
+    render code branches on it: the template's own voice-leading fixes
+    the vertical interval, so every type inserts the same +1-step
+    preparation. The harmonic grid spells the preparation's pitch like
+    any other note of the stamp; it does not choose the interval either.
     """
     # Locate the onset of the last bass note with degree 5.
     bass_onset: Fraction = Fraction(0)
@@ -142,6 +146,37 @@ def _voice_raw(
         ))
         onset += dur
     return out
+
+
+def _assert_grid_states_rhythm(
+    *,
+    grid: HarmonicGrid,
+    template: CadenceTemplate,
+    start_offset: Fraction,
+    bl: Fraction,
+) -> None:
+    """The contract between a stamp and the grid it is spelled against (L017, #0393): inside the
+    cadence window a slot may begin only where the template's bass moves to a new degree
+    (`bass_harmonic_rhythm`), or on a barline, since the grid is built bar by bar. A boundary
+    anywhere else is a second harmonic rhythm that disagrees with the stamp -- the fixed half-bar
+    split that put `final_neighbour`'s beat-2 leading tone into the pre-dominant slot, where it
+    stayed natural. The harmonic planner reads its cadence slots from the same bass
+    (`harmonic_planner_cadence`), so a planned grid passes; a grid built any other way is refused
+    rather than spelled."""
+    end: Fraction = start_offset + template.bars * bl
+    allowed: set[Fraction] = (
+        {start_offset + onset for onset in bass_harmonic_rhythm(template=template)}
+        | {start_offset + k * bl for k in range(template.bars)}
+    )
+    stray: list[Fraction] = sorted(
+        s.start for s in grid.slots if start_offset < s.start < end and s.start not in allowed
+    )
+    assert not stray, (
+        f"the harmonic grid starts a slot at {[str(t) for t in stray]} inside the {template.name!r} "
+        f"cadence, where its bass does not move (bass onsets and barlines: "
+        f"{[str(t) for t in sorted(allowed)]}) -- the grid and the stamp state two harmonic rhythms "
+        f"(#0393); build the cadence's slots from its template (harmonic_planner_cadence)"
+    )
 
 
 def _cadential_raise(

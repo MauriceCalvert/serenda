@@ -84,17 +84,20 @@ def _inherited(*, previous: int | None, lo: Fraction) -> int:
 
 
 def _close_protos(
-    *, cadences: list[CadenceSpec], body_end: Fraction, total: Fraction, bl: Fraction,
+    *, cadences: list[CadenceSpec], body_end: Fraction, total: Fraction, metre: tuple[int, int],
 ) -> list[Proto]:
     """The appended close's protos, from the cadence planner's own builder: the close is composed
-    outside the canon (`close_append`), so its harmony is the cadence's, never an inference."""
+    outside the canon (`close_append`), so its harmony is the cadence's, never an inference. The
+    builder takes the METRE because a stamped close's slots follow its template, which is keyed by
+    metre (#0393)."""
+    bl: Fraction = bar_length(metre=metre)
     out: list[Proto] = []
     for bar in range(int(body_end / bl) + 1, int(total / bl) + 1):  # lawcheck: L028 a time span over a bar length -- the bar index a time falls in, a same-unit coordinate conversion
         owners = [c for c in cadences if c.bar - c.bars < bar <= c.bar]
         assert len(owners) == 1, (
             f"appended close bar {bar} is owned by {len(owners)} cadence(s) {owners}; the close "
             f"engine appends exactly the final cadence past the body (close_append)")
-        out.extend(_cadence_bar_protos(bar=bar, cadence=owners[0], bl=bl))
+        out.extend(_cadence_bar_protos(bar=bar, cadence=owners[0], metre=metre))
     return out
 
 
@@ -107,8 +110,7 @@ def infer_grid(
     notes: list[Note] = to_notes(placed, key)
     protos: list[Proto] = _body_protos(
         notes=notes, key=key, unit=unit, beat=Fraction(1, metre[1]), body_end=body_end)
-    protos += _close_protos(cadences=cadences, body_end=body_end, total=total,
-                            bl=bar_length(metre=metre))
+    protos += _close_protos(cadences=cadences, body_end=body_end, total=total, metre=metre)
     grid = HarmonicGrid(slots=tuple(resolve_protos(protos=protos)))
     assert grid.slots[0].start == 0 and grid.slots[-1].end == total and all(
         a.end == b.start for a, b in zip(grid.slots, grid.slots[1:])), (

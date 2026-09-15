@@ -2,6 +2,9 @@
 # degrees: scale degrees 1-7 in local key
 # durations: fractions of whole note, must sum to phrase_duration
 # Each template keyed by (schema_name, metre)
+# The BASS line is also the cadence's harmonic rhythm (#0393): the harmonic grid starts each
+# planned cadence harmony where the bass moves to a new degree (cadence_template.bass_harmonic_rhythm;
+# a re-struck degree is one held harmony), and the renderer refuses a grid split anywhere else.
 
 cadenza_semplice:
   "3/4":
@@ -158,10 +161,10 @@ half_cadence:
 # The Phrygian half cadence (#0071): minor iv6 -> V. The defining gesture is
 # the bass falling a semitone (b)6 -> 5 (the Phrygian step) while the soprano
 # steps up 4 -> 5; the outer voices converge to the octave on the dominant by
-# contrary motion. One bar, ending open on V (no tonic). The iv|V boundary
-# falls on the half-bar so the harmonic grid (_cadence_bar_protos PHRYGIAN)
-# spells it as iv first, dominant second. Minor only -- the selector emits it
-# only when the local key is minor.
+# contrary motion. One bar, ending open on V (no tonic). The harmonic grid
+# (_cadence_bar_protos PHRYGIAN) plans iv then the dominant, the dominant
+# starting at the bass's (b)6 -> 5 step -- the half bar in every metre below.
+# Minor only -- the selector emits it only when the local key is minor.
 phrygian_cadence:
   "3/4":
     bars: 1
@@ -253,8 +256,9 @@ cadenza_grande:
   # so minor keeps cadenza_finale (#0045). Rendered WITHOUT the added suspension
   # (_NO_SUSPENSION_TEMPLATES in cadence_planner): a 4-3 over the degree-3 sitting
   # on the dominant would land a strong-beat 7th (the 727ea56 trap); the grand
-  # descent carries its own momentum. The 6-note span exceeds the half-bar grid,
-  # so it gets its own 3-bar branch in _cadence_bar_protos (cadence.bars == 3).
+  # descent carries its own momentum. The grid plans its own 3-bar harmonies in
+  # _cadence_bar_protos (cadence.bars == 3): IV (under bass 4-3), ii, V, I, each
+  # starting at its bass arrival (#0393).
   "3/4":
     bars: 3
     soprano:
@@ -516,7 +520,9 @@ cadenza_piana:
 # renderer's shared tie HOLDS the tonic into it (#0361); on a weak-beat lean it is re-struck.
 # A perfect (soprano-on-1) close: voiced as the OCTAVE final.
 # Self-prepared (bass opens on the pre-dominant, #0053). Both modes (the leading
-# tone is the raised degree 7 the grid already warrants over the dominant, #0045).
+# tone is the raised degree 7 the grid warrants over the dominant, #0045 -- in every
+# metre, since the grid's dominant starts on this bass's own degree-5 onset: beat 2
+# of a 3/4 bar, not its half bar, #0393).
 final_neighbour:
   "3/4":
     bars: 2

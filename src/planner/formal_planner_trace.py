@@ -20,10 +20,15 @@ def trace_harmonic_grid(
     bar_length: Fraction,
     tracer: Tracer,
 ) -> None:
-    """Emit one L2h decision line per grid slot (bar/beat/key/numeral/function)."""
+    """Emit one L2h decision line per grid slot (bar/in-bar offset/key/numeral/function).
+
+    A slot that does not start on a barline is tagged with its exact offset into the bar, in whole
+    notes (`bar 20+1/4` is beat 2 of a 3/4 bar): cadence slots start where the stamped template's
+    bass moves (#0393), not only at the half bar, so a fixed `.5` tag would misreport them."""
     for s in harmonic_grid.slots:
         bar_no: int = int(s.start / bar_length) + 1
-        beat_tag: str = "" if s.start % bar_length == 0 else ".5"
+        offset: Fraction = s.start % bar_length
+        beat_tag: str = "" if offset == 0 else f"+{offset}"
         prep_tag: str = " prep" if s.is_dominant_prep else ""
         tracer.trace_decision(
             f"L2h Harmony bar {bar_no}{beat_tag} {s.local_key} "

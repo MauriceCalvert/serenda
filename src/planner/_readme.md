@@ -15,9 +15,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `key_planner.py`, `key_planner_journey_shape.py`, `key_planner_arrival_jitter.py` — bar
   allocation for the key journey, proportional placement, and arrival jitter with re-clamp.
 - `key_journey_resolver.py` — an abstract journey plus a concrete home key → concrete keys.
-- `harmonic_planner*.py` — the per-bar / half-bar functional grid: prototypes from the sounding
-  line and from cadence-owned bars, the dominant-preparation override, the function table
-  loaded from data, the proto slots and the resolve pass.
+- `harmonic_planner*.py` — the per-bar / sub-bar functional grid: prototypes from the sounding
+  line and from cadence-owned bars (whose harmonies start where the stamped template's bass
+  moves, #0393), the dominant-preparation override, the function table loaded from data, the
+  proto slots and the resolve pass.
 - `progression_planner.py` — composed functional progressions.
 
 **Rhetoric and shape**

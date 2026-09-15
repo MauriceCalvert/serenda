@@ -67,10 +67,11 @@ bar has exactly one owner). Per bar:
 
 | owner | slots |
 |---|---|
-| cadence, approach bar (full) | half-bar PD (IV) then half-bar D (true V) |
-| cadence, resolution bar (full) | half-bar D (true V, held) then half-bar T: I for PAC/IAC, vi for DC (#0045) |
-| cadence, resolution bar (HC) | true V (whole bar — the half cadence arrives on the dominant) |
-| cadence, HC approach bar | half-bar T then half-bar PD |
+| cadence, full (2-bar stamp) | PD (IV), then D (true V), then T: I for PAC/IAC (the MAJOR I of a minor Picardy close), vi for DC (#0045). Each starts where the stamped template's bass arrives on it (below) |
+| cadence, full (1-bar stamp, the interior `comma`) | D (true V) then T, at the bass's arrival on the tonic |
+| cadence, 3-bar grand final | IV, ii, V, I, each at its bass arrival |
+| cadence, HC | true V (the half cadence arrives on the dominant) |
+| cadence, Phrygian | iv then true V, at the bass's (b)6 -> 5 step |
 | entry | best-fit chord of the LEAD LINE's strong-beat degrees in the bar (treatment-transformed: inversions are mirrored first; v1.3 item 5 — replaced the tonic-half/dominant-half guess that declared dominants over content outlining nothing of the kind, #0014); falls back to the old convention when the line ends before the bar |
 | episode (whole span) | a MOVING-bass progression: one root per HALF-bar (two slots per bar) from `episode.harmonic_progression` — a mined grammar walk (`plan_episode_progression`, `max_root_run=1`, open close). Replaced the single held transposition-root triad `root = wrap(1 + transposition_interval * rep + pl_offset)`, which held one chord across the bar on a non-modulating gap (every gap is single-key, so transposition is 0) and let the chord-tone figure TILE it (operator ruling 2026-08-21, episodes need real harmonic motion). ~2 root-changes/bar; no whole-bar-static chord. A **two-voice** episode also WITHHOLDS the key's diminished-triad degree(s) from the walk (`progression_planner._diminished_degrees`: vii in major, ii in minor): a root-position diminished triad has no omissible tone (root+dim-fifth tritone names its quality — all three tones essential), so two voices cannot state it and the grid would label a chord it never sounds (`chord_not_stated`). Bach's two-part inventions imply the diminished/dominant colour as a passing tritone between two lines, never as a spelled harmonic-skeleton root (operator ruling 2026-08-21). Gated on `voice_count == 2`; three+ voices spell it |
 
@@ -93,13 +94,32 @@ overridden (the subject statement takes precedence); a cadence with
 no episode bar before it gets no prep and the skip is traced
 (`L2h Harmony: ... dominant prep skipped`).
 
-Half-bar slots exist only in cadence approach and resolution bars and
-nowhere else: that concentration IS the harmonic-rhythm acceleration of
-item 5. Across a full cadence the dominant is one held chord spanning
-the barline (approach beat 3 through resolution beat 2), because the
-2-bar templates resolve on resolution beat 3, not the downbeat; the
-cantizans leading tone sounds in the resolution bar's first (D) half and
-takes its raise warrant from there (#0045).
+**A cadence's harmonic rhythm is its template's (#0393).** The planner
+decides WHICH harmonies a cadence plans (the rows above); WHEN each one
+starts is read from the stamped template (`data/cadences/templates.yaml`),
+the one authority: the onsets at which the template's bass moves to a new
+degree (`cadence_template.bass_harmonic_rhythm`). The k planned harmonies
+take the bass's last k degree runs; a bass that moves inside the opening
+harmony (composta's 4-2, the grande's 4-3) stays in it, and a re-struck
+degree (composta's 5-5 across the barline) is one held harmony, cut at the
+barline into one slot per bar. So `final_neighbour` in 3/4 (bass 4 5 1 at
+0, 1/4, 3/4) plans IV on beat 1, V from beat 2 -- where its soprano's
+leading tone sounds and takes its raise warrant -- and I from the
+resolution downbeat, the whole bar; `cadenza_composta` in 4/4 (bass 4 2 5 5 1)
+holds V from the approach half bar to the resolution half bar. The fixed
+half-bar split this replaced put that 3/4 leading tone in the IV slot, left
+it natural, and planned a held V under every downbeat tonic. The cadence
+renderer refuses a grid whose slot starts where the stamp's bass does not
+move (`cadence_renderer.md`, Minor mode).
+
+A **retrieved** final (a verbatim Bach gesture, `cadence_redesign.md` §11)
+has no template: its bars keep the half-bar functional annotation (IV | V,
+V | I; the grand IV | ii, V | V, I | I), which the checker scopes the chord
+checks out of.
+
+Sub-bar slots exist in cadence bars and episode bars (the episode's half-bar
+moving bass, above) and nowhere else: the cadence concentration IS the
+harmonic-rhythm acceleration of item 5.
 
 ## The dominant upgrade rule (OD-1/B2)
 
@@ -128,5 +148,6 @@ The builder asserts: contiguous coverage of [0, total_bars * bl);
 nonempty triads; functions within the T/PD/D vocabulary; every chord
 pc diatonic or one semitone above a diatonic pc of `local_key`
 (raised_from_chord asserts — the grid can never demand an unwarranted
-chromatic). Trace: one `L2h Harmony bar N[.5] key numeral function
-[prep]` line per slot (D003).
+chromatic). Trace: one `L2h Harmony bar N[+offset] key numeral function
+[prep]` line per slot (D003), where `offset` is the slot's exact start
+inside the bar in whole notes (`bar 20+1/4` is beat 2 of a 3/4 bar).

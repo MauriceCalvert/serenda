@@ -170,8 +170,9 @@ than — and different from — every interior joint (which draws
 `cadenza_composta`/`cadenza_doppia`, 4-3 suspension, no trill). piana and grande
 are `requires_major` (their pure descents have no raised leading tone), so a minor
 final keeps `cadenza_finale`, whose turn voices the cantizans (#0045); `realise(...)`
-takes `is_minor` for this. The grande gets its own 3-bar `_cadence_bar_protos`
-branch (PD build | held dominant | tonic), renders without the added suspension
+takes `is_minor` for this. The grande plans its own 3-bar harmonies in
+`_cadence_bar_protos` (IV, ii, V, I, each starting where its bass arrives on it, #0393),
+renders without the added suspension
 (`_NO_SUSPENSION_TEMPLATES` -- avoids a strong-beat-7th prep), and seats its
 soprano low (`_DESCENT_FINAL_TEMPLATES`) so the long descent does not fold up an
 octave. `hemiola` stays wired-but-inert (tags the final, no metric reshape yet).
