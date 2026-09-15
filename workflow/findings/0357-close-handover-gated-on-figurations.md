@@ -91,3 +91,9 @@ cadence/close/register tests pass.
 The duetto's close drops to its body floor, which is the handover behaving as specified (the corpus
 close register puts the bass ~6 st below home) but is the case most worth an ear. The sinfonia is
 untouched. This change is separable from #0347 and can be reverted on its own.
+
+**Heard and approved (operator, 2026-09-15).** The survey close-out's two-voice close listen at
+`ff98a95f` played both "after" rows above as they stand. The last two bars of `invention C/1000` span
+43–74, and those of `duetto G/1000` span 38–69 (unhumanised `.mid`, harpsichord). Verdict:
+"two_voice_close approved." The duetto's lower close was accepted by ear, so the revert path is not
+needed. The same verdict passed #0352's ear gate.

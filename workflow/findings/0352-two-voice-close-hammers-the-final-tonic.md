@@ -178,3 +178,7 @@ prerequisite #0347 carries and should ride with it.
 
 Ear gate: the close of every 2-voice piece changes. Checker gate passed (0 errors on invention and
 duetto); `docs/Tier3_Design/unified_close.md` reconciled in the same commit.
+
+**Ear gate PASSED (operator, 2026-09-15).** Survey close-out tranche D delivered a two-voice close
+listen at `ff98a95f`: `invention C/1000` and `duetto G/1000`, unhumanised `.mid` on harpsichord. Both
+close with a held bass under the soprano turn. Operator verdict: "two_voice_close approved."
