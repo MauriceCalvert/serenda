@@ -41,6 +41,19 @@ Found 2026-09-15 while composing the Step-2 baseline of the subject-library repa
 (#0378), so no duetto in C at the convention seeds composes on the committed 1-bar frame. Other keys and
 seeds are unmeasured.
 
+Two more seats of the same class surfaced on 2026-09-15 while re-sweeping the 1-bar library (each library
+change reshuffles which row a seed draws, so which seeds fail moves with it; the draw was computed from the
+manifest and verified against a composed `.brief`):
+
+- invention C/1000 on the density-neutral re-sweep (never promoted): the directed free tail at bar 17,
+  same assertion as above, on `subject_C_43_117` -- four crotchets. That subject class is now refused at
+  composition (at least six notes, two note values before the close; `gesture_legal`, `a6809cce`).
+- duetto C/1002 on the library promoted after that rule: `Episode bar 7 (rep 0): no rhythm transform yields
+  a clean two-voice texture` (the repetition render, not the free tail) on grail `prize_C_91_18`, an
+  eleven-note subject (eight 16ths, a crotchet, a 16th, a dotted 8th) that is legal under every subject
+  rule. The same seed composed on the previous library's `prize_C_3_04`. Operator ruled: promote anyway and
+  record it here.
+
 ## Impact
 
 The duetto cannot be auditioned at the runbook's seed convention, and the repair's composed-piece A/B

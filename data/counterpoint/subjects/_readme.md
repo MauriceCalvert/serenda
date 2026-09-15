@@ -35,7 +35,8 @@ and each frozen against a solved countersubject (`--product complex`), whose row
 counts, uniform 8th/16th openings included) on a 1-bar frame since 2026-09-15, `distinctive` otherwise; a
 complex frame stamped without it drew distinctive heads. A manifest written before the stamp reads `product: unrecorded`; every frame committed before
 2026-09-15 was built by the joint path. A composed subject arrives on a chord tone of the frame's final
-slot (the tonic triad on a 1-bar frame, the dominant triad under the 2-bar I→V skeleton).
+slot (the tonic triad on a 1-bar frame, the dominant triad under the 2-bar I→V skeleton). It has at
+least six notes, and its notes before the close use at least two values (operator ruling 2026-09-15).
 
 **The listed order is the reachable library.** A compose draws only from the `subjects:` span, so a
 sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates
@@ -45,17 +46,21 @@ the survivors' own shares, so they keep the density the composer made instead of
 (which favours thin subjects: ranked by it, the complex 1-bar frame listed 6.8 notes from a 7.9-note
 survivor pool, a fifth of it five notes or fewer). Joint stretto quality, capability and CS life order
 the rows within one note count of one class; head memorability (`subject_interest`) is reported, not
-ranked. A frame keeps the order it was swept with: before 2026-09-15 grail-first, then capability, then
-head memorability; the complex 1-bar frame promoted 2026-09-15 (`e7b2798e`) rung, then head class, with
-no note-count alternation.
+ranked. A frame keeps the order it was swept with: one swept before 2026-09-15 is grail-first, then
+capability, then head memorability.
 
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:
 
 - `4-4_1bar_bar_2v/`  — the 2-voice invention frame (subject + CS1). Since 2026-09-15 the COMPLEX
   product (`subject_source.product: complex`): composed subjects, each frozen against a solved
-  countersubject — promoted after the operator's blind ranking of prize demos put it ahead of the
-  joint frame it replaced (13 of 20 winners against 0).
+  countersubject — first promoted after the operator's blind ranking of prize demos put it ahead of
+  the joint frame it replaced (13 of 20 winners against 0), then re-swept the same day with 1-bar
+  heads drawn on Bach's opening rhythms (`head_rhythms: corpus`) and the density-neutral listed
+  order, which a blind ranking of rows drawn from each frame's listed span put ahead of the first
+  complex frame (10 of 20 winners against 7), then swept once more under the operator's subject rule
+  (at least six notes, two note values before the close) and promoted: its listed rows average 8.68
+  notes against 6.79 in the first complex frame.
 - `4-4_1bar_bar_3v/`  — the 3-voice sinfonia frame (subject + CS1 + CS2), design S8. Layered
   2026-08-29 onto an EARLIER joint 1-bar frame and deliberately **not** re-layered since (operator,
   2026-09-15): none of the three weaver anchor subjects (`prize_Am_1013_08`, `prize_C_1010_13`,
@@ -132,10 +137,12 @@ COMPLEX sweep (100 seeds, 2026-09-15), the 2-bar by a joint one (≈500 seeds / 
 
 | frame | product | pairs | with self-stretto | prizes | prize rate |
 |---|---|---|---|---|---|
-| `4-4_1bar_bar_2v` | complex, 100 seeds | 77,866 | 228 | **134** | 0.17 %/pair |
+| `4-4_1bar_bar_2v` | complex, 100 seeds | 75,896 | 134 | **70** | 0.09 %/pair |
 | `4-4_2bar_bar_2v` | joint, ≈500 seeds | 398,762 | 1,082 | **161** | 0.04 %/pair |
 
-(The joint 1-bar frame it replaced held 2,216 prizes from 398,600 pairs, 0.56 %/pair. Joint pairs
+(The first complex 1-bar frame, on distinctive-only heads and with no note floor, held 134 prizes from
+77,866 pairs: denser subjects stretto less often. The joint 1-bar frame before it
+held 2,216 prizes from 398,600 pairs, 0.56 %/pair. Joint pairs
 are many countersubjects of few subjects, and a joint subject is bent until it strettos; a complex
 subject is composed first and never bent, so fewer of them stretto, but the listed rows are
 distinct composed subjects. Distinct prizes saturate with depth, and a sweep since stage D also
@@ -163,9 +170,10 @@ decision). Skeletons cannot help a 2-slot frame — it admits exactly one.
 Raise `--seeds` for more distinct prizes (and/or `--per-mode-limit` for deeper rhythm sampling
 per unit); watch the prize count flatten (saturation) in the live tallies.
 
-**The committed 1-bar library — the complex product** (≈37 min at `--workers 6`; 134 prizes):
+**The committed 1-bar library — the complex product** (≈10 min at `--workers 32`, which needs ≈12 GB of
+free commit memory; 70 prizes):
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --product complex --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_complex\4-4_1bar_bar_2v
+.venv\Scripts\python.exe tools\dcp_subject_search.py --product complex --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\subjects_complex_v3\4-4_1bar_bar_2v
 ```
 
 **Multi-skeleton frame (≥3 slots) — complete skeleton coverage via `--skeletons`:**
