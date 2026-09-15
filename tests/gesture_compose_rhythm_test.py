@@ -125,11 +125,13 @@ def check_a_breath_that_will_not_fit_is_skipped_rather_than_truncated() -> None:
     The breath is dropped whole -- nothing is shortened to make it fit (D008) -- and the provenance
     says so by not claiming a hold."""
     subject = _compose(_held(), bars=1)
-    if subject is not None:
-        assert sum(subject.durations) == Fraction(1)
-        assert all(d <= _MINIM for d in subject.durations)
-        assert "+hold" not in subject.gesture
-        assert subject.sounding is None      # no breath, so nothing to rest
+    # Unconditional (2026-09-15): behind `if subject is not None` this passed when the composer
+    # failed outright, the opposite of what it claims.
+    assert subject is not None, "the one-bar frame must still compose; only the breath is dropped"
+    assert sum(subject.durations) == Fraction(1)
+    assert all(d <= _MINIM for d in subject.durations)
+    assert "+hold" not in subject.gesture
+    assert subject.sounding is None      # no breath, so nothing to rest
 
 
 def check_the_close_arrival_is_the_drawn_value_and_the_lead_stays_a_crotchet() -> None:

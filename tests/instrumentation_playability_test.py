@@ -122,10 +122,8 @@ def _good_keyboard() -> dict:
         "name": "toy_keyboard",
         "actuators": [
             {"name": "right_hand", "range": [53, 89], "max_simultaneous": 3,
-             "max_leap": 24,
              "reach": {"method": "span", "span": 10}},
             {"name": "left_hand", "range": [29, 65], "max_simultaneous": 3,
-             "max_leap": 24,
              "reach": {"method": "span", "span": 10}},
         ],
     }
@@ -154,7 +152,6 @@ def check_validator_rejects_monophonic_claiming_polyphony() -> None:
         "name": "toy_recorder",
         "actuators": [
             {"name": "breath", "range": [65, 88], "max_simultaneous": 2,
-             "max_leap": 12,
              "reach": {"method": "monophonic"}},
         ],
     }
@@ -167,7 +164,6 @@ def check_validator_rejects_combinable_naming_unknown_string() -> None:
         "name": "toy_viol",
         "actuators": [
             {"name": "bow", "range": [38, 72], "max_simultaneous": 3,
-             "max_leap": 12,
              "reach": {
                  "method": "strings",
                  "strings": {"D2": 38, "G2": 43},
@@ -196,7 +192,7 @@ def _good_wind() -> dict:
         "name": "toy_wind",
         "actuators": [
             {"name": "breath", "range": [65, 88], "max_simultaneous": 1,
-             "max_leap": 12, "requires_rest": True, "breath_unit": "2",
+             "requires_rest": True, "breath_unit": "2",
              "reach": {"method": "monophonic"}},
         ],
     }
@@ -461,7 +457,7 @@ def _good_natural_brass() -> dict:
         "name": "toy_trumpet",
         "actuators": [
             {"name": "breath", "range": [62, 86], "max_simultaneous": 1,
-             "max_leap": 12, "harmonics_fundamental": 38,
+             "harmonics_fundamental": 38,
              "reach": {"method": "monophonic"}},
         ],
     }

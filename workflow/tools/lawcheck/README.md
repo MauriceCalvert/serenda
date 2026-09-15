@@ -30,25 +30,49 @@ pre-existing, because the merger authored neither.
 
 Without the flag nothing is subtracted, so a direct run still answers "what does this file
 break, in total" — the question you ask when fixing a file rather than committing one.
+`--new-only` takes repo-relative paths and must run from the repository (or worktree) root.
 
-**Known gap, not fixed here:** the hook lints the working tree, not the index, so a staged
-fix left dirty in the working tree is judged on the wrong bytes. That is a second contract.
+**Known gaps, not fixed here:**
 
-## Cheap tier (built)
+- The hook lints the working tree, not the index, so a staged fix left dirty in the working
+  tree is judged on the wrong bytes. That is a second contract.
+- The not-retroactive laws (M008, M006) ask `gitdate.is_new` whether a module predates their
+  cutoff. A direct run on an UNCOMMITTED file cannot date it and fails open; inside the hook,
+  where git exports `GIT_DIR`, every committed module reads as new and the caps are enforced on
+  grandfathered modules (#0369). Measure a new or edited module's statement count directly.
+
+## The checkers (all wired)
+
+`lawcheck_run.py`'s `_CHECKERS` tuple is the authority on what runs;
+`lawcheck_test.check_every_per_file_checker_is_wired` fails if a checker module exists but is
+not in it. Every checker ships a reject and a pass fixture in `lawcheck_test.py`.
 
 | Law | Module | Mechanism | Rejects |
 |-----|--------|-----------|---------|
-| L001 no unjustified try | `check_no_try.py` | AST | `try`/`except`/`finally` without a trailing `# lawcheck: L001 <reason>` on its own `try:` line (an empty reason is still a rejection) |
-| L016 no print in library | `check_no_print.py` | AST | `print()` outside the `__main__` guard and without `file=` |
+| L001 no unjustified try | `check_no_try.py` | AST | `try` without a trailing `# lawcheck: L001 <reason>` on its own `try:` line (an empty reason is still a rejection) |
+| L016 no print in library | `check_no_print.py` | AST | `print()` outside the `__main__` guard and without `file=` (`tools/` is exempt) |
 | L019 ASCII only | `check_ascii_only.py` | byte scan | any code point > 0x7F |
 | L022 frozen dataclasses | `check_frozen_dataclass.py` | AST | `@dataclass` not `frozen=True` and not `# L022-exempt` |
+| A001 no if-chains | `check_a001.py` | AST | an if/elif chain shaped like registry dispatch (3+ `elif`s, or 2+ all testing equality on one variable) |
+| A009 layering | `check_a009.py` | imports | a forbidden import direction between engine layers (e.g. the executor or checker importing the planner) — see the module docstring for both rules |
+| A010 no CLI in src | `check_a010.py` | AST | an `if __name__ == "__main__":` guard under `src/` (the entry point belongs in `tools/`) |
+| L018 empty `__init__` | `check_l018.py` | AST | a real body statement in an `__init__.py` |
+| L025 no inferred octave | `check_l025.py` | AST | a function that derives an octave count from a distance and shifts pitches by it |
+| L028 unit arithmetic | `check_l028.py` + `r1_units.py`, `r1_positions.py`, `r1_rules.py` | AST + `data/lawcheck/r1_units.yaml` | arithmetic across disjoint musical units (R1) |
+| L029 draw, don't hardcode | `check_l029.py` | AST | a literal that encodes a musical decision the planner should draw |
+| L030 no degrade-and-continue | `check_l030.py` | AST | `hard_constraints=False` |
+| M008 size caps | `check_m008.py` | tokenize | a module over 80 or a function over 30 logical statements (new modules only) |
+| M009 no genre-named module | `check_m009.py` | filename | a module whose name carries a genre's name |
+| M006 unique basenames | `check_m006.py` (cross-file, run once over the governed set) | filenames | a post-2026-06-29 basename that collides with another |
 
-Driver: `lawcheck_run.py <file.py> ...` (exit 1 on any violation).
-Falsifiable fixtures: `lawcheck_test.py` (each checker ships a reject + a pass case).
+Shared helpers: `mainguard.py` (one definition of a CLI guard, read by L016 and A010),
+`pathroot.py` (which top-level tree a path belongs to), `gitdate.py` (the new-module cutoff),
+`baseline.py` (`--new-only`), `violation.py`.
 
 ## Run
 
     python workflow/tools/lawcheck/lawcheck_run.py src/path/to/file.py
+    python workflow/tools/lawcheck/lawcheck_run.py --new-only src/path/to/file.py
     runtests.cmd            # runs lawcheck_test.py among the suite
 
 ## Install the hook
@@ -68,11 +92,8 @@ none to set. Under Git Bash the same install is
 
     cp workflow/tools/lawcheck/pre-commit.sample "$(git rev-parse --git-common-dir)/hooks/pre-commit"
 
-## Next tiers (designed, not yet built)
+## Not mechanised
 
-- High-value moderate: **A009** import-direction (executor must not import planner),
-  **M008** SLOC (new files), **M006** filenames (new), **L018** init+registry,
-  **A001** if-chains.
-- Scoped/lenient: **L020** keyword-args (changed-files only), **L002** magic numbers
-  (warning; noisy), **M007** YAML ~200-line soft cap.
+- Scoped/lenient, no checker yet: **L020** keyword-args (changed-files only), **L002** magic
+  numbers (warning; noisy), **M007** YAML ~200-line soft cap.
 - Review-gate (not lint): **D008** anti-patterns (semantic intent).

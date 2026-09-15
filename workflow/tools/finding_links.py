@@ -9,10 +9,8 @@ FindingStore reads both directories, so #id references, id-uniqueness and
 blocked_by integrity survive the move untouched -- it is only the markdown link
 that dies (doc drift is a defect).
 
-NOT YET WIRED INTO validate.py -- see #0266. Wiring it means editing validate.py,
-which is lawcheck-red on two violations that predate this checker, so the wiring
-is a separate operator-ruled change. Until then run it directly, and always after
-cleanup.py:
+Wired into validate.py since #0266, and the pre-commit hook runs validate.py, so a
+commit that leaves a finding link dead is refused. It still runs on its own:
 
     python workflow/tools/finding_links.py
 

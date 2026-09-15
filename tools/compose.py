@@ -5,7 +5,7 @@ Usage:
         [--out output/v1] [--tempo 96] [--bars N]
 
     # inline -- no brief file, the fields come from flags:
-    python tools/compose.py --genre fortspinnung --home-key C \
+    python tools/compose.py --genre prelude --home-key C \
         --seed 42 --publish
 
     # compose, then render each seed's .human.mid to <stem>.flac beside it (no publish):
@@ -14,7 +14,7 @@ Usage:
 
     # inline vectors (genre_taxonomy.md S4) -- a genre is shorthand for an
     # occasion/form/idiom point; the explicit flags override the preset:
-    python tools/compose.py --occasion prelude --form figuration \
+    python tools/compose.py --occasion minuet --form periodic \
         --idiom broken_chord --home-key C --seed 42
     # an omitted --form is inferred from the occasion's default form; an omitted
     # --idiom is seed-drawn from the (occasion, form) legal set.
@@ -31,9 +31,9 @@ so one genre can be composed in any rhetorical character without a genre file pe
 pairing. The brief-shaping flags (--form/--idiom/--home-key/--affect/--realizer/--consort/
 --borrow-mine) are INLINE ONLY and are REFUSED beside a brief file, which is the
 complete statement of its piece; --seed/--tempo/--bars/--humanise are run
-parameters and work with either source. --total-bars sizes the bar-planned genres;
-a genre whose length is emergent (fortspinnung's spun tour) self-sizes and IGNORES
-it. One piece per seed; with no --seed the brief's own seed is used (42 inline).
+parameters and work with either source. --bars (alias --total-bars) requests the
+piece length; see its help. One piece per seed; with no --seed the brief's own seed
+is used (42 inline).
 
 Exit code is a STATUS, never a count (finding #0287): 0 = every requested piece
 was produced, 1 = at least one was not. A counterpoint fault is NOT a failure --
@@ -79,8 +79,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--genre", default=None,
         help="compose inline from this genre preset instead of a brief file "
-             "(e.g. fortspinnung, prelude, minuet); a genre is shorthand for an "
-             "occasion/form/idiom point. Mutually exclusive with a brief file",
+             "(e.g. prelude, invention, minuet: a data/genres/ file stem); a genre is "
+             "shorthand for an occasion/form/idiom point. Mutually exclusive with a brief file",
     )
     parser.add_argument(
         "--occasion", default=None,
@@ -90,15 +90,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--form", default=None,
-        help="the Form vector (the composition_model spine-grammar): imitative, "
-             "figuration, periodic, variation. Omit to infer the occasion's "
-             "default form; an occasion x form pair outside the legality matrix "
-             "throws",
+        help="the Form vector (the composition_model spine-grammar): one of the `forms:` in "
+             "data/taxonomy/legality.yaml (e.g. imitative, periodic, device_schedule). Omit to "
+             "infer the occasion's default form; an occasion x form pair outside the legality "
+             "matrix throws",
     )
     parser.add_argument(
         "--idiom", default=None,
-        help="the Idiom vector (surface manner): broken_chord, chromatic, "
-             "walking_bass, fortspinnung, ... . Omit to seed-draw from the "
+        help="the Idiom vector (surface manner), legal per Form in data/taxonomy/legality.yaml "
+             "(e.g. dialogue, chordal, broken_chord). Omit to seed-draw from the "
              "(occasion, form) legal set; an idiom illegal for the form throws",
     )
     parser.add_argument(
@@ -170,9 +170,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--bars", "--total-bars", dest="bars", type=int, default=None,
         help="total bars for the bar-planned genres (default: the genre's "
-             "seed-drawn length). A device_schedule genre (e.g. prelude_fortspinnung) "
-             "runs a LENGTH-TARGETED walk here, so any seed yields ~this many bars; the "
-             "fortspinnung self-sizing tour still ignores it",
+             "seed-drawn length). A device_schedule genre (e.g. prelude) runs a "
+             "LENGTH-TARGETED walk here, so any seed yields ~this many bars",
     )
     parser.add_argument(
         "--workers", type=int, default=0,

@@ -12,15 +12,16 @@ Deterministic, so re-running at the same version reproduces the rows (the `tDeri
 row is reused). That is Tier 1's contract; Tier 2's calibrated layer is the one whose
 labels may move between runs (E008).
 
-    python -m corpus.tools.canonical.canonical_decorate --db corpus/canonical.db \\
+    python tools/corpus/canonical_decorate_cli.py --db corpus/canonical.db \\
         --ran-at 2026-07-30T12:00:00
+
+(`python -m corpus.tools.canonical.canonical_decorate` runs nothing: this module has no entry
+point since A010 moved it to tools/.)
 """
 from __future__ import annotations
 
-import argparse
 import logging
 import sqlite3
-import sys
 
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.decorate_figures import figure_shapes, sequence_candidates

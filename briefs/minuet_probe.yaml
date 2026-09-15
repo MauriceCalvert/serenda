@@ -1,6 +1,6 @@
 # Minuet (periodic, binary-form) audition brief — M2 Probe 1 re-audition.
 # genre `minuet` -> composition_model `periodic`. Same affect/key/seed shape
-# as prelude_probe.yaml so the A/B against the prelude (figuration) and the
+# as prelude_probe.yaml so the A/B against the prelude (device_schedule) and the
 # invention (imitative) is fair: form is the only variable. Probe 1 holds
 # metre (4/4) and surface (figure-over-bass) constant.
 genre:         minuet

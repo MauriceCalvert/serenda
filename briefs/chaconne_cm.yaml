@@ -1,9 +1,0 @@
-# Chaconne (variation/ground) audition brief — M3.
-# genre `chaconne` -> composition_model `variation`. A fixed ground
-# (i - iv - V - i) recurs while the upper voice is freshly composed and
-# progressively animated. Deterministic-from-context: one chaconne per key
-# (the M2 acceptance pattern). Three keys give three files to listen to.
-genre:         chaconne
-affect:        Klage
-home_key:      Cm
-seed:          42

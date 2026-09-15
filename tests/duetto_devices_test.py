@@ -142,20 +142,42 @@ def check_exchange_shift_matches_the_certified_profile() -> None:
 
 def check_seated_at_interval_applies_the_shift_or_declines() -> None:
     """seated_at_interval either seats the lifted CS at the certified shift, or declines (None) when
-    no octave seats clean -- it NEVER returns the CS unchanged. Here a clean parallel-tenths pairing
-    seats, and the lifted degrees carry the tenth's +2 diatonic-class shift."""
+    no octave seats clean -- it NEVER returns the CS unchanged. Here a genuinely tenth-invertible
+    pairing seats, and the lifted degrees carry the tenth's +2 diatonic-class shift.
+
+    Corrected 2026-09-15. This fixture used to pair the subject with a CS in parallel THIRDS below
+    and called it "tenth-invertible by construction". It is not: at the tenth a third inverts to an
+    octave, so the lift was the subject itself in parallel octaves at every seat and the function
+    rightly declined -- while `if lifted is not None` let the check pass on zero assertions."""
     from counterpoint.episode_exchange import seated_at_interval
-    # subject a rising scale, CS a parallel scale a third below -> tenth-invertible by construction.
-    subject = ([1, 2, 3, 4], [_Q, _Q, _Q, _Q], [0, 1, 2, 3], 3)
-    cs = ([6, 7, 1, 2], [_Q, _Q, _Q, _Q], [-2, -1, 0, 1], 3)
-    ranges = {0: (29, 100), 1: (29, 100)}
-    lifted = seated_at_interval(subject, cs, 10, "C", (4, 4), ranges)
-    if lifted is not None:
-        # the tenth's shift is 9 diatonic steps == +2 mod 7, so each CS degree steps up a third
-        expected = [((d - 1 + 2) % 7) + 1 for d in cs[0]]
-        assert list(lifted[0]) == expected, (
-            f"lifted CS degrees {list(lifted[0])} do not carry the tenth's +2 shift {expected}"
-        )
+    lifted = seated_at_interval(
+        subject=_EXCHANGE_SUBJECT, cs=_EXCHANGE_CS, interval=10, key="C", metre=(4, 4),
+        voice_ranges={0: (29, 100), 1: (29, 100)})
+    assert lifted is not None, "a tenth-invertible pairing in a generous compass must seat"
+    # the tenth's shift is 9 diatonic steps == +2 mod 7, so each CS degree steps up a third
+    expected = [((d - 1 + 2) % 7) + 1 for d in _EXCHANGE_CS[0]]
+    assert list(lifted[0]) == expected, (
+        f"lifted CS degrees {list(lifted[0])} do not carry the tenth's +2 shift {expected}"
+    )
+    assert list(lifted[0]) != list(_EXCHANGE_CS[0]), "the lift returned the CS unchanged"
+
+
+def check_seated_at_interval_declines_when_no_octave_seats() -> None:
+    """REJECT: the SAME pairing that seats above, with the lifted voice's compass capped at MIDI 55.
+    Its lowest clean seat (C-B-B-A over the subject) is then out of range, the higher octaves more
+    so, and the lower octaves cross below the subject -- so the lift must DECLINE (None) rather than
+    seat an out-of-compass or crossing line. The cap alone is what changed."""
+    from counterpoint.episode_exchange import seated_at_interval
+    assert seated_at_interval(
+        subject=_EXCHANGE_SUBJECT, cs=_EXCHANGE_CS, interval=10, key="C", metre=(4, 4),
+        voice_ranges={0: (29, 100), 1: (29, 55)}) is None
+
+
+# Subject C-D-E-F rising; CS A-G-G-F below it in contrary/oblique motion. The verticals are a 3rd,
+# 5th, 6th and octave, which invert at the tenth to an octave, 6th, 5th and 3rd: consonant, and no
+# two perfect intervals in a row either way.
+_EXCHANGE_SUBJECT = ([1, 2, 3, 4], [_Q, _Q, _Q, _Q], [0, 1, 2, 3], 3)
+_EXCHANGE_CS = ([6, 5, 5, 4], [_Q, _Q, _Q, _Q], [-2, -3, -3, -4], 3)
 
 
 # --- S4.2 attestation: refuses an absent device, holds on a real one --------------------------

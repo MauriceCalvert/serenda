@@ -5,10 +5,11 @@ this guard DETECTS a stall if one ever slips through (D010: generators prevent,
 guards detect). It rejects the two shapes the operator named — a bar whose bass
 attacks are all one value ("a bar of nothing but crotchets") and an unvaried
 multi-bar stretch (the same bass rhythm held too long, the rejected static
-bass). Wired as a post-render assertion on the arpeggio family and shipped with
-fixtures it must reject (tests/figuration_test.py). The chromatic family's held
-bass is exempt by design (one note per bar is its texture, Probe 2), so this is
-applied only to the arpeggio family's walking bass."""
+bass). `realizer.realize_emit.emit_span` calls it on every realised span whose holder
+is not a drone and LOGS each fault as a warning -- a detector, not a gate (D015); a
+drone holder is exempt by design (one held note is its texture). Its must-reject
+fixtures are tests/bass_rhythm_test.py (restored 2026-09-15: the originals in
+tests/figuration_test.py were deleted with the VM excision)."""
 
 from fractions import Fraction
 

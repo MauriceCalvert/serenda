@@ -1084,8 +1084,3 @@ def check_unison_on_shared_body_flagged() -> None:
     )
 
 
-# ---------------------------------------------------------------------------
-# Physical leap: a move beyond the carrying actuator's max_leap is unplayable
-# ---------------------------------------------------------------------------
-
-

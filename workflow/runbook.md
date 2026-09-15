@@ -92,7 +92,7 @@ encoded individually anyway.
 Phases 8 (decorate) and 9 (interpret) **are in the chain**, and `canonical_certify`
 covers them — invariant 13 for the decoration layer, 14 for Tier 2, and 11 for field
 discipline across both. Both stay separately invocable
-(`python -m corpus.tools.canonical.canonical_decorate --db ... --ran-at ...`, and
+(`tools/corpus/canonical_decorate_cli.py --db ... --ran-at ...`, and
 `tools/corpus/canonical_interpret_cli.py`), so a Tier-2 change costs one pass rather than
 a re-import of 1,884 sources.
 
