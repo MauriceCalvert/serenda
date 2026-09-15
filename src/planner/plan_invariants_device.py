@@ -1,5 +1,6 @@
 """The duetto device spec-invariants (bicinium_genre.md S3.4), split out of plan_invariants under
-the M008 size law. Mirrored in validation/formal_plan.als.
+the M008 size law. These runtime checks are the authority (the Alloy model once mirrored here was
+archived 2026-09-15).
 
 StrettoIffDelay (widened for the mirror stretto) + MirrorStrettoIffOffset bind a delay-bearing
 entry to exactly the two grail device treatments; ExchangeIffShift binds an episode's scheduled
@@ -24,7 +25,7 @@ def validate_device_specs(
         if (e.treatment in GRAIL_DEVICE_TREATMENTS) != (e.delay is not None):
             raise ValueError(
                 f"Entry at bar {e.bar}: treatment {e.treatment!r} with "
-                f"delay {e.delay!r} (formal_plan.als StrettoIffDelay / MirrorStrettoIffOffset): "
+                f"delay {e.delay!r} (invariantStrettoIffDelay / MirrorStrettoIffOffset): "
                 f"a stretto/mirror_stretto entry MUST carry a delay, and no other treatment may"
             )
 
@@ -39,11 +40,11 @@ def validate_device_specs(
             raise ValueError(
                 f"Episode at bar {ep.start_bar}: exchange_interval {ep.exchange_interval!r} is not a "
                 f"certified double-counterpoint interval {sorted(_DCP_INTERVAL_NUMBERS)} "
-                f"(formal_plan.als ExchangeIffShift)"
+                f"(invariantExchangeIffShift)"
             )
         if ep.exchange_at is None:
             raise ValueError(
                 f"Episode at bar {ep.start_bar}: exchange_interval {ep.exchange_interval} is "
                 f"scheduled but exchange_at is None -- an interval exhibition needs the exchange to "
-                f"fire (formal_plan.als ExchangeIffShift)"
+                f"fire (invariantExchangeIffShift)"
             )

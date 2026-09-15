@@ -17,14 +17,15 @@ check that has never rejected anything is visibly untested.
   `piece_checker_spans.py` (span boundaries and severity assignment),
   `piece_checker_repetition.py` (the literal-repeat hard fault).
 
-**Repetition and plagiarism**
+**Repetition, and the `.note` reader**
 
 - `repetition.py`, `repetition_scan.py` — the repetition gate: warn before an audition when a
   piece collapses into a literal loop. An identical note-set recurring three or more times is
   an error, not a texture; pedals are exempt.
-- `interval_ngram.py`, `figuration_whitelist.py`, `note_stream_reader.py` — the plagiarism
-  gate: interval n-grams against the corpus, with the figuration machinery whitelisted so
-  shared idiom is not mistaken for copying.
+- `note_stream_reader.py` — reads a `.note` file (corpus samples or engine output) into
+  per-voice rows; the canon metrics and `tools/canon_measure.py` read through it.
+- *Retired 2026-09-15:* the plagiarism gate (`interval_ngram.py`, `figuration_whitelist.py`,
+  `tools/plagiarism_scan.py`). It had no caller and could not run (operator ruling).
 
 ## Outputs
 

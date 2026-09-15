@@ -5,7 +5,7 @@ cadence_planner) then hands off to the composition_model strategy
 (registry dispatch on brief.composition_model, law A001; see
 composition_model/_readme.md):
 the model builds its own spans, runs its invariant subset
-(planner.plan_invariants, mirroring validation/formal_plan.als), and
+(planner.plan_invariants), and
 builds the harmonic grid over them. Spec: docs/Tier4_Specs/planner.md.
 """
 

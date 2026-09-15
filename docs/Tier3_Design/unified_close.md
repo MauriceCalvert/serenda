@@ -1,6 +1,6 @@
 # Unified close engine — the appended N-voice final for every genre
 
-**Status: Stages 1–3 BUILT (Stage 3 built 2026-09-01 and landed on master @31c17bbf; corrected 2026-09-15, this read "in worktree `s/unified-close-stage3`", which no longer exists. Still awaiting the operator's ear on every block genre).**
+**Status: Stages 1–3 BUILT (Stage 3 built 2026-09-01 and landed on master @31c17bbf; corrected 2026-09-15, this read "in worktree `s/unified-close-stage3`", which no longer exists. The block-genre ear gate — the 16- vs 18/19-bar dance period — is DEFERRED to the dance unshelving, operator ruling 2026-09-15; see `workflow/todo.md`).**
 Operator rulings this session:
 the engine composes the body, then a *separate close engine* appends the final cadence;
 this is **one mechanism for all genres** (not a weave special-case), the weave-native

@@ -1,10 +1,10 @@
 """The parameter-quote gate (S6.7).
 
-The existing plagiarism gate is a SURFACE check, and a parameter-copied piece shares no
-window with its source. Its own calibration gives the rule to extend one layer up: it
-fails a window only when the match set covers exactly ONE witness group, because a string
-recurring across independent pieces is lingua franca (`checker/interval_ngram.py:195`,
-calibrated 2026-07-09 and falsified on real output).
+The surface plagiarism gate (retired 2026-09-15) was a SURFACE check, and a parameter-copied
+piece shares no window with its source. Its calibration gave the rule to extend one layer up: it
+failed a window only when the match set covered exactly ONE witness group, because a string
+recurring across independent pieces is lingua franca (`checker/interval_ngram.py`, calibrated
+2026-07-09 and falsified on real output; deleted with the gate).
 
 **A parameter value shared across the slice is generic; a parameter vector traceable to
 one movement is a quote.** The mechanical form mirrors that calibration exactly.
@@ -29,8 +29,8 @@ def quote_free_sample(*, rng: random.Random, axes: PlannerAxes,
                       k: int) -> tuple[MovementRow, ...]:
     """`k` DISTINCT movements spanning at least two witness groups.
 
-    Grouped by WORK, not by movement: two movements of one work are one group, exactly as
-    `interval_ngram._WITNESS_GROUP_PREFIXES` collapses BWV 1042 and its BWV 1054
+    Grouped by WORK, not by movement: two movements of one work are one group, exactly as the
+    retired surface gate's witness-group prefixes collapsed BWV 1042 and its BWV 1054
     transcription into one group.
     """
     for _attempt in range(_QUOTE_MAX_ATTEMPTS):

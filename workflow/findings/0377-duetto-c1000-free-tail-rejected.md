@@ -54,6 +54,13 @@ manifest and verified against a composed `.brief`):
   rule. The same seed composed on the previous library's `prize_C_3_04`. Operator ruled: promote anyway and
   record it here.
 
+**The refusal follows the row, not the key (2026-09-15, survey tranche D, on `5bf772b7`).** The library draw
+ignores the key: seed 1000 drew `prize_C_67_16` in G, D and F alike. **duetto G/1002** fails with the same
+message as C/1002, `Episode bar 7 (rep 0): no rhythm transform yields a clean two-voice texture`. That makes
+it the same row at the same seed in another key, not an independent case. **duetto G/1000** failed the same
+way on the library before `5bf772b7`, and composes error-clean on it. G/1001, D/1000 and F/1000 compose
+error-clean too.
+
 ## Impact
 
 The duetto cannot be auditioned at the runbook's seed convention, and the repair's composed-piece A/B

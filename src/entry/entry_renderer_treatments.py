@@ -1,8 +1,9 @@
 """Per-voice raw-line emission for entry treatments.
 
 Split out of entry_renderer.py (M008 size): holds the pitch-realisation
-primitives (_emit_line, _inverted_degrees), the four v1 treatment emitters
-(statement / inversion / stretto / fragmentation), and the _emit_treatment
+primitives (_emit_line, _inverted_degrees), the treatment emitters
+(statement / inversion / stretto / fragmentation, and mirror_stretto through
+entry_renderer_mirror), and the _emit_treatment
 dispatcher that render_entry calls. Pitch realisation stays L025-explicit:
 MIDI comes from (degree, octave) arithmetic only.
 """
@@ -233,9 +234,10 @@ def _emit_treatment(
     end: Fraction,
 ) -> dict[int, list[tuple[Fraction, Fraction, int, int]]]:
     """The per-voice raw (onset, dur, degree, midi) lines for an entry
-    treatment (A001: early-return dispatch, not an if/elif chain). The v1
-    planner emits only statement / inversion / stretto / fragmentation; any
-    other treatment is a planner error."""
+    treatment (A001: early-return dispatch, not an if/elif chain). The planner
+    emits only the TREATMENT_VOCABULARY -- statement / inversion / stretto /
+    mirror_stretto (the duetto) / fragmentation; any other treatment is a
+    planner error."""
     if spec.treatment == "statement":
         return _emit_statement(
             spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,

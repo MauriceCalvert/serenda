@@ -1,5 +1,5 @@
 """Tests for the FormalPlan assembler: key/arc/cadence/entry planners,
-the runtime invariant mirror of formal_plan.als, and the tracer.
+the runtime plan invariants, and the tracer.
 
 `_make_brief` constructs a `ResolvedBrief` directly and never resolves
 `data/genres/`, so the genre is an opaque LABEL here and `_GENRE` is a placeholder

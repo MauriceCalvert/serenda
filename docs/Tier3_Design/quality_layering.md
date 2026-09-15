@@ -1,6 +1,8 @@
 # Chord-quality layering — the draw is locally-complete, the planner owns dependencies
 
-**Status: Phase A IMPLEMENTED (2026-08-14). Phases B, C not started.** The draw is now
+**Status: Phase A IMPLEMENTED (2026-08-14); its ear gate CLOSED as overtaken (operator ruling
+2026-09-15: every prelude and invention heard since carries it). Phase B queued as its own session
+(`workflow/todo.md`); C not started.** The draw is now
 restricted to the locally-complete palette (`quality_draw.draw_quality` +
 `theory.locally_complete.locally_complete_qualities`); prelude seed 1000's bar-2 tonic went
 from `[0,3,7]` (C minor, the reported fault) to `[0,4,7]` (C major), and `chord_not_stated`

@@ -3,8 +3,8 @@
 The head-gesture VOCABULARY instantiation (``gesture_seeds``, which turned the curated
 ``head_gestures.yaml`` into kopfmotiv seeds) was retired with the kopfmotiv engine
 (retirement Phase 4). ``GestureSeed`` itself STAYS -- the live surface engine
-(``surface.arioso_fill`` / ``melody_fill`` / ``surface_deploy`` / ``surface_render``,
-``analysis.proof.opening_cell_pin``) uses it as its contour+rhythm carrier. Re-exported through
+(``surface.arioso_fill`` / ``melody_fill`` / ``surface_deploy`` / ``surface_render``) uses it
+as its contour+rhythm carrier. Re-exported through
 the ``theory.gestures`` facade so those callers are unchanged.
 """
 

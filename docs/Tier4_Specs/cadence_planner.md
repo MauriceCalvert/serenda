@@ -58,7 +58,7 @@ Rules:
   bar is `body_bars + bars` (2 bars, or 3 for the grande / a 3-bar retrieved final);
   it starts on the bar after the body's last. (Before the unified close it was carved
   at `total_bars`; an earlier draft said `total_bars - 1`, which leaves the last bar
-  uncovered and contradicts formal_plan.als NoGaps.)
+  uncovered and contradicts the NoGaps invariant.)
 - Intermediate cadences: resolution bar = 1 bar before the next key
   area's start bar (the 2-bar cadence then occupies the two bars
   preceding the arrival). E.g. if the next area starts at bar 12,

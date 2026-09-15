@@ -1,3 +1,5 @@
+-- ARCHIVED 2026-09-15 (operator ruling; was validation/formal_plan.als). No check ever executed
+-- this model; the runtime invariants in src/planner/plan_invariants*.py are the authority.
 module formal_plan
 
 -- Comprehensive formal model of FormalPlan structural invariants for the

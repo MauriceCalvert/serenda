@@ -29,7 +29,6 @@ from realizer.spun_dialogue import _render_spun_dialogue_span
 from realizer.spun_gesture import _render_spun_gesture_span
 from realizer.spun_parallel import _render_spun_parallel_span
 from realizer.spun_suspension import _render_spun_suspension_span
-from realizer.spun_thread import _render_spun_thread_span
 from tracer import NULL_TRACER, Tracer
 
 # The spin-family dispatch (relocated from the deleted `figuration_renderer` facade at T10). Each
@@ -40,7 +39,6 @@ _SPUN_FAMILIES = {
     "spun_dialogue": _render_spun_dialogue_span,
     "spun_parallel": _render_spun_parallel_span,
     "spun_suspension": _render_spun_suspension_span,
-    "spun_thread": _render_spun_thread_span,
 }
 
 

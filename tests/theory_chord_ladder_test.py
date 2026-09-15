@@ -1,8 +1,9 @@
 """Falsifiable tests for the re-homed harmonic-minor + chord-tone-ladder primitives.
 
-Design step 1 / finding 0162 moved ``scale_pcs``/``degree_pc``/``chord_pcs``/``triad``/
-``step_below`` (+ the harmonic-minor tuple) to ``theory.harmony_scale`` and
-``chord_tone_ladder``/``seat_on_pc``/``nearest_index`` to ``theory.chord_ladder``. The
+Design step 1 / finding 0162 moved ``scale_pcs``/``degree_pc`` (+ the harmonic-minor tuple)
+to ``theory.harmony_scale`` and ``chord_tone_ladder``/``seat_on_pc``/``nearest_index`` to
+``theory.chord_ladder``. (``chord_pcs``/``triad``/``step_below``/``local_degree`` moved too;
+they were deleted 2026-09-15 with the spun_thread renderer, their only reader.) The
 behaviour trap the finding names is the minor mode: the harmonic-minor scale (raised
 7th) must travel with the functions -- reusing the NATURAL-minor ``MINOR_SCALE_ST``
 would silently drop every minor leading tone. Each check ships a fixture the
@@ -11,14 +12,7 @@ natural-minor mistake, or a wrong ladder/seat, would fail.
 import pytest
 
 from theory.chord_ladder import chord_tone_ladder, nearest_index, seat_on_pc
-from theory.harmony_scale import (
-    chord_pcs,
-    degree_pc,
-    local_degree,
-    scale_pcs,
-    step_below,
-    triad,
-)
+from theory.harmony_scale import degree_pc, scale_pcs
 
 # A minor = pc 9; its HARMONIC-minor scale: A B C D E F G# (G# = 8, the raised 7th).
 _AM_HARMONIC: tuple[int, ...] = (9, 11, 0, 2, 4, 5, 8)
@@ -38,42 +32,6 @@ def check_scale_pcs_minor_raises_the_seventh():
 def check_degree_pc_minor_leading_tone():
     """Degree 7 of A minor is the leading tone G# (8). Falsifiable: natural minor gives 7."""
     assert degree_pc(9, "minor", 7) == 8, degree_pc(9, "minor", 7)
-
-
-def check_chord_pcs_minor_dominant_carries_the_leading_tone():
-    """The V of A minor (degree 5, E) is a MAJOR triad E-G#-B because the 7th is
-    raised: pcs {4, 8, 11}, root 4. Falsifiable: natural minor gives the minor v
-    E-G-B {4, 7, 11}, no leading tone."""
-    pcs, root = chord_pcs(9, "minor", 5)
-    assert pcs == frozenset({4, 8, 11}), sorted(pcs)
-    assert root == 4, root
-
-
-def check_triad_is_the_seventhless_chord():
-    """``triad`` is ``chord_pcs`` without the 7th. Falsifiable: a seventh leaks in."""
-    assert triad(0, "major", 1) == (frozenset({0, 4, 7}), 0), triad(0, "major", 1)
-
-
-def check_step_below_semitone():
-    """One diatonic step below F (pc 5) in A minor is E (a semitone). Falsifiable: a
-    fixed -2 would land on D#/Eb, not a scale tone."""
-    # F4 = MIDI 65; E4 = 64.
-    assert step_below(9, "minor", 65) == 64, step_below(9, "minor", 65)
-
-
-def check_step_below_augmented_second():
-    """One diatonic step below the leading tone G# (pc 8) in A minor is F (pc 5) -- the
-    augmented second, THREE semitones, read off the scale. Falsifiable: a fixed -1 or
-    -2 lands on G/F#, not the true scale degree below."""
-    # G#4 = MIDI 68; F4 = 65.
-    assert step_below(9, "minor", 68) == 65, step_below(9, "minor", 68)
-
-
-def check_step_below_rejects_non_scale_tone():
-    """``step_below`` demands a scale tone. Natural G (pc 7) is NOT in A harmonic minor,
-    so it is rejected -- proving the guard bites (and that the scale really is harmonic)."""
-    with pytest.raises(AssertionError, match="scale tone"):
-        step_below(9, "minor", 67)   # G4, pc 7 -- not in harmonic A minor
 
 
 def check_chord_tone_ladder_only_chord_tones_ascending():
@@ -111,16 +69,3 @@ def check_seat_on_pc_rejects_non_chord_tone():
     lad = chord_tone_ladder(frozenset({0, 4, 7}), anchor=60, half=12)
     with pytest.raises(AssertionError, match="not a chord tone"):
         seat_on_pc(lad, seat_pc=2, target=60)
-
-
-def check_local_degree_minor_leading_tone():
-    """The MIDI->degree bridge reads G# (pc 8) as degree 7 in A minor (harmonic).
-    Falsifiable: natural minor has no pc 8, so a natural-minor bridge misassigns it."""
-    assert local_degree(8, 9, "minor") == 7, local_degree(8, 9, "minor")
-
-
-def check_local_degree_off_scale_borrows_nearest():
-    """An off-scale chromatic pc borrows the nearest degree (defined for every pitch).
-    In C major, pc 1 (C#/Db) is one semitone from C(deg 1) and D(deg 2); ties to the
-    lower -> degree 1. Falsifiable: an exact-only bridge throws on the chromatic tone."""
-    assert local_degree(1, 0, "major") == 1, local_degree(1, 0, "major")

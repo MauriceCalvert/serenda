@@ -88,7 +88,8 @@ aggregate statistics of the surface re-mine to the grammar it was told to emit (
   `find_pair_parallels`, the `_skeleton` register primitives, `figuration_span_frame` roles,
   `render_spun_span`/`figuration_spun_cell`, the subject generator, and the cadence engine stay
   **verbatim**. Only the budget-compute figure-MAKING layer is replaced.
-- **Not** a continuous-engine replacement in v1. `figuration_spun_thread` (the fortspinnung WHEEL —
+- **Not** a continuous-engine replacement in v1. `figuration_spun_thread` *(deleted 2026-09-15 as
+  `realizer/spun_thread`, operator ruling)* (the fortspinnung WHEEL —
   absolute-midi, off-bar, own descending-fifths bass, gated by `spec.continuous`) is a distinct
   track; the realizer is scoped to the **bar-tiled** families.
 - **Not** a byte-identity migration. Per operator ruling (E008), acceptance is fresh re-derivation
@@ -887,7 +888,7 @@ realized by both at once. `realize_subject`'s use of `render_spun_span` is share
   genres that use them (or gain `state_subject`/`chord`/`walk` primitives if a VM genre needs them) —
   do not retire a renderer the VM does not replace. The reuse tail (`_emit`, `_skeleton`, `span_frame`,
   `find_pair_parallels`, checker, cadence, subject generator, `render_spun_span`,
-  `figuration_spun_thread`) stays. Fix doc drift (`grammar_yaml_schema.md`, `figure_recipe_mining.md`)
+  `figuration_spun_thread` — deleted 2026-09-15) stays. Fix doc drift (`grammar_yaml_schema.md`, `figure_recipe_mining.md`)
   in the same commits (Documentation law).
 
 No commit / master ff / prune without operator approval (ruling 2026-07-03); work in an external

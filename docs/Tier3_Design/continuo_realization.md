@@ -127,7 +127,7 @@ cap counts distinct voice-indices, so keeping the companion to one index is the 
 chordal RH would trip it — deferred, §11.)
 
 **2.9 No bass-idiom registry; the bass is an `ACCOMPANY` producer.** The `bass_idiom` brief string
-is a dead-end (hardcoded `in ('none','pedal_leap')`, fortspinnung-only). The real selectable
+was a dead-end (hardcoded `in ('none','pedal_leap')`, fortspinnung-only; retired 2026-09-15). The real selectable
 lower-voice registry is `ACCOMPANY`. → The continuo bass is produced inside the continuo `ACCOMPANY`
 producer (mirroring `bass_line`), selected by the genre YAML `accompaniment` key. No new brief
 field.

@@ -37,8 +37,9 @@ after master 5a93f623. That commit already retired `figure_trading`, `harmonic_s
   `slots_by_model` row for the deleted `figuration` Form. It has none for `canon`, `canon_engine`,
   `device_schedule` or `prelude_arch`.
 - **Inert knobs are still validated and documented.**
-  - `bass_idiom` (verified): validated at `brief_resolver.py:55`; no `FigurationSpec` producer
-    passes it on.
+  - `bass_idiom`: **resolved 2026-09-15 (survey tranche D).** Retired with the `spun_thread`
+    renderer, its only reader; `brief_resolver_genre._RETIRED_KNOBS` refuses it and
+    `tests/brief_retired_knob_test.py` pins the refusal.
   - `codetta`: mandatory, but read by nothing since 128812bf.
   - `archetype_bias_refinement`: never had a reader.
 - **An orphan constant (verified).** `FIGURATION_CHROMATIC_PATTERN` (`constants_figuration.py:218`)
@@ -125,7 +126,7 @@ git grep -nE "fortspinnung|--form figuration|variation" tools/compose.py
 
 - The `ls` fails on both presets, yet `suites.yaml` names them.
 - The `FIGURATION_CHROMATIC_PATTERN` grep shows only the definition and the re-export.
-- The `bass_idiom` grep shows validation and storage, and no producer that passes it into a span.
+- The `bass_idiom` grep now shows only the retirement entry and a docstring (resolved 2026-09-15).
 
 ## Why its own session
 

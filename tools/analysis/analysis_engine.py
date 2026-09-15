@@ -107,16 +107,16 @@ FLAGS: tuple[tuple[str, str], ...] = (
     # --- the DIVERGENCE-STUDY leg and its two readers (measured 2026-08-02) ---
     #
     # These four were UNDECLARED until the operator asked what they were. They are one
-    # cluster, not four gaps: `canonical_stream` is imported by exactly two modules
-    # (proof/corpus_check and proof/opening_cell_pin) and `ornament_collapse` by exactly one
-    # (canonical_stream itself), so the readers exist to serve the study and have no other
-    # consumer. Nothing here is a stage of "analyse a corpus slice".
+    # cluster, not four gaps: `canonical_stream` is imported by exactly one module
+    # (proof/corpus_check; proof/opening_cell_pin was retired 2026-09-15) and
+    # `ornament_collapse` by exactly one (canonical_stream itself), so the readers exist to
+    # serve the study and have no other consumer. Nothing here is a stage of "analyse a corpus slice".
     ("src/analysis/proof/",
      "the DIVERGENCE STUDY: pin a real Bach movement into the COMPOSER and measure how far "
-     "the engine's own output falls from it (corpus_check is rung R6, opening_cell_pin the prelude "
-     "rung). Its subject is the composer, not the corpus -- the corpus movement is the ruler, "
-     "not the thing analysed -- so it is driven per-question by tools/analysis/corpus_check_cli.py "
-     "and pin_prelude_cli.py. `roundtrip` is the grammar->notes->grammar GATE and sits here for "
+     "the engine's own output falls from it (corpus_check is rung R6; the prelude rung, "
+     "opening_cell_pin, was retired 2026-09-15). Its subject is the composer, not the corpus -- "
+     "the corpus movement is the ruler, not the thing analysed -- so it is driven per-question by "
+     "tools/analysis/corpus_check_cli.py. `roundtrip` is the grammar->notes->grammar GATE and sits here for "
      "a sharper reason: phase 10 now mines a grammar, but the proof executor "
      "(tools/analysis/grammar_executor.py) wants a CONCRETE grammar -- one key, 4/4, two voices "
      "-- and a mined <type>.yaml is a key-agnostic AGGREGATE. Executing imitative.yaml (8 pieces, "
@@ -129,7 +129,8 @@ FLAGS: tuple[tuple[str, str], ...] = (
      "signed. 'The ONE place the corpus becomes engine-shaped notes' means the COMPOSER's note "
      "shape; the harness reads the corpus through corpus_reader/canonical_reader into its own "
      "Row/Piece, so the two are different targets and not a DRY breach. Imported only by "
-     "proof/corpus_check and proof/opening_cell_pin -- see src/analysis/proof/ above."),
+     "proof/corpus_check (proof/opening_cell_pin was retired 2026-09-15) -- see "
+     "src/analysis/proof/ above."),
     ("src/analysis/io/ornament_collapse.py",
      "re-encodes written-out ornaments as one structural note plus a sign. Imported only by "
      "canonical_stream (the reference in common/constants_cadence.py is a comment, not an "

@@ -6,7 +6,6 @@ from pathlib import Path
 from canon.canon_lock import lock_from_block
 from common.domain import CanonLock, ResolvedBrief
 from common.constants import (
-    BASS_IDIOM_DEFAULT,
     CONTINUOUS_FLOW_IDIOMS,
     GROUND_DEGREES,
     INTRICACY_DEFAULT,
@@ -15,7 +14,6 @@ from common.constants import (
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     SUBJECT_RHYTHM_DEFAULT,
     SUBJECT_RHYTHM_SOURCES,
-    VALID_BASS_IDIOMS,
     VALID_TEMPO_TERMS,
 )
 from brief.brief_mined_gate import assert_mined_or_borrowed
@@ -32,17 +30,17 @@ from surface.surface_recipe import surface_recipe_from_block
 logger = logging.getLogger(__name__)
 
 
-def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, str, bool, bool, str]:
+def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, bool, str]:
     """The cadence / dance flow knobs read off the merged genre (defensive: external
-    data). Returns (continuous_flow, final_family, bass_idiom, bass_drone,
-    confirm_key_seams, subject_rhythm_source).
+    data). Returns (continuous_flow, final_family, bass_drone, confirm_key_seams,
+    subject_rhythm_source).
 
     - continuous_flow (D017): a continuous idiom flows to one final cadence -- default
       it on from an inline idiom too, unless the YAML pins it.
     - final_family (cadence_redesign.md sec 6.2): which region of the final family this
       genre closes from. Defaults "authentic"; validated in cadence_select.draw_final.
-    - bass_idiom / bass_drone: the fortspinnung/periodic bass options (byte-neutral
-      defaults).
+    - bass_drone: the periodic bass option (byte-neutral default). `bass_idiom` was retired
+      2026-09-15 with the spun_thread renderer (brief_resolver_genre._RETIRED_KNOBS).
     - subject_rhythm_source (canon_breathing_solution.md Stage A1): WHICH mined rhythm
       table the product-A subject composer draws its duration window, breath and close
       arrival from. A genre key only -- no CLI flag: the source is a property of the
@@ -52,11 +50,6 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, str, bool, bool, str]:
         merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
     )
     final_family = str(merged.get("final_family", "authentic"))
-    bass_idiom = str(merged.get("bass_idiom", BASS_IDIOM_DEFAULT))
-    assert bass_idiom in VALID_BASS_IDIOMS, (
-        f"bass_idiom must be one of {sorted(VALID_BASS_IDIOMS)}, got {bass_idiom!r}; "
-        f"fix the genre file or brief"
-    )
     bass_drone = bool(merged.get("bass_drone", False))
     confirm_key_seams = bool(merged.get("confirm_key_seams", False))
     subject_rhythm_source = str(merged.get("subject_rhythm_source", SUBJECT_RHYTHM_DEFAULT))
@@ -64,7 +57,7 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, str, bool, bool, str]:
         f"subject_rhythm_source must be one of {list(SUBJECT_RHYTHM_SOURCES)}, got "
         f"{subject_rhythm_source!r}; fix the genre file"
     )
-    return (continuous_flow, final_family, bass_idiom, bass_drone,
+    return (continuous_flow, final_family, bass_drone,
             confirm_key_seams, subject_rhythm_source)
 
 
@@ -134,10 +127,10 @@ def resolve(
     merged = genre.merged
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
-    # The cadence / dance flow knobs (continuous_flow, final_family, bass_idiom, bass_drone,
+    # The cadence / dance flow knobs (continuous_flow, final_family, bass_drone,
     # confirm_key_seams) and the subject composer's rhythm source -- read defensively off the
     # merged genre.
-    (continuous_flow, final_family, bass_idiom, bass_drone,
+    (continuous_flow, final_family, bass_drone,
      confirm_key_seams, subject_rhythm_source) = _resolve_flow_knobs(merged)
     # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
     # every genre without a `duetto:` block.
@@ -261,7 +254,6 @@ def resolve(
         subject_modulates=subject_modulates,
         continuous_flow=continuous_flow,
         final_family=final_family,
-        bass_idiom=bass_idiom,
         bass_drone=bass_drone,
         confirm_key_seams=confirm_key_seams,
         answer_interval=journey.answer_interval,

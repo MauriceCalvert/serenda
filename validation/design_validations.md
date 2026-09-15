@@ -642,6 +642,10 @@ logical gap but worth verifying at test time.
 
 ### 9. Alloy formal model — `formal_plan.als` ✓ Done
 
+*(Archived 2026-09-15 to `docs/archive/formal_plan.als`, operator ruling: no check ever executed it,
+and it never modelled figuration spans, the appended close or the canon. `src/planner/plan_invariants*.py`
+is the authority.)*
+
 **What it does.** Models `EntrySpec`, `EpisodeSpec`, `CadenceSpec`, and
 `FormalPlan` as Alloy signatures with bar-ownership predicates and
 structural invariants. Runs 19 assertions and 6 satisfiability checks.
@@ -704,7 +708,7 @@ coverage, and the final-cadence-is-PAC rule — all of which are
 critical planner invariants that are not caught by the coverage check alone.
 
 **How to run.** Download `alloy6.jar` from https://alloytools.org (single
-JAR, requires Java). Open `validation/formal_plan.als` in the Analyser.
+JAR, requires Java). Open `docs/archive/formal_plan.als` (archived 2026-09-15) in the Analyser.
 Execute → Run All. Each check command: 3–10 s. Each run command: 1–15 s.
 
 **Findings.** All 18 assertions and all 6 run commands pass cleanly
@@ -825,7 +829,7 @@ and recommends the correct response (raise, assert, merge, or adjust).
 | 6 | Budget closure walkthrough | `budget_closure.md` | ✓ Done |
 | 7 | Vocabulary gap analysis | `diminution_coverage.md` | ✓ Done (rerun 2026-03-11; all findings closed) |
 | 8 | Desk checking | `desk_check.md` | ✓ Done (rerun 2026-03-11; G8 open) |
-| 9 | Alloy formal model | `formal_plan.als` | ✓ Done (rerun ×3; all 18 assertions pass) |
+| 9 | Alloy formal model | `docs/archive/formal_plan.als` | Archived 2026-09-15 (was ✓ Done, rerun ×3, all 18 assertions pass; no check ever executed it — `plan_invariants*` is the authority) |
 | 10 | CSP modelling (fallback exhaustion) | — | ✗ Not done |
 | 11 | Decision table testing | `decision_tables.md` | ✓ Done |
 | 12 | Composer-in-the-loop walkthrough | — | ✗ Not done |

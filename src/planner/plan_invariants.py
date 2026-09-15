@@ -1,4 +1,5 @@
-"""FormalPlan runtime invariants -- a mirror of validation/formal_plan.als.
+"""FormalPlan runtime invariants -- the authority (the Alloy model they once mirrored,
+validation/formal_plan.als, was never executed and was archived 2026-09-15).
 
 These are pure predicates over the planned spans: coverage,
 non-overlap, stretto-iff-delay, cadence spans, last-cadence-PAC, voice
@@ -67,7 +68,7 @@ def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
             if c.bars not in (1, 2):
                 raise ValueError(
                     f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
-                    f"(formal_plan.als HCSpanOneOrTwo)"
+                    f"(invariantHCSpanOneOrTwo)"
                 )
         elif c.weight is not None:
             expected: int = CADENCE_WEIGHT_BARS[c.weight]
@@ -81,21 +82,21 @@ def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
             if c.cadence_type == "PAC" and c.bars not in (2, 3):
                 raise ValueError(
                     f"PAC at bar {c.bar} spans {c.bars} bars (expected 2, or 3 for the "
-                    f"grand final; formal_plan.als PAC_SpanTwoOrThree)"
+                    f"grand final; invariant PAC_SpanTwoOrThree)"
                 )
             if c.cadence_type in ("IAC", "DC") and c.bars != 2:
                 raise ValueError(
                     f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
-                    f"(formal_plan.als IAC_DC_SpanTwo)"
+                    f"(invariantIAC_DC_SpanTwo)"
                 )
     if not cadences:
-        raise ValueError("plan has no cadences (formal_plan.als wf_plan)")
+        raise ValueError("plan has no cadences (invariantwf_plan)")
     last: CadenceSpec = max(cadences, key=lambda c: c.bar)
     if last.cadence_type not in CADENCE_TYPES:
         raise ValueError(
             f"last cadence at bar {last.bar} is {last.cadence_type!r}, not a known "
             f"cadence type {sorted(CADENCE_TYPES)} -- the final close must be a "
-            f"distinctly audible cadence (formal_plan.als LastCadenceIsAudible; "
+            f"distinctly audible cadence (invariantLastCadenceIsAudible; "
             f"operator ruling 2026-07-21 relaxed the former PAC-only requirement, "
             f"but the final must still be a genuine cadence)"
         )
@@ -108,7 +109,7 @@ def validate_plan_invariants(
     total_bars: int,
     voice_count: int,
 ) -> None:
-    """Raise ValueError on any violated formal_plan.als invariant (the
+    """Raise ValueError on any violated plan invariant (the
     imitative model's full set: coverage + the entry-coverage family)."""
     # Coverage map: bar -> owning spans.
     owners: dict[int, list[str]] = build_plan_owners(

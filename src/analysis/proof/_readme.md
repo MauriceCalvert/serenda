@@ -12,7 +12,8 @@ that loop.
   the VM path. Only its own test called it (operator ruling, survey tranche B).
 - `corpus_check.py` — the corpus-side proof: that what the harness reads back matches what
   the corpus states.
-- `opening_cell_pin.py` — the pinned prelude reading a change is measured against.
+- *Retired 2026-09-15:* `opening_cell_pin.py`, the pinned prelude reading. Nothing imported it,
+  and the prelude_arch port it fed no longer existed (operator ruling).
 - `grammar_min.yaml` — the minimal grammar the proof runs on.
 - `out.note` — the executed result, kept as the worked example.
 

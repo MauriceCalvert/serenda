@@ -237,8 +237,8 @@ def _plan_one_episode(
         voice_count=voice_count, lead_voice=lead_voice,
     )
 
-    # Follower schedule: placeholder -- mirrors leader for now.
-    # The planner should eventually choose complementary transforms.
+    # Follower schedule: mirrors the leader. Kept deliberately (operator ruling 2026-09-15): revisit
+    # only if an ear complaint names the episodes, and then measure Bach's follower transforms first.
     follower_schedule: tuple[str, ...] = transform_schedule
 
     exchange_interval, exchange, compound_episode = _exchange_and_compound(

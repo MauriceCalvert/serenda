@@ -1,8 +1,9 @@
 """Chord-tone ladder + pitch-class seat for a figure spun on absolute MIDI.
 
-Re-homed from the doomed fortspinnung tower (``figure.py``; design step 1,
-fortspinnung_circle_of_fifths.md / finding 0162) so the new ``spun_thread`` renderer
-and the tower share ONE definition and no live code imports the doomed package.
+Re-homed from the fortspinnung tower (``figure.py``; design step 1,
+fortspinnung_circle_of_fifths.md / finding 0162). The tower and the ``spun_thread`` renderer
+that shared it are both gone (the renderer deleted 2026-09-15);
+``realizer.realize_parallel_filter`` is the live consumer.
 
 A figure rides these rungs so every note is a chord tone by construction -- the
 reconciliation of a spun figure against strong-beat consonance. Pure, zero-import.

@@ -60,8 +60,8 @@ about the system.
 
 This phase split is the implementation of the two-layer model in
 `design.md` §5 (Specification vs Realisation). See also
-`Tier1_Normative/laws.md` (A005), `planner_architecture.md` (the
-declare-then-fill principle), and `Tier5_Guides/humanisation.md`.
+`Tier1_Normative/laws.md` (A005), `archive/planner_architecture.md` (the
+declare-then-fill principle; archived 2026-09-15), and `Tier5_Guides/humanisation.md`.
 
 ---
 
@@ -212,8 +212,7 @@ texture-function schedule (voice roles per phrase via a constrained DP).
 > What `plan` really does, in order: `_resolve_body_length` (genre bounds + the conditional
 > close draw) → `arc_planner.plan_arc` → `model.plan_spine` (key journey + cadences, owned
 > by the Form-axis grammar, not by the planner) → `model.build_spans` → the model's
-> invariant subset (`src/planner/plan_invariants.py`, mirroring
-> `validation/formal_plan.als`) → the harmonic grid over the spans → the appended close
+> invariant subset (`src/planner/plan_invariants.py`) → the harmonic grid over the spans → the appended close
 > (`src/close/close_append.py`, `Tier3_Design/unified_close.md`), which is why
 > `total_bars` is the PIECE after the append while `body_bars` stays what the model
 > declared.
@@ -400,8 +399,8 @@ Driver call order (read this if a line number above looks stale):
 
 - `design.md` §5 — the two-layer (Specification / Realisation) rationale
   this pipeline implements.
-- `planner_architecture.md` — declare-then-fill, the skeleton concept,
-  seam threading. **Read its 2026-09-14 banner first:** the
+- `archive/planner_architecture.md` (archived 2026-09-15) — declare-then-fill, the skeleton
+  concept, seam threading. **Read its 2026-09-14 banner first:** the
   FormalRegion/SectionSpec/PieceSkeleton structure it teaches never landed and
   is contradicted by `Tier1_Normative/definitions.md` §17 (spans, not sections);
   the declare-then-fill doctrine itself still holds.

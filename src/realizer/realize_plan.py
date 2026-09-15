@@ -26,7 +26,7 @@ _PEDAL_RUNNER_FIGURE: str = "F.arpeggio"  # the pedal's single expands figure (b
 # realising per run (recipe_driven_realizer.md S5.6, D2). The VM owns the DISPATCH; the
 # ear-tuned spun stack survives as a called primitive and is not re-derived.
 _VM_SPUN_FAMILIES: frozenset[str] = frozenset(
-    {"spun_gesture", "spun_dialogue", "spun_parallel", "spun_suspension", "spun_thread"})
+    {"spun_gesture", "spun_dialogue", "spun_parallel", "spun_suspension"})
 STATE_SUBJECT: str = "state_subject"
 
 

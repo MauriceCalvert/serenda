@@ -7,7 +7,7 @@ it is much the biggest span spec and the one field-adding traffic grows, so it g
 module. domain_plan re-exports it, so every `from common.domain_plan import FigurationSpec`
 importer is unchanged."""
 from dataclasses import dataclass
-from common.constants import BASS_IDIOM_DEFAULT, FIGURATION_LEAD_ROLES, VALID_BASS_IDIOMS
+from common.constants import FIGURATION_LEAD_ROLES
 
 
 @dataclass(frozen=True)
@@ -121,22 +121,6 @@ class FigurationSpec:
     # D.sequence.down. The SPIN/SWAP/TRANSIT development devices set descend/ascend; the
     # STATE/RESTATE statement devices leave it None.
     spun_develop: "str | None" = None
-    # The fortspinnung WHEEL's spin model (spun_thread family only, design 4.1): the
-    # SUBJECT's fortspinnung zone as a variable-length GestureCell (the joining interval
-    # out of the head plus the whole fort zone -- spin_model_from_subject_pair), drawn
-    # per seed in the planner (A005). DISTINCT from spun_cell (the HEAD's statement cell):
-    # the WHEEL spins the developmental fort zone, not the tiny head incipit. None (the
-    # default) for every other family/genre; the spun_thread renderer asserts it present.
-    spin_model:   "GestureCell | None" = None
-    # The WHEEL's bass idiom (spun_thread family only, the Rameau pedal_leap port):
-    # "pedal_leap" makes the LOW-register line alternate a SUSTAINED PEDAL (the
-    # soprano-led span, its low walk held on the chord root per bar) with a WIDE-LEAP
-    # ARPEGGIO (the bass-led span, its low figure riding a leap-arch contour) -- the
-    # carrier-swap-tied pedal+leap bass. The fortspinnung model sets it on the two
-    # wheel spans from brief.bass_idiom. "none" (the default) leaves every span
-    # byte-identical (the active descending-fifths bass under the drawn contour);
-    # validated against VALID_BASS_IDIOMS at construction.
-    bass_idiom:   str = BASS_IDIOM_DEFAULT
     # The cantabile-arioso surface schedule (idiom: arioso, arioso_prelude.md): the
     # planner-drawn per-bar rhythm classes + accompaniment voicing the arioso renderer
     # reads. None (the default) for every other genre/idiom, which never sets it -- so
@@ -207,11 +191,6 @@ class FigurationSpec:
             f"FigurationSpec.lead_role must be one of "
             f"{sorted(FIGURATION_LEAD_ROLES)}, got {self.lead_role!r}; fix the "
             f"figuration model's span builder, not the spec"
-        )
-        assert self.bass_idiom in VALID_BASS_IDIOMS, (
-            f"FigurationSpec.bass_idiom must be one of {sorted(VALID_BASS_IDIOMS)}, "
-            f"got {self.bass_idiom!r}; fix the figuration model's span builder, not "
-            f"the spec"
         )
         # A continuous (through-composed) span carries no per-bar progression: its
         # harmony is the HarmonicGrid's modulating slots, read at render time by the

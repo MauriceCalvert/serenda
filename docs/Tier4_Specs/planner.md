@@ -72,7 +72,8 @@ keeps `total_bars` (the piece). The `L1 Plan` trace line reads `N bars (B body +
 
 ### `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count) -> None`
 
-Runtime mirror of `validation/formal_plan.als`. Raises `ValueError`
+The runtime plan invariants, and the authority: the Alloy model `formal_plan.als` they once
+mirrored was archived 2026-09-15. Raises `ValueError`
 naming the offending bars/sections on: coverage gaps (NoGaps),
 any cross- or same-type overlap, stretto-iff-delay violations,
 PAC/IAC/DC not spanning 2 bars, HC not spanning 1-2 bars, missing or

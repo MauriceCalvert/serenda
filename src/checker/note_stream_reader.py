@@ -1,4 +1,4 @@
-"""Read a .note file into per-voice event rows (plagiarism gate input side).
+"""Read a .note file into per-voice event rows (canon metrics; once the retired plagiarism gate's input).
 
 Two line-compatible .note dialects exist and one parser serves both (verified
 2026-07-09 against real files):

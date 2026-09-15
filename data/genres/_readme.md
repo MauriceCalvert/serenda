@@ -105,7 +105,7 @@ genre may omit them.
 ## Also recognised
 
 The resolver accepts, but the eight current presets do not use: `lead_strategy`, `grammar`,
-`instrumentation`, `bass_idiom`, `bass_drone`, `tempo_term`, `base_subdivision`, `title`, and the
+`instrumentation`, `bass_drone`, `tempo_term`, `base_subdivision`, `title`, and the
 `schedule_*` fine-tuning knobs. Add one only with a source-checked reason; every value is validated
 against a closed set or a registry, and an unknown value fails at resolve time (while the operator is
 reading the genre file), not eleven phases later.

@@ -152,7 +152,7 @@ No roman numerals in this document (CLAUDE.md). The tonic is "degree 1", the dom
 ASCII (L019). All dataclasses are `frozen=True` (L022).
 
 **All calls are keyword (L020), with one stated carve-out:** a `tools/` CLI entry point is
-`def main(argv: list[str]) -> int` positionally, matching `tools/plagiarism_scan.py:94`, because the
+`def main(argv: list[str]) -> int` positionally, matching the since-retired `tools/plagiarism_scan.py`, because the
 tests call it in-process and the house form is already established. Every other signature in this spec
 is keyword-only.
 
@@ -2636,10 +2636,14 @@ at 0.520 against `SEED_AXIS_LEAD_SALT`'s stream, and to interlocked-but-distinct
 
 ### 6.7 The parameter-quote gate
 
-The existing plagiarism gate is a **surface** check — fully overlapping windows of 8
+*(The surface plagiarism gate — `tools/plagiarism_scan.py`, `checker/interval_ngram.py` — was retired
+2026-09-15 by operator ruling: it had no caller. Its witness-group reasoning is kept below as the
+history this gate's rule descends from.)*
+
+The plagiarism gate was a **surface** check — fully overlapping windows of 8
 `(interval, duration-ratio)` pairs, or 12 when every ratio is 1 — and a parameter-copied piece shares
-no window with its source. Its own calibration gives the rule to extend one layer up: it fails a
-window only when the match set covers **exactly ONE witness group**, because a string recurring
+no window with its source. Its own calibration gave the rule to extend one layer up: it failed a
+window only when the match set covered **exactly ONE witness group**, because a string recurring
 across independent pieces is lingua franca (`checker/interval_ngram.py:195`, calibrated 2026-07-09
 and falsified on real output).
 
@@ -2679,8 +2683,8 @@ breaches the bound is rejected at load with its work histogram in the message, w
 artefact problem belongs.
 
 `MovementRow.work` is the witness-group key, and it is grouped by **work**, not by movement: two
-movements of one work are one group, exactly as `interval_ngram._WITNESS_GROUP_PREFIXES` collapses
-BWV 1042 and its BWV 1054 transcription into one group. `parse_planner_axes` asserts at least two
+movements of one work are one group, exactly as the retired gate's `interval_ngram._WITNESS_GROUP_PREFIXES`
+collapsed BWV 1042 and its BWV 1054 transcription into one group. `parse_planner_axes` asserts at least two
 distinct `work` values, so the exhaustion path is unreachable for a valid artefact and the assertion
 is a guard, not a control path.
 

@@ -103,7 +103,7 @@ def check_velocity_does_not_move_the_bytes() -> None:
 
 def check_thirtysecond_duration_survives_write_then_gate_read(tmp_path: Path) -> None:
     """Positive round-trip (finding 0147): a 1/32 onset AND duration written by
-    the real writer are recovered EXACTLY by the plagiarism-gate reader
+    the real writer are recovered EXACTLY by the `.note` reader
     (`read_voices`, which parses the columns with `Fraction`). The old `%.4f`
     truncated 1/32, silently degrading the gate's ratio matching."""
     fine: Fraction = Fraction(1, 32)

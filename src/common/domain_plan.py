@@ -14,15 +14,14 @@ if TYPE_CHECKING:
 # so importers are unchanged.
 from common.domain_plan_figuration import FigurationSpec as FigurationSpec
 
+# The entry treatments an emitter renders (entry_renderer_treatments._emit_treatment). Narrowed
+# 2026-09-15 (operator ruling): imitation, augmentation, diminution and dialogue_invert were named
+# here but reached `assert False` in the emitter.
 TREATMENT_VOCABULARY: frozenset[str] = frozenset({
     "statement",
-    "imitation",
     "stretto",
     "inversion",
-    "augmentation",
-    "diminution",
     "fragmentation",
-    "dialogue_invert",
     # The duetto's mirror stretto (bicinium_genre.md Device C): the leader states the prime
     # subject, the follower its own MELODIC INVERSION at a certified delay -- the subject against
     # its reflection. Proposed only under the duetto device schedule (off by default everywhere).

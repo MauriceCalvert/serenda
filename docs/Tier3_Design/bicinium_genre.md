@@ -545,7 +545,8 @@ where the doubling is consonant throughout.
 
 ### 3.4 Spec invariants (plan-time, beside `StrettoIffDelay`)
 
-Add to `plan_invariants.py:118-123` and mirror in `validation/formal_plan.als`:
+Add to `plan_invariants.py:118-123` and mirror in `validation/formal_plan.als` *(that model was
+archived 2026-09-15; the runtime checks are the authority)*:
 
 - `ExchangeIffShift` — an entry/episode with an exchange treatment has a certified
   `inversion_shifts` entry for its distance, and vice versa.
@@ -767,7 +768,8 @@ design above (the divergences are the honest record CLAUDE.md doc-drift requires
 - **`grail` intricacy rung**, `duetto.yaml`, `data/taxonomy/legality.yaml` (occasion `duetto`), the
   `DeviceSchedule` carrier threaded to the entry and episode planners.
 - **Spec invariants** — `StrettoIffDelay` WIDENED (a mirror_stretto entry carries a delay too),
-  `MirrorStrettoIffOffset`, `ExchangeIffShift`; mirrored in `validation/formal_plan.als`.
+  `MirrorStrettoIffOffset`, `ExchangeIffShift`; once mirrored in `validation/formal_plan.als` *(archived
+  2026-09-15 to `docs/archive/`; the runtime checks are the authority)*.
 - **§4.2 attestation** — `checker.device_attest`, a publish gate that recovers
   each scheduled device from the notes (the delayed inverted follower; the certified interval class)
   and refuses vacuously. Wired beside E010 in `publish_piece`.

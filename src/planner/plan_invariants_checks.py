@@ -61,13 +61,13 @@ def assert_coverage(
     so the raised strings stay byte-identical to the two former inline blocks."""
     gaps: list[int] = [b for b, o in owners.items() if len(o) == 0]
     if gaps:
-        raise ValueError(f"{gap_label} gaps at bars {gaps} (formal_plan.als NoGaps)")
+        raise ValueError(f"{gap_label} gaps at bars {gaps} (invariantNoGaps)")
     overlaps: list[str] = [
         f"bar {b}: {' + '.join(o)}" for b, o in owners.items() if len(o) > 1
     ]
     if overlaps:
         raise ValueError(
-            f"{overlap_label} overlaps (formal_plan.als no_cross_overlap): "
+            f"{overlap_label} overlaps (invariantno_cross_overlap): "
             + "; ".join(overlaps)
         )
 
@@ -83,7 +83,7 @@ def assert_voice_coverage(
     for v in range(voice_count):
         if v not in leads:
             raise ValueError(
-                f"voice {v} never leads an entry (formal_plan.als AllVoicesCovered)"
+                f"voice {v} never leads an entry (invariantAllVoicesCovered)"
             )
     for e in entries:
         if not 0 <= e.lead_voice < voice_count:
@@ -94,5 +94,5 @@ def assert_voice_coverage(
     if len(entries) < voice_count:
         raise ValueError(
             f"{len(entries)} entries < {voice_count} voices "
-            f"(formal_plan.als EntryCountAtLeastVoices)"
+            f"(invariantEntryCountAtLeastVoices)"
         )

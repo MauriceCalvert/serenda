@@ -325,18 +325,6 @@ FIGURE_RELIEF_AUGMENT: int = 2
 # here per the constants law.
 FIGURATION_LEAD_ROLES: frozenset[str] = frozenset({"soprano", "bass"})
 
-# The bass idiom closed set (figuration/fortspinnung). "none" (the default,
-# byte-identical) is the active descending-fifths walk under a normal spun
-# contour; "pedal_leap" is the Rameau clavecin carrier-swap-tied pedal+leap bass
-# -- the LOW-register line alternates a SUSTAINED PEDAL (the soprano-led wheel
-# span, its low walk held on the chord root per bar) with a WIDE-LEAP ARPEGGIO
-# (the bass-led span, its low figure riding a leap-arch contour). Normative
-# closed set, read by the brief resolver, the domain (spec validation) and the
-# spun_thread renderer, so it lives here per the constants law.
-BASS_IDIOM_DEFAULT: str = "none"
-BASS_IDIOM_PEDAL_LEAP: str = "pedal_leap"
-VALID_BASS_IDIOMS: frozenset[str] = frozenset({BASS_IDIOM_DEFAULT, BASS_IDIOM_PEDAL_LEAP})
-
 # ---------------------------------------------------------------------------
 # Periodic gait surface (the minuet tune + accompaniment, M2 Probe 2b)
 # ---------------------------------------------------------------------------

@@ -38,6 +38,18 @@ head and an AriosoPlan that no production planner has drawn since the D3 excisio
 `surface:` block throws before a note is rendered — finding #0372. Resuscitation is that fix, then
 a `surface:` block on ONE dance, then an audition.
 
+**Also parked on the unshelving (operator ruling 2026-09-15):** the unified close's block-genre ear
+gate (does a 16-bar dance period read better than the 18/19 bars the appended close gives,
+`unified_close.md`), and realising the hemiola cadence tell, which is planned, stamped and traced
+but never sounds (`data/cadences/policy.yaml`: "WIRED, realisation pending"); it gets its own
+audition.
+
+## Chord-quality layering Phase B — planner-owned secondary dominants (queued 2026-09-15)
+
+`docs/Tier3_Design/quality_layering.md`. Phase A (the locally-complete draw) is live and its ear gate
+was closed as overtaken; Phase B is its own session when chosen. Distinct from #0384, which extends
+the mined quality draw beyond the prelude.
+
 ## Kern-derived key + metre lookup for the corpus (operator ruling 2026-07-31)
 
 `bach_catalogue.yaml` is **canonical for key and metre** (ENT E13). It cannot serve that

@@ -251,7 +251,7 @@ package `__init__.py` files).
 | **substrate** — `_emit`, `_skeleton`, `figuration_span_frame`, `figuration_checker` | 4 | 448 | the VM, and every renderer |
 | **planner dependencies** — `figuration_spun_seat`, `melody_core.melody_skeleton{,_contour}` | 3 | 394 | `planner/` |
 | **the budget-family stack** — arpeggio ×3, walk, walk_line, inner_fill ×2, scalar, chromatic, bariolage, chordal, pedal ×2, suspension, the facade, `rhythm_budget` | 16 | 2,514 | genre: prelude (at one key) |
-| **the spun families** — **18** modules incl. `spun_gesture`, `spun_thread`, `spun_peer` (this said 17; counted from the tree at T8) | 18 | 1,863 | **nothing** — selectable only via `device_schedule`/`prelude_arch`/`sectional`, all genre-less |
+| **the spun families** — **18** modules incl. `spun_gesture`, `spun_thread`, `spun_peer` (this said 17; counted from the tree at T8; `spun_thread{,_bass,_figure,_seat}` deleted 2026-09-15) | 18 | 1,863 | **nothing** — selectable only via `device_schedule`/`prelude_arch`/`sectional`, all genre-less |
 | **the dance surface** — `gait_renderer*` ×7 | 7 | 1,017 | genres: minuet, bourree, sarabande, hornpipe |
 
 `rhythm_budget.py` — 310 lines, the largest module and the one `recipe_driven_realizer.md` §1 names as
@@ -355,7 +355,7 @@ the production path end to end rather than by preferring a report.
 
 | ladder | space | chord-derived | callers |
 |---|---|---|---|
-| `theory.chord_ladder.chord_tone_ladder` | MIDI | **yes** — `m % 12 in pcs` | `realize_parallel_filter.py:75` (the **companion's** candidate filter), `dialogue_model.py:47`, `spun_thread_figure.py:103`, re-exported to the `fortspinnung/` tower |
+| `theory.chord_ladder.chord_tone_ladder` | MIDI | **yes** — `m % 12 in pcs` | `realize_parallel_filter.py:75` (the **companion's** candidate filter), `dialogue_model.py:47`, `spun_thread_figure.py:103` (deleted 2026-09-15), re-exported to the `fortspinnung/` tower |
 | `theory.grid_harmony.chord_degrees_in_frame` | diatonic degree | **yes** | six `episode/` modules, `gait_renderer_dev_span.py:127` |
 | `realizer.realize_ladder.chord_tone_pos` | diatonic position | **no** — `_TRIAD_POS_OFFSETS = (0, 2, 4)` tiled by 7 | `realize_broken_chord.py:31`, `realize_hold.py:27`, `realize_osc_axis.py:24` — **three of the VM's four runner primitives** |
 | `FIGURATION_CHORD_TONE_LADDER = (0, 2, 4, 7, 9)` | diatonic position | **no** | legacy `figuration_arpeggio` |

@@ -65,7 +65,8 @@ survived; these are what did not.
   laid over mined data, and wrong at the zero end for the one class measured: p10 = 0.0000 means a
   tenth of movements never do it, and a Beta assigns probability zero to zero.
 * **Drawing a piece's whole parameter vector from one movement.** R5: that is the movement's
-  fingerprint, and the existing surface plagiarism gate cannot see it.
+  fingerprint, and a surface plagiarism gate cannot see it (the one that then existed was retired
+  2026-09-15).
 
 ---
 

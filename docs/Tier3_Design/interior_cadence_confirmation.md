@@ -1,7 +1,9 @@
 # Interior cadence confirmation — making the tonal journey audible
 
 **Status: LANDED (Steps 1+2) in `3afd3a65` — `s/audible-modulation` is integrated and gone.**
-The ear gate is the operator's and is not recorded as closed.
+The ear gate is CLOSED without an audition (operator ruling 2026-09-15: skip). The deferred grading
+and density steps below stay unbuilt, and so do the consumers of
+`data/mined/preludes/prelude_interior_cadence.yaml` that waited on this gate.
 Grounded in the measured baseline ([`harmonic_journey_spine.md`](harmonic_journey_spine.md) §2.2), the
 mined vocabulary (§5), and the render-path map that corrected the mechanism (§3). Builds on the landed
 graded-cadence engine ([`cadence_redesign.md`](cadence_redesign.md)); additive to it, not a replacement.

@@ -39,6 +39,8 @@ _RETIRED_KNOBS: dict[str, str] = {
                       "prelude_arch Form",
     "da_capo": "the sectional Form that read it was excised (D3); vm_migration.md S5.6a records "
                "how to restore it",
+    "bass_idiom": "the spun_thread WHEEL that read it (the Rameau pedal_leap bass) was deleted "
+                  "2026-09-15 with its renderer; no live Form has a bass-idiom switch",
 }
 
 

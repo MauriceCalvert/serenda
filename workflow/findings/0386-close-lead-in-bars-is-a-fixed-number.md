@@ -1,0 +1,49 @@
+---
+id: 386
+slug: close-lead-in-bars-is-a-fixed-number
+severity: low
+disposition: open
+scope: close.close_length
+rules: [D018]
+blocked_by: []
+---
+
+## Problem
+
+`CLOSE_LEAD_IN_BARS = 3` (`src/common/constants_planner_axes.py:83`) is a musical decision, how many
+bars the final cadence's approach takes, and it comes from a fixed number. D018 itself names it as
+known debt, as do the D018 DEBT row of `planner_authority_specs.md` §16.2 and item 26 of its §17.
+
+Where it is read:
+
+- `src/close/close_length.py:20-26`: `ClosePlan` asserts `lead_in_bars == CLOSE_LEAD_IN_BARS`;
+- `src/close/close_length.py:60`: the length draw stamps it;
+- `src/planner/register_events.py:83`: the A6 dominant-prep gather window;
+- `src/planner/register_frame_draw.py:72`: `GatherSpec.bars_from_end`.
+
+The specs give a design range of 2-3 bars and a measured band of "2-4 bars from the close".
+`planner_authority_specs.md:1534` records that 3 was chosen partly so the §5.2 template invariant
+holds at `close.bars = 1`.
+
+## What a fix needs
+
+- A corpus draw of the lead-in length per piece. The band is measured; its per-movement spread is not.
+- `ClosePlan.lead_in_bars` carries the drawn value instead of asserting a constant, and every reader
+  (the close engine, the register gather) takes the plan's value.
+- The §5.2 invariant at `close.bars = 1` becomes a feasibility bound on the draw, not the reason for
+  the number.
+
+`CONTINUO_SHARE` stays named debt and is not part of this finding. No corpus stands behind it, so it
+needs an operator ear-gate, not a draw (its own comment).
+
+## Repro
+
+```
+git grep -n "CLOSE_LEAD_IN_BARS" -- src
+```
+
+## Why its own session
+
+It sits inside the close that every genre appends (the unified close), so a draw moves the final bars
+of every piece. It needs its own mine, prediction and ear check. The survey close-out that surfaced it
+only filed it.

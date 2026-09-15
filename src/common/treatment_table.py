@@ -5,9 +5,9 @@ inline renderer constants (fragmentation head size, follower delay,
 the dominant pedal's type) — one source was bound to drift (L017).
 The renderers now read the file; the duplicated literals are gone.
 
-Entries inherit from the `_default` mapping; `bar_treatments` is the
-POC-era phrase machinery and is exposed raw (no inheritance) for any
-future consumer.
+Entries inherit from the `_default` mapping. The POC-era rows and the
+`bar_treatments` phrase list were pruned from the file on 2026-09-15
+(operator ruling): nothing read them.
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def _load() -> dict:
 def load_treatment(name: str) -> dict:
     """One treatment's parameters, _default-inherited."""
     doc: dict = _load()
-    assert name in doc and name not in ("_default", "bar_treatments"), (
+    assert name in doc and name != "_default", (
         f"unknown treatment {name!r} in {_TREATMENTS_PATH.name}"
     )
     merged: dict = dict(doc["_default"])

@@ -165,7 +165,8 @@ expected maximum weight of ~0.61, which is a point on a face near a vertex.
 `SEED_FORM_BARS_SALT` already uses). One shared stream means adding an axis later re-rolls every
 existing draw and every seed composes differently.
 
-**Plagiarism.** The existing gate (`tools/plagiarism_scan.py`, `checker/interval_ngram.py`) is a
+**Plagiarism.** The surface gate (`tools/plagiarism_scan.py`, `checker/interval_ngram.py`; retired
+2026-09-15, it had no caller and could not run) was a
 *surface* check — consecutive (interval, duration-ratio) windows — and a parameter-copied piece
 shares no window with its source. Its own calibration gives the rule to extend one layer up: it
 fails a window only when it matches exactly ONE witness group, because a string recurring across
@@ -1186,7 +1187,9 @@ its docstring states the preference in its own words: *"preferring the root/thir
 going straight to the ladder will look for a rung to add to a function that has nothing to add it
 from.
 
-**2 · The precedent is already inside the spun package.** `realizer/spun_thread_figure.py:21`
+**2 · The precedent is already inside the spun package** *(record: that module was deleted
+2026-09-15 with the `spun_thread` family; `realizer/realize_parallel_filter.py` is the chord ladder's
+live consumer)*. `realizer/spun_thread_figure.py:21`
 imports `theory.chord_ladder.chord_tone_ladder` and line 103 builds `chord_tone_ladder(pcs, anchor,
 LADDER_HALF)` over the slot's own pcs. **A spun module already consumes the chord-derived ladder**,
 so teaching `rotation_anchors` the seventh follows an existing pattern in its own family rather than
@@ -1388,6 +1391,20 @@ empty a legal metre, as the ">= 2 statements" rule does at 3/8.
 rotating-first and leave every existing gate untouched. The seeded shuffle still decides the order
 *within* each rank, so the draw stays deterministic, non-rotating cells stay reachable, and no gate
 can empty the pool.
+
+#### 11.7e The chord-quality draw beyond the prelude — decision (2026-09-15)
+
+*Survey close-out, tranche D; operator ruling.* The quality route (S10.3c) still has exactly one
+caller, `device_schedule_model` (the prelude). Every other grid builder plans the single triad a
+degree implies. **Extend the route genre by genre, each as an ear A/B, starting with the invention
+in a MINOR key.**
+
+- **Minor first:** the palette narrowing at `0c4d6f20` (the correction under §11.1) makes every
+  quality drawn in a major key diatonic, so a major-key A/B would audition nothing. In minor the
+  harmonic and melodic forms raise the 6th and 7th, and the route adds pitch classes.
+- **Canons are excluded** (closed 2026-09-14).
+
+Filed as #0384, with the call sites.
 
 ### 11.8 FALSE GREENS — four distinct generators, and they are a pattern
 

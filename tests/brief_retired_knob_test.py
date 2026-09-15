@@ -19,8 +19,8 @@ _GENRES: Path = Path("data/genres")
 
 class CheckRetiredKnobs:
     def check_each_retired_knob_is_refused_from_a_brief(self) -> None:
-        """REJECT x3: each retired key, overlaid by a brief onto a live genre, throws naming the key."""
-        for knob in ("figure_trading", "harmonic_shape", "da_capo"):
+        """REJECT x4: each retired key, overlaid by a brief onto a live genre, throws naming the key."""
+        for knob in ("figure_trading", "harmonic_shape", "da_capo", "bass_idiom"):
             with pytest.raises(AssertionError, match=knob):
                 _load_and_overlay(genres_dir=_GENRES, brief={"genre": "invention", knob: True})
 
