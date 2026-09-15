@@ -475,8 +475,9 @@ pl -7 (deg 5) at bar 7, pl 0 at bar 7 beat 2, pl 0 at bar 7 beat 2.25, the searc
 nothing at any duration or index. So that refusal is not caused by the re-strike sitting on a
 sixteenth; it is caused by the scheduled transform being `original`. The duration property (iv)
 named does no work at this rep. Whether the other four refusing seeds also have `original`
-scheduled at their refusing rep is NOT measured, is readable from their traces with no notes
-change, and is the first thing to check next -- it is a different property from (iv) and (v).
+scheduled at their refusing rep was the first thing to check next -- and Step 2 below MEASURED it:
+they do not. 1002 is the exception; the other four each had a genuine diminish scheduled, which ran
+and still could not separate the pair. So the paragraph above applies to 1002 alone.
 
 **Consequence for the proposed fix (a).** Refusing a re-striking zone at `_select_skeleton` would
 rewrite every episode built on such a skeleton. These two seeds alone carry 48 kadenz reps that the
@@ -488,3 +489,60 @@ to the subject draw.
 **Stopped here, no fix designed.** The confirming run was uninformative about the hypothesis it was
 built to test, which is a stop under the way of working, not a licence to iterate. The diagnostics
 land because they change no notes and they are what made all of the above readable.
+
+### Step 2 (2026-09-16): the four other refusers measured -- (v) CONFIRMED where it applies
+
+`--genre duetto --home-key C --seed 1009 --seed 1016 --seed 1018 --seed 1031`, same flags,
+`output\f0377_step2\refusers`. All four refuse at exactly the bar and rep the Task-2 table recorded
+(1009 bar 20 rep 2, 1016 bar 44 rep 3, 1018 bar 32 rep 3, 1031 bar 8 rep 3): an exact reproduction.
+
+**1002 is the exception, not the rule.** Four of the five refusers had a genuine diminish SCHEDULED
+at the refusing rep, and it ran:
+
+| seed | refusing rep | first pair tried | second | the equal knots, from the trace |
+|---|---|---|---|---|
+| 1009 | bar 20 rep 2 | `diminish_two/diminish_two` | `original/original` | pl 0 at bar 20, pl 0 at beat 1.25 |
+| 1016 | bar 44 rep 3 | `diminish_aggressive/diminish_aggressive` | `original/original` | pl 0 at bar 44 beat 3, pl 0 at 3.25 |
+| 1018 | bar 32 rep 3 | `diminish_aggressive/diminish_aggressive` | `original/original` | pl 0 at bar 32 beat 3, 3.25 and 3.5 |
+| 1031 | bar 8 rep 3 | `diminish_aggressive/diminish_aggressive` | `original/original` | pl 0 at bar 8 beat 3, pl 0 at 3.25 |
+
+Every pair is a SIXTEENTH apart (beat X to beat X.25), and every search empties on the SECOND of
+them with one surviving state, `vetoed by repeat 1`.
+
+**The diminish ran and could not touch the sixteenth -- observed in the grid, not inferred.** 1016
+shows it outright: under `diminish_aggressive` its third knot sits at bar 44 beat 3.75, under
+`original/original` at beat 3.5. The transform DID subdivide the following quarter (1/4 >= 1/8)
+while leaving the re-struck sixteenth alone. That is (v) exactly: `subdivisions[i] >= 2` held and
+`dur_i >= min_input_duration` did not. **(v) is confirmed as the account of the LAST step** -- why
+nothing rescues a rep that reaches the loop with a re-struck sixteenth. It stays untested for a
+re-strike on an EIGHTH, which 1015 and 1025 never put to the loop.
+
+**But the TRIGGER is the carriers, and it has nothing to do with the subject's re-strike.** Both
+carriers declined at every refusing rep, on varied and unrelated gates (8 candidate pairs each):
+
+- 1009: compound seat masked_resolution 4 + parallel into a rep seam 4; arpeggio rep-seam parallel 8
+- 1016: compound voice unison 5 + new cross-rep fault 3; arpeggio rep-seam parallel 6 + unison 2
+- 1018: compound seat masked_resolution 6 + rep-seam parallel 2; arpeggio rep-seam parallel 8
+- 1031: compound voice unison 7 + seat parallel_perfect 1; arpeggio the same
+
+And the SAME skeleton carrying the SAME re-strike is realised at nearly every other rep: 1016's
+kadenz reps at bars 7, 8, 19, 20, 31, 32, 43 and 44 rep 2 are all seated by the compound carrier,
+and it refuses only at bar 44 rep 3; 1031 carries bars 7 and 8 rep 2 and refuses at rep 3; 1009
+carries bars 7, 8 and 19 and refuses at bar 20 rep 2.
+
+**Conclusion, which settles the fix direction.** The re-strike is a NECESSARY condition for these
+refusals and nowhere near a sufficient one: it is present in every kadenz rep of these subjects and
+refuses roughly one rep in ten to sixteen. What selects the refusing rep is the carriers' own gates
+-- unison, masked_resolution, rep-seam parallel, cross-rep fault, parallel_perfect -- which are
+register and context, not the subject. Fix (a), refusing the zone at `_select_skeleton`, would
+therefore rewrite every kadenz rep of 126 rows to prevent a fault that materialises in about one rep
+in a dozen. On this evidence the durable fix belongs at the last step, where the loop meets an
+unseparable re-strike; and since NO transform in `rhythm_transforms.yaml` can separate a sixteenth,
+the candidates are (b) folding a re-struck sixteenth into its predecessor at skeleton extraction --
+which touches the skeleton only where the re-strike is -- or admitting a neighbour at that knot
+under the solo solve's suspension licence. Both change notes, both are ear-gated, neither is
+designed here.
+
+**Not measured, for the next session:** whether a re-strike on an EIGHTH is ever actually put to the
+loop, and what makes the carriers decline at one rep and not at its siblings -- that, not the
+subject, is what picks the refusing rep.
