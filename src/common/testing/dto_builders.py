@@ -12,6 +12,7 @@ docs/Tier2_Architecture/component_interfaces.md Part 4.1.
 """
 from fractions import Fraction
 
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -312,6 +313,7 @@ def a_brief(
     notes_per_bar: tuple[int, int] = (4, 8), contour: str = "arch",
     interval_vocabulary: IntervalVocabulary | None = None,
     composition_model: str = "imitative", invertible: bool = True,
+    contract: str = CONTRACT_SWAP_DIALOGUE,
 ) -> ResolvedBrief:
     """A short two-voice C-major invention brief (the imitative default). *invertible* False makes it a
     LINE-frame brief (sg_engaging_subjects_solution.md 4.6)."""
@@ -336,6 +338,7 @@ def a_brief(
         ),
         composition_model=composition_model,
         invertible=invertible,
+        contract=contract,
     )
 
 

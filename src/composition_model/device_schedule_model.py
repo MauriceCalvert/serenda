@@ -296,6 +296,9 @@ class DeviceScheduleModel(CompositionModel):
                 recipe=recipe, start_bar=start, bars=bars, key=key,
                 cell=block_cell, progression=body_roots[spent:spent + bars],
                 total_bars=total_bars, develop_plan=develop_plan,
+                # The piece's two-voice CONTRACT (prelude_break_plan.md B1, a genre preset):
+                # the swap dialogue leaves every device byte-identical.
+                contract=brief.contract,
                 # WHICH register carries an unaccompanied passage (#0359): one draw per
                 # PIECE, so every solo block commits together as a Bach movement does. Pure in
                 # the seed, so asking per block costs nothing and carries no state.

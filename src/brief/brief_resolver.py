@@ -5,6 +5,10 @@ from pathlib import Path
 
 from canon.canon_lock import lock_from_block
 from common.domain import CanonLock, ResolvedBrief
+from common.constants_two_voice_contract import (
+    CONTRACT_SWAP_DIALOGUE,
+    TWO_VOICE_CONTRACTS_BUILT,
+)
 from common.constants import (
     CONTINUOUS_FLOW_IDIOMS,
     GROUND_DEGREES,
@@ -61,6 +65,18 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, bool, str]:
     )
     return (continuous_flow, final_family, bass_drone,
             confirm_key_seams, subject_rhythm_source)
+
+
+def _resolve_contract(*, merged: dict) -> str:
+    """The genre's `contract:` (common.constants_two_voice_contract), the two-voice texture a
+    device-schedule piece holds for its whole length (prelude_break_plan.md B1). A preset names
+    one; absent, the swap dialogue -- the `prelude`'s own, which names it explicitly."""
+    contract: object = merged.get("contract", CONTRACT_SWAP_DIALOGUE)
+    assert contract in TWO_VOICE_CONTRACTS_BUILT, (
+        f"contract must be one of {sorted(TWO_VOICE_CONTRACTS_BUILT)} (the built two-voice "
+        f"contracts; the interlocked bass engine is prelude_break_plan.md step B1b), got "
+        f"{contract!r}; fix the genre file")
+    return str(contract)
 
 
 def _resolve_invertible(*, merged: dict, intricacy: str) -> bool:
@@ -309,6 +325,7 @@ def resolve(
         intricacy=intricacy,
         subject_rhythm_source=subject_rhythm_source,
         invertible=_resolve_invertible(merged=merged, intricacy=intricacy),
+        contract=_resolve_contract(merged=merged),
         deploy_exchange=deploy_exchange,
         deploy_mirror_stretto=deploy_mirror_stretto,
         pseudo_third_voice=pseudo_third_voice,

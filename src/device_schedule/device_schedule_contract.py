@@ -1,0 +1,52 @@
+"""What a two-voice CONTRACT does to a spin device: which second-voice texture it wears and
+whether its carrier swap runs (prelude_break_plan.md S5.3 B1a; common.constants_two_voice_contract).
+
+The device ISA stamps each spin device's texture from its recipe (`figure_family`, base_recipes.yaml)
+and hands the figure between the voices on a trade device's `swap_period_bars`. Both are the
+SWAP-DIALOGUE contract's facts. A fixed-division piece has one texture for its whole length --
+the leaping bass under an unbroken running line -- and never hands the figure over: that IS the
+contract, so under it every spin device wears the leaping bass and no device swaps. The develop
+schedule (state / descend / ascend per bar) is orthogonal and untouched: the figure still varies
+across the ground, it just never changes hands.
+
+Pure functions of (contract, recipe field); the swap-dialogue answers are byte-identical to the
+recipe's own, so the `prelude` genre is unchanged by construction.
+"""
+from __future__ import annotations
+
+from common.constants_two_voice_contract import (
+    CONTRACT_FIXED_LEAPING_BASS,
+    TWO_VOICE_CONTRACTS,
+    TWO_VOICE_CONTRACTS_BUILT,
+)
+
+# The spin texture of a fixed-division piece (realizer.spun_leapbass).
+LEAPING_BASS_FAMILY: str = "spun_leapbass"
+
+
+def assert_contract_built(contract: str) -> None:
+    """Refuse an unknown contract, or one named in the alphabet but not yet rendered (L021)."""
+    assert contract in TWO_VOICE_CONTRACTS, (
+        f"unknown two-voice contract {contract!r}; the contracts are {sorted(TWO_VOICE_CONTRACTS)} "
+        f"(common.constants_two_voice_contract). Fix the genre file's `contract:`.")
+    assert contract in TWO_VOICE_CONTRACTS_BUILT, (
+        f"two-voice contract {contract!r} is in the alphabet but not built: the engine renders "
+        f"{sorted(TWO_VOICE_CONTRACTS_BUILT)} today; the interlocked bass engine is step B1b of "
+        f"docs/Tier3_Design/prelude_break_plan.md. Name a built contract in the genre file.")
+
+
+def spin_family(*, contract: str, recipe_family: str | None, default: str) -> str:
+    """The spin texture a device wears under *contract*: the recipe's own (else *default*) on the
+    swap dialogue, where every device keeps its authored texture; the leaping bass on EVERY spin
+    device of a fixed-division piece."""
+    assert_contract_built(contract)
+    if contract == CONTRACT_FIXED_LEAPING_BASS:
+        return LEAPING_BASS_FAMILY
+    return recipe_family if recipe_family is not None else default
+
+
+def swap_period(*, contract: str, recipe_swap: int | None) -> int | None:
+    """The carrier-swap period under *contract*: the recipe's on the swap dialogue; None on a
+    fixed-division piece, whose figure never hands over."""
+    assert_contract_built(contract)
+    return None if contract == CONTRACT_FIXED_LEAPING_BASS else recipe_swap

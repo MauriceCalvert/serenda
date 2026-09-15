@@ -101,7 +101,9 @@ repertoires returned the same numbers, so they are a property of the realise pri
   period halves (the escalation). Requires `swap_period_bars` to be set, else it is a hard error.
 - `bass_figure` — optional; a known figure name for the lower voice (D.pedal's `F.hold`).
 - `figure_family` — optional; a spin texture in `_SPIN_TEXTURES` (`spun_dialogue`, `spun_parallel`,
-  `spun_gesture`, `spun_suspension`). A non-spun family is rejected. Absent = the default texture.
+  `spun_gesture`, `spun_suspension`, `spun_leapbass`). A non-spun family is rejected. Absent = the
+  default texture. A genre's `contract: fixed_leaping_bass` overrides every spin device's family to
+  `spun_leapbass` and switches its carrier swap off (`device_schedule_contract.py`).
 
 ### `rules:` — `name -> {enforce, scope}`
 - `enforce` — **required**, a checker in `device_rules.CHECKERS`

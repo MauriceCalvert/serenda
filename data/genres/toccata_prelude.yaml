@@ -1,0 +1,42 @@
+# The TOCCATA-PRELUDE line: BWV 850's texture as a genre preset (docs/Tier3_Design/
+# prelude_break_plan.md S5.3 B1a; operator ruling 2026-09-15, decision 1 -- the two-voice
+# contracts are presets, never a drawn rate). One unbroken running line over a bass that strikes
+# one chord tone per beat, by leap, and never takes the figure: the opening dossier's
+# "fixed-division leaping-bass toccata", the sharpest gap of the three it named, and the one
+# fixed-division piece of the 20 motion preludes (data/mined/motion_preludes/break_grammar.yaml).
+#
+# It shares the `prelude` occasion, Form, slice, walk, cell pool, register authority and consort:
+# the ONLY key that differs is `contract`, so `prelude` is byte-identical and the operator hears
+# the contract alone. Everything below `contract` is prelude.yaml's own setting, restated because
+# a preset carries its keys (see that file for each key's reason).
+occasion:            prelude
+form:                device_schedule
+schedule_type:       motion_preludes
+register_slice:      preludes
+body_max_root_run:   1
+cell_source:         mined
+cell_kind:           figure
+realizer:            vm
+continuous_flow:     true
+# The two-voice contract this line pins (common.constants_two_voice_contract): every spin device
+# wears the leaping bass (realizer.spun_leapbass) and no device swaps the figure between the hands.
+contract:            fixed_leaping_bass
+subject_length_bars: 2
+humanisation_intensity: 0.4
+# Freude (joy): a brisk, bright, running MAJOR affect -- a toccata runs, it does not stroll. The
+# prelude's Zaertlichkeit gives a walking Andante; 850 is a running D-major piece. EAR-GATED (the
+# first audition of this line decides the affect; a tempo is heard, not derived).
+default_affect:      Freude
+metre:               [4, 4]
+# prelude.yaml's four unreachable metres, plus 3/8: a 3/8 bar has ONE beat, so a bass that strikes
+# once per beat strikes once a bar -- a pedal, not a leaping bass. The little 3/8 preludes that
+# run over a moving bass (BWV 935/938) move it in eighths, which is the interlocked engine's
+# territory (B1b), not this contract's.
+metre_exclude:       [[2, 2], [3, 2], [9, 8], [12, 8], [3, 8]]
+voice_count:         2
+consort:             harpsichord
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+development_journey_major: [V]
+development_journey_minor: [v]

@@ -32,7 +32,8 @@ decisions are made here, only computations.
 
 **Rhythm and metre**
 
-- `metre.py` — metre, beat, duration and onset helpers.
+- `metre.py` — metre, beat, duration and onset helpers; `metre_beats.py` — every BEAT's onset
+  (not only the accented ones), the grid the toccata's leaping bass strikes on.
 - `rhythm_partition.py`, `rhythm_enumerate.py` — constrained duration-partition enumeration and
   the public pattern enumeration the subject generator uses.
 - `rhythm_order.py` — orderings of a duration multiset by zone character.

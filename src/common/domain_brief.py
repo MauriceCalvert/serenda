@@ -5,6 +5,7 @@
 """The resolved-brief aggregate dataclass (see common.domain facade)."""
 
 from dataclasses import dataclass
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.constants import (
     DEFAULT_TEMPO_BPM,
     GROUND_DEGREES,
@@ -77,6 +78,11 @@ class ResolvedBrief:
     # the #0070 idiom lock) was excised at T10 and nothing reads it; device_schedule stamps
     # the real family on each FigurationSpec (brief_resolver_genre._resolve_figure_family).
     figure_family:          str = "arpeggio"
+    # The two-voice CONTRACT of a device-schedule piece (common.constants_two_voice_contract;
+    # prelude_break_plan.md B1, operator decision 1: a genre PRESET, never a drawn rate). The
+    # `prelude` names the swap dialogue, the toccata-prelude the fixed leaping bass. Read by
+    # the device ISA alone; inert on every other Form.
+    contract:               str = CONTRACT_SWAP_DIALOGUE
     # The Occasion vector (genre_taxonomy.md S3): the piece's title / rhetorical
     # function (prelude, minuet, fugue, ...). Resolved from `genre`/`--occasion`
     # via the legality matrix; informational on the brief (the occasion's

@@ -1649,6 +1649,10 @@
    {
     "name": "figure_family: spun_suspension",
     "gloss": "The spun cell over a slow support that leans into a prepared SUSPENSION at each downbeat and resolves down by step. The texture chooser upgrades a sequence span to it where the span carries an applied dominant."
+   },
+   {
+    "name": "figure_family: spun_leapbass",
+    "gloss": "The spun cell as one unbroken running line over a bass that STRIKES one chord tone per beat, by leap, and never takes the figure — BWV 850's toccata texture. Not a recipe field: a genre pins it for every spin device with `contract: fixed_leaping_bass` (the toccata_prelude)."
    }
   ],
   "pipeline_position": "Brief resolution: after OCCASION×FORM are fixed, the resolver validates the IDIOM against the Form's legal set (legality.yaml); a genre's surface recipe is then consumed in the render_surface span loop.",
@@ -1671,7 +1675,10 @@
    "src/brief/brief_resolver_genre.py",
    "data/taxonomy/legality.yaml",
    "src/realizer/spun_parallel.py",
-   "src/realizer/spun_suspension.py"
+   "src/realizer/spun_suspension.py",
+   "src/realizer/spun_leapbass.py",
+   "src/device_schedule/device_schedule_contract.py",
+   "src/common/constants_two_voice_contract.py"
   ],
   "musical_terms": [
    "fortspinnung",
@@ -1805,6 +1812,12 @@
     "name": "prelude",
     "gloss": "The default prelude — a mined motion-prelude device schedule (the WTC moto-perpetuo subfamily) realised by the VM. The Form takes no idiom: its ISA stamps each span's figure family.",
     "detail": "occasion prelude / form device_schedule; schedule_type motion_preludes; register_slice preludes; realizer vm; cell_source mined; body_max_root_run 1; continuous_flow true; metre [4, 4] (the fallback: the seed draws among the metres the cell pool attests, less metre_exclude [[2, 2], [3, 2], [9, 8], [12, 8]]); voice_count 2; affect Zaertlichkeit; consort harpsichord.",
+    "m4d_term": "prelude"
+   },
+   {
+    "name": "toccata_prelude",
+    "gloss": "The toccata-prelude line: BWV 850's fixed-division texture as a preset — one unbroken running line over a bass that strikes one chord tone per beat by leap and never takes the figure. The prelude's own walk, cells, journey and register; only the two-voice contract differs.",
+    "detail": "occasion prelude / form device_schedule; contract fixed_leaping_bass (every spin device wears spun_leapbass, no carrier swap); schedule_type motion_preludes; register_slice preludes; realizer vm; cell_source mined; body_max_root_run 1; continuous_flow true; metre [4, 4] fallback, metre_exclude adds [3, 8]; voice_count 2; affect Freude; consort harpsichord.",
     "m4d_term": "prelude"
    },
    {

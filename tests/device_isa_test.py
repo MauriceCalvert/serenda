@@ -47,8 +47,8 @@ def check_a_FLAT_trade_is_exactly_the_per_role_swap_turns() -> None:
     develops: tuple[None, ...] = (None,) * bars
     roles = _swap_roles(bars=bars, swap=2, start_bar=1, halve_from=None)
     specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
-                         progression=tuple(range(bars)), develops=develops, swap=2,
-                         family=_SPUN, halve_from=None)
+                         progression=tuple(range(bars)), develops=develops, roles=roles,
+                         family=_SPUN)
     role_runs = [(k, len(list(g))) for k, g in groupby(roles)]
     assert [(s.lead_role, s.bars) for s in specs] == role_runs, (
         f"a flat trade must emit exactly the per-role turns {role_runs}, got "
@@ -62,9 +62,10 @@ def check_a_VARIED_trade_splits_a_role_turn_at_a_develop_change() -> None:
     schedule bar by bar."""
     bars = 6
     develops = ("descend", "descend", None, None, "ascend", "ascend")   # varies inside each turn
+    roles = _swap_roles(bars=bars, swap=3, start_bar=1, halve_from=None)
     specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
-                         progression=tuple(range(bars)), develops=develops, swap=3,
-                         family=_SPUN, halve_from=None)
+                         progression=tuple(range(bars)), develops=develops, roles=roles,
+                         family=_SPUN)
     covered = [b for s in specs for b in range(s.start_bar, s.start_bar + s.bars)]
     assert covered == list(range(1, bars + 1)), f"specs must tile the span once, got {covered}"
     per_bar = [s.spun_develop for s in specs for _ in range(s.bars)]
@@ -79,9 +80,10 @@ def check_the_trade_progression_runs_continuously_across_the_splits() -> None:
     bars = 6
     develops = ("descend", None, "ascend", "ascend", None, "descend")
     prog = (1, 4, 5, 6, 2, 3)
+    roles = _swap_roles(bars=bars, swap=2, start_bar=1, halve_from=None)
     specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
-                         progression=prog, develops=develops, swap=2,
-                         family=_SPUN, halve_from=None)
+                         progression=prog, develops=develops, roles=roles,
+                         family=_SPUN)
     stitched: tuple[int, ...] = tuple(d for s in specs for d in s.progression)
     assert stitched == prog, f"the slices must stitch back to the whole progression, got {stitched}"
 

@@ -28,6 +28,7 @@ _ACCOMP_TEXTURE: dict[str, str] = {
     "spun_dialogue": "moving peer counter-line (8th-note, varied rhythm, contrary motion)",
     "spun_gesture":  "held strong-beat support (one chord tone per strong beat)",
     "pedal":         "held pedal drone (F.hold bass)",
+    "spun_leapbass": "leaping bass (one short chord-tone strike per beat, by leap; no hand-off)",
 }
 
 # A one-line gloss per device (the block header), so the tree reads without the spec.

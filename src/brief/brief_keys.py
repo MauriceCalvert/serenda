@@ -22,7 +22,8 @@ _READ_BY_GENRE_RESOLVER: frozenset[str] = frozenset({
     "lead_strategy", "figure_family",
 })
 # brief_resolver.resolve and its helpers (_resolve_flow_knobs, _resolve_duetto_schedule,
-# _resolve_engrave, _resolve_canon_lock, _resolve_ground_degrees, _resolve_invertible).
+# _resolve_engrave, _resolve_canon_lock, _resolve_ground_degrees, _resolve_invertible,
+# _resolve_contract).
 _READ_BY_RESOLVER: frozenset[str] = frozenset({
     "subject_modulates", "continuous_flow", "final_family", "bass_drone",
     "confirm_key_seams", "subject_rhythm_source", "duetto", "opening_octave", "default_affect",
@@ -30,6 +31,7 @@ _READ_BY_RESOLVER: frozenset[str] = frozenset({
     "cell_source", "cell_kind", "schedule_r", "schedule_lambda", "schedule_mold", "base_subdivision",
     "surface", "title", "engrave_metre", "engrave_solo", "canon", "ground", "invertible",
     "draw_chord_quality",
+    "contract",
 })
 # The split resolvers: brief_resolver_journey, _instrument, _tempo, _metre, _canon.
 _READ_BY_SUB_RESOLVERS: frozenset[str] = frozenset({

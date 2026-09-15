@@ -20,11 +20,13 @@ from __future__ import annotations
 from math import gcd
 
 from common.constants import FIGURATION_LEAD_ROLES
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.constants_two_voice_texture import (
     CARRIER_SWAP_COPRIME_BARS,
     TWO_VOICE_UPPER_LOWER_RATIO,
 )
 from common.domain import FigurationSpec, GestureCell
+from device_schedule.device_schedule_contract import spin_family, swap_period
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 
 # The closed sets the recipe loader validates against.
@@ -87,6 +89,7 @@ def realise_device(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
     develop_plan: "tuple[str, ...] | None" = None, lead_role: str = "soprano",
+    contract: str = CONTRACT_SWAP_DIALOGUE,
 ) -> list[FigurationSpec]:
     """One device -> its complete, distinct realisation (1+ figuration spans).
 
@@ -144,29 +147,38 @@ def realise_device(
     )
     return policy(recipe=recipe, start_bar=start_bar, bars=bars, key=key, cell=cell,
                   progression=progression, total_bars=total_bars, develop_plan=develop_plan,
-                  lead_role=lead_role)
+                  lead_role=lead_role, contract=contract)
 
 
 def _spin(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
     develop_plan: "tuple[str, ...] | None", lead_role: str = "soprano",
+    contract: str = CONTRACT_SWAP_DIALOGUE,
 ) -> list[FigurationSpec]:
     """Spin the invariant cell. A trade (swap_period_bars set) hands the figure between the voices
     every swap period, halving that period once at the piece's intensification if the recipe asks,
     AND develops per the ground's per-bar develop schedule (develop_plan); a develop rosalia
     (descend/ascend) marches the whole span (the cap is retired, 2026-08-13); a plain state spin
     runs one carrier for the whole span."""
-    family: str = recipe.figure_family or _SPUN   # the device's spin texture (A003), default dialogue
+    # The device's spin texture (A003) under the piece's two-voice CONTRACT: its recipe's own
+    # (default dialogue) on the swap dialogue, the leaping bass on a fixed-division piece
+    # (device_schedule_contract, prelude_break_plan.md B1a).
+    family: str = spin_family(contract=contract, recipe_family=recipe.figure_family, default=_SPUN)
     if recipe.swap_period_bars is not None:
         modes: tuple[str, ...] = develop_plan if develop_plan is not None else (recipe.develop,) * bars
         assert len(modes) == bars, (
             f"trade develop schedule is {len(modes)} modes for {bars} bars at {start_bar}")
         develops: tuple["str | None", ...] = tuple(_SPUN_DEVELOP[m] for m in modes)
+        # The carrier swap runs on the swap dialogue and is switched off by a fixed-division
+        # contract (every bar soprano-led); the develop schedule runs either way.
+        swap: "int | None" = swap_period(contract=contract, recipe_swap=recipe.swap_period_bars)
+        roles: list[str] = ["soprano"] * bars if swap is None else _swap_roles(
+            bars=bars, swap=swap, start_bar=start_bar,
+            halve_from=press_bar(recipe=recipe, total_bars=total_bars))
         return _trade_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                            progression=progression, develops=develops,
-                            swap=recipe.swap_period_bars, family=family,
-                            halve_from=press_bar(recipe=recipe, total_bars=total_bars))
+                            progression=progression, develops=develops, roles=roles,
+                            family=family)
     develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
     if develop is None:
         return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
@@ -198,10 +210,11 @@ def _swap_roles(
 
 def _trade_specs(
     *, start_bar: int, bars: int, key: str, cell: GestureCell, progression: tuple[int, ...],
-    develops: tuple["str | None", ...], swap: int, family: str, halve_from: "int | None" = None,
+    develops: tuple["str | None", ...], roles: list[str], family: str,
 ) -> list[FigurationSpec]:
-    """The carrier-swap: hand the figure between the voices every *swap* bars (lead_role
-    alternates soprano/bass), so both voices take turns running the cell -- the invention dialogue,
+    """The carrier-swap: hand the figure between the voices per *roles* -- one lead role per bar,
+    `_swap_roles`' alternation for a swap dialogue, all soprano under a fixed-division contract --
+    so both voices take turns running the cell (the invention dialogue) where the contract swaps,
     AND develop per the ground's per-bar schedule *develops* (state/descend/ascend). A spec is
     emitted per maximal run of constant (role, develop): the swap says WHICH voice, the develop
     schedule says HOW it moves, and they change on their own boundaries. With a FLAT develop
@@ -238,9 +251,9 @@ def _trade_specs(
     the ``CARRIER_SWAP_COPRIME_BARS`` seed (7), so the pair no longer recurs in phase. (The seed
     was the peer's shape-cycle length until the peer rhythm became a per-bar draw with no cycle,
     peer_rhythm_grammar.md; it survives as the coprimality seed alone.)"""
-    assert len(develops) == bars, (
-        f"trade develop schedule is {len(develops)} for {bars} bars at {start_bar}")
-    roles: list[str] = _swap_roles(bars=bars, swap=swap, start_bar=start_bar, halve_from=halve_from)
+    assert len(develops) == bars and len(roles) == bars, (
+        f"trade schedule is {len(develops)} develops / {len(roles)} roles for {bars} bars at "
+        f"{start_bar}")
     out: list[FigurationSpec] = []
     b: int = 0
     while b < bars:
@@ -316,6 +329,7 @@ def _pedal(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
     develop_plan: "tuple[str, ...] | None" = None, lead_role: str = "soprano",
+    contract: str = CONTRACT_SWAP_DIALOGUE,
 ) -> list[FigurationSpec]:
     """A held pedal: the bass sustains ``harmony.degree`` while the arpeggio figure moves above
     it over the planned progression -- a dominant prolongation, the gather into the close.

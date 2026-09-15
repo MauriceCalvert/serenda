@@ -72,6 +72,13 @@ ignores it.
   (`device_schedule_cells`).
 - `cell_kind` — `figure` (a bar-dividing tiled statement) or `subject` (a fugal head). Default
   `figure`.
+- `contract` — the two-voice CONTRACT the piece holds for its whole length, one of the built
+  set in `common/constants_two_voice_contract.py`: `swap_dialogue` (the carrier-swap dialogue,
+  the `prelude`) or `fixed_leaping_bass` (one running line over a bass that strikes a chord tone
+  per beat by leap, never taking the figure — the `toccata_prelude`). A PRESET per genre line,
+  never a drawn rate (`prelude_break_plan.md` B1, operator decision 1). Defaults to the swap
+  dialogue; the shipped presets name it explicitly. `interlocked_bass_engine` is in the alphabet
+  and refused until step B1b builds it.
 - `continuous_flow` — `true` inserts **no** interior cadence (a running surface spins straight
   through every key arrival; only the final PAC closes hard). Optional; defaults from whether
   `idiom` is a continuous-flow idiom.

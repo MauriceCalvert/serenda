@@ -12,6 +12,7 @@ from fractions import Fraction
 from register.skeleton import key_pos_midi
 from realizer.spun_dialogue import _make_moving_peer
 from realizer.spun_gesture import _strong_beat_support
+from realizer.spun_leapbass import _leaping_bass
 from realizer.spun_parallel import _parallel_shadow
 from realizer.spun_request import SecondVoiceRequest
 from realizer.spun_suspension import _suspension_support
@@ -29,6 +30,7 @@ _SECOND_VOICES = {
     "spun_suspension": _suspension_support,
     "spun_parallel": _parallel_shadow,
     "spun_dialogue": _make_moving_peer(patterns=(tuple(range(16)),), rates=_RATES_44),
+    "spun_leapbass": _leaping_bass,
 }
 # A harpsichord actuator's compass (data/instruments/harpsichord.yaml).
 _LOW: int = 29

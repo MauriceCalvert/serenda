@@ -1,0 +1,54 @@
+---
+id: 405
+slug: toccata-close-bass-approach-runs-into-the-treble
+severity: low
+disposition: open
+scope: cadence.cadence_gesture_render, planner.register_driver_step, close.close_append
+rules: [D012]
+blocked_by: []
+---
+
+# The toccata-prelude close's bass approach runs into the treble's register
+
+Filed 2026-09-16 from the blind Bob reads of the toccata-prelude line (prelude break plan step B1a,
+`toccata_prelude`), two of three seeds:
+
+- C/2 bar 22: *"the left hand climbs a sixth into the right hand's register, strikes the same A4
+  (beat 1.5), and runs down within a third of it: for half a bar there is one hand, not two … the
+  cadence is squeezed into beats 2–3; the piece stops on a bare octave, C5 held six beats over a
+  B–C–G flick, then a lone C3 for the last bar."*
+- G/3 bar 22: *"the bass climbs to A3 and starts chattering in sixteenths; the hands close to a
+  ninth … the cadential bass 3–2–1–7–1 is present but octave-flipped (B2→A3), so the step is
+  inaudible."*
+
+## Problem
+
+The appended close (`close.close_append`) is a RETRIEVED Bach final seated by the S5 close handover:
+`register_driver_step._stamp_close_handover` stamps the register frame's GATHER target onto the
+retrieved final, and `cadence_gesture_render._octave_shift` centres the RESOLVING sonority (the last
+chord) on it. On C/2 the frame's gather target for the bass is 47 (B2) and bar 23's final C3 sits
+there — but the final's bass APPROACH in bar 22 (its own descending line, C4 A4 F4 E4 D4 C4 B3 C4 G3)
+lies an octave above that anchor, under a treble that holds C5: the two hands meet at A4, and the
+cadential step 3–2–1–7–1 is octave-flipped. Under the swap dialogue the pre-close bass is the
+moving peer, higher than a leaping bass, so the same approach line reads as continuity; under the
+leaping bass, whose strikes at bars 20–21 sit at D3–D4, the approach enters above the body's bass
+and the treble's close register.
+
+Whether the `prelude`'s own closes carry the same octave-above approach is NOT measured here (the
+operator's five auditioned preludes drew no such complaint); the finding is scoped to what was
+heard. The leaping bass is correct to its plan (Chaz: every strike a root/third/fifth of its slot).
+
+## Repro
+
+```
+compose.cmd --genre toccata_prelude --seed 2 --out output\f0405
+```
+Bar 22, track 1: `C4 A4 F4 E4 D4 C4 … C3`; track 0 holds C5 from beat 3. Same shape G/3 bar 22.
+
+## Fix sketch
+
+Measure first: over the motion slice, where does the final's bass approach sit relative to the
+body's last bass bar and to the treble's close register (Bach's closes drop, they do not climb)?
+Then either seat the WHOLE retrieved final (approach + resolution) so that its approach line stays
+at or below the body's last bass bar, or centre the approach rather than the resolving sonority when
+the resolution is a lone bass note an octave under it. Not a per-genre offset.
