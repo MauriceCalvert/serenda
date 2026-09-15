@@ -2,15 +2,17 @@
 
 One ``data/humanisation/mix/<instrument>.yaml`` per instrument-in-a-library. The
 played length of a note as a fraction of the gap to the next onset in the same
-voice (`fill`): ``< 1`` leaves a re-attack gap, ``> 1`` overlaps and triggers a
-sustained library's Mono legato glide. This is the portable articulation
-character -- every number the BFO consort tuned by hand on 2026-06-26 lives here
-as data (A003), not as a constant in the writer.
+voice (`fill`): ``< 1`` leaves a re-attack gap, ``1`` releases exactly on the next
+onset. This is the portable articulation character -- every number the BFO
+consort tuned by hand on 2026-06-26 lives here as data (A003), not as a constant
+in the writer.
 
-A ``fill > 1`` connects into the NEXT note, so the writer applies it only across a
-pitch CHANGE: a repeated pitch releases at its re-attack instead
-(``exordium_perf._connection_fill``). Overlapping a key with itself is not a
-glide, it is a stolen note -- the release of the first silences the second.
+A fill above 1 is REFUSED (``assert_fill``, finding #0382). It used to overlap the
+next note so a sustained library would glide, but none of the loaded patches has
+a legato trigger, and two notes sounding on one voice's MIDI channel cannot both
+be tuned by the render's per-channel temperament bend. The refusal lives on every
+fill the render reads -- an instrument's per-label and default fill, and a
+consort duck's -- so a faulty descriptor fails at load, not inside a render.
 
 The loader is defensive against faulty external YAML (CLAUDE.md Coding): a
 missing label simply takes ``default_fill``; a bad value throws with a message
@@ -48,6 +50,34 @@ def fraction_field(value: Any, where: str) -> Fraction:
     return Fraction(str(value))
 
 
+def assert_fill(fill: Fraction, where: str) -> None:
+    """Refuse a played-length fill outside ``(0, MAX_FILL]``. Shared by every fill the
+    render reads (an articulation entry, an instrument's default, a consort duck's
+    default), so each construction path refuses with the same fix-obvious message."""
+    assert isinstance(fill, Fraction), (
+        f"{where} must be a Fraction, got {type(fill).__name__}"
+    )
+    assert fill > 0, (
+        f"{where} {fill} must be > 0; a zero-length note is never intended (a real "
+        f"rest is handled by rest_threshold, not fill 0)"
+    )
+    assert fill <= MAX_FILL, (
+        f"{where} {fill} exceeds {MAX_FILL}. A fill above 1 holds a note past the next "
+        f"onset in its own voice, so two notes sound on that voice's MIDI channel, and "
+        f"the render tempers each channel with ONE pitch-wheel bend, which cannot tune "
+        f"both (finding #0382). Set it to 1.0: the note then releases exactly on the "
+        f"next onset's tick."
+    )
+
+
+def fill_field(value: Any, where: str) -> Fraction:
+    """Parse a YAML fill (``fraction_field``) and refuse it outside ``(0, MAX_FILL]``,
+    naming the file and key it came from."""
+    fill: Fraction = fraction_field(value, where)
+    assert_fill(fill, where)
+    return fill
+
+
 @dataclass(frozen=True)
 class ArticFill:
     """One articulation label's playing character: the played-length `fill`
@@ -59,17 +89,7 @@ class ArticFill:
     velocity_boost: int = 0
 
     def __post_init__(self) -> None:
-        assert isinstance(self.fill, Fraction), (
-            f"ArticFill.fill must be a Fraction, got {type(self.fill).__name__}"
-        )
-        assert self.fill > 0, (
-            f"ArticFill.fill {self.fill} must be > 0; a zero-length note is never "
-            f"intended (a real rest is handled by rest_threshold, not fill 0)"
-        )
-        assert self.fill <= MAX_FILL, (
-            f"ArticFill.fill {self.fill} exceeds MAX_FILL {MAX_FILL}; a fill above "
-            f"2 is an authoring slip, not a 3x overlap"
-        )
+        assert_fill(self.fill, "ArticFill.fill")
         assert isinstance(self.velocity_boost, int) and not isinstance(
             self.velocity_boost, bool
         ), (
@@ -122,14 +142,7 @@ class InstrumentMix:
                 f"instrument mix {n!r}: keyswitch {label!r} -> note {note} must be "
                 f"an int in 0..{MIDI_DATA_MAX} (a MIDI switch key)"
             )
-        assert isinstance(self.default_fill, Fraction) and self.default_fill > 0, (
-            f"instrument mix {n!r}: default_fill {self.default_fill} must be a "
-            f"Fraction > 0"
-        )
-        assert self.default_fill <= MAX_FILL, (
-            f"instrument mix {n!r}: default_fill {self.default_fill} exceeds "
-            f"MAX_FILL {MAX_FILL}"
-        )
+        assert_fill(self.default_fill, f"instrument mix {n!r}: default_fill")
         assert isinstance(self.rest_threshold, Fraction) and (
             0 < self.rest_threshold < 1
         ), (
@@ -177,7 +190,7 @@ def parse_artic_fills(raw: Any, where: str) -> dict[str, ArticFill]:
             f"{boost_raw!r}"
         )
         by_label[key] = ArticFill(
-            fill=fraction_field(spec["fill"], f"{where} label {key!r} fill"),
+            fill=fill_field(spec["fill"], f"{where} label {key!r} fill"),
             velocity_boost=boost_raw,
         )
     return by_label
@@ -204,7 +217,7 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
     return InstrumentMix(
         name=name,
         by_label=by_label,
-        default_fill=fraction_field(default_raw, f"instrument mix {name!r} default_fill"),
+        default_fill=fill_field(default_raw, f"instrument mix {name!r} default_fill"),
         rest_threshold=fraction_field(rest_raw, f"instrument mix {name!r} rest_threshold"),
         keyswitch=keyswitch,
     )

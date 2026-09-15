@@ -1,0 +1,9 @@
+## 2026-09-15 (22:30) — #0382 consort connection fill back to 1.0; tempered sinfonia render passes
+
+Operator ruling 2026-09-15, route C1. Cause re-verified: the tempered render's concurrent-bend refusal came from the consort duck default_fill 1.02 (florence 1.15), not humanisation melody_legato (assert_performable refuses any same-voice overlap). Every overlap in the three committed sinfonia anchors sat at 1.010-1.020 of its gap, median 4 ticks, at most 2 sounding. The loaded patches (VPO -SOLO-PERF-KS-*, VCSL sustains) have no legato trigger, so the overlap selected nothing.
+
+Changed: every consort duck fill above 1 set to 1.0 (sinfonia_trio, violin_cello, flute_cello, oboe_violone, recorder_alto_bassoon, piano, harp, florence) and harp mix legato/tenuto 1.15 set to 1.0; MAX_FILL 2.0 -> 1.0; mix.instrument_mix.assert_fill/fill_field refuse a fill above 1 at load on ArticFill, InstrumentMix and DuckTreatment, citing #0382; the dead exordium_perf._connection_fill ceiling removed. Must-reject + hold fixtures in instrument_mix_test, consort_mix_test, perf_render_phrasing_test. Docs: render_mix.md 1.1/2.2/5.1/7, render_mix_model.md 3/4, performance_render_model.md 9.3, #0366 dated correction, data readmes, vpo.yaml, publisher readme, reaper.yaml patch names.
+
+Confirmed once: sinfonia C/1000 --subject prize_C_1010_13 through sinfonia_trio: 0 checker errors; .human.mid 0/0/0 same-channel overlaps (was 95/30/83); temper_track tempers; FLAC 2.66 cents RMS vs Werckmeister III, 3.37 vs equal, A4 415.14 Hz, in temperament. Body byte-identical to the committed anchor; the appended final bar differs (master drift since 31c17bbf). Tests: 106 passed over nine targeted files; lawcheck clean; M008 measured directly.
+
+Delivered for the ear: d:\downloads\serenda\f0382_sinfonia_tempered (flac, mechanical mid, listening_notes.txt). Ear verdict pending; commit pending operator approval.

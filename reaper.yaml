@@ -52,13 +52,13 @@ fx_sources:
   organ:            "src/publisher/fx_sources/organ.rpp"            # VCSL "Renaissance Organ"
   piano:            "src/publisher/fx_sources/piano.rpp"            # VCSL "Grand Piano, Steinway B" (anachronistic, kept as an option)
   # -- bowed strings --
-  violin:           "src/publisher/fx_sources/violin.rpp"           # VPO Strings/1st-violin-SOLO-PERF
-  viola:            "src/publisher/fx_sources/viola.rpp"            # VPO Strings/viola-SOLO-PERF
-  cello:            "src/publisher/fx_sources/cello.rpp"            # VPO Strings/cello-SOLO-PERF
-  viol_treble:      "src/publisher/fx_sources/viol_treble.rpp"      # VPO Strings/viola-SOLO-PERF (viol stand-in)
-  viol_tenor:       "src/publisher/fx_sources/viol_tenor.rpp"       # VPO Strings/cello-SOLO-PERF (viol stand-in)
-  viol_bass:        "src/publisher/fx_sources/viol_bass.rpp"        # VPO cello-SOLO-PERF (viole de gambe stand-in)
-  violone:          "src/publisher/fx_sources/violone.rpp"          # VPO Strings/bass-SOLO-PERF (double-bass proxy)
+  violin:           "src/publisher/fx_sources/violin.rpp"           # VPO Strings/1st-violin-SOLO-PERF-KS-C2
+  viola:            "src/publisher/fx_sources/viola.rpp"            # VPO Strings/viola-SOLO-PERF-KS-C2
+  cello:            "src/publisher/fx_sources/cello.rpp"            # VPO Strings/cello-SOLO-PERF-KS-C6
+  viol_treble:      "src/publisher/fx_sources/viol_treble.rpp"      # VPO Strings/viola-SOLO-PERF-KS-C2 (viol stand-in)
+  viol_tenor:       "src/publisher/fx_sources/viol_tenor.rpp"       # VPO Strings/cello-SOLO-PERF-KS-C6 (viol stand-in)
+  viol_bass:        "src/publisher/fx_sources/viol_bass.rpp"        # VPO Strings/cello-SOLO-PERF-KS-C6 (viole de gambe stand-in)
+  violone:          "src/publisher/fx_sources/violone.rpp"          # VPO Strings/bass-SOLO-PERF-KS-C5 (double-bass proxy)
   # -- plucked --
   harp:             "src/publisher/fx_sources/harp.rpp"             # VCSL "Concert Harp.sfz"
   # -- winds --
@@ -66,12 +66,12 @@ fx_sources:
   recorder_alto:    "src/publisher/fx_sources/recorder_alto.rpp"    # VCSL Baroque Alto Recorder - Sustain
   recorder_tenor:   "src/publisher/fx_sources/recorder_tenor.rpp"   # VCSL Baroque Tenor Recorder - Sustain
   recorder_bass:    "src/publisher/fx_sources/recorder_bass.rpp"    # VCSL Baroque Bass Recorder - Sustain
-  flute_concert:    "src/publisher/fx_sources/flute_concert.rpp"    # VPO Woodwinds/flute-SOLO-PERF
-  oboe:             "src/publisher/fx_sources/oboe.rpp"             # VPO Woodwinds/oboe-SOLO-PERF
-  bassoon:          "src/publisher/fx_sources/bassoon.rpp"          # VPO Woodwinds/bassoon-SOLO-PERF
+  flute_concert:    "src/publisher/fx_sources/flute_concert.rpp"    # VPO Woodwinds/flute-SOLO-PERF-KS-C2
+  oboe:             "src/publisher/fx_sources/oboe.rpp"             # VPO Woodwinds/oboe-SOLO-PERF-KS-C2
+  bassoon:          "src/publisher/fx_sources/bassoon.rpp"          # VPO Woodwinds/bassoon-SOLO-PERF-KS-C6
   # -- natural brass --
-  horn_natural:     "src/publisher/fx_sources/horn_natural.rpp"     # VPO Brass/french-horn-SOLO-PERF (natural-horn proxy)
-  trumpet_natural:  "src/publisher/fx_sources/trumpet_natural.rpp"  # VPO Brass/trumpet-SOLO-PERF (natural-trumpet proxy)
+  horn_natural:     "src/publisher/fx_sources/horn_natural.rpp"     # VPO Brass/french-horn-SOLO-PERF-KS-C6 (natural-horn proxy)
+  trumpet_natural:  "src/publisher/fx_sources/trumpet_natural.rpp"  # VPO Brass/trumpet-SOLO-PERF-KS-C2 (natural-trumpet proxy)
 # reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ) -- the DEFAULT room,
 # used by any consort that names no `reverb_room:`. null disables reverb (per-voice
 # `send` is then ignored). A repo-relative path is resolved against the repo root

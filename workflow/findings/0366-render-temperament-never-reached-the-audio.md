@@ -96,6 +96,12 @@ so the bend arrives at the correct size; a wrong span would leave both residuals
   produces them today — voices are monophonic by invariant (`humanisation/performable.py`), and
   only the unbound `harp` mix uses a connecting `fill > 1` — but a genre that does will refuse
   loudly until MPE lands.
+  **[Correction 2026-09-15, finding #0382]** "only the unbound `harp` mix" was wrong. Every
+  sustained consort's `balance.duck.default_fill` was 1.02 (`sinfonia_trio`, `violin_cello`,
+  `flute_cello`, `oboe_violone`, `recorder_alto_bassoon`, `piano`, `harp`; `florence` 1.15), so
+  their ducked notes overlapped the next onset and this refusal fired on every one of them. The
+  fills were taken back to 1.0 and the loader now refuses a fill above 1 (operator ruling
+  2026-09-15).
 - Only the harpsichord consort was rendered and measured. The string and wind consorts take the
   same code path, and each carries its own SFZ pitch LFO (vibrato) that the measurement would
   have to see through.

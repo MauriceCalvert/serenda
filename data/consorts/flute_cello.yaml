@@ -23,6 +23,9 @@ balance:
   duck:
     level_db: -5.0
     velocity_trim: 6
-    default_fill: 1.02
+    # 1.0, not the former 1.02: a ducked note releases on the next onset's tick, so one voice
+    # channel never sounds two notes its one temperament pitch wheel cannot both tune (#0382,
+    # operator 2026-09-15). The loader refuses a fill above 1.
+    default_fill: 1.0
     articulation:
       staccato: {fill: 0.55}

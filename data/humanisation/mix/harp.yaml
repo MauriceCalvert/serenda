@@ -1,13 +1,16 @@
 # Baroque harp (VCSL Concert Harp) articulation character (render_mix spec
 # section 1). A plucked string RINGS and decays on its own — notes let-ring into
-# one another (the harp's signature wash), so the fills sit high and overlap: a
-# legato/tenuto note rings past the next onset rather than re-damping. A staccato
-# is a deliberate damp — a short, muted pluck. The sampled decay does the rest;
-# this file only bounds the played length + attack. Soft targets, ear-tuned.
+# one another (the harp's signature wash), so the fills sit high: a legato/tenuto
+# note is held right up to the next onset and its sampled release rings on across
+# it. A staccato is a deliberate damp — a short, muted pluck. The sampled decay
+# does the rest; this file only bounds the played length + attack. Soft targets,
+# ear-tuned. legato/tenuto were 1.15, overlapping the next note; since finding
+# #0382 (operator ruling 2026-09-15) no fill may exceed 1, because two notes held
+# on one voice's channel cannot both be tempered by its one pitch wheel.
 articulation:
-  legato:     {fill: 1.15}
+  legato:     {fill: 1.0}
   non_legato: {fill: 0.95}
-  tenuto:     {fill: 1.15}
+  tenuto:     {fill: 1.0}
   staccato:   {fill: 0.35, velocity_boost: 6}
 default_fill:   0.95
 rest_threshold: 0.30

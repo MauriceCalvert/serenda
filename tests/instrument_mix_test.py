@@ -4,6 +4,7 @@ fails proves nothing); the acceptance pins that the shipped BFO flute mix loads
 and that fills are EXACT fractions (the byte-identity the move out of the
 writer's Fraction(60, 100) constants turns on)."""
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
@@ -12,6 +13,8 @@ from mix.instrument_mix import (
     build_instrument_mix,
     load_instrument_mix,
 )
+
+_MIX_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "humanisation" / "mix"
 
 _GOOD: dict = {
     "articulation": {
@@ -44,6 +47,35 @@ def check_rejects_fill_above_max() -> None:
         _build({"articulation": {"legato": {"fill": 2.5}}})
 
 
+def check_rejects_a_label_fill_above_one() -> None:
+    # FALSIFIABLE (#0382): 1.02 holds the note past the next onset in its own voice, and
+    # one channel's temperament pitch wheel cannot tune two sounding notes.
+    with pytest.raises(AssertionError, match="#0382"):
+        _build({"articulation": {"legato": {"fill": 1.02}}})
+
+
+def check_rejects_a_default_fill_above_one() -> None:
+    with pytest.raises(AssertionError, match="#0382"):
+        _build({"default_fill": 1.02})
+
+
+def check_accepts_a_fill_of_exactly_one() -> None:
+    # The hold: 1.0 releases on the next onset's tick, the most connected a note may be.
+    mix = build_instrument_mix(
+        data={**_GOOD, "articulation": {"legato": {"fill": 1.0}}, "default_fill": 1.0},
+        name="probe")
+    assert mix.fill_for("legato") == 1 and mix.fill_for(None) == 1
+
+
+def check_every_shipped_mix_loads() -> None:
+    # Every data/humanisation/mix descriptor passes the loader -- the fill ceiling
+    # included. Falsifiable: set data/humanisation/mix/harp.yaml legato back to 1.15.
+    stems: list[str] = sorted(p.stem for p in _MIX_DIR.glob("*.yaml"))
+    assert stems, f"no instrument mixes found under {_MIX_DIR}"
+    for stem in stems:
+        load_instrument_mix(stem)
+
+
 def check_rejects_boost_above_midi_max() -> None:
     with pytest.raises(AssertionError):
         _build({"articulation": {"staccato": {"fill": 0.2, "velocity_boost": 200}}})
@@ -70,6 +102,8 @@ def check_artic_fill_invariants_on_every_path() -> None:
         ArticFill(fill=Fraction(0))
     with pytest.raises(AssertionError):
         ArticFill(fill=Fraction(1, 2), velocity_boost=-1)
+    with pytest.raises(AssertionError, match="#0382"):
+        ArticFill(fill=Fraction(51, 50))
 
 
 def check_shipped_flute_mix_is_exact() -> None:

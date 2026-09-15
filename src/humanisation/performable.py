@@ -8,9 +8,10 @@ Two clauses, because two different things are true at two points in the pipeline
 it, and MIDI cannot even express it. The writer emits `note_on(B)` and then
 `note_off(A)` for that key, so the sampler's release silences B, which sounds for
 a handful of ticks instead of its length -- the click the ear reports as a
-"clipped note" and cannot place. This holds for EVERY render, including a consort
-whose `fill` deliberately overlaps across a note change, so it guards the final
-event list at the writer.
+"clipped note" and cannot place. This holds for EVERY render, so it guards the
+final event list at the writer, after the chord roll and the consort played-length
+pass. (Consort fills are refused above 1 at load since finding #0382, so the fill
+can no longer make this overlap; the guard stays for whatever else moves a note.)
 
 **The humanisation pass must not overlap a voice at all**
 (`assert_performable`). The composed voices are monophonic and the mechanical
@@ -89,9 +90,7 @@ def _overrun_message(note: PerformedNote, successor: Fraction, stolen: bool,
     why: str = (
         f"The SAME pitch re-attacks there, so the writer emits its note_on BEFORE "
         f"this note_off and the sampler's release silences the new note after only "
-        f"those {_ticks(overrun)} ticks -- the audible click. A fill above 1 "
-        f"connects a bow or breath ACROSS a note change; a repeated pitch has "
-        f"nothing to connect to."
+        f"those {_ticks(overrun)} ticks -- the audible click."
         if stolen else
         "The voice is monophonic, so this is a note no player could hold."
     )
@@ -136,8 +135,8 @@ def assert_no_stolen_note(notes: Sequence[PerformedNote], bar_length: Fraction,
                           metre: tuple[int, int], stage: str) -> None:
     """Refuse a re-attack of a pitch that is still sounding in the same voice --
     the one overlap no instrument and no sampler can render. Overlap ACROSS a
-    pitch change is left alone: that is the consort `fill`'s legato connection,
-    working as designed."""
+    pitch change is left alone here (a chord roll may stagger one); no consort
+    `fill` makes one since finding #0382."""
     for group in _by_voice(notes).values():
         for note, successor in _overruns(group):
             assert note.pitch not in _pitches_at(group, successor), (

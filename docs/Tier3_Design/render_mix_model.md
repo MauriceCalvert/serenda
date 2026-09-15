@@ -101,17 +101,19 @@ Everything else REAPER needs, the generator writes.
 ## 3. Instrument mix — the articulation character
 
 Portable (no machine paths). The played length of a note as a fraction of the
-gap to the next note in the same voice: `< 1` leaves a re-attack gap, `> 1`
-overlaps and triggers a sustained library's Mono legato glide. This is where
-every number tuned by hand lives.
+gap to the next note in the same voice: `< 1` leaves a re-attack gap, `1`
+releases exactly on the next onset. This is where every number tuned by hand
+lives.
 
-A `fill > 1` is a CONNECTION into the *next* note, so it applies only across a
-pitch CHANGE. A pitch cannot be glided into itself — one key, one string — and
-the overlap on a repeat is destructive: the writer emits that key's `note_on`
-before the previous `note_off`, and the sampler's release silences the note that
-just started. On a repeated pitch the fill is therefore ceilinged at 1 and the
-key releases exactly at the re-attack (spec §5.1, 2026-08-15; guarded by
-`humanisation.performable.assert_no_stolen_note`).
+No fill may exceed 1 (operator ruling 2026-09-15, #0382; spec §1.1, §5.1). A
+`fill > 1` used to be a CONNECTION into the next note, overlapping so a sustained
+library would glide. The patches loaded today have no legato trigger to glide
+with, and the render tempers each voice channel with one pitch-wheel bend, which
+cannot tune two sounding notes, so the loader now refuses it. (Before that, a
+repeated pitch had already been ceilinged at 1, because an overlap on one key
+makes the writer's `note_on` precede the previous `note_off` and the release
+silences the new note — still guarded by
+`humanisation.performable.assert_no_stolen_note`.)
 
 ```yaml
 # data/humanisation/mix/bfo_solo_flute.yaml
@@ -157,9 +159,10 @@ balance:
     level_db: -5.0            # OWNS the balance: this is the whole loudness drop
     velocity_trim: 14         # attack BITE only, kept small (§8.5) — not a 2nd fader
     articulation_override:    # and more legato, so it cushions instead of clashing
-      default_fill: 1.02      # overlap -> glide (SUSTAINED libraries only; a
-                              # plucked/struck consort sits at 1.0 — no glide to
-                              # trigger, and the overlap only blurs, §3)
+      default_fill: 1.0       # held right up to the next onset. Never above 1
+                              # (#0382, §3): the sustained consorts' former 1.02
+                              # overlap glided nothing on today's patches and put
+                              # two notes on one tempered channel
       staccato: {fill: 0.55}
 # instrument -> data/instruments/*.yaml           (compass/reach — COMPOSE, A005)
 # profile    -> data/humanisation/instruments/*.yaml (timing/dynamics — RENDER)

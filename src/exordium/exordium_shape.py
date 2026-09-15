@@ -46,8 +46,9 @@ def shape_for_render(
 ) -> list[_Event]:
     """Chord roll, then consort played length, then refuse a result no instrument
     could sound: a voice may never re-attack a pitch it is still sounding
-    (`assert_no_stolen_note`). Overlap ACROSS a pitch change is left alone -- that
-    is the consort fill's legato connection, working as designed."""
+    (`assert_no_stolen_note`). Overlap ACROSS a pitch change is left alone here;
+    a consort fill cannot make one, since fills above 1 are refused at load
+    (finding #0382)."""
     events = _apply_chord_roll(events=events, target=target, tempo_bpm=tempo_bpm)
     events = _apply_played_length(events=events, curves=curves, mix=mix)
     assert_no_stolen_note(

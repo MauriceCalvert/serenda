@@ -3,9 +3,15 @@
 # (volume) and velocity is deliberately de-emphasised, so the performance dynamic
 # curve MUST ride CC1 -- with no CC1 the instrument sits at one static level
 # (set_cc1=64) and sounds dead-flat (operator ear-verdict 2026-07-12). The
-# -SOLO-PERF patches auto-select legato/detache by playing (no keyswitches), so
-# articulation is carried by note DURATION, not a keyswitch. Vibrato is baked into
-# the samples (no CC).
+# fx_sources load the -SOLO-PERF-KS-* variants (flute/oboe/violin/viola/trumpet
+# -KS-C2, violone -KS-C5, cello/bassoon/horn -KS-C6; checked 2026-09-15). This
+# target sends no switch key, so each plays its `sw_default` layer, and articulation
+# is carried by note DURATION alone. None has a legato trigger (no trigger=legato,
+# polyphony or sw_previous), so a note overlapping the next selects nothing -- which
+# is why no fill may exceed 1 (finding #0382). An earlier note here said these
+# patches "auto-select legato/detache by playing"; they do not. Vibrato: no CC; the
+# violin patch adds an SFZ pitch LFO (10 cents, 1 s delay), the cello's is zeroed,
+# the flute and bassoon carry none.
 dynamic:      {mode: cc, dynamic_cc: 1}
 articulation: {mode: duration}
 vibrato:      none

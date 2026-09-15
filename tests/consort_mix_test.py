@@ -4,18 +4,23 @@ throw on; row 3 pins that the planner-facing ConsortBinding carries no render
 field, so a render value can never reach the engraving and perturb the .note."""
 import dataclasses
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
+import yaml
 
 from mix.consort import (
     ConsortBinding,
     ConsortMix,
     ConsortVoice,
+    DuckTreatment,
     build_consort,
     load_consort,
     validate_consort_libraries,
 )
 from mix.instrument_mix import InstrumentMix
+
+_CONSORTS_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "consorts"
 
 
 def _voice(index: int, **over) -> dict:
@@ -31,7 +36,7 @@ _GOOD: dict = {
     "balance": {
         "ramp_ms": 120.0,
         "lead": {"level_db": 0.0},
-        "duck": {"level_db": -5.0, "velocity_trim": 14, "default_fill": 1.02,
+        "duck": {"level_db": -5.0, "velocity_trim": 14, "default_fill": 1.0,
                  "articulation": {"staccato": {"fill": 0.55}}},
     },
 }
@@ -102,6 +107,43 @@ def check_rejects_positive_duck_level() -> None:
 def check_rejects_lead_level_above_max() -> None:
     with pytest.raises(AssertionError):
         _build({"balance": {"lead": {"level_db": 99.0}, "duck": {"level_db": -5.0}}})
+
+
+def _with_duck(**duck: object) -> dict:
+    return {"balance": {**_GOOD["balance"], "duck": {**_GOOD["balance"]["duck"], **duck}}}
+
+
+def check_rejects_a_duck_default_fill_above_one() -> None:
+    # FALSIFIABLE (#0382): the former sustained-consort 1.02 held every ducked note ~6 ms
+    # past the next onset, two notes on one channel that one temperament wheel cannot tune.
+    with pytest.raises(AssertionError, match="#0382"):
+        _build(_with_duck(default_fill=1.02))
+
+
+def check_rejects_a_duck_articulation_fill_above_one() -> None:
+    with pytest.raises(AssertionError, match="#0382"):
+        _build(_with_duck(articulation={"legato": {"fill": 1.02}}))
+
+
+def check_duck_treatment_refuses_above_one_on_every_path() -> None:
+    with pytest.raises(AssertionError, match="#0382"):
+        DuckTreatment(level_db=-5.0, default_fill_override=Fraction(51, 50))
+
+
+def check_accepts_a_duck_default_fill_of_exactly_one() -> None:
+    # The hold: 1.0 releases each ducked note on the next onset's tick.
+    ens = _build(_with_duck(default_fill=1.0))
+    assert ens.balance.duck.default_fill_override == 1
+
+
+def check_every_shipped_consort_loads() -> None:
+    # Every data/consorts descriptor passes the loader, the fill ceiling included.
+    # Falsifiable: set data/consorts/sinfonia_trio.yaml duck default_fill back to 1.02.
+    paths: list[Path] = sorted(_CONSORTS_DIR.glob("*.yaml"))
+    assert paths, f"no consorts found under {_CONSORTS_DIR}"
+    for path in paths:
+        voices: list = yaml.safe_load(path.read_text(encoding="utf-8"))["voices"]
+        load_consort(path.stem, voice_count=len(voices))
 
 
 def check_rejects_missing_library_file() -> None:

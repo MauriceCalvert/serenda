@@ -25,9 +25,13 @@ balance:
     level_db: -5.0
     velocity_trim: 6
     # Legato bass viol (operator 2026-07-09, "the viola needs to be more legato"):
-    # the ducked bass overlaps its notes more (fill > 1 -> the sustained library's
-    # mono legato glide, a bowed line that barely re-attacks), and its detached
-    # stroke is gentler. The velocity_trim already softens each onset's bite.
-    default_fill: 1.15
+    # the ducked bass was given fill 1.15, overlapping each note into the next to make
+    # the sustained library glide, and a gentler detached stroke. The overlap is
+    # REVERSED (finding #0382, operator ruling 2026-09-15): no loaded patch has a legato
+    # trigger, so it selected nothing, and two notes sounding on one voice's channel
+    # cannot both be tempered by its one pitch wheel. 1.0 = the note releases exactly
+    # on the next onset's tick, the most connected a line can be without overlap; the
+    # loader refuses a fill above 1. The velocity_trim already softens each onset's bite.
+    default_fill: 1.0
     articulation:
       staccato: {fill: 0.62}

@@ -48,8 +48,10 @@ non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
 
 - every `fill` > 0; a `fill <= 0` throws naming the label (a zero-length note is
   never intended — a real rest is handled by `rest_threshold`, not `fill: 0`).
-- `fill` MUST be `<= MAX_FILL` (= 2.0): a fill above 2 is an authoring slip, not
-  a 3× overlap.
+- `fill` MUST be `<= MAX_FILL` (= 1.0; it was 2.0 until 2026-09-15): a fill above 1
+  holds a note past the next onset in its own voice, two notes on one MIDI channel
+  that the render's per-channel temperament bend cannot both tune (#0382, §5.1).
+  One refusal (`instrument_mix.assert_fill`) guards every fill the render reads.
 - `velocity_boost` in `0..MIDI_DATA_MAX`; default 0.
 - every key in `by_label` ∈ `ARTIC_LABELS`; an unknown label throws naming it and
   listing the legal set (A003 drift guard).
@@ -146,6 +148,8 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
   `[0, MAX_RAMP_MS]`. `velocity_trim` near `MAX_TRIM` is legal but the working
   value is small (§5.1, the ownership rule keeps balance in `level_db`).
 - `articulation_override` keys ⊆ `ARTIC_LABELS` (same guard as §1.1).
+- `balance.duck.default_fill` and every `articulation_override` fill in `(0, MAX_FILL]`
+  (the §1.1 fill guard; the duck default had no upper bound before #0382).
 - migration faithfulness: the existing `instrumentation:` corpus expressed as an
   equivalent consort MUST byte-reproduce (the binding is the same map).
 
@@ -321,29 +325,35 @@ velocity/duration audition path included, not only keyswitch targets (operator
   `velocity_trim` (§4.4);
 - `rest_threshold` and the "leave a note already followed by a real rest" rule are
   unchanged (now read from the instrument, not `_KS_REST_THRESHOLD`);
-- **a repeated pitch releases at its re-attack** (2026-08-15). A `fill > 1` is a
-  CONNECTION into the next note — it overlaps so a sustained library glides
-  instead of re-attacking. A pitch cannot be glided into itself: one key, one
-  string. So when the next note in the voice repeats this pitch the fill is
-  ceilinged at 1 (`exordium_perf._connection_fill` / `_REPEAT_MAX_FILL`) and the
-  key is released exactly at the re-attack, which the writer's
-  note_off-before-note_on ordering re-articulates cleanly. Without it the writer
-  emitted that key's `note_on` BEFORE the previous `note_off`, so the sampler's
-  release silenced the note that had just started — measured on
-  `output/canon/*.human.mid`: 94 overlaps per piece, 16 of them on a repeated
-  pitch, each left sounding 4–12 ticks (8–25 ms). That is the "clipped note" the
-  ear reports and cannot place. Enforced by
-  `humanisation.performable.assert_no_stolen_note`, which the writer runs on the
-  final event list.
-- **a connection fill belongs only to a SUSTAINED consort** (operator ear
-  2026-08-15). The ceiling above stops the stolen note, but on a plucked or struck
-  instrument a `fill > 1` buys nothing even across a pitch change: there is no
-  glide to trigger, only a blurred note-join (74 per canon render). The three
-  harpsichord consorts' duck therefore sits at `default_fill: 1.0` — the ducked
-  note releases exactly as the next plucks, matching the instrument mix's own
-  `legato: {fill: 1.0}`. The sustained consorts keep 1.02 (florence 1.15), where
-  the overlap is the point. `piano` / `clavichord` / `organ` still carry 1.02 and
-  have NOT been re-auditioned.
+- **no fill exceeds 1: a note ends at or before the next onset in its voice**
+  (operator ruling 2026-09-15, #0382). `fill: 1.0` releases exactly on the next
+  onset's tick, and the writer orders `note_off` before `note_on` at one tick, so a
+  voice's channel sounds one note at a time. That is the invariant the render's
+  temperament needs: one pitch-wheel bend per channel cannot tune two sounding
+  notes (`publisher.temperament.temper_track` refuses them). The loader refuses a
+  fill above 1 (`instrument_mix.assert_fill`, §1.1) rather than the render failing
+  deep inside `temper_track`, whose assert stays as the last guard.
+- **history: the connection fill, 2026-06-26 → 2026-09-15.** A `fill > 1` was a
+  CONNECTION into the next note, overlapping so a sustained library would glide
+  instead of re-attacking (SINE era). Two refinements followed on 2026-08-15:
+  (1) *a repeated pitch released at its re-attack* — the writer had emitted that
+  key's `note_on` BEFORE the previous `note_off`, so the sampler's release
+  silenced the note that had just started (94 overlaps per `output/canon` piece,
+  16 on a repeated pitch, 4–12 ticks each: the "clipped note"), so the fill was
+  ceilinged at 1 on a repeat (`exordium_perf._connection_fill`, now deleted — with
+  every fill ≤ 1 it was an identity) and `humanisation.performable.assert_no_stolen_note`
+  was added on the writer's final event list, where it stays;
+  (2) *the connection fill was kept only for SUSTAINED consorts* (operator ear) —
+  on a plucked instrument it bought nothing but a blurred note-join, so the three
+  harpsichord consorts' duck went to `default_fill: 1.0`, while "the sustained
+  consorts keep 1.02 (florence 1.15)". **That second ruling is REVERSED** (operator,
+  2026-09-15, #0382): the patches loaded now (VPO `-SOLO-PERF-KS-*`, VCSL sustains)
+  carry no legato trigger, so the overlap selected nothing, and under the per-channel
+  temperament bend every overlap was refused. Every consort duck is now ≤ 1.0 and the
+  `harp` mix's `legato` / `tenuto` came down from 1.15 to 1.0. The 2026-08-15 note that
+  "`piano` / `clavichord` / `organ` still carry 1.02" was already stale for two of
+  them: `clavichord` sat at 1.0 and `organ` at 0.7; `piano` carried 1.02 until this
+  ruling.
 
 The static `_LEAD_VOICE_CHANNEL` pin is **deleted**; the role comes from §4.
 
@@ -414,11 +424,15 @@ past the engraving boundary like the rest of the performance layer (design §7).
 
 ## 7. Test matrix (each row ships a fixture it must reject/accept)
 
-1. **Instrument-mix loader rejects**: `fill: 0`; `fill: 2.5`; `velocity_boost:
-   200`; an unknown label key; `rest_threshold: 0`; `rest_threshold: 1`.
+1. **Instrument-mix loader rejects**: `fill: 0`; `fill: 2.5`; a label `fill: 1.02`
+   and a `default_fill: 1.02` (#0382); `velocity_boost: 200`; an unknown label key;
+   `rest_threshold: 0`; `rest_threshold: 1`. Accepts a fill of exactly `1.0`, and
+   every shipped `data/humanisation/mix/*.yaml`.
 2. **Consort loader rejects**: `len(voices) != voice_count` (names both); a
    duplicate/missing `index`; a `pan: 1.5`; a `send: -0.1`; a `duck.level_db: 4`
-   (positive); a missing `instrument`/`profile`/`mix` file.
+   (positive); a missing `instrument`/`profile`/`mix` file; a `duck.default_fill:
+   1.02` and a duck `articulation` fill of 1.02 (#0382). Accepts a duck
+   `default_fill: 1.0`, and every shipped `data/consorts/*.yaml`.
 3. **Loader split**: `ConsortBinding` exposes no render attribute; the
    `Scoring`-building function type-rejects an `ConsortMix`. (The A005-boundary
    guard, §2.1.)
@@ -446,11 +460,11 @@ past the engraving boundary like the rest of the performance layer (design §7).
 11. **Per-voice base**: a mixed consort (flute + oboe + bassoon) instantiates a
     distinct base track per voice; a missing `fx_sources` entry throws naming the
     instrument.
-12. **Repeated pitch** (§5.1): a ducked pair on the SAME pitch releases by the
-    re-attack under a `default_fill` of 1.02; the same pair on DIFFERENT pitches
-    still overlaps (the glide survives). The writer's guard
-    (`assert_no_stolen_note`) rejects a same-voice same-pitch overlap and accepts
-    an overlap across a pitch change.
+12. **No overlap** (§5.1): under the shipped `sinfonia_trio` duck (`default_fill`
+    1.0) a ducked pair on the SAME pitch releases by the re-attack, and on DIFFERENT
+    pitches releases exactly at the next onset (it glided past it at 1.02 until
+    #0382). The writer's guard (`assert_no_stolen_note`) rejects a same-voice
+    same-pitch overlap and accepts an overlap across a pitch change (a chord roll's).
 
 ---
 

@@ -224,8 +224,12 @@ Stated up front (CLAUDE.md "Designing"):
    temperament as a pitch bend before each note (`publisher.temperament`). Both collisions
    named above are REFUSED rather than approximated: a voice already carrying wheel data
    (vibrato), and concurrent notes on one channel needing different bends. Voices are
-   monophonic by invariant (`humanisation/performable.py`) and no live consort uses a
-   connecting `fill > 1` (only `harp` does), so neither fires today. What per-voice channels
+   monophonic by invariant (`humanisation/performable.py`). The claim first written here, that
+   no live consort used a connecting `fill > 1`, was wrong: every sustained consort's duck sat at
+   1.02, and the concurrent-bend refusal fired on all of them (#0382). Since 2026-09-15 (operator
+   ruling) every instrument-mix and consort fill is refused above 1 at load
+   (`mix.instrument_mix.assert_fill`), so each voice channel sounds one note at a time on every
+   consort. What per-voice channels
    do not cover: a released note's tail still sounding when the next note's bend arrives is
    retuned by the difference (at most ~12 ¢ in Werckmeister III). Per-note channels (MPE)
    remain the complete answer, once Sforzando's per-channel wheel behaviour is verified.

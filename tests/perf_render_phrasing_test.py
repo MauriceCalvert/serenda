@@ -90,15 +90,16 @@ def check_no_mix_leaves_lengths_untouched() -> None:
     assert out == events, "no mix -> no fill phrasing (byte-identity)"
 
 
-# --- The connection fill stops at a repeated pitch ---------------------------
+# --- A ducked note never sounds past the next onset (#0382) ----------------
 #
-# The duck's default_fill is 1.02 on the SUSTAINED consorts (the recorder duo
-# below is one; the harpsichord sits at 1.0 -- a plucked string has no glide to
-# trigger, operator ear 2026-08-15): the accompaniment
-# overlaps the next onset so a sustained library glides into it instead of
-# re-attacking. A repeated pitch cannot be glided into -- one key, one string --
-# and the overlap makes the writer emit that key's note_on BEFORE the previous
-# note_off, so the sampler's release silences the note that just started.
+# Every fill is at most 1, refused above it at load: a note held past the next
+# onset in its own voice puts two sounding notes on that voice's MIDI channel,
+# which the render's one-bend-per-channel temperament cannot tune. The sustained
+# consorts' duck sits at exactly 1.0 (it was 1.02, a glide the loaded patches have
+# no trigger for). These read the shipped sinfonia_trio duck, voice 1 ducking.
+
+_, _TRIO = load_consort("sinfonia_trio", voice_count=3)
+_TRIO_MIX = static_mix_plan(_TRIO, lead_voice=0, total=Fraction(4))
 
 
 def _pitched(onset: Fraction, pitch: int, channel: int) -> _Event:
@@ -116,7 +117,7 @@ _LABELLED = {1: VoiceCurves(articulation={_tick(Fraction(0)): "non_legato",
 
 
 def check_a_ducked_repeated_pitch_releases_by_its_re_attack() -> None:
-    out = _apply_played_length(events=_ducked(72, 72), curves=_LABELLED, mix=_MIX)
+    out = _apply_played_length(events=_ducked(72, 72), curves=_LABELLED, mix=_TRIO_MIX)
     first = next(e for e in out if e.onset == Fraction(0))
     assert first.onset + first.duration <= Fraction(1, 4), (
         "a repeated pitch must release by the re-attack, else the note_off "
@@ -124,9 +125,10 @@ def check_a_ducked_repeated_pitch_releases_by_its_re_attack() -> None:
     )
 
 
-def check_a_ducked_pitch_change_still_overlaps_for_the_glide() -> None:
-    out = _apply_played_length(events=_ducked(72, 74), curves=_LABELLED, mix=_MIX)
+def check_a_ducked_pitch_change_releases_exactly_at_the_next_onset() -> None:
+    out = _apply_played_length(events=_ducked(72, 74), curves=_LABELLED, mix=_TRIO_MIX)
     first = next(e for e in out if e.onset == Fraction(0))
-    assert first.onset + first.duration > Fraction(1, 4), (
-        "the duck's connection fill (>1) still overlaps across a pitch change"
+    assert first.onset + first.duration == Fraction(1, 4), (
+        "a ducked note at fill 1.0 is held right up to the next onset: no gap, and no "
+        "overlap for one channel's temperament bend to mistune (#0382)"
     )

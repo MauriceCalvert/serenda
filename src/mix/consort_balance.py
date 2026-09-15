@@ -18,7 +18,8 @@ from common.constants import (
 from mix.instrument_mix import (
     ArticFill,
     InstrumentMix,
-    fraction_field,
+    assert_fill,
+    fill_field,
     parse_artic_fills,
 )
 
@@ -69,13 +70,9 @@ class DuckTreatment:
         assert 0 <= self.velocity_trim <= MAX_TRIM, (
             f"duck.velocity_trim {self.velocity_trim} is outside [0, {MAX_TRIM}]"
         )
-        assert self.default_fill_override is None or (
-            isinstance(self.default_fill_override, Fraction)
-            and self.default_fill_override > 0
-        ), (
-            f"duck.default_fill_override {self.default_fill_override} must be a "
-            f"Fraction > 0 or None"
-        )
+        if self.default_fill_override is None:
+            return
+        assert_fill(self.default_fill_override, "duck.default_fill_override")
 
     def fill_for(self, label: str | None, instrument: InstrumentMix) -> Fraction:
         """A ducked note's played-length fill: the duck's ``articulation_override``
@@ -130,7 +127,7 @@ def _build_balance(raw: Any, name: str) -> Balance:
             articulation_override=duck_artic or None,
             default_fill_override=(
                 None if duck_default is None
-                else fraction_field(
+                else fill_field(
                     duck_default, f"consort {name!r} balance.duck.default_fill")
             ),
         ),

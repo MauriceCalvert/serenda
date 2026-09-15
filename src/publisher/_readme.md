@@ -139,9 +139,14 @@ That's it. No panning, channels, MIDI, or reverb — all generated.
 
 The sample libraries are **VPO3** (`P:/Virtual-Playing-Orchestra3/`, orchestral)
 and **VCSL** (`P:/VCSL-1.2.2-RC/`, baroque-specific). The exact patch each
-`fx_source` loads is noted inline in [`../../reaper.yaml`](../../reaper.yaml). Use the
-plain `-SOLO-PERF` (sustain) VPO patches — not `-SEC` (section), `-staccato`, or
-`-KS` (keyswitch, which Sérenda never triggers).
+`fx_source` loads is noted inline in [`../../reaper.yaml`](../../reaper.yaml). The VPO
+fx_sources load the `-SOLO-PERF-KS-*` patches (flute, oboe, violin, viola, trumpet `-KS-C2`;
+violone `-KS-C5`; cello, bassoon, horn `-KS-C6`) — not `-SEC` (section) or `-staccato`. An
+earlier note here said "the plain `-SOLO-PERF`, not `-KS`"; the committed projects have loaded
+the `-KS` variants all along (listed by `tools/fix_rpp_sample_paths.py --list`, 2026-09-15). With
+no switch key sent each plays its `sw_default` layer; a switch is armed only through a
+keyswitch-mode target, from each instrument mix's `keyswitch` map. None carries a legato trigger,
+so an overlapping note selects no glide (finding #0382).
 
 ### Moving a sample library
 
