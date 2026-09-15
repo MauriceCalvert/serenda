@@ -2,7 +2,7 @@
 id: 0350
 slug: gesture-stream-prior-art-for-sg-gesture-first
 severity: low
-disposition: open
+disposition: implemented
 scope: docs/Tier3_Design/subject_gesture_first, src/analysis/gesture
 rules: []
 blocked_by: []
@@ -101,3 +101,19 @@ Consumes the history of #0118 (gesture-stream 2-voice composer, wontfix) and #01
 (deploy washes out character, wontfix). Feeds the live SG gesture-first design
 (`subject_gesture_first.md`). Surviving code: `src/analysis/gesture/` (D1 ruler + D2 mining),
 archived design `docs/archive/gesture_stream_method.md`.
+
+## Resolution
+
+Verified against the tree on 2026-09-15: both items of the Action already live in the SG design docs. They were
+folded in by the SG sessions, not by a session of this finding, so no change was needed here.
+
+- **The two-plane model and its lineage.** `subject_gesture_first.md` cites `gesture_grammar.yaml` as the prior
+  and records the #0118 note engine as WONTFIX (§ lines 181-213). `sg_engaging_subjects_solution.md` states
+  "Two planes, decoupled" (line 193) and cites `gesture_grammar.yaml` for the leap-to-leap succession (line 150).
+- **The #0157 weighting lesson as the objective's shape.** `subject_gesture_first.md` apportions head classes by
+  largest remainder, "select across classes, never sample the peak" (lines 278-279, landed `a20aab6d`).
+  `sg_engaging_subjects_solution.md` draws the head class by "a soft, proportional schedule ... per #0350's lesson:
+  never drop a class, never rank the rare class first" (lines 229-230). It lists "No hard ranking of the rare class
+  first" among its refusals (line 475). Both landed at `b3e7b86d`.
+
+No code. Commit pending operator approval.

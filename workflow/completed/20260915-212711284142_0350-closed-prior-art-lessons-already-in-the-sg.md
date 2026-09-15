@@ -1,0 +1,3 @@
+## 2026-09-15 (21:27) — #0350 closed: prior-art lessons already in the SG design docs
+
+Closed #0350 on verification, no code. Both items of its Action already live in the SG design docs: the decoupled tonal/rhythmic two-plane model with its gesture_grammar.yaml lineage (subject_gesture_first.md lines 181-213; sg_engaging_subjects_solution.md lines 150, 193), and the #0157 soft-weighting / largest-remainder lesson as the objective's shape (subject_gesture_first.md 278-279 @a20aab6d; sg_engaging_subjects_solution.md 229-230, 475 @b3e7b86d). Finding flipped to implemented with a Resolution citing them. Commit pending operator approval, on s/findings-drain-0915.
