@@ -17,10 +17,10 @@ path this module's rotation is the state counterpart of), while
 ``spun_vertical``, ``spun_support`` and ``spun_peer``
 own the SECOND voice sounding against these notes.
 
-The per-statement position walk mirrors melody_fill._head_positions but is kept LOCAL:
-importing melody_fill would drag in the gait_renderer facade, and gait_renderer_bass
-imports figuration_renderer -- which imports THIS family -- so the top-level reuse would
-close an import cycle.
+The per-statement position walk mirrors surface.melody_fill._head_positions but is kept
+LOCAL, so this module stays the spun family's leaf and does not depend on the gait surface
+(melody_fill imports the gait_renderer facade). The import cycle that first forced the copy
+ran through figuration_renderer, which T10 excised.
 
 Determinism (A005): every pitch is a function of the drawn cell and the grid; no RNG.
 """
@@ -32,8 +32,8 @@ from common.domain import GestureCell, HarmonicSlot
 from register.skeleton import PosMidi
 from theory.metre import is_strong_beat_onset
 
-# The pre-spelling tuple shape shared with the figuration family: (onset, duration,
-# natural-midi, degree).
+# The pre-spelling tuple shape shared with the other emitters (emission.emit.RawVoices):
+# (onset, duration, natural-midi, degree).
 RawNote = tuple[Fraction, Fraction, int, int]
 
 # The chord tones the SECOND voice draws from, as diatonic offsets above its root base

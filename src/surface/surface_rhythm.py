@@ -1,12 +1,14 @@
 """The rhythm family -- a bar's duration cells (surface_algebra.md S4.2).
 
 `RHYTHM` is the (2) family: a table from a rhythm name to a per-bar list of duration cells. `cantabile`
-wraps the arioso's `arioso_rhythm` verbatim (the seed, S7.1). `dotted_compound` is the ONE new
-primitive that makes the siciliano a minutes-long declaration (S7.2): the long-short-long 6/8 lilt Bob
+wraps the arioso's `arioso_rhythm` verbatim (the seed, S7.1). `dotted_compound` was the ONE new
+primitive that made the siciliano a minutes-long declaration (S7.2): the long-short-long 6/8 lilt Bob
 specified -- dotted-eighth, sixteenth, eighth per dotted beat, two beats a bar -- varied lightly around
 the constant gait (a RUN opens one beat to even quavers, a REPOSE holds a phrase-end, a CADENTIAL
 lands) but never abandoning the lilt. Deterministic (A005): the per-bar class is a pure function of
-bar position, no RNG; the executor draws nothing.
+bar position, no RNG; the executor draws nothing. The arioso and siciliano genres these served are
+gone and no live genre declares a `surface:` block, so the table is DORMANT (surface_algebra.md; its
+first use asserts, #0372).
 """
 from __future__ import annotations
 

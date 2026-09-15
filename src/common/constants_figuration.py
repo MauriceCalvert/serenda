@@ -1,22 +1,22 @@
-"""Figuration, gait, ground, and imitative-model constants (facade group).
+"""Figuration-span, gait, ground, and imitative-model constants (facade group).
 
 Re-exported by `common.constants`; import from there, not from this module
 directly. Grouped verbatim from the original single constants module: the
-prelude figuration model (docs/Tier3_Design/prelude_probe.md), the periodic
-gait surface (M2), the variation/ground surface (M3), the imitative-model knob
-vocabularies, and the three-voice middle-voice anchor.
+figuration-span harmony and figure tunings (written for the prelude figuration
+model of prelude_probe.md -- design doc retired at 6d27e2b8, Form excised at T10),
+the periodic gait surface (M2), the harmonic ground (written for the excised
+variation Form; GROUND_DEGREES survives as the brief's default `ground:`), the
+imitative-model knob vocabularies, and the three-voice middle-voice anchor.
 """
 from fractions import Fraction
 
 # ---------------------------------------------------------------------------
-# Figuration model -- the prelude (docs/Tier3_Design/prelude_probe.md)
+# Figuration spans -- the harmonic spine and figure tunings
 # ---------------------------------------------------------------------------
+# First written for the figuration Form (the prelude probe, prelude_probe.md -- design
+# doc retired at 6d27e2b8), which T10 excised (ea2e17f3). The constants that outlived it
+# stay here, named for the span type (FigurationSpec) the live Forms still plan.
 
-# Probe-1 harmonic spine (S4.4, the fairness fix). A figuration bar's chord
-# is drawn from this fixed cadential skeleton, cycled across each span and
-# indexed by the bar's position within the span. Goal-directed functional
-# The through-composed harmonic engine (progression_planner.py): the prelude
-# spine is a DESCENDING CIRCLE OF FIFTHS from the tonic -- the canonical
 # The descending-fifths root-motion circle as ONE primitive: the STEP on the 7-degree
 # diatonic circle (finding 0305). Every "fifths" tuple in the tree is a view of this step
 # -- the full cycle below, the prelude SPIN stations (constants_phase_bank_arch.STATIONS_SPIN), and
@@ -222,23 +222,6 @@ HEAD_RHYTHM_DISTINCTIVE: str = "distinctive"
 HEAD_RHYTHM_CORPUS: str = "corpus"
 HEAD_RHYTHM_POLICIES: tuple[str, ...] = (HEAD_RHYTHM_DISTINCTIVE, HEAD_RHYTHM_CORPUS)
 
-# The chromatic family (S5.2: a REAL chromatic exemplar, not scalar-vs-triadic):
-# each strong/landing eighth is a chord tone, each weak eighth is the chromatic
-# LOWER NEIGHBOUR of the next chord tone (a semitone below it), resolving up by
-# step. Pattern over 8 eighths as (chord-tone diatonic offset above the root,
-# is_neighbour): the neighbour of a tone T sounds T-1 semitone. Opens and ends
-# on the third (chord tone) so bar seams stay consonant and diatonic.
-FIGURATION_CHROMATIC_PATTERN: tuple[tuple[int, bool], ...] = (
-    (2, False),  # third  (chord tone, downbeat)
-    (4, True),   # fifth-1 (chromatic lower neighbour, weak)
-    (4, False),  # fifth  (chord tone, resolution)
-    (7, True),   # octave-1 (chromatic lower neighbour, weak)
-    (7, False),  # octave (chord tone, beat 3)
-    (4, True),   # fifth-1 (chromatic lower neighbour, weak)
-    (4, False),  # fifth  (chord tone)
-    (2, False),  # third  (chord tone, bar-end landing)
-)
-
 # A figural chromatic tone (passing/neighbour) is licit without a harmonic-grid
 # warrant only when it is brief -- a sustained chromatic note is a harmonic
 # member and must be warranted. Whole-note units (an eighth qualifies; a
@@ -375,8 +358,11 @@ GAIT_MELODY_CORE_COUNT_RANGE: tuple[int, int] = (2, 6)
 GAIT_MOTIF_COUNT_RANGE: tuple[int, int] = (3, 4)
 
 # ---------------------------------------------------------------------------
-# Variation / ground surface (the chaconne, M3)
+# Harmonic ground -- written for the variation / ground Form (the chaconne, M3)
 # ---------------------------------------------------------------------------
+# That Form is excised; the chaconne build described below is its history.
+# GROUND_DEGREES outlived it as the default `ground:` a brief resolves
+# (brief_resolver._resolve_ground_degrees), which the canon Forms read.
 # genre_pluralism.md S4/S9 (design doc retired at 6d27e2b8): the most
 # engine-native model. A fixed harmonic
 # GROUND recurs every cycle while the upper voice is freshly composed and

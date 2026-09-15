@@ -36,6 +36,8 @@ after master 5a93f623. That commit already retired `figure_trading`, `harmonic_s
 - **The cadence policy is out of date (verified).** `data/cadences/policy.yaml:39` keeps a
   `slots_by_model` row for the deleted `figuration` Form. It has none for `canon`, `canon_engine`,
   `device_schedule` or `prelude_arch`.
+  **Done 2026-09-15:** the `figuration` row is removed. The missing rows are not a fallback: the
+  table has no production reader (Analysis 2026-09-15), which is an operator question.
 - **Inert knobs are still validated and documented.**
   - `bass_idiom`: **resolved 2026-09-15 (survey tranche D).** Retired with the `spun_thread`
     renderer, its only reader; `brief_resolver_genre._RETIRED_KNOBS` refuses it and
@@ -43,9 +45,12 @@ after master 5a93f623. That commit already retired `figure_trading`, `harmonic_s
   - `codetta`: mandatory, but read by nothing since 128812bf.
   - `archetype_bias_refinement`: never had a reader.
 - **An orphan constant (verified).** `FIGURATION_CHROMATIC_PATTERN` (`constants_figuration.py:218`)
-  is only re-exported by `constants.py`.
+  is only re-exported by `constants.py`. **Done 2026-09-15:** deleted with its re-export.
 
-**Prose in code and data** (same root, no behaviour)
+**Prose in code and data** (same root, no behaviour). **Done 2026-09-15**, every item below.
+`tools/compose.py` was mostly fixed on master already (f7e3cfa3); its remaining `--occasion`
+`fugue` example, stale `--realizer` help and non-existent `--subject` stem example are corrected.
+`briefs/prelude_probe.yaml` was already correct on master.
 
 - `tools/compose.py`: the docstring and the `--form` / `--idiom` / `--bars` help still demonstrate
   `--genre fortspinnung`, `--form figuration`, `variation` and `prelude_fortspinnung`.
@@ -79,6 +84,7 @@ edited line, and dropped its one draft that duplicated an item above (the ritorn
 `src/composition_model/_readme.md`). Each site below was read in the tree on 2026-09-15.
 
 **More prose that describes the excised figuration / variation Forms or culled genres as current**
+(**done 2026-09-15**, every item)
 
 - `src/composition_model/base.py`: the `PlanSpans` docstring ("the figuration model does the
   reverse") and `reprise_bars` ("the through-composed imitative and figuration models").
@@ -97,14 +103,14 @@ edited line, and dropped its one draft that duplicated an item above (the ritorn
   variation, chordal)".
 - `src/composition_model/_readme.md` also omits the registered `CanonEngineModel`.
 
-**Dead code the excisions left**
+**Dead code the excisions left** (**done 2026-09-15**, both items)
 
 - `planner.plan_invariants.validate_variation_invariants`: no caller but the `formal_planner`
   re-export, and the variation Form is excised.
 - `SolverResult.grid` (`src/episode/solver_types_data.py`): no production path sets it (only
   `common/testing/service_builders.py` does). Its comment's design doc and function model are gone.
 
-**Two more pruned design docs still cited as live**
+**Two more pruned design docs still cited as live** (**done 2026-09-15**: all 17 lines annotated)
 
 `prelude_probe.md` and `periodic_probe.md` were pruned at `6d27e2b8` with `genre_pluralism.md`, but
 18 lines cited them, most inside the figuration prose above. The Tier-1 one (`laws.md` L010) was
@@ -138,3 +144,107 @@ Each functional item needs a decision, not a deletion. The additive ruling appli
 - Are the remaining inert knobs wired, or retired the way 5a93f623 retired three?
 
 That is an operator conversation across several subsystems, too big to fold into a guide fix.
+
+## Analysis 2026-09-15 (prose and dead-code pass; commit pending operator approval)
+
+**Root.** The August excisions deleted engines and Forms without sweeping the prose, data comments,
+re-exports and fields that described them. Nothing here changed behaviour. The prose said the
+wrong thing, and the dead code was unreachable.
+
+**Done** (branch `s/f0375-excision-leftovers`, uncommitted):
+
+- **Prose.** Every item under *Prose in code and data* and the A3 update's prose list now states
+  what the live code does, checked against the source rather than deleted. For example:
+  - which models plan FigurationSpec spans (periodic, device_schedule, prelude_arch, and the canon
+    ground cycles);
+  - which models load an exordium (imitative only);
+  - `device_schedule_vm_route` is VM-only, and `legacy` is refused at the first span;
+  - `emit.py` names its live callers (`gait_span`, `gait_dev_span`, `realize_dialogue`);
+  - the exordium writer is a facade, and its demo CLI went at 128812bf;
+  - the surface family is dormant (#0372);
+  - the imitative `L1 Subject` trace reads `gesture <string>`, with no "kopfmotiv seeded ... (Phase S S1)".
+
+  Other corrections:
+  - `data/genres/_readme.md` had wrong defaults: `cell_source` defaults to `mined`, `cell_kind`
+    to `figure`, and `legacy` is refused.
+  - Its preset count now reads seventeen, and `canon_engine` joins its `form` list.
+  - `canon_engine_model.py` is added to `src/composition_model/_readme.md` and the ritornello row
+    is removed.
+  - `vm_migration.md`'s dead-item row 2 is struck.
+- **Citations.** The 17 `prelude_probe.md` / `periodic_probe.md` lines carry "design doc retired
+  at 6d27e2b8", following the A3 house style. `piece_checker_chromatic` also points at the live
+  authority, `laws.md` L010's figural amendment.
+- **Dead code.**
+  - `FIGURATION_CHROMATIC_PATTERN` and its re-export are deleted.
+  - `validate_variation_invariants` and its `formal_planner` re-export are deleted.
+  - `SolverResult.grid` is deleted, with its `a_solver_result` parameter. It had one production
+    reader (`render_repetition_store`) but no production setter: the four constructors in
+    `render_seams`, `solver_pair` and `solver_path` never pass it. The reader always took the input
+    grid, so it now reads that grid directly.
+- **Cadence policy.** The `figuration` row is gone and `cadence_policy_test` iterates the live
+  rows.
+
+**Evidence.**
+
+- Prediction: no notes change, and the `.trace` changes only in the `L1 Subject` line.
+- Test: invention C/1000 composed before and after the edits.
+- Result: `.note`, `.mid` and `.human.mid` are byte-identical; the `.trace` differs in that one
+  line only; 37 bars, 542 notes, 0 errors.
+- The targeted tests pass (20 files, 204 tests), and lawcheck `--new-only` is clean on every
+  changed module.
+
+**`slots_by_model` has no production reader.**
+
+- Two load-time checks read it (`cadence_policy_load._parse_slots_by_model` and `_cross_validate`).
+  The first requires known slots and `final`; the second requires every slot in the union of rows
+  to be renderable.
+- `cadence_policy_select.slots_for_model`, the only per-model reader, is called only by
+  `tests/cadence_policy_test.py`.
+- Placement is decided elsewhere. `cadence_planner` calls `assign_slot` by role and tension, and
+  the periodic model places `double-bar` itself.
+- So a Form with no row (canon, canon_engine, device_schedule, prelude_arch) raises no error and
+  gets no default. The row is simply never consulted, and the table constrains nothing.
+- The "placement layer" claim is therefore false wherever it appears: the `policy.yaml` header,
+  `docs/Tier4_Specs/cadence_planner.md:122` and the composition guide.
+- Removing the `figuration` row changed nothing, because its slots equal `imitative`'s and the
+  load-time union is unchanged.
+- **Operator question:** wire `slots_by_model` as the placement authority (every Form gets a row and
+  the planner asserts against it), or retire the table and its claims?
+
+**More sites of the same root, found in this pass and not changed** (not in this finding's list):
+
+- `register/skeleton.py:3-4` and `register/span_frame.py:5,9` carry the same "three
+  figuration-family renderers" text `emit.py` had.
+- `device_schedule/device_schedule_device_isa.py:12`, `realizer/realize_companion.py:17` and
+  `realizer/realize_ladder.py:4` name `figuration_pedal` (excised at ea2e17f3) as live.
+- `gait/gait_bass.py:24` and `gait/gait_renderer.py:82` name `ground_renderer` as an importer.
+- `common/domain_brief.py:97` says "so chaconne/folia are byte-identical".
+- The `GROUND_VARIATION_DENSITY_RANGE` and `GROUND_MELODY_*` constants have no reader outside the
+  constants facade.
+- `legality.yaml`'s `device_schedule` comment says `broken_chord` and `dialogue` "stay legal on
+  the Forms that really do dispatch on them (periodic, imitative, canon)". In fact no Form reads
+  `brief.idiom` when composing; only the header, the running text and the `continuous_flow`
+  default do. It belongs with the `VALID_IDIOMS` decision.
+
+**Still open (operator decisions, untouched):**
+
+- the 15 legality occasions with no preset, and `VALID_IDIOMS`' seven unadmitted idioms (the
+  dance family may be unshelved);
+- the inert knobs `codetta`, `archetype_bias_refinement` and `bass_idiom`;
+- `suites.yaml` (parked);
+- the `slots_by_model` question above.
+
+## Operator rulings 2026-09-15
+
+**RETIRE ALL** of the open data decisions:
+
+- `data/taxonomy/legality.yaml`'s 15 preset-less occasions;
+- the 7 idioms no live Form admits: chromatic, scalar, pedal, suspension_chain, bariolage, arioso,
+  fortspinnung;
+- the inert knobs `codetta` and `archetype_bias_refinement` (`bass_idiom` was already retired by
+  survey tranche D, ff98a95f);
+- `data/cadences/policy.yaml`'s `slots_by_model` table, together with its "placement layer" claims
+  (it has no production reader).
+
+The retirement is a follow-on session. This commit lands the prose and dead-code part only, and the
+finding stays open.

@@ -31,12 +31,11 @@ by_position:
   # branch, so an unplaced entry would be inert cruft (cadence_notes.md).
 
 # composition_model -> which structural slots its form exposes. This is the
-# placement layer: a binary dance closes its halves and antecedents; a fugue /
-# prelude closes spans and lets interior joints stay open or deceptive. The
-# final close is universal.
+# placement layer: a binary dance closes its halves and antecedents; an imitative
+# piece closes spans and lets interior joints stay open or deceptive. The
+# final close is universal. (The `figuration` row left with its Form, T10.)
 slots_by_model:
   imitative:  [final, span-end, phrase-extension, phrase-antecedent]
-  figuration: [final, span-end, phrase-extension, phrase-antecedent]
   periodic:   [final, double-bar, phrase-antecedent]
 
 # tell -> the conditions under which it attaches. A tell fires when the cadence

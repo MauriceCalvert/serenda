@@ -1,9 +1,9 @@
 # exordium
 
-The **exordium** — a piece's opening statement, plus the listening-demo machinery built around
-it. Two things live here: the exordium span renderer used by the imitative Form, and a
-standalone writer that generates audition clips so the operator can judge opening material by
-ear.
+The **exordium** — a piece's opening statement. Two things live here: the exordium span renderer
+used by the imitative Form, and the MIDI / `.note` writer facade the driver writes through. (The
+standalone listening-demo writer that generated audition clips of openings was deleted with the
+kopfmotiv engine at 128812bf.)
 
 **The span renderer**
 
@@ -25,22 +25,23 @@ ear.
 - `exordium_octave.py` — tessitura band arithmetic.
 - `exordium_safe_octave.py` — collision-dodging opening-octave search.
 
-**The demo writer**
+**The writer facade**
 
-- `exordium_writer.py`, `exordium_writer_cli.py` — write listening demos
-  from a single generation.
+- `exordium_writer.py` — the facade the driver, output and test code import the writers
+  through. Its listening-demo CLI (`exordium_writer_cli.py`) was deleted at 128812bf.
 - `exordium_perf.py` — performance passes on the raw event list (chord roll, consort spread).
 - `exordium_shape.py` — those passes applied in order, then the playability guard on the
   result: no voice may re-attack a pitch it is still sounding.
 - `exordium_ccrender.py` — the target-agnostic performance channel: dynamic CC and friends.
 - `exordium_buildmid.py` — the MIDI and `.note` writers.
-The two runnable pieces moved out under A010: `tools/exordium/exordium_all_keys.py` (run
-the writer across every supported key), `tools/exordium/exordium_checker.py` (an automated
-quality check on a generated opening), and `tools/exordium/exordium_writer_cli_entry.py`
-(the writer's argv entry). `exordium_writer.py` stays here as the FACADE its 24 importers
-resolve public names through.
+The runnable pieces moved out under A010: `tools/exordium/exordium_all_keys.py` (run
+the writer across every supported key) and `tools/exordium/exordium_checker.py` (an automated
+quality check on a generated opening). The writer's argv entry,
+`tools/exordium/exordium_writer_cli_entry.py`, went with the CLI at 128812bf, so
+`exordium_all_keys.py` (which runs `python -m exordium.exordium_writer`) has nothing left to
+run. `exordium_writer.py` stays here as the FACADE its importers resolve public names through.
 
 ## Outputs
 
-Exordium span notes for the imitative Form, and — from the writer — `.mid` and `.note`
-audition clips of openings and cell pairs, in one key or across all of them.
+Exordium span notes for the imitative Form, and — through the writer facade — the `.mid` and
+`.note` files a compose writes.

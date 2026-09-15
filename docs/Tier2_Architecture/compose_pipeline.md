@@ -99,8 +99,10 @@ knobs; the non-imitative models supply inert, schema-valid defaults.
 
 ### Stage 2 — Choose Form model  ·  `src/composition_model`
 
-Registry dispatch selects the Form-axis grammar (imitative, figuration,
-periodic, variation, chordal) by name. The chosen strategy owns its
+Registry dispatch selects the Form-axis grammar (imitative, periodic,
+device_schedule, prelude_arch, canon, canon_engine: `composition_model.MODELS`)
+by name. **Corrected 2026-09-15:** this listed the excised `figuration` and
+`variation` Forms and a `chordal` model. The chosen strategy owns its
 section grammar: it plans entries/episodes (or figuration spans),
 validates its invariant subset, and builds the harmonic grid.
 

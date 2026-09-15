@@ -1,17 +1,19 @@
-"""The shared figuration-family spell-and-emit tail (#0088 Wave 1, A007).
+"""The shared spell-and-emit tail (#0088 Wave 1, A007).
 
-The three figuration-family renderers -- figuration_renderer (arpeggio /
-chromatic), gait_renderer and ground_renderer -- each accumulate the same
-intermediate form: a per-voice list of ``(onset, duration, natural_midi,
-degree)`` tuples, pre-spelling. They then finish identically: sort each voice
-by onset, run the grid-driven chromatic ``spell_lines`` over both voices
-together, zip the spelled pitches back into ``Note`` objects, and sort the
-result canonically by ``(onset, voice)``.
+The two-voice renderers that build a pre-spelling accumulator -- the periodic
+gait's ``gait.gait_span`` and ``gait.gait_dev_span``, and the VM's
+``realizer.realize_dialogue`` -- each hold the same intermediate form: a
+per-voice list of ``(onset, duration, natural_midi, degree)`` tuples,
+pre-spelling. They then finish identically: sort each voice by onset, run the
+grid-driven chromatic ``spell_lines`` over both voices together, zip the spelled
+pitches back into ``Note`` objects, and sort the result canonically by
+``(onset, voice)``.
 
-That tail was byte-for-byte duplicated three times. It lives here once. The
-helper is figuration-family-specific (it knows the renderers' raw tuple shape
-and their two-voice spelling discipline), so it stays in the figuration
-package rather than common/.
+That tail was once byte-for-byte duplicated across three renderers --
+figuration_renderer, gait_renderer and ground_renderer, the first and last since
+excised with their Forms. It lives here once. The helper knows the renderers'
+raw tuple shape and their two-voice spelling discipline, so it sits in this
+``emission`` package rather than in common/.
 """
 
 from fractions import Fraction

@@ -115,9 +115,11 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
 
     voice_count = merged.get("voice_count")
     # 2-4 voices (operator 2026-07-08, "2.5 voices"): the historical duet (2) and
-    # chordal keyboard (3) plus 4 -- the fortspinnung's two lines with the full
-    # Vordersatz triad (two inner fill voices). The imitative planners self-limit to
-    # {2,3} (entry_planner_sequence), so only the bar-emergent genres reach 4.
+    # chordal keyboard (3) plus 4 -- a keyboard texture with inner fill voices (the
+    # harpsichord4 consort). No shipped preset declares 4 since the fortspinnung genre
+    # that did (its two lines over the full Vordersatz triad) was culled at ca21c0b0.
+    # The imitative planners self-limit to {2,3} (entry_planner_sequence), so only a
+    # bar-emergent Form could reach 4.
     if voice_count not in {2, 3, 4}:
         raise ValueError(f"voice_count must be 2, 3, or 4, got {voice_count!r}")
 
@@ -125,8 +127,9 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
     # (the old `composition_model:` was renamed in the Phase-0 hard migration,
     # ruling S9.1 -- no alias window); the vector resolver has already pinned it
     # onto the brief. A stale `composition_model:` is a hard error naming the fix,
-    # never a silent miss. A figuration genre (the prelude) legitimately omits the
-    # subject/answer geometry knobs; their validation is gated on the model.
+    # never a silent miss. A genre on a Form whose resolve_knobs supplies inert defaults
+    # (periodic, device_schedule, prelude_arch) legitimately omits the subject/answer
+    # geometry knobs; their validation is gated on the model.
     assert "composition_model" not in merged, (
         "genre YAML/brief uses the retired field `composition_model:`; rename it "
         "to `form:` (genre_taxonomy.md S9.1 -- the Form axis field was renamed)."

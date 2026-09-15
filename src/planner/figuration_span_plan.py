@@ -44,7 +44,7 @@ def figuration_spans(
 ) -> list[FigurationSpec]:
     """The figuration body: maximal runs of non-cadence bars, split at
     key-journey boundaries so each span sounds in ONE local key
-    (prelude_probe.md S4.3). Covers every non-cadence bar from bar 1; the
+    (prelude_probe.md S4.3, design doc retired at 6d27e2b8). Covers every non-cadence bar from bar 1; the
     cadence stamps own the rest. Each span carries its own through-composed
     progression (see _span)."""
     cadence_bars: set[int] = set()

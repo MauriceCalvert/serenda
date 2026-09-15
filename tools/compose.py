@@ -85,7 +85,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--occasion", default=None,
         help="the Occasion vector (genre_taxonomy.md S3): the piece's title / "
-             "function (prelude, minuet, fugue, ...). Use in place of or "
+             "function (prelude, minuet, invention, ...). Use in place of or "
              "alongside --genre; combines with --form/--idiom",
     )
     parser.add_argument(
@@ -126,8 +126,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--subject", default=None, metavar="STEM",
-        help="pin a NAMED committed DCP subject by its manifest `stem` (e.g. "
-             "prize_C_4_250): DcpSubjectSource returns exactly that row instead of the "
+        help="pin a NAMED committed DCP subject by its `stem` (a row of "
+             "data/counterpoint/subjects/<frame>/subject_prizes.yaml): DcpSubjectSource "
+             "returns exactly that row instead of the "
              "seed-indexed draw. The stem must exist in the frame the brief resolves to, and "
              "must be answer-clean when the genre's exposition sounds the countersubject "
              "against the answer (refused at selection otherwise). Inline only, like --home-key.",
@@ -150,8 +151,10 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--realizer", choices=("legacy", "vm"), default=None,
-        help="figuration engine (device_schedule genres): 'vm' = the mined-grammar realizer "
-             "(src/realizer/); default legacy. Overrides the genre YAML `realizer:`.",
+        help="the body engine of the device_schedule and prelude_arch Forms: 'vm' = the "
+             "mined-grammar realizer (src/realizer/), the only engine they compose under since "
+             "the budget figure engine was excised (T10); the default 'legacy' is refused there. "
+             "Overrides the genre YAML `realizer:`.",
     )
     parser.add_argument(
         "--consort", default=None, metavar="NAME",

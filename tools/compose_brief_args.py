@@ -146,7 +146,7 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
         # property: the flag names the LENDER, so the operator states whose numbers rather
         # than merely permitting the default.
         brief["borrow_mine"] = args.borrow_mine
-    # Simple per-RUN pass-throughs (None = inherit the genre/default): the figuration engine
+    # Simple per-RUN pass-throughs (None = inherit the genre/default): the body-engine
     # knob (--realizer, legacy|vm, D016), a pinned committed DCP subject stem (--subject, one
     # exact row instead of the seed draw), the intricacy rung the DCP draw filters to
     # (--intricacy, ordinary|rich|tour_de_force), the engraved --title, and the --consort

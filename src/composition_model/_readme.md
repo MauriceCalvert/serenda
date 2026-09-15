@@ -19,6 +19,10 @@ branch in the pipeline.
   subclasses the imitative model for its MATERIAL (the generated subject) and replaces its
   TREATMENT; the derivation, its feasibility gate and its falsifiable invariant live in the
   `canon/` package.
+- `canon_engine_model.py` — `CanonEngineModel`: the general canon engine (canon_engine.md), a
+  sibling of `canon` that composes one generator by a cell search and mints its images; its
+  harmonic grid is inferred from the solved notes. Serves `canon_engine` and the `canon_fifth`,
+  `canon_third` and `canon_contrary` presets with their `_accompanied` variants.
 - `device_schedule_model.py` — `DeviceScheduleModel`: the device-schedule Form (the prelude),
   executed by the three-ISA VM. It owns the pipeline SEAMS and delegates the rest to its
   sibling `device_schedule_*.py` modules — `device_schedule_geometry.py` the walk / tiling /
@@ -31,8 +35,9 @@ branch in the pipeline.
 - `prelude_arch.py` — `PreludeArchModel`: the WTC 846 phase-bank grammar (HEAD → SPIN,
   carrier-swapped descending fifths with tonic withheld → GATHER, dominant pedal → PEDAL,
   tonic pedal → terminal cadence). Renders through the VM; draws an arpeggio-contour cell.
-- `ritornello_model.py` — `RitornelloModel`: the only Form class outside this directory, in
-  `src/grammar/figures/ritornello/`. Registered but carries no genre preset.
+
+(The ritornello Form, `RitornelloModel`, was cut entire at 76c3e711; `__init__.py` records it and
+the Forms deleted before it.)
 
 Not a model:
 

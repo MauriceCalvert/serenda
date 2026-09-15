@@ -160,7 +160,7 @@ def _figuration_bar_proto(
     key: str,
     bl: Fraction,
 ) -> Proto:
-    """Chord for one bar of a figuration span (prelude_probe.md S4.4).
+    """Chord for one bar of a figuration span (prelude_probe.md S4.4, design doc retired at 6d27e2b8).
 
     The root is the bar's degree of the span's through-composed
     progression (the model-supplied descending circle of fifths,

@@ -45,7 +45,6 @@ def a_solver_result(
     *, degrees: tuple[int, ...] = (1, 2, 3),
     pitch_levels: tuple[int, ...] = (0, 1, 2), total_cost: float = 0.0,
     cost_breakdown: tuple[dict[str, float], ...] | None = None,
-    grid: tuple[tuple[Fraction, Fraction], ...] | None = None,
 ) -> SolverResult:
     """A canned three-note SolverResult (the CounterpointSolver fake's payload)."""
     return SolverResult(
@@ -54,7 +53,6 @@ def a_solver_result(
             cost_breakdown if cost_breakdown is not None
             else tuple({} for _ in degrees)
         ),
-        grid=grid,
     )
 
 

@@ -61,7 +61,7 @@ _logger: logging.Logger = logging.getLogger(__name__)
 class ImitativeModel(CompositionModel):
     name = "imitative"
 
-    # invention / ricercar INTERWEAVE: each voice states the subject and
+    # invention / duetto / sinfonia INTERWEAVE: each voice states the subject and
     # they trade and cross, which is impossible unless their compass overlap.
     # Empirically the parallel-perfect (D013) error rate tracks the overlap
     # (violin+cello 19 st and flute+cello 14 st compose clean; the recorder duo at
@@ -183,12 +183,10 @@ class ImitativeModel(CompositionModel):
     ) -> GeneratedSubjectPair | None:
         pair: GeneratedSubjectPair = subject_source.generate(brief=brief)
         if pair.gesture is not None:
-            # Phase S S1 (D003): name the head gesture that seeded the
-            # subject's kopfmotiv (only set when gesture_pool_bias != 0).
-            tracer.trace_decision(
-                f"L1 Subject: kopfmotiv seeded by head gesture "
-                f"{pair.gesture} (Phase S S1)"
-            )
+            # D003: name the gesture the subject was built from (head, spin, shape, close) --
+            # recorded by a product-A construction (counterpoint.gesture_compose) or carried on
+            # its committed library row (subject_dcp_render).
+            tracer.trace_decision(f"L1 Subject: gesture {pair.gesture}")
         return pair
 
     # --- Seam 2: plan --------------------------------------------------------

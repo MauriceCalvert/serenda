@@ -3,8 +3,8 @@
 genre_pluralism.md S4 (design doc retired at 6d27e2b8): spine = a metric gait,
 relation = symmetric phrasing
 in binary form, time-governor = binary tonal motion I->V || V->I. Genres: the
-suite dances (minuet, gigue, bourree, gavotte, sarabande, allemande,
-courante).
+dance presets minuet, bourree, hornpipe and sarabande (the gigue, gavotte,
+allemande and courante presets were culled at ca21c0b0).
 
 This is M2, staged as the prelude (M1) was -- one thing at a time
 (genre_phases law). **Probe 1 introduced the binary symmetric FORM** (two
@@ -12,8 +12,9 @@ equal halves split by a medial dominant cadence, returning to a final tonic
 PAC) and was ruled by ear: the form alone does not read as a distinct genre.
 **Probe 2 builds the GAIT** -- the dance's identity proper: triple metre and a
 phrased melody-over-accompaniment surface (gait_renderer), in place of the
-figure-over-bass. That is what turns the binary form into a minuet. See
-docs/Tier3_Design/periodic_probe.md.
+figure-over-bass. That is what turns the binary form into a minuet. Both
+probes were recorded in docs/Tier3_Design/periodic_probe.md (design doc retired
+at 6d27e2b8).
 """
 
 from dataclasses import replace

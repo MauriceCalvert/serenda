@@ -11,8 +11,8 @@ doc retired at 6d27e2b8) is exactly this -- selection (which subset a model
 runs) is the strategy's
 job; the predicate bodies stay shared code here.
 
-formal_planner re-exports the public names, so external callers and the
-figuration_test fixtures keep importing them from formal_planner.
+formal_planner re-exports the public names, so external callers (formal_planner_test)
+keep importing them from formal_planner, their historical home.
 """
 
 from common.constants_cadence import (
@@ -132,10 +132,13 @@ def validate_figuration_invariants(
     cadences: list[CadenceSpec],
     total_bars: int,
 ) -> None:
-    """The figuration model's invariant set (prelude_probe.md S4.2):
-    coverage / non-overlap / last-cadence-PAC. The entry-coverage family
-    (every voice leads an entry, entries >= voice_count, stretto-iff-delay)
-    is dropped -- it is false for a prelude by design."""
+    """The figuration-span invariant set, run by the device_schedule and
+    prelude_arch models and, inside validate_periodic_invariants, the periodic
+    model: coverage / non-overlap / last-cadence-PAC. First specified for the
+    excised figuration Form (prelude_probe.md S4.2, design doc retired at
+    6d27e2b8). The entry-coverage family (every voice leads an entry,
+    entries >= voice_count, stretto-iff-delay) is dropped -- it is false for a
+    span-tiled body by design."""
     owners: dict[int, list[str]] = {b: [] for b in range(1, total_bars + 1)}
     for fg in figurations:
         assert fg.bars >= 1, f"figuration span at bar {fg.start_bar} has no bars"
@@ -196,52 +199,6 @@ def validate_periodic_invariants(
         raise ValueError(
             f"periodic medial cadence at bar {medial.bar} is not at the "
             f"binary midpoint {midpoint}: the two halves are not symmetric"
-        )
-
-
-def validate_variation_invariants(
-    figurations: list[FigurationSpec],
-    cadences: list[CadenceSpec],
-    total_bars: int,
-    ground_len: int,
-) -> None:
-    """The variation/ground (chaconne) model's invariant set
-    (genre_pluralism.md S4/S9, design doc retired at 6d27e2b8): the figuration
-    coverage set PLUS the
-    ground-recurrence contract -- the body is a tiling of whole ground cycles
-    from bar 1, and the form is CONTINUOUS (exactly one structural cadence,
-    the final PAC; a chaconne is not spanned). The two clauses are what
-    make this a ground and not a through-composed prelude, so they are the
-    invariants the figuration set lacks.
-
-    Ground recurrence: every span states the WHOLE ground (`ground_len`
-    bars) except the last, which yields its tail to the final cadence and so
-    may be shorter (a proper prefix). A span longer than the ground, or an
-    interior span shorter than it, means the substrate does not recur intact
-    -- the defining property of the model."""
-    validate_figuration_invariants(
-        figurations=figurations, cadences=cadences, total_bars=total_bars,
-    )
-    if len(cadences) != 1:
-        raise ValueError(
-            f"variation/ground form is continuous: it takes exactly one "
-            f"structural cadence (the final PAC), got {len(cadences)}"
-        )
-    by_bar: list[FigurationSpec] = sorted(figurations, key=lambda f: f.start_bar)
-    if not by_bar:
-        raise ValueError("variation/ground form has no ground cycles")
-    for fg in by_bar[:-1]:
-        if fg.bars != ground_len:
-            raise ValueError(
-                f"variation ground cycle at bar {fg.start_bar} spans "
-                f"{fg.bars} bars, not the ground length {ground_len}: an "
-                f"interior cycle must state the whole ground (it recurs intact)"
-            )
-    last: FigurationSpec = by_bar[-1]
-    if last.bars > ground_len:
-        raise ValueError(
-            f"variation final ground cycle at bar {last.start_bar} spans "
-            f"{last.bars} bars, longer than the ground length {ground_len}"
         )
 
 

@@ -66,7 +66,7 @@ class GeneratedSubjectPair:
     cs2_transform:     str | None = None      # name of transformation used for CS2; None if absent
     cell_catalogue:    object | None = None   # CellCatalogue; None only during construction
     cell_tables: object | None = None           # CellTables
-    gesture: str | None = None  # Phase S S1: head gesture that seeded the kopfmotiv; None = v8 enumeration
+    gesture: str | None = None  # the gesture the subject was built from (gesture_compose / its library row); None = none recorded
     # Per-note chromatic alteration in semitones (mined real subjects carry
     # notes outside the diatonic scale). Parallel to the degree list; None means
     # the line is wholly diatonic (the CP-SAT path never alters). Applied to the

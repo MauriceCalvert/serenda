@@ -1,6 +1,6 @@
 """Tests for the periodic gait surface (the minuet's tune + accompaniment,
-M2 Probe 2b). See src/gait/renderer.py and
-docs/Tier3_Design/periodic_probe.md."""
+M2 Probe 2b). See src/gait/gait_renderer.py and
+docs/Tier3_Design/periodic_probe.md (design doc retired at 6d27e2b8)."""
 
 from fractions import Fraction
 

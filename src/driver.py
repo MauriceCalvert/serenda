@@ -269,8 +269,9 @@ def compose(
     # The Form-axis grammar decides whether a subject pair is generated:
     # the imitative model generates its piece-clean pair (its own pair gate,
     # v1.3 item 11, means every caller sees the subjects the pipeline
-    # composes); the figuration model opens cold on figuration with no
-    # subject (prelude_probe.md S4, PD-2). Registry dispatch, not a branch.
+    # composes) and the canon Forms draw theirs; periodic, device_schedule and
+    # prelude_arch open cold with no subject (prelude_probe.md S4, PD-2; design
+    # doc retired at 6d27e2b8). Registry dispatch, not a branch.
     # `model` overrides the registry lookup for a caller that must drive a model it
     # CONSTRUCTED -- the divergence study composes with a PreludeArchModel whose head
     # vocabulary is pinned to one Bach figure. Same injection shape as note_writer /

@@ -79,10 +79,12 @@ def _parse_affect(*, affect_data: dict, affect_name: str) -> AffectResolution:
         min_characteristic_leap_semitones=int(iv["min_characteristic_leap_semitones"]),
     )
 
-    # Gesture admission is no longer affect-gated: the #0027 allow-list was
-    # removed (composer_gesture_steering.md 2.1, steer-not-dictate). Every
-    # pool gesture is admitted and shaped only by the soft bias / congruence
-    # steer; the brief carries no allowed_gestures.
+    # Gesture admission is not affect-gated: the #0027 allow-list was removed
+    # (composer_gesture_steering.md 2.1, design doc retired at 6d27e2b8), and the
+    # soft gesture-pool bias / congruence steer that replaced it went with the
+    # kopfmotiv engine (128812bf). A subject's head now comes from the counterpoint
+    # head-class schedule (counterpoint.gesture_class) or its committed library row;
+    # the brief carries no allowed_gestures.
     return AffectResolution(
         mode=mode,
         rhythmic_archetype=rhythmic_archetype,

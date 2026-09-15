@@ -67,14 +67,15 @@ class ResolvedBrief:
     # from the number.
     tempo_term:             str | None = None
     # The composition_model (Form axis): the spine-grammar selector
-    # (docs/Tier1_Normative/definitions.md, Form). "imitative" is today's
-    # subject/answer machine; "figuration" is the prelude (all-figuration,
-    # no subject). Many genres share one model. Defaults to "imitative" so
-    # every existing genre and construction site is unaffected.
+    # (docs/Tier1_Normative/definitions.md, Form), one of composition_model.MODELS.
+    # "imitative" is the subject/answer machine; the prelude is "device_schedule"
+    # (the "figuration" Form it once used was excised at T10). Many genres share one
+    # model. Defaults to "imitative" so every existing genre and construction site
+    # is unaffected.
     composition_model:      str = "imitative"
-    # The figure family for the figuration model (Probe 2, the #0070 idiom
-    # lock): "arpeggio" (broken chord) or "chromatic" (chromatic neighbours).
-    # Deterministic per piece (A005). Inert for the imitative model.
+    # A now-INERT figure-family label: the figuration Form that dispatched on it (Probe 2,
+    # the #0070 idiom lock) was excised at T10 and nothing reads it; device_schedule stamps
+    # the real family on each FigurationSpec (brief_resolver_genre._resolve_figure_family).
     figure_family:          str = "arpeggio"
     # The Occasion vector (genre_taxonomy.md S3): the piece's title / rhetorical
     # function (prelude, minuet, fugue, ...). Resolved from `genre`/`--occasion`

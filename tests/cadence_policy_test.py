@@ -214,7 +214,7 @@ def check_requires_major_gate_is_falsifiable(tmp_path) -> None:
 
 def check_slots_for_model_known() -> None:
     pol = _policy()
-    for model in ("imitative", "figuration", "periodic"):
+    for model in ("imitative", "periodic"):
         slots = slots_for_model(pol, model)
         assert CADENCE_SLOT_FINAL in slots
     with pytest.raises(AssertionError):

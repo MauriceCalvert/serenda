@@ -1,18 +1,13 @@
-"""Write exordium listening demos from a single generation.
+"""The exordium MIDI / .note writer facade.
 
-Run from the serenda root:
-    python tools/exordium/exordium_writer_cli_entry.py [--seed N] [--key C] [--tempo 100]
+This module is a FACADE: the octave/tessitura math, the event builders, the performance
+passes and the MIDI/.note writers live in ``exordium_*`` siblings and are re-imported below,
+so the driver modules, chromatic.panel_render and the test fakes resolve the public names
+from ``exordium.exordium_writer`` unchanged.
 
-Generates once with fugue (stricter constraints), derives octave answer.
-
-Produces in output/exordium/:
-    <key>_<seed>.subject.yaml       -- reloadable subject pair with both answers
-    invention_<key>_<seed>.mid/.note -- exordium demo (octave answer)
-    fugue_<key>_<seed>.mid/.note   -- exordium demo (fifth answer)
-
-This module is a FACADE: the generation, octave/tessitura math, MIDI/.note writers,
-and CLI orchestration live in ``exordium_*`` siblings and are re-imported below so
-external callers resolve the public names from ``exordium.exordium_writer`` unchanged.
+It once also fronted a listening-demo CLI (``exordium_writer_cli.py`` with
+``tools/exordium/exordium_writer_cli_entry.py``: one subject generation written out as an
+invention demo and a fugue demo). That CLI was deleted with the kopfmotiv engine at 128812bf.
 """
 import argparse
 import logging

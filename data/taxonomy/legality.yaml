@@ -7,7 +7,8 @@
 # occasion or an idiom stays a YAML edit (A003; genre_taxonomy.md S3).
 #
 # Terms (genre_taxonomy.md S2, canonical): Form = composition_model spine-grammar
-# (the 5 models); Idiom = surface manner (S5.2 vocabulary, closed in
+# (the six registered models, composition_model.MODELS, plus the `assembly`
+# container); Idiom = surface manner (S5.2 vocabulary, closed in
 # common.constants_taxonomy.VALID_IDIOMS). The `preset` of an occasion names the
 # data/genres/<preset>.yaml that carries its performance defaults (tempo,
 # humanisation, affect, metre, voices); it defaults to the occasion name.

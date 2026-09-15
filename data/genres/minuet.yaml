@@ -1,7 +1,8 @@
 name:                minuet
 # Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): a dance occasion over
-# the periodic Form, chordal surface. Idiom is inert on the periodic Form for now
-# (only the figuration Form is idiom-wired, Phase 2), so it is byte-identical.
+# the periodic Form, chordal surface. The idiom is inert when composing: nothing that
+# renders reads it (the figuration Form, the one idiom-wired Form, was excised at T10)
+# and `chordal` sets no continuous-flow default. It prints in the header and running text.
 occasion:            minuet
 form:                periodic
 idiom:               chordal
@@ -19,7 +20,7 @@ consort:             harpsichord
 # Probe 1 (binary form, 4/4, figure surface) was auditioned and ruled by
 # ear: the binary form ALONE does not read as a distinct genre -- a minuet's
 # identity lives in its gait, not its cadential skeleton (periodic_probe.md
-# section 2, Probe 1 outcome). Probe 2 builds that gait: triple metre (here)
+# section 2, Probe 1 outcome; design doc retired at 6d27e2b8). Probe 2 builds that gait: triple metre (here)
 # PLUS the metric-gait surface (gait_renderer -- a phrased melody over a light
 # bass, replacing the figure-over-bass). The 3/4 cadence templates it needs
 # were authored in 2a. This is the minuet's identity proper.
@@ -33,5 +34,5 @@ opening_octave:      4
 # development_journey: the periodic model's plan_spine builds the binary
 # I -> V || V -> I journey itself (the dominant tonicised at the midpoint,
 # the tonic regained for the second half), so the genre declares only metre,
-# voices and the performance knob. brief_resolver gates the subject knobs on
-# composition_model (periodic_probe.md).
+# voices and the performance knob. PeriodicModel.resolve_knobs supplies inert
+# subject knobs in their place (periodic_probe.md, design doc retired at 6d27e2b8).

@@ -1,6 +1,8 @@
 # 4-voice harpsichord -- one instrument, four note-streams (both hands plus inner
 # / triad tones), for keyboard .mids that carry more than two sounding voices
-# (e.g. a fulltriad vordersatz). All four bind the SAME harpsichord instrument /
+# (e.g. a melody over a three-voice triad, surface_frame's keyboard_4voice layout; the
+# fortspinnung genre's full-triad Vordersatz that first bound it was culled at ca21c0b0).
+# All four bind the SAME harpsichord instrument /
 # mix / fx_source and sit centre -- it is one instrument; the room send is uniform
 # (one player, one distance). send = shared-reverb depth
 # (docs/Tier5_Guides/reverb_setup.md §5.2); ear-tuned.

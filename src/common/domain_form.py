@@ -34,20 +34,22 @@ class FormalPlan:
     arc:                DramaturgicArc
     harmonic_grid:      HarmonicGrid
     coverage_validated: bool  # True iff _validate_coverage has been run and passed
-    # Figuration (prelude) spans. Empty for the imitative model; the
-    # figuration model carries its body here and leaves entries/episodes
-    # empty (docs/Tier3_Design/prelude_probe.md S4). Kept as a distinct
+    # Figuration spans. Empty for the imitative model; the models that plan a
+    # span-tiled body (periodic, device_schedule, prelude_arch, and the canon Forms'
+    # ground cycles) carry it here and leave entries/episodes empty -- first
+    # specified for the excised figuration Form (docs/Tier3_Design/prelude_probe.md
+    # S4, design doc retired at 6d27e2b8). Kept as a distinct
     # typed span list rather than overloading `episodes` because a
     # figuration span has no skeleton/transposition machinery -- the
     # branch-in-place precursor to the genre_pluralism R1 (retired at 6d27e2b8) typed-spans
     # generalisation.
     figurations:        list[FigurationSpec] = field(default_factory=list)
     # The realised per-bar key journey [(start_bar, key), ...] the piece travels.
-    # A figuration/tour genre (fortspinnung) composes its modulating journey inside
-    # its own tower and leaves entries/episodes/cadences empty, so the tour is
-    # recorded here for the annotation's Tonal channel to report -- without it the
-    # key-area timeline sees only the home key (the tour is real in the grid but
-    # unnamed). Empty for genres whose spans already carry their keys.
+    # A model that plans no entries or episodes (the figuration-span and canon Forms)
+    # names its journey nowhere but the grid, so formal_planner records it here for the
+    # annotation's Tonal channel to report -- without it the key-area timeline sees only
+    # the home key (the journey is real in the grid but unnamed). Empty for genres whose
+    # spans already carry their keys.
     key_areas:          tuple[tuple[int, str], ...] = ()
     # The drawn close length, when something at plan time needed it (S4.3 step 2).
     # None means nothing consumed it -- a model that derives its own body length and

@@ -68,7 +68,9 @@ class ModelKnobs:
 class PlanSpans:
     """A model's planned spans + the harmonic grid built over them. The
     imitative model fills entries/episodes and leaves figurations empty; the
-    figuration model does the reverse. The genre_pluralism R1 (retired at 6d27e2b8) typed-spans
+    models that plan figuration spans -- periodic, device_schedule, prelude_arch,
+    and the two canon Forms, whose FigurationSpecs are ground cycles -- do the
+    reverse. The genre_pluralism R1 (retired at 6d27e2b8) typed-spans
     generalisation lives, for now, in these three parallel lists."""
 
     entries: list[EntrySpec]
@@ -191,11 +193,12 @@ class CompositionModel(ABC):
         piece total off the appended cadences (`close_append.piece_total_bars`), exactly as
         `build_spans` will receive it -- the two tilings must stay in lock-step (A005).
 
-        The default is the shared behaviour the imitative and figuration
-        models both use -- `allocate_key_bars` (last arrival anchored late)
-        + the arc-driven `plan_cadences`. A model whose *time-governor*
-        differs (the periodic model's binary I->V || V->I motion, with a
-        structural medial cadence at the midpoint) overrides this; the
+        The default is the shared behaviour of every model that does not
+        override it (imitative, canon_engine, prelude_arch) -- `allocate_key_bars`
+        (last arrival anchored late) + the arc-driven `plan_cadences`. A model
+        whose *time-governor* differs (the periodic model's binary I->V || V->I
+        motion, with a structural medial cadence at the midpoint; the canon and
+        device_schedule spines) overrides this; the
         genre_pluralism R1 "model-defined spans" seam at the spine (design doc
         retired at 6d27e2b8)."""
         key_journey: list[tuple[int, str]] = allocate_key_bars(
@@ -320,10 +323,9 @@ class CompositionModel(ABC):
         performance order. A004: repeats are *performance*, not composition --
         the composed notes (the .note, the checker, the scorer) stay
         each-span-once; only the rendered .mid sounds each listed range
-        twice (||: range :||). The default is no repeats (the through-composed
-        imitative and figuration models). The periodic model returns its two
-        binary halves, so the dance is heard ||: A :||: B :|| -- the defining
-        audible marker of binary form (genre_pluralism.md S9, retired at
-        6d27e2b8). Corrected 2026-09-15: no longer so -- PeriodicModel.reprise_bars
-        returns [] (no reprises, operator 2026-07-10; law A004)."""
+        twice (||: range :||). The default is no repeats, and every model has
+        it: the periodic model's override also returns []. That override once
+        returned the two binary halves, so the dance was heard ||: A :||: B :||
+        -- the audible marker of binary form (genre_pluralism.md S9, retired at
+        6d27e2b8) -- until the operator ruled out reprises (2026-07-10; law A004)."""
         return []

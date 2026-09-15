@@ -34,14 +34,13 @@ from common.domain import (
 )
 from composition_model import PlanSpans, get_model
 from composition_model.base import CompositionModel
-# Re-exported for external callers and the figuration_test fixtures, which
-# import the invariant validators from formal_planner (their historical home).
+# Re-exported for external callers (formal_planner_test), which import the invariant
+# validators from formal_planner (their historical home).
 from planner.plan_invariants import (  # noqa: F401
     assert_declared_total_matches_spans,
     validate_cadence_invariants,
     validate_figuration_invariants,
     validate_plan_invariants,
-    validate_variation_invariants,
 )
 from planner import arc_planner
 from planner.genre_length import draw_debt_body_bars, load_genre_lengths
@@ -55,10 +54,12 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # (The gesture-audition test genre `full` was evicted from the shipped set to
 # tests/fixtures/genres/ in #0133; it was invention-shaped, so its bar geometry
 # was invention's.)
-# `prelude` is the figuration probe genre (prelude_probe.md). Its bar
-# geometry mirrors `invention` so a prelude and an invention can be
-# auditioned on the same brief/seed with form as the only variable.
-# `minuet` is the periodic (binary-form) probe genre (periodic_probe.md).
+# `prelude` was the figuration probe genre (prelude_probe.md, design doc retired at
+# 6d27e2b8) and is now a device_schedule genre. Its bar geometry mirrors `invention`
+# so a prelude and an invention can be auditioned on the same brief/seed with form as
+# the only variable.
+# `minuet` is the periodic (binary-form) probe genre (periodic_probe.md, design doc
+# retired at 6d27e2b8).
 # Its bar geometry is EVEN so the binary midpoint splits two symmetric
 # halves; the range step is 4 (whole 4-bar phrase units), all even.
 # THREE ENTRIES, and the ceiling is three. `fugue`, `chaconne`, `fortspinnung` and
@@ -241,9 +242,10 @@ def _finalize_plan(
         crossing_exempt_pairs=spans.crossing_exempt_pairs,
         coverage_validated=True,
         figurations=spans.figurations,
-        # A figuration/tour genre carries its modulating journey inside its tower
-        # (entries/episodes empty), so record it for the annotation's Tonal channel;
-        # an imitative genre's keys already live in its entries/cadences (leave ()).
+        # A model that plans no entries/episodes (the figuration-span and canon Forms)
+        # names its key journey nowhere but the grid, so record it for the annotation's
+        # Tonal channel; an imitative genre's keys already live in its entries/cadences
+        # (leave ()).
         key_areas=(
             tuple(key_journey) if not spans.entries and not spans.episodes else ()
         ),

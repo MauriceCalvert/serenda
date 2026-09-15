@@ -70,9 +70,10 @@ def _resolve_exordium(
         exordium_name = random.Random(
             seed + SEED_FORM_EXORDIUM_SALT,
         ).choice(available)
-    # The exordium recipe is the imitative exposition realiser; a prelude
-    # opens cold on figuration (no exposition), so its recipe is never
-    # loaded. The model decides (registry dispatch, composition_model/_readme.md).
+    # The exordium recipe is the imitative exposition realiser; only the imitative
+    # model loads it. Every other model (the canon Forms, periodic, device_schedule,
+    # prelude_arch) opens without an exposition, so its recipe is never loaded. The
+    # model decides (registry dispatch, composition_model/_readme.md).
     model.prepare_exordium(exordium_name=exordium_name, exordia_dir=EXORDIA_DIR)
     return exordium_name
 

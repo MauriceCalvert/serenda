@@ -1249,7 +1249,7 @@ the campaign's are numbered separately in the task file's run blocks and summari
 | # | item | exit |
 |---|---|---|
 | 1 | `FigurationSpec.continuous` — writer deleted at T1, two assert-readers alive | dies with its readers |
-| 2 | `validate_variation_invariants` — live re-export at `formal_planner.py:40` | dies with the re-export |
+| 2 | ~~`validate_variation_invariants` — live re-export at `formal_planner.py:40`~~ — **STRUCK 2026-09-15 (#0375)**: deleted with its re-export | closed |
 | 3 | `src/surface/`'s arioso half is unreachable (its `arioso_plan` writer went at T1) | step 9 |
 | 4 | ~~`gesture_cell` has no writer~~ — **STRUCK at T9a**: the field is `spun_cell` and `device_isa.py:264` writes it on the live device_schedule path | closed |
 | 5 | Tier-3/4 design docs describe the pre-T2 module layout | T13 |

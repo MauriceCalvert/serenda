@@ -19,7 +19,7 @@ may be left at its neutral value or dropped.
 - `occasion` — the social/functional occasion (`minuet`, `invention`, `prelude`, `canon`, …).
   Defaults to the genre stem when absent.
 - `form` — **the composition model**, one of the registered set (`imitative`, `periodic`,
-  `device_schedule`, `canon`, `prelude_arch`). Selects which model composes the body and which
+  `device_schedule`, `canon`, `canon_engine`, `prelude_arch`). Selects which model composes the body and which
   knobs below are live. Defaults to `imitative`. The retired spelling `composition_model:` is a
   hard error naming the fix.
 - `idiom` — the surface idiom (`chordal`, `dialogue`, …). Optional; may be `None`. The schedule
@@ -53,14 +53,18 @@ may be left at its neutral value or dropped.
 
 ### Device-schedule Form (`form: device_schedule` / `prelude_arch`)
 
-- `realizer` — which engine composes the body. `vm` is the one figure engine; default `legacy`.
-  Declaring it also arms the unmined-genre refusal at brief resolution (#0292).
+- `realizer` — which engine composes the body. `vm` is the only engine these Forms compose under
+  since the budget figure engine was excised (T10); the default `legacy` is refused on them
+  (`device_schedule_vm_route.render_one_span`, `prelude_arch`). Declaring `vm` also arms the
+  unmined-genre refusal at brief resolution (#0292).
 - `schedule_type` — the corpus slice whose mined grammar and cell vocabulary the schedule walks
   (`preludes`, `motion_preludes`, `inventions`). Default `""`.
 - `cell_source` — where the invariant cell comes from: `mined` (drawn per seed from the slice's
-  mined cell vocabulary) or `subject_generator` (the kopfmotiv search). Default `subject_generator`.
+  mined cell vocabulary). Default `mined`. The `subject_generator` source (the kopfmotiv search)
+  was retired with its engine, and the device_schedule cell draw refuses it
+  (`device_schedule_cells`).
 - `cell_kind` — `figure` (a bar-dividing tiled statement) or `subject` (a fugal head). Default
-  `subject`.
+  `figure`.
 - `continuous_flow` — `true` inserts **no** interior cadence (a running surface spins straight
   through every key arrival; only the final PAC closes hard). Optional; defaults from whether
   `idiom` is a continuous-flow idiom.
@@ -104,7 +108,7 @@ genre may omit them.
 
 ## Also recognised
 
-The resolver accepts, but the eight current presets do not use: `lead_strategy`, `grammar`,
+The resolver accepts, but the seventeen current presets do not use: `lead_strategy`, `grammar`,
 `instrumentation`, `bass_drone`, `tempo_term`, `base_subdivision`, `title`, and the
 `schedule_*` fine-tuning knobs. Add one only with a source-checked reason; every value is validated
 against a closed set or a registry, and an unknown value fails at resolve time (while the operator is

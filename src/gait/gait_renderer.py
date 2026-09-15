@@ -3,7 +3,7 @@
 A singable MELODY (upper voice) over a light supporting bass (lower voice),
 in triple time, replacing the prelude's figure-over-bass. This is what turns
 a binary form into a minuet: Probe 1 proved the form alone does not read as a
-genre (periodic_probe.md), so the genre's identity is built here, on the
+genre (periodic_probe.md, design doc retired at 6d27e2b8), so the genre's identity is built here, on the
 surface.
 
 The melody is a *motif-rhythm walk that arches across each phrase*: one

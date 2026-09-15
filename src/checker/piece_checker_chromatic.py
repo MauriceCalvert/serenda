@@ -116,8 +116,9 @@ def _check_chromatic_warrant(
     dominants) or the melodic-minor 6th (the HARMONIC warrant), OR as a brief
     FIGURAL chromatic tone -- a passing/neighbour note that steps by a semitone
     to a harmonically licit pitch in the adjacent same-voice note (the
-    chromatic passing tone / chromatic neighbour the prelude figure idiom
-    needs, prelude_probe.md S5.2). A sustained chromatic note
+    chromatic passing tone / chromatic neighbour of a figure surface: laws.md
+    L010, figural amendment; first specified as prelude_probe.md S5.2, design
+    doc retired at 6d27e2b8). A sustained chromatic note
     (> FIGURAL_CHROMATIC_MAX_DURATION) is a harmonic member, not figuration,
     and still requires the harmonic warrant. Anything else is unwarranted
     chromaticism."""

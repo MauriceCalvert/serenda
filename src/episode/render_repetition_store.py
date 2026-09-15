@@ -40,14 +40,8 @@ def _finalise_repetition(
         )
     leader_result = win.leader_result
     follower_result = win.follower_result
-    upper_grid: tuple[tuple[Fraction, Fraction], ...] = (
-        leader_result.grid if leader_result.grid is not None
-        else win.leader_grid.positions
-    )
-    lower_grid: tuple[tuple[Fraction, Fraction], ...] = (
-        follower_result.grid if follower_result.grid is not None
-        else win.follower_grid.positions
-    )
+    upper_grid: tuple[tuple[Fraction, Fraction], ...] = win.leader_grid.positions
+    lower_grid: tuple[tuple[Fraction, Fraction], ...] = win.follower_grid.positions
     rep_result: RepetitionResult = RepetitionResult(
         upper_degrees=leader_result.degrees,
         upper_pitch_levels=leader_result.pitch_levels,

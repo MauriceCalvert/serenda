@@ -10,10 +10,11 @@ the spun engine keeps the note-making.
 Re-realising the cell inside the VM is the S5.1 fork's option (b), and it risks the one
 surface the operator has approved by ear. It is not taken here.
 
-**Why this module exists rather than an import in `realize_span`:** the family dispatch lives
-in `figuration_renderer._SPUN_FAMILIES`, and `realize_span` importing it would make the
-realizer depend on the package T10 deletes. Here the edge is named, isolated to one function,
-and has exactly one line to change when the facade goes.
+**Why this module exists rather than inline in `realize_span`:** it is the realizer's one edge
+onto the spun family renderers. The dispatch table first lived in the `figuration_renderer`
+facade, which `realize_span` could not import without depending on the package T10 was to
+delete; T10 deleted the facade and moved the table here (`_SPUN_FAMILIES` below), so the edge
+stays named and isolated to one function.
 
 The delegate returns SPELLED `Note`s, not `RawNote`s -- the spun engine runs its own emit tail
 -- which is what "whole-span" means and why the caller bypasses `emit_span`.
@@ -50,8 +51,8 @@ def spun_span_notes(
     """Render one spin span through the spun engine, unchanged.
 
     The family comes from the span itself (`device_isa` stamps it), so the VM dispatches the
-    same surface the legacy route would have produced -- this is a change of OWNER, not of
-    notes, which is what makes it auditable against the T8 render.
+    same surface the legacy route produced before T10 excised it -- the move was a change of
+    OWNER, not of notes, which is what made it auditable against the T8 render.
     """
     family = spec.figure_family
     assert family in _SPUN_FAMILIES, (
@@ -65,8 +66,8 @@ def spun_span_notes(
         harmonic_grid=harmonic_grid, tracer=tracer,
         spun_carry=spun_carry if spun_carry is not None else EMPTY_SPUN_CARRY,
     )
-    # Stamp the KEY each degree is expressed in -- this span's from_key -- exactly as
-    # `render_figuration` does after the same dispatch. The spun families do NOT stamp it
+    # Stamp the KEY each degree is expressed in -- this span's from_key -- exactly as the
+    # deleted `render_figuration` did after the same dispatch. The spun families do NOT stamp it
     # themselves, so a delegate that skipped this tail would hand the speller unkeyed notes
     # and every seed would die at engrave (finding 0179; the identical shape as T0's surprise
     # 2, where the VM's own emit tail did not stamp it either).

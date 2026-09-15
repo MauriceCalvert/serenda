@@ -1,7 +1,8 @@
 """Exordium demo event building: interpret the recipe into a voiced event list, each
-voice seated in its register band. Split out of ``exordium_writer`` (M008 size);
-``_build_exordium_events`` is re-imported back so the driver, span renderer, and
-``exordium_unusual_shapes_test`` resolve it unchanged."""
+voice seated in its register band. Split out of ``exordium_writer`` (M008 size), which
+re-exports ``_build_exordium_events`` and ``_make_pair_for_genre``. Both served the
+listening-demo CLI deleted with the kopfmotiv engine at 128812bf (its
+``exordium_unusual_shapes_test`` went with it); nothing calls either now."""
 import dataclasses
 from fractions import Fraction
 

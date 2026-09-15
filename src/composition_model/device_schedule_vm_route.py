@@ -1,13 +1,14 @@
 """The recipe-driven-realizer routing seam for the device-schedule model (recipe_driven_realizer.md S9).
 
-`render_body` renders each figuration span through EITHER the legacy figure engine OR the mined-grammar
-realizer, chosen by `brief.realizer` (the one big knob, D016). This module owns that choice, and with
-it WHICH slice's mined figure overlay conditions the realised figures (`_overlay_path`), so the
-model stays small (M008): it builds the VM `ResolvedPlan` from the frozen figurations (a deterministic
-re-derivation, no new FigurationSpec field -- P4) and routes each VM-eligible span through
-`realize_span`, threading the seam carry. Every other span stays on `render_figuration` -- which now
-takes a seam carry of its own (`realizer.spun_carry.SpunCarry`), so BOTH routes veto a
-span's opening against its predecessor's close through the one parallel authority (L017).
+`render_body` renders each figuration span through the mined-grammar realizer (the VM). `brief.realizer`
+(the one big knob, D016) once chose between it and the legacy figure engine; T10 excised that engine
+(and `render_figuration` with it), so the route is VM-only and a brief without `realizer: vm` is
+refused at its first span (`render_one_span`). This module owns the route, and with it WHICH slice's
+mined figure overlay conditions the realised figures (`_overlay_path`), so the model stays small
+(M008): it builds the VM `ResolvedPlan` from the frozen figurations (a deterministic re-derivation, no
+new FigurationSpec field -- P4) and routes every span through `realize_span`, threading the seam carry
+(`realizer.spun_carry.SpunCarry`) so a span's opening is vetoed against its predecessor's close
+through the one parallel authority (L017).
 """
 from __future__ import annotations
 
@@ -73,7 +74,8 @@ def _mined_recipes(*, schedule_type: str, occasion: str,
 
 
 def resolved_plan(*, brief: ResolvedBrief, plan: FormalPlan) -> "ResolvedPlan | None":
-    """The VM ResolvedPlan when brief.realizer=='vm' (else None -> every span stays legacy)."""
+    """The VM ResolvedPlan when brief.realizer=='vm', else None -- which `render_one_span`
+    refuses, because the legacy engine a None once routed to is excised (T10)."""
     if brief.realizer != "vm":
         return None
     return build_resolved_plan(
