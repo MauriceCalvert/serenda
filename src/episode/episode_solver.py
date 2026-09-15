@@ -51,7 +51,6 @@ from episode.solver_pair import (
     PairBoundary,
     PairState,
     PairVoiceInput,
-    _dbg,
     _voice_melodic_cost,
     solve_episode_pair,
 )

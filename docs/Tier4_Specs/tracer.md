@@ -21,9 +21,16 @@ Tracing is controlled by the module-level flag `TRACE_ENABLED`. When
 `None`. Tracing is off by default; the entry point enables it via
 `set_trace_enabled(True)`.
 
-The trace file is named `"{genre}_{key}.trace"` and written to the
+The trace file is named `"{genre}_{key}_{seed}.trace"` and written to the
 configured `output_dir`. If `output_dir` is `None`, `write` returns
 `None` without raising.
+
+A compose the engine REFUSES (it raises -- an L030 episode rejection, any
+precondition assert) still writes its trace (#0377): `driver_refusal`
+wraps `driver.compose`, writes the tracer the compose started, closes the
+file with a `Refused: <ExceptionType>` block (the message, one indented
+line per line) and re-raises. A compose that raises before starting its
+own tracer writes nothing.
 
 ---
 

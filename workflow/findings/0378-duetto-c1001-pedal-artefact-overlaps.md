@@ -22,7 +22,9 @@ artefacts within a voice must not overlap
 The guard is correct (D010: guards detect): a voice is a monophonic strand, so two labels cannot
 occupy one instant, and clamping would print a label under the wrong note. The defect is the PRODUCER
 of the artefact list, which emitted a `pedal` artefact on voice 1 that begins a quarter-beat inside
-the preceding artefact's span. The compose aborts before the `.brief` and `.trace` are written.
+the preceding artefact's span. The compose aborts before the `.brief` and `.trace` are written. (Corrected
+2026-09-15, #0377: the `.brief` is now written at the subject draw, and a refused compose writes its `.trace`
+closed by the refusal, so this abort leaves both.)
 
 ## Repro
 
@@ -45,7 +47,8 @@ Seed 1000 fails earlier, in the episode renderer (#0377). Other seeds and genres
 
 ## Impact
 
-A duetto that composed cleanly is lost at the engraving edge, with no `.brief` or `.trace` to read.
+A duetto that composed cleanly is lost at the engraving edge, with no `.trace` to read (its `.brief`, written
+at the draw since #0377, names the subject).
 
 ## Fix sketch
 

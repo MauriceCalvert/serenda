@@ -2,8 +2,15 @@
 
 The resolved brief (``common.domain.ResolvedBrief``, a frozen dataclass) is the
 fully defaults-applied form that actually drove the piece -- deterministic per
-(brief, seed), so the ``.brief`` is a faithful, reproducible snapshot. No
-serializer exists in the engine; this is it.
+(brief, seed), so the ``.brief`` is a faithful, reproducible snapshot.
+
+The composition driver writes it (``driver_outputs._write_brief``), twice per compose:
+at the subject draw, BEFORE planning and the body can refuse the piece, so a rejected
+compose still names the subject it drew and reproduces (D003, finding #0377); and again
+after the body, naming the subject that PLAYED (the weave's substitute-on-refuse can
+change it). It lives in the ``brief`` package, beside the resolver whose output it
+serialises, and not at the publisher edge: the driver may not import the publisher,
+which imports the engine (A009, one import direction).
 
 ``dataclasses.asdict`` recurses into the nested frozen dataclasses, but leaves
 YAML-hostile leaves: ``Fraction`` (e.g. breath_unit) and tuples (metre,

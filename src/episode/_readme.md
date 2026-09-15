@@ -26,6 +26,9 @@ realised by a constraint solver rather than by a template.
   transform back-off, seam vetoes, register-continuity reseat, storage.
 - `render_free_tail*.py`, `render_seams.py`, `render_solve.py`, `render_finalise.py` — the
   directed free tail, seam and dominant-pedal handling, window escalation, and emission.
+- `render_refusal.py` — why a rep or a free tail was REJECTED (L030), as data on the refusal:
+  each path tried, in order, with the gates that refused a certified carrier's candidates, or a
+  solve's pinned knots and where its search emptied (#0377).
 
 **Figures and rhythm**
 

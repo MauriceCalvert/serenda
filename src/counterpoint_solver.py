@@ -20,6 +20,7 @@ import typing
 if typing.TYPE_CHECKING:
     from fractions import Fraction
 
+    from episode.solver_infeasibility import SolveDeath
     from episode.solver_pair import PairBoundary, PairVoiceInput
     from episode.solver_types import (
         EpisodeKnot,
@@ -67,6 +68,7 @@ class CounterpointSolver(typing.Protocol):
         comp_pl_low: int | None = None,
         comp_pl_high: int | None = None,
         allowed_pls: frozenset[int] | None = None,
+        infeasible_out: list[SolveDeath] | None = None,
     ) -> SolverResult | None: ...
 
     def solve_pair(
@@ -80,7 +82,7 @@ class CounterpointSolver(typing.Protocol):
         phrase_position_start: float = 0.0,
         phrase_position_end: float = 1.0,
         boundary: PairBoundary | None = None,
-        debug_label: str | None = None,
+        infeasible_out: list[SolveDeath] | None = None,
         enforce_no_cross: bool = True,
     ) -> tuple[SolverResult, SolverResult] | None: ...
 

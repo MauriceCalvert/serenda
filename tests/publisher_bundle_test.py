@@ -1,5 +1,6 @@
-"""Falsifiable tests for the publisher's bundle side: the resolved-brief dumper, FLAC
-Vorbis-comment metadata, and the render-command wiring.
+"""Falsifiable tests for the publisher's bundle side: the resolved-brief dumper (a bundle
+deliverable; the serialiser itself moved to `brief.brief_dump` when compose began writing the
+`.brief` at the subject draw, #0377), FLAC Vorbis-comment metadata, and the render-command wiring.
 
 Split out of publisher_test.py when the package moved under src/ (M008 module cap);
 scala parsing, the Werckmeister-III temperament and publish naming stayed there.
@@ -16,7 +17,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from publisher import brief_dump, flac_tags, publish, render
+from brief import brief_dump
+from publisher import flac_tags, publish, render
 from tests.genre_fixture import a_composable_genre
 
 

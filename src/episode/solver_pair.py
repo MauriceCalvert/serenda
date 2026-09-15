@@ -10,7 +10,6 @@ functions (the same source of truth the single-voice reference uses).
 """
 from __future__ import annotations
 
-import sys
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
@@ -20,6 +19,7 @@ from checker.piece_checker import is_parallel_perfect_pair
 from theory.harmony import diatonic_pos_to_midi
 from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
+from episode.solver_infeasibility import SolveDeath, VoiceAtDeath, solve_death, sounding
 from episode.voice_leading import is_crossed
 from episode.solver_constraints import (
     _dissonance_treated,
@@ -59,10 +59,6 @@ from episode.solver_types import (
 
 if TYPE_CHECKING:
     from common.domain import HarmonicGrid
-
-
-def _dbg(msg: str) -> None:
-    print(f"[pair-diag] {msg}", file=sys.stderr)
 
 
 # ---------------------------------------------------------------------------
@@ -185,7 +181,7 @@ def solve_episode_pair(
     phrase_position_end: float = 1.0,
     config: SolverConfig | None = None,
     boundary: PairBoundary | None = None,
-    debug_label: str | None = None,
+    infeasible_out: list[SolveDeath] | None = None,
     enforce_no_cross: bool = True,
 ) -> tuple[SolverResult, SolverResult] | None:
     """Co-optimise both episode voices on the merged grid.
@@ -408,6 +404,19 @@ def solve_episode_pair(
         # byte-identical accumulation (each value added at its original point).
         motion_memo: dict[tuple[int, int, int, int], float] = {}
         geom_memo: dict[tuple[int, int], tuple[float, float]] = {}
+        # Per-column veto census (D003, #0377): how many transitions each hard constraint
+        # rejected here, reported only if this column empties (solver_infeasibility). A
+        # transition counts against the first veto that fires; counting never feeds a veto,
+        # cost or choice, so the solved path is byte-identical.
+        n_spacing: int = 0
+        n_unison: int = 0
+        n_crossing: int = 0
+        n_leader_repeat: int = 0
+        n_follower_repeat: int = 0
+        n_resolution: int = 0
+        n_parallel: int = 0
+        n_similar: int = 0
+        n_cadence: int = 0
 
         for st, base_cost in cost_map[p - 1].items():
             l_pp, l_pv, f_pp, f_pv = st
@@ -434,15 +443,20 @@ def solve_episode_pair(
                     # same two-voice-texture loss the crossing veto forbids. Both arms
                     # are inert for a consort (enforce_no_cross=False), matching the
                     # body-scoped checker (a distinct-body unison is not gated).
+                    # The three arms are evaluated in the original short-circuit order
+                    # (spacing, unison, crossing) and each counts its own veto for the
+                    # death report.
                     f_c_reg: int = f_c + reg_off
-                    if abs(l_c - f_c_reg) > cfg.max_spacing or (
-                        enforce_no_cross
-                        and (
-                            l_c == f_c_reg
-                            or is_crossed(pos=l_c, other_pos=f_c_reg,
-                                          pos_is_above=leader.is_above)
-                        )
+                    if abs(l_c - f_c_reg) > cfg.max_spacing:
+                        n_spacing += 1
+                        continue
+                    if enforce_no_cross and l_c == f_c_reg:
+                        n_unison += 1
+                        continue
+                    if enforce_no_cross and is_crossed(
+                        pos=l_c, other_pos=f_c_reg, pos_is_above=leader.is_above,
                     ):
+                        n_crossing += 1
                         continue
 
                     f_c_deg: int = f_deg[f_c]
@@ -463,6 +477,7 @@ def solve_episode_pair(
                     # Leader, like a cantus, may never repeat its sounding
                     # pitch on an attack.
                     if l_att and l_c == l_pv:
+                        n_leader_repeat += 1
                         continue
                     f_repeat: bool = f_att and f_c == f_pv
                     susp_chain: float = 0.0
@@ -474,6 +489,7 @@ def solve_episode_pair(
                             and _vertical_dissonant(up_c_deg, lo_c_deg, mode)
                         )
                         if not licensed:
+                            n_follower_repeat += 1
                             continue
                         if f_pp_real and f_pp == f_pv + 1:
                             susp_chain = cfg.suspension_chain_reward
@@ -484,6 +500,7 @@ def solve_episode_pair(
                         f_att and f_pp_real and f_pp == f_pv
                         and f_c != f_pv - 1
                     ):
+                        n_resolution += 1
                         continue
 
                     both_move: bool = l_dir != 0 and f_dir != 0
@@ -497,6 +514,7 @@ def solve_episode_pair(
                             and prev_iv == curr_iv
                             and (f_dir > 0) == (l_dir > 0)
                         ):
+                            n_parallel += 1
                             continue
                         # HC6: similar-motion leaps into a perfect consonance
                         if (
@@ -504,6 +522,7 @@ def solve_episode_pair(
                             and abs(f_dir) >= 2 and abs(l_dir) >= 2
                             and curr_iv in PERFECT_INTERVAL_CLASSES
                         ):
+                            n_similar += 1
                             continue
 
                     # --- HARD: unprepared strong-beat dissonance (R015) on
@@ -541,6 +560,7 @@ def solve_episode_pair(
                             (f_att and f_pp_real) or (l_att and l_pp_real)
                         )
                         if approach_known and not treated:
+                            n_cadence += 1
                             continue
 
                     # === SOFT COSTS ===
@@ -680,14 +700,24 @@ def solve_episode_pair(
             curr_pred = {s: curr_pred[s] for s, _cc in top}
 
         if not curr_cost:
-            if debug_label is not None:
-                _dbg(
-                    f"{debug_label}: pair DP died at merged pos {p} "
-                    f"onset={o} beat={bs} prev_beat={prev_bs} "
-                    f"l_att={l_att} l_cands={l_cands_base} "
-                    f"f_att={f_att} f_cands={f_cands_base} "
-                    f"prev_states={len(cost_map[p - 1])}"
-                )
+            # Where the search emptied and what emptied it (D003, #0377), for the caller's
+            # refusal: each voice's candidates here and what the surviving states sounded.
+            if infeasible_out is not None:
+                infeasible_out.append(solve_death(
+                    onset=o, beat=bs, states=len(cost_map[p - 1]),
+                    voices=(
+                        VoiceAtDeath(
+                            attacks=l_att, candidates=tuple(l_cands_base) if l_att else (),
+                            sounding=sounding(cost_map[p - 1], 1)),
+                        VoiceAtDeath(
+                            attacks=f_att, candidates=tuple(f_cands_base) if f_att else (),
+                            sounding=sounding(cost_map[p - 1], 3)),
+                    ),
+                    spacing=n_spacing, unison=n_unison, crossing=n_crossing,
+                    leader_repeat=n_leader_repeat, follower_repeat=n_follower_repeat,
+                    suspension_resolution=n_resolution, parallel_perfect=n_parallel,
+                    similar_leap_to_perfect=n_similar, cadence_dissonance=n_cadence,
+                ))
             return None
         cost_map[p] = curr_cost
         pred_map[p] = curr_pred

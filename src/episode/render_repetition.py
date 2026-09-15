@@ -21,6 +21,7 @@ from fractions import Fraction
 
 from episode.render_certified_arpeggio import _certified_arpeggio_output
 from episode.render_certified_exchange import _certified_exchange_output
+from episode.render_refusal import EXCHANGE_DECLINED, CarrierDecline
 from episode.render_repetition_boundary import (  # noqa: F401
     _cross_rep_boundary,
 )
@@ -116,16 +117,18 @@ def _render_repetition(
     # other genre `exchange_interval` is None, so this branch never fires and the arpeggio-first
     # order below is byte-identical. When the scheduled interval cannot seat on this rep the caller
     # falls through exactly as the generic exchange does (graceful, never a throw).
-    tried_exchange: bool = False
+    # Every certified path that declines, in the order tried: a rep the joint loop cannot realise
+    # either is refused naming each of them (D003, #0377).
+    declines: list[CarrierDecline] = []
     if ctx.spec.exchange_interval is not None and not frame.is_prep_rep:
         developed = _certified_exchange_output(
             ctx=ctx, frame=frame, sl=sl, prev_close=prev_close,
             prev_exchange_sig=prev_exchange_sig,
             prior_notes=prior_notes if prior_notes is not None else [],
         )
-        tried_exchange = True
         if developed is not None:
             return developed
+        declines.append(EXCHANGE_DECLINED)
     if _arpeggio_mode(ctx):
         # Device E (bicinium_genre.md S3.3b): a scheduled compound episode tries the two-band
         # compound-melody carrier FIRST -- one line implies two, the pair reads near-three-voice.
@@ -139,15 +142,17 @@ def _render_repetition(
                 prior_notes=prior_notes if prior_notes is not None else [],
                 compound=True,
             )
-            if compounded is not None:
+            if isinstance(compounded, _RepetitionOutput):
                 return compounded
+            declines.append(compounded)
         arped = _certified_arpeggio_output(
             ctx=ctx, frame=frame, sl=sl, r=r, prev_close=prev_close,
             prev_exchange_sig=prev_exchange_sig,
             prior_notes=prior_notes if prior_notes is not None else [],
         )
-        if arped is not None:
+        if isinstance(arped, _RepetitionOutput):
             return arped
+        declines.append(arped)
     # D3 (S15 step 3): develop EVERY non-prep rep of an exchange episode from CERTIFIED,
     # dovetailed material -- not only the r >= exchange_at trade reps. The frame's leader voice
     # already encodes the arrangement (plain statement at the home lead, voices exchanged when
@@ -159,7 +164,12 @@ def _render_repetition(
     # would carry a check_piece ERROR. Left on the joint solve: prep reps (a held dominant pedal,
     # not a developed CS) and non-exchange episodes (spec.exchange_at is None -- other genres, S15
     # step 4).
-    if ctx.spec.exchange_at is not None and not frame.is_prep_rep and not tried_exchange:
+    # The exchange is tried at most once per rep: a declined first attempt above already sits in
+    # `declines`, so its presence is the "already tried" guard.
+    if (
+        ctx.spec.exchange_at is not None and not frame.is_prep_rep
+        and EXCHANGE_DECLINED not in declines
+    ):
         developed = _certified_exchange_output(
             ctx=ctx, frame=frame, sl=sl, prev_close=prev_close,
             prev_exchange_sig=prev_exchange_sig,
@@ -171,6 +181,7 @@ def _render_repetition(
         # intricacy ladder), not a degraded seat here.
         if developed is not None:
             return developed
+        declines.append(EXCHANGE_DECLINED)
         # S18c: measured, NO subject develops every rep cleanly (the residual hard reps carry a
         # genuine masked_resolution / exposed_second_over_sustain both engines fail), so the
         # S15(3) hard SIGNAL would make almost every compose fail. This is the additive HYBRID
@@ -180,6 +191,6 @@ def _render_repetition(
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     win = _run_transform_loop(
         ctx=ctx, r=r, frame=frame, sl=sl, boundary=boundary,
-        figure_history=figure_history, tracer=tracer,
+        figure_history=figure_history, tracer=tracer, declines=tuple(declines),
     )
     return _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win)

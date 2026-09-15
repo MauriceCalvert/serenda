@@ -23,6 +23,7 @@ from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
 from episode.solver_adjacency import adjacent_neighbours
 from episode.solver_costs import melodic_tritone_penalty
+from episode.solver_infeasibility import SolveDeath, VoiceAtDeath, solve_death, sounding
 from episode.solver_types import (
     INF,
     PERFECT_INTERVAL_CLASSES,
@@ -86,6 +87,7 @@ def _find_path(
     comp_pl_low: int | None = None,
     comp_pl_high: int | None = None,
     allowed_pls: frozenset[int] | None = None,
+    infeasible_out: list[SolveDeath] | None = None,
 ) -> SolverResult | None:
     n: int = len(grid)
     # Oriented interval classes (three_voice_texture.md T1b sub-step 3). The
@@ -320,6 +322,17 @@ def _find_path(
 
         curr_cost_map: dict[State, float] = {}
         curr_pred_map: dict[State, State | None] = {}
+        # Per-column veto census (D003, #0377): how many transitions each hard constraint
+        # rejected here, reported only if this column empties (solver_infeasibility). A
+        # transition counts against the first veto that fires; counting never feeds a veto,
+        # cost or choice, so the solved path is byte-identical.
+        n_leap: int = 0
+        n_repeat: int = 0
+        n_resolution: int = 0
+        n_spacing: int = 0
+        n_parallel: int = 0
+        n_similar: int = 0
+        n_cadence: int = 0
 
         prev_items: list[tuple[State, float]] = list(cost_map[t - 1].items())
 
@@ -338,6 +351,7 @@ def _find_path(
                 # Early skip: steps beyond octave are almost always pruned
                 abs_diff: int = diff if diff >= 0 else -diff
                 if abs_diff > 7 and not gp.is_knot:
+                    n_leap += 1
                     continue
 
                 # --- Degree computation ---
@@ -382,6 +396,7 @@ def _find_path(
                         and diss_any
                     )
                     if not licensed:
+                        n_repeat += 1
                         continue
                     if t >= 2 and pp_val == pv + 1:
                         chain_reward = cfg_susp_chain
@@ -389,6 +404,7 @@ def _find_path(
                 # only legal move is a step down (R015: suspensions
                 # resolve downward by step, no exception).
                 if t >= 2 and pp_val == pv and cpl != pv - 1:
+                    n_resolution += 1
                     continue
 
                 if has_leader and pv != cpl:
@@ -402,6 +418,7 @@ def _find_path(
                         # ADJACENT neighbour only. A voice further up the texture does
                         # not bound this one's register; the voice between them does.
                         if reg_adj[j] and abs(cpl - lreg[j]) > cfg_max_spacing:
+                            n_spacing += 1
                             vetoed = True
                             break
 
@@ -423,6 +440,7 @@ def _find_path(
                                 and curr_iv in PERFECT_INTERVAL_CLASSES
                             ):
                                 if prev_iv == curr_iv and (f_dir > 0) == (l_dir > 0):
+                                    n_parallel += 1
                                     vetoed = True
                                     break
 
@@ -433,6 +451,7 @@ def _find_path(
                                 if f_step >= 2 and l_step >= 2:
                                     curr_iv2 = curr_iv
                                     if curr_iv2 in PERFECT_INTERVAL_CLASSES:
+                                        n_similar += 1
                                         vetoed = True
                                         break
                     if vetoed:
@@ -495,6 +514,7 @@ def _find_path(
                                     cad_vetoed = True
                                     break
                             if cad_vetoed:
+                                n_cadence += 1
                                 continue
 
                 # === SOFT COSTS ===
@@ -735,6 +755,18 @@ def _find_path(
         pred_map[t] = curr_pred_map
 
         if not curr_cost_map:
+            if infeasible_out is not None:
+                infeasible_out.append(solve_death(
+                    onset=gp.onset, beat=gp.beat_strength, states=len(prev_items),
+                    voices=(VoiceAtDeath(
+                        attacks=True, candidates=tuple(legal_pls),
+                        sounding=sounding(cost_map[t - 1], 1),
+                    ),),
+                    leap_beyond_octave=n_leap, repeat=n_repeat,
+                    suspension_resolution=n_resolution, spacing=n_spacing,
+                    parallel_perfect=n_parallel, similar_leap_to_perfect=n_similar,
+                    cadence_dissonance=n_cadence,
+                ))
             return None
 
     # Termination: find lowest-cost state at final beat. A soft last knot has
@@ -820,11 +852,15 @@ def solve_episode_voice(
     comp_pl_low: int | None = None,
     comp_pl_high: int | None = None,
     allowed_pls: frozenset[int] | None = None,
+    infeasible_out: list[SolveDeath] | None = None,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
     Returns None if hard constraints block all transitions -- the caller
-    should retry with a lighter transform.
+    should retry with a lighter transform. A caller that passes
+    `infeasible_out` receives, on None, one `SolveDeath` for the column where
+    the search emptied: its candidates, what the surviving states sounded, and
+    how many transitions each hard constraint vetoed there (D003, #0377).
 
     `comp_pl_low/comp_pl_high/allowed_pls` are the voice's capability bound
     (#0111 Stage 2.1) in this solve's pl-frame: the path is enumerated only
@@ -998,6 +1034,7 @@ def solve_episode_voice(
         comp_pl_low=comp_pl_low,
         comp_pl_high=comp_pl_high,
         allowed_pls=allowed_pls,
+        infeasible_out=infeasible_out,
     )
 
     return result

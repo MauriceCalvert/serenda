@@ -19,6 +19,7 @@ existing joint path (the additive net), never a degrade (L030).
 """
 from __future__ import annotations
 
+from collections import Counter
 from fractions import Fraction
 
 from common.domain import HarmonicGrid, Note
@@ -29,7 +30,7 @@ from counterpoint.arpeggiate import (
 )
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
-from counterpoint.episode_exchange import rank_seated
+from counterpoint.episode_exchange import SeatedExchange, rank_seated_refusing
 from episode.render_certified_context import (
     clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
 )
@@ -41,6 +42,7 @@ from episode.render_certified_exchange import (
     _slice_token,
     _voice_ranges,
 )
+from episode.render_refusal import CarrierDecline
 from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_types import _EpisodeContext, _RepetitionOutput
@@ -227,43 +229,74 @@ def _certified_arpeggio_output(
     *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, r: int,
     prev_close: _Vertical | None, prev_exchange_sig: tuple | None,
     prior_notes: list[Note], compound: bool = False,
-) -> _RepetitionOutput | None:
+) -> _RepetitionOutput | CarrierDecline:
     """Seat the best chord-outlining arpeggio/held-support pair for this rep, clean at its seated
-    register and in context, or None to fall through. The carrier states the moving grid chord by
-    construction; which voice carries is fixed by bar parity (the per-bar exchange). *compound*
-    (Device E, S3.3b) swaps the compact arpeggio carrier for the wide two-band compound-melody
-    carrier -- same seat machinery, so a compound rep that cannot seat recedes to the plain arpeggio
-    (a clean chord-stating texture, not a degrade -- L030)."""
+    register and in context, or say why none seated so the caller falls through. The carrier states
+    the moving grid chord by construction; which voice carries is fixed by bar parity (the per-bar
+    exchange). *compound* (Device E, S3.3b) swaps the compact arpeggio carrier for the wide two-band
+    compound-melody carrier -- same seat machinery, so a compound rep that cannot seat recedes to the
+    plain arpeggio (a clean chord-stating texture, not a degrade -- L030). The decline counts the
+    candidates built and every gate that refused one (D003, #0377); counting selects nothing."""
     tiers: tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]] | None = (
         _arpeggio_candidate_pairs(
             ctx=ctx, frame=frame, sl=sl, r=r, compound=compound, prev_close=prev_close)
     )
     if tiers is None:
-        return None
+        return CarrierDecline(path=_path_name(compound=compound), candidates=0, unspellable=True)
     ranges: dict[int, tuple[int, int]] = _voice_ranges(ctx=ctx, frame=frame)
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     base_cross_rep: int = cross_rep_fault_count(notes=prior_notes, metre=ctx.metre)
+    refused: Counter[str] = Counter()
     # Seat the developing PRIMARY tier if it survives; else the chord-stating FALLBACK tier (which
-    # keeps the carrier's chord statement); else None -> the joint path. Each tier is ranked on its
-    # own so the objective never picks the fallback over a clean sequence.
+    # keeps the carrier's chord statement); else decline -> the joint path. Each tier is ranked on
+    # its own so the objective never picks the fallback over a clean sequence.
     for tier in tiers:
-        for seated in rank_seated(tier, ctx.key, ctx.metre, ranges):
-            sig: tuple = _sig(seated.subject, seated.cs)
-            if sig == prev_exchange_sig:
-                continue
-            result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
-            if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
-                continue
-            if not (
-                clears_cross_rep(
-                    result=result, frame=frame, ctx=ctx, boundary=boundary,
-                    prior_notes=prior_notes, base_count=base_cross_rep)
-                and clears_crossing(result=result, frame=frame, ctx=ctx)
-                and clears_unison(result=result, frame=frame, ctx=ctx)
-            ):
+        seats, seat_refusals = rank_seated_refusing(tier, ctx.key, ctx.metre, ranges)
+        refused.update({f"seat {kind}": count for kind, count in seat_refusals.items()})
+        for seated in seats:
+            gate: str | None = _refusing_gate(
+                seated=seated, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close,
+                prev_exchange_sig=prev_exchange_sig, boundary=boundary, prior_notes=prior_notes,
+                base_cross_rep=base_cross_rep)
+            if gate is not None:
+                refused[gate] += 1
                 continue
             return _RepetitionOutput(
-                result=result, leader_voice=frame.leader_voice, advance=ctx.statement_span,
-                exchange_sig=sig,
+                result=_seat(subject=seated.subject, cs=seated.cs, frame=frame),
+                leader_voice=frame.leader_voice, advance=ctx.statement_span,
+                exchange_sig=_sig(seated.subject, seated.cs),
             )
+    return CarrierDecline(
+        path=_path_name(compound=compound), candidates=sum(len(tier) for tier in tiers),
+        refusals=tuple(refused.most_common()))
+
+
+def _path_name(*, compound: bool) -> str:
+    """The path's name in a refusal: the Device E compound carrier, or the plain arpeggio."""
+    return "compound carrier" if compound else "plain certified arpeggio"
+
+
+def _refusing_gate(
+    *, seated: SeatedExchange, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice,
+    prev_close: _Vertical | None, prev_exchange_sig: tuple | None, boundary: object,
+    prior_notes: list[Note], base_cross_rep: int,
+) -> str | None:
+    """The first in-context gate a seat-clean candidate fails, or None when it clears them all. The
+    gates run in the selection's order and short-circuit as it does: not a repeat of the previous
+    rep, no parallel into either rep seam, no new cross-rep masked_resolution / literal_repeat, no
+    voice crossing, no unison."""
+    if _sig(seated.subject, seated.cs) == prev_exchange_sig:
+        return "repeats the previous rep"
+    result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
+    if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
+        return "parallel into a rep seam"
+    if not clears_cross_rep(
+        result=result, frame=frame, ctx=ctx, boundary=boundary, prior_notes=prior_notes,
+        base_count=base_cross_rep,
+    ):
+        return "new cross-rep fault"
+    if not clears_crossing(result=result, frame=frame, ctx=ctx):
+        return "voice crossing"
+    if not clears_unison(result=result, frame=frame, ctx=ctx):
+        return "voice unison"
     return None

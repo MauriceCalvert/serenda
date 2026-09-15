@@ -16,8 +16,11 @@ and external YAML is treated as faulty until validated.
 - `vector_resolver.py` — the Occasion / Form / Idiom vector triple from the genre taxonomy.
 - `legality_matrix.py` — `data/taxonomy/legality.yaml` loaded, validated and queried. What the
   matrix *says*; `vector_resolver.py` decides what a given brief *resolves to* against it.
+- `brief_dump.py` — the resolved brief serialised back out as a `.brief` YAML file, with the
+  library subject the piece drew (`drawn_subject`).
 
 ## Outputs
 
-One `ResolvedBrief` — the validated input contract for the planner. The publisher can also
-serialise it back out as a `.brief` YAML file for reproducing a run.
+One `ResolvedBrief` — the validated input contract for the planner. `brief_dump.py` serialises it
+back out as a `.brief` for reproducing a run: the driver writes one per compose, at the subject
+draw (so a compose the body refuses still names what it drew, #0377) and again after the body.

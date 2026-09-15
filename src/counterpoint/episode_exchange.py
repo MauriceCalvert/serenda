@@ -26,6 +26,7 @@ deferred item: this realises in one key, as certify does.
 """
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 
 from counterpoint.certify import (
@@ -216,12 +217,26 @@ def rank_seated(
     so figuration never collides. The exchange is the SEAT: the subject sounds in the leader voice
     and the CS in the follower voice, and invertibility is what keeps that clean at either voice's
     register. Empty = no deployable seat (fall through to the joint solve)."""
+    return rank_seated_refusing(pairs, key, metre, voice_ranges)[0]
+
+
+def rank_seated_refusing(
+    pairs: list[tuple[SliceVoice, SliceVoice]],
+    key: str, metre: tuple[int, int], voice_ranges: dict[int, tuple[int, int]],
+) -> tuple[list[SeatedExchange], Counter[str]]:
+    """`rank_seated`, plus WHY the pairings it drops were dropped: how many pairings each seat-fault
+    kind refused (a pairing counts once per distinct kind it carries). The counts are read off the
+    verdicts the ranking already computes, so an empty ranking names its reason at no extra cost
+    (D003, #0377) and the ranking itself is unchanged."""
     from theory.harmony import realise_statement_voices
     from counterpoint.objective_realised import objective_score
     out: list[SeatedExchange] = []
+    refused: Counter[str] = Counter()
     for subject, cs in pairs:
-        if seat_faults([subject, cs], key, metre, voice_ranges):
+        faults = seat_faults([subject, cs], key, metre, voice_ranges)
+        if faults:
+            refused.update({f.kind for f in faults})
             continue
         notes = realise_statement_voices(voices=[subject, cs], key=key, metre=metre)
         out.append(SeatedExchange(subject, cs, objective_score(notes=notes, metre=metre)))
-    return sorted(out, key=lambda e: -e.score)
+    return sorted(out, key=lambda e: -e.score), refused

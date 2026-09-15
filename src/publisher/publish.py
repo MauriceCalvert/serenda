@@ -23,7 +23,7 @@ from checker.audition_gate import assert_audition_clean, error_faults
 from common.constants import HUMANISATION_DEFAULT_PROFILE
 from common.domain import ResolvedBrief
 from driver import ComposeResult, compose
-from publisher import brief_dump, flac_tags, naming, render, score_pdf
+from publisher import flac_tags, naming, render, score_pdf
 from publisher._paths import PUBLISH_DIR
 
 _logger: logging.Logger = logging.getLogger("publisher")
@@ -175,8 +175,8 @@ def publish_piece(
                 f"draw; a duetto whose grail is silent is not fit for audition."
             )
 
-        brief_dump.dump_brief(
-            brief, staging / f"{trace_name}.brief", drawn_subject=result.drawn_subject)
+        # The resolved `.brief` is already in staging: compose writes it at the subject draw and
+        # again after the body (driver_outputs._write_brief), so _rehome bundles it like the .note.
         staged_flac: Path = staging / f"{trace_name}.flac"
         assert brief.consort is not None, (
             f"publishing renders through the consort's Sforzando fx_sources "

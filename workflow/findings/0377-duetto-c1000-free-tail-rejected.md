@@ -73,3 +73,292 @@ body stages, or write the `.brief` before rendering) so the failure is self-desc
 stem known, determine whether the infeasibility is the subject (its register or head against the
 episode's follower band) or the episode plan for any subject at this seat, by re-composing with the
 same row pinned (`--subject <stem>`) and a different row at the same seed.
+
+## Analysis 2026-09-15
+
+**Verdict.** (1) is done in worktree `s/f0377-duetto-free-tail`: a rejected compose now names its
+draw. (2) The failure set moved with the library. On `5bf772b7` it is one row, `prize_C_91_18`,
+and the refusal belongs to that SUBJECT, not to the seed's episode plan. The free-tail refusal this
+finding was filed on no longer reproduces at C/1000. WHICH property of the subject no episode path
+can realise is not established, and every fix changes notes, so the direction needs a ruling.
+
+### (1) Self-describing rejection -- implemented, commit pending operator approval
+
+- `driver.compose` writes `<stem>.brief` (resolved brief + `drawn_subject`) itself
+  (`driver_outputs._write_brief`), directly after the subject draw -- before planning and the body
+  can refuse the piece -- and again after the body with the pair that PLAYED (the weave may
+  substitute). The three callers that dumped it after compose returned (`tools/compose_run.py`,
+  `tools/allgenres_survey.py`, `src/publisher/publish.py`) no longer do.
+- The serialiser moved, content unchanged, from `src/publisher/brief_dump.py` to
+  `src/brief/brief_dump.py`: the driver may not import the publisher, which imports the engine (A009).
+- Test: `tests/compose_brief_output_test.py::check_a_compose_the_body_refuses_still_names_its_drawn_subject`
+  composes through an imitative model whose body refuses; the `.brief` must exist, name the seed's
+  draw (re-drawn through the same resolver and model), and no `.note` may exist. It fails on the old
+  code, which left no `.brief`.
+- Docs brought along: runbook S1 and S6, `src/brief/_readme.md`, `src/publisher/_readme.md`, the
+  `playability_schema_loader` comment, #0378's "aborts before the `.brief`".
+- Seen on the composes below: every `.brief` names the row predicted from the manifest, and each
+  refused seed leaves its `.brief` and no `.note`.
+- Not covered here: a refused compose still wrote no `.trace` (see "What is left", item 1) -- covered
+  since, in "Task 1" below.
+
+### (2) The failure set on 5bf772b7
+
+The duetto draws from the major grail pool of `4-4_1bar_bar_2v`: 32 rows, row = `pool[seed % 32]`
+(every row is answer-clean, so the walk never moves), and C and G draw the same row. The draws were
+predicted from the manifest, then composed:
+
+```
+.venv\Scripts\python.exe tools\compose.py --genre duetto --home-key C --seed 1000 --seed 1001 --seed 1002 --out output\f0377\establish_C --no-annotate --no-pdf --mechanical
+```
+
+(and the same with `--home-key G`; `--no-annotate` keeps #0378's writer out of the way)
+
+| key/seed | row | result |
+|---|---|---|
+| C/1000 | `prize_C_67_16` | composes: 48 bars, 0 errors, 0 warnings |
+| C/1001 | `prize_C_16_17` | composes: 51 bars, 0 errors, 1 warning |
+| C/1002 | `prize_C_91_18` | REJECTED: `Episode bar 7 (rep 0): no rhythm transform yields a clean two-voice texture` |
+| G/1000 | `prize_C_67_16` | composes: 48 bars, 0 errors, 1 warning |
+| G/1001 | `prize_C_16_17` | composes: 51 bars, 0 errors, 2 warnings |
+| G/1002 | `prize_C_91_18` | REJECTED: the same, bar 7 rep 0 |
+
+The free-tail refusal at bar 11 this finding was filed on was on the joint library at `cfd6d3e3`,
+where C/1000 drew `prize_C_6_97` (recomputed from that commit's manifest; 1001 drew
+`prize_C_468_99`, 1002 `prize_C_467_100` -- one contrary-motion family, the subject rising to pl +10
+against a countersubject falling to pl -13). None of those rows is in the library now, so that
+refusal cannot be reproduced at these seeds, and its cause was never attributed.
+
+### Subject or plan: the subject
+
+Two composes, each predicted before it ran:
+
+- S1, C/1000 with `--subject prize_C_91_18`: predicted REJECTED at bar 7 rep 0; it was.
+- S2, C/1002 with `--subject prize_C_67_16`: predicted to compose clean; 49 bars, 0 errors, 0 warnings.
+
+With G/1002 refusing identically (the same row a fifth higher, seated afresh), the refusal follows the
+row across two seeds and two keys, and the seed-1002 plan admits another row. On the previous library
+C/1002 also composed, on `prize_C_3_04`.
+
+### Where in the plan, and what is known of why
+
+- Bar 7 is the SECOND episode (gap index 1) of every duetto plan at these seeds (`L2 Episode bars
+  7-8`). The duetto's device schedule makes odd gaps Device E compound episodes (implied polyphony,
+  no exchange, top voice leads -- `episode_planner_build._exchange_and_compound`), and gap 1 takes the
+  skeleton source `kadenz` (`_SKELETON_CYCLE[1]`, `episode_planner_skeleton._select_skeleton`).
+- A DCP row's zones come from `counterpoint.pair_export.subject_zones` (head = `kopfmotiv_notes`,
+  fortspinnung to ~70%). A 6- or 7-note row's kadenz zone holds one or two notes. `prize_C_91_18` has
+  11 notes (head 4, fortspinnung to 8), so its kadenz skeleton is notes 8-10: pl 0, 7, 7 -- degree 5
+  three times: a crotchet, an octave leap onto a 16th, the same pitch re-struck as a dotted 8th --
+  over countersubject durations 1/2 + 1/8.
+- Rep 0 of that episode tried, in order (`render_repetition._render_repetition`): the compound
+  two-band carrier, the plain certified arpeggio, then the joint transform loop. All three declined
+  and the loop threw. The joint path's leader is a cantus that may never repeat a pitch on an attack
+  (`solver_pair`; the solo solve's HC1 in `solver_constraints_hard`), and this skeleton pins a
+  re-struck pitch on adjacent knots.
+- That is NOT shown to be the cause. Measured over the committed manifest: 213 of 500 rows carry a
+  viable skeleton zone (two or more subject notes and two or more countersubject notes) whose leader
+  line repeats a pitch -- among them `prize_C_16_17` (kopfmotiv pl 0, 0, 2, 2), which composes. A
+  repeat alone does not refuse a piece. Which of the three paths declines this rep, and on what, is
+  recorded nowhere: the refusal says only "leader solo infeasible, or joint failed at every window".
+
+### What is left
+
+1. **D003 gap in the refusal itself** (proposed as its own finding). `_reject_infeasible_rep` and the
+   free-tail assert do not say why each path declined (compound carrier, plain arpeggio, per
+   transform leader-solo versus joint, the pinned knots), and a refused compose writes no `.trace`,
+   though its buffer holds the plan and every episode decision. Without that, the property cannot be
+   named without a debugger. It changes no notes.
+2. **The discriminating measurement, before any fix.** Six more major grails carry a repeated-pitch
+   kadenz zone that gap 1 selects: `prize_C_19_02` [5,5], `prize_C_12_15` [3,3,5], `prize_C_25_32`
+   [-2,-2], `prize_C_57_45` [-4,3,3], `prize_C_99_49` [5,5], `prize_C_22_56` [3,3,3] -- drawn at
+   seeds 1025, 1031, 1009, 1015, 1016, 1018. Whether they refuse at bar 7 separates "a re-struck
+   pitch in a compound-episode kadenz skeleton" from "the octave leap into it" from something else.
+3. **Ear gate: the direction of the fix.** Every candidate changes notes:
+   - (a) the episode plan: skeleton viability (`_zone_viable`) refuses a zone the episode cannot
+     realise, so `_select_skeleton` moves on to the next source -- changes only pieces whose subject
+     carries that zone, at those episodes; its reach depends on the property item 2 names ("any
+     repeat" would be 213 rows, too broad);
+   - (b) skeleton extraction folds a re-struck pitch into one structural note (a re-strike is rhythm,
+     not structure) -- changes every episode built on such a zone, up to 213 rows;
+   - (c) subject gating at the sweep or the draw ("episode-developable") -- re-indexes the pool, so
+     potentially every duetto and invention seed draws a different row; the subject-library session
+     owns it.
+   Recommended order: item 1, then item 2, then (a) scoped to the property item 2 names.
+
+## Diagnostics and the discriminating measurement 2026-09-15 (evening)
+
+Operator ruling 2026-09-15: diagnostics first, then the six-seed measurement, no generation fix.
+
+### Prediction for the no-notes-change confirmation (written before composing)
+
+The diagnostics only count and record: the solver's veto census never feeds a veto, cost or choice;
+the three restructured branches (the pair solve's spacing / unison / crossing arms split into three
+`if`s, the arpeggio's in-context gate walk moved into `_refusing_gate`, the exchange's "already
+tried" flag read off the decline list) keep their evaluation order and short-circuits. Predicted:
+
+- branch duetto C/1000 (`--no-annotate --no-pdf --mechanical`) against the same compose on this
+  branch before Task 1 (`output\f0377\establish_C`, base `5bf772b7` plus the `.brief` change):
+  `.note` and `.mid` byte-identical;
+- branch against master: the same row is drawn (`eafbbbed` adds `invertible: true` to the duetto,
+  which names the invertible frame the duetto already reads), and C/1000's only cadence is the
+  retrieved final with no suspension (`L2 Cadence bar 48 C PAC [final s5 None ...]`), so #0361's
+  cadence tie never fires; #0378 moves artefact labels only. `.note` and `.mid` identical. The one
+  channel that could still differ is `aa7a5787`'s change to the shared `tie_suspensions`, which now
+  keeps every field of a held note (it rebuilt the note from five fields before): a suspension tied
+  inside an entry or the exordium whose held note carries a field the rebuild dropped would read
+  differently. The `.brief` differs by construction (`invertible`, and `ff98a95f` drops
+  `bass_idiom`).
+
+### Prediction for the discriminating measurement (written before composing)
+
+The draws were re-derived from the committed manifest (`4-4_1bar_bar_2v/subject_prizes.yaml`) by
+transcribing the source rules, not by calling the draw: the pool is `subjects` filtered to major and
+to the grail predicate (`subject_source_dcp_select._meets_intricacy`: invertible at 10 and 12, a
+stretto, a mirror stretto) in manifest order, 32 rows, every one `answer_clean`, so the
+answer-clean walk never moves and the row is `pool[seed % 32]`; the zones are
+`pair_export.subject_zones(n, head_notes=kopfmotiv_notes)` (as `subject_dcp_render.pair_from_survivor`
+rebuilds them); a zone is viable with two or more subject notes and two or more overlapping
+countersubject notes (`episode_planner_zone._zone_viable`); gap 1 takes `_SKELETON_CYCLE[1]`
+(`kadenz`) when viable. The seeds 1000-1002 reproduce the table above, which checks the transcription.
+
+| seed | row | notes | gap-1 skeleton (subject pl rebased; durations) | adjacent re-strike | octave leap into it |
+|---|---|---|---|---|---|
+| 1002 (control) | `prize_C_91_18` | 8-10 | kadenz 0 7 7; 1/4 1/16 3/16 | yes | yes |
+| 1009 | `prize_C_25_32` | 5-6 | kadenz 0 0; 1/16 1/4 | yes | no |
+| 1015 | `prize_C_57_45` | 7-9 | kadenz 0 7 7; 1/16 1/8 1/8 | yes | yes |
+| 1016 | `prize_C_99_49` | 6-7 | kadenz 0 0; 1/16 1/4 | yes | no |
+| 1018 | `prize_C_22_56` | 7-9 | kadenz 0 0 0; 1/16 1/16 1/4 | yes (twice) | no |
+| 1025 | `prize_C_19_02` | 5-6 | kadenz 0 0; 1/8 1/8 | yes | no |
+| 1031 | `prize_C_12_15` | 7-9 | kadenz 0 0 2; 1/16 1/16 1/4 | yes | no |
+
+(For contrast: C/1000 `prize_C_67_16` has no viable kadenz and takes `inverted_kopfmotiv` 0 -1 -2 0;
+C/1001 `prize_C_16_17` takes kadenz 0 2. Neither re-strikes at gap 1, so neither was evidence against
+(i): the 213-row count mixed every viable zone, most of them never a gap-1 compound episode.)
+
+Gap 1 is a Device E compound episode (odd gap), so a rep there tries the compound carrier, the plain
+arpeggio, then the transform loop; a carrier that seats never pins the skeleton on the solver.
+Predictions, composing `--genre duetto --home-key C` at the seven seeds in one batch:
+
+- (i) a re-struck pitch on adjacent knots refuses: all seven refuse at gap 1 (bar 7 on the C/1000-1002
+  plans; each bar is read from its trace), and each transform's decline empties at the RE-STRUCK knot
+  on the re-strike veto (`repeat` in the leader solo solve, `leader_repeat` in the joint solve) --
+  except under a transform that puts grid positions between the two knots, whose decline must then
+  name something else or whose rep must solve.
+- (ii) the octave leap into the re-strike refuses: 1002 and 1015 refuse at gap 1, the veto sitting
+  at the leap or the re-strike after it; 1009, 1016, 1018, 1025, 1031 pass gap 1.
+- (iii) neither: any other refuse/compose pattern, or a refusal whose declines do not empty at the
+  re-strike. A result matching no hypothesis is a surprise and stops the measurement.
+
+### Task 1 -- episode refusals are self-describing (implemented, no notes change)
+
+Item 1 of "What is left" above; item 2 is the measurement below. Uncommitted in this worktree, commit
+pending operator approval.
+
+- **The solver names where it emptied.** `solver_path._find_path` / `solve_episode_voice` and
+  `solver_pair.solve_episode_pair` take `infeasible_out: list[SolveDeath] | None`. On a None they
+  append one `SolveDeath` (`episode/solver_infeasibility.py`) for the column that kept no state: its
+  onset and beat, the surviving state count, each voice's candidate pitch levels there and what the
+  surviving states sounded, and a per-column census of the hard vetoes (solo: `leap_beyond_octave`,
+  `repeat`, `suspension_resolution`, `spacing`, `parallel_perfect`, `similar_leap_to_perfect`,
+  `cadence_dissonance`; pair: `spacing`, `unison`, `crossing`, `leader_repeat`, `follower_repeat` and
+  the same four). A transition counts against the first veto that fires. The pair solve's dead
+  `debug_label` stderr print is replaced by it. The `CounterpointSolver` port carries the parameter.
+- **Each path records its decline** (`episode/render_refusal.py`): `_certified_arpeggio_output`
+  returns a `CarrierDecline` instead of None (candidate count; every refusing gate with its count --
+  each `seat_faults` kind, via `counterpoint.episode_exchange.rank_seated_refusing`, and the
+  in-context gates of `_refusing_gate`; or "not spellable in the frame key"); the certified exchange
+  records that it declined (untallied); per transform pair the loop records a leader solo decline
+  (knots + the strict solve's death) or a joint decline (both voices' knots + one line per soft-knot
+  window). `reject_infeasible_rep` and the free-tail assert append them, in the order tried, under
+  "Why each path declined, in the order tried:".
+- **A refused compose writes its `.trace`** (`src/driver_refusal.py`, `@writes_trace_on_refusal` on
+  `driver.compose`): the compose's own tracer is written where the run would have written it, closed by
+  `Refused: <ExceptionType>` and the message (one indented line per line), and the exception re-raised
+  unchanged. The seam choice: the refusal API signals only by raising (L030 asserts at source, the
+  planner and writers assert their preconditions), so acting on it needs a catch; no structural route
+  exists (a return-value refusal contradicts L030; an incremental trace flush still loses the refusal
+  text and does IO per line). The one `try` is justified on its line (L001) and re-raises. It wraps the
+  entry point rather than sitting inside `compose` (already over the function cap, not grown: 34
+  counted statements, the decorator replacing the `def` in the count) and covers every caller (CLI
+  batch, publish, survey). A compose that raises before starting its own tracer writes nothing: the
+  process tracer is then the previous run's, detected by identity. The block is appended to the
+  written file, so it closes the document in the device models' tree mode too.
+- **Confirmation, predicted above, both held.** Branch duetto C/1000 against the pre-Task-1 compose on
+  this branch: `.note`, `.mid`, `.trace`, `.brief` byte-identical. Branch against the main checkout at
+  `1d5d4fbf`: `.note` and `.mid` byte-identical, `.trace` identical, `.brief` differs only by
+  `bass_idiom` (dropped on master) and `invertible: true` (added). Wall time 6 s on both.
+- **Tests** (targeted, gate only): `tests/episode_solver_infeasibility_test.py` (3: a solo re-strike
+  names `repeat`, a feasible solve appends nothing, a pair leader re-strike names `leader_repeat` with
+  both voices); `tests/episode_infeasible_fallback_test.py` (+3: the free tail names its knots and every
+  window; a rep on a V/V slot the arpeggio cannot spell names the arpeggio and every transform's
+  decline; a solver reporting a death through `infeasible_out` has it named per transform);
+  `tests/compose_brief_output_test.py` (+2: a compose refused in the body leaves both `.brief` and a
+  `.trace` holding the draw, the plan and the closing `Refused:` block; a compose refused before its
+  tracer starts writes no trace, the must-reject fixture for the identity guard). 171 targeted checks
+  pass across 15 test files (these three plus the solver, renderer, seam, exchange, port and
+  publisher-bundle tests). lawcheck `--new-only`: clean. M008
+  counted directly: `render_certified_arpeggio.py` 80 (cap 80), `render_repetition_solve.py` 78,
+  `render_refusal.py` 51, `driver_refusal.py` 21, `solver_infeasibility.py` 14.
+- Docs: runbook S1, `docs/Tier4_Specs/tracer.md` (and its stale `{genre}_{key}` file name),
+  `docs/Tier4_Specs/episode_solver.md` S6.1, `src/episode/_readme.md`, #0378's abort sentence.
+
+### Task 2 -- the measurement: a SURPRISE, stopped and written up
+
+One batch, seven seeds (`output\f0377_task2\C`, `--no-annotate --no-pdf --mechanical`):
+
+| seed | row | result | refusing rep (gap) | carriers on that rep | every transform's decline |
+|---|---|---|---|---|---|
+| 1002 | `prize_C_91_18` | REJECTED | bar 7 rep 0 (gap 1) | compound: seat range 4, seat masked_resolution 3, unison 3, crossing 1; arpeggio: range 4, unison 3, crossing 1 | original/original x2: leader solo, `repeat` at bar 7 beat 2.25 |
+| 1009 | `prize_C_25_32` | REJECTED | bar 20 rep 2 (gap 5) | compound: masked_resolution 4, rep-seam parallel 4; arpeggio: rep-seam parallel 8 | diminish_two, original: leader solo, `repeat` at bar 20 beat 1.25 |
+| 1015 | `prize_C_57_45` | composes, 52 bars, 0 errors, 8 warnings | -- | -- | -- |
+| 1016 | `prize_C_99_49` | REJECTED | bar 44 rep 3 (gap 13) | compound: unison 5, cross-rep fault 3; arpeggio: rep-seam parallel 6, unison 2 | diminish_aggressive, original: leader solo, `repeat` at bar 44 beat 3.25 |
+| 1018 | `prize_C_22_56` | REJECTED | bar 32 rep 3 (gap 9) | compound: masked_resolution 6, rep-seam parallel 2; arpeggio: rep-seam parallel 8 | diminish_aggressive, original: leader solo, `repeat` at bar 32 beat 3.25 |
+| 1025 | `prize_C_19_02` | composes, 48 bars, 0 errors, 7 warnings | -- | -- | -- |
+| 1031 | `prize_C_12_15` | REJECTED | bar 8 rep 3 (gap 1) | compound and arpeggio: unison 7, seat parallel_perfect 1 | diminish_aggressive, original: leader solo, `repeat` at bar 8 beat 3.25 |
+
+Neither prediction held. (i) said all seven refuse at gap 1: 1015 and 1025 compose, and four refusals
+fall at later reps or later episodes. (ii) said 1015 refuses and the four without an octave leap pass:
+the reverse. That is a surprise under the method, so the measurement stops here.
+
+**What the diagnostics establish (all five refusals, and the control):**
+
+- The domain that empties is the **strict leader solo solve**, at the **second of two adjacent knots on
+  one pitch**, on the `repeat` veto (a solo line admits no re-strike: the suspension licence needs a
+  neighbour), with one surviving state, for **both** transform pairs tried. The joint solve is never
+  reached. The octave leap is irrelevant: four refusals have none, and 1015, which has one, composes.
+- Every refusing rep sits in a **kadenz compound episode**: gaps 1, 5, 9 and 13 are the odd gaps whose
+  skeleton cycle position is `kadenz`.
+- A refusal needs **both certified carriers to decline on the same rep**, and they decline for
+  varied gate reasons (seat range, masked_resolution, unison, crossing, rep-seam parallel, cross-rep
+  fault, parallel_perfect) -- no single carrier property. That is why a refusal falls at rep 2 or 3,
+  or at the third or fourth kadenz episode: the earlier reps of the same skeleton were carried.
+
+**The property that separates the seeds -- a hypothesis (iv), fitted after the fact, not yet
+confirmed:** the re-strike sits on a SIXTEENTH. Every diminish transform leaves a note shorter than
+its `min_input_duration` (1/8 for `diminish_one/two/aggressive`, 1/4 for `diminish_dotted`;
+`rhythm_transforms.yaml`) unsubdivided, and a transform places knots only on each note's first
+sub-note (`apply_transform`), so two equal pitches whose first note is a sixteenth stay on ADJACENT
+grid positions under every transform pair (the scheduled one, then original/original). A re-strike
+on an eighth or longer can be separated by a transform that subdivides that note, putting a free
+position between the knots (a neighbour note, not a re-strike). Over the duetto's major grail pool
+the gap-used skeletons re-strike in nine rows; the five on a sixteenth are exactly the five refusing
+seeds (91_18, 12_15, 25_32, 99_49, 22_56), and the four on an eighth or a crotchet (19_02 at 1025,
+57_45 at 1015, 16_17 at 1001, 36_31 unmeasured) are the ones that compose. NOT observed: whether
+1015's and 1025's kadenz reps were carried or reached the loop with a separating transform -- a
+successful compose traces neither.
+
+**Proposed fix direction, scoped to (iv), not implemented (it changes notes; ear-gated):**
+
+1. First confirm (iv) without changing notes: trace, for every episode rep, which path realised it
+   (the compound carrier, the plain arpeggio, or transform X), then recompose 1015 and 1025 once each.
+   (iv) predicts their kadenz reps are either carried or realised under a transform that subdivides
+   the re-struck note.
+2. Then (a), the episode plan: a skeleton whose subject line re-strikes a pitch on a note shorter than
+   the smallest diminish `min_input_duration` is not viable for a rep that can reach the strict
+   leader solve, so `_select_skeleton` moves to the next source. Reach over the 500 listed rows: 126
+   carry such a re-strike in a compound-episode skeleton and 38 in an exchange-episode skeleton (213
+   re-strike at all; 74 only on longer notes and are left alone); in the duetto's major grail pool, 5
+   of 32. It changes every episode built on such a skeleton, including reps the carriers realise
+   today. The alternative (b), folding a re-struck sixteenth into its predecessor at extraction (a
+   re-strike is rhythm, not structure), touches the same rows and keeps the skeleton source.

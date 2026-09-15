@@ -828,6 +828,15 @@ def solve_episode_voice(
     """
 ```
 
+The signature above predates several keyword parameters (see `src/episode/solver_path.py`). One
+of them is diagnostic only: `infeasible_out: list[SolveDeath] | None = None`. When the solve returns
+None, a caller that passed the list receives one `SolveDeath` (`episode.solver_infeasibility`) for
+the column where the search emptied: its onset and beat, the candidates there, the pitch levels the
+surviving states sounded, and how many transitions each hard constraint vetoed (a transition counts
+against the first veto that fires). `solve_episode_pair` takes the same parameter and reports both
+voices. Nothing reads the counts back, so a solve realises the same path with or without the list
+(#0377); the episode renderer puts the report on its L030 rejection.
+
 ### 6.2 load_solver_config
 
 ```python

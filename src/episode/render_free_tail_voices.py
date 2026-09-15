@@ -20,8 +20,10 @@ from counterpoint_solver import CounterpointSolver
 from episode.episode_solver import EpisodeKnot, PairVoiceInput, SolverResult
 from episode.render_grids import seat_voice
 from episode.render_knots import _figure_targets, _grid_leading_tone_context
+from episode.render_refusal import joint_decline, refusal_detail
 from episode.render_seams import _pedal_follower
 from episode.render_solve import _solve_with_window_escalation
+from episode.solver_infeasibility import SolveDeath
 from episode.rhythm_transform import TransformSpec, TransformedGrid
 from episode.solver_types import SolverConfig
 from common.constants import TAIL_FIGURE_PHRASE_END, TAIL_FIGURE_PHRASE_START
@@ -297,16 +299,23 @@ def _free_tail_pair_voices(
     tracer: Tracer = NULL_TRACER,
 ) -> tuple[SolverResult, SolverResult]:
     """Co-optimise the leader and follower tails via the joint pair solve
-    (#0057), escalating the follower's soft-knot window until feasible; on a
-    full-octave miss fall back to leader-aware organum (#0069). Returns the
-    realised (leader, follower) results.
+    (#0057), escalating the follower's soft-knot window until feasible. A
+    full-octave miss REJECTS the piece (L030; the leader-aware organum fallback,
+    #0069, is deleted), naming both voices' pinned knots and, per window, where
+    the solver's search emptied and which hard constraints emptied it (D003,
+    #0377). Returns the realised (leader, follower) results.
 
     `enforce_no_cross` (False for a distinct-body consort) hands the pair solve
     its temporal non-crossing veto so the directed tail is steered around a
     crossing rather than realised crossed."""
+    # Each window tried, with the deaths the solver reported at it -- read only on a rejection.
+    attempts: list[tuple[int, list[SolveDeath]]] = []
+
     def _solve_tail_pair(
         ft_window: int,
     ) -> tuple[SolverResult, SolverResult] | None:
+        deaths: list[SolveDeath] = []
+        attempts.append((ft_window, deaths))
         return ctx_solver.solve_pair(
             config=ctx_config,
             leader=PairVoiceInput(
@@ -338,6 +347,7 @@ def _free_tail_pair_voices(
             metre=metre, mode=mode,
             phrase_position_start=_TAIL_PHRASE_START,
             phrase_position_end=_TAIL_PHRASE_END,
+            infeasible_out=deaths,
             enforce_no_cross=enforce_no_cross,
         )
 
@@ -355,5 +365,8 @@ def _free_tail_pair_voices(
         f"organum: a degrade-and-continue is forbidden (L030), so the piece is "
         f"REJECTED. Fix at source (subject draw / register seat), not in the "
         f"render -- and re-audition."
+        + refusal_detail(declines=[joint_decline(
+            path="directed free tail: joint pair solve", leader_knots=leader.ft_l_knots,
+            follower_knots=follower.ft_f_knots, attempts=attempts)], metre=metre)
     )
     return ft_pair

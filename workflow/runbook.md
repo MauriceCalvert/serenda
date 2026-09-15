@@ -167,7 +167,12 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 | `batch_summary.txt` | the per-seed dashboard |
 
 - **NOT written by a plain compose:** `.flac` (§3) — `--render` adds it. The `.brief` **is**
-  written by every compose, beside the `.note`.
+  written by every compose, beside the `.note` — by the driver itself, first at the subject draw
+  (before planning and the body run), then again after the body. A seed the body refuses therefore
+  still leaves its `.brief`, naming the subject it drew, and its `.trace` -- the plan and every
+  decision up to the refusal, closed by a `Refused:` block carrying the refusal's full message (an
+  episode rejection names every path it tried and why each declined) -- with no `.note` beside them
+  (#0377).
 - **Full bundle** (once a `.flac` is rendered by the `allgenres_survey` HQ audition, or any
   device-schedule HQ render): the `.flac` supersedes the `.human.mid` (its only render
   source), so the `.human.mid` is **dropped**. The delivered folder is then
@@ -357,7 +362,7 @@ from pathlib import Path
 sys.path.insert(0, "src"); sys.path.insert(0, ".")
 from driver_scoring import GENRES_DIR, AFFECTS_DIR
 from brief.brief_resolver import resolve
-from publisher.brief_dump import dump_brief
+from brief.brief_dump import dump_brief
 
 GENRE, KEY, SEED, BARS = "prelude", "C", 1000, None   # BARS = your --bars, or None
 brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,

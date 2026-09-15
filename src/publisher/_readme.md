@@ -82,7 +82,7 @@ instrument compass chart:
 | `flac_tags.py` | write Vorbis comments (title / composer "Sérenda" / date) into the FLAC. |
 | `scala.py`, `temperament.py`, `temperament_measure.py` | the Werckmeister III temperament: the Scala parser, the per-note pitch-bend retune every render plays it with, and the FFT falsifier that proves a recording is in it (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `werck3.scl` | a copy of `data/tuning/werck3.scl` that only the fx_sources' inert Sforzando Scala field names; the render reads the `data/` copy (see [§5](#5-tuning-werckmeister-iii--a4415)). |
-| `brief_dump.py`, `_paths.py` | resolved-brief serialisation; path bootstrap. |
+| `_paths.py` | path bootstrap. The resolved `.brief` in the bundle is compose's own output (`src/brief/brief_dump.py`, written by the driver at the subject draw). |
 
 The actual render engine — the REAPER project generator + headless
 `-renderproject` — is **not** here; it's [`../../tools/reaper_render.py`](../../tools/reaper_render.py)

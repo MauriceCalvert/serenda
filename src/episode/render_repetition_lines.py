@@ -44,6 +44,7 @@ from episode.rhythm_transform import (
     TransformedGrid,
     apply_transform,
 )
+from episode.solver_infeasibility import SolveDeath
 from tracer import Tracer
 from theory.harmony import (
     diatonic_pos_to_midi,
@@ -68,6 +69,9 @@ class _LeaderLine:
     comp_lo: int | None
     comp_hi: int | None
     allowed: frozenset[int] | None
+    # Where the strict solo solve's search emptied, as the solver reported it (D003, #0377): empty
+    # when it solved, read only when `result` is None and the rep is refused.
+    deaths: tuple[SolveDeath, ...] = ()
 
 
 def _leader_tail_knot(
@@ -223,15 +227,17 @@ def _leader_line(
         figure_history=figure_history, bass_voice=ctx.bottom_voice,
         tracer=tracer,
     )
+    deaths: list[SolveDeath] = []
     l_result: SolverResult | None = _solve_leader(
         ctx=ctx, sl=sl, l_grid=l_grid, l_knots=l_knots,
         l_chord=l_chord, l_lt=l_lt, l_fig=l_fig,
         l_comp_lo=l_comp_lo, l_comp_hi=l_comp_hi, l_allowed=l_allowed,
+        infeasible_out=deaths,
     )
     return _LeaderLine(
         result=l_result, grid=l_grid, knots=l_knots, chord=l_chord,
         lead_tone=l_lt, figure=l_fig, contours=l_contours, seat=l_seat,
-        comp_lo=l_comp_lo, comp_hi=l_comp_hi, allowed=l_allowed,
+        comp_lo=l_comp_lo, comp_hi=l_comp_hi, allowed=l_allowed, deaths=tuple(deaths),
     )
 
 
@@ -247,12 +253,14 @@ def _solve_leader(
     l_comp_lo: int | None,
     l_comp_hi: int | None,
     l_allowed: frozenset[int] | None,
+    infeasible_out: list[SolveDeath],
 ) -> SolverResult | None:
     """The leader solo solve, STRICT (hard constraints on). None when the leader
     itself is infeasible for this transform -- the caller then skips to the next
     transform, and if none admits a clean two-voice realisation the rep is
     rejected (L030). The former hard-blocks-off relaxation, which let an
-    infeasible leader anchor the organum fallback, is deleted."""
+    infeasible leader anchor the organum fallback, is deleted. Where the search
+    emptied is appended to *infeasible_out*, for the rejection to name."""
     return ctx.solver.solve_voice(
         config=ctx.config,
         rhythm_grid=list(l_grid.positions),
@@ -266,6 +274,7 @@ def _solve_leader(
         phrase_position_start=sl.phrase_start,
         phrase_position_end=sl.phrase_end,
         comp_pl_low=l_comp_lo, comp_pl_high=l_comp_hi, allowed_pls=l_allowed,
+        infeasible_out=infeasible_out,
     )
 
 

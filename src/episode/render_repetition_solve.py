@@ -13,7 +13,6 @@ returns the `_LoopStep` verdict it acts on.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import NoReturn
 
 from common.constants import (
     EPISODE_SOFT_KNOT_PULL,
@@ -33,6 +32,13 @@ from episode.render_knots import (
     _figure_targets,
     _grid_chord_context,
 )
+from episode.render_refusal import (
+    CarrierDecline,
+    SolveDecline,
+    joint_decline,
+    leader_solo_decline,
+    reject_infeasible_rep,
+)
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_repetition_lines import (
     _LeaderLine,
@@ -46,6 +52,7 @@ from episode.rhythm_transform import (
     TransformSpec,
     TransformedGrid,
 )
+from episode.solver_infeasibility import SolveDeath
 from tracer import Tracer
 
 
@@ -67,10 +74,13 @@ class _LoopStep:
     """One transform iteration's verdict for the facade loop. `kind` is
     "continue" (leader infeasible -- try the next transform), "break" (a win --
     stop with `win`), or "carry" (this pair failed the joint solve -- keep
-    looping). No transform winning is a rejection, thrown by the facade (L030)."""
+    looping). No transform winning is a rejection, thrown by the facade (L030);
+    a step that did not win carries its `decline`, which the rejection names
+    (D003, #0377)."""
     kind: str
     win: _LoopWin | None
     leader_seat: int
+    decline: SolveDecline | None = None
 
 
 def _prep_pedal_win(
@@ -196,16 +206,21 @@ def _joint_solve(
     f_anti: object,
     f_seat_bounds: tuple[int, int | None, int | None, frozenset[int] | None],
     boundary: PairBoundary | None,
+    transforms: str,
     tracer: Tracer,
-) -> tuple[SolverResult, SolverResult] | None:
+) -> tuple[SolverResult, SolverResult] | SolveDecline:
     """Joint pair solve (#0057) with soft-knot window escalation (2 -> 4 -> 7,
-    #0054). None when no window admits a clean surface against the pinned
-    leader; else the co-optimised (leader, follower) results."""
+    #0054): the co-optimised (leader, follower) results, or -- when no window
+    admits a clean surface against the pinned leader -- the decline naming both
+    voices' knots and, per window, where the search emptied (D003, #0377)."""
     _, f_comp_lo, f_comp_hi, f_allowed = f_seat_bounds
+    attempts: list[tuple[int, list[SolveDeath]]] = []
 
     def _solve_rep_pair(
         f_window: int,
     ) -> tuple[SolverResult, SolverResult] | None:
+        deaths: list[SolveDeath] = []
+        attempts.append((f_window, deaths))
         return ctx.solver.solve_pair(
             config=ctx.config,
             leader=PairVoiceInput(
@@ -236,6 +251,7 @@ def _joint_solve(
             phrase_position_start=sl.phrase_start,
             phrase_position_end=sl.phrase_end,
             boundary=boundary,
+            infeasible_out=deaths,
             enforce_no_cross=not sl.is_consort,
         )
 
@@ -243,7 +259,10 @@ def _joint_solve(
         tuple[SolverResult, SolverResult], int
     ] | None = _solve_with_window_escalation(solve=_solve_rep_pair)
     if escalated_pair is None:
-        return None
+        return joint_decline(
+            path=f"transform {transforms}: joint pair solve", leader_knots=lead.knots,
+            follower_knots=f_knots, attempts=attempts,
+        )
     pair, f_window = escalated_pair
     if f_window > EPISODE_SOFT_KNOT_WINDOW:
         tracer.trace_decision(
@@ -268,14 +287,21 @@ def _transform_iteration(
     tracer: Tracer,
 ) -> _LoopStep:
     """One transform pair of the back-off: solve the leader, then either take
-    the prep-pedal win, the joint-solve win, or carry on to the next transform.
-    Returns the verdict the facade loop acts on."""
+    the prep-pedal win, the joint-solve win, or carry on to the next transform
+    with the decline the rejection names. Returns the verdict the facade loop
+    acts on."""
     lead: _LeaderLine = _leader_line(
         ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t,
         figure_history=figure_history, tracer=tracer,
     )
+    transforms: str = f"{l_t.name}/{f_t.name}"
     if lead.result is None:
-        return _LoopStep(kind="continue", win=None, leader_seat=lead.seat)
+        return _LoopStep(
+            kind="continue", win=None, leader_seat=lead.seat,
+            decline=leader_solo_decline(
+                path=f"transform {transforms}: leader solo solve", knots=lead.knots,
+                deaths=lead.deaths),
+        )
     if frame.is_prep_rep:
         pedal_win: _LoopWin | None = _prep_pedal_win(
             ctx=ctx, r=r, frame=frame, sl=sl, lead=lead, tracer=tracer,
@@ -309,20 +335,20 @@ def _transform_iteration(
         figure_history=figure_history, bass_voice=ctx.bottom_voice,
         leader_contours=lead.contours, tracer=tracer,
     )
-    pair: tuple[SolverResult, SolverResult] | None = _joint_solve(
+    pair: tuple[SolverResult, SolverResult] | SolveDecline = _joint_solve(
         ctx=ctx, frame=frame, sl=sl, lead=lead, f_grid=f_grid, f_knots=f_knots,
         f_chord=f_chord, f_fig=f_fig, f_anti=f_anti,
         f_seat_bounds=(f_seat, f_comp_lo, f_comp_hi, f_allowed),
-        boundary=boundary, tracer=tracer,
+        boundary=boundary, transforms=transforms, tracer=tracer,
     )
-    if pair is not None:
-        win: _LoopWin = _LoopWin(
-            leader_result=pair[0], follower_result=pair[1],
-            leader_grid=lead.grid, follower_grid=f_grid,
-            leader_seat=lead.seat, follower_seat=f_seat, pedal_opening=None,
-        )
-        return _LoopStep(kind="break", win=win, leader_seat=lead.seat)
-    return _LoopStep(kind="carry", win=None, leader_seat=lead.seat)
+    if isinstance(pair, SolveDecline):
+        return _LoopStep(kind="carry", win=None, leader_seat=lead.seat, decline=pair)
+    win: _LoopWin = _LoopWin(
+        leader_result=pair[0], follower_result=pair[1],
+        leader_grid=lead.grid, follower_grid=f_grid,
+        leader_seat=lead.seat, follower_seat=f_seat, pedal_opening=None,
+    )
+    return _LoopStep(kind="break", win=win, leader_seat=lead.seat)
 
 
 def _run_transform_loop(
@@ -334,13 +360,17 @@ def _run_transform_loop(
     boundary: PairBoundary | None,
     figure_history: dict[int, list[str]],
     tracer: Tracer,
+    declines: tuple[CarrierDecline, ...],
 ) -> _LoopWin:
     """The transform back-off: try each transform pair, taking the first clean
     win. If NO pair yields a clean win, the rep cannot be realised as a clean
     two-voice texture under the full sanctioned relaxation -- so throw and reject
-    the piece (L030). The degraded organum shadow that used to render here is
-    deleted: a degrade-and-continue is forbidden, and the infeasibility is fixed
-    at source (subject draw / register seat), not papered over in the render."""
+    the piece (L030), naming every path that declined: the certified *declines*
+    the caller tried first, then each transform's (D003, #0377). The degraded
+    organum shadow that used to render here is deleted: a degrade-and-continue is
+    forbidden, and the infeasibility is fixed at source (subject draw / register
+    seat), not papered over in the render."""
+    tried: list[CarrierDecline | SolveDecline] = list(declines)
     for l_t, f_t in sl.transform_pairs:
         step: _LoopStep = _transform_iteration(
             ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t, f_t=f_t,
@@ -349,31 +379,8 @@ def _run_transform_loop(
         if step.kind == "break":
             assert step.win is not None
             return step.win
-    _reject_infeasible_rep(ctx=ctx, r=r, frame=frame)
-
-
-def _reject_infeasible_rep(
-    *, ctx: _EpisodeContext, r: int, frame: _RepFrame,
-) -> NoReturn:
-    """Reject a rep no transform could realise cleanly (L030, no degrade-and-
-    continue). Every transform either left the LEADER solo solve infeasible or
-    failed the joint pair solve at every soft-knot window, so no constraint-
-    respecting two-voice realisation of the developed subject exists at this bar.
-    A common leader-solo cause -- an extended grid whose fabricated tail REPEATED
-    the last skeleton pitch (a forbidden cantus repeat, the reject long
-    misattributed to a register-blind seat) -- was fixed at source 2026-08-22
-    (`chord_resolving_tail`); a reject that survives it is a genuine infeasibility
-    of the developed configuration (fragment x transform x transposition x
-    register). Fixed at source, never in the render."""
-    bar_no: int = int(frame.rep_onset / ctx.bar_length) + 1
-    assert False, (
-        f"Episode bar {bar_no} (rep {r}): no rhythm transform yields a clean "
-        f"two-voice texture -- the leader solo solve was infeasible, or the joint "
-        f"pair solve failed at every soft-knot window (the follower free to move a "
-        f"full diatonic octave). The developed subject is not two-voice-developable "
-        f"at this seated configuration. It is NOT rendered as a degraded organum "
-        f"shadow: a degrade-and-continue is forbidden (L030), so the piece is "
-        f"REJECTED. Fix at source: draw a two-voice-developable subject (the S12 "
-        f"intricacy ladder), or re-examine the developed configuration (fragment x "
-        f"transform x transposition x register) -- and re-audition."
+        assert step.decline is not None, f"a {step.kind!r} transform step carries no decline"
+        tried.append(step.decline)
+    reject_infeasible_rep(
+        bar=int(frame.rep_onset / ctx.bar_length) + 1, r=r, metre=ctx.metre, declines=tried,
     )

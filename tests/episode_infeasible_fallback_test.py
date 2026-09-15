@@ -24,6 +24,8 @@ from common.domain import (
 from common.testing.service_fakes import RaisingCounterpointSolver
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER
 from driver import keyboard_scoring
+from episode.render_solve import _SOFT_KNOT_WINDOWS
+from episode.solver_infeasibility import SolveDeath, VoiceAtDeath
 from episode.solver_types import SolverConfig, SolverResult
 
 METRE: tuple[int, int] = (4, 4)
@@ -107,6 +109,125 @@ def check_infeasible_joint_solve_rejects_not_organum() -> None:
             harmonic_grid=_grid(end=Fraction(4)),
             solver=_ForceInfeasibleSolver(),
         )
+
+
+# The death a solver reports for the leader's solo solve in the fixture below: three surviving states
+# all sounding pl -1, the one candidate pl -1, every transition vetoed as a re-strike.
+_LEADER_DEATH: SolveDeath = SolveDeath(
+    onset=Fraction(1, 4), beat="weak", states=3,
+    voices=(VoiceAtDeath(attacks=True, candidates=(-1,), sounding=(-1,)),),
+    vetoes=(("repeat", 3),),
+)
+_WHY: str = "Why each path declined, in the order tried:"
+
+
+class _LeaderDeathSolver:
+    """Every leader solo solve is infeasible and REPORTS where it emptied (`_LEADER_DEATH`) through
+    the `infeasible_out` list the renderer must thread; the joint solve is never reached."""
+
+    def solve_voice(
+        self, *, config: SolverConfig, infeasible_out: list[SolveDeath] | None = None,
+        **kw: object,
+    ) -> SolverResult | None:
+        assert infeasible_out is not None, "the renderer did not thread infeasible_out"
+        infeasible_out.append(_LEADER_DEATH)
+        return None
+
+    def solve_pair(
+        self, *, config: SolverConfig, **kw: object,
+    ) -> tuple[SolverResult, SolverResult] | None:
+        assert False, "an infeasible leader must skip its transform, never reach the joint solve"
+
+
+_UNSPELLABLE: str = (
+    "  plain certified arpeggio: declined -- a slot's chord is not spellable in the frame key")
+
+
+def _secondary_dominant_grid(end: Fraction) -> HarmonicGrid:
+    """One V/V slot (D-F#-A in C). Its F# lies outside the C-major frame the certified arpeggio
+    spells a modulating rep in, so the arpeggio cannot seat and every rep reaches the transform
+    loop -- where the diatonic `_grid` lets the arpeggio seat every rep."""
+    return HarmonicGrid(slots=(
+        HarmonicSlot(
+            start=Fraction(0), end=end, local_key="C", function="D",
+            numeral="V/V", root_pc=2, chord_pcs=frozenset({2, 6, 9}),
+            raised_natural_pcs=frozenset({5}), is_dominant_prep=False,
+        ),
+    ))
+
+
+def _declined_lines(*, solver: object, grid: HarmonicGrid) -> list[str]:
+    """The refusal's per-path lines for the fixture episode rendered through *solver* on *grid*."""
+    with pytest.raises(AssertionError, match="REJECTED") as refused:
+        er.render_episode(
+            spec=_spec(), scoring=keyboard_scoring("harpsichord"), bar_length=BL,
+            metre=METRE, harmonic_grid=grid, solver=solver,
+        )
+    text: str = str(refused.value)
+    assert _WHY in text, f"the refusal names no declining path:\n{text}"
+    return text.split(_WHY)[1].strip("\n").splitlines()
+
+
+def _transform_blocks(lines: list[str]) -> list[tuple[str, list[str]]]:
+    """The transform declines after the carrier line, as (kind, fact lines): every line is consumed
+    by exactly one block -- a leader solo decline carries its knots and one strict-solve line, a
+    joint decline both voices' knots and one line per soft-knot window."""
+    heads: list[int] = [i for i, line in enumerate(lines) if line.startswith("  transform ")]
+    assert heads and heads[0] == 0, lines
+    blocks: list[tuple[str, list[str]]] = []
+    for head, end in zip(heads, heads[1:] + [len(lines)]):
+        kind: str = "leader" if lines[head].endswith(": leader solo solve: infeasible") else "joint"
+        assert kind == "leader" or lines[head].endswith(": joint pair solve: infeasible"), lines
+        facts: int = 2 if kind == "leader" else 2 + len(_SOFT_KNOT_WINDOWS)
+        assert end - head == 1 + facts, (head, lines)
+        blocks.append((kind, lines[head + 1:end]))
+    return blocks
+
+
+def check_a_rejected_free_tail_names_its_knots_and_every_window() -> None:
+    """FALSIFIABLE (D003, #0377): the directed free tail's rejection names its one path, both
+    voices' pinned knots, and what the solver reported at each soft-knot window (this fake reports
+    nothing). The old rejection said only that the tail was infeasible."""
+    lines: list[str] = _declined_lines(solver=_ForceInfeasibleSolver(), grid=_grid(end=Fraction(4)))
+    assert lines[0] == "  directed free tail: joint pair solve: infeasible", lines
+    assert lines[1].startswith("    leader knots: pl ") and lines[2].startswith("    follower knots: pl "), lines
+    assert lines[3:] == [
+        f"    follower knot window {w}: the solver reported no emptied column"
+        for w in _SOFT_KNOT_WINDOWS], lines
+
+
+def check_a_rejected_rep_names_every_path_that_declined() -> None:
+    """FALSIFIABLE (D003, #0377): a rep no path realises names each path in the order tried -- the
+    certified arpeggio and why it declined, then for every transform pair the leader solo solve or
+    the joint pair solve, with the pinned knots and one line per attempt. The old rejection said
+    only that no transform worked."""
+    lines: list[str] = _declined_lines(
+        solver=_ForceInfeasibleSolver(), grid=_secondary_dominant_grid(end=Fraction(4)))
+    assert lines[0] == _UNSPELLABLE, lines
+    blocks: list[tuple[str, list[str]]] = _transform_blocks(lines[1:])
+    assert blocks, lines
+    for kind, facts in blocks:
+        assert facts[0].startswith("    leader knots: pl "), (kind, facts)
+        if kind == "joint":
+            assert facts[1].startswith("    follower knots: pl "), facts
+            assert all(f.endswith("the solver reported no emptied column") for f in facts[2:]), facts
+
+
+def check_a_rejected_rep_names_where_the_leader_solo_solve_emptied() -> None:
+    """FALSIFIABLE (D003, #0377): an infeasible leader names its pinned knots and the solver's
+    report -- the candidates, what the surviving states sounded, and the veto that emptied the
+    column -- for every transform, so the property that refused the piece is on the refusal."""
+    lines: list[str] = _declined_lines(
+        solver=_LeaderDeathSolver(), grid=_secondary_dominant_grid(end=Fraction(4)))
+    assert lines[0] == _UNSPELLABLE, lines
+    blocks: list[tuple[str, list[str]]] = _transform_blocks(lines[1:])
+    assert blocks and all(kind == "leader" for kind, _ in blocks), lines
+    for _, (knots, strict) in blocks:
+        assert knots.startswith("    leader knots: pl "), knots
+        assert strict.startswith("    strict solve: search emptied at bar 1 "), strict
+        assert strict.endswith(
+            "(weak beat) with 3 surviving state(s): leader attacks pl {-1} after sounding pl {-1}; "
+            "vetoed by repeat 3"), strict
 
 
 def check_render_episode_routes_solves_through_the_injected_solver() -> None:

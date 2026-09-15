@@ -1,4 +1,8 @@
-"""Composition driver -- brief in, .note/.mid/.trace out (v1 item 5).
+"""Composition driver -- brief in, .brief/.note/.mid/.trace out (v1 item 5).
+
+The .brief is written first, at the subject draw, before planning and the body can refuse the
+piece (#0377): a rejected compose still names what it drew. It is re-written after the body with
+the subject that played.
 
 Assembly chain: resolve brief -> generate subject pair -> FormalPlan
 -> render exordium (exposition) + entries + episodes + cadences ->
@@ -85,7 +89,8 @@ from driver_pipeline import (
     _resolve_scoring,
     _start_tracer,
 )
-from driver_outputs import _OutputPaths, _write_outputs
+from driver_outputs import _OutputPaths, _write_brief, _write_outputs
+from driver_refusal import writes_trace_on_refusal
 from driver_weave import _weave_body_substituting
 from playability.breath import apply_breaths
 
@@ -185,6 +190,7 @@ class ComposeResult:
     drawn_subject: str | None = None
 
 
+@writes_trace_on_refusal
 def compose(
     brief_dict: dict,
     output_dir: Path | None = None,
@@ -309,6 +315,10 @@ def compose(
     else:
         brief = dataclasses.replace(brief, schedule_bars=None)
 
+    # The draw record (D003, #0377): the .brief names the subject this seed drew BEFORE planning
+    # and the body can refuse the piece, so a rejected compose is self-describing and reproducible.
+    _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=pair)
+
     plan: FormalPlan = formal_planner.plan(
         brief=brief,
         pair=pair,
@@ -345,6 +355,8 @@ def compose(
         brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
         spans=spans, all_notes=all_notes, tracer=tracer,
     )
+    # ...and the pair that PLAYED, which the weave's substitute-on-refuse can change.
+    _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=played)
 
     # The phrase grid (driver._phrase_bounds): the exact Fraction phrase spans the
     # render-mix lead timeline is resolved over (the performance render's

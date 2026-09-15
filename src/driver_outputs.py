@@ -13,8 +13,10 @@ import logging
 from fractions import Fraction
 from pathlib import Path
 
+from brief.brief_dump import dump_brief
 from common.constants import NOTATION_OUTPUT
 from common.domain import (
+    GeneratedSubjectPair,
     Note,
     ResolvedBrief,
     Scoring,
@@ -242,6 +244,23 @@ def _write_performance_render(
         mix=render_mix,
     )
     return human_mid_path
+
+
+def _write_brief(
+    *, output_dir: Path | None, trace_name: str, brief: ResolvedBrief,
+    pair: GeneratedSubjectPair | None,
+) -> Path | None:
+    """Write ``<trace_name>.brief`` -- the resolved brief and the committed library row *pair*
+    came from (``drawn_subject``; None when no library row produced it) -- or nothing when the
+    compose has no output dir. ``compose`` calls it at the subject draw, BEFORE planning and the
+    body can refuse the piece, so a rejected compose still names what it drew and reproduces
+    (D003, #0377); and again after the body with the pair that PLAYED, which the weave's
+    substitute-on-refuse can change."""
+    if output_dir is None:
+        return None
+    return dump_brief(
+        brief, output_dir / f"{trace_name}.brief",
+        drawn_subject=pair.source_stem if pair is not None else None)
 
 
 def _write_outputs(

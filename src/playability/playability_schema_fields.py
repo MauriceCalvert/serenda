@@ -36,7 +36,7 @@ assert set(REACH_KEYS) == set(VALID_REACH_METHODS), (
 )
 
 # A breath_unit is a positive whole-note span written as a fraction string
-# ('2', '3/2') -- the .brief Fraction-as-string convention (src/publisher/brief_dump),
+# ('2', '3/2') -- the .brief Fraction-as-string convention (src/brief/brief_dump),
 # kept here so the instrument YAML and the serialized brief agree on one form.
 _BREATH_UNIT_RE: re.Pattern[str] = re.compile(r"^\d+(?:/\d+)?$")
 

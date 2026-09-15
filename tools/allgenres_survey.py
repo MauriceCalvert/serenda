@@ -19,7 +19,6 @@ from typing import NamedTuple
 
 from common.constants import HUMANISATION_DEFAULT_PROFILE
 from driver import compose
-from publisher.brief_dump import dump_brief
 from publisher.render import render_flac
 
 _logger: logging.Logger = logging.getLogger("allgenres")
@@ -96,10 +95,8 @@ def run_genre(task: Task) -> Outcome:
     assert result.note_path is not None and result.human_mid_path is not None, (
         f"{task.genre}: compose wrote no .note / .human.mid to render"
     )
-    # The resolved brief joins the delivered folder (SOP: full bundles carry the .brief);
-    # _prune_intermediates never touches it (.brief is not a _PRUNE_SUFFIXES member).
-    dump_brief(result.brief, result.note_path.with_suffix(".brief"),
-               drawn_subject=result.drawn_subject)
+    # The resolved brief is in the delivered folder already -- compose writes it (SOP: full bundles
+    # carry the .brief); _prune_intermediates never touches it (.brief is not a _PRUNE_SUFFIXES member).
     errors: int = sum(1 for f in result.faults if f.severity == "error")
     pdf: str = "ok" if result.pdf_path is not None else "MISSING"
     body: str = (
