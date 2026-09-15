@@ -9,7 +9,7 @@ Usage:
         --seed 42 --publish
 
     # compose, then render each seed's .human.mid to <stem>.flac beside it (no publish):
-    python tools/compose.py --genre fortspinnung --home-key C \
+    python tools/compose.py --genre prelude --home-key C \
         --seed 42 --out output/v1 --render
 
     # inline vectors (genre_taxonomy.md S4) -- a genre is shorthand for an

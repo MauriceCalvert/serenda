@@ -130,8 +130,9 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   **style** (`baroque`/`cantabile`); no `--humanise` is needed. (A heterogeneous-profile
   consort — different instruments per voice — is the per-voice-humanisation axis, not built,
   and is refused.)
-- **Length:** `--bars N` (`--total-bars`) sizes bar-planned genres; the
-  fortspinnung self-sizing tour ignores it.
+- **Length:** `--bars N` (`--total-bars`) requests the piece length; a device_schedule
+  genre (the prelude) runs a length-targeted walk, so any seed lands near N. The request
+  is not yet exact under the appended close (#0346).
 - **Tempo:** `--tempo BPM` overrides the genre tempo.
 - **Render** (`--render`): voice each composed seed's `.human.mid` to `<stem>.flac` beside
   it, in the same run (§3) — through the piece's own consort, reverb per
