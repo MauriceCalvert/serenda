@@ -19,6 +19,13 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
     subject_<key>_<seed>_<NN>.{…}                  rendered non-prize demos (top --demos).
 ```
 
+**Every manifest row is named** (operator ruling 2026-09-15). Its `stem` is `prize_`/`subject_`
++ the canonical key (C or Am) + the sweep seed + its rank `NN` (its position in the ranking). A
+compose names the row it drew in the `.trace` (`L1 Subject`) and the `.brief` (`drawn_subject`),
+and `--subject <stem>` pins any row. A name does not promise demo files: only the prizes and the
+top `--demos` are rendered, and `tools\dcp_render_entry.py --stem` renders any other row on
+demand.
+
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:
 
@@ -140,11 +147,14 @@ a 2-voice-named folder:
 
 Add `--max-units 20` for a quick sanity slice before the full run.
 
-### 2 · finalize (only after a killed run) — `tools\dcp_finalize_manifest.py`
+### 2 · finalize (after a killed run, or to name an older frame) — `tools\dcp_finalize_manifest.py`
 
-A run killed before its final stage leaves `subject_prizes.yaml` with unrendered prize stems
-and no demos. This renders the prize demos and stamps their stems, from the manifest alone —
-no re-solve.
+A run killed before its final stage leaves `subject_prizes.yaml` with null stems and no demos.
+Finalize renders the prize demos and stamps their stems, then names every row of the
+`subjects:` span by its rank, from the manifest alone — no re-solve. Naming renders nothing. On
+a frame whose prizes are already finalized (one promoted before every row was named) it skips
+the render and only names the rows, refusing any named row whose name disagrees with its rank.
+Promote refuses an unnamed row, so run this first.
 ```
 .venv\Scripts\python.exe tools\dcp_finalize_manifest.py output\subjects_dcp\4-4_1bar_bar_2v
 ```
@@ -187,7 +197,7 @@ old dedup discarded (they are not in the manifest to recover):
 | `--per-mode-limit` | rhythm-template draw budget per invertibility mode per unit (divided across the ~20-head pool). The *other* realization-depth lever; raise to hunt prizes deeper. Cost ~linear |
 | `--max-units` | how much of the sweep space actually runs (cost / coverage; `0` = all) |
 | `--manifest-limit` | how many top-ranked subjects `subject_prizes.yaml` lists in full beside the always-full prize span (`0` = all; default 500). Bounds only the non-prize tail the CS2 layerer sees |
-| `--demos` | how many top-ranked survivors are **rendered** as demo files (every prize is rendered on top regardless). Affects neither manifest |
+| `--demos` | how many top-ranked survivors are **rendered** as demo files (every prize is rendered on top regardless). Affects neither manifest: every listed row is named either way |
 | `--voices` | `2` = fresh S+CS1 sweep; `3` = layer CS2 onto the committed 2-voice frame |
 
 The head-pool size (`kopfmotiv_min_pool`, default **20**, in `data/rules/sg_tunables.yaml`) is the

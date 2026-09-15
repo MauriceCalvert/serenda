@@ -98,7 +98,8 @@ def run_genre(task: Task) -> Outcome:
     )
     # The resolved brief joins the delivered folder (SOP: full bundles carry the .brief);
     # _prune_intermediates never touches it (.brief is not a _PRUNE_SUFFIXES member).
-    dump_brief(result.brief, result.note_path.with_suffix(".brief"))
+    dump_brief(result.brief, result.note_path.with_suffix(".brief"),
+               drawn_subject=result.drawn_subject)
     errors: int = sum(1 for f in result.faults if f.severity == "error")
     pdf: str = "ok" if result.pdf_path is not None else "MISSING"
     body: str = (

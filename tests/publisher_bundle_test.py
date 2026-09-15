@@ -7,6 +7,7 @@ validator ships with a fixture it must REJECT (an un-YAML-able brief leaf, a non
 stream), so a checker that never fails cannot slip through.
 """
 
+import dataclasses
 import struct
 from pathlib import Path
 
@@ -32,7 +33,7 @@ def _resolve_prelude(genre: str):
 def check_brief_dump_roundtrip(tmp_path: Path) -> None:
     g = a_composable_genre()
     rb = _resolve_prelude(g)
-    out = brief_dump.dump_brief(rb, tmp_path / "x.brief")
+    out = brief_dump.dump_brief(rb, tmp_path / "x.brief", drawn_subject=None)
     loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
     assert loaded["genre"] == g
     assert loaded["home_key"] == "C"
@@ -42,6 +43,29 @@ def check_brief_dump_roundtrip(tmp_path: Path) -> None:
     assert loaded["metre"] == list(rb.metre)
     assert isinstance(loaded["metre"], list) and len(loaded["metre"]) == 2
     assert loaded["seed"] == 42
+    assert loaded["drawn_subject"] is None
+
+
+def check_brief_dump_names_the_drawn_subject_beside_the_pin(tmp_path: Path) -> None:
+    """The .brief names the library subject the piece PLAYED (`drawn_subject`), directly after
+    `subject_stem` -- which stays null for an unpinned seed draw, the case a reader could not
+    recover from the old .brief."""
+    rb = _resolve_prelude(a_composable_genre())
+    out = brief_dump.dump_brief(rb, tmp_path / "x.brief", drawn_subject="prize_C_1022_24")
+    loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
+    assert loaded["subject_stem"] is None
+    assert loaded["drawn_subject"] == "prize_C_1022_24"
+    keys: list[str] = list(loaded)
+    assert keys[keys.index("subject_stem") + 1] == "drawn_subject"
+
+
+def check_brief_dump_rejects_a_drawn_subject_that_contradicts_the_pin(tmp_path: Path) -> None:
+    """FALSIFIABLE: a pinned brief draws exactly its pin, so a dump naming a different played
+    subject is refused, never written as a self-contradicting .brief."""
+    rb = dataclasses.replace(
+        _resolve_prelude(a_composable_genre()), subject_stem="prize_C_1022_24")
+    with pytest.raises(AssertionError, match="pins subject"):
+        brief_dump.dump_brief(rb, tmp_path / "x.brief", drawn_subject="prize_Am_1013_08")
 
 
 def check_brief_dump_rejects_unyamlable() -> None:

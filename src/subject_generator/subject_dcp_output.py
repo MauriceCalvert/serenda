@@ -120,20 +120,26 @@ def _write_survivor(
     write_entry(result=result, path=out / f"{stem}.yaml")
 
 
+def survivor_stem(*, result: DcpSubjectResult, rank: int) -> str:
+    """A ranked survivor's NAME: `prize_`/`subject_` + its canonical key + seed + rank. A pure
+    function of the survivor and its rank, so every row of a manifest is named whether or not its
+    demo is rendered, the finalizer re-derives the same name from the manifest alone, and a piece
+    can say which library subject it played (operator ruling 2026-09-15)."""
+    prefix: str = PRIZE_STEM_PREFIX if result.is_prize else SUBJECT_STEM_PREFIX
+    return f"{prefix}_{result.pair.home_key}_{result.seed}_{rank:02d}"
+
+
 def write_top_n(
     *, ranked: list[DcpSubjectResult], n: int, out: Path, tempo: int,
 ) -> list[str]:
-    """Write demo files for the top-*n* ranked survivors PLUS every prize
-    ({tenth & twelfth} AND stretto) regardless of rank -- the rarest find is never
-    left unrendered. Return the stem per survivor ("" for those neither in the top-n
-    nor a prize). Prizes get a `prize_` stem so their files stand out."""
-    stems: list[str] = []
-    for i, result in enumerate(ranked):
+    """NAME every ranked survivor (survivor_stem) and write demo files for the top-*n* PLUS
+    every prize ({tenth & twelfth} AND stretto) regardless of rank -- the rarest find is never
+    left unrendered. Return the stem per survivor, parallel to *ranked*: every row is named,
+    rendered or not (operator ruling 2026-09-15), so a name has demo files only when it is a
+    prize or in the top-n. Prizes get a `prize_` stem so their files stand out."""
+    stems: list[str] = [survivor_stem(result=r, rank=i) for i, r in enumerate(ranked)]
+    for i, (result, stem) in enumerate(zip(ranked, stems)):
         if i >= n and not result.is_prize:
-            stems.append("")
             continue
-        prefix: str = PRIZE_STEM_PREFIX if result.is_prize else SUBJECT_STEM_PREFIX
-        stem: str = f"{prefix}_{result.pair.home_key}_{result.seed}_{i:02d}"
         _write_survivor(result=result, stem=stem, out=out, tempo=tempo)
-        stems.append(stem)
     return stems

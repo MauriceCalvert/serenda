@@ -37,15 +37,38 @@ def _yamlify(obj: object) -> object:
     )
 
 
-def dump_brief(brief: object, path: Path) -> Path:
-    """Write ``brief`` (a ResolvedBrief) to ``path`` as YAML; returns ``path``."""
+def dump_brief(brief: object, path: Path, *, drawn_subject: str | None) -> Path:
+    """Write ``brief`` (a ResolvedBrief) to ``path`` as YAML; returns ``path``.
+
+    ``drawn_subject`` names the committed library subject the piece PLAYED (the pair's
+    ``source_stem``, surfaced as ``ComposeResult.drawn_subject``); None when no library row
+    produced the subject (a figuration piece, a subject composed on demand, a brief resolved
+    without composing). It is written directly after ``subject_stem``, which keeps its one
+    meaning, the pin the brief ASKED for: the brief is the input and cannot know which row an
+    unpinned seed draws, so the choice rides beside it, not inside it. A pin names exactly one
+    row, so a pinned brief and the subject it played must agree."""
     assert dataclasses.is_dataclass(brief), (
         f"dump_brief expects a ResolvedBrief dataclass, got {type(brief).__name__}"
     )
     data: object = _yamlify(dataclasses.asdict(brief))
+    assert isinstance(data, dict) and "subject_stem" in data and "drawn_subject" not in data, (
+        f"dump_brief writes `drawn_subject` directly after the brief's `subject_stem`; this brief "
+        f"has no subject_stem field or already has a drawn_subject one -- a brief field was "
+        f"renamed or collides with the provenance key, rename one of them"
+    )
+    pinned: object = data["subject_stem"]
+    assert pinned is None or pinned == drawn_subject, (
+        f"the brief pins subject {pinned!r} but the piece played {drawn_subject!r}: a pin names "
+        f"exactly one library row, so the two cannot differ -- the draw did not honour the pin"
+    )
+    ordered: dict = {}
+    for key, value in data.items():
+        ordered[key] = value
+        if key == "subject_stem":
+            ordered["drawn_subject"] = drawn_subject
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        yaml.safe_dump(data, sort_keys=False, default_flow_style=False, allow_unicode=True),
+        yaml.safe_dump(ordered, sort_keys=False, default_flow_style=False, allow_unicode=True),
         encoding="utf-8",
     )
     return path

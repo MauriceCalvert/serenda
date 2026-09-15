@@ -114,8 +114,9 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     be rendered to .mid without re-solving its unit (tools/dcp_render_entry.py)."""
     pair = result.pair
     _w = lines.append
-    # An empty stem marks a survivor beyond the --n write cap: it is in the
-    # manifest (the search found it) but no demo files were written.
+    # An empty stem marks an UN-FINALIZED manifest -- the sweep's in-progress rewrite, which a
+    # killed run leaves behind. The final write names every survivor (write_top_n) and
+    # tools/dcp_finalize_manifest.py names a killed run's rows, so no promoted row is null.
     _w(f"  - stem: {stem if stem else 'null'}")
     _w(f"    seed: {result.seed}")
     # A DCP subject carries a MODE, not a key -- its contour lives in the pitch levels,

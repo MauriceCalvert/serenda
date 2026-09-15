@@ -47,6 +47,7 @@ from planner import formal_planner
 from planner.register_driver_step import attach_register_plan
 from scorer.evaluation_scorer import PieceScores
 from theory.metre import bar_length
+from tracer import Tracer
 
 # Public surface re-exported from the siblings (byte-for-byte API stability).
 from driver_scoring import (
@@ -77,6 +78,7 @@ from driver_sidecar import (
 
 # Internal compose-body stages + output writers (not re-exported).
 from driver_pipeline import (
+    _draw_pair,
     _gate_and_score,
     _render_cadences,
     _render_episodes,
@@ -125,8 +127,8 @@ _WEAVE_SUBSTITUTION_CAP: int = 256
 
 def _weave_body_substituting(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair,
-    scoring: Scoring, model: CompositionModel, all_notes: list[Note], tracer: object,
-) -> None:
+    scoring: Scoring, model: CompositionModel, all_notes: list[Note], tracer: Tracer,
+) -> GeneratedSubjectPair:
     """Weave the body, SUBSTITUTING the next pool subject when the weaver honestly refuses the current
     one (operator ruling 2026-08-31: ~40% of the certified triples do not admit a given seed's weave
     itinerary). The plan is FORM -- the entry schedule, key journey and arc, all pair-invariant across
@@ -134,7 +136,11 @@ def _weave_body_substituting(
     and a planned device it cannot deploy it substitutes plainly); only the drawn MATERIAL advances,
     via the brief's ``draw_offset``. The first pair (offset 0) is tried as passed; on a ``None`` refuse
     the loop re-draws ``pool[(seed+k)%len]`` and re-weaves, until one assembles or the pool is
-    exhausted (the honest refuse, now automated instead of a bare 'choose another seed')."""
+    exhausted (the honest refuse, now automated instead of a bare 'choose another seed').
+
+    Returns the pair that PLAYED -- the substitute when one was drawn -- and traces each substitution,
+    so the piece names the subject it actually sounds (the ``L1 Subject`` line, the .brief's
+    ``drawn_subject``)."""
     for attempt in range(_WEAVE_SUBSTITUTION_CAP):
         notes: list[Note] | None = weave_realise.realise_notes(
             pair=pair, scoring=scoring, plan=plan)
@@ -144,9 +150,9 @@ def _weave_body_substituting(
                     "weave: the draw-offset-0 subject refused the itinerary; substituted the subject "
                     "at draw_offset %d (form reused, material advanced)", attempt)
             all_notes.extend(notes)
-            return
-        pair = model.generate_pair(
-            brief=dataclasses.replace(brief, draw_offset=attempt + 1), tracer=tracer)
+            return pair
+        pair = _draw_pair(
+            model=model, brief=dataclasses.replace(brief, draw_offset=attempt + 1), tracer=tracer)
         assert pair is not None, "the imitative model always draws a pair on the woven path"
     assert False, (
         f"weave: no subject in the frame's pool admits the itinerary for seed {brief.seed} within "
@@ -164,16 +170,17 @@ def _retrieved_cadence_spans(*, plan: FormalPlan, bl: Fraction) -> tuple[tuple[F
 def _render_body_stages(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
-    all_notes: list[Note], tracer: object,
-) -> tuple[tuple[Fraction, Fraction], ...]:
+    all_notes: list[Note], tracer: Tracer,
+) -> tuple[tuple[tuple[Fraction, Fraction], ...], GeneratedSubjectPair | None]:
     """Populate ``all_notes`` with the body (and cadences and episodes) and return the directed
-    free-tail spans. The woven 3-voice sinfonia lays its whole surface at once (weave_realise, S4.4),
+    free-tail spans with the pair that PLAYED (the weave's substitute when it drew one). The woven
+    3-voice sinfonia lays its whole surface at once (weave_realise, S4.4),
     substituting the next pool subject on an honest weave refuse; every other genre (invention
     included) keeps the block realizer + shared cadences + adaptive episodes, byte-for-byte.
     ``all_notes.sort`` canonicalises order, so which stage appends first is not output-bearing."""
     if _is_woven(brief=brief, pair=pair):
         assert pair is not None  # _is_woven guarantees it; for the type checker
-        _weave_body_substituting(
+        played: GeneratedSubjectPair = _weave_body_substituting(
             brief=brief, plan=plan, pair=pair, scoring=scoring, model=model,
             all_notes=all_notes, tracer=tracer)
         # The unified close (S5.10, docs/Tier3_Design/unified_close.md): the weave lays only the
@@ -182,14 +189,14 @@ def _render_body_stages(
         # past the body, so this stamps it in the appended bars. Episodes are woven into the body, so
         # only the cadence stage runs on the woven path (no adaptive episode render).
         _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
-        return ()
+        return (), played
     all_notes.extend(model.render_body(
         brief=brief, plan=plan, pair=pair, scoring=scoring, bar_length=bl, tracer=tracer))
     _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_episodes(
         plan=plan, spans=spans, brief=brief, scoring=scoring, bl=bl, all_notes=all_notes,
         tracer=tracer)
-    return free_tail_spans
+    return free_tail_spans, pair
 
 
 @dataclasses.dataclass(frozen=True)
@@ -210,6 +217,10 @@ class ComposeResult:
     brief:      ResolvedBrief | None = None
     scoring:    Scoring | None = None
     tempo:      int | None = None
+    # The committed library subject the piece PLAYED -- the drawn pair's `source_stem`, after any
+    # weave substitution -- which the .brief records as `drawn_subject`. None when no library row
+    # produced the subject: a Form that states none, or a subject composed on demand.
+    drawn_subject: str | None = None
 
 
 def compose(
@@ -307,9 +318,8 @@ def compose(
         f"caller supplied a {model.name!r} model but the brief asks for "
         f"{brief.composition_model!r}; the override replaces the registry lookup, it does "
         f"not reinterpret the brief -- fix the brief or pass the matching model")
-    pair: GeneratedSubjectPair | None = model.generate_pair(
-        brief=brief, tracer=tracer,
-    )
+    # The draw also NAMES the subject in the trace (D003): which committed library row, or none.
+    pair: GeneratedSubjectPair | None = _draw_pair(model=model, brief=brief, tracer=tracer)
 
     # `--bars N` is a REQUEST, not a pin, and it means the PIECE TOTAL: N bars end to
     # end, which is what a user typing it expects (S4.4). The walk therefore aims at the
@@ -368,7 +378,7 @@ def compose(
     # surface at once; every other genre keeps the block realizer + shared cadences + adaptive
     # episodes + the #0150 cadence reseat, byte-for-byte. Returns the directed free-tail spans; the
     # all_notes.sort below canonicalises order, so stage interleaving is not output-bearing.
-    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_body_stages(
+    free_tail_spans, played = _render_body_stages(
         brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
         spans=spans, all_notes=all_notes, tracer=tracer,
     )
@@ -431,4 +441,5 @@ def compose(
         brief=brief,
         scoring=scoring,
         tempo=tempo,
+        drawn_subject=played.source_stem if played is not None else None,
     )

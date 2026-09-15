@@ -67,6 +67,21 @@ Format:
 L1 Plan: <total_bars> bars | <n_entries> entries | <n_episodes> episodes | <n_cadences> cadences | <metre> | tempo=<tempo>
 ```
 
+### L1 — Subject
+
+Written by the driver right after a Form draws its subject pair (before the plan lines), and
+again whenever the 3-voice weave substitutes the next pool subject. It names the subject the
+piece plays: the committed library row (the pair's `source_stem`, pinnable again with
+`--subject`), or that the subject was composed on demand. A Form that states no subject writes
+no such line. The imitative model's own `L1 Subject: kopfmotiv seeded by head gesture ...` line
+is separate.
+
+```
+L1 Subject: library row <stem> (seed draw|pinned by --subject), sounding in <key>
+L1 Subject: composed on demand (no library row), sounding in <key>
+L1 Subject: library row <stem> (seed draw), sounding in <key> (weave substitute, draw_offset <k>)
+```
+
 ### L2 — Section list
 
 One line per section, in bar order. Written after `Planner.plan`

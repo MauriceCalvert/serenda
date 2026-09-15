@@ -8523,7 +8523,7 @@ subjects:
       - {offset: '1', overlap: 0.5, quality: 0.73}
     inversion_stretto_offsets:
       - {offset: '1', overlap: 0.5, quality: 0.6}
-  - stem: null
+  - stem: subject_C_39_161
     seed: 39
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8547,7 +8547,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_310_162
     seed: 310
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8571,7 +8571,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_310_163
     seed: 310
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -8597,7 +8597,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_476_164
     seed: 476
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8621,7 +8621,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_476_165
     seed: 476
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8645,7 +8645,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_339_166
     seed: 339
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8669,7 +8669,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_339_167
     seed: 339
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8693,7 +8693,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_339_168
     seed: 339
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -8720,7 +8720,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '1', overlap: 0.5, quality: 0.73}
-  - stem: null
+  - stem: subject_C_421_169
     seed: 421
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8744,7 +8744,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_110_170
     seed: 110
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8768,7 +8768,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_110_171
     seed: 110
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -8793,7 +8793,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_185_172
     seed: 185
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8817,7 +8817,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_185_173
     seed: 185
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -8843,7 +8843,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_421_174
     seed: 421
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -8868,7 +8868,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_488_175
     seed: 488
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8892,7 +8892,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_5_176
     seed: 5
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8916,7 +8916,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_5_177
     seed: 5
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -8941,7 +8941,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_107_178
     seed: 107
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -8965,7 +8965,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_107_179
     seed: 107
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -8990,7 +8990,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_116_180
     seed: 116
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9014,7 +9014,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_116_181
     seed: 116
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9039,7 +9039,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_183_182
     seed: 183
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9063,7 +9063,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_183_183
     seed: 183
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9087,7 +9087,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_183_184
     seed: 183
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9113,7 +9113,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_59_185
     seed: 59
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9137,7 +9137,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_59_186
     seed: 59
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9163,7 +9163,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_114_187
     seed: 114
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9187,7 +9187,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_114_188
     seed: 114
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9212,7 +9212,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_114_189
     seed: 114
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9239,7 +9239,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '1/2', overlap: 0.75, quality: 0.72}
-  - stem: null
+  - stem: subject_C_130_190
     seed: 130
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9263,7 +9263,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_130_191
     seed: 130
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9288,7 +9288,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_136_192
     seed: 136
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9312,7 +9312,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_136_193
     seed: 136
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9338,7 +9338,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_136_194
     seed: 136
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9363,7 +9363,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_176_195
     seed: 176
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9389,7 +9389,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '5/8', overlap: 0.69, quality: 0.73}
-  - stem: null
+  - stem: subject_C_198_196
     seed: 198
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9413,7 +9413,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_198_197
     seed: 198
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9439,7 +9439,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_223_198
     seed: 223
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9463,7 +9463,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_492_199
     seed: 492
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9487,7 +9487,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_492_200
     seed: 492
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9512,7 +9512,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_66_201
     seed: 66
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9536,7 +9536,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_87_202
     seed: 87
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9560,7 +9560,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_87_203
     seed: 87
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9585,7 +9585,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_87_204
     seed: 87
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9610,7 +9610,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_201_205
     seed: 201
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9635,7 +9635,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_275_206
     seed: 275
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9661,7 +9661,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_278_207
     seed: 278
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9685,7 +9685,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_278_208
     seed: 278
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9709,7 +9709,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_278_209
     seed: 278
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9734,7 +9734,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_278_210
     seed: 278
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9759,7 +9759,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_285_211
     seed: 285
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9783,7 +9783,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_285_212
     seed: 285
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9807,7 +9807,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_433_213
     seed: 433
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9833,7 +9833,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_444_214
     seed: 444
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9857,7 +9857,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_457_215
     seed: 457
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9881,7 +9881,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_457_216
     seed: 457
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9906,7 +9906,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_467_217
     seed: 467
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9931,7 +9931,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_8_218
     seed: 8
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -9955,7 +9955,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_60_219
     seed: 60
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -9980,7 +9980,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_68_220
     seed: 68
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10004,7 +10004,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_68_221
     seed: 68
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10029,7 +10029,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_68_222
     seed: 68
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10054,7 +10054,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_78_223
     seed: 78
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10078,7 +10078,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_115_224
     seed: 115
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10102,7 +10102,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_151_225
     seed: 151
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10127,7 +10127,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_151_226
     seed: 151
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10152,7 +10152,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_171_227
     seed: 171
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10176,7 +10176,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_171_228
     seed: 171
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10201,7 +10201,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_290_229
     seed: 290
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10227,7 +10227,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_354_230
     seed: 354
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10251,7 +10251,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_362_231
     seed: 362
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10275,7 +10275,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_362_232
     seed: 362
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10301,7 +10301,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_439_233
     seed: 439
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10325,7 +10325,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_439_234
     seed: 439
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10349,7 +10349,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_439_235
     seed: 439
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10374,7 +10374,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_441_236
     seed: 441
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10399,7 +10399,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_444_237
     seed: 444
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10423,7 +10423,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_444_238
     seed: 444
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10448,7 +10448,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_1_239
     seed: 1
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10472,7 +10472,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_1_240
     seed: 1
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10496,7 +10496,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_1_241
     seed: 1
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10521,7 +10521,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_1_242
     seed: 1
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10547,7 +10547,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_24_243
     seed: 24
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10571,7 +10571,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_98_244
     seed: 98
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10595,7 +10595,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_128_245
     seed: 128
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10619,7 +10619,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_128_246
     seed: 128
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10643,7 +10643,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_132_247
     seed: 132
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10667,7 +10667,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_132_248
     seed: 132
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10691,7 +10691,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_132_249
     seed: 132
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10716,7 +10716,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_154_250
     seed: 154
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10740,7 +10740,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_154_251
     seed: 154
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10766,7 +10766,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_217_252
     seed: 217
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10791,7 +10791,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '7/8', overlap: 0.56, quality: 0.67}
-  - stem: null
+  - stem: subject_C_217_253
     seed: 217
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10815,7 +10815,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_253_254
     seed: 253
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10839,7 +10839,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_253_255
     seed: 253
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10865,7 +10865,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_254_256
     seed: 254
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10889,7 +10889,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_345_257
     seed: 345
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10913,7 +10913,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_351_258
     seed: 351
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10938,7 +10938,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '15/16', overlap: 0.53, quality: 0.67}
-  - stem: null
+  - stem: subject_C_351_259
     seed: 351
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -10962,7 +10962,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_351_260
     seed: 351
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -10987,7 +10987,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_376_261
     seed: 376
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11011,7 +11011,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_376_262
     seed: 376
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11036,7 +11036,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_376_263
     seed: 376
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11062,7 +11062,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_402_264
     seed: 402
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11086,7 +11086,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_404_265
     seed: 404
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11110,7 +11110,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_404_266
     seed: 404
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11134,7 +11134,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_404_267
     seed: 404
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11159,7 +11159,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_446_268
     seed: 446
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11183,7 +11183,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_446_269
     seed: 446
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11208,7 +11208,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_450_270
     seed: 450
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11232,7 +11232,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_450_271
     seed: 450
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11256,7 +11256,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_450_272
     seed: 450
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11281,7 +11281,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_450_273
     seed: 450
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11306,7 +11306,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_462_274
     seed: 462
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11330,7 +11330,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_474_275
     seed: 474
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11354,7 +11354,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_474_276
     seed: 474
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11378,7 +11378,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_474_277
     seed: 474
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11403,7 +11403,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_474_278
     seed: 474
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11428,7 +11428,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_26_279
     seed: 26
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11452,7 +11452,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_56_280
     seed: 56
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11476,7 +11476,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_56_281
     seed: 56
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11500,7 +11500,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_56_282
     seed: 56
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11525,7 +11525,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_75_283
     seed: 75
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11551,7 +11551,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_91_284
     seed: 91
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11575,7 +11575,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_91_285
     seed: 91
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11600,7 +11600,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_96_286
     seed: 96
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11624,7 +11624,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_121_287
     seed: 121
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11649,7 +11649,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_128_288
     seed: 128
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11674,7 +11674,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_145_289
     seed: 145
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11698,7 +11698,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_145_290
     seed: 145
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11723,7 +11723,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_145_291
     seed: 145
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11749,7 +11749,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_163_292
     seed: 163
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11773,7 +11773,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_163_293
     seed: 163
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11797,7 +11797,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_163_294
     seed: 163
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11822,7 +11822,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_163_295
     seed: 163
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11847,7 +11847,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_225_296
     seed: 225
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11871,7 +11871,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_225_297
     seed: 225
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11896,7 +11896,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_233_298
     seed: 233
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11920,7 +11920,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_233_299
     seed: 233
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -11946,7 +11946,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_235_300
     seed: 235
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11970,7 +11970,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_235_301
     seed: 235
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -11994,7 +11994,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_245_302
     seed: 245
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12018,7 +12018,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_245_303
     seed: 245
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12042,7 +12042,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_245_304
     seed: 245
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12067,7 +12067,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_245_305
     seed: 245
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12092,7 +12092,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_249_306
     seed: 249
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12116,7 +12116,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_272_307
     seed: 272
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12140,7 +12140,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_272_308
     seed: 272
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12164,7 +12164,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_286_309
     seed: 286
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12188,7 +12188,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_286_310
     seed: 286
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12212,7 +12212,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_286_311
     seed: 286
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12237,7 +12237,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_286_312
     seed: 286
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12262,7 +12262,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_311_313
     seed: 311
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12286,7 +12286,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_311_314
     seed: 311
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12310,7 +12310,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_311_315
     seed: 311
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12336,7 +12336,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_311_316
     seed: 311
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12361,7 +12361,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_384_317
     seed: 384
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12385,7 +12385,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_384_318
     seed: 384
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12410,7 +12410,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_384_319
     seed: 384
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12435,7 +12435,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_426_320
     seed: 426
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12459,7 +12459,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_426_321
     seed: 426
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12483,7 +12483,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_426_322
     seed: 426
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12509,7 +12509,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_436_323
     seed: 436
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12533,7 +12533,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_436_324
     seed: 436
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12558,7 +12558,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_465_325
     seed: 465
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12583,7 +12583,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_465_326
     seed: 465
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12608,7 +12608,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_485_327
     seed: 485
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12633,7 +12633,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_0_328
     seed: 0
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12657,7 +12657,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_0_329
     seed: 0
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12683,7 +12683,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_7_330
     seed: 7
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12707,7 +12707,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_7_331
     seed: 7
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12731,7 +12731,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_7_332
     seed: 7
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12756,7 +12756,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_32_333
     seed: 32
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12780,7 +12780,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_32_334
     seed: 32
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12806,7 +12806,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_51_335
     seed: 51
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12832,7 +12832,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_70_336
     seed: 70
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12856,7 +12856,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_70_337
     seed: 70
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12881,7 +12881,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_70_338
     seed: 70
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12907,7 +12907,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_87_339
     seed: 87
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12931,7 +12931,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_87_340
     seed: 87
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -12955,7 +12955,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_87_341
     seed: 87
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -12980,7 +12980,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_90_342
     seed: 90
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13004,7 +13004,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_95_343
     seed: 95
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13028,7 +13028,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_95_344
     seed: 95
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13052,7 +13052,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_95_345
     seed: 95
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13077,7 +13077,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_111_346
     seed: 111
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13101,7 +13101,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_111_347
     seed: 111
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13125,7 +13125,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_111_348
     seed: 111
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13150,7 +13150,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_111_349
     seed: 111
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13177,7 +13177,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '15/16', overlap: 0.53, quality: 0.67}
-  - stem: null
+  - stem: subject_C_114_350
     seed: 114
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13201,7 +13201,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_114_351
     seed: 114
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13226,7 +13226,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_114_352
     seed: 114
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13251,7 +13251,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_120_353
     seed: 120
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13275,7 +13275,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_120_354
     seed: 120
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13299,7 +13299,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_120_355
     seed: 120
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13325,7 +13325,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_120_356
     seed: 120
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13351,7 +13351,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_157_357
     seed: 157
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13376,7 +13376,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '1', overlap: 0.5, quality: 0.8}
-  - stem: null
+  - stem: subject_Am_157_358
     seed: 157
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13401,7 +13401,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_157_359
     seed: 157
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13426,7 +13426,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_163_360
     seed: 163
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13451,7 +13451,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_174_361
     seed: 174
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13476,7 +13476,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_177_362
     seed: 177
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13500,7 +13500,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_177_363
     seed: 177
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13525,7 +13525,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_192_364
     seed: 192
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13549,7 +13549,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_192_365
     seed: 192
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13573,7 +13573,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_192_366
     seed: 192
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13598,7 +13598,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_193_367
     seed: 193
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13622,7 +13622,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_193_368
     seed: 193
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13648,7 +13648,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_223_369
     seed: 223
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13672,7 +13672,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_273_370
     seed: 273
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13696,7 +13696,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_273_371
     seed: 273
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13721,7 +13721,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_280_372
     seed: 280
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13745,7 +13745,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_280_373
     seed: 280
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13770,7 +13770,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_280_374
     seed: 280
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13795,7 +13795,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_284_375
     seed: 284
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13819,7 +13819,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_284_376
     seed: 284
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13843,7 +13843,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_284_377
     seed: 284
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13868,7 +13868,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_284_378
     seed: 284
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13893,7 +13893,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_284_379
     seed: 284
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13919,7 +13919,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_312_380
     seed: 312
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13943,7 +13943,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_328_381
     seed: 328
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -13968,7 +13968,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_354_382
     seed: 354
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -13992,7 +13992,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_383_383
     seed: 383
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14016,7 +14016,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_383_384
     seed: 383
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14040,7 +14040,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_383_385
     seed: 383
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14065,7 +14065,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_383_386
     seed: 383
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14091,7 +14091,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_394_387
     seed: 394
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14115,7 +14115,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_394_388
     seed: 394
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14139,7 +14139,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_394_389
     seed: 394
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14164,7 +14164,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_394_390
     seed: 394
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14189,7 +14189,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_424_391
     seed: 424
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14213,7 +14213,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_424_392
     seed: 424
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14239,7 +14239,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_438_393
     seed: 438
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14264,7 +14264,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_438_394
     seed: 438
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14289,7 +14289,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_442_395
     seed: 442
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14313,7 +14313,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_442_396
     seed: 442
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14339,7 +14339,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '1/4', overlap: 0.88, quality: 0.7}
-  - stem: null
+  - stem: subject_C_465_397
     seed: 465
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14363,7 +14363,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_465_398
     seed: 465
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14389,7 +14389,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_473_399
     seed: 473
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14413,7 +14413,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_473_400
     seed: 473
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14439,7 +14439,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_473_401
     seed: 473
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14464,7 +14464,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_488_402
     seed: 488
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14488,7 +14488,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_5_403
     seed: 5
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14512,7 +14512,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_5_404
     seed: 5
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14536,7 +14536,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_5_405
     seed: 5
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14561,7 +14561,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_5_406
     seed: 5
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14586,7 +14586,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_6_407
     seed: 6
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14610,7 +14610,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_21_408
     seed: 21
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14634,7 +14634,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_21_409
     seed: 21
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14658,7 +14658,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_30_410
     seed: 30
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14684,7 +14684,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_30_411
     seed: 30
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14709,7 +14709,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_32_412
     seed: 32
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14733,7 +14733,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_32_413
     seed: 32
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14758,7 +14758,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_46_414
     seed: 46
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14784,7 +14784,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_55_415
     seed: 55
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14809,7 +14809,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_73_416
     seed: 73
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14834,7 +14834,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_81_417
     seed: 81
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14859,7 +14859,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '1/4', overlap: 0.88, quality: 0.82}
-  - stem: null
+  - stem: subject_C_81_418
     seed: 81
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14883,7 +14883,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_81_419
     seed: 81
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14908,7 +14908,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_81_420
     seed: 81
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14933,7 +14933,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_87_421
     seed: 87
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -14957,7 +14957,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_87_422
     seed: 87
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -14982,7 +14982,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_108_423
     seed: 108
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15006,7 +15006,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_108_424
     seed: 108
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15031,7 +15031,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_108_425
     seed: 108
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15056,7 +15056,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_115_426
     seed: 115
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15080,7 +15080,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_117_427
     seed: 117
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15104,7 +15104,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_117_428
     seed: 117
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15130,7 +15130,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_118_429
     seed: 118
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15154,7 +15154,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_136_430
     seed: 136
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15179,7 +15179,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_136_431
     seed: 136
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15204,7 +15204,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_145_432
     seed: 145
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15228,7 +15228,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_145_433
     seed: 145
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15252,7 +15252,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_149_434
     seed: 149
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15278,7 +15278,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_177_435
     seed: 177
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15302,7 +15302,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_177_436
     seed: 177
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15326,7 +15326,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_180_437
     seed: 180
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15350,7 +15350,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_180_438
     seed: 180
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15375,7 +15375,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_198_439
     seed: 198
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15399,7 +15399,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_198_440
     seed: 198
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15424,7 +15424,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_212_441
     seed: 212
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15448,7 +15448,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_212_442
     seed: 212
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15473,7 +15473,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_212_443
     seed: 212
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15498,7 +15498,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_240_444
     seed: 240
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15522,7 +15522,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_252_445
     seed: 252
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15546,7 +15546,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_252_446
     seed: 252
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15571,7 +15571,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_252_447
     seed: 252
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15596,7 +15596,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_259_448
     seed: 259
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15620,7 +15620,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_270_449
     seed: 270
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15645,7 +15645,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_283_450
     seed: 283
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15669,7 +15669,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_283_451
     seed: 283
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15693,7 +15693,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_283_452
     seed: 283
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15718,7 +15718,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_283_453
     seed: 283
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15743,7 +15743,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_301_454
     seed: 301
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15767,7 +15767,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_301_455
     seed: 301
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15791,7 +15791,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_301_456
     seed: 301
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15815,7 +15815,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_301_457
     seed: 301
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15840,7 +15840,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_301_458
     seed: 301
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15865,7 +15865,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_307_459
     seed: 307
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15889,7 +15889,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_307_460
     seed: 307
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15914,7 +15914,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_346_461
     seed: 346
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15938,7 +15938,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_346_462
     seed: 346
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -15964,7 +15964,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_350_463
     seed: 350
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -15988,7 +15988,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_350_464
     seed: 350
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16012,7 +16012,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_350_465
     seed: 350
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16037,7 +16037,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_351_466
     seed: 351
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16061,7 +16061,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_367_467
     seed: 367
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16085,7 +16085,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_367_468
     seed: 367
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16109,7 +16109,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_367_469
     seed: 367
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16134,7 +16134,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_376_470
     seed: 376
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16158,7 +16158,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_376_471
     seed: 376
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16184,7 +16184,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_379_472
     seed: 379
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16208,7 +16208,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_399_473
     seed: 399
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16232,7 +16232,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_400_474
     seed: 400
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16256,7 +16256,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_400_475
     seed: 400
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16280,7 +16280,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_400_476
     seed: 400
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16305,7 +16305,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_400_477
     seed: 400
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16330,7 +16330,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_405_478
     seed: 405
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16354,7 +16354,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_405_479
     seed: 405
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16380,7 +16380,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_411_480
     seed: 411
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16405,7 +16405,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_417_481
     seed: 417
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16429,7 +16429,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_439_482
     seed: 439
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16454,7 +16454,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '3/8', overlap: 0.81, quality: 0.78}
-  - stem: null
+  - stem: subject_C_451_483
     seed: 451
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16478,7 +16478,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_452_484
     seed: 452
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16502,7 +16502,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_452_485
     seed: 452
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16527,7 +16527,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_468_486
     seed: 468
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16551,7 +16551,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_468_487
     seed: 468
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16577,7 +16577,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_144_488
     seed: 144
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16602,7 +16602,7 @@ subjects:
     stretto_offsets:
       - {offset: '7/8', overlap: 0.56, quality: 0.77}
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_360_489
     seed: 360
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16627,7 +16627,7 @@ subjects:
     stretto_offsets:
       - {offset: '15/16', overlap: 0.53, quality: 0.73}
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_8_490
     seed: 8
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16651,7 +16651,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_8_491
     seed: 8
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16677,7 +16677,7 @@ subjects:
     stretto_offsets: []
     inversion_stretto_offsets:
       - {offset: '5/8', overlap: 0.69, quality: 0.64}
-  - stem: null
+  - stem: subject_Am_8_492
     seed: 8
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16703,7 +16703,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_10_493
     seed: 10
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16727,7 +16727,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_Am_10_494
     seed: 10
     home_mode: minor
     invertible_at: [8, 10, 12]
@@ -16753,7 +16753,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_27_495
     seed: 27
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16777,7 +16777,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_34_496
     seed: 34
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16801,7 +16801,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_34_497
     seed: 34
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16825,7 +16825,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_34_498
     seed: 34
     home_mode: major
     invertible_at: [8, 10, 12]
@@ -16849,7 +16849,7 @@ subjects:
     subject_interest: 0.7625
     stretto_offsets: []
     inversion_stretto_offsets: []
-  - stem: null
+  - stem: subject_C_34_499
     seed: 34
     home_mode: major
     invertible_at: [8, 10, 12]

@@ -1,11 +1,12 @@
-"""Finalize a killed-run DCP sweep manifest: render its prize demos, stamp the
-canonical stems back into the manifest and (re)write the `_readme.csv` index --
-all from the manifest alone, no re-solve.
+"""Finalize a DCP sweep manifest: render its prize demos, stamp the canonical stems back
+into the manifest, name every row of its `subjects:` span, and (re)write the `_readme.csv`
+index -- all from the manifest alone, no re-solve.
 
 A sweep killed before its final stage leaves a manifest with `stem: null` rows and
 no demo files (the demos + stems + csv are written once, at the end). This completes
 it so the frame can be promoted (tools/dcp_promote_subjects.py) with matching demo
-filenames and index.
+filenames and index. On a frame promoted before every row was named (operator ruling
+2026-09-15) it renders nothing and only names the unnamed rows.
 
 Usage (from the repo root, with the checkout's .venv python):
     .venv/Scripts/python tools/dcp_finalize_manifest.py output/subjects_dcp/4-4_1bar_bar

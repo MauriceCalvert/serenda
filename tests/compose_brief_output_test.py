@@ -27,3 +27,5 @@ def check_plain_batch_writes_the_brief_beside_the_note(tmp_path) -> None:
     assert briefs[0].with_suffix(".note").exists(), "the .brief must sit beside its .note"
     data = yaml.safe_load(briefs[0].read_text(encoding="utf-8"))
     assert isinstance(data, dict) and data.get("genre") == "prelude", data
+    # the prelude states no subject, so the piece played no library row
+    assert "drawn_subject" in data and data["drawn_subject"] is None, data

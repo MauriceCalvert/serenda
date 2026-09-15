@@ -19,8 +19,9 @@ _FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
 
 
 def _row(*, seed: int, home_mode: str) -> dict:
-    """A minimal renderable survivor row (the fields DcpSubjectSource needs)."""
+    """A minimal renderable, NAMED survivor row (the fields DcpSubjectSource needs)."""
     return {
+        "stem": f"subject_{home_mode}_{seed}_{seed:02d}",
         "seed": seed, "home_mode": home_mode,
         "subject_degrees": [1, 4, 2, 3, 5], "subject_durations": ["1/4"] * 5,
         "subject_pitch_levels": [0, 3, 1, 2, -3],
@@ -96,6 +97,20 @@ def check_promote_refuses_an_unfinalized_prize_span(tmp_path: Path) -> None:
         "subjects": [_row(seed=0, home_mode="major")],
     }), encoding="utf-8")
     with pytest.raises(AssertionError, match="empty stem"):
+        promote_manifest(src=src, dest_root=tmp_path / "committed", git_rev="x")
+
+
+def check_promote_refuses_an_unnamed_subjects_row(tmp_path: Path) -> None:
+    """FALSIFIABLE: every committed row is named (operator ruling 2026-09-15), so a subjects row
+    with no stem is refused, naming the finalizer -- an unnamed subject could never be reported
+    by a piece that played it, nor pinned."""
+    src: Path = tmp_path / "subject_prizes.yaml"
+    src.write_text(yaml.safe_dump({
+        "frame": _FRAME,
+        "subjects": [_row(seed=0, home_mode="major"),
+                     dict(_row(seed=1, home_mode="major"), stem=None)],
+    }), encoding="utf-8")
+    with pytest.raises(AssertionError, match="with no stem"):
         promote_manifest(src=src, dest_root=tmp_path / "committed", git_rev="x")
 
 

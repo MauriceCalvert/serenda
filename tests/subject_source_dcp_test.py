@@ -22,8 +22,10 @@ _FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
 
 
 def _row(*, seed: int, home_mode: str, degrees: list[int]) -> dict:
+    """A committed, NAMED library row (every committed row carries a stem)."""
     n: int = len(degrees)
     return {
+        "stem": f"subject_{home_mode}_{seed}_{''.join(str(d) for d in degrees)}",
         "seed": seed, "home_mode": home_mode, "subject_degrees": degrees,
         "subject_durations": ["1/4"] * n,
         "subject_pitch_levels": list(range(n)),
@@ -128,8 +130,29 @@ def check_pinned_subject_stem_overrides_the_seed_draw(tmp_path: Path) -> None:
     pinned: GeneratedSubjectPair = src.generate(
         brief=dataclasses.replace(base, subject_stem="prize_target"))
     assert pinned.subject_degrees == _MAJ_B["subject_degrees"]
+    assert pinned.source_stem == "prize_target"  # the pair names the row it came from
     with pytest.raises(AssertionError, match="not in committed frame"):
         src.generate(brief=dataclasses.replace(base, subject_stem="no_such_stem"))
+
+
+def check_seed_draw_carries_the_row_stem(tmp_path: Path) -> None:
+    """An unpinned seed draw carries the drawn row's stem on the pair (`source_stem`), so the
+    piece can name the subject it played while the brief's subject_stem stays the absent pin."""
+    root: Path = _library(tmp_path, [_MAJ_A, _MAJ_B])
+    out: GeneratedSubjectPair = DcpSubjectSource(library_root=root).generate(
+        brief=a_brief(mode="major", home_key="G", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=1))
+    assert out.source_stem == _MAJ_B["stem"]
+
+
+def check_unnamed_row_is_refused(tmp_path: Path) -> None:
+    """FALSIFIABLE: every committed row is named (operator ruling 2026-09-15); a draw landing on
+    a row with no stem is refused with the finalizer named, never played anonymously."""
+    root: Path = _library(tmp_path, [dict(_MAJ_A, stem=None)])
+    with pytest.raises(AssertionError, match="carries no stem"):
+        DcpSubjectSource(library_root=root).generate(
+            brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                          subject_length_bars=1, harmonic_rhythm="bar", seed=0))
 
 
 def check_missing_frame_folder_is_refused(tmp_path: Path) -> None:

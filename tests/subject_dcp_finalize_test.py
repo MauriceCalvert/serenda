@@ -16,6 +16,7 @@ from subject_generator.subject_dcp_finalize import (
     finalize_manifest, _stamp_prize_stems,
 )
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
+from subject_generator.subject_dcp_output import write_top_n
 from subject_generator.subject_dcp_readme import README_CSV_NAME
 from subject_generator.subject_dcp_render import result_from_survivor
 from subject_generator.subject_dcp_report import write_dcp_manifest
@@ -51,13 +52,13 @@ def _plain_row(**over) -> dict:
         stretto_offsets=[], inversion_stretto_offsets=[], **over)
 
 
-def _killed_manifest(tmp_path: Path, rows: list[dict]) -> Path:
-    """Write a realistic KILLED manifest: every survivor stem null, as subject_dcp_run's
-    incremental rewrite emits it (stems=[""]). Returns the manifest path."""
+def _named_manifest(tmp_path: Path, rows: list[dict], stems: list[str]) -> Path:
+    """Write a manifest whose survivors carry *stems* ("" = null), through the sweep's own
+    writer. Returns the manifest path."""
     results = [result_from_survivor(row=r, frame=_FRAME) for r in rows]
     path: Path = tmp_path / PRIZES_MANIFEST
     write_dcp_manifest(
-        results=results, stems=[""] * len(results),
+        results=results, stems=stems,
         completed_units=[("major", 1, int(r["seed"])) for r in rows],
         pairs_collected=100, path=path,
         skeletons_enumerated=1, list_limit=0, frame=_FRAME,
@@ -65,9 +66,17 @@ def _killed_manifest(tmp_path: Path, rows: list[dict]) -> Path:
     return path
 
 
-def check_finalize_renders_prizes_and_stamps_only_the_prize_span(tmp_path: Path) -> None:
-    """The prize demo family is rendered with a `prize_` stem, that stem is stamped into
-    the prize span, and the subjects span keeps its null stems."""
+def _killed_manifest(tmp_path: Path, rows: list[dict]) -> Path:
+    """Write a realistic KILLED manifest: every survivor stem null, as subject_dcp_run's
+    incremental rewrite emits it (stems=[""]). Returns the manifest path."""
+    return _named_manifest(tmp_path, rows, stems=[""] * len(rows))
+
+
+def check_finalize_renders_prizes_and_names_every_row(tmp_path: Path) -> None:
+    """The prize demo family is rendered with a `prize_` stem and stamped into the prize span,
+    and EVERY subjects row is named by its rank -- the prize's ranked copy with the same
+    `prize_` name, the plain row with a `subject_` name -- without rendering the plain row
+    (operator ruling 2026-09-15: every library row is named)."""
     path: Path = _killed_manifest(tmp_path, [_prize_row(), _plain_row()])
 
     count: int = finalize_manifest(manifest_path=path, tempo=110)
@@ -76,10 +85,44 @@ def check_finalize_renders_prizes_and_stamps_only_the_prize_span(tmp_path: Path)
     for suffix in (".mid", ".note", ".yaml"):
         demo: Path = tmp_path / f"prize_C_42_00{suffix}"
         assert demo.exists() and demo.stat().st_size > 0, demo
+    assert not (tmp_path / "subject_C_43_01.mid").exists(), "naming a row must not render it"
     manifest: dict = yaml.safe_load(path.read_text(encoding="ascii"))
     assert manifest["prizes"][0]["stem"] == "prize_C_42_00"
-    # The subjects span is untouched: even the prize's ranked copy there stays null.
-    assert all(row["stem"] is None for row in manifest["subjects"])
+    assert [row["stem"] for row in manifest["subjects"]] == ["prize_C_42_00", "subject_C_43_01"]
+
+
+def check_finalize_names_a_finalized_frame_without_rendering(tmp_path: Path) -> None:
+    """A frame promoted before the ruling -- prizes named and rendered, every other row null --
+    is only NAMED: nothing is re-rendered and the prize names stand."""
+    path: Path = _named_manifest(
+        tmp_path, [_prize_row(), _plain_row()], stems=["prize_C_42_00", ""])
+
+    count: int = finalize_manifest(manifest_path=path, tempo=110)
+
+    assert count == 0
+    assert not list(tmp_path.glob("*.mid")), "a finalized prize span must not be re-rendered"
+    manifest: dict = yaml.safe_load(path.read_text(encoding="ascii"))
+    assert manifest["prizes"][0]["stem"] == "prize_C_42_00"
+    assert [row["stem"] for row in manifest["subjects"]] == ["prize_C_42_00", "subject_C_43_01"]
+
+
+def check_finalize_refuses_a_name_that_disagrees_with_its_rank(tmp_path: Path) -> None:
+    """FALSIFIABLE: a named row whose name is not its rank's is refused -- positional naming
+    would mislabel a span that is not the ranking's top in order."""
+    path: Path = _named_manifest(
+        tmp_path, [_prize_row(), _plain_row()], stems=["prize_C_42_00", "subject_C_43_07"])
+    with pytest.raises(AssertionError, match="disagrees with its rank"):
+        finalize_manifest(manifest_path=path, tempo=110)
+
+
+def check_write_top_n_names_every_survivor_but_renders_only_prizes(tmp_path: Path) -> None:
+    """The sweep's final write NAMES every ranked survivor and renders only the top-n plus the
+    prizes -- so no promoted row is ever null (operator ruling 2026-09-15)."""
+    results = [result_from_survivor(row=r, frame=_FRAME) for r in (_prize_row(), _plain_row())]
+    stems: list[str] = write_top_n(ranked=results, n=0, out=tmp_path, tempo=110)
+    assert stems == ["prize_C_42_00", "subject_C_43_01"]
+    assert (tmp_path / "prize_C_42_00.mid").exists()
+    assert not (tmp_path / "subject_C_43_01.mid").exists()
 
 
 def check_finalize_writes_a_matching_readme(tmp_path: Path) -> None:

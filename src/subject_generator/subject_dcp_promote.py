@@ -76,7 +76,8 @@ def _refuse_unfinalized(*, src: Path, manifest: dict) -> None:
     is an un- or partly-finalized sweep, and a prize stem whose `.mid` is absent beside the
     manifest is a manifest divorced from its demos (the empty-stem, demo-less
     3-4_2bar_bar_3v state). Promotion mirrors the demos VERBATIM and must not fabricate
-    them, so both are hard refusals that name the finalizer as the fix."""
+    them, so both are hard refusals that name the finalizer as the fix. An unnamed subjects row
+    is refused the same way: every committed row is named (operator ruling 2026-09-15)."""
     prizes: list = manifest.get("prizes") or []
     unstamped: list = [p for p in prizes if not p.get("stem")]
     assert not unstamped, (
@@ -92,6 +93,12 @@ def _refuse_unfinalized(*, src: Path, manifest: dict) -> None:
         f"{missing[0]}.mid) -- the manifest is divorced from its demos. Re-render them "
         f"(tools/dcp_finalize_manifest.py <sweep-dir>) before promoting; promotion mirrors "
         f"the demos verbatim and will not fabricate them."
+    )
+    unnamed: list = [r for r in (manifest.get("subjects") or []) if not r.get("stem")]
+    assert not unnamed, (
+        f"{src} has {len(unnamed)} subjects row(s) with no stem -- every library row is named "
+        f"(operator ruling 2026-09-15) so a piece can say which subject it played and --subject "
+        f"can pin it. Name them (tools/dcp_finalize_manifest.py <sweep-dir>), then promote."
     )
 
 

@@ -49,8 +49,8 @@ def check_select_layer_survivors_unions_prizes_absent_from_subjects() -> None:
 
 
 def check_select_layer_survivors_dedups_by_subject_not_stem() -> None:
-    """Dedup is by SUBJECT identity, never by `stem`: two DISTINCT prizes both beyond the
-    demo write-cap carry a null stem, and a stem-keyed dedup would collapse them to one."""
+    """Dedup is by SUBJECT identity, never by `stem`: two DISTINCT prizes in an un-finalized
+    manifest both carry a null stem, and a stem-keyed dedup would collapse them to one."""
     a: dict = _row(mode="major", degrees=[1, 2, 3], invertible_at=[8, 10, 12], stem=None)
     b: dict = _row(mode="major", degrees=[3, 2, 1], invertible_at=[8, 10, 12], stem=None)
     rows: list[dict] = _select_layer_survivors(

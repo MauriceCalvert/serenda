@@ -153,7 +153,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 | `<stem>.ly` | LilyPond source (self-describing/annotated for a plain compose) |
 | `<stem>.pdf` | engraved PDF (compiled from the `.ly`; needs LilyPond) |
 | `<stem>.trace` | the run's own explanation (Chaz reads this) |
-| `<stem>.brief` | the resolved/expanded brief (every field, YAML) — reproduces the run |
+| `<stem>.brief` | the resolved/expanded brief (every field, YAML) — reproduces the run; `drawn_subject` names the library subject the piece played (§6) |
 | `batch_summary.txt` | the per-seed dashboard |
 
 - **NOT written by a plain compose:** `.flac` (§3). The `.brief` **is** written by every
@@ -343,14 +343,17 @@ brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
 if BARS is not None:
     brief = dataclasses.replace(brief, schedule_bars=BARS)
 out = Path(f"d:/downloads/serenda/{GENRE}_{KEY}_{SEED}/{GENRE}_{KEY}_{SEED}.brief")
-dump_brief(brief, out)
+dump_brief(brief, out, drawn_subject=None)   # nothing composed, so no subject was drawn
 print("wrote", out)
 PY
 ```
 
-`dump_brief(brief, path)` serialises the resolved `ResolvedBrief` (Fraction→str,
-tuple→list) to YAML: genre/seed/key/scope + the schedule knobs — the exact spec
-that produced the piece.
+`dump_brief(brief, path, drawn_subject=...)` serialises the resolved `ResolvedBrief`
+(Fraction→str, tuple→list) to YAML: genre/seed/key/scope + the schedule knobs — the exact spec
+that produced the piece. `drawn_subject`, written directly after `subject_stem`, names the
+committed library subject the piece played (`ComposeResult.drawn_subject`). `subject_stem` is
+only the pin you asked for (`--subject`), so it is null for a seed draw. A compose fills
+`drawn_subject` in; this recipe composes nothing, so it writes null.
 
 ---
 

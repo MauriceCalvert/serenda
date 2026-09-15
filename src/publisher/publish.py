@@ -171,7 +171,8 @@ def publish_piece(
                 f"draw; a duetto whose grail is silent is not fit for audition."
             )
 
-        brief_dump.dump_brief(brief, staging / f"{trace_name}.brief")
+        brief_dump.dump_brief(
+            brief, staging / f"{trace_name}.brief", drawn_subject=result.drawn_subject)
         staged_flac: Path = staging / f"{trace_name}.flac"
         assert brief.consort is not None, (
             f"publishing renders through the consort's Sforzando fx_sources "

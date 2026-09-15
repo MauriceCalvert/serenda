@@ -117,7 +117,8 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
     # The resolved/expanded brief beside the .note, so a batch bundle reproduces its run
     # (SOP: full bundles carry the .brief -- runbook S2). dump_brief asserts it is a dataclass.
     assert result.brief is not None, "compose did not surface the resolved brief"
-    dump_brief(result.brief, result.note_path.with_suffix(".brief"))
+    dump_brief(result.brief, result.note_path.with_suffix(".brief"),
+               drawn_subject=result.drawn_subject)
     s = result.scores
     errors: int = sum(1 for f in result.faults if f.severity == "error")
     warnings: int = len(result.faults) - errors

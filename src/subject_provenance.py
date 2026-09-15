@@ -1,0 +1,24 @@
+"""Name the subject a piece plays -- the D003 trace text that says which committed library row
+(or none) the drawn pair came from, and how it was chosen.
+
+`DcpSubjectSource` stamps the row's `stem` on the pair (`source_stem`) on every library draw; the
+brief says whether that draw was pinned (`subject_stem`, the --subject flag) or seed-indexed. A
+pair with no stem was composed on demand (the solo rung) and has no library row to name. Kept out
+of the driver facade and the tracer so neither grows.
+"""
+from common.domain import GeneratedSubjectPair, ResolvedBrief
+
+
+def describe_subject(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> str:
+    """How the trace names *pair*: its library row and how it was chosen, or that it was
+    composed on demand. A pin names exactly one library row, so a pinned brief and the drawn
+    pair must agree."""
+    assert brief.subject_stem is None or pair.source_stem == brief.subject_stem, (
+        f"the brief pins subject {brief.subject_stem!r} but the drawn pair came from "
+        f"{pair.source_stem!r}: a pin names exactly one library row -- the draw did not honour "
+        f"the pin"
+    )
+    if pair.source_stem is None:
+        return f"composed on demand (no library row), sounding in {pair.home_key}"
+    how: str = "pinned by --subject" if brief.subject_stem is not None else "seed draw"
+    return f"library row {pair.source_stem} ({how}), sounding in {pair.home_key}"

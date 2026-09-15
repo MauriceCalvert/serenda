@@ -61,8 +61,9 @@ def _select_layer_survivors(*, manifest: dict, mode: str, max_units: int) -> lis
         if _OCTAVE_INTERVAL not in {int(x) for x in (r.get("invertible_at") or [])}:
             continue
         # Dedup by the SUBJECT (mode + degree-contour + rhythm), the same identity
-        # subject_dcp_result_rank._dedup_key ranks on -- NOT by `stem`, which is null for
-        # every row beyond the demo write-cap and would collapse them all into one.
+        # subject_dcp_result_rank._dedup_key ranks on -- NOT by `stem`, which is a rank-bound
+        # NAME, not the subject (and null on every row of an un-finalized manifest, which a
+        # stem-keyed dedup would collapse into one).
         identity: tuple = (
             r["home_mode"], tuple(r["subject_degrees"]), tuple(r["subject_durations"]))
         if identity in seen:

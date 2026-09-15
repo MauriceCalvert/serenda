@@ -13,7 +13,8 @@ compass) and, on the apex-seating weave path, to the register ARCH
 sounds the countersubject against the answer, to ANSWER-CLEAN rows; picks one by seed (or
 exactly the row a `brief.subject_stem` pins, which bypasses the pool filters but is still
 refused when that exposition needs an answer-clean pair and the row is not one), and
-realises it to the brief's key.
+realises it to the brief's key, stamping the row's `stem` on the pair (`source_stem`) so the
+piece can name the subject it played -- an unnamed row is refused.
 A DCP subject carries a MODE, not a key -- the contour lives in the committed pitch
 levels, keyless, so the row records `home_mode` (major/minor) and the draw matches it
 to the brief's mode; "realise to key" then stamps the brief's key on the pair, nothing
@@ -155,10 +156,20 @@ class DcpSubjectSource:
             manifest=manifest, brief=brief, frame_dir=frame_dir,
             manifest_path=manifest_path,
         )
+        # Every committed row is NAMED (operator ruling 2026-09-15): the stem travels on the pair so
+        # the .trace and the .brief can say which subject the piece played. An unnamed row is a
+        # library that predates the ruling -- refused, never drawn anonymously.
+        stem: object = row.get("stem")
+        assert isinstance(stem, str) and stem, (
+            f"committed row (seed {row.get('seed')}, {row.get('home_mode')}) in {manifest_path} "
+            f"carries no stem ({stem!r}): every library row must be named so a piece can say "
+            f"which subject it played. Name the frame's rows with "
+            f"tools/dcp_finalize_manifest.py {self._root / frame_dir}, then compose again."
+        )
         from subject_generator.subject_dcp_render import pair_from_survivor
         pair, _ = pair_from_survivor(row, manifest["frame"])
         assert tuple(pair.metre) == tuple(brief.metre), (
             f"library row metre {pair.metre} != brief metre {brief.metre} "
             f"for frame {frame_dir!r}"
         )
-        return dataclasses.replace(pair, home_key=brief.home_key)
+        return dataclasses.replace(pair, home_key=brief.home_key, source_stem=stem)

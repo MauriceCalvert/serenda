@@ -109,6 +109,12 @@ class GeneratedSubjectPair:
     # are NOT stamped here: they are RECOMPUTED from the concrete pitches by
     # counterpoint.certify.triple_profiles at the manifest emit / demo output (as triple_demo
     # already does), so a 3-voice pair adds no field and a 2-voice pair is byte-identical.
+    # PROVENANCE: the committed library row this pair was drawn from -- the row's manifest `stem`
+    # (e.g. "prize_C_1022_24"), stamped by DcpSubjectSource on every library draw, seeded or
+    # pinned. None for a pair no library row produced (a product-A subject composed on demand,
+    # a sweep-built pair). Carried so the .trace and the .brief can NAME the subject a piece
+    # played; no realiser reads it, so the notes are untouched.
+    source_stem:      str | None = None
 
 @dataclass(frozen=True)
 class Subject:

@@ -2,7 +2,8 @@
 
 Split out of ``driver`` (M008 size): the ordered stages ``compose`` runs between
 resolving the brief and writing outputs -- scoring resolution, tracer start, the
-cadence + episode stamp renders, and the fault/score gate. Each stage is a verbatim
+subject draw (named in the trace), the cadence + episode stamp renders, and the
+fault/score gate. Each stage is a verbatim
 lift of the corresponding ``compose`` block; the caller keeps the exact stage order
 and evaluation. ``driver`` imports these; they are internal (not re-exported).
 """
@@ -17,6 +18,7 @@ from checker.piece_checker import (
 )
 from common.constants import CADENCE_TEMPLATES_PATH, KEYBOARD_DEFAULT_INSTRUMENT
 from common.domain import (
+    GeneratedSubjectPair,
     Instrument,
     Note,
     ResolvedBrief,
@@ -24,10 +26,12 @@ from common.domain import (
     FormalPlan,
 )
 from composition_model import get_model
+from composition_model.base import CompositionModel
 from mix.consort import ConsortMix, load_consort
 from episode.episode_renderer import render_episode
 from scorer.evaluation_scorer import PieceScores, score_piece
-from tracer import reset_tracer, set_trace_enabled
+from subject_provenance import describe_subject
+from tracer import Tracer, reset_tracer, set_trace_enabled
 from pathlib import Path
 
 from driver_scoring import (
@@ -136,6 +140,24 @@ def _start_tracer(
             f"BORROWED MINE: this piece composed on the {brief.borrow_mine!r} slice's mined "
             f"figures, which do NOT describe genre {brief.genre!r} (--borrow-mine)")
     return tracer, trace_name
+
+
+def _draw_pair(
+    *, model: CompositionModel, brief: ResolvedBrief, tracer: Tracer,
+) -> GeneratedSubjectPair | None:
+    """Draw *brief*'s subject pair and NAME it in the trace (D003): the committed library row
+    the piece plays, or that it was composed on demand (subject_provenance.describe_subject). A
+    Form that states no subject returns None and has nothing to name. A non-zero
+    ``brief.draw_offset`` is the weave's substitute-on-refuse re-draw
+    (driver._weave_body_substituting) and the line says so, so the LAST ``L1 Subject`` line
+    names the subject that played."""
+    pair: GeneratedSubjectPair | None = model.generate_pair(brief=brief, tracer=tracer)
+    if pair is None:
+        return None
+    substitute: str = (
+        f" (weave substitute, draw_offset {brief.draw_offset})" if brief.draw_offset != 0 else "")
+    tracer.trace_decision(f"L1 Subject: {describe_subject(pair=pair, brief=brief)}{substitute}")
+    return pair
 
 
 def _render_cadences(
