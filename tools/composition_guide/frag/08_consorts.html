@@ -66,7 +66,7 @@
 <tr><td class="term"><code>vertical_veto</code></td><td>Whether one physical body's actuators can hold a simultaneity (the two-hand keyboard veto); also the compass clamp &amp; seat test</td></tr>
 <tr><td class="term"><code>string_geometry</code></td><td>Bowed multi-stop reachability — each pitch on a distinct string within position/finger reach; what makes a viol a 3-string chord and a violin a double stop</td></tr>
 <tr><td class="term"><code>natural_brass</code></td><td>A valveless trumpet/horn sounds only the partials of its fundamental (gapped low, dense high); rejects an off-series chromatic pitch</td></tr>
-<tr><td class="term"><code>schema_loader</code></td><td>Falsifiable schema check over every instrument YAML (bad range, monophonic actuator claiming polyphony, duplicate strings, …)</td></tr>
+<tr><td class="term"><code>schema_loader</code></td><td>Falsifiable schema check over every instrument YAML, and the one validated read every consumer uses (an undeclared key at top, actuator or reach level, a bad range, a <code>gm_program</code> outside 0–127, a tessitura bound outside the compass, a monophonic actuator claiming polyphony, duplicate strings, …)</td></tr>
 <tr><td class="term"><code>breath</code></td><td>The one <em>live</em> pass: releases a wind note early to open a rest wherever a gapless run would exceed the instrument's breath unit; keyboards/strings pass through unchanged; onsets never move</td></tr>
 </tbody></table></div>
 
