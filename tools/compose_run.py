@@ -159,8 +159,8 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
 
     assert not args.target, (
         "--target is not yet wired into --publish (publish_piece composes with no "
-        "target); compose to --out with --target and render the .human.mid "
-        "separately"
+        "target); compose to --out with --target --render, which renders each seed's "
+        ".human.mid through that target (runbook section 1)"
     )
     assert args.index is None or len(seeds) == 1, (
         f"--index publishes ONE seed into the chosen slot; got {len(seeds)} seeds "

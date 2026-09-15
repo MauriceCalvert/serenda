@@ -671,8 +671,13 @@ bar 28, so their `.note`/`.mid` differ from bar 27 on. `prize_Am_1013_08` is byt
 `.mid` and `.human.mid`. Every `.trace` also gains one line (`L1 Subject: library row ...`, from
 `121a4dc2`). The close changed in the cadence layer after these anchors were cut — `a83f4949` (#0352),
 `5b2b18ce` (#0347), `ef1a05f5`, `b3cd889e` — not in the weaver, and which of those moved the C final
-was not bisected. So compare a re-run's BODY against these files; the two C closes are stale until
-the operator re-auditions and decides whether to regenerate them.
+was not bisected.
+
+**Operator verdict 2026-09-15 (blind A/B on harpsichord `.mid`): all four closes are acceptable** — the
+committed and the re-composed final, on both C anchors. The anchors are therefore kept as committed,
+not regenerated: compare a re-run's BODY (bars 1-26) against these files, and read a differing final
+on the two C anchors as expected, not as a regression. Regenerating them whole would also mean
+re-rendering their `.flac`, which the tempered render refuses for this consort today (#0382).
 
 ---
 

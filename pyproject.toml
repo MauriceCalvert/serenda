@@ -64,6 +64,7 @@ py-modules = [
     "driver_scoring",
     "driver_sidecar",
     "driver_spans",
+    "driver_weave",
     "rng",
     "subject_provenance",
     "subject_source",

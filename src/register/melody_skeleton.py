@@ -49,20 +49,6 @@ def head_reach(*, intervals: tuple[int, ...]) -> tuple[int, int]:
     return up, -down
 
 
-def melody_register_band(
-    *, sounding_low: int, sounding_high: int, head_up: int, head_down: int,
-) -> tuple[int, int]:
-    """The realizable register band for the melody trajectory: the sounding range
-    minus the head-reach + snap reserve (a diatonic step is at most two semitones,
-    so 2x is the safe MIDI cushion), so a target in this band plus the head stays
-    born-in-compass. build_frame seats with the SAME reserve, so the band and the
-    seat agree."""
-    return (
-        sounding_low + 2 * (head_down + _SNAP_CUSHION),
-        sounding_high - 2 * (head_up + _SNAP_CUSHION),
-    )
-
-
 def _head_reach(*, variant: GaitVariant | None) -> tuple[int, int]:
     """``head_reach`` for a variant (or (0, 0) when none)."""
     return head_reach(intervals=variant.head_intervals if variant is not None else ())

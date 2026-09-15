@@ -817,7 +817,10 @@ named) no longer exists, and neither does §4.2a's authority machinery that reso
 **(b) The remaining models need a derivation authored, one at a time.** The registry now holds five
 models (`composition_model/__init__.py`); case (a) covers three (`device_schedule`, `ritornello`,
 `canon`), so **two** remain: `imitative` and `periodic` — the two live entries of
-`_LENGTH_DEBT_MODELS`. Both lay their spans over a known total today. For each, `body_bars` must come
+`_LENGTH_DEBT_MODELS`. *(Corrected 2026-09-15: the registry holds six models and case (a) is
+`device_schedule`, `canon` and `canon_engine` — `ritornello` was cut at `76c3e711` — so **three**
+remain: `imitative`, `periodic` and `prelude_arch`, which returned at `31649c63` as debt by
+construction, `formal_planner.py:105-110`. The code block and the paragraph after it predate that.)* Both lay their spans over a known total today. For each, `body_bars` must come
 from its own grammar and not from the total — for the imitative model, for instance, the exordium's
 own bar count plus one development entry per development key area plus the peroration's, each from the
 entry grammar rather than from a share of the piece. **Authoring those derivations is per-model work

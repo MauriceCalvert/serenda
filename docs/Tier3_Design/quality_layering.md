@@ -2,7 +2,7 @@
 
 **Status: Phase A IMPLEMENTED (2026-08-14). Phases B, C not started.** The draw is now
 restricted to the locally-complete palette (`quality_draw.draw_quality` +
-`theory.harmony_scale.locally_complete_qualities`); prelude seed 1000's bar-2 tonic went
+`theory.locally_complete.locally_complete_qualities`); prelude seed 1000's bar-2 tonic went
 from `[0,3,7]` (C minor, the reported fault) to `[0,4,7]` (C major), and `chord_not_stated`
 did not regress (18→17 on that seed — the residual is the #0291/#0294 surface gap, not the
 plan). See §5.1 for the one thing the design under-specified: the **LC×Q3 dead-end** and its

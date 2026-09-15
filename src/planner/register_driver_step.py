@@ -127,7 +127,8 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer):
         return plan
     # The close handover is stamped FIRST and independently of the walk: seating the final is a
     # property of having a frame, not of having figuration spans. Gating it on `plan.figurations`
-    # made it prelude-only, so every IMITATIVE genre (invention, sinfonia, duetto) kept the
+    # made it prelude-only, so the invention -- the one imitative genre with a register artefact
+    # (`register_slice`; sinfonia and duetto declare none and never reach this line) -- kept the
     # finding-0316 compass-floor seat and closed just above its floor instead of near the body --
     # measured on invention C/1000: the close sat on C4/G1 against a frame whose own gather targets
     # are 70/47, ten semitones below the body it had just left.

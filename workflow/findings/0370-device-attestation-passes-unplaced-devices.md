@@ -58,6 +58,13 @@ Then, from `<stem>.trace`:
 certified-but-unplaced interval, a stretto-free plan, or a pseudo-third-voice-only schedule
 was not checked when this was filed.
 
+Checked 2026-09-15: it attests the mirror stretto only — one refuse and one hold fixture
+(`check_attestation_refuses_a_mirror_stretto_that_did_not_sound`,
+`check_attestation_holds_on_a_real_mirror_stretto`). The voice EXCHANGE (Device B), which `duetto.yaml`
+schedules on every compose, has no attestation fixture at all; the exchange checks in that file pin
+the plan invariants (`ExchangeIffShift`, the certified shift profile), not the notes. This session
+owes a refuse/hold pair for the exchange beside the two holes above.
+
 ## Impact
 
 "The duetto publish gate passed" is read as "every capability of the grail was exhibited". It

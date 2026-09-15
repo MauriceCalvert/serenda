@@ -74,6 +74,14 @@ cadence/close/register tests pass.
 
 **Ear-gated, and it reaches every imitative genre.** Measured close registers, before -> after:
 
+> **Corrected 2026-09-15 (survey close-out).** The handover does NOT reach every imitative genre.
+> `run_register_plan` returns `None` for a genre with no `register_slice`, and only `invention` and
+> `prelude` declare one, so neither the sinfonia nor the duetto is stamped (at `5b2b18ce`, this
+> finding's commit, as today). The duetto's 43–79 -> 38–69 below is therefore not this change: it
+> came from the #0347 final-vocabulary re-mine that landed in the same commit and changed which final
+> is drawn. Only the invention row is the handover's. The ear question about the duetto's lower close
+> belongs to the two-voice close (#0347 / #0352), not to this finding.
+
 | piece | close range before | after |
 |---|---|---|
 | `invention C/1000` | 48–84 | 43–74 |

@@ -7,8 +7,8 @@ REM   tools\corpus\catalogue_agreement.cmd
 REM   tools\corpus\catalogue_agreement.cmd --catalogue <path> --corpus <dir> --db canonical.db
 REM
 REM Exit 0 = every ordinal the corpus encodes for a COMPLETELY enumerated work is named.
-REM Exit 1 = it names the ones that are not; today that is finding 0253's defect list
-REM (BWV 988, 995, 1033, 537, 901), so a non-zero exit here is a measurement, not a crash.
+REM Exit 1 = it names the ones that are not. That is a REGRESSION: finding 0253's defect list
+REM (BWV 988, 995, 1033, 537, 901) was fixed when it closed, so exit 1 is never expected.
 REM
 REM READ-ONLY: it opens the corpus with mode=ro and never writes. Run it BEFORE asking for a
 REM rebuild -- it answers "what will the rebuild change?" without the 1.4 GB rebuild.

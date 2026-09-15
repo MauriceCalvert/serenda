@@ -65,7 +65,7 @@ belongs in Tier 3.
 | `design.md` | System-wide architectural overview, two-layer model |
 | `compose_pipeline.md` | End-to-end stage-by-stage map (brief → `.note` → `.wav`), module ownership, the A005 boundary, source `file:line` anchors |
 | `planner_architecture.md` | Skeleton concept, declare-then-fill, tension model, seam threading, structural invariants, formal template dispatch |
-| `subject_architecture.md` | Subject/pair generation pipeline, cell tables, zone model |
+| `subject_architecture.md` | SUPERSEDED (history; its engine was deleted at `128812bf`). The live subject-generation authority is `Tier3_Design/counterpoint_solver_legal_set.md` |
 | `playability.md` | Instrument playability constraints (compass, hand-span) |
 
 ---

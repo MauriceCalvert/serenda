@@ -129,7 +129,8 @@ opening_octave:      4
 # brief_resolver gates those knobs on composition_model.
 
 # The prelude key plan: tonic-framed, no subject/answer exposition pair.
-# brief_resolver builds [I] + this + [I]; the default I -> V -> I arc is
-# the smallest credible prelude journey (WTC I model).
+# INERT (corrected 2026-09-15; this said brief_resolver builds [I] + this + [I]):
+# on form device_schedule, plan_spine owns the key journey (the mined journey) and
+# DeviceScheduleModel.journey_labels returns the tonic alone, so these keys are not read.
 development_journey_major: [V]
 development_journey_minor: [v]

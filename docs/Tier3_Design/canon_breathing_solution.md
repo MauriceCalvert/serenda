@@ -158,6 +158,8 @@ an error is not auditioned (E010). The audition set is the four the operator lis
 `canon_third_accompanied`, `canon_fifth_accompanied`, `canon_contrary_accompanied`, at `--home-key C
 --seed 1000`; the bare `canon_third` / `canon_fifth` / `canon_contrary` must also compose 0-error (they are
 not auditioned, R-5). Renders for the ear go to `d:\downloads\serenda\canon_breathing\<stage>\`.
+*(2026-09-15: this audition set is closed without a listen — canons were closed by operator ruling
+2026-09-14, `canon_engine.md` §11.13.)*
 
 ### Stage 0 · Measure, and commit the bands (no engine change)
 

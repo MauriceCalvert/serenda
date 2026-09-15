@@ -366,7 +366,9 @@ def solve(
 ) -> CanonSolution | None
 ```
 
-- Depth-first over spans in `placement_order`, generators in declaration order, candidates by
+- Depth-first over spans in onset order: each generator grows forward from its current end
+  (`span_at(schedule, onset=gen.total())`, `canon_solver.py:42`; corrected 2026-09-15: this said
+  `placement_order`, which `canon_order.py` builds and tests but the solver never calls), generators in declaration order, candidates by
   ascending `candidate_cost`; forward check by `window_faults`; backtrack on an empty domain; stop
   at `spec.solver.node_budget` nodes → `None` (the honest refuse; the caller redraws). Deterministic.
 - The opening of each subject generator is placed first with no choice; cantus lines before any

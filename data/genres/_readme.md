@@ -86,11 +86,13 @@ genre may omit them.
 
 ### Key journey
 
-- `development_journey_major` / `development_journey_minor` — the development route as a list of
-  scale-degree labels (`[V, vi, ii]` / `[III, v, iv]`), read per mode. The resolver frames it
-  with the exposition and closing tonic. On a single-key Form (canon, prelude_arch) these are
-  inert — the Form's `journey_labels` returns the tonic alone — but are still stated because the
-  resolver reads them for every genre. A `--key_journey` brief flag overrides.
+- `development_journey_major` / `development_journey_minor` — a development route as a list of
+  scale-degree labels (`[V, vi, ii]` / `[III, v, iv]`), read per mode. **Read only by `canon_engine`'s
+  parked `key_plan: journey` path** (corrected 2026-09-15: this said the resolver reads them for every
+  genre). The resolver hands the merged genre to the Form's `journey_labels`, and every other Form
+  ignores these keys: `imitative` draws its route from the mined journey
+  (`imitative/imitative_journey.py`), while `device_schedule` and `prelude_arch` return the tonic alone
+  because their `plan_spine` owns the key journey. A `--key_journey` brief flag overrides.
 
 ### Canon Form (`form: canon`) — the lock
 

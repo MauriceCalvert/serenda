@@ -1575,6 +1575,18 @@ whose seats had split a whole octave.
 1-2; the detector shows it is not, and re-mining moves every canon) and #0365 (the seat is chosen
 from the 2-bar subject and applied to the 8-bar solved dux).
 
+### 11.13 · RULED — canons are closed (operator, 2026-09-14)
+
+> "approved, reluctantly, we've gone as far as we can on canons."
+
+Given on the §11.12 selection A/B (recorded here 2026-09-15; the ruling had lived only in session
+notes). The Bob/Chaz checkpoint on both sides of that A/B said *not fit* for reasons no canon lever
+reaches: no chromaticism (`key_plan: single`, travel dropped by §11.11), the image and the free bass
+entering together at bar 3, the appended close, and the circling bass. Subject selection was not the
+binding constraint, and what remains are the scope ruling's own cuts. **No new canon work without the
+operator asking.** The open canon findings stay in the queue, and the canon-breathing audition set
+(`canon_breathing_solution.md`) is closed by this ruling rather than listened to.
+
 ---
 
 ## 12 · Rulings — RULED by the operator, 2026-09-02

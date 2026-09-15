@@ -64,10 +64,11 @@ class CadenceSpec:
     # per-voice gather target (SOUNDING-CENTRE MIDI, voice_layout keys) -- the
     # corpus close register the retrieved final is seated toward, so the ending
     # is an idiomatic drop from the body rather than a plummet to the compass
-    # floor. Stamped by attach_register_plan for every genre the register artefact
-    # covers -- imitative ones included; None only where no frame was drawn (the
-    # canon's degenerate path), where the retrieved renderer keeps the
-    # finding-0316 compass-floor seat.
+    # floor. Stamped by attach_register_plan for every genre that declares a
+    # `register_slice` (today invention and prelude; corrected 2026-09-15). None
+    # wherever no frame was drawn -- every other genre, sinfonia and duetto
+    # included, and the canon's degenerate path -- where the retrieved renderer
+    # keeps the finding-0316 compass-floor seat.
     gather_target: "dict[int, int] | None" = None
 
 @dataclass(frozen=True)
