@@ -183,7 +183,8 @@ Voicer = Callable[..., tuple[int, ...]]   # (*, candidates, prev, mel, committed
 VOICER: dict[str, Voicer]   # "consonant_line" | "voice_led_veto"
 register_layout: dict[str, Callable]      # "two_voice" | "keyboard_4voice" | "trio" -> per-voice ranges/frame
 ```
-Existing instances: the gait `_gait_bass_pos` consonance walk, the arioso `voice_led_veto`
+Existing instances: the gait `_gait_bass_line` consonance line (per-beat `_gait_bass_candidates`,
+searched as one line over the span, #0362), the arioso `voice_led_veto`
 (`candidate_voicings` ordered by voice-leading cost + `find_pair_parallels`), the
 `harpsichord`/`harpsichord4` hand-range split.
 

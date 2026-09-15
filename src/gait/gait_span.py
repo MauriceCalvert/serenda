@@ -2,10 +2,10 @@
 triple time. The public ``render_gait`` and its private per-bar sub-steps.
 
 Extracted from ``gait_renderer`` (M008 size split): the orchestration is broken
-into the harmonic-frame pass, the melodic-anchor pass, and the per-bar emit pass
-(itself split into the melody walk and the bass lay). Each sub-step takes the
-values it needs and returns explicit results -- no closure or cross-boundary
-mutation -- so the render stays byte-for-byte what the single function produced.
+into the harmonic-frame pass, the melodic-anchor pass, and the emit pass (the
+melody walked bar by bar, each bar's strong-beat bass slots collected, then the
+span's bass laid as ONE line, finding 0362). Each sub-step takes the values it
+needs and returns explicit results -- no closure or cross-boundary mutation.
 ``gait_renderer`` re-exports ``render_gait``.
 """
 
@@ -23,13 +23,14 @@ from common.domain import (
     GaitVariant,
     HarmonicGrid,
     HarmonicSlot,
+    Instrument,
     Note,
     Scoring,
 )
 from common import voice_layout
 from emission.emit import spell_and_emit
 from register.skeleton import PosMidi, key_pos_midi, voice_base_pos
-from gait.gait_bass import _gait_bass_pos
+from gait.gait_bass import GaitBassBeat, _gait_bass_line
 from gait.gait_melody_walk import (
     _arch_offset,
     _mel_pitch_at,
@@ -112,20 +113,19 @@ def _melodic_anchors(
     return anchor_pos, anchor_midi
 
 
-def _lay_bass_bar(
+def _bass_beats(
     *, i: int, n: int, bar_start: Fraction, bar_end: Fraction,
     strong_offsets: list[Fraction],
     mel_bar: list[tuple[Fraction, Fraction, int, int]],
     mel_events: list[tuple[Fraction, Fraction, int, int]],
-    bass_base_pos: int, bass_inst, pos_midi: PosMidi,
-    prev_bass_pos: int | None, prev_bass_midi: int | None,
-    drone_pitch: int | None = None,
-) -> tuple[list[tuple[Fraction, Fraction, int, int]], int | None, int | None]:
-    """One bar's bass: a chord tone on each strong beat, consonant below the
-    melody there, stepwise and parallel-clean, held to the next strong beat.
-    Force the bass imperfect at BOTH span seams so neither can complete a parallel
-    perfect into the abutting cadence stamp: the span's first vertical (the
-    cadence->span seam, against the first melody note) and its last (the
+    bass_base_pos: int, bass_inst: Instrument, pos_midi: PosMidi,
+) -> list[GaitBassBeat]:
+    """One bar's strong-beat bass slots: a chord tone on each strong beat, held to
+    the next strong beat, consonant below the melody there and parallel-clean. The
+    slots of the whole span are laid as ONE line by ``_bass_entries`` (finding
+    0362). Force the bass imperfect at BOTH span seams so neither can complete a
+    parallel perfect into the abutting cadence stamp: the span's first vertical
+    (the cadence->span seam, against the first melody note) and its last (the
     span->cadence seam, against the LAST melody note -- which sounds over this held
     last bass and may be a weak note past this beat's onset, the case a
     strong-beat-only guard misses). Mirrors the cross-rep PairBoundary; #0058's
@@ -135,28 +135,14 @@ def _lay_bass_bar(
     beat): it is a structural arrival (the checker's `grid.slots[0].start`) and must
     plant the chord ROOT, not an imperfect inversion (finding 0315). The seam-
     imperfect force is a dodge against a parallel into a PRECEDING stamp, and the
-    piece opening has none -- so there it yields to `require_root`.
-
-    When *drone_pitch* is given (the Rameau musette bass_drone idiom) the bass is
-    instead a FIXED PEDAL: that one concert-MIDI pitch (the home key's tonic,
-    planner-computed once) re-struck on every strong beat, held to the next, on the
-    SAME onset/duration grid -- the SAME pitch in every drone bar of every span, a
-    bagpipe drone under the moving harmony, not the per-bar chord root. One pitch
-    then sounds continuously across the whole span, so _is_pedal_at auto-exempts
-    the melody's dissonances over it (R015 as amended); no consonance/seam search
-    runs (the pedal IS the idiom) and the fixed pedal carries no stepwise state, so
-    the running previous bass is left untouched. Returns the bar's bass rows and
-    the running previous bass (position, midi) for the next bar."""
+    piece opening has none -- so there it yields to `require_root`."""
     bass_onsets: list[Fraction] = [bar_start + o for o in strong_offsets]
-    entries: list[tuple[Fraction, Fraction, int, int]] = []
+    beats: list[GaitBassBeat] = []
     for j, onset in enumerate(bass_onsets):
         end: Fraction = (
             bass_onsets[j + 1] if j + 1 < len(bass_onsets) else bar_end
         )
-        if drone_pitch is not None:
-            entries.append((onset, end - onset, drone_pitch, _DRONE_SCALE_DEGREE))
-            continue
-        mel_now: int = _mel_pitch_at(mel_bar, onset)
+        mel_now: int = _mel_pitch_at(mel_bar=mel_bar, when=onset)
         seam_mel: int | None = None
         # The span-open seam-imperfect force skips the piece's FIRST sonority
         # (bar_start == 0, j == 0): there the bass plants the ROOT instead
@@ -166,18 +152,36 @@ def _lay_bass_bar(
             seam_mel = mel_now
         elif i == n - 1 and j == len(bass_onsets) - 1:
             seam_mel = mel_bar[-1][2]
-        bpos: int = _gait_bass_pos(
-            prev_pos=prev_bass_pos, prev_bass_midi=prev_bass_midi,
-            prev_mel_midi=_mel_pitch_just_before(mel_events, onset), mel_midi=mel_now,
-            bass_base_pos=bass_base_pos,
+        beats.append(GaitBassBeat(
+            onset=onset, duration=end - onset,
+            prev_mel_midi=_mel_pitch_just_before(mel_events=mel_events, when=onset),
+            mel_midi=mel_now, bass_base_pos=bass_base_pos,
             inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
-            seam_mel_midi=seam_mel,
-            pos_midi=pos_midi,
+            seam_mel_midi=seam_mel, pos_midi=pos_midi,
             require_root=bar_start == 0 and j == 0,
-        )
-        entries.append((onset, end - onset, pos_midi(bpos), (bpos % 7) + 1))
-        prev_bass_pos, prev_bass_midi = bpos, pos_midi(bpos)
-    return entries, prev_bass_pos, prev_bass_midi
+        ))
+    return beats
+
+
+def _bass_entries(
+    *, beats: list[GaitBassBeat], drone_pitch: int | None,
+) -> list[tuple[Fraction, Fraction, int, int]]:
+    """The span's bass rows (onset, duration, midi, degree): the ONE
+    preference-first legal line over every strong-beat slot (``_gait_bass_line``,
+    finding 0362), so no bar's bass leaves a later strong beat with none.
+
+    When *drone_pitch* is given (the Rameau musette bass_drone idiom) the bass is
+    instead a FIXED PEDAL: that one concert-MIDI pitch (the home key's tonic,
+    planner-computed once) re-struck on every strong beat, held to the next, on the
+    SAME onset/duration grid -- the SAME pitch in every drone bar of every span, a
+    bagpipe drone under the moving harmony, not the per-bar chord root. One pitch
+    then sounds continuously across the whole span, so _is_pedal_at auto-exempts
+    the melody's dissonances over it (R015 as amended); no consonance/seam search
+    runs (the pedal IS the idiom)."""
+    if drone_pitch is not None:
+        return [(b.onset, b.duration, drone_pitch, _DRONE_SCALE_DEGREE) for b in beats]
+    line: list[int] = _gait_bass_line(beats=beats)
+    return [(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1) for b, p in zip(beats, line)]  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock
 
 
 def _emit_gait_bars(
@@ -189,16 +193,16 @@ def _emit_gait_bars(
     strong_offsets: list[Fraction], drone_pitch: int | None = None,
 ) -> dict[int, list[tuple[Fraction, Fraction, int, int]]]:
     """Emit every bar's melody and bass into the raw (onset, dur, midi, degree)
-    stream: this bar's cell from the phrase rhythm plan walked toward the anchor,
-    then the light strong-beat bass laid under it. Threads the previous bass note
-    across bars for the stepwise line. When *drone_pitch* is given the bass is a
-    fixed re-struck home-tonic pedal (see _lay_bass_bar). Returns the raw per-voice
-    dict."""
+    stream: each bar's cell from the phrase rhythm plan walked toward the anchor,
+    and its strong-beat bass slots collected under it; then the span's bass is laid
+    as ONE preference-first legal line over every slot (``_bass_entries``, finding
+    0362), so no bar's bass strands the next. When *drone_pitch* is given the bass
+    is a fixed re-struck home-tonic pedal instead (see _bass_entries). Returns the
+    raw per-voice dict."""
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
         mel_voice: [], bass_voice: [],
     }
-    prev_bass_pos: int | None = None
-    prev_bass_midi: int | None = None
+    beats: list[GaitBassBeat] = []
     for i, bar in enumerate(bars):
         bar_start: Fraction = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
@@ -222,15 +226,13 @@ def _emit_gait_bars(
         for onset, dur, mp in zip(onsets, durs, mel_positions):
             raw[mel_voice].append((onset, dur, pos_midi(mp), (mp % 7) + 1))
         mel_bar: list[tuple[Fraction, Fraction, int, int]] = raw[mel_voice][-len(durs):]
-        entries, prev_bass_pos, prev_bass_midi = _lay_bass_bar(
+        beats.extend(_bass_beats(
             i=i, n=n, bar_start=bar_start, bar_end=bar_end,
             strong_offsets=strong_offsets, mel_bar=mel_bar,
             mel_events=raw[mel_voice], bass_base_pos=bass_base[i],
             bass_inst=bass_inst, pos_midi=pos_midi,
-            prev_bass_pos=prev_bass_pos, prev_bass_midi=prev_bass_midi,
-            drone_pitch=drone_pitch,
-        )
-        raw[bass_voice].extend(entries)
+        ))
+    raw[bass_voice].extend(_bass_entries(beats=beats, drone_pitch=drone_pitch))
     return raw
 
 

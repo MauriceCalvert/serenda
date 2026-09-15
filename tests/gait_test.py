@@ -8,12 +8,27 @@ import pytest
 
 from driver import compose
 from gait.gait_renderer import (
+    GaitBassBeat,
     _attacks_all_strong_beats,
-    _gait_bass_pos,
+    _gait_bass_candidates,
+    _gait_bass_line,
     _gait_motif,
     _seam_bass_position,
     _strong_beat_offsets,
 )
+from register.skeleton import key_pos_midi
+
+
+def _beat(**over: object) -> GaitBassBeat:
+    """A gait bass slot fixture, on the identity pos->midi frame unless *over*
+    names another; *over* replaces any field."""
+    fields: dict[str, object] = dict(
+        onset=Fraction(0), duration=Fraction(1, 2), prev_mel_midi=None, mel_midi=60,
+        bass_base_pos=60, inst_low=40, inst_high=80, seam_mel_midi=None,
+        pos_midi=lambda pos: pos, require_root=False,
+    )
+    fields.update(over)
+    return GaitBassBeat(**fields)
 
 
 def _minuet(seed: int = 3331, home_key: str = "C"):
@@ -195,15 +210,14 @@ def check_gait_motif_attacks_every_strong_beat() -> None:
 
 def check_gait_bass_raises_when_no_consonant_tone_fits() -> None:
     """When the instrument floor sits at or above the melody, no chord tone can
-    sound consonantly below it. The former `_gait_bass_fallback` degraded here;
-    the fix hard-stops. Falsifiable: a surviving fallback would return an int."""
+    sound consonantly below it, so no bass line exists. The former
+    `_gait_bass_fallback` degraded here; the fix hard-stops. Falsifiable: a
+    surviving fallback would return a line."""
     with pytest.raises(AssertionError):
-        _gait_bass_pos(
-            prev_pos=40, prev_bass_midi=40, prev_mel_midi=60,
-            mel_midi=60, bass_base_pos=60,
+        _gait_bass_line(beats=[_beat(
+            prev_mel_midi=60, mel_midi=60, bass_base_pos=60,
             inst_low=61, inst_high=80,      # floor above the melody: nothing fits
-            seam_mel_midi=None, pos_midi=lambda pos: pos,
-        )
+        )])
 
 
 def check_seam_bass_raises_when_only_perfect_tone_fits() -> None:
@@ -237,13 +251,9 @@ def check_opening_bass_requires_the_root() -> None:
     two consonant roots sit below the melody (positions 44, 51); the nearest to
     the bass target (52) is returned, and it is a root (offset 0 from the chord
     base). Falsifiable: a third/fifth (non-zero offset) would fail the check."""
-    got: int = _gait_bass_pos(
-        prev_pos=None, prev_bass_midi=None, prev_mel_midi=None,
-        mel_midi=71, bass_base_pos=65,
-        inst_low=40, inst_high=80,
-        seam_mel_midi=None, pos_midi=lambda pos: pos,
-        require_root=True,
-    )
+    got: int = _gait_bass_line(beats=[_beat(
+        mel_midi=71, bass_base_pos=65, inst_low=40, inst_high=80, require_root=True,
+    )])[0]
     assert (got - 65) % 7 == 0, (  # a root position: offset 0 from the chord base
         f"the opening bass must be the chord root; got position {got} "
         f"(offset {(got - 65) % 7} from the chord base)"
@@ -256,26 +266,103 @@ def check_opening_bass_raises_when_only_a_non_root_tone_fits() -> None:
     tritone and dissonant. Off the opening the renderer would seat that third; at
     the opening `require_root` must instead HARD-STOP (finding 0315: an inverted
     first sonority is the very fault to prevent), never degrade to an inversion."""
-    with pytest.raises(AssertionError):
-        _gait_bass_pos(
-            prev_pos=None, prev_bass_midi=None, prev_mel_midi=None,
+    with pytest.raises(AssertionError, match="first sonority must plant the root"):
+        _gait_bass_line(beats=[_beat(
             mel_midi=71, bass_base_pos=65,
             inst_low=60, inst_high=70,   # only the third (67) fits; the root (65) is a tritone
-            seam_mel_midi=None, pos_midi=lambda pos: pos,
             require_root=True,
-        )
-    # ...and WITHOUT require_root the same call seats a NON-root chord tone (no
+        )])
+    # ...and WITHOUT require_root the same slot seats a NON-root chord tone (no
     # raise): the rooting is the ONLY thing that rejects it, so the two paths
     # genuinely differ (here the consonant fifth at position 62 is returned).
-    got: int = _gait_bass_pos(
-        prev_pos=None, prev_bass_midi=None, prev_mel_midi=None,
-        mel_midi=71, bass_base_pos=65,
-        inst_low=60, inst_high=70,
-        seam_mel_midi=None, pos_midi=lambda pos: pos,
-    )
+    got: int = _gait_bass_line(beats=[_beat(
+        mel_midi=71, bass_base_pos=65, inst_low=60, inst_high=70,
+    )])[0]
     assert (got - 65) % 7 != 0, (  # a non-root inversion the opening must NOT seat
         f"without require_root a non-root tone is seated; got root-position {got}"
     )
+
+
+# --- One bass LINE per span (finding 0362): the preference-first legal line with a
+# complete lookahead, so no strong beat takes a bass that strands a later one. ---
+
+_C_MAJOR = key_pos_midi(key="C")
+# Diatonic positions in the C-major frame (position 14 = C2 = MIDI 36).
+_C_ROOT_BASE: int = 21   # the I chord's root base, C3
+_G_ROOT_BASE: int = 25   # the V chord's root base, G3
+_G1: int = 11            # MIDI 31
+_C2: int = 14            # MIDI 36
+_E2: int = 16            # MIDI 40
+_C3: int = 21            # MIDI 48
+_HARPSICHORD_FLOOR: int = 29   # F1: E1 (28) is off the compass
+
+
+def _dead_end_span(*, seam: int | None) -> list[GaitBassBeat]:
+    """The #0362 shape. V under D5 with the bass compass capped so only the G1 root
+    (and inversions) fit, then I under C5, then I under E5 whose bar closes on the
+    seam note *seam*. From G1 the preferred bass under C5 is C2 (root, nearest);
+    with the seam C5 set, beat 3 then has no admissible bass -- C is perfect under
+    the seam, E rises in octaves with the melody (E1 is off the compass), G is a
+    fourth under the seam -- while C3 on beat 2 leaves E2 legal on beat 3."""
+    return [
+        _beat(onset=Fraction(0), mel_midi=74, bass_base_pos=_G_ROOT_BASE,
+              inst_low=_HARPSICHORD_FLOOR, inst_high=40, pos_midi=_C_MAJOR),
+        _beat(onset=Fraction(1, 2), prev_mel_midi=74, mel_midi=72, bass_base_pos=_C_ROOT_BASE,
+              inst_low=_HARPSICHORD_FLOOR, inst_high=65, pos_midi=_C_MAJOR),
+        _beat(onset=Fraction(1), prev_mel_midi=72, mel_midi=76, bass_base_pos=_C_ROOT_BASE,
+              inst_low=_HARPSICHORD_FLOOR, inst_high=65, seam_mel_midi=seam, pos_midi=_C_MAJOR),
+    ]
+
+
+def _one_beat_chain(beats: list[GaitBassBeat]) -> list[int] | None:
+    """The per-beat choice threaded forward (each beat's first candidate after the
+    previous choice) -- the search the line replaced; None where it dead-ends."""
+    chain: list[int] = []
+    for k, beat in enumerate(beats):
+        prev: int | None = chain[-1] if chain else None
+        prev_midi: int | None = None if prev is None else beats[k - 1].pos_midi(prev)
+        cands: list[int] = _gait_bass_candidates(beat=beat, prev_pos=prev, prev_bass_midi=prev_midi)
+        if not cands:
+            return None
+        chain.append(cands[0])
+    return chain
+
+
+def check_gait_bass_line_finds_the_line_a_one_beat_choice_strands() -> None:
+    """Positive (#0362): the one-beat choice takes C2 under C5 and then has no bass
+    for E5 over the C5 seam (the bourree C/2003, 2008, 2016 abort). A legal line
+    exists -- C3, then E2 in contrary motion -- and the line search returns it.
+    Falsifiable: the greedy per-beat search dead-ends on this very span."""
+    beats: list[GaitBassBeat] = _dead_end_span(seam=72)
+    assert _one_beat_chain(beats) is None, "the fixture must reproduce the one-beat dead end"
+    assert _gait_bass_line(beats=beats) == [_G1, _C3, _E2]
+
+
+def check_gait_bass_line_is_the_one_beat_choice_whenever_that_completes() -> None:
+    """The blast-radius contract: when the per-beat choice completes, the line IS
+    that choice, beat for beat, so only a span that used to abort changes. Here the
+    same span without the seam lets C2 repeat under E5, and the line keeps it.
+    Falsifiable: a line search ranking by any other criterion (total leap,
+    register) would leave G1-C2-C2 for a different line on some such span."""
+    beats: list[GaitBassBeat] = _dead_end_span(seam=None)
+    chain: list[int] | None = _one_beat_chain(beats)
+    assert chain == [_G1, _C2, _C2]
+    assert _gait_bass_line(beats=beats) == chain
+
+
+def check_gait_bass_line_raises_when_no_line_exists() -> None:
+    """Must-reject: with the compass capped at 39, C2 is the only legal bass under C5,
+    and from C2 the seam beat under E5 has none, so NO legal line exists. The search
+    raises -- never a parallel, dissonant or perfect-at-the-seam bass -- and names
+    the onset where every line dies and the bass that reached it (the cause, #0362)."""
+    beats: list[GaitBassBeat] = [
+        _beat(onset=Fraction(0), mel_midi=72, bass_base_pos=_C_ROOT_BASE,
+              inst_low=_HARPSICHORD_FLOOR, inst_high=39, pos_midi=_C_MAJOR),
+        _beat(onset=Fraction(1, 2), prev_mel_midi=72, mel_midi=76, bass_base_pos=_C_ROOT_BASE,
+              inst_low=_HARPSICHORD_FLOOR, inst_high=39, seam_mel_midi=72, pos_midi=_C_MAJOR),
+    ]
+    with pytest.raises(AssertionError, match=r"dies at onset 1/2.*after previous bass \[36\]"):
+        _gait_bass_line(beats=beats)
 
 
 def check_gait_opening_plants_the_root() -> None:

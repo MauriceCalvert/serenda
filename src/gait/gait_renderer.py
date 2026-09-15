@@ -16,7 +16,9 @@ The bass is a light dance accompaniment: a chord tone on each strong beat,
 chosen CONSONANT below the melody sounding there (so strong beats never clash)
 and parallel-clean against it (D013) -- the figuration renderer's "bass adapts
 to the lead" idea, here with consonance added so the exposed two-part texture
-stays clean. It supports; it does not chatter.
+stays clean. It supports; it does not chatter. A span's bass is laid as ONE line
+-- the preference-first legal line, searched with a complete lookahead -- so no
+strong beat takes a bass that leaves a later beat with none (finding 0362).
 
 Determinism (A005): every pitch is a function of the grid + constants; the
 motif rhythm is COMPUTED from the partition engine (rhythm_enumerate), not drawn
@@ -32,9 +34,11 @@ every external caller resolves ``gait.gait_renderer.X`` unchanged.
 import logging
 
 from gait.gait_bass import (
+    GaitBassBeat,
     _BASS_CHORD_OFFSETS,
     _CONSONANT_ABOVE_BASS,
-    _gait_bass_pos,
+    _gait_bass_candidates,
+    _gait_bass_line,
     _seam_bass_position,
 )
 from gait.gait_dev_frame import (
@@ -53,8 +57,9 @@ from gait.gait_dev_span import (
 from gait.gait_span import (
     _MELODY_MAX_OFFSET,
     _bar_harmonic_frame,
+    _bass_beats,
+    _bass_entries,
     _emit_gait_bars,
-    _lay_bass_bar,
     _melodic_anchors,
     render_gait,
 )

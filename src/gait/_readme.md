@@ -6,7 +6,10 @@ phrased two-voice dance surface. Relocated here at T12 from `src/figuration/`, t
 
 - `gait_renderer.py` — the dispatcher (`render_gait`): melody-over-accompaniment for the periodic
   dances.
-- `gait_bass.py` — the walking / gait bass positions and their parallel-safe seating.
+- `gait_bass.py` — the gait bass: the per-beat legal chord tones in preference order
+  (`_gait_bass_candidates`: consonant, parallel-clean, seam-imperfect) and the span's bass laid as
+  ONE preference-first legal line with a complete lookahead (`_gait_bass_line`, #0362); the
+  development span's seam bass position.
 - `gait_dev_frame.py` — the per-span developmental harmonic frame and its anchors.
 - `gait_dev_span.py` — the developmental span body.
 - `gait_span.py` — the gait span body.
