@@ -130,15 +130,32 @@ docs/Tier5_Guides/harmony_design.md).
 
 ## Minor mode
 
+**One raise authority per render path (L017, #0387).**
+
 With a `harmonic_grid` (the driver path, v1.2), chromatic spelling
-comes from the grid's dominant-function slots via `spell_line`
-(amended L007/L010, OD-1/B2): degree-7 pitches over the cadence's D
-slots are raised unless the line falls away from them by step, and
-an ascending natural 6th into the raised 7th is raised too. Without
-a grid (isolated stamps in tests/tools), the pre-grid cadential rule
-stands: a degree-7 note resolving directly to degree 1 within the
-same voice is raised one semitone; degree 7 moving anywhere else
-stays natural.
+comes from the grid ALONE via `spell_lines` (amended L007/L010,
+OD-1/B2): degree-7 pitches over the cadence's D slots are raised
+unless the line falls away from them by step, and an ascending
+natural 6th into the raised 7th is raised too. A minor **Picardy**
+close (`third_quality: major`, the tenth close, cadence_redesign.md
+§7.4) sounds its raised third the same way: the harmonic planner
+builds its resolution bar as a MAJOR tonic slot (`picardy_third`),
+so the soprano's degree 3 is spelled raised. The renderer adds no
+raise of its own on this path — a second, post-spelling raise once
+sounded the Picardy third a semitone too high, a fourth above the
+bass (#0387).
+
+Without a grid (the entry-seam gate's context render, isolated stamps
+in tests/tools), the pre-grid cadential rules (`_cadential_raise`)
+stand in for the grid: a degree-7 note resolving directly to degree 1
+within the same voice is raised one semitone (degree 7 moving anywhere
+else stays natural), and a minor close whose spec drew
+`third_quality: major` raises its final degree-3 note one semitone.
+
+On both paths the renderer then asserts the drawn third was sounded
+(`_assert_drawn_third`): a close carrying a `third_quality` lands its
+soprano on degree 3, four semitones above the tonic for `major`,
+three for `minor`. A missing or doubled raise throws.
 
 ## Errors
 

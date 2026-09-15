@@ -24,8 +24,9 @@ class Proto:
     # A minor-key Picardy final: this tonic slot's third is RAISED, so the resolve
     # pass builds a MAJOR tonic triad (I, not i) -- like the forced dominant, a fixed
     # quality that overrides any drawn one, so the raised third is spelled and
-    # warranted (cadence_redesign.md sec 7.4). Default False leaves every other slot
-    # bit-for-bit unchanged.
+    # warranted (cadence_redesign.md sec 7.4). On the driver path this slot is the ONE
+    # source of the raise: the cadence renderer spells from it and adds none (#0387).
+    # Default False leaves every other slot bit-for-bit unchanged.
     picardy_third:    bool = False
 
 

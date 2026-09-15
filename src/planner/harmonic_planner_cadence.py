@@ -119,7 +119,8 @@ def _cadence_bar_protos(
     resolution_root: int = 6 if cadence.cadence_type == "DC" else 1
     # A minor-key Picardy final (the tenth close's third_quality drawn major, sec 7.4):
     # the resolution tonic is a MAJOR tonic triad so its raised third is spelled and
-    # warranted. Only the tonic resolution (root 1) in a minor key.
+    # warranted. Only the tonic resolution (root 1) in a minor key. This slot IS the
+    # raise on the driver path -- the cadence renderer adds no second one (#0387).
     picardy: bool = (
         cadence.third_quality == CADENCE_THIRD_MAJOR
         and resolution_root == 1

@@ -270,6 +270,7 @@ def check_emit_voice_raises_leading_tone_before_tonic() -> None:
         positions=rising_positions,
         midis=[m for _o, m, _g, _d in rising_raw],
         mode="minor",
+        third_quality=None,
     )
     # Octave convention: pos 34 (7@4) in Am sounds G5 = 79 natural.
     assert rising[0] == 79 + 1, "G natural must be raised to G# before the tonic"
@@ -285,6 +286,7 @@ def check_emit_voice_raises_leading_tone_before_tonic() -> None:
         positions=falling_positions,
         midis=[m for _o, m, _g, _d in falling_raw],
         mode="minor",
+        third_quality=None,
     )
     assert falling[0] == 79, "G stays natural when not resolving to 1"
 

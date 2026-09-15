@@ -25,7 +25,7 @@ soprano_menu:
     # its 1->7 moves contrary to the bass 4->5, and its 7 states the leading tone over
     # the dominant); the renderer's IAC path then substitutes the final soprano note
     # 1 -> 3, so it lands a consonant TENTH over the tonic, and the Picardy draw raises
-    # that 3 in minor. (A bespoke 1-2-3 soprano parallels the bass 4->5 in fifths, and
+    # that 3 in minor -- once, spelled from the grid's major tonic slot (#0387). (A bespoke 1-2-3 soprano parallels the bass 4->5 in fifths, and
     # cadenza_composta -- built as a SUSPENDED interior -- throws an unprepared
     # dissonance as a suspension-less final; the neighbour line avoids both.) An
     # imperfect close carries no added suspension (it is the lighter final, sec 6.2).

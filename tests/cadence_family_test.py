@@ -9,10 +9,12 @@ Every rule the redesign adds ships with a fixture it MUST reject
   * the family draw's genre-legality (authentic-only never draws half/Phrygian;
     Phrygian falls back in major; interiors are always light),
   * the minor Picardy renderer (a minor tenth final with third_quality=major sounds a
-    MAJOR third), and
+    MAJOR third -- raised ONCE, on the grid path and the pre-grid path alike, #0387),
+  * the drawn-third postcondition (a doubled or missing raise is rejected), and
   * determinism (A005: one variant -> one draw).
 """
 
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
@@ -24,6 +26,7 @@ from cadence.cadence_grammar import (
 )
 from cadence.cadence_renderer import render_cadence
 from cadence.cadence_select import CadenceDraw, draw_final, draw_interior
+from cadence.cadence_voice_geometry import _assert_drawn_third
 from common.constants import (
     CADENCE_FINAL_FAMILY_PATH,
     CADENCE_INTERIOR_WEIGHTS,
@@ -31,8 +34,11 @@ from common.constants import (
     CADENCE_WEIGHT_PATH,
     _ROOT,
 )
-from common.domain import CadenceSpec
+from common.domain import CadenceSpec, HarmonicGrid
+from planner.harmonic_planner_cadence import _cadence_bar_protos
+from planner.harmonic_planner_resolve import resolve_protos
 from planner.plan_invariants import validate_cadence_invariants
+from theory.metre import bar_length
 
 _FAMILY = load_final_family(CADENCE_FINAL_FAMILY_PATH)
 _WEIGHT = load_weight_model(CADENCE_WEIGHT_PATH)
@@ -230,3 +236,109 @@ def check_picardy_noop_in_major() -> None:
     last = _last_soprano(notes)
     # E is the diatonic (major) third of C; it is not raised.
     assert last.degree == 3 and last.pitch % 12 == 4
+
+
+# ---------------------------------------------------------------------------
+# One raise per render path (#0387): the grid spells the Picardy third, nothing adds to it
+# ---------------------------------------------------------------------------
+
+_A_MINOR_TONIC_PC: int = 9
+
+
+def _picardy_close(template: str, suspension: str | None) -> CadenceSpec:
+    """A minor Picardy tenth close as the family draws it: IAC, voicing tenth, third major."""
+    return CadenceSpec(
+        bar=2, cadence_type="IAC", local_key="Am", suspension=suspension, bars=2,
+        octaves={0: [5, 5, 5], 1: [3, 3, 3]}, template=template,
+        slot="final", weight="full", soprano_close="tenth", voicing="tenth",
+        third_quality="major",
+    )
+
+
+def _close_grid(spec: CadenceSpec, metre: tuple[int, int]) -> HarmonicGrid:
+    """The harmonic planner's own slots for the close's bars -- the grid the driver path spells
+    the stamp against, Picardy major tonic slot included."""
+    bl: Fraction = bar_length(metre=metre)
+    protos = [p for b in range(spec.bar - spec.bars + 1, spec.bar + 1)
+              for p in _cadence_bar_protos(bar=b, cadence=spec, bl=bl)]
+    return HarmonicGrid(slots=tuple(resolve_protos(protos=protos)))
+
+
+@pytest.mark.parametrize("metre", [(4, 4), (3, 4)])
+@pytest.mark.parametrize(
+    ("template", "suspension"), [("final_neighbour", None), ("final_ninth", "9-8")])
+def check_picardy_on_the_grid_sounds_the_major_third(
+    metre: tuple[int, int], template: str, suspension: str | None,
+) -> None:
+    """#0387 regression: spelled against the planner's grid (the driver path), both Picardy tenth
+    closes end on the MAJOR third -- C# over A, four semitones -- never D, the fourth above the
+    bass a second post-spelling raise sounded."""
+    spec = _picardy_close(template=template, suspension=suspension)
+    notes = render_cadence(spec=spec, metre=metre, templates_path=CADENCE_TEMPLATES_PATH,
+                           harmonic_grid=_close_grid(spec=spec, metre=metre))
+    last = _last_soprano(notes)
+    assert last.degree == 3
+    assert (last.pitch - _A_MINOR_TONIC_PC) % 12 == 4, (template, metre, last.pitch)
+
+
+def check_picardy_grid_and_pre_grid_paths_agree() -> None:
+    """The grid (the planner's major tonic slot) and the pre-grid rule land the SAME pitch:
+    each path raises exactly once."""
+    spec = _picardy_close(template="final_neighbour", suspension=None)
+    on_grid = _last_soprano(render_cadence(
+        spec=spec, metre=(4, 4), templates_path=CADENCE_TEMPLATES_PATH,
+        harmonic_grid=_close_grid(spec=spec, metre=(4, 4))))
+    no_grid = _last_soprano(render_cadence(
+        spec=spec, metre=(4, 4), templates_path=CADENCE_TEMPLATES_PATH, harmonic_grid=None))
+    assert on_grid.pitch == no_grid.pitch
+
+
+def _tenth_line() -> list[tuple[Fraction, int, int, Fraction]]:
+    """A 1-7-3 soprano line as (onset, natural midi, degree, duration); the postcondition reads
+    only the final degree and the spelled pitches."""
+    return [(Fraction(0), 81, 1, Fraction(1, 2)), (Fraction(1, 2), 79, 7, Fraction(1, 2)),
+            (Fraction(1), 84, 3, Fraction(1))]
+
+
+def check_drawn_third_rejects_a_doubled_picardy_raise() -> None:
+    """MUST REJECT the #0387 surface: a minor Picardy close whose final soprano sounds D over A
+    (five semitones, a fourth) -- the grid's raise plus a second one."""
+    with pytest.raises(AssertionError, match="#0387"):
+        _assert_drawn_third(spec=_picardy_close(template="final_neighbour", suspension=None),
+                            sop_raw=_tenth_line(), sop_pitches=[81, 80, 86],
+                            root_pc=_A_MINOR_TONIC_PC)
+
+
+def check_drawn_third_rejects_a_missing_picardy_raise() -> None:
+    """MUST REJECT: a Picardy close that sounds the minor third it was drawn to raise."""
+    with pytest.raises(AssertionError, match="#0387"):
+        _assert_drawn_third(spec=_picardy_close(template="final_neighbour", suspension=None),
+                            sop_raw=_tenth_line(), sop_pitches=[81, 80, 84],
+                            root_pc=_A_MINOR_TONIC_PC)
+
+
+def check_drawn_third_holds_a_correct_picardy_close() -> None:
+    """HOLDS: C# over A, the major third raised once."""
+    _assert_drawn_third(spec=_picardy_close(template="final_neighbour", suspension=None),
+                        sop_raw=_tenth_line(), sop_pitches=[81, 80, 85],
+                        root_pc=_A_MINOR_TONIC_PC)
+
+
+def check_drawn_third_minor_holds_natural_and_rejects_raised() -> None:
+    """A minor-third tenth holds its natural third and rejects a raised one."""
+    minor = replace(_picardy_close(template="final_neighbour", suspension=None),
+                    third_quality="minor")
+    _assert_drawn_third(spec=minor, sop_raw=_tenth_line(), sop_pitches=[81, 80, 84],
+                        root_pc=_A_MINOR_TONIC_PC)
+    with pytest.raises(AssertionError, match="#0387"):
+        _assert_drawn_third(spec=minor, sop_raw=_tenth_line(), sop_pitches=[81, 80, 85],
+                            root_pc=_A_MINOR_TONIC_PC)
+
+
+def check_drawn_third_rejects_a_third_without_a_tenth_landing() -> None:
+    """MUST REJECT: a spec carrying a third_quality whose soprano lands on the tonic, not 3."""
+    line = _tenth_line()
+    line[-1] = (Fraction(1), 81, 1, Fraction(1))
+    with pytest.raises(AssertionError, match="degree 3"):
+        _assert_drawn_third(spec=_picardy_close(template="final_neighbour", suspension=None),
+                            sop_raw=line, sop_pitches=[81, 80, 81], root_pc=_A_MINOR_TONIC_PC)

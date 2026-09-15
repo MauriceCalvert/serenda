@@ -2,8 +2,9 @@
 
 These helpers turn a template's (degree, octave, duration) triples into diatonic
 positions, insert a suspension preparation (and, once spelled, tie it over into its
-dissonance), resolve positions to natural MIDI, and apply the pre-grid cadential
-leading-tone raise. All are deterministic and depend only on explicit inputs (L025).
+dissonance), resolve positions to natural MIDI, apply the pre-grid cadential raises
+(the leading tone and the Picardy third), and assert that a tenth close sounds the
+third its spec drew. All are deterministic and depend only on explicit inputs (L025).
 
 Split out of cadence_renderer for M008; the private names re-import back through
 that facade so the existing test imports resolve unchanged.
@@ -11,7 +12,7 @@ that facade so the existing test imports resolve unchanged.
 
 from fractions import Fraction
 
-from common.constants import CADENCE_THIRD_MAJOR
+from common.constants import CADENCE_THIRD_MAJOR, CADENCE_THIRD_MINOR
 from common.domain import CadenceSpec, Note
 from theory.harmony import (
     MAJOR_SCALE_ST,
@@ -20,6 +21,11 @@ from theory.harmony import (
     tie_suspensions,
 )
 from theory.sg_constants import VALID_DURATIONS
+
+# The tonic third a tenth close sounds, in semitones above the tonic pitch class.
+_MAJOR_THIRD_ST: int = 4
+_MINOR_THIRD_ST: int = 3
+_PITCH_CLASSES: int = 12
 
 
 def _to_positions(
@@ -142,41 +148,65 @@ def _cadential_raise(
     positions: list[tuple[int, int, Fraction]],
     midis: list[int],
     mode: str,
+    third_quality: str | None,
 ) -> list[int]:
-    """The pre-grid cadential rule for isolated stamps (tests, tools):
-    degree 7 moving to degree 1 in minor is raised one semitone."""
+    """The pre-grid cadential rules, for a stamp rendered WITHOUT a harmonic grid (the
+    entry-seam gate's context render, isolated stamps in tests and tools). With no slot
+    to spell from, these stand in for the two raises the grid carries on the driver path:
+
+    - the leading tone: degree 7 moving to degree 1 in minor is raised one semitone;
+    - the minor Picardy third (cadence_redesign.md sec 7.4): a minor close whose spec
+      drew `third_quality == major` raises the line's final degree-3 note -- the tonic
+      third of the tenth close -- one semitone to a MAJOR third.
+
+    Never applied on a grid (L017, #0387): there the grid is the one spelling authority
+    and the Picardy third comes from its `picardy_third` major tonic slot; a second raise
+    on top of it once sounded the third a semitone too high, a fourth above the bass."""
+    assert positions, "cadential raise over an empty voice line"
     out: list[int] = list(midis)
     for i, (_pos, degree, _dur) in enumerate(positions):
         if mode == "minor" and degree == 7 and i + 1 < len(positions):
             if positions[i + 1][1] == 1:
                 out[i] += 1  # leading tone at the cadence
+    if mode != "minor" or third_quality != CADENCE_THIRD_MAJOR or positions[-1][1] != 3:
+        return out
+    out[-1] += 1  # the Picardy third of the final sonority
     return out
 
 
-def _apply_picardy(
+def _assert_drawn_third(
+    *,
     spec: CadenceSpec,
     sop_raw: list[tuple[Fraction, int, int, Fraction]],
     sop_pitches: list[int],
-    mode: str,
-) -> list[int]:
-    """The minor Picardy third (cadence_redesign.md sec 7.4): the one genuinely new
-    renderer capability. When a minor-key final's spec carries
-    `third_quality == major`, raise the tonic third the soprano sounds -- the final
-    degree-3 landing of the tenth close -- one semitone to a MAJOR third. Over the
-    root-position tonic this is a consonant major tenth (sec 3 prediction): no
-    voice-leading fault, no crossing. Spelled enharmonically as a raised degree at
-    engraving (L026), sharp internally. Applied AFTER spelling, so it holds on both
-    the grid and the pre-grid path. A no-op for major keys, octave closes (no third
-    sounded) and interiors."""
-    if spec.third_quality != CADENCE_THIRD_MAJOR or mode != "minor":
-        return sop_pitches
-    assert sop_raw, "picardy: empty soprano line"
-    last_degree: int = sop_raw[-1][2]
-    assert last_degree == 3, (
-        f"Picardy third_quality=major, but the final soprano lands on degree "
-        f"{last_degree}, not 3 -- only the tenth close sounds a raisable third "
-        f"(cadence_redesign.md sec 7.4); spec voicing={spec.voicing!r}"
+    root_pc: int,
+) -> None:
+    """The contract between the third-quality DRAW and the sounded close, checked after
+    spelling on BOTH render paths: a close that drew a `third_quality` (a tenth close)
+    lands its soprano on the tonic third, and that third sounds exactly the drawn quality
+    -- four semitones above the tonic for `major` (the Picardy third in minor), three for
+    `minor`. A missing raise and a doubled one (#0387: the grid's major tonic slot plus a
+    post-spelling raise, a fourth above the bass) both throw here instead of reaching the
+    score. A no-op for a close that sounds no third (octave closes, open closes,
+    interiors)."""
+    if spec.third_quality is None:
+        return
+    assert spec.third_quality in (CADENCE_THIRD_MAJOR, CADENCE_THIRD_MINOR), (
+        f"unknown third_quality {spec.third_quality!r}; expected "
+        f"{CADENCE_THIRD_MAJOR!r} or {CADENCE_THIRD_MINOR!r}"
     )
-    raised: list[int] = list(sop_pitches)
-    raised[-1] += 1
-    return raised
+    assert sop_raw and sop_raw[-1][2] == 3, (
+        f"third_quality={spec.third_quality!r}, but the final soprano does not land on "
+        f"degree 3 -- only the tenth close sounds a third (cadence_redesign.md sec 7.4); "
+        f"spec voicing={spec.voicing!r}, template={spec.template!r}"
+    )
+    expected: int = (
+        _MAJOR_THIRD_ST if spec.third_quality == CADENCE_THIRD_MAJOR else _MINOR_THIRD_ST
+    )
+    sounded: int = (sop_pitches[-1] - root_pc) % _PITCH_CLASSES  # lawcheck: L028 pitch-class wrap
+    assert sounded == expected, (
+        f"the {spec.local_key} close drew a {spec.third_quality} third, but its final "
+        f"soprano (MIDI {sop_pitches[-1]}) sounds {sounded} semitones above the tonic, not "
+        f"{expected} -- a raise is missing or applied twice (#0387); bar {spec.bar}, "
+        f"template {spec.template!r}"
+    )

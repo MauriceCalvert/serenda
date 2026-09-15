@@ -27,6 +27,12 @@ left a fork:
   semitone — plus its GRID warrant (a `picardy_third` proto builds a major tonic for
   the whole resolution bar, so the raised third is spelled and licit; the design missed
   that the grid, not just the renderer, must warrant it).
+  **Corrected by #0387 (2026-09-15):** as built this raised the third TWICE on the driver
+  path — the grid warrant already spells the third raised, and the renderer's separate
+  post-spelling raise (`_apply_picardy`) added a second semitone, ending a fourth above the
+  bass. The grid is now the one spelling authority on the grid path; the renderer raises
+  only in its pre-grid rule (`_cadential_raise`), and `_assert_drawn_third` asserts the
+  drawn third sounded on both paths.
 - **Interior lightness (D017):** every interior draws `comma`/`light` only; the binary
   dance's medial is now a one-bar comma, not the two-bar `cadenza_doppia` anvil.
 
@@ -492,7 +498,7 @@ pass).
 | Current module | Fate |
 |---|---|
 | `src/cadence/cadence_policy*.py` (policy, load, model, select) | **Replace** with `cadence_grammar.py` (load + validate the §7.1 data) + `cadence_select.py` (draw the family: function, soprano close, bass close, weight, mode/texture gates). Pure, seeded by the planner (A005). |
-| `src/cadence/cadence_renderer.py` + `cadence_render_pipeline.py` + `cadence_voice_geometry.py` + `cadence_template.py` | **Keep the geometry, extend the raise.** The L025-explicit octave→MIDI path stays; add the **degree-3 raise** for the minor Picardy final (§7.4) alongside the existing degree-7 leading-tone raise. |
+| `src/cadence/cadence_renderer.py` + `cadence_render_pipeline.py` + `cadence_voice_geometry.py` + `cadence_template.py` | **Keep the geometry, extend the raise.** The L025-explicit octave→MIDI path stays; add the **degree-3 raise** for the minor Picardy final (§7.4) alongside the existing degree-7 leading-tone raise — in the pre-grid rule only; on the grid path the grid's `picardy_third` slot spells it (#0387). |
 | `src/planner/cadence_planner.py` (+ `_octaves`, `_placement`) | **Keep placement** (budget, demotion, overlap, `is_final` grounding). **Replace** the type/tell/realise selection call with the §7.1 family draw. Delete the `assert specs[-1].cadence_type == "PAC"` and replace with `assert final ∈ genre's legal final-family set` (authentic — perfect/imperfect/Picardy — or, for an *attacca* genre, half/Phrygian; §6.2/§7.8). |
 | `src/planner/harmonic_planner_cadence.py`, `cadence_planner_octaves.py` | Keep (grounding + grid seam) with the family's octave/tenth voicing feeding `_octaves_for`. |
 | `src/driver_cadence_reseat.py` | Audit against the new spec; keep if the reseat contract is unchanged. |
@@ -540,6 +546,17 @@ no crossing. It is spelled enharmonically as a raised degree (♯) per L026 (eng
 sharp internally. Falsifier (§7.8): a minor final with `third_quality == major` whose
 rendered third is minor is a test failure.
 
+**Where the raise lives (#0387).** One raise per render path (L017). On the driver path
+the harmonic grid is the only spelling authority: `harmonic_planner_cadence` gives the
+resolution bar `picardy_third` protos, `harmonic_planner_resolve` builds a MAJOR tonic
+slot, and `spell_lines` spells the third raised — the renderer adds nothing. Without a
+grid (the entry-seam gate's context render, isolated stamps) the rule above lives in
+`_cadential_raise`, as designed here. The original build applied a separate post-spelling
+raise on BOTH paths, so the driver path sounded the third a semitone too high — a fourth
+above the bass, on about 21% of minor template finals (the `final_neighbour` and
+`final_ninth` tenths, measured from the pure draw over seeds 1000-1999). A rendered third
+that is a fourth is therefore a falsifier too; `_assert_drawn_third` enforces both.
+
 ### 7.5 The 2-voice octave/tenth final voicing
 
 `_octaves_for` (the final grounding) already floors the bass low under the soprano
@@ -582,7 +599,8 @@ falsifiable). Concretely:
 - **Interior weight cap (D017 falsifier):** a fixture placing an interior cadence at
   weight `full` must be REJECTED by `validate_cadence_invariants`.
 - **Picardy renderer:** a minor final with `third_quality == major` whose rendered
-  final third is minor must FAIL; a fixture asserts the third is major.
+  final third is minor — or a fourth, a doubled raise (#0387) — must FAIL; a fixture
+  asserts the third is major on the grid path and the pre-grid path alike.
 - **2-voice voicing:** a 2-voice `octave` final that renders a third, or a `tenth`
   final that renders an octave, must FAIL.
 - **Final is a genre-legal family member:** a plan whose last cadence is outside the

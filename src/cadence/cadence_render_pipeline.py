@@ -38,7 +38,7 @@ from theory.metre import bar_length
 
 from cadence.cadence_template import CadenceTemplate, load_cadence_template
 from cadence.cadence_voice_geometry import (
-    _apply_picardy,
+    _assert_drawn_third,
     _cadential_raise,
     _insert_suspension,
     _tie_suspension,
@@ -166,6 +166,7 @@ def _select_pitches(
     root_pc: int,
     mode: str,
     harmonic_grid: HarmonicGrid | None,
+    third_quality: str | None,
 ) -> tuple[
     list[tuple[Fraction, int, int, Fraction]],
     list[tuple[Fraction, int, int, Fraction]],
@@ -173,7 +174,15 @@ def _select_pitches(
     list[int],
 ]:
     """(sop_raw, bass_raw, sop_pitches, bass_pitches): both voices spelled
-    together on a grid, else the pre-grid cadential raise."""
+    together on a grid, else the pre-grid cadential raises.
+
+    ONE raise authority per path (L017, #0387). On a grid the grid alone spells:
+    a minor Picardy close sounds its raised third because the harmonic planner
+    builds its resolution bar as a MAJOR tonic slot (`picardy_third`), and nothing
+    here adds to it -- a second, post-spelling raise once put that third a semitone
+    too high, a fourth above the bass. Without a grid, `_cadential_raise` stands in
+    for the grid's two raises (the leading tone, and the Picardy third the spec's
+    `third_quality` drew)."""
     # Both voices spelled TOGETHER when a grid is given (v1_3_plan
     # item 4): one mode per slot, no false relations inside the stamp.
     sop_raw: list[tuple[Fraction, int, int, Fraction]] = _voice_raw(
@@ -198,11 +207,11 @@ def _select_pitches(
     else:
         sop_pitches = _cadential_raise(
             positions=sop_positions, midis=[m for _o, m, _g, _d in sop_raw],
-            mode=mode,
+            mode=mode, third_quality=third_quality,
         )
         bass_pitches = _cadential_raise(
             positions=bass_positions, midis=[m for _o, m, _g, _d in bass_raw],
-            mode=mode,
+            mode=mode, third_quality=third_quality,
         )
     return sop_raw, bass_raw, sop_pitches, bass_pitches
 
@@ -333,10 +342,10 @@ def render_cadence(
     sop_raw, bass_raw, sop_pitches, bass_pitches = _select_pitches(
         sop_positions=sop_positions, bass_positions=bass_positions,
         start_offset=start_offset, root_pc=root_pc, mode=mode,
-        harmonic_grid=harmonic_grid,
+        harmonic_grid=harmonic_grid, third_quality=spec.third_quality,
     )
-    sop_pitches = _apply_picardy(
-        spec=spec, sop_raw=sop_raw, sop_pitches=sop_pitches, mode=mode,
+    _assert_drawn_third(
+        spec=spec, sop_raw=sop_raw, sop_pitches=sop_pitches, root_pc=root_pc,
     )
 
     notes: list[Note] = _assemble_notes(
