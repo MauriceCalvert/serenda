@@ -30,7 +30,7 @@ from composition_model import get_model  # noqa: E402
 from composition_model.imitative import ImitativeModel  # noqa: E402
 from driver import compose  # noqa: E402
 from driver_scoring import AFFECTS_DIR, GENRES_DIR  # noqa: E402
-from tests.genre_fixture import roster_genres  # noqa: E402
+from tests.genre_fixture import a_composable_genre, roster_genres  # noqa: E402
 from tracer import NULL_TRACER, Tracer, reset_tracer, set_trace_enabled  # noqa: E402
 
 _SEED: int = 1000
@@ -41,9 +41,24 @@ _BLOCK_VOICE_COUNT: int = 2
 _REFUSAL: str = "the fixture body refuses every piece"
 
 
+def _subjectless_brief() -> dict:
+    """The first roster genre whose seed draw states no subject (its model's pair is None), as a
+    brief dict. Chosen by that property, never by name (M010): the check below asserts the piece
+    played no library row, so the property is what it needs, not any particular genre."""
+    for genre in roster_genres():
+        brief_dict: dict = {"genre": genre, "home_key": _HOME_KEY, "seed": _SEED}
+        resolved: ResolvedBrief = resolve(
+            genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=brief_dict)
+        if get_model(resolved.composition_model).generate_pair(
+                brief=resolved, tracer=NULL_TRACER) is None:
+            return brief_dict
+    assert False, "no roster genre states no subject; this test needs one to compose"
+
+
 def check_plain_batch_writes_the_brief_beside_the_note(tmp_path) -> None:
+    brief_dict: dict = _subjectless_brief()
     task = _SeedTask(
-        brief_dict={"genre": "prelude", "home_key": "C"}, seed=1000, out=tmp_path,
+        brief_dict=brief_dict, seed=_SEED, out=tmp_path,
         tempo=None, bars=None, humanise=None, annotate=False, pdf=False, target=None,
     )
     _compose_seed(task)
@@ -53,8 +68,8 @@ def check_plain_batch_writes_the_brief_beside_the_note(tmp_path) -> None:
         f"{sorted(p.name for p in tmp_path.iterdir())}")
     assert briefs[0].with_suffix(".note").exists(), "the .brief must sit beside its .note"
     data = yaml.safe_load(briefs[0].read_text(encoding="utf-8"))
-    assert isinstance(data, dict) and data.get("genre") == "prelude", data
-    # the prelude states no subject, so the piece played no library row
+    assert isinstance(data, dict) and data.get("genre") == brief_dict["genre"], data
+    # the genre states no subject, so the piece played no library row
     assert "drawn_subject" in data and data["drawn_subject"] is None, data
 
 
@@ -150,7 +165,8 @@ def check_a_compose_refused_before_its_tracer_starts_writes_no_trace(tmp_path: P
     earlier: Path = tmp_path / "earlier_run"
     set_trace_enabled(True)
     prior = reset_tracer()
-    prior.start(genre="prelude", affect="Freude", key="C", output_dir=earlier, trace_name="earlier")
+    prior.start(genre=a_composable_genre(), affect="Freude", key="C", output_dir=earlier,
+                trace_name="earlier")
     prior.trace_decision("L1 the earlier run's own line")
     refused: Path = tmp_path / "refused_run"
     with pytest.raises(FileNotFoundError):

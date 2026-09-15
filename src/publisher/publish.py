@@ -3,7 +3,7 @@
 
 The bundle carries the generator output verbatim (``.note``, ``.mid``,
 ``.human.mid``, ``.trace``), the resolved ``.brief``, the Werckmeister-III /
-A4=415 ``.flac`` render (the audition condition, at 0.35 humanisation), the
+A4=415 ``.flac`` render (the audition condition, at 0.4 humanisation), the
 engraved compressed ``.mxl``, and a branded LilyPond ``.pdf`` ("Serenda",
 Roman-month date). The ``.ly`` is compiled but not kept; ``--no-pdf`` skips the
 PDF (the ``.mxl`` and timeline still ship). The replay ``.humanise.json`` is not
