@@ -30,8 +30,9 @@ _FIGURE_FAMILY_VESTIGIAL: str = "arpeggio"
 VALID_HARMONIC_RHYTHM: frozenset = frozenset({"bar", "half_bar", "beat"})
 VALID_SCOPE: frozenset = frozenset({"short", "medium", "extended"})
 
-# Genre/brief knobs deleted with the Forms that read them (2026-09-15). A genre file or brief that
-# still sets one is REFUSED with the reason, never silently ignored (L021) -- the treatment the
+# Genre/brief knobs retired 2026-09-15 -- most deleted with the Forms that read them, `name` because
+# nothing ever read it. A genre file or brief that still sets one is REFUSED with the reason, never
+# silently ignored (L021) -- the treatment the
 # retired `composition_model:` field gets in _load_and_overlay. Checked before the #0380 allowlist
 # (brief_keys), so a retired name keeps its "where it went" message. Key -> where the capability went.
 _RETIRED_KNOBS: dict[str, str] = {
@@ -43,6 +44,8 @@ _RETIRED_KNOBS: dict[str, str] = {
                "how to restore it",
     "bass_idiom": "the spun_thread WHEEL that read it (the Rameau pedal_leap bass) was deleted "
                   "2026-09-15 with its renderer; no live Form has a bass-idiom switch",
+    "name": "read by nothing: the preset file's stem is the genre's identity, and no header ever "
+            "printed it (#0380, operator 2026-09-15)",
 }
 
 

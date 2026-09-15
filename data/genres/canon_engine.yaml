@@ -1,4 +1,3 @@
-name:                canon_engine
 # The GENERAL canon engine (docs/Tier3_Design/canon_engine.md), Stage 2. It composes ONE
 # generator (the dux) by a cell search so its images are gate-clean against each other, then
 # mints the derived voice(s). A SIBLING of the shipped `canon` genre through the migration

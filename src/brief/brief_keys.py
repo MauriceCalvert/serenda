@@ -22,11 +22,9 @@ _READ_BY_GENRE_RESOLVER: frozenset[str] = frozenset({
     "lead_strategy", "figure_family",
 })
 # brief_resolver.resolve and its helpers (_resolve_flow_knobs, _resolve_duetto_schedule,
-# _resolve_engrave, _resolve_canon_lock, _resolve_ground_degrees, _resolve_invertible). `bass_idiom`
-# is validated but inert -- no FigurationSpec producer passes it on; whether to wire or retire it is
-# #0375's open ruling, so it stays legal until then.
+# _resolve_engrave, _resolve_canon_lock, _resolve_ground_degrees, _resolve_invertible).
 _READ_BY_RESOLVER: frozenset[str] = frozenset({
-    "subject_modulates", "continuous_flow", "final_family", "bass_idiom", "bass_drone",
+    "subject_modulates", "continuous_flow", "final_family", "bass_drone",
     "confirm_key_seams", "subject_rhythm_source", "duetto", "opening_octave", "default_affect",
     "tempo_term", "intricacy", "schedule_type", "realizer", "register_slice", "body_max_root_run",
     "cell_source", "cell_kind", "schedule_r", "schedule_lambda", "schedule_mold", "base_subdivision",
@@ -45,16 +43,11 @@ _READ_BY_FORMS: frozenset[str] = frozenset({
     "subject_length_bars", "inversion_distances", "stretto", "opening_degree", "codetta",
     "archetype_bias", "canon", "development_journey_major", "development_journey_minor",
 })
-# Present in every shipped genre file and read by NOTHING: the publisher and the file names use the
-# preset stem (`brief.genre`), never `name:`. Kept legal only so the refusal lands without breaking
-# a shipped file; retire it or wire it is the operator's decision (#0380).
-UNREAD_KEYS: frozenset[str] = frozenset({"name"})
 
 # `archetype_bias_refinement` (#0375's third inert knob) is an AFFECT-file key
 # (data/rhetoric/affects), not a genre or brief key, so it has no place in this allowlist.
 GENRE_FILE_KEYS: frozenset[str] = (
     _READ_BY_GENRE_RESOLVER | _READ_BY_RESOLVER | _READ_BY_SUB_RESOLVERS | _READ_BY_FORMS
-    | UNREAD_KEYS
 )
 
 # Read off the brief dict alone, never off the merged genre: vector_resolver (genre, seed),

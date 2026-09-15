@@ -131,7 +131,7 @@ class CheckBorrowHatch:
         genres = Path("tests/fixtures/genres_borrow")
         genres.mkdir(parents=True, exist_ok=True)
         (genres / "borrowed.yaml").write_text(
-            "name: borrowed\noccasion: prelude\nform: figuration\nidiom: broken_chord\n"
+            "occasion: prelude\nform: figuration\nidiom: broken_chord\n"
             "metre: [4, 4]\nvoice_count: 2\nborrow_mine: preludes\n", encoding="utf-8")
         with pytest.raises(AssertionError, match="development act"):
             _load_and_overlay(genres_dir=genres, brief={"genre": "borrowed"})

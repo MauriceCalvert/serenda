@@ -86,7 +86,7 @@ class CheckAFormThatAdmitsNoIdiom:
         `prelude.yaml` was in, declaring `idiom: broken_chord` over a piece whose
         every span was stamped `spun_dialogue` or `pedal`."""
         (tmp_path / "plain.yaml").write_text(
-            f"name: plain\noccasion: plain\nform: {_IDIOMLESS_FORM}\nidiom: dialogue\n",
+            f"occasion: plain\nform: {_IDIOMLESS_FORM}\nidiom: dialogue\n",
             encoding="utf-8",
         )
         with pytest.raises(AssertionError) as excinfo:
@@ -95,7 +95,7 @@ class CheckAFormThatAdmitsNoIdiom:
 
     def check_no_idiom_anywhere_resolves_clean(self, tmp_path: Path) -> None:
         (tmp_path / "plain.yaml").write_text(
-            f"name: plain\noccasion: plain\nform: {_IDIOMLESS_FORM}\n", encoding="utf-8",
+            f"occasion: plain\nform: {_IDIOMLESS_FORM}\n", encoding="utf-8",
         )
         got = _resolve({"genre": "plain"}, tmp_path)
         assert (got.occasion, got.form, got.idiom) == ("plain", _IDIOMLESS_FORM, None)

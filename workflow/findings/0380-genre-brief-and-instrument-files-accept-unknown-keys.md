@@ -149,3 +149,18 @@ compose_consort_flag and compose_affect_flag.
    the active Form ignores it, for example `development_journey_*` in `prelude.yaml` and
    `prelude_arch.yaml`, or `subject_length_bars` in `prelude.yaml`. Recommended: leave it per file
    kind.
+
+**Integration onto master, and the `name:` ruling (operator, 2026-09-15).** This supersedes the
+`bass_idiom` and `name` bullets above and answers open question 1.
+
+- **`name:` is retired.** It is removed from all 17 genre files and from the test fixtures that carried
+  it. `brief_keys.UNREAD_KEYS` is deleted, and `name` joins `brief_resolver_genre._RETIRED_KNOBS`
+  with the reason "read by nothing: the preset file's stem is the genre's identity, and no header ever
+  printed it". A genre file or brief still setting it is refused by name
+  (`brief_retired_knob_test` rejects it from a genre file). Every legal key now has a reader, save the
+  two `development_journey_*` keys read by concatenation.
+- **`bass_idiom` leaves the allowlist.** Master retired it in survey tranche D (`ff98a95f`), so
+  `_RETIRED_KNOBS` is now the only thing that names it.
+- **`invertible` joins the allowlist.** Master added the genre `invertible:` flag (`eafbbbed`, read by
+  `brief_resolver._resolve_invertible`, set in duetto, invention and sinfonia). It is in
+  `_READ_BY_RESOLVER`, added while rebasing onto master.

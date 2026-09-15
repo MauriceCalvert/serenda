@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from brief.brief_keys import BRIEF_KEYS, BRIEF_ONLY_KEYS, GENRE_FILE_KEYS, UNREAD_KEYS
+from brief.brief_keys import BRIEF_KEYS, BRIEF_ONLY_KEYS, GENRE_FILE_KEYS
 from brief.brief_resolver_genre import _load_and_overlay
 from common.constants import _ROOT
 from tests.genre_fixture import a_composable_genre
@@ -153,10 +153,10 @@ def check_every_key_a_reader_reads_is_legal() -> None:
 
 
 def check_every_legal_key_has_a_reader() -> None:
-    """The allowlist keeps nothing its readers dropped: every legal key is read, save the declared
-    exceptions (UNREAD_KEYS, awaiting the operator; the keys read by concatenation)."""
+    """The allowlist keeps nothing its readers dropped: every legal key is read, save the keys read
+    by concatenation. No unread key is kept legal -- the one there was, `name`, is retired (#0380)."""
     unread: set[str] = set(BRIEF_KEYS) - _keys_read_by_the_readers()
-    expected: frozenset[str] = UNREAD_KEYS | _READ_BY_CONCATENATION
+    expected: frozenset[str] = _READ_BY_CONCATENATION
     assert unread == expected, (
         f"legal but read by no reader: {sorted(unread)}; expected exactly {sorted(expected)} -- "
         f"retire the key from src/brief/brief_keys.py, or wire it"

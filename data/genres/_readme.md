@@ -23,9 +23,6 @@ ignores it.
 
 ### Identity (the taxonomy triple)
 
-- `name` — the genre's own name. Free text, and **read by nothing**: the header, the trace and the
-  file names all use the preset stem. Every shipped file carries it, so it stays legal until the
-  operator rules whether to retire or wire it (#0380).
 - `occasion` — the social/functional occasion (`minuet`, `invention`, `prelude`, `canon`, …).
   Defaults to the genre stem when absent.
 - `form` — **the composition model**, one of the registered set (`imitative`, `periodic`,
@@ -129,7 +126,9 @@ refuses it. Every value is validated against a closed set or a registry, and an 
 resolve time (while the operator is reading the genre file), not eleven phases later.
 
 **Retired, and refused:** `figure_trading`, `harmonic_shape` and `da_capo` were deleted 2026-09-15
-with the Forms that read them. A genre file or brief that still sets one fails at load
-(`brief_resolver_genre._RETIRED_KNOBS`, which names where each capability went). These, the retired
+with the Forms that read them, and `bass_idiom` with the spun_thread renderer. `name` was retired the
+same day (#0380, operator ruling): nothing read it, because the preset file's stem is the genre's
+identity. A genre file or brief that still sets one fails at load
+(`brief_resolver_genre._RETIRED_KNOBS`, which names where each capability went, or why it went). These, the retired
 `composition_model:` field and a `borrow_mine` declared in a genre file are refused by name before
 the #0380 allowlist, so each reports its own fix rather than an unknown key.

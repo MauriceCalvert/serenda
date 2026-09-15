@@ -199,8 +199,9 @@ defined in definitions.md.
                     # CLOSED key set (#0380): a top-level key no reader reads is refused at
                     # load. This production lists the core keys; the full legal set, one
                     # group per reader, is src/brief/brief_keys.py (GENRE_FILE_KEYS).
-genre           ::= name: STRING                          # legal, read by nothing (#0380)
-                    form: STRING                          # the retired `composition_model:` is refused
+                    # `name:` is RETIRED (#0380, operator 2026-09-15) and refused by name:
+                    # the preset file's stem is the genre's identity.
+genre           ::= form: STRING                          # the retired `composition_model:` is refused
                     default_affect: AFFECT
                     metre: [POS_INT, POS_INT]
                     voice_count: POS_INT
