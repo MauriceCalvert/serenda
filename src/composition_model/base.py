@@ -1,10 +1,11 @@
 """The composition_model strategy interface (the Form-axis grammar).
 
-genre_pluralism.md S11: a composition_model is *data-driven code* -- a
+Law A001 + composition_model/_readme.md (genre_pluralism.md S11, retired at
+6d27e2b8): a composition_model is *data-driven code* -- a
 strategy, selected by registry dispatch on the `composition_model` name,
 never an `if composition_model == ...` chain through resolver / planner /
 driver. Each concrete model encapsulates the model-divergent behaviour at
-the three coupling seams the S11 code review identified:
+the three coupling seams the (retired) S11 code review identified:
 
   1. resolve  -- which knobs it reads (resolve_knobs), whether it loads an
                 exordium recipe (prepare_exordium), how it builds the key
@@ -67,7 +68,7 @@ class ModelKnobs:
 class PlanSpans:
     """A model's planned spans + the harmonic grid built over them. The
     imitative model fills entries/episodes and leaves figurations empty; the
-    figuration model does the reverse. The genre_pluralism R1 typed-spans
+    figuration model does the reverse. The genre_pluralism R1 (retired at 6d27e2b8) typed-spans
     generalisation lives, for now, in these three parallel lists."""
 
     entries: list[EntrySpec]
@@ -195,7 +196,8 @@ class CompositionModel(ABC):
         + the arc-driven `plan_cadences`. A model whose *time-governor*
         differs (the periodic model's binary I->V || V->I motion, with a
         structural medial cadence at the midpoint) overrides this; the
-        genre_pluralism R1 "model-defined spans" seam at the spine."""
+        genre_pluralism R1 "model-defined spans" seam at the spine (design doc
+        retired at 6d27e2b8)."""
         key_journey: list[tuple[int, str]] = allocate_key_bars(
             keys=brief.subject_key_path,
             total_bars=body_bars,
@@ -321,5 +323,7 @@ class CompositionModel(ABC):
         twice (||: range :||). The default is no repeats (the through-composed
         imitative and figuration models). The periodic model returns its two
         binary halves, so the dance is heard ||: A :||: B :|| -- the defining
-        audible marker of binary form (genre_pluralism.md S9)."""
+        audible marker of binary form (genre_pluralism.md S9, retired at
+        6d27e2b8). Corrected 2026-09-15: no longer so -- PeriodicModel.reprise_bars
+        returns [] (no reprises, operator 2026-07-10; law A004)."""
         return []

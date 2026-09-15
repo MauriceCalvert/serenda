@@ -1,6 +1,13 @@
 # Tier3_Design — The Cantabile Arioso Prelude (`idiom: arioso` on the periodic Form)
 
-Status: DESIGN (E001 — full end-to-end design before code). Grounded in the `wtc_prelude`
+Status: BUILT 2026-07-16 (`c37747b6`), now UNREACHABLE (corrected 2026-09-15). The planner half and the
+facade — `composition_model/periodic_arioso.py` and `figuration/arioso_renderer.py` (`render_arioso`) —
+were deleted with the D3 excision (`eef62753`, 2026-08-07); no genre declares `idiom: arioso`
+(`periodic.py:155-156`). The note-making modules survive as
+`src/surface/arioso_{rhythm,fill,accompaniment,voicing}.py` (relocated at T12, `22b92e0b`) behind the
+surface-algebra entries `cantabile`, `voice_led_cantabile`, `pulsing_triad` and `voice_led_veto`, whose one
+opt-in asserts an `AriosoPlan` no production planner draws (`surface_render.py:55`, #0372, open).
+Originally: DESIGN (E001 — full end-to-end design before code). Grounded in the `wtc_prelude`
 banalyser dossier (opening archetype **A4**, cantabile aria/arioso) + a focused DB
 characterisation of the exemplars + a 7-subsystem reuse map (all signatures/line-refs read, not
 assumed). Owner engines stay: `PeriodicModel` circle-of-fifths continuous spine, `plan_harmonic_grid`,
@@ -208,6 +215,16 @@ twice with the same seed and diffing `(onset,pitch,duration,voice)` (E008: same-
 ---
 
 ## 8. Reuse map (exact call points)
+
+(corrected 2026-09-15: the 2026-07-16 build-time map. Deleted with D3, `eef62753`: `_plan_circle_of_fifths_spine`,
+`_circle_of_fifths_areas`/`_anchors`, `validate_periodic_continuous_invariants`, `cell_from_subject_pair`;
+`plan_register_trajectory` went at `d4b59a4b` (2026-08-22). Moved: `_figuration_spans` →
+`planner/figuration_span_plan.py:39` (`figuration_spans`); `build_frame` → `register/melody_skeleton.py:99`;
+`key_pos_midi`/`voice_base_pos` → `register/skeleton.py:159/200`; `spell_and_emit` → `emission/emit.py:27`;
+`_seam_bass_position` → `gait/gait_bass.py:117`; `plan_harmonic_grid` lost `tonicise_key_seams` (§2.3). Of the
+new modules below, `arioso_rhythm`/`arioso_fill`/`arioso_accompaniment` live in `src/surface/`;
+`arioso_renderer.py` and `periodic_arioso.py` were deleted with D3.)
+
 | Need | Reuse | Where |
 |---|---|---|
 | Continuous spine, one final PAC | `_plan_circle_of_fifths_spine` | periodic.py:289 |

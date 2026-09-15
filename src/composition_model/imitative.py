@@ -1,8 +1,10 @@
 """The imitative composition_model -- subject stated, answered, developed.
 
-The engine's original (and still only fully-developed) grammar: fugue,
-invention, ricercar (the three-voice **sinfonia** was excised 2026-06-28 with
-the rest of the 3-voice machinery -- see docs/Tier3_Design/nvoice_readiness.md).
+The engine's original (and still only fully-developed) grammar. It serves the
+invention, duetto and sinfonia genres (corrected 2026-09-15: this said the
+three-voice sinfonia was excised 2026-06-28 and listed fugue and ricercar;
+data/genres/sinfonia.yaml was added on this Form at 290e4fef -- see
+docs/Tier3_Design/nvoice_readiness.md).
 A subject pair is generated, stated through
 the exordium exposition, then developed across entries and episodes over a
 subject-fragment-sequenced harmonic grid. This strategy holds exactly the

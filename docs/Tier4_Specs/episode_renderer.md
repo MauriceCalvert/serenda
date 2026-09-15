@@ -1,5 +1,12 @@
 # Spec: episode_renderer.py
 
+> **SUPERSEDED (noted 2026-09-15)** by `episode_renderer_v2.md` (its line 9: the old machinery is
+> entirely replaced by the episode solver), which `src/episode/episode_renderer.py` cites. None of
+> `transpose_fragment`, `fill_weak_beats`, `find_hidden_fifths`, `find_parallels` or
+> `substitute_passing_tone` is defined in `src/`. The `data/figuration/diminutions/` vocabulary
+> described below is still live, but its reader is now `src/episode/figure_select_tables.py` (see
+> `data/figuration/_readme.md`). Kept for history.
+
 **Responsibility:** Render an EpisodeSpec to Notes by repeating the fragment
 at the specified transposition interval and filling weak beats from the
 diminution vocabulary. One-step parallel substitution when needed.

@@ -1,7 +1,9 @@
 """The filesystem half: load a promoted artefact, and resolve one for a brief (S6.2b).
 
-Composition reads `data/grammars/planner_axes/`; the mine writes `data/mined/<slice>/`.
-Promotion between them is a deliberate manual act (S10.3).
+Designed so composition reads `data/grammars/planner_axes/` and the mine writes
+`data/mined/<slice>/`, promotion between them a deliberate manual act (S10.3). As of
+2026-09-15 there is no `data/grammars/planner_axes/` and no `tools/mine_planner_axes.py`,
+and nothing imports this module: planner_authority.md step 4 still waits on that mining run.
 """
 from pathlib import Path
 

@@ -2,9 +2,9 @@
 
 The registry is the A001-clean replacement for the `if composition_model
 == ...` branches that used to run through resolver / planner / driver
-(genre_pluralism.md §11). These tests pin the dispatch contract: the
+(law A001; src/composition_model/_readme.md). These tests pin the dispatch contract: the
 registry rejects an unknown model, every entry's key matches its strategy
-`name`, and both shipped models implement the full CompositionModel
+`name`, and every registered model implements the full CompositionModel
 interface (so a half-built strategy cannot be silently registered).
 """
 

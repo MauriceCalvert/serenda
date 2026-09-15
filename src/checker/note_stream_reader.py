@@ -5,7 +5,8 @@ Two line-compatible .note dialects exist and one parser serves both (verified
 
 - samples / samples_full (src/corpus/tools/build_samples.py): '## key value'
   header lines, then CSV offset,midi,duration,track,length,bar,beat,pitch,lyric
-- engine output (src/subject_generator/subject_writer_midi.py write_note):
+- engine output (src/exordium/exordium_buildmid.py _write_note, and
+  src/midi/subject_writer_midi.py write_note for subject files):
   no '##' header, CSV offset,midi,duration,track,bar,beat,pitch
 
 Shared columns used here: offset, midi, duration, track, bar. Offsets and

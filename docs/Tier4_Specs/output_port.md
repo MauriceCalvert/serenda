@@ -1,5 +1,15 @@
 # Spec: output_port.py
 
+> **MODULE ABSENT (corrected 2026-09-15).** No `src/output_port.py` exists and no commit ever
+> added one; nothing in `src/`, `tools/` or `tests/` names `OutputPort` or a format registry.
+> The output boundary is built instead as injected `typing.Protocol` ports in
+> `src/exordium/exordium_buildmid.py` ("Phase 2 shell port, kind 4 / A008"): `MidiWriter`
+> (production `REAL_MID_WRITER`) and `NoteWriter` (production `NOTE_WRITER`), passed as
+> keyword parameters of `driver.compose`, with in-memory doubles in
+> `src/common/testing/fakes.py`. MusicXML is written by `output.musicxml_writer.write_musicxml`,
+> called from `output.engrave.engrave_score`, which `src/driver_outputs.py` calls directly.
+> Kept for history.
+
 **Responsibility:** Define the abstract output interface (A006). The
 domain layer calls this module; it never imports `midi_writer`,
 `note_writer`, or `musicxml_writer` directly. `output_port.py`

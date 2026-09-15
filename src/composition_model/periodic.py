@@ -1,6 +1,7 @@
 """The periodic composition_model -- the dances (binary form, metric gait).
 
-genre_pluralism.md S4: spine = a metric gait, relation = symmetric phrasing
+genre_pluralism.md S4 (design doc retired at 6d27e2b8): spine = a metric gait,
+relation = symmetric phrasing
 in binary form, time-governor = binary tonal motion I->V || V->I. Genres: the
 suite dances (minuet, gigue, bourree, gavotte, sarabande, allemande,
 courante).

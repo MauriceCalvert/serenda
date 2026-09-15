@@ -30,8 +30,11 @@ _MINED_ROOT: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
 def journey_vocab_path(*, schedule_type: str) -> "Path | None":
     """The mined journey artifact for a schedule_type, or None if the slice ships none. The spine
     fires exactly when this exists -- there is no per-brief flag (operator ruling 2026-08-15,
-    retiring `use_journey_spine`): the prelude ships data/mined/preludes/prelude_journey.yaml and
-    always plans a journey; the invention ships none and keeps the always-dominant walk."""
+    retiring `use_journey_spine`): the prelude ships data/mined/motion_preludes/prelude_journey.yaml
+    and always plans a journey. (Corrected 2026-09-15: this said "the invention ships none" --
+    data/mined/inventions/invention_journey.yaml exists, but no genre declares
+    `schedule_type: inventions`; the imitative invention reads that file through
+    imitative.imitative_journey, never through this gate.)"""
     candidates: list[Path] = sorted((_MINED_ROOT / schedule_type).glob("*_journey.yaml"))
     assert len(candidates) <= 1, (
         f"schedule_type {schedule_type!r} carries {len(candidates)} *_journey.yaml artifacts under "

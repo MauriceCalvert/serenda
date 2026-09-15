@@ -4,7 +4,10 @@ A catalogue of **every** textural/contrapuntal role a single voice (or layer) ca
 take, for the engine's function model. This is the roster; the *citation-grounded*
 grounding (verbatim sources, the governing laws P1–P5, the 18-source verification)
 is `contrapuntal_role_taxonomy.md`, and the engine design that consumes it is
-`docs/Tier3_Design/contrapuntal_function_model.md` (build: finding `#0113`).
+`docs/Tier3_Design/contrapuntal_function_model.md` (build: finding `#0113`). *(Corrected
+2026-09-15: that design doc was retired at `6d27e2b8`, the function model was excised from the
+engine at `86f059ca`, and #0113 is `disposition: superseded` — this roster is reference, not a
+live engine vocabulary.)*
 
 **The governing law.** Exactly **one** voice is the foreground *figure* at any
 instant; every other voice takes a **distinct** supporting role; the figure **hands

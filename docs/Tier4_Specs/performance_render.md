@@ -1,5 +1,9 @@
 # Spec — Performance Render (target-agnostic emitter)
 
+Status (added 2026-09-15): §6's P0–P4 are built (2026-06-25/26; commits in the design's status
+line); P6's REAPER render is `tools/reaper_render.py`; P5 (vibrato/pedal) is not built. §2.2
+predates the later descriptors: `data/humanisation/targets/` now ships seven.
+
 Design: `docs/Tier3_Design/performance_render_model.md`. This spec pins the data
 contracts and the emit rules. Normative where it says MUST; everything is
 defensive against faulty external YAML (CLAUDE.md Coding).

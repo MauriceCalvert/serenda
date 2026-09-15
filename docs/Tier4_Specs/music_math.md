@@ -1,5 +1,15 @@
 # Spec: music_math.py
 
+> **MODULE ABSENT (corrected 2026-09-15).** No `src/music_math.py` exists and no commit ever
+> added one; of the functions below, `degree_and_octave_to_midi`, `degree_to_pitch_class`,
+> `key_scale_pitch_classes`, `assert_valid_duration`, `is_valid_duration`, `bar_onset` and
+> `beats_per_bar` are defined nowhere in `src/`. The live homes of this responsibility are
+> `src/theory/` (`theory.harmony_scale.parse_key`; `theory.harmony_scale.degrees_to_midi_with_octave`,
+> list-based with explicit pitch levels and an opening octave; `theory.metre.bar_length`,
+> `theory.metre.bar_and_beat`), `src/common/constants_duration.py` (`VALID_DURATIONS`) and
+> `common.note_event.note_decimal`. `docs/Tier1_Normative/laws.md` L005 and L025 still name
+> `music_math`. Kept for history.
+
 **Responsibility:** All pitch arithmetic, key parsing, duration constants,
 and beat arithmetic. No musical decisions. No I/O. Pure functions and
 constants. Every module that needs any of these imports from here; no

@@ -11,7 +11,8 @@
 serialisation. Uses `xml.etree.ElementTree` from the standard library;
 no external dependencies.
 
-**File:** `src/musicxml_writer.py`
+**File:** `src/musicxml_writer.py` (corrected 2026-09-15: the live writer is
+`src/output/musicxml_writer.py`, built to `notation_output.md` S5, not to this spec)
 
 ---
 

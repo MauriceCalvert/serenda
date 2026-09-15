@@ -1,8 +1,8 @@
 name:                hornpipe
 # genre_taxonomy.md S5.3 / finding #0136: a dance occasion over the periodic Form.
 # The (triple) hornpipe is a stately 3/2 English dance. Composes the periodic gait
-# in 3/2; the metric-rhythmic dance overlay is the deferred dance layer
-# (finding #0134).
+# in 3/2; the metric-rhythmic dance overlay was the dance layer of finding
+# #0134, triaged wontfix 2026-08-25 (corrected 2026-09-15: this said "deferred").
 occasion:            hornpipe
 form:                periodic
 idiom:               chordal
@@ -11,7 +11,7 @@ humanisation_intensity: 0.5
 # hornpipe is felt in 2 DOTTED-HALF beats per 3/2 bar (the characteristic cut/
 # hemiola feel), so its felt-beat pulse of ~72 converts to 72 x (dotted-half /
 # quarter) = 72 x 3 = 216 crotchet BPM (#0136; the felt-beat overlay,
-# the felt-beat conversion, is the deferred #0134 build).
+# the felt-beat conversion, was #0134's step 4 -- wontfix 2026-08-25, unbuilt).
 tempo:               216
 default_affect:      Freude
 metre:               [3, 2]

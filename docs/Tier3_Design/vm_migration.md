@@ -24,6 +24,12 @@ falsifiable against; where the tree has since moved, §0a records it.
 
 ## 0a · STATUS — reconciled against the tree at `f79c3524` (2026-08-14)
 
+> **Pre-T10 snapshot (corrected 2026-09-15).** `f79c3524` predates the excision: T10 landed at `ea2e17f3`,
+> T12 at `22b92e0b` and the T13 sweep at `2bf281de` (all 2026-08-14). T13 updated the table rows below but
+> not the prose around them — this paragraph's "T10 has not started", the "Consequence for the remaining
+> excision" and "What the next session does" paragraphs, and §0a.1's "T10 BLOCKED" all describe the tree
+> before those commits. `git ls-files src/figuration` is empty.
+
 The build order (§6) and its executable form (`vm_implementation.md` T0–T13) have **landed through
 T9**: the VM is built, reachable, and renders the prelude body. **The excision itself — T10 — has not
 started; nothing has been deleted from the note-making stack.** The dances stay deferred (D1).

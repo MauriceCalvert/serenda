@@ -1,6 +1,9 @@
 # Canon breathing — module specifications (companion to `canon_engine_specs.md`)
 
-**Status: SPEC, 2026-09-04, for the design `docs/Tier3_Design/canon_breathing_solution.md`. Nothing built.**
+**Status: SPEC, 2026-09-04, for the design `docs/Tier3_Design/canon_breathing_solution.md`. SUPERSEDED BY
+FOLD (corrected 2026-09-15; this line read "Nothing built."): stages S0–S4 LANDED @`55af8e76` (2026-09-05)
+except S3.3, which the operator's scope ruling of 2026-09-05 dropped; `canon_engine_specs.md`'s header
+records this companion as folded into the sections it named and superseded by them.**
 A companion, not a second authority: each section below names the `canon_engine_specs.md` section it
 becomes (or the spec it extends) when its stage lands, and the landing commit folds it there (L017). A
 Tier 4 spec states what each module must do, not why (`docs/tier_structure.md`); the why is the design.

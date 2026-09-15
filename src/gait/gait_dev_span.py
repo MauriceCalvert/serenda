@@ -208,7 +208,8 @@ def render_gait_development(
     soft-cost CounterpointSolver as real two-part counterpoint rather than the
     light strong-beat gait bass.
 
-    This is Fortspinnung realised FOR THE DANCE (genre_pluralism.md S6: the
+    This is Fortspinnung realised FOR THE DANCE (genre_pluralism.md S6, design doc
+    retired at 6d27e2b8: the
     relation is realised in each model's own tongue). It reuses only the
     model-neutral jewel -- the soft-cost solver -- over the gait's rhythm; it does
     NOT reuse the invention episode renderer, whose diminution / rhythm-transform

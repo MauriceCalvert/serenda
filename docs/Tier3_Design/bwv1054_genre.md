@@ -2,7 +2,13 @@
 
 *Opened 2026-07-08. Parent analysis: [bwv1054_grammar.md](bwv1054_grammar.md)
 (verified; source analysis dossier retired in the canonical.db rebuild (#0269)). Taxonomy parents:
-[genre_taxonomy.md](genre_taxonomy.md), [composition_model_registry.md](composition_model_registry.md).*
+[genre_taxonomy.md](genre_taxonomy.md), `composition_model_registry.md` (pruned at `6d27e2b8`; the
+live registry is [src/composition_model/_readme.md](../../src/composition_model/_readme.md)).*
+
+> **CUT (status noted 2026-09-15).** Nothing below is reachable. The `bwv1054` preset was deleted in
+> the M010 roster cull (`ca21c0b0`, 2026-08-06), and the `ritornello` Form this genre was designed on
+> was cut entire on 2026-09-02 (`76c3e711`, rename_hygiene.md Phase 3). `genre_taxonomy.md` keeps this
+> design, with `bwv1054_grammar.md`, for a future rebuild.
 
 **Verdict first: `bwv1054` is a genre preset for the triple (occasion:
 `concerto`, form: `ritornello`, idiom: seed-drawn ∈ {broken_chord, scalar}),
@@ -13,7 +19,8 @@ interior arrivals a ritornello frame is made of. The two defining relations of
 this Form — a recurring thematic frame surgically truncated/transposed at each
 return, and episodes that travel between pinned key stations — are new
 machinery. The registry was built for this: one `CompositionModel` subclass +
-one registry entry + YAML (composition_model_registry.md §5).
+one registry entry + YAML (`src/composition_model/_readme.md`; the cited
+`composition_model_registry.md` §5 was pruned at `6d27e2b8`).
 
 What the goal requires that this design does not address (CLAUDE.md,
 Designing): (a) minor-mode home keys — the verified minor schema differs

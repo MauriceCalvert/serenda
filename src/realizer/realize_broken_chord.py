@@ -39,7 +39,7 @@ from common.domain import HarmonicSlot
 from realizer.realize_context import RawNote, RealizeCtx
 from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, degree_of_pos, rungs_per_octave
 from realizer.realize_resolve import FINEST_DENOM, resolve_currency, resolve_run_len
-from realizer.realize_subject import realize_subject  # s/violin-capriccio: the rondo_perpetuo path
+from realizer.realize_subject import realize_subject  # subject_line path (rondo_perpetuo excised)
 from theory.metre import bar_length
 
 # The pedal figure STATES the chord's root (chord_ladder_pos `include_root`): a held pedal's bass is

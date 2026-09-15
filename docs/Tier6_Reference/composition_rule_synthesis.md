@@ -750,6 +750,13 @@ the subject's rhythm.
 
 ### 5.5 Mapping to the engine
 
+> **Corrected 2026-09-15 — this mapping describes excised machinery.** The per-voice
+> contrapuntal-function set (`lead / follower / walking / filler`, its `FUNCTIONS` constants and
+> `data/texture/*.yaml`) was excised at `86f059ca` as the failed direction, its design doc
+> `contrapuntal_function_model.md` was retired at `6d27e2b8`, and #0113 is
+> `disposition: superseded`. The taxonomy and `contrapuntal_roles.md` stand as reference; D011
+> stands as law.
+
 The engine's per-voice contrapuntal-function set realises the taxonomy: each
 function is a **distinct generative path** with its own rhythm computed from the
 harmonic/motivic budget (law **D005** — compute patterns, don't predefine), *not*
@@ -759,7 +766,7 @@ one figuration generator at varied density. The realised functions are
 the taxonomy; tessitura targets are derived per role (`lead`→foreground,
 `walking`→low, `filler`→the inner gap, `follower`→near the lead). Generation is
 voice-agnostic — a voice is defined by its **role and its pair(s)**, not its register
-name (law **D011**). Full design: `contrapuntal_function_model.md` /
+name (law **D011**). Full design: `contrapuntal_function_model.md` (retired at `6d27e2b8`) /
 `contrapuntal_roles.md`; build `#0113`.
 
 ---
@@ -878,7 +885,8 @@ references and do not exist in current serenda `src/`**; they are retained in th
 source docs as historical pointers only. This synthesis cites serenda concepts by
 *concern* (and by law id), not by stale path. The live contrapuntal-function
 vocabulary and its YAML cost data (`data/texture/functions.yaml`) are confirmed
-present.
+present. *(Corrected 2026-09-15: no longer true — that vocabulary and `data/texture/*.yaml` were
+excised at `86f059ca`; see §5.5.)*
 
 ### 7.6 Galant-schema source divergences
 Two source docs describe three constructs differently; the engine must pick one

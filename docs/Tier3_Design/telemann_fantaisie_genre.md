@@ -3,7 +3,13 @@
 *Opened 2026-07-10. Parent analysis:
 [telemann_fantaisie_grammar.md](telemann_fantaisie_grammar.md) (verified; source analysis dossier retired in the canonical.db rebuild (#0269)). Taxonomy parents:
 [genre_taxonomy.md](genre_taxonomy.md),
-[composition_model_registry.md](composition_model_registry.md).*
+`composition_model_registry.md` (pruned at `6d27e2b8`; the live registry is
+[src/composition_model/_readme.md](../../src/composition_model/_readme.md)).*
+
+> **CULLED (status noted 2026-09-15).** No fantaisie genre ships: the four `fantaisie_*` presets
+> (`fantaisie_canon`, `fantaisie_cantabile`, `fantaisie_dacapo`, `fantaisie_moto`) were deleted in the
+> M010 roster cull (`ca21c0b0`, 2026-08-06), and the `fantaisie` occasion in `legality.yaml` now names no
+> preset (#0375). Kept as design history.
 
 **Verdict first: the three distinct fantaisies are three archetypes from the TWV 33
 opening taxonomy, each realised on a DIFFERENT existing composition_model — so they

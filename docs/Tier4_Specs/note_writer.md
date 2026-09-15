@@ -1,5 +1,17 @@
 # Spec: note_writer.py
 
+> **MODULE ABSENT (corrected 2026-09-15).** No `src/note_writer.py` exists and no commit ever
+> added one, and the format below is not what the engine writes. The live writer is
+> `_write_note(events, metre, path)` in `src/exordium/exordium_buildmid.py`, behind the
+> `NoteWriter` Protocol port with production singleton `NOTE_WRITER` (re-exported by
+> `exordium.exordium_writer`), passed as `driver.compose(note_writer=...)` and faked by
+> `BufferNoteWriter` in `src/common/testing/fakes.py`; contract test
+> `tests/note_writer_contract_test.py`. It writes no `##` metadata headers and has no
+> `extended` switch: one fixed column header `offset,midi,duration,track,bar,beat,pitch`, with
+> onset and duration as whole-note decimals (`common.note_event.note_decimal`). The `.note`
+> dialects a reader accepts are described in `src/checker/note_stream_reader.py`. Kept for
+> history.
+
 **Responsibility:** Write a `.note` CSV file for human inspection of a
 completed piece. No musical decisions. Pure serialisation of `Note` list
 plus `FormalPlan` metadata. The `.note` file is the primary human-readable

@@ -24,8 +24,9 @@ that actually sounds. The bar's register envelope may widen only on the figure's
 
 Honest ceiling: a bar with no eligible candidate (no weak onset in the slot's window, or
 every realization out of compass / stuttering / past the displacement cap) is returned
-unchanged -- the checker still reports it, and the Stage-5 checker-throw stays deferred
-until the feasibility ladder closes those cases.
+unchanged -- the checker still reports it, as a warning (`chord_not_stated` is in
+PIECE_WARNING_KINDS). The Stage-5 checker-throw is ABANDONED, not deferred (operator ruling
+2026-08-26, root_pin.md banner; corrected 2026-09-15).
 
 Determinism (A005): a pure function of the drawn cell's notes and the slot; no RNG.
 """

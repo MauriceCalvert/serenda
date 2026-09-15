@@ -7,6 +7,8 @@ Example-A/B/C deliverable.
 
 ## STATUS: BUILT (2026-08-30) -- GREEN, uncommitted, awaiting operator commit approval
 
+> **HISTORICAL (corrected 2026-09-15): committed.** Everything listed below as uncommitted landed on master @c6c9ebaa: `src/weave/`, `tests/weave_realizer_test.py`, `tools/weave_capture_frames.py`, this doc, `nvoice_weave_realizer.md` and the two fable docs. The worktrees named in §4/§5 no longer exist. dep-a landed @290e4fef, and the mined sinfonia weave grammar @16964247. `weave_cadence.py` (§1) was excised @3fc25b3f. The live sinfonia scheduler is `weaver.weave` (@44d7c264, `weaver_implementation_plan.md`), not this frame reproduction.
+
 The general frame-driven planner is built and reproduces Example A, B and C **note-for-note**
 (pitch AND duration) against `tools/weave_prototype/out_woven_{A,B,C}.json`, and every realised
 surface is **E010 audition-fit (0 errors)**. 22 targeted tests pass; lawcheck `--new-only` clean;

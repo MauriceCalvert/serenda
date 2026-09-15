@@ -13,7 +13,7 @@ directly. The three vectors of docs/Tier3_Design/genre_taxonomy.md:
     (form -> legal idioms) legality is DATA in data/taxonomy/legality.yaml (A003).
 
 The legality matrix itself is data (`LEGALITY_PATH`), never an `if` chain: adding
-an occasion or an idiom stays a YAML edit (genre_pluralism.md S8 economics).
+an occasion or an idiom stays a YAML edit (A003; genre_taxonomy.md S3).
 """
 from common.constants_root import _ROOT
 
@@ -69,11 +69,13 @@ CONTINUOUS_FLOW_IDIOMS: frozenset[str] = frozenset({
     "suspension_chain", "dialogue", "broken_chord",
 })
 
-# The pedal idiom name. On the figuration Form the pedal idiom renders "as a
-# span" (operator 2026-07-12): the figuration model splits the body into
+# The pedal idiom name. On the figuration Form the pedal idiom rendered "as a
+# span" (operator 2026-07-12): the figuration model split the body into
 # alternating drone (pedal family) and walking-bass (walk family) blocks rather
-# than one whole-piece drone. Named so the model's render dispatch references one
-# spelling (like FORTSPINNUNG_IDIOM).
+# than one whole-piece drone, and its render dispatch referenced this spelling.
+# Corrected 2026-09-15: that Form is dissolved (T10, below), so no dispatch reads
+# this constant; its only reference is the `common.constants` re-export, while
+# "pedal" itself stays in VALID_IDIOMS.
 PEDAL_IDIOM: str = "pedal"
 
 # IDIOM_FIGURE_FAMILY was EXCISED at T10: the figuration Form is dissolved (axes.md S5), so an

@@ -1,5 +1,13 @@
 # Spec: log_setup.py
 
+> **NOT BUILT (verified 2026-09-15).** No `src/log_setup.py` has ever been committed and nothing
+> centralises logging: entry points configure the root logger themselves with
+> `logging.basicConfig` (e.g. `tools/compose.py:65`). The only `configure_logging` in the tree is
+> the DCP sweep's own helper (`src/subject_generator/subject_dcp_pool.py:48`), not this API.
+> L016, L017 and D003 still stand (`laws.md`); the "Brief fallback warning format (L021)" section
+> below is obsolete, since L021 now forbids the fallback and requires a throw at source. Kept for
+> history.
+
 **Responsibility:** Configure the application-wide logger. Single point
 of truth for log format, level, and handler (L017, D003). Every module
 obtains its logger via `logging.getLogger(__name__)`; no module calls

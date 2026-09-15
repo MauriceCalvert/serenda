@@ -1060,6 +1060,12 @@ commit.
 
 **Gate:** invariants 1–6 + note-count identity. `grep -rn "figuration" src/` returns nothing.
 
+#### T12 · LANDED 2026-08-14 (`22b92e0b`) — status noted 2026-09-15
+
+The remnant was renamed to `src/gait/` and the arioso modules relocated to `src/surface/` (the
+relocation exit above); `git ls-files src/figuration` is empty. The gate's literal grep is not empty
+today: the word survives in live `src/` names (e.g. `FigurationSpec`, `planner/figuration_span_plan.py`).
+
 ---
 
 ### T13 · Documentation sweep
@@ -1074,6 +1080,12 @@ Musical Analysis pointers.
 
 Close **#0292** and **#0294** with `## Resolution` sections and flip `disposition: implemented`.
 Report to #0293's session what T9 changed on the consumer side.
+
+#### T13 · LANDED 2026-08-14 (`2bf281de`) — status noted 2026-09-15
+
+`2bf281de` swept the docs, marked the migration COMPLETE and closed #0292, #0294 and #0295. Survivors
+it missed were corrected on 2026-09-15: `vm_migration.md` §0a's prose, and `recipe_driven_realizer.md`'s
+status line and source anchors.
 
 ---
 

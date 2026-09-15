@@ -334,6 +334,9 @@ unrelated changes, so it is its own housekeeping); `laws.md` E010 + `piece_check
   comment), and a third spot found in the same sweep — `episode/solver_path.py` (the
   `cadence_strong_consonance` docstring no longer names `layer_interior_voice` as a live caller; it
   now says the flag is dormant, re-arming with R4.5). Docstring-only, no behaviour change.
+  **Corrected 2026-09-15:** the `imitative.py` item was overtaken — the sinfonia returned as an
+  imitative genre (`data/genres/sinfonia.yaml`, added at `290e4fef`), so the docstring's "sinfonia
+  excised" wording became drift in its turn; the docstring was corrected the same day.
 
 **EXIT:** all listed rule changes landed with must-reject fixtures and same-commit doc
 updates; the spacing re-ruling obtained. **Partial (2026-08-28):** the normative/paper pass

@@ -1,14 +1,19 @@
 # device_schedule
 
 **The live, promoted grammars the device-schedule Forms compose from** — the running-figure
-preludes and the two-part inventions. These are the same artefacts the analysis pipeline mines
+preludes and the two-part inventions (corrected 2026-09-15: the inventions half is not live --
+no genre declares `schedule_type: inventions` since `ca21c0b0` deleted
+`invention_schedule.yaml`, and `invention.yaml` composes `form: imitative`. `inventions.yaml` is
+kept, not dead: `legality.yaml` still admits `invention x device_schedule`,
+`tests/device_schedule_figure_overlay_test.py` reads it, and `vm_migration.md` 1.2 names it the
+route back to the VM). These are the same artefacts the analysis pipeline mines
 under `data/mined/<slice>/`, copied here by a separate, deliberate promotion; composition reads
-*only* this folder. Four kinds of file live here, three of them per-slice and one shared:
+*only* this folder. Four kinds of file live here, two of them per-slice and two shared:
 
 | Kind | Files | Loader |
 |---|---|---|
-| Per-slice **schedule grammar** | `inventions.yaml`, `motion_preludes.yaml`, `preludes.yaml` | `device_schedule/grammar_load.py::load_schedule_grammar` |
-| Shared **ISA / base recipes** | `base_recipes.yaml` | `device_schedule/grammar_recipes.py::load_recipes` (+ `recipe_device_parse.py`) |
+| Per-slice **schedule grammar** | `inventions.yaml`, `motion_preludes.yaml`, `preludes.yaml` | `device_schedule/device_schedule_grammar_load.py::load_schedule_grammar` |
+| Shared **ISA / base recipes** | `base_recipes.yaml` | `device_schedule/device_schedule_grammar_recipes.py::load_recipes` (+ `device_schedule_recipe_device_parse.py`) |
 | Shared **mined figure overlay** | `figure_recipes.yaml` | `realizer/realize_recipe_load.py::load_recipes` (merged with base) |
 | Per-slice **cell vocabulary** | `preludes_cells.yaml`, `motion_preludes_cells.yaml` | `composition_model/device_schedule_cells.py::_load_vocab` |
 
@@ -57,8 +62,9 @@ are corpus-generation-scoped `tMovement` ids, not BWV numbers.
 ### `figures` (optional overlay)
 Whitelisted by `grammar_load` but **read by the realizer**, not by it: when present it is this
 slice's own mined figure-realisation overlay and supplies the whole overlay, replacing the shared
-`figure_recipes.yaml` for this slice. `inventions.yaml` states its own; the prelude slices do not
-and read the shared file. Schema is identical to `figure_recipes.yaml` below.
+`figure_recipes.yaml` for this slice. `inventions.yaml` and `motion_preludes.yaml` state their own; `preludes.yaml` does not
+and reads the shared file (corrected 2026-09-15: `motion_preludes.yaml` has stated its own since
+`241ad16d`). Schema is identical to `figure_recipes.yaml` below.
 
 ---
 

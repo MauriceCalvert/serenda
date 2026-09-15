@@ -1,6 +1,7 @@
 """The composition_model registry -- declarative strategy selection.
 
-genre_pluralism.md S11: selecting a Form-axis grammar is *registry
+Law A001 + composition_model/_readme.md (genre_pluralism.md S11, retired at
+6d27e2b8): selecting a Form-axis grammar is *registry
 dispatch* on the `composition_model` name, never an `if composition_model
 == ...` chain. The brief_resolver, formal_planner and driver each call
 `get_model(name).<seam-method>(...)`; adding a model is a new entry here,

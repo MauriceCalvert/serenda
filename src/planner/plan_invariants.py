@@ -5,8 +5,9 @@ non-overlap, stretto-iff-delay, cadence spans, last-cadence-PAC, voice
 coverage. They live here (not in formal_planner) so the composition_model
 strategies can import them without a cycle: formal_planner imports the
 model registry, the registry's strategies import these predicates. The
-"declarative registry each model subsets" of genre_pluralism.md S11 is
-exactly this -- selection (which subset a model runs) is the strategy's
+"declarative registry each model subsets" of genre_pluralism.md S11 (design
+doc retired at 6d27e2b8) is exactly this -- selection (which subset a model
+runs) is the strategy's
 job; the predicate bodies stay shared code here.
 
 formal_planner re-exports the public names, so external callers and the
@@ -161,7 +162,8 @@ def validate_periodic_invariants(
     home_key: str,
     dominant_key: str,
 ) -> None:
-    """The periodic (dance) model's invariant set (genre_pluralism.md S4):
+    """The periodic (dance) model's invariant set (genre_pluralism.md S4,
+    design doc retired at 6d27e2b8):
     the figuration coverage set PLUS the binary-form contract -- two
     symmetric halves divided by a structural MEDIAL cadence that tonicises
     the dominant (I->V), and a final PAC back in the tonic (V->I). This is
@@ -203,7 +205,8 @@ def validate_variation_invariants(
     ground_len: int,
 ) -> None:
     """The variation/ground (chaconne) model's invariant set
-    (genre_pluralism.md S4/S9): the figuration coverage set PLUS the
+    (genre_pluralism.md S4/S9, design doc retired at 6d27e2b8): the figuration
+    coverage set PLUS the
     ground-recurrence contract -- the body is a tiling of whole ground cycles
     from bar 1, and the form is CONTINUOUS (exactly one structural cadence,
     the final PAC; a chaconne is not spanned). The two clauses are what

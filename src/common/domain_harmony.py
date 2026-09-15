@@ -48,9 +48,12 @@ class RootPin:
     A slot's ``root_pc`` is a pitch CLASS alone -- the plan never committed to a pitch
     at an onset, so the realizer was free to state the root or not, and ``chord_not_stated``
     is the tax on that freedom. The RootPin closes the seam: it names the VOICE that must
-    sound the root, the ONSET it anchors on, and the ROOT pitch-class it sounds. The planner
-    emits one per slot and proves it placeable; the realizer honours it; ``check_chord_stated``
-    asserts it held.
+    sound the root, the ONSET it anchors on, and the ROOT pitch-class it sounds. The design:
+    the planner emits one per slot and proves it placeable, and the realizer honours it. As
+    built (corrected 2026-09-15): ``planner.root_pin.plan_root_pins`` has no production caller
+    (tests only), the realizer re-derives a positional ``state_root`` flag instead
+    (spun_support, spun_suspension), and ``check_chord_stated`` reports a WARNING -- its
+    Stage-5 flip to a throw was abandoned (root_pin.md, operator ruling 2026-08-26).
 
     Corpus warrant: over 504 strict-2-voice movements / 23,470 harmony windows Bach omits
     the root 0.00% (the third 17.6%), so "always state the root" is fact, not preference. The

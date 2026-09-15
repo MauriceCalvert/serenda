@@ -207,6 +207,12 @@ For each gap:
    `arc_planner.register_target` and `entry_planner.assign_octaves`.
    Octaves are assigned for the full skeleton; the renderer uses
    `fragmentation_schedule[r]` to slice them per repetition.
+   *(Corrected 2026-09-15: the planner calls neither. The register comes from
+   `episode_planner_register._compute_register` and the octaves from
+   `episode_planner_octaves._compute_octaves`, both called from `episode_planner_build.py`. The
+   register derivation (tension interpolation, the `_PROXIMITY_GAP_MAX` coupling, the #0325
+   `_MIN_VOICE_GAP` non-overlap floor) is described in `episode_planner.md` step 7, whose banner
+   marks it current.)*
 
 9. **Assemble EpisodeSpec**.
 

@@ -2,7 +2,9 @@
 Vorbis-comment metadata, and the render-command wiring.
 
 Split out of publisher_test.py when the package moved under src/ (M008 module cap);
-scala parsing, the Werckmeister-III temperament and publish naming stayed there. Each
+scala parsing, the Werckmeister-III temperament and publish naming stayed there.
+(Corrected 2026-09-15: publisher_test.py was deleted at ca21c0b0; the temperament, and
+parse_scala through it, are now tested by tests/temperament_test.py.) Each
 validator ships with a fixture it must REJECT (an un-YAML-able brief leaf, a non-FLAC
 stream), so a checker that never fails cannot slip through.
 """

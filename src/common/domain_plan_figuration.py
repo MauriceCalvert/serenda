@@ -158,6 +158,11 @@ class FigurationSpec:
     # must carry one and `spun_elaboration` refuses without it, because an absent draw is a
     # planner fault and must never read as "no relief" (A005).
     relief_bars:  "frozenset[int] | None" = None
+    # Corrected 2026-09-15 -- the five fields below (companion, anchor_root, subject_line,
+    # register_octave, breathe) are a kept render capability with no producer: the rondo_perpetuo
+    # Form that set companion/subject_line/register_octave/breathe was excised with its genre at
+    # 5fc1bbd9 (2026-08-25), and no FigurationSpec constructor in src/ sets any of the five today,
+    # so each rides its default. Read "the rondo perpetuo sets" below as history.
     # The span's PINNED companion (holder) name, overriding the mined pedal draw
     # (realize_span._realize_bar). None (the default) leaves the draw untouched, so every
     # existing span is byte-identical. The rondo perpetuo sets "root_kick" -- a bass that STATES

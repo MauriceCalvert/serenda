@@ -1,6 +1,6 @@
 # Spec: planner_authority — the planner / close-engine / renderer authority split
 
-**Status:** Specification only. Nothing here is built. Derived mechanically from
+**Status:** Specification, partly built (corrected 2026-09-15: this read "Nothing here is built"; see the build-state list below and the AS BUILT notes at §4.7, §5.1b, §5.10). Derived mechanically from
 `docs/Tier3_Design/planner_authority.md` (the live design, operator-ruled 2026-08-05) and its two
 companions. Where this spec states a number, §16 says whether it is MINED or AUTHORED.
 
@@ -23,6 +23,8 @@ be re-proposed).
 `workflow/tools/lawcheck/r1_rules.py`, `workflow/tools/lawcheck/check_l028.py`,
 `workflow/tools/lawcheck/check_a005.py`, `tools/mine_planner_axes.py`, `tools/mine_close_shape.py`,
 `tools/distribution_check.py`. The full manifest, with every module's contents, is §12.
+
+**Build state of the paths above (checked 2026-09-15).** *In the tree:* `src/close/` (`close_append`, `close_context`, `close_length`, `close_shape`, `close_statistics`); `src/axis_draw/` (11 modules); `src/planner/body_length.py` and `src/planner/rhythm_plan_context.py` (tests are their only importers); `src/common/constants_planner_axes.py`; `workflow/tools/lawcheck/r1_units.py`, `r1_positions.py`, `r1_rules.py`, `check_l028.py`; `tools/mine_close_shape.py`; `data/lawcheck/r1_units.yaml`; `data/grammars/close_shape.yaml`. *Never committed:* `src/close/close_engine.py`, `close_handover.py`, `close_harmony.py`; `src/planner/rhythm_plan.py`, `rhythm_plan_counts.py`; `src/common/domain_rhythm_plan.py`; `workflow/tools/lawcheck/check_a005.py`; `tools/mine_planner_axes.py`; `tools/distribution_check.py`; no `planner_axes.yaml` under `data/mined/` or `data/grammars/planner_axes/`.
 
 **Data:** `data/lawcheck/r1_units.yaml` · `data/grammars/close_shape.yaml` (corpus-wide) ·
 `data/mined/<slice>/planner_axes.yaml` (mine output) · `data/grammars/planner_axes/<slice>.yaml`
@@ -4274,8 +4276,8 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | `CLOSE_TAIL_BARS` | 4 | the 3-bar measured effect band plus the final bar — what the handover must carry for the close to seat against real notes |
 | `RATE_SUM_TOLERANCE` | 1e-9 | floating-point slack on three renormalised floats; not a measurement tolerance |
 | `CONTINUO_SHARE` | 0.25 | **D018 DEBT** — as above, and it has no corpus behind it either. | **no corpus behind it at all.** The two-actuator population the ratios come from excludes continuo by construction. Ear-gate before trusting (§17) |
-| `_LENGTH_DEBT_MODELS` | two models | the enumerated step-2 debt (§4.2 case (c)), now `imitative` + `periodic`. It once held nine; the seven genre-less Forms of the VM migration (`figuration`, `variation`, `sectional`, `prelude_arch`, `prelude_derivation`, `line_engine`, `fortspinnung`) left with their models (#0280 residual sweep). The direction of travel is still shrink-to-empty |
-| `GENRE_BARS_RANGE`'s surviving entries | authored | the transitional table for a genre not yet mined (§4.3b); shrinks entry by entry as the mine covers each genre, and is empty when the debt clears. `_FORM_DEFAULT_BARS_RANGE` is **not** part of it — that is a required per-form registry and permanent (§4.3) |
+| `_LENGTH_DEBT_MODELS` | three models | the enumerated step-2 debt (§4.2 case (c)), now `imitative` + `periodic` + `prelude_arch` (corrected 2026-09-15: `prelude_arch` re-entered as debt by construction when its Form returned at 31649c63; `formal_planner.py:105-109`). It once held nine; the seven genre-less Forms of the VM migration (`figuration`, `variation`, `sectional`, `prelude_arch`, `prelude_derivation`, `line_engine`, `fortspinnung`) left with their models (#0280 residual sweep). The direction of travel is still shrink-to-empty |
+| `GENRE_BARS_RANGE`'s surviving entries | authored | the transitional table for a genre not yet mined (§4.3b); shrinks entry by entry as the mine covers each genre (corrected 2026-09-15: it never empties. The `duetto` entry is permanent: it has no mineable corpus slice, so the authored route is the only legal home for its length, `formal_planner.py:87-95`). `_FORM_DEFAULT_BARS_RANGE` is **not** part of it — that is a required per-form registry and permanent (§4.3) |
 | `NULL_SHUFFLES` | 200 | the R4d i.i.d.-null resample count (§10.1); 200 puts the 2.5/97.5 percentiles on real order statistics |
 | `SERIAL_KINDS` | probability, curve | which axes need a temporal figure (§6.2 rule 10); a scalar does not vary within a piece and a distribution's per-slot sampling is out of scope |
 

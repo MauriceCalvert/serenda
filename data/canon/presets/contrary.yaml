@@ -18,8 +18,9 @@
 # On a treble/bass consort the mirror seats in the upper instrument, so the two contrary lines each
 # hold their own register -- which is why the `canon_contrary` genre keeps `violin_cello`. Two bars of lead-in (R-9's short lag). Body = lag x 4
 # (CANON_DEFAULT_BODY_CYCLES): an 8-bar body, the corpus length of a short single-key canon. It carried
-# 8 while the harmonic journey needed phases longer than the lag; the journey was dropped by ruling
-# 2026-09-05 (canon_breathing_solution.md "Scope ruling") and the length went back with it.
+# 8 while the harmonic journey needed phases longer than the lag; the 16-bar body was dropped by ruling
+# 2026-09-05 (canon_breathing_solution.md "Scope ruling") and the length went back with it; the
+# journey itself stays built and PARKED, not dropped (canon_engine.md 11.3; corrected 2026-09-15).
 generators:
   - {id: dux, material: subject, span: body}
 voices:

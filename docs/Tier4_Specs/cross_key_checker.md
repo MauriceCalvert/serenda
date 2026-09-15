@@ -1,5 +1,12 @@
 # Spec: cross_key_checker.py
 
+> **NOT BUILT (verified 2026-09-15).** No `cross_key_checker.py` has ever been committed. The
+> `subject_checker` facade it composes was removed in Stage F (`subject_checker.md`); the four
+> helpers it calls and the two reference registers survive in
+> `src/subject_generator/subject_checker_voices.py`. `ResolvedBrief` (`src/common/domain_brief.py`)
+> carries `subject_modulates` and `answer_key_path` but no `stretto_offset`, so the wrapper below
+> names a field that does not exist. Kept as the unbuilt design.
+
 **Responsibility:** Detect parallel perfect intervals between the subject
 voice in one key and the answer voice in a different key, at the
 modulation point in the exposition. Generalises `subject_checker`'s

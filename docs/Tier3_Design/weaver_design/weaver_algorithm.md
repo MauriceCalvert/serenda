@@ -663,6 +663,17 @@ final at plan time for every genre, and the imitative plan's entries/episodes fi
 before the appended close, and the three anchors were REGENERATED on that plan — a plan change,
 not a weaver regression. The weaver itself (`weaver.weave`) is untouched.
 
+**2026-09-15 (re-composed at `f7e3cfa3`, measured, NOT regenerated):** the woven BODY still reproduces
+byte-identically on all three anchors — bars 1-26 of every `.note` match the committed files. The
+appended FINAL does not, for the two C-major anchors only: both now draw the same close (same key and
+seed), voiced C-E-C where the committed one closes on bare octaves with a `parallel_perfect` warning at
+bar 28, so their `.note`/`.mid` differ from bar 27 on. `prize_Am_1013_08` is byte-identical in `.note`,
+`.mid` and `.human.mid`. Every `.trace` also gains one line (`L1 Subject: library row ...`, from
+`121a4dc2`). The close changed in the cadence layer after these anchors were cut — `a83f4949` (#0352),
+`5b2b18ce` (#0347), `ef1a05f5`, `b3cd889e` — not in the weaver, and which of those moved the C final
+was not bisected. So compare a re-run's BODY against these files; the two C closes are stale until
+the operator re-auditions and decides whether to regenerate them.
+
 ---
 
 ## 13 · Function index (quick reference)

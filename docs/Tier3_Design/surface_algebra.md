@@ -6,6 +6,12 @@
 > `imitative`, `periodic`, `ritornello`, `device_schedule`, `canon`. The `device_schedule` VM now owns
 > per-span note-making, which realises much of this doc's thesis. Read the deleted-model path list below
 > as historical.
+>
+> **Roster corrected 2026-09-15.** The five above is itself stale: `prelude_arch` was restored on the VM
+> (`31649c63`, 2026-08-16), `ritornello` was cut entire (`76c3e711`, 2026-09-02) and `canon_engine` was added
+> (`2adebc8c`, 2026-09-02). The live `MODELS` (`composition_model/__init__.py:25-42`) are `imitative`,
+> `periodic`, `device_schedule`, `canon`, `canon_engine`, `prelude_arch` — so §1's "only four Forms survive"
+> note is stale too. "WIRED" below means the `periodic.py:319` branch exists; its first use asserts (#0372, open).
 
 Status: **BUILT & WIRED, currently DORMANT** (reconciled 2026-08-14). Originally DESIGN
 (E001 — full design before code); it has since been implemented.

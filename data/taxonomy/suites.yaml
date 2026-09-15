@@ -2,7 +2,8 @@
 #
 # An assembly occasion (suite / partita) is a CONTAINER over movements, each its
 # own (occasion, form, idiom) triple, composed in a shared home key with
-# inter-movement contrast (genre_pluralism.md S5). This is data, not code: the
+# inter-movement contrast (genre_pluralism.md S5, design doc retired at
+# 6d27e2b8). This is data, not code: the
 # assembly orchestrator (src/assembly/suite_composer.py) reads the movement list
 # for the occasion and composes each movement genre in turn. It sits ABOVE the
 # Form axis -- no composition_model.

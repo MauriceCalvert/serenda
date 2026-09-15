@@ -159,7 +159,7 @@ def _resolve_form_knobs(
     # The Form-axis grammar owns the subject/answer geometry knobs: the
     # imitative model validates them from the genre YAML; non-imitative
     # models supply inert, schema-valid defaults so the shared ResolvedBrief
-    # stays fully typed (genre_pluralism.md section 11).
+    # stays fully typed (composition_model.base.ModelKnobs).
     knobs = model.resolve_knobs(merged=merged, voice_count=voice_count)
 
     harmonic_rhythm = merged.get("harmonic_rhythm")

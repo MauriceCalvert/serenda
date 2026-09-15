@@ -1,3 +1,7 @@
+# Corrected 2026-09-15: the rondo_perpetuo genre this consort was built for was excised at
+# 5fc1bbd9 (2026-08-25); the consort was kept as reusable, and no genre binds it today. The
+# description below is of that genre, as history.
+#
 # Solo-violin rondo perpetuo (s/violin-capriccio): BOTH voices are the violin, so the whole piece
 # sounds through one violin timbre. The rondo_perpetuo tacets voice 1 (the companion), so only
 # voice 0 -- the continuous subject line, seated across the violin compass -- sounds: ONE violin

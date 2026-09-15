@@ -2,7 +2,7 @@
 
 The matrix is DATA, never an `if` chain: which Forms an occasion may take, which
 idioms a Form admits, and each occasion's defaults all live in YAML so adding one
-stays a YAML edit (genre_pluralism.md S8). This module owns loading it, validating
+stays a YAML edit (A003; genre_taxonomy.md S3). This module owns loading it, validating
 it defensively (external data is faulty until proven otherwise), and answering
 questions about it. It does NOT resolve anything -- turning a raw brief into a
 pinned triple is `vector_resolver.py`, which reads the matrix through here.

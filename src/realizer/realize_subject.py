@@ -1,4 +1,8 @@
-"""realize_subject -- the rondo_perpetuo's single-voice subject-line render.
+"""realize_subject -- the single-voice subject-line render, built for the rondo_perpetuo.
+
+Corrected 2026-09-15: the rondo_perpetuo genre and Form were excised at 5fc1bbd9, which kept this
+module as a shared render capability. Nothing in src/ sets `FigurationSpec.subject_line` now, so
+the `realize_broken_chord` branch that calls this module never fires.
 
 Split out of realize_broken_chord (M008) so the arpeggio primitive stays the keyboard path and this
 carries the violin's continuous melody. STATE a (transformed) subject cell at the bar's downbeat,

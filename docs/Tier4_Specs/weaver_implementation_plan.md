@@ -1,5 +1,7 @@
 # New-chat prompt — build `weaver`, the general imitative weave engine
 
+> **HISTORICAL — BUILT (banner added 2026-09-15).** This prompt was carried out: `weaver` landed @44d7c264 (2026-08-31) as `src/weave/weaver.py`, `weaver_episode.py`, `weaver_exposition.py`, `weaver_key.py`, `weaver_station.py` and `weaver_tables.py`. `weaver.py:3`, `weave_realise.py:12` and `driver.py:99` still cite this file as the design. The complete as-built algorithm is `docs/Tier3_Design/weaver_design/weaver_algorithm.md`, which calls this file the build log (where they disagree, the code wins). The worktree `serenda-wt/weave-scheduler` and the "Current worktree state" below are gone. **The interim `max_leap` / `physical_leap` guidance below is void:** the excision landed @c87fa7b3 before this build, and `weave_gate.gate_faults` takes no `max_leap` (`weave_gate.py:19-21`). Design point 6's separate close is the unified close (`unified_close.md`).
+
 Paste everything below into a new Claude Code session. It runs in the **existing worktree**
 `serenda-wt/weave-scheduler` (branch `s/weave-scheduler`, off `master`). Self-contained.
 

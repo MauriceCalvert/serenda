@@ -1,7 +1,7 @@
 # Genre taxonomy — Occasion × Form × Idiom as first-class vectors
 
 *Implementation plan, opened 2026-07-06. Ratifies and supersedes the axis
-framing of [genre_pluralism.md](genre_pluralism.md) §2/§6 for the
+framing of `genre_pluralism.md` (pruned at `6d27e2b8`) §2/§6 for the
 **surface-manner** axis. Scope: the Baroque keyboard engine, within the
 existing charter (Forces + Text stay out of scope).*
 
@@ -27,6 +27,13 @@ bar subject; see `subject_gate_and_pick.md`), and no
 > resolving substitute for the prelude examples is `compose.py --genre prelude …` (or
 > `--occasion prelude --form device_schedule …`); the normative value lists are
 > `definitions.md` §Form/§Idiom, retaken 2026-08-25.
+>
+> **Corrected 2026-09-15 — two parent documents are gone.** `genre_pluralism.md` and
+> `composition_model_registry.md` were pruned at `6d27e2b8`; every §, GP- and R1 citation of
+> them below is history. The live authorities: `Tier1_Normative/axes.md` §5/§8 (the genre
+> model — form is a preset over axes), `Tier1_Normative/definitions.md` §Form (the closed Form
+> set is the `composition_model` registry) and `src/composition_model/_readme.md` (adding a
+> Form is a subclass, a `MODELS` entry and a genre YAML).
 
 **All five phases built & verified** — the vector architecture, every Form
 (including the sectional Form), the assembly container, all figure idioms, and
@@ -458,10 +465,11 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
 
 ---
 
-*Parents:* [genre_pluralism.md](genre_pluralism.md) (the Form axis + §6
-fortspinnung ruling), [#0134](../../workflow/findings/archive/0134-dance-overlay-not-wired.md)
+*Parents:* `genre_pluralism.md` (the Form axis + §6
+fortspinnung ruling; pruned at `6d27e2b8`), [#0134](../../workflow/findings/archive/0134-dance-overlay-not-wired.md)
 (the dance overlay -- its design note was pruned at `6d27e2b8`),
-[composition_model_registry.md](composition_model_registry.md) (the
-registry this plan prunes). *Originating bug:* the `fortspinnung` genre's grand
+`composition_model_registry.md` (the
+registry this plan prunes; pruned at `6d27e2b8` — the live registry is
+[src/composition_model/_readme.md](../../src/composition_model/_readme.md)). *Originating bug:* the `fortspinnung` genre's grand
 form dropped the singing broken chords the operator heard from the tower's
 static broken-bass — resolved at Phase 2.

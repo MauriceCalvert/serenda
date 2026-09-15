@@ -1,5 +1,11 @@
 # Spec: utils.py
 
+> **NOT BUILT (verified 2026-09-15).** No `src/utils.py` has ever been committed, and no
+> `def debugging` or `sys.gettrace` call exists in any `.py` file. The consumer named below is
+> gone too: no live `write_note` (`src/exordium/exordium_buildmid.py:343`,
+> `src/midi/subject_writer_midi.py:75`) takes an `extended` parameter. Nothing replaced it. Kept
+> for history.
+
 **Responsibility:** Shared cross-cutting utilities with no musical content
 and no dependency on any other sérenda module. Pure helpers used by more
 than one module.

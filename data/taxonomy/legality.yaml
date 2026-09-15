@@ -4,7 +4,7 @@
 # (src/brief/vector_resolver.py) reads it to (a) infer an omitted Form from the
 # occasion's default, (b) reject an occasion x Form pair outside the matrix, and
 # (c) seed-draw or validate the Idiom against the Form's legal set. Adding an
-# occasion or an idiom stays a YAML edit (genre_pluralism.md S8 economics).
+# occasion or an idiom stays a YAML edit (A003; genre_taxonomy.md S3).
 #
 # Terms (genre_taxonomy.md S2, canonical): Form = composition_model spine-grammar
 # (the 5 models); Idiom = surface manner (S5.2 vocabulary, closed in

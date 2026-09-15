@@ -39,7 +39,7 @@ class FormalPlan:
     # empty (docs/Tier3_Design/prelude_probe.md S4). Kept as a distinct
     # typed span list rather than overloading `episodes` because a
     # figuration span has no skeleton/transposition machinery -- the
-    # branch-in-place precursor to the genre_pluralism R1 typed-spans
+    # branch-in-place precursor to the genre_pluralism R1 (retired at 6d27e2b8) typed-spans
     # generalisation.
     figurations:        list[FigurationSpec] = field(default_factory=list)
     # The realised per-bar key journey [(start_bar, key), ...] the piece travels.

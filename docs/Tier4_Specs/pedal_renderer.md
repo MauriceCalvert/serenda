@@ -1,5 +1,15 @@
 # Spec: pedal_renderer.py
 
+> **NOT BUILT (verified 2026-09-15).** No `pedal_renderer.py` has ever been committed, and the
+> precondition under "Notes on scope" is still unmet: `PedalSpec` exists nowhere in `src/` and
+> `FormalPlan` (`src/common/domain_form.py`) has no pedal span. The `renderer.py` dispatcher that
+> would call it (`renderer.md`) is not in the tree either. Pedal points are realised today by other
+> paths: the `FigurationSpec` pedal fields (`pedal_walk_bars` / `pedal_scale_bars` /
+> `pedal_degree`, `src/common/domain_plan_figuration.py:71-88`; the prelude-arch pedal spans,
+> `src/composition_model/prelude_arch.py:150-167`) and the episode renderer's dominant-pedal anchor
+> (`_pedal_anchor`, `src/episode/render_seams.py`, from `data/treatments/treatments.yaml`). Kept as
+> the unbuilt design.
+
 **Responsibility:** Render pedal-point passages — sustained bass tonic with
 a generated upper voice. The only module in the system that uses
 constrained search; bounded and brief.

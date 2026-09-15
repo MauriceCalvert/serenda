@@ -3,7 +3,7 @@
 **Status: APPROVED — operator ruling 2026-08-27 ("design and spec approved"), on the doc as
 committed @4f9dc2ba + the Tier4 spec @2316cc6d. This is now the live register design; the
 campaign runs per `docs/Tier4_Specs/register_authority_specs.md` (S0 unblocked; S0–S3 the
-committed prefix, §9.1.1).** Nothing is built yet.
+committed prefix, §9.1.1).** (Corrected 2026-09-15: this line read "Nothing is built yet". S0 @f7aad9fe, S1 @bf453a4b, S2 @70ff702f and S5 Phase 1 @ee4fd6a2 landed 2026-08-27. S5 Phase 2 was built and shelved; the final-lands fix landed @2574a34a (§4.5). `attach_register_plan` is called from `src/driver.py:329`. S3–S8 were re-scoped at spec §13.14, and the spec records no build outcome for them.)
 Committed 2026-08-27 (the §12 pre-S0 action: approval binds a commit hash, not a moving file
 in d:\downloads; the downloads copy is now a stale convenience copy). Authored 2026-08-27,
 overnight session under operator directive *"the design is fundamentally flawed. redesign

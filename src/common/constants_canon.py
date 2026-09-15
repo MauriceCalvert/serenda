@@ -2,10 +2,11 @@
 
 Cross-module canon defaults: the solver's budget and cost weights that a genre's
 `canon.solver` block overrides (A003). Provisional magnitudes -- the weights are
-tuned by ear at the Stage 2 gate (design section 11); until the solver exists
-(Stage 2) they ride the resolved `CanonSpec` unused. Kept here, at minimal reach,
-because `canon.canon_spec` (the loader) and the future solver both read them and
-nothing else does (L017).
+tuned by ear at the Stage 2 gate (design section 11). The solver exists
+(`canon.canon_solver`): the spec loader (`canon.canon_spec_time`) resolves these
+into `SolverWeights`, and `canon.canon_cost` reads the weights to order candidates
+(corrected 2026-09-15; this said they rode the spec unused until the solver
+existed). Kept here, at minimal reach, because only the loader reads them (L017).
 """
 
 from fractions import Fraction

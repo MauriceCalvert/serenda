@@ -1,11 +1,21 @@
 # `data/mined/` — the analysis pipeline's one data home
 
 One folder per **slice**: `data/mined/<slice>/`. A slice is a genre-coherent set of
-canonical-corpus movements (`inventions` = the 15 two-part inventions, `preludes` = 125
+canonical-corpus movements (`inventions` = the 15 two-part inventions, `preludes` = 96
 preludes). Everything the analysis pipeline reads or writes for that slice lives in its
 folder and is **committed** — a mined grammar is corpus work, not scratch, and the digests
 that produced it are the same claim about the same corpus generation (operator ruling
 2026-08-02; `src/analysis/io/paths.py`).
+
+**The slices on disk** (corrected 2026-09-15: this readme named two; five are committed).
+`inventions` (15 movements), `preludes` (96, `--max-actuators 4`) and `motion_preludes` (20
+preludes named by BWV number; the `prelude` genre's `schedule_type`) are full device-schedule
+mines. `canon2v` (11 movements, `--genre canon --max-actuators 2`) carries no `grammars/`,
+`figure_recipes.yaml`, `cell_vocabulary.yaml` or `run.json`, and is **evidence only**: three
+Tier-3 design docs cite its measurements and no code reads it, a legitimate state for a mined
+slice. `sinfonias/` holds one file, `weave_grammar.yaml`, written by
+`tools/mine_sinfonia_weave.py` rather than this pipeline; no `src/` or `tests/` code loads it.
+`_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`.
 
 Produced whole, or not at all, by one fail-fast run:
 
@@ -59,8 +69,9 @@ There is no classifier assigning types within a slice; sub-families are discover
 evidence, by the analysis workflows.
 
 A folder also reflects the pipeline **as it stood when that slice was mined** — read
-`meta.corpus.derivations` and `provenance.json` before comparing two slices. Both current
-slices carry `span_bars`, and both are stamped against the 2026-08-03 corpus: `preludes/`
+`meta.corpus.derivations` and `provenance.json` before comparing two slices. The three
+device-schedule slices (corrected 2026-09-15: this said "both current slices")
+carry `span_bars`, and all five are stamped against the 2026-08-03 corpus: `preludes/`
 was re-mined at `ac02613e` against it (96 movements at `--genre prelude --max-actuators 4`,
 92 of them reaching the payload — the other four expose one stream in their opening window).
 The sentence that stood here said the preludes were stamped against the PRE-2026-08-03

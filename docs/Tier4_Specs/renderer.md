@@ -1,5 +1,13 @@
 # Spec: renderer.py
 
+> **MODULE ABSENT (corrected 2026-09-15).** No `renderer.py`, `Renderer` class,
+> `validate_render` or `_bar_onset` exists in `src/`. The sections it dispatched are rendered
+> from `src/driver.py` (`compose`) via `src/driver_pipeline.py` (`_render_cadences` →
+> `render_cadence`, `_render_episodes` → `render_episode`) and from
+> `src/composition_model/imitative.py` (`render_entry`); the renderers themselves are
+> `src/entry/entry_renderer.py`, `src/episode/episode_renderer.py` and
+> `src/cadence/cadence_render_pipeline.py`. Kept for history.
+
 **Responsibility:** Top-level Realisation layer orchestrator. Takes a
 FormalPlan and produces a complete sorted Note list by dispatching each
 section to the appropriate renderer. No musical decisions.
@@ -38,7 +46,7 @@ Steps:
    - `EpisodeSpec` → `self._episode_renderer.render_episode(spec, pair, scoring, plan.bar_length)`
    - `CadenceSpec` → `render_cadence(spec, brief.metre, templates_path, plan.harmonic_grid,
      scoring)` — the live signature, `cadence.cadence_render_pipeline.render_cadence`
-     (`src/cadence/cadence_render_pipeline.py:268`), where `harmonic_grid` and `scoring`
+     (`src/cadence/cadence_render_pipeline.py:269`), where `harmonic_grid` and `scoring`
      both default to `None`. `src/cadence/cadence_renderer.py` is a definition-free M008
      facade that re-exports it, so `cadence.cadence_renderer.render_cadence` resolves to
      the same function. There is no `onset` argument and no `bar_length` argument: the

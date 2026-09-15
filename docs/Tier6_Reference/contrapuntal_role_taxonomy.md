@@ -4,7 +4,9 @@
 contrapuntal-function vocabulary — *what the distinct roles a single voice can
 take actually are*, according to music theory and orchestration, not a design.
 The engine design that consumes it is `docs/Tier3_Design/contrapuntal_function_model.md`;
-the build that applies it is finding `#0113`.
+the build that applies it is finding `#0113`. *(Corrected 2026-09-15: that design doc was
+retired at `6d27e2b8`, the function model was excised from the engine at `86f059ca`, and
+#0113 is `disposition: superseded` — this taxonomy stands as literature reference only.)*
 
 **Provenance.** Synthesised from a citation-grounded deep-research pass over five
 search angles (Baroque counterpoint & German Satzlehre; general theories of

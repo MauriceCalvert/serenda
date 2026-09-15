@@ -1,6 +1,6 @@
 # Spec: weave realizer wiring — the woven N-voice sinfonia pipeline
 
-**Status: DESIGN — spec for review, nothing built.** Wires the LANDED weave realizer
+**Status: W0–W2 BUILT and live; W3 not recorded as landed** (corrected 2026-09-15; this read "DESIGN — spec for review, nothing built"). W0 and the dormant splice landed @e3d004f9. W1 was built as `src/weave/weaver.py`, not the proposed `weave_schedule.py`, and landed armed @44d7c264. The §4.3 cadence row is superseded by the shared close (`unified_close.md`; `src/driver.py:143-148`). Still in the tree from W3's list: the `_UNBOUNDED` (0,127) placeholders (`weave_entry.py:20`), `place_stack` (`weave_place.py:150`, test-only caller) and the 71/50 `stack_seat` centres. Wires the LANDED weave realizer
 (`src/weave/*`, master `c6c9ebaa`; reproduces the prototype Example A/B/C note-for-note and
 gates E010-clean) into the real sinfonia compose pipeline, so `compose --genre sinfonia`
 produces a **woven** surface instead of the raw block complex it plays today.
@@ -57,7 +57,7 @@ and every non-woven genre keep this path byte-for-byte** — the switch is per-g
   window), `centres: dict[int,int]` (per-voice seating median). Register position 0 = top.
 - `from_pair(*, pair: GeneratedSubjectPair, compass, bands, centres) -> WeaveComplex`
   (`weave_complex.py:109-119`) — the production adapter. Uses `triple_lines(pair)`. **Has no
-  caller yet** — this spec is its first caller.
+  caller yet** — this spec is its first caller. (Corrected 2026-09-15: called since W0 by `weave_register.py:60`.)
 - Building blocks the itinerary calls (all consume `cx.bands[voice]`/`cx.centres[voice]`):
   `entry_notes(cx, order, level, onset, prov, breaths)`, `episode_notes(cx, model, weave_voices,
   dwell_voice, onset, copies, prov)`, `stretto_notes(...)`, `cadence_notes(cx, onset, level)`

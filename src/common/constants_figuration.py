@@ -376,7 +376,8 @@ GAIT_MOTIF_COUNT_RANGE: tuple[int, int] = (3, 4)
 # ---------------------------------------------------------------------------
 # Variation / ground surface (the chaconne, M3)
 # ---------------------------------------------------------------------------
-# genre_pluralism.md S4/S9: the most engine-native model. A fixed harmonic
+# genre_pluralism.md S4/S9 (design doc retired at 6d27e2b8): the most
+# engine-native model. A fixed harmonic
 # GROUND recurs every cycle while the upper voice is freshly composed and
 # progressively animated -- the terraced chaconne build. The ground IS the
 # harmonic grid; the recurrence is of a substrate, not of notes, so A004 is

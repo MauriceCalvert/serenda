@@ -66,6 +66,49 @@ after master 5a93f623. That commit already retired `figure_trading`, `harmonic_s
   - the `periodic.py` docstring names the culled dances;
   - `data/genres/_readme.md` says "the eight current presets" (17 exist) and omits `canon_engine`.
 
+## Update 2026-09-15 (survey tranche A3): more sites of the same root
+
+The survey's A3 doc-status sweep repointed or annotated citations of retired design docs and
+corrected status lines. It left the prose this finding owns alone, even where it sits next to an
+edited line, and dropped its one draft that duplicated an item above (the ritornello row of
+`src/composition_model/_readme.md`). Each site below was read in the tree on 2026-09-15.
+
+**More prose that describes the excised figuration / variation Forms or culled genres as current**
+
+- `src/composition_model/base.py`: the `PlanSpans` docstring ("the figuration model does the
+  reverse") and `reprise_bars` ("the through-composed imitative and figuration models").
+- `src/common/domain_brief.py`, the `composition_model` comment: `"figuration" is the prelude`.
+- `src/common/domain_form.py`, the `figurations` comment: "the figuration model carries its body
+  here".
+- `src/brief/brief_resolver_journey.py`, `_resolve_exordium`: "a prelude opens cold on figuration".
+- `src/common/constants_figuration.py`: the module docstring and the `# Figuration model -- the
+  prelude` header; the section header "Variation / ground surface (the chaconne, M3)" names an
+  excised Form (`GROUND_DEGREES` under it is still read by `brief_resolver.py`).
+- `src/planner/plan_invariants.py:133`: "The figuration model's invariant set".
+- `src/composition_model/imitative.py:62`: "invention / ricercar INTERWEAVE".
+- `src/composition_model/device_schedule_vm_route.py:1-10`: every non-VM span "stays on
+  `render_figuration`", which T10 deleted (`ea2e17f3`).
+- `docs/Tier2_Architecture/compose_pipeline.md`, Stage 2: "(imitative, figuration, periodic,
+  variation, chordal)".
+- `src/composition_model/_readme.md` also omits the registered `CanonEngineModel`.
+
+**Dead code the excisions left**
+
+- `planner.plan_invariants.validate_variation_invariants`: no caller but the `formal_planner`
+  re-export, and the variation Form is excised.
+- `SolverResult.grid` (`src/episode/solver_types_data.py`): no production path sets it (only
+  `common/testing/service_builders.py` does). Its comment's design doc and function model are gone.
+
+**Two more pruned design docs still cited as live**
+
+`prelude_probe.md` and `periodic_probe.md` were pruned at `6d27e2b8` with `genre_pluralism.md`, but
+18 lines still cite them, most inside the figuration prose above. One is Tier 1 (`laws.md` L010),
+so its wording waits on the operator:
+
+```
+git grep -n "periodic_probe.md\|prelude_probe.md" -- src tests tools data docs/Tier1_Normative docs/Tier2_Architecture
+```
+
 ## Repro
 
 ```

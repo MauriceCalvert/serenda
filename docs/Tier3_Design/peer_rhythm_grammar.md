@@ -1,8 +1,10 @@
 # The two-voice peer rhythm is DRAWN, not authored
 
-**Status: DESIGN, measured, ready to implement. Not started.** Operator ruling 2026-08-14:
+**Status: BUILT @`2e9db53c` (2026-08-15), §4 phases A and B; the mined artefact is
+`data/mined/_corpus/peer_rhythm.yaml`, not `data/grammars/<schedule>/` (§3). (Corrected 2026-09-15; this
+line read "DESIGN, measured, ready to implement. Not started.")** Operator ruling 2026-08-14:
 *"hard coded things like `_PEER_FLOOR_STEP` are forbidden — they must be drawn."* The moving-peer
-rhythm (`src/realizer/spun_peer.py`) is built from authored constants; this replaces them with a
+rhythm (`src/realizer/spun_peer.py`) was built from authored constants; this replaces them with a
 corpus-mined grammar drawn per piece and per bar. Applies to **every spun genre** (the peer is the
 shared second voice of `spun_dialogue`). Precondition met: **#0278** removed the illegal
 `_first_parallel_free` fallback, so the busy/equal class is now realisable.

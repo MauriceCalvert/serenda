@@ -199,6 +199,15 @@ composition's.
 
 ## 5. The lead timeline — who leads when (the high level)
 
+> **Corrected 2026-09-15 — the lead source this section describes no longer exists.** The
+> contrapuntal-function model was excised at `86f059ca` (2026-06-28): `FunctionSchedule`, the
+> plan's `function_schedule` field and `data/texture/*.yaml` are gone, and its design doc
+> `contrapuntal_function_model.md` (cited below) was retired at `6d27e2b8`. The lead timeline is
+> now `lead_timeline` (`src/mix/mix_resolve_timeline.py:15`, called from `src/mix/resolve.py:106`):
+> a phrase's leader is the lead voice of the most recent subject entry, voice 0 when the plan has
+> no entries; `LeadSchedule` stayed. Read every `FunctionSchedule` / `function_schedule` mention
+> in this file (§4, §5, §8, §9) as the as-built record, not the live path.
+
 The pivot of the whole model, and it **already exists**. The composition is the
 only thing that knows the counterpoint, and it has already drawn the lead: the
 **`FunctionSchedule` on the `FormalPlan`** (the contrapuntal-function layer,

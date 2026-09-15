@@ -72,7 +72,7 @@ def _resolve_exordium(
         ).choice(available)
     # The exordium recipe is the imitative exposition realiser; a prelude
     # opens cold on figuration (no exposition), so its recipe is never
-    # loaded. The model decides (genre_pluralism.md section 11).
+    # loaded. The model decides (registry dispatch, composition_model/_readme.md).
     model.prepare_exordium(exordium_name=exordium_name, exordia_dir=EXORDIA_DIR)
     return exordium_name
 

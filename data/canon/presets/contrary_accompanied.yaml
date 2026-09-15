@@ -14,7 +14,9 @@ voices:
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
   - {voice: 2, kind: free, rhythm: walking_bass}
 # Body = lag x 4 (CANON_DEFAULT_BODY_CYCLES), an 8-bar body: the corpus length of a short canon. The
-# 16-bar body it carried existed for the journey's phases; dropped with the journey (ruling 2026-09-05).
+# 16-bar body it carried existed for the journey's phases; dropped by the same ruling as the travel
+# (2026-09-05). `key_plan: journey` itself stays parked, not dropped (canon_engine.md 11.3; corrected
+# 2026-09-15, this said "dropped with the journey").
 time_structure: {mode: open}
 key_plan: single
 # The harmony is INFERRED from the strict pair itself, per BEAT (canon_engine.md R-5,

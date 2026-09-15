@@ -144,7 +144,8 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
     # WHICH companion is drawn from the mined 93/7 split (realize_companion_draw, cited to
     # planner_authority_measurements.md S9). Deterministic: a Dist walked by stream_index,
     # never RNG (A005).
-    # A span may PIN its companion (`spec.companion`, e.g. the rondo perpetuo's `tacet`); otherwise
+    # A span may PIN its companion (`spec.companion`; the excised rondo perpetuo pinned `tacet`,
+    # and no producer sets one today, corrected 2026-09-15); otherwise
     # WHICH companion is drawn from the mined 93/7 split. A pin overrides the draw so a genre that
     # needs a specific bass (the moving root) is not left to the pedal split.
     name = sc.spec.companion or draw_companion(locus=sc.locus, ordinal=bar_idx)

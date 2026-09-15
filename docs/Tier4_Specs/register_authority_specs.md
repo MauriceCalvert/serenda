@@ -1,8 +1,7 @@
 # Spec: register_authority — frame · events · script · ledger · close
 
 **Status:** APPROVED with the design — operator ruling 2026-08-27 ("design and spec
-approved"; design @4f9dc2ba, this spec @2316cc6d). Nothing is built yet; **S0 is unblocked**
-and the build-order table below governs. Rationale lives in the design; this file states
+approved"; design @4f9dc2ba, this spec @2316cc6d). (Corrected 2026-09-15: this read "Nothing is built yet; S0 is unblocked". S0 @f7aad9fe, S1 @bf453a4b, S2 @70ff702f (§13.8) and S5 Phase 1 @ee4fd6a2 (§13.9) landed 2026-08-27. S5 Phase 2 was built and shelved (§13.11), and §13.12 landed @2574a34a. S3–S8 were re-scoped at §13.14, with no build outcome recorded.) The build-order table below governs. Rationale lives in the design; this file states
 only WHAT to build. Where the two disagree, the design wins and this file is the defect
 (fix it in the same commit).
 
@@ -109,7 +108,7 @@ Binding on every stage session. Violations are stage-gate failures.
    row and an E007 reject fixture (a fault class NOT in the table must still refuse), and the
    recorded operator ruling is written into laws.md E010 in the same commit (doc-drift rule).
 7. **Dark-code expiry**: if S2 has not landed within 6 mainline sessions of S1, S1 is
-   reverted or the campaign re-approved (design §9.1.3).
+   reverted or the campaign re-approved (design §9.1.3). (Met, noted 2026-09-15: S2 landed @70ff702f on 2026-08-27, the same day as S1 @bf453a4b.)
 8. **Ear budget**: full operator evenings at S3, S5, S6; S2/S4/S8 ride normal audition nights
    (spot-check + the batch-distinctness ranking, §5.4 and §7.5). Confirm with the operator
    at S1.
@@ -1630,7 +1629,7 @@ conditional), `device_schedule_model.py:386-388` (solo bass-drop), `base_recipes
 
 ### 13.14 · S3–S8 re-scoped under §13.7 (APPROVED 2026-08-28 — operator ratified at Gate R1a; nvoice_readiness.md R0.1)
 
-**Status: PROPOSAL, not approved.** Answers `nvoice_readiness.md` R0.1 ("S3–S8 = Direction C must be
+**Status: APPROVED 2026-08-28** (corrected 2026-09-15: this line read "PROPOSAL, not approved"; the heading above and the closing paragraph record the grant). Answers `nvoice_readiness.md` R0.1 ("S3–S8 = Direction C must be
 re-scoped **and re-approved** against the §13.7 ruling, or formally closed"). Operator chose re-scope
 (2026-08-28). This restates the §7 (S3) and §8 (S4/S6/S7/S8) contracts against §13.7; it does **not**
 authorise a build — each stage still gets its own paper design + gate at its own re-approval (§8 "each

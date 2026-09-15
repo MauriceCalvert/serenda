@@ -1,6 +1,12 @@
 # Tier3_Design — The Mined-Grammar Figuration Realizer (`src/realizer/`)
 
-Status: DESIGN (E001 — full end-to-end design before code). No code in this document.
+Status: BUILT (corrected 2026-09-15). `src/realizer/` first landed at `398af4af` (2026-07-16) and is the one
+figured-surface engine since the VM migration (`vm_migration.md`); T10 (`ea2e17f3`, 2026-08-14) deleted
+`render_figuration` and the budget family, `rhythm_budget.py` included. Not built from the §8 module table:
+`realize_residue.py`, `realize_neighbour.py` (deferred, `realize_table.py:20-22`) and `realize_suspend.py`
+(parked); `realize_figure` is a function in `realize_table.py`, and `oscillate` dispatches to
+`realize_osc_axis`. `figuration/...` paths in the body are pre-migration homes; §4.9 and Appendix A carry
+the live ones. Originally: DESIGN (E001 — full end-to-end design before code). No code in this document.
 Supersedes: the note-making role of `figuration/rhythm_budget.py` + the emergent-contour
 figure families, and the `figure_isa` delegation seam, for genres routed through the
 device-schedule VM. Owner engine stays: `device_schedule` VM (planner), `cadence` engine,
@@ -485,14 +491,14 @@ def assert_run_realizes(*, figure: str, bar_notes: list[RawNote], slot: Harmonic
 
 | Realizer produces / reads | Existing contract | Where (confirmed) |
 |---|---|---|
-| `RawNote = (onset, dur, natural_midi, degree)` | figuration-family pre-spelling tuple | `figuration._emit.RawVoices` element |
-| `RawVoices = dict[int, list[RawNote]]` -> `list[Note]` | `spell_and_emit(raw, harmonic_grid)` (spells both voices together; **no per-note bypass flag**) | `figuration/_emit.py:27` |
+| `RawNote = (onset, dur, natural_midi, degree)` | figuration-family pre-spelling tuple | `emission.emit.RawVoices` element (was `figuration._emit`) |
+| `RawVoices = dict[int, list[RawNote]]` -> `list[Note]` | `spell_and_emit(raw, harmonic_grid)` (spells both voices together; **no per-note bypass flag**) | `emission/emit.py:27` (was `figuration/_emit.py`) |
 | chord content per onset | `HarmonicSlot.chord_pcs / root_pc / raised_natural_pcs` | `common/domain_harmony.py` |
-| span placement / carrier role | `FigurationSpec.{start_bar,bars,from_key,lead_role,progression,pedal_degree,spun_cell}` | `common/domain_plan.py:134` (read-only) |
+| span placement / carrier role | `FigurationSpec.{start_bar,bars,from_key,lead_role,progression,pedal_degree,spun_cell}` | `common/domain_plan_figuration.py:14` (was `domain_plan.py:134`; still re-exported there) (read-only) |
 | pitch | `Note(pitch, onset, duration, voice, degree)` frozen | emitted only by `spell_and_emit` |
 | parallel veto | `find_pair_parallels(a_notes, b_notes, va, vb)` | `checker/piece_checker_parallels.py:74` |
-| ladder / register | `key_pos_midi`, `voice_base_pos`, `pedal_midi` | `figuration/_skeleton.py` |
-| whole subject span | `render_spun_span(..., second_voice, label)` (returns **spelled Notes**) | `figuration/figuration_spun_gesture.py` |
+| ladder / register | `key_pos_midi`, `voice_base_pos`, `pedal_midi` | `register/skeleton.py` (was `figuration/_skeleton.py`) |
+| whole subject span | `render_spun_span(..., second_voice, label)` (returns **spelled Notes**) | `realizer/spun_gesture.py:53` (was `figuration/figuration_spun_gesture.py`) |
 | subject cell | `GestureCell(intervals, durations)` frozen | `common/domain_subject.py:10` |
 
 ---
@@ -1128,7 +1134,10 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 
 ### Appendix A — confirmed source anchors (read this session)
 
-- `figuration/_emit.py:27` — `spell_and_emit(raw: RawVoices, harmonic_grid) -> list[Note]`;
+(corrected 2026-09-15: paths that moved or died in the VM migration are repointed in place; other line
+numbers are the design-session reads and may have drifted.)
+
+- `emission/emit.py:27` (was `figuration/_emit.py`) — `spell_and_emit(raw: RawVoices, harmonic_grid) -> list[Note]`;
   `RawVoices = dict[int, list[tuple[Fraction, Fraction, int, int]]]`; spells all voices together,
   **no per-note bypass flag** (unconditional `spell_lines`).
 - `analysis/device/figure_run.py:14-18` — `STEP_SEMITONES = PIECE_STEP_MAX_SEMITONES` (imported);
@@ -1143,19 +1152,23 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
   `(root[b]-root[b+1])%12 == 7` fifth; fixed `track1=bass/track0=soprano`; `F.scale` in the last bar;
   soprano-self-referential `R.metricConsonance`. (The three false-fails the fork fixes — §10.3.)
 - `common/constants.py:40` — `PIECE_STEP_MAX_SEMITONES` (the step constant reused by `figure_run`).
-- `common/domain_plan.py:134` — `FigurationSpec` (frozen; read-only for the realizer).
+- `common/domain_plan_figuration.py:14` (was `common/domain_plan.py:134`, which still re-exports it) —
+  `FigurationSpec` (frozen; read-only for the realizer).
 - `common/domain_subject.py:10` — `GestureCell(intervals, durations)` frozen;
   `len(durations)==len(intervals)+1`.
 - `device_schedule/device_schedule_recipe_types.py:36` — `FigureRecipe(name, realize)` (untouched); `grammar_recipes.
   _figure` drops extra keys (the load-time death).
 - `composition_model/device_schedule_model.py:230-235` — the `render_body` -> `render_figuration`
-  seam (the reroute point).
+  seam (the reroute point). (corrected 2026-09-15: `render_figuration` was deleted at T10, `ea2e17f3`;
+  the route lives in `composition_model/device_schedule_vm_route.py`.)
 - `device_schedule/device_schedule_device_isa.py` — `realise_device`, `_spin`/`_pedal`, `next_progression`,
   `_FIFTHS_CYCLE` (asserts against a `cadence` policy; carries a `_trade` path).
-- `figuration/_skeleton.py` — `key_pos_midi`, `voice_base_pos`, `pedal_midi`, `PosMidi`.
-- `figuration/figuration_spun_gesture.py` — `render_spun_span` (returns spelled Notes; carries the
+- `register/skeleton.py` (was `figuration/_skeleton.py`) — `key_pos_midi` `:159`, `voice_base_pos` `:200`,
+  `pedal_midi` `:170`, `PosMidi` `:56`.
+- `realizer/spun_gesture.py:53` (was `figuration/figuration_spun_gesture.py`) — `render_spun_span` (returns spelled Notes; carries the
   private seating/arch/develop-lift tuning — §5.6).
-- `figuration/figuration_spun_cell.py` — `rotation_anchors`, `spin_bar_figure` (un-snapped
+- `realizer/spun_cell.py` (was `figuration/figuration_spun_cell.py`) — `rotation_anchors` `:126`,
+  `spin_bar_figure` `:262` (un-snapped
   `_cell_positions`), the `RawNote` tuple.
 - `figure_recipes.yaml` (WTC-prelude workset) — the nine confirmed mined recipes quoted in §5.
 - `checker/piece_checker_parallels.py:74` — `find_pair_parallels(a_notes, b_notes, va=0, vb=1)`.

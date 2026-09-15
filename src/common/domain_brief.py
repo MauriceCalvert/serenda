@@ -67,7 +67,7 @@ class ResolvedBrief:
     # from the number.
     tempo_term:             str | None = None
     # The composition_model (Form axis): the spine-grammar selector
-    # (docs/Tier3_Design/genre_pluralism.md). "imitative" is today's
+    # (docs/Tier1_Normative/definitions.md, Form). "imitative" is today's
     # subject/answer machine; "figuration" is the prelude (all-figuration,
     # no subject). Many genres share one model. Defaults to "imitative" so
     # every existing genre and construction site is unaffected.

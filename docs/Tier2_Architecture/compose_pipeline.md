@@ -91,7 +91,11 @@ Planning only; nothing downstream of the plan re-draws. **Pre-`.note`.**
 consort's planner-facing binding populates forces for the compass clamp
 so `.note` stays byte-identical. The chosen `composition_model` gates
 which knobs are validated (figuration models skip subject/answer
-geometry; `Tier3_Design/genre_pluralism.md` §11).
+geometry; `Tier3_Design/genre_pluralism.md` §11). **Corrected 2026-09-15:** that design
+doc was retired at `6d27e2b8`, and the `figuration` Form is gone
+(`Tier1_Normative/definitions.md` §Form). The live statement is `ModelKnobs`
+(`src/composition_model/base.py:52`): the imitative model validates the subject/answer
+knobs; the non-imitative models supply inert, schema-valid defaults.
 
 ### Stage 2 — Choose Form model  ·  `src/composition_model`
 

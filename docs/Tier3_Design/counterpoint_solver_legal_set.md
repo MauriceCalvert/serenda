@@ -6,7 +6,11 @@ below); this document is the live authority for the subject-generation subsystem
 the retired `subject_generator` specs (`docs/Tier4_Specs/subject_{generator,scorer,checker,library}.md`,
 `src/subject_generator/rules.md`). Supersedes the subject-rhythm-vocabulary work
 (mining/classifying/capping head durations, worktree `s/dcp-archetypes`), which was treating a
-symptom of this fault.
+symptom of this fault. *(Corrected 2026-09-15: the "State:" lines of §11 and §16 are dated handoff
+records, not current state. The work they call uncommitted in `s/dcp-solver-rewire` and `s/episode-clash`
+is on `master` — §11's rewiring @`4bf533b5` (2026-08-17; `subject_dcp_search` calls
+`collect_pairs_via_solver`), §15 step 1 @`1f66c41a` and step 2's core @`f5e0da5d` (2026-08-19), the episode
+consumer `episode/render_certified_exchange.py` @`c0c60d10` (2026-08-20) — and neither branch exists.)*
 
 **Operator rulings (2026-08-17):**
 

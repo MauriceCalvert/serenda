@@ -1,5 +1,15 @@
 # Voice-Layout Unify — canonical `VoiceLayout` + one inner-fill core
 
+> **Anchors moved or deleted since (corrected 2026-09-15).** `src/common/voice_layout.py` is live.
+> `SpanRoles`/`span_roles` moved with `figuration_span_frame.py` to `src/register/span_frame.py:35/54`
+> (`54ef4c38`). The one fill loop is GONE: `src/figuration/inner_fill_core.py`, its test and
+> `figuration_inner_fill.py` were deleted at T10 (`ea2e17f3`); its other adopter, `fortspinnung/fill.py`,
+> went with D3 (`eef62753`); no inner-fill core exists in `src/`. Step 6's target was renamed, not deleted:
+> `figuration_checker.py` is `src/emission/bass_rhythm.py` (`54ef4c38`), still deriving
+> `bass_voice = 1 - figure_voice` (`:41-42`), now a warning-only detector called from
+> `realizer/realize_emit.py:80`. The vc3 held-inner config Step 6 would unblock is gone too:
+> `FigurationSpec.held_inner` was deleted 2026-09-15 and `wtc_prelude.yaml` at `ca21c0b0`.
+
 **Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE
 layer over it, and `src/figuration/inner_fill_core.py` the one fill loop. Acceptance
@@ -171,8 +181,9 @@ fill unification lands **independently of and before** any fortspinnung re-index
   the middle) and it falls back to the top voice in that case. `other_outer` asserts an
   outer-pair lead by design, so routing this site through it would turn a supported case
   into a crash. The duplication there is apparent, not real.
-- **`surface/surface_continuo.py`'s own `_BASS_VOICE = 2`** is a 4-voice surface-algebra
-  constant outside this finding's scope list; untouched.
+- **`surface/surface_continuo.py`'s own `_BASS_VOICE = 2`** is a 3-voice continuo surface-algebra
+  constant (corrected 2026-09-15: was "4-voice"; `surface_continuo.py:1`) outside this finding's scope
+  list; untouched.
 
 ## Risks
 

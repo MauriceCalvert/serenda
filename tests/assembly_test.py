@@ -28,7 +28,7 @@ def check_suite_has_its_movements_in_order() -> None:
 
 
 def check_all_movements_share_the_home_key() -> None:
-    # Key unity (genre_pluralism.md S5): every movement resolves to the one home
+    # Key unity (genre_taxonomy.md Phase 5): every movement resolves to the one home
     # key handed to the assembly.
     s = _suite("partita", home_key="G")
     assert all(m.result.brief.home_key == "G" for m in s.movements), (

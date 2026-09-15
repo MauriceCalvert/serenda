@@ -1,6 +1,10 @@
 # Engaging subjects for the imitative genres: the way out of the rut
 
-Study only. Nothing in the repository was changed. Sources read: `docs/Tier3_Design/subject_gesture_first.md`,
+Written as a study; nothing in the repository was changed by it. *(Corrected 2026-09-15: this line read "Study only";
+its §6 build order has since landed in part — Session 1 (product A) @`a20aab6d` and Session 2 (product B, the `solo`
+rung) @`b3e7b86d`, 2026-09-03; the subject shape verbs (§4.2 step 2, `gesture_shape`) @`2a243665`, 2026-09-04,
+whose commit records Session 3's per-genre eighth-base canon currency as built, auditioned and reverted. Session 4's
+§5 deletions are not done: `counterpoint/head_pool.py` and `solve_pref.solve_drawn` still exist.)* Sources read: `docs/Tier3_Design/subject_gesture_first.md`,
 `D:\Downloads\sg_implementation_instructions.md`, `D:\Downloads\sg_study_report_draft.md`, findings #0349 and
 #0350, the nine SG session logs of 2026-09-01..03, the live `counterpoint_solver_legal_set.md` (all of §11
 to §19), the retired `subject_generator.md` spec, every module under `src/counterpoint/` and the

@@ -700,6 +700,12 @@ modifying the domain.
 
 See `docs/Tier4_Specs/output_port.md` for the interface spec.
 
+> **Corrected 2026-09-15 — not built as written.** No `output_port.py`, `OutputPort` or
+> `midi_writer.py` was ever committed. A006's port boundary exists instead as injected
+> `typing.Protocol` ports in `src/exordium/exordium_buildmid.py` — `MidiWriter` (`REAL_MID_WRITER`)
+> and `NoteWriter` (`NOTE_WRITER`), keyword parameters of `driver.compose` — and MusicXML goes
+> through `output.engrave.engrave_score`. See the banner on `output_port.md`.
+
 ---
 
 *End of Design document. To be critiqued before Specs are written.*

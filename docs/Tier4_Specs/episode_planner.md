@@ -1,5 +1,15 @@
 # Spec: episode_planner.py
 
+> **SUPERSEDED (noted 2026-09-15)** by `episode_planner_v2.md` (its line 8), which
+> `src/episode/episode_planner.py` cites. The `plan_episodes` signature, `fragment_from`,
+> `select_imitation_offset` and `imitation_offset_for` below are retired (none is defined in
+> `src/`). **One exception, until merged into v2:** step 7's REGISTER derivation
+> (`episode_planner_register._compute_register`: tension interpolation, `_PROXIMITY_GAP_MAX`
+> coupling, the `_MIN_VOICE_GAP` non-overlap floor of #0325) is the only current description of
+> the live code (`src/episode/episode_planner_register.py:140`, called from
+> `episode_planner_build.py:231`); v2 §3.1 step 8 named `arc_planner.register_target` and now points here. Step
+> 7's octave sentence is stale: octaves come from `episode_planner_octaves._compute_octaves`.
+
 **Responsibility:** Plan episodes filling every gap between entries and
 cadences — fragment, transposition interval, imitation offset.
 

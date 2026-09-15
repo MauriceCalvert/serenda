@@ -1,5 +1,15 @@
 # Spec: midi_writer.py
 
+> **MODULE ABSENT (corrected 2026-09-15).** No `src/midi_writer.py` exists and no commit ever
+> added one; `notes_to_track`, `beats_to_ticks` and `validate_notes` below exist nowhere in
+> `src/`, and there is no `output_port.py` to wrap them. The live `.mid` writer is
+> `_write_mid(events, metre, home_key, path, tempo_bpm, ...)` in
+> `src/exordium/exordium_buildmid.py`, behind the `MidiWriter` Protocol port with production
+> singleton `REAL_MID_WRITER` (re-exported by `exordium.exordium_writer`), passed as
+> `driver.compose(mid_writer=...)` and faked by `BufferMidiWriter` in
+> `src/common/testing/fakes.py`. Tests: `tests/midi_writer_test.py`,
+> `tests/midi_writer_port_test.py`. Kept for history.
+
 **Responsibility:** Convert a list of Notes and Scoring to a MIDI file.
 Apply instrument transpositions at output time. No musical decisions.
 This module is an implementation detail of `MidiOutputPort` in

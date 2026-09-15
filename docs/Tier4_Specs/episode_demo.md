@@ -1,5 +1,11 @@
 # Spec: episode_demo.py
 
+> **REMOVED (verified 2026-09-15).** `tools/episode_demo.py` was added in `52729c01` (2026-03-27)
+> and deleted in `d165ccf9` (2026-03-30); `tests/test_episode_demo.py` does not exist. Two
+> dependencies below are gone or moved: `subject_generator.generate` no longer exists, and
+> `subject_writer` is now `src/midi/subject_writer.py`. The episode planner and renderer it drove
+> are specified by `episode_planner_v2.md` and `episode_renderer_v2.md`. Kept for history.
+
 **Responsibility:** Listening demo that generates a subject pair, then
 builds four episode examples (1, 2, 3, and 4 bars) each at a different
 diatonic transposition interval. Writes a single MIDI file and .note

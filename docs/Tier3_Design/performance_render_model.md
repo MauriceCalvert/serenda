@@ -1,6 +1,10 @@
 # Performance Render Model — the canonical (target-agnostic) performance layer
 
-Status: DESIGN (2026-06-25). Supersedes the render-target half of
+Status: DESIGN (2026-06-25). **§10's P0–P4 are BUILT** (corrected 2026-09-15): P0 @`a54da992`
+(2026-06-25); P1 @`71668289`, P2 @`144dfc68`, P3 @`a0a4c84c`, P4 @`92a4aac3` (2026-06-26). P6's REAPER
+render is `tools/reaper_render.py` (@`089b2ea1`; its docstring names it P6). P5 is not built: a
+target's `vibrato.cc` is loaded (`humanisation/target_loader.py`) but nothing produces a vibrato
+curve, and no pedal is emitted. Supersedes the render-target half of
 `docs/Tier5_Guides/humanisation.md` §"Addendum (2026-06-21)"; the humanisation
 *models* (timing / dynamics / articulation analysis) are unchanged and feed
 this layer. Specs: `docs/Tier4_Specs/performance_render.md`.

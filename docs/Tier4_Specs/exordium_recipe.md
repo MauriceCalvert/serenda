@@ -5,8 +5,15 @@ against the recipe schema, and return a frozen dataclass. Resolve symbolic
 onsets and material references against a `GeneratedSubjectPair` and
 `ResolvedBrief` to produce a list of `ExordiumEvent` ready for rendering.
 
-**File:** `src/exordium_recipe.py`
+**File:** `src/exordium/exordium_recipe.py`
 **Data:** `data/exordia/*.yaml`
+
+*(Corrected 2026-09-15: the file moved from `src/exordium_recipe.py` at `8e57b76e`.
+`resolve_material` and `VALID_MATERIALS` now live in the sibling
+`src/exordium/exordium_recipe_material.py`, re-imported by `exordium_recipe.py`; the three
+dataclasses are in `src/common/domain_exordium.py`; `compute_pitch_levels` is imported from
+`theory.harmony`; the recipe interpreter the last section asks for in `exordium_writer.py` is
+`_build_exordium_events` in `src/exordium/exordium_events.py`.)*
 
 **Design:** `docs/archive/exordium_design.md` §11 (archived).
 **Vocabulary:** definitions.md (Exordium Recipes, Materials, Symbolic Onsets).

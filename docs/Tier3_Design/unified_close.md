@@ -1,6 +1,6 @@
 # Unified close engine — the appended N-voice final for every genre
 
-**Status: Stages 1–3 BUILT (Stage 3 in worktree `s/unified-close-stage3`, 2026-09-01, awaiting the operator's ear on every block genre).**
+**Status: Stages 1–3 BUILT (Stage 3 built 2026-09-01 and landed on master @31c17bbf; corrected 2026-09-15, this read "in worktree `s/unified-close-stage3`", which no longer exists. Still awaiting the operator's ear on every block genre).**
 Operator rulings this session:
 the engine composes the body, then a *separate close engine* appends the final cadence;
 this is **one mechanism for all genres** (not a weave special-case), the weave-native
@@ -102,7 +102,7 @@ short-circuits the cadence stage. `weave_cadence.cadence_notes` is excised (and 
 `weave_plan.compose_example_a`). The three-voice sinfonia gets a real three-voice Bach close, 0
 errors, operator-approved (Am/1000). The S5.10 post-close GATE
 (`plan_invariants.assert_declared_total_matches_spans`) is not yet wired for the woven plan (its
-reach computation counts episodes/figurations, not imitative entries) — deferred to Stage 3.
+reach computation counts episodes/figurations, not imitative entries) — deferred to Stage 3. (Corrected 2026-09-15: Stage 3 wired it for every plan, §3.3. `formal_planner.py:260` calls it, and `plan_invariants.py:262-267` counts imitative entries.)
 
 ## Stage 3 — every genre appends: ONE placement mechanism — **BUILT** (2026-09-01)
 

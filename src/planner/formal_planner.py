@@ -2,7 +2,8 @@
 
 Builds the model-agnostic spine (key_planner -> arc_planner ->
 cadence_planner) then hands off to the composition_model strategy
-(registry dispatch on brief.composition_model, genre_pluralism.md S11):
+(registry dispatch on brief.composition_model, law A001; see
+composition_model/_readme.md):
 the model builds its own spans, runs its invariant subset
 (planner.plan_invariants, mirroring validation/formal_plan.als), and
 builds the harmonic grid over them. Spec: docs/Tier4_Specs/planner.md.
@@ -319,7 +320,7 @@ def plan(
         scoring=scoring,
     )
     # The Form-axis grammar owns its spine (the key journey + cadence plan)
-    # and its spans (genre_pluralism.md S11; registry dispatch, not a
+    # and its spans (composition_model/_readme.md; registry dispatch, not a
     # branch). The default spine is the shared allocate+plan_cadences; the
     # periodic model overrides it for binary I->V || V->I motion.
     assert model.name == brief.composition_model, (
