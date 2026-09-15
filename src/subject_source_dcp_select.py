@@ -12,7 +12,10 @@ left, or exactly the row a `subject_stem` pins.
 
 Every filter is a NECESSARY draw property applied BEFORE the seed index, so a blind seed can never
 land on a row the piece cannot use; each one refuses with the fix named rather than widening the
-pool (L021). The two `pair_from_survivor` / `load_recipe` imports stay lazy for the reason the
+pool (L021). A pin names its row directly and skips the pool filters -- EXCEPT answer-cleanliness.
+The others narrow a blind draw (a pinned subject still deploys, warned), but a pair that is not
+answer-clean cannot sound the exposition at all, so a pin on one is refused here, cause named,
+rather than deep in the exordium recipe mid-compose. The two `pair_from_survivor` / `load_recipe` imports stay lazy for the reason the
 parent module's docstring gives: they pull the DCP bridge and would reintroduce the import cycle
 the subject-source seam exists to break.
 """
@@ -76,8 +79,9 @@ def _row_answer_clean(row: dict, frame: dict) -> bool:
     """Whether a committed row's reconstructed pair is answer-clean: the row's stamped field when
     present, else RECOMPUTED (pair_from_survivor already recomputes answer_profile for a legacy row
     that predates the stamp). The seam that filters a non-answer-clean row out of an answer-recipe
-    draw -- the DCP sweep refuses such pairs (subject_dcp_search), but the committed library predates
-    that gate and carries ~30% non-clean rows."""
+    draw and refuses a pin on one -- the DCP sweep refuses such pairs (subject_dcp_search), but a
+    frame swept before stage D (2026-09-02) carries no stamp and can hold non-clean rows (287 of 982
+    on the pre-stage-D 1-bar frame)."""
     from subject_generator.subject_dcp_render import pair_from_survivor
     return pair_from_survivor(row, frame)[0].answer_clean
 
@@ -86,8 +90,11 @@ def _select_row(
     *, manifest: dict, brief: ResolvedBrief, frame_dir: str, manifest_path: Path,
 ) -> dict:
     """The library row this brief draws. A pinned `subject_stem` names one row
-    exactly (from any listed span -- prizes or ranked subjects); otherwise a
+    exactly (from any listed span -- prizes or ranked subjects), refused only when the
+    exposition needs an answer-clean pair and that row is not one; otherwise a
     mode-filtered, seed-indexed draw (one row per frame/mode/seed)."""
+    frame: dict = manifest["frame"]
+    require_answer_clean: bool = _recipe_needs_answer_clean(brief.exordium)
     if brief.subject_stem is not None:
         listed: list[dict] = manifest.get("prizes", []) + manifest.get("subjects", [])
         named: list[dict] = [r for r in listed if r.get("stem") == brief.subject_stem]
@@ -95,6 +102,16 @@ def _select_row(
             f"pinned subject_stem {brief.subject_stem!r} is not in committed frame "
             f"{frame_dir!r} ({manifest_path}) -- check the stem, or re-mine/promote "
             f"the frame so it lists that subject."
+        )
+        # The one pool gate a pin still obeys (module docstring): answer-cleanliness is not a
+        # narrowing of a blind draw but a property the exposition cannot sound without.
+        assert not require_answer_clean or _row_answer_clean(named[0], frame), (
+            f"pinned subject_stem {brief.subject_stem!r} is not answer_clean: the "
+            f"{brief.exordium!r} exposition sounds the countersubject against the ANSWER, and "
+            f"this subject's tonal answer clashes with the transported countersubject (stage D). "
+            f"Pin another stem from {frame_dir!r} -- a subject opening on degree 1 with no degree "
+            f"5 in its head is answered real, which is always answer-clean -- or re-sweep and "
+            f"re-promote the frame (the sweep refuses such pairs)."
         )
         return named[0]
     by_mode: list[dict] = [
@@ -156,9 +173,8 @@ def _select_row(
     # answer-clean or the recipe throws (exordium_recipe_material) -- a NECESSARY draw property, like
     # the consort/register gates. Walk forward from the seed index (substitute-on-refuse) to the
     # first answer-clean row; a recipe that does not need it takes the seed-indexed row directly
-    # (byte-identical). The pinned-stem path above bypasses this (a pin names one exact row).
-    require_answer_clean: bool = _recipe_needs_answer_clean(brief.exordium)
-    frame: dict = manifest["frame"]
+    # (byte-identical). The pinned-stem path above applies the same property to its one named row
+    # (refuse, never substitute -- a pin names one exact row).
     n: int = len(pool)
     for k in range(n):
         index: int = (brief.seed + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity

@@ -48,14 +48,17 @@ def resolve_material(
         # a tonal answer's head takes the boundary shift. The alteration is DROPPED -- every
         # answer shift is a fifth/fourth (non-octave), so a raised leading tone moved to a new
         # degree is no longer a leading tone (stage C's rule). A pair whose second entry clashes
-        # even transported is refused at the sweep, so a recipe naming this on a non-answer_clean
-        # pair is a library error, not a silent clash.
+        # even transported is refused BEFORE it gets here -- at the sweep for a stage-D frame, and
+        # at subject selection (subject_source_dcp_select) for a draw or a pin on an older one --
+        # so reaching this assert means a pair source skipped that gate, not a silent clash.
         from counterpoint.answer import answer_shift_map, answer_steps, transport_line
         assert pair.answer_clean, (
             "recipe uses counter_subject_with_answer but the pair is NOT answer_clean -- its "
-            "transported CS1 carries a hard fault against the answer; the DCP sweep refuses "
-            "such a pair (stage D), so re-sweep the frame or use counter_subject against the "
-            "subject entry"
+            "transported CS1 carries a hard fault against the answer (stage D). Subject "
+            "selection (subject_source_dcp_select._select_row) refuses such a pair for this "
+            "exposition, drawn or pinned, so this pair came from a source that skipped that "
+            "gate: route it through the selection gate, or use an exposition that sounds "
+            "counter_subject against the subject entry"
         )
         opening_degree: int = 5 if pair.subject_degrees[0] == 5 else 1
         steps: list[int] = answer_steps(

@@ -82,7 +82,8 @@ def check_real_answer_pair_is_always_answer_clean() -> None:
 
 def check_recipe_throws_on_a_non_answer_clean_pair() -> None:
     """counter_subject_with_answer on a pair whose second entry clashes even transported (not
-    answer_clean) is a library error -- the sweep refuses such pairs -- so the recipe throws."""
+    answer_clean) is refused before the recipe -- at the sweep and at subject selection, drawn or
+    pinned -- so a pair reaching it came from a source that skipped that gate, and it throws."""
     pair = a_pair(
         subject_degrees=[1, 5, 3, 2, 1], subject_durations=[Fraction(1, 4)] * 5,
         subject_pitch_levels=[0, 4, 2, 1, 0],

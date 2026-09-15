@@ -297,3 +297,28 @@ def check_answer_recipe_refuses_when_no_clean_row(tmp_path: Path) -> None:
     with pytest.raises(AssertionError, match="is answer_clean"):
         DcpSubjectSource(library_root=root).generate(
             brief=_exp_brief(seed=0, exordium="standard_exposition"))
+
+
+def check_pin_on_non_answer_clean_row_is_refused_for_an_answer_recipe(tmp_path: Path) -> None:
+    """FALSIFIABLE: a `--subject` pin skips the pool filters but NOT answer-cleanliness -- a pinned
+    non-answer-clean row under `standard_exposition` is refused AT SELECTION with the cause named,
+    never handed to the recipe to throw mid-compose (the invention prize_Am_24_01 crash). A pin on
+    an answer-clean row in the same frame deploys."""
+    rows = [dict(_ac_row(seed=0, clean=False), stem="dirty"),
+            dict(_ac_row(seed=1, clean=True), stem="clean")]
+    src = DcpSubjectSource(library_root=_library(tmp_path, rows))
+    base = _exp_brief(seed=0, exordium="standard_exposition")
+    with pytest.raises(AssertionError, match="pinned subject_stem 'dirty' is not answer_clean"):
+        src.generate(brief=dataclasses.replace(base, subject_stem="dirty"))
+    assert src.generate(brief=dataclasses.replace(base, subject_stem="clean")).answer_clean
+
+
+def check_pin_on_non_answer_clean_row_deploys_for_a_subject_recipe(tmp_path: Path) -> None:
+    """A `stretto_exposition` sounds the countersubject against the SUBJECT (answer-clean-agnostic),
+    so the same pinned non-clean row still deploys -- the pin gate fires only where the exposition
+    needs it."""
+    rows = [dict(_ac_row(seed=0, clean=False), stem="dirty")]
+    out = DcpSubjectSource(library_root=_library(tmp_path, rows)).generate(
+        brief=dataclasses.replace(
+            _exp_brief(seed=0, exordium="stretto_exposition"), subject_stem="dirty"))
+    assert not out.answer_clean, "a subject-entry exposition must not refuse a non-clean pin"

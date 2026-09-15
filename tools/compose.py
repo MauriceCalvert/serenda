@@ -123,8 +123,9 @@ def _build_parser() -> argparse.ArgumentParser:
         "--subject", default=None, metavar="STEM",
         help="pin a NAMED committed DCP subject by its manifest `stem` (e.g. "
              "prize_C_4_250): DcpSubjectSource returns exactly that row instead of the "
-             "seed-indexed draw. The stem must exist in the frame the brief resolves to. "
-             "Inline only, like --home-key.",
+             "seed-indexed draw. The stem must exist in the frame the brief resolves to, and "
+             "must be answer-clean when the genre's exposition sounds the countersubject "
+             "against the answer (refused at selection otherwise). Inline only, like --home-key.",
     )
     parser.add_argument(
         "--title", default=None, metavar="NAME",

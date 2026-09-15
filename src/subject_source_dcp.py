@@ -9,8 +9,10 @@ brief's INTRICACY rung (a query over each row's stamped invertibility profile:
 ordinary any / rich {tenth & twelfth} / tour_de_force + a viable stretto), then to the
 consort's PLAYABILITY (`consort_admits`, #0345 -- each line fits the narrowest actuator
 compass) and, on the apex-seating weave path, to the register ARCH
-(`register_admits` -- no line perforates the arch in every voice), picks one by seed (or
-exactly the row a `brief.subject_stem` pins, which bypasses the pool filters), and
+(`register_admits` -- no line perforates the arch in every voice) and, where the exposition
+sounds the countersubject against the answer, to ANSWER-CLEAN rows; picks one by seed (or
+exactly the row a `brief.subject_stem` pins, which bypasses the pool filters but is still
+refused when that exposition needs an answer-clean pair and the row is not one), and
 realises it to the brief's key.
 A DCP subject carries a MODE, not a key -- the contour lives in the committed pitch
 levels, keyless, so the row records `home_mode` (major/minor) and the draw matches it
