@@ -2,7 +2,7 @@
 id: 374
 slug: composition-guide-misdescribes-the-live-system
 severity: low
-disposition: open
+disposition: implemented
 scope: tools.composition_guide
 rules: []
 blocked_by: []
@@ -69,3 +69,66 @@ It is a re-harvest of all 16 sections against the current tree, by reading the c
 needs one design decision: how the guide documents the canon Forms and presets it has never
 covered. #0371 was bounded to excised paths on purpose, so a guide documenting culled genres did
 not wait on it.
+
+## Resolution
+
+Re-harvested 2026-09-15 by reading the code, all 16 digest sections and 18 of the 22 fragments.
+The other four fragments (`00_header`, `11_grammar`, `18_episodes`, `19_rhetoric`) were read and
+had no contradiction. The guide was then rebuilt from source. No notes change: this is
+documentation only, so there was no compose to run.
+
+- **Canon Forms and presets (the design decision).** They are documented factually, in the same
+  tables as every other Form and preset, from `canon_model.py`, `canon_engine_model.py` and
+  `data/canon/presets/`. The additions:
+  - `canon` and `canon_engine` rows in the forms table, and bullets in `06_forms.html`;
+  - all 17 presets in the genres table, adding the eight canon presets, `duetto` and `sinfonia`;
+  - a short canon-presets paragraph in `05_genres.html`.
+  The Form list (`03_axes.html`, genres, pipeline `--form`) is now the six registered models plus
+  the `assembly` container.
+- **Other omissions filled.**
+  - Consorts `clavichord`, `sinfonia_trio` and `violin_duo`.
+  - The `motion_preludes` slice, which is the prelude genre's slice.
+  - The `spun_parallel` and `spun_suspension` families (idioms, devices, figuration).
+  - The fourth exordium recipe `three_part_exposition` and the `counter_subject_with_answer`
+    material.
+  - The CLI flags `--affect`, `--consort`, `--subject`, `--title`, `--intricacy`, `--borrow-mine`
+    and `--render`, with the inline-only refusal.
+- **Retired knobs.**
+  - `figure_trading`: its row and its prose are gone; the Form stamps `lead_role`.
+  - `harmonic_shape` / `wtc_arc`: rows and prose gone. The body roots are now documented as the
+    phrased harmonic grammar, and the 846 arc as `prelude_arch`.
+  - `da_capo`: gone from the mining prose and musical terms.
+- **Gone identifiers and mechanisms corrected.**
+  - `resolve_total_bars` → `body_bars` / enumerated length debt, with the appended close.
+  - `reseat_cadence_seams` removed; `driver_sections` → `driver_spans` (plus `driver_weave`).
+  - `forces.breath` → `playability/breath.py`.
+  - The fifths cursor, the develop-run cap, the intro bar, `FIGURATION_LEAD_ROLE` and piece_id
+    1746 are removed; `composition_model:` → `form:`.
+  - Module-qualified names use the `device_schedule_*` spelling; per-type grammars → slices.
+  - The episode soft-only restart and organum follower (deleted under L030) are removed, and the
+    seam tonicisation pass is replaced by the seam applied-dominant pivot.
+- **Changed facts.**
+  - The exit code is a status (#0287).
+  - `CONTINUOUS_FLOW_IDIOMS` has three members.
+  - The checker has fourteen fault kinds with the 2026-08-28 severity tiers; the leap bounds are
+    gone.
+  - The invention is 1 bar with no anacrusis.
+  - Subjects come from the DCP library (or `solo` on demand).
+  - `development_journey_*` is a mined draw.
+  - Continuo is no longer called the only 3-voice texture, and is flagged unreachable (#0372).
+  - Roman numerals are permitted.
+  - `bass_idiom` is stated as inert (#0375), as are the idioms no Form admits.
+  - Retrieved finals and the appended close are documented; the organ RH and violin ranges are
+    corrected.
+  - The assemblies and the 15 preset-less occasions are marked parked (#0375).
+- **Harvest debris.** The stray `"}` in the pipeline and mining notes is gone, as are the literal
+  `\n` escapes in episodes and figuration and the `build.py` docstring's scratchpad and
+  music4dummies paths.
+
+Residual repro hits are deliberate. `03_axes.html` keeps "closed set", now listing all six models.
+`build.py`'s glossary alias table still maps the musical terms "da capo", "vordersatz" and
+"head_descent" to glossary slugs; that is glossary tooling, not a documented knob.
+
+Tests: `tests/composition_guide_paths_test.py` 6 passed; `build.py` wrote 22 fragments with 0
+missing glossary slugs; the rebuilt genres table parses 17 rows. Lawcheck on `build.py`
+(docstring-only) passed. Commit pending operator approval.

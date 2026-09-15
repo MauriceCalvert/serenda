@@ -1,12 +1,13 @@
 #!/usr/bin/env python
 """Assemble the Serenda composer's guide from hand-authored fragments + digest tables.
 
-Fragments live in scratchpad/frag/*.html (numeric-prefixed, concatenated in order).
+Fragments live in tools/composition_guide/frag/*.html (numeric-prefixed, concatenated in order).
 Directives inside a fragment:
     @@TABLE <sid>@@   -> the alphabetical reference table for that section (from digests.json)
     @@GLOSS <sid>@@   -> a linked strip of that section's musical_terms
 Genres get a special multi-column table; everything else is Name | What it does.
-Emits D:/projects/Barok/music4dummies/composition_guide.html and reports missing glossary slugs.
+Emits docs/Tier5_Guides/composition_guide.html (glossary links point into its music4dummies/
+subfolder) and writes the linked-but-missing glossary slugs to missing_slugs.txt beside this script.
 """
 import json, os, re, glob, html, sys
 

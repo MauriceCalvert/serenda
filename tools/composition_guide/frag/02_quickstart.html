@@ -26,9 +26,12 @@ seed: 42</code></pre>
 <li><code>--home-key KEY</code> — <code>C</code>/<code>Eb</code>/<code>F#</code> for major, append <code>m</code> for minor (<code>Am</code>); <code>auto</code> lets the seed draw a key from the affect.</li>
 <li><code>--seed N</code> — the integer that makes composition reproducible. Repeat it (<code>--seed 1 --seed 2</code>) to batch several pieces.</li>
 <li><code>--publish</code> — bundle the piece into <code>publish/NNN_Title_Key_Mode_Consort/</code>: score, MIDI, a Werckmeister-III / A4=415 FLAC, and a branded LilyPond PDF.</li>
+<li><code>--consort NAME</code> — who plays (a <code>data/consorts/</code> binding; it feeds the compass, so it changes the engraved piece), and <code>--render</code> to voice each seed's performance to a FLAC beside it.</li>
 <li><code>--humanise INSTRUMENT/STYLE</code> (default <code>harpsichord/baroque</code>) or <code>--mechanical</code> for a dead-pan render.</li>
-<li><code>--bars N</code>, <code>--tempo BPM</code>, <code>--annotate</code> (a self-describing engraved score). The full flag list is the <a href="#pipeline">pipeline reference table</a> below.</li>
+<li><code>--bars N</code> (the piece total), <code>--tempo BPM</code>, <code>--annotate</code> (a self-describing engraved score). The full flag list is the <a href="#pipeline">pipeline reference table</a> below.</li>
 </ul>
+
+<p>The brief-shaping flags (<code>--home-key</code>, <code>--affect</code>, <code>--consort</code>, <code>--form</code>, <code>--idiom</code>, …) are for an inline brief only; beside a brief file they are refused, because the file is the complete statement of its piece.</p>
 
 <div class="note"><span class="lbl">Determinism</span> — Every seed is an independent, pure compose. <code>--seed 42</code> twice gives byte-identical scores. If you like a piece, its seed and brief are all you need to get it back.</div>
 </section>
