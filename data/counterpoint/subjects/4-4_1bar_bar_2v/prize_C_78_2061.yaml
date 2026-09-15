@@ -1,0 +1,32 @@
+# DCP catalogue entry -- seed 78, C. Derived tables (cells/chaining/vertical) are rebuilt at instantiation.
+frame: {metre: [4, 4], bars: 1, harmonic_rhythm: bar, mode: major}
+home_key: C
+seed: 78
+
+subject:
+  degrees: [1, 4, 2, 3, 4, 5, 6, 7, 1]
+  durations: ['1/8', '1/8', '1/4', '1/16', '1/16', '1/8', '1/8', '1/16', '1/16']
+  pitch_levels: [0, -4, 1, 2, 3, 4, 5, 6, 7]
+  kopfmotiv_notes: 3
+counter_subject:
+  degrees: [6, 2, 4, 5, 7, 1, 4, 3]
+  durations: ['1/8', '1/8', '1/8', '1/4', '1/16', '1/8', '1/8', '1/16']
+  pitch_levels: [0, 3, 5, 6, 8, 9, 12, 11]
+  rhythm: {changes: 4, dovetail: 6}
+
+answer:
+  optimal: real
+  degrees: [5, 1, 6, 7, 1, 2, 3, 4, 5]
+  mutations: []
+  alternative: tonal
+
+harmonic_skeleton: ['I']
+invertible_at: [8, 10, 12]
+inversion_shifts:
+  - {distance: 8, diatonic_shift: 14}
+  - {distance: 10, diatonic_shift: 16}
+  - {distance: 12, diatonic_shift: 11}
+stretto_offsets:
+  - {offset: '1/2', quality: 0.67}
+inversion_stretto_offsets:
+  - {offset: '1/2', quality: 0.67}

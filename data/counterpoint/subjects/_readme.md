@@ -23,7 +23,12 @@ The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmet
 self-labelling:
 
 - `4-4_1bar_bar_2v/`  — the 2-voice invention frame (subject + CS1).
-- `4-4_1bar_bar_3v/`  — the 3-voice sinfonia frame (subject + CS1 + CS2), design S8.
+- `4-4_1bar_bar_3v/`  — the 3-voice sinfonia frame (subject + CS1 + CS2), design S8. Layered
+  2026-08-29 onto the PREVIOUS 1-bar frame and deliberately **not** re-layered onto the 2026-09-15
+  one (operator, 2026-09-15): none of the three weaver anchor subjects (`prize_Am_1013_08`,
+  `prize_C_1010_13`, `prize_C_1022_24`) survives in the new 1-bar frame, so a re-layer would delete
+  the approved anchors. Its rows predate stage D and carry no `answer_clean` stamp (recomputed at
+  draw; see *Answer-clean* below).
 - `4-4_2bar_bar_2v/`  — the 2-bar invention frame.
 
 `cs2_reference/` is a hand-kept reference, not a swept frame.
@@ -36,7 +41,7 @@ spans: the full **prize** stratum and the `--manifest-limit` ranked **subjects**
 `subject_dcp_layered` (the CS2 sweep) lays a third line onto **every octave-invertible
 survivor**, so it reads this file and **unions** the two spans (deduped by subject identity),
 which recovers every prize even when `--manifest-limit` truncates the subject span — on the
-1-bar frame that span is the top 500 of 982 prizes. `--manifest-limit` therefore bounds only
+1-bar frame that span is the top 500 of 2,216 prizes. `--manifest-limit` therefore bounds only
 the non-prize tail the layerer sees; the prize span is always full.
 
 ## The pipeline — search → (finalize) → promote
@@ -84,17 +89,26 @@ axis 2 deeply. The two modes are not rivals; they cover different axes:
   depth 40 → ≈800 pairs, and finds **essentially no prizes**. All prize variety on these frames
   lives in axis 2, which only seeds (or a large `--per-mode-limit`) reach.
 
-**Both committed 2-voice libraries were built by seed SWEEPS (the 1-bar ≈100 seeds / ≈80k pairs;
-the 2-bar ≈500 seeds / ≈400k pairs, re-swept 2026-09-01), not
+**Both committed 2-voice libraries were built by seed SWEEPS (the 1-bar ≈500 seeds / ≈400k pairs,
+re-swept 2026-09-15; the 2-bar ≈500 seeds / ≈400k pairs, re-swept 2026-09-01), not
 `--skeletons`** — and prize density is **frame-intrinsic**:
 
 | frame | pairs | with self-stretto | prizes | prize rate |
 |---|---|---|---|---|
-| `4-4_1bar_bar_2v` | 79,659 | 3,138 | **982** | 1.2 %/pair |
+| `4-4_1bar_bar_2v` | 398,600 | 7,154 | **2,216** | 0.56 %/pair |
 | `4-4_2bar_bar_2v` | 398,762 | 1,082 | **161** | 0.04 %/pair |
 
-A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame is ≈30×
-prize-poorer**. "Lots of 2-bar prizes" therefore needs a **large seed budget** (distinct-prize
+(The 1-bar rate was 1.2 %/pair at ≈80k pairs before its re-sweep: distinct prizes saturate with
+depth, and a sweep since stage D also refuses every pair that is not answer-clean — see below.)
+
+**Answer-clean (stage D, 2026-09-02).** The sweep refuses a pair whose countersubject, transported
+to sound against the answer, carries a hard fault there, and stamps `answer_clean` on every row it
+writes. A frame swept before 2026-09-02 carries no stamp: the composer recomputes the verdict per
+row, skips a non-clean row in a draw, and refuses a pin on one wherever the exposition sounds the
+countersubject against the answer (`subject_source_dcp_select`).
+
+A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame is ≈14×
+prize-poorer** at equal depth (≈400k pairs each). "Lots of 2-bar prizes" therefore needs a **large seed budget** (distinct-prize
 yield scales ~linearly with pairs until the finite head×rhythm space saturates), and, if that
 ceiling is too low, a **wider head pool** — `kopfmotiv_min_pool` in `data/rules/sg_tunables.yaml`,
 a *global* tunable that lifts the whole prize space (touches all generation, so a deliberate
@@ -108,7 +122,7 @@ decision). Skeletons cannot help a 2-slot frame — it admits exactly one.
 ```
 Raise `--seeds` for more distinct prizes (and/or `--per-mode-limit` for deeper rhythm sampling
 per unit); watch the prize count flatten (saturation) in the live tallies. The 1-bar library is
-the same shape with `--length-bars 1` (far denser — ≈100 seeds already yields ~980 prizes).
+the same shape with `--length-bars 1` (far denser — ≈500 seeds yields ~2,200 prizes).
 
 **Multi-skeleton frame (≥3 slots) — complete skeleton coverage via `--skeletons`:**
 ```

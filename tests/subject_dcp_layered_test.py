@@ -36,7 +36,7 @@ def _row(
 def check_select_layer_survivors_unions_prizes_absent_from_subjects() -> None:
     """A prize present in `prizes:` but truncated out of the capped `subjects:` span is
     still layered -- the falsifier for reading `subjects:` alone (which on the 1-bar frame
-    is the top 500 of 982 prizes, dropping 482 grail subjects)."""
+    is the top 500 of 2,216 prizes, dropping 1,716 grail subjects)."""
     prize_only: dict = _row(mode="major", degrees=[1, 2, 3], invertible_at=[8, 10, 12])
     shared: dict = _row(mode="minor", degrees=[3, 2, 1], invertible_at=[8, 10, 12])
     manifest: dict = {"prizes": [prize_only, shared], "subjects": [shared]}
