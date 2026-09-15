@@ -362,3 +362,129 @@ successful compose traces neither.
    of 32. It changes every episode built on such a skeleton, including reps the carriers realise
    today. The alternative (b), folding a re-struck sixteenth into its predecessor at extraction (a
    re-strike is rhythm, not structure), touches the same rows and keeps the skeleton source.
+
+## Step 1 (2026-09-16): (iv) sharpened from source, and the diagnostics to confirm it
+
+### (v), read off the code before any run -- duration alone is NOT the property
+
+(iv) says "the re-strike sits on a sixteenth". Reading the three functions it rests on, that is
+necessary but not sufficient, and the missing half is the note's INDEX:
+
+- `rhythm_transform_subdivide._subdivide_note` returns ONE unsubdivided knot (`[duration], [True]`)
+  in TWO cases: `duration < min_input_duration`, **and** `n <= 1`, where `n` is
+  `transform.subdivisions[i]` for the note's index `i` in the fragment.
+- `render_knots_build._build_knots` appends a knot only where `grid.knot_mask` is True, consuming
+  one skeleton degree each, so the non-first sub-notes of a subdivided note are solver-FREE.
+- `render_repetition_frame._build_rep_slice` fixes `transform_pairs` as (the scheduled pair, then
+  `original`/`original`), and `original` is type `original` -- `_apply_original` makes EVERY
+  position a knot and subdivides nothing. So the second pair can never separate anything, which is
+  why every decline in the Task-2 table ends on `original/original`.
+
+**(v): two adjacent same-pitch skeleton notes at indices i, i+1 are separated only when the
+SCHEDULED LEADER transform satisfies `subdivisions[i] >= 2` AND `dur_i >= min_input_duration`.**
+From `rhythm_transforms.yaml` that makes index 0 reachable only by `diminish_two` [2,1,2,...] and
+`diminish_aggressive` [2,2,2,...]; index 1 only by `diminish_one` [1,2,1,...] and
+`diminish_aggressive` (`diminish_dotted` also has subdivisions[1]=2 but needs a 1/4); index 2 by
+`diminish_two` and `diminish_aggressive`.
+
+(v) reproduces all seven recorded outcomes, and unlike (iv) it also explains why the refusals fall
+at DIFFERENT reps -- `transform_schedule[r]` is built per rep by `_build_transform_schedule`, so the
+same subject is separable at one rep and not at another:
+
+| seed | first of the re-struck pair | separable by | observed |
+|---|---|---|---|
+| 1002 | index 1, 1/16 | nothing | REJECTED |
+| 1009 | index 0, 1/16 | nothing | REJECTED |
+| 1015 | index 1, 1/8 | `diminish_one`, `diminish_aggressive` | composes |
+| 1016 | index 0, 1/16 | nothing | REJECTED |
+| 1018 | index 0, 1/16 | nothing | REJECTED |
+| 1025 | index 0, 1/8 | `diminish_two`, `diminish_aggressive` | composes |
+| 1031 | index 0, 1/16 | nothing | REJECTED |
+
+### The diagnostics (no notes change), built
+
+`render_repetition._realised` records, for every rep that IS realised, the bar, the rep index, the
+episode's SKELETON SOURCE (the `L2 Episode` plan line carries only bars and keys), how many of the
+skeleton's notes this rep's fragment used, and the path that seated it -- the certified exchange
+(scheduled or D3), the compound carrier, the plain arpeggio, or `transform <leader>/<follower>`.
+The winning transform pair is carried on `_LoopWin.transform_name`, a defaulted field stamped at the
+two break sites in `_transform_iteration` (the joint win by keyword, the pedal win via
+`dataclasses.replace`). It wraps the RETURN VALUE rather than tracing beside each return because
+`_render_repetition` already sits at the M008 function cap; a wrapped return replaces a statement
+and adds none, and nothing is added to `render_certified_arpeggio.py`, which is AT the module cap.
+
+### Predictions, written before the confirming composes
+
+- P0 **no notes change.** Every `.note` and `.mid` composed on this branch is byte-identical to the
+  same compose on master; 1002's refusal message is unchanged. The diff adds trace lines and one
+  defaulted field, and `_realised` returns its input untouched. A single differing byte is a hard
+  stop, not a tuning.
+- P1 in 1015's trace, every gap-1 kadenz rep whose fragment REACHES the re-struck pair is realised
+  either by a certified path, or by a transform whose leader is `diminish_one` or
+  `diminish_aggressive` -- never `original/original`, never `diminish_two`, never `diminish_dotted`.
+- P2 in 1025's trace, the same, with `diminish_two` or `diminish_aggressive` as the only admissible
+  transforms (index 0), never `original/original` and never `diminish_one`.
+- P3 the control 1002 still refuses at bar 7 rep 0 with the same declines, and its trace now names
+  the paths that realised its EARLIER reps.
+- P4 **the falsifier.** A gap-1 kadenz rep that reaches the re-struck pair and is realised under
+  `original/original`, or under a transform that does not subdivide the first note of that pair,
+  REFUTES (v): the separation would then come from somewhere this reading has not found (the
+  extended-grid tail knot, the `_octave_shift_if_needed` seat, or the follower resample). That is a
+  hard stop and the fix direction below must not be built on (v) until it is explained.
+- P5 a rep whose `fragmentation_schedule[r]` truncates the fragment BEFORE the re-struck pair is not
+  evidence either way -- there is no adjacent same-pitch pair to separate. The record carries the
+  fragment length so those reps are excluded rather than silently counted as confirmations.
+
+### Step 1 RESULT (2026-09-16): P0 and P3 held, P1 and P2 held VACUOUSLY, (v) is UNTESTED
+
+Three composes, `--genre duetto --home-key C --seed 1015 --seed 1025 --seed 1002 --no-annotate
+--no-pdf --mechanical`, branch against the same composes on master content.
+
+- **P0 held.** `duetto_C_1015` and `duetto_C_1025`, both `.note` and `.mid`, are byte-identical
+  (md5) between branch and master. The summary rows match too (1015: 52 bars, 946 notes, 0 errors,
+  8 warnings; 1025: 48, 779, 0, 7). No note changed.
+- **P3 held.** 1002 still refuses at bar 7 rep 0 with the same declines, and its trace now names the
+  8 reps realised before it.
+- M008, measured directly and differenced against master by one counter: `render_repetition.py`
+  45 -> 48 (the helper), `_render_repetition` 30 -> 30 UNCHANGED (the wrapped returns add no
+  statement); `render_repetition_solve.py` 93 -> 94 (the field), every function unchanged;
+  `render_certified_arpeggio.py` untouched at the cap. lawcheck exits 0.
+
+**P1 and P2 held only through their "certified path" disjunct, which makes them worthless as a
+test.** Of 162 realised reps (1015: 80, 1025: 74, 1002: 8 before refusing), **exactly two reached
+the transform loop** -- both in 1025, both on NON-kadenz skeletons (bar 23 rep 3
+`inverted_kopfmotiv`, bar 38 rep 3 `kopfmotiv`), both under `diminish_aggressive/diminish_aggressive`.
+Every kadenz rep of both composing seeds was realised by the COMPOUND CARRIER: 16 in 1015 (bars 7,
+8, 19, 20, 31, 32, 43, 44 -- gaps 1, 5, 9, 13) and 32 in 1025 (bars 7, 8, 19, 20, 31, 32, 45, 46).
+(v) describes what happens AFTER both carriers decline; this run never reached that state at a
+kadenz rep, so it confirms nothing about (v), and P4 could not have fired. **The predictions were
+malformed**: a disjunct the carriers satisfy for free cannot fail. That is the same defect as
+#0389's P5, written the same day -- a prediction must be able to come out false.
+
+**What the run DOES establish, and it redirects this finding.** 1015 and 1025 do not compose
+because their re-strike is separable. They compose because the compound carrier seats every kadenz
+rep, so the re-strike is never put to the solver. The re-strike decides nothing until BOTH carriers
+decline. 1002's trace shows that state exactly: compound carrier declined (8 candidate pairs; seat
+range 4, seat masked_resolution 3, voice unison 3, voice crossing 1), plain arpeggio declined (8
+pairs; seat range 4, unison 3, crossing 1), and only then the loop met the re-strike -- leader knots
+pl -7 (deg 5) at bar 7, pl 0 at bar 7 beat 2, pl 0 at bar 7 beat 2.25, the search emptying at beat
+2.25 with one surviving state, vetoed by `repeat 1`.
+
+**A fact that undercuts (iv)'s account of the control.** Both of 1002's transform attempts are
+`original/original` -- the SCHEDULED pair at that rep is already `original`, which subdivides
+nothing at any duration or index. So that refusal is not caused by the re-strike sitting on a
+sixteenth; it is caused by the scheduled transform being `original`. The duration property (iv)
+named does no work at this rep. Whether the other four refusing seeds also have `original`
+scheduled at their refusing rep is NOT measured, is readable from their traces with no notes
+change, and is the first thing to check next -- it is a different property from (iv) and (v).
+
+**Consequence for the proposed fix (a).** Refusing a re-striking zone at `_select_skeleton` would
+rewrite every episode built on such a skeleton. These two seeds alone carry 48 kadenz reps that the
+compound carrier realises today on skeletons that DO re-strike. (a) would change all 48 to chase
+five refusals. The over-broad reach was flagged as a risk above; it is now measured, and it argues
+for scoping any fix to the state where both carriers have declined -- not to the skeleton, and not
+to the subject draw.
+
+**Stopped here, no fix designed.** The confirming run was uninformative about the hypothesis it was
+built to test, which is a stop under the way of working, not a licence to iterate. The diagnostics
+land because they change no notes and they are what made all of the above readable.

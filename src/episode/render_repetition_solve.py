@@ -12,7 +12,7 @@ returns the `_LoopStep` verdict it acts on.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from common.constants import (
     EPISODE_SOFT_KNOT_PULL,
@@ -67,6 +67,11 @@ class _LoopWin:
     leader_seat: int
     follower_seat: int
     pedal_opening: tuple[int, int] | None
+    # Which transform pair realised this rep ("<leader>/<follower>"), for the facade to record
+    # (D003, #0377). A refused rep names every transform that declined; a realised one named
+    # none, so a composing seed could not be read against a refused one. Diagnostic only: the
+    # facade traces it and nothing reads it back, so it decides nothing.
+    transform_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -310,7 +315,11 @@ def _transform_iteration(
         # joint solve below (enforce_no_cross), turning this into a non-pedal rep
         # rather than seating a crossing the emit gate would reject (L004/#0318).
         if pedal_win is not None:
-            return _LoopStep(kind="break", win=pedal_win, leader_seat=lead.seat)
+            return _LoopStep(
+                kind="break",
+                win=replace(pedal_win, transform_name=f"{transforms} (dominant pedal)"),
+                leader_seat=lead.seat,
+            )
     f_grid: TransformedGrid = _follower_rep_grid(
         base_durations=sl.lower_dur, transform=f_t,
         rep_onset=frame.rep_onset, rep_end=frame.rep_end,
@@ -347,6 +356,7 @@ def _transform_iteration(
         leader_result=pair[0], follower_result=pair[1],
         leader_grid=lead.grid, follower_grid=f_grid,
         leader_seat=lead.seat, follower_seat=f_seat, pedal_opening=None,
+        transform_name=transforms,
     )
     return _LoopStep(kind="break", win=win, leader_seat=lead.seat)
 

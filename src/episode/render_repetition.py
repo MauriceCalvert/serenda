@@ -26,6 +26,7 @@ from episode.render_repetition_boundary import (  # noqa: F401
     _cross_rep_boundary,
 )
 from episode.render_repetition_frame import (  # noqa: F401
+    _RepFrame,
     _build_rep_frame,
     _build_rep_slice,
 )
@@ -56,6 +57,30 @@ def _arpeggio_mode(ctx: _EpisodeContext) -> bool:
     through rather than fabricate a chromatic. A >2-voice texture layers its middle voice separately
     and states the chord that way, so it is not this path's business."""
     return len(ctx.scoring.assignments) == 2
+
+
+def _realised(
+    output: _RepetitionOutput, *, tracer: Tracer, ctx: _EpisodeContext, frame: _RepFrame,
+    r: int, path: str,
+) -> _RepetitionOutput:
+    """Record WHICH path realised this rep and return *output* unchanged (D003, #0377).
+
+    A REFUSED rep names why every path declined (`render_refusal`); a realised one named
+    nothing, so a seed that composes could not be read against one that does not -- which is
+    exactly what #0377's hypothesis (iv) needs, since it turns on whether a kadenz rep was
+    carried by a certified path or realised under a transform that SUBDIVIDES the re-struck
+    note. The record carries the episode's skeleton source, which the `L2 Episode` plan line
+    does not, and the transform pair that won, which only the solve loop knows.
+
+    It wraps the RETURN VALUE rather than tracing beside each return because `_render_repetition`
+    sits at the M008 function cap: a wrapped return replaces an existing statement and adds none.
+    Diagnostic only -- it passes *output* through untouched, so no note changes."""
+    tracer.trace_decision(
+        f"L2e Episode bar {int(frame.rep_onset / ctx.bar_length) + 1} (rep {r}, "
+        f"{ctx.spec.skeleton.source} skeleton, {frame.n_notes} of "
+        f"{len(ctx.spec.skeleton.upper_degrees)} skeleton notes): realised by {path}"
+    )
+    return output
 
 
 def _render_repetition(
@@ -127,7 +152,8 @@ def _render_repetition(
             prior_notes=prior_notes if prior_notes is not None else [],
         )
         if developed is not None:
-            return developed
+            return _realised(developed, tracer=tracer, ctx=ctx, frame=frame, r=r,
+                             path="certified exchange (scheduled interval)")
         declines.append(EXCHANGE_DECLINED)
     if _arpeggio_mode(ctx):
         # Device E (bicinium_genre.md S3.3b): a scheduled compound episode tries the two-band
@@ -143,7 +169,8 @@ def _render_repetition(
                 compound=True,
             )
             if isinstance(compounded, _RepetitionOutput):
-                return compounded
+                return _realised(compounded, tracer=tracer, ctx=ctx, frame=frame, r=r,
+                                 path="compound carrier")
             declines.append(compounded)
         arped = _certified_arpeggio_output(
             ctx=ctx, frame=frame, sl=sl, r=r, prev_close=prev_close,
@@ -151,7 +178,8 @@ def _render_repetition(
             prior_notes=prior_notes if prior_notes is not None else [],
         )
         if isinstance(arped, _RepetitionOutput):
-            return arped
+            return _realised(arped, tracer=tracer, ctx=ctx, frame=frame, r=r,
+                             path="plain certified arpeggio")
         declines.append(arped)
     # D3 (S15 step 3): develop EVERY non-prep rep of an exchange episode from CERTIFIED,
     # dovetailed material -- not only the r >= exchange_at trade reps. The frame's leader voice
@@ -180,7 +208,8 @@ def _render_repetition(
         # by the piece's own standard; the fix is at DRAW time (a developable subject / the S12
         # intricacy ladder), not a degraded seat here.
         if developed is not None:
-            return developed
+            return _realised(developed, tracer=tracer, ctx=ctx, frame=frame, r=r,
+                             path="certified exchange (D3)")
         declines.append(EXCHANGE_DECLINED)
         # S18c: measured, NO subject develops every rep cleanly (the residual hard reps carry a
         # genuine masked_resolution / exposed_second_over_sustain both engines fail), so the
@@ -193,4 +222,7 @@ def _render_repetition(
         ctx=ctx, r=r, frame=frame, sl=sl, boundary=boundary,
         figure_history=figure_history, tracer=tracer, declines=tuple(declines),
     )
-    return _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win)
+    return _realised(
+        _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win),
+        tracer=tracer, ctx=ctx, frame=frame, r=r, path=f"transform {win.transform_name}",
+    )
