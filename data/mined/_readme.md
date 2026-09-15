@@ -15,7 +15,12 @@ mines. `canon2v` (11 movements, `--genre canon --max-actuators 2`) carries no `g
 Tier-3 design docs cite its measurements and no code reads it, a legitimate state for a mined
 slice. `sinfonias/` holds one file, `weave_grammar.yaml`, written by
 `tools/mine_sinfonia_weave.py` rather than this pipeline; no `src/` or `tests/` code loads it.
-`_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`.
+`_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the
+pipeline's own files, three tools write into a slice folder: `tools/mine_prelude_journey.py`
+(`prelude_journey.yaml`), `tools/mine_prelude_cadence.py` (`prelude_interior_cadence.yaml`) and
+`tools/mine_prelude_break.py` (`break_grammar.yaml` — per piece the two-voice contract, the
+harmonic clock, the form events with their crest window, and the pooled rates; the prelude break
+plan's alphabet, `docs/Tier3_Design/prelude_break_plan.md` §5.2).
 
 Produced whole, or not at all, by one fail-fast run:
 

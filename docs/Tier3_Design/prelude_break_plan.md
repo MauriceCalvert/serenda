@@ -1,7 +1,8 @@
 # The prelude break plan — form as the break of the figure
 
 **Status: DESIGN, 2026-09-15, after one adversarial pass (five lenses: rulings, code seams, analysis
-facts, corpus, operator taste). Nothing built.** Written against the five preludes the operator
+facts, corpus, operator taste). Step 0 (the mine) RUN 2026-09-16 -- its falsifier FIRED on the
+far-point anchor and the placement principle in §5.1 is amended below; see §5.2 *Outcome*.** Written against the five preludes the operator
 auditioned (`d:\downloads\serenda\preludes`, seeds 1–5, master `1d5d4fbf`) and his verdict: *"they
 are all cut from the same cloth and each on its own has little variety, very predictable."*
 
@@ -301,10 +302,17 @@ BreakPlan
 ```
 
 The event KIND and COUNT are drawn per piece at the mined rates (R4: *where the corpus measures
-that Bach does X at frequency Y, the planner draws X at Y*); their PLACEMENT is by musical anchor —
-the tonal far point, the dominant-preparation window — which is the musical reason
-`planner_authority_rejected.md` §3 demands (*"a per-PIECE random draw of which bars get a musical
-event … the switching needs a musical reason"*). The device walk fills the journey's phases inside
+that Bach does X at frequency Y, the planner draws X at Y*); their PLACEMENT was to be by musical
+anchor — the tonal far point, the dominant-preparation window. **The step-0 mine refuted the far
+point** (§5.2 *Outcome*: 5 of 14 event pieces crest there, under any of three key-distance readings).
+What the corpus does state is a characteristic POSITION per event kind — migration in the first half
+of the span, swell / staircase / loosening around the second-half centre, the seam in the last body
+window — stable across the 20-piece and the 91-piece populations (`break_grammar.yaml`
+`crest_fraction`). The anchor is therefore the kind's mined crest position, snapped to the nearest
+block seam or journey-phase boundary so an event still lands on a structural joint. That is the
+musical reason `planner_authority_rejected.md` §3 demands (*"a per-PIECE random draw of which bars
+get a musical event … the switching needs a musical reason"*): the position is Bach's own per kind,
+never a coin over bars, and the joint it snaps to is the form's. The device walk fills the journey's phases inside
 the plan: devices become texture choices within a phase (`harmonic_journey_spine.md` §4). The
 (contract, clock) pair is drawn jointly from the mined per-piece rows, never from the marginals.
 
@@ -332,6 +340,38 @@ the 16 motion pieces with an event, the crest window contains the far-point key 
 92-piece event rates keep the same ordering as the 20-piece ones (migration and currency change
 most common, seam and loosening rarest, flat a minority). A miss on either is a full stop before code.
 
+**Outcome (2026-09-16, `tools/mine_prelude_break.py` → `data/mined/{motion_preludes,preludes}/
+break_grammar.yaml`; pure core `src/analysis/form/break_{windows,events,contract}.py`, tests
+`tests/break_grammar_mine_test.py`).** The first half FAILED: 14 of the 20 motion pieces carry an
+event and **5** crest in a window overlapping the far-point key area (the engine's own
+`fifths_distance`, mode-blind); re-read against key-signature distance it is 4/14 and against the
+last excursion before the final home return 8/14 — no key-based anchor reaches 12. The second half
+HELD: over 91 pieces (5 single-stream openings skipped) swell 49 · migration 45 · staircase 27 ·
+loosening 17 · seam 9 · flat 18, the same ordering as the 20 (6 · 7 · 1 · 4 · 2 · 6), seam and
+loosening rarest, flat a fifth. So the full stop applied to the PLACEMENT rule only, and the
+re-analysis replaced it (§5.1): each kind crests at a characteristic span position, stable across
+the two populations —
+
+| kind | 20-piece p10 / median / p90 | 91-piece p10 / median / p90 |
+|---|---|---|
+| migration | 0.34 / 0.41 / 0.58 | 0.10 / 0.28 / 0.58 |
+| swell | 0.38 / 0.55 / 0.76 | 0.17 / 0.54 / 0.85 |
+| staircase | 0.58 (n = 1) | 0.22 / 0.63 / 0.84 |
+| loosening | 0.44 / 0.66 / 0.78 | 0.09 / 0.62 / 0.84 |
+| seam | 0.87 / 0.87 / 0.90 | 0.77 / 0.89 / 0.95 |
+
+Three more measurements the mine settled. The **contract** classifier bins the four ideals as the
+dossier named them (850 fixed leaping bass, 865 interlocked, 856/860 swap dialogue) and needed a
+fourth bin the design had only named in passing: `slow_bass` (846 and three others of the 20 — the
+rung-0 arpeggio over a stepping/static bass), so the 20 read swap 9 · interlocked 6 · slow 4 · fixed
+1. The **clock** is half-bar in 17 of 20 (only 846, 850 and 899 turn ≤ 1.5 chord rows a bar), so B3
+is the majority case, not a variant. The per-bar **busy share** is overdispersed — X²/df 5.63 (20)
+and 7.95 (91) on the lower-busier class, per-piece lower share p10 0.00 / median 0.21 / p90 0.56 —
+which is decision 4's condition: the migration contract is lifted (§5.6 item 4). One correction to
+§3.2: 856's "32nd climax" is ten notes, under the 10 % floor a window currency must carry, so the
+rigorous read gives it ONE sustained gear-up (16th → triplet at b9–12, overlapping its far point),
+not a three-step staircase; the three-step reading was the digest's single-shortest-duration artefact.
+
 ### 5.3 The elements
 
 Two groups. **Group A** rides seams that exist and needs a contract change or a planner draw only;
@@ -358,7 +398,9 @@ the trace labels companion bars distinctly instead of `F.subject`.
 compass; the draw already throws naming each gate's toll.
 
 **A2 — Migration (E3).** The corpus event the operator would hear as a form event: *the tune goes
-to the left hand for a section at the far point and comes back for the close.* Seam: `_swap_roles`
+to the left hand for a section and comes back for the close.* NOT at the far point: the mine (§5.2
+*Outcome*) crests migration in the FIRST half of the span (median 0.41 / 0.28, p90 0.58) — the
+figure sinks into the bass after the opening statement, at a block seam there. Seam: `_swap_roles`
 takes a per-piece swap PLAN (a roles list; `_trade_specs` consumes any). Two contracts stand in the
 way and are named, not bypassed: `_bass_led_bars` refuses a bass turn longer than the soprano's
 ("never longer … would invert the very ratio this exists to state"), so the plan is capped at equal
@@ -496,10 +538,10 @@ with the first step that touches the peer (A4), not before.
 
 | step | element | what the operator hears | prediction (falsifier in brackets) |
 |---|---|---|---|
-| 0 | the mine (§5.2) | nothing yet | the §5.2 prediction [crest-window miss < 12/16, or the 92-piece ordering differs] |
+| 0 | the mine (§5.2) — **DONE 2026-09-16** | nothing yet | the §5.2 prediction [crest-window miss < 12/16, or the 92-piece ordering differs] — **first half FIRED (5/14), second held; placement re-based on the mined crest position (§5.1)** |
 | 1 | **B1a** — the toccata-prelude line (`spun_leapbass`) | a different PIECE: one running line over a bass that kicks once a beat, no hand-off | `prelude` byte-identical; the new line's treble:bass ≈ 4:1, bass entirely by leap, 0 errors [`prelude` differs, or `parallel_perfect` > 0 in the new line] |
 | 2 | **A1** — prelude pool + companion at source + trace labels | the same form on Bach's own prelude figures; the second figure audibly present where scheduled | every seed's cell has prelude provenance; head-contour bars fall below 50 % on the two seeds that draw a companion; a companion bar is labelled as such [a non-prelude source drawn; a scheduled companion absent from the notes] |
-| 3 | **A2** — migration | the tune sinks into the left hand for a section at the far point and comes back | the seeds that draw migration show a bass-led run ≥ 3 bars containing the far-point bar; the others are byte-identical to step 2 [no bass-led run, or a #0333-class seam leap] |
+| 3 | **A2** — migration | the tune sinks into the left hand for a section in the first half and comes back | the seeds that draw migration show a bass-led run ≥ 3 bars whose centre falls inside the mined migration window (span fraction 0.34–0.58); the others are byte-identical to step 2 [no bass-led run, a run outside the window, or a #0333-class seam leap] |
 | 4 | **B2** — derived companion per phase | the second figure is recognisably the first, changed | the companion cell is a named derivation of the head; the trace names the verb per phase [companion == head, or an unlabelled figure] |
 | 5 | **A3 + A4 + A5** — swell as a drawn event, the seam, `none` on self-carrying contracts | some pieces flat, some crest, one thickens two bars before the end | event sets differ across seeds; a `none` toccata seed has no flurry; a seam seed's peer reaches the figure's rate in the pre-close window with 0 `parallel_perfect` there [all seeds draw the same set; a parallel inside the seam] |
 | 6 | **B1b** — the pedal-prelude line (tonic pedal opener, held), then oscillate only if the ear asks | a piece that opens on a sounding foundation | opens on a tonic pedal; bass out-onsets the treble only if the oscillate step is taken [an inverted arrival at bar 1] |
@@ -521,7 +563,9 @@ step 2 on is then heard against two textures rather than one.
 3. **Events per piece.** RULED: drawn at the mined count, no cap.
 4. **The migration contract change.** RULED: lift "the bass turn never outruns the soprano's" for a
    migration piece, on condition that the §5.2 mine shows Bach's per-piece dispersion of the
-   upper:lower share; otherwise cap at equal turns.
+   upper:lower share; otherwise cap at equal turns. **CONDITION MET (step 0, 2026-09-16):** X²/df
+   5.63 over the 20 and 7.95 over the 91 on the lower-busier class (per-piece p10 0.00 / median
+   0.21 / p90 0.56) — the contract is lifted for a migration piece.
 5. **Step order.** RULED: B1a (the toccata-prelude line) first, then A1, A2, B2, A3/A4/A5, B1b, B3,
    B4, B6 — the §5.5 table as written.
 6. **The climax default.** RULED: retire the universal far-point diminution; `swell` is a drawn
