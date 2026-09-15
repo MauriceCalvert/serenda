@@ -17,7 +17,8 @@ demo. Operator ruled (2026-09-15): name every row now.
 - Data: ran dcp_finalize_manifest on all five committed frames: 0 prizes rendered, exactly 888 stem
   lines stamped, 0 nulls left; the two fully named 1-bar frames passed the rank check unchanged.
 - Docs: tracer.md (L1 Subject), runbook S1/S6, data/counterpoint/subjects/_readme.md.
-- Filed #0368: the duetto device attestation passes devices the planner never placed.
+- Filed #0370 (drafted as #0368; renumbered at integration, master had taken 0368): the duetto
+  device attestation passes devices the planner never placed.
 
 Gate: lawcheck clean; validate OK (361 findings); 73 targeted tests pass. Confirming compose duetto
 G seed 1: 0 errors / 6 warnings; trace names prize_C_10_04; .brief drawn_subject: prize_C_10_04;

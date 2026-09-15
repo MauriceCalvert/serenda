@@ -1,5 +1,5 @@
 ---
-id: 368
+id: 370
 slug: device-attestation-passes-unplaced-devices
 severity: medium
 disposition: open
@@ -42,7 +42,7 @@ standalone publish gate). A plain compose is never attested.
 Found by reading the code, not yet reproduced by a compose. To reproduce:
 
 ```
-.\compose.cmd --genre duetto --home-key G --seed <N> --out output\attest_0368
+.\compose.cmd --genre duetto --home-key G --seed <N> --out output\attest_0370
 ```
 
 Then, from `<stem>.trace`:
