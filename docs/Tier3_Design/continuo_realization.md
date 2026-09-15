@@ -74,7 +74,8 @@ in `scoring.assignments` (`:22`); the crossing selector asserts `voice_bodies` c
 voice_count=3)` (`driver_scoring.py:49`; `voice_count` 2/3/4 is allowed, `brief_resolver_genre.py:146`).
 
 **2.2 A voice must be MONOPHONIC.** `_split_by_voice` asserts non-overlap within a voice
-(`piece_checker_timeline.py:22`). → A chord cannot be one voice; the single companion is one note
+(`theory/voice_line.py`, which it delegates to; the one tolerated simultaneity is an equal-duration
+double-stop, read as its lowest member). → A chord cannot be one voice; the single companion is one note
 at a time. (This is why the thin form sidesteps the whole problem.)
 
 **2.3 The whole-piece vertical battery runs over all voice pairs — but severity varies, and there

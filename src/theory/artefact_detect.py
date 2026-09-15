@@ -27,6 +27,7 @@ from theory.artefact_vocabulary import (
     motion,
 )
 from theory.grid_harmony import slot_at
+from theory.voice_line import voice_lines
 
 
 @dataclass(frozen=True)
@@ -90,16 +91,17 @@ def detect(*, notes: list[Note], grid: HarmonicGrid) -> tuple[DetectedArtefact, 
 
     A note is an artefact only where the SLOT says it is foreign -- so a piece whose surface is
     entirely chord tones yields an empty tuple, which is a true report and not a failure.
-    """
-    by_voice: dict[int, list[Note]] = {}
-    for n in notes:
-        by_voice.setdefault(n.voice, []).append(n)
-    for v in by_voice:
-        by_voice[v].sort(key=lambda n: n.onset)
 
+    Each voice is read as its LINE (`theory.voice_line`), exactly as the piece checker reads it: an
+    equal-duration double-stop is its lowest member, and any other same-voice overlap is refused
+    (D008). Approach and departure are questions about a line. Read as successive notes, a chord
+    member has its PARTNER for a neighbour, so the geometry falls silent and the tone is misnamed
+    `pedal`; and every member carries a label of its own, two at one instant on one strand, which
+    no engraving can print (#0378). On a strictly monophonic line each label spans only its own
+    note, so labels within a voice cannot overlap.
+    """
     found: list[DetectedArtefact] = []
-    for voice in sorted(by_voice):
-        seq: list[Note] = by_voice[voice]
+    for voice, seq in sorted(voice_lines(notes=notes).items()):
         for i, note in enumerate(seq):
             kind: str | None = _classify(seq=seq, i=i, grid=grid)
             if kind is None:
@@ -129,7 +131,8 @@ def _classify(*, seq: list[Note], i: int, grid: HarmonicGrid) -> str | None:
 def _named_by_geometry(*, seq: list[Note], i: int, grid: HarmonicGrid) -> str | None:
     """The artefact the step geometry names, or None where the geometry cannot speak: an
     ordinary chord tone, a voice's first or last note, a tone with a rest beside it, or a
-    repeat that lands nowhere."""
+    repeat that lands nowhere. `seq` is one voice's LINE (`voice_lines`), so a neighbour is
+    always the real previous or next note of the line, never a chord partner."""
     note: Note = seq[i]
     if not _is_foreign_while_sounding(note=note, grid=grid):
         return None

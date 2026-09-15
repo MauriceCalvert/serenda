@@ -6,15 +6,15 @@ Over a duetto 10th-exchange episode the subject (the upper/leader line) is doubl
 THIRD above, as an equal-duration chord member in its own voice -- Fux's "third part in thirds",
 which invertible counterpoint at the tenth is precisely what licenses. The texture swells to
 near-three-voice without a third actuator (`voice_count` stays 2): the double is a double-stop in
-the leader's hand, engraved as a chord (output.chord_group) and read by the piece checker as its
-head -- the real subject line (checker.piece_checker_timeline).
+the leader's hand, engraved as a chord (output.chord_group) and read by the piece checker and the
+artefact detector as its head -- the real subject line (theory.voice_line).
 
 SPARING: only the exchanged reps (rep >= exchange_at), where the certified tenth is in play, then
 the texture recedes to two lines. Cleanliness is CERTIFIED AT GENERATION (operator ruling
 2026-08-23), the house certify-what-you-deploy stance (laws.md L030): a double is emitted only where
 it (1) COINCIDES with a real attack in its own voice at that attack's duration, so it is a legal
-equal-duration double-stop the checker collapses to its head (checker.piece_checker_timeline.
-_chord_head), never a stray note overlapping a sustained real note (D008); (2) does not overflow
+equal-duration double-stop the checker collapses to its head (theory.voice_line.voice_lines), never
+a stray note overlapping a sustained real note (D008); (2) does not overflow
 the leader's compass; and (3) forms no parallel perfect against a real voice. Where any fails, the
 double is dropped -- the texture recedes to two lines. `find_pair_parallels` is the same at-source
 parallel authority the other generators call, so the piece checker (which reads the head) never has
@@ -98,8 +98,8 @@ def _bind_to_real_attacks(
 ) -> list[Note]:
     """Keep only doubles that COINCIDE with a real attack in their own voice, adopting that real
     note's duration -- so every survivor is a legal equal-duration double-stop the checker collapses
-    to its head (checker.piece_checker_timeline._chord_head), never a stray note overlapping a
-    sustained real note (D008).
+    to its head (theory.voice_line.voice_lines), never a stray note overlapping a sustained real
+    note (D008).
 
     A double is seeded from the RAW per-repetition grid but rides the TIED surface (render_finalise
     ties before appending it), so a tie that merged the real lower-line attack this double shadowed

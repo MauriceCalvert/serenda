@@ -9,8 +9,12 @@ resolving DOWN and a retained tone resolving UP are different artefacts, and con
 is exactly what buried ~2,000 retardations in Bach under the label `passing`.
 """
 
+import dataclasses
 from fractions import Fraction
 
+import pytest
+
+from annotation.annotation_build import _artefact_labels
 from theory.artefact_detect import detect
 from theory.artefact_vocabulary import (
     ARTEFACT_ANTICIPATION,
@@ -20,8 +24,10 @@ from theory.artefact_vocabulary import (
     ARTEFACT_RETARDATION,
     ARTEFACT_SUSPENSION,
 )
-from common.domain import HarmonicGrid
-from common.testing.dto_builders import a_grid, a_note, a_slot
+from common.domain import HarmonicGrid, Note
+from common.testing.dto_builders import a_grid, a_note, a_plan, a_slot
+from output.annotation_ly import artefact_lyric_lines
+from tests.annotation_fixtures import build_sample_annotation
 
 _Q: Fraction = Fraction(1, 4)
 _H: Fraction = Fraction(1, 2)
@@ -208,3 +214,71 @@ def check_every_step_geometry_cell_has_a_name() -> None:
         assert ("retained", departure) in ARTEFACT_BY_CELL, departure
     assert len(ARTEFACT_BY_CELL) == len(moving) * len(moving) + len(moving)
     assert set(ARTEFACT_BY_CELL.values()) <= ARTEFACT_KINDS
+
+
+# ---------------------------------------------------------------------------
+# A double-stop is a chord, not two notes of a line (finding #0378)
+# ---------------------------------------------------------------------------
+
+
+def _double_stop_across_a_change() -> tuple[list[Note], HarmonicGrid]:
+    """The #0378 shape. A double-stop -- head A4 with its pseudo-third C6 a tenth above (the
+    duetto's Device D) -- is struck consonant over IV and held across the change into V, where BOTH
+    members are foreign; the head then steps down onto G4. The UPPER member is listed first, so the
+    reading cannot lean on input order."""
+    grid = _two_slot_grid_from(_F_MAJOR, _G_MAJOR)
+    notes = [
+        a_note(pitch=69, onset=Fraction(1, 8), duration=_Q, voice=0),   # prepared, consonant
+        a_note(pitch=84, onset=Fraction(3, 8), duration=_Q, voice=0),   # upper member C6
+        a_note(pitch=69, onset=Fraction(3, 8), duration=_Q, voice=0),   # head A4, spans the change
+        a_note(pitch=67, onset=Fraction(5, 8), duration=_Q, voice=0),   # the head steps down
+    ]
+    return notes, grid
+
+
+def check_a_double_stop_is_read_as_its_head_line() -> None:
+    """THE #0378 REPRO. Read as four successive notes, each chord member has its PARTNER for a
+    neighbour: adjacency fails, the geometry falls silent, and both members fall through to the
+    pedal test -- two `pedal` labels at one instant in one voice. Read as the voice's LINE, the
+    chord is its head, which carries ONE label, and the head's real neighbours name it: a prepared
+    tone caught by the moving harmony and released down a step is a suspension, not a pedal."""
+    notes, grid = _double_stop_across_a_change()
+    found = detect(notes=notes, grid=grid)
+    assert [(a.voice, a.onset, a.kind) for a in found] == [
+        (0, Fraction(3, 8), ARTEFACT_SUSPENSION),
+    ], found
+
+
+def check_the_labels_of_a_double_stop_engrave() -> None:
+    """The finding's own failure, end to end: the labels the annotation builder makes for the
+    #0378 shape pass the LilyPond artefact line's within-voice overlap guard, which refused the
+    two-`pedal` list with 'starts at 3/8, inside the previous label which runs to 5/8'."""
+    notes, grid = _double_stop_across_a_change()
+    labels = _artefact_labels(notes=notes, plan=a_plan(harmonic_grid=grid))
+    annotation = dataclasses.replace(build_sample_annotation(), artefacts=labels)
+    lines = artefact_lyric_lines(annotation, {0: 1})
+    assert len(lines[1]) == 1 and lines[2] == [], lines
+
+
+def check_a_partial_overlap_in_one_voice_is_refused() -> None:
+    """THE MUST-REJECT at the producer. Two notes of one voice that overlap without being a chord
+    (distinct onsets) would anchor two overlapping labels on one strand; the detector refuses the
+    input (D008) rather than emit a list the engraver must reject. Both pitches are chord tones, so
+    there is nothing to label: only the line reading can refuse this."""
+    notes = [
+        a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=0),       # 0 .. 1/4
+        a_note(pitch=64, onset=Fraction(1, 8), duration=_Q, voice=0),    # 1/8 .. 3/8
+    ]
+    with pytest.raises(AssertionError, match="overlapping notes in voice 0"):
+        detect(notes=notes, grid=a_grid())
+
+
+def check_a_co_onset_pair_of_unequal_duration_is_refused() -> None:
+    """THE MUST-REJECT for the chord tolerance: co-onset notes of UNEQUAL duration are a partial
+    overlap, not a chord, so there is no head to read and the detector refuses (D008)."""
+    notes = [
+        a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=0),
+        a_note(pitch=64, onset=Fraction(0), duration=Fraction(1, 8), voice=0),
+    ]
+    with pytest.raises(AssertionError, match="unequal duration"):
+        detect(notes=notes, grid=a_grid())

@@ -21,6 +21,15 @@ decisions are made here, only computations.
 - `chord_ladder.py` — the chord-tone ladder and pitch-class seat for a figure spun on absolute
   MIDI.
 
+**Lines and artefacts**
+
+- `voice_line.py` — a voice read as its LINE: an equal-duration double-stop collapses to its
+  lowest member, any other same-voice overlap is refused (D008). The one reading the piece checker
+  and the artefact detector share (L017, #0378).
+- `artefact_vocabulary.py`, `artefact_detect.py` — the closed dissonance-artefact vocabulary and
+  the read-only detector that names the non-chord tones of a composed piece against the harmonic
+  grid, one label per note of each voice's line.
+
 **Rhythm and metre**
 
 - `metre.py` — metre, beat, duration and onset helpers.

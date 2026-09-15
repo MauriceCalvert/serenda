@@ -825,7 +825,9 @@ construction) AND lifts the double clear of the bass into audible register. Real
 burst capped to ≤3 beats** (Kirnberger II.6: parallel thirds >3 beats is a fault; the figure is the
 "sweetness" fauxbourdon, `rhetoric/figurae.yaml`), then recedes. Certified clean AT GENERATION
 (parallels dropped via `find_pair_parallels`; the piece checker reads the chord HEAD via a chord-tolerant
-`_split_by_voice`, so the real two voices stay byte-identical). The humaniser gains a chord-onset
+`_split_by_voice`, so the real two voices stay byte-identical). That head reading is one shared primitive,
+`theory.voice_line.voice_lines`, which the dissonance-artefact detector reads too: a double-stop carries at
+most ONE artefact label, its head's, named by the head's real neighbours (#0378). The humaniser gains a chord-onset
 alignment pass (`humanisation/chords.py`) so a double-stop performs as one struck gesture. **§4.1
 deploy-or-throw stays GRACEFUL** (recedes to the plain surface, not a throw) pending #0314 — §8
 divergence 2 stands, as ruled.

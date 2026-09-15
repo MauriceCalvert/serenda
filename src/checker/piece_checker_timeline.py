@@ -1,9 +1,10 @@
 """Voice-timeline primitives for the piece checker.
 
-The low-level note/voice sampling every check group draws on: group notes
-by voice, ask what a voice sounds at an instant, walk the common offsets of
-a pair, and recognise a pedal point. Split out of piece_checker (M008);
-re-exported from checker.piece_checker for external callers.
+The low-level note/voice sampling every check group draws on: read each voice
+as its line (delegated to `theory.voice_line`, the reading the artefact detector
+shares -- L017, #0378), ask what a voice sounds at an instant, walk the common
+offsets of a pair, and recognise a pedal point. Split out of piece_checker
+(M008); re-exported from checker.piece_checker for external callers.
 
 A check that visits many instants walks them ONCE (`_sounding_index_walk`,
 `_pair_vertical_indices`) and hands the note's INDEX to its predicates
@@ -15,58 +16,20 @@ O(n^2) in the notes it gates (finding #0376).
 from fractions import Fraction
 
 from common.domain import Note
-
-
-def _chord_head(group: list[Note], voice: int) -> Note:
-    """The melodic representative of a co-onset group: its lowest-pitch member,
-    the same head convention the engraver uses (output.chord_group). A one-note
-    group returns that note unchanged -- so a piece with no chords is byte-identical.
-
-    A genuine chord (a double-stop -- the duetto's pseudo-third voice, bicinium_genre.md
-    S3.3a) is co-onset AND equal-duration; the assert keeps a co-onset group with UNEQUAL
-    durations loud, because that is a partial-overlap renderer bug (D008), not a chord. The
-    added upper members are certified clean at the producing seat (episode.pseudo_third) and
-    are deliberately invisible to the vertical checks here -- the head IS the real line."""
-    dur: Fraction = group[0].duration
-    assert all(n.duration == dur for n in group), (
-        f"check_piece: voice {voice} has co-onset notes of unequal duration at "
-        f"onset {group[0].onset} -- that is a partial overlap, not a chord; a voice "
-        f"is monophonic apart from an equal-duration double-stop; fix the renderer (D008)"
-    )
-    return min(group, key=lambda n: n.pitch)
+from theory.voice_line import voice_lines
 
 
 def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:
-    """Group notes by voice, sorted by onset; collapse each co-onset chord to its
-    head; reject the remaining overlaps.
+    """Each voice as its LINE: sorted by onset, each co-onset chord collapsed to its
+    head, every remaining overlap refused (D008).
 
+    The reading itself is `theory.voice_line.voice_lines`, shared with the artefact
+    detector so the two can never disagree about what a voice's line is (L017, #0378).
     A voice is monophonic EXCEPT for an equal-duration double-stop (a chord -- the
-    duetto's pseudo-third voice). Co-onset equal-duration notes collapse to the melodic
-    head (`_chord_head`); everything downstream then reads one line per voice exactly as
-    before. Any residual overlap (distinct onsets, durations overlapping) is still the
-    D008 renderer bug the assert names -- a chord is the ONE tolerated simultaneity."""
-    grouped: dict[int, list[Note]] = {}
-    for n in notes:
-        grouped.setdefault(n.voice, []).append(n)
-    by_voice: dict[int, list[Note]] = {}
-    for voice, vnotes in grouped.items():
-        vnotes.sort(key=lambda n: (n.onset, n.pitch))
-        heads: list[Note] = []
-        i: int = 0
-        while i < len(vnotes):
-            j: int = i
-            while j < len(vnotes) and vnotes[j].onset == vnotes[i].onset:
-                j += 1
-            heads.append(_chord_head(group=vnotes[i:j], voice=voice))
-            i = j
-        for k in range(len(heads) - 1):
-            assert heads[k].onset + heads[k].duration <= heads[k + 1].onset, (
-                f"check_piece: overlapping notes in voice {voice} at onsets "
-                f"{heads[k].onset} and {heads[k + 1].onset} -- a voice is "
-                f"monophonic; fix the renderer (D008)"
-            )
-        by_voice[voice] = heads
-    return by_voice
+    duetto's pseudo-third voice); its head is the lowest member, and the added upper
+    members are certified clean at the producing seat (episode.pseudo_third) and are
+    deliberately invisible to the vertical checks here -- the head IS the real line."""
+    return voice_lines(notes=notes)
 
 
 def _note_sounding_at(
