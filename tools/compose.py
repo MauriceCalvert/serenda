@@ -177,7 +177,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "--bars", "--total-bars", dest="bars", type=int, default=None,
         help="total bars for the bar-planned genres (default: the genre's "
              "seed-drawn length). A device_schedule genre (e.g. prelude) runs a "
-             "LENGTH-TARGETED walk here, so any seed yields ~this many bars",
+             "LENGTH-TARGETED walk here, so any seed yields exactly this many bars; "
+             "the other models do not walk to a target",
     )
     parser.add_argument(
         "--workers", type=int, default=0,

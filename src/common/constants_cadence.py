@@ -210,6 +210,16 @@ CADENCE_OPEN_TENSION: float = 0.35
 # from the form salts so the cadence stream is decorrelated from bars/jitter.
 SEED_CADENCE_VARIANT_SALT: int = 419
 
+# Salt for the FINAL cadence's OWN variant draw (finding #0346). The interior cadences share the
+# SEED_CADENCE_VARIANT_SALT stream in bar order, so a final drawn off it depended on how many
+# interiors the body length admitted; drawn off its own stream, the final -- and the bars the close
+# appends -- is a function of the piece seed alone, known before the body is sized.
+SEED_CADENCE_FINAL_SALT: int = 431
+
+# Upper bound for every per-cadence variant draw (taken modulo short option lists): the interior
+# stream's (cadence_planner) and the final's own (cadence_final_draw).
+CADENCE_VARIANT_MAX: int = 1_000_000
+
 # Salt for the surface-content variant draw (A005: RNG in the planner) -- the
 # stream that varies a model's body surface by seed. Today the periodic model's
 # gait melody (a different minuet per seed, same key); decorrelated from the

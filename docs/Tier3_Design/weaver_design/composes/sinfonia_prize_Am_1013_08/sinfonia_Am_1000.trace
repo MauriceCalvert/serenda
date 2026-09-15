@@ -1,9 +1,10 @@
 === sinfonia / Freude / Am / 81 bpm ===
-L1 SeedForm: bars=26 close=2 journey=Am-Am-Em-C-Am jitter=on
+L1 Subject: library row prize_Am_1013_08 (pinned by --subject), sounding in Am
+L1 SeedForm: bars=29 close=2 journey=Am-Am-Em-C-Am jitter=on
 L2h Harmony: imitative seam bar 9 elides a pivot into Em (V/v -> I at bar 10, carried by the episode figure, no cadence)
-L2h Harmony: imitative seam bar 15 elides a pivot into C (V/bVI -> I at bar 16, carried by the episode figure, no cadence)
-L2h Harmony: imitative seam bar 21 elides a pivot into Am (V/vi -> I at bar 22, carried by the episode figure, no cadence)
-L1 KeyJourney: Am@1 Em@10 C@16 Am@22
+L2h Harmony: imitative seam bar 18 elides a pivot into C (V/bVI -> I at bar 19, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 24 elides a pivot into Am (V/vi -> I at bar 25, carried by the episode figure, no cadence)
+L1 KeyJourney: Am@1 Em@10 C@19 Am@25
 L2h Harmony bar 1 Am i T
 L2h Harmony bar 2 Am i T
 L2h Harmony bar 3 Am i T
@@ -26,30 +27,35 @@ L2h Harmony bar 13 Em i T
 L2h Harmony bar 14 Em i T
 L2h Harmony bar 14.5 Em III T
 L2h Harmony bar 15 Em i T
-L2h Harmony bar 15.5 Em V/bVI D
-L2h Harmony bar 16 C I T
-L2h Harmony bar 17 C I T
-L2h Harmony bar 17.5 C ii PD
-L2h Harmony bar 18 C vii D
-L2h Harmony bar 18.5 C V D
+L2h Harmony bar 15.5 Em V D
+L2h Harmony bar 16 Em i T
+L2h Harmony bar 17 Em i T
+L2h Harmony bar 17.5 Em ii PD
+L2h Harmony bar 18 Em VII D
+L2h Harmony bar 18.5 Em V/bVI D
 L2h Harmony bar 19 C I T
 L2h Harmony bar 20 C I T
 L2h Harmony bar 20.5 C vi T
 L2h Harmony bar 21 C vii D
-L2h Harmony bar 21.5 C V/vi D
-L2h Harmony bar 22 Am v D
-L2h Harmony bar 22.5 Am VI T
-L2h Harmony bar 23 Am i T
-L2h Harmony bar 24 Am i T
-L2h Harmony bar 25 Am V/V D prep
-L2h Harmony bar 25.5 Am V/V D prep
-L2h Harmony bar 26 Am V D prep
-L2h Harmony bar 26.5 Am V D prep
-L2h Harmony bar 27 Am iv PD
-L2h Harmony bar 27.5 Am V D
-L2h Harmony bar 28 Am V D
-L2h Harmony bar 28.5 Am i T
-L1 Plan: 28 bars (26 body + 2 close) | 11 entries | 7 episodes | 1 cadences | 4/4 | tempo=81
+L2h Harmony bar 21.5 C vi T
+L2h Harmony bar 22 C I T
+L2h Harmony bar 23 C I T
+L2h Harmony bar 23.5 C IV PD
+L2h Harmony bar 24 C V D
+L2h Harmony bar 24.5 C V/vi D
+L2h Harmony bar 25 Am v D
+L2h Harmony bar 25.5 Am iv PD
+L2h Harmony bar 26 Am i T
+L2h Harmony bar 27 Am i T
+L2h Harmony bar 28 Am V/V D prep
+L2h Harmony bar 28.5 Am V/V D prep
+L2h Harmony bar 29 Am V D prep
+L2h Harmony bar 29.5 Am V D prep
+L2h Harmony bar 30 Am iv PD
+L2h Harmony bar 30.5 Am V D
+L2h Harmony bar 31 Am V D
+L2h Harmony bar 31.5 Am i T
+L1 Plan: 31 bars (29 body + 2 close) | 12 entries | 8 episodes | 1 cadences | 4/4 | tempo=81
 L2 Entry   bar 1 Am statement voice=0
 L2 Entry   bar 2 Am statement voice=1
 L2 Entry   bar 3 Am statement voice=2
@@ -61,24 +67,26 @@ L2 Entry   bar 10 Em inversion voice=2
 L2 Episode bars 11-12 Em -> Em
 L2 Entry   bar 13 Em statement voice=0
 L2 Episode bars 14-15 Em -> Em
-L2 Entry   bar 16 C inversion voice=1
-L2 Episode bars 17-18 C -> C
-L2 Entry   bar 19 C stretto voice=2
-L2 Episode bars 20-22 C -> Am
-L2 Entry   bar 23 Am statement voice=0
-L2 Entry   bar 24 Am stretto voice=1
-L2 Episode bars 25-26 Am -> Am
-L2 Cadence bar 28 Am PAC [final s5 None tells=-]
-L3 Cadence bar 28 -> 13 notes v0 | 20 notes v1 | 10 notes v2
-L3 Total: 666 notes
+L2 Entry   bar 16 Em statement voice=1
+L2 Episode bars 17-18 Em -> Em
+L2 Entry   bar 19 C inversion voice=2
+L2 Episode bars 20-21 C -> C
+L2 Entry   bar 22 C stretto voice=0
+L2 Episode bars 23-25 C -> Am
+L2 Entry   bar 26 Am statement voice=1
+L2 Entry   bar 27 Am stretto voice=2
+L2 Episode bars 28-29 Am -> Am
+L2 Cadence bar 31 Am PAC [final s5 None tells=-]
+L3 Cadence bar 31 -> 13 notes v0 | 20 notes v1 | 10 notes v2
+L3 Total: 757 notes
 Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
 Scores:
   hard_fault_count: 0.0000
-  smoothness: 0.8007
-  mean_interval_st: 2.9397
-  harmonic_quality: 0.5911
-  key_correlation: 0.7865
-  tension_dtw: 2.4614
-  smoothness_v0: 0.8084
-  smoothness_v1: 0.7757
-  smoothness_v2: 0.8035
+  smoothness: 0.8106
+  mean_interval_st: 2.8282
+  harmonic_quality: 0.5902
+  key_correlation: 0.7612
+  tension_dtw: 2.5985
+  smoothness_v0: 0.8414
+  smoothness_v1: 0.7231
+  smoothness_v2: 0.8199

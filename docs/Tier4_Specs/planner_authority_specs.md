@@ -916,6 +916,9 @@ follows.
    subtract `close.span_bars` before it walks (§4.4); and §4.3b step 3 subtracts it from the **mined**
    PIECE total. **A model that declares its own body length and was given no `--bars` needs nothing
    from the close**, and drawing one for it is eager evaluation of a step-3 artefact.
+   *(Superseded 2026-09-15, #0346 — see §4.4 AS BUILT: both consumers now subtract the FINAL
+   cadence's own span, so this `ClosePlan` draw is gone from `formal_planner`; only the mined route
+   draws the final's span at length time.)*
 
    `brief.schedule_bars`, not `total_bars`: `plan` loses that parameter at the head of this section,
    and §4.4 stamps `--bars` onto the brief, which is the surviving carrier.
@@ -1027,7 +1030,9 @@ is a consequence). When the debt set empties, the planner's use goes and the can
 **The total reads `close.span_bars` and never spells the sum.** The close engine appends three parts —
 lead-in, departure, resolution (§5.1) — and the lead-in is new music, not a relabelling of the body's
 last three bars. `ClosePlan.span_bars` (§5.3) is the single home for that arithmetic; §4.7 asserts the
-declared total against it.
+declared total against it. *(Retired 2026-09-15, #0346: the field is gone. No built code appends the
+lead-in engine's three parts; the total reads the range the close engine actually appended, the final
+cadence's own span — §4.7 AS BUILT.)*
 
 ### 4.3b The debt draw: a MINED genre length, not an authored range
 
@@ -1082,6 +1087,9 @@ def draw_debt_body_bars(
      route, and the assert is what makes that coupling loud if it ever stops being true) and
      `body = total - close.span_bars`. The mined CDF is over whole Bach movements, which contain their
      own closes, so the close's bars come off it — the same meaning `--bars` carries (§4.4).
+     *(As built since #0346, 2026-09-15: `assert final_bars is not None` and
+     `body = total - final_bars`, the FINAL cadence's own span — the close the engine appends — so the
+     piece comes out at exactly the drawn total; see §4.4 AS BUILT.)*
    * `else:` → `body = rng.randint(*bars_range)` **directly — no subtraction.** The authored range
      is a BODY range (§4.3 step 2), so there is nothing to take off it, and `close` is `None` on
      this route.
@@ -1183,6 +1191,22 @@ between `N + 5` and `N + 26` bars, and `--bars 32` would silently mean something
 
 `assert total_bars - close.span_bars >= MIN_BODY_BARS`, naming `N`, `close.span_bars` and the floor: a
 request so short that the close eats the body is an authoring error and throws at source (L021).
+
+**AS BUILT (finding #0346, landed on principle by operator ruling 2026-09-15) —
+`close.span_bars` is no longer a length term, here or in §4.3/§4.3b/§13/§14.1b, and the field itself is
+retired (§5.3).** The close the engine
+appends is the final cadence's own span (`close_append`, §5.10 as built), not the S5.3 budget, so
+narrowing by `span_bars` left `--bars 32` at 29. The request is now narrowed by that span:
+`schedule_bars = total_bars - appended_close_bars(model.final_cadence_request(brief, scoring))`
+(`planner/cadence_final_draw.py`), and `genre_length.draw_debt_body_bars(final_bars=...)` takes the
+same span off a mined total, so both routes yield exactly the piece length they name. That needs the
+final's span BEFORE the body, which the final could not give while it drew its variant off the
+interiors' shared stream (its position depended on the interior count, which depends on the body
+length): the final now draws off its OWN stream (`SEED_CADENCE_FINAL_SALT`), from the model's one
+statement of its inputs, and `formal_planner.plan` asserts the spine appended exactly that span
+(`assert_final_span_agrees`). `ClosePlan` is no longer drawn at plan time (both its consumers are
+gone; `FormalPlan.close_plan` stays None). Only the device_schedule model walks to `schedule_bars`;
+the debt-route and canon models ignore `--bars` (the "throws" paragraph below is not built).
 
 A model with no length-targeted walk **throws** (L021):
 
@@ -1332,7 +1356,7 @@ append is no longer the edge the arithmetic bends to accommodate — it is the o
 The design says "about four bars, in two parts (lead-in roughly 2-3, cadence proper 1-2)"; read as
 lead-in plus departure that is 4-5, and the resolution bar is the third term the design's phrasing
 folds into "the cadence". The arithmetic is stated once, in `ClosePlan.span_bars`, and every other
-section reads it from there.
+section reads it from there. *(Retired 2026-09-15, #0346 — see the note under §5.3.)*
 
 **This is a judgement about what "the close" means, and §17 carries it for the operator**: the spec
 takes the measurement's own definition literally (departure excludes the resolution bar) because that is
@@ -1345,7 +1369,8 @@ measurement did not measure.
 **AS BUILT (Stage 3, 2026-09-01, `unified_close.md` §3.3): the planner still BUILDS the final and
 the close engine PLACES it.** `plan_cadences` (and the periodic/ritornello spines) build the final
 spec at the body's last bar — they hold the arc, the family draw and the seeded variant stream
-positioned after the interiors, which edit (2) would have had to reconstruct — and
+positioned after the interiors, which edit (2) would have had to reconstruct (since #0346 the final
+draws off its OWN stream from the model's `final_cadence_request`, not after the interiors) — and
 `close_append.append_final_cadence` moves it to resolve at `body_bars + final.bars`. No body path
 reserves a body bar for it (the reservations the nine sites below carry now fall PAST the body, so
 the body fills `1..body_bars`), and `validate_cadence_invariants` stays at plan time because the
@@ -1440,15 +1465,6 @@ class ClosePlan:
         assert 1 <= self.bars <= CLOSE_LENGTH_MAX
         assert self.lead_in_bars == CLOSE_LEAD_IN_BARS
 
-    @property
-    def span_bars(self) -> int:
-        """Every bar the close engine appends: lead-in + departure + the resolution bar.
-
-        THE one place this arithmetic is written. S4.3, S4.7, S5.9 and S13 all read it here
-        rather than recomputing it, so the total cannot disagree with the appended range.
-        """
-        return self.lead_in_bars + self.bars + 1
-
 
 def inverse_cdf(*, cdf: tuple[tuple[int, float], ...], u: float) -> int:
     """The smallest value whose cumulative mass is at least *u*.
@@ -1472,6 +1488,19 @@ def plan_close_length(*, seed: int, shape: CloseShape) -> ClosePlan:
 3. `bars: int = inverse_cdf(cdf=shape.length_cdf, u=u)`.
 4. `return ClosePlan(bars=bars, lead_in_bars=CLOSE_LEAD_IN_BARS)` — the bound is the dataclass's
    own `__post_init__`, so it cannot be bypassed by another construction site.
+
+**`ClosePlan.span_bars` RETIRED (2026-09-15, finding #0346).** This section specified a `span_bars`
+property — lead-in + departure + resolution — as the one home of the appended-span arithmetic. The
+lead-in engine that would append those three parts (§5.4–§5.9) was never built; the close the engine
+appends as built is the final cadence's own span (`close_append`, §5.10 as built), and its two length
+consumers (`--bars`, §4.4; the mined route, §4.3b) now narrow a piece by that span. Its last named
+consumer, the bar-context multipliers, was deleted with the refused rhythm plan
+(`planner_authority_rejected.md` §9). With no consumer left the property was removed from the code and
+from the block above. Every `close.span_bars` still written in §5.2, §5.9 (steps 1 and 5), §5.10 step 4
+and §13 item 2 names that unbuilt engine's arithmetic, `lead_in_bars + bars + 1`, not a field: the
+engine restates it when it is built. **`ClosePlan` itself is no longer constructed by any production
+code** (`plan_close_length` has only its tests; `FormalPlan.close_plan` is always None; the register
+gather reads the `CLOSE_LEAD_IN_BARS` constant, never `ClosePlan.lead_in_bars` — #0386).
 
 **`CloseShape` is a CORPUS-WIDE file, not a slice artefact, and that is what keeps steps 2 and 3
 independent of step 4.** The close-length measurement is over 433 movements across 22 genres, genre
@@ -1538,7 +1567,7 @@ numbers here would fail the assertion on the first load.
   to 14 carry zero mass**. An earlier revision of this bullet called 15 "a guard against absurdity,
   never a length the draw is expected to reach" — **that is false and was corrected 2026-08-06 by
   measurement**: `inverse_cdf` maps every `u` in (0.9977, 1.0] to 15, so the draw returns it about 1
-  time in 430, and 3 of 1000 test draws did. At `span_bars = 3 + 15 + 1 = 19` that is a **19-bar
+  time in 430, and 3 of 1000 test draws did. At a close budget of `3 + 15 + 1 = 19` that is a **19-bar
   append onto a body of about 29 bars** — a close nearly two-thirds the length of the piece it
   closes, and reachable at every seed, not a dormant bound. It is faithful to the corpus and it is
   the shape of the empirical CDF that makes it strange: a lone outlier becomes a mass point while its
@@ -2024,8 +2053,10 @@ stays DORMANT — the tree's dominant preparation (`_apply_dominant_prep`, V/V �
 bars before a final that is not self-prepared, which a retrieved Bach final is not) means the body
 ends on the DOMINANT PREP and the appended final resolves it; the tonic handover §4.5 describes
 belongs to the unbuilt lead-in engine (§5.4–§5.9), not to the 2-bar retrieved close. `ClosePlan`
-is still drawn and still narrows `--bars`, but the appended range is the final's own span, so the
-request is not yet exact (finding #0346).
+was still drawn and still narrowed `--bars`, but the appended range is the final's own span, so the
+request was not exact (finding #0346). *(Since #0346, 2026-09-15: `ClosePlan` is not drawn at plan
+time; `--bars` and the mined route narrow by the final's own span, drawn off its own seeded stream —
+§4.4 AS BUILT.)*
 
 The single call site, and the reason the plan is extended rather than pre-sized. `src/driver.py`'s
 render order today is body (`:240`), cadences (`:246`), episodes (`:260`), the cadence reseat (`:270`),
@@ -3821,7 +3852,8 @@ All enforced by assertions at entry to the named function.
 12. `plan` (`formal_planner`) no longer accepts `total_bars`; a caller passing it is a `TypeError`.
     `--bars N` means the PIECE TOTAL and reaches the model as
     `brief.schedule_bars = N - close.span_bars` — the BODY's share (§4.4). Asserts
-    `N - close.span_bars >= MIN_BODY_BARS`.
+    `N - close.span_bars >= MIN_BODY_BARS`. *(As built since #0346: `N - appended_close_bars(...)`,
+    the final cadence's own span — §4.4 AS BUILT.)*
 
 ---
 
@@ -3860,7 +3892,8 @@ A plan whose `total_bars` is one less than the last covered bar; assert
 #### `check_a_mined_genre_draws_from_its_own_distribution`
 
 A fixture file whose `prelude` CDF puts all its mass on 40 bars; assert `draw_debt_body_bars` returns
-`40 - close.span_bars` for every seed in `1000..1099`.
+`40 - close.span_bars` for every seed in `1000..1099`. *(As built since #0346: `40 - final_bars`, the
+final cadence's own span; the file's fixtures take `final_bars=`, not `close=`.)*
 
 #### `check_an_unmined_genre_falls_to_the_authored_range`
 
@@ -3899,6 +3932,7 @@ population is exactly what §17 item 1 caught in the tree already.
 
 Assert that for a CDF pinned at 40 and `close.span_bars == 6`, the returned body is 34 — the close comes
 off the drawn number, because the mined counts are whole Bach movements including their own closes.
+*(As built since #0346: a 3-bar final gives body 37, and body + the appended final is exactly 40.)*
 
 ### 14.2 `tests/close_engine_test.py`
 

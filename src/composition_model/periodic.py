@@ -51,6 +51,7 @@ from planner.figuration_span_plan import figuration_spans
 from register.skeleton import tonic_pedal_midi
 from gait.gait_renderer import render_gait
 from planner import arc_planner, cadence_planner
+from planner.cadence_final_draw import FinalCadenceRequest
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
@@ -69,18 +70,19 @@ _FINAL_CADENCE_SPANS: frozenset[int] = frozenset({2, 3})
 
 
 def _binary_cadence(
-    *, bar: int, slot: str, local_key: str, brief: ResolvedBrief, arc: DramaturgicArc,
+    *, bar: int, slot: str, local_key: str, arc: DramaturgicArc,
     scoring: Scoring, body_bars: int, metre: tuple[int, int], templates_path: Path,
-    inversion_interval: int, cadence_rng: "RngSource",
+    inversion_interval: int, cadence_rng: "RngSource", final: FinalCadenceRequest | None,
 ) -> CadenceSpec:
     """One of the binary dance's two structural cadences through the shared family pipeline. Its
     tension and register seat read the BODY's arc at ``bar`` (``total_bars=body_bars``: the arc is
-    the body's, S4.3); the final is then appended past the body by the caller."""
+    the body's, S4.3); the final is then appended past the body by the caller. ``final`` is the
+    model's request for the FINAL slot (drawn off its own stream, #0346) and None for the medial."""
     return cadence_planner.build_cadence_spec(
         bar=bar, slot=slot, local_key=local_key,
         tension=arc_planner.tension_at(arc=arc, bar=bar),
         arc=arc, scoring=scoring, total_bars=body_bars, metre=metre,
-        templates_path=templates_path, final_family=brief.final_family,
+        templates_path=templates_path, final=final,
         inversion_interval=inversion_interval, cadence_rng=cadence_rng,
     )
 
@@ -157,6 +159,14 @@ class PeriodicModel(CompositionModel):
         # engine was deleted under D3, no genre having declared `idiom: arioso`.)
         return None
 
+    # --- Seam 2 (pre): the final's motion policy (#0346) ------------------------
+
+    def final_running_subdivision(self, *, brief: ResolvedBrief) -> Fraction | None:
+        """A binary dance closes on its family-drawn template -- the 2-bar close or the 3-bar
+        grande -- whatever its affect's rhythmic archetype (a `running` Freude minuet included):
+        the gait is not a running surface the close must keep, so it never retrieves a gesture."""
+        return None
+
     # --- Seam 2a: spine (binary I->V || V->I, the override) ---------------------
 
     def plan_spine(
@@ -181,10 +191,13 @@ class PeriodicModel(CompositionModel):
         # engine (close_append, unified_close.md Stage 3), so the PIECE is body + its span -- and
         # its span (the 2-bar close or the 3-bar grande) is known only once it is drawn. The binary
         # MIDPOINT is the piece's: the second half owns the final as the first owns the medial.
+        # The final draws off its OWN seeded stream (`final_cadence_request`, #0346), so the medial
+        # is the shared cadence stream's first draw.
         final: CadenceSpec = _binary_cadence(
-            bar=body_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key, brief=brief, arc=arc,
+            bar=body_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key, arc=arc,
             scoring=scoring, body_bars=body_bars, metre=metre, templates_path=templates_path,
-            inversion_interval=inversion_interval, cadence_rng=cadence_rng)
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+            final=self.final_cadence_request(brief=brief, scoring=scoring))
         appended: list[CadenceSpec] = append_final_cadence(cadences=[final], body_bars=body_bars)
         midpoint: int = piece_total_bars(body_bars=body_bars, cadences=appended) // 2
 
@@ -203,9 +216,9 @@ class PeriodicModel(CompositionModel):
         # marking the I->V modulation, D017); the close is the FINAL slot, drawn as the genre's
         # final_family (authentic by default).
         cadences: list[CadenceSpec] = [_binary_cadence(
-            bar=midpoint, slot=CADENCE_SLOT_DOUBLE_BAR, local_key=dom_key, brief=brief, arc=arc,
+            bar=midpoint, slot=CADENCE_SLOT_DOUBLE_BAR, local_key=dom_key, arc=arc,
             scoring=scoring, body_bars=body_bars, metre=metre, templates_path=templates_path,
-            inversion_interval=inversion_interval, cadence_rng=cadence_rng), *appended]
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng, final=None), *appended]
         for c in cadences:
             if c.slot == CADENCE_SLOT_FINAL:
                 assert c.bars in _FINAL_CADENCE_SPANS, (

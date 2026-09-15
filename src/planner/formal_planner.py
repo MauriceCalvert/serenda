@@ -22,8 +22,6 @@ from common.constants import (
 )
 from common.constants_phase_bank_arch import ARCH_MIN_BODY_BARS
 from close.close_append import close_bars, pad_arc_to, piece_total_bars
-from close.close_length import ClosePlan, plan_close_length
-from close.close_shape import load_close_shape
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -43,6 +41,7 @@ from planner.plan_invariants import (  # noqa: F401
     validate_plan_invariants,
 )
 from planner import arc_planner
+from planner.cadence_final_draw import appended_close_bars, assert_final_span_agrees
 from planner.genre_length import draw_debt_body_bars, load_genre_lengths
 from planner.formal_planner_trace import trace_harmonic_grid
 from theory.metre import bar_length
@@ -162,12 +161,12 @@ def _genre_length_bounds(*, genre: str, form: str) -> tuple[int, tuple[int, int]
 
 def _resolve_body_length(
     *, brief: ResolvedBrief, genre: str, model: CompositionModel,
-    bars_range: tuple[int, int],
-) -> "tuple[int, ClosePlan | None]":
-    """The body length and its (conditional) close draw -- exactly one of two length routes,
-    no third state (S4.2a): a model derives its own length from its spans (`body_bars`) or is
-    enumerated debt. The close is drawn here only when a plan-time consumer needs it (S4.3).
-    Lifted verbatim out of `plan` (M008); the seeded draws keep their order, so byte-identical."""
+    bars_range: tuple[int, int], scoring: Scoring,
+) -> int:
+    """The body length -- exactly one of two length routes, no third state (S4.2a): a model
+    derives its own length from its spans (`body_bars`) or is enumerated debt. The final
+    cadence's span is drawn here only when the mined route needs it (S4.3b, #0346). Lifted
+    verbatim out of `plan` (M008)."""
     # Exactly one of two routes, no third state (S4.2a): a model either derives its own
     # length from its spans (`body_bars`) or is enumerated debt.
     # `type(model).body_bars is not CompositionModel.body_bars` -- NOT hasattr, which is
@@ -180,45 +179,38 @@ def _resolve_body_length(
         f"own grammar, or enumerate the debt -- there is no third state and no default "
         f"length"
     )
-    # The close length is drawn here ONLY when something at plan time consumes it, and
-    # there are exactly two such consumers: `--bars` subtracts it (S4.4, in the driver)
-    # and the debt draw subtracts it from the mined PIECE total (S4.3b step 3). A model
-    # that declares its own body length and got no `--bars` needs nothing from the
-    # close -- drawing one anyway would be eager evaluation of a step-3 artefact on
-    # every plan in the tree, which is what made `close_shape.yaml` a hard dependency
-    # of planning at all. When it is not drawn here, S5.10 step 3 draws it: one
-    # function, two possible call sites, seeded, so the close is the same either way.
     lengths = load_genre_lengths()
-    # Narrower than "any debt model": only the MINED route subtracts the close, because
-    # only a mined CDF is a PIECE total (measured over whole Bach movements, closes and
-    # all). GENRE_BARS_RANGE is a BODY range, so the authored route needs nothing here --
-    # which is what keeps `invention`, `minuet` and `chaconne` composing while
-    # `close_shape.yaml` is unmineable (S4.3 step 2, finding #0283).
-    needs_close: bool = brief.schedule_bars is not None or (
-        model.name in _LENGTH_DEBT_MODELS and genre in lengths.cdfs)
-    close: ClosePlan | None = (
-        plan_close_length(seed=brief.seed, shape=load_close_shape())
-        if needs_close else None)
+    # Only the MINED route needs the close at length time, because only a mined CDF is a
+    # PIECE total (measured over whole Bach movements, closes and all); GENRE_BARS_RANGE is
+    # a BODY range, so the authored route needs nothing here. What comes off the mined total
+    # is the FINAL cadence's own span -- the close the engine appends -- drawn from the
+    # model's request off the final's own seeded stream, so it is known before the body and
+    # is the very final the spine then appends (#0346; `plan` asserts the two agree). The
+    # S5.3 `ClosePlan` budget is no longer drawn at plan time: both its consumers (this and
+    # `--bars` in the driver) now read the final's span.
+    mined: bool = model.name in _LENGTH_DEBT_MODELS and genre in lengths.cdfs
+    final_bars: int | None = (
+        appended_close_bars(request=model.final_cadence_request(brief=brief, scoring=scoring),
+                            templates_path=CADENCE_TEMPLATES_PATH)
+        if mined else None)
     if derives:
         bars: int = model.body_bars(brief=brief)
     else:
         bars = draw_debt_body_bars(
-            genre=genre, seed=brief.seed, close=close, lengths=lengths,
+            genre=genre, seed=brief.seed, final_bars=final_bars, lengths=lengths,
             bars_range=bars_range)
     # Close-INDEPENDENT, so it stays here. The genre floor is a statement about the
     # length the PIECE will actually have, so it moves to the post-close gate (S4.3
-    # step 6): under a conditional draw `close.span_bars` is unknown at plan time for
-    # exactly the models that skip it.
+    # step 6).
     assert bars >= MIN_BODY_BARS, (
         f"{genre}: {model.name} derived a body of {bars} bars, below "
         f"MIN_BODY_BARS ({MIN_BODY_BARS})"
     )
-    return bars, close
+    return bars
 
 
 def _finalize_plan(
-    *, genre: str, brief: ResolvedBrief, total_bars: int, bars: int,
-    close: "ClosePlan | None", bl: Fraction, spans: PlanSpans,
+    *, genre: str, brief: ResolvedBrief, total_bars: int, bars: int, bl: Fraction, spans: PlanSpans,
     cadences: list[CadenceSpec], arc: DramaturgicArc,
     key_journey: list[tuple[int, str]], tracer: Tracer,
 ) -> FormalPlan:
@@ -231,7 +223,6 @@ def _finalize_plan(
         # past the declared body, and the post-close gate below compares the two.
         total_bars=total_bars,
         body_bars=bars,
-        close_plan=close,
         bar_length=bl,
         entries=spans.entries,
         episodes=spans.episodes,
@@ -305,8 +296,8 @@ def plan(
     model = model if model is not None else get_model(brief.composition_model)
     # The body length and the (conditional) close draw, resolved together (S4.3): exactly one
     # of two length routes, no third state (S4.2a). `close` is drawn only if a consumer needs it.
-    bars, close = _resolve_body_length(
-        brief=brief, genre=genre, model=model, bars_range=bars_range)
+    bars: int = _resolve_body_length(
+        brief=brief, genre=genre, model=model, bars_range=bars_range, scoring=scoring)
     # No pinned-geometry branch survives, so the key-arrival jitter is unconditional:
     # a pinned length no longer silently disables it.
     jitter_rng: random.Random = random.Random(brief.seed + SEED_FORM_JITTER_SALT)
@@ -348,6 +339,11 @@ def plan(
         cadence_rng=cadence_rng,
         tracer=tracer,
     )
+    # The shared-draw gate (#0346): the final the spine appended spans exactly what the model's
+    # final_cadence_request draws -- the span `--bars` and the mined route narrowed the piece by.
+    assert_final_span_agrees(
+        cadences=cadences, request=model.final_cadence_request(brief=brief, scoring=scoring),
+        templates_path=CADENCE_TEMPLATES_PATH)
     # Let the model re-place its key arrivals now the spine is known (the imitative
     # model snaps them onto development-entry starts so nothing straddles a key
     # change; the default is a no-op). Done HERE so the spans and the trace below
@@ -387,5 +383,5 @@ def plan(
     )
 
     return _finalize_plan(
-        genre=genre, brief=brief, total_bars=total_bars, bars=bars, close=close, bl=bl,
+        genre=genre, brief=brief, total_bars=total_bars, bars=bars, bl=bl,
         spans=spans, cadences=cadences, arc=arc, key_journey=key_journey, tracer=tracer)

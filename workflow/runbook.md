@@ -131,8 +131,9 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   consort — different instruments per voice — is the per-voice-humanisation axis, not built,
   and is refused.)
 - **Length:** `--bars N` (`--total-bars`) requests the piece length; a device_schedule
-  genre (the prelude) runs a length-targeted walk, so any seed lands near N. The request
-  is not yet exact under the appended close (#0346).
+  genre (the prelude) runs a length-targeted walk and the request is narrowed by the final
+  cadence's own span, so the piece comes out at exactly N (#0346). The other models ignore
+  the request and keep their own length.
 - **Tempo:** `--tempo BPM` overrides the genre tempo.
 - **Render** (`--render`): voice each composed seed's `.human.mid` to `<stem>.flac` beside
   it, in the same run (§3) — through the piece's own consort, reverb per

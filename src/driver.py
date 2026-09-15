@@ -25,9 +25,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from brief.brief_resolver import resolve
-from close.close_length import ClosePlan, plan_close_length
-from close.close_shape import load_close_shape
-from common.constants import HUMANISATION_DEFAULT_PROFILE, MIN_BODY_BARS
+from common.constants import CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_PROFILE, MIN_BODY_BARS
 from common.domain import (
     FormalPlan,
     GeneratedSubjectPair,
@@ -48,6 +46,7 @@ from exordium.exordium_writer import (
     REAL_MID_WRITER,
 )
 from planner import formal_planner
+from planner.cadence_final_draw import appended_close_bars
 from planner.register_driver_step import attach_register_plan
 from scorer.evaluation_scorer import PieceScores
 from theory.metre import bar_length
@@ -293,22 +292,25 @@ def compose(
     # `--bars N` is a REQUEST, not a pin, and it means the PIECE TOTAL: N bars end to
     # end, which is what a user typing it expects (S4.4). The walk therefore aims at the
     # BODY's share and the close appends its own bars on top, so the piece comes out at
-    # exactly N. Aiming the walk at N instead would produce N + close.span_bars --
-    # between N + 5 and N + 26 bars -- so `--bars 32` would silently mean something
-    # between 37 and 58.
+    # exactly N. What comes off is the FINAL cadence's own span -- the close the engine
+    # actually appends (close_append) -- drawn here from the model's one statement of its
+    # final (`final_cadence_request`), which the model's spine then builds the SAME final
+    # from; the final draws off its own seeded stream, so its span is known before the body
+    # (#0346). `formal_planner.plan` asserts the spine appended exactly that span.
     #
     # It is a brief-level property so every planning seam of a device_schedule model
     # (body_bars, plan_spine, build_spans) reads the SAME target and the
     # length-targeted walk is deterministic (A005); None -> the length is the model's
-    # own, derived or drawn. AS BUILT the close engine appends the final's own span (2-3 bars,
-    # close_append), not the S5.3 budget the request is narrowed by, so N is not yet exact --
-    # finding #0346.
+    # own, derived or drawn. Only the device_schedule model walks to the target; the
+    # other models ignore `schedule_bars`.
     if total_bars is not None:
-        close: ClosePlan = plan_close_length(seed=brief.seed, shape=load_close_shape())
-        body_request: int = total_bars - close.span_bars
+        close_span: int = appended_close_bars(
+            request=model.final_cadence_request(brief=brief, scoring=scoring),
+            templates_path=CADENCE_TEMPLATES_PATH)
+        body_request: int = total_bars - close_span
         assert body_request >= MIN_BODY_BARS, (
             f"--bars {total_bars} leaves a body of {body_request} once the "
-            f"{close.span_bars}-bar close is taken off, below MIN_BODY_BARS "
+            f"{close_span}-bar final close is taken off, below MIN_BODY_BARS "
             f"({MIN_BODY_BARS})"
         )
         brief = dataclasses.replace(brief, schedule_bars=body_request)

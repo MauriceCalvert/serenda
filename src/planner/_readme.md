@@ -26,6 +26,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `arc_planner.py` — the dramaturgic arc from named tension-curve templates.
 - `cadence_planner*.py` — cadence placement at key arrivals, the interior budget and its
   demotion, and per-note octave seating for the two cadence voices.
+- `cadence_final_draw.py` — the FINAL cadence's own seeded draw, known before the body: the one
+  draw the spine builds the final from and `--bars` / the mined length route narrow a piece by
+  (#0346), plus the plan-time gate that the two agree.
 - `tempo.py` — affect-sourced tempo: term → bpm, plus the engraved marking.
 
 **Material and entries**

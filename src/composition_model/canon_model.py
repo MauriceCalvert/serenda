@@ -102,6 +102,11 @@ class CanonModel(ImitativeModel):
     ) -> list[tuple[int, str]]:
         return key_journey               # one key, nothing to snap
 
+    def final_cadence_request(self, *, brief: ResolvedBrief, scoring: Scoring) -> None:
+        """No final: a canon stamps no cadence (`plan_spine` returns none), so it appends no close
+        and a length request has nothing to narrow by (#0346)."""
+        return None
+
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         """Self-sizing: a canon is a whole number of ground cycles, because the
         ground's period is the canon distance. An arbitrary length would leave a

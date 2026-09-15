@@ -1,0 +1,149 @@
+"""The FINAL cadence, drawn before the body from its OWN seeded stream (finding #0346).
+
+The final decides how many bars the close engine APPENDS (`close.close_append`), so a length that
+names the PIECE -- `--bars N` (planner_authority_specs.md S4.4) or a mined genre total (S4.3b) -- can
+be narrowed to the body only once the final's span is known. That span must therefore be a pure
+function of the piece, never of the body it sizes. It was not: the final took its variant off the
+interior cadences' shared stream, positioned after however many interiors the body length admitted,
+so the body length chose the final that was meant to choose the body length. The final now draws off
+`SEED_CADENCE_FINAL_SALT`, and everything it depends on is in `FinalCadenceRequest` -- all of it known
+before planning.
+
+`draw_final_cadence` is the ONE draw. `cadence_planner.build_cadence_spec` builds the final spec from
+it and the length routes read its span through `appended_close_bars`, so the bars a request is
+narrowed by and the bars the close appends cannot diverge. `assert_final_span_agrees` is the
+plan-time gate that holds every model's spine to it.
+"""
+import random
+from dataclasses import dataclass
+from fractions import Fraction
+from pathlib import Path
+
+from cadence.cadence_grammar import load_final_family, load_weight_model, templates_for_metre
+from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
+from cadence.cadence_retrieval import draw_retrieved_final
+from cadence.cadence_select import CadenceDraw, draw_final
+from common.constants import (
+    CADENCE_FINAL_FAMILY_PATH,
+    CADENCE_VARIANT_MAX,
+    CADENCE_WEIGHT_GRAND,
+    CADENCE_WEIGHT_PATH,
+    SEED_CADENCE_FINAL_SALT,
+)
+from common.domain import CadenceSpec, RetrievedFinal
+from planner.key_planner import is_major
+
+# Templates rendered WITHOUT the added cadential suspension: the grande's soprano sits degree-3 on
+# the dominant, so a 4-3 prep would re-attack a strong-beat 7th (the 727ea56 trap). The family closes
+# carry a `suspension_ok` flag; this set covers the force_template (pinned) path (#0148).
+_NO_SUSPENSION_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande"})
+# The grand flourish is the one three-bar template close; a pinned template of that span is grand.
+_GRAND_TEMPLATE_BARS: int = 3
+# A retrieved Bach final closes in two bars, occasionally three.
+_RETRIEVED_SPANS: frozenset[int] = frozenset({2, 3})
+
+
+@dataclass(frozen=True)
+class FinalCadenceRequest:
+    """Everything the final's identity depends on, all of it known before the body is planned.
+
+    Built by `CompositionModel.final_cadence_request` -- the model owns WHICH kind of final it closes
+    with -- and read by both the model's spine and the length routes. `running_subdivision` set draws
+    a retrieved Bach final at that surface motion; None draws the genre's `final_family` template
+    close. `force_template` PINS a template close (#0148) and wins over both."""
+
+    local_key: str
+    metre: tuple[int, int]
+    voice_count: int
+    final_family: str
+    running_subdivision: Fraction | None
+    seed: int
+    force_template: str | None = None
+
+
+@dataclass(frozen=True)
+class FinalCadence:
+    """The drawn final: a retrieved Bach gesture OR a template draw, never both, and its span."""
+
+    bars: int
+    retrieved: RetrievedFinal | None
+    draw: CadenceDraw | None
+
+    def __post_init__(self) -> None:
+        assert (self.retrieved is None) != (self.draw is None), (
+            f"a final cadence is EITHER a retrieved Bach gesture or a template draw; got "
+            f"retrieved={self.retrieved is not None}, draw={self.draw is not None}")
+
+
+def final_variant(*, seed: int) -> int:
+    """The final's seeded variant: its own stream, a function of the piece seed alone (A005)."""
+    return random.Random(seed + SEED_CADENCE_FINAL_SALT).randint(0, CADENCE_VARIANT_MAX)
+
+
+def _template_draw(*, request: FinalCadenceRequest, mode: str, templates_path: Path,
+                   variant: int) -> CadenceDraw:
+    """The template close: the pinned template (#0148) when one is forced -- authentic, its weight
+    following the template's own span -- else the genre's final-family draw (voicing, soprano
+    clausula, Picardy third)."""
+    if request.force_template is None:
+        return draw_final(
+            family=load_final_family(CADENCE_FINAL_FAMILY_PATH),
+            weight_model=load_weight_model(CADENCE_WEIGHT_PATH), profile_name=request.final_family,
+            mode=mode, available=templates_for_metre(templates_path, request.metre), variant=variant)
+    pinned: CadenceTemplate = load_cadence_template(
+        templates_path=templates_path, name=request.force_template, metre=request.metre)
+    return CadenceDraw(
+        cadence_type="PAC", template=request.force_template,
+        weight=CADENCE_WEIGHT_GRAND if pinned.bars == _GRAND_TEMPLATE_BARS else "full",
+        soprano_close="pinned", voicing="octave", third_quality=None,
+        suspension_ok=request.force_template not in _NO_SUSPENSION_TEMPLATES,
+    )
+
+
+def draw_final_cadence(*, request: FinalCadenceRequest, templates_path: Path) -> FinalCadence:
+    """The piece's final cadence. A running final is a real Bach gesture drawn from the corpus
+    vocabulary for the mode, metre, motion and voice count (operator ruling 2026-08-21), seed-picked
+    among the fit; any other final is a template close. Neither reads the body, the arc or an
+    interior cadence, so the span is known before planning."""
+    variant: int = final_variant(seed=request.seed)
+    mode: str = "major" if is_major(key=request.local_key) else "minor"
+    if request.running_subdivision is not None and request.force_template is None:
+        retrieved: RetrievedFinal = draw_retrieved_final(
+            mode=mode, metre=request.metre, subdivision=request.running_subdivision,
+            variant=variant, voice_count=request.voice_count)
+        assert retrieved.bars in _RETRIEVED_SPANS, f"retrieved final spans {retrieved.bars} bars"
+        return FinalCadence(bars=retrieved.bars, retrieved=retrieved, draw=None)
+    draw: CadenceDraw = _template_draw(
+        request=request, mode=mode, templates_path=templates_path, variant=variant)
+    template: CadenceTemplate = load_cadence_template(
+        templates_path=templates_path, name=draw.template, metre=request.metre)
+    return FinalCadence(bars=template.bars, retrieved=None, draw=draw)
+
+
+def final_span_bars(*, request: FinalCadenceRequest, templates_path: Path) -> int:
+    """The bars the final spans -- read off the SAME draw `build_cadence_spec` builds it from."""
+    return draw_final_cadence(request=request, templates_path=templates_path).bars
+
+
+def appended_close_bars(*, request: FinalCadenceRequest | None, templates_path: Path) -> int:
+    """The bars the close engine will append past the body: the final's span, or none for a Form
+    that stamps no cadence (`request` None, the canon) -- the plan-time twin of
+    `close_append.piece_total_bars`."""
+    if request is None:
+        return 0
+    return final_span_bars(request=request, templates_path=templates_path)
+
+
+def assert_final_span_agrees(*, cadences: list[CadenceSpec], request: FinalCadenceRequest | None,
+                             templates_path: Path) -> None:
+    """The plan-time gate: the final a model's spine appended spans exactly what the model's request
+    draws, so a length narrowed by the request (`--bars`, a mined total) is the length the piece
+    has. It fails for a spine that states its final's inputs a second time and states them
+    differently, which is the divergence the shared draw exists to make impossible."""
+    planned: int = max(cadences, key=lambda c: c.bar).bars if cadences else 0
+    expected: int = appended_close_bars(request=request, templates_path=templates_path)
+    assert planned == expected, (
+        f"the spine appended a {planned}-bar close but the model's final_cadence_request draws a "
+        f"{expected}-bar final: a length narrowed by the request would miss the piece by "
+        f"{planned - expected} bar(s). Build the final from `final_cadence_request`, never from a "
+        f"second statement of its inputs (#0346)")

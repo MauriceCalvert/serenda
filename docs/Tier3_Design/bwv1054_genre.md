@@ -173,7 +173,9 @@ floor C2–D3; solo states: ≤2 octaves, LH floor lifted. Homorhythm ⇔ tutti.
   tour as `[(arrival_bar, key)]` from the fitted program; `cadences` =
   **exactly one engine CadenceSpec — the final PAC** via
   `cadence_planner.build_cadence_spec(bar=body_bars, slot=CADENCE_SLOT_FINAL,
-  local_key=home, force_template="cadenza_grande")`, then `close_append.append_final_cadence`
+  local_key=home, final=<the model's FinalCadenceRequest with force_template="cadenza_grande">)`
+  (since #0346 the pin rides on the request the model's `final_cadence_request` builds, so the
+  length routes see the grande's 3-bar span too), then `close_append.append_final_cadence`
   moves it past the body. The close is **PINNED to
   the grand 3-bar descent** (`force_template`, finding #0148): the concerto
   tutti demands the broad `cadenza_grande` (6-5-4-3-2-1 over a grounded bass),

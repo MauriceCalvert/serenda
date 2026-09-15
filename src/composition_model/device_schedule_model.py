@@ -31,7 +31,6 @@ from fractions import Fraction
 from pathlib import Path
 
 import tracer as _tracer                          # module: the live TRACE_ENABLED flag (PEP 562)
-from close.close_append import piece_total_bars
 from common.constants import CADENCE_TELL_TRILL, MIN_BODY_BARS
 from common.domain import (
     CadenceSpec,
@@ -53,11 +52,8 @@ from composition_model.device_schedule_geometry import (
     span_bars_of,
     tiled_blocks,
 )
-# Aliased: ``build_spans`` receives the resolved journey as a parameter of the same name,
-# so the DERIVATION keeps a distinct name and the two can never be confused at a call site.
-from composition_model.device_schedule_geometry import key_journey as derive_key_journey
 from composition_model.device_schedule_spine import (
-    has_journey_spine, spine_key_journey, spine_required_boundaries,
+    has_journey_spine, schedule_key_journey, spine_required_boundaries,
 )
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_gather import apply_gather
@@ -161,6 +157,13 @@ class DeviceScheduleModel(CompositionModel):
         bars_of = span_bars_of(brief=brief)
         return max(MIN_BODY_BARS, sum(bars_of(dev) for dev in body_devices(brief=brief)))
 
+    def final_running_subdivision(self, *, brief: ResolvedBrief) -> Fraction | None:
+        """A device-schedule piece runs unbroken to ONE authentic close, so its final is ALWAYS drawn
+        from Bach's real finals -- never a stamped bare octave, the silent fallback the operator ruled
+        out (2026-08-24). The retrieval itself has no fallback (L030): a metre with no fitting Bach
+        final throws, naming the gap, rather than degrading."""
+        return Fraction(1, brief.base_subdivision)
+
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 
     def plan_spine(
@@ -168,41 +171,22 @@ class DeviceScheduleModel(CompositionModel):
         arc: DramaturgicArc, scoring: Scoring, metre: tuple[int, int], templates_path: Path,
         inversion_interval: int, cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
-        home: str = brief.home_key
         # continuous_flow -> only the FINAL cadence, in the home key regardless of the interior
         # journey, so a home-anchored provisional journey suffices to place it. The V->I arrival is
         # the piece's ending gesture: planned at the body's last bar and APPENDED past it by the
         # close engine (close_append), so it lands on the piece's last bar; the cadential trill is
-        # dropped so the arrival is clean rather than a long trill.
+        # dropped so the arrival is clean rather than a long trill. The final is built from
+        # `final_cadence_request`, the request `--bars` was narrowed by (#0346).
         cadences: list[CadenceSpec] = plan_cadences(
-            key_journey=[(1, home)], arc=arc, body_bars=body_bars, metre=metre, scoring=scoring,
-            templates_path=templates_path, inversion_interval=inversion_interval,
-            cadence_rng=cadence_rng, continuous=brief.continuous_flow,
-            final_family=brief.final_family, tracer=tracer,
-            # A device-schedule piece runs unbroken to ONE authentic close, so its final is drawn
-            # from Bach's real finals -- never a stamped bare octave, which is the silent fallback
-            # the operator ruled out (2026-08-24). The retrieval itself has no fallback (L030): a
-            # metre with no fitting Bach final throws, naming the gap, rather than degrading.
-            running_subdivision=Fraction(1, brief.base_subdivision),
+            key_journey=[(1, brief.home_key)], arc=arc, body_bars=body_bars, metre=metre,
+            scoring=scoring, templates_path=templates_path, inversion_interval=inversion_interval,
+            cadence_rng=cadence_rng, final=self.final_cadence_request(brief=brief, scoring=scoring),
+            continuous=brief.continuous_flow, tracer=tracer,
         )
         cadences = [_drop_trill(c) for c in cadences]
-        # The PIECE total -- the body plus the appended close. The spine's journey and tiling scale
-        # to it, exactly as build_spans does: the two tilings must stay in lock-step (A005, L017).
-        total_bars: int = piece_total_bars(body_bars=body_bars, cadences=cadences)
-        cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
-        # Spine on: a planned journey over the mined key-area alphabet (device_schedule_spine),
-        # its phase boundaries forced as block seams. Off: the always-dominant walk journey.
-        # The gate is data-driven -- the spine fires wherever the schedule_type ships a mined
-        # journey (the prelude does; the invention does not) -- never a per-brief flag.
-        journey = (
-            spine_key_journey(brief=brief, home=home, cadences=cadences,
-                              total_bars=total_bars, cadence_bars=cadence_bars)
-            if has_journey_spine(brief=brief)
-            else derive_key_journey(
-                blocks=tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars),
-                home=home, cadences=cadences)
-        )
-        return journey, cadences
+        # The journey and tiling scale to the PIECE total (body + appended close), exactly as
+        # build_spans does, so the two tilings stay in lock-step (A005, L017) -- device_schedule_spine.
+        return schedule_key_journey(brief=brief, body_bars=body_bars, cadences=cadences), cadences
 
     # --- Seam 2b: spans (walk -> per-device figuration spans, expanded by the device ISA) ---
 

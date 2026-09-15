@@ -51,12 +51,12 @@ class FormalPlan:
     # the home key (the journey is real in the grid but unnamed). Empty for genres whose
     # spans already carry their keys.
     key_areas:          tuple[tuple[int, str], ...] = ()
-    # The drawn close length, when something at plan time needed it (S4.3 step 2).
-    # None means nothing consumed it -- a model that derives its own body length and
-    # got no `--bars` -- and S5.10 step 3 draws it then instead. One function, two
-    # possible call sites, seeded off the piece seed, so the close is the same either
-    # way. Typed loosely to keep `common.domain` free of a dependency on `close/`,
-    # which sits above it (A009).
+    # The drawn S5.3 close budget (`close.close_length.ClosePlan`). No plan-time consumer
+    # draws it any more (#0346): its two -- `--bars` and the mined length route -- now narrow
+    # a piece length by the FINAL's own span (`planner.cadence_final_draw`), which is the
+    # close the engine actually appends. It stays None until its consumer, the unbuilt
+    # S5.4-S5.9 lead-in engine, exists. Typed loosely to keep `common.domain` free of a
+    # dependency on `close/`, which sits above it (A009).
     close_plan:         object | None = None
     # The SOLVED canon carried from `PlanSpans.canon` (canon_engine.md spec section 17): the
     # generator lines, the per-voice seat octaves and every placed image note. The canon engine

@@ -212,7 +212,7 @@ def assert_declared_total_matches_spans(*, plan: FormalPlan, close_bars: range) 
     bites. The reach counts every body span kind -- figurations, episodes, imitative ENTRIES and
     the cadences inside the body -- so it holds for every genre.
 
-    `len(close_bars)`, never `ClosePlan.span_bars` -- reading the length off the range the
+    `len(close_bars)`, never a drawn close budget -- reading the length off the range the
     engine actually returned is what stops the check agreeing with a draw the engine did
     not honour. There is no `close` in scope at this gate in any case.
 

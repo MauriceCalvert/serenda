@@ -52,9 +52,6 @@ ground_degrees:
 - 4
 - 5
 - 1
-figure_trading: false
-harmonic_shape: cycle
-grammar: null
 instrumentation:
 - flute_concert
 - recorder_bass
@@ -62,13 +59,10 @@ instrumentation:
 consort: sinfonia_trio
 title: null
 lead_strategy: round_robin
-archetype_pinned: false
 continuous_flow: true
 final_family: authentic
-da_capo: false
 engrave_metre: null
 engrave_solo: false
-bass_idiom: none
 bass_drone: false
 confirm_key_seams: true
 schedule_type: ''
@@ -85,8 +79,12 @@ borrow_mine: ''
 base_subdivision: 16
 surface: null
 canon: null
+canon_spec: null
 subject_stem: prize_C_1010_13
+drawn_subject: prize_C_1010_13
 intricacy: ordinary
+subject_rhythm_source: inventions
+invertible: true
 deploy_exchange: []
 deploy_mirror_stretto: false
 pseudo_third_voice: false

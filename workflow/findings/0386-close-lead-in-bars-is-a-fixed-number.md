@@ -42,6 +42,18 @@ with the rhythm plan it served, which the operator refused (`planner_authority_r
 git grep -n "CLOSE_LEAD_IN_BARS" -- src
 ```
 
+## Update 2026-09-15 — #0346 leaves `ClosePlan` undrawn
+
+#0346 (route b) moved both plan-time draws of `ClosePlan` — `--bars` in the driver and the mined length
+route in `formal_planner` — onto the final cadence's own span, and retired `ClosePlan.span_bars`. The fix
+sketch above never read `span_bars`, so it stands, but one premise moved: **no production code constructs
+a `ClosePlan` any more.** `plan_close_length` is called only by `tests/close_engine_test.py`,
+`FormalPlan.close_plan` is always None, and the two live readers of the lead-in
+(`register_events.py`, `register_frame_draw.py`) read the `CLOSE_LEAD_IN_BARS` constant directly, never
+`ClosePlan.lead_in_bars`. "Every reader takes the plan's value" therefore needs a plan-time draw site
+that has to be created, not an existing one re-pointed. The line citations under *Where it is read*
+predate the retirement; cite by symbol (`ClosePlan.__post_init__`, `plan_close_length`).
+
 ## Why its own session
 
 It sits inside the close that every genre appends (the unified close), so a draw moves the final bars

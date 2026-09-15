@@ -542,8 +542,10 @@ final = draw_final(genre, mode, texture, metre, variant):
         → CadenceSpec(function, close, third, voicing, bass, weight, landing=downbeat-full-bar)
 ```
 
-All draws are seeded (`cadence_rng`, A005) and recorded on the spec; the renderer is
-a pure function of the spec.
+All draws are seeded (A005) and recorded on the spec; the renderer is a pure function of the
+spec. The interiors draw off `cadence_rng`; the FINAL draws off its own stream
+(`SEED_CADENCE_FINAL_SALT`, `planner/cadence_final_draw.py`, #0346), so it is the same final
+whatever the interiors and the body length.
 
 ### 7.4 The minor Picardy final (the one genuinely new renderer capability)
 

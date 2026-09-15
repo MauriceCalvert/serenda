@@ -39,6 +39,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
 from planner.key_planner import allocate_key_bars
 from rng import RngSource
@@ -167,6 +168,35 @@ class CompositionModel(ABC):
             f"written"
         )
 
+    # --- Seam 2 (pre): the final cadence, known before the body (#0346) ------
+
+    def final_running_subdivision(self, *, brief: ResolvedBrief) -> Fraction | None:
+        """The surface motion the FINAL must keep, or None for a family-drawn template close.
+
+        A running piece draws its final from Bach's real finals so the close keeps the surface
+        motion (operator ruling 2026-08-21). A CONTINUOUS-FLOW piece qualifies whatever its rhythmic
+        archetype: it runs unbroken to a single authentic close (no interior cadences), so its final
+        must be a real Bach cadence too, never a stamped bare octave -- the motion prelude is
+        `dotted` yet spins a 16th surface, and a template there is a silent fallback the operator
+        ruled out (2026-08-24, "we use Bach's actual cadences"; retrieval itself has no fallback,
+        L030). A model whose final policy differs overrides this."""
+        running: bool = brief.rhythmic_archetype == _RHYTHMIC_RUNNING or brief.continuous_flow
+        return Fraction(1, brief.base_subdivision) if running else None
+
+    def final_cadence_request(
+        self, *, brief: ResolvedBrief, scoring: Scoring,
+    ) -> FinalCadenceRequest | None:
+        """The FINAL cadence's inputs -- the ONE statement of them (#0346). This model's spine
+        BUILDS its final from it, and the length routes (`--bars` in the driver, the mined total in
+        `formal_planner`) narrow a PIECE length to the body by the span it draws, so the close the
+        piece appends is the close its length was narrowed by (`planner.cadence_final_draw`). None
+        is a Form that appends no close at all."""
+        return FinalCadenceRequest(
+            local_key=brief.home_key, metre=brief.metre, voice_count=len(scoring.assignments),
+            final_family=brief.final_family,
+            running_subdivision=self.final_running_subdivision(brief=brief), seed=brief.seed,
+        )
+
     # --- Seam 2a: spine ------------------------------------------------------
 
     def plan_spine(
@@ -205,17 +235,9 @@ class CompositionModel(ABC):
             total_bars=body_bars,
             jitter_rng=jitter_rng,
         )
-        # A running piece draws its FINAL from Bach's real finals so the close keeps the surface
-        # motion (operator ruling 2026-08-21); a non-running archetype passes None and keeps the
-        # stamped clausula. A CONTINUOUS-FLOW piece qualifies whatever its rhythmic archetype: it
-        # runs unbroken to a single authentic close (no interior cadences), so its final must be a
-        # real Bach cadence too, never a stamped bare-octave -- the motion prelude is `dotted` yet
-        # spins a 16th surface, and a template there is a silent fallback the operator ruled out
-        # (2026-08-24, "we use Bach's actual cadences"; retrieval itself has no fallback, L030).
-        running_subdivision: "Fraction | None" = (
-            Fraction(1, brief.base_subdivision)
-            if brief.rhythmic_archetype == _RHYTHMIC_RUNNING or brief.continuous_flow else None
-        )
+        # The FINAL is built from this model's one statement of it (`final_cadence_request`: a
+        # retrieved Bach final for a running or continuous piece, else the family-drawn template),
+        # the same request the length routes narrowed the piece by (#0346).
         cadences: list[CadenceSpec] = plan_cadences(
             key_journey=key_journey,
             arc=arc,
@@ -225,9 +247,8 @@ class CompositionModel(ABC):
             templates_path=templates_path,
             inversion_interval=inversion_interval,
             cadence_rng=cadence_rng,
+            final=self.final_cadence_request(brief=brief, scoring=scoring),
             continuous=brief.continuous_flow,
-            final_family=brief.final_family,
-            running_subdivision=running_subdivision,
             tracer=tracer,
         )
         return key_journey, cadences

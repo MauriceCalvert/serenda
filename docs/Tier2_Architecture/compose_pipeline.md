@@ -221,7 +221,9 @@ texture-function schedule (voice roles per phrase via a constrained DP).
 
 **RNG:** all remaining form RNG is consumed here, via salted draws —
 form bars (`SEED_FORM_BARS_SALT`), key-arrival jitter
-(`SEED_FORM_JITTER_SALT`), cadence variant (`SEED_CADENCE_VARIANT_SALT`)
+(`SEED_FORM_JITTER_SALT`), interior cadence variant (`SEED_CADENCE_VARIANT_SALT`),
+the final cadence's own variant (`SEED_CADENCE_FINAL_SALT`, #0346 — drawn before the body
+too, where `--bars` and the mined length route read its span)
 and content variant (`SEED_CONTENT_VARIANT_SALT`). Every stream is
 `random.Random(brief.seed + <SALT>)` — plain integer addition, a fresh
 throwaway `Random` per draw; nothing in the tree derives a stream by XOR.

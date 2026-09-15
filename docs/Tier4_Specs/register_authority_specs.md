@@ -1358,7 +1358,8 @@ octave-raise is fit to the ear, including seed 22 at A#5. The averaging seat sta
 as a prepared conclusion, not an ambush; §6.2's true "flow into the cadence"), re-scope with the
 operator first. Also deferred: the variant-admission reach-row filter (§6.3); the physical deletion
 of `reseat_cadence_seams` (§6.4); and the pre-existing dead close scaffolding the understand pass
-surfaced — `CloseShape.dominant_upper` (parsed, unread), `FormalPlan.close_plan` (set, unread), and
+surfaced — `CloseShape.dominant_upper` (parsed, unread), `FormalPlan.close_plan` (set, unread; since
+#0346 no longer set at plan time either — its two length consumers read the final's own span), and
 the dangling `close_harmony`/`close_handover`/`CLOSE_TAIL_BARS` references — wire-or-delete, its own
 housekeeping.
 

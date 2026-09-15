@@ -38,10 +38,13 @@ in `formal_planner.py`, `plan_invariants.assert_declared_total_matches_spans`, a
 > S5.10 gate asserts `total_bars == body_bars + len(appended_bars)`. The final is an
 > **N-voice retrieved Bach gesture**, N = the piece's `voice_count`.
 
-`ClosePlan.span_bars` (the S5.3 corpus close-*shape* budget) stays the separate thing it is —
-it governs `--bars` accounting and the bar-context multipliers, not the appended count. S5.10
-measures the range the close engine **actually appended** (the final cadence's bars), per the
-existing `assert_declared_total_matches_spans` contract.
+`ClosePlan.span_bars` (the S5.3 corpus close-*shape* budget) was the budget of the unbuilt lead-in
+engine, never the appended count. It governed `--bars` accounting and the mined length route until
+#0346 (landed on principle, 2026-09-15): both now narrow a piece by the final's own span
+(`planner.cadence_final_draw`), and the field, left with no consumer once the bar-context multipliers
+were deleted with the refused rhythm plan, was retired. S5.10 measures the range the close engine
+**actually appended** (the final cadence's bars), per the existing `assert_declared_total_matches_spans`
+contract.
 
 ## Stage 1 — the N-voice retrieved final (foundation) — **BUILT**
 
@@ -172,7 +175,8 @@ name because it receives what it always did — the piece, close included.
   `formal_planner.plan` (the post-close state now exists there: the append is a plan-time step).
   Its body reach now counts imitative ENTRIES beside figurations, episodes and body cadences.
 * **S5.1b "the final moves out of the planner"** — as built, the planner still BUILDS the final
-  (it needs the arc, the family draw, the seeded variant stream positioned after the interiors) and
+  (it needs the arc, the family draw, the seeded variant stream positioned after the interiors --
+  corrected 2026-09-15, #0346: the final now draws off its own stream, not after the interiors) and
   the close engine PLACES it. `validate_cadence_invariants` therefore stays at plan time — the
   final exists there — and S5.10's reason for moving it (an empty body plan) does not arise.
 * **S4.6 coverage with `close_bars`** — satisfied by the appended final's own `CadenceSpec`: it is
@@ -186,7 +190,13 @@ name because it receives what it always did — the piece, close included.
   the departure) belongs to the unbuilt lead-in engine, not to the 2-bar Bach final.
 * **`--bars N`** — unchanged and still not exact: the driver narrows the request by
   `ClosePlan.span_bars` (the S5.3 budget, 5+) while the built close appends `final.bars` (2–3),
-  so `--bars 32` yields 29 (was 27 under the carve). Filed as finding #0346.
+  so `--bars 32` yields 29 (was 27 under the carve). Filed as finding #0346. **Corrected
+  2026-09-15 (#0346, landed on principle by operator ruling; `ClosePlan.span_bars` retired):** the final now
+  draws off its OWN seeded stream (`planner/cadence_final_draw.py`), so its span is known before
+  the body; the driver narrows `--bars` and `genre_length` narrows a mined total by that span, and
+  `formal_planner.plan` asserts the spine appended exactly it. `--bars N` on the prelude yields N;
+  a mined genre (sarabande, sinfonia) comes out at its drawn total. The planner still BUILDS the
+  final, but no longer off "the seeded variant stream positioned after the interiors" (S5.1b above).
 
 ### 3.4 What each genre does now, and the PREDICTIONS (written before the confirming compose)
 

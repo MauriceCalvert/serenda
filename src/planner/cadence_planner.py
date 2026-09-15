@@ -5,10 +5,13 @@ The placement (which arrivals close, the budget, overlap) is unchanged. What the
 redesign changes is the SELECTION: the final close is a FAMILY drawn over data
 (cadence_select.draw_final) -- octave/tenth voicing, the soprano-clausula menu
 (including the 1-7-1 neighbour and the imperfect/tenth close), and the minor Picardy
-third -- and every interior joint draws a LIGHT gesture (cadence_select.draw_interior),
-so the ceremonial two-bar close is unreachable at any interior (D017). A seeded
-variant (A005: RNG in the planner) drives the draw, replayed deterministically in the
-executor. All cadences run through `build_cadence_spec`.
+third -- or a retrieved Bach final for a running piece, and every interior joint draws a
+LIGHT gesture (cadence_select.draw_interior), so the ceremonial two-bar close is
+unreachable at any interior (D017). A seeded variant (A005: RNG in the planner) drives
+each draw, replayed deterministically in the executor: the interiors share one stream in
+bar order, and the FINAL draws off its own (planner.cadence_final_draw, #0346), so its
+identity and span never depend on how many interiors came before it. All cadences run
+through `build_cadence_spec`.
 
 This module is a FACADE: the octave-seating (`_octaves_for`) and the placement
 helpers (`cadence_budget`, budget demotion, overlap resolution) live in
@@ -17,58 +20,41 @@ here so the public surface resolves unchanged.
 """
 
 import logging
-from fractions import Fraction
 from pathlib import Path
 
 from cadence.cadence_grammar import (
     WeightModel,
-    load_final_family,
     load_weight_model,
     templates_for_metre,
 )
 from cadence.cadence_policy import assign_slot
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
-from cadence.cadence_retrieval import draw_retrieved_final
-from cadence.cadence_select import CadenceDraw, draw_final, draw_interior
+from cadence.cadence_select import CadenceDraw, draw_interior
 from close.close_append import append_final_cadence
 from common.constants import (
-    CADENCE_FINAL_FAMILY_PATH,
     CADENCE_SLOT_FINAL,
     CADENCE_STRENGTH_MAX,
     CADENCE_TELL_HEMIOLA,
     CADENCE_TELL_SUSPENSION_4_3,
     CADENCE_TELL_TRILL,
-    CADENCE_WEIGHT_GRAND,
+    CADENCE_VARIANT_MAX,
     CADENCE_WEIGHT_PATH,
 )
 from common.constants_cadence import CADENCE_TYPES
-from common.domain import CadenceSpec, DramaturgicArc, Scoring
+from common.domain import CadenceSpec, DramaturgicArc, RetrievedFinal, Scoring
 from planner import arc_planner
+from planner.cadence_final_draw import FinalCadence, FinalCadenceRequest, draw_final_cadence
 from planner.cadence_planner_octaves import _octaves_for
 from planner.cadence_planner_placement import (
     apply_budget_demotion,
     cadence_budget,
     resolve_overlaps,
 )
-from planner.key_planner import is_major, key_at_bar
+from planner.key_planner import key_at_bar
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-# The default genre final-family profile: an authentic close (the corpus majority,
-# sec 4.2). A genre widens it (attacca half/phrygian) or narrows it (plain/grand) via
-# its own `final_family:` knob; absent, every genre gets this safe default unchanged.
-DEFAULT_FINAL_FAMILY: str = "authentic"
-
-# Templates rendered WITHOUT the added cadential suspension: the grande's soprano
-# sits degree-3 on the dominant, so a 4-3 prep would re-attack a strong-beat 7th
-# (the 727ea56 trap). The family closes carry a `suspension_ok` flag; this frozenset
-# covers the force_template (pinned) path (#0148).
-_NO_SUSPENSION_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande"})
-
-# Upper bound for the per-cadence variant draw (taken modulo short option lists).
-_VARIANT_MAX: int = 1_000_000
 
 # Legacy strength scalar retained for the tracer/annotation surface only (the weight
 # ordinal is now authoritative for the gesture): a final is the full stop, an
@@ -84,21 +70,6 @@ def suspension_for(tension: float, inversion_interval: int) -> str | None:
     if tension >= 0.4:
         return "7-6"
     return None
-
-
-def _forced_draw(force_template: str, templates_path: Path, metre: tuple[int, int]) -> CadenceDraw:
-    """The pinned-final draw (a model whose final gesture is a fixed template rather than
-    a seed-varied draw, #0148). Authentic; the weight follows the pinned template's own
-    span; the suspension is allowed unless the template forbids it."""
-    template: CadenceTemplate = load_cadence_template(
-        templates_path=templates_path, name=force_template, metre=metre,
-    )
-    weight: str = CADENCE_WEIGHT_GRAND if template.bars == 3 else "full"
-    return CadenceDraw(
-        cadence_type="PAC", template=force_template, weight=weight,
-        soprano_close="pinned", voicing="octave", third_quality=None,
-        suspension_ok=force_template not in _NO_SUSPENSION_TEMPLATES,
-    )
 
 
 def _tells_for(*, draw: CadenceDraw, weight_model: WeightModel, is_triple: bool,
@@ -120,19 +91,13 @@ def _tells_for(*, draw: CadenceDraw, weight_model: WeightModel, is_triple: bool,
 
 
 def _retrieved_final_spec(
-    *, bar: int, slot: str, local_key: str, metre: tuple[int, int],
-    running_subdivision: Fraction, variant: int, voice_count: int,
+    *, bar: int, slot: str, local_key: str, retrieved: RetrievedFinal,
 ) -> CadenceSpec:
     """The FINAL as a real Bach gesture drawn from the corpus vocabulary
-    (operator ruling 2026-08-21): appropriate to the piece's mode/metre/motion and
-    VOICE COUNT, seed-picked among the fit. No template, octaves or tells -- the
-    gesture carries its own; the renderer takes the retrieved path. Its span sets the
-    cadence's bar count (a two-bar window closes in two bars, occasionally three)."""
-    mode: str = "minor" if not is_major(key=local_key) else "major"
-    retrieved = draw_retrieved_final(
-        mode=mode, metre=metre, subdivision=running_subdivision, variant=variant,
-        voice_count=voice_count)
-    assert retrieved.bars in (2, 3), f"retrieved final spans {retrieved.bars} bars"
+    (operator ruling 2026-08-21; drawn by `cadence_final_draw.draw_final_cadence`): appropriate
+    to the piece's mode/metre/motion and VOICE COUNT, seed-picked among the fit. No template,
+    octaves or tells -- the gesture carries its own; the renderer takes the retrieved path. Its
+    span sets the cadence's bar count (a two-bar window closes in two bars, occasionally three)."""
     return CadenceSpec(
         bar=bar, cadence_type="PAC", local_key=local_key, suspension=None,
         bars=retrieved.bars, octaves={}, template=None, slot=slot,
@@ -155,50 +120,47 @@ def build_cadence_spec(
     templates_path: Path,
     inversion_interval: int,
     cadence_rng: RngSource,
-    final_family: str = DEFAULT_FINAL_FAMILY,
-    force_template: str | None = None,
-    running_subdivision: Fraction | None = None,
+    final: FinalCadenceRequest | None = None,
 ) -> CadenceSpec:
     """The canonical per-cadence pipeline shared by every composition_model:
-    slot -> family draw -> (type, template, weight, voicing, third) -> tells ->
-    span -> octaves.
+    slot -> draw -> (type, template, weight, voicing, third) -> tells -> span -> octaves.
 
-    The FINAL slot draws the whole family (`draw_final`: function, weight,
-    octave/tenth voicing, soprano clausula, Picardy third), an interior slot draws a
-    light gesture (`draw_interior`). The seeded `variant` (A005) is drawn once here;
-    the renderer is then a pure function of the returned spec (no render-time RNG).
-
-    `force_template` PINS the realisation (a model whose final gesture is a fixed
-    template rather than a seed-varied draw, #0148); the type/weight/tells
-    and the template-driven span still flow normally.
+    An INTERIOR slot draws a light gesture (`draw_interior`) with a variant off `cadence_rng`,
+    the interiors' shared seeded stream (A005). The FINAL slot takes `final` -- the model's
+    `final_cadence_request` -- and builds `cadence_final_draw.draw_final_cadence`'s draw: a
+    retrieved Bach final for a running piece (operator ruling 2026-08-21), else the whole family
+    (function, weight, octave/tenth voicing, soprano clausula, Picardy third) or a pinned template
+    (#0148). That draw is off the final's OWN stream: it never touches `cadence_rng`, so it
+    cannot depend on how many interiors came before it, and the length routes that read its span
+    read the very same draw (#0346). The renderer is then a pure function of the returned spec
+    (no render-time RNG).
     """
-    is_minor: bool = not is_major(key=local_key)
-    mode: str = "minor" if is_minor else "major"
     is_triple: bool = metre[0] == 3
     is_final: bool = slot == CADENCE_SLOT_FINAL
-    family = load_final_family(CADENCE_FINAL_FAMILY_PATH)
+    assert is_final == (final is not None), (
+        f"a {slot!r} cadence was built {'without' if is_final else 'with'} a final-cadence "
+        f"request: the FINAL is drawn from the model's request off its own stream, and an "
+        f"interior off the shared cadence stream, never the other way round (#0346)")
+    assert final is None or (final.local_key, final.metre, final.voice_count) == (
+        local_key, metre, len(scoring.assignments)), (
+        f"the final-cadence request names {final.local_key} {final.metre} with "
+        f"{final.voice_count} voices, but the spine places the final in {local_key} {metre} with "
+        f"{len(scoring.assignments)}: the request is the one statement of the final (#0346)")
     weight_model: WeightModel = load_weight_model(CADENCE_WEIGHT_PATH)
-    available: frozenset[str] = templates_for_metre(templates_path, metre)
-    variant: int = cadence_rng.randint(0, _VARIANT_MAX)
-
-    # A running FINAL draws a real Bach gesture instead of a stamped clausula
-    # (operator ruling 2026-08-21): the retrieval is appropriate to the piece and
-    # seed-picked among the fit, so the close matches the running texture. A
-    # forced template (a pinned model final, #0148) still wins.
-    if is_final and running_subdivision is not None and force_template is None:
+    chosen: FinalCadence | None = (
+        draw_final_cadence(request=final, templates_path=templates_path)
+        if final is not None else None)
+    if chosen is not None and chosen.retrieved is not None:
         return _retrieved_final_spec(
-            bar=bar, slot=slot, local_key=local_key, metre=metre,
-            running_subdivision=running_subdivision, variant=variant,
-            voice_count=len(scoring.assignments))
-
-    draw: CadenceDraw = (
-        _forced_draw(force_template=force_template, templates_path=templates_path, metre=metre)
-        if force_template is not None
-        else draw_final(family=family, weight_model=weight_model,
-                        profile_name=final_family, mode=mode, available=available, variant=variant)
-        if is_final
-        else draw_interior(weight_model=weight_model, slot=slot, available=available, variant=variant)
+            bar=bar, slot=slot, local_key=local_key, retrieved=chosen.retrieved)
+    drawn: CadenceDraw | None = (
+        chosen.draw if chosen is not None
+        else draw_interior(weight_model=weight_model, slot=slot,
+                           available=templates_for_metre(templates_path, metre),
+                           variant=cadence_rng.randint(0, CADENCE_VARIANT_MAX))
     )
+    assert drawn is not None, "a template final carries its draw (FinalCadence.__post_init__)"
+    draw: CadenceDraw = drawn
 
     # Span follows the CHOSEN TEMPLATE (template-driven span); the renderer asserts
     # template.bars == spec.bars. A comma interior is 1 bar, a full close 2, the grand 3.
@@ -260,9 +222,8 @@ def plan_cadences(
     templates_path: Path,
     inversion_interval: int,
     cadence_rng: RngSource,
+    final: FinalCadenceRequest,
     continuous: bool = False,
-    final_family: str = DEFAULT_FINAL_FAMILY,
-    running_subdivision: Fraction | None = None,
     tracer: Tracer = NULL_TRACER,
 ) -> list[CadenceSpec]:
     """One cadence per key arrival WITHIN THE BUDGET (inside the body) plus the final close,
@@ -273,9 +234,11 @@ def plan_cadences(
     first (Bach's inventions modulate more than they close).
 
     Each surviving arrival's structural role is mapped to a slot (`assign_slot`) and
-    drawn as a LIGHT interior gesture; the final close is the FINAL slot, drawn as the
-    genre's `final_family` (authentic by default, an attacca genre may draw half/
-    Phrygian). Placement and demotion are unchanged."""
+    drawn as a LIGHT interior gesture off ``cadence_rng``; the final close is the FINAL slot,
+    built from ``final`` -- the model's `final_cadence_request`: a retrieved Bach final for a
+    running piece, else the genre's `final_family` (authentic by default, an attacca genre may
+    draw half/Phrygian) -- off the final's OWN seeded stream, so it is the same final whatever
+    the interiors and the body length (#0346). Placement and demotion are unchanged."""
     assert len(key_journey) >= 1, "empty key journey"
     home_key: str = key_journey[0][1]
 
@@ -306,15 +269,14 @@ def plan_cadences(
             bar=bar, slot=slot, local_key=local_key, tension=tension,
             arc=arc, scoring=scoring, total_bars=body_bars, metre=metre,
             templates_path=templates_path, inversion_interval=inversion_interval,
-            cadence_rng=cadence_rng, final_family=final_family,
+            cadence_rng=cadence_rng,
         ))
     specs.append(build_cadence_spec(
         bar=body_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
         tension=arc_planner.tension_at(arc=arc, bar=body_bars),
         arc=arc, scoring=scoring, total_bars=body_bars, metre=metre,
         templates_path=templates_path, inversion_interval=inversion_interval,
-        cadence_rng=cadence_rng, final_family=final_family,
-        running_subdivision=running_subdivision,
+        cadence_rng=cadence_rng, final=final,
     ))
 
     specs = append_final_cadence(cadences=resolve_overlaps(specs=specs), body_bars=body_bars)

@@ -14,7 +14,12 @@ from common.constants import CLOSE_LEAD_IN_BARS, CLOSE_LENGTH_MAX, SEED_AXIS_CLO
 
 @dataclass(frozen=True)
 class ClosePlan:
-    """How long the close is, in three parts. All in whole bars."""
+    """How long the close is, in three parts. All in whole bars.
+
+    It carries no summed span: the `span_bars` budget (lead-in + departure + resolution) was
+    retired with #0346. The close the engine appends as built is the final cadence's own span
+    (`close.close_append`), and `--bars` and the mined length route narrow a piece by that span
+    (`planner.cadence_final_draw.appended_close_bars`)."""
 
     bars:         int      # the drawn non-tonic DEPARTURE (S5.2); 1 .. CLOSE_LENGTH_MAX
     lead_in_bars: int      # always CLOSE_LEAD_IN_BARS; a field so the parts travel together
@@ -24,15 +29,6 @@ class ClosePlan:
             f"close departure is {self.bars} bars, outside 1..{CLOSE_LENGTH_MAX}")
         assert self.lead_in_bars == CLOSE_LEAD_IN_BARS, (
             f"close lead-in is {self.lead_in_bars}, not {CLOSE_LEAD_IN_BARS}")
-
-    @property
-    def span_bars(self) -> int:
-        """Every bar the close engine appends: lead-in + departure + the resolution bar.
-
-        THE one place this arithmetic is written. S4.3, S4.7, S5.9 and S13 all read it here
-        rather than recomputing it, so the total cannot disagree with the appended range.
-        """
-        return self.lead_in_bars + self.bars + 1
 
 
 def inverse_cdf(*, cdf: tuple[tuple[int, float], ...], u: float) -> int:

@@ -8,17 +8,27 @@ realisation follows the period tells and a seeded variant. All cadences
 are rendered as stamps by `cadence_renderer.py`.
 
 **Exception — the RUNNING / CONTINUOUS final (operator ruling 2026-08-21,
-extended 2026-08-24; `cadence_redesign.md` §11).** When `plan_cadences` is given a
-`running_subdivision`, the FINAL is not a stamped clausula: `_retrieved_final_spec`
-draws a real Bach final from `data/cadences/bach_finals.json` (`cadence_retrieval`)
-appropriate to the piece and seed-picked among the fit, and attaches it to
+extended 2026-08-24; `cadence_redesign.md` §11).** When the final's request carries a
+`running_subdivision`, the FINAL is not a stamped clausula: `draw_final_cadence`
+(`planner/cadence_final_draw.py`) draws a real Bach final from
+`data/cadences/bach_finals.json` (`cadence_retrieval`) appropriate to the piece and
+seed-picked among the fit, and `_retrieved_final_spec` attaches it to
 `CadenceSpec.retrieved`. The seed is thereby demoted to a tiebreak over an
-already-fitting set. No fallback (L030). The caller passes `running_subdivision`
-when `rhythmic_archetype == running` (`composition_model.base`) OR when the piece is
-`continuous_flow` (`device_schedule_model` — a motion prelude is `dotted` yet runs an
-unbroken 16th surface to one authentic close, so a stamped bare-octave there was a
-silent fallback the operator ruled out, 2026-08-24, "we use Bach's actual cadences").
-Interior cadences and non-running, non-continuous genres are unchanged.
+already-fitting set. No fallback (L030). The MODEL decides the motion
+(`CompositionModel.final_running_subdivision`): the shared rule gives it when
+`rhythmic_archetype == running` OR the piece is `continuous_flow` (a motion prelude is
+`dotted` yet runs an unbroken 16th surface to one authentic close, so a stamped
+bare-octave there was a silent fallback the operator ruled out, 2026-08-24, "we use
+Bach's actual cadences"); `device_schedule_model` always gives it; the periodic model
+never does. Interior cadences and non-running genres are unchanged.
+
+**The final's own stream (finding #0346, 2026-09-15).** The FINAL draws its variant off
+`random.Random(seed + SEED_CADENCE_FINAL_SALT)`, not off `cadence_rng`, so its identity and
+span are a function of the piece seed and its `FinalCadenceRequest` alone — never of how many
+interior cadences preceded it, nor of the body length. The model builds the request once
+(`final_cadence_request`); its spine builds the final from it and the length routes (`--bars`,
+the mined total) narrow the piece by `appended_close_bars` of the same draw, and
+`formal_planner.plan` asserts the two agree (`assert_final_span_agrees`).
 
 This replaced the old `cadence_type_for` tension type-table and the
 tension-only `template_for` (both removed): outside the imitative genres
@@ -35,17 +45,22 @@ and the realisation varies with the tells and a per-cadence seeded draw.
 
 ## Functions
 
-### `plan_cadences(key_journey, arc, body_bars, metre, scoring, templates_path, inversion_interval, cadence_rng, continuous=False, final_family=…, running_subdivision=None, tracer=…) -> list[CadenceSpec]`
+### `plan_cadences(key_journey, arc, body_bars, metre, scoring, templates_path, inversion_interval, cadence_rng, final, continuous=False, tracer=…) -> list[CadenceSpec]`
 
 Returns one CadenceSpec per surviving key arrival (inside the body) plus the final cadence,
 APPENDED past the body by the close engine (`close/close_append.py`, `unified_close.md` Stage 3,
 2026-09-01): `body_bars` is the BODY's last bar, the final is planned AT it and re-placed to
 resolve at `body_bars + its span`, so the piece is `body_bars + final.bars` long.
-`cadence_rng` is the planner's per-piece variant stream
+`cadence_rng` is the planner's per-piece INTERIOR variant stream
 (`random.Random(seed + SEED_CADENCE_VARIANT_SALT)`, built in
 `formal_planner`): A005-legal (RNG in the planner, replayed deterministically
 in the executor), so a piece's cadence choices are reproducible per seed and
-differ across seeds.
+differ across seeds. `final` is the model's `FinalCadenceRequest`
+(`CompositionModel.final_cadence_request`); the final is built from
+`cadence_final_draw.draw_final_cadence(final)`, off its own stream, and never reads
+`cadence_rng` (#0346). `build_cadence_spec(..., final=None)` is an interior; the FINAL slot
+requires the request, and a request naming another key, metre or voice count than the spine
+places the final in is refused.
 
 Each surviving arrival's structural role is mapped to a slot
 (`cadence_policy.assign_slot` by `is_final` / `is_medial` / tension), then

@@ -635,7 +635,9 @@ Read the geometry off the material:
 6. `grammar_rest_pass` fragments to the mined cell/rest targets; the final gate confirms **zero faults**.
 
 The result is `composes/sinfonia_prize_Am_1013_08/` (full bundle + FLAC), the operator-approved
-reference. The measured signatures land in the Bach-like bands (rest ≈5–11% per voice, all-attack
+reference. *(Its FLAC was removed at the 2026-09-15 #0346 re-baseline, §12: it rendered the superseded
+28-bar piece. It is re-rendered at integration once #0382 is on master; until then the anchor carries
+`.mid`/`.note` only.)* The measured signatures land in the Bach-like bands (rest ≈5–11% per voice, all-attack
 ≈20%, apexes late and distinct).
 
 ---
@@ -678,6 +680,23 @@ committed and the re-composed final, on both C anchors. The anchors are therefor
 not regenerated: compare a re-run's BODY (bars 1-26) against these files, and read a differing final
 on the two C anchors as expected, not as a regression. Regenerating them whole would also mean
 re-rendering their `.flac`, which the tempered render refuses for this consort today (#0382).
+
+**2026-09-15 — RE-BASELINED for #0346 (exact length under the appended close; operator ruling: land on
+principle, re-baseline accepted with it).** The sinfonia is a MINED-length genre, and the mined draw is a
+PIECE total. Before #0346 the body was that total less the S5.3 close budget (`ClosePlan.span_bars`, 5 at
+seed 1000), so every anchor came out 26 body + 2 close = 28 bars, three short of the draw. Now the body is
+the total less the final cadence's own span, so the piece length equals the mined total: **31 bars = 29
+body + 2 close** on all three. The final also draws its variant off its own seeded stream, so the closes
+are redrawn (`prize_Am_1013_08` BWV 578; both C anchors BWV 787). Re-composed on branch
+`s/f0346-exact-bars` with the recipe above (no consort override; the genre's `sinfonia_trio`), each **0
+errors, 0 warnings** (the two C anchors previously carried 1 warning); 12 entries, 8 episodes (was 11/7).
+Every committed file was replaced file for file (`.note`, `.mid`, `.human.mid`, `.mxl`, `.ly`, `.pdf`,
+`.trace`, `.brief`, `batch_summary.txt`), **except the `.flac`, which was REMOVED**: it rendered the
+superseded 28-bar piece, and the tempered render still refuses `sinfonia_trio`. **The anchors' FLAC
+renders are re-rendered at integration, once #0382 is on master** (the consort fill fix that lets
+`sinfonia_trio` render in temperament); #0382 was being integrated at the time of this re-baseline.
+**Until then the anchors carry `.mid`/`.note` only** (with the rest of the score bundle above), no audio. **The regression is now: re-compose, and every `.note`/`.mid` is byte-identical, all 31 bars**
+(the body is no longer 26 bars, and the close is the one committed here).
 
 ---
 

@@ -22,7 +22,7 @@ from pathlib import Path
 import yaml
 
 from axis_draw.axis_artefact import CorpusStampFields, parse_corpus_stamp
-from close.close_length import ClosePlan, inverse_cdf
+from close.close_length import inverse_cdf
 from common.constants import HULL_MIN_POPULATION, MIN_BODY_BARS, SEED_FORM_BARS_SALT
 
 GENRE_LENGTH_PATH: Path = (
@@ -99,7 +99,7 @@ def load_genre_lengths(*, path: Path = GENRE_LENGTH_PATH) -> GenreLengths:
     return _CACHE[key]
 
 
-def draw_debt_body_bars(*, genre: str, seed: int, close: "ClosePlan | None",
+def draw_debt_body_bars(*, genre: str, seed: int, final_bars: int | None,
                         lengths: GenreLengths, bars_range: tuple[int, int]) -> int:
     """The body length for a model that has not yet converted (S4.2 case (c)).
 
@@ -118,18 +118,20 @@ def draw_debt_body_bars(*, genre: str, seed: int, close: "ClosePlan | None",
     # THE TWO ROUTES YIELD DIFFERENT QUANTITIES, and that is the whole point.
     if genre in lengths.cdfs:
         # The mined CDF is measured over whole Bach movements, which contain their own
-        # closes, so the drawn number is a PIECE total and the close comes off it -- the
-        # same meaning `--bars` carries (S4.4). The assert keeps the coupling loud: this
-        # is the ONLY route that needs a close at plan time.
-        assert close is not None, (
-            f"{genre} is mined, so its drawn total is a PIECE total and the close must "
-            f"be drawn before the body can be derived from it")
+        # closes, so the drawn number is a PIECE total and the appended close comes off it --
+        # the same meaning `--bars` carries (S4.4). What comes off is the FINAL cadence's own
+        # span (`final_bars`, #0346): the close the engine actually appends, drawn before the
+        # body off its own seeded stream, so the piece comes out at exactly the drawn total.
+        # The assert keeps the coupling loud: this is the ONLY route that needs the final's
+        # span at length time.
+        assert final_bars is not None, (
+            f"{genre} is mined, so its drawn total is a PIECE total and the final cadence's "
+            f"span must be drawn before the body can be derived from it")
         total: int = inverse_cdf(cdf=lengths.cdfs[genre], u=rng.random())
-        body: int = total - close.span_bars
+        body: int = total - final_bars
         assert body >= MIN_BODY_BARS, (
-            f"{genre}: a drawn total of {total} bars less the close's "
-            f"{close.span_bars} leaves a body of {body}, below MIN_BODY_BARS "
-            f"({MIN_BODY_BARS})")
+            f"{genre}: a drawn total of {total} bars less the {final_bars}-bar final "
+            f"close leaves a body of {body}, below MIN_BODY_BARS ({MIN_BODY_BARS})")
         return body
     # GENRE_BARS_RANGE is a BODY range. Declaring it so is free -- its tuples are
     # authored numbers nobody measured, so there is no measurement to contradict -- and

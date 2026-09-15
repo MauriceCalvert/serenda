@@ -15,8 +15,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from close.close_append import piece_total_bars
 from common.domain import CadenceSpec, ResolvedBrief
 from composition_model.device_schedule_geometry import _dedup_journey, tiled_blocks
+# Aliased: the DERIVATION keeps a distinct name from the journey it returns (device_schedule_model).
+from composition_model.device_schedule_geometry import key_journey as derive_key_journey
 from planner.journey_plan import as_key_journey
 from planner.journey_planner import plan_journey
 from planner.journey_vocabulary import load_journey_vocabulary
@@ -90,6 +93,26 @@ def spine_key_journey(
     return key_journey_over_seams(
         blocks=blocks, home=home, cadences=cadences, phase_keys=phase_keys,
     )
+
+
+def schedule_key_journey(
+    *, brief: ResolvedBrief, body_bars: int, cadences: list[CadenceSpec],
+) -> list[tuple[int, str]]:
+    """The device-schedule spine's key journey, which `plan_spine` takes in one line. Spine on: a
+    planned journey over the mined key-area alphabet, its phase boundaries forced as block seams.
+    Off: the always-dominant walk journey. The gate is data-driven -- the spine fires wherever the
+    schedule_type ships a mined journey -- never a per-brief flag. Tiled over the PIECE total (the
+    body plus the appended close), exactly as `build_spans` tiles, so the two tilings stay in
+    lock-step (A005, L017). Lifted verbatim out of `DeviceScheduleModel.plan_spine`, which sits on the
+    M008 cap (#0346)."""
+    total_bars: int = piece_total_bars(body_bars=body_bars, cadences=cadences)
+    cadence_bars: set[int] = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
+    if has_journey_spine(brief=brief):
+        return spine_key_journey(brief=brief, home=brief.home_key, cadences=cadences,
+                                 total_bars=total_bars, cadence_bars=cadence_bars)
+    return derive_key_journey(
+        blocks=tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars),
+        home=brief.home_key, cadences=cadences)
 
 
 def key_journey_over_seams(
