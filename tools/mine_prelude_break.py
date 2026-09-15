@@ -19,27 +19,25 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.features.feature_calc import bass_step_profile                    # noqa: E402
-from analysis.form.break_contract import (                                       # noqa: E402
+from analysis.features.feature_calc import bass_step_profile
+from analysis.form.break_contract import (
     bass_running_share, busy_shares, contract, overdispersion,
 )
-from analysis.form.break_events import classify                                  # noqa: E402
-from analysis.form.break_grammar_report import OUT_NAME, render                  # noqa: E402
-from analysis.form.break_windows import WindowNumbers, piece_windows             # noqa: E402
-from analysis.form.form_windows import bar_length, rebar                         # noqa: E402
-from analysis.harmony.journey_mine import parse_key                              # noqa: E402
-from analysis.io.canonical_reader import load_movement                           # noqa: E402
-from analysis.io.corpus_provenance import (                                      # noqa: E402
+from analysis.form.break_events import classify
+from analysis.form.break_grammar_report import OUT_NAME, render
+from analysis.form.break_windows import WindowNumbers, piece_windows
+from analysis.form.form_windows import bar_length, rebar
+from analysis.harmony.journey_mine import parse_key
+from analysis.io.canonical_reader import load_movement
+from analysis.io.corpus_provenance import (
     require_current_interpret, stamp_of, to_json,
 )
-from analysis.io.corpus_reader import Row, voices                                # noqa: E402
-from analysis.io.mined_slice import slice_movements                              # noqa: E402
-from analysis.io.paths import mined_dir                                          # noqa: E402
-from analysis.piece.piece_recurrence import bar_streams                          # noqa: E402
-from common.constants import PITCH_CLASS_NAMES_MIXED                             # noqa: E402
-from planner.climax_placement import fifths_distance                             # noqa: E402
+from analysis.io.corpus_reader import Row, voices
+from analysis.io.mined_slice import slice_movements
+from analysis.io.paths import mined_dir
+from analysis.piece.piece_recurrence import bar_streams
+from common.constants import PITCH_CLASS_NAMES_MIXED
+from planner.climax_placement import fifths_distance
 
 # tHarmony rows per bar at or under which the harmonic clock is the BAR (one chord a bar is
 # 1.0; 850 turns 1.2); above it the chord moves inside the bar (860/865 2.5, 856 5.5).
