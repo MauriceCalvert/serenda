@@ -402,12 +402,11 @@ sum(km.durations)`; subject_architecture.md §15).
 
 The listing above shows the core fields; several optional fields default at the
 tail of the dataclass (e.g. `figure_family`, `forces`, `simultaneity`,
-`lead_strategy`). Among them, `archetype_pinned: bool = False` records whether
-the brief EXPLICITLY pinned `archetype` (vs a seed draw from `archetype_bias`).
-It is the determinism gate for the imitative kopfmotiv archetype steer (#0101):
-the steer fires only when pinned, so the unpinned corpus is byte-identical
-(A005). Inert for the figuration/periodic/variation models, which fix
-`archetype_bias = ["scalar"]`.
+`lead_strategy`). Four tail fields were deleted 2026-09-15 with consumers that had
+already gone: `archetype_pinned` (the retired kopfmotiv archetype steer, #0101),
+`figure_trading` and `harmonic_shape` (the excised figuration Form, T10) and `da_capo`
+(the excised sectional Form, D3). The resolver refuses the three that were genre/brief
+keys rather than ignoring them.
 
 ### InstrumentProfile — RETIRED (2026-07-10)
 

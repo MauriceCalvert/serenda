@@ -96,20 +96,6 @@ class ResolvedBrief:
     # defaults to GROUND_DEGREES so chaconne/folia are byte-identical. Inert off
     # the variation Form.
     ground_degrees:         tuple[int, ...] = GROUND_DEGREES
-    # Figure-trading opt-in (finding #0072, figuration model only): when True the
-    # running figure alternates between the soprano and bass registers across
-    # spans (the BWV 856 trade -- the lead voice runs the fast figure while the
-    # other sings a slow melodic walking line, roles trading between spans).
-    # Defaults off so a composed prelude is byte-identical; an opt-in auditioned
-    # by ear. Inert for every non-figuration model.
-    figure_trading:         bool = False
-    # Harmonic-shape selector for the figuration model (opt-in per genre YAML). "cycle"
-    # (default) is the historical per-span descending-fifths walk (byte-identical);
-    # "wtc_arc" is the whole-body single tonic-anchored arc -- a tonic-prolongation head,
-    # one directed excursion, a dominant pedal and a tonic close (846) -- so the WTC
-    # prelude harmony reposes and travels instead of churning one root per bar. Inert for
-    # every non-figuration model.
-    harmonic_shape:         str = "cycle"
     # The Instrumentation axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
     # monophonic instrument file name per voice, e.g.
     # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
@@ -141,14 +127,6 @@ class ResolvedBrief:
     # planner (A005); defaults to round_robin so every existing genre is
     # byte-identical.
     lead_strategy:          str = LEAD_STRATEGY_DEFAULT
-    # True only when the brief EXPLICITLY pinned `archetype` (the lab Family
-    # control / an operator brief), False when `archetype` was seed-drawn from
-    # the model's `archetype_bias` (#0101). The kopfmotiv archetype steer fires
-    # ONLY on a pin (A005): corpus pieces never pin, so the engraved corpus is
-    # byte-identical and no golden regen is needed; only pinned lab outputs
-    # change, and those are ear-gated. Defaults False so every existing brief
-    # and construction site is unaffected.
-    archetype_pinned:       bool = False
     # Continuous flow (law D017): when True the piece inserts NO interior
     # cadences -- it modulates through passing modulations and closes only with
     # the final PAC (the Telemann fantaisie, a ground, a circle tour). Read from
@@ -164,12 +142,6 @@ class ResolvedBrief:
     # profile that OPTS INTO a half/Phrygian final for a movement continuing attacca.
     # Read from the genre YAML `final_family:`; defaults so every genre stays authentic.
     final_family:           str = "authentic"
-    # Da-capo ternary (ABA', grammar S9.7): when True the sectional model hand-builds a
-    # home | excursion | home key journey at ~0.4/0.6, so two toccata frames flank a
-    # shorter contrasting middle and the running texture RETURNS home for the reprise
-    # (the Telemann fantaisie's dominant whole-piece form). Read from the genre YAML
-    # `da_capo:`. Defaults False (the default sectional block-contrast is unchanged).
-    da_capo:                bool = False
     # ENGRAVED metre (notation ONLY): when set, the score re-bars the whole-note compose bar onto
     # this finer metre -- a solo moto perpetuo reads as 2/4, not the cut-time 2/2 the seed drew --
     # while the audio, .note, .mid and checker keep the COMPOSE `metre`. It must evenly subdivide

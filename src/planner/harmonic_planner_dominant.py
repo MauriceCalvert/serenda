@@ -17,7 +17,7 @@ from common.constants import (
 )
 from common.domain import CadenceSpec
 from planner.harmonic_planner_proto import Proto, _bar_window
-from planner.key_planner import dominant, key_at_bar
+from planner.key_planner import dominant
 from tracer import NULL_TRACER, Tracer
 
 # Figure families the applied-dominant sequence pass must SKIP: a held pedal (a V/V under a dominant
@@ -156,57 +156,6 @@ def _apply_dominant_prep(
     return out
 
 
-def _apply_seam_tonicisation(
-    protos: list[Proto],
-    key_journey: list[tuple[int, str]],
-    owner: dict[int, tuple[str, object]],
-    total_bars: int,
-    bl: Fraction,
-    tracer: Tracer = NULL_TRACER,
-) -> list[Proto]:
-    """Turn each key-area SEAM into a subtle authentic cadence into the new key
-    (operator 2026-07-08: "a subtle cadence when switching keys, without losing
-    rhythm"). At every figuration->figuration key change, the LAST bar of the
-    outgoing area is re-keyed to the INCOMING key as its DOMINANT (V), so the
-    boundary downbeat (the incoming area's tonic) is a real V -> I arrival. The
-    gait renderer keys every bar to its slot's local key, so this alone slips the
-    tune into the new key a bar early on its dominant -- an audible cadence at
-    each modulation with NO change to the rhythm (the bar keeps its gait cell).
-
-    Descending fifths makes this free: the outgoing tonic already IS the incoming
-    dominant, so only the frame and the leading tone change. force_dominant raises
-    that leading tone (dominant_triad_pcs of the incoming key) -- in minor it is
-    the harmonic-minor raised third, the strong tell. Fires only between two
-    figuration bars: a cadence owns its own approach, so a seam abutting one is
-    left alone."""
-    by_window: dict[tuple[Fraction, Fraction], int] = {
-        (p.start, p.end): i for i, p in enumerate(protos)
-    }
-    out: list[Proto] = list(protos)
-    for b in range(2, total_bars + 1):
-        incoming: str = key_at_bar(key_journey=key_journey, bar=b)
-        if incoming == key_at_bar(key_journey=key_journey, bar=b - 1):
-            continue
-        if owner[b][0] != "figuration" or owner[b - 1][0] != "figuration":
-            continue
-        window: tuple[Fraction, Fraction] = _bar_window(bar=b - 1, bl=bl)
-        assert window in by_window, (
-            f"seam bar {b - 1} has no whole-bar proto (figuration bars are "
-            f"whole-bar slots)"
-        )
-        idx: int = by_window[window]
-        out[idx] = replace(
-            out[idx], local_key=incoming, root_degree=5,
-            force_dominant=True, secondary_target=None, numeral_override=None,
-            is_dominant_prep=False,
-        )
-        tracer.trace_decision(
-            f"L2h Harmony: seam bar {b - 1} tonicises {incoming} "
-            f"(V -> I into the new key at bar {b})"
-        )
-    return out
-
-
 def _apply_sequence_applied_dominants(
     protos: list[Proto],
     owner: dict[int, tuple[str, object]],
@@ -226,8 +175,8 @@ def _apply_sequence_applied_dominants(
     proto branch (harmonic_planner_resolve._resolve_chord): the applied dominant of the next chord
     shares the CURRENT diatonic step's root (degree 2's pc IS the V/V root), so root_pc -- hence the
     figure's register seat (_root_degree_in_frame) -- is UNCHANGED, and local_key stays from_key, so
-    the spun figure's from_key spelling does not clash (unlike _apply_seam_tonicisation, which re-keys
-    local_key and threw the '5 semitones off' spelling clash). Opt-in (device_schedule sets it): every
+    the spun figure's from_key spelling does not clash (unlike the seam tonicisation pass, deleted
+    2026-09-15, which re-keyed local_key and threw the '5 semitones off' spelling clash). Opt-in (device_schedule sets it): every
     other genre keeps applied_dominants=False and is byte-identical."""
     by_window: dict[tuple[Fraction, Fraction], int] = {
         (p.start, p.end): i for i, p in enumerate(protos)

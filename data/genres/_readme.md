@@ -102,9 +102,12 @@ genre may omit them.
 
 ## Also recognised
 
-The resolver accepts, but the eight current presets do not use: `harmonic_shape`,
-`figure_trading`, `lead_strategy`, `grammar`, `instrumentation`, `bass_idiom`, `bass_drone`,
-`da_capo`, `tempo_term`, `base_subdivision`, `title`, and the `schedule_*` fine-tuning knobs.
-Add one only with a source-checked reason; every value is validated against a closed set or a
-registry, and an unknown value fails at resolve time (while the operator is reading the genre
-file), not eleven phases later.
+The resolver accepts, but the eight current presets do not use: `lead_strategy`, `grammar`,
+`instrumentation`, `bass_idiom`, `bass_drone`, `tempo_term`, `base_subdivision`, `title`, and the
+`schedule_*` fine-tuning knobs. Add one only with a source-checked reason; every value is validated
+against a closed set or a registry, and an unknown value fails at resolve time (while the operator is
+reading the genre file), not eleven phases later.
+
+**Retired, and refused:** `figure_trading`, `harmonic_shape` and `da_capo` were deleted 2026-09-15
+with the Forms that read them. A genre file or brief that still sets one fails at load
+(`brief_resolver_genre._RETIRED_KNOBS`, which names where each capability went).

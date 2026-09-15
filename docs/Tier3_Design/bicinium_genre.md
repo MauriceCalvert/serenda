@@ -508,10 +508,13 @@ the 10th permits the addition of a third part in thirds/tenths*, because the dou
 lower voice transposed, which the 10th-invertibility guarantees consonant.
 
 **It stays within the 2-voice charter.** The doubling is **parallel, not independent** — it is a
-*texture on one voice*, exactly the `parallel_10ths` / `parallel_6ths` **pairing** already modelled
-on the imitative path (`imitative_design.md` §L3i; the corridor-lock at `parallel_10ths` = leader ±
-15–17 semitones). No third actuator is added; `voice_count` stays 2. So this needs **no charter
-exception** and no new Form — it reuses an existing pairing at a scheduled span.
+*texture on one voice*, the `parallel_10ths` / `parallel_6ths` **pairing** of the predecessor
+project's imitative design (`docs/archive/imitative_design.md` §L3i; the corridor-lock at
+`parallel_10ths` = leader ± 15–17 semitones, the major/minor 10th ± 1 for passing tones). No third
+actuator is added; `voice_count` stays 2. So this needs **no charter exception** and no new Form.
+(Corrected 2026-09-15: this paragraph said the pairing was "already modelled on the imitative path"
+and that the device "reuses an existing pairing". It is modelled nowhere in this codebase — see the
+as-built note on Device D below — and the design it cited was archived as an unbuilt inheritance.)
 
 **Change.**
 - A `pseudo_third_voice` knob (default `False`; §1.2). When set, the 10th-exchange section

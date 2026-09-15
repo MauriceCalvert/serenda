@@ -91,7 +91,8 @@ A task is not complete until all six hold. They are the definition of "green" be
    found a whole category the old wording could not see.
 
    a. **FAILING: exactly seven, all pre-existing** -- **five** in `tests/figuration_test.py`,
-      **one** in `tests/figuration_trading_test.py` (`check_trading_prelude_is_parallel_clean`)
+      **one** in `tests/figuration_trading_test.py` (`check_trading_prelude_is_parallel_clean`;
+      the file is `tests/prelude_lead_swap_guards_test.py` since 2026-09-15, when its inert knob was deleted)
       and **one** in `tests/device_schedule_recipes_test.py` (`check_trade_swaps_lead_role`).
 
    b. **UNCOLLECTABLE: zero.** `pytest tests/ --collect-only -q` reports **2,966 collected, no

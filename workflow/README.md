@@ -11,14 +11,14 @@ workflow/
   README.md        this file
   bob.md           musical-ear persona (perceptual evaluation)
   chaz.md          architectural-diagnosis persona
-  rules.md         CP-SAT solver constraint reference (technical doc)
   todo.md          loose work items without a single repro
   completed/       activity log; ONE file per entry (news-fragment layout, log.py)
   findings/        one markdown file per finding: NNNN-slug.md
     archive/       closed findings, moved here by tools/cleanup.py
   tools/           findings_lib.py, todo.py, validate.py, cleanup.py, log.py, wt.py
-  archive/         retired conductor/player docs; completed.md (pre-cutover monolith)
-                   and completed/ (old log entries), retired by tools/cleanup.py
+  archive/         retired conductor/player docs; spent session handoffs and the CP-SAT
+                   rules.md of the deleted subject solver; completed.md (pre-cutover
+                   monolith) and completed/ (old log entries), retired by tools/cleanup.py
 ```
 
 Root `todo.cmd` prints the queue (`tools/todo.py`) then checks

@@ -796,9 +796,10 @@ Fixed derivations (design §4.2, verified against the domain map):
   `EpisodeSpec.harmonic_progression`, which does not encode prep). At a figuration boundary that
   coincides with an `is_dominant_prep` slot, the post-boundary leader is the prep's incoming
   hand — this decides the A2 carriage `after` tag, it does not add an event kind. Verified: on
-  the grid `is_dominant_prep` is the only prep stamp (`HarmonicSlot`), set True by `_prep_stamps`
-  and False by `_apply_seam_tonicisation` even though both force `function=='D'` — so the
-  classifier tests the flag, never `function`.
+  the grid `is_dominant_prep` is the only prep stamp (`HarmonicSlot`), set True only by
+  `_prep_stamps`; other dominant slots leave it False — so the classifier tests the flag, never
+  `function`. (The counter-example this line cited, `_apply_seam_tonicisation`, which forced
+  `function=='D'` with the flag False, was deleted 2026-09-15.)
 - **formal-joint definition (A5) is deferred** post-M4/pre-S3 (design §4.2). At S1 the classifier
   takes `exchange_at` as given and emits the exchange; S3 tightens what counts as a joint. This
   is recorded, not resolved here.

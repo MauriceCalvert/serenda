@@ -7,7 +7,7 @@ overrides the gather bars' harmonic-grid slots so those summits trace **4 -> #4 
   * ``V7`` (root = degree 5, the dominant) -- summit = the seventh = degree **4** (Am: D).
   * ``V7#4`` -- the same dominant with its seventh raised a semitone -- summit = **#4** (Am: D#),
     the chromatic tension spike (the leading tone of the dominant). The raise is declared through
-    ``raised_natural_pcs`` (the slot alteration channel: emission/spell.py, grid_harmony_spelling),
+    ``raised_natural_pcs`` (the slot alteration channel: grid_harmony_spelling),
     so it sounds AND spells as the raised natural, warranted like any functioning leading tone.
   * the tonic triad (root = degree 1) -- summit = degree **5** (Am: E), the apex; over the held
     dominant it sounds as a cadential i(6/4).

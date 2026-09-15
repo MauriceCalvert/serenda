@@ -111,6 +111,8 @@ Analysable set: the 7–8 inventions stored as two separate MIDI tracks (4 minor
   `continuous_flow:false` to the rounded genre only. Retransition dominant STAND = enable
   `_apply_seam_tonicisation(tonicise_key_seams=True)` (re-keys the last away bar to home's V,
   raising the leading tone = the E-major dominant in Am — a home HC grid seam, NOT a key change).
+  [2026-09-15: that pass was deleted with no caller left — re-keying `local_key` threw a spelling
+  clash; a rebuild would take the clash-free `pivot_seams` / `_apply_seam_applied_dominant` route.]
   Add a falsifiable invariant (mirror `validate_periodic_invariants`).
 - **G5 proportion (4/18/8).** Root cause: all three absorbers (spin/swap/spinB) live in away1;
   HOME is 100% fixed (12 bars constant), away swallows 100% of growth. Fix via the UNUSED

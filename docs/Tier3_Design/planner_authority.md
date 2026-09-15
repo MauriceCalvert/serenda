@@ -367,9 +367,9 @@ the line where Bach puts it, cancelled.
    major: `bVI` = A-flat = pc 8 -> natural 7 = G, which IS diatonic, so **the assert passes and the
    A-flat is filed as "G raised"**. Likewise `bIII` -> "D raised", `bVII` -> "A raised". The guard
    that looks like a chromatic gate admits the whole flat side under the wrong name.
-3. **The spellers then realise it as the sharp.** `emission/spell.py:23` and
-   `grid_harmony_spelling.py`'s pass 1 add **+1** to any natural pc in that set, so the A-flat
-   sounds and engraves as **G-sharp**.
+3. **The spellers then realise it as the sharp.** `grid_harmony_spelling.py`'s pass 1 (and, as
+   written, `emission/spell.py:23` -- deleted 2026-09-15, it had no caller) add **+1** to any
+   natural pc in that set, so the A-flat sounds and engraves as **G-sharp**.
 4. **And a note that falls away by step loses the alteration altogether — a WRONG NOTE, not a
    wrong spelling.** `spell_line`'s pass-1 exception keeps the natural form when the line descends
    by a step or less. Its docstring gives the rationale *"a falling leading tone is no leading

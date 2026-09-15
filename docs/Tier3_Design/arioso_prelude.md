@@ -72,7 +72,9 @@ Each parked item carries an escalation reference.
   only**; `raised_from_chord` asserts every chord pc is diatonic-or-`+1` semitone, so a **lowered** pc
   (Neapolitan bII, augmented sixth) has no legal spelling path, and there are no sevenths or dim7. v1
   takes the full **legal** palette: raised leading tones at every modulation seam
-  (`tonicise_key_seams=True`), interior `…2 5 1…` dominant upgrades (`_resolve`), the automatic final
+  (`tonicise_key_seams=True` — **deleted 2026-09-15** with no caller left; every mention of it in
+  this document is the pre-deletion design, and a rebuild would take the clash-free `pivot_seams` /
+  `_apply_seam_applied_dominant` route), interior `…2 5 1…` dominant upgrades (`_resolve`), the automatic final
   `V/V`, and — the cheapest genuine enrichment — a planner pass that stamps `_Proto.secondary_target`
   to place **applied dominants to non-V degrees** (V/iv, V/VI, V/ii; the chord + spelling path already
   works). Escalation: §7 R2; a `#NNNN arioso-chromatic-palette` finding for bII/aug6/dim7/7ths.

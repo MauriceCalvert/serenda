@@ -65,7 +65,8 @@ All DBs live in `corpus/`, gitignored, **main checkout only**. Rebuild Bach with
 `tools\corpus\build_canonical.cmd` from the main checkout — the chain runs entire or not at
 all and `canonical_certify` is its mandatory final gate. Only `src/corpus/tools/canonical/`
 writes `canonical.db`; every other writer refuses `bach`. `ensure_vpiece.py` is **legacy-schema
-only**. Mined Bach artefacts and `corpus/samples/` `.note` files are **frozen** until regenerated.
+only**. Mined Bach artefacts and `corpus/samples/` `.note` files were regenerated from
+`canonical.db` (#0201, #0204, #0248); none reads `bach.db`.
 
 ## Git
 

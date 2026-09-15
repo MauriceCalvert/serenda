@@ -654,7 +654,7 @@ both), and the model's row in `composition_model/__init__.py`'s `MODELS`.
 | `prelude_arch` | `occasion: prelude`, `form: prelude_arch`, `idiom: broken_chord` | the WTC 846 phase-bank (HEAD→SPIN→GATHER→PEDAL→cadence); ear-approved |
 | `prelude_derivation` | `occasion: prelude`, `form: prelude_derivation`, `idiom: broken_chord` | the BWV 926 per-bar derivation ledger |
 | `fortspinnung` | `occasion: prelude`, `form: fortspinnung`, `idiom: broken_chord` | the circle-of-fifths spun-cell Form; ear-approved |
-| `sectional` | `occasion: toccata`, `form: sectional` — **the occasion needs restoring too** | the only Form toccata/fantasia/overture/rondeau had |
+| `sectional` | `occasion: toccata`, `form: sectional` — **the occasion needs restoring too** | the only Form toccata/fantasia/overture/rondeau had; its ABA' ternary also needs the `da_capo:` brief knob back (`ResolvedBrief.da_capo`, deleted 2026-09-15 as readerless) |
 | `variation` | `occasion: chaconne`, `form: variation` — **ditto** | the ground Form; chaconne/passacaglia/folia/partite had no other |
 | `line_engine` | `occasion: prelude`, `form: line_engine`, `idiom: broken_chord` | the carrier-swap dialogue holder half |
 

@@ -40,14 +40,6 @@ DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = tuple(
     for i in range(DIATONIC_DEGREE_COUNT)
 )
 
-# Harmonic-shape selector for the figuration model (opt-in per genre YAML). "cycle"
-# (default) is the historical per-span descending-fifths walk (byte-identical); "wtc_arc"
-# is the whole-body single tonic-anchored arc -- a tonic-prolongation head, one directed
-# excursion, a dominant pedal and a tonic close (846; WTC 846 prelude family, authored; source dossier retired in the canonical.db rebuild, #0269) -- chosen for
-# the WTC prelude so the harmony reposes and travels instead of churning one root per bar.
-HARMONIC_SHAPE_DEFAULT: str = "cycle"
-VALID_HARMONIC_SHAPES: frozenset[str] = frozenset({"cycle", "wtc_arc"})
-
 # Minuet harmonic-progression repertoire (M2 follow-up, harmonic-variety lever):
 # the periodic model draws ONE of these root-degree cycles per piece (A005,
 # planner-seeded) so two minuets in the same key differ in HARMONY, not only in
@@ -331,13 +323,6 @@ FIGURATION_LEAD_ROLES: frozenset[str] = frozenset({"soprano", "bass"})
 BASS_IDIOM_DEFAULT: str = "none"
 BASS_IDIOM_PEDAL_LEAP: str = "pedal_leap"
 VALID_BASS_IDIOMS: frozenset[str] = frozenset({BASS_IDIOM_DEFAULT, BASS_IDIOM_PEDAL_LEAP})
-
-# Figure-trading opt-in (finding #0072). When False (the default) every span
-# leads from the soprano register, so a composed prelude is byte-identical to
-# the pre-trade engine; when True the model alternates lead_role across spans
-# (the figure passes between the hands). A static per-piece brief/genre flag
-# replayed in the executor (A005), never RNG in realisation.
-FIGURATION_FIGURE_TRADING_DEFAULT: bool = False
 
 # ---------------------------------------------------------------------------
 # Periodic gait surface (the minuet tune + accompaniment, M2 Probe 2b)

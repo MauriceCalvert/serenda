@@ -77,7 +77,7 @@ _MIN_CHARACTERISTIC_LEAP_SEMITONES: int = 3
 # exposition/header/render code this sweep never reaches.
 _GENRE: str = "dcp_search"
 _AFFECT: str = "none"
-_ARCHETYPE: str = "scalar"        # inert while archetype_pinned is False (default)
+_ARCHETYPE: str = "scalar"
 _SCOPE: str = "short"
 _EXORDIUM: str = "standard_exposition"
 _SEQUENCEABILITY_WEIGHT: float = 0.5

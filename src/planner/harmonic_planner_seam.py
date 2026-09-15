@@ -3,7 +3,8 @@
 Split out of harmonic_planner_dominant (M008). Voices each interior key change as a secondary
 dominant of the incoming key on the last outgoing bar -- an elided V/incoming -> I carried by the
 running figure, no cadence, no rhythm change. Reuses the clash-free `secondary_target` branch of
-`_resolve_chord` (local_key stays the outgoing key), NOT the re-keying `_apply_seam_tonicisation`.
+`_resolve_chord` (local_key stays the outgoing key), NOT a re-keying of `local_key` -- the seam
+tonicisation pass that did that threw a spelling clash and was deleted 2026-09-15.
 """
 from __future__ import annotations
 
@@ -49,8 +50,8 @@ def _apply_seam_applied_dominant(
     spin launches straight off it. `local_key` stays the OUTGOING key so the spun figure's seat and
     spelling stay in frame; `_resolve_chord`'s secondary branch computes the chord and its root pc
     from `secondary_target`, so the only chromatic note is the incoming key's raised leading tone,
-    which the figure spins. NOT `_apply_seam_tonicisation`, which re-keys `local_key` and threw the
-    "5 semitones off" spelling clash.
+    which the figure spins. NOT the seam tonicisation pass (deleted 2026-09-15), which re-keyed
+    `local_key` and threw the "5 semitones off" spelling clash.
 
     Dialogue peer / held pedal seams are left un-voiced (they would false-relate on the leading tone
     -- the same skip the sequence bloom takes); a seam abutting a cadence is left alone; a non-fifth

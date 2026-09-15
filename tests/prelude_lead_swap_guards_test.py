@@ -1,24 +1,24 @@
-"""Falsifiable tests for figure-trading (finding #0072, the BWV 856 model).
+"""Falsifiable guards on the prelude's lead-swapped (bass-led) spans.
 
-The running figure must TRADE between the soprano and bass registers: the lead
-voice runs the fast figure while the other plays a slow MELODIC walking line, and
-the roles trade between spans. These tests pin the three properties the finding
-demands and ship the fixtures the generalised guards must reject:
+The device_schedule prelude hands the running figure between the hands (the `D.trade` carrier
+swap), so some spans run the figure LOW under a slow line above. These tests pin what must hold
+whichever voice leads, and ship the fixture the generalised walk guard must reject:
 
-  (a) THE TRADE HAPPENED both directions -- the running figure (the denser voice)
-      is voice 1 (the bass register) in at least one span and voice 0 (the
-      soprano register) in another;
-  (b) NO VOICE-CROSSING -- voice 0 stays strictly above voice 1 at every shared
-      figuration offset, whichever register holds the figure (L004);
-  (c) PARALLEL-CLEAN SEAMS -- the engraved prelude logs zero parallel-perfect
-      faults regardless of which voice leads (D013);
+  (a) NO VOICE-CROSSING -- voice 0 stays strictly above voice 1 at every accompanied
+      figuration bar, whichever register holds the figure (L004);
+  (b) PARALLEL-CLEAN -- the composed prelude logs zero hard faults, parallel perfects
+      included, whichever voice leads (D013);
 
-plus a unit fixture that would FAIL if the generalised walking-line guard missed
-a lead-SWAPPED parallel -- the walk sitting ABOVE the figure (the bass-led case),
-where the pre-#0072 guard only ever reasoned about a walk below the figure.
+plus a unit fixture that would FAIL if the walking-line guard missed a lead-SWAPPED parallel --
+the walk sitting ABOVE the figure (the bass-led case), where the pre-#0072 guard only ever
+reasoned about a walk below the figure.
 
-The default (trading OFF) keeps the corpus unchanged; these tests exercise
-trading ON.
+Until 2026-09-15 this file was `figuration_trading_test.py` and composed with the brief knob
+`figure_trading: true` (#0072). That knob had been inert since the figuration Form was excised
+(T10) -- nothing passed it to the span tiler, and the swaps these guards see come from the
+device_schedule `D.trade` device -- so it was deleted. Its two checks that asserted the trade
+itself (both registers lead; the tiler's lead_role alternates) went with it: they tested the
+device schedule under the knob's name and held only because of what these seeds happen to draw.
 """
 
 from fractions import Fraction
@@ -35,13 +35,10 @@ from gait.gait_walk_line import _first_legal_bass
 # ---------------------------------------------------------------------------
 
 
-def _trading_prelude(seed: int = 3331):
-    """A composed prelude with figure-trading ENABLED."""
+def _prelude(seed: int = 3331):
+    """A composed device_schedule prelude."""
     return compose(
-        brief_dict={
-            "genre": "prelude", "seed": seed, "home_key": "C",
-            "figure_trading": True,
-        },
+        brief_dict={"genre": "prelude", "seed": seed, "home_key": "C"},
         output_dir=None, total_bars=34, trace=False, humanise_profile=None,
     )
 
@@ -53,76 +50,12 @@ def _figuration_bars(result) -> set[int]:
     return bars
 
 
-def _voice_attack_counts(result, fg) -> tuple[int, int]:
-    """(voice-0 attacks, voice-1 attacks) inside span *fg*."""
-    bl: Fraction = result.plan.bar_length
-    v0: int = 0
-    v1: int = 0
-    for n in result.notes:
-        bar: int = int(n.onset / bl) + 1
-        if not (fg.start_bar <= bar < fg.start_bar + fg.bars):
-            continue
-        if n.voice == 0:
-            v0 += 1
-        else:
-            v1 += 1
-    return v0, v1
-
-
 # ---------------------------------------------------------------------------
-# (a) The trade happened -- both directions
+# (a) No voice-crossing whichever voice leads
 # ---------------------------------------------------------------------------
 
 
-def check_trading_runs_the_figure_in_both_registers() -> None:
-    """With trading ON the denser (running-figure) voice is the BASS (voice 1)
-    in at least one span and the SOPRANO (voice 0) in another -- the figure
-    genuinely passes between the hands (finding #0072). Falsifiable: the
-    pre-trade engine always ran the figure in voice 0, so voice 1 was never the
-    denser voice in any span and this assertion would fail."""
-    r = _trading_prelude()
-    soprano_led: list[tuple[int, int]] = []
-    bass_led: list[tuple[int, int]] = []
-    for fg in r.plan.figurations:
-        v0, v1 = _voice_attack_counts(result=r, fg=fg)
-        if v0 > v1:
-            soprano_led.append((fg.start_bar, fg.bars))
-        elif v1 > v0:
-            bass_led.append((fg.start_bar, fg.bars))
-    assert soprano_led, (
-        "no span runs the figure in the soprano (voice 0) -- the trade is "
-        "one-sided"
-    )
-    assert bass_led, (
-        "no span runs the figure in the BASS (voice 1) -- the figure never "
-        "passed to the lower hand, so no trade happened (#0072)"
-    )
-
-
-def check_lead_role_alternates_across_spans() -> None:
-    """The planner alternates the register lead role across the trading spans
-    (the figure trades between spans, not a single fixed register).
-    Falsifiable: a non-trading prelude has every span 'soprano'."""
-    r = _trading_prelude()
-    roles: list[str] = [fg.lead_role for fg in
-                        sorted(r.plan.figurations, key=lambda f: f.start_bar)]
-    assert "bass" in roles and "soprano" in roles, (
-        f"the lead role did not trade across spans: {roles}"
-    )
-    # The opening span leads from the bright soprano register (the historical
-    # opening), and the role flips at least once.
-    assert roles[0] == "soprano", f"the prelude should open soprano-led: {roles}"
-    assert any(a != b for a, b in zip(roles, roles[1:])), (
-        f"the role never flipped between adjacent spans: {roles}"
-    )
-
-
-# ---------------------------------------------------------------------------
-# (b) No voice-crossing whichever voice leads
-# ---------------------------------------------------------------------------
-
-
-def check_no_voice_crossing_in_any_trading_bar() -> None:
+def check_no_voice_crossing_in_any_accompanied_figuration_bar() -> None:
     """Voice 0 stays strictly above voice 1 at every ACCOMPANIED figuration bar,
     including the BASS-led spans where the figure runs LOW under a slow soprano
     line (L004). Falsifiable: routing the low figure to voice 0 (a naive
@@ -146,7 +79,7 @@ def check_no_voice_crossing_in_any_trading_bar() -> None:
     prelude schedules have always carried `D.solo` in their transition tables,
     so the assertion was wrong from the start; it only ever passed because the
     seed-3331 walk had not landed on a solo block."""
-    r = _trading_prelude()
+    r = _prelude()
     assert r.brief is not None, "compose must surface the resolved brief"
     solo: set[int] = solo_bars(brief=r.brief, plan=r.plan)
     bl: Fraction = r.plan.bar_length
@@ -167,10 +100,10 @@ def check_no_voice_crossing_in_any_trading_bar() -> None:
                 f"the other voice would strand the walk (#0359)"
             )
             continue
-        assert up and dn, f"bar {bar}: a voice is empty under trading"
+        assert up and dn, f"bar {bar}: a voice is empty in an accompanied figuration bar"
         assert min(up) > max(dn), (
             f"bar {bar}: voice 0 ({min(up)}) crosses below voice 1 ({max(dn)}) "
-            f"under figure-trading -- L004 violated"
+            f"on a {'swapped' if dn else 'plain'} span -- L004 violated"
         )
         accompanied += 1
     assert accompanied, (
@@ -180,37 +113,36 @@ def check_no_voice_crossing_in_any_trading_bar() -> None:
 
 
 # ---------------------------------------------------------------------------
-# (c) Parallel-clean seams whichever voice leads
+# (b) Parallel-clean whichever voice leads
 # ---------------------------------------------------------------------------
 
 
-def check_trading_prelude_is_parallel_clean() -> None:
-    """The trading prelude logs NO hard faults -- in particular no
-    parallel-perfect at the bar seams and beat verticals, regardless of which
-    voice holds the figure (D013, the imperfect-endpoint invariant generalised).
-    Falsifiable: a guard that only reasoned about 'figure on top' would let a
-    bass-led span seam land a parallel octave/fifth, which check_piece would log
-    as an error.
+def check_prelude_is_parallel_clean_whichever_voice_leads() -> None:
+    """The prelude logs NO hard faults -- in particular no parallel-perfect at
+    the bar seams and beat verticals, regardless of which voice holds the figure
+    (D013, the imperfect-endpoint invariant generalised). Falsifiable: a guard
+    that only reasoned about 'figure on top' would let a bass-led span seam land
+    a parallel octave/fifth, which check_piece would log as an error.
 
     `chord_not_stated` EXCEPTED (operator ruling 2026-08-23, as canon_invariant_test does):
-    a two-voice figure-trading texture cannot voice a full triad.
+    a two-voice lead-swapping texture cannot voice a full triad.
 
     Was xfail(strict) for finding 0315 (`unrooted_arrival`) until finding 0330 Stage 2 sourced the
     figure pool corpus-wide: these three seeds now draw a different 16th cell whose bass roots its
     arrival, so `unrooted_arrival` no longer occurs here. Finding 0315 stays open (its own file) --
     this test simply no longer reproduces it -- so the stale xfail was removed."""
     for seed in (3331, 42, 13):
-        r = _trading_prelude(seed=seed)
+        r = _prelude(seed=seed)
         errors = [f for f in r.faults
                   if f.severity == "error" and f.kind != "chord_not_stated"]
         parallels = [f for f in errors if f.kind == "parallel_perfect"]
         assert not parallels, (
-            f"seed {seed}: trading prelude logged parallel-perfect faults -- the "
+            f"seed {seed}: prelude logged parallel-perfect faults -- the "
             f"generalised seam/walk guard missed a lead-swapped parallel: "
             f"{[f.detail for f in parallels]}"
         )
         assert not errors, (
-            f"seed {seed}: trading prelude has hard faults: "
+            f"seed {seed}: prelude has hard faults: "
             f"{[(f.kind, f.detail) for f in errors]}"
         )
 

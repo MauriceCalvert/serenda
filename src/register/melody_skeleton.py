@@ -174,12 +174,3 @@ def goal_skeleton(
         ap: int = frame.mel_base[i]
         goals.append(GoalNote(bar=i, pos=ap, midi=pos_midi(ap)))
     return goals
-
-
-def arch_peak_bar(*, goals: list[GoalNote]) -> int:
-    """The bar index of the highest goal -- the realised arch peak. The
-    falsifiable arch check (E004 negative-musical) rejects a directionless line:
-    a flat/drone skeleton peaks at bar 0, a real arch peaks in the interior."""
-    assert goals, "goal skeleton is empty -- no line to check for an arch"
-    top: int = max(range(len(goals)), key=lambda i: goals[i].midi)
-    return goals[top].bar

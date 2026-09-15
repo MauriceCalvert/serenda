@@ -290,9 +290,6 @@ class PeriodicModel(CompositionModel):
             metre=brief.metre,
             figurations=figurations,
             tracer=tracer,
-            # The binary dance leaves its key seams untouched. (The circle-of-fifths
-            # and arioso spines tonicised them; both were deleted under D3.)
-            tonicise_key_seams=False,
         )
         return PlanSpans(
             entries=[],

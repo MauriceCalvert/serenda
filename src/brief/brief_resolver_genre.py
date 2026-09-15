@@ -15,9 +15,6 @@ from brief.brief_mined_gate import assert_not_declared_in_genre_file
 from composition_model import VALID_COMPOSITION_MODELS, get_model
 from composition_model.base import CompositionModel, ModelKnobs
 from common.constants import (
-    FIGURATION_FIGURE_TRADING_DEFAULT,
-    HARMONIC_SHAPE_DEFAULT,
-    VALID_HARMONIC_SHAPES,
     LEAD_STRATEGY_DEFAULT,
     VALID_LEAD_STRATEGIES,
 )
@@ -31,6 +28,18 @@ _FIGURE_FAMILY_VESTIGIAL: str = "arpeggio"
 
 VALID_HARMONIC_RHYTHM: frozenset = frozenset({"bar", "half_bar", "beat"})
 VALID_SCOPE: frozenset = frozenset({"short", "medium", "extended"})
+
+# Genre/brief knobs deleted with the Forms that read them (2026-09-15). A genre file or brief that
+# still sets one is REFUSED with the reason, never silently ignored (L021) -- the treatment the
+# retired `composition_model:` field gets in _validate_core. Key -> where the capability went.
+_RETIRED_KNOBS: dict[str, str] = {
+    "figure_trading": "the figuration Form that read it was excised (T10); the prelude's figure "
+                      "trade between the hands is the device_schedule D.trade device",
+    "harmonic_shape": "the figuration Form that read it was excised (T10); the WTC 846 arc is the "
+                      "prelude_arch Form",
+    "da_capo": "the sectional Form that read it was excised (D3); vm_migration.md S5.6a records "
+               "how to restore it",
+}
 
 
 def _resolve_figure_family(*, merged: dict) -> str:
@@ -57,8 +66,6 @@ class GenreResolution:
     composition_model: str
     model: CompositionModel
     figure_family: str
-    figure_trading: bool
-    harmonic_shape: str
     lead_strategy: str
     knobs: ModelKnobs
     harmonic_rhythm: str
@@ -66,7 +73,7 @@ class GenreResolution:
 
 
 def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
-    """Load the genre YAML and overlay the brief's keys onto it."""
+    """Load the genre YAML and overlay the brief's keys onto it, refusing a retired knob."""
     # Step 1 -- Load genre file and overlay brief.
     if "genre" not in brief:
         raise ValueError("brief must contain genre")
@@ -81,6 +88,12 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
 
     for key, value in brief.items():
         merged[key] = value
+    retired: list[str] = sorted(set(merged) & set(_RETIRED_KNOBS))
+    assert not retired, (
+        f"{genre_path.name} or its brief sets retired knob(s) {retired}: "
+        + "; ".join(f"`{k}` -- {_RETIRED_KNOBS[k]}" for k in retired)
+        + ". Remove the key."
+    )
     return merged
 
 
@@ -128,35 +141,9 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
 
 def _resolve_form_knobs(
     *, merged: dict, model: CompositionModel, voice_count: int,
-) -> tuple[str, bool, str, str, ModelKnobs, str, str]:
+) -> tuple[str, str, ModelKnobs, str, str]:
     """Resolve figure/lead knobs, the model's subject knobs, and rhythm/scope."""
     figure_family = _resolve_figure_family(merged=merged)
-
-    # Harmonic-shape opt-in (figuration model only): "cycle" (default, the per-span
-    # descending-fifths walk) or "wtc_arc" (the whole-body 846 arc). Validated against
-    # the closed set -- a typo'd shape is a hard error, not a silent fall-through
-    # (defensive: the genre YAML is untrusted external data).
-    harmonic_shape = str(merged.get("harmonic_shape", HARMONIC_SHAPE_DEFAULT))
-    if harmonic_shape not in VALID_HARMONIC_SHAPES:
-        raise ValueError(
-            f"harmonic_shape must be in {sorted(VALID_HARMONIC_SHAPES)}, "
-            f"got {harmonic_shape!r}; fix the genre file or brief"
-        )
-
-    # Figure-trading opt-in (finding #0072, figuration model only): when True the
-    # model alternates the running figure between the soprano and bass registers
-    # across spans (the BWV 856 trade). Defaults off so a composed prelude is
-    # byte-identical. A strict bool -- a typo'd string is a hard error, not a
-    # truthy accident (defensive: the brief/YAML is untrusted external data).
-    figure_trading_raw = merged.get(
-        "figure_trading", FIGURATION_FIGURE_TRADING_DEFAULT,
-    )
-    if not isinstance(figure_trading_raw, bool):
-        raise ValueError(
-            f"figure_trading must be a boolean (true/false), got "
-            f"{figure_trading_raw!r}; fix the genre file or brief"
-        )
-    figure_trading: bool = figure_trading_raw
 
     # Form-axis lead-rotation strategy (Phase 4): the declarative knob for
     # how the lead hands off across rotating entries. round_robin (default)
@@ -182,15 +169,14 @@ def _resolve_form_knobs(
     scope = merged.get("scope")
     if scope not in VALID_SCOPE:
         raise ValueError(f"scope must be in {VALID_SCOPE}, got {scope!r}")
-    return (figure_family, figure_trading, harmonic_shape, lead_strategy, knobs,
-            harmonic_rhythm, scope)
+    return (figure_family, lead_strategy, knobs, harmonic_rhythm, scope)
 
 
 def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
     """Load+overlay the genre, validate core fields, and resolve the form knobs."""
     merged = _load_and_overlay(genres_dir=genres_dir, brief=brief)
     metre, voice_count, composition_model, model = _validate_core(merged=merged)
-    (figure_family, figure_trading, harmonic_shape, lead_strategy, knobs,
+    (figure_family, lead_strategy, knobs,
      harmonic_rhythm, scope) = _resolve_form_knobs(
         merged=merged, model=model, voice_count=voice_count)
     return GenreResolution(
@@ -202,8 +188,6 @@ def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
         composition_model=composition_model,
         model=model,
         figure_family=figure_family,
-        figure_trading=figure_trading,
-        harmonic_shape=harmonic_shape,
         lead_strategy=lead_strategy,
         knobs=knobs,
         harmonic_rhythm=harmonic_rhythm,

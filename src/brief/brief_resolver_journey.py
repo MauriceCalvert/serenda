@@ -35,7 +35,6 @@ class JourneyResolution:
     subject_key_path: list
     answer_key_path: list | None
     archetype: str
-    archetype_pinned: bool
 
 
 def _resolve_home_key(
@@ -128,22 +127,16 @@ def _build_key_paths(
 
 def _resolve_archetype(
     *, brief: dict, seed: int, archetype_bias: list,
-) -> tuple[str, bool]:
+) -> str:
     """Pin the archetype (explicit) or seed-draw it from the model's bias."""
     # Step 4 -- Choose archetype (the subject's interval idiom; inert on the
     # figuration path, where archetype_bias defaulted to ["scalar"]).
-    # archetype_pinned (#0101): the kopfmotiv archetype steer fires only on an
-    # EXPLICIT pin (A005). A seed draw from archetype_bias is NOT a pin, so a
-    # corpus piece (which never carries `archetype` in its brief) leaves the
-    # steer dormant and stays byte-identical.
-    archetype_pinned: bool = "archetype" in brief
-    if archetype_pinned:
-        archetype = brief["archetype"]
-        if archetype not in VALID_ARCHETYPES:
-            raise ValueError(f"archetype {archetype!r} not in VALID_ARCHETYPES")
-    else:
-        archetype = random.Random(seed + 1).choice(archetype_bias)
-    return archetype, archetype_pinned
+    if "archetype" not in brief:
+        return random.Random(seed + 1).choice(archetype_bias)
+    archetype: str = brief["archetype"]
+    if archetype not in VALID_ARCHETYPES:
+        raise ValueError(f"archetype {archetype!r} not in VALID_ARCHETYPES")
+    return archetype
 
 
 def resolve_journey(
@@ -179,7 +172,7 @@ def resolve_journey(
         seed=seed,
         subject_modulates=subject_modulates,
     )
-    archetype, archetype_pinned = _resolve_archetype(
+    archetype = _resolve_archetype(
         brief=brief, seed=seed, archetype_bias=knobs.archetype_bias,
     )
     # L021 warnings (before building ResolvedBrief): the model emits any
@@ -195,5 +188,4 @@ def resolve_journey(
         subject_key_path=subject_key_path,
         answer_key_path=answer_key_path,
         archetype=archetype,
-        archetype_pinned=archetype_pinned,
     )

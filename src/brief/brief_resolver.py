@@ -32,9 +32,9 @@ from surface.surface_recipe import surface_recipe_from_block
 logger = logging.getLogger(__name__)
 
 
-def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool, bool, str]:
+def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, str, bool, bool, str]:
     """The cadence / dance flow knobs read off the merged genre (defensive: external
-    data). Returns (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
+    data). Returns (continuous_flow, final_family, bass_idiom, bass_drone,
     confirm_key_seams, subject_rhythm_source).
 
     - continuous_flow (D017): a continuous idiom flows to one final cadence -- default
@@ -52,7 +52,6 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool, bool,
         merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
     )
     final_family = str(merged.get("final_family", "authentic"))
-    da_capo = bool(merged.get("da_capo", False))
     bass_idiom = str(merged.get("bass_idiom", BASS_IDIOM_DEFAULT))
     assert bass_idiom in VALID_BASS_IDIOMS, (
         f"bass_idiom must be one of {sorted(VALID_BASS_IDIOMS)}, got {bass_idiom!r}; "
@@ -65,7 +64,7 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool, bool,
         f"subject_rhythm_source must be one of {list(SUBJECT_RHYTHM_SOURCES)}, got "
         f"{subject_rhythm_source!r}; fix the genre file"
     )
-    return (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
+    return (continuous_flow, final_family, bass_idiom, bass_drone,
             confirm_key_seams, subject_rhythm_source)
 
 
@@ -135,10 +134,10 @@ def resolve(
     merged = genre.merged
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
-    # The cadence / dance flow knobs (continuous_flow, final_family, da_capo, bass_idiom,
-    # bass_drone, confirm_key_seams) and the subject composer's rhythm source -- read
-    # defensively off the merged genre.
-    (continuous_flow, final_family, da_capo, bass_idiom, bass_drone,
+    # The cadence / dance flow knobs (continuous_flow, final_family, bass_idiom, bass_drone,
+    # confirm_key_seams) and the subject composer's rhythm source -- read defensively off the
+    # merged genre.
+    (continuous_flow, final_family, bass_idiom, bass_drone,
      confirm_key_seams, subject_rhythm_source) = _resolve_flow_knobs(merged)
     # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
     # every genre without a `duetto:` block.
@@ -241,15 +240,12 @@ def resolve(
         base_subdivision=int(merged.get("base_subdivision", 16)),
         surface=surface_recipe_from_block(merged.get("surface")),
         figure_family=genre.figure_family,
-        figure_trading=genre.figure_trading,
-        harmonic_shape=genre.harmonic_shape,
         affect=affect_name,
         mode=journey.mode,
         home_key=journey.home_key,
         subject_key_path=journey.subject_key_path,
         answer_key_path=journey.answer_key_path,
         archetype=journey.archetype,
-        archetype_pinned=journey.archetype_pinned,
         metre=metre,
         engrave_metre=engrave_metre,
         engrave_solo=engrave_solo,
@@ -265,7 +261,6 @@ def resolve(
         subject_modulates=subject_modulates,
         continuous_flow=continuous_flow,
         final_family=final_family,
-        da_capo=da_capo,
         bass_idiom=bass_idiom,
         bass_drone=bass_drone,
         confirm_key_seams=confirm_key_seams,

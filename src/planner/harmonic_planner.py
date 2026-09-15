@@ -58,7 +58,6 @@ from common.domain import (
 from planner.harmonic_planner_cadence import _cadence_bar_protos
 from planner.harmonic_planner_dominant import (
     _apply_dominant_prep,
-    _apply_seam_tonicisation,
     _apply_sequence_applied_dominants,
 )
 from planner.harmonic_planner_seam import (
@@ -153,21 +152,16 @@ def _bar_protos(
 def _apply_harmony_passes(
     *, protos: list[Proto], cadences: list[CadenceSpec],
     key_journey: list[tuple[int, str]], owner: dict[int, tuple[str, object]],
-    total_bars: int, bl: Fraction, tonicise_key_seams: bool, applied_dominants: bool,
+    total_bars: int, bl: Fraction, applied_dominants: bool,
     pivot_seams: bool, tracer: Tracer,
 ) -> list[Proto]:
     """The chromatic/dominant proto overrides in order: the cadence dominant-prep, then the opt-in
-    seam-tonicisation, sequence applied-dominant, and elided-pivot passes. Split from
-    plan_harmonic_grid (M008); each pass is a no-op unless its flag/cadence calls for it."""
+    sequence applied-dominant and elided-pivot passes. Split from plan_harmonic_grid (M008); each
+    pass is a no-op unless its flag/cadence calls for it."""
     protos = _apply_dominant_prep(
         protos=protos, cadences=cadences, owner=owner,
         total_bars=total_bars, bl=bl, tracer=tracer,
     )
-    if tonicise_key_seams:
-        protos = _apply_seam_tonicisation(
-            protos=protos, key_journey=key_journey, owner=owner,
-            total_bars=total_bars, bl=bl, tracer=tracer,
-        )
     if applied_dominants:
         protos = _apply_sequence_applied_dominants(
             protos=protos, owner=owner, total_bars=total_bars, bl=bl, tracer=tracer,
@@ -227,7 +221,6 @@ def plan_harmonic_grid(
     pair: GeneratedSubjectPair | None = None,
     figurations: list[FigurationSpec] | None = None,
     tracer: Tracer = NULL_TRACER,
-    tonicise_key_seams: bool = False,
     applied_dominants: bool = False,
     pivot_seams: bool = False,
     quality: QualityContext | None = None,
@@ -240,17 +233,12 @@ def plan_harmonic_grid(
     figuration model fills `figurations` (and needs no pair -- no subject
     is consulted).
 
-    `tonicise_key_seams` (opt-in, default off so every existing genre is
-    unchanged): re-key the last bar of each area to the incoming key's dominant,
-    so a modulating body (the circle-of-fifths minuet) arrives on a V -> I at each
-    key change instead of a bare key switch. See `_apply_seam_tonicisation`.
-
     `applied_dominants` (opt-in, default off; device_schedule sets it): bloom the
     descending-fifths SEQUENCE's supertonic->dominant step (degree 2 -> 5) into a
     secondary dominant V/V, so the spun figure spins the raised leading tone -- the
     corpus-sparse enrichment of a 2-voice fifths chain (one V/V per cycle, NOT a full
-    chromatic chain). Root_pc is unchanged (the seat is untouched), unlike
-    tonicise_key_seams which re-keys local_key. See `_apply_sequence_applied_dominants`.
+    chromatic chain). Root_pc is unchanged (the seat is untouched) and local_key is never
+    re-keyed. See `_apply_sequence_applied_dominants`.
 
     `pivot_seams` (opt-in, default off; device_schedule sets it): voice each interior
     key seam as an ELIDED harmonic pivot -- the last outgoing bar becomes a secondary
@@ -258,7 +246,7 @@ def plan_harmonic_grid(
     cadence and no rhythm change, so a modulation is a subtle joint a trained ear hears
     rather than a stated interior cadence (Bach never wrote one). Uses the SAME clash-free
     secondary_target representation as applied_dominants (local_key stays the outgoing key),
-    NOT the re-keying tonicise_key_seams. See `_apply_seam_applied_dominant`.
+    never a re-keying of local_key. See `_apply_seam_applied_dominant`.
 
     `quality` (opt-in, default None so every existing genre is unchanged; S18, #0290): the
     mined chord-quality table, the piece's own drawn profile and its RNG stream. With it,
@@ -289,7 +277,7 @@ def plan_harmonic_grid(
 
     protos = _apply_harmony_passes(
         protos=protos, cadences=cadences, key_journey=key_journey, owner=owner,
-        total_bars=total_bars, bl=bl, tonicise_key_seams=tonicise_key_seams,
+        total_bars=total_bars, bl=bl,
         applied_dominants=applied_dominants, pivot_seams=pivot_seams, tracer=tracer,
     )
 
