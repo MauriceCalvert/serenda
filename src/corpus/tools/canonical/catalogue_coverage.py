@@ -26,6 +26,15 @@ re-author records for music that already has a genre.
 
 The number it returns is a PROJECTION, not a measurement of the built corpus, and every
 caller must say so: it is what the next rebuild will produce, and only that.
+
+It NAMES every movement whose genre that rebuild would change, in all three directions --
+`gained`, `lost`, `changed` -- because a count alone cannot be acted on. A projected fall
+has two causes that need opposite responses, and only the names tell them apart: this
+module drifting from `file_plan`, which `catalogue_coverage_test` rules out by holding the
+two rules equal over every combination of their gates; or a corpus carrying a genre the
+build never wrote. #0383 was the second: 21 BWV 910-916 toccata sections whose genre was
+set in `canonical.db` outside `build_canonical`, against the catalogue's own ruled refusal
+of that family.
 """
 from __future__ import annotations
 
@@ -63,7 +72,9 @@ class Coverage:
     before: int                  # movements carrying a genre in the corpus as built
     after: int                   # movements that would carry one after the next rebuild
     unreachable: int             # movements no catalogue edit can reach (#0252)
-    gained: tuple[str, ...]      # 'BWV 846/2 fugue', for spot-checking the projection
+    gained: tuple[str, ...]      # 'BWV 846/2 fugue' -- none today, one after
+    lost: tuple[str, ...]        # 'BWV 910/1 toccata' -- one today, none after (#0383)
+    changed: tuple[str, ...]     # 'BWV 846/2 prelude -> fugue' -- a different one after
 
     def line(self) -> str:
         return (f"movement genre: {self.before} -> {self.after} of {self.total} "
@@ -75,9 +86,11 @@ def _projected_genre(movement: CorpusMovement, *, divided: bool,
                      catalogue: Mapping[tuple[str, str, int], str]) -> str:
     """The genre this movement would carry after the next rebuild, or '' for none.
 
-    Models `file_plan._catalogue_genre` exactly. Where the two disagree the CORPUS is right
-    and this module is the defect: it is a projection of that rule, never a second statement
-    of it.
+    Models `file_plan._catalogue_genre` exactly: it is a projection of that rule, never a
+    second statement of it, and `catalogue_coverage_test` holds the two equal over every
+    combination of the gates. So where this projection and the BUILT corpus disagree with no
+    catalogue edit in between, suspect the corpus as well as this module -- #0383's 21 were
+    genres no build ever wrote.
     """
     if movement.ordinal_authority != UNATTESTED:
         key = (movement.catalog, movement.number, movement.ordinal)
@@ -94,20 +107,30 @@ def project(*, movements: tuple[CorpusMovement, ...],
     """The coverage the next rebuild would produce. `catalogue` maps the join key to genre."""
     divides = {(catalog, number) for catalog, number, _ in catalogue}
     gained: list[str] = []
+    lost: list[str] = []
+    changed: list[str] = []
     after = 0
     unreachable = 0
     for movement in movements:
         work = (movement.catalog, movement.number)
         genre = _projected_genre(movement, divided=work in divides, catalogue=catalogue)
-        if not genre:
-            unreachable += int(movement.ordinal_authority == UNATTESTED)
+        after += int(bool(genre))
+        unreachable += int(not genre and movement.ordinal_authority == UNATTESTED)
+        if genre == movement.genre:
             continue
-        after += 1
+        label = f"{work[0]} {work[1]}/{movement.ordinal}"
         if not movement.genre:
-            gained.append(f"{work[0]} {work[1]}/{movement.ordinal} {genre}")
+            gained.append(f"{label} {genre}")
+            continue
+        if not genre:
+            lost.append(f"{label} {movement.genre}")
+            continue
+        changed.append(f"{label} {movement.genre} -> {genre}")
     return Coverage(
         total=len(movements),
         before=sum(1 for m in movements if m.genre),
         after=after,
         unreachable=unreachable,
-        gained=tuple(sorted(gained)))
+        gained=tuple(sorted(gained)),
+        lost=tuple(sorted(lost)),
+        changed=tuple(sorted(changed)))

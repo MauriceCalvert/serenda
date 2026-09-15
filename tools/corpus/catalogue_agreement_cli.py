@@ -17,10 +17,12 @@ different failure modes:
     have a record? Exit 1 naming the ones that do not. UNENCODED ordinals (the catalogue
     names a movement the corpus does not hold) are printed as a count only: they are legal,
     because the catalogue is a superset of the corpus by design (E11).
-  * COVERAGE -- how many movements would carry a genre after the next rebuild? A
-    PROJECTION, computed by applying `file_plan`'s own join rule to the corpus in front of
-    us. `canonical.db` is 1.4 GB and shared, so this is the honest way to measure an
-    authoring pass without rebuilding it.
+  * COVERAGE -- how many movements would carry a genre after the next rebuild, and WHICH
+    would gain, lose or change one? A PROJECTION, computed by applying `file_plan`'s own
+    join rule to the corpus in front of us. `canonical.db` is 1.4 GB and shared, so this is
+    the honest way to measure an authoring pass without rebuilding it. A movement named as
+    LOSING its genre with no catalogue edit since the build means the corpus holds a value
+    the build never wrote (finding 0383) -- the rebuild restores the catalogue's answer.
 
 This is an AUTHORING gate, not a build gate: it is what you run after writing movement
 records and before asking for a rebuild. It reads the corpus READ-ONLY and never writes.
@@ -91,6 +93,16 @@ def _corpus_movements(conn: sqlite3.Connection) -> tuple[CorpusMovement, ...]:
         FROM vMovement v JOIN tMovement m ON m.ID = v.ID"""))
 
 
+def _names(what: str, names: tuple[str, ...]) -> None:
+    """A count, then the first `_SHOWN` names: a projected change nobody can name cannot be
+    acted on, and #0383's fall of 21 sat unexplained behind a bare number."""
+    logger.info("%d movement(s) %s", len(names), what)
+    for name in names[:_SHOWN]:
+        logger.info("  %s", name)
+    if len(names) > _SHOWN:
+        logger.info("  ... and %d more", len(names) - _SHOWN)
+
+
 def _report(found: tuple[Disagreement, ...]) -> int:
     bad = unnamed(found)
     logger.info("%d ordinal(s) named but not encoded (legal -- the catalogue is a superset)",
@@ -122,7 +134,10 @@ def main() -> int:
                           corpus=_corpus_ordinals(conn))
     conn.close()
     logger.info("PROJECTED after the next rebuild -- %s", coverage.line())
-    logger.info("%d movement(s) would newly gain one", len(coverage.gained))
+    _names("would newly gain one", coverage.gained)
+    _names("would LOSE the genre the built corpus carries -- a catalogue edit removed it, or "
+           "the corpus holds a value the build never wrote (finding 0383)", coverage.lost)
+    _names("would change genre", coverage.changed)
     return _report(found)
 
 
