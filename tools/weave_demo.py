@@ -42,12 +42,10 @@ from pathlib import Path
 import mido
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # noqa: E402
-
-from checker.piece_checker import check_piece  # noqa: E402
-from common.constants import FULL_MIDI_RANGE, PITCH_CLASS_NAMES  # noqa: E402
-from common.domain import Note  # noqa: E402
-from theory.stack_seat import seat_triple  # noqa: E402
+from checker.piece_checker import check_piece
+from common.constants import FULL_MIDI_RANGE, PITCH_CLASS_NAMES
+from common.domain import Note
+from theory.stack_seat import seat_triple
 
 _BAR = Fraction(1)                       # 4/4 -> 1 whole note per bar
 _TICKS_PER_QUARTER = 480

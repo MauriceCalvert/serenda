@@ -23,10 +23,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.io.corpus_provenance import stamp_of, to_json        # noqa: E402
-from common.constants import HULL_MIN_POPULATION                   # noqa: E402
+from analysis.io.corpus_provenance import stamp_of, to_json
+from common.constants import HULL_MIN_POPULATION
 
 _DEFAULT_DB: str = "corpus/canonical.db"
 # The mine STAGES; promotion into data/grammars/ is a separate, deliberate manual act

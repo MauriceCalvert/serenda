@@ -66,12 +66,10 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.io.corpus_provenance import stamp_of, to_json          # noqa: E402
-from analysis.io.mined_slice import slice_movements                  # noqa: E402
-from common.constants import HULL_MIN_POPULATION                     # noqa: E402
-from corpus.tools.canonical.decorate_music import (                  # noqa: E402
+from analysis.io.corpus_provenance import stamp_of, to_json
+from analysis.io.mined_slice import slice_movements
+from common.constants import HULL_MIN_POPULATION
+from corpus.tools.canonical.decorate_music import (
     degree, name_to_pc,
 )
 

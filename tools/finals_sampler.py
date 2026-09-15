@@ -18,17 +18,14 @@ Not engine code: a curation aid, deterministic (no RNG), reading the frozen voca
 from __future__ import annotations
 
 import argparse
-import sys
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
 from mido import Message, MetaMessage, MidiFile, MidiTrack
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from cadence import cadence_retrieval as R  # noqa: E402
-from common.constants import (  # noqa: E402
+from cadence import cadence_retrieval as R
+from common.constants import (
     CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES as _MAX_AMBIT,
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS as _MIN_DISTINCT,
 )

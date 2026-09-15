@@ -58,11 +58,9 @@ from fractions import Fraction
 from math import erfc
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.io.corpus_provenance import stamp_of, to_json                  # noqa: E402
-from corpus.tools.canonical.canonical_quantise import movement_metre        # noqa: E402
-from corpus.tools.canonical.quantise_rebar import (MetreMap, bar_and_beat,   # noqa: E402
+from analysis.io.corpus_provenance import stamp_of, to_json
+from corpus.tools.canonical.canonical_quantise import movement_metre
+from corpus.tools.canonical.quantise_rebar import (MetreMap, bar_and_beat,
                                                    segment_at)
 
 _DEFAULT_DB: str = "corpus/canonical.db"

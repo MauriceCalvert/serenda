@@ -17,15 +17,13 @@ import sqlite3
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.harmony.cadence_mine import aggregate, movement_cadences   # noqa: E402
-from analysis.harmony.cadence_mine_report import render, _OUT_NAME        # noqa: E402
-from analysis.io.corpus_provenance import (                              # noqa: E402
+from analysis.harmony.cadence_mine import aggregate, movement_cadences
+from analysis.harmony.cadence_mine_report import render, _OUT_NAME
+from analysis.io.corpus_provenance import (
     require_current_interpret, stamp_of, to_json,
 )
-from analysis.io.mined_slice import slice_movements                      # noqa: E402
-from analysis.io.paths import mined_dir                                  # noqa: E402
+from analysis.io.mined_slice import slice_movements
+from analysis.io.paths import mined_dir
 
 # The confidence floor on a stated cadence. The staged prelude interior cadences run 0.55-0.90
 # (median 0.75), so 0.5 keeps them all and still rejects an un-scored arrival; it is the floor,

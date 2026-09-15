@@ -13,6 +13,8 @@ with cwd at the shadow root, so sys.path[0] is the shadow's tools/lab and nothin
 would put the shadow's src/ in front of the real one. Deleting either line silently makes
 the lab compose from THIS checkout while reporting on the shadow's patched data
 (#0216 "a NINTH file"); tests/shadow_engine_test.py pins that half.
+`tools/weave_capture_frames.py` is sanctioned on the same ground outside the lab: it puts the
+vendored prototype dir named by `--proto` on sys.path to import its builders by bare name.
 `check_only_the_sanctioned_bootstraps_survive` below pins both directions here.
 
 Three questions are asked here, and the second is the important one.
@@ -65,6 +67,11 @@ _BOOTSTRAP: str = "sys.path.insert"
 _SHADOW_ENTRY_POINTS: frozenset[str] = frozenset({
     "tools/lab/shadow_runner.py", "tools/lab/subject_runner.py",
 })
+# Tools entry points that bootstrap a DIFFERENT tree the install cannot provide, outside the
+# lab shadow contract. weave_capture_frames.py puts the vendored prototype dir named by
+# --proto on sys.path so it can __import__ exa_build/exb_build/exc_build by bare name.
+# Repo-relative, posix form.
+_OTHER_TREE_ENTRY_POINTS: frozenset[str] = frozenset({"tools/weave_capture_frames.py"})
 # Dead bootstraps not yet deleted (finding #0216). Each merely re-adds this checkout's
 # src/. lab_core.py's is blocked on the five L001 in the same file -- one of them wraps
 # subprocess.run's TimeoutExpired, which has no non-raising equivalent -- so touching the
@@ -143,11 +150,13 @@ def check_only_the_sanctioned_bootstraps_survive() -> None:
         f"front of the install. Without it the lab composes from this checkout and its "
         f"patched data is never read -- restore the line (see the module docstring)."
     )
-    stray: set[str] = found - set(_SHADOW_ENTRY_POINTS) - set(_KNOWN_DEAD_BOOTSTRAPS)
+    stray: set[str] = (found - set(_SHADOW_ENTRY_POINTS) - set(_OTHER_TREE_ENTRY_POINTS)
+                       - set(_KNOWN_DEAD_BOOTSTRAPS))
     assert not stray, (
         f"{sorted(stray)} bootstrap sys.path. A tools/ script must not re-add this "
         f"checkout's src/ -- the editable install already provides it; delete the line. "
-        f"Only the lab shadow entry points may bootstrap, and they name another tree."
+        f"Only the lab shadow entry points and _OTHER_TREE_ENTRY_POINTS may bootstrap, "
+        f"and they name another tree."
     )
 
 

@@ -21,22 +21,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from statistics import mean, median, pstdev
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # noqa: E402
+from analysis.io.barring import partition_barrable
+from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
+from analysis.io.paths import mined_dir
 
-from analysis.io.barring import partition_barrable  # noqa: E402
-from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json  # noqa: E402
-from analysis.io.paths import mined_dir  # noqa: E402
-
-from mine_register_common import (MovementRef, open_ro, quantiles, strict_two_voice,  # noqa: E402
+from mine_register_common import (MovementRef, open_ro, quantiles, strict_two_voice,
                                   two_voice)
-from mine_register_harmony import (cadence_bars, cadence_onsets, close_bars, final_cadence,  # noqa: E402
+from mine_register_harmony import (cadence_bars, cadence_onsets, close_bars, final_cadence,
                                    grid_of, harmony_rows, key_area_starts, movement_class,
                                    prevailing_root_by_bar)
-import mine_register_m1 as M1  # noqa: E402
-import mine_register_m2 as M2  # noqa: E402
-import mine_register_m3 as M3  # noqa: E402
-import mine_register_m4 as M4  # noqa: E402
-import mine_register_m5 as M5  # noqa: E402
+import mine_register_m1 as M1
+import mine_register_m2 as M2
+import mine_register_m3 as M3
+import mine_register_m4 as M4
+import mine_register_m5 as M5
 
 _DEFAULT_DB = "corpus/canonical.db"
 _HULL_MIN = 16

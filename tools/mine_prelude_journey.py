@@ -23,17 +23,15 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.harmony.journey_mine import (                              # noqa: E402
+from analysis.harmony.journey_mine import (
     STATIONS, backbone, key_area_itinerary, station_itinerary, station_proportions,
 )
-from analysis.io.corpus_provenance import (                             # noqa: E402
+from analysis.io.corpus_provenance import (
     require_current_interpret, stamp_of, to_json,
 )
-from analysis.io.mined_slice import slice_movements                     # noqa: E402
-from analysis.io.paths import mined_dir                                 # noqa: E402
-from analysis.harmony.journey_mine_report import render, _OUT_NAME      # noqa: E402
+from analysis.io.mined_slice import slice_movements
+from analysis.io.paths import mined_dir
+from analysis.harmony.journey_mine_report import render, _OUT_NAME
 
 
 def _flag(argv: list[str], name: str) -> str:

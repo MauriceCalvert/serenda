@@ -23,12 +23,10 @@ import sqlite3
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.device.extract_peer_rhythm_io import (                 # noqa: E402
+from analysis.device.extract_peer_rhythm_io import (
     emit, mine_slice_peer_rhythm,
 )
-from analysis.io.corpus_provenance import stamp_of, to_json          # noqa: E402
+from analysis.io.corpus_provenance import stamp_of, to_json
 
 _DEFAULT_DB: str = "corpus/canonical.db"
 # The mine stages here; the leading underscore keeps `_corpus` out of the slice namespace,

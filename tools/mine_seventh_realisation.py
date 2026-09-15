@@ -40,15 +40,13 @@ import sqlite3
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.harmony.harmony_rung_report import RungRow, render          # noqa: E402
-from analysis.harmony.harmony_rungs import predecessors, read_rungs       # noqa: E402
-from analysis.io.corpus_provenance import (                               # noqa: E402
+from analysis.harmony.harmony_rung_report import RungRow, render
+from analysis.harmony.harmony_rungs import predecessors, read_rungs
+from analysis.io.corpus_provenance import (
     require_current_interpret, stamp_of,
 )
-from analysis.io.mined_slice import slice_movements                       # noqa: E402
-from corpus.tools.canonical.decorate_read import read_movement            # noqa: E402
+from analysis.io.mined_slice import slice_movements
+from corpus.tools.canonical.decorate_read import read_movement
 
 _DEFAULT_DB: str = "corpus/canonical.db"
 _DEFAULT_SLICE: str = "preludes"

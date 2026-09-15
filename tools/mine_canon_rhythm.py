@@ -27,13 +27,11 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.device.canon_rhythm_types import VoiceRhythm                # noqa: E402
-from analysis.device.extract_canon_rhythm_emit import emit                # noqa: E402
-from analysis.device.extract_canon_rhythm_io import mine_slice_canon_rhythm   # noqa: E402
-from analysis.device.extract_canon_rhythm_table import tables_by_class    # noqa: E402
-from analysis.io.corpus_provenance import stamp_of, to_json               # noqa: E402
+from analysis.device.canon_rhythm_types import VoiceRhythm
+from analysis.device.extract_canon_rhythm_emit import emit
+from analysis.device.extract_canon_rhythm_io import mine_slice_canon_rhythm
+from analysis.device.extract_canon_rhythm_table import tables_by_class
+from analysis.io.corpus_provenance import stamp_of, to_json
 
 _DEFAULT_DB: str = "corpus/canonical.db"
 _DEFAULT_OUT: str = "data/mined/_corpus/canon_rhythm.yaml"

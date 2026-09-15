@@ -137,7 +137,6 @@ def main() -> None:
     here = Path(__file__).resolve().parent
     src = here.parent / "src"
     out = Path(args.out) if args.out else src / "weave"
-    sys.path.insert(0, str(src))
     sys.path.insert(0, str(Path(args.proto).resolve()))
 
     import weave.weave_complex as wc

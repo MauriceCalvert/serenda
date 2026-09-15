@@ -36,9 +36,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from analysis.io.corpus_provenance import stamp_of, to_json      # noqa: E402
+from analysis.io.corpus_provenance import stamp_of, to_json
 
 _DEFAULT_DB: str = "corpus/canonical.db"
 _DEFAULT_OUT: str = "data/mined/_corpus/canon_register.yaml"

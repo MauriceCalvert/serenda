@@ -25,8 +25,8 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   layer: per-cell shape partition, the oscillate family, and the shared melodic predicates.
 - (`tools/analysis/detect_eval_workset.py`) — DETECT's label-level precision/recall against a
   discovery JSON.
-- *Retired 2026-09-15:* `detect_eval.py` and `prescribe.py`, T5a's LAYER-2 round-trip (the scorer
-  and the prescription reader), deleted with the engine-side `realizer/realize_prescribe.py`
+- *Retired 2026-09-15:* the `detect_eval` and `prescribe` modules, T5a's LAYER-2 round-trip (the scorer
+  and the prescription reader), deleted with the engine-side `realizer/realize_prescribe`
   because no compose path ever wrote the prescription (operator ruling, survey tranche B).
 
 **Prelude-cell mining**

@@ -35,12 +35,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean, median
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # noqa: E402
-
-from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json  # noqa: E402
-from analysis.io.corpus_reader import Row, open_ro  # noqa: E402
-from analysis.io.canonical_reader import load_movement  # noqa: E402
-from analysis.io.paths import mined_dir  # noqa: E402
+from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
+from analysis.io.corpus_reader import Row, open_ro
+from analysis.io.canonical_reader import load_movement
+from analysis.io.paths import mined_dir
 
 _DEFAULT_DB = "corpus/canonical.db"
 # The 15 keyboard Sinfonias, act=3, BWV 787-801 (BWV 80/156/826 excluded per r3_5).
