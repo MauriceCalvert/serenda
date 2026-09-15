@@ -14,10 +14,7 @@ the output is deterministic and diff-stable across regenerations.
 """
 from dataclasses import dataclass
 
-# Flat spelling: a tessiture reads its low register with flats (Bb1, not A#1),
-# the convention the chart has always used. ASCII 'b' matches the committed SVG.
-_FLAT_NAMES: tuple[str, ...] = (
-    "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
+from common.constants import PITCH_CLASS_NAMES_FLAT
 
 # Family -> (fill, stroke). Wind blue, string red, keyboard green.
 _FAMILY_FILL: dict[str, str] = {
@@ -58,7 +55,9 @@ class Row:
 
 def _note_name(midi: int) -> str:
     """Flat-spelled note name, e.g. 34 -> 'Bb1', 60 -> 'C4'."""
-    return f"{_FLAT_NAMES[midi % 12]}{midi // 12 - 1}"
+    # Flat spelling: a tessiture reads its low register with flats (Bb1, not A#1), the
+    # convention the chart has always used. ASCII 'b' matches the committed SVG.
+    return f"{PITCH_CLASS_NAMES_FLAT[midi % 12]}{midi // 12 - 1}"
 
 
 def _x(midi: float) -> float:

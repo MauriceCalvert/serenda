@@ -184,10 +184,10 @@ A cadence's resolution bar: `CadenceSpec.bar`.
 ## Notename derivation
 
 ```python
-NOTE_NAMES_SHARP[pitch % 12] + str(pitch // 12 - 1)
+PITCH_CLASS_NAMES[pitch % 12] + str(pitch // 12 - 1)
 ```
 
-where `NOTE_NAMES_SHARP` is imported from `shared.constants`.
+where `PITCH_CLASS_NAMES` is imported from `common.constants` (`common.note_event.midi_name`).
 e.g. pitch 79 → `"G5"`, pitch 61 → `"C#4"`.
 
 Sharps throughout; enharmonic spelling is not the concern of a

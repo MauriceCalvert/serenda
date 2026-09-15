@@ -1,62 +1,17 @@
 <section id="subjects">
 <h2>9&nbsp;· Subjects &amp; gestures</h2>
 
-<p>In an <a href="#forms">imitative</a> piece the <strong>subject</strong> is the head-thematic line — the genetic material that later drives entries, false entries, <a class="glosslink" href="episode.html">episodes</a> and <a class="glosslink" href="stretto.html">stretto</a>. Sérenda's subjects are <em>grown, never quoted</em>: the imitative model always calls the subject generator, never a raw mined head. Each subject is partitioned into three functional zones after the classical model — <strong>Kopfmotiv</strong> (the memorable head) → <strong>Fortspinnung</strong> (the spinning-out continuation) → <strong>Kadenz</strong> (the cadential close), with an optional Codetta.</p>
-
-<h3>Gestures are figures, not statistics</h3>
-<p>The <a class="glosslink" href="kopfmotiv.html">Kopfmotiv</a> is seeded from an abstract <strong>gesture vocabulary</strong>. The design principle is decisive: <em>a gesture is an abstract melodic figure — step, leap, skip, back, hold — not a statistic and not a literal pitch sequence.</em> The corpus supplies distributions (a gesture's habitat, its ascending bias); the gesture supplies shape. Head candidates come from two fused sources: an exhaustive diatonic enumeration, and the curated head gestures in <code>data/subject_gestures/head_gestures.yaml</code>. Enumerated candidates must pass "interest" heuristics; curated gestures are admitted unconditionally ("steer, not dictate") — a gesture is <em>allowed</em> to repeat notes or run stepwise on purpose. The only hard gates are legality (chord membership, inversion consonance, stretto viability) and the downstream statement walk.</p>
-
-<p>A gesture's interval-types are signed <em>diatonic</em> intervals, resolved against one direction (ascending or descending, from the affect's bias). Crucially, each <code>interval_types</code> list is coupled to a <code>rhythm</code> list exactly one entry longer — so shape and rhythm travel together, and for a <em>rhythmic</em> gesture the rhythm <em>is</em> the identity. A gesture also carries a <code>metre_filter</code>: it is instantiated only when the brief's metre matches (a 6/8 gigue head is unavailable in 4/4).</p>
-
-<div class="tablewrap"><table class="ref2"><thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td class="term"><code>step</code></td><td>one diatonic degree in the gesture direction (a second)</td></tr>
-<tr><td class="term"><code>skip</code></td><td>two degrees in the gesture direction (a third)</td></tr>
-<tr><td class="term"><code>leap</code></td><td>a fourth or fifth in the gesture direction (the header names a fourth–sixth; the runtime clamps to fourth/fifth)</td></tr>
-<tr><td class="term"><code>back</code></td><td>a second or third <em>contrary</em> to the direction — the gap-fill that recovers a leap</td></tr>
-<tr><td class="term"><code>hold</code></td><td>a repeated note (unison) — the static anchor of compound and rhythmic heads</td></tr>
-</tbody></table></div>
-
-<h3>From head to whole subject</h3>
-<p>Head candidates are ranked by five <strong>viewpoints</strong> — stretto, inversion, fragmentation, sequence (which form a genre-permuted tie-break key) and melodic quality — under a per-genre weight profile (a fugue weights stretto highest; an invention weights sequence highest). The top heads feed a continuation search that lazily enumerates feasible Fortspinnung + Kadenz tails over a harmonic skeleton ending on the dominant. The assembled subject/answer/countersubject pair is then scored on six components (stretto viability, inversion consonance, tonal-answer compatibility, cell independence, melodic quality, cell sequenceability) and only returned once it survives the hard fault gate — <a class="glosslink" href="parallel_fifths.html">parallels</a> and unprepared dissonances checked in every key the subject will visit. Everything is deterministic: same brief and seed, same subject, always.</p>
+<p>In an <a href="#forms">imitative</a> piece the <strong>subject</strong> is the head-thematic line — the genetic material that later drives entries, false entries, <a class="glosslink" href="episode.html">episodes</a> and <a class="glosslink" href="stretto.html">stretto</a>. Sérenda's subjects are <em>grown, never quoted</em>: the imitative model always calls the subject generator, never a raw mined head. Each subject is partitioned into three functional zones after the classical model — <strong>Kopfmotiv</strong> (the memorable head) → <strong>Fortspinnung</strong> (the spinning-out continuation) → <strong>Kadenz</strong> (the cadential close).</p>
 
 <h3>The knobs that shape a subject</h3>
 <p>The imitative model owns these (set them in the genre YAML or a lab brief):</p>
 <ul>
 <li><code>subject_length_bars</code> — the fixed subject length in bars.</li>
-<li><code>archetype_bias</code> — the pool the head archetype is seed-drawn from: <code>scalar</code>, <code>triadic</code>, <code>chromatic</code>, <code>compound</code>, <code>sequence</code>. Pinning <code>archetype</code> explicitly turns on a strong steer toward matching heads; a <code>chromatic</code> or <code>sequence</code> pin is the only way to reach those non-diatonic families.</li>
+<li><code>archetype_bias</code> — the pool the head archetype is seed-drawn from: <code>scalar</code>, <code>triadic</code>, <code>chromatic</code>, <code>compound</code>, <code>sequence</code>.</li>
 <li><code>opening_degree</code> — <code>1</code> or <code>5</code>: the subject enters on the tonic or the dominant (this governs the <a class="glosslink" href="answer.html">answer</a>).</li>
 <li><code>inversion_distances</code> — the <a class="glosslink" href="invertible_counterpoint.html">invertible-counterpoint</a> distances (octave / tenth / twelfth) the countersubject is designed against.</li>
-<li><code>stretto</code> — <code>none</code> / <code>optional</code> / <code>expected</code> / <code>required</code>; <code>required</code>/<code>expected</code> makes it a fugue (tighter head, stretto weighted highest), otherwise an invention.</li>
-<li><code>codetta</code> — whether a fourth Codetta zone is appended.</li>
+<li><code>stretto</code> — <code>none</code> / <code>optional</code> / <code>expected</code> / <code>required</code>.</li>
 </ul>
-
-<h3>The gesture vocabulary</h3>
-<p>All 23 curated head gestures. Shape is the raw interval-type sequence (<code>↓</code> marks a forced descending direction); the rhythm list is always one entry longer than the shape.</p>
-<div class="tablewrap"><table><thead><tr><th>Gesture</th><th>Archetype</th><th>Shape</th><th>Rhythm</th><th>Character</th><th>Metre</th></tr></thead><tbody>
-<tr><td class="term"><code>scalar_run_4</code></td><td>scalar</td><td>step, step, step</td><td>1/8 ×4</td><td>driving</td><td>4/4, 2/2</td></tr>
-<tr><td class="term"><code>scalar_run_held_start</code></td><td>scalar</td><td>hold, step, step, step</td><td>1/4, 1/8 ×4</td><td>solemn</td><td>4/4, 2/2</td></tr>
-<tr><td class="term"><code>scalar_run_dotted_start</code></td><td>scalar</td><td>step, step, step</td><td>3/8, 1/8 ×3</td><td>stately</td><td>4/4, 2/2</td></tr>
-<tr><td class="term"><code>scalar_run_6</code></td><td>scalar</td><td>step ×5</td><td>1/16 ×6</td><td>energetic</td><td>4/4</td></tr>
-<tr><td class="term"><code>scalar_run_3_34</code></td><td>scalar</td><td>step, step</td><td>1/8 ×3</td><td>flowing</td><td>3/4</td></tr>
-<tr><td class="term"><code>triadic_ascending_3</code></td><td>triadic</td><td>skip, skip</td><td>1/4, 1/8, 1/8</td><td>open</td><td>4/4, 2/2</td></tr>
-<tr><td class="term"><code>triadic_ascending_4</code></td><td>triadic</td><td>skip, skip, skip</td><td>3/8, 1/8 ×3</td><td>grand</td><td>4/4</td></tr>
-<tr><td class="term"><code>triadic_leap_fill</code></td><td>triadic</td><td>leap, back, back</td><td>1/4, 1/8, 1/8, 1/4</td><td>graceful</td><td>4/4, 3/4</td></tr>
-<tr><td class="term"><code>triadic_wide_4</code></td><td>triadic</td><td>leap, skip, back</td><td>1/4, 1/4, 1/8, 1/8</td><td>bold</td><td>4/4</td></tr>
-<tr><td class="term"><code>chromatic_lamento_4</code></td><td>chromatic</td><td>step, step, step ↓</td><td>1/4 ×4</td><td>lament</td><td>4/4, 3/4</td></tr>
-<tr><td class="term"><code>chromatic_neighbour</code></td><td>chromatic</td><td>step, back, step</td><td>1/4, 1/8, 1/8, 1/4</td><td>tense</td><td>4/4</td></tr>
-<tr><td class="term"><code>chromatic_descent_6</code></td><td>chromatic</td><td>step ×5 ↓</td><td>1/4, 1/4, 1/4, 1/8, 1/8, 1/4</td><td>grave</td><td>4/4</td></tr>
-<tr><td class="term"><code>rhythmic_dotted_4</code></td><td>rhythmic</td><td>hold, step, back</td><td>3/16, 1/16, 3/16, 1/16</td><td>martial</td><td>4/4, 2/2</td></tr>
-<tr><td class="term"><code>rhythmic_repeated_accel</code></td><td>rhythmic</td><td>hold, hold, step</td><td>1/4, 1/8, 1/8, 1/4</td><td>emphatic</td><td>4/4</td></tr>
-<tr><td class="term"><code>rhythmic_syncopated</code></td><td>rhythmic</td><td>step, back, step</td><td>1/8, 1/4, 1/8, 1/4</td><td>restless</td><td>4/4</td></tr>
-<tr><td class="term"><code>rhythmic_lombard</code></td><td>rhythmic</td><td>step, back, step, step</td><td>1/16, 3/16, 1/16, 3/16, 1/8</td><td>lombardic</td><td>4/4</td></tr>
-<tr><td class="term"><code>rhythmic_hammer</code></td><td>rhythmic</td><td>hold, hold, hold, step</td><td>1/8 ×4, 1/4</td><td>driving</td><td>4/4, 2/2</td></tr>
-<tr><td class="term"><code>compound_held_run</code></td><td>compound</td><td>hold, step, step, step</td><td>1/2, 1/8 ×4</td><td>dramatic</td><td>4/4</td></tr>
-<tr><td class="term"><code>compound_dotted_run</code></td><td>compound</td><td>hold, step, step, step</td><td>3/4, 1/8 ×4</td><td>majestic</td><td>4/4</td></tr>
-<tr><td class="term"><code>compound_repeated_run</code></td><td>compound</td><td>hold, hold, step, step, step</td><td>1/4, 1/4, 1/8 ×4</td><td>building</td><td>4/4</td></tr>
-<tr><td class="term"><code>dance_gigue_leaps</code></td><td>dance</td><td>leap, back, leap</td><td>3/8, 1/8, 1/8, 1/4</td><td>leaping</td><td>6/8, 3/8</td></tr>
-<tr><td class="term"><code>dance_minuet_step</code></td><td>dance</td><td>step, step, skip</td><td>1/4 ×4</td><td>graceful</td><td>3/4</td></tr>
-<tr><td class="term"><code>dance_bourree_upbeat</code></td><td>dance</td><td>step, leap, back, step</td><td>1/8, 1/8, 1/4, 1/8, 1/8</td><td>sturdy</td><td>4/4, 2/2</td></tr>
-</tbody></table></div>
 
 <p class="kv" style="margin-top:14px;"><strong>Glossary:</strong> <a class="glosslink" href="subject.html">subject</a> · <a class="glosslink" href="answer.html">answer</a> · <a class="glosslink" href="countersubject.html">countersubject</a> · <a class="glosslink" href="kopfmotiv.html">Kopfmotiv</a> · <a class="glosslink" href="fortspinnung.html">Fortspinnung</a> · <a class="glosslink" href="motif.html">motif</a> · <a class="glosslink" href="stretto.html">stretto</a> · <a class="glosslink" href="inversion.html">inversion</a> · <a class="glosslink" href="augmentation.html">augmentation</a> · <a class="glosslink" href="diminution.html">diminution</a> · <a class="glosslink" href="sequence.html">sequence</a> · <a class="glosslink" href="exposition.html">exposition</a> · <a class="glosslink" href="anacrusis.html">anacrusis</a> · <a class="glosslink" href="passus_duriusculus.html">passus duriusculus</a> · <a class="glosslink" href="cambiata.html">cambiata</a> · <a class="glosslink" href="lombardic_rhythm.html">lombardic rhythm</a></p>
 </section>

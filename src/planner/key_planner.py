@@ -8,18 +8,13 @@ docs/Tier4_Specs/key_planner.md.
 
 import logging
 
-from common.constants import KEY_PC
+from common.constants import KEY_PC, PITCH_CLASS_NAMES_MIXED
 from planner.key_planner_arrival_jitter import jittered_journey
 from planner.key_planner_journey_shape import base_journey
 from rng import RngSource
 from theory.harmony import parse_key
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-_PC_TO_NAME: dict[int, str] = {
-    0: "C", 1: "C#", 2: "D", 3: "Eb", 4: "E", 5: "F",
-    6: "F#", 7: "G", 8: "Ab", 9: "A", 10: "Bb", 11: "B",
-}
 
 MIN_JOURNEY_BARS: int = 8
 
@@ -91,7 +86,7 @@ def key_at_bar(key_journey: list[tuple[int, str]], bar: int) -> str:
 
 
 def _name_for(pc: int, minor: bool) -> str:
-    name: str = _PC_TO_NAME[pc % 12]
+    name: str = PITCH_CLASS_NAMES_MIXED[pc % 12]
     return f"{name}m" if minor else name
 
 
@@ -132,4 +127,4 @@ def supertonic_minor(key: str) -> str:
     return _name_for(pc=pc + 2, minor=True)
 
 
-assert set(_PC_TO_NAME.values()) <= set(KEY_PC), "key spelling table out of sync"
+assert set(PITCH_CLASS_NAMES_MIXED) <= set(KEY_PC), "key spelling table out of sync"

@@ -8,7 +8,6 @@ repo root (gitignored, main-checkout only); this package is the tooling around t
   conversion, and the canonical-corpus build.
 - `vocab/` — the mined per-composer gesture vocabularies.
 - `reference/` — the design notes behind the mining method.
-- `research/` — the proof and method-validation experiments.
 - `gesture_design.md`, `README.md` — the governing design and overview.
 
 **The entry points are not here.** Under A010 this package is library code, so everything

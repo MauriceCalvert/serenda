@@ -1,8 +1,9 @@
 """The frozen gesture alphabet + per-voice figure classifiers (finding #118, D1).
 
-Lifted verbatim (behaviour) from the validated ruler
-(src/corpus/research/validate_method2.py) so the composer-discrimination proof still
-holds -- the alphabet and thresholds are FROZEN (gesture_stream_method.md S3): 6
+Lifted verbatim (behaviour) from the validated ruler, the research script
+`validate_method2.py` (deleted with src/corpus/research/ on 2026-09-15; read it with
+`git show 0d63d788:src/corpus/research/validate_method2.py`), so the composer-discrimination
+proof still holds -- the alphabet and thresholds are FROZEN (gesture_stream_method.md S3): 6
 tonal figures over a sliding 4-pitch window, 6 rhythmic figures in 16th-note units, and
 the order-borne sequence fraction. The classifiers are declarative first-match rule
 tables (A001), not if/elif dispatch.

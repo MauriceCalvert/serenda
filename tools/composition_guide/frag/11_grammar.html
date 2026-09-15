@@ -1,22 +1,12 @@
 <section id="grammar">
 <h2>11&nbsp;· Grammars &amp; figures</h2>
 
-<p>A <strong>grammar</strong> is a mined recipe for a whole piece expressed as a sequence of bar-<strong>figures</strong> — each figure a small musical action that emits notes and reports how many bars it consumed. This is the literal meaning of the project rule <em>"mined grammar is the only way": the grammar is learned from a real witness and spun through an authored form — never a template or an arpeggiator.</em> There are two distinct figure subsystems; they must not be conflated.</p>
-
-<h3>The ritornello Form-grammar</h3>
-<p>The fully-built, ear-approved engine (<code>src/grammar/</code>) drives the <a href="#forms">ritornello</a> Form — the Bach concerto-allegro mined from BWV 1054. A piece is a <strong>program</strong>: an ordered list of segment entries (R1, E1, R2… for part A; B1…B7 for part B), each naming a skeleton recipe and a key. Three data layers are loaded and cross-validated: <strong>skeletons</strong> (named chord-row fragments composed into whole-bar recipes), <strong>bar programs</strong> (a figure script per recipe, mirroring the skeleton bar-for-bar), and <strong>cells</strong> (the arity-checked integer contour tables each figure reads). The bar interpreter walks a cursor: it looks each figure up in the engine-owned registry, calls it, and asserts the cursor lands exactly on the segment's bar count. Every figure samples the harmonic grid at its own sub-bar onsets, so surface and harmony stay in lockstep.</p>
-
-<p>The vocabulary is 23 tokens — <code>hammer</code>, <code>turn</code>, <code>walkup</code>, <code>motor</code>, <code>tip</code>, <code>cascade</code>, <code>y</code>, <code>p</code>, <code>close</code>, <code>scaffold</code>, <code>spin</code>, <code>chain_cell</code>, <code>crest_close</code>, <code>dialogue</code>, <code>axis</code>, <code>lament</code>, <code>lift</code>, <code>b5_close_bar</code>, <code>station</code>, <code>bariolage</code>, <code>dim7</code>, <code>gate</code>, <code>evasion</code>. The grammar is edited as <em>data</em>: add a segment to <code>program.yaml</code>, a script to <code>bar_programs.yaml</code> (any token must be a registered figure or loading throws), a fragment to <code>skeletons.yaml</code>, or a contour row to <code>cells.yaml</code>.</p>
-
-<pre><code># a shipped bar-script (R1, one-cascade variant):
-r1_c1: [hammer, turn, {walkup:{hold_only:false}}, motor, motor,
-        tip, {cascade:{bars:1}}, y, {p:{echo:false,suspend:true}},
-        {close:{tail_run:true,suspend:true}}]</code></pre>
+<p>A <strong>grammar</strong> is a mined recipe for a whole piece expressed as a sequence of bar-<strong>figures</strong>. This is the literal meaning of the project rule <em>"mined grammar is the only way": the grammar is learned from a real witness and spun through an authored form — never a template or an arpeggiator.</em></p>
 
 <h3>The device-schedule figure ISA</h3>
-<p>A separate, smaller, more abstract layer feeds the <a href="#devices">device-schedule</a> executor (the fortspinnung / WTC-prelude branch). Here a figure — <code>F.subject</code>, <code>F.arpeggio</code>, <code>F.scale</code>, <code>F.hold</code>, <code>F.suspension</code>, <code>F.trill</code> — binds to exactly one <em>realisation primitive</em> (<code>state_subject</code>, <code>broken_chord</code>, <code>scale</code>, <code>hold</code>, <code>suspend</code>, <code>oscillate</code>), each of which maps to an existing figure family. A figure <em>names</em> a family; it never introduces a new note-maker. Both subsystems are strictly deterministic — every seed-varying choice is drawn in the planner and frozen.</p>
+<p>A small, abstract layer feeds the <a href="#devices">device-schedule</a> executor. Here a figure — <code>F.subject</code>, <code>F.arpeggio</code>, <code>F.scale</code>, <code>F.hold</code>, <code>F.suspension</code>, <code>F.trill</code> — binds to exactly one <em>realisation primitive</em> (<code>state_subject</code>, <code>broken_chord</code>, <code>scale</code>, <code>hold</code>, <code>suspend</code>, <code>oscillate</code>), each of which maps to an existing figure family. A figure <em>names</em> a family; it never introduces a new note-maker. The layer is strictly deterministic — every seed-varying choice is drawn in the planner and frozen.</p>
 
-<p>You never call figures directly: you pick the Form/genre and let the mined program drive the piece. To compose the ritornello reference, <code>python tools/compose.py --genre bwv1054 --home-key G --seed 1054</code> — the home key must be major.</p>
+<p>You never call figures directly: you pick the Form/genre and let the mined program drive the piece.</p>
 
 @@TABLE grammar-figures@@
 @@GLOSS grammar-figures@@

@@ -3,7 +3,8 @@
 Classify one voice's bars into the finer GENERATOR alphabet (gesture_stream_method.md
 S3): 7 tonal figures from a bar's pitch sequence, 6 rhythmic figures from a bar's (beat,
 duration) sequence -- ONE figure per bar, the granularity prove_v2/v3 mined and the
-operator ear-approved. Distinct from the ruler's 6-figure window-level measurement
+operator ear-approved (research scripts since deleted; read them under
+`git show 0d63d788:src/corpus/research/`). Distinct from the ruler's 6-figure window-level measurement
 alphabet (gesture_figures); the two are reconciled at deployment (S9). Early-return
 classifiers (no if/elif dispatch, A001), ported from prove_v2. This is the MINING
 side (analysis produces data/, A009); the alphabet CONSTANTS the composer consumes

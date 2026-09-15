@@ -9,16 +9,10 @@ tritone pivot) sit in the same closed table (A001: declarative dispatch, not
 an if-chain on transform kind).
 """
 
+from common.constants import PITCH_CLASS_NAMES_FLAT
 from theory.harmony import parse_key
 
 from chromatic.cp_types import KeyTransform
-
-# Pitch-class -> root name accepted by common.constants.KEY_PC.
-# Spelling is cosmetic downstream (consumers read pitch classes); these
-# roots all round-trip through parse_key.
-_PC_TO_ROOT: tuple[str, ...] = (
-    "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B",
-)
 
 # Chromatic-mediant parameter -> (semitone offset from tonic, result mode).
 # Only b6 is used by the shipped grammar; the others are present so the
@@ -32,8 +26,10 @@ _CHROMATIC_MEDIANT: dict[str, tuple[int, str]] = {
 
 
 def _name_for(pc: int, mode: str) -> str:
-    """A key string for pitch class *pc* in *mode*."""
-    root: str = _PC_TO_ROOT[pc % 12]
+    """A key string for pitch class *pc* in *mode*. The root is flat-spelled: spelling is
+    cosmetic downstream (consumers read pitch classes), and every flat root round-trips
+    through parse_key."""
+    root: str = PITCH_CLASS_NAMES_FLAT[pc % 12]
     return f"{root}m" if mode == "minor" else root
 
 

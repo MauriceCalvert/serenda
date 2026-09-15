@@ -10,10 +10,10 @@ becomes `<ornaments>` inside `<notations>`.
 
 from xml.etree.ElementTree import Element, SubElement
 
+from common.constants import NOTE_LETTERS
 from output.accidental_state import GLYPH
 from output.layout_types import LayoutTag
 from output.mx_support import duration_to_divisions, sub
-from output.pitch_letters import LETTERS
 from output.rhythm_split import symbol_for
 from output.score_types import NotatedNote
 
@@ -27,7 +27,7 @@ def _pitch_or_rest(
             el, "rest", {"measure": "yes"} if whole_bar_rest else {},
         )
         if not whole_bar_rest and rest_display_step is not None:
-            sub(rest, "display-step", LETTERS[rest_display_step % 7])
+            sub(rest, "display-step", NOTE_LETTERS[rest_display_step % 7])
             sub(rest, "display-octave", str(rest_display_step // 7))
         return
     pitch: Element = SubElement(el, "pitch")

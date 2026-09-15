@@ -71,9 +71,9 @@ def check_no_inline_perfect_class_literal_in_figure_renderers() -> None:
     PIECE_PERFECT_SEMITONE_CLASSES (#0088) and delegates parallel detection to the checker
     (#0087). A reintroduced ``(0, 7)`` is the drift this rejects. The budget figuration family
     (`figuration_renderer`, `ground_renderer`) was EXCISED at T10; the surviving figure surface
-    is the gait/dance renderer."""
+    is the gait/dance renderer (`gait/renderer.py` until the M006 prefix rename, 256a6739)."""
     family: tuple[str, ...] = (
-        "gait/renderer.py",
+        "gait/gait_renderer.py",
     )
     literal: re.Pattern[str] = re.compile(r"\(\s*0\s*,\s*7\s*\)")
     for rel in family:

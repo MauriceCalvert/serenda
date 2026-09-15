@@ -31,19 +31,18 @@ from __future__ import annotations
 import re
 import sqlite3
 
+from common.constants import KEY_PC
+
 _SHARP = "\u266f"     # MUSIC SHARP SIGN, as engraved in the catalogue (L019: escape,
 _FLAT = "\u266d"      #   never the literal glyph -- code stays ASCII)
 # '<tonic><accidental?> <mode>'. Anything else -- a modal key ('G Mixolydian'), an
 # ambiguous one ('E major / C major'), or NULL -- is refused rather than coerced.
 _KEY = re.compile(f"^([A-G][{_SHARP}{_FLAT}]?) (major|minor)$")
-# Engraved tonic -> pitch class. Both spellings of each black key appear in the
-# catalogue, so both are listed; the INTERNAL sharp default does not apply to parsing
-# a name someone else wrote.
+# Engraved tonic -> pitch class: common.constants.KEY_PC (L002) with its ASCII accidentals
+# engraved. Both spellings of each black key appear in the catalogue, so both are kept; the
+# INTERNAL sharp default does not apply to parsing a name someone else wrote.
 _PC: dict[str, int] = {
-    "C": 0, f"C{_SHARP}": 1, f"D{_FLAT}": 1, "D": 2, f"D{_SHARP}": 3, f"E{_FLAT}": 3,
-    "E": 4, "F": 5, f"F{_SHARP}": 6, f"G{_FLAT}": 6, "G": 7, f"G{_SHARP}": 8,
-    f"A{_FLAT}": 8, "A": 9, f"A{_SHARP}": 10, f"B{_FLAT}": 10, "B": 11,
-}
+    name.replace("#", _SHARP).replace("b", _FLAT): pc for name, pc in KEY_PC.items()}
 
 
 def parse_key(work_key: str | None) -> tuple[int, str] | None:

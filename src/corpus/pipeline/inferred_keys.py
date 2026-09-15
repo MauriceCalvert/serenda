@@ -7,7 +7,8 @@ from typing import Optional
 
 from vendor.barok.diatonic.core.key import Key, Mode
 
-from corpus.pipeline.constants import PITCH_CLASS_BY_NAME, TONIC_NAMES
+from common.constants import PITCH_CLASS_NAMES
+from corpus.pipeline.constants import PITCH_CLASS_BY_NAME
 
 
 def build_key(name: Optional[str], mode_str: Optional[str]) -> Optional[Key]:
@@ -29,4 +30,4 @@ def mode_name(key: Key) -> str:
 
 def tonic_name(key: Key) -> str:
     """Sharp-spelled tonic note name, e.g. 'F'."""
-    return TONIC_NAMES[key.tonic]
+    return PITCH_CLASS_NAMES[key.tonic]

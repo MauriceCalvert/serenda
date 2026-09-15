@@ -5,12 +5,15 @@
 `midi_name` renders the `.note` pitch column and `note_decimal` the offset /
 duration columns (losslessly, unlike a fixed `%.4f`). They live in `common` (the
 infra base) so neither the output writers nor `common.testing.fakes` reach into
-the `subject_generator` engine for them (the former misfiling). Fields, order, and
-the naming table are identical to the old `subject_writer._Event` / `_midi_name`
-/ `NOTE_NAMES`, so this is a drop-in relocation.
+the `subject_generator` engine for them (the former misfiling). Fields and order are
+identical to the old `subject_writer._Event` / `_midi_name`, so this is a drop-in
+relocation; `midi_name` spells with `common.constants.PITCH_CLASS_NAMES` (this module's
+own `NOTE_NAMES` copy was merged there, L002).
 """
 from fractions import Fraction
 from typing import NamedTuple
+
+from common.constants import PITCH_CLASS_NAMES
 
 
 class NoteEvent(NamedTuple):
@@ -21,14 +24,9 @@ class NoteEvent(NamedTuple):
     velocity: int
 
 
-NOTE_NAMES: tuple[str, ...] = (
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
-)
-
-
 def midi_name(midi: int) -> str:
     """Note name string e.g. 'C4' for MIDI 60."""
-    return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
+    return f"{PITCH_CLASS_NAMES[midi % 12]}{midi // 12 - 1}"
 
 
 def note_decimal(value: Fraction) -> str:

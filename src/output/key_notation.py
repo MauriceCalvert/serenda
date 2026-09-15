@@ -6,7 +6,7 @@ accidental state from the signature in force, and both backends print the
 same `fifths` count, so the mapping lives once (A007).
 """
 
-from output.pitch_letters import LETTERS
+from common.constants import NOTE_LETTERS
 
 # Circle-of-fifths position of each MAJOR key root the engraved frame
 # supports. A minor key sits three fifths flatward of its same-root major
@@ -60,6 +60,6 @@ def cancelled_letters(old_key: str, new_key: str) -> tuple[str, ...]:
     old_map: dict[str, int] = key_signature_alters(old_key)
     new_map: dict[str, int] = key_signature_alters(new_key)
     return tuple(
-        letter for letter in LETTERS
+        letter for letter in NOTE_LETTERS
         if letter in old_map and letter not in new_map
     )

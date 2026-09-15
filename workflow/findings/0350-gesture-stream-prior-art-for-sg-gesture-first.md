@@ -34,7 +34,8 @@ So "the gesture package was rejected" is false: its *composer* was.
 ## Why D3 produced the wrong thing — three causes, precisely
 
 1. **The deterministic port had a bug — the actual killer (#0157).** The proven prototype
-   (`prove_v2/v3`) used SOFT weighting (x3 / x0.3, never dropping) + full-distribution
+   (`prove_v2/v3`; `src/corpus/research/` was deleted on 2026-09-15, so read them with
+   `git show 0d63d788:src/corpus/research/prove_v2.py`) used SOFT weighting (x3 / x0.3, never dropping) + full-distribution
    sampling. The A005 port turned DIRECTION into a HARD filter: it dropped opposite-direction
    figures and ranked the *tiny* `scale_up`/`skip_up` figures (~0.04 weight) FIRST regardless
    of count, then cycled only the top-3. So Bach and Telemann both opened on the same

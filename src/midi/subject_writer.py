@@ -28,8 +28,8 @@ __all__ = [
 
 
 # The pure degree->MIDI helper has a single home in theory.harmony (#0088,
-# A007/L017; hoisted in component_refactor_plan.md Phase 1). midi_name + the
-# NOTE_NAMES table joined it; the NoteEvent output type and bar_length live in
+# A007/L017; hoisted in component_refactor_plan.md Phase 1). midi_name joined it (spelling
+# with common.constants.PITCH_CLASS_NAMES); the NoteEvent output type and bar_length live in
 # common/theory infra too -- the output writers + test fakes share them, so this
 # engine module no longer defines them (aliased to the old private names so every
 # call site stays byte-identical).

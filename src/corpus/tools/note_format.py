@@ -12,7 +12,8 @@ serialisation for the analysis side (converging the two is DRY debt in workflow/
 import re
 from pathlib import Path
 
-PITCHES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+from common.constants import PITCH_CLASS_NAMES
+
 # vPiece columns emitted as ## header lines, in the order the operator asked for.
 META_FIELDS = ("Notes", "Polyphony", "InferPitch", "InferMode",
                "TimeNum", "TimeDen", "Tempo", "Tracks", "NumInstruments", "Instruments")
@@ -22,7 +23,7 @@ _STEM_CAP = 60          # keep a generated filename inside every filesystem's pa
 
 def pitch_name(midi: int) -> str:
     """MIDI number -> scientific pitch name in the internal sharp default (C#, never Db)."""
-    return f"{PITCHES[midi % 12]}{midi // 12 - 1}"
+    return f"{PITCH_CLASS_NAMES[midi % 12]}{midi // 12 - 1}"
 
 
 def safe_stem(piece_id: int, source_file: str) -> str:

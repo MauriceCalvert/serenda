@@ -9,6 +9,7 @@ glyphs are produced from their code points, never written literally.
 
 import re
 
+from common.constants import PITCH_CLASS_NAMES
 from theory.chord_spelling import QUALITIES, identify_quality
 
 # The engraved accidental glyphs (definitions.md S9): produced from code points,
@@ -19,12 +20,6 @@ _NATURAL: str = "\u266e"   # MUSIC NATURAL SIGN
 
 _ACCIDENTAL_RE: re.Pattern[str] = re.compile(r"([A-G])([#b])")
 _GLYPH_FOR: dict[str, str] = {"#": _SHARP, "b": _FLAT}
-
-# Chromatic pitch-class names, sharp default (definitions.md S9): the register
-# indicator names, not a harmonic respelling.
-_PC_NAMES: tuple[str, ...] = (
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
-)
 
 # The two engraved voices (definitions.md S10): voice 0 upper, voice 1 lower.
 _VOICE_FULL:  dict[int, str] = {0: "soprano", 1: "bass"}
@@ -98,7 +93,7 @@ def key_words(key: str) -> str:
 def pc_name(pc: int) -> str:
     """A chromatic pitch class as a note name, sharp default (definitions.md S9)."""
     assert 0 <= pc <= 11, f"pc {pc} is not a pitch class"
-    return _PC_NAMES[pc]
+    return PITCH_CLASS_NAMES[pc]
 
 
 def chord_name(*, root_pc: int, pcs: frozenset[int]) -> str:

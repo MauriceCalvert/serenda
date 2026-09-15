@@ -1,12 +1,6 @@
 """Convert a Roman-numeral key journey and a concrete home key into concrete key strings."""
 
-PITCH_CLASS_SHARP: tuple[str, ...] = (
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"
-)
-
-PITCH_CLASS_FLAT: tuple[str, ...] = (
-    "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"
-)
+from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT
 
 ROMAN_OFFSETS: dict[str, tuple[int, str]] = {
     "I":   (0,  "major"),
@@ -53,10 +47,10 @@ def resolve_journey(home_key: str, journey: list[str]) -> list[str]:
 
     root_str = home_key[:-1] if home_key.endswith("m") else home_key
 
-    if root_str in PITCH_CLASS_SHARP:
-        home_semitone = PITCH_CLASS_SHARP.index(root_str)
-    elif root_str in PITCH_CLASS_FLAT:
-        home_semitone = PITCH_CLASS_FLAT.index(root_str)
+    if root_str in PITCH_CLASS_NAMES:
+        home_semitone = PITCH_CLASS_NAMES.index(root_str)
+    elif root_str in PITCH_CLASS_NAMES_FLAT:
+        home_semitone = PITCH_CLASS_NAMES_FLAT.index(root_str)
     else:
         raise ValueError(
             f"cannot parse root {root_str!r} from home_key {home_key!r}: "
@@ -69,7 +63,8 @@ def resolve_journey(home_key: str, journey: list[str]) -> list[str]:
     for label in journey:
         offset, dest_mode = ROMAN_OFFSETS[label]
         dest_semitone = (home_semitone + offset) % 12
-        dest_name = PITCH_CLASS_SHARP[dest_semitone] if use_sharps else PITCH_CLASS_FLAT[dest_semitone]
+        dest_name = (PITCH_CLASS_NAMES[dest_semitone] if use_sharps
+                     else PITCH_CLASS_NAMES_FLAT[dest_semitone])
         suffix = "m" if dest_mode == "minor" else ""
         result.append(dest_name + suffix)
     return result

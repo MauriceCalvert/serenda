@@ -3,7 +3,8 @@
 Pure numeric helpers over regions (lists of equal-length feature vectors): z-score
 across a pooled set, centroid, Euclidean distance, leave-one-out nearest-centroid
 balanced accuracy, and a permutation p-value -- the validated separation statistics
-(validate_method2.py) -- plus a set-vs-region MEMBERSHIP scorer (new for D1): the
+(validate_method2.py, a deleted research script: `git show
+0d63d788:src/corpus/research/validate_method2.py`) -- plus a set-vs-region MEMBERSHIP scorer (new for D1): the
 nearest composer region to a generated set's centroid, the acceptance semantics the
 prototype lacked. All RNG is passed in (seeded by the caller), never module-global.
 """

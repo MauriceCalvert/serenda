@@ -11,14 +11,15 @@ rhythm_split), and the 'what you hear' label parse.
 """
 from fractions import Fraction
 
+from common.constants import NATURAL_PC
 from output.bar_geometry import BarGeometry
-from output.pitch_letters import NATURAL_PC, octave_for
+from output.pitch_letters import octave_for
 from output.rhythm_split import split_span, symbol_for
 from output.score_types import NotatedNote
 from theory.leading_tone import LEADING_TONE_DEGREE, RAISED, SUBMEDIANT_DEGREE
 
-# The letter of each natural pitch class, inverted from the notation layer's one
-# letter <-> pitch authority (output.pitch_letters) rather than restated here.
+# The letter of each natural pitch class, inverted from the one letter <-> pitch
+# authority (common.constants.NATURAL_PC) rather than restated here.
 _LETTER_OF_PC: dict[int, str] = {pc: letter for letter, pc in NATURAL_PC.items()}
 # The degree each natural pitch class holds in the canonical key. Both canonical keys are
 # accidental-free; only the tonic degree differs. major -> C (tonic C), minor -> A (tonic A).

@@ -11,12 +11,8 @@ CLAUDE.md notation rule): a chromatic tone folds to its nearest diatonic degree 
 """
 from __future__ import annotations
 
-# note-name (ASCII, sharp/flat) -> pitch class. Covers both spellings of each black key,
-# because a catalogue key name arrives as written (`Eb major`), not normalised.
-_NAME_PC: dict[str, int] = {
-    "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6,
-    "Gb": 6, "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
-}
+from common.constants import KEY_PC
+
 # interval-above-tonic (semitones) -> (scale degree 1-7, chromatic inflection -1/0/+1).
 _MAJOR: dict[int, tuple[int, int]] = {
     0: (1, 0), 1: (1, 1), 2: (2, 0), 3: (3, -1), 4: (3, 0), 5: (4, 0), 6: (4, 1),
@@ -33,9 +29,10 @@ _CONSONANCE: dict[int, str] = {
 
 
 def name_to_pc(name: str) -> int:
-    """Note-name (e.g. ``C#``, ``Bb``) -> pitch class 0-11."""
-    assert name in _NAME_PC, f"unknown note name {name!r} (expected e.g. C, C#, Bb)"
-    return _NAME_PC[name]
+    """Note-name (e.g. ``C#``, ``Bb``) -> pitch class 0-11. Both spellings of each black key,
+    because a catalogue key name arrives as written (`Eb major`), not normalised."""
+    assert name in KEY_PC, f"unknown note name {name!r} (expected e.g. C, C#, Bb)"
+    return KEY_PC[name]
 
 
 def interval_class(semitones: int) -> int:

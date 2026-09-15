@@ -29,7 +29,8 @@ function outranks direction on leaps (S4.1a).
 
 from fractions import Fraction
 
-from output.pitch_letters import NATURAL_PC, advance, base_letter_of, octave_for
+from common.constants import NATURAL_PC
+from output.pitch_letters import advance, base_letter_of, octave_for
 
 # Signed alter of a sounding pc measured from a letter's natural pc. Anything
 # outside +/-2 semitones of the letter is a spelling-frame fault (S4.1b).

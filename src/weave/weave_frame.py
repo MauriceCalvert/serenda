@@ -17,16 +17,15 @@ differs.
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants import NATURAL_PC, NOTE_LETTERS
 from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine, inverted, sliced
 from weave.weave_note import Placed, surface_sorted
 from weave.weave_place import realize_line
 
-# Natural (letter) semitone of C D E F G A B. A Tone names an ABSOLUTE spelled pitch, so its MIDI is
-# key-independent: MIDI-octave-size*(octave+1) + letter-semitone + alteration (the SP.midi law).
-_LETTER_SEMIS: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
+# A Tone names an ABSOLUTE spelled pitch, so its MIDI is key-independent:
+# MIDI-octave-size*(octave+1) + the letter's natural pitch class + alteration (the SP.midi law).
 _MIDI_OCTAVE: int = 12   # MIDI note numbers per octave (octave -1 begins at note 0)
-_LETTERS: str = "CDEFGAB"
 
 
 @dataclass(frozen=True)
@@ -94,14 +93,14 @@ def resolve_line(cx: WeaveComplex, spec: str) -> WeaveLine:
 def _tone_degree(cx: WeaveComplex, letter: int) -> int:
     """The diatonic scale degree of ``letter`` in ``cx``'s key (for the ``Note`` surface; cosmetic
     at the gate, which reads pitch, not this degree)."""
-    assert cx.key[0] in _LETTERS, f"key {cx.key!r} does not open on a letter"
-    return ((letter - _LETTERS.index(cx.key[0])) % 7) + 1  # lawcheck: L028 diatonic-degree wrap -- an identity, not a cross-unit clock (law text)
+    assert cx.key[0] in NOTE_LETTERS, f"key {cx.key!r} does not open on a letter"
+    return ((letter - NOTE_LETTERS.index(cx.key[0])) % 7) + 1  # lawcheck: L028 diatonic-degree wrap -- an identity, not a cross-unit clock (law text)
 
 
 def _tone_placed(cx: WeaveComplex, op: Tone) -> Placed:
     assert 0 <= op.letter <= 6, f"letter {op.letter} out of range"
     octave_base: int = _MIDI_OCTAVE * (op.octave + 1)  # lawcheck: L028 pitch arithmetic (semitones/octave) -- not one of L028's five units
-    pitch: int = octave_base + _LETTER_SEMIS[op.letter] + op.alt
+    pitch: int = octave_base + NATURAL_PC[NOTE_LETTERS[op.letter]] + op.alt
     return Placed(pitch=pitch, onset=op.onset, duration=op.duration, voice=op.voice,
                   degree=_tone_degree(cx, op.letter), role="tone", prov="tone")
 

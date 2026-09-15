@@ -33,13 +33,12 @@ from analysis.io.corpus_key import stated_key
 from analysis.io.corpus_reader import Row, open_ro
 from analysis.io.corpus_provenance import is_canonical_schema
 from analysis.gesture.gesture_features import feature_vector
+from common.constants import PITCH_CLASS_NAMES
 
 # Legacy `vPiece.InferPitch` is a sharp pitch-class name (confirmed on bach.db: C..B, no
-# flats), so a 12-entry map is exhaustive; an unknown value skips the piece.
-_PITCH_CLASS: dict[str, int] = {
-    "C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5,
-    "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11,
-}
+# flats; re-measured 2026-09-15 on all eight legacy DBs), so the inverse of the internal sharp
+# table is exhaustive; an unknown value skips the piece.
+_PITCH_CLASS: dict[str, int] = {name: pc for pc, name in enumerate(PITCH_CLASS_NAMES)}
 _TWO_VOICE: int = 2
 _LEGACY_NOTES_SQL: str = (
     "SELECT t.piece, n.Offset, n.midiNote, n.Duration, n.track, n.bar, n.beat "

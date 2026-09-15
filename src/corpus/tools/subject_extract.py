@@ -14,6 +14,7 @@ not refused but slowed by a power of 2 (`scale_factor`) back onto the subject's 
 from fractions import Fraction
 from pathlib import Path
 
+from common.constants import KEY_PC
 from theory.sg_constants import (
     KM_MIN_NOTES,
     LONG_NOTE_MIN_DURATION,
@@ -23,10 +24,10 @@ from theory.sg_constants import (
 
 # inferpitch/infermode -> the transposition target, as a pitch class (C=0).
 TARGET_PC = {"major": 0, "minor": 9}  # C major, A minor
-# pitch spelling -> pitch class; sharp is the internal default, flats accepted from legacy DBs.
-_PC = {"C": 0, "C#": 1, "DB": 1, "D": 2, "D#": 3, "EB": 3, "E": 4, "FB": 4,
-       "E#": 5, "F": 5, "F#": 6, "GB": 6, "G": 7, "G#": 8, "AB": 8, "A": 9,
-       "A#": 10, "BB": 10, "B": 11, "CB": 11}
+# pitch spelling -> pitch class, keyed UPPERCASE because `shift` upper-cases the header value
+# before the lookup: common.constants.KEY_PC (L002) plus the three white-key enharmonics this
+# reader also accepts. Measured 2026-09-15: no corpus/samples header carries any of the three.
+_PC = {**{name.upper(): pc for name, pc in KEY_PC.items()}, "FB": 4, "E#": 5, "CB": 11}
 
 # The subject grid's finest note (SLOTS_PER_WHOLE_NOTE = 16 -> a semiquaver). A base pulse
 # finer than this is a double-speed encoding: normalised by scale_factor, not rejected.

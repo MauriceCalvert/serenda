@@ -386,6 +386,10 @@ D:\Downloads\weave_prototype\
   score_dump.py                              human-readable score of any surface JSON
 ```
 
+The copy vendored at `tools/weave_prototype/` dropped the `audit_*` checkers and their
+`fixture_*.json` on 2026-09-15 (nothing ran them); read them under
+`git show 0d63d788:tools/weave_prototype/`.
+
 Run any `*_build.py` with the serenda venv python; each asserts zero faults, prints the
 measurements, and writes its JSON + MIDI. Every build is deterministic — reruns are
 byte-identical.

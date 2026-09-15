@@ -6,6 +6,8 @@ extract_bach_finals.py for how they compose into a vocabulary entry.
 
 from fractions import Fraction
 
+from common.constants import NATURAL_PC
+
 # The 192nd-note grid a consumer recovers exact Fractions on (cadence_retrieval).
 # A gesture is admitted only if every onset and duration lands dyadically on it:
 # a triplet/irregular timing neither reconstructs without drift (overlapping
@@ -17,10 +19,6 @@ _GRID: int = 192
 # plus its tonic resolution -- enough to carry the clausula and its lead-in, few
 # enough that nothing before the cadence leaks in.
 WINDOW_BARS: int = 2
-
-# Pitch-class of each note letter; accidentals fold in as +/- 1 (sharp/flat).
-_LETTER_PC: dict[str, int] = {
-    "C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 # Accidental marks: ASCII plus the Unicode music signs the corpus keys use,
 # built from their code points via chr() so the source stays ASCII (L019).
@@ -51,8 +49,8 @@ def tonic_pc(key: str) -> int:
     flat glyph shifts it. Mode is read separately."""
     token: str = key.strip().split()[0]
     letter: str = token[0].upper()
-    assert letter in _LETTER_PC, f"unparseable key tonic in {key!r}"
-    pc: int = _LETTER_PC[letter]
+    assert letter in NATURAL_PC, f"unparseable key tonic in {key!r}"
+    pc: int = NATURAL_PC[letter]
     for mark in token[1:]:
         if mark in _SHARP_MARKS:
             pc += 1

@@ -12,13 +12,13 @@ passing-tonicisation-vs-modulation is the eye's call.
 """
 from __future__ import annotations
 
+from common.constants import PITCH_CLASS_NAMES
 from corpus.tools.canonical.decorate_music import name_to_pc
 
 # Krumhansl-Kessler tonal-hierarchy profiles (major, minor), tonic-relative.
 _MAJOR = (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88)
 _MINOR = (6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17)
 _MODES: tuple[tuple[str, tuple[float, ...]], ...] = (("major", _MAJOR), ("minor", _MINOR))
-_PC_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 
 def _corr(a: tuple[float, ...], b: list[float]) -> float:
@@ -49,7 +49,7 @@ def best_key(pc_weights: list[float]) -> tuple[int, str, float]:
 
 def key_name(tonic_pc: int, mode: str) -> str:
     """Human key label, e.g. ``G major`` (internal sharp spelling, CLAUDE.md notation)."""
-    return f"{_PC_NAMES[tonic_pc]} {mode}"
+    return f"{PITCH_CLASS_NAMES[tonic_pc]} {mode}"
 
 
 def catalogue_key_name(tonic_pc: int, mode: str) -> str:

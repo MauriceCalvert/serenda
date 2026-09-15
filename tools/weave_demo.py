@@ -45,6 +45,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # noqa: E402
 
 from checker.piece_checker import check_piece  # noqa: E402
+from common.constants import PITCH_CLASS_NAMES  # noqa: E402
 from common.domain import Note  # noqa: E402
 from theory.stack_seat import seat_triple  # noqa: E402
 
@@ -176,16 +177,13 @@ def write_mid(piece: list[Note], metre: tuple[int, int], key: str, path: Path,
     mid.save(str(path))
 
 
-_PITCH = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-
-
 def write_note(piece: list[Note], path: Path) -> None:
     rows = sorted(piece, key=lambda n: (n.onset, -n.pitch))
     lines = ["offset,midi,duration,track,bar,beat,pitch"]
     for n in rows:
         bar = int(n.onset) + 1
         beat = float((n.onset % _BAR) * 4) + 1.0
-        name = f"{_PITCH[n.pitch % 12]}{n.pitch // 12 - 1}"
+        name = f"{PITCH_CLASS_NAMES[n.pitch % 12]}{n.pitch // 12 - 1}"
         lines.append(f"{float(n.onset):g},{n.pitch},{float(n.duration):g},{n.voice},"
                      f"{bar},{beat:.2f},{name}")
     path.parent.mkdir(parents=True, exist_ok=True)

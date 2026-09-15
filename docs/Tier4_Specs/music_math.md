@@ -217,7 +217,7 @@ Index 0 = degree 1 (tonic).
 ### `parse_key(key: str) -> tuple[int, str]`
 
 Returns `(root_pitch_class, mode)` for a key string such as `"C"`,
-`"Am"`, `"F#m"`. Asserts the root is in `NOTE_NAMES`. Mode is
+`"Am"`, `"F#m"`. Asserts the root is in `common.constants.KEY_PC`. Mode is
 `"major"` or `"minor"`.
 
 ---

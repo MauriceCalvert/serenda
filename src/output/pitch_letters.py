@@ -1,38 +1,32 @@
 """Diatonic letter arithmetic for notated spelling (notation_output.md S4).
 
-The pure vocabulary every notation module shares: the seven letters, their
-natural pitch classes, the diatonic letter cycle, and the exact
-(letter, alter, octave) <-> MIDI correspondence (L025: the octave is explicit
-and computed, never inferred). A spelling is an enharmonic RESPELLING of a
-sounding pitch -- `midi_of` is the invariant every constructed spelling is
-asserted against.
+The pure arithmetic every notation module shares over the seven letters and their
+natural pitch classes (`common.constants.NOTE_LETTERS` / `NATURAL_PC`, the one home
+of that vocabulary, L002): the diatonic letter cycle and the exact
+(letter, alter, octave) <-> MIDI correspondence (L025: the octave is explicit and
+computed, never inferred). A spelling is an enharmonic RESPELLING of a sounding
+pitch -- `midi_of` is the invariant every constructed spelling is asserted against.
 """
-
-LETTERS: tuple[str, ...] = ("C", "D", "E", "F", "G", "A", "B")
-
-# Natural (unaltered) pitch class of each letter.
-NATURAL_PC: dict[str, int] = {
-    "C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11,
-}
+from common.constants import NATURAL_PC, NOTE_LETTERS
 
 
 def base_letter_of(key: str) -> str:
     """The tonic LETTER of a serenda key string ('Am' -> 'A', 'F#' -> 'F')."""
     root: str = key[:-1] if key.endswith("m") and len(key) > 1 else key
     letter: str = root[0]
-    assert letter in LETTERS, f"key {key!r} has no letter tonic {letter!r}"
+    assert letter in NOTE_LETTERS, f"key {key!r} has no letter tonic {letter!r}"
     return letter
 
 
 def advance(letter: str, steps: int) -> str:
     """Step *steps* positions along the diatonic letter cycle C D E F G A B."""
-    assert letter in LETTERS, f"unknown letter {letter!r}"
-    return LETTERS[(LETTERS.index(letter) + steps) % 7]
+    assert letter in NOTE_LETTERS, f"unknown letter {letter!r}"
+    return NOTE_LETTERS[(NOTE_LETTERS.index(letter) + steps) % 7]
 
 
 def midi_of(letter: str, alter: int, octave: int) -> int:
     """The sounding MIDI of a spelling (middle C = C4 = 60, L025)."""
-    assert letter in LETTERS, f"unknown letter {letter!r}"
+    assert letter in NOTE_LETTERS, f"unknown letter {letter!r}"
     assert -2 <= alter <= 2, f"alter {alter} outside [-2, 2]"
     return (octave + 1) * 12 + NATURAL_PC[letter] + alter
 
@@ -57,5 +51,5 @@ def staff_step(letter: str, octave: int) -> int:
 
     The vertical coordinate stems, beams, ledger counts, and rest placement
     share -- an enharmonic respelling MOVES this while the pitch stands."""
-    assert letter in LETTERS, f"unknown letter {letter!r}"
-    return octave * 7 + LETTERS.index(letter)
+    assert letter in NOTE_LETTERS, f"unknown letter {letter!r}"
+    return octave * 7 + NOTE_LETTERS.index(letter)

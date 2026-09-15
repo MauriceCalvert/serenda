@@ -18,8 +18,9 @@ from fractions import Fraction
 
 import yaml
 
-_PC = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-_NAME = {n: i for i, n in enumerate(_PC)}
+from common.constants import PITCH_CLASS_NAMES
+
+_NAME = {n: i for i, n in enumerate(PITCH_CLASS_NAMES)}
 # natural-minor diatonic triad quality by degree above the tonic (semitones)
 _MINOR_TRIAD = {0: "min", 2: "dim", 3: "maj", 5: "min", 7: "min", 8: "maj", 10: "maj"}
 _SOP_BASE = 60      # soprano runs around C5
@@ -115,7 +116,7 @@ def to_note(notes, path: str) -> None:
     lines = ["offset,midi,duration,track,bar,beat,pitch"]
     for off, m, d, tr, bar in sorted(notes, key=lambda x: (x[0], -x[1])):
         beat = float((off % 1) * 4 + 1)
-        lines.append(f"{float(off):.4f},{m},{float(d):.4f},{tr},{bar},{beat:.2f},{_PC[m%12]}{m//12-1}")
+        lines.append(f"{float(off):.4f},{m},{float(d):.4f},{tr},{bar},{beat:.2f},{PITCH_CLASS_NAMES[m%12]}{m//12-1}")
     open(path, "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 

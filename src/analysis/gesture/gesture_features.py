@@ -4,7 +4,8 @@ Reduces a corpus_reader Piece to a melody (higher-average voice, top note per
 onset) and a bass (lower voice, bottom note per onset), then stacks the frozen
 per-voice tonal + rhythmic histograms, the two sequence fractions, and three
 coordination features -- the exact vector the ruler was validated on
-(validate_method2.py feats). Returns None for a piece that is not a clean two-voice
+(validate_method2.py feats; the research script is deleted, read it with
+`git show 0d63d788:src/corpus/research/validate_method2.py`). Returns None for a piece that is not a clean two-voice
 texture (not 2 tracks, or too few notes), so a region drops it.
 """
 

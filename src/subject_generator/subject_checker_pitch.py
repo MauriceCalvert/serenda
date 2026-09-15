@@ -8,14 +8,10 @@ change: same search range, same strict-less tie-break, same assert.
 """
 import logging
 
+from common.constants import NATURAL_PC
 from theory.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-# Root pitch classes for key parsing.
-_ROOT_PITCH_CLASS: dict[str, int] = {
-    "C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11,
-}
 
 _OCTAVE_SEARCH_RANGE: range = range(0, 11)
 
@@ -35,11 +31,11 @@ def _parse_key(key: str) -> tuple[int, str]:
 
     # Extract base letter (uppercase)
     base_letter: str = root_str[0].upper()
-    assert base_letter in _ROOT_PITCH_CLASS, (
+    assert base_letter in NATURAL_PC, (
         f"Unknown root letter {base_letter!r} in key {key!r}; "
-        f"expected one of {sorted(_ROOT_PITCH_CLASS)}"
+        f"expected one of {sorted(NATURAL_PC)}"
     )
-    pc: int = _ROOT_PITCH_CLASS[base_letter]
+    pc: int = NATURAL_PC[base_letter]
 
     # Apply accidentals
     accidentals: str = root_str[1:]

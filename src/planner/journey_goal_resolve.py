@@ -16,14 +16,11 @@ Internal key spelling is sharp-default (CLAUDE.md S*Accidentals*); the engraver 
 """
 from __future__ import annotations
 
+from common.constants import PITCH_CLASS_NAMES
 from planner.journey_plan import HarmonicGoal
 from theory.harmony_scale import degree_pc, parse_key
 
 _ROMAN: dict[str, int] = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7}
-# Sharp-default pitch-class -> note name (internal spelling; L026 / definitions.md S9).
-_PC_NAME: tuple[str, ...] = (
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
-)
 _ACCIDENTAL: dict[str, int] = {"#": 1, "b": -1}
 
 
@@ -54,5 +51,5 @@ def resolve_goal(*, home_key: str, token: str, tonicises: bool) -> HarmonicGoal:
     if not tonicises:
         return HarmonicGoal(degree=degree, key=home_key, tonicises=False)
     tonic_pc: int = (degree_pc(home_pc, home_mode, degree) + accidental) % 12
-    key: str = _PC_NAME[tonic_pc] + ("m" if area_mode == "minor" else "")
+    key: str = PITCH_CLASS_NAMES[tonic_pc] + ("m" if area_mode == "minor" else "")
     return HarmonicGoal(degree=degree, key=key, tonicises=True)

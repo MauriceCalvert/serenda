@@ -31,6 +31,8 @@ MIDDLE_C: int = 60
 # modules had grown their own copy: `analysis.device.device_labels` (degree and voice
 # tokens), `analysis.form.form_windows` (the digest's bass pitch-class) and, from #0255,
 # the harness's stated-key reader. A fourth copy was what forced the hoist (A007/L002).
+# Twelve more (the `.note` writers, the key-journey resolvers, the corpus readers) were merged
+# here on 2026-09-15.
 PITCH_CLASS_NAMES: tuple[str, ...] = (
     "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
@@ -42,6 +44,30 @@ PITCH_CLASS_NAMES: tuple[str, ...] = (
 KEY_PC: dict[str, int] = {
     "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6,
     "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
+}
+
+# The same twelve pitch classes FLAT-spelled. A different table, not a respelling of the sharp
+# one above (L026: spelling is meaning -- never collapse one into another). Read by the flat-side
+# keys of a resolved key journey (planner.key_journey_resolver), the key roots the chromatic
+# transforms emit (chromatic.keys) and a tessiture's low-register labels (tools/tessiture_svg,
+# Bb1 not A#1). One table (L002): until 2026-09-15 each of the three held its own copy.
+PITCH_CLASS_NAMES_FLAT: tuple[str, ...] = (
+    "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
+
+# The key finder's MIXED spelling: sharp C# and F#, flat Eb, Ab and Bb -- a third table, again
+# not a respelling of either above. It names a key ROOT by pitch class where a key is derived
+# rather than read: common.keysignature's profile scan, planner.key_planner's dominant /
+# subdominant / relative. Every name is a KEY_PC key. Defined twice until 2026-09-15 (L002).
+PITCH_CLASS_NAMES_MIXED: tuple[str, ...] = (
+    "C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
+
+# The seven note letters in diatonic order, and each letter's natural (unaltered) pitch class:
+# the letter arithmetic every spelling rests on (notation_output.md S4). Hoisted from
+# output.pitch_letters (L002) because the subject generator, the weave engine and a corpus tool
+# had grown their own copies -- the notation layer consumes this vocabulary, it does not own it.
+NOTE_LETTERS: tuple[str, ...] = ("C", "D", "E", "F", "G", "A", "B")
+NATURAL_PC: dict[str, int] = {
+    "C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11,
 }
 
 # The composer credit printed under the title of every engraved page

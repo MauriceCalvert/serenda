@@ -10,14 +10,14 @@ the gate disposes.
 """
 from itertools import permutations
 
-_LETTERS: str = "CDEFGAB"
+from common.constants import NOTE_LETTERS
 
 
 def level_for_key(home_key: str, local_key: str) -> int:
     """The diatonic step between two key roots' letters, folded to ``[-3, 3]`` (octave-equivalent --
     the seat picks the register). ``+2`` is the mediant of a minor home; ``-3`` a home->dominant."""
-    assert home_key[:1] in _LETTERS and local_key[:1] in _LETTERS, (home_key, local_key)
-    step: int = (_LETTERS.index(local_key[0]) - _LETTERS.index(home_key[0])) % 7
+    assert home_key[:1] in NOTE_LETTERS and local_key[:1] in NOTE_LETTERS, (home_key, local_key)
+    step: int = (NOTE_LETTERS.index(local_key[0]) - NOTE_LETTERS.index(home_key[0])) % 7
     return step - 7 if step > 3 else step
 
 

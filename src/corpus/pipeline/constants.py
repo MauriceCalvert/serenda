@@ -5,29 +5,15 @@ are prototype defaults; the operator retunes after the first audition.
 """
 from typing import Dict, Tuple
 
-# --- key inference: inferpitch is stored as a sharp-spelled note name ---
-# (bach.db uses sharps; flats included defensively in case a baseline DB differs)
-PITCH_CLASS_BY_NAME: Dict[str, int] = {
-    "C": 0, "B#": 0,
-    "C#": 1, "Db": 1,
-    "D": 2,
-    "D#": 3, "Eb": 3,
-    "E": 4, "Fb": 4,
-    "F": 5, "E#": 5,
-    "F#": 6, "Gb": 6,
-    "G": 7,
-    "G#": 8, "Ab": 8,
-    "A": 9,
-    "A#": 10, "Bb": 10,
-    "B": 11, "Cb": 11,
-}
+from common.constants import KEY_PC
 
-# --- int -> sharp-spelled note name (the inverse of PITCH_CLASS_BY_NAME) ---
-# Matches Key.__str__'s spelling, so tonic provenance reads as the operator
-# expects. Used for the habitat tonic label (corpus_io.tonic_name).
-TONIC_NAMES: Tuple[str, ...] = (
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
-)
+# --- key inference: inferpitch is stored as a sharp-spelled note name ---
+# (bach.db uses sharps; flats included defensively in case a baseline DB differs). The
+# seventeen ordinary spellings are common.constants.KEY_PC (L002); this reader adds only the
+# four white-key enharmonics it also accepts. Measured 2026-09-15: no legacy DB's InferPitch
+# and no corpus/samples header carries any of the four. The inverse (the sharp-spelled tonic
+# label) is common.constants.PITCH_CLASS_NAMES.
+PITCH_CLASS_BY_NAME: Dict[str, int] = {**KEY_PC, "B#": 0, "Fb": 4, "E#": 5, "Cb": 11}
 
 # --- the mined corpus: every composer is mined the same way (uniform path). ---
 # One distinctiveness pass per composer scores it against the pool of all the

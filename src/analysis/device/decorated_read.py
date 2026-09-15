@@ -11,7 +11,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-_PC = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+from common.constants import PITCH_CLASS_NAMES
+
 _PITCH = re.compile(r"^([A-G]#?)(-?\d+)$")
 _HEADER = re.compile(r"# piece (\d+)\s+tonic (\S+) (\w+)\s+bars (\d+)\s+voices (\d+)")
 _BAR = re.compile(r"^-- bar\s+(\d+)(?:\s+harm\s+(\S+)\|(\S+))?")
@@ -52,7 +53,7 @@ def parse_token(s: str) -> Tok:
     pitch, deg, rhy, flags = parts
     m = _PITCH.match(pitch)
     assert m, f"decorated token {s!r} has an unparseable pitch {pitch!r}"
-    midi = (int(m.group(2)) + 1) * 12 + _PC.index(m.group(1))
+    midi = (int(m.group(2)) + 1) * 12 + PITCH_CLASS_NAMES.index(m.group(1))
     body = rhy.rstrip(".")
     denom = int(body) if body.isdigit() else 0            # '~0.33' / '?' fallbacks -> unknown
     return Tok(midi=midi, deg=deg, rhy_denom=denom, dotted=rhy.endswith("."),

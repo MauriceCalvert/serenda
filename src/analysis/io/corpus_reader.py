@@ -15,7 +15,8 @@ import os
 import sqlite3
 from dataclasses import dataclass
 
-_PITCHES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+from common.constants import PITCH_CLASS_NAMES
+
 # vPiece header columns -> lowercase .note keys (build_samples._META_FIELDS).
 _META_FIELDS = ("Notes", "Polyphony", "InferPitch", "InferMode", "TimeNum",
                 "TimeDen", "Tempo", "Tracks", "NumInstruments", "Instruments")
@@ -40,7 +41,7 @@ def pitch_name(midi: int) -> str:
     INTERNAL default is sharp; enharmonic respelling is an engraving decision). Public
     because every digest that prints a pitch needs it -- duplicating the table would
     be the A007 violation."""
-    return f"{_PITCHES[midi % 12]}{midi // 12 - 1}"
+    return f"{PITCH_CLASS_NAMES[midi % 12]}{midi // 12 - 1}"
 
 
 @dataclass(frozen=True)  # L022-exempt: analysis row, built once, never field-mutated

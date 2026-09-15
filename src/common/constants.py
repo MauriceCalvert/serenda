@@ -297,6 +297,7 @@ from common.constants_notation import (
     CADENCE_BROADENING_DURATIONS,
     KEY_PC,
     MIDDLE_C,
+    NATURAL_PC,
     NOTATION_COMPOSER,
     NOTATION_LEDGER_LIMIT,
     NOTATION_MIN_DWELL,
@@ -306,7 +307,10 @@ from common.constants_notation import (
     NOTATION_SLOPE_QUANTUM,
     NOTATION_SPLIT_HYSTERESIS,
     NOTATION_TEXT_FONT,
+    NOTE_LETTERS,
     PITCH_CLASS_NAMES,
+    PITCH_CLASS_NAMES_FLAT,
+    PITCH_CLASS_NAMES_MIXED,
 )
 
 from common.constants_canon import (

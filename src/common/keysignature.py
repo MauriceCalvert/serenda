@@ -18,15 +18,19 @@ from collections import Counter
 
 import numpy as np
 
+from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT, PITCH_CLASS_NAMES_MIXED
+
 # Duration-weighted tonal profiles (index 0 = tonic), classical tonic/dominant emphasis.
 _MAJOR_PROFILE: tuple[float, ...] = (7.0, 2.0, 3.5, 2.0, 5.0, 4.0, 2.0, 5.5, 2.0, 4.0, 2.0, 3.0)
 _MINOR_PROFILE: tuple[float, ...] = (6.5, 2.5, 3.0, 5.0, 2.0, 3.5, 2.0, 4.5, 3.5, 3.0, 3.5, 3.0)
-# Names indexed by pitch class 0..11 (the finder's own spelling; common.constants.KEY_PC maps
-# every spelling it can emit back to a pitch class, so a consumer can respell to its own
-# convention -- analysis uses the internal sharp default).
-_KEY_NAMES: tuple[str, ...] = ("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
-_ENHARMONIC = {"C#": "Db", "D#": "Eb", "F#": "Gb", "G#": "Ab", "A#": "Bb",
-               "Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#"}
+# The finder scans its roots in its own spelling, common.constants.PITCH_CLASS_NAMES_MIXED;
+# common.constants.KEY_PC maps every spelling it can emit back to a pitch class, so a consumer
+# can respell to its own convention -- analysis uses the internal sharp default.
+# Sharp <-> flat for each black key, both ways: the pairing the sharp and flat tables state.
+_ENHARMONIC: dict[str, str] = {
+    **{s: f for s, f in zip(PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT) if s != f},
+    **{f: s for s, f in zip(PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT) if s != f},
+}
 _SEGMENT_LEN = 16    # target span length (in whole-note-duration units)
 _OVERLAP = 4         # span overlap
 
@@ -64,7 +68,7 @@ class InferKeySignature:
         scores: dict[tuple[str, str], float] = {}
         for mode, profile in (("major", _MAJOR_PROFILE), ("minor", _MINOR_PROFILE)):
             prof = np.array(profile, dtype=float)
-            for pc, name in enumerate(_KEY_NAMES):
+            for pc, name in enumerate(PITCH_CLASS_NAMES_MIXED):
                 scores[(name, mode)] = self._cosine(counts, np.roll(prof, pc))
         best = max(scores, key=scores.get)
         return self._ENH(best[0]), best[1]
