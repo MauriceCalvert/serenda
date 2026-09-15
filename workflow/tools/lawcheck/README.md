@@ -37,9 +37,16 @@ break, in total" — the question you ask when fixing a file rather than committ
 - The hook lints the working tree, not the index, so a staged fix left dirty in the working
   tree is judged on the wrong bytes. That is a second contract.
 - The not-retroactive laws (M008, M006) ask `gitdate.is_new` whether a module predates their
-  cutoff. A direct run on an UNCOMMITTED file cannot date it and fails open; inside the hook,
-  where git exports `GIT_DIR`, every committed module reads as new and the caps are enforced on
-  grandfathered modules (#0369). Measure a new or edited module's statement count directly.
+  cutoff. A module absent from HEAD is new (#0279), but where provenance is genuinely unknown —
+  no resolvable HEAD, or a path in HEAD that a shallow clone left dateless — it fails open and
+  the caps are silent. Measure a new or edited module's statement count directly.
+
+The answer does not depend on where lawcheck runs. Every git call goes through `gitrun.py`, which
+clears the repository-local variables git exports to hooks (the set `git rev-parse
+--local-env-vars` names, as githooks(5) prescribes). Until #0369 a worktree's pre-commit hook
+inherited `GIT_DIR`, `git -C <file dir>` then took the file's directory for the work-tree top,
+and every committed module read as new — the hook enforced the caps on grandfathered modules a
+direct run correctly exempted.
 
 ## The checkers (all wired)
 
@@ -67,7 +74,8 @@ not in it. Every checker ships a reject and a pass fixture in `lawcheck_test.py`
 
 Shared helpers: `mainguard.py` (one definition of a CLI guard, read by L016 and A010),
 `pathroot.py` (which top-level tree a path belongs to), `gitdate.py` (the new-module cutoff),
-`baseline.py` (`--new-only`), `violation.py`.
+`baseline.py` (`--new-only`), `gitrun.py` (the one seam for every git call: repository found by
+`-C` discovery, never by a hook's inherited environment — #0369), `violation.py`.
 
 ## Run
 

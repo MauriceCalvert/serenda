@@ -31,13 +31,16 @@ shrinking that module to 81 is not a new violation and must not be reported as o
 Where two parents disagree, the baseline is the MAX over them: a violation present in
 either parent is pre-existing, because the merger authored neither.
 
-subprocess is the sanctioned IO seam here, exactly as in `gitdate` -- a CLI lint tool, not
-the deterministic composition core. A non-zero git exit reads as "no baseline", which fails
-OPEN (everything is reported) rather than silently passing a commit.
+git runs through `gitrun`, the seam shared with `gitdate` (#0369): the repository is found
+from the root handed in (`-C`), never from the `GIT_DIR` a worktree's hook exports. That
+variable happens to agree with the root here (a hook runs at the work-tree top), so this module
+was never misled; it goes through the same seam so no lawcheck git call depends on that
+coincidence. A non-zero git exit reads as "no baseline", which fails OPEN (everything is
+reported) rather than silently passing a commit.
 """
-import subprocess
 from pathlib import Path
 
+import gitrun
 from violation import Violation
 
 # HEAD is the parent of an ordinary commit; MERGE_HEAD exists only while a merge is
@@ -50,9 +53,7 @@ def revisions(*, root: str) -> list[str]:
     """The parent revisions that exist right now -- HEAD, plus MERGE_HEAD while merging."""
     out: list[str] = []
     for rev in _PARENT_REVS:
-        done = subprocess.run(
-            args=["git", "-C", root, "rev-parse", "--verify", "-q", rev],
-            capture_output=True)
+        done = gitrun.run(args=["-C", root, "rev-parse", "--verify", "-q", rev], text=False)
         if done.returncode == 0:
             out.append(rev)
     return out
@@ -68,9 +69,8 @@ def _relative(*, root: str, path: str) -> str:
 
 def source_at(*, root: str, rev: str, path: str) -> str | None:
     """The file's content at *rev*, or None when it does not exist there (a new file)."""
-    done = subprocess.run(
-        args=["git", "-C", root, "show", f"{rev}:{_relative(root=root, path=path)}"],
-        capture_output=True)
+    done = gitrun.run(
+        args=["-C", root, "show", f"{rev}:{_relative(root=root, path=path)}"], text=False)
     if done.returncode != 0:
         return None
     # Never raise while establishing a baseline: a file that does not decode is one whose

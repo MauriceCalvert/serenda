@@ -11,6 +11,8 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 import baseline
 import check_a001
 import check_a009
@@ -28,6 +30,7 @@ import check_m009
 import check_no_print
 import check_no_try
 import gitdate
+import gitrun
 import lawcheck_run
 import mainguard
 import pathroot
@@ -901,6 +904,129 @@ def check_m006_flags_uncommitted_duplicate_basenames(tmp_path, monkeypatch) -> N
     vs = check_m006.check_paths(paths=[str(first), str(second)])
     assert {v.path for v in vs} == {str(first), str(second)}, vs
     assert all(v.law == "M006" for v in vs), vs
+
+
+# ---- gitdate/baseline inside a worktree's pre-commit hook (finding #0369) -------
+# git exports its repository-local variables to hooks. Measured with a capturing pre-commit
+# hook (git 2.42, 2026-09-15): a commit in a LINKED WORKTREE runs the hook at the work-tree top
+# with an absolute GIT_DIR (the worktree's `.git/worktrees/<name>`), an absolute GIT_INDEX_FILE
+# and an empty GIT_PREFIX. With that GIT_DIR inherited, `git -C <file dir>` took the file's own
+# directory as the work-tree top, so every committed module below the root read as NEW and the
+# hook enforced M008/M006 on modules they grandfather. The fixture reproduces that environment;
+# the module sits one directory down because at the root the -C anchor and the exported work
+# tree coincide and the defect cannot show.
+
+def _worktree_hook_fixture(*, root: Path, monkeypatch, source: str, date: str) -> Path:
+    """`pkg/old.py` committed with *source* on *date*, checked out in a linked worktree, with
+    the cwd and environment git gives that worktree's pre-commit hook. Returns the work-tree top."""
+    main = root / "main"
+    (main / "pkg").mkdir(parents=True)
+    _git("init", "-q", cwd=main)
+    (main / "pkg" / "old.py").write_text(source, encoding="utf-8")
+    _git("add", "pkg/old.py", cwd=main)
+    _git("commit", "-q", "-m", "add", cwd=main, date=date)
+    tree = root / "wt"
+    _git("worktree", "add", "-q", str(tree), cwd=main)
+    git_dir = (main / ".git" / "worktrees" / tree.name).resolve()
+    assert git_dir.is_dir(), f"git did not create the worktree admin dir {git_dir}"
+    monkeypatch.chdir(tree)
+    monkeypatch.setenv("GIT_DIR", git_dir.as_posix())
+    monkeypatch.setenv("GIT_INDEX_FILE", (git_dir / "index").as_posix())
+    monkeypatch.setenv("GIT_PREFIX", "")
+    return tree
+
+
+def check_worktree_hook_env_misleads_an_inherited_git_query(tmp_path, monkeypatch) -> None:
+    """MUST-REJECT: the pre-#0369 add-date query is caught by this fixture, so the fixtures
+    below cannot pass vacuously. Run in the INHERITED hook environment, `git -C <file dir> log
+    --follow --diff-filter=A` finds no add-date for a module that is in HEAD; the same arguments
+    through gitrun find its real date. If git stops honouring the exported GIT_DIR this way, the
+    first assert fails and says the fixture no longer models the hook."""
+    tree = _worktree_hook_fixture(root=tmp_path, monkeypatch=monkeypatch,
+                                  source="X = 1\n", date=_PRE_CUTOFF_DATE)
+    module = (tree / "pkg" / "old.py").resolve()
+    args = ["-C", str(module.parent), "log", "--follow", "--diff-filter=A",
+            "--format=%aI", "--", str(module)]
+    inherited = subprocess.run(args=["git", *args], capture_output=True, text=True, check=False)
+    assert inherited.stdout.strip() == "", (
+        f"the inherited hook environment resolved the add-date ({inherited.stdout!r}); the "
+        "fixture no longer reproduces #0369, so the checks below prove nothing")
+    assert gitrun.run(args=args, text=True).stdout.strip()[:10] == _PRE_CUTOFF_DATE[:10]
+
+
+def check_is_new_false_for_committed_module_under_worktree_hook_env(tmp_path, monkeypatch) -> None:
+    """THE #0369 fixture: a module committed pre-cutoff is grandfathered inside a worktree's hook
+    exactly as from a shell. Against the pre-fix gitdate add_date is None, the module reads as
+    absent from HEAD, is_new is True -- and both asserts fail."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    tree = _worktree_hook_fixture(root=tmp_path, monkeypatch=monkeypatch,
+                                  source="X = 1\n", date=_PRE_CUTOFF_DATE)
+    module = str(tree / "pkg" / "old.py")
+    assert gitdate.add_date(path=module) == _PRE_CUTOFF_DATE[:10]
+    assert gitdate.is_new(path=module) is False
+
+
+def check_is_new_true_for_module_absent_from_head_under_worktree_hook_env(
+        tmp_path, monkeypatch) -> None:
+    """The falsifying partner: clearing the hook's variables must not make the gate fail OPEN.
+    A module written in the worktree but absent from HEAD is still NEW inside the hook (#0279);
+    a change that merely stopped git answering would grandfather it and fail here."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    tree = _worktree_hook_fixture(root=tmp_path, monkeypatch=monkeypatch,
+                                  source="X = 1\n", date=_PRE_CUTOFF_DATE)
+    fresh = tree / "pkg" / "fresh.py"
+    fresh.write_text("Y = 2\n", encoding="utf-8")
+    assert gitdate.is_new(path=str(fresh)) is True
+
+
+def check_new_only_grandfathers_a_committed_module_under_worktree_hook_env(
+        tmp_path, monkeypatch) -> None:
+    """The finding's repro in miniature, through the hook's own call: `lint_paths(new_only=True)`
+    from the work-tree top on a repo-relative path. `pkg/old.py` was committed pre-cutoff already
+    over M008's module cap, and the change grows it; M008 is not retroactive, so nothing is new.
+    Pre-fix, the file AND its HEAD baseline read as NEW, 82 -> 84 is a worsened violation, and
+    the hook refused the commit."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    tree = _worktree_hook_fixture(root=tmp_path, monkeypatch=monkeypatch,
+                                  source=_module_of(statements=82), date=_PRE_CUTOFF_DATE)
+    (tree / "pkg" / "old.py").write_text(_module_of(statements=84), encoding="utf-8")
+    assert lawcheck_run.lint_paths(paths=["pkg/old.py"], new_only=True, root=".") == []
+
+
+def check_new_only_still_reports_a_post_cutoff_module_under_worktree_hook_env(
+        tmp_path, monkeypatch) -> None:
+    """REJECT partner of the test above: the same growth in a module committed AFTER the cutoff
+    is still a new M008 violation inside the hook, so the fix cannot be a blanket exemption."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    tree = _worktree_hook_fixture(root=tmp_path, monkeypatch=monkeypatch,
+                                  source=_module_of(statements=82), date=_POST_CUTOFF_DATE)
+    (tree / "pkg" / "old.py").write_text(_module_of(statements=84), encoding="utf-8")
+    found = lawcheck_run.lint_paths(paths=["pkg/old.py"], new_only=True, root=".")
+    assert [v.law for v in found] == ["M008"], found
+    assert "84 statements" in found[0].message, found
+
+
+def check_discovery_env_clears_git_local_variables_only(monkeypatch) -> None:
+    """gitrun clears the names git itself calls repository-local -- GIT_COMMON_DIR and
+    GIT_OBJECT_DIRECTORY included, not just the four a hook was seen to export -- and nothing
+    else: GIT_EDITOR is not repository-local and must survive, or a blanket `GIT_*` strip would
+    pass for the fix."""
+    local = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX",
+             "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY")
+    for name in local:
+        monkeypatch.setenv(name, "hook-exported")
+    monkeypatch.setenv("GIT_EDITOR", ":")
+    env = gitrun.discovery_env()
+    assert not set(local) & set(env), sorted(set(local) & set(env))
+    assert env.get("GIT_EDITOR") == ":", "a non-local git variable was cleared"
+
+
+def check_gitrun_refuses_a_local_env_list_without_git_dir() -> None:
+    """MUST-REJECT for gitrun's guard: output that does not name GIT_DIR is not git's
+    repository-local list, and clearing it would neutralise nothing."""
+    with pytest.raises(AssertionError):
+        gitrun.parse_local_env_vars(listed="GIT_EDITOR\nGIT_PAGER\n")
+    assert "GIT_DIR" in gitrun.parse_local_env_vars(listed="GIT_WORK_TREE\nGIT_DIR\n")
 
 
 # ---------------------------------------------------------------------------

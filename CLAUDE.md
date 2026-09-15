@@ -160,9 +160,12 @@ state (Work Tracking above) — never leave the disagreement silent.
 - pytest, `check_` functions and `Check*` classes per `pytest.ini`. Never invent a test runner.
 - Validators must be falsifiable: every new checker ships with fixtures it **must reject**.
 - Don't run what a hook already runs.
-- A green **lawcheck** run does not prove a new module obeys M006/M008: `gitdate` fails OPEN on an
-  uncommitted file and the baseline grandfathers an already-over-cap module by magnitude. Measure a
-  new or edited module's statement count directly before trusting the gate.
+- A green **lawcheck** run does not prove a new or edited module obeys M006/M008. `gitdate`
+  grandfathers by git add-date, the same from a shell as inside the pre-commit hook (#0369: git's
+  exported repository variables are cleared); a module absent from HEAD is NEW (#0279), but
+  genuinely unknown provenance (no resolvable HEAD, a dateless shallow clone) fails OPEN. `--new-only`
+  reports an already-over-cap module only when it grows, and the hook lints the working tree, not
+  the index. Measure a new or edited module's statement count directly before trusting the gate.
 
 ## Pipeline and Evaluation
 

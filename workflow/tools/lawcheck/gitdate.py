@@ -27,20 +27,25 @@ grandfathering as the earlier code did:
     ``git ls-tree HEAD -- <path>`` returning empty against a resolvable HEAD is the
     falsifiable test that tells a brand-new module apart from a genuinely-unknown one.
 
-subprocess is the sanctioned IO seam here (a CLI lint tool, not the deterministic
-composition core), so no try/except is needed: a non-zero git exit yields empty stdout,
-which we read as "no date" / "not in HEAD".
+HOOK-INDEPENDENT (finding #0369). Every git call goes through `gitrun`, which clears the
+repository-local variables git exports to hooks. Inside a worktree's pre-commit hook the
+exported `GIT_DIR` made `-C <file dir>` treat that directory as the work-tree top, so neither
+pathspec below resolved: every committed module lost its add-date, read as absent from HEAD,
+and was classified NEW. The classification is now the same in a hook as from a shell.
+
+No try/except is needed (subprocess is the sanctioned IO seam of a CLI lint tool): a non-zero
+git exit yields empty stdout, which we read as "no date" / "not in HEAD".
 
 Test seam: SERENDA_LAWCHECK_NEW (a path-substring allowlist, separator ';') forces
 is_new True for matching paths, so the M006/M008 falsifiability fixtures exercise the
 post-cutoff branch deterministically without a future git date. Production is pure git.
 """
 import os
-import subprocess
 from pathlib import Path
 
+import gitrun
+
 CUTOFF = "2026-06-29"
-_GIT = "git"
 _NEW_ENV = "SERENDA_LAWCHECK_NEW"
 
 
@@ -71,10 +76,10 @@ def add_date(*, path: str) -> str | None:
     ``git log`` prints newest first, so the earliest add is at the end.
     """
     target = Path(path).resolve()
-    result = subprocess.run(
-        args=[_GIT, "-C", str(target.parent), "log", "--follow", "--diff-filter=A",
+    result = gitrun.run(
+        args=["-C", str(target.parent), "log", "--follow", "--diff-filter=A",
               "--format=%aI", "--", str(target)],
-        capture_output=True, text=True, check=False,
+        text=True,
     )
     first = result.stdout.strip().splitlines()
     if not first:
@@ -96,16 +101,12 @@ def _absent_from_head(*, path: str) -> bool:
     target = Path(path).resolve()
     if not target.exists():
         return False
-    head = subprocess.run(
-        args=[_GIT, "-C", str(target.parent), "rev-parse", "--verify", "-q", "HEAD"],
-        capture_output=True, text=True, check=False,
-    )
+    head = gitrun.run(
+        args=["-C", str(target.parent), "rev-parse", "--verify", "-q", "HEAD"], text=True)
     if head.returncode != 0:
         return False
-    listed = subprocess.run(
-        args=[_GIT, "-C", str(target.parent), "ls-tree", "HEAD", "--", str(target)],
-        capture_output=True, text=True, check=False,
-    )
+    listed = gitrun.run(
+        args=["-C", str(target.parent), "ls-tree", "HEAD", "--", str(target)], text=True)
     return not listed.stdout.strip()
 
 
