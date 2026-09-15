@@ -58,6 +58,63 @@ The first shows one caller. The second shows six grid builders.
    A/B. Correct the stale comment in the same change.
 4. Next genre only after the invention's verdict.
 
+## Progress (2026-09-16, branch `s/f0384-invention-chord-quality`)
+
+**Built:** the genre opt-in `draw_chord_quality:` (default false, a non-boolean refused;
+`brief_resolver._resolve_draw_chord_quality`, `ResolvedBrief.draw_chord_quality`, `brief_keys`), read by the
+imitative model's grid build. No shipped genre sets it, so every genre is byte-identical, and the duetto and
+sinfonia stay out until their own A/Bs. The A/B sets it by a BRIEF overlay on the invention, same seeds. The stale
+`device_schedule_model` comment is corrected.
+
+**Predictions, written before the confirming composes** (invention in A minor, seeds 1000-1004; A without the draw,
+B with it; slots read from `result.plan.harmonic_grid`):
+- P1 every piece composes on both sides with the checker at zero errors. The risk named in advance: S18's grid
+  invariants (Q2, Q3) have only ever validated prelude grids, and an imitative grid's authored dominant pairs and
+  cadence slots may trip Q3 -- that is a hard stop, not something to route around.
+- P2 in B at least 30% of the drawn slots carry a seventh quality (the minor rows: V dom7 59%, VI major7 59%,
+  iv minor7 30% / dom7 26%, ii halfdim7 34% / minor7 24%); in A none do.
+- P3 every B piece has at least one slot whose chord pcs leave the natural minor scale (a raised 6th or 7th the
+  melodic/harmonic forms place).
+- P4 the entry bars' notes are identical in A and B: the subject and countersubject are fixed, and no entry or
+  exordium code reads a slot's chord.
+- P5 the episode bars differ, and B seats no more certified exchanges than A: `render_certified_chord._slot_stated`
+  requires a drawn seventh to SOUND in a certified seat, so more reps fall through to the joint solve.
+
+**Results (2026-09-16; worktree `output\f0384_ab\quality_ab.jsonl`, `run.txt`, `run2.txt`).**
+
+| seed | errors A / B | seventh share A / B | slots off the natural scale A / B | entries identical | episode bars differing | certified developments A / B |
+|---|---|---|---|---|---|---|
+| 1000 | 0 / 0 | 0 / 4.9% | 9 / 13 | yes | 5 of 22 | 8 / 8 |
+| 1001 | 0 / 0 | 0 / 9.8% | 9 / 15 | yes | 10 of 22 | 0 / 0 |
+| 1002 | REJECTED without the draw | -- | -- | -- | -- | -- |
+| 1003 | 2 / 2 (the same two) | 0 / 10.2% | 10 / 16 | yes | 6 of 21 | 2 / 4 |
+| 1004 | REJECTED without the draw | -- | -- | -- | -- | -- |
+
+- **P1 held for the draw, and exposed the plain invention.** The draw caused no error and no refusal. Without it, A
+  minor fails at three of the five convention seeds on master. Seeds 1002 (`subject_Am_79_466`, episode bar 31) and
+  1004 (`subject_Am_64_471`, episode bar 5) are refused with "no rhythm transform yields a clean two-voice texture",
+  the class #0377 records and whose seats follow the drawn row. Seed 1003 carries two `unwarranted_chromatic` errors,
+  a G-sharp in the bass at bar 35 in a iv slot, identical on both sides. The draw adds warnings there (9 against 3).
+- **P2 FAILED: sevenths are 5-10% of slots, not 30%.** Root, from `quality_draw.draw_quality`: a chord whose span is
+  at or under `MIN_SEVENTH_SPAN` (3/4 of a whole note) may not draw a seventh. The invention's grid is about
+  61 slots over 37 bars, and its half-bar and cadence slots all draw triads. The prediction quoted the per-degree
+  rows and never applied the span gate.
+- **P3 held,** but was too weak. The plain side already has 9-10 slots off the natural scale (the key-seam pivots);
+  the draw adds 4-6.
+- **P4 held:** the entry bars are note-identical on all three composed seeds.
+- **P5 half-failed.** The episode bars differ (5-10 of about 22). On seed 1003 the draw seated MORE certified developments
+  (4 against 2), so the prediction that stated sevenths would push reps to the joint solve is wrong in direction.
+  With few sevenths drawn, a changed triad can make a certified candidate fit where the plain one did not.
+
+**Audition set:** only the two error-clean pairs, seeds 1000 and 1001, in `d:\downloads\serenda\f0384_invention_minor_ab`
+(blind names, `pairs.txt`; the key and seed 1003's error-carrying pair are in the worktree's `output\f0384_ab`). Bob's
+isolated read of the same four files is appended below when it lands.
+
+**Owed to the operator:** (1) the ear on the two pairs; (2) whether a draw whose sevenths the span gate holds to 5-10%
+of the invention's slots is the draw he meant to audition, or whether `MIN_SEVENTH_SPAN` -- tuned by ear on the
+prelude's accompaniment, per its own comment -- must be re-examined for a running two-voice texture first; (3) the
+plain invention in A minor fails 3 of 5 convention seeds on master, which bears on any invention A/B.
+
 ## Why its own session
 
 It changes the harmony of a live genre, so it needs its own prediction and an ear A/B. The survey

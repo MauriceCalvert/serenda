@@ -80,6 +80,18 @@ def _resolve_invertible(*, merged: dict, intricacy: str) -> bool:
     return invertible
 
 
+def _resolve_draw_chord_quality(merged: dict) -> bool:
+    """The genre's `draw_chord_quality:` opt-in (#0384, planner_authority.md S11.7e): whether its harmonic grid
+    DRAWS each diatonic slot's quality from the mined chord-quality table instead of taking the single triad the
+    degree implies. Operator ruling 2026-09-15: extend the draw genre by genre, each as an ear A/B, the invention
+    in a minor key first -- so it defaults false and no shipped genre sets it until its A/B is heard. Read by the
+    imitative model (the prelude's device-schedule model draws unconditionally). Defensive: external data, so a
+    non-boolean throws."""
+    draw: object = merged.get("draw_chord_quality", False)
+    assert isinstance(draw, bool), f"draw_chord_quality must be true or false, got {draw!r}; fix the genre file"
+    return draw
+
+
 # The certified double-counterpoint interval NUMBERS an exchange may be staged at (octave,
 # tenth, twelfth) -- the values `invertible_at` carries. Module-private: only the duetto
 # schedule reader validates against it (certify.py's diatonic DCP_DISTANCES 7/9/11 map here).
@@ -275,6 +287,7 @@ def resolve(
         final_family=final_family,
         bass_drone=bass_drone,
         confirm_key_seams=confirm_key_seams,
+        draw_chord_quality=_resolve_draw_chord_quality(merged),
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
         instrumentation=instrument.instrumentation,

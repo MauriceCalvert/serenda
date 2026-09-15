@@ -1411,6 +1411,13 @@ in a MINOR key.**
 
 Filed as #0384, with the call sites.
 
+**Status (2026-09-16).** The opt-in is built and landed, off in every genre: the genre key `draw_chord_quality:`,
+read by the imitative model's grid build. The invention A-minor A/B was composed at seeds 1000-1004 and measured from
+the plan's grid. The draw caused no error and no refusal. It draws far fewer sevenths than the per-degree rows suggest
+(5-10% of slots), because `MIN_SEVENTH_SPAN` (3/4) holds every shorter slot to a triad. Two error-clean pairs wait for
+the ear. The plain invention itself fails three of those five seeds on master (#0377's episode refusals, #0406's close
+errors). Results, failed predictions and the rulings owed are in #0384.
+
 ### 11.8 FALSE GREENS — four distinct generators, and they are a pattern
 
 A check that reports nothing is not evidence of nothing. This campaign has now found **four

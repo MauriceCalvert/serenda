@@ -317,9 +317,10 @@ class DeviceScheduleModel(CompositionModel):
             # Bach never wrote one). Clash-free secondary_target route, NOT the shelved re-keying.
             pivot_seams=True,
             # THE QUALITY ROUTE (planner_authority.md S10.3c). `chord_quality.yaml` mined 95
-            # movements and was promoted, and until now NO GENRE COULD REACH IT: the two callers
-            # passing `quality=` are both in `composition_model/figuration.py`, and no genre
-            # declares `form: figuration`. Every chord in a live piece was a plain diatonic triad.
+            # movements and was promoted, and until this route NO GENRE COULD REACH IT: its only
+            # callers had been in `composition_model/figuration.py` (deleted at ea2e17f3), which no
+            # genre declared. The imitative model reaches it too, behind the genre's
+            # `draw_chord_quality:` opt-in (#0384); every other grid builder plans plain triads.
             # A drawn quality on a DIATONIC root is already non-diatonic content -- a minor tonic
             # gives a flat third, a dom7 a flat seventh -- so this is the cheapest chromaticism
             # available and it needs no new root representation. It is routed only now because

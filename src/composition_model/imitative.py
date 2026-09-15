@@ -51,6 +51,7 @@ from imitative.imitative_journey import draw_route, invention_dwell
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
 from planner.progression_planner import assign_episode_progressions
+from planner.quality_source import quality_context
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from tracer import NULL_TRACER, Tracer
@@ -292,6 +293,10 @@ class ImitativeModel(CompositionModel):
             # interior-cadence confirmation design). Opt-in per genre (default off =
             # byte-identical); the invention/duetto set `confirm_key_seams: true`.
             pivot_seams=brief.confirm_key_seams,
+            # The mined chord-quality draw, as the prelude takes it (#0384): opt-in per genre, off in every
+            # shipped genre until its ear A/B is heard (operator ruling 2026-09-15, planner_authority.md
+            # S11.7e), so every imitative grid without it is byte-identical.
+            quality=quality_context(seed=brief.seed) if brief.draw_chord_quality else None,
         )
         return PlanSpans(
             entries=entries,

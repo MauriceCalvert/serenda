@@ -29,6 +29,7 @@ _READ_BY_RESOLVER: frozenset[str] = frozenset({
     "tempo_term", "intricacy", "schedule_type", "realizer", "register_slice", "body_max_root_run",
     "cell_source", "cell_kind", "schedule_r", "schedule_lambda", "schedule_mold", "base_subdivision",
     "surface", "title", "engrave_metre", "engrave_solo", "canon", "ground", "invertible",
+    "draw_chord_quality",
 })
 # The split resolvers: brief_resolver_journey, _instrument, _tempo, _metre, _canon.
 _READ_BY_SUB_RESOLVERS: frozenset[str] = frozenset({

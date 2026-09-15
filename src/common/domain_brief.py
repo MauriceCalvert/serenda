@@ -171,6 +171,12 @@ class ResolvedBrief:
     # Defaults False so every existing genre is byte-identical; inert for non-imitative
     # models (which pass their own seam flags).
     confirm_key_seams:      bool = False
+    # Draw each diatonic grid slot's chord QUALITY from the mined table (imitative model only; #0384,
+    # planner_authority.md S11.7e): when True the imitative model passes `plan_harmonic_grid(quality=...)`,
+    # as the prelude always does. Read from the genre YAML `draw_chord_quality:`. Defaults False, and no
+    # shipped genre sets it until its ear A/B is heard (operator ruling 2026-09-15), so every genre is
+    # byte-identical.
+    draw_chord_quality:     bool = False
 
     # --- Device-schedule model (operator 2026-07-14) -------------------------------
     # The SLICE selecting the mined device grammar.yaml

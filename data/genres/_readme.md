@@ -117,8 +117,9 @@ genre may omit them.
 
 Legal and read, but set by no shipped preset: `lead_strategy`, `instrumentation`, `bass_drone`,
 `final_family`, `tempo_term`, `base_subdivision`, `title`, `figure_family` (an inert label since T10),
-`engrave_metre`, `engrave_solo`, `surface`, and the `schedule_r` / `schedule_lambda` / `schedule_mold`
-fine-tuning knobs. Shipped presets also set keys this page does not detail -- `intricacy`,
+`engrave_metre`, `engrave_solo`, `surface`, the `schedule_r` / `schedule_lambda` / `schedule_mold`
+fine-tuning knobs, and `draw_chord_quality` (an imitative genre's grid draws its chord qualities from the
+mined table, as the prelude's does; set by no preset until each genre's ear A/B is heard, #0384). Shipped presets also set keys this page does not detail -- `intricacy`,
 `subject_rhythm_source`, `confirm_key_seams`, `register_slice`, `body_max_root_run`, `metre_exclude`,
 `invertible` and the `duetto:` block; `src/brief/brief_keys.py` names the reader of each. Add a key
 only with a source-checked reason, and add it to its reader's set in `brief_keys.py` or the load
