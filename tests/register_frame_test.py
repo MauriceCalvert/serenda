@@ -99,7 +99,8 @@ def _valid(**over) -> dict:
     data = {"corpus_stamp": {"schema": "canonical", "db_label": "canonical.db",
                              "derivations": ["load@2.0.0@t"]},
             "slice": "s", "population": 2, "apex_h_log_slope": 1.0,
-            "floor_exception": "test", "movements": [dict(movement), dict(movement, id=2)],
+            "floor_exception": "test",
+            "movements": [dict(movement), dict(movement, id=2, work="BWV 2")],
             "seam_bounds": {k: {"p50": 2.0, "p95": 8.0, "p99": 13.0, "n": 100, "trusted": True}
                             for k in ("continuation", "entry", "sequence_walk", "exchange",
                                       "gather")},
@@ -128,6 +129,16 @@ def check_loader_rejects_missing_dispersion(tmp_path, monkeypatch) -> None:
     del data["dispersion"]
     _dump(tmp_path, monkeypatch, data)
     with pytest.raises(AssertionError, match="keys"):
+        load_register_frame(slice_name="s")
+
+
+def check_loader_rejects_a_slice_dominated_by_one_work(tmp_path, monkeypatch) -> None:
+    """The quote gate's load-time bound (S6.7): with one work holding every row, the hull blend
+    cannot draw from two works. Its only other enforcement was the refused planner_axes parser."""
+    data = _valid()
+    data["movements"][1]["work"] = data["movements"][0]["work"]
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match="HULL_MAX_WORK_SHARE"):
         load_register_frame(slice_name="s")
 
 

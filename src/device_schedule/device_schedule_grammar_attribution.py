@@ -17,8 +17,8 @@ is no promotion tool: `analysis/device/extract_type_grammars.py` writes `data/mi
 `data/grammars/`), so the stamp is copied by hand and this module is what makes a missing or
 wrong one loud rather than silent.
 
-**This is NEW code, not a copy of `axis_draw/axis_artefact_load.axes_for`.** That function is
-half the precedent: its refusal SHAPE at brief resolution is the model, and its
+**This is NEW code, not a copy of `axis_draw/axis_artefact_load.axes_for`** (deleted 2026-09-15
+with the refused planner-axis artefact). That function was half the precedent: its refusal SHAPE at brief resolution is the model, and its
 no-new-brief-field principle is honoured here. But it performs no attribution check at all --
 planner axes are keyed by slice alone and each genre names its own, so the per-genre
 misattribution question does not arise there. Do not go looking for this logic in it.

@@ -6,16 +6,19 @@ unknown or missing key throws naming the file and the key rather than drawing a 
 The one sanctioned imputation is `opening`/`gather` == null -> 0.0, the AR(1) open-at-home /
 gather-at-home stationary null (design S6.6) -- a suppressed opening IS the null, not missing
 data. Population below HULL_MIN_POPULATION throws UNLESS a `floor_exception` ruling is stamped
-(the 15 two-part inventions, operator ruling 2026-08-27). This loader is register-only; it
-neither reads nor resembles the density/rhythm planner_axes loader.
+(the 15 two-part inventions, operator ruling 2026-08-27). No work may hold more than
+HULL_MAX_WORK_SHARE of the rows: the hull blend's quote gate (axis_draw.axis_quote) relies on that
+bound to stay unreachable, and this is the one artefact that reaches the gate. The planner_axes
+loader that also asserted it was refused and deleted 2026-09-15 (planner_authority_rejected.md S9).
 """
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 
 from axis_draw.axis_artefact import CorpusStampFields, parse_corpus_stamp
-from common.constants import HULL_MIN_POPULATION
+from common.constants import HULL_MAX_WORK_SHARE, HULL_MIN_POPULATION
 from common.domain_register import REGISTER_SHAPE_CLASSES
 
 _MINED_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
@@ -129,6 +132,13 @@ def load_register_frame(*, slice_name: str) -> RegisterArtefact:
                       for i, m in enumerate(raw["movements"]))
     assert len(movements) == population, (
         f"{src}: population {population} != {len(movements)} movement rows")
+    assert movements, f"{src}: no movement rows; a hull artefact needs a population"
+    top_work, top_count = Counter(m.work for m in movements).most_common(1)[0]
+    assert top_count <= HULL_MAX_WORK_SHARE * population, (
+        f"{src}: work {top_work!r} holds {top_count} of {population} movements, above "
+        f"HULL_MAX_WORK_SHARE ({HULL_MAX_WORK_SHARE}); the hull blend draws from at least two "
+        f"works (axis_draw.axis_quote), and a slice this dominated by one work can exhaust "
+        f"that draw -- mine a slice spread over more works")
     bounds = {k: _bound(raw=v, source=f"{src} seam_bounds.{k}")
               for k, v in _exact(raw=raw["seam_bounds"], keys=_BOUND_KINDS, source=f"{src} seam_bounds").items()}
     dispersion = {k: float(v) for k, v in

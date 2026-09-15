@@ -24,7 +24,7 @@ be re-proposed).
 `workflow/tools/lawcheck/check_a005.py`, `tools/mine_planner_axes.py`, `tools/mine_close_shape.py`,
 `tools/distribution_check.py`. The full manifest, with every module's contents, is §12.
 
-**Build state of the paths above (checked 2026-09-15).** *In the tree:* `src/close/` (`close_append`, `close_context`, `close_length`, `close_shape`, `close_statistics`); `src/axis_draw/` (11 modules); `src/planner/body_length.py` and `src/planner/rhythm_plan_context.py` (tests are their only importers); `src/common/constants_planner_axes.py`; `workflow/tools/lawcheck/r1_units.py`, `r1_positions.py`, `r1_rules.py`, `check_l028.py`; `tools/mine_close_shape.py`; `data/lawcheck/r1_units.yaml`; `data/grammars/close_shape.yaml`. *Never committed:* `src/close/close_engine.py`, `close_handover.py`, `close_harmony.py`; `src/planner/rhythm_plan.py`, `rhythm_plan_counts.py`; `src/common/domain_rhythm_plan.py`; `workflow/tools/lawcheck/check_a005.py`; `tools/mine_planner_axes.py`; `tools/distribution_check.py`; no `planner_axes.yaml` under `data/mined/` or `data/grammars/planner_axes/`.
+**Build state of the paths above (checked 2026-09-15).** *In the tree:* `src/close/` (`close_append`, `close_length`, `close_shape`, `close_statistics`); `src/axis_draw/` (`axis_artefact`, `axis_distribution`, `axis_hull`, `axis_quote`, `axis_streams`); `src/planner/body_length.py` (tests are its only importers); `src/common/constants_planner_axes.py`; `workflow/tools/lawcheck/r1_units.py`, `r1_positions.py`, `r1_rules.py`, `check_l028.py`; `tools/mine_close_shape.py`; `data/lawcheck/r1_units.yaml`; `data/grammars/close_shape.yaml`. *Never committed:* `src/close/close_engine.py`, `close_handover.py`, `close_harmony.py`; `src/planner/rhythm_plan.py`, `rhythm_plan_counts.py`; `src/common/domain_rhythm_plan.py`; `workflow/tools/lawcheck/check_a005.py`; `tools/mine_planner_axes.py`; `tools/distribution_check.py`; no `planner_axes.yaml` under `data/mined/` or `data/grammars/planner_axes/`. *Refused 2026-09-15 and deleted or never to be built* (`planner_authority_rejected.md` §9): the per-slice artefact (its mine, file, parser and loader), `axis_resolve`, `axis_walk`, `blend_conditioned`, `close_context`, `rhythm_plan_context`, and all of step 5.
 
 **Data:** `data/lawcheck/r1_units.yaml` · `data/grammars/close_shape.yaml` (corpus-wide) ·
 `data/mined/<slice>/planner_axes.yaml` (mine output) · `data/grammars/planner_axes/<slice>.yaml`
@@ -45,8 +45,8 @@ new third-party dependency. `analysis.io.paths` and `analysis.io.corpus_provenan
 | 1 · the R1 lawcheck | §3 | now |
 | 2 · length as an output | §4, §4.3b | after the genre-length mining run |
 | 3 · the close engine | §5 | after §4 — **except §5.3, which step 2 needs**: §4.3 step 2 calls `plan_close_length(shape=load_close_shape())`, so `close_shape.py`, `close_statistics.py` and `close_length.py` are pulled forward into step 2 and the dependency runs both ways over exactly those three modules. Nothing else in §5 moves |
-| 4 · the draw machinery | §6, and §9's pure half | now (converts nothing on its own) |
-| 5 · the rhythm plan | §7 | **BLOCKED on evidence** — §7.9 |
+| 4 · the draw machinery | §6, and §9's pure half | hull blend, streams and quote gate built and live; the artefact half **REFUSED** 2026-09-15 |
+| 5 · the rhythm plan | §7 | **REFUSED** 2026-09-15 (`planner_authority_rejected.md` §9) |
 
 ---
 
@@ -1678,6 +1678,9 @@ is 4: the 3-bar measured effect band plus the final bar.
 
 ### 5.5 The bar-context resolver
 
+> **REFUSED 2026-09-15** with the rhythm plan (`planner_authority_rejected.md` §9); `close/close_context.py`
+> was deleted. Kept as the record.
+
 An ordered rule list, first match wins. This is the mechanical form of
 `planner_authority_measurements.md` §3, and it is ordered so a short close cannot make two contexts
 claim one bar.
@@ -1742,6 +1745,8 @@ the plan the cadence machinery already produces.
 
 ### 5.6 The context multipliers
 
+> **REFUSED 2026-09-15**: no artefact carries them and nothing applies them (rejected §9).
+
 ```yaml
 # the `context_multipliers` span of data/grammars/planner_axes/<slice>.yaml
 # Multipliers on the piece's OWN drawn rates, applied then renormalised (S5.7).
@@ -1788,6 +1793,8 @@ measured table, disagrees with it silently, and is exactly the shape a future mi
 against. Fix the fixture to `1.00`; do not touch this table.
 
 ### 5.7 Applying a multiplier
+
+> **REFUSED 2026-09-15**; `planner/rhythm_plan_context.py` was deleted (rejected §9).
 
 ```python
 # src/planner/rhythm_plan_context.py
@@ -2087,6 +2094,17 @@ opt-in per model, exactly like `body_bars` (§4.2).
 
 ## 6. Step 4 — the draw machinery
 
+> **Partly REFUSED 2026-09-15** (`planner_authority_rejected.md` §9).
+>
+> * **Live:** §6.3's streams, §6.4's `simplex_weights` / `blend_vectors`, §6.7's quote gate, and
+>   §6.2's `AxisDecl` / `MovementRow` / `CorpusStampFields` / `PlannerAxes`. The quality draw, the
+>   register frame and the close length read them.
+> * **Deleted:** the §6.2 parse rules, with `ClassMultiplier` and `PlannerAxes`'s `context_multipliers` /
+>   `autocorrelation` / `within_sd`; the parser and loader of §6.2a-§6.2b; §6.4b `blend_conditioned`;
+>   §6.6 `axis_resolve`; §6.8 `axis_walk`.
+> * `HULL_MAX_WORK_SHARE` (§6.7) is now asserted by `planner.register_frame_load`, the one artefact
+>   that reaches the quote gate.
+
 Once per piece, in the planner, from the piece seed. Infrastructure: it converts nothing on its own.
 
 ### 6.1 The four type-class resolvers
@@ -2250,6 +2268,8 @@ imports nothing from its own package cannot participate in a cycle at all, and t
 being bought.
 
 ### 6.2b How compose-time code gets the artefact
+
+> **REFUSED 2026-09-15**; the loader was deleted and no artefact exists (rejected §9).
 
 ```python
 # src/axis_draw/axis_artefact_load.py
@@ -2467,6 +2487,8 @@ def blend_vectors(
 
 ### 6.4b Two blends, because surface rhythm is conditioned on metre
 
+> **REFUSED 2026-09-15**; `blend_conditioned` was deleted (rejected §9).
+
 Surface rhythm is measured **per metre** and only per metre: 4/4 median 0.5833 (p10 0.3889, p90
 0.7222, sd 0.1333) over 539 movements, 3/4 0.5216 over 248, 2/2 0.6188 over 70, 3/8 0.4691 over 68,
 2/4 0.5948 over 59. Blending it across metres would average a 3/8 movement into a 2/2 one, which is
@@ -2506,6 +2528,10 @@ values is downstream work and is out of scope here (§1.2 item 2, the within-bar
 thing.
 
 ### 6.5 Constants
+
+> **Amended 2026-09-15:** the constants only the refused chain read are deleted: `BAR_CONTEXTS`,
+> `OPENING_BARS`, `MIN_SLOT_ATTACKS`, `DENSITY_AXIS`, `DENSITY_CLASSES`, `AXIS_KINDS`, `AXIS_DRAWS`,
+> `SERIAL_KINDS`, `EQUAL_UNISON_SHARE`, `CONTINUO_SHARE`, and the salts 601 / 607 / 613 (rejected §9).
 
 **L002 governs where each of these lives: cross-module or normative in `common/`, single-module
 private to that module, single-function local to it.** Putting every constant in one shared file would
@@ -2578,6 +2604,8 @@ two-actuator and 31 pass the two-voice-bar filter — above the floor, and the s
 built on first.
 
 ### 6.6 The drawn rates
+
+> **REFUSED 2026-09-15**; `axis_resolve` was deleted (rejected §9).
 
 ```python
 # src/axis_draw/axis_resolve.py
@@ -2695,6 +2723,8 @@ threshold.
 
 ### 6.8 The curve walk
 
+> **REFUSED 2026-09-15**; `axis_walk` was deleted (rejected §9).
+
 ```python
 # src/axis_draw/axis_walk.py
 def walk_curve(
@@ -2768,6 +2798,9 @@ density class does not, and that is the §7 blocker.
 ---
 
 ## 7. Step 5 — the rhythm plan. BLOCKED.
+
+> **REFUSED 2026-09-15** by operator ruling (`planner_authority_rejected.md` §9). Nothing below is
+> built or will be; kept as the record.
 
 **R2: the planner owns rhythm and harmony, totally, no exceptions.** It defines the note density for
 each voice at each bar. **There is no such thing as a relief bar.** The renderer realises; it does not
@@ -3229,6 +3262,10 @@ because `BodyTail` is frozen and carries copies.
 
 ## 9. The enforcement test — a distribution test, not a mean test
 
+> **Amended 2026-09-15:** `tools/distribution_check.py` was never built, and its first consumer
+> (step 5) is refused. `axis_draw/axis_distribution.py`, the pure half, stays as D018's
+> distribution-test arithmetic.
+
 Compose N seeds, measure each piece's own rate, and compare the **distribution** against the corpus —
 spread as well as centre. A scalar model passes a mean test and fails this one, which is exactly why
 it is the check to write first.
@@ -3318,6 +3355,9 @@ not a golden file and must never become one.
 ---
 
 ## 10. Data files
+
+> **§10.1-§10.3 REFUSED 2026-09-15**: no `planner_axes` mine or promoted file will be written
+> (rejected §9).
 
 ### 10.1 The mine
 
@@ -3504,6 +3544,8 @@ BNF block of `field: TYPE` productions with terminals from `definitions.md`):
 ```
 ### data/grammars/planner_axes/*.yaml
 
+> **REFUSED 2026-09-15** (rejected §9).
+
 planner_axes    ::= meta: axes_meta
                     axes: [axis_decl+]
                     movements: [movement_row+]
@@ -3621,6 +3663,9 @@ and `ClosePlanned` in the same BNF style as the existing entries.
 ---
 
 ## 12. Module manifest
+
+> **Amended 2026-09-15:** the refused chain's modules are deleted or will never be built; see the §6
+> and §7 banners.
 
 ```
 src/close/
@@ -3857,6 +3902,9 @@ off the drawn number, because the mined counts are whole Bach movements includin
 
 ### 14.2 `tests/close_engine_test.py`
 
+> **Amended 2026-09-15:** the resolver and multiplier fixtures were deleted with their modules; the
+> close-length fixtures remain.
+
 > **Which of these exist, as of 2026-08-06 — the split is #0283's, and it is declared here rather
 > than left to look like an oversight (D014).**
 >
@@ -3982,6 +4030,9 @@ against silence.
 
 ### 14.3 `tests/axis_draw_test.py`
 
+> **Amended 2026-09-15:** only the simplex, blend (quote-gate), stream-salt and distribution fixtures
+> remain. The artefact-rule, metre-blend, drawn-rate and walk fixtures were deleted with their modules.
+
 #### `check_simplex_weights_sum_to_one_and_respect_the_bound`
 
 Over 1,000 draws at `k=3, max_weight=0.5`: assert every draw sums to 1 within tolerance, has exactly
@@ -4106,6 +4157,8 @@ axis at the end; assert the lead rates are unchanged. This is what the per-axis 
 fixture that fails if they are ever collapsed into one stream.
 
 ### 14.4 `tests/rhythm_plan_test.py`
+
+> **REFUSED 2026-09-15** with step 5 (rejected §9).
 
 **The skip mechanism, stated once and unambiguously.** This file's tests exercise a plan that cannot be
 built until §7.9 item 2 lands, so the file opens with
@@ -4282,7 +4335,7 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | `CLOSE_LEAD_IN_BARS` | 3 | **D018 DEBT** — a musical decision from a fixed number; must become a draw. | the top of the design's stated 2-3 lead-in range, and the width of the measured "2-4 bars from the close" band. AUTHORED: the design gives a range, not a number, and 3 is chosen so §5.2's template invariant holds at `close.bars = 1` |
 | `CLOSE_TAIL_BARS` | 4 | the 3-bar measured effect band plus the final bar — what the handover must carry for the close to seat against real notes |
 | `RATE_SUM_TOLERANCE` | 1e-9 | floating-point slack on three renormalised floats; not a measurement tolerance |
-| `CONTINUO_SHARE` | 0.25 | **D018 DEBT** — as above, and it has no corpus behind it either. | **no corpus behind it at all.** The two-actuator population the ratios come from excludes continuo by construction. Ear-gate before trusting (§17) |
+| `CONTINUO_SHARE` | 0.25 | **RETIRED 2026-09-15** with the refused rhythm plan. Was **D018 DEBT** — as above, and it has no corpus behind it either. | **no corpus behind it at all.** The two-actuator population the ratios come from excludes continuo by construction. Ear-gate before trusting (§17) |
 | `_LENGTH_DEBT_MODELS` | three models | the enumerated step-2 debt (§4.2 case (c)), now `imitative` + `periodic` + `prelude_arch` (corrected 2026-09-15: `prelude_arch` re-entered as debt by construction when its Form returned at 31649c63; `formal_planner.py:105-109`). It once held nine; the seven genre-less Forms of the VM migration (`figuration`, `variation`, `sectional`, `prelude_arch`, `prelude_derivation`, `line_engine`, `fortspinnung`) left with their models (#0280 residual sweep). The direction of travel is still shrink-to-empty |
 | `GENRE_BARS_RANGE`'s surviving entries | authored | the transitional table for a genre not yet mined (§4.3b); shrinks entry by entry as the mine covers each genre (corrected 2026-09-15: it never empties. The `duetto` entry is permanent: it has no mineable corpus slice, so the authored route is the only legal home for its length, `formal_planner.py:87-95`). `_FORM_DEFAULT_BARS_RANGE` is **not** part of it — that is a required per-form registry and permanent (§4.3) |
 | `NULL_SHUFFLES` | 200 | the R4d i.i.d.-null resample count (§10.1); 200 puts the 2.5/97.5 percentiles on real order statistics |
@@ -4502,6 +4555,8 @@ where.
 26. **D018's audit** — §16.2 above. `CLOSE_LEAD_IN_BARS` and `CONTINUO_SHARE` are musical decisions
     taken from fixed numbers and must become draws. `CLOSE_LEAD_IN_BARS` is the awkward one: it sits
     inside the close engine this spec has been specifying, so step 3 cannot land as written.
+    *(2026-09-15: `CLOSE_LEAD_IN_BARS` is #0386; `CONTINUO_SHARE` was retired with the refused rhythm
+    plan.)*
 
 ---
 

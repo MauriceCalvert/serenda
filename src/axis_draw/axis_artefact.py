@@ -1,14 +1,15 @@
-"""The mined planner-axis artefact's vocabulary: five frozen dataclasses (S6.2).
+"""The hull-blend vocabulary: four frozen dataclasses and the corpus-stamp check (S6.2).
 
-The artefact is NOT a distribution. It is the matrix of per-movement parameter VECTORS,
-because that is the only structure supporting all three requirements at once: the
-hierarchical draw (R4a), the empirical quantile draw (R4b), and the hull blend (R4e --
-a convex blend of whole vectors, which needs the vectors).
+A hull artefact is NOT a distribution. It is the matrix of per-movement parameter VECTORS,
+because a convex blend of whole vectors (R4e) needs the vectors. The register frame builds
+one from its own artefact (planner.register_frame_axes), and close_shape, genre_length and
+the quality, peer and register loaders read the stamp. The per-slice planner-axis artefact
+this vocabulary was first written for was refused 2026-09-15, and its parser deleted
+(planner_authority_rejected.md S9).
 
 **This module imports nothing else from this package, and that is the point** (S6.2a).
-Types are vocabulary and belong at the bottom of a package; the dispatcher is
-orchestration and lives at the top, in `axis_artefact_parse`. A module that imports
-nothing from its own package cannot participate in a cycle at all.
+Types are vocabulary and belong at the bottom of a package. A module that imports nothing
+from its own package cannot participate in a cycle at all.
 """
 from dataclasses import dataclass
 
@@ -34,7 +35,7 @@ class MovementRow:
 
     movement_id: int                    # tMovement.id, corpus-generation-scoped
     work:        str                    # the witness-group key (S6.7)
-    metre:       tuple[int, int]        # the movement's own metre; the S6.4b filter key
+    metre:       tuple[int, int]        # the movement's own metre
     vector:      tuple[float, ...]      # one value per PlannerAxes.axes entry, same order
 
 
@@ -63,9 +64,9 @@ class CorpusStampFields:
 def parse_corpus_stamp(*, raw: object, source: str) -> CorpusStampFields:
     """The stamp validated STRUCTURALLY: exactly three keys, checked here (A006/A009).
 
-    Public and living beside its dataclass because two readers need the identical check --
-    `axis_artefact_parse` for the slice artefact and `close/close_shape` for the
-    corpus-wide close (A007). No existing mined-YAML loader validates a stamp at all, so a
+    Public and living beside its dataclass because several readers need the identical check --
+    `close/close_shape`, `planner/genre_length`, and the quality, peer and register-frame
+    loaders (A007). No existing mined-YAML loader validates a stamp at all, so a
     grammar stamped against a dead corpus generation loads silently today. The full
     `analysis.io.corpus_provenance.from_json` validation belongs to the mines in tools/,
     which sit outside src/ and may import the harness: the mine validates deeply on write,
@@ -84,30 +85,14 @@ def parse_corpus_stamp(*, raw: object, source: str) -> CorpusStampFields:
 
 
 @dataclass(frozen=True)
-class ClassMultiplier:
-    """One context's three multipliers on the piece's own drawn rates (S5.6)."""
-
-    upper: float
-    lower: float
-    equal: float
-
-    def __post_init__(self) -> None:
-        assert min(self.upper, self.lower, self.equal) > 0.0, (
-            "a multiplier of 0 would forbid a class, and a licence is not a rate (R4c)")
-
-
-@dataclass(frozen=True)
 class PlannerAxes:
-    """One slice's mined axes, its per-movement matrix, and its serial figures."""
+    """One slice's axes and its per-movement matrix -- what the hull blend draws from."""
 
-    slice_name:          str
-    population:          int
-    corpus:              CorpusStampFields
-    axes:                tuple[AxisDecl, ...]
-    movements:           tuple[MovementRow, ...]
-    context_multipliers: dict[str, ClassMultiplier]     # keys == BAR_CONTEXTS exactly
-    autocorrelation:     dict[str, float]               # axis name -> lag-1 rho
-    within_sd:           dict[str, float]               # axis name -> within-movement sd
+    slice_name: str
+    population: int
+    corpus:     CorpusStampFields
+    axes:       tuple[AxisDecl, ...]
+    movements:  tuple[MovementRow, ...]
 
     def column(self, *, name: str) -> int:
         """The index of axis *name* in every MovementRow.vector. Asserts it exists."""

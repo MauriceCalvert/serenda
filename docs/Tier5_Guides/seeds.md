@@ -110,8 +110,9 @@ aliasing is *equality of sums* (`seed₁ + salt₁ == seed₂ + salt₂`), not a
 big prime is no safer than a small composite. Primality is the right tool for **modulus
 resonance** (e.g. `CARRIER_SWAP_COPRIME_BARS`, where a period must not divide the bar count)
 and is irrelevant to additive salts ([`constants_form.py:96`](../../src/common/constants_form.py)).
-The axis salts *are* consecutive primes (601, 607, 613 … 653), but that is just a cheap way to
-hand-pick ten distinct, spread-out values — not a property being exploited.
+The axis salts *are* consecutive primes (617, 619 … 653; 601, 607 and 613 were retired 2026-09-15
+with the refused rhythm plan), but that is just a cheap way to hand-pick distinct, spread-out values
+— not a property being exploited.
 
 **The constraints the numbers do honour:**
 
@@ -121,7 +122,7 @@ hand-pick ten distinct, spread-out values — not a property being exploited.
    salts"* ([`constants_planner_axes.py:12`](../../src/common/constants_planner_axes.py)).
 2. **Banded by subsystem, for legibility.** Form draws live at 100–450 (bars 101, jitter 211,
    tier2 307, exordium 313, lead 409, metre 421, episode-harmony 433), cadence/content at
-   419 / 523, axes at 601–653, idiom off alone at 90210. The bands are documentation — read a
+   419 / 523, axes at 617–653, idiom off alone at 90210. The bands are documentation — read a
    salt, know which subsystem drew it — not maths.
 
 **Why some decisions get *two* salts.** A salt does not only decorrelate; it **isolates a
@@ -195,10 +196,7 @@ All read `axis_rng(seed=…, salt=…)`.
 
 | Decision | Salt | Musical effect |
 |---|---|---|
-| **Hull blend** | 631 | the whole parameter vector for the piece, blended from k≥3 movements — read once so every consumer sees one coherent vector ([`axis_resolve.py:32`](../../src/axis_draw/axis_resolve.py)) |
-| **Lead rates** | 601 | who leads — upper / lower / equal density-class shares |
-| **Density centre** | 607 | the piece's overall note density |
-| **Surface rhythm** | 613 | the prevailing surface rhythmic figure |
+| **Hull blend** | 631 | the register frame's hull point: the k≥3 movements whose register parameters the piece blends ([`register_frame_draw.py`](../../src/planner/register_frame_draw.py)) |
 | **Register centre** | 617 | where the piece sits on the instrument |
 | **Close length** | 619 | how many bars the close runs ([`close_length.py:58`](../../src/close/close_length.py)) |
 | **Peer density / trajectory** | 647 / 653 | spun-dialogue peer voice: its density and how that density moves across the piece |

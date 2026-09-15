@@ -10,7 +10,7 @@ import random
 
 from axis_draw.axis_artefact import MovementRow, PlannerAxes
 from axis_draw.axis_quote import quote_free_sample
-from common.constants import HULL_BLEND_K, HULL_MIN_POPULATION
+from common.constants import HULL_BLEND_K
 
 _HULL_MAX_WEIGHT: float = 0.50
 _WEIGHT_MAX_ATTEMPTS: int = 64
@@ -56,9 +56,8 @@ def blend_vectors(
     register authority (register_authority_specs.md S12.2 B.1, E002): the register frame
     reuses this hull point (the same rows AND weights) on the register parameters of the
     same movements, and reads `rows[argmax(weights)]` for its categorical shape draw. The
-    two prior unpack sites (`resolve_blend` passthrough, `resolve_rates`) take the third
-    element and ignore it; `blend_conditioned` is a separate path and is untouched. `rows`
-    are stated in the trace (D003).
+    two prior unpack sites (`resolve_blend`, `resolve_rates`) were deleted 2026-09-15 with
+    the refused planner-axis artefact. `rows` are stated in the trace (D003).
     """
     rows = quote_free_sample(rng=rng, axes=axes, k=k)
     weights = simplex_weights(rng=rng, k=k, max_weight=_HULL_MAX_WEIGHT)
@@ -76,36 +75,10 @@ def _combine(*, rows: tuple[MovementRow, ...], weights: tuple[float, ...],
     """Blend only the `draw == "blend"` columns; the rest take row 0 verbatim.
 
     A "fixed" column carries the same constant in every row, so row 0 IS the value;
-    "quantile" and `condition: metre` columns are drawn by their own routes and the
+    "quantile" columns are drawn by their own route (register_frame_draw) and the
     blended position is never read. Without this, `draw` would be documentation.
     """
     return tuple(
         sum(weights[j] * rows[j].vector[i] for j in range(k))
         if axes.axes[i].draw == "blend" else rows[0].vector[i]
         for i in range(len(axes.axes)))
-
-
-def blend_conditioned(*, rng: random.Random, axes: PlannerAxes, metre: tuple[int, int],
-                      k: int = HULL_BLEND_K) -> tuple[float, ...]:
-    """The blend restricted to one metre (S6.4b).
-
-    Surface rhythm is measured per metre and only per metre; blending across metres would
-    average a 3/8 movement into a 2/2 one. Metre is a SCALAR axis fixed per piece before
-    any draw, so the conditioning is a filter and not a second model.
-    """
-    subset = tuple(r for r in axes.movements if r.metre == metre)
-    if len(subset) < HULL_MIN_POPULATION:
-        available = sorted({r.metre for r in axes.movements})
-        raise ValueError(
-            f"{axes.slice_name} has {len(subset)} movements in metre {metre[0]}/{metre[1]}, "
-            f"below HULL_MIN_POPULATION ({HULL_MIN_POPULATION}); metres present: "
-            f"{[f'{n}/{d}' for n, d in available]}. There is no fall back to the pooled "
-            f"column -- a metre the slice does not carry at the floor is not composable")
-    filtered = PlannerAxes(
-        slice_name=axes.slice_name, population=len(subset), corpus=axes.corpus,
-        axes=axes.axes, movements=subset,
-        context_multipliers=axes.context_multipliers,
-        autocorrelation=axes.autocorrelation, within_sd=axes.within_sd)
-    rows = quote_free_sample(rng=rng, axes=filtered, k=k)
-    weights = simplex_weights(rng=rng, k=k, max_weight=_HULL_MAX_WEIGHT)
-    return _combine(rows=rows, weights=weights, axes=filtered, k=k)

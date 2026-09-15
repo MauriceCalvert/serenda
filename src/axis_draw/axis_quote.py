@@ -18,10 +18,10 @@ import random
 from axis_draw.axis_artefact import MovementRow, PlannerAxes
 
 # The L011 guard on this module's one loop. Exhaustion is made unreachable at LOAD time
-# by HULL_MAX_WORK_SHARE, not argued away here: with the largest work at 0.90 of the
-# population, P(all k=3 from it) <= 0.729 and P(64 consecutive failures) <= 0.729 ** 64,
-# about 1e-9 -- so `assert False` guards a corrupt artefact, not a path a legal compose
-# can take (D015).
+# by HULL_MAX_WORK_SHARE, asserted in planner.register_frame_load, not argued away here:
+# with the largest work at 0.90 of the population, P(all k=3 from it) <= 0.729 and
+# P(64 consecutive failures) <= 0.729 ** 64, about 1e-9 -- so `assert False` guards a
+# corrupt artefact, not a path a legal compose can take (D015).
 _QUOTE_MAX_ATTEMPTS: int = 64
 
 

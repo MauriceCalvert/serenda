@@ -10,7 +10,7 @@ blocked_by: []
 
 ## Problem
 
-`CLOSE_LEAD_IN_BARS = 3` (`src/common/constants_planner_axes.py:83`) is a musical decision, how many
+`CLOSE_LEAD_IN_BARS = 3` (`src/common/constants_planner_axes.py`) is a musical decision, how many
 bars the final cadence's approach takes, and it comes from a fixed number. D018 itself names it as
 known debt, as do the D018 DEBT row of `planner_authority_specs.md` §16.2 and item 26 of its §17.
 
@@ -33,8 +33,8 @@ holds at `close.bars = 1`.
 - The §5.2 invariant at `close.bars = 1` becomes a feasibility bound on the draw, not the reason for
   the number.
 
-`CONTINUO_SHARE` stays named debt and is not part of this finding. No corpus stands behind it, so it
-needs an operator ear-gate, not a draw (its own comment).
+`CONTINUO_SHARE`, D018's other named debt, is not part of this finding. It was retired on 2026-09-15
+with the rhythm plan it served, which the operator refused (`planner_authority_rejected.md` §9).
 
 ## Repro
 

@@ -265,18 +265,23 @@ audition — and no step requires the next.
    in the tree. Independent of the rhythm plan.
 3. **The close engine**, appending. Depends on 2. Its numbers are all measured.
 4. **The mined-rate draw machinery** — the artefact schema, the draw API, the hull blend and its
-   check. Infrastructure; converts nothing on its own.
+   check. Infrastructure; converts nothing on its own. *(2026-09-15: the per-slice artefact half is
+   **REFUSED** — the `planner_axes` mine and file, the parser and loader, the drawn rates, the
+   metre-conditioned blend and the curve walk; `planner_authority_rejected.md` §9. The hull blend,
+   the RNG streams, the quote gate and the corpus stamp stay live: the quality draw, the register
+   frame and the close length read them.)*
 5. **The rhythm plan**, per bar, per actuator. Depends on 4 and on the missing measurements
    (measurements §5). This is the largest step and it is currently **blocked on evidence**, not on
-   design.
+   design. *(**REFUSED 2026-09-15**, with its bar-context multipliers; rejected §9.)*
 
 **Step 1 can begin today** and needs nothing but its fixtures. **Steps 2, 3 and 4 each wait on a
 mining run** (amended 2026-08-05, when the Tier4 spec priced them): step 2 on the per-genre bar-count
 distribution that replaces the authored `GENRE_BARS_RANGE`
 (`docs/Tier4_Specs/planner_authority_specs.md` §4.3b), step 3 on the corpus-wide close distribution
-(§5.3), step 4 on a slice mined into `planner_axes.yaml` (§10.1). None of the three is blocked on
-*evidence* — the corpus already holds all of it — only on the run. **Step 5 cannot begin**: its
-evidence does not exist.
+(§5.3), step 4 on a slice mined into `planner_axes.yaml` (§10.1) — refused 2026-09-15, so step 4
+waits on nothing further. None of the three is blocked on *evidence* — the corpus already holds all
+of it — only on the run. **Step 5 is refused** (2026-09-15): its evidence never existed and no mine
+will be written for it.
 
 ---
 

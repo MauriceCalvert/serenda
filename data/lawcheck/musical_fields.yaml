@@ -5,7 +5,7 @@
 # there is the "constant hidden away instead of drawing" bug the operator ruled out 2026-08-15.
 # check_l029 flags a literal on any of these unless the value comes from a draw or the line
 # carries a `# lawcheck: L029 <reason>` justification (an authored constant with no corpus behind
-# it, ear-gated -- e.g. CONTINUO_SHARE).
+# it, ear-gated -- the retired CONTINUO_SHARE was the model).
 #
 # WHETHER a field belongs here is a review-gate, not a query (E007), exactly as for L028's unit
 # registry. Start narrow; widen as the checker catches real sites. Adding a field is a deliberate

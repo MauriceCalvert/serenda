@@ -1,14 +1,14 @@
 """Adapt the register hull artefact into a PlannerAxes so the register frame draws its OWN hull
 point through the (extended) blend_vectors (register_authority_specs.md S12.2 B.2).
 
-The density/rhythm hull point the spec S4.2 names is DARK (no production caller, no data), so
-S1 draws the register frame's own hull point here rather than reusing a non-existent one. Each
+The density/rhythm hull point the spec S4.2 names never existed (refused and deleted
+2026-09-15, planner_authority_rejected.md S9), so S1 draws the register frame's own hull point here. Each
 movement becomes a MovementRow whose vector carries the numeric register fields in _COLUMNS
 order; `apex_h` is stored as its length-DETRENDED residual (apex_h - slope*ln(bars), S11.8
 guard) so the blend blends residuals and draw_frame adds the piece's own trend back. The four
 contracted axes are declared `draw: quantile` (draw_frame overrides them band-conditioned after
 the blend); the rest `draw: blend`. metre is a placeholder -- the register axes never condition
-on metre (only blend_conditioned filters on it, and the frame never calls it).
+on metre.
 """
 import math
 
@@ -53,5 +53,4 @@ def register_axes(*, artefact: RegisterArtefact) -> PlannerAxes:
                     vector=tuple(col[i] for col in columns))
                  for i, m in enumerate(artefact.movements))
     return PlannerAxes(slice_name=artefact.slice_name, population=artefact.population,
-                       corpus=artefact.corpus, axes=decls, movements=rows,
-                       context_multipliers={}, autocorrelation={}, within_sd={})
+                       corpus=artefact.corpus, axes=decls, movements=rows)

@@ -39,7 +39,7 @@ governance — binding), §12 (risk register); `way_of_working.md`; this file's 
 (`cell_reach`, `fig_seat_window`), `register.skeleton.octave_seats`,
 `register.span_frame` (`SpanRoles`, `span_roles`, `fig_register_target`, `handover_bars`),
 `planner.climax_placement`, `planner.plan_invariants`, `axis_draw` (`axis_hull.blend_vectors`,
-`axis_resolve`, `axis_streams`), `common.constants_planner_axes`
+`axis_streams`; `axis_resolve` was deleted 2026-09-15), `common.constants_planner_axes`
 (`SEED_AXIS_REGISTER_SALT = 617`, `HULL_BLEND_K`, `HULL_MIN_POPULATION`),
 `checker.piece_checker_crossing` (the body-scoped pair selector), `Scoring.voice_bodies()`,
 `Scoring.voice_capabilities()`, `theory.metre.bar_length`, `theory.grid_harmony.slot_at`.

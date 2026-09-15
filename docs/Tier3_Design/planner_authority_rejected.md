@@ -226,3 +226,44 @@ re-proposed needs new evidence, not a new argument.
 * **A registral-dialogue event type.** Scope creep beyond register authority; the octave-echo
   candidate survives only via M4's UNCLASSIFIED-residue gate (`register_authority.md` §12).
 
+
+---
+
+## 9 · The per-slice planner-axis artefact and the rhythm plan — REFUSED (2026-09-15)
+
+Operator ruling at the survey close-out: *refused*, and the rhythm plan with it.
+
+### What is refused
+
+* **The per-slice planner-axis artefact**: `tools/mine_planner_axes.py` and
+  `data/grammars/planner_axes/<slice>.yaml`, the per-slice matrix of per-movement parameter vectors
+  (`planner_authority_specs.md` §6.2, §10). Never written.
+* **The rhythm plan** (`planner_authority.md` §8 step 5; specs §7): the per-bar, per-slot density
+  class drawn from that artefact, with its bar-context multipliers (specs §5.5-§5.7) and its density
+  curve walk (§6.8).
+
+### Why
+
+Nothing was ever mined for it. Step 4's machinery landed on 2026-08-06, and by 2026-09-15 no slice
+artefact existed. Step 5's own evidence (measurements §5) was never measured. Everything built
+against it had tests as its only callers.
+
+### Deleted with it
+
+`axis_draw/axis_artefact_{load,parse,axes,stats}.py`, `axis_resolve.py`, `axis_walk.py`,
+`axis_hull.blend_conditioned`, `axis_artefact.ClassMultiplier` and `PlannerAxes`'s
+`context_multipliers` / `autocorrelation` / `within_sd`, `close/close_context.py`,
+`planner/rhythm_plan_context.py`, their fixtures, and the constants only they read: `BAR_CONTEXTS`,
+`OPENING_BARS`, `MIN_SLOT_ATTACKS`, `DENSITY_AXIS`, `DENSITY_CLASSES`, `AXIS_KINDS`, `AXIS_DRAWS`,
+`SERIAL_KINDS`, `EQUAL_UNISON_SHARE`, `CONTINUO_SHARE`, and the salts 601 / 607 / 613.
+
+### What survives, and is live
+
+* **The hull machinery**: `axis_hull.simplex_weights` / `blend_vectors`, `axis_streams`,
+  `axis_quote` and `axis_artefact`. The quality draw, the register frame and the close length read
+  it.
+* **`HULL_MAX_WORK_SHARE`.** Its only enforcement was the deleted parser, so
+  `planner.register_frame_load` now asserts it: the register frame is the one artefact that reaches
+  the quote gate.
+* **`axis_distribution`** stays as D018's distribution-test arithmetic.
+* **The measurements** (measurements §3) remain true; nothing consumes them.

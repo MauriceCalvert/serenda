@@ -5,15 +5,15 @@ corpus -- spread as well as centre. A scalar model passes a mean test and fails 
 which is exactly why it is the check to write first. KS is the right test because it is
 sensitive to SHAPE, not only to location.
 
-Only the arithmetic lives here; the composing half is a `tools/` CLI and lands with step
-5, because S6 converts nothing and no composed piece's realised rate is downstream of a
-drawn axis yet.
+Only the arithmetic lives here. The planned composing half (`tools/distribution_check.py`) was
+never built, and its first consumer, the rhythm plan, was refused 2026-09-15
+(planner_authority_rejected.md S9). The arithmetic stays as D018's distribution-test helper.
 
 **E008 applies.** This compares a run against the CORPUS, never against a previous run's
 output. It is not a golden file and must never become one.
 """
 
-# Read only by this module's two functions, whose only caller is a tools/ script (L002).
+# Read only by this module's two functions (L002).
 _KS_C:         float = 1.36   # the asymptotic KS coefficient at alpha = 0.05
 _SD_RATIO_LO:  float = 0.71   # 1/sqrt(2), rounded inward
 _SD_RATIO_HI:  float = 1.41   # sqrt(2), rounded inward

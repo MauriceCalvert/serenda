@@ -29,7 +29,7 @@ it composes on whatever overlay resolves, unasked -- the silent state this exist
 preset FILENAME; the stamp names the occasion of the mined slice. See `grammar_attribution.describes`.
 
 **No new brief field for the slice.** The slice is `brief.schedule_type`, the existing one-line
-declaration, exactly as `axis_artefact_load.axes_for` argues: adding a field where a
+declaration, exactly as the deleted `axis_artefact_load.axes_for` argued: adding a field where a
 declaration already exists would create two ways to say the same thing.
 """
 from __future__ import annotations

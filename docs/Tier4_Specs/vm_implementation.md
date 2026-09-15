@@ -650,8 +650,8 @@ facade cannot be deleted while it is the dances' only route to `_walk_parallel`.
 **Preconditions:** T2.
 
 Built to `vm_migration.md` §5.3a, whose three answers are settled. Model on
-`src/axis_draw/axis_artefact_load.py::axes_for`, which solves the identical problem for the planner
-axes.
+`src/axis_draw/axis_artefact_load.py::axes_for` (deleted 2026-09-15), which solved the identical
+problem for the planner axes.
 
 - **Criterion — attribution, not age.** An overlay is mined *for this genre* iff its provenance
   names `slice.name == brief.schedule_type` **and** `slice.genre == brief.genre`. Promotion copies

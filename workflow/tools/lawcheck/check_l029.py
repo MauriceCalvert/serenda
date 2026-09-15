@@ -17,7 +17,8 @@ value is a hardcoded LITERAL when its expression contains a numeric/string const
 constant collection AND no draw -- a Call (a seeded draw, a constructor) or a Subscript (a
 mined-data lookup) makes it drawn and beyond this checker. A justified site declares itself with
 `# lawcheck: L029 <reason>` on any line of the offending expression (the L028 convention), the
-sanctioned case being an authored constant with no corpus behind it (CONTINUO_SHARE), whose
+sanctioned case being an authored constant with no corpus behind it (the retired CONTINUO_SHARE
+was the model), whose
 reason names why no draw exists.
 
 The honest limit: this catches a literal on a NAMED governed field. A constant disguised in an

@@ -333,6 +333,9 @@ piece is under way.
 
 ### The usable form
 
+*(2026-09-15: its consumer, the rhythm plan, was refused — `planner_authority_rejected.md` §9. The
+measurements stand; nothing draws them.)*
+
 Draw the piece's three base rates from §1, then apply a context multiplier and renormalise:
 
 | context | multiplier |
@@ -364,6 +367,9 @@ piece to piece is the same hierarchical question one level down, and it is unmea
 
 ## 5 · NOT MEASURED — the rhythm plan is blocked on these
 
+*(2026-09-15: the rhythm plan was refused, so nothing waits on these any more —
+`planner_authority_rejected.md` §9.)*
+
 1. **The conditional rates for the density CLASS beyond position.** §3 settles position and refutes
    harmonic function. What is still missing is P(class | metrical position within the phrase),
    which needs a phrase segmentation the corpus does not carry directly.
@@ -383,7 +389,7 @@ piece to piece is the same hierarchical question one level down, and it is unmea
 ## 6 · The illegal-formula inventory
 
 139 sites found by a five-angle sweep: **85 audible, 52 structural, 2 cosmetic**; 60 cannot convert
-until the rhythm plan exists. Four families:
+until the rhythm plan exists (refused 2026-09-15, so those 60 need another route). Four families:
 
 * **proportions of the whole** — `press_bar = round(total_bars × 0.65)`; the key journey at
   `_FIRST_AREA_FRACTION = 0.35` and `_TONIC_RETURN_FRACTION = 0.80`; da capo at 0.4/0.6; the coda at

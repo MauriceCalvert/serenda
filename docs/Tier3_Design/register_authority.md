@@ -547,8 +547,8 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
 
 The discovery of this session's audit: the close engine of `planner_authority.md` §5 — the
 handover object with the body's actual tail notes, `assert_body_lands_on_tonic`, the appended
-lead-in — is **designed, unit-tested, and called by nothing** (`close\close_context.py`,
-`plan_invariants.py:244`; production callers: none). Meanwhile the retrieved final is seated
+lead-in — is **designed, unit-tested, and called by nothing** (`close\close_context.py`, deleted
+2026-09-15 with the refused rhythm plan; `plan_invariants.py:244`; production callers: none). Meanwhile the retrieved final is seated
 from compass floors alone, knowing nothing of the body (`cadence_gesture_render._octave_shift:35`),
 and the one repair that could have caught the duetto bar-44 seam explicitly skips retrieved
 gestures. The design here is simply to **finish the §5 build**:

@@ -573,7 +573,8 @@ mined, serving as the default for five genres it does not describe.
 ### 5.3a · #0292 — the three open questions, answered
 
 The finding leaves three to this work. There is a precedent for all of them already in the tree —
-`axis_draw/axis_artefact_load.axes_for`, which solves the identical problem for the planner axes.
+`axis_draw/axis_artefact_load.axes_for` (deleted 2026-09-15 with the refused planner-axis artefact),
+which solved the identical problem for the planner axes.
 
 **Q1 · What counts as "mined"?** *Whose numbers are these*, not how old they are.
 `data/mined/<slice>/provenance.json` already carries `slice.name`, `slice.genre`, and
@@ -584,7 +585,7 @@ five genres, which is the whole defect. Staleness then rides free as a *second*,
 stamp compared against the live corpus's, which `analysis/io/corpus_provenance.is_canonical_schema`
 and `discovery_io`'s provenance gate already do for discovery artefacts. Two constraints on the
 build: the promoted overlay must **carry** its stamp, because composition reads `data/grammars/` and
-never `data/mined/` (`axis_artefact_load`'s stated boundary — *"promotion is a separate, deliberate
+never `data/mined/` (the deleted `axis_artefact_load`'s stated boundary — *"promotion is a separate, deliberate
 act and a mining run never writes there"*); and the realizer may not import `analysis/` (A009), so
 the stamp crosses as **data**, exactly as the four inverse-contract constants crossed via `common/`.
 *The producer half — making promotion copy the stamp — belongs to the mining side, not here.*
@@ -1049,8 +1050,8 @@ step 6, not a tidy-up** (§0.6).
 
 **4 · The refusal gate (#0292).** Build it to §5.3a: attribution as the criterion, two refusal sites
 with two messages, a lender-naming hatch that propagates into the trace and the header, and the three
-reject fixtures. Model it on `axis_draw/axis_artefact_load.axes_for`, which already solves this for
-the planner axes. No re-mining is needed — the shared overlay is current, just misattributed.
+reject fixtures. Model it on `axis_draw/axis_artefact_load.axes_for` (deleted 2026-09-15), which
+solved this for the planner axes. No re-mining is needed — the shared overlay is current, just misattributed.
 
 **5 · Claim a body device.** Widen `vm_figure_bars` past `pedal` to the spin device, on the §5.1 fork
 the operator picks. **This is the first step that makes any deletion possible** — nothing before it

@@ -117,3 +117,10 @@ piece's closing gesture changes once** — a strictly larger blast radius than #
 same drawn final and only stopped re-striking held notes). It is a one-time, deliberate change, and it
 buys both an exact `--bars` and a close that no longer depends on the piece's length. That trade is the
 operator's, and it was not visible when (b) was chosen.
+
+## Update 2026-09-15 — the bar-context multipliers are gone
+
+The operator refused the rhythm plan and its planner-axis artefact (`planner_authority_rejected.md`
+§9), and `close/close_context.py` and `planner/rhythm_plan_context.py` were deleted with them. Item 4
+above kept `ClosePlan.span_bars` only for those multipliers, so once (b) lands the field has no
+consumer at all: retire it outright rather than keeping it for them.
