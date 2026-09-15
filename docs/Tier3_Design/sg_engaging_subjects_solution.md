@@ -209,8 +209,9 @@ distribution test, not a mean.
 - **Subject** (product A, rung `solo`): degrees, durations, pitch levels, alteration, truthful zones, a gesture
   provenance string, and the solo capabilities measured post hoc: self-stretto offsets, mirror-stretto
   offsets, and `canon_admits` per canon preset (the column `canon_engine.md` §8 already anticipates).
-  Legality: compass, the melodic leading-tone spelling (`theory.leading_tone`), the stylistic leap ceiling,
-  D006 asymmetry. No CS, no answer, no invertibility.
+  Legality: at least six notes with at least two note values before the close (operator ruling
+  2026-09-15), compass, the melodic leading-tone spelling (`theory.leading_tone`), the stylistic leap
+  ceiling, D006 asymmetry. No CS, no answer, no invertibility.
 - **Complex** (product B, rungs `ordinary` and above): a subject row plus CS1 (plus CS2), with the existing
   certificates: `answer_clean`, `invertible_at` / `inversion_shifts`, stretto and mirror stretto, the triple
   admission. Built on top of a subject, never the other way round.
@@ -254,7 +255,9 @@ CP-SAT, under 80 SLOC per module (M008). Its steps, in the order they run:
    (the canon draws eighth-based currency with holds; the invention runs). The subject's duration window is
    drawn per D018 (`longest` mostly a crotchet, sometimes a minim, as the design's §3 allows), so the canon's
    dotted-half heads become possible.
-6. **Legality.** Realise the line (degrees, pitch levels, spelled by the leading-tone rule) and check: compass,
+6. **Legality.** Realise the line (degrees, pitch levels, spelled by the leading-tone rule) and check: at least
+   six notes, at least two note values before the held close (both operator ruling 2026-09-15, on a
+   four-crotchet 1-bar subject: "unacceptable, shouldn't even be generated"), compass,
    the leap ceiling, no augmented second, D006 (no four-note oscillation, no palindrome across the spin). A
    line that fails is refused and the composer draws again; nothing is patched (D008, L021).
 7. **Provenance.** The `gesture` field already on the pair DTO (currently dead) carries the recipe:

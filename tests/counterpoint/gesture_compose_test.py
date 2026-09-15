@@ -24,6 +24,8 @@ from counterpoint.gesture_source import (
     ARPEGGIO, HAMMER, HEAD_CLASSES, NEIGHBOUR, OCTAVE_FRAME, RESOLVED_LEAP, SCALE, classify)
 
 _EIGHTH = Fraction(1, 8)
+_SIXTEENTH = Fraction(1, 16)
+_CROTCHET = Fraction(1, 4)
 
 
 def _degrees(pls: tuple[int, ...], start: int = 1) -> tuple[int, ...]:
@@ -31,39 +33,63 @@ def _degrees(pls: tuple[int, ...], start: int = 1) -> tuple[int, ...]:
 
 
 def _durs(n: int) -> tuple[Fraction, ...]:
-    return tuple(_EIGHTH for _ in range(n))
+    """A crotchet, then eighths: rhythmic variety before the close, so a fixture refused by one check is
+    refused for that check alone (every fixture below has at least six notes for the same reason)."""
+    return (_CROTCHET,) + tuple(_EIGHTH for _ in range(n - 1))
 
 
 # ---- gesture_legal: must-reject fixtures (E007) ---------------------------------------------
 
 def check_legal_rejects_four_note_oscillation() -> None:
     """A period-2 oscillation over four+ notes is refused (D006 asymmetry)."""
-    pls = (0, 2, 0, 2, 0)
-    assert not is_legal(_degrees(pls), pls, _durs(5), key="C", metre=(4, 4))
+    pls = (0, 2, 0, 2, 0, 1)
+    assert not is_legal(_degrees(pls), pls, _durs(6), key="C", metre=(4, 4))
 
 
 def check_legal_rejects_palindrome() -> None:
     """A contour that reads the same reversed is refused (D006 asymmetry)."""
-    pls = (0, 2, 4, 2, 0)
-    assert not is_legal(_degrees(pls), pls, _durs(5), key="C", metre=(4, 4))
+    pls = (0, 2, 4, 4, 2, 0)
+    assert not is_legal(_degrees(pls), pls, _durs(6), key="C", metre=(4, 4))
 
 
 def check_legal_rejects_over_ambitus() -> None:
     """A line spanning more than a twelfth is refused."""
-    pls = (0, 3, 6, 9, 12)
-    assert not is_legal(_degrees(pls), pls, _durs(5), key="C", metre=(4, 4))
+    pls = (0, 3, 6, 9, 12, 11)
+    assert not is_legal(_degrees(pls), pls, _durs(6), key="C", metre=(4, 4))
 
 
 def check_legal_rejects_over_leap() -> None:
     """A single melodic leap wider than an octave is refused."""
-    pls = (0, 8, 0)
-    assert not is_legal(_degrees(pls), pls, _durs(3), key="C", metre=(4, 4))
+    pls = (0, 8, 7, 6, 5, 4)
+    assert not is_legal(_degrees(pls), pls, _durs(6), key="C", metre=(4, 4))
 
 
 def check_legal_accepts_clean_line() -> None:
     """A compact, asymmetric, in-compass line passes."""
     pls = (0, 2, 4, 3, 2, 1)
     assert is_legal(_degrees(pls), pls, _durs(6), key="C", metre=(4, 4))
+
+
+def check_legal_rejects_a_subject_of_fewer_than_six_notes() -> None:
+    """FALSIFIABLE (operator ruling 2026-09-15): five notes are refused, and the same line with a sixth
+    note passes -- the floor is the only reason for the refusal."""
+    pls = (0, 2, 4, 3, 2, 1)
+    assert not is_legal(_degrees(pls[:5]), pls[:5], _durs(5), key="C", metre=(4, 4))
+    assert is_legal(_degrees(pls), pls, _durs(6), key="C", metre=(4, 4))
+
+
+def check_legal_rejects_one_note_value_before_the_close() -> None:
+    """FALSIFIABLE (operator ruling 2026-09-15, on subject_C_43_117's four crotchets: "unacceptable,
+    shouldn't even be generated"): a line whose notes before its held close are all one value has no
+    rhythm -- six 8ths running into a crotchet is refused, the same pitches with a varied opening pass --
+    and the four crotchets themselves are refused."""
+    pls = (0, 2, 4, 3, 2, 1, 0)
+    running = tuple(_EIGHTH for _ in range(6)) + (_CROTCHET,)
+    varied = (_CROTCHET, _EIGHTH, _EIGHTH, _EIGHTH, _SIXTEENTH, _SIXTEENTH, _CROTCHET)
+    assert not is_legal(_degrees(pls), pls, running, key="C", metre=(4, 4))
+    assert is_legal(_degrees(pls), pls, varied, key="C", metre=(4, 4))
+    four = (0, 3, 5, 2)
+    assert not is_legal(_degrees(four), four, (_CROTCHET,) * 4, key="C", metre=(4, 4))
 
 
 # ---- gesture_source: the classifier ----------------------------------------------------------
@@ -258,18 +284,16 @@ def _one_bar_population(policy: str, per_cell: int = 300) -> list:
 
 def check_corpus_heads_leave_a_one_bar_subject_more_notes() -> None:
     """The ruling's purpose: on a 1-bar frame the corpus-weighted heads are shorter, so the subjects that
-    follow them are denser than the distinctive draw's, and fewer of them have five notes or fewer. Judged
-    over 1,200 subjects per policy across the sweep's four cells: the gain is about 0.7 notes against a
-    per-subject spread near 2, so a 60-subject single-cell sample (standard error about 0.35) cannot see
-    it -- one read 7.82 against 7.95 while the promoted sweep's own population reads 8.60 against 7.88."""
+    follow them are denser than the distinctive draw's. Judged over 1,200 subjects per policy across the
+    sweep's four cells: the gain is about 0.7 notes against a per-subject spread near 2, so a 60-subject
+    single-cell sample (standard error about 0.35) cannot see it -- one read 7.82 against 7.95 while the
+    promoted sweep's own population read 8.60 against 7.88. Since the six-note floor (gesture_legal,
+    operator ruling 2026-09-15) neither policy composes a thin subject, so the mean alone separates them."""
     dense = _one_bar_population(HEAD_RHYTHM_CORPUS)
     sparse = _one_bar_population(HEAD_RHYTHM_DISTINCTIVE)
 
     def mean_notes(subjects: list) -> float:
         return sum(len(s.degrees) for s in subjects) / len(subjects)
 
-    def thin_share(subjects: list) -> float:
-        return sum(1 for s in subjects if len(s.degrees) <= 5) / len(subjects)
-
     assert mean_notes(dense) > mean_notes(sparse), (mean_notes(dense), mean_notes(sparse))
-    assert thin_share(dense) < thin_share(sparse), (thin_share(dense), thin_share(sparse))
+    assert min(len(s.degrees) for s in dense + sparse) >= 6, "a composed subject below the note floor"

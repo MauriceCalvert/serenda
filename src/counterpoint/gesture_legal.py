@@ -5,7 +5,8 @@
 
 The composed line is REALISED (spelled, leading-tone raise applied) and CHECKED -- never solved.
 A line failing any check is refused and the composer draws again (D008/L021); nothing is patched.
-Checks: compass, ambitus (a subject spans no more than a twelfth), the stylistic leap ceiling, no
+Checks: at least six notes, rhythmic variety (the notes before the held close use at least two values),
+compass, ambitus (a subject spans no more than a twelfth), the stylistic leap ceiling, no
 augmented second, D006 asymmetry (no four-note oscillation, no palindrome across the line). `arrives`
 is the close's check (4.2 step 4): the line ends on one of the frame's arrival degrees. These re-enter
 only the composer's own accept/reject -- the DCP legal set is untouched (design commitment 3).
@@ -21,6 +22,13 @@ _COMPASS_HI: int = 90
 _AMBITUS_CAP_ST: int = 19     # a perfect twelfth (probe ear-tuned: bounds the arpeggio wander)
 _LEAP_CEILING_ST: int = 12    # the stylistic octave leap ceiling (subject_dcp_brief _MAX_LEAP_SEMITONES)
 _AUG2_ST: int = 3             # a diatonic second (|Delta pitch-level| == 1) stretched to 3 semitones
+# Operator ruling 2026-09-15, on hearing subject_C_43_117 (four crotchets, degrees 1-4-6-3): "unacceptable,
+# shouldn't even be generated". A subject has at least six notes -- in his blind rankings of 1-bar
+# subjects five-note ones won 1 of 10, six-note 1 of 7, seven-note 5 of 11 -- and rhythmic variety: the
+# notes before its last one (the held close) use at least two note values, so four crotchets, or six 8ths
+# running into a crotchet close, is refused.
+_MIN_NOTES: int = 6
+_MIN_VALUES_BEFORE_CLOSE: int = 2
 
 
 def realise(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
@@ -38,6 +46,10 @@ def is_legal(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
              durations: tuple[Fraction, ...], key: str,
              metre: tuple[int, int]) -> bool:
     """True iff the realised single line passes every subject-legality check above."""
+    if len(pitch_levels) < _MIN_NOTES:
+        return False
+    if len(set(durations[:-1])) < _MIN_VALUES_BEFORE_CLOSE:
+        return False
     midi, _alt = realise(degrees, pitch_levels, durations, key, metre)
     if any(m < _COMPASS_LO or m > _COMPASS_HI for m in midi):
         return False

@@ -215,8 +215,9 @@ SUBJECT_RHYTHM_SOURCES: tuple[str, ...] = (SUBJECT_RHYTHM_INVENTIONS, SUBJECT_RH
 # unchanged. `corpus` draws every listed regular rhythm by Bach's own count, the uniform 8th and 16th
 # openings included at their share (operator ruling 2026-09-15, the 1-bar library frame). Over the 1-bar
 # sweep's population a distinctive head fills 8.0 of the bar's 16 cells and a corpus head 7.0, and the
-# subjects gain 0.7 notes (five notes or fewer: 8.6% -> 5.1%); the price is the all-crotchet head, which
-# leaves room only for the close (3% of the subjects have four notes).
+# subjects gain 0.7 notes (measured before the note floor: five notes or fewer 8.6% -> 5.1%). An
+# all-crotchet head leaves room only for the close; that four-note subject is refused by
+# counterpoint.gesture_legal (six-note floor, rhythmic variety; operator ruling 2026-09-15) and redrawn.
 HEAD_RHYTHM_DISTINCTIVE: str = "distinctive"
 HEAD_RHYTHM_CORPUS: str = "corpus"
 HEAD_RHYTHM_POLICIES: tuple[str, ...] = (HEAD_RHYTHM_DISTINCTIVE, HEAD_RHYTHM_CORPUS)

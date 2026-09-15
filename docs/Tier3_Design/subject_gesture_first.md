@@ -289,8 +289,9 @@ no CP-SAT, additive: an entirely new path that leaves the DCP subject solve (enu
   the frame's FINAL slot, its degree drawn uniformly (the tonic triad on a 1-bar frame, the dominant
   triad under a 2-bar I→V skeleton; the canon family passes the tonic alone, so its subjects are
   unchanged). Until 2026-09-15 it landed on the tonic unconditionally.
-- `gesture_legal.py` — single-line legality (compass, ambitus ≤ a twelfth, the octave leap ceiling,
-  no augmented second, D006 asymmetry). Its must-reject fixtures ship in the test (E007). This
+- `gesture_legal.py` — single-line legality (at least six notes and two note values before the close,
+  ruled 2026-09-15; compass, ambitus ≤ a twelfth, the octave leap ceiling, no augmented second, D006
+  asymmetry). Its must-reject fixtures ship in the test (E007). This
   re-enters only the composer's own accept/reject; the DCP legal set is untouched (commitment 3).
 - `gesture_compose.py` — `compose_subject` (head → sequence → breath → decoration → close, budget-
   exact, refuse-and-redraw) and `compose_batch` (over the class schedule). Returns `common.domain.Subject`.
