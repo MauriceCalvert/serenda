@@ -23,9 +23,11 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   texture/imitation detectors, and the held key-area shift (`D.modulate`).
 - `detect_figures.py`, `figure_shapes.py`, `figure_shapes_osc.py`, `figure_run.py` — the figure
   layer: per-cell shape partition, the oscillate family, and the shared melodic predicates.
-- `detect_eval.py` — LAYER-2 falsifiability: precision/recall of the detector against the
-  prescription, behind a harmony pre-gate (T5a).
-- `prescribe.py` — the LAYER-2 ground truth: the prescription, read as DATA (T5a stage 2, S10.2).
+- (`tools/analysis/detect_eval_workset.py`) — DETECT's label-level precision/recall against a
+  discovery JSON.
+- *Retired 2026-09-15:* `detect_eval.py` and `prescribe.py`, T5a's LAYER-2 round-trip (the scorer
+  and the prescription reader), deleted with the engine-side `realizer/realize_prescribe.py`
+  because no compose path ever wrote the prescription (operator ruling, survey tranche B).
 
 **Prelude-cell mining**
 

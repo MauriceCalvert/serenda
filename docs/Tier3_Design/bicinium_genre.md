@@ -601,7 +601,8 @@ Deploy-or-throw proves the device was *placed*; it does not prove it *survives i
 — the checker vocabulary has no device-presence kind (§0.4). Model the attestation on the **prelude
 device-schedule round-trip gate**, which recovers device signatures from a raw `.note` by
 register/interval analysis and whose `Verdict.holds` **refuses rather than passes vacuously** — an
-unchecked element reads not-green (`analysis/proof/roundtrip_vm.py:66-90, 116-210, 213`).
+unchecked element reads not-green (`analysis/proof/roundtrip_vm.py:66-90, 116-210, 213`). *(That
+module was retired 2026-09-15; `checker/device_attest.py` carries the pattern.)*
 
 - Build a `bicinium` attestation that recovers, from the rendered `.note`:
   - **self-stretto present** — the subject's head interval-sequence appears in both voices offset by

@@ -54,6 +54,11 @@ The movement sequence for each **assembly** occasion. Loaded by
 composes each movement genre in turn in a shared home key. It sits ABOVE the Form axis — no
 composition_model of its own.
 
+**PARKED (operator ruling 2026-09-15, #0375).** Every shipped suite names dance presets culled at
+`ca21c0b0`, so `compose_suite` refuses each one before composing any movement, naming the missing
+presets (`_assert_movements_composable`). A suite comes back by rebuilding its movement list on live
+presets.
+
 - Top-level **`suites:`** maps an occasion name to its value. A value is **either**:
   - a bare **list of genre-preset names** (`suite: [allemande, courante, sarabande,
     minuet]`) — each names a `data/genres/<movement>.yaml`; or

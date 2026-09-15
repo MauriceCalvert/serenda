@@ -3,11 +3,12 @@
 Two flat sections the driver emits through the tracer. The PLANNED table (per bar per voice
 `planned(target, lo, hi) | TACET`, the events, the regime tag) is read from the script via its
 `window` accessor (so `RegisterScript.window` has a production caller, S4.8). The REALIZED
-columns (median sounding MIDI per bar per voice + delta from the planned target) WOULD be stamped
+columns (median sounding MIDI per bar per voice + delta from the planned target) are stamped
 after the driver's `all_notes.sort` -- diagnostics only, never a seat input (design S12 risk 1),
-the drift-within-window observable the axes-tension curve never had -- but `trace_realized_register`
-is currently UNWIRED (no production caller; deferred per S13.8): the builder ships, the driver does
-not call it yet. Line builders return lists
+the drift-within-window observable the axes-tension curve never had. `trace_realized_register` is
+called by `driver_pipeline._gate_and_score` on the final stream (wired 2026-09-15, S13.5); a plan
+carrying no register script (no artefact for the genre, or the canon path) traces nothing. Line
+builders return lists
 (testable, tracer-free); the `trace_*` wrappers push them through `tracer.trace_register` (the
 persistent buffer that survives tree mode, S4.6) -- and so do the ladder's own R4 rung lines.
 """
@@ -67,7 +68,10 @@ def trace_register_plan(*, script: RegisterScript, frame: RegisterFrame, bar_len
         floor_exception=floor_exception))
 
 
-def trace_realized_register(*, script: RegisterScript, notes, bar_length: Fraction,
+def trace_realized_register(*, script: RegisterScript | None, notes, bar_length: Fraction,
                             tracer) -> None:
+    """Stamp the R3 realized rows for a plan's register script; a plan without one traces nothing."""
+    if script is None:
+        return
     tracer.trace_register(realized_register_lines(
         script=script, notes=notes, bar_length=bar_length))

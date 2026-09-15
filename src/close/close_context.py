@@ -10,6 +10,10 @@ real -- inside the band the corpus measured as entirely non-significant.
 The structural span (which bars the close engine APPENDS, S5.9) and the positional
 context (which multiplier a bar GETS) are two different things. The context is named
 `pre_close`, not `lead_in`, so the two are not confused.
+
+Unwired, kept for its step (noted 2026-09-15): tests are the only callers. Its consumer is the
+rhythm plan (`planner/rhythm_plan.py`, planner_authority step 5), which is not built and waits on
+the `planner_axes` artefact of step 4.
 """
 from close.close_length import ClosePlan
 from common.constants import BAR_CONTEXTS, OPENING_BARS

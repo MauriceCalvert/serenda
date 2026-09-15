@@ -16,7 +16,8 @@ that module is already 90 statements against an M008 cap of 80, and a shared con
 not a good excuse to push a module further past a law it already breaks.
 
 It replaces four independent computations of the same path -- the engine, `analyse.py`,
-`detect_eval.py` and `mine_figure_recipes.py` -- three of which read
+`tools/analysis/detect_eval.py` (now `detect_eval_workset.py`) and `mine_figure_recipes.py` -- three
+of which read
 `Path(analysis.__file__).parent / "runs"`, putting per-run data inside the INSTALLED package
 (A007/L017).
 """

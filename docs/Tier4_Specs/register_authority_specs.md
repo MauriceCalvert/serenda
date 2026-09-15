@@ -1105,6 +1105,8 @@ captured FIRST, §2.5), then the `.trace` REGISTER table read against the predic
 - **Realized-register trace (design §12 risk 1).** `trace_realized_register` (built+tested, unwired at
   S1) called at SEAM 2 (`all_notes.sort`, `driver.py:298`) — folded into an existing write-path helper,
   NOT added to `compose` (M008, 13.0.4). Diagnostics only; the drift-within-window observable.
+  (Wired 2026-09-15: `driver_pipeline._gate_and_score` calls it on the final stream, reading the
+  script `attach_register_plan` carries on `FormalPlan.register_script`; the canon path carries none.)
 - **Audition-gate E010 amendment (§2.6).** A `checker.audition_gate` amendment consults a new
   defensive `expected_faults.yaml` loader (none exists — verified); classes a later stage OWNS pass,
   all others still refuse; E007 reject fixture (an unlisted class still refuses); the ruling written

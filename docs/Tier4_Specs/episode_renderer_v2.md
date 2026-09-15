@@ -6,7 +6,7 @@ transforms, and calling the episode solver for each voice per
 repetition. Leader voice first, follower voice against the leader's
 finished surface.
 
-**Supersedes:** previous `episode_renderer.md` (literal fragment
+**Supersedes:** previous `episode_renderer.md` (archived 2026-09-15 to `docs/archive/`; literal fragment
 repetition, fill_weak_beats, find_parallels, substitute_passing_tone).
 The old machinery is entirely replaced by the episode solver.
 

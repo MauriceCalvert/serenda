@@ -7,6 +7,11 @@ construction and only voice leading remains to check.
 
 A failure here is a PLANNER DEFECT and aborts (D015: unrecoverable state, not a musical
 fault -- a musical fault is logged and generation continues).
+
+DORMANT BY DESIGN (noted 2026-09-15): nothing calls this. Under the retrieved Bach close the body
+deliberately ends on the dominant preparation (`_apply_dominant_prep` stamps V/V -> V before a
+final that is not self-prepared), so this contract would refuse every piece. It belongs to the
+unbuilt 3-bar lead-in engine (unified_close.md S3.3, the S4.5 bullet): wire it with that engine.
 """
 from fractions import Fraction
 

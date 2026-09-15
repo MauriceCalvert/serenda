@@ -1,4 +1,4 @@
-# Spec: note_writer.py
+# Spec: note_writer.py (ARCHIVED 2026-09-15, operator ruling)
 
 > **MODULE ABSENT (corrected 2026-09-15).** No `src/note_writer.py` exists and no commit ever
 > added one, and the format below is not what the engine writes. The live writer is

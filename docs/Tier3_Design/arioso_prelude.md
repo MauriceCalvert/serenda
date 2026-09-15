@@ -7,6 +7,7 @@ were deleted with the D3 excision (`eef62753`, 2026-08-07); no genre declares `i
 `src/surface/arioso_{rhythm,fill,accompaniment,voicing}.py` (relocated at T12, `22b92e0b`) behind the
 surface-algebra entries `cantabile`, `voice_led_cantabile`, `pulsing_triad` and `voice_led_veto`, whose one
 opt-in asserts an `AriosoPlan` no production planner draws (`surface_render.py:55`, #0372, open).
+`music_math`, cited for L005 below, was never built: L005 now names `theory.metre` and `common.constants_duration`.
 Originally: DESIGN (E001 — full end-to-end design before code). Grounded in the `wtc_prelude`
 banalyser dossier (opening archetype **A4**, cantabile aria/arioso) + a focused DB
 characterisation of the exemplars + a 7-subsystem reuse map (all signatures/line-refs read, not

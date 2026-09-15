@@ -113,7 +113,9 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer):
     figuration specs' `walk_targets` / `walk_window` (S13.7) so the spun seat and second voice read
     them -- the figure keeps its trajectory, only the walk/support voice is scripted at S2. Returns
     `plan` unchanged where no artefact covers the genre, the genre carries no figuration spans, or
-    the genre is the canon degenerate frame (S4.7: register-by-construction, no walk to stamp)."""
+    the genre is the canon degenerate frame (S4.7: register-by-construction, no walk to stamp).
+    Otherwise the solved script also rides on `plan.register_script`, for the post-render
+    realized-register trace (S13.5, diagnostics only)."""
     result = run_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
     # The canon degenerate frame (S4.7) is a NON-None result -- run_register_plan has already drawn
     # and traced its by-construction one-band proof object -- but its figuration specs are the
@@ -129,7 +131,8 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer):
     # finding-0316 compass-floor seat and closed just above its floor instead of near the body --
     # measured on invention C/1000: the close sat on C4/G1 against a frame whose own gather targets
     # are 70/47, ten semitones below the body it had just left.
-    plan = _stamp_close_handover(plan=plan, frame=result.frame, scoring=scoring)
+    plan = _stamp_close_handover(plan=replace(plan, register_script=result.script),
+                                 frame=result.frame, scoring=scoring)
     if not plan.figurations:
         return plan
     targets, windows = _walk_targets(script=result.script, figurations=plan.figurations,

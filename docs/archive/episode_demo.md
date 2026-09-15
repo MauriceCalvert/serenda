@@ -1,4 +1,4 @@
-# Spec: episode_demo.py
+# Spec: episode_demo.py (ARCHIVED 2026-09-15, operator ruling)
 
 > **REMOVED (verified 2026-09-15).** `tools/episode_demo.py` was added in `52729c01` (2026-03-27)
 > and deleted in `d165ccf9` (2026-03-30); `tests/test_episode_demo.py` does not exist. Two

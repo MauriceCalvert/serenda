@@ -3,11 +3,13 @@ builders, and the tree-mode survival that the device-schedule prelude needs (its
 discards flat lines).
 """
 from fractions import Fraction
+from types import SimpleNamespace
 
 from common.domain import Note
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterScript,
                                     RegisterFrame)
-from planner.register_trace import realized_register_lines, register_plan_lines
+from planner.register_trace import (realized_register_lines, register_plan_lines,
+                                    trace_realized_register)
 from tracer_pipeline import PipelineTracer, set_trace_enabled
 from tracer_tree import TraceNode
 
@@ -68,3 +70,23 @@ def check_the_register_block_survives_tree_mode() -> None:
         assert "REGISTER (S1, dark)" in output and "R1 Register frame" in output
     finally:
         set_trace_enabled(False)
+
+
+def check_the_realized_trace_pushes_r3_rows_through_the_tracer() -> None:
+    """S13.5: the driver's post-render call stamps the R3 rows into the register buffer."""
+    pushed: list[list[str]] = []
+    tracer = SimpleNamespace(trace_register=pushed.append)
+    notes = [Note(pitch=74, onset=Fraction(0), duration=_BL, voice=0, degree=1)]
+    trace_realized_register(script=_script(), notes=notes, bar_length=_BL, tracer=tracer)
+    assert len(pushed) == 1
+    assert pushed[0][0] == "R3 Realized bar 1 v0: median 74 delta +2", pushed
+
+
+def check_a_plan_without_a_register_script_traces_nothing() -> None:
+    """The must-reject side: no script (no artefact for the genre, or the canon path) pushes no
+    line at all, so a plan the register campaign does not cover carries no R3 rows."""
+    pushed: list[list[str]] = []
+    tracer = SimpleNamespace(trace_register=pushed.append)
+    notes = [Note(pitch=74, onset=Fraction(0), duration=_BL, voice=0, degree=1)]
+    trace_realized_register(script=None, notes=notes, bar_length=_BL, tracer=tracer)
+    assert pushed == []

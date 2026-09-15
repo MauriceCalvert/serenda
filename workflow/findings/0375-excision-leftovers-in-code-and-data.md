@@ -24,6 +24,10 @@ after master 5a93f623. That commit already retired `figure_trading`, `harmonic_s
   sarabande, gavotte], `florence` is allemande / sarabande / sicilienne / gigue. None of
   `data/genres/{allemande,courante,gavotte,sicilienne,gigue}.yaml` exists, and
   `src/assembly/suite_composer.py` composes each movement by preset name.
+  **Ruled 2026-09-15: PARKED.** `compose_suite` now refuses a suite naming a missing preset before
+  composing any movement (`_assert_movements_composable`), and `assembly_test` pins that refusal.
+  Un-parking means rebuilding a movement list on live presets and restoring the key-unity, order,
+  fault-clean and contrast checks the parking removed.
 - **`data/taxonomy/legality.yaml` still lists 15 occasions with no preset (verified).** They are
   allemande, aria, canzona, capriccio, courante, fantaisie, fughetta, fugue, gavotte, gigue, loure,
   passepied, ricercar, rigaudon and sicilienne. A culled preset raises FileNotFoundError at
@@ -102,8 +106,8 @@ edited line, and dropped its one draft that duplicated an item above (the ritorn
 **Two more pruned design docs still cited as live**
 
 `prelude_probe.md` and `periodic_probe.md` were pruned at `6d27e2b8` with `genre_pluralism.md`, but
-18 lines still cite them, most inside the figuration prose above. One is Tier 1 (`laws.md` L010),
-so its wording waits on the operator:
+18 lines cited them, most inside the figuration prose above. The Tier-1 one (`laws.md` L010) was
+dropped by operator ruling 2026-09-15; the other 17 remain:
 
 ```
 git grep -n "periodic_probe.md\|prelude_probe.md" -- src tests tools data docs/Tier1_Normative docs/Tier2_Architecture
@@ -127,7 +131,8 @@ git grep -nE "fortspinnung|--form figuration|variation" tools/compose.py
 
 Each functional item needs a decision, not a deletion. The additive ruling applies to all three:
 
-- Are the assemblies rebuilt on live presets, or retired with their occasions?
+- Are the assemblies rebuilt on live presets, or retired with their occasions? *(Ruled 2026-09-15:
+  parked; see the functional item.)*
 - Does legality keep occasions that have no preset?
 - Are the remaining inert knobs wired, or retired the way 5a93f623 retired three?
 

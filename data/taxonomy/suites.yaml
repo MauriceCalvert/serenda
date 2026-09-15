@@ -13,6 +13,10 @@
 # per-movement brief overrides} -- the mapping form binds one consort across the
 # whole set and tunes each movement's performance without editing the shared genre
 # presets. Each movement names a genre preset (data/genres/<movement>.yaml).
+#
+# PARKED (operator ruling 2026-09-15, finding #0375): every suite below names dance presets culled
+# at ca21c0b0 (allemande, courante, gavotte, sicilienne, gigue), so compose_suite refuses all three
+# before composing, naming the missing presets. Rebuild a movement list on live presets to un-park it.
 
 suites:
   # The classic keyboard suite core: allemande - courante - sarabande, closed by a

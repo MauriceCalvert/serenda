@@ -684,6 +684,14 @@ if the hatch goes quiet.
 
 ### T5a · Build the round-trip gate — it does not exist
 
+> **RETIRED 2026-09-15 (operator ruling, survey tranche B).** T5a built LAYER 1
+> (`analysis/proof/roundtrip_vm.py`) and LAYER 2's prescription boundary and scorer
+> (`realizer/realize_prescribe.py`, `analysis/device/prescribe.py`, `analysis/device/detect_eval.py`),
+> never `ingest.py`, and no compose path wrote the sidecar or ran the ledger: only their own tests
+> called them. The VM migration completed without the gate, so the four modules and their two test
+> files were deleted; the A009 boundary fixture that lived in `tests/roundtrip_vm_test.py` moved to
+> `tests/analysis_imports_no_engine_test.py`. The text below records what T5a was for.
+
 **Preconditions:** T5.
 
 **T6's gate cites `recipe_driven_realizer.md` §10 as if it were runnable. It is not.** All three
@@ -1372,7 +1380,8 @@ Named so their absence is deliberate and no gate is read as covering them.
   So "the renderer does what the plan says" is not yet true of rhythm.
 - **Round-trip under modulation.** `recipe_driven_realizer.md` §10.4's harmony-agreement pre-gate
   depends on `decorate`'s global `guess_key`; the first gate is deliberately single-key.
-- **LAYER 2 of the round-trip has no FEED.** T5a built the prescription boundary, the scorer
+- **LAYER 2 of the round-trip has no FEED** *(moot since 2026-09-15: T5a was retired and its LAYER-2
+  modules deleted; see T5a)*. T5a built the prescription boundary, the scorer
   and the harmony pre-gate; **ingest half (b) is deferred** (T5a). It needs a render written
   into a corpus-schema DB before `device_probe.decorate(conn, piece_id, tonic, mode)` can run,
   and no such writer exists: `canonical_build.py` ingests MIDI sources, not composed output,

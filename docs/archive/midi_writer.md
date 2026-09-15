@@ -1,4 +1,4 @@
-# Spec: midi_writer.py
+# Spec: midi_writer.py (ARCHIVED 2026-09-15, operator ruling)
 
 > **MODULE ABSENT (corrected 2026-09-15).** No `src/midi_writer.py` exists and no commit ever
 > added one; `notes_to_track`, `beats_to_ticks` and `validate_notes` below exist nowhere in

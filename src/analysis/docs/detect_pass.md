@@ -80,7 +80,7 @@ For one piece: `load_piece → device_probe.decorate → decorated_read.parse �
 per-piece (the Scarlatti cost driver).
 
 ## 6. Acceptance — the label-level round-trip (precision/recall)
-`tools/analysis/detect_eval.py --discovery <json> --decorated <dir>`: run DETECT over a decorated
+`tools/analysis/detect_eval_workset.py --discovery <json> --decorated <dir>`: run DETECT over a decorated
 set and compare to a discovery JSON (ground truth) — per-category, per-figure/device **precision &
 recall** at cell granularity. This is the objective gate the ear-oracle problem does not block
 (the label-level analogue of the executor round-trip). A detector below a stated floor is
@@ -102,7 +102,7 @@ fraction is a first-class metric.
 `decorated_read` (+harm), `voice_bars_format` (or a `format_voice_bars` in `device_bars`),
 `detect_figures.py`, `detect_devices.py`, `detect_rules.py`, `detect_texture.py`,
 `detect_modulate.py`, `detect.py` (orchestrate →
-discovery-schema piece), `detect_eval.py` (the P/R gate), `analyse.py` (the DB→grammar driver).
+discovery-schema piece), `tools/analysis/detect_eval_workset.py` (the P/R gate), `analyse.py` (the DB→grammar driver).
 Each ships positive+negative tests (E004) and the P/R gate is the falsifiable acceptance.
 
 ## 9. Milestone vs follow-on

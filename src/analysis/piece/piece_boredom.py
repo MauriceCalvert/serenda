@@ -145,7 +145,8 @@ def figure_mix_refusal() -> Unchecked:
     `figure_shapes.classify` partitions `Tok`s, and a `Tok` carries `deg`, `chordtone` and
     `susp` -- DECORATION facts, produced against a harmonic reading, not recoverable from
     a `.note`. The module that would build them for a render is `analysis/device/ingest.py`,
-    which `vm_implementation.md` T5a specifies and which does not exist yet.
+    which `vm_implementation.md` T5a specified and which was never built (T5a was retired
+    2026-09-15, so nothing schedules it now).
 
     So this measure is unavailable for OUR side, and a figure mix measured on Bach alone
     is not a comparison. It refuses as one measure rather than the profile refusing whole

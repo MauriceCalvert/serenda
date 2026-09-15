@@ -83,11 +83,10 @@ Natural minor: whole-half-whole-whole-half-whole-whole.
 `"C"` → [0, 2, 4, 5, 7, 9, 11].
 `"Am"` → [9, 11, 0, 2, 4, 5, 7].
 
-Note: `degree_to_pitch_class` is **not** defined here. The canonical
-implementation is `music_math.degree_to_pitch_class(degree, key,
-sharpen_leading_tone)`. All key_planner code that needs degree-to-pitch
-conversion imports from `music_math` and passes
-`sharpen_leading_tone=True` for minor-key leading tones. (B14a; L005.)
+Note: `degree_to_pitch_class` is **not** defined here (corrected 2026-09-15: nor anywhere --
+the `music_math` module this note named was never built). Key parsing is
+`theory.harmony.parse_key`, which key_planner imports; degree-to-pitch conversion with an explicit
+octave is `theory.harmony_scale.degrees_to_midi_with_octave` (L025). (B14a; L005.)
 
 ### `key_distance(from_key: str, to_key: str) -> int`
 

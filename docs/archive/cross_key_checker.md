@@ -1,4 +1,4 @@
-# Spec: cross_key_checker.py
+# Spec: cross_key_checker.py (ARCHIVED 2026-09-15, operator ruling)
 
 > **NOT BUILT (verified 2026-09-15).** No `cross_key_checker.py` has ever been committed. The
 > `subject_checker` facade it composes was removed in Stage F (`subject_checker.md`); the four

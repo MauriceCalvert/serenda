@@ -9,6 +9,10 @@ across it (S5.6).
 **Caveat carried from the measurements:** these are multipliers pooled across movements.
 How much the multiplier itself varies piece to piece is the same hierarchical question one
 level down, and is unmeasured (S7.9 item 4).
+
+Unwired, kept for its step (noted 2026-09-15): tests are the only callers. Its consumer is the
+rhythm plan (`planner/rhythm_plan.py`, planner_authority step 5), not built, and `axes` needs the
+`planner_axes` artefact that step 4 mines.
 """
 from axis_draw.axis_artefact import PlannerAxes
 from axis_draw.axis_resolve import DrawnRates

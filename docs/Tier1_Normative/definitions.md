@@ -733,6 +733,7 @@ one by name; the brief can override.
 | `standard_exposition` | Subject solo → answer + CS | [live] |
 | `stretto_exposition` | Subject solo → answer enters at stretto_offset + CS | [live] |
 | `inverted_answer` | Subject solo → inverted subject + CS | [live] |
+| `three_part_exposition` | Subject (v0) → answer (v1) + CS → subject (v2) under CS + CS2; the sinfonia's, 3 voices | [live] |
 | `double_subject` | Subject + CS simultaneously → answer + CS | [planned] |
 | `canon_opening` | Subject → exact copy at short delay | [planned] |
 

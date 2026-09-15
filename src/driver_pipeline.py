@@ -29,6 +29,7 @@ from composition_model import get_model
 from composition_model.base import CompositionModel
 from mix.consort import ConsortMix, load_consort
 from episode.episode_renderer import render_episode
+from planner.register_trace import trace_realized_register
 from scorer.evaluation_scorer import PieceScores, score_piece
 from subject_provenance import describe_subject
 from tracer import Tracer, reset_tracer, set_trace_enabled
@@ -270,6 +271,9 @@ def _gate_and_score(
     continuous body, not rendered span-by-span, so the R016 span-boundary check does not apply
     (a stretto follower legitimately runs past its lead's entry bar); ``spans`` is still passed for
     the crossing/unison exemptions and D012 severities. Range and the counterpoint checks still gate."""
+    # The realized-register rows (register_authority_specs S13.5): diagnostics only, final stream.
+    trace_realized_register(script=plan.register_script, notes=all_notes, bar_length=bl,
+                            tracer=tracer)
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     faults: list[PieceFault] = check_piece(
         notes=all_notes,

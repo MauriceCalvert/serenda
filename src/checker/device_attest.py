@@ -4,7 +4,8 @@
 The deploy-without-degrade rule (S4.1) proves a scheduled grail device was PLACED; this proves it
 SURVIVES AUDIBLY IN THE NOTES -- the mirror stretto, the self-stretto, and each certified voice
 EXCHANGE -- and REFUSES (the Verdict reads not-green) rather than passing vacuously when a scheduled
-device did not sound. Modelled on the prelude round-trip gate (analysis.proof.roundtrip_vm): the PLAN
+device did not sound. Modelled on the prelude round-trip gate (analysis.proof.roundtrip_vm, retired
+2026-09-15; its refuse-rather-than-pass discipline lives on here): the PLAN
 says what was scheduled, the NOTES say what sounds, and the two must agree. A STANDALONE publish gate
 (operator ruling 2026-08-23: not a universal PIECE_FAULT_KIND), wired beside E010's
 assert_audition_clean in publisher.publish, so a duetto whose grail did not sound throws before render.

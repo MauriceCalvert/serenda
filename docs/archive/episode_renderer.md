@@ -1,4 +1,4 @@
-# Spec: episode_renderer.py
+# Spec: episode_renderer.py (ARCHIVED 2026-09-15, operator ruling)
 
 > **SUPERSEDED (noted 2026-09-15)** by `episode_renderer_v2.md` (its line 9: the old machinery is
 > entirely replaced by the episode solver), which `src/episode/episode_renderer.py` cites. None of

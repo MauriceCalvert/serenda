@@ -6,7 +6,9 @@ figured-surface engine since the VM migration (`vm_migration.md`); T10 (`ea2e17f
 `realize_residue.py`, `realize_neighbour.py` (deferred, `realize_table.py:20-22`) and `realize_suspend.py`
 (parked); `realize_figure` is a function in `realize_table.py`, and `oscillate` dispatches to
 `realize_osc_axis`. `figuration/...` paths in the body are pre-migration homes; §4.9 and Appendix A carry
-the live ones. Originally: DESIGN (E001 — full end-to-end design before code). No code in this document.
+the live ones. `music_math`, cited for L005 in the body, was never built: L005 now names `theory.metre` and
+`common.constants_duration`. §10's round-trip modules (`roundtrip_vm`, `prescribe`, `detect_eval`) were retired
+2026-09-15 (see §10). Originally: DESIGN (E001 — full end-to-end design before code). No code in this document.
 Supersedes: the note-making role of `figuration/rhythm_budget.py` + the emergent-contour
 figure families, and the `figure_isa` delegation seam, for genres routed through the
 device-schedule VM. Owner engine stays: `device_schedule` VM (planner), `cadence` engine,
@@ -843,9 +845,9 @@ may expose the `_REALIZERS`/`_COMPANIONS` dispatch tables (L018 registry excepti
 
 | File | Responsibility |
 |---|---|
-| `analysis/proof/roundtrip_vm.py` | **Forked** LAYER-1 ledger calibrated to the real pipeline (§10.3). |
-| `analysis/device/prescribe.py` | Prescription emitter: `ResolvedPlan` -> discovery-schema `model_pieces` ground truth (§10.2). |
-| `analysis/device/ingest.py` | Realized `list[Note]` -> `.note` + DB row -> `DecoratedPiece` for `detect_piece` (§10.1). |
+| `analysis/proof/roundtrip_vm.py` | **Forked** LAYER-1 ledger calibrated to the real pipeline (§10.3). *(Built at T5a; retired 2026-09-15.)* |
+| `analysis/device/prescribe.py` | Prescription emitter: `ResolvedPlan` -> discovery-schema `model_pieces` ground truth (§10.2). *(Built at T5a as this reader plus `realizer/realize_prescribe.py`, scored by `analysis/device/detect_eval.py`; all retired 2026-09-15.)* |
+| `analysis/device/ingest.py` | Realized `list[Note]` -> `.note` + DB row -> `DecoratedPiece` for `detect_piece` (§10.1). *(Never built.)* |
 
 ---
 
@@ -894,6 +896,11 @@ worktree under `serenda-wt\` (CLAUDE.md).
 ---
 
 ## 10. Acceptance and tests (E003/E004)
+
+> **Round-trip retired 2026-09-15 (operator ruling).** The round-trip designed below was built at
+> `vm_implementation.md` T5a without its ingestion step (§10.1) and never ran on a render; the
+> LAYER-1 ledger (`roundtrip_vm.py`), the prescription emitter/reader and the LAYER-2 scorer
+> (`detect_eval.py`) were deleted. Read §10.1-§10.4 as the design record.
 
 The realized surface is re-ingested through the analysis pipeline and judged against the grammar's
 **prescribed** labels. Acceptance is a **fresh re-derivation** (E008 — no golden). There are **two

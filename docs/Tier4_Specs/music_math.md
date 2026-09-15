@@ -7,8 +7,8 @@
 > `src/theory/` (`theory.harmony_scale.parse_key`; `theory.harmony_scale.degrees_to_midi_with_octave`,
 > list-based with explicit pitch levels and an opening octave; `theory.metre.bar_length`,
 > `theory.metre.bar_and_beat`), `src/common/constants_duration.py` (`VALID_DURATIONS`) and
-> `common.note_event.note_decimal`. `docs/Tier1_Normative/laws.md` L005 and L025 still name
-> `music_math`. Kept for history.
+> `common.note_event.note_decimal`. `docs/Tier1_Normative/laws.md` L005 and L025 named
+> `music_math` until their 2026-09-15 amendment. Kept for history.
 
 **Responsibility:** All pitch arithmetic, key parsing, duration constants,
 and beat arithmetic. No musical decisions. No I/O. Pure functions and

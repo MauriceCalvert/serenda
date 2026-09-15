@@ -1,4 +1,4 @@
-# Spec: log_setup.py
+# Spec: log_setup.py (ARCHIVED 2026-09-15, operator ruling)
 
 > **NOT BUILT (verified 2026-09-15).** No `src/log_setup.py` has ever been committed and nothing
 > centralises logging: entry points configure the root logger themselves with

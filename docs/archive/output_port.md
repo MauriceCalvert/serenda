@@ -1,4 +1,4 @@
-# Spec: output_port.py
+# Spec: output_port.py (ARCHIVED 2026-09-15, operator ruling)
 
 > **MODULE ABSENT (corrected 2026-09-15).** No `src/output_port.py` exists and no commit ever
 > added one; nothing in `src/`, `tools/` or `tests/` names `OutputPort` or a format registry.

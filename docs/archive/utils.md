@@ -1,4 +1,4 @@
-# Spec: utils.py
+# Spec: utils.py (ARCHIVED 2026-09-15, operator ruling)
 
 > **NOT BUILT (verified 2026-09-15).** No `src/utils.py` has ever been committed, and no
 > `def debugging` or `sys.gettrace` call exists in any `.py` file. The consumer named below is

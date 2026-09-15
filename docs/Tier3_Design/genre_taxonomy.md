@@ -74,7 +74,9 @@ sectional Form; Phase 5 assembly):
   the byte guard.
 - **Phase 5 (complete)** — the **assembly** container (`compose_suite`, above the
   Form axis): a suite / partita sequences movements, each its own triple, in a
-  shared home key. `--occasion suite`/`partita` on `compose.py`.
+  shared home key. `--occasion suite`/`partita` on `compose.py`. **Parked 2026-09-15** (operator
+  ruling, #0375): every shipped suite names dances culled at `ca21c0b0`, so `compose_suite` refuses
+  them, naming the missing presets.
 
 **Residual refinements (tracked as findings; see workflow/findings/):** the dance
 **overlay** (accents/upbeats/hemiola — Phase-3 dances compose the plain gait

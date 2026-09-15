@@ -2,7 +2,8 @@
 
 The drone mutant asks whether the suite can see dead harmony. Chord IDENTITY cannot answer
 it here -- that needs a harmonic reading (`tHarmony`, `decorate`), which for a render runs
-through `analysis/device/ingest.py`, T5a's deliverable and not built. Stasis does not need
+through `analysis/device/ingest.py`, T5a's deliverable, never built (T5a was retired
+2026-09-15). Stasis does not need
 identity: whether the sounding pitch classes CHANGE bar to bar is recoverable from raw
 `Row`s on both sides, with no decoration and no new I/O.
 

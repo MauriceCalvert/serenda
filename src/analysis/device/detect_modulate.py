@@ -5,7 +5,7 @@ tonicisation held >= 2 bars)" -- and nothing implemented it, so a grammar mined 
 pass carried seven of the eight core devices and silently dropped the whole key journey. Built
 here on the SAME surface its siblings read: the decorated per-half-bar `harm` labels. That keeps
 the detector PURE over a `DecoratedPiece`, which is what the offset-free `.txt` route and
-`detect_eval` (which scores DETECT over a decorated directory with no DB connection at all)
+`detect_eval_workset` (which scores DETECT over a decorated directory with no DB connection at all)
 require. The corpus's own `tKeyArea` is the ORACLE this was measured against, never an input.
 
 MODULATION IS MEASURED AGAINST THE HOME KEY, never against the previous area. Every `harm` degree

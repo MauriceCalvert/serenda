@@ -16,7 +16,7 @@ TWO KINDS OF CHECK, and only one kind can fail against the un-fixed code:
     always guesses passes every "must still guess" assertion. They reject the plausible
     WRONG fix instead -- one that demands a stated key and throws, withholds, or defaults
     to C major where the corpus states none (207 of 1,226 canonical movements, every legacy
-    DB, and the DB-free decorated `.txt` route `detect_eval` reads).
+    DB, and the DB-free decorated `.txt` route `detect_eval_workset` reads).
 """
 from __future__ import annotations
 

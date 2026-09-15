@@ -24,8 +24,10 @@ from pathlib import Path
 
 import yaml
 
+from assembly.assembly_presets import assert_movements_composable
 from common.constants import HUMANISATION_DEFAULT_PROFILE, TAXONOMY_DIR
 from driver import ComposeResult, compose
+from driver_scoring import GENRES_DIR
 
 _SUITES_PATH: Path = TAXONOMY_DIR / "suites.yaml"
 # Decorrelates each movement's seed from its neighbours (A005): a distinct,
@@ -174,6 +176,9 @@ def compose_suite(
     and with its per-movement tempo + brief overrides applied. Returns the ordered
     movements."""
     plan: _SuitePlan = _load_suite_plan(occasion)
+    # PARKED suites refuse here, before any movement composes (operator ruling 2026-09-15, #0375).
+    assert_movements_composable(genres=tuple(m.genre for m in plan.movements), occasion=occasion,
+                                genres_dir=GENRES_DIR)
     movements: list[Movement] = []
     for i, mvt in enumerate(plan.movements):
         mvt_out: Path | None = (
