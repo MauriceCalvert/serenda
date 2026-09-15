@@ -8,7 +8,7 @@ each figuration spec's DEDICATED `walk_targets`/`walk_window` pair (`attach_regi
 battery, which E008 bars as a golden replay. These pin BOTH halves as deterministic units:
 
 - STAMP: `_walk_targets` reads the solved script's walk window per SPUN bar and leaves every
-  non-spun or TACET bar at the `(0, whole-compass)` sentinel the spun seat never reads;
+  non-spun or TACET bar at the `(0, FULL_MIDI_RANGE)` sentinel the spun seat never reads;
   `_stamp_walk` writes the dedicated pair and leaves the figure trajectory (`register_targets`) and
   the gait `bass_targets` UNTOUCHED -- the exact overload the Chaz S2 review vetoed -- and refuses a
   spec with no gait_variant (L021).
@@ -20,6 +20,7 @@ from fractions import Fraction
 
 import pytest
 
+from common.constants import FULL_MIDI_RANGE
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot
 from common.domain_plan import GaitVariant
 from common.domain_register import BarWindow, RegisterScript
@@ -34,7 +35,7 @@ _BL = Fraction(1)
 _Q = Fraction(1, 8)
 _CELL = GestureCell(intervals=(2, 2, 2, -2), durations=(_Q,) * 5)
 _TOTAL_BARS = 8
-_SENTINEL_WINDOW = (0, 127)  # `_walk_targets`' "pedal/cadence/off-span, never read by the spun seat"
+_SENTINEL_WINDOW = FULL_MIDI_RANGE  # `_walk_targets`' "pedal/cadence/off-span, never read by the spun seat"
 
 
 def _spun_fig(start_bar: int) -> FigurationSpec:
@@ -136,7 +137,7 @@ def _bar_bases_with_walk_seat(walk_seat: int) -> tuple[int, int]:
     layout = from_scoring(scoring=scoring)
     gv = GaitVariant(motif_rank=0, secondary_rank=0, rhythm_plan_rank=0, cadence_rank=0,
                      peak_fraction=Fraction(1, 2), peak_steps=1,
-                     walk_targets=(walk_seat,), walk_window=((0, 127),))
+                     walk_targets=(walk_seat,), walk_window=(FULL_MIDI_RANGE,))
     spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0,
                           progression=(1,), spun_cell=_CELL, gait_variant=gv)
     roles = span_roles(spec=spec, layout=layout)

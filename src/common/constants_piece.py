@@ -293,11 +293,20 @@ PL_ANCHOR_REGISTER_MARGIN_SEMITONES: int = 7
 # instrument 7 = harpsichord; program_change values are 0-based.
 MIDI_PROGRAM_HARPSICHORD: int = 6
 
-# The maximum value of a 7-bit MIDI data byte (velocity, CC value, note number).
+# The bounds of a 7-bit MIDI data byte (velocity, CC value, note number).
 # Normative and shared by the render layer (target descriptors, the control-curve
-# realisation, the CC/keyswitch emitter), so it lives here rather than being
+# realisation, the CC/keyswitch emitter), so they live here rather than being
 # re-stated per module (A007 / tiered-constants ruling).
+MIDI_DATA_MIN: int = 0
 MIDI_DATA_MAX: int = 127
+
+# The whole MIDI note range as one (low, high) compass -- NO range constraint. Declared per
+# voice by the register-ABSTRACT certifications (counterpoint.certify, the DCP statement gate,
+# the weave tables), whose `range` fault would otherwise judge an abstract combination against
+# PIECE_DEFAULT_RANGE; and the planner's walk-window sentinel for a bar the spun seat never
+# reads. Each per-voice-count compass is BUILT from this value over its own voice ids
+# (`dict.fromkeys(voices, FULL_MIDI_RANGE)`), never restated (L002, finding #0373).
+FULL_MIDI_RANGE: tuple[int, int] = (MIDI_DATA_MIN, MIDI_DATA_MAX)
 
 # ---------------------------------------------------------------------------
 # Render mix (docs/Tier4_Specs/render_mix.md) -- the bounds shared by the

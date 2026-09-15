@@ -7,6 +7,7 @@ certify's authority (invertibility_profile agrees).
 """
 from fractions import Fraction
 
+from common.constants import FULL_MIDI_RANGE
 from counterpoint.diminish import diminish_candidates
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import (
@@ -66,7 +67,7 @@ def check_rank_seated_keeps_seat_clean_ranked_and_gates_range() -> None:
     )
     held_tonic = ([1], [Fraction(1)], [0], 3)
     pairs = [(s, held_tonic) for s in subjects]
-    generous = {0: (0, 127), 1: (0, 127)}
+    generous = dict.fromkeys((0, 1), FULL_MIDI_RANGE)
     seated = rank_seated(pairs, _KEY, _METRE, generous)
     assert seated, "a stepwise fragment over a held tonic offered no seat-clean pairing"
     assert [e.score for e in seated] == sorted([e.score for e in seated], reverse=True), seated

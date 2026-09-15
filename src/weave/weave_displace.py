@@ -13,12 +13,13 @@ surface.
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
 from weave.weave_entry import entry_notes
 from weave.weave_gate import gate_faults
 from weave.weave_note import surface_sorted, to_notes
 
-_UNBOUNDED: dict[int, tuple[int, int]] = {v: (0, 127) for v in range(8)}
+_UNBOUNDED: dict[int, tuple[int, int]] = dict.fromkeys(range(8), FULL_MIDI_RANGE)
 # Sub-bar dovetail delays on the beat grid (the metre-anchoring law keeps a shift sub-bar).
 _DELTAS: tuple[Fraction, ...] = (Fraction(1, 4), Fraction(1, 2), Fraction(3, 4))
 # Content-keyed memo of the deterministic table (recomputed identically per candidate otherwise);
@@ -37,7 +38,7 @@ def certify_complex(cx: WeaveComplex) -> WeaveComplex:
     narrow consort band while the table is being computed. The register APEX is cleared too, so the
     table seats nearest the centre (not to the apex) -- register fit is a deployment concern, not the
     counterpoint certification's."""
-    wide: dict[int, tuple[int, int]] = {v: (0, 127) for v in range(len(cx.lines))}
+    wide: dict[int, tuple[int, int]] = dict.fromkeys(range(len(cx.lines)), FULL_MIDI_RANGE)
     return replace(cx, bands=wide, apex=None)
 
 

@@ -7,6 +7,7 @@ band or apex change could silently alter which entries dovetail.
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import example_a
 from weave.weave_displace import certify_complex, displacements
 
@@ -18,7 +19,7 @@ def check_certify_complex_unbounds_the_bands_and_clears_the_apex() -> None:
     apex is cleared, while the lines, the hard compass and the seating centres are kept."""
     planned = replace(example_a(), apex={0: 80, 1: 70, 2: 60})
     wide = certify_complex(planned)
-    assert wide.bands == {v: (0, 127) for v in range(len(planned.lines))}
+    assert wide.bands == {v: FULL_MIDI_RANGE for v in range(len(planned.lines))}
     assert wide.apex is None
     assert (wide.lines, wide.compass, wide.centres) == (planned.lines, planned.compass, planned.centres)
 

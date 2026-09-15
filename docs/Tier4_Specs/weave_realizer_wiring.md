@@ -1,6 +1,6 @@
 # Spec: weave realizer wiring — the woven N-voice sinfonia pipeline
 
-**Status: W0–W2 BUILT and live; W3 not recorded as landed** (corrected 2026-09-15; this read "DESIGN — spec for review, nothing built"). W0 and the dormant splice landed @e3d004f9. W1 was built as `src/weave/weaver.py`, not the proposed `weave_schedule.py`, and landed armed @44d7c264. The §4.3 cadence row is superseded by the shared close (`unified_close.md`; `src/driver.py:143-148`). Still in the tree from W3's list: the `_UNBOUNDED` (0,127) placeholders (`weave_entry.py:20`), `place_stack` (`weave_place.py:150`, test-only caller) and the 71/50 `stack_seat` centres. Wires the LANDED weave realizer
+**Status: W0–W2 BUILT and live; W3 not recorded as landed** (corrected 2026-09-15; this read "DESIGN — spec for review, nothing built"). W0 and the dormant splice landed @e3d004f9. W1 was built as `src/weave/weaver.py`, not the proposed `weave_schedule.py`, and landed armed @44d7c264. The §4.3 cadence row is superseded by the shared close (`unified_close.md`; `src/driver.py:143-148`). Still in the tree from W3's list: the `_UNBOUNDED` full-MIDI-range placeholders (`weave_entry.py`; built from `FULL_MIDI_RANGE` since #0373, still unfed), `place_stack` (`weave_place.py:150`, test-only caller) and the 71/50 `stack_seat` centres. Wires the LANDED weave realizer
 (`src/weave/*`, master `c6c9ebaa`; reproduces the prototype Example A/B/C note-for-note and
 gates E010-clean) into the real sinfonia compose pipeline, so `compose --genre sinfonia`
 produces a **woven** surface instead of the raw block complex it plays today.
@@ -115,8 +115,8 @@ def window(*, scoring: Scoring, voice: int, bar: int) -> tuple[Band, Band, int]:
   target when declared).
 - For W0–W2 the three top-level dicts `from_pair` takes are the bar-0 snapshot of `window`;
   §4.4 threads the accessor so a per-bar frame is a drop-in.
-- **Never** `(0, 127)` — the `_UNBOUNDED` placeholder (`weave_entry.py:19`, L002) is replaced by
-  a real fed compass (W3 loose end).
+- **Never** the full MIDI range — the `_UNBOUNDED` placeholder (`weave_entry.py`, built from
+  `common.constants.FULL_MIDI_RANGE` since #0373) is replaced by a real fed compass (W3 loose end).
 
 ### 4.2 `from_pair` wiring
 
@@ -164,7 +164,7 @@ building-block calls:
 | **W0** | §4.1 register adapter (per-bar accessor) + §4.2 `from_pair` wiring | targeted tests (trio dicts == instrument compasses; complex builds) + lawcheck; dark (no driver change) |
 | **W1** | §4.3 schedule adapter (`formal_plan -> itinerary`) | the woven surface is `gate_faults`-CLEAN for the plans of seeds 1/3/7/1000; still off the driver |
 | **W2** | §4.4 driver splice + gate/refuse + output adapter (per-genre, sinfonia only) | `compose --genre sinfonia` woven; **E010** (compass + counterpoint faults → 0 via the gate); invention byte-identical; then **Bob → Chaz → ear** (make-or-break, `nvoice_perceptual_target.md` §1/§2) |
-| **W3** | avoid-by-SEARCH (weave tries alternative distributions/seatings before refusing); fix `_UNBOUNDED (0,127)`; retire dead `place_stack`, reconcile `stack_seat` 71/50 centres | fewer refusals across a seed sweep; error-clean audition |
+| **W3** | avoid-by-SEARCH (weave tries alternative distributions/seatings before refusing); feed a real compass for the `_UNBOUNDED` full-MIDI-range placeholder; retire dead `place_stack`, reconcile `stack_seat` 71/50 centres | fewer refusals across a seed sweep; error-clean audition |
 
 **The one real risk (W1 vocabulary coverage).** The weave building blocks (`entry_notes`/
 `episode_notes` + the `Model` sequence vocabulary) were written for Example A. Real sinfonia

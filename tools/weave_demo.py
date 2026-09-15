@@ -45,7 +45,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # noqa: E402
 
 from checker.piece_checker import check_piece  # noqa: E402
-from common.constants import PITCH_CLASS_NAMES  # noqa: E402
+from common.constants import FULL_MIDI_RANGE, PITCH_CLASS_NAMES  # noqa: E402
 from common.domain import Note  # noqa: E402
 from theory.stack_seat import seat_triple  # noqa: E402
 
@@ -139,7 +139,7 @@ def weave(triple: Triple, n_bars: int, *, block: bool) -> list[Note]:
 
 
 def faults_of(piece: list[Note], metre: tuple[int, int]) -> list:
-    ranges = {0: (0, 127), 1: (0, 127), 2: (0, 127)}
+    ranges = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
     return check_piece(notes=piece, metre=metre, voice_ranges=ranges)
 
 

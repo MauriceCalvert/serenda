@@ -20,6 +20,7 @@ import pytest
 
 from checker.audition_gate import error_faults
 from checker.piece_checker import check_piece as run_piece_check
+from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import example_a, example_b, example_c
 from weave.weave_entry import entry_notes, transposition_levels
 from weave.weave_episode import episode_notes, sequence_models
@@ -36,7 +37,7 @@ from weave.weave_plan import compose_and_gate
 from weave.weave_rest_pass import grammar_rest_pass
 
 _CX = example_a()
-_UNBOUNDED = {0: (0, 127), 1: (0, 127), 2: (0, 127)}
+_UNBOUNDED = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
 
 
 def _notes(placed):

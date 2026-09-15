@@ -20,14 +20,12 @@ docs/Tier4_Specs/performance_render.md.
 from dataclasses import dataclass, field
 from typing import Literal
 
-from common.constants import MIDI_DATA_MAX
+from common.constants import MIDI_DATA_MAX, MIDI_DATA_MIN
 from humanisation.curve import ControlCurve
 
 DynamicMode = Literal["velocity", "cc"]
 ArticMode = Literal["duration", "keyswitch"]
 
-# MIDI CC / note numbers occupy 0..MIDI_DATA_MAX.
-_MIDI_CC_MIN: int = 0
 _VALID_DYNAMIC_MODES: frozenset[str] = frozenset({"velocity", "cc"})
 _VALID_ARTIC_MODES: frozenset[str] = frozenset({"duration", "keyswitch"})
 
@@ -70,9 +68,9 @@ class RenderTarget:
             ("vibrato_cc", self.vibrato_cc),
             ("pedal_cc", self.pedal_cc),
         ):
-            assert cc is None or _MIDI_CC_MIN <= cc <= MIDI_DATA_MAX, (
+            assert cc is None or MIDI_DATA_MIN <= cc <= MIDI_DATA_MAX, (
                 f"render target {n!r}: {label} {cc} is outside "
-                f"{_MIDI_CC_MIN}..{MIDI_DATA_MAX}"
+                f"{MIDI_DATA_MIN}..{MIDI_DATA_MAX}"
             )
         if self.dynamic_mode == "cc":
             assert self.dynamic_cc is not None, (
@@ -102,9 +100,9 @@ class RenderTarget:
             f"of {sorted(_VALID_ARTIC_MODES)}"
         )
         for label, note in self.keyswitch.items():
-            assert _MIDI_CC_MIN <= note <= MIDI_DATA_MAX, (
+            assert MIDI_DATA_MIN <= note <= MIDI_DATA_MAX, (
                 f"render target {n!r}: keyswitch {label!r} -> note {note} is "
-                f"outside {_MIDI_CC_MIN}..{MIDI_DATA_MAX}"
+                f"outside {MIDI_DATA_MIN}..{MIDI_DATA_MAX}"
             )
         if self.artic_mode == "duration":
             assert not self.keyswitch, (

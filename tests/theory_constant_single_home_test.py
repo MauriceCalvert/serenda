@@ -12,6 +12,11 @@ It also forbids the specific inline perfect-class literals the finding called
 out, so a re-typed ``(0, 7)`` in the figuration family or a re-typed semitone
 table cannot creep back without tripping the guard.
 
+Finding 0373 extends the same single-home rule to the MIDI data-byte bounds and
+the full-MIDI-range compass built on them (``MIDI_DATA_MIN``, ``MIDI_DATA_MAX``,
+``FULL_MIDI_RANGE``), and forbids re-typing the ``(0, 127)`` sentinel anywhere
+under ``src/`` -- it had been copied into each new subsystem.
+
 The guard is itself checked by a self-test below that builds a throwaway
 module text containing a duplicate definition and asserts the detector flags
 it (a validator that never fails proves nothing).
@@ -36,6 +41,12 @@ _SINGLE_HOME_CONSTANTS: tuple[str, ...] = (
     "DIATONIC_DEGREE_COUNT",
     "DESCENDING_FIFTHS_DEGREE_CYCLE",
     "STATIONS_SPIN",
+    # The MIDI data-byte bounds and the full-range compass built on them (finding 0373): the
+    # "no range constraint" compass was re-typed as a literal in each new subsystem, and the
+    # data-byte floor was a module-private copy in humanisation.target.
+    "MIDI_DATA_MIN",
+    "MIDI_DATA_MAX",
+    "FULL_MIDI_RANGE",
 )
 
 # An annotated module-level definition: NAME at column 0 followed by ': <type> ='.
@@ -125,4 +136,51 @@ def check_detector_rejects_a_duplicate_definition() -> None:
     assert _definition_re("MAJOR_SEMITONES").search(reimport) is None, (
         "the detector wrongly counts a re-import as a definition; it would "
         "forbid the single-home import pattern #0088 mandates"
+    )
+
+
+# The re-typed full-MIDI-range sentinel (finding 0373): a parenthesised `0, 127` pair. Bracketed
+# `[0, 127]` is left alone -- it is assert-message prose in the theory realisers, not a compass.
+_FULL_MIDI_RANGE_LITERAL: re.Pattern[str] = re.compile(r"\(\s*0\s*,\s*127\s*\)")
+
+
+def _full_midi_range_literal_lines(text: str) -> list[str]:
+    return [ln for ln in text.splitlines() if _FULL_MIDI_RANGE_LITERAL.search(ln)]
+
+
+def check_full_midi_range_is_the_midi_data_byte_span() -> None:
+    """FULL_MIDI_RANGE is exactly the 7-bit data byte, built on its two named bounds -- the value
+    every certification compass and the walk-window sentinel carried as a literal before #0373."""
+    from common.constants import FULL_MIDI_RANGE, MIDI_DATA_MAX, MIDI_DATA_MIN
+
+    assert (MIDI_DATA_MIN, MIDI_DATA_MAX) == (0, 127)
+    assert FULL_MIDI_RANGE == (MIDI_DATA_MIN, MIDI_DATA_MAX)
+
+
+def check_no_src_module_retypes_the_full_midi_range() -> None:
+    """No module under src/ re-types the full-MIDI-range literal: a compass that means "no range
+    constraint" is built from common.constants.FULL_MIDI_RANGE (#0373)."""
+    offenders: dict[str, list[str]] = {}
+    for path in _SRC.rglob("*.py"):
+        lines: list[str] = _full_midi_range_literal_lines(path.read_text(encoding="utf-8"))
+        if lines:
+            offenders[str(path.relative_to(_SRC))] = lines
+    assert not offenders, (
+        f"the full-MIDI-range literal (0, 127) is re-typed in {offenders}. Build the compass from "
+        f"FULL_MIDI_RANGE (common.constants), e.g. dict.fromkeys(voices, FULL_MIDI_RANGE) (#0373)."
+    )
+
+
+def check_full_midi_range_detector_rejects_a_retyped_sentinel() -> None:
+    """Self-test: the literal detector flags a re-typed sentinel in either spacing, and passes the
+    named build and the realisers' bracketed message prose (so the guard is neither vacuous nor
+    over-broad)."""
+    retyped: str = "_UNBOUNDED = {0: (0, 127), 1: (0,127)}\n"
+    assert _full_midi_range_literal_lines(retyped) == [retyped.rstrip("\n")], (
+        "the full-MIDI-range detector missed a re-typed (0, 127) -- the guard would never fire"
+    )
+    named: str = "_UNBOUNDED = dict.fromkeys((0, 1), FULL_MIDI_RANGE)\n"
+    prose: str = 'assert 0 <= m <= 127, f"target MIDI {m} outside [0, 127]"\n'
+    assert not _full_midi_range_literal_lines(named + prose), (
+        "the full-MIDI-range detector flags the named build or bracketed message prose"
     )

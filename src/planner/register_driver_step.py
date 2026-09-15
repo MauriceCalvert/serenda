@@ -15,6 +15,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from canon.canon_band import dux_band
+from common.constants import FULL_MIDI_RANGE
 from common.domain import FigurationSpec, Scoring
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
@@ -90,11 +91,11 @@ def _walk_targets(*, script: RegisterScript, figurations: list[FigurationSpec], 
                   ) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
     """The walk/support voice's per-bar SEAT target AND sounding window (lo, hi), absolute-bar
     1-based, off the solved script -- the values the spun seat/second voice read from `walk_targets`
-    / `walk_window` (S13.7). Only SPUN spans; pedal/cadence bars keep (0, whole compass), never read
-    by the spun seat."""
+    / `walk_window` (S13.7). Only SPUN spans; pedal/cadence bars keep (0, FULL_MIDI_RANGE), never
+    read by the spun seat."""
     layout = from_scoring(scoring=scoring)
     targets: list[int] = [0] * total_bars
-    windows: list[tuple[int, int]] = [(0, 127)] * total_bars
+    windows: list[tuple[int, int]] = [FULL_MIDI_RANGE] * total_bars
     for fg in figurations:
         if fg.spun_cell is None:
             continue

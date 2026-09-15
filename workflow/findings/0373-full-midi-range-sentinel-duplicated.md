@@ -2,7 +2,7 @@
 id: 373
 slug: full-midi-range-sentinel-duplicated
 severity: low
-disposition: open
+disposition: implemented
 scope: common.constants_piece
 rules: [L002]
 blocked_by: []
@@ -48,3 +48,39 @@ identical values; confirm with the certify, subject_dcp, register and weave test
 
 Promoted from `workflow/todo.md` by its 2026-09-15 triage, filed at today's ten-site scope rather than
 the entry's original three.
+
+## Resolution
+
+2026-09-15, branch `s/f0373-full-midi-range`. **Commit pending operator approval.**
+
+- **One home.** `src/common/constants_piece.py` now defines `MIDI_DATA_MIN: int = 0` beside
+  `MIDI_DATA_MAX`, and `FULL_MIDI_RANGE: tuple[int, int] = (MIDI_DATA_MIN, MIDI_DATA_MAX)`; both are
+  re-exported by `common.constants`. The data-byte floor already existed as a module-private copy
+  (`humanisation/target.py` `_MIDI_CC_MIN = 0`, same meaning: "MIDI CC / note numbers occupy
+  0..MIDI_DATA_MAX"), so it was hoisted rather than invented; `target.py` imports `MIDI_DATA_MIN`.
+- **Every site, re-grepped at today's tree** (the table above plus two it missed): `certify.py` (2),
+  `subject_dcp_statement_gate.py`, `register_driver_step.py`, `weaver_tables.py`,
+  `weave_displace.py` (2), `weave_entry.py`, `weave_episode.py`, `weave_stretto.py`,
+  `tools/weave_demo.py`; tests `weave_realizer_test.py`, `counterpoint/episode_exchange_test.py`,
+  `register_carrier_thread_test.py` (2), `driver_weave_test.py`, `weave_displace_test.py`. Each
+  compass is now `dict.fromkeys(<its own voice ids>, FULL_MIDI_RANGE)`; the walk-window sentinel is
+  `[FULL_MIDI_RANGE] * total_bars`.
+- **Key sets kept per site, deliberately.** `check_piece` gives a voice with no `voice_ranges` entry
+  `PIECE_DEFAULT_RANGE`, so merging the weave's 3-key compass (`weave_entry`/`episode`/`stretto`)
+  with its `range(8)` one (`weave_displace`/`weaver_tables`) would change the verdict on any surface
+  with a fourth voice. Only the value is shared; each module still names its own voice domain.
+- **Guard.** `tests/theory_constant_single_home_test.py` holds `MIDI_DATA_MIN`, `MIDI_DATA_MAX` and
+  `FULL_MIDI_RANGE` to one definition each and rejects a re-typed `(0, 127)` anywhere under `src/`.
+  Its self-test must flag a re-typed sentinel (either spacing) and must pass both the named build and
+  the theory realisers' bracketed `[0, 127]` message prose.
+- **Docs.** `docs/Tier4_Specs/weave_realizer_wiring.md` (status line, §4.1, W3 row) no longer
+  describes an inlined literal; the W3 "feed a real compass" loose end itself is unchanged.
+  `workflow/todo.md` no longer carried the item (removed at promotion).
+- **Prediction, confirmed without a compose:** value-identical, so no piece changes. Every rebuilt
+  dict compares equal to its literal with the same key order, the list sentinel holds the same tuple,
+  and no memo key reads a band dict. Targeted tests: 112 passed across 16 files (theory constant
+  single-home, counterpoint certify/triple/slice/episode_exchange, subject_dcp
+  certify/plumbing/alteration/second_entry, register carrier_thread/wiring, weave realizer/displace,
+  driver_weave, weaver_search, target). Lawcheck `--new-only` clean; M008 statements
+  `constants_piece.py` 35 -> 37, `target.py` 40 -> 39, every other edited module unchanged, all
+  under 80.

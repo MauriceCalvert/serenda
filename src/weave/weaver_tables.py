@@ -18,6 +18,7 @@ place an entry the plan leads from the middle). The refusal the weave makes is p
 from fractions import Fraction
 from itertools import permutations
 
+from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
 from weave.weave_displace import certify_complex
 from weave.weave_entry import entry_notes, level_feasible, transposition_levels
@@ -25,7 +26,7 @@ from weave.weave_episode import sequence_models
 from weave.weave_gate import gate_faults
 from weave.weave_note import surface_sorted, to_notes
 
-_UNBOUNDED: dict[int, tuple[int, int]] = {v: (0, 127) for v in range(8)}
+_UNBOUNDED: dict[int, tuple[int, int]] = dict.fromkeys(range(8), FULL_MIDI_RANGE)
 # Content-keyed memo of the deterministic orbit table (recomputed identically per candidate otherwise).
 _ORBIT_MEMO: dict[tuple, tuple[tuple[int, ...], ...]] = {}
 

@@ -9,6 +9,7 @@ import dataclasses
 from fractions import Fraction
 
 import driver_weave
+from common.constants import FULL_MIDI_RANGE
 from common.domain import GeneratedSubjectPair, Note, SubjectZones
 from weave.weave_complex import from_pair, pair_material
 
@@ -61,7 +62,7 @@ def check_pair_material_differs_when_a_line_differs() -> None:
 def check_from_pair_builds_the_complex_from_the_material() -> None:
     pair = _triple()
     lines, key, metre = pair_material(pair)
-    band = {0: (0, 127), 1: (0, 127), 2: (0, 127)}
+    band = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
     cx = from_pair(pair=pair, compass=band, bands=band, centres={0: 72, 1: 60, 2: 48})
     assert [(ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines] == list(lines)
     assert (cx.key, cx.metre) == (key, metre)

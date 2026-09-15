@@ -10,7 +10,7 @@ importing the OLD generator; the OLD ``generate`` facade re-imports these names 
 every existing caller resolves them unchanged.
 """
 
-from common.constants_piece import PAIR_GATE_HARD_KINDS
+from common.constants_piece import FULL_MIDI_RANGE, PAIR_GATE_HARD_KINDS
 from common.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
@@ -28,7 +28,7 @@ from theory.sg_constants import LINE_SPAN_SAFETY_CEILING
 # The two-voice combination is register-ABSTRACT (invertibility is register-invariant), so
 # the register-absolute `range` kind is suppressed here by the unbounded compass; the seat
 # gate keeps `range` because it judges concrete seated MIDI (certify_slice).
-_UNBOUNDED_RANGE: dict[int, tuple[int, int]] = {0: (0, 127), 1: (0, 127)}
+_UNBOUNDED_RANGE: dict[int, tuple[int, int]] = dict.fromkeys((0, 1), FULL_MIDI_RANGE)
 
 
 def _realise_statement_notes(

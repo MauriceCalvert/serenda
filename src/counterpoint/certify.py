@@ -26,7 +26,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from itertools import permutations
 
-from common.constants_piece import PAIR_GATE_HARD_KINDS
+from common.constants_piece import FULL_MIDI_RANGE, PAIR_GATE_HARD_KINDS
 from common.domain import GeneratedSubjectPair
 from theory.stack_seat import seat_triple
 
@@ -52,7 +52,7 @@ INTERVAL_NUMBER: dict[int, int] = {7: 8, 9: 10, 11: 12}
 # are declared unbounded to suppress spurious range faults (not a DCP fault kind).
 _SUBJECT_ANCHOR_OCT: int = 3
 _CS_ANCHOR_OCT: int = 2
-_UNBOUNDED_RANGE: dict[int, tuple[int, int]] = {0: (0, 127), 1: (0, 127)}
+_UNBOUNDED_RANGE: dict[int, tuple[int, int]] = dict.fromkeys((0, 1), FULL_MIDI_RANGE)
 
 
 @dataclass(frozen=True)
@@ -209,7 +209,8 @@ _ALL_ORDERS: tuple[tuple[int, ...], ...] = (_HOME_ORDER,) + tuple(
 _OCTAVE_INTERVAL: int = 8
 # The synthetic derivative is an abstract combination, so all three lines are declared
 # unbounded to suppress spurious range faults (not a triple-invertibility fault kind).
-_UNBOUNDED_TRIPLE_RANGE: dict[int, tuple[int, int]] = {0: (0, 127), 1: (0, 127), 2: (0, 127)}
+_UNBOUNDED_TRIPLE_RANGE: dict[int, tuple[int, int]] = dict.fromkeys(
+    range(len(_HOME_ORDER)), FULL_MIDI_RANGE)
 
 
 @dataclass(frozen=True)

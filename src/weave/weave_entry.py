@@ -11,13 +11,14 @@ recipe); register fit is a deployment concern gated on the assembled surface.
 """
 from fractions import Fraction
 
+from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_line import breathe_tail
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_place import realize_line, seat
 
-_UNBOUNDED: dict[int, tuple[int, int]] = {0: (0, 127), 1: (0, 127), 2: (0, 127)}
+_UNBOUNDED: dict[int, tuple[int, int]] = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
 _ANSWER_ALTS: tuple[int, ...] = (1, -1)
 Breaths = dict[int, tuple[int, int]]
 FictaByLine = dict[int, dict[int, int]]
