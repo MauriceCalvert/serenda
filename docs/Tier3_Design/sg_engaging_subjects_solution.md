@@ -503,7 +503,25 @@ confirming compose must.
 sweep wiring and tests. Its first confirming sweep met the goal the plain solve missed -- no plunge, Bach's span, turning
 and strong-beat thirds and sixths -- and failed the local motion mix; three corrections followed, each from a written
 diagnosis, and the fourth check of the same claim missed (the stops below). A blind paired A/B of the FIRST sweep's
-countersubjects against the invertible frame, and an isolated Bob read of the same pairs, wait for the operator.
+countersubjects against the invertible frame waits for the operator's ear.
+
+**Bob's isolated read of those 20 blind pairs (2026-09-16, notes only, no key).** SOLVED 11 wins, CONSTRUCTED 9 -- and
+by mode it reverses: major solved 7-3, minor constructed 6-4. His summary: "none of the forty lines is distinguished."
+What he says won: a direction (an arch, a V, a descent that ends on the cadence), contrary motion to the subject,
+taking turns (moving where the subject holds), and few bare fifths, which the octave swap turns into exposed fourths.
+What lost: circling inside a third or a fourth, pedals, a hammered repeated note at the end, and doubling the subject
+in parallel tenths. He faults the winners too: augmented fifths, minor ninths and sevenths made by an octave-displaced
+step, and lines lifted two or three octaves in the swap so the voices stop talking to each other. **This is a
+perceptual read, not the ear gate** -- ruling (1) below is still owed, and a near-split on twenty pairs decides
+nothing on its own. **One claim of his is wrong and is not recorded as fact:** he reports minor pairs 7 and 9 as
+identical note for note; the keys name four different subjects and the four `.note` files have four different md5s.
+
+**Two defects in the A/B material itself, which he did catch and which bound what the operator's ear can settle.**
+In two INVERTIBLE rows the upright section already has the lower line on top -- the solved countersubject crosses
+above the subject in the statement gate's seat, so the upright section and the inverted one look alike, and the
+demo cannot show the swap it exists to show. In two further rows the upper line sits an octave higher in section 3
+than in section 1. Both are demo-builder faults (`paired_cs_demos.py`), not composer faults, but they weaken the
+pairs the operator hears tomorrow: on those four rows he is judging a broken demonstration, not the countersubject.
 
 Operator ruling 2026-09-15: "construct the CS". A line frame's countersubject is built against the frozen composed
 subject, the way product A builds a subject (4.2), then checked by the sweep's unchanged gates: the statement walk,
