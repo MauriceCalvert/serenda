@@ -164,11 +164,24 @@ ReaperHost = frozen dataclass:
     channel_per_voice:  bool = True    # voice i -> MIDI channel i+1
     midi_ppq:           int = 480      # > 0
     tail_ms:            int = 1500     # >= 0
-    render_format:      str            # "inherit" | "wav24" | "wav16"
+    render_format:      str            # "inherit" | "flac"
+    tuning:             TuningSpec     # the temperament every render plays (finding #0366)
     fx_sources:         dict[str, str] # instrument stem -> saved .rpp (opaque FX state)
     reverb_bus:         str | None     # DEFAULT room aux .rpp (ReaVerb+IR+pre-delay+EQ); None disables reverb
     reverb_rooms:       dict[str, str] # room NAME -> saved bus .rpp; the per-consort room selection (§5.4)
 ```
+
+```
+TuningSpec = frozen dataclass:            # reaper.yaml `tuning:` -- REQUIRED, no default
+    scale:              str    # Scala .scl, repo-relative (resolved against the repo root) or absolute
+    tonic:              str    # the pitch class the scale's 1/1 sits on (a KEY_PC name)
+    bend_range_cents:   float  # the patches' pitch-wheel span; > 0 (the SFZ default is 200)
+```
+
+Sforzando's own Scala microtuning never reaches the audio (#0366), so `reaper_render` plays the
+temperament as a per-note pitch bend on each voice's channel (`publisher.temperament`), anchored
+on A. The fx_source keeps only the A4 reference pitch (Sforzando's `globalTuning`), which does
+apply. `tools/measure_temperament.py` is the falsifier.
 
 `reverb_room_for(room)` resolves the bus a render clones: `None` (the consort names
 no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself be
@@ -186,7 +199,15 @@ no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself 
 - every `instrument` named by the active consort MUST have an `fx_sources` entry
   (else the host cannot realise that voice); a missing entry throws naming the
   instrument and the consort (§5.5, the per-voice base-track requirement).
-- `midi_ppq > 0`; `tail_ms >= 0`; `render_format` ∈ the three literals.
+- `midi_ppq > 0`; `tail_ms >= 0`; `render_format` ∈ {`inherit`, `flac`} (WAV was dropped
+  2026-07-08).
+- `tuning` MUST be present. `tuning.scale` MUST be a 12-degree, octave-closing Scala file
+  that exists **at render time**; `tuning.tonic` a pitch name; `tuning.bend_range_cents > 0`.
+  Every SFZ patch a render loads MUST declare no `bend_up`/`bend_down` span other than
+  `bend_range_cents` (else every bend sounds the wrong size); a violation throws naming it.
+- A voice whose concurrent notes need different temperament bends on one channel, or that
+  already carries pitch-wheel data, throws: one wheel per channel cannot tune both
+  (performance_render_model.md §9.3).
 - `reverb_bus: None` ⇒ reverb disabled (no aux, sends ignored) — a valid, explicit
   configuration, not an error.
 

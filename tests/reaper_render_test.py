@@ -192,9 +192,45 @@ def check_no_reverb_means_no_aux() -> None:
 
 
 def _host(**over) -> dict:
-    base: dict = {"executable": "reaper.exe", "fx_sources": {"flute_concert": "f.rpp"}}
+    # `tuning` is REQUIRED with no default (#0366), so the minimal valid host declares one.
+    base: dict = {"executable": "reaper.exe", "fx_sources": {"flute_concert": "f.rpp"},
+                  "tuning": {"scale": "data/tuning/werck3.scl", "tonic": "C",
+                             "bend_range_cents": 200}}
     base.update(over)
     return base
+
+
+def check_reaper_host_requires_a_temperament() -> None:
+    """FALSIFIABLE (#0366): a host with no declared temperament renders silently equal-
+    tempered, so it must not build."""
+    with pytest.raises(AssertionError, match="`tuning:` is required"):
+        build_reaper_host({k: v for k, v in _host().items() if k != "tuning"})
+
+
+def check_reaper_host_rejects_a_non_scala_temperament() -> None:
+    with pytest.raises(AssertionError, match="Scala .scl"):
+        build_reaper_host(_host(tuning={"scale": "werck3.txt", "tonic": "C",
+                                        "bend_range_cents": 200}))
+
+
+def check_reaper_host_rejects_an_unknown_tonic() -> None:
+    with pytest.raises(AssertionError, match="not a pitch name"):
+        build_reaper_host(_host(tuning={"scale": "w.scl", "tonic": "H",
+                                        "bend_range_cents": 200}))
+
+
+def check_reaper_host_tuning_scale_resolves_against_repo_root() -> None:
+    scale = build_reaper_host(_host()).tuning.scale_path()
+    assert scale.is_absolute() and scale.parts[-2:] == ("tuning", "werck3.scl")
+
+
+def check_pitchwheel_is_serialised_on_the_voice_channel() -> None:
+    """The wheel carries the temperament (#0366); it used to be dropped as unserialised."""
+    track = mido.MidiTrack()
+    for pitch in (-8192, 0, 8191):
+        track.append(mido.Message("pitchwheel", pitch=pitch, time=0, channel=2))
+    lines = rr._voice_event_lines(track).event_lines
+    assert lines[:3] == ["E 0 e2 00 00", "E 0 e2 00 40", "E 0 e2 7f 7f"]
 
 
 def check_reaper_host_builds_and_defaults() -> None:

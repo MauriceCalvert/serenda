@@ -215,6 +215,16 @@ Stated up front (CLAUDE.md "Designing"):
    with vibrato and with one-bend-per-channel — needs per-note channels (MPE) on
    engines lacking built-in well-temperament. Real constraint, out of scope for
    Phase 1.
+   **[2026-09-15, finding #0366] Now the live path, on per-VOICE channels.** Sforzando's
+   Scala microtuning proved never to reach the audio, so `reaper_render` plays the
+   temperament as a pitch bend before each note (`publisher.temperament`). Both collisions
+   named above are REFUSED rather than approximated: a voice already carrying wheel data
+   (vibrato), and concurrent notes on one channel needing different bends. Voices are
+   monophonic by invariant (`humanisation/performable.py`) and no live consort uses a
+   connecting `fill > 1` (only `harp` does), so neither fires today. What per-voice channels
+   do not cover: a released note's tail still sounding when the next note's bend arrives is
+   retuned by the difference (at most ~12 ¢ in Werckmeister III). Per-note channels (MPE)
+   remain the complete answer, once Sforzando's per-channel wheel behaviour is verified.
 4. **Keyswitch / overlap / CC agreement** is target-specific and fiddly — the
    adapter holds the bugs; it must be falsifiably tested per target.
 5. **The ceiling is real.** Even canonical, evolving bowed tone is where samples

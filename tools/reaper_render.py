@@ -40,6 +40,10 @@ from pathlib import Path
 import mido
 
 from publisher.reverb_ir import assert_impulse_response_present
+from publisher.rpp_sforzando import repoint_file
+from publisher.temperament import (
+    Temperament, assert_patch_bends, load_temperament, temper_midi,
+)
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
@@ -175,12 +179,19 @@ class _VoiceMidi:
 _EVENT_STATUS: dict[str, int] = {
     "note_on": 0x90, "note_off": 0x80,
     "control_change": 0xb0, "program_change": 0xc0,
+    # The pitch wheel carries the render's temperament (#0366). Until it was listed here a
+    # wheel event was dropped silently, so no bend could ever have reached REAPER.
+    "pitchwheel": 0xe0,
 }
+_WHEEL_CENTRE: int = 8192   # a 14-bit wheel's rest position; mido's pitch is signed about it
 _EVENT_DATA: dict[str, "Callable[[mido.Message], str]"] = {
     "note_on":        lambda m: f"{m.note:02x} {m.velocity:02x}",
     "note_off":       lambda m: f"{m.note:02x} 00",
     "control_change": lambda m: f"{m.control:02x} {m.value:02x}",
     "program_change": lambda m: f"{m.program:02x}",
+    # 14-bit value, least-significant 7 bits first (MIDI pitch-bend byte order).
+    "pitchwheel":     lambda m: (f"{(m.pitch + _WHEEL_CENTRE) & 0x7f:02x} "
+                                 f"{(m.pitch + _WHEEL_CENTRE) >> 7:02x}"),
 }
 
 
@@ -592,6 +603,14 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     return result.human_mid_path, resolved
 
 
+def _assert_patches_bend(*, rpps: list[Path], temperament: Temperament) -> None:
+    """Every SFZ patch these fx_sources load bends over the span the temperament's bend values
+    assume (#0366). Read-only: ``repoint_file`` with no remaps rewrites nothing."""
+    for rpp in rpps:
+        for slot in repoint_file(rpp, ()).slots:
+            assert_patch_bends(sfz=Path(slot.old), temperament=temperament)
+
+
 def _parsed_first_track(path: str, cache: dict[str, Node]) -> Node:
     """The first <TRACK> of a saved .rpp, parsed once and memoised by path (so a
     consort that reuses one fx_source parses it a single time)."""
@@ -763,6 +782,18 @@ def main() -> None:
     mid = mido.MidiFile(str(mid_path))
     if not args.allow_flat_dynamics:
         assert_dynamics_present(mid)
+    # The temperament (#0366). Sforzando's Scala microtuning never reaches the audio, so every
+    # render plays reaper.yaml's temperament itself, as a per-note pitch bend -- on the consort
+    # AND the --template path, so no render is silently equal-tempered.
+    from mix.reaper_host import load_reaper_host
+    host_config = (load_reaper_host(args.reaper_config) if args.reaper_config
+                   else load_reaper_host())
+    temperament: Temperament = load_temperament(
+        scale=host_config.tuning.scale_path(), tonic=host_config.tuning.tonic,
+        bend_range_cents=host_config.tuning.bend_range_cents)
+    mid = temper_midi(mid, temperament)
+    logger.info("temperament %s on %s (pitch-wheel span +/-%g cents)", host_config.tuning.scale,
+                host_config.tuning.tonic, host_config.tuning.bend_range_cents)
     bpm: float = _tempo_bpm(mid)
     ppq: int = mid.ticks_per_beat
 
@@ -773,10 +804,8 @@ def main() -> None:
     reverb_nodes: list[Node] | None = None
     host = None
     if consort_name is not None and args.template is None:
-        from mix.reaper_host import load_reaper_host
         from mix.consort import load_consort
-        host = (load_reaper_host(args.reaper_config) if args.reaper_config
-                else load_reaper_host())
+        host = host_config
         # voice_count from the composed brief, else the sounding voices of the .mid.
         voice_count: int = (
             resolved.voice_count if resolved is not None
@@ -785,6 +814,10 @@ def main() -> None:
             consort_name, voice_count=voice_count)
         specs, base_nodes = _consort_specs(
             host, consort_name, consort_mix, mid, args.voice)
+        _assert_patches_bend(
+            rpps=[_resolve_fx(host.fx_source_for(m.name, consort_name))
+                  for m in consort_mix.mixes],
+            temperament=temperament)
         # Per-consort room SELECTION (finding 0323): the consort's reverb_room names
         # its room; None resolves to the host default reverb_bus (St Margaret's
         # chamber), which may itself be None (reverb disabled). The organ consort names
@@ -810,6 +843,7 @@ def main() -> None:
             f"no consort on the genre (or --template given): pass --template with "
             f"one configured instrument track for the clone-one path")
         base_nodes = parse_rpp(args.template.read_text(encoding="utf-8"))
+        _assert_patches_bend(rpps=[args.template], temperament=temperament)
         prototype: Node | None = _find_first_track(base_nodes)
         assert prototype is not None, "the template/project has no <TRACK> block"
         specs = clone_one_specs(prototype, mid, args.voice)

@@ -2,9 +2,11 @@
 
 The published render is the audition listening condition: the piece's consort (alto
 recorder, viole de gambe, ...) voiced by Sforzando under Werckmeister III / A4=415.
-The tuning and the SFZ patch are NOT applied here in Python -- they live in each
-voice's saved REAPER project (an fx_source ``.rpp``; ``reaper.yaml`` maps the
-consort's mix stems to them), whose FLAC ``<RENDER_CFG>`` this render inherits.
+The SFZ patch and the A4=415 reference pitch live in each voice's saved REAPER project
+(an fx_source ``.rpp``; ``reaper.yaml`` maps the consort's mix stems to them), whose FLAC
+``<RENDER_CFG>`` this render inherits. The TEMPERAMENT does not: Sforzando's Scala
+microtuning never reaches the audio (#0366), so ``tools/reaper_render.py`` plays
+``reaper.yaml``'s ``tuning`` as a per-note pitch bend.
 
 The default-instrument render was retired 2026-07-08 (operator ruling): there is no
 generic fallback voice, so a piece MUST bind an consort to be rendered -- a piece
@@ -64,8 +66,8 @@ def render_flac(
     reverb: bool = True,
 ) -> Path:
     """Render ``human_mid`` to ``out_flac`` through the ``consort``'s per-voice
-    Sforzando fx_sources (``reaper.yaml``), inheriting each project's Werckmeister/415
-    tuning and FLAC render format. ``reverb`` on (default) applies the shared
+    Sforzando fx_sources (``reaper.yaml``), inheriting each project's A4=415
+    reference pitch and FLAC render format (the temperament is a per-note pitch bend, #0366). ``reverb`` on (default) applies the shared
     convolution room when reaper.yaml configures one; ``reverb=False`` renders dry.
     Returns ``out_flac``.
 

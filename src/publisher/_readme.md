@@ -80,7 +80,8 @@ instrument compass chart:
 | `score_pdf.py` | engrave the branded LilyPond `.pdf` (+ compressed `.mxl`). |
 | `naming.py` | the `NNN_Title_Key_Mode_Consort` bundle-stem + Roman-month date. |
 | `flac_tags.py` | write Vorbis comments (title / composer "Sérenda" / date) into the FLAC. |
-| `scala.py`, `werck3.scl` | the Werckmeister III temperament as a Scala scale (see [§5](#5-tuning-werckmeister-iii--a4415)). |
+| `scala.py`, `temperament.py`, `temperament_measure.py` | the Werckmeister III temperament: the Scala parser, the per-note pitch-bend retune every render plays it with, and the FFT falsifier that proves a recording is in it (see [§5](#5-tuning-werckmeister-iii--a4415)). |
+| `werck3.scl` | a copy of `data/tuning/werck3.scl` that only the fx_sources' inert Sforzando Scala field names; the render reads the `data/` copy (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `brief_dump.py`, `_paths.py` | resolved-brief serialisation; path bootstrap. |
 
 The actual render engine — the REAPER project generator + headless
@@ -103,7 +104,7 @@ carrying:
 
 - **one track** with a **Sforzando VST3i** instance,
 - the instrument's **SFZ** loaded in it,
-- **Werckmeister III / A4 = 415** microtuning (see [§5](#5-tuning-werckmeister-iii--a4415)),
+- the **A4 = 415** reference pitch (Sforzando SETTINGS → Tuning: *Baroque 415*) — the temperament is not set here (see [§5](#5-tuning-werckmeister-iii--a4415)),
 - a **FLAC** `<RENDER_CFG>` (the render format the generator inherits),
 - **no** media items, sends, or receives (the generator writes pan / level /
   reverb sends itself and strips items),
@@ -115,12 +116,12 @@ Don't build from scratch; the tuning and the FLAC render config are the fiddly
 parts, and an existing `.rpp` already has them. Do this once per instrument:
 
 1. **Open a donor** project in REAPER — e.g. [`fx_sources/viol_bass.rpp`](fx_sources).
-   It opens with one Sforzando track already at Werckmeister III / A4=415 with a
-   FLAC render config.
+   It opens with one Sforzando track already at A4=415 with a FLAC render config.
 2. **Open the Sforzando GUI** (double-click the track FX → the sforzando instance).
-3. **Swap the patch only** — load the new instrument's `.sfz`. Microtuning is an
-   instance-level setting, so it survives the swap; glance at Sforzando's tuning
-   readout to confirm it still shows the Scala/415 tuning.
+3. **Swap the patch only** — load the new instrument's `.sfz`. The reference pitch is an
+   instance-level setting, so it survives the swap; glance at Sforzando's Tuning readout
+   to confirm it still shows *Baroque 415*. Leave the **Scala File** field alone: it does
+   not reach the audio (finding #0366), and the render supplies the temperament itself.
 4. **Save Project As** → `publisher/fx_sources/<stem>.rpp`. Use **Save Project**,
    not "save track template" — the FLAC `<RENDER_CFG>` only lives in a project,
    and the generator rejects a bare template.
@@ -147,15 +148,37 @@ plain `-SOLO-PERF` (sustain) VPO patches — not `-SEC` (section), `-staccato`, 
 ## 5. Tuning: Werckmeister III / A4=415
 
 Every render is in **Werckmeister III temperament at A4 = 415 Hz** (the audition
-listening condition, operator ruling 2026-07-05). This is **not** applied in
-Python — it is baked into each `fx_source`'s Sforzando microtuning, and the render
-inherits it. `render.py`/`publish.py` never touch pitch.
+listening condition, operator ruling 2026-07-05). The two halves are applied in two
+different places, because only one of them works inside the sampler:
 
-[`werck3.scl`](werck3.scl) is the temperament as a [Scala](http://www.huygens-fokker.org/scala/scl_format.html)
-scale file; [`scala.py`](scala.py) parses it to cents. Load it as the Sforzando
-instance's microtuning and set the reference so A4 sounds 415 Hz. (Cloning a donor,
-per [§4](#4-the-one-manual-step-authoring-an-fx_source-rpp), carries this for free
-— which is why that route is preferred.)
+- **The reference pitch, A4 = 415**, is Sforzando's `globalTuning`, set once in each
+  `fx_source` (SETTINGS → Tuning: *Baroque 415*) and inherited by every render. It
+  reaches the audio — measured.
+- **The temperament** is played by the render itself, as a per-note pitch bend on each
+  voice's own MIDI channel ([`temperament.py`](temperament.py), wired into
+  `tools/reaper_render.py`), from `reaper.yaml` `tuning:` — the scale
+  (`data/tuning/werck3.scl`, parsed by [`scala.py`](scala.py)), its tonic, and the
+  patches' pitch-wheel span. It is anchored on A, so it never moves the reference pitch.
+
+**Sforzando's own Scala File field does not reach the audio (finding #0366).** From
+2026-07-08, when this REAPER pipeline replaced the FluidSynth chain, until the fix, every
+render was equal-tempered at A4 = 415 while every document said Werckmeister: measured by
+FFT on headless and GUI renders alike, including one with the scale freshly SET. Nothing
+had ever measured the output. Leave that field as it is and do not rely on it.
+
+**Verify a render's tuning; don't assume it.** Tuning is the one failure that makes no
+sound of its own:
+
+```
+.venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>
+```
+
+It reads the recording against its MIDI and exits 0 only when the audio is in the
+declared temperament ([`temperament_measure.py`](temperament_measure.py)). A synthetic
+equal-tempered signal and the pre-fix render both read EQUAL. The render also refuses,
+rather than mistunes, the two things one pitch wheel cannot serve: concurrent notes on one
+voice needing different bends, and a patch whose wheel spans other than the declared
+range.
 
 ---
 
@@ -253,6 +276,7 @@ tessitura docs in sync when the instrument set changes.
 | `genre … binds no consort` | publishing a piece with no consort | bind an consort (no default-instrument fallback) |
 | render is digital silence | the SFZ didn't load, or the MIDI has no notes | reopen the `.rpp`, confirm Sforzando shows the patch |
 | pitch sounds a semitone-ish flat / "wrong" | expected — Werckmeister III at A4=415, not equal-tempered 440 |
+| unsure a render is actually tempered | tuning is invisible by ear alone; it failed silently for ten weeks (#0366) | `tools/measure_temperament.py --flac <x.flac> --mid <x.human.mid>` — exit 1 means equal-tempered |
 | discrete slap on attacks | ReaVerb's dry leaked in the bus | see reverb_setup.md §7 (ReaVerb Dry = −inf) |
 | `.mid` voices ≠ consort voices | the consort binds a different voice count than the piece has | match the consort to the piece's voice count |
 

@@ -237,7 +237,12 @@ python tools/reaper_render.py \
 - Winds: `recorder_{soprano,alto,tenor,bass}`, `flute_concert`, `oboe`, `bassoon`.
 - Natural brass: `horn_natural`, `trumpet_natural`.
 
-Listening condition: Werckmeister III, A4=415, harpsichord ensemble, reverb on.
+Listening condition: Werckmeister III, A4=415, harpsichord ensemble, reverb on. The
+temperament is played by `reaper_render` as a per-note pitch bend (`reaper.yaml` `tuning:`)
+and the reference pitch by each fx_source; Sforzando's own Scala field never reached the
+audio (#0366). **Verify a render's tuning rather than assume it:**
+`.venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>`
+— exit 0 means in temperament.
 
 ---
 

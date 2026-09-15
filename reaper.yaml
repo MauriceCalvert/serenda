@@ -6,8 +6,9 @@
 #
 # fx_sources maps a rendered timbre (a `mix` stem) to the saved REAPER project whose
 # track holds that instrument's OPAQUE Sforzando plugin state (which SFZ is loaded +
-# its Werckmeister-III / A4=415 microtuning + a FLAC <RENDER_CFG> -- a base64 blob
-# data can never author, the permanent human step of design section 8.2).
+# its A4=415 reference pitch + a FLAC <RENDER_CFG> -- a base64 blob data can never
+# author, the permanent human step of design section 8.2). The TEMPERAMENT is not in
+# there: see `tuning:` below.
 executable:        "C:/Program Files/REAPER (x64)/reaper.exe"
 launch_flags:      [-newinst, -nosplash]   # fresh isolated instance, no splash
 render_verb:       -renderproject          # renders, then self-exits
@@ -19,13 +20,31 @@ tail_ms:           3000                      # trailing silence after the notes 
                                              # tempo matches, so REAPER (loop source OFF) fills the
                                              # extra item length with silence (operator 2026-07-08).
 render_format:     inherit                   # inherit the base project's <RENDER_CFG>
+# The TEMPERAMENT every render is played in -- the audition listening condition (operator
+# ruling 2026-07-05: Werckmeister III on C, A4 = 415). REQUIRED (finding #0366).
+#
+# It used to live in each fx_source's Sforzando Scala microtuning. That never reached the
+# audio: five renders measured by FFT against their MIDI were all EQUAL temperament, including
+# a GUI render with the scale freshly SET, while Sforzando's globalTuning (the A4=415 reference)
+# does apply. So the render now plays the temperament itself, as a per-note pitch bend on each
+# voice's own channel (src/publisher/temperament.py), anchored on A so the reference pitch the
+# fx_sources set is kept. Verify any render with tools/measure_temperament.py.
+#   scale             Scala .scl, repo-relative; the canonical data copy
+#   tonic             the pitch class the scale's 1/1 sits on
+#   bend_range_cents  the patches' pitch-wheel span: the SFZ default 200, which every one of the
+#                     21 patches uses (none declares bend_up / bend_down); a render refuses a
+#                     patch that declares a different span.
+tuning:
+  scale:             "data/tuning/werck3.scl"
+  tonic:             C
+  bend_range_cents:  200
 fx_sources:
   # One entry per registered instrument, keyed by the instrument's own name (stem
   # = data/instruments/<name>.yaml = data/humanisation/mix/<name>.yaml = the .rpp
   # filename), so an consort binds `instrument: X` / `mix: X` uniformly. Each .rpp
-  # holds that instrument's opaque Sforzando plugin state (the SFZ + Werckmeister-
-  # III/415 microtuning + a FLAC <RENDER_CFG>), authored once in REAPER (design
-  # 8.2) and cloned across voices by tools/reaper_render.py.
+  # holds that instrument's opaque Sforzando plugin state (the SFZ + the A4=415
+  # reference pitch + a FLAC <RENDER_CFG>), authored once in REAPER (design 8.2) and
+  # cloned across voices by tools/reaper_render.py. Its Scala setting is inert (#0366).
   # -- keyboards --
   harpsichord:      "src/publisher/fx_sources/harpsichord.rpp"      # VCSL "Harpsichord, Flemish - Full.sfz" (8'+4', operator 2026-07-09)
   clavichord:       "src/publisher/fx_sources/clavichord.rpp"       # VCSL harpsichord (soft) stand-in

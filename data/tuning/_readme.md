@@ -21,14 +21,17 @@ Scala (http://www.huygens-fokker.org/scala/scl_format.html) describes one octave
 
 ## How the engine uses it
 
-The temperament is **applied inside the REAPER render project** (each fx_source `.rpp`
-carries the Werckmeister/415 tuning), not in Python — `publisher/render.py` states the tuning
-and SFZ patch live in the project files, not the Python render step. So this file is the
-canonical DATA statement of that tuning rather than a runtime input to compose.
+**This file is a live runtime input** (finding #0366). `reaper.yaml` `tuning.scale` names it,
+and every render parses it with `src/publisher/scala.py` (`parse_scala`) and plays the
+temperament as a per-note pitch bend on each voice's own channel
+(`src/publisher/temperament.py`), anchored on A so the fx_sources' A4 = 415 reference pitch is
+kept. `tools/measure_temperament.py` verifies that a rendered `.flac` is actually in it.
 
-A Scala parser exists at **`src/publisher/scala.py`** (`parse_scala`) — it reads exactly this
-format into a list of degree cents, defensively (a malformed line throws, naming the offending
-token; the last degree must close on the octave within 0.5 cents). It has no live caller in
-the shipped compose/render path today. Note a sibling copy lives at `src/publisher/werck3.scl`,
-which `publisher/_readme.md` documents as the publisher's temperament file; this
-`data/tuning/` copy is the temperament kept alongside the rest of the project's data.
+It used to be applied inside each fx_source's Sforzando Scala microtuning instead. That never
+reached the audio: from 2026-07-08, when the REAPER pipeline replaced the FFT-verified FluidSynth
+chain, every render was equal-tempered while the documents said Werckmeister III, and nothing
+measured the output. See `src/publisher/_readme.md` §5.
+
+A byte-identical copy lives at `src/publisher/werck3.scl`. It is only what the inert Sforzando
+Scala field in the fx_sources names; nothing in the render reads it. Two copies of one
+temperament are a standing duplication — retire that one once no fx_source names it.
