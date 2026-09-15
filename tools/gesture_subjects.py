@@ -3,12 +3,15 @@
 Composes a batch via counterpoint.gesture_compose and renders each subject as a bare single-line
 .mid for the ear gate (unhumanised WIP audition is enough, per the operator). Prints the Session-1
 predictions so a run CONFIRMS what was designed (way_of_working.md): the head cell is restated,
-long notes sit on the beat grid, and the subject ends on a broadened tonic (never mid-run).
+long notes sit on the beat grid, and the subject ends broadened on a chord tone of the frame's final
+slot (never mid-run) -- the slot the DCP sweep solves over, so a render here is what the complex
+library holds.
 
 Run with the worktree venv (never a bare .cmd):
     .venv\\Scripts\\python.exe tools\\gesture_subjects.py --count 20 --bars 2 --out <dir>
 """
 import argparse
+import random
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -18,6 +21,9 @@ import mido
 from counterpoint.gesture_compose import compose_batch
 from counterpoint.gesture_rhythm import RhythmSource
 from midi.subject_writer_shared import TICKS_PER_QUARTER, TICKS_PER_WHOLE
+from subject_generator.subject_dcp_bridge import arrival_degrees_for
+from subject_generator.subject_dcp_brief import build_search_brief
+from subject_generator.subject_dcp_harmony import build_harmonic_skeleton
 from theory.harmony_realise import realise_statement_voices
 from theory.leading_tone import leading_tone_alterations
 
@@ -58,13 +64,23 @@ def _restates_head(pls: tuple[int, ...]) -> bool:
     return any((deltas[i], deltas[i + 1]) == head for i in range(3, len(deltas) - 1))
 
 
-def _summary(subjects: list) -> None:
+def _arrival_degrees(*, bars: int, key: str, seed: int) -> frozenset[int]:
+    """The degrees the sweep's composer lets a subject of this frame arrive on: the final slot of the
+    bar-rate skeleton the DCP sweep solves over (1 bar: the tonic triad; 2 bars: I then V, the
+    dominant triad)."""
+    brief = build_search_brief(mode="minor" if key.endswith("m") else "major", seed=seed,
+                               length_bars=bars, metre=(4, 4), harmonic_rhythm="bar")
+    skeleton = build_harmonic_skeleton(brief=brief, length_bars=bars, rng=random.Random(seed))
+    return arrival_degrees_for(skeleton[-1])
+
+
+def _summary(subjects: list, arrival: frozenset[int]) -> None:
     n = len(subjects)
     assert n, "no subjects composed"
     restated = sum(_restates_head(s.pitch_levels) for s in subjects) / n
     ambitus = sum(max(s.pitch_levels) - min(s.pitch_levels) for s in subjects) / n
-    ends_tonic = sum(1 for s in subjects
-                     if s.degrees[-1] == 1 and s.durations[-1] >= Fraction(1, 8)) / n
+    arrived = sum(1 for s in subjects
+                  if s.degrees[-1] in arrival and s.durations[-1] >= Fraction(1, 8)) / n
     long_on, long_tot = 0, 0
     for s in subjects:
         at = Fraction(0)
@@ -76,7 +92,7 @@ def _summary(subjects: list) -> None:
     # L016 exemption: a CLI's deliberate stdout summary (as wt.py annotates).
     print(f"composed {n} subjects", file=sys.stdout)
     print(f"  head cell restated:        {restated:.2f}", file=sys.stdout)
-    print(f"  ends on broadened tonic:   {ends_tonic:.2f}", file=sys.stdout)
+    print(f"  ends broadened on {sorted(arrival)}: {arrived:.2f}", file=sys.stdout)
     print(f"  long notes on the beat:    {long_on / long_tot:.2f}" if long_tot else "  (no long notes)",
           file=sys.stdout)
     print(f"  mean ambitus (diatonic):   {ambitus:.1f}", file=sys.stdout)
@@ -102,14 +118,16 @@ def main() -> int:
              "may hold a minim and rest at its seam (canon_breathing_solution.md Stage A)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
+    arrival = _arrival_degrees(bars=args.bars, key=args.key, seed=args.seed)
     subjects = compose_batch(n=args.count, metre=(4, 4), n_bars=args.bars, home_key=args.key,
                              opening_degree=args.opening_degree, archetype=args.archetype,
                              seed=args.seed,
-                             rhythm=RhythmSource(name=args.rhythm, metre=(4, 4)))
+                             rhythm=RhythmSource(name=args.rhythm, metre=(4, 4)),
+                             arrival_degrees=arrival)
     out = Path(args.out)
     for i, subject in enumerate(subjects):
         _render(subject, out / f"gesture_{args.key}_{args.bars}bar_seed{args.seed}_{i:02d}.mid")
-    _summary(subjects)
+    _summary(subjects, arrival)
     print(f"rendered {len(subjects)} .mid -> {out}", file=sys.stdout)
     return 0
 

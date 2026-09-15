@@ -1,14 +1,17 @@
 """Tests for the DCP sweep's ranking/dedup and the prize predicate.
 
-Under the OR criterion (operator ruling 2026-07-20) rank_results must order
-by DCP CAPABILITY first -- twelfth-capable, then tenth-capable, then breadth --
-then CS rhythmic life, then stretto and richness, and dedupe identical pair
-content across seeds. is_prize marks THE GRAIL -- {tenth & twelfth} AND self-stretto
-AND mirror (inversion) stretto (the octave dropped from the requirement, settled
-2026-08-19; the mirror stretto added to the gate 2026-08-21) -- and grail subjects
-lead the ranking by joint stretto quality. (The manifest writer is tested in
+rank_results groups survivors by intricacy RUNG (grail > tour_de_force > rich >
+ordinary) and, inside a rung, alternates HEAD CLASSES at the Bach class shares
+(operator ruling 2026-09-15); within one class it orders by joint stretto quality,
+then DCP CAPABILITY (twelfth, tenth, breadth), then CS rhythmic life, then stretto and
+richness -- head memorability no longer ranks -- and dedupes identical subject content
+across seeds. Fixtures that test the within-class order keep every subject in ONE head
+class. is_prize marks THE GRAIL -- {tenth & twelfth} AND self-stretto AND mirror
+(inversion) stretto (the octave dropped from the requirement, settled 2026-08-19; the
+mirror stretto added to the gate 2026-08-21). (The manifest writer is tested in
 subject_dcp_report_test.)
 """
+import dataclasses
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, SubjectZones
@@ -104,13 +107,13 @@ def check_capability_still_outranks_cs_life() -> None:
 
 
 def check_rank_prefers_stretto_then_richness_then_seed() -> None:
-    """Equal capability (all three) -> the secondary keys decide: stretto,
-    then richness, then seed."""
+    """Equal capability (all three), one head class: a stretto lifts a subject to the
+    tour_de_force rung above the strettoless one, and richness orders the strettable two."""
     strettoless_rich: DcpSubjectResult = _result(
         degrees=[1, 2, 3], seed=0, richness=0.9,
     )
     stretto_poor: DcpSubjectResult = _result(
-        degrees=[1, 3, 2], seed=5, richness=0.2,
+        degrees=[2, 3, 4], seed=5, richness=0.2,
         offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(3, 4)),),
     )
     stretto_rich: DcpSubjectResult = _result(
@@ -138,15 +141,16 @@ def check_capability_outranks_stretto() -> None:
 
 
 def check_tenth_outranks_octave_only_and_all_survive() -> None:
-    """Ordering twelfth > tenth > octave-only; every one is kept (OR)."""
+    """Within one rung and one head class: twelfth > tenth > octave-only; every one is
+    kept (OR)."""
     octave: DcpSubjectResult = _result(
         degrees=[1, 2, 3], seed=0, richness=0.5, certified=(7,),
     )
     tenth: DcpSubjectResult = _result(
-        degrees=[1, 3, 2], seed=1, richness=0.5, certified=(7, 9),
+        degrees=[2, 3, 4], seed=1, richness=0.5, certified=(7, 9),
     )
     twelfth: DcpSubjectResult = _result(
-        degrees=[3, 1, 2], seed=2, richness=0.5, certified=(7, 11),
+        degrees=[3, 4, 5], seed=2, richness=0.5, certified=(7, 11),
     )
     ranked = rank_results(results=[octave, tenth, twelfth])
     assert [r.seed for r in ranked] == [2, 1, 0], [r.seed for r in ranked]
@@ -351,3 +355,84 @@ def check_rank_tiebreak_is_the_unit_not_the_seed() -> None:
     forward = [r.unit for r in rank_results(results=[a, b])]
     backward = [r.unit for r in rank_results(results=[b, a])]
     assert forward == backward == [("major", 1, 0), ("major", 5, 0)], (forward, backward)
+
+
+# ---- the listed span: rung, then head class (operator ruling 2026-09-15) -----------------------
+
+def check_rung_of_agrees_with_the_committed_row_query() -> None:
+    """The survivor-side rung rank_results stratifies by is the row-side `_meets_intricacy` query's
+    twin: over every capability combination it is the highest rung the committed row meets."""
+    from itertools import product
+    from common.constants import INTRICACY_LEVELS, INTRICACY_SOLO
+    from subject_generator.subject_dcp_result_rank import rung_of
+    from subject_source_dcp_select import _meets_intricacy
+    off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    interval_name = {7: 8, 9: 10, 11: 12}
+    for tenth, twelfth, stretto, mirror in product((False, True), repeat=4):
+        certified = (7,) + ((9,) if tenth else ()) + ((11,) if twelfth else ())
+        result = _result(degrees=[1, 2, 3], seed=0, richness=0.5, certified=certified,
+                         offsets=off if stretto else (), inversion_offsets=off if mirror else ())
+        row = {"invertible_at": [interval_name[d] for d in certified],
+               "stretto_offsets": list(off) if stretto else [],
+               "inversion_stretto_offsets": list(off) if mirror else []}
+        met = [lvl for lvl in INTRICACY_LEVELS
+               if lvl != INTRICACY_SOLO and _meets_intricacy(row=row, level=lvl)]
+        assert rung_of(result) == met[-1], (tenth, twelfth, stretto, mirror, met)
+
+
+# A 3-note head shape per corpus head class (counterpoint.gesture_source.classify).
+_CLASS_HEADS: dict[str, list[int]] = {
+    "scale": [0, 1, 2], "neighbour": [0, 1, 0], "hammer": [0, 0, 0],
+    "arpeggio": [0, 2, 4], "resolved_leap": [0, 3, 2], "octave_frame": [0, 7, 8],
+}
+
+
+def _class_row(cls: str, i: int) -> DcpSubjectResult:
+    """An ordinary-rung survivor with a 3-note head of class *cls*; *i* is its fourth note, so every
+    row is a distinct subject, and its unit, so the old score order would interleave rows by *i*."""
+    levels: list[int] = _CLASS_HEADS[cls] + [10 + i]
+    base: DcpSubjectResult = _result(degrees=[1, 2, 3, 4], seed=i, richness=0.0, certified=(7,),
+                                     unit=("major", 1, i))
+    pair = dataclasses.replace(
+        base.pair, subject_pitch_levels=levels, subject_degrees=[(pl % 7) + 1 for pl in levels],
+        zones=SubjectZones(kopfmotiv_end=3, fortspinnung_end=4, kadenz_end=4, codetta_end=None))
+    return dataclasses.replace(base, pair=pair)
+
+
+def check_the_listed_span_keeps_the_corpus_class_shares() -> None:
+    """THE listed-span falsifier: inside a rung the ranked order alternates head classes at the Bach
+    class shares, so a class over-represented among the survivors (scale, 10x the others) cannot crowd
+    the listed top. In every prefix while each class still has rows, each class's count is within one
+    row of its quota. The old score order listed these equal-scored rows one per class by unit --
+    equal shares, whatever the corpus says -- and then scale alone."""
+    from counterpoint.gesture_class import corpus_prior
+    from subject_generator.subject_dcp_result_rank import head_class_of
+    weights: dict[str, float] = corpus_prior()
+    available: dict[str, int] = {cls: (200 if cls == "scale" else 20) for cls in _CLASS_HEADS}
+    rows = [_class_row(cls, i) for cls, n in available.items() for i in range(n)]
+    assert {head_class_of(r) for r in rows} == set(_CLASS_HEADS), "a fixture head misclassified"
+    ranked = rank_results(results=rows)
+    assert len(ranked) == len(rows)
+    counts: dict[str, int] = dict.fromkeys(_CLASS_HEADS, 0)
+    checked: int = 0
+    for k, row in enumerate(ranked, start=1):
+        counts[head_class_of(row)] += 1
+        for cls, count in counts.items():
+            assert abs(count - weights[cls] * k) < 1, (k, cls, count, round(weights[cls] * k, 2))
+        checked = k
+        if any(counts[c] == available[c] for c in counts):   # a class ran out: quotas stop binding
+            break
+    assert checked >= 50, f"only {checked} rows were checked before a class ran out"
+
+
+def check_head_memorability_no_longer_ranks() -> None:
+    """subject_interest is retired from the rank: within one class and capability tier the livelier
+    countersubject leads even when the other subject's head scores as more memorable."""
+    memorable_dull = dataclasses.replace(
+        _result(degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 9), cs_dovetail=1),
+        subject_interest=0.9)
+    plain_lively = dataclasses.replace(
+        _result(degrees=[3, 2, 1], seed=1, richness=0.0, certified=(7, 9), cs_dovetail=8),
+        subject_interest=0.1)
+    ranked = rank_results(results=[memorable_dull, plain_lively])
+    assert [r.seed for r in ranked] == [1, 0], [r.seed for r in ranked]

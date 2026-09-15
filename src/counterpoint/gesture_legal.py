@@ -6,8 +6,9 @@
 The composed line is REALISED (spelled, leading-tone raise applied) and CHECKED -- never solved.
 A line failing any check is refused and the composer draws again (D008/L021); nothing is patched.
 Checks: compass, ambitus (a subject spans no more than a twelfth), the stylistic leap ceiling, no
-augmented second, D006 asymmetry (no four-note oscillation, no palindrome across the line). These
-re-enter only the composer's own accept/reject -- the DCP legal set is untouched (design commitment 3).
+augmented second, D006 asymmetry (no four-note oscillation, no palindrome across the line). `arrives`
+is the close's check (4.2 step 4): the line ends on one of the frame's arrival degrees. These re-enter
+only the composer's own accept/reject -- the DCP legal set is untouched (design commitment 3).
 """
 from fractions import Fraction
 
@@ -51,3 +52,9 @@ def is_legal(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
     oscillation = any(iv[i] == iv[i + 2] == -iv[i + 1] and iv[i] != 0 for i in range(len(iv) - 2))
     palindrome = list(pitch_levels) == list(pitch_levels)[::-1] and len(set(pitch_levels)) > 1
     return not (oscillation or palindrome)
+
+
+def arrives(degrees: tuple[int, ...], arrival_degrees: frozenset[int]) -> bool:
+    """True iff the line's last note is one of *arrival_degrees* -- the chord tones of the frame's
+    final slot. A close that lands anywhere else is refused, never patched (D008)."""
+    return bool(degrees) and degrees[-1] in arrival_degrees

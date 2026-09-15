@@ -9,14 +9,15 @@ style of subject_writer_yaml.
 from fractions import Fraction
 
 from subject_generator.subject_dcp_certify import INTERVAL_NUMBER
+from subject_generator.subject_dcp_provenance import emit_gesture
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
 # Decimal places for overlap / quality / richness figures in the manifest --
 # two-place human-readable, matching subject_writer_yaml's quality precision.
 _MANIFEST_PRECISION: int = 2
-# Subject-interest (head memorability) is emitted at the granularity the survivor
-# rank orders on (subject_dcp_result_rank rounds it to 4 dp), so the manifest
-# reproduces the ranking exactly rather than a 2-dp-collapsed approximation.
+# Subject-interest (head memorability) is emitted at 4 dp. It no longer orders the rank
+# (retired 2026-09-15: product A draws its heads on corpus class shares, so a head score
+# says nothing there); the field and its plumbing retire with the joint path.
 _INTEREST_PRECISION: int = 4
 
 
@@ -142,16 +143,16 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     # the render recomputes it. Carried so the render/exposition reads rather than recomputes.
     _w(f"    answer_clean: {pair.answer_clean}")
     _w(f"    kopfmotiv_notes: {pair.zones.kopfmotiv_end}")
+    emit_gesture(lines=lines, pair=pair)   # a composed subject's recipe; absent on a joint row
     # The Roman-numeral skeleton the unit SOLVED over -- primary material (the
     # CatalogueEntry .yaml persists it), carried on the row so the manifest is a
     # LOSSLESS render source for the lean entry, not only the .mid/.note/.pdf.
     _w(f"    harmonic_skeleton: {list(result.skeleton)}")
     _w(f"    cs_dovetail: {result.cs_dovetail}")
     _w(f"    cs_rhythm_changes: {result.cs_rhythm_changes}")
-    # The three subject-quality figures the rank orders on: the self- and mirror-
-    # stretto richness (grail_quality is the weaker of the two, the prize rank key)
-    # and the head memorability. Reported so a reader can see WHY one subject
-    # outranked another; inversion_richness is also the lossless partner of
+    # The subject-quality figures: the self- and mirror-stretto richness (grail_quality
+    # is the weaker of the two, the within-class rank key) and the head memorability
+    # (reported, no longer ranked). inversion_richness is also the lossless partner of
     # stretto_richness for reconstructing grail_quality.
     _w(f"    stretto_richness: {round(result.richness, _MANIFEST_PRECISION)}")
     _w(f"    inversion_richness: {round(result.inversion_richness, _MANIFEST_PRECISION)}")

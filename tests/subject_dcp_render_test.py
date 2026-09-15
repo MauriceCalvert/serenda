@@ -207,3 +207,19 @@ def check_pre_fields_row_is_refused() -> None:
 def check_frameless_manifest_is_refused() -> None:
     with pytest.raises(AssertionError, match="no `frame:` header"):
         pair_from_survivor(row=_row(), frame=None)
+
+
+def check_a_composed_row_round_trips_its_gesture() -> None:
+    """A complex-product row carries its composed subject's recipe back onto the pair; a joint row,
+    which has none, rebuilds a pair without one."""
+    recipe = "scale(0, 1, 2)+seq(x2)+leap_fill+close(1/4)"
+    pair, _ = pair_from_survivor(row=_row(gesture=recipe), frame=_FRAME)
+    assert pair.gesture == recipe
+    joint, _ = pair_from_survivor(row=_row(), frame=_FRAME)
+    assert joint.gesture is None
+
+
+def check_a_non_string_gesture_is_refused() -> None:
+    """FALSIFIABLE: a hand-edited gesture that is not a string is refused, not stringified."""
+    with pytest.raises(AssertionError, match="gesture must be a string"):
+        pair_from_survivor(row=_row(gesture=42), frame=_FRAME)

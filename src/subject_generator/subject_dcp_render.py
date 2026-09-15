@@ -112,6 +112,10 @@ def pair_from_survivor(
     cs2_dur: list[Fraction] | None = (
         [Fraction(s) for s in row["cs2_durations"]] if has_cs2 else None)
     cs2_pl: list[int] | None = [int(p) for p in row["cs2_pitch_levels"]] if has_cs2 else None
+    # A composed (complex-product) row carries its subject's construction recipe; a joint row has none.
+    gesture: object = row.get("gesture")
+    assert gesture is None or isinstance(gesture, str), (
+        f"manifest row (seed {row.get('seed')}) gesture must be a string, got {gesture!r}")
     pair = GeneratedSubjectPair(
         subject_degrees=subj_deg, subject_durations=subj_dur,
         answer_degrees=answer_deg, answer_durations=answer_dur, answer_type=answer_type,
@@ -122,7 +126,7 @@ def pair_from_survivor(
         cs1_pitch_levels=[int(p) for p in row["cs_pitch_levels"]],
         cs2_pitch_levels=cs2_pl,
         zones=subject_zones(len(subj_deg), head_notes=int(row["kopfmotiv_notes"])),
-        home_key=home_key, metre=tuple(frame["metre"]),
+        home_key=home_key, metre=tuple(frame["metre"]), gesture=gesture,
         cs1_transform="counterpoint_solver",
         cs2_transform="counterpoint_solver" if has_cs2 else None,
         subject_alteration=row.get("subject_alteration"),

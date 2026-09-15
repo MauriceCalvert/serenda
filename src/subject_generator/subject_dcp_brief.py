@@ -14,10 +14,11 @@ Every field that is NOT the frame is set to one of two things:
   * its WIDEST LEGAL value, so the search space is gated by invertibility alone
     and not by a style -- these are search-DOMAIN bounds, not a mined grammar;
     widening one only enlarges the space the certifier filters. (contour,
-    rhythmic_archetype, notes_per_bar, interval_vocabulary, stretto.)
+    rhythmic_archetype, notes_per_bar, interval_vocabulary, stretto, and the
+    complex product's head-class quota key `archetype`.)
   * an inert PLACEHOLDER, for fields no code on the subject+countersubject pair
     path reads -- only fugal-exposition assembly or output-metadata code, which
-    this sweep never drives. (genre, affect, scope, exordium, archetype,
+    this sweep never drives. (genre, affect, scope, exordium,
     sequenceability_weight; verified against the pair-path field audit.)
 
 Key is fixed for OUTPUT SPELLING only: a pair clean at the twelfth in one key is
@@ -58,6 +59,11 @@ _SUBJECT_MODULATES: bool = False  # a single-key subject -> answer_key_path None
 
 # --- Permissive shape: the widest LEGAL settings (search domain, not a style) --
 _CONTOUR: str = "mixed"                   # no forced melodic direction
+# The product-A head-class quota key (counterpoint.gesture_class): the COMPLEX sweep composes its
+# subjects over this schedule. `mixed` applies no archetype bias -- the unscaled Bach class shares,
+# the widest genre-free class mix. It stood among the inert placeholders as `scalar`, which the complex
+# path does read: that doubled the scale heads and raised the neighbour heads by half.
+_ARCHETYPE: str = "mixed"
 _RHYTHMIC_ARCHETYPE: str = "mixed"        # widest kopfmotiv rhythm enumeration
 _NOTES_PER_BAR: tuple[int, int] = (2, 8)  # sparse crotchet .. running semiquaver
 _STEP_BIAS: float = 0.5                   # neutral: favours neither steps nor leaps
@@ -77,7 +83,6 @@ _MIN_CHARACTERISTIC_LEAP_SEMITONES: int = 3
 # exposition/header/render code this sweep never reaches.
 _GENRE: str = "dcp_search"
 _AFFECT: str = "none"
-_ARCHETYPE: str = "scalar"
 _SCOPE: str = "short"
 _EXORDIUM: str = "standard_exposition"
 _SEQUENCEABILITY_WEIGHT: float = 0.5

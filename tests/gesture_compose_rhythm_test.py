@@ -9,7 +9,7 @@ import random
 from fractions import Fraction
 
 from counterpoint.duration_window import DurationWindow, default_window
-from counterpoint.gesture_close import close
+from counterpoint.gesture_close import TONIC_ARRIVAL, close
 from counterpoint.gesture_compose import compose_subject
 from counterpoint.gesture_rhythm import RhythmDraw
 from counterpoint.gesture_legal import is_legal
@@ -41,8 +41,9 @@ def _held(*, rest_cells: int = 0) -> _Pinned:
 
 
 def _compose(source, *, cls: str = SCALE, seed: int = 1000, bars: int = 2):
+    # The canon family's close (the tonic alone): these fixtures pin the canon rhythm envelope.
     return compose_subject(cls=cls, metre=(4, 4), n_bars=bars, home_key="C", opening_degree=1,
-                           rng=random.Random(seed), rhythm=source)
+                           rng=random.Random(seed), rhythm=source, arrival_degrees=TONIC_ARRIVAL)
 
 
 # ---- the drawn envelope reaches the composed line ---------------------------------------------
@@ -134,7 +135,7 @@ def check_a_breath_that_will_not_fit_is_skipped_rather_than_truncated() -> None:
 def check_the_close_arrival_is_the_drawn_value_and_the_lead_stays_a_crotchet() -> None:
     """`gesture_close.close` broadens to the DRAWN arrival; the notes approaching it do not, or the
     Kadenz would have nothing to broaden into."""
-    notes = close(0, 1, 16, 8)
+    notes = close(0, 1, 16, 8, arrival_degrees=TONIC_ARRIVAL, rng=random.Random(0))
     assert notes[-1][1] == 8                             # the arrival is the drawn minim
     assert all(cells <= 4 for _pl, cells in notes[:-1])  # the lead notes stay crotchets
     assert sum(cells for _pl, cells in notes) == 16

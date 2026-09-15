@@ -90,6 +90,18 @@ def check_opening_degree_threads_through() -> None:
     assert b.opening_degree == 5
 
 
+def check_complex_subjects_compose_over_the_unscaled_class_shares() -> None:
+    """The sweep brief's archetype is the complex product's head-class quota key, so it must be the
+    genre-free value: `mixed`, the unscaled Bach class shares. The falsifier is the old `scalar`
+    placeholder, which the complex path read -- doubling the scale heads."""
+    from counterpoint.gesture_class import class_weights, corpus_prior
+    b = build_search_brief(mode="major", seed=0, length_bars=1, metre=(4, 4),
+                           harmonic_rhythm="bar")
+    prior = {cls: share for cls, share in corpus_prior().items() if share > 0}
+    assert class_weights(b.archetype) == pytest.approx(prior)
+    assert class_weights("scalar") != pytest.approx(prior)
+
+
 def check_opening_degree_outside_one_or_five_is_refused() -> None:
     """Only the tonic (1) and dominant (5) openings are swept; a third-opening is
     refused loudly (must-reject)."""

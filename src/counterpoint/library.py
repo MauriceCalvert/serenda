@@ -20,7 +20,7 @@ in solve.py.
 import random
 from collections.abc import Callable
 
-from common.domain import GeneratedSubjectPair
+from common.domain import GeneratedSubjectPair, Subject
 from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve import solve_drawn
@@ -44,7 +44,7 @@ def fill_library(
     per_mode_limit: int,
     rng: random.Random,
     modes: tuple[str, ...] = INVERTIBILITY_MODES,
-    subject: FrozenVoice | None = None,
+    subject: Subject | None = None,
 ) -> list[GeneratedSubjectPair]:
     """Fill the library by solving each invertibility mode and collecting its survivors,
     each carrying the invertibility profile pair_export stamped on it. The same pair
@@ -54,22 +54,27 @@ def fill_library(
     pitches. The answer type is DERIVED per pair inside to_generated_pair (tonal for a
     dominant-emphasising head, else real).
 
-    When *subject* is given (a FrozenVoice, the COMPLEX product B, sg_engaging_subjects_solution.md
-    4.3), that composed subject is FROZEN to voice 0 and only CS1 is solved per mode
-    (solve_complex.solve_frozen_subject) -- the subject is never bent for its countersubject. When it
-    is None the joint S+CS solve fills (solve_drawn), byte-identical to before this parameter."""
+    When *subject* is given (a composed product-A Subject, the COMPLEX product B,
+    sg_engaging_subjects_solution.md 4.3), that subject is FROZEN to voice 0 and only CS1 is solved
+    per mode (solve_complex.solve_frozen_subject) -- the subject is never bent for its
+    countersubject -- and each exported pair carries the subject's own zones, gesture and sounding
+    (pair_export). When it is None the joint S+CS solve fills (solve_drawn), byte-identical."""
     seen: dict[tuple, GeneratedSubjectPair] = {}
+    frozen: FrozenVoice | None = None if subject is None else FrozenVoice(
+        degrees=list(subject.degrees), durations=list(subject.durations),
+        pitch_levels=list(subject.pitch_levels),
+        alteration=list(subject.alteration) if subject.alteration is not None else None)
     for mode in modes:
         frame: SolveFrame = frame_for_mode(mode)
         assert frame.invertibility == mode, (
             f"frame_for_mode({mode!r}) returned a frame in mode {frame.invertibility!r}"
         )
         solved_pairs = (
-            solve_frozen_subject(frame=frame, subject=subject, rng=rng, limit=per_mode_limit)
-            if subject is not None
+            solve_frozen_subject(frame=frame, subject=frozen, rng=rng, limit=per_mode_limit)
+            if frozen is not None
             else solve_drawn(frame=frame, limit=per_mode_limit, rng=rng)
         )
         for solved in solved_pairs:
-            pair: GeneratedSubjectPair = to_generated_pair(solved=solved)
+            pair: GeneratedSubjectPair = to_generated_pair(solved=solved, subject=subject)
             seen.setdefault(_dedup_key(pair), pair)
     return list(seen.values())

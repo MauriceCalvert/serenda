@@ -4,18 +4,21 @@
 
 Covers the single-line legality checker (gesture_legal -- its must-reject fixtures), the head-class
 quota schedule (gesture_class), head selection per class (gesture_head), the shape classifier
-(gesture_source), and the composer itself (gesture_compose: legal, ends on a broadened tonic,
-truthful zones, budget-exact, deterministic).
+(gesture_source), and the composer itself (gesture_compose: legal, arrives broadened on a chord tone
+of the frame's final slot, truthful zones, budget-exact, deterministic).
 """
 import random
 from fractions import Fraction
 
+import pytest
+
 from counterpoint.duration_window import default_window
 from counterpoint.gesture_class import class_weights, schedule
+from counterpoint.gesture_close import TONIC_ARRIVAL, close, triad_degrees
 from counterpoint.gesture_compose import compose_batch, compose_subject
 from counterpoint.gesture_rhythm import RhythmSource
 from counterpoint.gesture_head import draw_head
-from counterpoint.gesture_legal import is_legal
+from counterpoint.gesture_legal import arrives, is_legal
 from counterpoint.gesture_source import (
     ARPEGGIO, HAMMER, HEAD_CLASSES, NEIGHBOUR, OCTAVE_FRAME, RESOLVED_LEAP, SCALE, classify)
 
@@ -106,11 +109,12 @@ def check_draw_head_matches_the_class() -> None:
 # ---- gesture_compose: the constructed subject ------------------------------------------------
 
 def check_compose_subject_is_legal_and_arrives() -> None:
-    """A composed subject is legal, ends on a broadened tonic, has truthful ordered zones, and
-    fills the frame exactly."""
+    """A composed subject is legal, arrives broadened on the tonic it was given, has truthful ordered
+    zones, and fills the frame exactly."""
     subject = compose_subject(cls=RESOLVED_LEAP, metre=(4, 4), n_bars=2, home_key="C",
                               opening_degree=1, rng=random.Random(1000),
-                              rhythm=RhythmSource(name="inventions", metre=(4, 4)))
+                              rhythm=RhythmSource(name="inventions", metre=(4, 4)),
+                              arrival_degrees=TONIC_ARRIVAL)
     assert subject is not None
     assert is_legal(subject.degrees, subject.pitch_levels, subject.durations,
                     key="C", metre=(4, 4))
@@ -125,8 +129,81 @@ def check_compose_is_deterministic() -> None:
     """Same seed, same batch (A005/A008)."""
     kw = dict(n=12, metre=(4, 4), n_bars=1, home_key="C", opening_degree=1,
               archetype="mixed", seed=1,
-              rhythm=RhythmSource(name="inventions", metre=(4, 4)))
+              rhythm=RhythmSource(name="inventions", metre=(4, 4)),
+              arrival_degrees=triad_degrees(1))
     first = compose_batch(**kw)
     second = compose_batch(**kw)
     assert [s.pitch_levels for s in first] == [s.pitch_levels for s in second]
     assert [s.durations for s in first] == [s.durations for s in second]
+
+
+# ---- the close: a chord tone of the frame's final slot (4.2 step 4) ---------------------------
+
+_INVENTIONS = RhythmSource(name="inventions", metre=(4, 4))
+
+
+def _batch(*, n_bars: int, home_key: str, arrival: frozenset[int], n: int = 40) -> list:
+    return compose_batch(n=n, metre=(4, 4), n_bars=n_bars, home_key=home_key, opening_degree=1,
+                         archetype="mixed", seed=1000, rhythm=_INVENTIONS, arrival_degrees=arrival)
+
+
+def check_triad_degrees_name_root_third_and_fifth() -> None:
+    assert triad_degrees(1) == frozenset({1, 3, 5})
+    assert triad_degrees(5) == frozenset({5, 7, 2})
+
+
+def check_legal_rejects_an_arrival_off_the_final_slot() -> None:
+    """FALSIFIABLE: a line ending outside the final slot's chord is refused -- ^2 over the tonic slot,
+    ^1 over a dominant slot -- and a chord-tone ending passes."""
+    assert not arrives((1, 2, 3, 2), triad_degrees(1))
+    assert not arrives((5, 4, 3, 1), triad_degrees(5))
+    assert arrives((1, 2, 3, 5), triad_degrees(1))
+    assert arrives((5, 6, 7), triad_degrees(5))
+
+
+def check_close_refuses_an_empty_or_out_of_range_arrival() -> None:
+    """FALSIFIABLE: the arrival set is the caller's contract -- empty, or a degree outside 1..7, is
+    refused with the fix named rather than silently falling back to the tonic."""
+    with pytest.raises(AssertionError, match="arrival degrees"):
+        close(0, 1, 4, 4, arrival_degrees=frozenset(), rng=random.Random(1))
+    with pytest.raises(AssertionError, match="arrival degrees"):
+        close(0, 1, 4, 4, arrival_degrees=frozenset({8}), rng=random.Random(1))
+
+
+def check_a_single_arrival_degree_is_not_a_draw() -> None:
+    """The canon family passes the tonic alone: that close consumes no randomness, so its subjects
+    stay what the unconditional tonic close composed. A three-degree slot does draw on the rng."""
+    rng = random.Random(7)
+    before = rng.getstate()
+    notes = close(2, 1, 6, 4, arrival_degrees=TONIC_ARRIVAL, rng=rng)
+    assert rng.getstate() == before, "a one-degree arrival must not touch the subject's rng"
+    assert _degrees((notes[-1][0],))[0] == 1
+    close(2, 1, 6, 4, arrival_degrees=triad_degrees(1), rng=rng)
+    assert rng.getstate() != before, "a chord-tone arrival is drawn on the subject's rng (D018)"
+
+
+def check_one_bar_subjects_arrive_on_the_tonic_triad_by_a_live_draw() -> None:
+    """A 1-bar frame closes on its tonic slot: every composed subject ends on ^1, ^3 or ^5, and the
+    arrival is DRAWN -- more than one of them occurs, never the tonic alone."""
+    subjects = _batch(n_bars=1, home_key="C", arrival=triad_degrees(1))
+    finals = {s.degrees[-1] for s in subjects}
+    assert subjects and finals <= {1, 3, 5}, finals
+    assert len(finals) > 1, f"the arrival never varied over {len(subjects)} subjects: {finals}"
+
+
+def check_two_bar_subjects_arrive_on_the_dominant_triad() -> None:
+    """A 2-bar frame's skeleton is I then V: every composed subject ends on ^5, ^7 or ^2."""
+    subjects = _batch(n_bars=2, home_key="C", arrival=triad_degrees(5))
+    finals = {s.degrees[-1] for s in subjects}
+    assert subjects and finals <= {5, 7, 2}, finals
+    assert len(finals) > 1, f"the arrival never varied over {len(subjects)} subjects: {finals}"
+
+
+def check_a_minor_leading_tone_arrival_is_raised() -> None:
+    """Over V in minor a ^7 arrival is the RAISED leading tone (G# in A minor): the last note is never
+    left by a falling step, so the melodic rule raises it, and the line is still legal."""
+    subjects = _batch(n_bars=2, home_key="Am", arrival=triad_degrees(5), n=60)
+    sevenths = [s for s in subjects if s.degrees[-1] == 7]
+    assert sevenths, f"no A-minor subject arrived on ^7 in {len(subjects)} composed"
+    assert all(s.alteration is not None and s.alteration[-1] == 1 for s in sevenths), (
+        [s.alteration for s in sevenths])

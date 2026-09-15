@@ -11,6 +11,7 @@ from functools import partial
 from pathlib import Path
 
 from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
+from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_layered import run_layered_sweep
 from subject_generator.subject_dcp_pool import (
     capability_counts,
@@ -24,6 +25,7 @@ from subject_generator.subject_dcp_output import (
     clean_output_dir,
     write_top_n,
 )
+from subject_generator.subject_dcp_provenance import sweep_subject_source
 from subject_generator.subject_dcp_readme import write_frame_readme
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
@@ -126,6 +128,11 @@ def run_search(
     frame: dict = {
         "metre": list(metre), "bars": length_bars, "harmonic_rhythm": harmonic_rhythm,
     }
+    # WHICH composer builds this sweep's rows, stamped in the manifest header: read from the
+    # resolved product/head-source modes and the brief every unit resolves, not from the CLI.
+    subject_source: dict[str, str] = sweep_subject_source(brief=build_search_brief(
+        mode=_modes_for(mode)[0], seed=seed_base, length_bars=length_bars, metre=metre,
+        harmonic_rhythm=harmonic_rhythm))
 
     def _rewrite(ranked: list[DcpSubjectResult], pairs: int,
                  completed_units: list[tuple[str, int, int]],
@@ -137,7 +144,7 @@ def run_search(
         write_dcp_manifest(
             results=ranked, stems=[""] * len(ranked),
             completed_units=completed_units, failed_units=failed_units,
-            pairs_collected=pairs, path=manifest_path,
+            pairs_collected=pairs, path=manifest_path, subject_source=subject_source,
             skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
         )
 
@@ -152,7 +159,7 @@ def run_search(
     write_dcp_manifest(  # curated: the --manifest-limit best + the prize span (compose reads this)
         results=ranked, stems=stems,
         completed_units=completed_units, failed_units=failed_units,
-        pairs_collected=pairs_collected, path=manifest_path,
+        pairs_collected=pairs_collected, path=manifest_path, subject_source=subject_source,
         skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
     )
     write_frame_readme(frame_dir=out)   # final index, now with the rendered prize stems

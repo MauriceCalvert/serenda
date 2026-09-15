@@ -7,12 +7,18 @@ byte-for-byte -- the CS solve must NEVER alter it (a subject bent for its CS is 
 cause); a feasible draw is a CLEAN, distinct countersubject (the hard laws); and an invertibility
 MODE stratifies the fill (an octave draw certifies at the octave, exactly as the joint solve).
 """
+import dataclasses
 import random
+
+import pytest
 
 from counterpoint.duration_window import default_window
 from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
+from counterpoint.gesture_close import triad_degrees
 from counterpoint.gesture_compose import compose_subject
-from counterpoint.pair_export import to_generated_pair
+from counterpoint.gesture_rhythm import RhythmSource
+from counterpoint.library import fill_library
+from counterpoint.pair_export import subject_zones, to_generated_pair
 from counterpoint.solve_complex import solve_frozen_subject
 from counterpoint.solve_layered import FrozenVoice
 from subject_generator.subject_dcp_bridge import _resolve_slots, _solver_ranges
@@ -28,7 +34,9 @@ def _frozen_subject():
     for cls in ("arpeggio", "resolved_leap", "scale"):
         for seed in range(1000, 1030):
             s = compose_subject(cls=cls, metre=(4, 4), n_bars=1, home_key="C",
-                                opening_degree=1, rng=random.Random(seed))
+                                opening_degree=1, rng=random.Random(seed),
+                                rhythm=RhythmSource(name="inventions", metre=(4, 4)),
+                                arrival_degrees=triad_degrees(1))
             if s is not None:
                 return s, FrozenVoice(
                     degrees=list(s.degrees), durations=list(s.durations),
@@ -74,3 +82,35 @@ def check_octave_mode_pairs_certify_at_the_octave() -> None:
         pair = to_generated_pair(s)
         assert 8 in pair.invertible_at, (
             f"an octave-mode pair certified invertible_at {pair.invertible_at}, missing the octave")
+
+
+def check_fill_library_carries_the_composed_subject_onto_every_pair() -> None:
+    """A complex pair is its composed subject's own: the TRUTHFUL zones (not the head-length heuristic,
+    so the answer and the answer-clean verdict read the real head), the gesture recipe, and the
+    unaltered contour. The precondition makes the zone check bite: the heuristic would differ."""
+    subject, _frozen = _frozen_subject()
+    assert subject.zones != subject_zones(len(subject.degrees), head_notes=None), (
+        "fixture: this subject's truthful zones equal the heuristic, so the zone check cannot bite")
+    pairs = fill_library(frame_for_mode=_frame, per_mode_limit=6, rng=random.Random(42),
+                         modes=(MODE_PLAIN,), subject=subject)
+    assert pairs, "the complex fill produced no pair in 6 plain draws"
+    for pair in pairs:
+        assert pair.zones == subject.zones
+        assert pair.gesture == subject.gesture
+        assert pair.subject_pitch_levels == list(subject.pitch_levels)
+
+
+def check_export_refuses_a_subject_the_solve_did_not_pin() -> None:
+    """FALSIFIABLE: pair_export asserts voice 0 IS the composed subject it is told about. Handing it a
+    different subject -- a line the solve never froze -- is refused, never exported under the wrong
+    zones and gesture."""
+    subject, frozen = _frozen_subject()
+    solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen,
+                                  rng=random.Random(42), limit=6)
+    assert solved, "the frozen-subject solve produced no feasible pair in 6 plain draws"
+    last: int = subject.pitch_levels[-1] + 1
+    other = dataclasses.replace(
+        subject, pitch_levels=subject.pitch_levels[:-1] + (last,),
+        degrees=subject.degrees[:-1] + (((last % 7) + 1),))
+    with pytest.raises(AssertionError, match="ALTERED the composed subject"):
+        to_generated_pair(solved[0], subject=other)

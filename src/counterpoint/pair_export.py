@@ -16,7 +16,7 @@ co-constrained one.
 """
 import dataclasses
 
-from common.domain import GeneratedSubjectPair, SubjectZones
+from common.domain import GeneratedSubjectPair, Subject, SubjectZones
 from counterpoint.answer import derive_answer_type, generate_answer
 from counterpoint.certify import answer_profile, invertibility_profile
 from counterpoint.extract import SolvedPair, VoiceLine
@@ -38,15 +38,33 @@ def _alteration(line: VoiceLine) -> list[int] | None:
     return list(line.alterations) if any(line.alterations) else None
 
 
-def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
+def _assert_frozen_subject(line: VoiceLine, subject: Subject) -> None:
+    """The product-B invariant (sg_engaging_subjects_solution.md 6, session 2): the CS solve PINS the
+    composed subject, so voice 0 comes back as exactly that subject -- degrees, contour, rhythm and
+    spelling. A subject bent for its countersubject is the rut's second cause: refused, never exported."""
+    composed: tuple = (list(subject.degrees), list(subject.pitch_levels), list(subject.durations),
+                       list(subject.alteration) if subject.alteration is not None else None)
+    solved: tuple = (line.degrees, line.pitch_levels, line.durations, _alteration(line))
+    assert solved == composed, (
+        f"the frozen-subject solve ALTERED the composed subject {subject.gesture!r}: solved {solved} "
+        f"!= composed {composed}; law_freeze must pin voice 0 cell by cell")
+
+
+def to_generated_pair(solved: SolvedPair, subject: Subject | None = None) -> GeneratedSubjectPair:
+    """*subject* is the composed product-A subject a frozen-subject (complex) solve pinned to voice 0:
+    its TRUTHFUL zones replace the head-length heuristic -- so the answer and the answer-clean verdict
+    are derived from the real head, the head the manifest row's `kopfmotiv_notes` records -- and its
+    gesture and sounding travel onto the pair. None for a joint or layered solve."""
     subj: VoiceLine = solved.voices[0]
     cs: VoiceLine = solved.voices[1]
     # The third line of a layered triple (design S8); None on a 2-voice solve, leaving
     # every cs2 field None exactly as before (byte-identical for the 2-voice library).
     cs2: VoiceLine | None = solved.voices[2] if len(solved.voices) >= 3 else None
+    if subject is not None:
+        _assert_frozen_subject(subj, subject)
     head = solved.frame.head  # SolveFrame.head; None on a head-free solve
     opening_degree: int = 5 if subj.degrees[0] == 5 else 1
-    zones: SubjectZones = subject_zones(
+    zones: SubjectZones = subject.zones if subject is not None else subject_zones(
         len(subj.degrees), head_notes=len(head.degrees) if head is not None else None)
     # The answer type is DERIVED from the subject (tonal when the head emphasises the
     # dominant -- degree 5 in the head, or a V opening -- else real), never a caller default.
@@ -69,6 +87,9 @@ def to_generated_pair(solved: SolvedPair) -> GeneratedSubjectPair:
         cs2_pitch_levels=cs2.pitch_levels if cs2 is not None else None,
         zones=zones,
         home_key=solved.frame.key, metre=solved.frame.metre,
+        gesture=subject.gesture if subject is not None else None,
+        subject_sounding=(list(subject.sounding)
+                          if subject is not None and subject.sounding is not None else None),
         cs1_transform="counterpoint_solver",
         cs2_transform="counterpoint_solver" if cs2 is not None else None,
         subject_alteration=_alteration(subj), cs1_alteration=_alteration(cs),

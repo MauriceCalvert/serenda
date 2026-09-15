@@ -7,8 +7,10 @@ beside a `provenance.json` and the per-subject demos (.mid/.note/.pdf/.yaml),
 so the composer (`DcpSubjectSource`) draws from a tracked artifact
 present in every checkout -- not the gitignored scratch -- and the rendered demos
 travel with it. No curation: the search already ranks and caps its survivors, and
-the committed copy is that search's own record. A `_readme.csv` prize index
-(subject_dcp_readme) is written beside them so the library is browsable at a glance.
+the committed copy is that search's own record. The provenance names the composer that
+built the rows (the manifest's `subject_source` stamp, `product: unrecorded` on a manifest
+that predates it). A `_readme.csv` prize index (subject_dcp_readme) is written beside them
+so the library is browsable at a glance.
 """
 import json
 import shutil
@@ -20,6 +22,7 @@ from subject_generator.subject_dcp_frame import (
     PRIZES_MANIFEST,
     frame_dirname,
 )
+from subject_generator.subject_dcp_provenance import read_subject_source
 from subject_generator.subject_dcp_readme import write_frame_readme
 
 PROVENANCE_NAME: str = "provenance.json"
@@ -60,6 +63,7 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     (dest / PRIZES_MANIFEST).write_text(text, encoding="utf-8")  # verbatim curated record
     provenance: dict = {
         "source": str(src), "git_rev": git_rev, "frame": frame,
+        "subject_source": read_subject_source(manifest),
         "subjects": len(subjects),
         "minor": sum(1 for r in subjects if r["home_mode"] == "minor"),
         "sweep_counts": {k: manifest.get(k) for k in _SWEEP_COUNT_KEYS},

@@ -107,6 +107,7 @@ class DcpSubjectSource:
         schedule until one comes out legal (compose_subject refuses an illegal draw, D008/L021),
         asserting loudly if none does. The canon family calls this via the `solo` route below."""
         from counterpoint.gesture_class import schedule
+        from counterpoint.gesture_close import TONIC_ARRIVAL
         from counterpoint.gesture_compose import compose_subject
         from counterpoint.gesture_rhythm import RhythmSource
         # WHICH mined rhythm table the composer draws its window, breath and close from -- a genre
@@ -120,7 +121,10 @@ class DcpSubjectSource:
             subject: Subject | None = compose_subject(
                 cls=cls, metre=tuple(brief.metre), n_bars=brief.subject_length_bars,
                 home_key=brief.home_key, opening_degree=brief.opening_degree,
-                rng=random.Random(brief.seed * _SOLO_SEED_MIX + j), rhythm=rhythm)
+                rng=random.Random(brief.seed * _SOLO_SEED_MIX + j), rhythm=rhythm,
+                # The canon family appends its coda after the subject, so the subject arrives on
+                # the tonic alone -- no arrival draw, the close it always composed.
+                arrival_degrees=TONIC_ARRIVAL)
             if subject is not None:
                 return subject
         assert False, (

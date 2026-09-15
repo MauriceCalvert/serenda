@@ -114,6 +114,35 @@ def check_promote_refuses_an_unnamed_subjects_row(tmp_path: Path) -> None:
         promote_manifest(src=src, dest_root=tmp_path / "committed", git_rev="x")
 
 
+def check_promote_records_which_composer_built_the_rows(tmp_path: Path) -> None:
+    """provenance.json names the composer that built the rows: the manifest's `subject_source` stamp
+    verbatim, and `product: unrecorded` for a manifest written before the stamp -- the absence is
+    recorded, the product never guessed."""
+    src: Path = tmp_path / "subject_prizes.yaml"
+    stamp: dict = {"product": "complex", "archetype": "mixed", "rhythm_source": "inventions"}
+    src.write_text(yaml.safe_dump({"frame": _FRAME, "subject_source": stamp,
+                                   "subjects": [_row(seed=0, home_mode="major")]}), "utf-8")
+    frame_dir: str = promote_manifest(src=src, dest_root=tmp_path / "stamped", git_rev="x")
+    prov: dict = json.loads(
+        (tmp_path / "stamped" / frame_dir / "provenance.json").read_text("utf-8"))
+    assert prov["subject_source"] == stamp
+
+    src.write_text(yaml.safe_dump(
+        {"frame": _FRAME, "subjects": [_row(seed=0, home_mode="major")]}), "utf-8")
+    frame_dir = promote_manifest(src=src, dest_root=tmp_path / "legacy", git_rev="x")
+    prov = json.loads((tmp_path / "legacy" / frame_dir / "provenance.json").read_text("utf-8"))
+    assert prov["subject_source"] == {"product": "unrecorded"}
+
+
+def check_promote_refuses_a_malformed_subject_source(tmp_path: Path) -> None:
+    """FALSIFIABLE: a stamp naming no known product is refused, not copied into the provenance."""
+    src: Path = tmp_path / "subject_prizes.yaml"
+    src.write_text(yaml.safe_dump({"frame": _FRAME, "subject_source": {"product": "guessed"},
+                                   "subjects": [_row(seed=0, home_mode="major")]}), "utf-8")
+    with pytest.raises(AssertionError, match="not one of"):
+        promote_manifest(src=src, dest_root=tmp_path / "committed", git_rev="x")
+
+
 def check_promote_rejects_frameless_manifest(tmp_path: Path) -> None:
     """FALSIFIABLE: a manifest with no frame header is refused, not guessed."""
     src: Path = tmp_path / "subject_prizes.yaml"

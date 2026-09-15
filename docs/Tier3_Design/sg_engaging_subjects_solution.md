@@ -128,7 +128,9 @@ records both), and the breath is a figure (`F.hold`).
 ### 2.5 No close
 
 676 of the 982 one-bar prizes stop mid-run; the frame is a bar-end cut. There is no Kadenz zone and no closing
-predicate. Stage J and gesture-first step 4 both name it; neither is built.
+predicate. Stage J and gesture-first step 4 both name it; neither is built. (Since built for product A:
+`counterpoint/gesture_close.py`, which from 2026-09-15 lands on a chord tone of the frame's final slot,
+refused otherwise by `gesture_legal.arrives`.)
 
 ### 2.6 The shoulder is wider than "resolved leap"
 
@@ -287,7 +289,7 @@ Two consequences, both intended:
 
 | Genre | Frame | Rung | Currency / breath | Head classes favoured | Close |
 |---|---|---|---|---|---|
-| invention | 4/4, 1 bar today; draw 1 or 2 bars per D018 (Bach's inventions are 1–2 bars) | ordinary+ | sixteenth base, few holds | scale+leap, arpeggio, resolved leap | arrives on a tonic chord tone |
+| invention | 4/4, 1 bar today; draw 1 or 2 bars per D018 (Bach's inventions are 1–2 bars) | ordinary+ | sixteenth base, few holds | scale+leap, arpeggio, resolved leap | arrives on a chord tone of the final slot, drawn uniformly (the tonic triad on the 1-bar frame; built 2026-09-15) |
 | sinfonia | 1 bar, 3 voices | triple | as invention | as invention, octave-invertible triple | as invention |
 | duetto | 1 bar | grail | as invention | stretto-friendly heads (arpeggio, hammer) | as invention |
 | canon (shipped) | 2 bars, cells re-tiled per bar | solo | eighth base with holds | frame-setting leap, spin, decoration | tonic (the coda is appended) |
@@ -316,8 +318,9 @@ path today; it becomes the class-quota key. The currency distribution is per min
   `DcpSubjectSource.generate_subject(brief)` returns it. The canon model and engine take it through a
   `subject_line(subject)` overload (they read only subject fields today).
 - The intricacy constants gain `solo` below `ordinary`; `_meets_intricacy` is unchanged above it.
-- The sweep tool gains `--product {subject,complex}`; `--head-source` and the enumerated pool stay as the
-  byte-identical default until the ear approves, then both retire in their own commit.
+- The sweep tool gains `--product {joint,complex}` (built; the manifest header stamps the product as
+  `subject_source`, 2026-09-15); `--head-source` and the enumerated pool stay as the byte-identical
+  default until the ear approves, then both retire in their own commit.
 - `zones` become truthful for every row; the episode planner and exordium already read them.
 
 ---
@@ -329,7 +332,7 @@ path today; it becomes the class-quota key. The currency distribution is per min
 | the legal set and its conformance suite (feasible = legal, untouched) | `subject_dcp_bridge.collect_pairs_via_solver`: compose subjects, then layer CS | `solve_drawn`'s free-tail subject solve |
 | `solve_layered`, `law_freeze`, `certify`, `pair_export`, `answer` | `library.fill_library`: per subject, per mode, CS draws | `head_pool` enumerated path and the km-template head rhythms |
 | the per-attack objective (for the CS) | `rhythm_draw`: CS only | `rhythm_draw` for the subject tail |
-| stretto scoring, the grail query, the intricacy ladder | `head_gesture`: widen to the class quota | `select.kopfmotiv_interest` as a gate/rank (may survive as a tiebreak) |
+| stretto scoring, the grail query, the intricacy ladder | `head_gesture`: widen to the class quota | `select.kopfmotiv_interest` and its `subject_interest` plumbing (dropped from the rank 2026-09-15) |
 | the exposition recipes and the weaver | `subject_source_dcp`: add `generate_subject`, `solo` | |
 | canon engine solver (unchanged; it gets better subjects) | canon draw: product A | |
 

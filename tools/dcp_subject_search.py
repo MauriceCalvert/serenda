@@ -19,8 +19,9 @@ gate.
 Per sweep unit the full kopfmotiv pool is enumerated (no top-K trim), every
 continuation is walked, and every cascade-clean pair is collected, gated by
 the production statement walk, then certified for DCP at 7/9/11 directly on
-the realised derivative combinations. Survivors are ranked twelfth-capable
-first, then tenth-capable, then breadth, then stretto, and written like
+the realised derivative combinations. Survivors are ranked by intricacy rung,
+alternating head classes at the Bach class shares inside a rung
+(subject_dcp_result_rank), and written like
 subject_writer.py: <out>/{subject,prize}_<key>_<seed>_<NN>.mid / .note / .pdf / .yaml,
 plus ONE sweep manifest: the CURATED <out>/subject_prizes.yaml (the --manifest-limit
 top-ranked subjects + the full prize span; rewritten periodically so it is the live,
@@ -172,7 +173,9 @@ def _build_parser() -> argparse.ArgumentParser:
                              "byte-identical; 'complex' (product B) composes product-A subjects "
                              "gesture-first and solves a countersubject against each FROZEN subject, so "
                              "the subject is never bent for its CS. Set once; inherited by the workers. "
-                             "EAR-gated (--head-source is inert under 'complex' -- no head pool)")
+                             "The manifest header stamps which product built the rows "
+                             "(subject_source). EAR-gated (--head-source is inert under 'complex' "
+                             "-- no head pool)")
     return parser
 
 

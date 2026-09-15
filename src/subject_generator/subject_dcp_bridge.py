@@ -34,6 +34,7 @@ from fractions import Fraction
 from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief
 from counterpoint.duration_window import default_window
 from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
+from counterpoint.gesture_close import triad_degrees
 from counterpoint.head import Head
 from counterpoint.head_gesture import gesture_head_pool, head_source_mode
 from counterpoint.head_pool import head_pool
@@ -168,20 +169,38 @@ def _fitting_heads(*, brief: ResolvedBrief, seed: int, rng: random.Random) -> li
     return fitting
 
 
+def arrival_degrees_for(numeral: str) -> frozenset[int]:
+    """The degrees a composed subject may ARRIVE on over the skeleton slot *numeral*: that slot's
+    diatonic triad (I -> {1,3,5}, V -> {5,7,2}; sg_engaging_subjects_solution.md 4.2 step 4). The minor
+    V's raised seventh is a spelling, not a degree: the composer's melodic rule raises a final 7."""
+    assert numeral in _ROMAN_ROOT_DEGREE, (
+        f"skeleton numeral {numeral!r} is not in the DCP vocabulary {sorted(_ROMAN_ROOT_DEGREE)}")
+    return triad_degrees(_ROMAN_ROOT_DEGREE[numeral])
+
+
 def _collect_complex_pairs(
     *, brief: ResolvedBrief, seed: int, slots: tuple[HarmonicSlot, ...],
     ranges: dict[int, tuple[int, int]], modes: tuple[str, ...],
 ) -> list[GeneratedSubjectPair]:
     """Product B (sg_engaging_subjects_solution.md 4.3) for ONE unit: compose a batch of product-A
-    subjects (gesture-first) and, FREEZING each, solve a countersubject against it across the
-    invertibility modes (fill_library `subject=`). The subject is never bent for its CS; a subject
-    admitting no clean CS at a mode contributes no row there (reject-on-infeasible). Deterministic in
-    *seed*: the batch and the CS draws both derive from it."""
+    subjects (gesture-first), each arriving on a chord tone of the skeleton's FINAL slot, and,
+    FREEZING each, solve a countersubject against it across the invertibility modes (fill_library
+    `subject=`, which carries the subject's truthful zones and gesture onto every pair). The subject is
+    never bent for its CS; a subject admitting no clean CS at a mode contributes no row there
+    (reject-on-infeasible). Deterministic in *seed*: the batch and the CS draws both derive from it."""
     from counterpoint.gesture_compose import compose_batch
+    from counterpoint.gesture_rhythm import RhythmSource
     subjects = compose_batch(
         n=_COMPLEX_SUBJECTS_PER_UNIT, metre=brief.metre, n_bars=brief.subject_length_bars,
-        home_key=brief.home_key, opening_degree=brief.opening_degree,
-        archetype=brief.archetype, seed=seed)
+        home_key=brief.home_key, opening_degree=brief.opening_degree, archetype=brief.archetype,
+        # Subject i of a batch draws on Random(seed + i): striding the unit seed by the batch size
+        # keeps neighbouring units from composing the same subjects on shared rng streams.
+        seed=seed * _COMPLEX_SUBJECTS_PER_UNIT,
+        # WHICH mined rhythm table the composer draws its window, breath and arrival value from -- the
+        # brief's genre key, as DcpSubjectSource.generate_subject builds it (the sweep brief resolves
+        # `inventions`). Required since 55af8e76; omitting it crashed every complex unit.
+        rhythm=RhythmSource(name=brief.subject_rhythm_source, metre=tuple(brief.metre)),
+        arrival_degrees=arrival_degrees_for(slots[-1].numeral))
     window = default_window()
 
     def frame_for_mode(mode: str) -> SolveFrame:
@@ -193,13 +212,9 @@ def _collect_complex_pairs(
     rng: random.Random = random.Random(seed)
     pairs: list[GeneratedSubjectPair] = []
     for subj in subjects:
-        frozen = FrozenVoice(
-            degrees=list(subj.degrees), durations=list(subj.durations),
-            pitch_levels=list(subj.pitch_levels),
-            alteration=list(subj.alteration) if subj.alteration is not None else None)
         pairs.extend(fill_library(
             frame_for_mode=frame_for_mode, per_mode_limit=_COMPLEX_CS_DRAWS_PER_MODE,
-            rng=rng, modes=modes, subject=frozen))
+            rng=rng, modes=modes, subject=subj))
     return pairs
 
 

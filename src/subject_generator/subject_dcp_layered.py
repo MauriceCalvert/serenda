@@ -20,6 +20,7 @@ from subject_generator.subject_dcp_frame import (
 )
 from subject_generator.subject_dcp_output import clean_output_dir, write_top_n
 from subject_generator.subject_dcp_pool import configure_logging, layer_one, run_pool
+from subject_generator.subject_dcp_provenance import read_subject_source
 from subject_generator.subject_dcp_readme import write_frame_readme
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
@@ -119,6 +120,8 @@ def run_layered_sweep(
         src_manifest.read_text(encoding="ascii"), Loader=yaml.CSafeLoader)
     rows: list[dict] = _select_layer_survivors(
         manifest=manifest, mode=mode, max_units=max_units)
+    # The triples inherit their subjects from the committed 2-voice frame, so they inherit its stamp.
+    subject_source: dict[str, str] = read_subject_source(manifest)
     # The layered sweep KNOWS its frame (this metre/bars/hr at 3 voices), so it names its own
     # `_3v` subfolder under *out* -- like the campaign path -- rather than trusting --out to be
     # the correctly-named frame dir. So --out is the PARENT (output/subjects_dcp), matching the
@@ -142,7 +145,7 @@ def run_layered_sweep(
         write_dcp_manifest(
             results=ranked, stems=[""] * len(ranked),
             completed_units=completed_units, failed_units=failed_units,
-            pairs_collected=pairs, path=manifest_path,
+            pairs_collected=pairs, path=manifest_path, subject_source=subject_source,
             skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
         )
 
@@ -158,7 +161,7 @@ def run_layered_sweep(
     write_dcp_manifest(  # curated: the --manifest-limit best triples + prize span
         results=ranked, stems=stems,
         completed_units=completed_units, failed_units=failed_units,
-        pairs_collected=pairs_collected, path=manifest_path,
+        pairs_collected=pairs_collected, path=manifest_path, subject_source=subject_source,
         skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
     )
     write_frame_readme(frame_dir=frame_out)

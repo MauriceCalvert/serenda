@@ -283,7 +283,10 @@ no CP-SAT, additive: an entirely new path that leaves the DCP subject solve (enu
 - `gesture_spin.py` — the spin operators: a bounded fixed-transposition DESCENT sequence of the
   head's own cell (not a step-link — that made a rising arpeggio climb its ambitus away, the probe
   defect) and a neighbour DECORATION about a chord-tone axis; currency-drawn, run-capped.
-- `gesture_close.py` — the Kadenz: broaden onto tonic-triad chord tones, land on the tonic.
+- `gesture_close.py` — the Kadenz: broaden onto tonic-triad chord tones, then land on a chord tone of
+  the frame's FINAL slot, its degree drawn uniformly (the tonic triad on a 1-bar frame, the dominant
+  triad under a 2-bar I→V skeleton; the canon family passes the tonic alone, so its subjects are
+  unchanged). Until 2026-09-15 it landed on the tonic unconditionally.
 - `gesture_legal.py` — single-line legality (compass, ambitus ≤ a twelfth, the octave leap ceiling,
   no augmented second, D006 asymmetry). Its must-reject fixtures ship in the test (E007). This
   re-enters only the composer's own accept/reject; the DCP legal set is untouched (commitment 3).
@@ -295,9 +298,10 @@ truthful `SubjectZones` / a `gesture` provenance string / home_key / metre). No 
 invertibility — those are the `complex` product built on a frozen Subject in Session 2.
 
 **Tool:** `tools/gesture_subjects.py` emits a batch as bare single-line `.mid` (WIP ear-gate) and
-prints the Session-1 predictions (head cell restated, long notes on the beat, ends on a broadened
-tonic). Measured on a confirming run: 1-bar restatement ≈ 0.42 (Bach ≈ 0.36), 2-bar ≈ 1.00, ends-on-
-tonic 1.00, ambitus 4.8–6.8 diatonic (Bach clean ≈ 6.8), all in the corpus band.
+prints the Session-1 predictions (head cell restated, long notes on the beat, ends broadened on a
+chord tone of the frame's final slot). Measured on a confirming run (2026-09-03, when the close still
+landed on the tonic): 1-bar restatement ≈ 0.42 (Bach ≈ 0.36), 2-bar ≈ 1.00, ends-on-tonic 1.00,
+ambitus 4.8–6.8 diatonic (Bach clean ≈ 6.8), all in the corpus band.
 
 **NOT in Session 1 (deferred):** the countersubject / complex product, `DcpSubjectSource.generate_subject`
 and the `solo` library rung (Session 2); `subject_capabilities` (self/mirror stretto, `canon_admits` —

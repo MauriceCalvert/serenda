@@ -526,9 +526,10 @@ legal set surfaces static, dull-but-legal subjects (a repeated degree). Taste is
 on **PITCH LEVELS** (the unwrapped cumulative contour), NOT degrees — degrees wrap
 (`((d-1+iv)%7)+1`), folding a seventh onto a second and reading a falling fifth as rising, so they
 cannot answer a shape question. Components (equal-weight mean): interval variety, contour-change
-ratio, characteristic-leap norm, contour alignment. `rank_results` ranks by capability first, then
-this head-memorability, then CS life, then stretto; `_dedup_key` dedups by the SUBJECT (the head),
-not the full pair.
+ratio, characteristic-leap norm, contour alignment. `rank_results` ranked by capability first, then
+this head-memorability, then CS life, then stretto (superseded 2026-09-15: intricacy rung first, then
+head classes alternated at the Bach class shares; memorability no longer ranks, §11.13);
+`_dedup_key` dedups by the SUBJECT (the head), not the full pair.
 
 ### 11.4 The HEAD is an abstract handful of NOTES, not a bar (operator ruling 2026-08-17)
 
@@ -853,8 +854,22 @@ same subject-hard legal set as the joint fill.
 - **Ear gate + open.** Product-B inventions compose error-clean (`compose --genre invention --seed
   1000` on the swept complex manifest: 37 bars, 0 errors). Still ear-gated: the operator ranks
   product-B vs the committed-library invention; the old joint subject path and enumerated head pool
-  retire only after that (fork 7, Session 4). Truthful zones for a frozen subject (`pair_export`
-  still uses the head-length heuristic) and per-genre currency/frame/close are Session 3.
+  retire only after that (fork 7, Session 4). Per-genre currency and frame are Session 3.
+
+- **Library repair, step 1 (2026-09-15).** Every committed frame was still the joint path, because
+  the sweep path never ran: from `55af8e76` (2026-09-05) `_collect_complex_pairs` called
+  `compose_batch` without its required `rhythm` source, so `--product complex` crashed on every unit,
+  and no test drove it (now `subject_dcp_bridge_test`). Repaired with it: product A's close lands on a
+  chord tone of the frame's FINAL slot (drawn uniformly; the bridge passes the final numeral's triad,
+  the canon solo path passes the tonic alone), where it had landed on the tonic unconditionally;
+  `fill_library(subject=…)` takes the composed `Subject`, and `pair_export` asserts voice 0 comes
+  back unaltered, then stamps the subject's TRUTHFUL zones (so the answer and answer-clean verdict read
+  the real head, the head a row's `kopfmotiv_notes` records), its `gesture` and its sounding; the
+  manifest header stamps `subject_source` (`subject_dcp_provenance`), copied into `provenance.json`;
+  the sweep brief's `archetype` is `mixed` (it was an "inert" `scalar` the complex path read); units
+  stride their compose seeds by the batch size; and `rank_results` ranks by rung, then alternates head
+  classes at the corpus shares (operator ruling 2026-09-15). The re-sweep and the blind ranking are
+  step 2.
 
 ## 12. Invertibility re-framed: a capability PROFILE, not a linear prize (2026-08-19)
 

@@ -1,10 +1,15 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet)
 
 """The DCP->solver bridge resolves the Roman-numeral skeleton to HarmonicSlots with the
-warranted leading tone, and threads the keyboard register in."""
+warranted leading tone, threads the keyboard register in, names the final slot's arrival
+degrees, and drives one COMPLEX (product B) sweep unit end to end."""
 
 from fractions import Fraction
 
+import pytest
+
+import subject_generator.subject_dcp_bridge as bridge
+from counterpoint.frame import MODE_PLAIN
 from subject_generator.subject_dcp_bridge import _resolve_slots, _solver_ranges
 from subject_generator.subject_dcp_brief import build_search_brief
 
@@ -38,3 +43,49 @@ def check_register_comes_from_the_keyboard_actuators() -> None:
     # voice 0 = right hand (upper) sits above voice 1 = left hand (lower).
     assert ranges[0][1] > ranges[1][1], "the subject hand should reach higher than the CS hand"
     assert all(lo < hi for lo, hi in ranges.values())
+
+
+# ---- the complex product (sg_engaging_subjects_solution.md 4.3) --------------------------------
+
+def check_arrival_degrees_are_the_final_slot_triad() -> None:
+    """A composed subject arrives on the final skeleton slot's chord: the tonic triad under I/i, the
+    dominant triad under V (its minor raise is a spelling, not a degree)."""
+    assert bridge.arrival_degrees_for("I") == frozenset({1, 3, 5})
+    assert bridge.arrival_degrees_for("i") == frozenset({1, 3, 5})
+    assert bridge.arrival_degrees_for("V") == frozenset({5, 7, 2})
+
+
+def check_an_unknown_skeleton_numeral_is_refused() -> None:
+    """FALSIFIABLE: a numeral outside the sweep's diatonic vocabulary names no slot chord."""
+    with pytest.raises(AssertionError, match="DCP vocabulary"):
+        bridge.arrival_degrees_for("VII")
+
+
+def _complex_unit(monkeypatch: pytest.MonkeyPatch) -> tuple[list, list[str]]:
+    """One COMPLEX sweep unit on a tiny budget: two composed subjects, the plain mode only, through
+    the bridge entry the sweep's workers call."""
+    monkeypatch.setenv(bridge._PRODUCT_ENV, "complex")
+    monkeypatch.setattr(bridge, "_COMPLEX_SUBJECTS_PER_UNIT", 2)
+    brief = build_search_brief(mode="major", seed=1, length_bars=1, metre=(4, 4),
+                               harmonic_rhythm="bar")
+    return bridge.collect_pairs_via_solver(brief=brief, seed=1, modes=(MODE_PLAIN,))
+
+
+def check_a_complex_unit_collects_pairs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """THE sweep-path falsifier: `tools/dcp_subject_search.py --product complex` crashed on every unit
+    from 55af8e76 -- the bridge called compose_batch without its required rhythm source -- and no test
+    drove that path. One unit, end to end through the bridge, must collect pairs."""
+    pairs, skeleton = _complex_unit(monkeypatch)
+    assert skeleton == ["I"]
+    assert pairs, "a complex unit collected no pairs"
+
+
+def check_complex_pairs_arrive_on_the_tonic_slot_and_name_their_gesture(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A 1-bar frame's only slot is the tonic, so every complex pair's subject ends on ^1, ^3 or ^5;
+    and each pair carries its composed subject's recipe, which the manifest row records."""
+    pairs, _ = _complex_unit(monkeypatch)
+    assert pairs
+    assert all(p.subject_degrees[-1] in {1, 3, 5} for p in pairs), [p.subject_degrees for p in pairs]
+    assert all(p.gesture for p in pairs), "a composed subject's recipe must travel onto its pairs"

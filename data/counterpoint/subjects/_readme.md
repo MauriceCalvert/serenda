@@ -14,7 +14,8 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
                             (--voices 3) reads it too, unioning the prize and subject spans;
                             browsably small.
     _readme.csv             one row per prize, the browsable index.
-    provenance.json         git rev + sweep tallies of the run that produced the frame.
+    provenance.json         git rev, sweep tallies and `subject_source` of the run that produced
+                            the frame.
     prize_<key>_<seed>_<NN>.{mid,note,pdf,yaml}    rendered prize demos.
     subject_<key>_<seed>_<NN>.{…}                  rendered non-prize demos (top --demos).
 ```
@@ -25,6 +26,22 @@ compose names the row it drew in the `.trace` (`L1 Subject`) and the `.brief` (`
 and `--subject <stem>` pins any row. A name does not promise demo files: only the prizes and the
 top `--demos` are rendered, and `tools\dcp_render_entry.py --stem` renders any other row on
 demand.
+
+**Which composer built a frame** (2026-09-15). The manifest header, and `provenance.json` after
+promotion, carry `subject_source`: `{product: joint, head_source: …}` for the head-first joint solve;
+`{product: complex, archetype: …, rhythm_source: …}` for subjects COMPOSED gesture-first and each frozen
+against a solved countersubject (`--product complex`), whose rows also carry the subject's `gesture`
+recipe. A manifest written before the stamp reads `product: unrecorded`; every frame committed before
+2026-09-15 was built by the joint path. A composed subject arrives on a chord tone of the frame's final
+slot (the tonic triad on a 1-bar frame, the dominant triad under the 2-bar I→V skeleton).
+
+**The listed order is the reachable library.** A compose draws only from the `subjects:` span, so a
+sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary) and, inside a rung, alternates
+HEAD CLASSES at the Bach class shares, so the top `--manifest-limit` rows keep the class mix instead of
+the stretto-quality order (which favours run-shaped heads). Joint stretto quality, capability and CS
+life order the rows within one class; head memorability (`subject_interest`) is reported, not ranked.
+A frame swept before 2026-09-15 keeps the order it was ranked in (grail-first, then capability, then
+head memorability).
 
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:
@@ -199,6 +216,8 @@ old dedup discarded (they are not in the manifest to recover):
 | `--manifest-limit` | how many top-ranked subjects `subject_prizes.yaml` lists in full beside the always-full prize span (`0` = all; default 500). Bounds only the non-prize tail the CS2 layerer sees |
 | `--demos` | how many top-ranked survivors are **rendered** as demo files (every prize is rendered on top regardless). Affects neither manifest: every listed row is named either way |
 | `--voices` | `2` = fresh S+CS1 sweep; `3` = layer CS2 onto the committed 2-voice frame |
+| `--product` | `joint` (default) = the head-first joint S+CS solve; `complex` = compose each subject gesture-first and solve a countersubject against it frozen (12 subjects × 4 CS draws per mode per unit; `--per-mode-limit` and `--head-source` are inert). Stamped as `subject_source`. EAR-gated |
+| `--head-source` | joint only: `enumerated` (default) or `gesture` (the resolved-leap head pool). Stamped as `subject_source.head_source` |
 
 The head-pool size (`kopfmotiv_min_pool`, default **20**, in `data/rules/sg_tunables.yaml`) is the
 **prize-space ceiling** for a fixed skeleton: no seed count exceeds the distinct subjects the top
