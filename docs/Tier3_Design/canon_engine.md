@@ -775,8 +775,9 @@ treatment deleted — with the operator's explicit approval at that gate.
 | 7 | two generators (double canon, 4 voices); `presentation: enigma` | a double canon; a riddle engraving with its sidecar solution |
 | — | **delete** `canon_band`, `canon_cells`, `canon_seat`, `canon_line`, the coda half of `canon_spans`, the v1 lock's two refusals | after Stage 2's ear gate, with approval |
 
-Each stage: new modules ≤ 80 SLOC / functions ≤ 30 (M008 — measure directly; `gitdate` fails open
-on uncommitted files), unique filenames (M006), tests written as built and run at the gate only,
+Each stage: new modules ≤ 80 SLOC / functions ≤ 30 (M008 — measure directly: since #0279 a module
+absent from HEAD is NEW, but `gitdate` still fails open on unknown provenance — no resolvable HEAD, a
+dateless shallow clone), unique filenames (M006), tests written as built and run at the gate only,
 one confirming compose predicted on paper first, Bob → Chaz, log entry, approval to commit.
 **Regression anchors:** three pinned `--subject` prizes per stage (the weaver's procedure), diffed
 for determinism only — never as acceptance (E008).

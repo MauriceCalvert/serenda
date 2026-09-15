@@ -1,6 +1,12 @@
-# Calibrating the hard-fault checker to Bach's own tolerance — PROPOSAL
+# Calibrating the hard-fault checker to Bach's own tolerance — RULED
 
-Status: **PROPOSED — awaiting operator approval. No rule changed yet.** Answers the operator
+Status: **RULED 2026-09-15 — the checker tiers win** (operator ruling on #0396). The recalibration
+landed 2026-08-28 as a demotion: `parallel_perfect`, `voice_crossing` and `voice_unison` are
+piece-level WARNINGS (`common/constants_piece.py` `PIECE_WARNING_KINDS`), still reported but never
+gating an audition (E010), and `laws.md` D012/E010 now state that tier. Generation is unchanged:
+`parallel_perfect` stays hard at the two-voice subject, seat and DCP gates
+(`TWO_VOICE_HARD_ERROR_KINDS`, D010). The context- and rate-gated shapes of §5 were not built; the
+sections below are the proposal as written, kept as its record. Answers the operator
 observation (2026-08-28, during the R0.3 whole-set re-audit): *"our error rules are technically
 correct but real music allows them in small doses."* This measures how far the checker's ERROR bar
 sits from Bach's own practice, and proposes a recalibration. It is normative-adjacent (L004,

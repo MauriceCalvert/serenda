@@ -166,6 +166,6 @@ recalibration un-pause remain the operator's.
 **Same-commit doc-drift, deferred to each build (not now):** when a rule is built, add its kind to
 `PIECE_FAULT_KINDS` + a severity tier; update `docs/Tier4_Specs/piece_checker.md` (which also
 carries **pre-existing** drift a build session must fix while there — it still lists `spacing` as a
-live kind and `parallel_perfect`/`voice_crossing`/`voice_unison` as errors, both stale after the
-2026-08-28 recalibration; that is recalibration drift, not R2). `constants_piece.py`'s comment "The
+live kind, which is not R2; its listing of `parallel_perfect`/`voice_crossing`/`voice_unison` as
+errors, stale after the 2026-08-28 recalibration, was corrected 2026-09-15 by #0396). `constants_piece.py`'s comment "The
 fourth (5) is dissonant in two-voice texture" gets the N≥3 6-3 qualifier when (a) lands.

@@ -967,10 +967,16 @@ One YAML file per imitative genre in `data/genres/`, named
 `<n>.yaml`. The schema in section 7 is normative. The brief schema
 is identical; any field present in the brief overrides the genre file value.
 
+The file's stem IS the genre's identity: there is no `name:` key (retired by
+#0380, and refused by name if set). The two sketches below predate the live
+key set and are kept for their shape only: `composition_model:` is now `form:`,
+and `permitted_destinations`, `destination_weights` and `instrument_profiles`
+are refused as keys no reader reads. The live allowlist is
+`src/brief/brief_keys.py`.
+
 `invention.yaml`:
 
 ```yaml
-name:                  invention
 composition_model:     imitative
 default_affect:        Freude
 metre:                 [4, 4]
@@ -994,7 +1000,6 @@ instrument_profiles:   [harpsichord, harpsichord]
 `fugue_3.yaml`:
 
 ```yaml
-name:                  fugue_3
 composition_model:     imitative
 default_affect:        Klage
 metre:                 [4, 4]

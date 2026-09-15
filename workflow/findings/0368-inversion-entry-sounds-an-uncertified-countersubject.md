@@ -59,6 +59,8 @@ Read the `.trace`: `L2 Entry bar 9 G inversion voice=0` (and 18, 21, 27), then t
   treatment: fallback is a sin.
 - D012 says parallel fifths/octaves are reported as errors; the checker tiers these as warnings.
   Confirm the tier before designing against it.
+  **Answered 2026-09-15 by #0396:** the checker tiers win. Parallels at inversion entries stay
+  warnings, so the fix must be designed on its own merits, not to clear an error.
 
 ## More evidence (2026-09-15, a different library and subject)
 

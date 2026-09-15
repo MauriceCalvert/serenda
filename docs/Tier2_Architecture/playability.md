@@ -222,7 +222,7 @@ that series is unplayable. The optional actuator field declares it:
 ```
 
 `harmonics_fundamental` is the concert-MIDI pitch of the fundamental. The
-playable set is computed (`forces.playability.natural_harmonics`): partial *n*
+playable set is computed (`playability.playability_natural_brass.natural_harmonics`): partial *n*
 sits `round(12·log₂ n)` semitones above the fundamental, and the set is the
 partials that fall inside `range`. So `range` no longer declares a chromatic
 band — it bounds *which partials* the instrument reaches. The set is gapped
@@ -342,8 +342,12 @@ source (D008) before one is wired.
 
 ### Consumed by the playability seam (v1.7 Phase 2b, #0075)
 
-`src/forces/playability.py` is the consumer for the reach/polyphony
-fields that the vertical veto needs:
+`src/playability/` is the consumer for the reach/polyphony
+fields that the vertical veto needs. `playability.playability` is its facade: it
+re-exports every name below from the sibling modules that implement them
+(`playability_reach_model`, `playability_vertical_veto`,
+`playability_string_geometry`, `playability_natural_brass`,
+`playability_schema_loader`, with the field checks in `playability_schema_fields`):
 
 | Field | Read by | Effect |
 |---|---|---|
@@ -398,7 +402,7 @@ fallback when no scoring supplies a band is `PIECE_DEFAULT_RANGE =
 
 Adding an instrument file is purely additive and breaks nothing, but it
 is no longer unchecked: `validate_instrument_data` enumerates and
-schema-validates the whole directory (`forces_playability_test.py`), so a
+schema-validates the whole directory (`tests/instrumentation_playability_test.py`), so a
 malformed file is rejected. Every field now has a **consumer** — range
 (driver), span / polyphony (the vertical veto), and the string-reach geometry
 (`multistop_reachable`). What is
@@ -475,23 +479,23 @@ file through `load_instrument_data`, so the compose path validates it too.
 
 - **Reach and polyphony — now consumed (#0075 closed).** Every field of
   the `reach` block and `max_simultaneous` has a
-  consumer in `forces.playability` (§7): the vertical veto (span /
+  consumer in `src/playability/` (§7): the vertical veto (span /
   monophonic polyphony, Phase 2b) and the string-reach geometry
   (`multistop_reachable`: `strings` / `max_position` / `finger_reach` /
   `combinable` / `max_gap` decide double-stop reachability). All are inert in the live engine
   (one monophonic line per voice — nothing emits a chord today), so each
-  ships with the fixture it must reject (`forces_playability_test.py`).
+  ships with the fixture it must reject (`tests/instrumentation_playability_test.py`).
   The seam Phase 3c wires through the chordal solve. Until a chordal
   texture exists the model is fully *expressed* but unexercised by the
   pipeline.
 - **Natural-brass harmonic lock — now consumed (#0106 closed).** The
   valveless trumpet / horn sound only the harmonic series of their
   fundamental, not a chromatic compass. `actuators[].harmonics_fundamental`
-  declares it; `forces.playability.natural_harmonics` computes the playable
+  declares it; `playability.playability_natural_brass.natural_harmonics` computes the playable
   partials within `range`; `harmonic_veto` (per-note) and `can_hold` (vertical)
   enforce it (§4.4). Inert in the live engine like the reach vetoes (no
   genre scores brass), so it ships with its rejecting fixtures
-  (`forces_playability_test.py`); a brass-scoring generator must prevent
+  (`tests/instrumentation_playability_test.py`); a brass-scoring generator must prevent
   off-series pitches at source (D008) when one is built.
 - **Schema validator — landed (Phase 2b; closed key set #0380).**
   `playability.validate_instrument_data` enumerates and validates
@@ -517,14 +521,14 @@ file through `load_instrument_data`, so the compose path validates it too.
   `max_leap` field, the `VoiceCapability.max_leap` /
   `Instrument.physical_max_leap` DTO fields, the checker's `physical_leap`
   fault (`piece_checker_geometry`), and the generator-side
-  `forces.playability.leap_veto` / `effective_leap_ceiling` seam are all
+  `playability.playability_leap_veto` / `effective_leap_ceiling` seam are all
   gone. Leaps are now bounded only stylistically, at generation; there is
   no physical leap fault at checking.
 - **Breath enforcement — landed (2026-07-10).** A wind actuator declares
   `requires_rest: true` + a fraction-string `breath_unit` (the longest
   gapless span before a breath, whole-note units). These flow
   `actuators[]` → `Instrument` → `VoiceCapability`; the deterministic pass
-  `forces.breath.apply_breaths` (driver, before the gate/writers) releases
+  `playability.breath.apply_breaths` (driver, before the gate/writers) releases
   a note early to open a breath wherever a breathing voice would overrun
   its `breath_unit`. A keyboard/string voice declares no breath and is
   returned byte-identical. The schema validator answers for the fields

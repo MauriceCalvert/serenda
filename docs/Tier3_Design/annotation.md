@@ -70,6 +70,10 @@ the annotations engrave into the PDF instead.)
 > carry the harmonic grid — a chord belongs to no single voice and may be shorter
 > than a bar — nor show a key area's *extent*. The third shape is the
 > piece-anchored **band**; §5a specifies it.
+>
+> **Amended 2026-09-14 (§5b): a FOURTH shape.** A dissonance **artefact** names one
+> note in one voice, so it is voice-anchored like a span and onset-precise like a
+> band, and is neither. §5b specifies it.
 
 "Use the lyrics field" conflates two engraving devices that do different jobs.
 The design keeps them separate:
@@ -271,6 +275,77 @@ never reads `slot.chord_pcs` — the band and the notes disagree, and the band i
 the honest witness to it. This is deliberate and must not be "fixed" by having the
 annotator read the notes instead: an annotation that re-derives its claim from the
 surface can never report a planning defect.
+
+---
+
+## 5b. The artefacts — what the dissonances actually are (added 2026-09-14)
+
+**The gap this closes.** Marks, spans and bands all report the PLAN. Nothing on the
+page said what the realised notes do against the harmony: which foreign tones are
+suspensions, passing notes, pedals. This channel carries those names to the score.
+
+**The shape.** An `Artefact` (`annotation/model.py`) is the fourth shape. It is
+**voice-anchored** like a `Span` and **onset-precise** like a `Band`: a `voice`, a
+`start` / `end` in whole-note units (the labelled note's own onset and end, the
+coordinates `HarmonicSlot` uses), and an ASCII-canonical `text`. The text is one of the
+closed `theory.artefact_vocabulary.ARTEFACT_KINDS`: `suspension`, `retardation`,
+`passing`, `neighbour`, `appoggiatura`, `escape`, `anticipation`, `pedal`, `free`. It is
+deliberately not a `Span` with a narrow bar range: a bar can carry three artefacts, and
+each label names one note. `Annotation.artefacts` holds them ascending by
+`(start, voice)`. An empty tuple is legal (a surface of chord tones only, or a fixture)
+and prints nothing.
+
+**Observed, not planned.** `annotation_build._artefact_labels` adapts
+`theory.artefact_detect.detect(notes, grid)` onto the IR. Chord membership is read from
+the slot (`HarmonicSlot.chord_pcs`) and nowhere else: a trace line or an engraved label
+is prose about the slot and is never parsed back. The detector alters no note. It lives
+in `theory`, not `analysis`, because this sink reads it and A009 forbids annotation
+importing analysis, and because its vocabulary is shared with corpus measurement. Where
+§5a's chord line reports what was planned, this line reports what sounded; when they
+disagree, each is an honest witness.
+
+**One label per note of a voice's LINE (#0378).** The detector reads each voice through
+`theory.voice_line.voice_lines`, the same reading the piece checker's vertical checks use
+(L017). A voice is monophonic apart from an equal-duration double-stop, such as the
+duetto's pseudo-third voice. Its **lowest** member is the head, the real line, as in the
+engraver's chord head; the upper members are chord members and get no label. Any other
+same-voice overlap (co-onset notes of unequal duration, or a note running past the next
+onset) is refused as a renderer defect (D008). So within a voice no two labels overlap.
+Before #0378 each chord member was read as a note of the line: its partner became its
+neighbour, the approach/departure geometry fell silent, the tone was misnamed `pedal`,
+and two labels landed at one instant in one voice, which no engraving can print.
+
+**The three sinks.**
+
+| Sink | Grain | Placement | Built by |
+|---|---|---|---|
+| LilyPond (`.ly` → PDF) | onset-precise: one syllable per labelled note | one `\new Lyrics` per voice, nearest its home staff: above staff 1, below staff 2 | `output/annotation_ly.artefact_lyric_lines`, stacked by `lilypond_writer` |
+| MusicXML (`.mxl`) | per bar: a staff's labels in one bar joined into one direction (`passing neighbour`) | plain left-aligned `<words>`, above staff 1 / below staff 2 | `output/annotation_mx._artefacts_by_bar` |
+| `<stem>.artefacts` sheet | per labelled note, grouped by kind, rarest kind first | a text file beside the score | `output/engrave._write_artefact_sheet` |
+
+- **LilyPond, onset-precise.** Each label is a syllable lasting the labelled note's own
+  duration, with a `\skip` over the gap to the next one. The line is the innermost of the
+  analysis channels, so a system reads top-down: journey, role, notes, artefacts, chords.
+  The sink asserts that no label starts inside the previous one in its voice. Two
+  syllables cannot share an instant, and a silent clamp would print a label under the
+  wrong note.
+- **MusicXML, per bar.** A `<direction>` anchors to a measure, not to a note, so one bar's
+  labels on one staff join into one direction rather than a stack the importer would
+  overprint. This is the coarser MuseScore audition view of the same data, and the
+  difference is deliberate: the `<lyric>` sink is the one that broke the import (§2.1).
+- **The `.artefacts` sheet.** The operator does not read a staff, so a label under a note
+  helps only if he can find it; the sheet is the index into the PDF. Each entry reads
+  `bar N beat B voice V` (1-based bar and beat, from `BarGeometry`, anacrusis honoured).
+  The rarest kind comes first because the common kinds (passing, neighbour) run to dozens
+  per piece, and the point of the sheet is the handful worth hunting for. A piece with no
+  artefacts writes no sheet.
+
+All three exist only on an annotated engraving (§2.1): the sheet is written beside the
+annotation build, so a `--publish` urtext, a `--no-annotate` compose and a re-barred
+(`engrave_metre`) score carry none of them. The falsifiable half lives in the detector's
+fixtures (`tests/artefact_detect_test.py`) and the LilyPond sink's overlap assert; the
+§9 annotation validator does not re-derive the labels, for the tautology reason §9 gives
+for the bands.
 
 ---
 

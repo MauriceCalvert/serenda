@@ -633,7 +633,8 @@ roles, population under floor, dispersion absent → throw naming the file and k
 ---
 
 ## 10 · Module manifest (`src/` modules ≤ 80 SLOC, functions ≤ 30 — M008, measured DIRECTLY
-at the stage gate since lawcheck fails open on uncommitted files; the `tools/` instruments
+at the stage gate: since #0279 a module absent from HEAD is NEW, but lawcheck still fails open on
+unknown provenance (no resolvable HEAD, a dateless shallow clone); the `tools/` instruments
 are exempt-by-marker per §3.1; a `register_script_solve` / `register_script_costs` split is
 pre-authorized if the DP measures over cap; technique names — M009)
 

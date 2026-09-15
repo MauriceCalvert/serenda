@@ -48,7 +48,7 @@ def build_annotation(
 def _artefact_labels(*, notes: list[Note], plan: FormalPlan) -> tuple[Artefact, ...]:
     """The observed dissonance artefacts as IR labels.
 
-    The detector lives in `analysis.artefact` because the artefact vocabulary is a closed
+    The detector lives in `theory.artefact_detect` because the artefact vocabulary is a closed
     GEOMETRY shared with corpus measurement, not an annotation concern; this function is only
     the adapter onto the IR. Reading it here keeps `build_annotation` a pure function of its
     arguments (A008) -- the detector alters nothing and returns the same tuple for the same

@@ -159,7 +159,8 @@ counterpoint axes, gated by knobs.
 ### 1.2 The genre file (`data/genres/bicinium.yaml`)
 
 ```yaml
-name:                bicinium          # RECOMMEND rename -> duetto (see §6)
+# No `name:` key: the file stem is the genre's identity (the key was retired by #0380).
+# RECOMMEND rename bicinium.yaml -> duetto.yaml (see §6).
 # Occasion/Form/Idiom triple (genre_taxonomy.md §3): an imitative occasion whose dramaturgy
 # displays a grail subject's certified double-counterpoint capabilities.
 occasion:            bicinium
@@ -525,12 +526,14 @@ as-built note on Device D below — and the design it cited was archived as an u
   sinfonia (charter-blocked); the schedule confines it to one panel.
 
 **Cleanliness — guaranteed, not hoped.** Parallel *imperfect* consonances (3rds/6ths/10ths) are
-legal; only parallel *perfects* (5ths/8ves) are the `parallel_perfect` **error** (`constants_piece.py`,
-PIECE_ERROR_KINDS). The one extra theory condition — the *original* pair must not move in parallel
-where the third is doubled, else the composite throws parallel perfects — is **enforced by that
-checker under E010**: a doubling that would fault is caught and the span either drops the doubling or
-the piece throws (no-fallback, §4). So the 10th-invertibility makes the doubling *likely* clean; the
-checker makes it *certainly* clean. (The 12th gives a different, non-3rd doubling; the clean
+legal; only parallel *perfects* (5ths/8ves) are the `parallel_perfect` fault (`constants_piece.py`,
+a **warning** since the 2026-08-28 Bach calibration). The one extra theory condition — the *original*
+pair must not move in parallel where the third is doubled, else the composite throws parallel
+perfects — is **certified at generation**: `episode.pseudo_third` drops any double that forms a
+parallel perfect against a real voice (`find_pair_parallels`), and the texture recedes to two lines.
+So the 10th-invertibility makes the doubling *likely* clean; the at-source veto makes it *certainly*
+clean. *(Corrected 2026-09-15, #0396: this read "an error, enforced by that checker under E010"; a
+warning-tier kind no longer gates an audition.)* (The 12th gives a different, non-3rd doubling; the clean
 parallel-3rds pseudo-voice is specifically the **10th's** gift, which is why §2.2 places it there.)
 
 **Corpus / theory warrant.** AoF *Canon alla Decima in Contrapunto alla Terza* — the title says it:
@@ -539,8 +542,8 @@ premise. Measured: the AoF Decima canon is consonance-saturated (dissonance clas
 
 **Must-reject fixture.** `pseudo_third_no_parallel_perfects`: render a 10th-exchange span with
 `pseudo_third_voice` on a fixture where doubling the leader in 3rds would create a parallel 5th
-between the composite and the real bass; assert the checker reports `parallel_perfect` (so the gate
-would refuse it), never a silent ship. Converse `pseudo_third_holds_when_clean` must pass on a span
+between the composite and the real bass; assert the checker reports `parallel_perfect` (a warning since
+2026-08-28, #0396: E010 no longer refuses it, the at-source drop does), never a silent ship. Converse `pseudo_third_holds_when_clean` must pass on a span
 where the doubling is consonant throughout.
 
 ### 3.4 Spec invariants (plan-time, beside `StrettoIffDelay`)

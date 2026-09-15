@@ -7,7 +7,7 @@ from fractions import Fraction
 
 import mido
 
-from common.constants import MIDI_DATA_MAX
+from common.constants import MIDI_DATA_MAX, MIDI_DATA_MIN
 from common.note_event import NoteEvent as _Event
 from humanisation.curve import ControlCurve
 from humanisation.target import RenderTarget
@@ -47,7 +47,7 @@ def _dynamic_cc_points(
         grid.extend(j * step for j in range(first_k, last_k + 1))
         for whole in grid:
             raw_value: float = curve.sample(whole) * MIDI_DATA_MAX
-            value: int = max(0, min(MIDI_DATA_MAX, round(raw_value)))
+            value: int = max(MIDI_DATA_MIN, min(MIDI_DATA_MAX, round(raw_value)))
             if value != last_value:
                 points.append((_to_ticks(whole), value))
                 last_value = value
@@ -139,7 +139,7 @@ def _level_cc_points(
     last_value: int | None = None
     for onset in sorted(onsets):
         gain: float = 10.0 ** (ride.sample_db(onset) / 20.0)
-        value: int = max(0, min(MIDI_DATA_MAX, round(MIDI_DATA_MAX * gain)))
+        value: int = max(MIDI_DATA_MIN, min(MIDI_DATA_MAX, round(MIDI_DATA_MAX * gain)))
         if value != last_value:
             points.append((_to_ticks(onset), value))
             last_value = value

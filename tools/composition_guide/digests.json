@@ -3596,8 +3596,8 @@
    },
    {
     "name": "D012",
-    "gloss": "Guard scoping / severity tiers: parallel perfects are always errors; leading-tone resolution, dissonance preparation and hidden-motion are cadence-scoped (error at authentic cadences, warning elsewhere). Never apply Fux-strict rules uniformly.",
-    "detail": "The engine's hard-vs-soft distinction, implemented by _assign_severities. The live tiers have since demoted parallel perfects, voice crossing and unison to warnings (operator ruling 2026-08-28, constants_piece.py); this law's wording still names parallel fifths/octaves as errors."
+    "gloss": "Guard scoping / severity tiers: errors gate an audition (E010), warnings are reported but never gate. Parallel perfects, voice crossing and unison are warnings, calibrated on Bach, who commits all three in two-part writing; leading-tone resolution, dissonance preparation and hidden-motion are cadence-scoped (error at authentic cadences, not elsewhere). Never apply Fux-strict rules uniformly.",
+    "detail": "The engine's hard-vs-soft distinction, implemented by _assign_severities over constants_piece.py. Parallel perfects, voice crossing and unison were demoted to warnings by operator ruling 2026-08-28; the law was restated to the calibrated tiers by the ruling of 2026-09-15 (#0396)."
    },
    {
     "name": "D013",
@@ -4006,7 +4006,7 @@
    "similar motion",
    "ostinato"
   ],
-  "notes_for_author": "Re-harvested 2026-09-15 (#0374) against src/common/constants_piece.py and src/checker/. Keep the THREE layers distinct: (1) laws.md is the constitution; (2) src/checker/ is the live gate, with fourteen fault kinds and the tiers in constants_piece.py; (3) data/rules/*.yaml + counterpoint_rules.md are a Fux/Kirnberger REFERENCE catalogue — only relaxation_order.yaml has a live reader (theory/relaxation.py). The checker's own spacing gate was removed 2026-07-11. The per-instrument leap ceiling was excised at c87fa7b3, so range is the only per-voice bound. Note that laws.md D012 and E010 still name parallel perfects and voice crossings as errors; the live tiers demoted them on 2026-08-28, and the guide follows the code. Caught up 2026-09-15: the voice-as-line reading is shared with the artefact detector (#0378); the duetto publish attestation owes schedule ∩ certification (#0370).",
+  "notes_for_author": "Re-harvested 2026-09-15 (#0374) against src/common/constants_piece.py and src/checker/. Keep the THREE layers distinct: (1) laws.md is the constitution; (2) src/checker/ is the live gate, with fourteen fault kinds and the tiers in constants_piece.py; (3) data/rules/*.yaml + counterpoint_rules.md are a Fux/Kirnberger REFERENCE catalogue — only relaxation_order.yaml has a live reader (theory/relaxation.py). The checker's own spacing gate was removed 2026-07-11. The per-instrument leap ceiling was excised at c87fa7b3, so range is the only per-voice bound. laws.md D012 and E010 were restated to the calibrated tiers (parallel perfects, voice crossings and unisons are warnings since 2026-08-28) by the operator ruling of 2026-09-15 (#0396). Caught up 2026-09-15: the voice-as-line reading is shared with the artefact detector (#0378); the duetto publish attestation owes schedule ∩ certification (#0370).",
   "pipeline_position": "Cross-cutting: the laws govern the whole pipeline; the piece checker is the post-realisation acceptance gate (reads the finished note list, reports faults, gates on errors) with its parallel detector also called at source inside generation; relaxation_order.yaml is load-asserted against R014 by theory/relaxation.py, and the other rule YAMLs are reference data.",
   "source_files": [
    "docs/Tier1_Normative/laws.md",

@@ -84,7 +84,7 @@ via `_all_voice_pairs`, `applicator.py:16`); strong-beat dissonance
 (`piece_checker_dissonance.py:38`) and exposed-seconds (`piece_checker_exposed_seconds.py:73`) roll
 their own all-pairs loops; crossing uses the shared-body selector (`crossing.py:96`), which on one
 harpsichord (all voices one body) visits every pair anyway. **Severities:** `parallel_perfect` =
-ERROR; `voice_crossing` and `exposed_second` = WARNING (never gate); `unprepared_dissonance` =
+WARNING (an ERROR at the 2026-07-17 pin; demoted 2026-08-28, ruled 2026-09-15, #0396); `voice_crossing` and `exposed_second` = WARNING (never gate); `unprepared_dissonance` =
 ERROR **only inside a cadence-named section**, else WARNING. `_gate_and_score`
 (`driver_pipeline.py:209`) merely COUNTS errors into a dashboard scorer; `compose()` returns the
 piece regardless. **Acceptance = zero errors is enforced AT SOURCE** (the producer calls
@@ -241,8 +241,8 @@ Falsifiable checkers, specced before code; each ships a fixture it must reject; 
 1. **Scored & monophonic** — the piece registers voices 0/1/2; negative: an unscored companion note
    **raises** `assert_in_range`; a 2-note companion **raises** `_split_by_voice` (2.1/2.2).
 2. **At-source parallel clean** — `find_pair_parallels(companion, lead)` and `(companion, bass)`
-   are empty after the producer runs; the whole piece has **zero** `parallel_perfect` (the ERROR
-   kind, 2.3); negatives: a companion paralleling the lead, and one paralleling the bass, each
+   are empty after the producer runs; the whole piece has **zero** `parallel_perfect` (a WARNING
+   kind since 2026-08-28, #0396: E010 does not enforce this zero, this checker does, 2.3); negatives: a companion paralleling the lead, and one paralleling the bass, each
    **raise** in the producer's own veto.
 3. **Strong-beat consonance** — no `unprepared_dissonance` in a cadence section; negative: a
    companion sitting a strong-beat 4th above the bass in a cadence span is rejected/rested (2.4).

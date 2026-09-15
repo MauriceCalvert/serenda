@@ -39,7 +39,8 @@ from driver_scoring import AFFECTS_DIR
 INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
     ("form", "--form"), ("idiom", "--idiom"), ("home_key", "--home-key"),
     ("affect", "--affect"), ("realizer", "--realizer"), ("borrow_mine", "--borrow-mine"),
-    ("subject", "--subject"), ("title", "--title"), ("consort", "--consort"),
+    ("subject", "--subject"), ("intricacy", "--intricacy"), ("title", "--title"),
+    ("consort", "--consort"),
 )
 
 
@@ -148,10 +149,11 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
         brief["borrow_mine"] = args.borrow_mine
     # Simple per-RUN pass-throughs (None = inherit the genre/default): the body-engine
     # knob (--realizer, legacy|vm, D016), a pinned committed DCP subject stem (--subject, one
-    # exact row instead of the seed draw), the intricacy rung the DCP draw filters to
-    # (--intricacy, ordinary|rich|tour_de_force), the engraved --title, and the --consort
+    # exact row instead of the seed draw), the intricacy rung the subject draw filters to
+    # (--intricacy, one of INTRICACY_LEVELS), the engraved --title, and the --consort
     # binding (who plays what; supersedes instrumentation, so it feeds the scoring/compass and
-    # changes the engraved piece). Each overrides its genre-YAML counterpart.
+    # changes the engraved piece). Each overrides its genre-YAML counterpart, and each is in
+    # INLINE_ONLY_FLAGS: a brief file returns above, so beside one it would do nothing.
     for arg_name, brief_key in (
         ("realizer", "realizer"), ("subject", "subject_stem"), ("intricacy", "intricacy"),
         ("title", "title"), ("consort", "consort"),

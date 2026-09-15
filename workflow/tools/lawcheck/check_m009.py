@@ -17,8 +17,11 @@ from the illegal one by any syntactic test. That classification is a named revie
 L028's. A genre-stem segment the allowlist declares a technique PASSES.
 
 NOT retroactive (A007: reuse `gitdate`, as M006/M008 do) -- a pre-existing genre-named module
-is grandfathered until it is edited or renamed. Per finding #0279 `gitdate.is_new` fails open
-on an untracked file, so verify a new module's name by hand, not by a green run.
+is grandfathered by its git add-date, which `gitdate` follows across renames. Since finding
+#0279 a module absent from HEAD is NEW, so an uncommitted genre-named module is caught;
+`gitdate.is_new` fails OPEN only on genuinely unknown provenance (no resolvable HEAD, a
+dateless shallow clone), and there a green run proves nothing -- verify the new module's name
+by hand.
 
 SCOPE GAP (written down per #0281, not assumed closed): the checker reads a module's FILENAME
 stem only. M009 also governs `form:` values and registry keys (`data/genres/*.yaml`,

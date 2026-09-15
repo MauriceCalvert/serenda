@@ -46,8 +46,8 @@ warnings stay on the dashboard/trace:
 
 | kind | severity |
 |---|---|
-| parallel_perfect, range, span_boundary, unwarranted_chromatic, voice_crossing, voice_unison | error |
-| spacing, cross_relation, chord_not_stated, unrooted_arrival | warning (chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable") |
+| range, literal_repeat, span_boundary, unwarranted_chromatic | error |
+| spacing, cross_relation, chord_not_stated, unrooted_arrival, parallel_perfect, voice_crossing, voice_unison | warning (chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable"; parallel_perfect / voice_crossing / voice_unison demoted from error on the Bach calibration, operator ruling 2026-08-28, ruled to stand 2026-09-15, #0396 -- `docs/Tier3_Design/checker_bach_calibration.md`) |
 | unprepared_dissonance, masked_resolution, exposed_second_over_sustain | cadence-scoped (D012): error inside a cadence section (name starts with `cadence`). OFF a cadence they split (operator ruling 2026-08-24): the SILENT-off kinds (`PIECE_CADENCE_SILENT_OFF_KINDS` -- `masked_resolution`, `unprepared_dissonance`) are DROPPED on a span-carrying surface -- idiomatic two-voice writing Bach does regularly, not warned; `exposed_second_over_sustain` stays a warning off-cadence (#0313, a real ugliness). With NO sections given (partial fixtures, the entry gate, the context-free two-voice gates) nothing is dropped and every cadence-scoped flag is a warning, so a gate reading BY KIND still sees masked/unprepared. All three stay hard UNCONDITIONALLY at the two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` / `PAIR_GATE_HARD_KINDS`). masked_resolution and exposed_second_over_sustain were cadence-scoped by operator ruling 2026-08-23 (revising the 2026-08-19 uniform-error ruling) |
 
 ### `cross_relation` (R014 class 4; v1.3 item 6)
@@ -62,8 +62,8 @@ prevents these (spell_lines coordination); the guard proves it.
 The lower-index voice sounding BELOW the higher-index voice over a
 contiguous run of common offsets of ANY length
 (`VOICE_CROSSING_MIN_BAR_FRACTION = 0` since the operator ruling
-2026-08-22: any unplanned crossing is illegal — an ERROR, not a
-warning). Sections with `crossing_exempt=True` (the driver marks
+2026-08-22: any unplanned crossing is reported. That ruling made it an ERROR; the 2026-08-28
+Bach calibration demoted it to a WARNING, ruled to stand 2026-09-15, #0396). Sections with `crossing_exempt=True` (the driver marks
 development/peroration entries led by voice 1 — intentional invertible
 counterpoint) are silent. The exemption is PAIR-SCOPED: `PieceSpan.exempt_pairs`
 names the ascending voice pairs it covers, and `None` — an entry span's value —
@@ -78,7 +78,8 @@ candidates lose deterministically.
 The BOUNDARY case of `voice_crossing`: two INDEPENDENT voices sounding
 the EXACT SAME pitch (`==` where crossing reads `<`) over a contiguous
 run of common offsets of any length. The two-voice frame folds into one
-audible line — a texture collapse, an ERROR by parity with crossing.
+audible line — a texture collapse, a WARNING by parity with crossing (demoted from error
+2026-08-28, ruled to stand 2026-09-15, #0396).
 Shares the crossing check's engine, its zero-tolerance threshold, and
 its shared-body topology scoping (#0103) — silent on distinct-body
 consorts, fired on a keyboard's two hands (the duetto, which surfaced

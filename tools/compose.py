@@ -143,11 +143,14 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--intricacy", choices=INTRICACY_LEVELS, default=None,
-        help="the intricacy RUNG the DCP subject draw filters to (ascending): "
-             "'ordinary' (default) draws any legal subject, 'rich' requires double "
-             "counterpoint at the tenth AND twelfth, 'tour_de_force' requires that AND a "
-             "viable stretto (the prize). Overrides the genre YAML `intricacy:`. Inert "
-             "beside --subject (a pin names one exact row).",
+        help="the intricacy RUNG the subject draw filters to (ascending): 'solo' composes a "
+             "bare subject on demand, no library (the canon presets' rung); 'ordinary' "
+             "(default) draws any legal library subject; 'rich' requires double counterpoint "
+             "at the tenth AND twelfth; 'tour_de_force' requires that AND a viable stretto "
+             "(the prize); 'grail' requires tenth- and twelfth-invertibility AND self- and "
+             "mirror-stretto (the duetto's rung). Overrides the genre YAML `intricacy:`. Inert "
+             "beside --subject (a pin names one exact row). Inline only (a brief file states "
+             "the piece in full, so set `intricacy:` in the YAML instead).",
     )
     parser.add_argument(
         "--realizer", choices=("legacy", "vm"), default=None,

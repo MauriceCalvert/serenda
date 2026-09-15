@@ -32,7 +32,7 @@ from typing import Any
 
 import yaml
 
-from common.constants import MAX_FILL, MIDI_DATA_MAX, _ROOT
+from common.constants import MAX_FILL, MIDI_DATA_MAX, MIDI_DATA_MIN, _ROOT
 from humanisation.articulation import ARTICULATION_LABELS
 
 _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
@@ -96,9 +96,9 @@ class ArticFill:
             f"ArticFill.velocity_boost must be an int, got "
             f"{type(self.velocity_boost).__name__}"
         )
-        assert 0 <= self.velocity_boost <= MIDI_DATA_MAX, (
+        assert MIDI_DATA_MIN <= self.velocity_boost <= MIDI_DATA_MAX, (
             f"ArticFill.velocity_boost {self.velocity_boost} is outside "
-            f"0..{MIDI_DATA_MAX}"
+            f"{MIDI_DATA_MIN}..{MIDI_DATA_MAX}"
         )
 
 
@@ -138,9 +138,9 @@ class InstrumentMix:
         )
         for label, note in self.keyswitch.items():
             assert isinstance(note, int) and not isinstance(note, bool) and (
-                0 <= note <= MIDI_DATA_MAX), (
+                MIDI_DATA_MIN <= note <= MIDI_DATA_MAX), (
                 f"instrument mix {n!r}: keyswitch {label!r} -> note {note} must be "
-                f"an int in 0..{MIDI_DATA_MAX} (a MIDI switch key)"
+                f"an int in {MIDI_DATA_MIN}..{MIDI_DATA_MAX} (a MIDI switch key)"
             )
         assert_fill(self.default_fill, f"instrument mix {n!r}: default_fill")
         assert isinstance(self.rest_threshold, Fraction) and (
