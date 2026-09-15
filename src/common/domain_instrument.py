@@ -16,6 +16,25 @@ class IntervalVocabulary:
     chromaticism:                     str    # "none" | "chromatic_passing" | "augmented_sixth"
     min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide
 
+def assert_tessitura_in_compass(
+    *, name: str, sounding_low: int, sounding_high: int,
+    tessitura_low: int | None, tessitura_high: int | None,
+) -> None:
+    """The one planning-band rule (#0018, v1_5 OD-C): a tessitura ceiling lies inside the sounding
+    range, and a tessitura floor lies in [sounding_low, planning_high). Shared by `Instrument` (when
+    a piece composes) and the instrument-schema validator (when the YAML loads, #0380), so the file
+    and the object answer to the same bounds."""
+    assert tessitura_high is None or sounding_low < tessitura_high <= sounding_high, (
+        f"{name}: tessitura_high {tessitura_high} must lie inside the sounding range "
+        f"({sounding_low}, {sounding_high}]"
+    )
+    planning_high: int = sounding_high if tessitura_high is None else tessitura_high
+    assert tessitura_low is None or sounding_low <= tessitura_low < planning_high, (
+        f"{name}: tessitura_low {tessitura_low} must lie inside [{sounding_low}, planning_high "
+        f"{planning_high})"
+    )
+
+
 @dataclass(frozen=True)
 class Instrument:
     name:          str
@@ -70,19 +89,9 @@ class Instrument:
     breath_unit: Fraction | None = None
 
     def __post_init__(self) -> None:
-        assert self.tessitura_high is None or (
-            self.sounding_low < self.tessitura_high <= self.sounding_high
-        ), (
-            f"{self.name}: tessitura_high {self.tessitura_high} must lie "
-            f"inside the sounding range "
-            f"({self.sounding_low}, {self.sounding_high}]"
-        )
-        assert self.tessitura_low is None or (
-            self.sounding_low <= self.tessitura_low < self.planning_high()
-        ), (
-            f"{self.name}: tessitura_low {self.tessitura_low} must lie "
-            f"inside [{self.sounding_low}, planning_high "
-            f"{self.planning_high()})"
+        assert_tessitura_in_compass(
+            name=self.name, sounding_low=self.sounding_low, sounding_high=self.sounding_high,
+            tessitura_low=self.tessitura_low, tessitura_high=self.tessitura_high,
         )
 
     def planning_high(self) -> int:

@@ -7,6 +7,10 @@ data and validated on load.
 - `playability.py` — the instrumentation-conditioned seam.
 - `playability_reach_model.py` — the actuator / instrument reach data model.
 - `playability_schema_loader.py` — schema validation and loading: the falsifiable edge.
+  `load_instrument_data` is the one way an instrument YAML is read, so every consumer sees a
+  validated file.
+- `playability_schema_fields.py` — the closed key set of each level of an instrument file (#0380)
+  and the optional-field checks (`gm_program`, the tessitura band, breath).
 - `playability_string_geometry.py` — bowed and plucked string-set reach geometry.
 - `playability_natural_brass.py` — the harmonic-series lock: a valveless trumpet or horn only
   has the notes it has.

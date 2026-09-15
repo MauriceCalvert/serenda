@@ -6,13 +6,18 @@ engine today (one monophonic line per voice), so its proof is the fixtures
 it rejects, per the CLAUDE.md testing rule.
 """
 
+from pathlib import Path
+
 import pytest
+import yaml
 
 from common.constants import INSTRUMENTS_DIR
+from common.domain import Instrument
 from playability.playability import (
     InstrumentReach,
     body_can_hold,
     harmonic_veto,
+    load_instrument_data,
     load_instrument_reach,
     multistop_reachable,
     natural_harmonics,
@@ -481,3 +486,97 @@ def check_validator_rejects_fundamental_with_no_partials_in_range() -> None:
     bad["actuators"][0]["harmonics_fundamental"] = 200
     with pytest.raises(AssertionError, match="partials"):
         validate_instrument_data(data=bad, source="toy")
+
+
+# ---------------------------------------------------------------------------
+# Schema validator -- the closed key set and the optional-field checks (#0380)
+# ---------------------------------------------------------------------------
+
+
+def check_validator_refuses_an_undeclared_top_level_key() -> None:
+    """REJECT: a misspelt `gm_program` must not ride through as the harpsichord program."""
+    bad = _good_keyboard()
+    bad["gm_progam"] = 40
+    with pytest.raises(AssertionError, match=r"undeclared key\(s\) \['gm_progam'\]") as excinfo:
+        validate_instrument_data(data=bad, source="toy")
+    assert "gm_program" in str(excinfo.value), "the refusal must name the legal set"
+
+
+def check_validator_refuses_an_undeclared_actuator_key() -> None:
+    """REJECT: a misspelt planning band must not silently leave the hand without one."""
+    bad = _good_keyboard()
+    bad["actuators"][0]["tesitura_high"] = 84
+    with pytest.raises(AssertionError, match=r"actuator 0: undeclared key\(s\) \['tesitura_high'\]"):
+        validate_instrument_data(data=bad, source="toy")
+
+
+def check_validator_refuses_a_reach_key_its_method_does_not_read() -> None:
+    """REJECT: a monophonic reach reads only `method`, so a `span` there is read by nothing."""
+    bad = _good_wind()
+    bad["actuators"][0]["reach"]["span"] = 10
+    with pytest.raises(AssertionError, match=r"reach \(monophonic\): undeclared key\(s\) \['span'\]"):
+        validate_instrument_data(data=bad, source="toy")
+
+
+def check_validator_refuses_a_gm_program_that_is_not_a_midi_program() -> None:
+    """REJECT x5: out of the 7-bit range either side, a bool (YAML `true`), a string, a float."""
+    for bogus in (128, -1, True, "40", 40.0):
+        bad = _good_keyboard()
+        bad["gm_program"] = bogus
+        with pytest.raises(AssertionError, match="gm_program"):
+            validate_instrument_data(data=bad, source="toy")
+
+
+def check_validator_accepts_a_gm_program_at_both_ends_of_the_byte() -> None:
+    for program in (0, 127):
+        ok = _good_keyboard()
+        ok["gm_program"] = program
+        validate_instrument_data(data=ok, source="toy")
+
+
+def _banded_keyboard() -> dict:
+    """The toy keyboard with the harpsichord's planning band: a right-hand ceiling, a left-hand floor."""
+    data = _good_keyboard()
+    data["actuators"][0]["tessitura_high"] = 84
+    data["actuators"][1]["tessitura_low"] = 41
+    return data
+
+
+def check_validator_accepts_a_planning_band_inside_the_range() -> None:
+    validate_instrument_data(data=_banded_keyboard(), source="toy")
+
+
+def check_validator_refuses_a_planning_band_outside_the_range() -> None:
+    """REJECT x7 (right hand [53, 89], left hand [29, 65]): a ceiling above the top or not above
+    the bottom, a floor below the bottom or not below the top, a floor not below its own ceiling,
+    and a non-int bound either way."""
+    cases: tuple[tuple[int, str, object], ...] = (
+        (0, "tessitura_high", 90), (0, "tessitura_high", 53),
+        (1, "tessitura_low", 28), (1, "tessitura_low", 65),
+        (0, "tessitura_low", 84),
+        (0, "tessitura_high", 84.5), (1, "tessitura_low", True),
+    )
+    for actuator, key, value in cases:
+        bad = _banded_keyboard()
+        bad["actuators"][actuator][key] = value
+        with pytest.raises(AssertionError, match=key):
+            validate_instrument_data(data=bad, source="toy")
+
+
+def check_the_instrument_object_keeps_the_same_planning_band_rule() -> None:
+    """REJECT: the shared rule still refuses when a piece builds the Instrument (not only at load)."""
+    with pytest.raises(AssertionError, match="tessitura_high 90"):
+        Instrument(name="toy_rh", sounding_low=53, sounding_high=89, written_low=53,
+                   written_high=89, transposition=0, monophonic=True, tessitura_high=90)
+
+
+def check_the_raw_loader_validates_what_it_reads(tmp_path: Path) -> None:
+    """REJECT: `load_instrument_data` is how driver_scoring, the consort keyboard test and the
+    exordium ceiling read an instrument file, so a bad file must fail there, not only in the
+    reach loader."""
+    bad = _good_keyboard()
+    bad["gm_progam"] = 40
+    path = tmp_path / "toy_keyboard.yaml"
+    path.write_text(yaml.safe_dump(bad), encoding="utf-8")
+    with pytest.raises(AssertionError, match="gm_progam"):
+        load_instrument_data(path)

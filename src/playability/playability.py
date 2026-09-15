@@ -45,6 +45,7 @@ from playability.playability_reach_model import (
     InstrumentReach,
 )
 from playability.playability_schema_loader import (
+    load_instrument_data,
     load_instrument_reach,
     validate_instrument_data,
 )

@@ -7,10 +7,9 @@ search (``_find_safe_octave``) lives in its own sibling and imports from here.""
 from fractions import Fraction
 from pathlib import Path
 
-import yaml
-
 from common.constants import _ROOT
 from common.note_event import NoteEvent as _Event
+from playability.playability_schema_loader import load_instrument_data
 from theory.harmony import degrees_to_midi_or_none
 
 
@@ -19,11 +18,9 @@ def _load_tessitura_ceiling() -> int:
 
     The driver hardwires the harpsichord (v1_plan ruling 2); the
     right hand's tessitura_high is the single source of truth for
-    the exordium's register budget."""
+    the exordium's register budget. Read through the validated loader (#0380)."""
     path: Path = _ROOT / "data" / "instruments" / "harpsichord.yaml"
-    assert path.exists(), f"Instrument file not found: {path}"
-    with path.open(encoding="utf-8") as fh:
-        data: dict = yaml.safe_load(fh)
+    data: dict = load_instrument_data(path)
     actuators: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
     rh: dict = actuators["right_hand"]
     assert "tessitura_high" in rh, (

@@ -2,7 +2,7 @@
 
 One **physical instrument definition** per file: `<instrument>.yaml` is the PLAYABILITY
 model of a real instrument -- its sounding compass, how many notes each actuator can hold,
-how far it can leap, how it stops strings or breathes. This is the COMPOSE-side data: it
+how it stops strings or breathes. This is the COMPOSE-side data: it
 constrains what the planner may write and clamps every voice into a player it can actually
 sound. It is not the render sound (that is `data/humanisation/mix/`) and not the performance
 feel (that is `data/humanisation/instruments/` -- same stems, different folder).
@@ -11,12 +11,16 @@ Two consumers read this folder, and each reads a different subset:
 
 - `src/playability/playability_schema_loader.py` (`load_instrument_reach` +
   `validate_instrument_data`, playability.md S9) builds the falsifiable `InstrumentReach`
-  the vertical / leap / harmonic vetoes enforce. It reads and VALIDATES `name`, `actuators`,
-  and every actuator field below.
-- `src/driver_scoring.py` (`_keyboard_scoring`, `_monophonic_instrument`) reads `gm_program`
+  the vertical / harmonic vetoes enforce. It reads and VALIDATES `name`, `gm_program`,
+  `actuators`, and every actuator field below.
+- `src/driver_scoring.py` (`keyboard_scoring`, `_monophonic_instrument`) reads `gm_program`
   and each actuator's `range` / `tessitura_high` / `tessitura_low` to build the `Instrument`
   compass that the subject generator's clamp and the scoring pass see. The breath fields flow
   through `src/driver_capability.py` (`_capability_fields`).
+
+Every reader -- the reach loader, `driver_scoring`, `brief_resolver_instrument`'s keyboard test and
+`exordium_octave`'s register ceiling -- reads the file through
+`playability_schema_loader.load_instrument_data`, which validates it first.
 
 A keyboard names two actuators (`right_hand` + `left_hand`) and is scored as two hands of ONE
 body; a single-line instrument (recorder, flute, string) names exactly one actuator and is one
@@ -24,15 +28,20 @@ consort voice. The library was authored unchecked (playability.md S10); the sche
 what makes each file answer for itself, so an unknown value fails at load with a message naming
 the fix, not eleven phases later.
 
+**The key set is closed at every level (#0380).** An undeclared key -- a misspelling, or a field
+nothing reads -- is refused at load, naming the file, the key and the keys that level may carry: the
+top level, each actuator, and each `reach` block, whose legal keys depend on its `method`
+(`playability_schema_fields`: `TOP_LEVEL_KEYS`, `ACTUATOR_KEYS`, `REACH_KEYS`).
+
 ## Top-level keys
 
 - `name` -- **required.** The instrument's own name; a non-empty string. Must be present or the
   validator throws. (`InstrumentReach.name`.)
 - `gm_program` -- optional General MIDI program number for a truthful rendered audition (the
-  `.note` score is timbre-agnostic). Read only by `driver_scoring`; the playability validator
-  ignores it. Absent -> defaults to the harpsichord program (`MIDI_PROGRAM_HARPSICHORD`), so a
-  keyboard genre is unchanged and a consort instrument (e.g. recorder = 74, flute = 73) names
-  its own. Never validated for range here.
+  `.note` score is timbre-agnostic). Read by `driver_scoring`. Validated at load: an int (never a
+  bool, string or float) in `[0, 127]`, the 0-based program_change value. Absent -> defaults to the
+  harpsichord program (`MIDI_PROGRAM_HARPSICHORD`), so a keyboard genre is unchanged and a consort
+  instrument (e.g. recorder = 74, flute = 73) names its own.
 - `actuators` -- **required.** A non-empty list; one entry per producer of sound (a keyboard
   hand, a wind player's breath, a bow). Duplicate actuator names throw.
 
@@ -56,9 +65,14 @@ Each entry in `actuators` is a mapping. Required unless marked optional.
 
 - `tessitura_high` -- optional int. A PLANNING ceiling below `range[1]`: lines VISIT keys above
   it but do not live there; planners budget register apexes against it (#0018). Read by
-  `driver_scoring`; absent -> no upper tessitura (the compass is the whole range).
+  `driver_scoring`; absent -> no upper tessitura (the compass is the whole range). Validated at
+  load: `range[0] < tessitura_high <= range[1]`.
 - `tessitura_low` -- optional int. The mirror PLANNING floor above `range[0]` (#v1_5): lines
-  visit below it but the bass does not camp there. Absent -> no lower tessitura.
+  visit below it but the bass does not camp there. Absent -> no lower tessitura. Validated at load:
+  `range[0] <= tessitura_low <` the planning ceiling (`tessitura_high`, else `range[1]`).
+
+Both bounds are one rule, `common.domain_instrument.assert_tessitura_in_compass`: the validator
+applies it when the file loads, and `Instrument` applies it again when a piece composes.
 
 ### Breath (a wind body only)
 

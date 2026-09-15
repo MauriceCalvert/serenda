@@ -11,11 +11,21 @@ the imitative Form reads the subject/answer geometry, the periodic and device_sc
 supply inert defaults for those same keys. A key the active Form ignores is still parsed, so it
 may be left at its neutral value or dropped.
 
+The key set is **closed** (#0380): a key that no reader reads -- a misspelling, or a knob nothing is
+wired to -- is refused at load, naming the file, the key and the legal set. The allowlist is
+`src/brief/brief_keys.py`, one set per reader. A key read only off the brief (`genre`, `seed`,
+`home_key`, `affect`, `key_journey`, `archetype`, `borrow_mine`, `subject_stem`, `tension_curve`)
+belongs in a brief or on the command line and is refused in a genre file. The allowlist is per file
+kind, not per Form: a key some Form reads is legal in every genre file, even where the active Form
+ignores it.
+
 ## The keys
 
 ### Identity (the taxonomy triple)
 
-- `name` — the genre's own name. Free text; echoed into the header.
+- `name` — the genre's own name. Free text, and **read by nothing**: the header, the trace and the
+  file names all use the preset stem. Every shipped file carries it, so it stays legal until the
+  operator rules whether to retire or wire it (#0380).
 - `occasion` — the social/functional occasion (`minuet`, `invention`, `prelude`, `canon`, …).
   Defaults to the genre stem when absent.
 - `form` — **the composition model**, one of the registered set (`imitative`, `periodic`,
@@ -108,12 +118,18 @@ genre may omit them.
 
 ## Also recognised
 
-The resolver accepts, but the seventeen current presets do not use: `lead_strategy`, `grammar`,
-`instrumentation`, `bass_drone`, `tempo_term`, `base_subdivision`, `title`, and the
-`schedule_*` fine-tuning knobs. Add one only with a source-checked reason; every value is validated
-against a closed set or a registry, and an unknown value fails at resolve time (while the operator is
-reading the genre file), not eleven phases later.
+Legal and read, but set by no shipped preset: `lead_strategy`, `instrumentation`, `bass_drone`,
+`final_family`, `tempo_term`, `base_subdivision`, `title`, `figure_family` (an inert label since T10),
+`engrave_metre`, `engrave_solo`, `surface`, and the `schedule_r` / `schedule_lambda` / `schedule_mold`
+fine-tuning knobs. Shipped presets also set keys this page does not detail -- `intricacy`,
+`subject_rhythm_source`, `confirm_key_seams`, `register_slice`, `body_max_root_run`, `metre_exclude`,
+`invertible` and the `duetto:` block; `src/brief/brief_keys.py` names the reader of each. Add a key
+only with a source-checked reason, and add it to its reader's set in `brief_keys.py` or the load
+refuses it. Every value is validated against a closed set or a registry, and an unknown value fails at
+resolve time (while the operator is reading the genre file), not eleven phases later.
 
 **Retired, and refused:** `figure_trading`, `harmonic_shape` and `da_capo` were deleted 2026-09-15
 with the Forms that read them. A genre file or brief that still sets one fails at load
-(`brief_resolver_genre._RETIRED_KNOBS`, which names where each capability went).
+(`brief_resolver_genre._RETIRED_KNOBS`, which names where each capability went). These, the retired
+`composition_model:` field and a `borrow_mine` declared in a genre file are refused by name before
+the #0380 allowlist, so each reports its own fix rather than an unknown key.

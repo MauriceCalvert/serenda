@@ -2,10 +2,13 @@
 check over an instrument YAML and the loader that builds it into the reach
 model. The instrument library was authored unchecked (playability.md
 section 10); this is the consumer that makes the data answerable for itself.
+
+The key set is closed at every level (#0380): the allowlists and the optional-field
+value checks live in ``playability_schema_fields``. ``load_instrument_data`` is the one
+way an instrument YAML is read, so every consumer sees a validated file.
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import yaml
@@ -16,95 +19,81 @@ from playability.playability_reach_model import (
     ActuatorReach,
     InstrumentReach,
 )
+from playability.playability_schema_fields import (
+    ACTUATOR_KEYS,
+    REACH_KEYS,
+    TOP_LEVEL_KEYS,
+    assert_declared_keys,
+    validate_breath,
+    validate_gm_program,
+    validate_tessitura,
+)
 from playability.playability_string_geometry import StringGeometry
-
-# A breath_unit is a positive whole-note span written as a fraction string
-# ('2', '3/2') -- the .brief Fraction-as-string convention (src/publisher/brief_dump),
-# kept here so the instrument YAML and the serialized brief agree on one form.
-_BREATH_UNIT_RE: re.Pattern[str] = re.compile(r"^\d+(?:/\d+)?$")
-
-
-def _valid_breath_unit(value: object) -> bool:
-    """True iff `value` is a positive breath span in the fraction-string form.
-    Pure string arithmetic (never Fraction()), so a malformed value is rejected
-    with a clear message instead of raising deep in a parse."""
-    if not isinstance(value, str) or not _BREATH_UNIT_RE.match(value):
-        return False
-    num_str, _, den_str = value.partition("/")
-    den: int = int(den_str) if den_str else 1
-    return den > 0 and int(num_str) > 0
 
 
 def validate_instrument_data(data: object, source: str) -> None:
     """Reject a malformed instrument file (playability.md section 9 schema). Raises
     AssertionError naming the offending field; the message makes the fix
-    obvious. `source` is the file path or label for the message."""
+    obvious. `source` is the file path or label for the message. An undeclared key
+    at any level is refused, never ignored (#0380)."""
     assert isinstance(data, dict), f"{source}: instrument file must be a mapping"
+    assert_declared_keys(mapping=data, legal=TOP_LEVEL_KEYS, where=source)
     assert isinstance(data.get("name"), str) and data["name"], (
         f"{source}: missing top-level string `name`"
     )
+    validate_gm_program(data=data, source=source)
     actuators = data.get("actuators")
     assert isinstance(actuators, list) and len(actuators) >= 1, (
         f"{source}: `actuators` must be a non-empty list"
     )
     seen_names: set[str] = set()
     for idx, act in enumerate(actuators):
-        where: str = f"{source}: actuator {idx}"
-        assert isinstance(act, dict), f"{where} must be a mapping"
-        aname = act.get("name")
-        assert isinstance(aname, str) and aname, f"{where}: missing string `name`"
-        assert aname not in seen_names, (
-            f"{where}: duplicate actuator name {aname!r}"
-        )
-        seen_names.add(aname)
-        rng = act.get("range")
-        assert (
-            isinstance(rng, list) and len(rng) == 2
-            and all(isinstance(x, int) for x in rng) and rng[0] < rng[1]
-        ), f"{where} ({aname}): `range` must be [low, high] ints with low < high, got {rng!r}"
-        ms = act.get("max_simultaneous")
-        assert isinstance(ms, int) and ms >= 1, (
-            f"{where} ({aname}): `max_simultaneous` must be an int >= 1, got {ms!r}"
-        )
-        _validate_breath(act=act, where=f"{where} ({aname})")
-        reach = act.get("reach")
-        assert isinstance(reach, dict), f"{where} ({aname}): missing `reach` mapping"
-        method = reach.get("method")
-        assert method in VALID_REACH_METHODS, (
-            f"{where} ({aname}): reach.method must be one of "
-            f"{sorted(VALID_REACH_METHODS)}, got {method!r}"
-        )
-        _validate_reach_method(reach=reach, method=method, ms=ms, where=f"{where} ({aname})")
-        hf = act.get("harmonics_fundamental")
-        if hf is not None:
-            assert isinstance(hf, int) and hf > 0, (
-                f"{where} ({aname}): `harmonics_fundamental` must be a positive "
-                f"int (concert MIDI of the 1st partial), got {hf!r}"
-            )
-            assert natural_harmonics(fundamental=hf, lo=rng[0], hi=rng[1]), (
-                f"{where} ({aname}): `harmonics_fundamental` {hf} yields no "
-                f"partials within range {rng} \u2014 the instrument could sound "
-                f"nothing; fix the fundamental or the range"
-            )
+        _validate_actuator(act=act, where=f"{source}: actuator {idx}", seen_names=seen_names)
 
 
-def _validate_breath(act: dict, where: str) -> None:
-    """A breathing actuator (`requires_rest`) needs a positive fraction-string
-    `breath_unit`; a non-breathing body must not carry one (playability.md S9)."""
-    rr = act.get("requires_rest", False)
-    assert isinstance(rr, bool), (
-        f"{where}: `requires_rest` must be a bool, got {rr!r}"
+def _validate_actuator(*, act: object, where: str, seen_names: set[str]) -> None:
+    """One actuator: its closed key set, identity, compass, planning band, breath, reach
+    and natural-brass lock. Records its name in `seen_names` (a duplicate refuses)."""
+    assert isinstance(act, dict), f"{where} must be a mapping"
+    assert_declared_keys(mapping=act, legal=ACTUATOR_KEYS, where=where)
+    aname = act.get("name")
+    assert isinstance(aname, str) and aname, f"{where}: missing string `name`"
+    assert aname not in seen_names, (
+        f"{where}: duplicate actuator name {aname!r}"
     )
-    bu = act.get("breath_unit")
-    if rr:
-        assert _valid_breath_unit(bu), (
-            f"{where}: a breathing actuator (requires_rest) needs a positive "
-            f"`breath_unit` as a fraction string ('2', '3/2'), got {bu!r}"
-        )
+    seen_names.add(aname)
+    named: str = f"{where} ({aname})"
+    rng = act.get("range")
+    assert (
+        isinstance(rng, list) and len(rng) == 2
+        and all(isinstance(x, int) for x in rng) and rng[0] < rng[1]
+    ), f"{named}: `range` must be [low, high] ints with low < high, got {rng!r}"
+    ms = act.get("max_simultaneous")
+    assert isinstance(ms, int) and ms >= 1, (
+        f"{named}: `max_simultaneous` must be an int >= 1, got {ms!r}"
+    )
+    validate_tessitura(act=act, rng=rng, where=named)
+    validate_breath(act=act, where=named)
+    reach = act.get("reach")
+    assert isinstance(reach, dict), f"{named}: missing `reach` mapping"
+    method = reach.get("method")
+    assert method in VALID_REACH_METHODS, (
+        f"{named}: reach.method must be one of "
+        f"{sorted(VALID_REACH_METHODS)}, got {method!r}"
+    )
+    assert_declared_keys(mapping=reach, legal=REACH_KEYS[method], where=f"{named} reach ({method})")
+    _validate_reach_method(reach=reach, method=method, ms=ms, where=named)
+    hf = act.get("harmonics_fundamental")
+    if hf is None:
         return
-    assert bu is None, (
-        f"{where}: `breath_unit` {bu!r} set without requires_rest; breath_unit "
-        f"belongs only to a breathing body"
+    assert isinstance(hf, int) and hf > 0, (
+        f"{named}: `harmonics_fundamental` must be a positive "
+        f"int (concert MIDI of the 1st partial), got {hf!r}"
+    )
+    assert natural_harmonics(fundamental=hf, lo=rng[0], hi=rng[1]), (
+        f"{named}: `harmonics_fundamental` {hf} yields no "
+        f"partials within range {rng} \u2014 the instrument could sound "
+        f"nothing; fix the fundamental or the range"
     )
 
 
@@ -180,13 +169,22 @@ def _geometry_from_reach(reach: dict) -> StringGeometry:
     )
 
 
-def load_instrument_reach(path: Path) -> InstrumentReach:
-    """Load and validate one instrument file into its reach model."""
+def load_instrument_data(path: Path) -> dict:
+    """Read one instrument file and validate it against the closed schema (#0380). The one way
+    an instrument YAML is read -- the reach model, driver_scoring's `Instrument` build, the
+    consort keyboard test and the exordium ceiling all come through here, so none of them can
+    read a misspelt or out-of-range field silently."""
     assert path.exists(), f"instrument file not found: {path}"
     with path.open(encoding="utf-8") as fh:
         data: object = yaml.safe_load(fh)
     validate_instrument_data(data=data, source=str(path))
     assert isinstance(data, dict)  # validated above; for the type checker
+    return data
+
+
+def load_instrument_reach(path: Path) -> InstrumentReach:
+    """Load and validate one instrument file into its reach model."""
+    data: dict = load_instrument_data(path)
     actuators: tuple[ActuatorReach, ...] = tuple(
         ActuatorReach(
             name=a["name"],

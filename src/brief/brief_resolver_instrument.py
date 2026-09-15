@@ -10,9 +10,8 @@ keyboard scalar.
 
 from dataclasses import dataclass
 
-import yaml
-
 from common.constants import CONSORTS_DIR, INSTRUMENTS_DIR
+from playability.playability_schema_loader import load_instrument_data
 
 
 def _instrument_is_keyboard(instrument: str) -> bool:
@@ -20,10 +19,10 @@ def _instrument_is_keyboard(instrument: str) -> bool:
     harpsichord's two hands) -- not a single-line consort voice. A keyboard consort
     is a render-only binding: it must NOT populate instrumentation, because the scoring and
     playability passes reject a multi-actuator instrument as a (single-line) instrumentation
-    voice (cd28e08 handles it in scoring; this keeps it out of instrumentation entirely)."""
-    path = INSTRUMENTS_DIR / f"{instrument}.yaml"
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return len(data.get("actuators", [])) > 1
+    voice (cd28e08 handles it in scoring; this keeps it out of instrumentation entirely).
+    Read through the validated loader (#0380): `actuators` is a non-empty list by then."""
+    data: dict = load_instrument_data(INSTRUMENTS_DIR / f"{instrument}.yaml")
+    return len(data["actuators"]) > 1
 
 
 @dataclass(frozen=True)

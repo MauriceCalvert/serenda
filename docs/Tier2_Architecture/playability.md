@@ -356,7 +356,7 @@ fields that the vertical veto needs:
 | `actuators[].reach.combinable` | `playability.multistop_reachable` | which strings the bow combines |
 | `actuators[].reach.max_gap` | `playability.multistop_reachable` | string-index gap bound |
 | `actuators[].harmonics_fundamental` | `playability.natural_harmonics` / `harmonic_veto` / `can_hold` | natural-brass harmonic-series lock (§4.4, #0106) |
-| the whole file (shape) | `playability.validate_instrument_data` | falsifiable schema validator |
+| the whole file (shape) | `playability.validate_instrument_data` | falsifiable schema validator; the key set is closed at every level (#0380) |
 
 The veto and the geometry consumers are inert in the live engine
 (one monophonic line per voice, no chords today); they are the seam
@@ -464,6 +464,10 @@ and texture rules independent of the instrument.
 `validate_instrument_data` enforces this schema and rejects malformed
 files (§10); the directory is checked on every test run. Author with
 care, but a malformed file now fails loudly rather than shipping silently.
+Every level's key set is closed (#0380): an undeclared key — a misspelling,
+or a field nothing reads — is refused at load, as are a `gm_program` outside
+`[0, 127]` and a `tessitura_*` bound outside the range. Every reader loads the
+file through `load_instrument_data`, so the compose path validates it too.
 
 ---
 
@@ -489,12 +493,14 @@ care, but a malformed file now fails loudly rather than shipping silently.
   genre scores brass), so it ships with its rejecting fixtures
   (`forces_playability_test.py`); a brass-scoring generator must prevent
   off-series pitches at source (D008) when one is built.
-- **Schema validator — landed (Phase 2b).** `forces.playability.
-  validate_instrument_data` enumerates and validates `data/instruments/`
-  in `tests/forces_playability_test.py`, rejecting a missing `range`, a
-  `span` method with no span, a monophonic actuator claiming polyphony, a
-  duplicate actuator name, and a `combinable` pair naming an unknown
-  string. The library is now answerable for its own shape.
+- **Schema validator — landed (Phase 2b; closed key set #0380).**
+  `playability.validate_instrument_data` enumerates and validates
+  `data/instruments/` in `tests/instrumentation_playability_test.py`, rejecting
+  a missing `range`, a `span` method with no span, a monophonic actuator
+  claiming polyphony, a duplicate actuator name, a `combinable` pair naming an
+  unknown string, an undeclared key at any level, a `gm_program` outside the
+  7-bit MIDI range, and a tessitura bound outside the range. The library is now
+  answerable for its own shape.
 - **`piano.yaml` declares `name: keyboard`.** The stem and the declared
   name disagree. Resolve by renaming the file to `keyboard.yaml` or the
   field to `piano` once a consumer cares which is correct.

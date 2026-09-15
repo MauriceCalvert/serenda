@@ -7,6 +7,8 @@ and external YAML is treated as faulty until validated.
 - `brief_resolver.py` — the orchestrator: load the genre and affect files, overlay the brief,
   return the resolved aggregate.
 - `brief_resolver_genre.py` — the genre file and its genre-level knobs.
+- `brief_keys.py` — the closed key set of a genre file and of a brief (#0380): the keys each reader
+  reads, and the refusal of any other at load.
 - `brief_resolver_affect.py` — the affect file, parsed and validated.
 - `brief_resolver_journey.py` — home key, exordium, key journey, archetype.
 - `brief_resolver_instrument.py` — the instrumentation / consort bindings.

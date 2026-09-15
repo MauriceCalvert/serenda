@@ -196,8 +196,11 @@ defined in definitions.md.
 ### data/genres/*.yaml
 
 ```
-genre           ::= name: STRING
-                    composition_model: STRING
+                    # CLOSED key set (#0380): a top-level key no reader reads is refused at
+                    # load. This production lists the core keys; the full legal set, one
+                    # group per reader, is src/brief/brief_keys.py (GENRE_FILE_KEYS).
+genre           ::= name: STRING                          # legal, read by nothing (#0380)
+                    form: STRING                          # the retired `composition_model:` is refused
                     default_affect: AFFECT
                     metre: [POS_INT, POS_INT]
                     voice_count: POS_INT
@@ -384,14 +387,29 @@ likewise pair/triple-shaped; their N-voice cs2 contract is **R5.3**, per R2.8(a)
 ### data/instruments/*.yaml
 
 ```
+                    # CLOSED key set at every level (#0380): an undeclared key is refused at
+                    # load (src/playability/playability_schema_fields.py).
 instrument      ::= name: STRING
-                    sounding_low: INT
-                    sounding_high: INT
-                    written_low: INT
-                    written_high: INT
-                    transposition: INT
-                    monophonic: BOOL
+                    gm_program: INT                       # optional; 0..127, 0-based GM program
+                    actuators: [actuator+]
+actuator        ::= name: STRING                          # unique within the file
+                    range: [INT, INT]                     # concert MIDI, low < high
+                    max_simultaneous: POS_INT
+                    tessitura_high: INT                   # optional; range[0] < it <= range[1]
+                    tessitura_low: INT                    # optional; range[0] <= it < planning ceiling
+                    requires_rest: BOOL                   # optional; default false
+                    breath_unit: FRACTION_STRING          # iff requires_rest
+                    harmonics_fundamental: POS_INT        # optional; natural brass only
+                    reach: reach_block
+reach_block     ::= method: "span"  span: POS_INT
+                  | method: "monophonic"                  # max_simultaneous must be 1
+                  | method: "strings"  strings: {STRING: INT}  max_position: INT
+                                       finger_reach: [INT+]  max_gap: POS_INT
+                                       combinable: [[STRING, STRING]*]   # optional
 ```
+
+(The `Instrument` dataclass built from this file -- `sounding_*`, `written_*`, `transposition`,
+`monophonic` -- is a DOMAIN object, not file keys; see the Instrument production above.)
 
 ### output/exordium/*.subject.yaml
 

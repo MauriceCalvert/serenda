@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 
+from brief.brief_keys import assert_known_keys
 from brief.brief_mined_gate import assert_not_declared_in_genre_file
 
 from composition_model import VALID_COMPOSITION_MODELS, get_model
@@ -31,7 +32,8 @@ VALID_SCOPE: frozenset = frozenset({"short", "medium", "extended"})
 
 # Genre/brief knobs deleted with the Forms that read them (2026-09-15). A genre file or brief that
 # still sets one is REFUSED with the reason, never silently ignored (L021) -- the treatment the
-# retired `composition_model:` field gets in _validate_core. Key -> where the capability went.
+# retired `composition_model:` field gets in _load_and_overlay. Checked before the #0380 allowlist
+# (brief_keys), so a retired name keeps its "where it went" message. Key -> where the capability went.
 _RETIRED_KNOBS: dict[str, str] = {
     "figure_trading": "the figuration Form that read it was excised (T10); the prelude's figure "
                       "trade between the hands is the device_schedule D.trade device",
@@ -75,7 +77,9 @@ class GenreResolution:
 
 
 def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
-    """Load the genre YAML and overlay the brief's keys onto it, refusing a retired knob."""
+    """Load the genre YAML and overlay the brief's keys onto it. Refuses, in order, a borrow
+    declared in the file, a retired knob, the retired `composition_model:` field (each with its
+    own reason), then any key no reader reads (brief_keys, #0380)."""
     # Step 1 -- Load genre file and overlay brief.
     if "genre" not in brief:
         raise ValueError("brief must contain genre")
@@ -84,18 +88,28 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
         raise FileNotFoundError(genre_path)
 
     with genre_path.open(encoding="utf-8") as fh:
-        merged: dict = yaml.safe_load(fh)
+        genre_file: object = yaml.safe_load(fh)
+    assert isinstance(genre_file, dict), (
+        f"{genre_path.name} must be a YAML mapping of genre keys, got {type(genre_file).__name__}"
+    )
 
-    assert_not_declared_in_genre_file(genre_file=merged, genre_path_name=genre_path.name)
+    assert_not_declared_in_genre_file(genre_file=genre_file, genre_path_name=genre_path.name)
 
-    for key, value in brief.items():
-        merged[key] = value
+    merged: dict = {**genre_file, **brief}
     retired: list[str] = sorted(set(merged) & set(_RETIRED_KNOBS))
     assert not retired, (
         f"{genre_path.name} or its brief sets retired knob(s) {retired}: "
         + "; ".join(f"`{k}` -- {_RETIRED_KNOBS[k]}" for k in retired)
         + ". Remove the key."
     )
+    # The Form axis field was renamed in the Phase-0 hard migration (ruling S9.1 -- no alias
+    # window). Refused here, before the allowlist, so the message names the rename rather than
+    # reporting an unknown key.
+    assert "composition_model" not in merged, (
+        "genre YAML/brief uses the retired field `composition_model:`; rename it "
+        "to `form:` (genre_taxonomy.md S9.1 -- the Form axis field was renamed)."
+    )
+    assert_known_keys(genre_file=genre_file, genre_path_name=genre_path.name, brief=brief)
     return merged
 
 
@@ -124,16 +138,11 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
         raise ValueError(f"voice_count must be 2, 3, or 4, got {voice_count!r}")
 
     # The Form axis (genre_taxonomy.md S2/S4). The genre YAML field is `form:`
-    # (the old `composition_model:` was renamed in the Phase-0 hard migration,
-    # ruling S9.1 -- no alias window); the vector resolver has already pinned it
-    # onto the brief. A stale `composition_model:` is a hard error naming the fix,
-    # never a silent miss. A genre on a Form whose resolve_knobs supplies inert defaults
-    # (periodic, device_schedule, prelude_arch) legitimately omits the subject/answer
-    # geometry knobs; their validation is gated on the model.
-    assert "composition_model" not in merged, (
-        "genre YAML/brief uses the retired field `composition_model:`; rename it "
-        "to `form:` (genre_taxonomy.md S9.1 -- the Form axis field was renamed)."
-    )
+    # (a stale `composition_model:` was already refused in _load_and_overlay, naming
+    # the rename); the vector resolver has already pinned it onto the brief. A genre
+    # on a Form whose resolve_knobs supplies inert defaults (periodic, device_schedule,
+    # prelude_arch) legitimately omits the subject/answer geometry knobs; their
+    # validation is gated on the model.
     composition_model = str(merged.get("form", "imitative"))
     if composition_model not in VALID_COMPOSITION_MODELS:
         raise ValueError(

@@ -23,6 +23,7 @@ from common import voice_layout
 from common.voice_layout import VoiceLayout
 from mix.consort import ConsortBinding, ConsortMix
 from driver_capability import _capability_fields
+from playability.playability_schema_loader import load_instrument_data
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
@@ -64,10 +65,7 @@ def keyboard_scoring(instrument: str, voice_count: int = 2) -> Scoring:
         f"keyboard scoring needs at least two voices (a line per hand), "
         f"got {voice_count}"
     )
-    path: Path = INSTRUMENTS_DIR / f"{instrument}.yaml"
-    assert path.exists(), f"Instrument file not found: {path}"
-    with path.open(encoding="utf-8") as fh:
-        data: dict = yaml.safe_load(fh)
+    data: dict = load_instrument_data(INSTRUMENTS_DIR / f"{instrument}.yaml")
     actuators: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
     assert {"right_hand", "left_hand"} <= actuators.keys(), (
         f"keyboard scoring needs `right_hand` and `left_hand` actuators, but "
@@ -120,8 +118,7 @@ def _monophonic_instrument(name: str) -> Instrument:
         f"Instrumentation names instrument {name!r} but {path} does not exist; "
         f"fix the genre's instrumentation list or add the instrument file"
     )
-    with path.open(encoding="utf-8") as fh:
-        data: dict = yaml.safe_load(fh)
+    data: dict = load_instrument_data(path)
     actuators: list = data["actuators"]
     assert len(actuators) == 1, (
         f"a instrumentation voice rides ONE monophonic actuator, but {name!r} has "
@@ -175,9 +172,7 @@ def _instrument_actuator_count(name: str) -> int:
     assert path.exists(), (
         f"consort names instrument {name!r} but {path} does not exist"
     )
-    with path.open(encoding="utf-8") as fh:
-        data: dict = yaml.safe_load(fh)
-    return len(data["actuators"])
+    return len(load_instrument_data(path)["actuators"])
 
 
 def scoring_from_consort(binding: ConsortBinding) -> Scoring:
