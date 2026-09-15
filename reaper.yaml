@@ -28,7 +28,8 @@ render_format:     inherit                   # inherit the base project's <RENDE
 # a GUI render with the scale freshly SET, while Sforzando's globalTuning (the A4=415 reference)
 # does apply. So the render now plays the temperament itself, as a per-note pitch bend on each
 # voice's own channel (src/publisher/temperament.py), anchored on A so the reference pitch the
-# fx_sources set is kept. Verify any render with tools/measure_temperament.py.
+# fx_sources set is kept. Every render measures its own FLAC and refuses one not in this
+# temperament; tools/measure_temperament.py prints the reading for any recording.
 #   scale             Scala .scl, repo-relative; the canonical data copy
 #   tonic             the pitch class the scale's 1/1 sits on
 #   bend_range_cents  the patches' pitch-wheel span: the SFZ default 200, which every one of the

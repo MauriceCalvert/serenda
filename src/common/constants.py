@@ -298,6 +298,7 @@ from common.constants_planner_axes import (
 
 from common.constants_notation import (
     CADENCE_BROADENING_DURATIONS,
+    KEY_PC,
     MIDDLE_C,
     NOTATION_COMPOSER,
     NOTATION_LEDGER_LIMIT,

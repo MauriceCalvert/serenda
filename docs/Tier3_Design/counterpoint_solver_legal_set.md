@@ -365,7 +365,7 @@ not coexist incrementally, so the new solver is a **fresh package**.
 - **Copy-and-adapt; NO import from `src/subject_generator`** (operator ruling): the old SG is being
   phased out, and a new import into a doomed package is forbidden. Reuse **only the shared domain
   that lives outside SG** — the theory tables (`MAJOR/MINOR_SEMITONES` at `src/theory`, `KEY_PC` at
-  `src/common/keysignature`), the `check_piece` realised **detectors** (`src/checker`), the
+  `src/common/constants`), the `check_piece` realised **detectors** (`src/checker`), the
   slot/grid types (`src/common/domain_harmony`), `ResolvedBrief` (`src/brief`). Anything the new
   solver needs from the SG's *internals* — the CP-SAT scaffolding idioms, kopfmotiv/gesture head
   selection, the DCP cascade — is **copied** into `src/counterpoint/` and adapted, never imported.

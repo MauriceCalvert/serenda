@@ -21,8 +21,7 @@ from typing import Any
 
 import yaml
 
-from common.constants import _ROOT
-from common.keysignature import KEY_PC
+from common.constants import KEY_PC, _ROOT
 
 _REAPER_YAML: Path = _ROOT / "reaper.yaml"
 

@@ -240,7 +240,9 @@ python tools/reaper_render.py \
 Listening condition: Werckmeister III, A4=415, harpsichord ensemble, reverb on. The
 temperament is played by `reaper_render` as a per-note pitch bend (`reaper.yaml` `tuning:`)
 and the reference pitch by each fx_source; Sforzando's own Scala field never reached the
-audio (#0366). **Verify a render's tuning rather than assume it:**
+audio (#0366). **Every render verifies its own tuning**: `reaper_render` measures the FLAC
+against the notes it played and refuses one not in temperament (a fragment too short to
+measure is refused too). To read the per-pitch-class numbers of any recording:
 `.venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>`
 — exit 0 means in temperament.
 

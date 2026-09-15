@@ -26,7 +26,8 @@ from analysis.device.device_labels import _PC, voice_tokens
 from analysis.io.corpus_key import stated_key
 from analysis.io.corpus_reader import Row, open_ro
 from analysis.io.reader import load_any
-from common.keysignature import KEY_PC, infer_key
+from common.constants import KEY_PC
+from common.keysignature import infer_key
 
 
 def guess_key(rows: list[Row]) -> tuple[str, str]:

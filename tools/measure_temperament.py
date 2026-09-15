@@ -14,31 +14,17 @@ from pathlib import Path
 import mido
 import soundfile as sf
 
-from common.keysignature import KEY_PC
+from common.constants import PITCH_CLASS_NAMES
 from mix.reaper_host import load_reaper_host
 from publisher.temperament import load_temperament
-from publisher.temperament_measure import TemperamentReading, measure_render
-
-# Sharp spelling for the report (internal accidental default), derived from the one pc table.
-_NAMES: dict[int, str] = {pc: name for name, pc in KEY_PC.items() if "b" not in name}
-
-
-def _notes(mid_path: Path) -> list[tuple[float, int]]:
-    """(onset seconds, MIDI note) for every sounding note; mido applies the tempo map."""
-    onsets: list[tuple[float, int]] = []
-    seconds: float = 0.0
-    for msg in mido.MidiFile(str(mid_path)):
-        seconds += msg.time
-        if msg.type == "note_on" and msg.velocity > 0:
-            onsets.append((seconds, msg.note))
-    return onsets
+from publisher.temperament_measure import TemperamentReading, measure_render, sounding_notes
 
 
 def _report(reading: TemperamentReading, offsets: tuple[float, ...]) -> None:
     print(f"A4 = {reading.a4_hz:.2f} Hz   ({reading.notes_measured} notes measured)")
     print(f"{'pc':4} {'measured':>9} {'declared':>9}")
     for pc, cents in reading.deviation_cents.items():
-        print(f"{_NAMES[pc]:4} {cents:+9.2f} {offsets[pc]:+9.2f}")
+        print(f"{PITCH_CLASS_NAMES[pc]:4} {cents:+9.2f} {offsets[pc]:+9.2f}")
     print(f"RMS vs equal temperament    : {reading.rms_vs_equal:6.2f} cents")
     print(f"RMS vs declared temperament : {reading.rms_vs_temperament:6.2f} cents")
     print(f"VERDICT: {'IN TEMPERAMENT' if reading.is_tempered else 'EQUAL TEMPERAMENT'}")
@@ -56,7 +42,8 @@ def main() -> int:
                                    bend_range_cents=host.tuning.bend_range_cents)
     signal, rate = sf.read(str(args.flac), always_2d=True)
     reading: TemperamentReading = measure_render(
-        signal=signal.mean(axis=1), rate=rate, notes=_notes(args.mid), temperament=temperament)
+        signal=signal.mean(axis=1), rate=rate, notes=sounding_notes(mido.MidiFile(str(args.mid))),
+        temperament=temperament)
     _report(reading, temperament.offsets_cents)
     return 0 if reading.is_tempered else 1
 

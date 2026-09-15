@@ -21,8 +21,8 @@ from pathlib import Path
 
 import yaml
 
+from common.constants import KEY_PC  # the accepted key roots
 from driver_scoring import AFFECTS_DIR
-from theory.harmony_scale import KEY_PC  # the accepted key roots
 
 # Flags that MODIFY an inline brief. They are meaningless beside a brief FILE -- the YAML is
 # the complete statement of the piece -- and until 2026-08-16 they were dropped in SILENCE,

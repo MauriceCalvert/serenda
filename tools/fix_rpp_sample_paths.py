@@ -3,8 +3,7 @@ r"""Audit and repoint the Sforzando SFZ sample-library paths baked into .rpp fil
     .venv/Scripts/python tools/fix_rpp_sample_paths.py --list
     .venv/Scripts/python tools/fix_rpp_sample_paths.py --check
     .venv/Scripts/python tools/fix_rpp_sample_paths.py \
-        --from D:/projects/Barok/barok/source/serenda/src/publisher/Recorder_CE/ \
-        --to   P:/Recorder_CE/  --write
+        --from D:/old-samples/ --to P:/samples/ --write
 
 Each consort instrument in src/publisher/fx_sources/ is a saved REAPER project whose
 Sforzando track remembers, by ABSOLUTE path, which .sfz patch it loaded -- a path

@@ -26,7 +26,6 @@ from theory.harmony_realise import (
     tie_suspensions,
 )
 from theory.harmony_scale import (
-    KEY_PC,
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     degrees_to_midi_or_none,
@@ -42,7 +41,6 @@ from theory.harmony_seat import (
 )
 
 __all__ = [
-    "KEY_PC",
     "MAJOR_SCALE_ST",
     "MINOR_SCALE_ST",
     "answer_pitch_levels",

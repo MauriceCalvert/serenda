@@ -55,7 +55,7 @@
    {
     "name": "--home-key / --home KEY",
     "gloss": "Home key for --genre. MAJOR = bare letter (C, Eb, F#); MINOR = append 'm' (Am, Ebm, F#m); sharps or flats resolve; 'auto' seed-draws from the affect's key set.",
-    "detail": "_assert_home_key rejects a non-note root against theory.harmony_scale.KEY_PC before resolving."
+    "detail": "_assert_home_key rejects a non-note root against common.constants.KEY_PC before resolving."
    },
    {
     "name": "--humanise INSTRUMENT/STYLE",

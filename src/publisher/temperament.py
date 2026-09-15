@@ -23,7 +23,7 @@ from pathlib import Path
 
 import mido
 
-from common.keysignature import KEY_PC
+from common.constants import KEY_PC
 from publisher.scala import parse_scala
 
 _PITCH_CLASSES: int = 12

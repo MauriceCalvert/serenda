@@ -1,10 +1,5 @@
 """Key parsing and diatonic-position to MIDI realisation."""
-
-KEY_PC: dict[str, int] = {
-    "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3,
-    "E": 4, "F": 5, "F#": 6, "Gb": 6, "G": 7,
-    "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
-}
+from common.constants import KEY_PC
 
 MAJOR_SCALE_ST: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
 MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)

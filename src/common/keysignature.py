@@ -21,14 +21,10 @@ import numpy as np
 # Duration-weighted tonal profiles (index 0 = tonic), classical tonic/dominant emphasis.
 _MAJOR_PROFILE: tuple[float, ...] = (7.0, 2.0, 3.5, 2.0, 5.0, 4.0, 2.0, 5.5, 2.0, 4.0, 2.0, 3.0)
 _MINOR_PROFILE: tuple[float, ...] = (6.5, 2.5, 3.0, 5.0, 2.0, 3.5, 2.0, 4.5, 3.5, 3.0, 3.5, 3.0)
-# Names indexed by pitch class 0..11 (the finder's own spelling; use KEY_PC to normalise).
+# Names indexed by pitch class 0..11 (the finder's own spelling; common.constants.KEY_PC maps
+# every spelling it can emit back to a pitch class, so a consumer can respell to its own
+# convention -- analysis uses the internal sharp default).
 _KEY_NAMES: tuple[str, ...] = ("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
-# Every spelling the finder can emit -> pitch class, so a consumer can respell to its own
-# convention (analysis uses the internal sharp default).
-KEY_PC: dict[str, int] = {
-    "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6,
-    "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
-}
 _ENHARMONIC = {"C#": "Db", "D#": "Eb", "F#": "Gb", "G#": "Ab", "A#": "Bb",
                "Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#"}
 _SEGMENT_LEN = 16    # target span length (in whole-note-duration units)
@@ -111,5 +107,5 @@ class _NoteView:
 
 def infer_key(pairs: list[tuple[int, float]]) -> tuple[str, str]:
     """(key_name, mode) from (midi, duration) pairs. key_name may be sharp- or flat-spelled;
-    map through KEY_PC to respell to a caller's convention."""
+    map through common.constants.KEY_PC to respell to a caller's convention."""
     return InferKeySignature().find_key_signature([_NoteView(m, d) for m, d in pairs])

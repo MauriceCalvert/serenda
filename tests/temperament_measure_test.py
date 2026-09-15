@@ -7,11 +7,12 @@ and a reference pitch other than 415 must be found rather than assumed.
 """
 from pathlib import Path
 
+import mido
 import numpy as np
 import pytest
 
 from publisher.temperament import Temperament, load_temperament
-from publisher.temperament_measure import measure_render
+from publisher.temperament_measure import measure_render, sounding_notes
 
 _RATE: int = 44100
 _NOTE_S: float = 0.45
@@ -79,6 +80,21 @@ def check_silence_is_refused() -> None:
     silence = np.zeros(int((len(notes) + 1) * _NOTE_S * _RATE))
     with pytest.raises(AssertionError, match="silent"):
         measure_render(signal=silence, rate=_RATE, notes=notes, temperament=_werckmeister())
+
+
+def check_sounding_notes_follow_the_tempo_map() -> None:
+    """FALSIFIABLE: at 60 bpm a beat is one second, so a note 480 ticks in starts at 1.0 s --
+    read at mido's default 120 bpm it would start at 0.5 s. A velocity-0 note_on is a release,
+    not a note."""
+    mid = mido.MidiFile(type=1, ticks_per_beat=480)
+    mid.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=1_000_000)]))
+    mid.tracks.append(mido.MidiTrack([
+        mido.Message("note_on", note=60, velocity=80, time=0),
+        mido.Message("note_on", note=60, velocity=0, time=480),
+        mido.Message("note_on", note=67, velocity=80, time=0),
+        mido.Message("note_off", note=67, velocity=0, time=480),
+    ]))
+    assert sounding_notes(mid) == [(0.0, 60), (1.0, 67)]
 
 
 def check_a_truncated_recording_is_refused() -> None:

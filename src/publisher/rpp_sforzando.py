@@ -13,18 +13,20 @@ repointed.
 This module is the public surgeon:
 
 * ``repoint_file`` -- read a ``.rpp``, rewrite each Sforzando slot path by prefix
-  remap, rebuild the ``CEGP`` container, and return the new text (the caller writes).
+  remap, rebuild the plugin state and the header length that declares it, and return
+  the new text (the caller writes).
 
-Bullet-proof by construction: it touches only VST blocks whose state is a Sforzando
-``CEGP`` chunk (a ReaVerb/ReaEQ block is left untouched), the codec asserts the exact
-frame invariants and REFUSES on anything else, and every rewrite is re-decoded and
-verified before it is ever written. No engine imports -- pure ``.rpp`` bytes.
+It touches only VST blocks whose state is a Sforzando ``CEGP`` chunk (a ReaVerb/ReaEQ
+block is left untouched), the codec asserts the exact frame invariants -- the header's
+declared state length included -- and REFUSES on anything else, and every rewrite is
+re-decoded and verified before it is ever written. No engine imports -- pure ``.rpp``
+bytes.
 """
 import dataclasses
 from pathlib import Path
 
 from publisher.rpp_sforzando_cegp import (
-    CEGP, SLOT_PATH, decode_state, inflate, rebuild_state, encode_block, vst_blocks,
+    SLOT_PATH, decode_block, encode_block, inflate, is_sforzando, rebuild_state, vst_blocks,
 )
 
 # A prefix remap: any slot path beginning with ``src`` is repointed under ``dst``.
@@ -73,10 +75,10 @@ def _repoint_block(
     """Repoint one VST block. Returns the (possibly rewritten) lines and the slots
     found -- empty when the block is a native FX, not a Sforzando CEGP state."""
     b64_lines: list[str] = [lines[i].strip() for i in range(header + 1, close)]
-    chunk: bytes = decode_state(b64_lines)
-    if CEGP not in chunk:
+    if not is_sforzando(b64_lines):
         return lines, []  # a native FX (ReaVerb/ReaEQ), not Sforzando
-    inflated, _, _ = inflate(chunk)
+    vst_header, state, trailer = decode_block(b64_lines)
+    inflated, _, _ = inflate(state)
     new_inflated: bytes = inflated
     slots: list[SlotResult] = []
     for match in SLOT_PATH.findall(inflated):
@@ -87,7 +89,8 @@ def _repoint_block(
         if new != old:
             new_inflated = new_inflated.replace(old.encode(), new.encode())
     if new_inflated != inflated:
-        lines = encode_block(lines, header, close, rebuild_state(chunk, new_inflated))
+        rebuilt: bytes = rebuild_state(state, new_inflated)
+        lines = encode_block(lines, header, close, (vst_header, rebuilt, trailer))
     return lines, slots
 
 

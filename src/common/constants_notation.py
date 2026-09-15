@@ -34,6 +34,16 @@ MIDDLE_C: int = 60
 PITCH_CLASS_NAMES: tuple[str, ...] = (
     "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
+# The other direction: every name a pitch or a key root may be written with -> its pitch class.
+# Both spellings, unlike the label table above, because a key is READ from either ("Eb",
+# "F#m" in a brief, reaper.yaml's tuning tonic) and the key finder (common.keysignature)
+# emits both. One table (L002): until 2026-09-15 it was defined twice, identically, in
+# common.keysignature and theory.harmony_scale.
+KEY_PC: dict[str, int] = {
+    "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6,
+    "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
+}
+
 # The composer credit printed under the title of every engraved page
 # (operator ruling 2026-07-03): the monogram plus the composition date,
 # "Serenda yy/mm/dd". The date is injected at the IO edge (engrave_score), so

@@ -8,10 +8,11 @@ docs/Tier4_Specs/key_planner.md.
 
 import logging
 
+from common.constants import KEY_PC
 from planner.key_planner_arrival_jitter import jittered_journey
 from planner.key_planner_journey_shape import base_journey
 from rng import RngSource
-from theory.harmony import KEY_PC, parse_key
+from theory.harmony import parse_key
 
 _logger: logging.Logger = logging.getLogger(__name__)
 

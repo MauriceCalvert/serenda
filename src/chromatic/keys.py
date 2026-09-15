@@ -13,7 +13,7 @@ from theory.harmony import parse_key
 
 from chromatic.cp_types import KeyTransform
 
-# Pitch-class -> root name accepted by theory.harmony_scale.KEY_PC.
+# Pitch-class -> root name accepted by common.constants.KEY_PC.
 # Spelling is cosmetic downstream (consumers read pitch classes); these
 # roots all round-trip through parse_key.
 _PC_TO_ROOT: tuple[str, ...] = (

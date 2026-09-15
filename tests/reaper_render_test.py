@@ -14,6 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 import reaper_render as rr
 from mix.reaper_host import build_reaper_host, ReaperHost
+from publisher.temperament import Temperament, load_temperament
+from publisher.temperament_measure import sounding_notes
 
 _BASE: str = (
     '<REAPER_PROJECT 0.1 "7.75" 1 0\n'
@@ -382,3 +384,72 @@ def check_normalize_rejects_digital_silence(tmp_path: Path) -> None:
     sf.write(str(flac), np.zeros((44100, 2)), 44100, subtype="PCM_16")
     with pytest.raises(AssertionError):
         rr._normalize_flac(flac)
+
+
+# --- the temperament gate (#0366) -------------------------------------------
+# A render must MEASURE in the declared temperament. A synthetic recording whose tuning is
+# known by construction, written as a real render is, stands in for REAPER's output.
+
+_WERCK3: Path = Path(__file__).resolve().parent.parent / "data" / "tuning" / "werck3.scl"
+_GATE_RATE: int = 44100
+_GATE_PPQ: int = 480
+_GATE_TEMPO: int = 500000          # 120 bpm
+_GATE_NOTE_TICKS: int = 432        # 0.9 beat = 0.45 s a note
+_GATE_A4_HZ: float = 415.0
+_GATE_RUN: tuple[int, ...] = (60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83)
+_GATE_REPEATS: int = 8
+
+
+def _werck3() -> Temperament:
+    return load_temperament(scale=_WERCK3, tonic="C", bend_range_cents=200.0)
+
+
+def _gate_render(tmp_path: Path, offsets: tuple[float, ...]) -> tuple[Path, "mido.MidiFile"]:
+    """A C-major run played eight times, each note moved by its pitch class's offset: the FLAC
+    (PCM_16, as REAPER writes) and the MIDI it played."""
+    import numpy as np
+    import soundfile as sf
+    notes = [_GATE_RUN[i % len(_GATE_RUN)] for i in range(_GATE_REPEATS * len(_GATE_RUN))]
+    seconds = mido.tick2second(_GATE_NOTE_TICKS, _GATE_PPQ, _GATE_TEMPO)
+    t = np.arange(int(seconds * _GATE_RATE)) / _GATE_RATE
+    signal = np.zeros(int((len(notes) + 1) * seconds * _GATE_RATE))
+    voice = mido.MidiTrack()
+    for i, note in enumerate(notes):
+        voice.append(mido.Message("note_on", note=note, velocity=80, time=0))
+        voice.append(mido.Message("note_off", note=note, velocity=0, time=_GATE_NOTE_TICKS))
+        hz = _GATE_A4_HZ * 2.0 ** ((note - 69) / 12.0 + offsets[note % 12] / 1200.0)
+        start = int(round(i * seconds * _GATE_RATE))
+        signal[start:start + len(t)] += 0.4 * np.exp(-3.0 * t) * np.sin(2 * np.pi * hz * t)
+    mid = mido.MidiFile(type=1, ticks_per_beat=_GATE_PPQ)
+    mid.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=_GATE_TEMPO)]))
+    mid.tracks.append(voice)
+    flac = tmp_path / "gate.flac"
+    sf.write(str(flac), np.stack([signal, signal], axis=1), _GATE_RATE, subtype="PCM_16")
+    return flac, mid
+
+
+def check_temperament_gate_passes_a_tempered_render(tmp_path: Path) -> None:
+    flac, mid = _gate_render(tmp_path, _werck3().offsets_cents)
+    rr._assert_in_temperament(out_flac=flac, played=mid, temperament=_werck3())
+
+
+def check_temperament_gate_refuses_an_equal_tempered_render(tmp_path: Path) -> None:
+    """FALSIFIABLE: the render that went out for ten weeks -- equal temperament while
+    Werckmeister III was declared -- must now fail the render instead of passing silently."""
+    flac, mid = _gate_render(tmp_path, (0.0,) * 12)
+    with pytest.raises(AssertionError, match="NOT in the declared temperament"):
+        rr._assert_in_temperament(out_flac=flac, played=mid, temperament=_werck3())
+
+
+def check_a_single_voice_render_is_measured_against_that_voice_alone() -> None:
+    """--voice renders one voice, so the gate reads the recording against that voice's notes
+    only, still under the tempo map (60 bpm: a note 480 ticks in starts at 1.0 s).
+    FALSIFIABLE: handing the gate the whole MIDI would add the unrendered voice's note."""
+    mid = mido.MidiFile(type=1, ticks_per_beat=_GATE_PPQ)
+    mid.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=1_000_000)]))
+    for note in (60, 67):
+        mid.tracks.append(mido.MidiTrack([
+            mido.Message("note_on", note=note, velocity=80, time=_GATE_PPQ),
+            mido.Message("note_off", note=note, velocity=0, time=_GATE_PPQ)]))
+    assert sounding_notes(rr._played_midi(mid, 2)) == [(1.0, 67)]
+    assert sounding_notes(rr._played_midi(mid, None)) == [(1.0, 60), (1.0, 67)]

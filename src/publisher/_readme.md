@@ -143,6 +143,14 @@ and **VCSL** (`P:/VCSL-1.2.2-RC/`, baroque-specific). The exact patch each
 plain `-SOLO-PERF` (sustain) VPO patches — not `-SEC` (section), `-staccato`, or
 `-KS` (keyswitch, which Sérenda never triggers).
 
+### Moving a sample library
+
+Sforzando stores the loaded `.sfz` as an **absolute path** inside the saved state, so a
+library move silences every render that loads it. Don't re-author the instruments:
+repoint them with [`tools/fix_rpp_sample_paths.py`](../../tools/fix_rpp_sample_paths.md)
+(`--check`, then a dry run, then `--write`). Its rewrite keeps REAPER's frame — the
+header's declared state length included — and is render-proven (finding #0367).
+
 ---
 
 ## 5. Tuning: Werckmeister III / A4=415
@@ -166,16 +174,19 @@ render was equal-tempered at A4 = 415 while every document said Werckmeister: me
 FFT on headless and GUI renders alike, including one with the scale freshly SET. Nothing
 had ever measured the output. Leave that field as it is and do not rely on it.
 
-**Verify a render's tuning; don't assume it.** Tuning is the one failure that makes no
-sound of its own:
+**The render verifies its own tuning.** Tuning is the one failure that makes no sound of
+its own, so `tools/reaper_render.py` measures every FLAC it writes against the notes it
+played ([`temperament_measure.py`](temperament_measure.py)) and **refuses a render that is
+not in the declared temperament**. A synthetic equal-tempered signal and the pre-fix render
+both read EQUAL. A `--voice` render is measured against that voice alone; a render too thin
+to carry a verdict (six pitch classes of eight measurable notes each) is refused as
+unverifiable, not passed. To read the per-pitch-class numbers of any recording:
 
 ```
 .venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>
 ```
 
-It reads the recording against its MIDI and exits 0 only when the audio is in the
-declared temperament ([`temperament_measure.py`](temperament_measure.py)). A synthetic
-equal-tempered signal and the pre-fix render both read EQUAL. The render also refuses,
+It exits 0 only when the audio is in the declared temperament. The render also refuses,
 rather than mistunes, the two things one pitch wheel cannot serve: concurrent notes on one
 voice needing different bends, and a patch whose wheel spans other than the declared
 range.
@@ -276,7 +287,8 @@ tessitura docs in sync when the instrument set changes.
 | `genre … binds no consort` | publishing a piece with no consort | bind an consort (no default-instrument fallback) |
 | render is digital silence | the SFZ didn't load, or the MIDI has no notes | reopen the `.rpp`, confirm Sforzando shows the patch |
 | pitch sounds a semitone-ish flat / "wrong" | expected — Werckmeister III at A4=415, not equal-tempered 440 |
-| unsure a render is actually tempered | tuning is invisible by ear alone; it failed silently for ten weeks (#0366) | `tools/measure_temperament.py --flac <x.flac> --mid <x.human.mid>` — exit 1 means equal-tempered |
+| render refuses: "NOT in the declared temperament" | the tempering bends did not reach the audio — the failure that went unheard for ten weeks (#0366) | `tools/measure_temperament.py --flac <x.flac> --mid <x.human.mid>` prints the per-pitch-class reading |
+| render refuses: "only N pitch classes carry 8+ measurable notes" | the render is too short (or too thin) to measure its temperament | render the whole piece; a fragment cannot be verified ([§5](#5-tuning-werckmeister-iii--a4415)) |
 | discrete slap on attacks | ReaVerb's dry leaked in the bus | see reverb_setup.md §7 (ReaVerb Dry = −inf) |
 | `.mid` voices ≠ consort voices | the consort binds a different voice count than the piece has | match the consort to the piece's voice count |
 

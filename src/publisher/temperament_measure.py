@@ -14,7 +14,9 @@ the least-squares shift under each hypothesis.
 """
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import accumulate
 
+import mido
 import numpy as np
 
 from publisher.temperament import Temperament
@@ -46,6 +48,15 @@ class TemperamentReading:
     @property
     def is_tempered(self) -> bool:
         return self.rms_vs_temperament < self.rms_vs_equal
+
+
+def sounding_notes(mid: mido.MidiFile) -> list[tuple[float, int]]:
+    """(onset seconds, MIDI note) for every sounding note of *mid*, the tempo map applied by
+    mido -- the notes a recording of *mid* is measured against."""
+    messages: list[mido.Message] = list(mid)
+    return [(seconds, msg.note) for seconds, msg in zip(accumulate(m.time for m in messages),
+                                                         messages)
+            if msg.type == "note_on" and msg.velocity > 0]
 
 
 def _equal_hz(note: int, offset_cents: float) -> float:

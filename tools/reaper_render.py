@@ -44,6 +44,7 @@ from publisher.rpp_sforzando import repoint_file
 from publisher.temperament import (
     Temperament, assert_patch_bends, load_temperament, temper_midi,
 )
+from publisher.temperament_measure import TemperamentReading, measure_render, sounding_notes
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
@@ -730,6 +731,42 @@ def _normalize_flac(out_flac: Path) -> None:
         20.0 * float(np.log10(peak * gain)), out_flac)
 
 
+def _played_midi(mid: "mido.MidiFile", only_voice: int | None) -> "mido.MidiFile":
+    """The part of *mid* the render actually played: all of it, or under --voice the tempo/meta
+    tracks plus that one voice -- so a single-voice render is never measured against notes it
+    did not play."""
+    if only_voice is None:
+        return mid
+    played: mido.MidiFile = mido.MidiFile(type=1, ticks_per_beat=mid.ticks_per_beat)
+    played.tracks.extend(t for t in mid.tracks if not any(m.type == "note_on" for m in t))
+    played.tracks.append(_voice_tracks(mid)[only_voice - 1])
+    return played
+
+
+def _assert_in_temperament(*, out_flac: Path, played: "mido.MidiFile",
+                           temperament: Temperament) -> None:
+    """Refuse a render whose AUDIO is not in the declared temperament (#0366) -- measured from
+    the recording against the notes it played, never assumed. An equal-tempered render sounds
+    perfectly well, which is how every FLAC from 2026-07-08 to 2026-09-15 went out
+    equal-tempered while every document said Werckmeister III. Render-edge IO (A008)."""
+    import soundfile as sf
+    signal, rate = sf.read(str(out_flac), always_2d=True)
+    reading: TemperamentReading = measure_render(
+        signal=signal.mean(axis=1), rate=rate, notes=sounding_notes(played),
+        temperament=temperament)
+    assert reading.is_tempered, (
+        f"{out_flac} is NOT in the declared temperament: {reading.rms_vs_temperament:.2f} cents "
+        f"RMS from it against {reading.rms_vs_equal:.2f} from equal temperament (A4 "
+        f"{reading.a4_hz:.2f} Hz, {reading.notes_measured} notes measured). The tempering pitch "
+        f"bends did not reach the audio; tools/measure_temperament.py prints the per-pitch-class "
+        f"reading (#0366)."
+    )
+    logger.info(
+        "temperament verified on %s: %.2f cents RMS from the declared scale, %.2f from equal "
+        "(A4 %.2f Hz, %d notes)", out_flac, reading.rms_vs_temperament, reading.rms_vs_equal,
+        reading.a4_hz, reading.notes_measured)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="REAPER project + headless render")
     parser.add_argument("--template", type=Path,
@@ -879,6 +916,9 @@ def main() -> None:
     logger.info("rendered %s", out_flac)
     if not args.no_normalize:
         _normalize_flac(out_flac)
+    # After the normalise, so a silent render is still reported as silence (its own assert).
+    _assert_in_temperament(out_flac=out_flac, played=_played_midi(mid, args.voice),
+                           temperament=temperament)
 
 
 if __name__ == "__main__":
