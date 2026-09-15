@@ -27,6 +27,7 @@ def _result(*, seed: int, ok: bool, errors: int) -> _SeedResult:
     return _SeedResult(
         seed=seed, ok=ok, bars=16 if ok else 0, notes=200 if ok else 0,
         errors=errors, warnings=0, row=f"{seed} row", note_path=None,
+        human_mid_path=None, consort=None,
     )
 
 

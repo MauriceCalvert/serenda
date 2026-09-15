@@ -65,6 +65,8 @@ class _SeedResult(NamedTuple):
     warnings: int
     row: str
     note_path: Path | None
+    human_mid_path: Path | None   # the performance MIDI --render voices; None without a piece
+    consort: str | None           # the resolved brief's consort --render plays it through
 
 
 def batch_exit_code(results: list[_SeedResult]) -> int:
@@ -93,6 +95,7 @@ def _failed_row(task: _SeedTask, exc: BaseException) -> _SeedResult:
     return _SeedResult(
         seed=task.seed, ok=False, bars=0, notes=0, errors=0, warnings=0,
         row=f"{task.seed:<5} FAILED: {reason}", note_path=None,
+        human_mid_path=None, consort=None,
     )
 
 
@@ -141,6 +144,8 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
         warnings=warnings,
         row=row,
         note_path=result.note_path,
+        human_mid_path=result.human_mid_path,
+        consort=result.brief.consort,
     )
 
 

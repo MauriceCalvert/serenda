@@ -226,6 +226,17 @@ exact slot. The genre **must** bind an consort.
 > "Publish" always means this procedure into `publish/` — never a hand-copied file
 > in Downloads.
 
+### Compose, then render beside it (no publish)
+
+```
+python tools/compose.py --genre <genre> --home-key C --seed 1000 --out <dir> --render
+```
+
+The plain compose outputs plus `<stem>.flac`, rendered from the `.human.mid` through the
+piece's consort by the same `render_flac()` edge publish uses; the `.rpp` is removed. One
+seed at a time, after the batch. Refused beside `--publish`, `--mechanical`, and for a
+suite/partita.
+
 ### Render an existing `.human.mid` (audition an consort, no recompose)
 
 ```

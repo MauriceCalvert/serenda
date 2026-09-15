@@ -350,16 +350,21 @@ only when `target.artic_mode == keyswitch` *and* a mix is present.
 
 ### Stage 9 — Synthesize audio  ·  `tools/reaper_render.py`
 
-Converts the `.mid` to audio: the consort path assembles a REAPER project
+Converts the `.human.mid` to audio: the consort path assembles a REAPER project
 from per-voice track templates and renders it headless (Plogue Sforzando
-recorder consort).
+recorder consort). `tools/compose.py` reaches it by `--publish` (into the bundle) or
+`--render` (beside the plain compose outputs), both through
+`publisher.render.render_flac`, which shells out to this tool; a plain compose stops
+at Stage 8.
 
-- `build_project` — `tools/reaper_render.py:358` — assembles the `.rpp`
+- `build_project` — `tools/reaper_render.py:486` — assembles the `.rpp`
   from per-voice track specs + optional reverb aux + render settings.
 
 **RNG:** none — pure synthesis. **Post-`.note`.**
 
-**Notes:** render faults never raise — they are reported and traced (D015).
+**Notes:** unlike the checker's musical faults (D015), a render fault THROWS, never
+degrades: a missing fx_source or reverb IR, a dead-flat cc render, a silent FLAC, or
+audio not in the declared temperament each abort the render (`publisher/render.py`).
 
 ---
 
@@ -376,7 +381,7 @@ recorder consort).
 | — `.note` | `src/exordium` | `_write_note` | `exordium/exordium_writer.py:1026` |
 | 7 Humanise | `src/humanisation` | `humanise_with_labels` | `humanisation/engine.py:118` |
 | 8 Render MIDI + mix | `src/mix · exordium` | `_write_mid` / `resolve_mix_plan` | `exordium/exordium_writer.py:902`, `mix/resolve.py:317` |
-| 9 Synthesize audio | `tools/reaper_render` | `build_project` | `tools/reaper_render.py:358` |
+| 9 Synthesize audio | `tools/reaper_render` | `build_project` | `tools/reaper_render.py:486` |
 
 Driver call order (read this if a line number above looks stale):
 `compose()` in `src/driver.py` calls resolve → get_model/generate_pair →

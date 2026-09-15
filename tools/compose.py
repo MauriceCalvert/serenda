@@ -8,6 +8,10 @@ Usage:
     python tools/compose.py --genre fortspinnung --home-key C \
         --seed 42 --publish
 
+    # compose, then render each seed's .human.mid to <stem>.flac beside it (no publish):
+    python tools/compose.py --genre fortspinnung --home-key C \
+        --seed 42 --out output/v1 --render
+
     # inline vectors (genre_taxonomy.md S4) -- a genre is shorthand for an
     # occasion/form/idiom point; the explicit flags override the preset:
     python tools/compose.py --occasion prelude --form figuration \
@@ -51,6 +55,7 @@ from brief.vector_resolver import resolve_vectors
 from common.constants import INTRICACY_LEVELS
 from driver_scoring import GENRES_DIR
 from compose_brief_args import brief_dict_from_args
+from compose_flac import assert_render_request, render_batch
 from compose_render_args import add_render_publish_args
 from compose_run import (
     _SeedResult, _resolve_annotate, _run_assembly, _run_batch, _run_publish,
@@ -195,6 +200,10 @@ def main() -> int:
     vectors = resolve_vectors(
         brief={**brief_dict, "seed": seeds[0]}, genres_dir=GENRES_DIR,
     )
+    assert_render_request(
+        render=args.render, publish=args.publish, mechanical=args.mechanical,
+        assembly=vectors.form == "assembly",
+    )
     if vectors.form == "assembly":
         assert not args.publish, (
             "--publish is not yet supported for an assembly (suite/partita); "
@@ -233,6 +242,9 @@ def main() -> int:
         # dir raises FileNotFoundError here and MASKS the real per-seed message.
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "batch_summary.txt").write_text(summary, encoding="ascii")
+    # After the summary is on disk, so a render that throws still leaves the dashboard behind.
+    if args.render:
+        render_batch(results=results, reverb=args.reverb, target=args.target)
     return batch_exit_code(results)
 
 

@@ -1,12 +1,13 @@
 """Register the render / publish / notation CLI flags on the compose parser.
 
-Split from compose.py's argument wall (finding #0168, M008): these eight flags
+Split from compose.py's argument wall (finding #0168, M008): these nine flags
 form one cohesive group that lives PAST the composed .note -- how a piece is
 humanised (--humanise / --mechanical / --target), published (--publish /
---index / --reverb) and engraved (--pdf / --annotate). They carry no control
-flow, so they sit apart from compose.py's brief-source and genre-vector flags.
-The registrar mutates the parser in place and returns None; it is called last
-in _build_parser, so the argument order (and --help listing) is unchanged.
+--index), rendered to audio (--render / --reverb) and engraved (--pdf /
+--annotate). They carry no control flow, so they sit apart from compose.py's
+brief-source and genre-vector flags. The registrar mutates the parser in place
+and returns None; it is called last in _build_parser, so these flags close the
+--help listing.
 """
 
 import argparse
@@ -15,9 +16,8 @@ from common.constants import HUMANISATION_DEFAULT_PROFILE
 
 
 def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
-    """Add the render/publish/notation flags to `parser` in place (M008 split of
-    compose._build_parser); names, defaults and help text are byte-identical to
-    the originals, so argument parsing is unchanged."""
+    """Add the render/publish/notation flags to `parser` in place (the M008 split
+    of compose._build_parser)."""
     parser.add_argument(
         "--humanise", type=str, default=HUMANISATION_DEFAULT_PROFILE,
         metavar="INSTRUMENT/STYLE",
@@ -52,10 +52,18 @@ def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
              "single-seed (each seed needs its own slot)",
     )
     parser.add_argument(
+        "--render", action="store_true",
+        help="render each composed seed's .human.mid to <stem>.flac beside its .note, "
+             "through the piece's consort (tools/reaper_render.py: Werckmeister-III/415, "
+             "LUFS-I normalised; the REAPER .rpp is removed). Renders one seed at a time "
+             "after the batch (REAPER is single-instance). Refused beside --publish (it "
+             "renders already), --mechanical (no .human.mid) and for a suite/partita",
+    )
+    parser.add_argument(
         "--reverb", action=argparse.BooleanOptionalAction, default=True,
-        help="render the published .flac through the shared convolution room "
-             "(docs/Tier5_Guides/reverb_setup.md); --no-reverb publishes a dry "
-             "render. Default on; only affects a --publish render",
+        help="render the .flac through the shared convolution room "
+             "(docs/Tier5_Guides/reverb_setup.md); --no-reverb renders dry. Default on; "
+             "only affects a --publish or --render render",
     )
     parser.add_argument(
         "--pdf", action=argparse.BooleanOptionalAction, default=True,

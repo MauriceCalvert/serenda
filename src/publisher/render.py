@@ -34,11 +34,13 @@ def _render_cmd(
     consort: str,
     reaper_config: Path | None,
     reverb: bool,
+    allow_flat_dynamics: bool = True,
 ) -> list[str]:
     """The reaper_render.py argv for this render. ``--no-reverb`` is appended when
     ``reverb`` is off (a dry render, ignoring reaper.yaml's ``reverb_bus``); reverb
     on is the default (the shared convolution room applies if reaper.yaml configures
-    one). Pure -- built here so it is testable without shelling out."""
+    one). ``--allow-flat-dynamics`` is appended while ``allow_flat_dynamics`` holds.
+    Pure -- built here so it is testable without shelling out."""
     cmd: list[str] = [
         sys.executable, str(_REAPER_RENDER),
         "--mid", str(human_mid),
@@ -49,11 +51,13 @@ def _render_cmd(
         cmd += ["--reaper-config", str(reaper_config)]
     if not reverb:
         cmd += ["--no-reverb"]
-    # publish composes velocity-mode (no cc dynamic target is wired into the
-    # publish path yet), so its .human.mid legitimately carries no dynamic CC --
-    # opt out of the reaper interface's cc-dynamics guard here. A cc render (VPO)
-    # keeps the guard on via a direct reaper_render call.
-    cmd += ["--allow-flat-dynamics"]
+    # A velocity-mode .human.mid legitimately carries no dynamic CC, so it opts out of
+    # the reaper interface's cc-dynamics guard: every publish (no cc dynamic target is
+    # wired into the publish path yet) and a compose --render with no --target or a
+    # velocity one. A cc-mode render (VPO, SINE) passes allow_flat_dynamics=False and
+    # keeps the guard on.
+    if allow_flat_dynamics:
+        cmd += ["--allow-flat-dynamics"]
     return cmd
 
 
@@ -64,11 +68,14 @@ def render_flac(
     consort: str,
     reaper_config: Path | None = None,
     reverb: bool = True,
+    allow_flat_dynamics: bool = True,
 ) -> Path:
     """Render ``human_mid`` to ``out_flac`` through the ``consort``'s per-voice
     Sforzando fx_sources (``reaper.yaml``), inheriting each project's A4=415
     reference pitch and FLAC render format (the temperament is a per-note pitch bend, #0366). ``reverb`` on (default) applies the shared
     convolution room when reaper.yaml configures one; ``reverb=False`` renders dry.
+    ``allow_flat_dynamics`` (default, a velocity-mode .human.mid) lifts reaper_render's
+    moving-CC dynamics guard; pass False for a cc-mode render so the guard holds.
     Returns ``out_flac``.
 
     Throws (never degrades): a missing MIDI, an empty consort, or a REAPER render
@@ -83,6 +90,7 @@ def render_flac(
     cmd: list[str] = _render_cmd(
         human_mid=human_mid, out_flac=out_flac, consort=consort,
         reaper_config=reaper_config, reverb=reverb,
+        allow_flat_dynamics=allow_flat_dynamics,
     )
     proc = subprocess.run(cmd, capture_output=True, text=True)
     assert proc.returncode == 0 and out_flac.exists(), (

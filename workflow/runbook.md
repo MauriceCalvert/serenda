@@ -133,6 +133,15 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 - **Length:** `--bars N` (`--total-bars`) sizes bar-planned genres; the
   fortspinnung self-sizing tour ignores it.
 - **Tempo:** `--tempo BPM` overrides the genre tempo.
+- **Render** (`--render`): voice each composed seed's `.human.mid` to `<stem>.flac` beside
+  it, in the same run (§3) — through the piece's own consort, reverb per
+  `--reverb`/`--no-reverb`, the REAPER `.rpp` removed. The renders run one seed at a time
+  after the batch (REAPER is single-instance), and a failed render throws. A piece carrying
+  checker errors is still rendered, for diagnosis (D015), and logged as not fit for audition
+  (E010). With a cc-mode `--target` (VPO, SINE) the render keeps `reaper_render`'s moving-CC
+  dynamics guard; with none, or a velocity target, the guard is lifted, as for publish.
+  Refused beside `--publish` (it renders already), `--mechanical` (no `.human.mid`) and for a
+  suite/partita.
 - **Multiple seeds / batch:** repeat `--seed` (it appends); `--workers K` parallelises.
 - **Brief file instead of flags:** pass the YAML path positionally (mutually
   exclusive with `--genre`).
@@ -156,16 +165,18 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 | `<stem>.brief` | the resolved/expanded brief (every field, YAML) — reproduces the run; `drawn_subject` names the library subject the piece played (§6) |
 | `batch_summary.txt` | the per-seed dashboard |
 
-- **NOT written by a plain compose:** `.flac` (§3). The `.brief` **is** written by every
-  compose, beside the `.note`.
-- **Full bundle** (once a `.flac` is rendered — publish, the `allgenres_survey` HQ audition,
-  or any device-schedule HQ render): the `.flac` supersedes the `.human.mid` (its only render
+- **NOT written by a plain compose:** `.flac` (§3) — `--render` adds it. The `.brief` **is**
+  written by every compose, beside the `.note`.
+- **Full bundle** (once a `.flac` is rendered by the `allgenres_survey` HQ audition, or any
+  device-schedule HQ render): the `.flac` supersedes the `.human.mid` (its only render
   source), so the `.human.mid` is **dropped**. The delivered folder is then
   `.note` · `.mid` · `.flac` · `.pdf` · `.brief` · `.trace`. A score-only batch (no `.flac`)
-  keeps the `.human.mid`.
-- `--mechanical` disables the humanisation pass → **no `.human.mid`**.
+  keeps the `.human.mid`. Two renders keep it: `--publish` bundles it (§4), and `--render`
+  removes only the `.rpp`, so the `.human.mid` stays for a re-render without recomposing.
+- `--mechanical` disables the humanisation pass → **no `.human.mid`** (so `--render` is
+  refused beside it).
 - `--humanise INSTRUMENT/STYLE` sets the profile (default `harpsichord/baroque`).
-- Exit code = total hard-fault count across the batch (0 for `--publish`).
+- Exit code is a STATUS, never the fault count — see the bullet above (#0287).
 
 ---
 
@@ -211,6 +222,13 @@ python tools/reaper_render.py \
     --out <dir>/<stem>.flac
 ```
 
+**One step from compose:** `python tools/compose.py … --out <dir> --render` composes, then
+renders each seed's `.human.mid` to `<dir>/<stem>.flac` through this same tool (via
+`publisher.render.render_flac`, the edge `--publish` uses) and removes the `.rpp` itself (§1).
+The dynamics-guard choice below is made for you from `--target`. Call `reaper_render.py`
+directly to render an existing `.human.mid` through another consort, or with `--voice` /
+`--no-render` / `--no-normalize`.
+
 - **`--allow-flat-dynamics` is REQUIRED for harpsichord / organ** (plucked /
   velocity instruments). Without it the dynamics guard aborts: *"no moving CC1
   dynamic stream … this render would be dead-flat."* Only sustained CC samplers
@@ -227,7 +245,8 @@ python tools/reaper_render.py \
   `.pdf` match) and render the `.human.mid` it produced.
 - **Artifacts to clean:** the render drops a `<stem>.rpp` and (in self-compose
   mode) a `_compose_<genre>_None/` intermediate dir next to `--out`. **Never
-  deliver the `.rpp`** — remove it and the intermediate dir.
+  deliver the `.rpp`** — remove it and the intermediate dir. (`compose.py --render`
+  removes its own `.rpp`.)
 
 ### Ensembles (`reaper.yaml` `fx_sources:`)
 
@@ -301,20 +320,20 @@ An audition is not "delivered" until the files are in that folder.
 | `<stem>.pdf` | from compose (engraved score) |
 | `<stem>.mxl` | from compose — **annotated** on a plain compose (§2): the MuseScore-importable score carrying the tonal/chord/`Mod` overlay, for eyeballing the modulations (operator 2026-08-24) |
 | `<stem>.note` | from compose (mechanical score) |
-| `<stem>.brief` | resolved brief — see §6 (plain compose does not write it) |
+| `<stem>.brief` | from compose — the resolved brief (every compose writes it, §1) |
 
-End-to-end (harpsichord example, seed 1000):
+End-to-end (seed 1000):
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 D=d:/downloads/serenda/prelude_C_1000
-python tools/compose.py --genre prelude --home-key C --seed 1000 --out "$D"          # .note .mid .human.mid .ly .pdf .trace
-python tools/reaper_render.py --mid "$D"/prelude_C_1000.human.mid \
-    --consort harpsichord --allow-flat-dynamics --out "$D"/prelude_C_1000.flac      # .flac (+ .rpp to delete)
-rm -f "$D"/prelude_C_1000.rpp
-# .brief: run the §6 recipe (plain compose does not write one)
-ls "$D"   # verify flac/mid/trace/pdf/note/brief all present before saying "delivered"
+python tools/compose.py --genre prelude --home-key C --seed 1000 --out "$D" --render   # .note .mid .human.mid .mxl .ly .pdf .trace .brief .flac
+ls "$D"   # verify flac/mid/trace/pdf/mxl/note/brief all present before saying "delivered"
 ```
+
+`--render` plays the genre's own consort. To audition a different body, either compose with
+`--consort <name>` (it changes the engraved piece, §1) or render the `.human.mid` directly
+through `reaper_render.py --consort <name>` (§3).
 
 Then run Bob (on the `.note`) and Chaz (on the `.trace`), and only present once both
 are clean.

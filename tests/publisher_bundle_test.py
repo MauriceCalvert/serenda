@@ -137,6 +137,20 @@ def check_render_cmd_no_reverb_appends_the_dry_flag(tmp_path: Path) -> None:
     assert "--no-reverb" in cmd                # reverb off: dry-render flag appended
 
 
+def check_render_cmd_lifts_the_dynamics_guard_by_default(tmp_path: Path) -> None:
+    cmd = render._render_cmd(
+        human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
+        consort="harpsichord", reaper_config=None, reverb=True)
+    assert "--allow-flat-dynamics" in cmd      # velocity-mode (publish): no cc stream to guard
+
+
+def check_render_cmd_keeps_the_dynamics_guard_for_a_cc_render(tmp_path: Path) -> None:
+    cmd = render._render_cmd(
+        human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
+        consort="harpsichord", reaper_config=None, reverb=True, allow_flat_dynamics=False)
+    assert "--allow-flat-dynamics" not in cmd  # cc-mode: reaper_render's guard stays on
+
+
 # --------------------------------------------------------------------------- #
 # Bundle rehome: deliverables move, build intermediates stay behind (#0303)
 # --------------------------------------------------------------------------- #
