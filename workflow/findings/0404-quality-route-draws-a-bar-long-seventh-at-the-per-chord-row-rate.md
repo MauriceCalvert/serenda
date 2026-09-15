@@ -62,3 +62,24 @@ if the seventh share on the tonic drops to Bach's bar-long rate, draw from that 
 slot), or keep the per-row table and let a drawn seventh be a WITHIN-bar event (a second half-bar
 slot carrying the seventh, which is the break plan's half-bar clock, step B3). Not a cap on
 sevenths, not a per-degree veto (a knob).
+
+## A SECOND consumer, not named above (2026-09-16)
+
+This finding names the prelude and the toccata-prelude. Since `f836b351` there is another:
+`composition_model/imitative.py` passes `quality_context(...)` when the brief sets the genre opt-in
+`draw_chord_quality` (#0384, the invention in a minor key; no shipped genre sets it yet, so nothing
+in the product changes until one does). Whichever population the regrain picks, it must be measured
+against BOTH grains -- the prelude's one-chord-per-bar device schedule and the invention's ~61 slots
+over 37 bars -- or the fix lands for one consumer and misses the other.
+
+The invention shows the same defect from the other side. There `MIN_SEVENTH_SPAN` (3/4 of a whole
+note) gates nearly every slot, so the per-row rate produces sevenths on only 5-10% of slots where
+the mined rows read 26-59% per degree (#0384's P2 failure). One table, drawn at two grains, is
+wrong in opposite directions: bar-long sevenths in the prelude, almost none in the invention. That
+is the single root -- the table is not conditioned on the span it is drawn for -- and it argues for
+the first candidate population (condition the mine on row span) over the second.
+
+Also relevant to the ear evidence here: #0384's blind A/B of the invention draw had Bob pick the
+PLAIN side on both pairs, and his stated reasons were texture faults in the drawn side (a two-beat
+dropout, then four consecutive double octaves before the final entry), not chord colour. Two pairs,
+medium confidence -- evidence, not a verdict.

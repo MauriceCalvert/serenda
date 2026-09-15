@@ -107,13 +107,43 @@ B with it; slots read from `result.plan.harmonic_grid`):
   With few sevenths drawn, a changed triad can make a certified candidate fit where the plain one did not.
 
 **Audition set:** only the two error-clean pairs, seeds 1000 and 1001, in `d:\downloads\serenda\f0384_invention_minor_ab`
-(blind names, `pairs.txt`; the key and seed 1003's error-carrying pair are in the worktree's `output\f0384_ab`). Bob's
-isolated read of the same four files is appended below when it lands.
+(blind names, `pairs.txt`; the key and seed 1003's error-carrying pair are in the worktree's `output\f0384_ab`).
+
+**Bob's isolated read of those four files (2026-09-16, blind, notes only; decoded against `output\f0384_ab\key.csv`).**
+He picked the PLAIN side both times -- `0960b1` (A, seed 1000) over `136063` (B), and `4757e9` (A, seed 1001) over
+`598c93` (B) -- each at medium confidence, and he did not know a pair shared a seed or what separated them. He
+nonetheless located the draw unprompted: "two chord qualities (bars 17 and 20, D natural against D sharp)".
+
+What decided it for him was NOT chord colour, and that is the result worth keeping. He grants B the better material
+in both pairs -- 136063's bar 20 climbs B4-C5-D5-D#5-E5 to the top where A "drops an octave and marks time", and
+598c93 has "a shaped descending line at bars 4-5 and a leading-note dominant into the bar-9 entry, both of which
+[A] replaces with filler". He votes A anyway because B breaks the TEXTURE: in 136063 the lead plunges twenty
+semitones into the bass's band at bar 11, quotes the closing cadential gesture eighteen bars early and leaps back
+out; in 598c93 the lead stops for two beats at bar 17 (two bare quarters in a piece running sixteen to a bar) and
+then at bar 32 both voices trace F-G-A-G in double octaves a sixteenth apart, immediately before the final entry.
+His rule: "faults that sound broken outrank passages that merely sound dull."
+
+**So the draw is not only recolouring the grid -- it is perturbing the episodes, and that is where it is losing.**
+The measurement already said so and its significance was missed: the entry bars are note-identical (P4) while 5 of
+22 episode bars differ at seed 1000 and 10 of 22 at seed 1001 -- and seed 1001, the one with twice the episode
+churn and the higher seventh share (9.8%), is the one whose B side Bob calls outright faulty. Nothing in this
+finding predicted that a changed triad could cost a two-voice texture its second voice for two beats. It is a
+prediction for the next session, not a conclusion: the two dropouts must be read from the result object at bars 17
+and 32 of seed 1001 B, and traced to the episode seat that changed, before any of it is believed.
+
+**This is Bob, not the ear gate.** Two pairs, medium confidence, and the operator's own ranking is still owed
+(below). It is recorded as evidence, not as a verdict on the draw.
 
 **Owed to the operator:** (1) the ear on the two pairs; (2) whether a draw whose sevenths the span gate holds to 5-10%
 of the invention's slots is the draw he meant to audition, or whether `MIN_SEVENTH_SPAN` -- tuned by ear on the
 prelude's accompaniment, per its own comment -- must be re-examined for a running two-voice texture first; (3) the
-plain invention in A minor fails 3 of 5 convention seeds on master, which bears on any invention A/B.
+plain invention in A minor fails 3 of 5 convention seeds on master, which bears on any invention A/B; (4) whether
+this A/B should be judged at all before #0404 lands. **#0404 (filed the same day, from three blind reads of the
+toccata-prelude) says the table this draw reads is mined at the wrong GRAIN** -- `P(quality | degree, mode)` per
+chord ROW of tHarmony, applied to whole-bar slots, so Bach's transient passing sevenths become bar-long ones. The
+invention is a second consumer of exactly that draw. Here the span gate masks it (5-10% of slots, P2's failure),
+so this A/B is auditioning a draw that is both mis-grained AND mostly gated off -- arguably the worst of both, and
+a reason to regrain first and re-run the A/B after, rather than rule on these two pairs.
 
 ## Why its own session
 
