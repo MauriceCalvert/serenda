@@ -1,0 +1,554 @@
+# The prelude break plan — form as the break of the figure
+
+**Status: DESIGN, 2026-09-15, after one adversarial pass (five lenses: rulings, code seams, analysis
+facts, corpus, operator taste). Nothing built.** Written against the five preludes the operator
+auditioned (`d:\downloads\serenda\preludes`, seeds 1–5, master `1d5d4fbf`) and his verdict: *"they
+are all cut from the same cloth and each on its own has little variety, very predictable."*
+
+This is the "break-is-form development — its own spec" that `prelude_subject_spine.md` named as the
+live next piece on 2026-08-15 and that was never written. Where the first draft claimed a mechanism
+existed and the code says it does not, this version says so; §5 separates what is reachable on
+existing seams from what is new machinery, and names the first follow-on fault of each.
+
+---
+
+## 0 · The verdict
+
+The prelude engine is a **tiling machine with a two-verb break vocabulary**. It draws one bar-figure
+(from a corpus-wide pool in which the five auditioned pieces drew a pedal exercise, a gigue, a
+fantasia, a trio-sonata movement and a concerto transcription), re-seats it once per bar on a
+one-root-per-bar walk for a 15-bar opening block that every piece shares, hands it to the bass for
+exactly one bar every few bars, halves its note-values once at the tonal far point when the journey
+has one, doubles them once before the close, and cadences. Between pieces only the key, the metre,
+the bar-figure and a one-to-four-device tail change. Within a piece the running voice's contour is
+the opening bar's contour in 43–78 % of bars, the piece holds 4–7 distinct bar-contours and 2–6
+distinct bar-rhythms in total, and the running voice's note count per bar holds one value for 60–80 %
+of bars, changing only by halving or doubling at the far-point panel, the relief bars, the bass turns
+and the close.
+
+Bach's motion prelude is the same monothematic Fortspinnung shape — one short head, re-entered over a
+harmonic journey, one terminal cadence — but **its form is the break of the figure**, and the four
+ideals break four different ways: a terminal seam where the bass doubles its onsets (BWV 850), a
+currency staircase triplet → sixteenth → thirty-second (856), a density swell in which the figure
+migrates from the treble into the bass (860), a mid-piece contrapuntal loosening (865). Across the
+20-piece motion slice, 16 pieces carry at least one such event outside the closing window and four
+carry none. The engine has one break, in one place, in the pieces whose journey leaves home, and
+none otherwise.
+
+The fix is a **per-piece BREAK PLAN** — the two-voice contract, the figure, the harmonic clock, the
+break event at its musical anchor, and the close — drawn from a mined alphabet and handed to the
+device walk, which realises inside it. That completes the subordination `harmonic_journey_spine.md`
+§4 ruled and left unbuilt. The adversarial pass showed that only part of it rides seams that exist;
+the rest is new machinery, listed as such, and the build order puts the operator's named texture
+first because a different two-voice contract is a different piece, not a variant.
+
+---
+
+## 1 · The five preludes — what was heard, measured
+
+Read from the `.trace`, `.brief`, `.artefacts` and `.note` files; every number below was reproduced
+independently by the facts lens. Contour identity is the running voice's per-bar semitone-interval
+sign pattern; "head" is bar 1's. The running voice is the track with more onsets in the bar
+(equal-onset bars counted soprano-led: F_2 b20, Bb_3 b15, Bb_4 b21). "Running share" is the share of
+all notes with duration ≤ 1/16.
+
+| piece | key · metre | bars | device walk | cell drawn from | head-contour bars | distinct contours | distinct bar-rhythms | soprano-led | running share |
+|---|---|---|---|---|---|---|---|---|---|
+| Bb_1 | Bb · 4/4 | 29 | trade 15 · imitate 4 · modulate 2 · seq.down 3 · seq.up 3 · close | **BWV 598 "Pedal exercise (perhaps by C.P.E. Bach)"**, 16 × 1/16 | 20 / 28 | 4 | 4 | 24 / 28 | 0.81 |
+| F_2 | F · 3/8 | 23 | trade 15 · seq.down 3 · seq.up 3 · close | **BWV 827 Fantasia**, 6 × 1/16 | 18 / 23 | 4 | 2 | 19 / 23 | 0.68 |
+| Bb_3 | Bb · 6/8 | 23 | trade 15 · seq.down 3 · seq.up 3 · close | **BWV 814 Gigue**, 6 × 1/16 (half a bar, stated twice) | 10 / 23 | 7 | 6 | 19 / 23 | 0.70 |
+| Bb_4 | Bb · 4/4 | 21 | trade 15 · imitate 4 · close | **BWV 530 trio sonata**, 8 × 1/16 (half a bar, stated twice) | 14 / 21 | 4 | 4 | 18 / 21 | 0.67 |
+| Eb_5 | Eb · 3/4 | 25 | trade 15 · seq.down 3 · seq.up 3 · modulate 2 · close | **BWV 982 Allegro (concerto arrangement)**, 12 × 1/16 | 15 / 25 | 6 | 5 | 20 / 25 | 0.81 |
+
+Running-voice onsets per bar, in order (the rhythmic shape of each piece, whole):
+
+```
+Bb_1  16 ×19 | 32 ×4 | 16 | 8 ×4
+F_2    6 ×18 | 3 ×3 | 6 | 3
+Bb_3  12 ×11 | 7 ×4 | 24 | 12 12 | 6 ×3 | 10 6
+Bb_4  16 ×4 | 8 | 16 ×5 | 8 | 16 ×5 | 8 ×3 | 24 | 1
+Eb_5  12 ×15 | 24 | 12 ×5 | 6 6 | 11 9
+```
+
+What the ear meets:
+
+- **One shape, every bar.** The same bar-figure, re-seated on the next chord. In Bb_1 it is the
+  pedal exercise's upper-pedal oscillation — one chord tone struck on every other sixteenth,
+  re-seated each bar (D6 in bar 1) — for nineteen bars. Two of the five cells (530, 814) are half-bar
+  cells the tiling already states twice per bar, on one root: sub-bar re-entry exists mechanically;
+  it re-enters a literal repeat on the same chord.
+- **The same opening block.** `D.trade` for exactly 15 bars is the first device of all five (the
+  grammar's other opener, `D.pedal`, is forbidden as a start), and its swap schedule hands the
+  figure to the bass for **exactly one bar** at a time — an interruption, not a migration.
+- **One chord per bar, always** (`body_max_root_run: 1`; the brief's `harmonic_rhythm` is inert here).
+- **The same rhythmic events.** In the three seeds whose journey leaves home (Bb_1, Bb_3, Eb_5) the
+  figure's note-values halve at the tonal far point — a 32nd flurry three-quarters through; F_2 and
+  Bb_4 never leave home and get no flurry. All five double the note-values in the last block (an
+  eighth-note wind-down), and Bb_4 additionally carries the periodic augmented relief bars (5, 11,
+  17). Then a two-bar retrieved final.
+- **The same second voice**: the moving-peer counter-line under every trade and imitate block, the
+  parallel-sixth shadow under every sequence, the held support under every modulate.
+- **The same currency world**: all five drew 16ths (the 8th world is drawn at 24 % when both
+  currencies have a seatable cell; seeds 1–5 did not draw it).
+
+The companion figure (`planner_authority.md` §13) is scheduled on every 15-bar ground but appears in
+two of the five (Bb_3 b12–15; Eb_5 b6–8 and b14–15): `device_schedule_seat.seat_spun_cell` drops it
+**by documented policy, untraced,** when the first distinct seatable cell is not at the piece's
+currency — and the trace labels every spin bar `F.subject`, so even where the companion runs the
+trace does not say so. A prelude planned to alternate two figures runs one, and nothing reports it.
+
+---
+
+## 2 · Root cause — six pins on one engine
+
+Each pin is a place where the design fixes a value the corpus varies. Together they are why every
+seed is the same piece in a different key. Every seam below was confirmed at file:line by the seam
+and facts lenses.
+
+**P1 — Material.** `motion_preludes_cells.yaml` is built corpus-wide (`tools/corpus/build_prelude_cells.py`,
+81 cells): 10 come from preludes; the rest are menuets, gigues, bourrées, chorales, arias, Goldberg
+variations, concerto transcriptions and a pedal exercise. The five auditioned pieces drew none of the
+ten. The 2026-08-19 widening was right to refuse a four-cell pool (and the tool records why: the
+motion slice alone yields 8 figures under the soprano-only mine); it admitted the whole corpus to get
+there. Three of the five drawn cells are whole-bar statements (598, 827, 982); two are half-bar
+cells tiled twice on one root.
+
+**P2 — Development vocabulary = {transpose, swap, halve, double, relief}.** `develop ∈ {state,
+descend, ascend}` is transposition; the carrier swap changes the hand; `transform_block_cell` halves
+or doubles durations; `stamp_relief_bars` augments a drawn few bars. Nothing else reaches the surface:
+
+- `device_schedule_figure_schedule.bar_figures` returns `["F.subject"] * bars` for every spin
+  device; `draw_figure` (the weighted figure draw) has no production caller.
+- `base_recipes.yaml` gives every spin device `expands: {F.subject: 100}`.
+- The mined figure overlay in `motion_preludes.yaml` — F.scale (342 cells, 20 pieces), F.arpeggio
+  (197), F.osc_axis (215), V.neighbour (320), V.turn (44), F.trill (252) — is loaded, validated and
+  never drawn. `realize_plan.vm_figure_bars` claims every spun family as `state_subject × bars`
+  (whole-span delegation to the spun engine); only `broken_chord` is ever reached, via the pedal's
+  F.arpeggio (`realize_span.py:133`); `scale`, `oscillate` and `hold` have no production caller.
+- `planner/cell_transforms.py` carries invert, retrograde, lift_rest, drop_anchor, step_run,
+  ornament, subdivide. Their only callers are `derivation_scheduler.py` / `derivation_pool.py`, whose
+  Form `prelude_derivation` was deleted under the D3 roster cull (`composition_model/__init__.py`
+  records that `vm_migration.md` S5.6 names the genre line that restores it). Only augment/diminish
+  are live.
+
+**P3 — Break grammar = one event, one place, when the journey allows it.** `plan_and_sustain_climax`
+diminishes the cell at the far-point block if that block is ≤ 6 bars, ends by 0.75 of the span, sits
+in a key away from home and its peer is not a moving peer; it augments the last block if ≤ 4 bars.
+A piece with a far point gets the same event at the same relative bar; one without gets none. The
+events the ideals actually use — migration, loosening, seam, staircase — do not exist.
+
+**P4 — Two-voice contract = one, plus a walking pedal.** The moving-peer dialogue with 1-bar bass
+turns. Soprano-led 80–86 % of bars in all five; Bach's two-voice clavier bars are upper-busier 60.6 %,
+lower-busier 26.7 %, equal 13.6 % (`constants_two_voice_texture.py`); 7 of the 20 motion preludes
+open treble-led and later reach a body window where the bass out-onsets the treble (14 have such a
+window somewhere; 860 inverts 86:34 → 70:85 at its climax). `D.pedal` renders rung 0, but its bass
+is drawn walk 93 % / drone 7 % (`realize_companion_draw.py`), so the "held pedal" is mostly a
+walking bass under an arpeggio. BWV 850 — one of the operator's four named ideals — is not a dialogue
+at all: one unbroken running line over a bass that strikes one leaping harmony note per beat, 4:1,
+no swap. The opening dossier calls that texture *"the sharpest gap of the three"*; no figure family
+renders it, and neither does the interlocked bass engine of 865.
+
+**P5 — Harmonic clock = one root per bar.** `plan_phrased_body(max_root_run=1)`; the bar is the
+unit at every link (the phrase plan, `FigurationSpec.progression`, the ISA's `len(progression) ==
+bars`, one grid proto per bar, and `spun_gesture` reading one slot per bar). Half-bar slots exist
+only as applied-dominant blooms, and the figure never sees them. The motion slice turns 1.2 (850) to
+5.5 (856) chords per bar — the dossier's chord-row counts index density only, its key-area labels
+are near-floor confidence, but the contrast with a flat one-per-bar is not in doubt.
+
+**P6 — Form = the device walk.** `walk_schedule` starts `{D.trade: 16, D.pedal: 4}` with the
+dominant `D.pedal` forbidden as an opener, so 100 % of pieces open on a 15-bar `D.trade`; the tail
+is one to four devices drawn from the bigrams. The journey spine sets keys and forces block seams,
+but no layer plans **what happens to the material** in each phase — `harmonic_journey_spine.md` §4
+named the device-tiling/phase alignment as "the genuine architectural change" and it is unbuilt.
+
+Two prior conclusions this analysis overturns, stated so they are not re-argued:
+
+- `harmonic_journey_spine.md` §2's calibration ("the monotony is harmonic, not bar-shape … this
+  de-prioritises lead transformation") was measured on a seed whose contour turned over via the
+  harmony. The journey landed; the operator's ear now reports the residual, and §6 item 3 says what
+  to do then: *"mine this only if, after the journey lands, the ear still wants germ development."*
+- `build_prelude_cells.py`'s retained corpus-wide pool (operator ruling 2026-08-19) is overturned on
+  this evidence: five seeds, zero prelude figures drawn. A pool three-quarters non-prelude is not
+  cross-seed variety; it is a different repertoire.
+
+What is NOT a blocker any more, and what still is: `chord_not_stated` has been a **warning** since
+2026-08-26 (the gate that deferred 0330's Stage 1), but 0330 itself is WONTFIX by operator ruling and
+its Lever 3 was rate-bounded to about one piece in five; the figure stays dense (2026-08-15) and
+rhythmic variety lives in the break, not the cell.
+
+---
+
+## 3 · The corpus fact — what a motion prelude is
+
+Sources: `data/mined/motion_preludes/{form_dossier,opening_dossier}.md`, `form/*.txt`,
+`tier2/*.txt`, `prelude_journey.yaml`; `planner_authority.md` §13.1 (96 preludes);
+`bach_prelude_grammar.md`. The corpus lens re-derived every number; corrections are folded in.
+
+**3.1 The shape is right.** All four ideals are through-composed monothematic Fortspinnung over a
+harmonic journey (slice median 8 key areas, ~3 bars each; 856 itself has 4), no second theme, no
+reprise, exactly one terminal cadence, a terminal density collapse over the last 2–3 bars. Three of
+the four re-enter a short head at sub-bar offsets (860 every 0.5 wn, 856 every 0.75 wn); 850
+re-enters a 1.25-wn head every 0.5 wn — overlapping statements, longer than its bar; 865 re-enters
+once per 9/8 bar. The engine already has the skeleton (spine, continuous flow, appended close).
+**The sameness is not the skeleton; it is that the skeleton is filled identically.**
+
+**3.2 The break IS the form** (form dossier, figuration_type lens, a four-piece read: *"in a
+one-figure prelude the break IS the form. Four distinct break-grammars appear, one per piece"*):
+
+| BWV | the break | the corpus signal |
+|---|---|---|
+| 850 | **terminal seam** — figure rigidly invariant for 28 bars, then the bass doubles its onsets for four bars, then the currency dissolves into the close | treble:bass 64:16 every window from b5, 64:32 at b29–32, then 54:9 |
+| 856 | **currency staircase** — triplet → 16th → 32nd climax → collapse (with a dip at b5–8) | curr 0.0417 → 16th → 0.0417 → 32nd; n/bar 47 → 35.5 → 51 → 53.5 → 19.8 |
+| 860 | **swell with migration** — density and voice-lock rise monotonically and the figure moves into the bass at the climax | 86:34 → 70:85; homo 0.28 → 0.69 |
+| 865 | **contrapuntal loosening** — voices de-lock to their most independent at the homorhythm minimum over a chromatic bass, then regather (the dossier's "widest compass" is wrong on its own digest: b17–20 is the fourth-widest of seven windows) | homo 0.61 → 0.30 at b17–20, bass A♯ |
+
+Contrast between sections, in the four-piece dossier's reading, is carried by density, homorhythm,
+register and key area — never metre, never tempo, and among those four only once by currency. The
+events sit at musical anchors: the swell, staircase and migration crest at the tonal far point
+(b13–16 of 18–19 bars); the loosening at the homorhythm minimum / far point; the seam in the
+dominant-preparation window immediately before the close.
+
+**3.3 The break alphabet over the whole slice.** A read of the 20 pieces' 4-bar form windows
+(closing window dropped; swell = late peak ≥ 1.25 × opening density; migration = treble-led opening
+with a later bass-heavier body window; loosening = homorhythm falls ≥ 0.25; seam = last body
+window's bass onsets ≥ 1.6 × the body median; currency change = any change of fastest currency
+between body windows):
+
+| event | pieces | share |
+|---|---|---|
+| currency change between windows (any) | 899 856 861 863 847 888 871 872 925 937 | 10 / 20 |
+| — of which a sustained gear change (held ≥ 2 windows or ending at the far point) | 856 863 847 888 (871) | 3–5 / 20 |
+| carrier migration | 860 861 863 868 872 901 925 | 7 / 20 |
+| density swell | 860 863 868 821 899 865 | 6 / 20 |
+| loosening | 847 865 888 872 | 4 / 20 |
+| terminal seam | 850 872 | 2 / 20 |
+| **flat (no event outside the closing window)** | 846 927 866 851 | 4 / 20 |
+
+Six of the ten "currency change" pieces are single-window flickers to sub-32nd ornaments; 872's four
+events are one sectional texture change at bar 25 counted four times; 866's only event is a closing
+64th cadenza, the toccata class §4 excludes. So pieces carry 0–3 events, the modal prelude one or
+two, a fifth none. **This 20-piece table fixes the alphabet's SHAPE, not its rates:** the same rule
+on the 96-file preludes slice gives staircase 72, migration 49, swell 51, loosening 17, seam 6, flat 9
+— the rates move by up to 2.5× with the population, and a 2/20 seam rate is not estimable. The mine
+(§5.2) names its population.
+
+**3.4 The figure is not one bar.** `planner_authority.md` §13.1: the most-common bar-shape covers
+13 % of the median prelude's figure bars; 6 of 94 preludes hold one dominant figure across all
+quartiles; the opening figure's median contiguous run is **one bar**. The 846-type mono-figure
+prelude is the 6 % tail — and it is 846's transparent arpeggio over a slow bass, which the engine
+also cannot produce (P4). The operator excluded that type from his ideals
+(`prelude_subject_spine.md`).
+
+**3.5 The second voice is a contract, drawn per piece.** Opening dossier: carrier-swap
+Fortspinnung (856, 860), fixed-division leaping bass (850), interlocked pedal-oscillation bass
+engine (865). `bach_prelude_grammar.md` rungs 0–4. The engine renders rung 3 (`D.trade`) and rung 0
+as a walking/held pedal (`D.pedal`, never an opener); the leaping bass and the interlocked engine
+are absent.
+
+**3.6 The harmonic clock.** Chord turnover 1.2 / 2.5 / 2.5 / 5.5 per bar (850 / 860 / 865 / 856;
+chord rows index density only); key-area rate near one per bar in the tour pieces (labels
+near-floor confidence). *"Harmony moves on the figure, key moves on the phrase."*
+
+---
+
+## 4 · What the goal requires that the engine does not address (CLAUDE.md § Designing)
+
+- **G1 — a piece must EVOLVE, not tile.** One planned break event (or two, or none, at the mined
+  rate) at a musical anchor, realised as a real change of texture, weight or currency; not a fixed
+  halving at a fixed place.
+- **G2 — pieces must differ in KIND, not in costume.** The two-voice contract, the harmonic clock,
+  the break event and the currency world drawn per seed from the alphabet, so two seeds can be a
+  toccata over a leaping bass and a swap dialogue that migrates into the bass.
+- **G3 — the material must be PRELUDE material.**
+- **G4 — the operator's named textures (850, 865) must be reachable.**
+- **G5 — additive.** `D.trade`, the dialogue peer, the spine, the companion, the currency draw and
+  the register authority stay; the break plan sits above them and the new textures beside them. One
+  default changes (the universal climax diminution becomes a drawn event) and is an explicit
+  decision (§5.6 item 6), not a silent replacement.
+
+What this does **not** address, stated so it is not oversold:
+
+- **Memory and a second idea.** The operator's 2026-07-21 reading of BWV 926 — a derivation tree in
+  which bar 14 *recalls* bar 10, and two distinct ideas A + B — is not served. E5 gives a figure
+  *derived* from the head per phase (related material), not recall of an earlier bar, and the
+  material ledger is not consumed. No ruling supersedes that direction; the `prelude_derivation`
+  Form was deleted in the VM roster cull, not by a verdict on the music, and `vm_migration.md` S5.6
+  names its restore line. §5.6 item 7 asks whether the break plan and the derivation tree are one
+  thread or two.
+- Harmonic colour and chromaticism (`planner_authority.md` §10, #0384); interior-cadence
+  confirmation of the journey; the provisional length window (#0385); the free/toccata prelude with
+  15+ note-length classes (0330's honest ceiling — a different Form); three voices.
+- A sub-bar HEAD re-entered on its own clock independent of bar tiling (850's 1.25-wn head every
+  0.5 wn, 856's 0.31-wn head every 0.75) — a statement model the tiling engine cannot express and
+  no element below builds.
+
+---
+
+## 5 · The design — the BREAK PLAN
+
+### 5.1 Principle
+
+A prelude's form is the break of its figure. The planner draws, per seed and before any device is
+walked, a `BreakPlan`:
+
+```
+BreakPlan
+  contract   ∈ {swap_dialogue, fixed_leaping_bass, interlocked_bass_engine}   # the two-voice texture
+  figure     : a prelude-provenance cell (+ a derived companion per phase), at the drawn currency
+  clock      ∈ {bar, half_bar}                                                 # harmonic turnover class
+  events     : 0..2 of {migration, staircase, swell, seam, loosening}, each with its anchor
+  close      : the terminal collapse (universal), seam-intensified when `seam` is drawn
+```
+
+The event KIND and COUNT are drawn per piece at the mined rates (R4: *where the corpus measures
+that Bach does X at frequency Y, the planner draws X at Y*); their PLACEMENT is by musical anchor —
+the tonal far point, the dominant-preparation window — which is the musical reason
+`planner_authority_rejected.md` §3 demands (*"a per-PIECE random draw of which bars get a musical
+event … the switching needs a musical reason"*). The device walk fills the journey's phases inside
+the plan: devices become texture choices within a phase (`harmonic_journey_spine.md` §4). The
+(contract, clock) pair is drawn jointly from the mined per-piece rows, never from the marginals.
+
+### 5.2 The alphabet — one mine, and an independent prediction
+
+One measurement pass emitted as `data/mined/motion_preludes/break_grammar.yaml` (provenance-stamped;
+per-piece rows kept beside the pooled rates — a pooled mean is a piece nobody wrote):
+
+- **contract** per piece — swap / fixed leaping bass / interlocked — from the opening lens's
+  treble:bass ratio, bass-leap share and swap presence; plus the per-piece upper:lower busy share
+  with the same overdispersion test `constants_two_voice_texture.py` applied to the equal class, so
+  a per-piece contract draw is measured, not asserted.
+- **events** per piece — the §3.3 classifier made rigorous (density, sustained currency, treble:bass,
+  homorhythm per window), each event's kind and anchor as a fraction of the span, and — the one
+  column §3.3 did not read — its relation to the key journey's far point (`tHarmony` / Tier-2 key
+  areas).
+- **clock** per piece — chord rows per bar, binned {≤ 1.5 → bar, > 1.5 → half_bar}.
+- **rate population**: the 20 motion preludes for the contract and the anchors; the 92-piece
+  preludes slice (`args.json`; the four unlisted `form/` files excluded, and the English-Suite,
+  lute and toccata members flagged so a motion-only subset can be taken) for the event rates, with
+  both sets of rates reported.
+
+**Prediction (independent of the §3.3 read, which cannot fail against itself):** in at least 12 of
+the 16 motion pieces with an event, the crest window contains the far-point key area; and the
+92-piece event rates keep the same ordering as the 20-piece ones (migration and currency change
+most common, seam and loosening rarest, flat a minority). A miss on either is a full stop before code.
+
+### 5.3 The elements
+
+Two groups. **Group A** rides seams that exist and needs a contract change or a planner draw only;
+**Group B** is new machinery. Every element names its first follow-on fault — the coupled-space
+signal that would stop it.
+
+#### Group A — on existing seams
+
+**A1 — Prelude-provenance figure pool, and the companion fixed at source (E1).** Rebuild
+`motion_preludes_cells.yaml` from the preludes slice's own invariant cells
+(`data/mined/preludes/cell_vocabulary.yaml`, 46 rows / 44 distinct figures, every source a prelude —
+WTC I/II, English Suites, the little preludes, BWV 999, 1006). Under the live gates: 39 pass
+`is_prelude_suitable`, 35 also pass `_interesting`; per composing metre before the seat gate
+4/4 17, 3/4 17, 6/8 17, 3/8 6; modal currency 23 × 16th, 15 × 8th, 7 × quarter, 1 × 32nd, so the
+24 % eighth world is served by real prelude eighth figures. Sub-bar cells in this population: four
+distinct, all half-bar in 4/4 (846, 846a, 847, 921/922); none in 3/4, 3/8 or 6/8 — so A1 buys
+**provenance**, not sub-bar re-entry, and says so. The Tier-2 head spans are detector spans with no
+intervals or durations and none tiles its own metre; they are not cells and do not enter the pool.
+The corpus-wide file is kept as a separate slice for any genre that wants it. This overturns the
+2026-08-19 corpus-wide ruling on the five-seed evidence. The companion draw is constrained at
+source — drawn only among seatable cells at the piece's currency, refusing loudly when none — and
+the trace labels companion bars distinctly instead of `F.subject`.
+*First follow-on fault:* the 3/8 pool (6 candidates before the seat gate) empties on a narrow
+compass; the draw already throws naming each gate's toll.
+
+**A2 — Migration (E3).** The corpus event the operator would hear as a form event: *the tune goes
+to the left hand for a section at the far point and comes back for the close.* Seam: `_swap_roles`
+takes a per-piece swap PLAN (a roles list; `_trade_specs` consumes any). Two contracts stand in the
+way and are named, not bypassed: `_bass_led_bars` refuses a bass turn longer than the soprano's
+("never longer … would invert the very ratio this exists to state"), so the plan is capped at equal
+turns (2/2) unless that contract is lifted for a migration piece — the per-piece dispersion the mine
+measures decides; and the piece-level `swap_halves_at` (0.65) lands inside the far-point window, so
+a migration plan must own the halving rather than run beside it. And the climax panel is almost
+never a trade block (`climax_block` declines blocks over 6 bars; the tail devices are develop
+rosalias, soprano-led by definition, with an assertion refusing any other lead role) — so a
+bass-led far point needs `_develop_specs` and that assertion to admit a bass-led develop block.
+That is a contract change, listed as such.
+*First follow-on fault:* the bass-led develop block's register (the figure at –12 under a peer that
+was seated above it) — the #0333 seam class.
+
+**A3 — Swell (E3), and the default it changes.** Today's climax diminution on a held-support
+far-point block, unchanged in mechanism; the code holds the diminution and the peer's rising lift as
+ALTERNATIVES (2026-08-15) and every spun_dialogue piece keeps the pinned RISING peer curve
+regardless of drawn events — the pin is not touched. What changes is the DEFAULT: the diminution
+fires on pieces that draw `swell` or `staircase` instead of on every piece with a far point. That is
+a replacement of behaviour (the "32nds sparingly" complaint supports it) and is §5.6 item 6.
+
+**A4 — Seam (E3).** No "stepped" peer-curve class exists (`rising_shapes()` only; 850's curve is one
+row, and drawing one movement's curve is template replay). The seam is therefore a planned event
+realised at the render seam the peer already owns: in the dominant-preparation window before the
+close, the peer's per-bar onset set is lifted to the figure's rate (`peer_onsets_in_bar` caps the
+peer at the figure's onsets; the seam raises the drawn set to that cap for those bars) and the
+terminal collapse follows. Not a curve draw; no density-class artefact.
+*First follow-on fault:* a peer at the figure's rate for four bars is the #0278 rhythmic-unison
+territory the parallel authority was measured never to exhaust — predict zero `parallel_perfect`
+inside the window; a rise is the stop.
+
+**A5 — `none`.** No interior event; the terminal collapse only. Legitimate only for a contract whose
+texture carries itself without an event (A6's leaping bass, the interlocked engine, a future
+rung-0 arpeggio-over-slow-bass); for the swap dialogue it is today's piece minus the flurry, which
+the operator has heard five times, so it is refused there until those contracts exist.
+
+#### Group B — new machinery
+
+**B1 — The two missing textures (E4), as genre lines.** Per the opening dossier's own reuse map and
+the genre-pluralism charter, each contract is a **preset**, not a weight: `prelude` keeps the swap
+dialogue byte-identical; a toccata-prelude line pins `fixed_leaping_bass`; a pedal-prelude line pins
+`interlocked_bass_engine`. So there is no "contract rate" to author and nothing stacks on the
+existing prelude.
+- `spun_leapbass`: a fifth spun family on `spun_gesture`'s `second_voice` seam — a SecondVoice that
+  strikes the chord root (± 3rd/5th) once per beat by leap, seated like the strong-beat support —
+  under the unbroken running figure, no swap. **Not** the pedal bass leg: that leg's runner is
+  hardcoded `F.arpeggio` and its holder is drawn walk/drone, so 850's running head cannot ride it.
+  The 2026-07-02 "follower never broken" ruling (on the culled fortspinnung engine) is flagged for
+  the ear: 850's foundation is a harmony note per beat, not a broken follower.
+- The interlocked engine in three audition steps the dossier itself prescribes: first `D.pedal`
+  as-is with a **tonic** degree as the opener (`non_tonic_pedal_openers` forbids degree ≠ 1 only;
+  the mined start row must be extended for the new line, which re-rolls no `prelude` seed because it
+  is a different genre); then, only if the ear asks, an `oscillate` companion — `bass_figure` is
+  parsed and consumed by no renderer today, and `realize_osc_axis` is a runner primitive on a
+  `RealizeCtx`, so a `CompanionCtx` oscillate companion plus a `bass_figure → companion` pin must be
+  wired; no SLOC estimate is offered.
+*First follow-on fault:* the leaping bass against a moving figure without the peer's parallel veto —
+route it through `find_pair_parallels` at source as the peer does (the 2026-07-15 root fix).
+
+**B2 — The derived companion per phase (E5), replacing the unrelated second cell.** The §13
+companion mechanism already carries a per-span cell and splits the ground at slot boundaries
+(`_split_by_slot`). B2 changes WHAT the companion is and WHEN it enters: a DERIVATION of the head
+from the live-able `cell_transforms` verbs (`step_run`, `invert_cell`, `lift_rest`, `drop_anchor`,
+`subdivide_cell`, `ornament_cell`), assigned per journey PHASE — a new phase is a new figure, the
+48/94 majority's behaviour — never a per-bar coin and never a weighted `draw_figure` with authored
+weights. The VM's per-run `realize_scale` / `realize_broken_chord` are **not** used: `realize_span`
+delegates a whole span on `state_subject`, its per-bar path seats a pedal pitch and swaps the moving
+peer for the pedal companion, and `realize_scale` draws its own run and never sees the head — two
+note-makers that must not be conflated. The trace's per-bar label (today a third source,
+`plan_tree_block.bar_figures`) reads the realised cell so label and realiser cannot diverge.
+*First follow-on fault:* a derived cell whose reach exceeds the head's fails `cell_seats_spans` on
+some bar — derivations are drawn seatable like the companion is.
+
+**B3 — The half-bar harmonic clock (E2).** The first draft cited #0344 as proof the body renders two
+figures per bar on half-bar slots; #0344's own 2026-09-05 update retracts that root cause
+(`slots_per_bar` is 1 for every bar; the collapse was the liquidation augment). B3 is new machinery
+at four links: a slot-resolution proto builder in the harmonic planner, a slot-keyed
+`FigurationSpec.progression`, a slot-aware ISA slice, and a per-slot spin loop in
+`spun_gesture`/`spun_cell` (the figure re-seats per slot; a half-bar cell then states each of its two
+statements on its own chord — the re-entry that is not a literal repeat). `max_root_run` stays 1 at
+slot resolution: two identical adjacent half-bar chords are forbidden, so a whole-bar chord is
+unreachable on a `half_bar` piece — intended.
+*First follow-on fault:* the figure stating slot 1's chord across slot 2 — `chord_not_stated` on
+every second slot and strong-beat non-chord tones against it; a rise of either is the stop.
+
+**B4 — Staircase (E3).** `transform_block_cell` generalised from two block indices to an N-step
+currency plan across the tail blocks (the ground is never climax-eligible), the last step the
+climax. Reachable as ≥ 2 steps only on an 8th-currency seed (about one in four) since 1/64 is not a
+legal value, and only where the alternatives rule (A3) admits the last step. 0330 is WONTFIX by
+operator ruling; this reopens its Lever 3 at the sustained-block rate (about one piece in five) and
+needs his explicit decision (§5.6 item 8).
+
+**B5 — Loosening: measured, not built.** The peer draw is blind to the figure; R015 makes every
+strong-beat figure onset a mandatory peer attack, and under a dense running figure every slot is a
+figure slot — so onset non-coincidence cannot fall without density falling, and a slot-weight tilt
+is the generation knob way_of_working names. Loosening stays in the alphabet and the mine; it gets
+a mechanism only when its perceptual premise exists in words (the operator's "conversation": one
+voice drives while the other reposes — a rhythmic complement, or pitch-contrary motion, which
+`_ranked_peer_positions` already ranks). Not in any build step.
+
+**B6 — The walk subordinated (E6).** The journey's phases are the frame; the plan's anchors are
+forced block seams as the spine's phase boundaries already are. Known consequence (seam lens): a
+forced seam splits the 15-bar `D.trade` into sub-blocks; a ≤ 6-bar sub-block becomes
+climax-eligible and, if last, liquidation-eligible, `_swap_roles` restarts at soprano at each
+sub-block and the develop stream is reseeded per block — so the prelude's own baseline shifts under
+any seam before an event is heard. B6 therefore exempts the trade ground from sub-block climax
+eligibility and predicts which block carries the climax after the seam. The devices-per-phase and
+textures-per-phase choices are the operator's (§5.6 item 9), not a `D.trade` 15-bar default.
+Byte-identical for any schedule_type without a break grammar (the `has_journey_spine` pattern).
+
+### 5.4 What is NOT re-proposed
+
+- Curated rhythm templates for the cell (`prelude_subject_spine.md` — refuted by ear, "unbearably
+  slow"). The figure stays dense; rhythm lives in the break.
+- Rhythm-varied cells as the primary lever (0330 Stage 1). Subordinate to A1's provenance fix.
+- A per-piece random draw of *which bars* get an event (`planner_authority_rejected.md` §3): kind
+  and count are drawn, placement is by anchor.
+- The refused rhythm plan (`planner_authority_rejected.md` §9): nothing here ships a per-slot
+  density class, a bar-context multiplier or a density-curve walk; A4 raises the peer's drawn set to
+  an existing cap in one anchored window and B5 builds nothing.
+- A learned or fitted model of form (§4). The alphabet is mined; the deployment is authored.
+- The July derivation scheduler and its tiling-washed realisation (`prelude-unification-design-
+  diagnosis`, 2026-07-22): B2 takes the verbs and the per-phase assignment, not the per-bar
+  generational tree; A1's tiling of a half-bar cell twice on one chord is the same washer and is
+  claimed only as provenance until B3 gives the two statements two chords.
+- Density or register as **#0207 tension carriers**: swell, staircase and seam ARE density events,
+  proposed as drawn FORM events at mined rates, never driven toward `tension_dtw`; the #0207
+  negatives (relief-driven density, the far-point octave event, arc-to-far-point reshaping) are not
+  re-run.
+
+### 5.5 Build order, gates, predictions
+
+Each step is one ear-gated unit, one confirming compose, a prediction written before it. Two
+ear-gated prelude changes are never stacked; the peer layer's own open Phase-C ear gate is heard
+with the first step that touches the peer (A4), not before.
+
+| step | element | what the operator hears | prediction (falsifier in brackets) |
+|---|---|---|---|
+| 0 | the mine (§5.2) | nothing yet | the §5.2 prediction [crest-window miss < 12/16, or the 92-piece ordering differs] |
+| 1 | **B1a** — the toccata-prelude line (`spun_leapbass`) | a different PIECE: one running line over a bass that kicks once a beat, no hand-off | `prelude` byte-identical; the new line's treble:bass ≈ 4:1, bass entirely by leap, 0 errors [`prelude` differs, or `parallel_perfect` > 0 in the new line] |
+| 2 | **A1** — prelude pool + companion at source + trace labels | the same form on Bach's own prelude figures; the second figure audibly present where scheduled | every seed's cell has prelude provenance; head-contour bars fall below 50 % on the two seeds that draw a companion; a companion bar is labelled as such [a non-prelude source drawn; a scheduled companion absent from the notes] |
+| 3 | **A2** — migration | the tune sinks into the left hand for a section at the far point and comes back | the seeds that draw migration show a bass-led run ≥ 3 bars containing the far-point bar; the others are byte-identical to step 2 [no bass-led run, or a #0333-class seam leap] |
+| 4 | **B2** — derived companion per phase | the second figure is recognisably the first, changed | the companion cell is a named derivation of the head; the trace names the verb per phase [companion == head, or an unlabelled figure] |
+| 5 | **A3 + A4 + A5** — swell as a drawn event, the seam, `none` on self-carrying contracts | some pieces flat, some crest, one thickens two bars before the end | event sets differ across seeds; a `none` toccata seed has no flurry; a seam seed's peer reaches the figure's rate in the pre-close window with 0 `parallel_perfect` there [all seeds draw the same set; a parallel inside the seam] |
+| 6 | **B1b** — the pedal-prelude line (tonic pedal opener, held), then oscillate only if the ear asks | a piece that opens on a sounding foundation | opens on a tonic pedal; bass out-onsets the treble only if the oscillate step is taken [an inverted arrival at bar 1] |
+| 7 | **B3** — the half-bar clock | the harmony moves inside the bar; the same figure on two chords | two roots per bar in the trace, two re-seats per bar in the notes on `half_bar` seeds [`chord_not_stated` on second slots rises, or strong-beat non-chord tones against them] |
+| 8 | **B4** — staircase (needs §5.6 item 8) | an audible gear-up in stages | ≥ 2 currency steps ending at the far point on an 8th-currency seed [a step on a dialogue block the alternatives rule forbids] |
+| 9 | **B6** — alignment | anchors and seams coincide; no baseline drift | non-prelude byte-identical; the climax block after the seam is the one predicted [the ground's sub-block takes the climax] |
+
+Gate order per CLAUDE.md: checker 0 errors → Bob → Chaz → operator's ear, per step. Recommended
+because the operator hears a different two-voice contract as a different piece, and everything from
+step 2 on is then heard against two textures rather than one.
+
+### 5.6 The nine decisions — RULED by the operator, 2026-09-15 ("agree with all your calls")
+
+1. **Contracts as presets.** RULED: presets. Two new genre lines (toccata-prelude pinning
+   `fixed_leaping_bass`, pedal-prelude pinning `interlocked_bass_engine`) beside `prelude`, which
+   keeps the swap dialogue byte-identical. No contract rate is authored.
+2. **The flat class.** RULED: `none` is refused on the swap dialogue and allowed on the
+   self-carrying contracts (A5) until a rung-0 arpeggio-over-slow-bass texture exists.
+3. **Events per piece.** RULED: drawn at the mined count, no cap.
+4. **The migration contract change.** RULED: lift "the bass turn never outruns the soprano's" for a
+   migration piece, on condition that the §5.2 mine shows Bach's per-piece dispersion of the
+   upper:lower share; otherwise cap at equal turns.
+5. **Step order.** RULED: B1a (the toccata-prelude line) first, then A1, A2, B2, A3/A4/A5, B1b, B3,
+   B4, B6 — the §5.5 table as written.
+6. **The climax default.** RULED: retire the universal far-point diminution; `swell` is a drawn
+   event (A3). The "32nds sparingly" complaint is the ground.
+7. **The derivation thread.** RULED: one thread. The 2026-07-21 derivation-tree-with-memory
+   direction is not superseded; B2 (the derived companion per phase) is its first step on the break
+   plan, and recall of an earlier bar is the next element on the same plan. `prelude_derivation` is
+   not restored as a second engine.
+8. **Reopen 0330 Lever 3** (the staircase). RULED: yes, at the sustained-block rate (about one piece
+   in five), on eighth-currency seeds only, and last in the order (B4). Finding 0330's WONTFIX
+   stands for everything but this lever.
+9. **Alignment taste** (B6). RULED: one texture per journey phase as the default, a break event
+   allowed to split a phase.
+
+---
+
+## 6 · Provenance
+
+Measured this session: the five `.note`/`.trace` files (contour, rhythm-profile, onset and lead
+counts, reproduced by the facts lens); the cell provenance against `motion_preludes_cells.yaml`; the
+20-piece break table from `data/mined/motion_preludes/form/*.txt` (re-derived by the corpus lens,
+swell corrected 4 → 6); the preludes-slice cell census (`data/mined/preludes/cell_vocabulary.yaml`,
+re-derived under the live gates by the seam lens). Cited: `form_dossier.md`, `opening_dossier.md`,
+`tier2/{1533,1076,1088,1106}.txt`, `prelude_journey.yaml`, `planner_authority.md` §12–§13,
+`planner_authority_rejected.md`, `prelude_subject_spine.md`, `harmonic_journey_spine.md` §2–§4,
+`bach_prelude_grammar.md`, findings 0207 / 0320 / 0330 / 0344, `constants_two_voice_texture.py`,
+`peer_rhythm_source.py`, `peer_rhythm_table.py`, `spun_peer.py`, `device_schedule_{walk,device_isa,
+figure_schedule,cells,seat,currency,climax,texture,vm_route}.py`, `realize_{span,table,plan,
+companion_draw}.py`, `cell_transforms.py`, `composition_model/__init__.py`, `build_prelude_cells.py`.
+The adversarial pass's per-lens findings are in the session log entry of 2026-09-15.
