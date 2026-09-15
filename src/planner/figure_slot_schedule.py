@@ -66,6 +66,21 @@ def plan_figure_runs(*, bars: int, rng: random.Random) -> tuple[int, ...]:
     return tuple(out)
 
 
+def phase_figure_slots(*, grounds: list[list[tuple[int, int]]]) -> dict[int, int]:
+    """The per-bar figure slot map assigned per journey PHASE (prelude_break_plan.md B2, operator
+    decision 9: one texture per phase): each swap ground is handed as its spine-split sub-blocks --
+    a sub-block is one phase's stretch of the ground -- and they alternate HEAD / COMPANION from
+    the head, so a new phase is a new figure and the head returns on the one after. No RNG: the
+    phases are the spine's, drawn upstream. A single-phase ground stays all-head."""
+    slots: dict[int, int] = {}
+    for sub_blocks in grounds:
+        for k, (start, bars) in enumerate(sub_blocks):
+            slot: int = FIGURE_COMPANION if k % 2 else FIGURE_HEAD  # lawcheck: L028 phase parity, not a bar clock
+            for bar in range(start, start + bars):
+                slots[bar] = slot
+    return slots
+
+
 def plan_ground_figure_slots(
     *, ground_blocks: list[tuple[int, int]], seed: int, salt: int,
 ) -> dict[int, int]:

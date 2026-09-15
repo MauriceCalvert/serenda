@@ -37,9 +37,11 @@ moving peer, higher than a leaping bass, so the same approach line reads as cont
 leaping bass, whose strikes at bars 20–21 sit at D3–D4, the approach enters above the body's bass
 and the treble's close register.
 
-Whether the `prelude`'s own closes carry the same octave-above approach is NOT measured here (the
-operator's five auditioned preludes drew no such complaint); the finding is scoped to what was
-heard. The leaping bass is correct to its plan (Chaz: every strike a root/third/fifth of its slot).
+**Not toccata-specific after all (2026-09-16, later the same night):** Bob's blind read of `prelude`
+Eb/5 (break plan A2–A5 state) names the same fusion at its close — *"24 the right hand falls into the
+left hand's octave and both scrabble; 25 a tonic arpeggio, final chord on beat 3"* of a 3/4 bar. So
+the approach line's register AND the final's beat placement in triple metre are the close engine's
+own, under the swap dialogue too; scope widened accordingly. The leaping bass is correct to its plan (Chaz: every strike a root/third/fifth of its slot).
 
 ## Repro
 

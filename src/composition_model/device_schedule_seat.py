@@ -42,10 +42,11 @@ from planner.cell_transforms import (
     can_diminish,
     diminish_cell,
 )
+from planner.cell_derivations import draw_derived_companion
 from planner.figure_slot_schedule import (
     FIGURE_COMPANION,
     FIGURE_HEAD,
-    plan_ground_figure_slots,
+    phase_figure_slots,
 )
 from realizer.spun_seat import cell_seats_spans
 from theory.metre import bar_length
@@ -105,18 +106,35 @@ def _figure_slots(
     two figures" is a claim about the ground, not about where a figure came from."""
     if brief.cell_kind != CELL_KIND_FIGURE:
         return {}
-    return plan_ground_figure_slots(
-        ground_blocks=merged_grounds(blocks=blocks, skip=frozenset(
-            i for i in (liquidation, climax) if i is not None)),
-        seed=brief.seed, salt=_FIGURE_RNG_SALT)
+    return phase_figure_slots(grounds=ground_sub_blocks(blocks=blocks, skip=frozenset(
+        i for i in (liquidation, climax) if i is not None)))
+
+
+def ground_sub_blocks(
+    *, blocks: list[tuple[int, int, str]], skip: frozenset[int],
+) -> list[list[tuple[int, int]]]:
+    """Each swap GROUND as the list of its consecutive same-device sub-blocks `(start_bar, bars)` --
+    the spine's phase-split pieces of one ground -- the *skip*ped block indices (the climax /
+    liquidation panels) left out and breaking a ground where they fall."""
+    out: list[list[tuple[int, int]]] = []
+    open_dev: "str | None" = None
+    for i, (start, bars, dev) in enumerate(blocks):
+        swaps: bool = recipes().device(dev).swap_period_bars is not None
+        if not swaps or i in skip:
+            open_dev = None
+            continue
+        if open_dev == dev and out and out[-1][0][0] + sum(b for _s, b in out[-1]) == start:
+            out[-1].append((start, bars))
+        else:
+            out.append([(start, bars)])
+        open_dev = dev
+    return out
 
 
 def merged_grounds(
     *, blocks: list[tuple[int, int, str]], skip: frozenset[int],
 ) -> list[tuple[int, int]]:
-    """The swap GROUNDS to schedule, as `(start_bar, bars)` spans: consecutive blocks of one swap
-    device merged into ONE ground, the *skip*ped block indices (the climax / liquidation panels)
-    left out and breaking a ground where they fall.
+    """The swap GROUNDS as `(start_bar, bars)` spans: `ground_sub_blocks` merged.
 
     The journey spine forces a block seam at every planned key arrival, so the 15-bar `D.trade`
     ground reaches here as three or four same-device sub-blocks; scheduled one by one, each
@@ -124,19 +142,8 @@ def merged_grounds(
     operator's five preludes: two of five; prelude break plan A1's confirming compose: two of
     five, 4-5 bars each). A key seam is not a figure seam: the figure schedule runs over the
     whole ground, so its runs cross the spine's seams as they cross any other bar line."""
-    out: list[tuple[int, int]] = []
-    open_dev: "str | None" = None
-    for i, (start, bars, dev) in enumerate(blocks):
-        swaps: bool = recipes().device(dev).swap_period_bars is not None
-        if not swaps or i in skip:
-            open_dev = None
-            continue
-        if open_dev == dev and out and out[-1][0] + out[-1][1] == start:
-            out[-1] = (out[-1][0], out[-1][1] + bars)
-        else:
-            out.append((start, bars))
-        open_dev = dev
-    return out
+    return [(sub[0][0], sum(b for _s, b in sub))
+            for sub in ground_sub_blocks(blocks=blocks, skip=skip)]
 
 
 def seat_spun_cell(
@@ -186,13 +193,13 @@ def seat_spun_cell(
         prefer_currency=currency)
     companion: "GestureCell | None" = None
     if any(slot == FIGURE_COMPANION for slot in figure_slots.values()):
-        # Drawn among the ADMISSIBLE cells only (`companion_admits`): distinct from the head, at the
-        # piece's currency, seatable. No mixed-currency piece and no silent drop -- an empty draw
-        # throws naming each gate's toll (L021).
-        companion = draw_cell(
-            brief=brief, rng=random.Random(brief.seed + _COMPANION_RNG_SALT),
-            seats=lambda c: companion_admits(cell=c, head=head, currency=currency, seats=seats),
-            prefer_currency=currency)
+        # A DERIVATION of the head (prelude_break_plan.md B2, decision 7) -- inverted, run stepwise
+        # in its rhythm, its tail lifted, its anchor dropped, its last note split -- drawn among the
+        # ADMISSIBLE ones (`companion_admits`: distinct, at the piece's currency, seatable) on the
+        # companion's own stream; an unrelated second cell is no longer drawn. Refuses loudly.
+        _verb, companion = draw_derived_companion(
+            head=head, rng=random.Random(brief.seed + _COMPANION_RNG_SALT),
+            admits=lambda c: companion_admits(cell=c, head=head, currency=currency, seats=seats))
     if companion is None:
         return [
             f if f.spun_cell is None

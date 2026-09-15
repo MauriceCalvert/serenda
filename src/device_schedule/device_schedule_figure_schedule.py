@@ -12,6 +12,7 @@ import random
 
 from common.domain_subject import GestureCell
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
+from planner.cell_derivations import derivation_name
 from planner.cell_transforms import augment_cell, can_augment, can_diminish, diminish_cell
 
 # The trace's per-bar figure labels, read off the REALISED cell (D003: the label must say what the
@@ -33,7 +34,8 @@ def cell_figure_label(*, cell: GestureCell, head: GestureCell) -> str:
         return FIGURE_SUBJECT_DIMINISHED
     if can_augment(cell=head) and cell == augment_cell(cell=head):
         return FIGURE_SUBJECT_AUGMENTED
-    return FIGURE_COMPANION_LABEL
+    verb: "str | None" = derivation_name(cell=cell, head=head)
+    return FIGURE_COMPANION_LABEL if verb is None else f"{FIGURE_SUBJECT}~{verb}"
 
 
 def draw_figure(*, expands: tuple[tuple[str, int], ...], rng: random.Random) -> str:
