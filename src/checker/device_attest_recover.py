@@ -39,18 +39,21 @@ def _voice_notes(notes: list[Note], voice: int, start: Fraction, end: Fraction) 
     )
 
 
-def _first_step(line: list[Note]) -> int:
-    """The signed semitone of a line's first melodic move (0 if it has < 2 notes)."""
-    return line[1].pitch - line[0].pitch if len(line) >= 2 else 0
+def _first_move(line: list[Note]) -> int:
+    """The signed semitone of a line's first melodic move that CHANGES pitch (0 when it never does). A head
+    that repeats its opening pitch shows its direction at its first change, and a melodic inversion maps a
+    repeat to a repeat, so that change sits at the same note in the leader and its mirror (#0388)."""
+    return next((b.pitch - a.pitch for a, b in zip(line, line[1:]) if b.pitch != a.pitch), 0)
 
 
 def recover_delayed_imitation(
     *, entry: EntrySpec, notes: list[Note], bar_length: Fraction, mirror: bool,
 ) -> DeviceVerdict:
     """Recover a stretto / mirror-stretto entry: both voices sound, the FOLLOWER enters ~one
-    certified delay after the leader, and (mirror only) the follower's opening move is the INVERSION
-    of the leader's (rises where the subject falls). A stretto whose follower voice is silent, or
-    which did not offset by the delay, or (mirror) which copied the leader's direction, fails."""
+    certified delay after the leader, and (mirror only) the follower's first change of pitch is the
+    INVERSION of the leader's (rises where the subject falls; a repeated opening pitch is passed over,
+    #0388). A stretto whose follower voice is silent, or which did not offset by the delay, or (mirror)
+    which copied the leader's direction, fails."""
     label: str = f"{'mirror_stretto' if mirror else 'self_stretto'}@bar{entry.bar}"
     start: Fraction = (entry.bar - 1) * bar_length
     end: Fraction = start + entry.entry_bars * bar_length
@@ -73,7 +76,7 @@ def recover_delayed_imitation(
             f"the follower entered {observed} after the leader, not the certified delay {entry.delay}",
         )
     if mirror:
-        lead_step, foll_step = _first_step(lead), _first_step(foll)
+        lead_step, foll_step = _first_move(lead), _first_move(foll)
         if lead_step == 0 or foll_step == 0:
             return DeviceVerdict(label, False, "a voice has no melodic move to test the inversion against")
         if (lead_step > 0) == (foll_step > 0):

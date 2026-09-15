@@ -264,6 +264,39 @@ def check_attestation_holds_on_a_real_mirror_stretto() -> None:
     assert verdict.holds, f"a genuine mirror stretto was refused: {[v.reason for v in verdict.failures]}"
 
 
+def _repeated_head_notes(*, follower_second_move: int) -> list:
+    """A leader whose head REPEATS its opening pitch and then rises a third (C4 C4 E4), and a follower at the
+    delay that repeats its own opening pitch and then moves by *follower_second_move* semitones."""
+    return [
+        a_note(pitch=60, onset=Fraction(0), duration=_Q, voice=0),
+        a_note(pitch=60, onset=_Q, duration=_Q, voice=0),
+        a_note(pitch=64, onset=Fraction(1, 2), duration=_Q, voice=0),
+        a_note(pitch=72, onset=_Q, duration=_Q, voice=1),
+        a_note(pitch=72, onset=Fraction(1, 2), duration=_Q, voice=1),
+        a_note(pitch=72 + follower_second_move, onset=Fraction(3, 4), duration=_Q, voice=1),
+    ]
+
+
+def check_attestation_holds_on_a_mirror_stretto_of_a_repeated_note_head() -> None:
+    """#0388 HOLD: prize_C_16_17's head repeats its opening pitch (levels 0, 0, 2, ...). Its mirror repeats and
+    then FALLS where the leader rises. The first move had been a repeat in both lines, so every such entry was
+    refused as having no move to test."""
+    from checker.device_attest import attest_devices
+    notes = _repeated_head_notes(follower_second_move=-5)
+    verdict = attest_devices(brief=_mirror_brief(), plan=_mirror_plan(), notes=notes,
+                             pair=_certified_pair(mirror=True))
+    assert verdict.holds, f"a mirror of a repeated-note head was refused: {[v.reason for v in verdict.failures]}"
+
+
+def check_attestation_refuses_a_same_direction_follower_of_a_repeated_note_head() -> None:
+    """#0388 MUST-REJECT: past the repeat, a follower that RISES with the leader is a self-stretto, not a mirror."""
+    from checker.device_attest import attest_devices
+    notes = _repeated_head_notes(follower_second_move=4)
+    verdict = attest_devices(brief=_mirror_brief(), plan=_mirror_plan(), notes=notes,
+                             pair=_certified_pair(mirror=True))
+    assert not verdict.holds, "the attestation passed a same-direction follower of a repeated-note head"
+
+
 def check_attestation_refuses_a_certified_mirror_stretto_that_was_never_placed() -> None:
     """REFUSE: the mirror stretto is scheduled and certified but no mirror_stretto entry reached the
     plan -- an owed device the planner never placed is a failed grail, not a vacuous pass."""
