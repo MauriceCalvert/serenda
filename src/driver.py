@@ -165,6 +165,11 @@ class ComposeResult:
     note_path:  Path | None
     mid_path:   Path | None          # the SCORE render (mechanical, signed surface sounded)
     trace_path: Path | None
+    # The subject pair that PLAYED (after any weave substitution), carrying its certified
+    # capabilities (`invertible_at`, `stretto_offsets`, `inversion_stretto_offsets`) -- the
+    # device attestation reads them to know which scheduled devices this subject owes
+    # (bicinium_genre.md S4.2, #0370). None only for a Form that states no subject.
+    pair:       GeneratedSubjectPair | None
     human_mid_path: Path | None = None  # the PERFORMANCE render (humanised + target + mix)
     musicxml_path: Path | None = None
     lilypond_path: Path | None = None
@@ -392,6 +397,7 @@ def compose(
         mid_path=paths.mid_path,
         human_mid_path=paths.human_mid_path,
         trace_path=trace_path,
+        pair=played,
         musicxml_path=paths.musicxml_path,
         lilypond_path=paths.lilypond_path,
         pdf_path=paths.pdf_path,

@@ -158,11 +158,15 @@ def publish_piece(
         # The duetto DEVICE ATTESTATION (bicinium_genre.md S4.2): a genre-scoped gate that recovers
         # each scheduled grail device from the notes and REFUSES -- before the render, exactly like
         # E010 -- a duetto whose grail did not sound. It fires only when the brief carries a device
-        # schedule, so no other genre's publish is touched.
+        # schedule, so no other genre's publish is touched. It owes the devices the brief schedules
+        # AND the played subject certifies (#0370), so it reads the pair that played. The pseudo-third
+        # voice and implied polyphony are UNATTESTED and do not trigger it (operator 2026-09-15, #0370:
+        # no falsifiable surface criterion; Device D recedes to two lines by design).
         assert brief is not None
-        if brief.deploy_exchange or brief.deploy_mirror_stretto or brief.pseudo_third_voice:
+        if brief.deploy_exchange or brief.deploy_mirror_stretto:
             from checker.device_attest import attest_devices
-            attestation = attest_devices(brief=brief, plan=result.plan, notes=result.notes)
+            attestation = attest_devices(
+                brief=brief, plan=result.plan, notes=result.notes, pair=result.pair)
             assert attestation.holds, (
                 f"{trace_name} (seed {seed}): the duetto device attestation REFUSES -- a scheduled "
                 f"grail device did not sound in the notes: "

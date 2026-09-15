@@ -4,7 +4,9 @@
 Each device ships the fixtures it MUST reject (CLAUDE.md Testing): Device A carries the mirror
 stretto onto the pair; the spec invariants bind a mirror_stretto to a delay and an exchange to a
 certified interval; the mirror-stretto renders its follower as the certified inversion; the interval
-lift seats the CS at the certified shift; and the attestation refuses a duetto whose device is absent.
+lift seats the CS at the certified shift; and the attestation refuses a duetto whose OWED device --
+scheduled by the brief AND certified by the subject -- was never placed or did not sound (#0370), with a
+refuse/hold pair per owed device (mirror stretto, self-stretto, each exchange interval).
 
 M010 / #0284 review-gate (E007): the `genre="duetto"` here is CLEARED, not a hard-code to
 parameterise. The devices under test -- mirror/self stretto, invertible-counterpoint interval
@@ -20,7 +22,7 @@ import yaml
 
 from common.constants import _ROOT
 from common.testing.dto_builders import (
-    a_brief, a_entry_spec, a_episode_spec, a_grid, a_note, a_plan, a_slot,
+    a_brief, a_entry_spec, a_episode_spec, a_grid, a_note, a_pair, a_plan, a_slot,
 )
 from theory.harmony_degrees import melodic_inversion
 
@@ -180,7 +182,22 @@ _EXCHANGE_SUBJECT = ([1, 2, 3, 4], [_Q, _Q, _Q, _Q], [0, 1, 2, 3], 3)
 _EXCHANGE_CS = ([6, 5, 5, 4], [_Q, _Q, _Q, _Q], [-2, -3, -3, -4], 3)
 
 
-# --- S4.2 attestation: refuses an absent device, holds on a real one --------------------------
+# --- S4.2 attestation: the schedule INTERSECTED with the subject's certification (#0370) ------
+# A device the brief schedules AND the subject certifies is OWED: it must be placed and must sound.
+# Each owed device ships a refuse/hold pair; a scheduled device the subject does not certify is not owed.
+
+_BAR = Fraction(1)
+_CERTIFIED_OFFSETS = ((_Q, 0.5, 1.0),)   # (offset, overlap, quality): the gate reads presence, not quality
+
+
+def _certified_pair(*, invertible_at: tuple[int, ...] = (), stretto: bool = False, mirror: bool = False):
+    """The fixture pair certifying exactly the named capabilities, nothing else."""
+    return dataclasses.replace(
+        a_pair(), invertible_at=invertible_at,
+        stretto_offsets=_CERTIFIED_OFFSETS if stretto else (),
+        inversion_stretto_offsets=_CERTIFIED_OFFSETS if mirror else (),
+    )
+
 
 def _mirror_brief():
     return dataclasses.replace(a_brief(genre="duetto"), deploy_mirror_stretto=True)
@@ -188,7 +205,33 @@ def _mirror_brief():
 
 def _mirror_plan():
     entry = a_entry_spec(bar=1, treatment="mirror_stretto", delay=_Q, entry_bars=2, lead_voice=0)
-    return a_plan(total_bars=4, entries=[entry], cadences=[], bar_length=Fraction(1))
+    return a_plan(total_bars=4, entries=[entry], cadences=[], bar_length=_BAR)
+
+
+def _exchange_brief(*, stretto: str = "none"):
+    """The duetto's own exchange schedule (duetto.yaml: 8, 10, 12) at the given stretto level."""
+    return dataclasses.replace(a_brief(genre="duetto", stretto=stretto), deploy_exchange=(8, 10, 12))
+
+
+def _exchange_episode(*, interval: int):
+    """A one-bar bar-1 episode exhibiting `interval`, exchanging from its first repetition."""
+    return dataclasses.replace(
+        a_episode_spec(start_bar=1, bars=1), exchange_interval=interval, exchange_at=0)
+
+
+def _exchange_plan(*, interval: int, entries=None):
+    return a_plan(
+        total_bars=2, entries=entries if entries is not None else [],
+        episodes=[_exchange_episode(interval=interval)], cadences=[], bar_length=_BAR)
+
+
+def _bar_one_vertical(*, upper: int):
+    """Bar 1 as two held voices over a C4 bass: `upper` 76 (E5) is a major TENTH (class 4), 79 (G5) a
+    TWELFTH (class 7)."""
+    return [
+        a_note(pitch=upper, onset=Fraction(0), duration=_BAR, voice=0),
+        a_note(pitch=60, onset=Fraction(0), duration=_BAR, voice=1),
+    ]
 
 
 def check_attestation_refuses_a_mirror_stretto_that_did_not_sound() -> None:
@@ -203,7 +246,7 @@ def check_attestation_refuses_a_mirror_stretto_that_did_not_sound() -> None:
         a_note(pitch=72, onset=_Q, duration=_Q, voice=1),      # follower enters at delay 1/4
         a_note(pitch=76, onset=Fraction(1, 2), duration=_Q, voice=1),  # ...and RISES too
     ]
-    verdict = attest_devices(brief=brief, plan=plan, notes=notes)
+    verdict = attest_devices(brief=brief, plan=plan, notes=notes, pair=_certified_pair(mirror=True))
     assert not verdict.holds, "the attestation passed a mirror stretto whose follower did not invert"
 
 
@@ -217,8 +260,95 @@ def check_attestation_holds_on_a_real_mirror_stretto() -> None:
         a_note(pitch=72, onset=_Q, duration=_Q, voice=1),          # follower enters at 1/4
         a_note(pitch=67, onset=Fraction(1, 2), duration=_Q, voice=1),   # ...and FALLS (inverted)
     ]
-    verdict = attest_devices(brief=brief, plan=plan, notes=notes)
+    verdict = attest_devices(brief=brief, plan=plan, notes=notes, pair=_certified_pair(mirror=True))
     assert verdict.holds, f"a genuine mirror stretto was refused: {[v.reason for v in verdict.failures]}"
+
+
+def check_attestation_refuses_a_certified_mirror_stretto_that_was_never_placed() -> None:
+    """REFUSE: the mirror stretto is scheduled and certified but no mirror_stretto entry reached the
+    plan -- an owed device the planner never placed is a failed grail, not a vacuous pass."""
+    from checker.device_attest import attest_devices
+    plan = a_plan(total_bars=4, entries=[], cadences=[], bar_length=_BAR)
+    verdict = attest_devices(brief=_mirror_brief(), plan=plan, notes=[], pair=_certified_pair(mirror=True))
+    assert [v.device for v in verdict.failures] == ["mirror_stretto"], verdict.failures
+
+
+def check_attestation_refuses_an_exchange_whose_interval_never_sounds() -> None:
+    """REFUSE (Device B, the owed exchange pair): a certified, placed 12th exchange whose episode
+    sounds only a tenth -- the 12th's fifth class never sounds, so the interval did not seat."""
+    from checker.device_attest import attest_devices
+    verdict = attest_devices(
+        brief=_exchange_brief(), plan=_exchange_plan(interval=12),
+        notes=_bar_one_vertical(upper=76), pair=_certified_pair(invertible_at=(12,)))
+    assert [v.device for v in verdict.failures] == ["exchange@12"], verdict.failures
+
+
+def check_attestation_holds_on_an_exchange_that_sounds() -> None:
+    """HOLD: the same placed 12th exchange whose episode sounds a real twelfth (G5 over C4)."""
+    from checker.device_attest import attest_devices
+    verdict = attest_devices(
+        brief=_exchange_brief(), plan=_exchange_plan(interval=12),
+        notes=_bar_one_vertical(upper=79), pair=_certified_pair(invertible_at=(12,)))
+    assert verdict.holds, [v.reason for v in verdict.failures]
+
+
+def check_attestation_refuses_a_certified_exchange_interval_with_no_episode() -> None:
+    """REFUSE (#0370 hole 1): the brief schedules 8/10/12, the subject certifies the 10th AND the 12th,
+    and the plan exhibits only the 10th (which sounds). The certified 12th never got an episode -- the
+    old gate skipped it and passed."""
+    from checker.device_attest import attest_devices
+    verdict = attest_devices(
+        brief=_exchange_brief(), plan=_exchange_plan(interval=10),
+        notes=_bar_one_vertical(upper=76), pair=_certified_pair(invertible_at=(10, 12)))
+    assert [v.device for v in verdict.failures] == ["exchange@12"], verdict.failures
+
+
+def check_attestation_does_not_owe_an_uncertified_exchange_interval() -> None:
+    """HOLD: the same plan and notes with a subject certified at the 10th only. The scheduled 8th and
+    12th are not owed -- a subject cannot exhibit what it does not certify -- and the owed 10th sounds."""
+    from checker.device_attest import attest_devices
+    verdict = attest_devices(
+        brief=_exchange_brief(), plan=_exchange_plan(interval=10),
+        notes=_bar_one_vertical(upper=76), pair=_certified_pair(invertible_at=(10,)))
+    assert verdict.holds, [v.reason for v in verdict.failures]
+
+
+def check_attestation_refuses_an_exhibited_self_stretto_that_was_never_placed() -> None:
+    """REFUSE (#0370 hole 2): the brief exhibits stretto (`stretto: expected`, duetto.yaml) and the
+    subject certifies an offset, but no stretto entry reached the plan (e.g. the peroration landed on a
+    structural arrival). The old gate attested only the stretto entries that existed, so it passed."""
+    from checker.device_attest import attest_devices
+    verdict = attest_devices(
+        brief=_exchange_brief(stretto="expected"), plan=_exchange_plan(interval=10),
+        notes=_bar_one_vertical(upper=76), pair=_certified_pair(invertible_at=(10,), stretto=True))
+    assert [v.device for v in verdict.failures] == ["self_stretto"], verdict.failures
+
+
+def check_attestation_holds_on_a_placed_self_stretto_that_sounds() -> None:
+    """HOLD: the same exhibition with a bar-2 stretto entry whose follower enters at the certified
+    1/4 delay."""
+    from checker.device_attest import attest_devices
+    entry = a_entry_spec(bar=2, treatment="stretto", delay=_Q, entry_bars=1, lead_voice=0)
+    notes = _bar_one_vertical(upper=76) + [
+        a_note(pitch=72, onset=_BAR, duration=_Q, voice=0),                 # leader at bar 2
+        a_note(pitch=74, onset=_BAR + _Q, duration=_Q, voice=0),
+        a_note(pitch=60, onset=_BAR + _Q, duration=_Q, voice=1),            # follower 1/4 later
+        a_note(pitch=62, onset=_BAR + 2 * _Q, duration=_Q, voice=1),
+    ]
+    verdict = attest_devices(
+        brief=_exchange_brief(stretto="expected"), plan=_exchange_plan(interval=10, entries=[entry]),
+        notes=notes, pair=_certified_pair(invertible_at=(10,), stretto=True))
+    assert verdict.holds, [v.reason for v in verdict.failures]
+
+
+def check_attestation_does_not_owe_a_self_stretto_the_brief_leaves_optional() -> None:
+    """HOLD: `stretto: optional` does not exhibit stretto, so a certified offset with no stretto entry
+    is not owed -- only `expected`/`required` owe it."""
+    from checker.device_attest import attest_devices
+    verdict = attest_devices(
+        brief=_exchange_brief(stretto="optional"), plan=_exchange_plan(interval=10),
+        notes=_bar_one_vertical(upper=76), pair=_certified_pair(invertible_at=(10,), stretto=True))
+    assert verdict.holds, [v.reason for v in verdict.failures]
 
 
 # --- Device D: the pseudo-third voice (S3.3a) -------------------------------------------------

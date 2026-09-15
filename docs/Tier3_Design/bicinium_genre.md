@@ -631,6 +631,29 @@ offset, the inversion, and the pseudo-third-voice span — not just one climax.
 `Verdict.holds` is **False**. And its converse `attestation_holds_on_real_device` must pass on a
 genuine rendered mirror-stretto, so the gate is not vacuously strict.
 
+**As built (#0370, 2026-09-15): what the gate owes, and what it does not attest.** The gate attests
+the SCHEDULE intersected with the played subject's CERTIFICATION (it reads `ComposeResult.pair`), not
+what the plan happened to place. A device that is owed but never placed refuses exactly like one that
+was placed and did not sound:
+
+| Device | Owed when | Refuses when |
+|---|---|---|
+| Mirror stretto | `deploy_mirror_stretto` and the pair certifies `inversion_stretto_offsets` | no `mirror_stretto` entry, or a placed one does not recover |
+| Self-stretto | brief `stretto` is `expected` or `required`, and the pair certifies `stretto_offsets` | no `stretto` entry, or a placed one does not recover |
+| Voice exchange, per interval | the interval is in `deploy_exchange` ∩ `pair.invertible_at` | no episode carries it, or none of its episodes sounds the interval's class |
+
+Every placed `stretto` / `mirror_stretto` entry is recovered, owed or not. The paragraph above that
+has the gate recover "every stretto offset … and the pseudo-third-voice span" overstates it: one
+self-stretto entry is owed, not one per certified offset, and **`pseudo_third_voice` and
+`implied_polyphony` are not attested**. Neither this design nor `duetto.yaml` gives them a falsifiable
+surface criterion. Device D recedes to two lines by design when a double cannot stay clean (§9.2), so
+its absence is not a failure. **Operator ruling 2026-09-15 (#0370): both stay unattested, and
+`pseudo_third_voice` no longer triggers the gate** — `publish.py` attests a duetto when it schedules an
+exchange or the mirror stretto. Measured on duetto in C and G, seeds 1000–1004: 8 compose error-clean and 2 abort in the
+episode renderer. Every composing seed places all three certified intervals and one peroration
+self-stretto, so the two new placement checks refuse none of them today. The gate refuses 2 of the 8
+(C and G seed 1001) for a separate reason: see #0370's analysis.
+
 ---
 
 ## 5 · Predicted sound — a duetto on `prize_C_65_00` (2-bar frame, duetto-scale)
@@ -772,7 +795,9 @@ design above (the divergences are the honest record CLAUDE.md doc-drift requires
   2026-09-15 to `docs/archive/`; the runtime checks are the authority)*.
 - **§4.2 attestation** — `checker.device_attest`, a publish gate that recovers
   each scheduled device from the notes (the delayed inverted follower; the certified interval class)
-  and refuses vacuously. Wired beside E010 in `publish_piece`.
+  and refuses vacuously. Wired beside E010 in `publish_piece`. Since #0370 it owes the schedule ∩ the
+  played subject's certification (a device owed but never placed refuses) and reads the pair from
+  `ComposeResult.pair`; the pseudo-third voice and implied polyphony stay unattested (§4.2 as built).
 - **Additive proof (§1.5)** — the invention is **byte-identical** (pristine-baseline vs branch
   `.note` diff, seed 1000). Must-reject fixtures: `tests/duetto_devices_test.py` (8, green).
 
