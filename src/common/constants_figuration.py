@@ -209,6 +209,18 @@ SUBJECT_RHYTHM_CANON: str = "canon"
 SUBJECT_RHYTHM_DEFAULT: str = SUBJECT_RHYTHM_INVENTIONS
 SUBJECT_RHYTHM_SOURCES: tuple[str, ...] = (SUBJECT_RHYTHM_INVENTIONS, SUBJECT_RHYTHM_CANON)
 
+# HOW the product-A composer picks a head's opening RHYTHM (counterpoint.gesture_head). `distinctive`
+# draws only the non-uniform shoulder rhythms, at equal odds -- the "select for character" rule adopted
+# after the Stage-G2 frequency draw was ear-refuted; the canon family keeps it, so every canon subject is
+# unchanged. `corpus` draws every listed regular rhythm by Bach's own count, the uniform 8th and 16th
+# openings included at their share (operator ruling 2026-09-15, the 1-bar library frame). Over the 1-bar
+# sweep's population a distinctive head fills 8.0 of the bar's 16 cells and a corpus head 7.0, and the
+# subjects gain 0.7 notes (five notes or fewer: 8.6% -> 5.1%); the price is the all-crotchet head, which
+# leaves room only for the close (3% of the subjects have four notes).
+HEAD_RHYTHM_DISTINCTIVE: str = "distinctive"
+HEAD_RHYTHM_CORPUS: str = "corpus"
+HEAD_RHYTHM_POLICIES: tuple[str, ...] = (HEAD_RHYTHM_DISTINCTIVE, HEAD_RHYTHM_CORPUS)
+
 # The chromatic family (S5.2: a REAL chromatic exemplar, not scalar-vs-triadic):
 # each strong/landing eighth is a chord tone, each weak eighth is the chromatic
 # LOWER NEIGHBOUR of the next chord tone (a semitone below it), resolving up by

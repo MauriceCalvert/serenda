@@ -22,7 +22,7 @@ from counterpoint.gesture_compose import compose_batch
 from counterpoint.gesture_rhythm import RhythmSource
 from midi.subject_writer_shared import TICKS_PER_QUARTER, TICKS_PER_WHOLE
 from subject_generator.subject_dcp_bridge import arrival_degrees_for
-from subject_generator.subject_dcp_brief import build_search_brief
+from subject_generator.subject_dcp_brief import build_search_brief, sweep_head_rhythm_policy
 from subject_generator.subject_dcp_harmony import build_harmonic_skeleton
 from theory.harmony_realise import realise_statement_voices
 from theory.leading_tone import leading_tone_alterations
@@ -123,7 +123,8 @@ def main() -> int:
                              opening_degree=args.opening_degree, archetype=args.archetype,
                              seed=args.seed,
                              rhythm=RhythmSource(name=args.rhythm, metre=(4, 4)),
-                             arrival_degrees=arrival)
+                             arrival_degrees=arrival,
+                             head_rhythm_policy=sweep_head_rhythm_policy(length_bars=args.bars))
     out = Path(args.out)
     for i, subject in enumerate(subjects):
         _render(subject, out / f"gesture_{args.key}_{args.bars}bar_seed{args.seed}_{i:02d}.mid")

@@ -40,7 +40,7 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import _ROOT, INTRICACY_SOLO
+from common.constants import _ROOT, HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST, frame_dirname
 from subject_source_dcp_select import _select_row
@@ -123,8 +123,9 @@ class DcpSubjectSource:
                 home_key=brief.home_key, opening_degree=brief.opening_degree,
                 rng=random.Random(brief.seed * _SOLO_SEED_MIX + j), rhythm=rhythm,
                 # The canon family appends its coda after the subject, so the subject arrives on
-                # the tonic alone -- no arrival draw, the close it always composed.
-                arrival_degrees=TONIC_ARRIVAL)
+                # the tonic alone -- no arrival draw, the close it always composed -- and keeps the
+                # distinctive head rhythm: canons are closed, so their subjects must not change.
+                arrival_degrees=TONIC_ARRIVAL, head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
             if subject is not None:
                 return subject
         assert False, (

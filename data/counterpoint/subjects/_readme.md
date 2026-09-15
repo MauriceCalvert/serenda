@@ -29,19 +29,25 @@ demand.
 
 **Which composer built a frame** (2026-09-15). The manifest header, and `provenance.json` after
 promotion, carry `subject_source`: `{product: joint, head_source: …}` for the head-first joint solve;
-`{product: complex, archetype: …, rhythm_source: …}` for subjects COMPOSED gesture-first and each frozen
-against a solved countersubject (`--product complex`), whose rows also carry the subject's `gesture`
-recipe. A manifest written before the stamp reads `product: unrecorded`; every frame committed before
+`{product: complex, archetype: …, rhythm_source: …, head_rhythms: …}` for subjects COMPOSED gesture-first
+and each frozen against a solved countersubject (`--product complex`), whose rows also carry the subject's
+`gesture` recipe. `head_rhythms` is how the composed heads drew their opening rhythm: `corpus` (Bach's
+counts, uniform 8th/16th openings included) on a 1-bar frame since 2026-09-15, `distinctive` otherwise; a
+complex frame stamped without it drew distinctive heads. A manifest written before the stamp reads `product: unrecorded`; every frame committed before
 2026-09-15 was built by the joint path. A composed subject arrives on a chord tone of the frame's final
 slot (the tonic triad on a 1-bar frame, the dominant triad under the 2-bar I→V skeleton).
 
 **The listed order is the reachable library.** A compose draws only from the `subjects:` span, so a
-sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary) and, inside a rung, alternates
+sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates
 HEAD CLASSES at the Bach class shares, so the top `--manifest-limit` rows keep the class mix instead of
-the stretto-quality order (which favours run-shaped heads). Joint stretto quality, capability and CS
-life order the rows within one class; head memorability (`subject_interest`) is reported, not ranked.
-A frame swept before 2026-09-15 keeps the order it was ranked in (grail-first, then capability, then
-head memorability).
+the stretto-quality order (which favours run-shaped heads); inside a class it alternates NOTE COUNTS at
+the survivors' own shares, so they keep the density the composer made instead of the capability order's
+(which favours thin subjects: ranked by it, the complex 1-bar frame listed 6.8 notes from a 7.9-note
+survivor pool, a fifth of it five notes or fewer). Joint stretto quality, capability and CS life order
+the rows within one note count of one class; head memorability (`subject_interest`) is reported, not
+ranked. A frame keeps the order it was swept with: before 2026-09-15 grail-first, then capability, then
+head memorability; the complex 1-bar frame promoted 2026-09-15 (`e7b2798e`) rung, then head class, with
+no note-count alternation.
 
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:

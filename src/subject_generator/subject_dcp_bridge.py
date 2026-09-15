@@ -46,6 +46,7 @@ from theory.grid_harmony import (
 )
 from theory.metre import bar_length
 
+from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
 from subject_generator.subject_dcp_harmony import build_harmonic_skeleton
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -200,7 +201,8 @@ def _collect_complex_pairs(
         # brief's genre key, as DcpSubjectSource.generate_subject builds it (the sweep brief resolves
         # `inventions`). Required since 55af8e76; omitting it crashed every complex unit.
         rhythm=RhythmSource(name=brief.subject_rhythm_source, metre=tuple(brief.metre)),
-        arrival_degrees=arrival_degrees_for(slots[-1].numeral))
+        arrival_degrees=arrival_degrees_for(slots[-1].numeral),
+        head_rhythm_policy=sweep_head_rhythm_policy(length_bars=brief.subject_length_bars))
     window = default_window()
 
     def frame_for_mode(mode: str) -> SolveFrame:

@@ -1,12 +1,13 @@
 """Tests for the DCP sweep's ranking/dedup and the prize predicate.
 
 rank_results groups survivors by intricacy RUNG (grail > tour_de_force > rich >
-ordinary) and, inside a rung, alternates HEAD CLASSES at the Bach class shares
-(operator ruling 2026-09-15); within one class it orders by joint stretto quality,
+ordinary), inside a rung alternates HEAD CLASSES at the Bach class shares, and inside a
+class alternates NOTE COUNTS at the class's own survivor shares (operator rulings
+2026-09-15); within one note count of one class it orders by joint stretto quality,
 then DCP CAPABILITY (twelfth, tenth, breadth), then CS rhythmic life, then stretto and
 richness -- head memorability no longer ranks -- and dedupes identical subject content
 across seeds. Fixtures that test the within-class order keep every subject in ONE head
-class. is_prize marks THE GRAIL -- {tenth & twelfth} AND self-stretto AND mirror
+class and ONE note count. is_prize marks THE GRAIL -- {tenth & twelfth} AND self-stretto AND mirror
 (inversion) stretto (the octave dropped from the requirement, settled 2026-08-19; the
 mirror stretto added to the gate 2026-08-21). (The manifest writer is tested in
 subject_dcp_report_test.)
@@ -423,6 +424,32 @@ def check_the_listed_span_keeps_the_corpus_class_shares() -> None:
         if any(counts[c] == available[c] for c in counts):   # a class ran out: quotas stop binding
             break
     assert checked >= 50, f"only {checked} rows were checked before a class ran out"
+
+
+def _count_row(n: int, i: int, *, dovetail: int) -> DcpSubjectResult:
+    """A rich-rung survivor with a scale head and *n* notes; *i* makes it a distinct subject."""
+    levels: list[int] = [0, 1, 2] + [10 + i + j for j in range(n - 3)]
+    base: DcpSubjectResult = _result(degrees=[1] * n, seed=i, richness=0.0, certified=(7, 9, 11),
+                                     cs_dovetail=dovetail, unit=("major", 1, i))
+    pair = dataclasses.replace(
+        base.pair, subject_pitch_levels=levels, subject_degrees=[(pl % 7) + 1 for pl in levels],
+        zones=SubjectZones(kopfmotiv_end=3, fortspinnung_end=n, kadenz_end=n, codetta_end=None))
+    return dataclasses.replace(base, pair=pair)
+
+
+def check_the_listed_span_keeps_the_note_count_mix() -> None:
+    """THE density falsifier: inside one class of one rung the ranked order alternates note counts at the
+    survivors' own shares, so thin subjects the capability keys prefer (their countersubjects dovetail
+    more) cannot crowd the listed top. Every prefix holds the five-note rows within one row of their 30%
+    share. The capability order listed all 30 five-note rows before any of the 70 eight-note ones."""
+    rows = ([_count_row(5, i, dovetail=9) for i in range(30)]
+            + [_count_row(8, i, dovetail=1) for i in range(70)])
+    ranked = rank_results(results=rows)
+    assert len(ranked) == len(rows)
+    thin: int = 0
+    for k, row in enumerate(ranked, start=1):
+        thin += len(row.pair.subject_degrees) == 5
+        assert abs(thin - 0.3 * k) < 1, (k, thin)
 
 
 def check_head_memorability_no_longer_ranks() -> None:

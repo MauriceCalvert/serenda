@@ -229,7 +229,12 @@ CP-SAT, under 80 SLOC per module (M008). Its steps, in the order they run:
    authored weights per genre, per #0350's lesson: never drop a class, never rank the rare class first).
    Within the class, draw a shape from the Bach-only `head_shape_top` table restricted to that class, and a
    rhythm from `opening_rhythm_firstN` restricted to the distinctive shoulder (long-first, dotted,
-   long-then-pair), with the uniform mode admitted only at its quota. An arpeggio head is built on the
+   long-then-pair), with the uniform mode admitted only at its quota. (Built 2026-09-15 as a caller's
+   `head_rhythm_policy`: the 1-bar library frame draws `corpus` -- every listed regular rhythm by Bach's
+   count, uniform 8th/16th openings at their share, which gives a 1-bar subject 0.7 more notes over the sweep's
+   population (8.60 against 7.88; five notes or fewer 5.1% against 8.6%); the canon family keeps
+   `distinctive`. The thin 1-bar library the change answered, a fifth of its listed rows five notes or fewer,
+   was mostly the RANK's doing, not the head's: see §4.5.) An arpeggio head is built on the
    opening slot's chord tones (the leaps *are* the harmony); a scale head takes a leap or a turn as its second
    gesture so it is never a bare run. The head's cell is the head's own interval list (fork 4 as ruled).
 2. **Spin.** Draw an operator chain from a per-genre distribution (a sequence at a step for the invention's
@@ -326,6 +331,17 @@ path today; it becomes the class-quota key. The currency distribution is per min
   `subject_source`, 2026-09-15); `--head-source` and the enumerated pool stay as the byte-identical
   default until the ear approves, then both retire in their own commit.
 - `zones` become truthful for every row; the episode planner and exordium already read them.
+- **The listed order is density-neutral** (operator ruling 2026-09-15, measured the same day). A compose draws
+  `seed % n` over the listed `subjects:` span, so which survivors get listed IS the library. Rebuilding the
+  promoted complex 1-bar sweep's composed population exactly (every logged survivor found in it) showed that
+  certification passes 98% of composed subjects without thinning them (7.85 notes), while the rank listed
+  6.79 notes from a 7.91-note survivor pool and doubled the five-notes-or-fewer share to 18.8%. Two keys did
+  it: the stretto rungs favour sparse lines (6.9 notes), and the rich rung listed only its top tenth by CS
+  rhythmic life, a score that rises against a sparse subject (dovetail 8.4 at five or six notes, 7.2 at
+  eight). Inside each head class the rank now alternates note counts at the class's own survivor shares
+  (`subject_dcp_result_rank`). The grail and tour rungs are listed whole, so they stay as thin as the
+  composer makes their members. A Bach density target was considered and dropped: no two-part invention has
+  a 1-bar subject, and the composer's own distribution is already corpus-grounded.
 
 ---
 

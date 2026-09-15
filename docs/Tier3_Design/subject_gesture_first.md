@@ -279,7 +279,9 @@ no CP-SAT, additive: an entirely new path that leaves the DCP subject solve (enu
   evenly-spread per-draw schedule (#0350: select across classes, never sample the peak).
 - `gesture_figure.py` — the mined figure currencies + run-length bands (`figure_recipes.yaml`).
 - `gesture_head.py` — head SELECTION per class (widens `head_gesture`'s resolved-leap-only case to
-  all six), a count-weighted corpus shape on a distinctive window-legal rhythm.
+  all six), a count-weighted corpus shape on a window-legal rhythm: a distinctive one at equal odds
+  (`head_rhythm_policy: distinctive`, the canon family) or any listed regular one by Bach's count, uniform
+  openings included (`corpus`, the 1-bar library frame since 2026-09-15).
 - `gesture_spin.py` — the spin operators: a bounded fixed-transposition DESCENT sequence of the
   head's own cell (not a step-link — that made a rising arpeggio climb its ambitus away, the probe
   defect) and a neighbour DECORATION about a chord-tone axis; currency-drawn, run-capped.

@@ -20,8 +20,8 @@ Per sweep unit the full kopfmotiv pool is enumerated (no top-K trim), every
 continuation is walked, and every cascade-clean pair is collected, gated by
 the production statement walk, then certified for DCP at 7/9/11 directly on
 the realised derivative combinations. Survivors are ranked by intricacy rung,
-alternating head classes at the Bach class shares inside a rung
-(subject_dcp_result_rank), and written like
+alternating head classes at the Bach class shares inside a rung and note counts at
+the survivors' own shares inside a class (subject_dcp_result_rank), and written like
 subject_writer.py: <out>/{subject,prize}_<key>_<seed>_<NN>.mid / .note / .pdf / .yaml,
 plus ONE sweep manifest: the CURATED <out>/subject_prizes.yaml (the --manifest-limit
 top-ranked subjects + the full prize span; rewritten periodically so it is the live,

@@ -1,18 +1,24 @@
 """Dedup + ranking of DCP sweep survivors (split from subject_dcp_search under M008).
 
 The ranked order IS the library a piece can reach: a compose draws only from the manifest's listed top
-span. So the order is stratified, not scored (operator ruling 2026-09-15). Survivors group by intricacy
+span. So the order is stratified, not scored (operator rulings 2026-09-15). Survivors group by intricacy
 RUNG -- grail, tour_de_force, rich, ordinary: the rungs `_meets_intricacy` queries on a committed row --
 and inside a rung they ALTERNATE over the subject's HEAD CLASS at the Bach class shares
 (counterpoint.gesture_class.corpus_prior). The listed top therefore keeps the corpus class mix instead
 of the stretto-quality order, which favours run-shaped heads (a scale run is consonant with its own
-delayed copy). Within one class the capability keys order the rows: joint stretto quality, the
+delayed copy). Inside a class the rows ALTERNATE over their NOTE COUNT at that class's own survivor
+shares, so the listed top keeps the density the composer made: the capability keys favour thin subjects
+(a sparse line strettos more easily and gives its countersubject more to dovetail against), and ranked by
+them the complex 1-bar frame listed 6.8 notes from a 7.9-note survivor pool, a fifth of it five notes or
+fewer. Within one note count of one class the capability keys order the rows: joint stretto quality, the
 twelfth, the tenth, breadth, CS rhythmic life, stretto, richness. Head memorability
 (`subject_interest`) no longer ranks: product A draws its heads on corpus class shares, so a head
 score says nothing there. Dedup is by the SUBJECT -- its MODE and head -- since the solver yields many
 CS for one subject and the catalogue wants one entry per subject; mode is part of the identity so a
 minor and a major subject of the same degree-contour are kept as the distinct subjects they are.
 """
+from collections import Counter
+from collections.abc import Callable, Hashable
 from itertools import groupby
 
 from common.constants import (
@@ -68,7 +74,7 @@ def _dedup_key(result: DcpSubjectResult) -> tuple:
 
 
 def _rank_key(result: DcpSubjectResult) -> tuple:
-    """The RUNG first, then the within-class order. A grail's joint quality is the weaker of its two
+    """The RUNG first, then the order within one note count of one class. A grail's joint quality is the weaker of its two
     stretto richnesses (a grail is only as good as its weaker mirror), tie-broken by their average;
     every other rung carries 0 there and falls through to capability (twelfth, tenth, breadth), CS
     life, stretto and richness. The UNIT (mode, opening degree, seed) and the ORDINAL (position in that
@@ -93,30 +99,51 @@ def _rank_key(result: DcpSubjectResult) -> tuple:
     )
 
 
-def _interleave_classes(rows: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
-    """One rung's rows alternated over head class at the corpus class shares: each next row comes from
-    the class furthest behind its quota (share x rows placed so far; ties go to HEAD_CLASSES order), in
-    that class's own rank order. While every class still has rows, each class's count in any prefix
-    stays within one row of its quota; a class that runs out yields its turns to the rest."""
-    weights: dict[str, float] = corpus_prior()
-    queues: dict[str, list[DcpSubjectResult]] = {cls: [] for cls in HEAD_CLASSES}
+def _interleave(rows: list[DcpSubjectResult], *, key: Callable[[DcpSubjectResult], Hashable],
+                weights: dict[Hashable, float]) -> list[DcpSubjectResult]:
+    """*rows* alternated over *key* at *weights*: each next row comes from the group furthest behind its
+    quota (share x rows placed so far; ties go to the order of *weights*), in that group's own order.
+    While every group still has rows, each group's count in any prefix stays within one row of its quota;
+    a group that runs out yields its turns to the rest."""
+    queues: dict[Hashable, list[DcpSubjectResult]] = {group: [] for group in weights}
     for row in rows:
-        queues[head_class_of(row)].append(row)
-    placed: dict[str, int] = {cls: 0 for cls in HEAD_CLASSES}
+        queues[key(row)].append(row)
+    placed: dict[Hashable, int] = dict.fromkeys(weights, 0)
     out: list[DcpSubjectResult] = []
     for position in range(1, len(rows) + 1):
-        open_classes: list[str] = [c for c in HEAD_CLASSES if placed[c] < len(queues[c])]
-        chosen: str = max(open_classes, key=lambda c: weights[c] * position - placed[c])
+        open_groups: list[Hashable] = [g for g in weights if placed[g] < len(queues[g])]
+        chosen: Hashable = max(open_groups, key=lambda g: weights[g] * position - placed[g])
         out.append(queues[chosen][placed[chosen]])
         placed[chosen] += 1
     return out
 
 
+def _note_count(result: DcpSubjectResult) -> int:
+    """How many notes the subject states -- the density the listed order must not skew."""
+    return len(result.pair.subject_degrees)
+
+
+def _density_neutral(rows: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
+    """*rows* (one class of one rung, in rank order) alternated over note count at their OWN shares: every
+    prefix keeps the note-count mix of the whole group, and within one count the rank order stands."""
+    counts: Counter[int] = Counter(_note_count(row) for row in rows)
+    return _interleave(rows, key=_note_count, weights={n: counts[n] / len(rows) for n in sorted(counts)})
+
+
+def _interleave_rung(rows: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
+    """One rung's rows alternated over head class at the corpus class shares (ties go to HEAD_CLASSES
+    order), each class's own queue first made density-neutral."""
+    by_class: list[DcpSubjectResult] = [
+        row for cls in HEAD_CLASSES
+        for row in _density_neutral([r for r in rows if head_class_of(r) == cls])]
+    return _interleave(by_class, key=head_class_of, weights=corpus_prior())
+
+
 def rank_results(*, results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
     """Rank rung-first, dedupe by subject keeping the BEST-ranked pair per subject, then alternate each
-    rung's rows over head class. Sort FIRST, then keep the first row per _dedup_key: the solver yields
-    many CS per subject and the catalogue wants the best of them, so a dedup-before-sort (which kept
-    whichever pair was collected first) is a defect."""
+    rung's rows over head class, and each class's rows over note count. Sort FIRST, then keep the first row
+    per _dedup_key: the solver yields many CS per subject and the catalogue wants the best of them, so a
+    dedup-before-sort (which kept whichever pair was collected first) is a defect."""
     ordered: list[DcpSubjectResult] = sorted(results, key=_rank_key)
     seen: set[tuple] = set()
     unique: list[DcpSubjectResult] = []
@@ -128,5 +155,5 @@ def rank_results(*, results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
         unique.append(r)
     ranked: list[DcpSubjectResult] = []
     for _rung, rung_rows in groupby(unique, key=rung_of):   # contiguous: the sort leads with the rung
-        ranked.extend(_interleave_classes(list(rung_rows)))
+        ranked.extend(_interleave_rung(list(rung_rows)))
     return ranked

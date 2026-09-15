@@ -28,6 +28,7 @@ major sweep, A MINOR for a minor sweep ("Am", uppercase root + "m" per
 theory.harmony_scale.parse_key), the same no-signature keys the demo renders in
 (midi.subject_demo_seat.canonical_key). C minor (three flats) was the old spelling.
 """
+from common.constants import HEAD_RHYTHM_CORPUS, HEAD_RHYTHM_DISTINCTIVE
 from common.domain import ResolvedBrief
 from common.domain_instrument import IntervalVocabulary
 
@@ -149,3 +150,16 @@ def build_search_brief(
             min_characteristic_leap_semitones=_MIN_CHARACTERISTIC_LEAP_SEMITONES,
         ),
     )
+
+
+# The frame length whose composed heads draw their rhythm by Bach's counts (operator ruling 2026-09-15):
+# on a 1-bar frame the corpus-weighted head leaves the subject more room, 0.7 notes more over the sweep's
+# population (common.constants HEAD_RHYTHM_CORPUS). A longer frame has room after its head, so it keeps
+# the distinctive draw.
+_CORPUS_HEAD_RHYTHM_BARS: int = 1
+
+
+def sweep_head_rhythm_policy(*, length_bars: int) -> str:
+    """How a complex sweep's composed heads draw their opening rhythm for a *length_bars* frame."""
+    assert length_bars >= 1, f"a subject frame is at least one bar, got {length_bars}"
+    return HEAD_RHYTHM_CORPUS if length_bars == _CORPUS_HEAD_RHYTHM_BARS else HEAD_RHYTHM_DISTINCTIVE

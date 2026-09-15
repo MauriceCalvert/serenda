@@ -55,8 +55,10 @@ def _emit_header(
     _w("# Rows group by intricacy RUNG -- grail (10th & 12th invertible AND strettable vs\n"
        "#   BOTH self and inversion), tour_de_force, rich, ordinary -- and inside a rung\n"
        "#   alternate over the subject's HEAD CLASS at the Bach class shares, so the listed\n"
-       "#   top keeps the class mix; within a class, JOINT stretto quality (the weaker of the\n"
-       "#   two richnesses), then capability, CS life and stretto order the rows.\n"
+       "#   top keeps the class mix; inside a class they alternate over NOTE COUNT at the\n"
+       "#   survivors' own shares, so it keeps the composed density; within one count, JOINT\n"
+       "#   stretto quality (the weaker of the two richnesses), then capability, CS life and\n"
+       "#   stretto order the rows.\n"
        "# 'subject_source' names the composer that built the rows (product joint|complex).\n"
        "# 'prize_count' = GRAIL stratum = tenth AND twelfth AND self-stretto AND "
        "mirror-stretto (octave is a measured capability, not a requirement).")
@@ -108,7 +110,8 @@ def _emit_prizes(
         _w("prizes: []  # GRAIL: 10th & 12th AND self- AND mirror-stretto -- none found")
         return
     _w("prizes:  # GRAIL: 10th & 12th invertible AND strettable vs self AND inversion "
-       "-- the rarest; head classes alternated, joint quality within a class; always rendered")
+       "-- the rarest; head classes then note counts alternated, joint quality within a count; "
+       "always rendered")
     for result, stem in prizes:
         emit_survivor(lines=lines, result=result, stem=stem)
 

@@ -102,6 +102,17 @@ def check_complex_subjects_compose_over_the_unscaled_class_shares() -> None:
     assert class_weights("scalar") != pytest.approx(prior)
 
 
+def check_only_a_one_bar_frame_draws_corpus_head_rhythms() -> None:
+    """The operator's 1-bar ruling (2026-09-15): a 1-bar frame's composed heads draw their rhythm by Bach's
+    counts; a longer frame keeps the distinctive draw; a frame of no bars is refused."""
+    from common.constants import HEAD_RHYTHM_CORPUS, HEAD_RHYTHM_DISTINCTIVE
+    from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
+    assert sweep_head_rhythm_policy(length_bars=1) == HEAD_RHYTHM_CORPUS
+    assert sweep_head_rhythm_policy(length_bars=2) == HEAD_RHYTHM_DISTINCTIVE
+    with pytest.raises(AssertionError):
+        sweep_head_rhythm_policy(length_bars=0)
+
+
 def check_opening_degree_outside_one_or_five_is_refused() -> None:
     """Only the tonic (1) and dominant (5) openings are swept; a third-opening is
     refused loudly (must-reject)."""

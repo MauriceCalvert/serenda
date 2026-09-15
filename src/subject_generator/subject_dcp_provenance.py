@@ -28,11 +28,13 @@ def sweep_subject_source(*, brief: ResolvedBrief) -> dict[str, str]:
     class-quota archetype and the rhythm table for a complex one (it has no head pool)."""
     from counterpoint.head_gesture import head_source_mode
     from subject_generator.subject_dcp_bridge import subject_product_mode
+    from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
     product: str = subject_product_mode()
     if product == PRODUCT_JOINT:
         return {"product": product, "head_source": head_source_mode()}
     return {"product": product, "archetype": brief.archetype,
-            "rhythm_source": brief.subject_rhythm_source}
+            "rhythm_source": brief.subject_rhythm_source,
+            "head_rhythms": sweep_head_rhythm_policy(length_bars=brief.subject_length_bars)}
 
 
 def _validated(source: object) -> dict[str, str]:

@@ -40,7 +40,8 @@ def check_a_complex_sweep_stamps_its_class_quota_and_rhythm_table(
 ) -> None:
     monkeypatch.setenv(bridge._PRODUCT_ENV, "complex")
     assert sweep_subject_source(brief=_brief()) == {
-        "product": "complex", "archetype": "mixed", "rhythm_source": "inventions"}
+        "product": "complex", "archetype": "mixed", "rhythm_source": "inventions",
+        "head_rhythms": "corpus"}
 
 
 def check_the_header_stamp_round_trips_through_yaml() -> None:

@@ -73,14 +73,15 @@ def _spin_tail(*, tail_kind: str, last_pl: int, opening_degree: int, draw: Curre
 
 def _draft(*, cls: str, total: int, curr_dist: dict[int, float], band: tuple[int, int],
            opening_degree: int, drawn: RhythmDraw, arrival_degrees: frozenset[int],
-           rng: random.Random) -> tuple | None:
+           head_rhythm_policy: str, rng: random.Random) -> tuple | None:
     """One construction draft (head -> sequence -> breath -> decoration -> close), budget-exact; the
     close lands on one of *arrival_degrees*. Returns (pitch_levels, cells, breath_index, kopf_end,
     fort_end, gesture) or None if the head will not fit. `breath_index` is the note that may REST;
     None when no breath fitted the frame."""
     unit: Fraction = drawn.window.unit
     reserve: int = drawn.close_final_cells
-    head = draw_head(cls=cls, window=drawn.window, start_degree=opening_degree, rng=rng)
+    head = draw_head(cls=cls, window=drawn.window, start_degree=opening_degree, rng=rng,
+                     rhythm_policy=head_rhythm_policy)
     cells = [int(d / unit) for d in head.durations]
     if sum(cells) > total - reserve:                   # head does not fit the frame
         return None
@@ -126,10 +127,12 @@ def _sounding(*, durations: tuple[Fraction, ...], breath_index: int | None,
 
 def compose_subject(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: str,
                     opening_degree: int, rng: random.Random, rhythm: RhythmSource,
-                    arrival_degrees: frozenset[int], attempts: int = 16) -> Subject | None:
+                    arrival_degrees: frozenset[int], head_rhythm_policy: str,
+                    attempts: int = 16) -> Subject | None:
     """Compose one product-A subject of head class *cls*, or None if none comes out legal. The close
     arrives on one of *arrival_degrees*: the chord tones of the frame's final slot
-    (`gesture_close.triad_degrees`), or the canon family's `TONIC_ARRIVAL`."""
+    (`gesture_close.triad_degrees`), or the canon family's `TONIC_ARRIVAL`. *head_rhythm_policy* is
+    how the head's opening rhythm is drawn (common.constants HEAD_RHYTHM_*; gesture_head)."""
     drawn: RhythmDraw = rhythm.draw(rng=rng)
     unit: Fraction = drawn.window.unit
     # frame span in grid cells: (bar_length * n_bars) / grid unit -- a same-unit (time/time)
@@ -139,7 +142,8 @@ def compose_subject(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: 
     for _ in range(attempts):
         draft = _draft(cls=cls, total=total, curr_dist=curr_dist, band=band,
                        opening_degree=opening_degree, drawn=drawn,
-                       arrival_degrees=arrival_degrees, rng=rng)
+                       arrival_degrees=arrival_degrees, head_rhythm_policy=head_rhythm_policy,
+                       rng=rng)
         if draft is None:
             continue
         pls, cells, breath_index, kopf_end, fort_end, gesture = draft
@@ -161,7 +165,8 @@ def compose_subject(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: 
 
 def compose_batch(*, n: int, metre: tuple[int, int], n_bars: int, home_key: str,
                   opening_degree: int, archetype: str, seed: int,
-                  rhythm: RhythmSource, arrival_degrees: frozenset[int]) -> list[Subject]:
+                  rhythm: RhythmSource, arrival_degrees: frozenset[int],
+                  head_rhythm_policy: str) -> list[Subject]:
     """Compose up to *n* subjects across the class schedule for *archetype* (deterministic in
     *seed*). Skips a class draw that will not come out legal; returns the successful subjects.
     Subject i draws on `Random(seed + i)`, so two batches whose seeds lie closer than *n* share rng
@@ -170,7 +175,8 @@ def compose_batch(*, n: int, metre: tuple[int, int], n_bars: int, home_key: str,
     for i, cls in enumerate(schedule(n, archetype)):
         subject = compose_subject(cls=cls, metre=metre, n_bars=n_bars, home_key=home_key,
                                   opening_degree=opening_degree, rng=random.Random(seed + i),
-                                  rhythm=rhythm, arrival_degrees=arrival_degrees)
+                                  rhythm=rhythm, arrival_degrees=arrival_degrees,
+                                  head_rhythm_policy=head_rhythm_policy)
         if subject is not None:
             out.append(subject)
     return out

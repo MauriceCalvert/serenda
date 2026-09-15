@@ -12,6 +12,7 @@ from fractions import Fraction
 
 import pytest
 
+from common.constants import HEAD_RHYTHM_CORPUS, HEAD_RHYTHM_DISTINCTIVE
 from counterpoint.duration_window import default_window
 from counterpoint.gesture_class import class_weights, schedule
 from counterpoint.gesture_close import TONIC_ARRIVAL, close, triad_degrees
@@ -99,7 +100,8 @@ def check_draw_head_matches_the_class() -> None:
     the opening degree."""
     window = default_window()
     for cls in HEAD_CLASSES:
-        head = draw_head(cls=cls, window=window, start_degree=1, rng=random.Random(3))
+        head = draw_head(cls=cls, window=window, start_degree=1, rng=random.Random(3),
+                         rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
         assert classify(head.pitch_levels) == cls
         assert all(d in window.legal_durations for d in head.durations)
         assert len(set(head.durations)) > 1                    # distinctive (non-uniform)
@@ -114,7 +116,8 @@ def check_compose_subject_is_legal_and_arrives() -> None:
     subject = compose_subject(cls=RESOLVED_LEAP, metre=(4, 4), n_bars=2, home_key="C",
                               opening_degree=1, rng=random.Random(1000),
                               rhythm=RhythmSource(name="inventions", metre=(4, 4)),
-                              arrival_degrees=TONIC_ARRIVAL)
+                              arrival_degrees=TONIC_ARRIVAL,
+                              head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
     assert subject is not None
     assert is_legal(subject.degrees, subject.pitch_levels, subject.durations,
                     key="C", metre=(4, 4))
@@ -130,7 +133,7 @@ def check_compose_is_deterministic() -> None:
     kw = dict(n=12, metre=(4, 4), n_bars=1, home_key="C", opening_degree=1,
               archetype="mixed", seed=1,
               rhythm=RhythmSource(name="inventions", metre=(4, 4)),
-              arrival_degrees=triad_degrees(1))
+              arrival_degrees=triad_degrees(1), head_rhythm_policy=HEAD_RHYTHM_CORPUS)
     first = compose_batch(**kw)
     second = compose_batch(**kw)
     assert [s.pitch_levels for s in first] == [s.pitch_levels for s in second]
@@ -142,9 +145,11 @@ def check_compose_is_deterministic() -> None:
 _INVENTIONS = RhythmSource(name="inventions", metre=(4, 4))
 
 
-def _batch(*, n_bars: int, home_key: str, arrival: frozenset[int], n: int = 40) -> list:
+def _batch(*, n_bars: int, home_key: str, arrival: frozenset[int], n: int = 40,
+           policy: str = HEAD_RHYTHM_DISTINCTIVE) -> list:
     return compose_batch(n=n, metre=(4, 4), n_bars=n_bars, home_key=home_key, opening_degree=1,
-                         archetype="mixed", seed=1000, rhythm=_INVENTIONS, arrival_degrees=arrival)
+                         archetype="mixed", seed=1000, rhythm=_INVENTIONS, arrival_degrees=arrival,
+                         head_rhythm_policy=policy)
 
 
 def check_triad_degrees_name_root_third_and_fifth() -> None:
@@ -207,3 +212,64 @@ def check_a_minor_leading_tone_arrival_is_raised() -> None:
     assert sevenths, f"no A-minor subject arrived on ^7 in {len(subjects)} composed"
     assert all(s.alteration is not None and s.alteration[-1] == 1 for s in sevenths), (
         [s.alteration for s in sevenths])
+
+
+# ---- the head's opening-rhythm policy (operator ruling 2026-09-15) ----------------------------
+
+def _uniform_share(policy: str) -> float:
+    """The share of drawn heads whose opening rhythm is uniform (all one value), over 66 draws per class."""
+    rng = random.Random(11)
+    window = default_window()
+    heads = [draw_head(cls=cls, window=window, start_degree=1, rng=rng, rhythm_policy=policy)
+             for _ in range(66) for cls in HEAD_CLASSES]
+    return sum(1 for h in heads if len(set(h.durations)) == 1) / len(heads)
+
+
+def check_the_distinctive_policy_never_draws_a_uniform_rhythm() -> None:
+    assert _uniform_share(HEAD_RHYTHM_DISTINCTIVE) == 0.0
+
+
+def check_the_corpus_policy_draws_uniform_rhythms_near_their_listed_share() -> None:
+    """FALSIFIABLE: about half of Bach's listed openings are uniform (all 8ths or all 16ths). The corpus
+    draw admits them near that share -- neither the distinctive draw's none nor nothing else."""
+    share = _uniform_share(HEAD_RHYTHM_CORPUS)
+    assert 0.35 <= share <= 0.70, share
+
+
+def check_an_unknown_head_rhythm_policy_is_refused() -> None:
+    with pytest.raises(AssertionError, match="head rhythm policy"):
+        draw_head(cls=SCALE, window=default_window(), start_degree=1, rng=random.Random(1),
+                  rhythm_policy="bland")
+
+
+# The 1-bar sweep's four cells (major/minor x tonic/dominant opening): a head policy is judged over the
+# population the library is swept from, never one cell -- the tonic-opening major cell gains least.
+_SWEEP_CELLS: tuple[tuple[str, int], ...] = (("C", 1), ("C", 5), ("Am", 1), ("Am", 5))
+
+
+def _one_bar_population(policy: str, per_cell: int = 300) -> list:
+    """*per_cell* composed 1-bar subjects per sweep cell, each cell on its own rng streams."""
+    return [s for k, (key, opening) in enumerate(_SWEEP_CELLS)
+            for s in compose_batch(n=per_cell, metre=(4, 4), n_bars=1, home_key=key,
+                                   opening_degree=opening, archetype="mixed", seed=1000 + k * per_cell,
+                                   rhythm=_INVENTIONS, arrival_degrees=triad_degrees(1),
+                                   head_rhythm_policy=policy)]
+
+
+def check_corpus_heads_leave_a_one_bar_subject_more_notes() -> None:
+    """The ruling's purpose: on a 1-bar frame the corpus-weighted heads are shorter, so the subjects that
+    follow them are denser than the distinctive draw's, and fewer of them have five notes or fewer. Judged
+    over 1,200 subjects per policy across the sweep's four cells: the gain is about 0.7 notes against a
+    per-subject spread near 2, so a 60-subject single-cell sample (standard error about 0.35) cannot see
+    it -- one read 7.82 against 7.95 while the promoted sweep's own population reads 8.60 against 7.88."""
+    dense = _one_bar_population(HEAD_RHYTHM_CORPUS)
+    sparse = _one_bar_population(HEAD_RHYTHM_DISTINCTIVE)
+
+    def mean_notes(subjects: list) -> float:
+        return sum(len(s.degrees) for s in subjects) / len(subjects)
+
+    def thin_share(subjects: list) -> float:
+        return sum(1 for s in subjects if len(s.degrees) <= 5) / len(subjects)
+
+    assert mean_notes(dense) > mean_notes(sparse), (mean_notes(dense), mean_notes(sparse))
+    assert thin_share(dense) < thin_share(sparse), (thin_share(dense), thin_share(sparse))

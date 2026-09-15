@@ -532,7 +532,8 @@ on **PITCH LEVELS** (the unwrapped cumulative contour), NOT degrees — degrees 
 cannot answer a shape question. Components (equal-weight mean): interval variety, contour-change
 ratio, characteristic-leap norm, contour alignment. `rank_results` ranked by capability first, then
 this head-memorability, then CS life, then stretto (superseded 2026-09-15: intricacy rung first, then
-head classes alternated at the Bach class shares; memorability no longer ranks, §11.13);
+head classes alternated at the Bach class shares, then note counts at the survivors' own shares;
+memorability no longer ranks, §11.13);
 `_dedup_key` dedups by the SUBJECT (the head), not the full pair.
 
 ### 11.4 The HEAD is an abstract handful of NOTES, not a bar (operator ruling 2026-08-17)

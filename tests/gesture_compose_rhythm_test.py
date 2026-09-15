@@ -9,6 +9,7 @@ import random
 from fractions import Fraction
 
 from counterpoint.duration_window import DurationWindow, default_window
+from common.constants import HEAD_RHYTHM_DISTINCTIVE
 from counterpoint.gesture_close import TONIC_ARRIVAL, close
 from counterpoint.gesture_compose import compose_subject
 from counterpoint.gesture_rhythm import RhythmDraw
@@ -41,9 +42,11 @@ def _held(*, rest_cells: int = 0) -> _Pinned:
 
 
 def _compose(source, *, cls: str = SCALE, seed: int = 1000, bars: int = 2):
-    # The canon family's close (the tonic alone): these fixtures pin the canon rhythm envelope.
+    # The canon family's close (the tonic alone) and head rhythm (distinctive): these fixtures pin the
+    # canon rhythm envelope.
     return compose_subject(cls=cls, metre=(4, 4), n_bars=bars, home_key="C", opening_degree=1,
-                           rng=random.Random(seed), rhythm=source, arrival_degrees=TONIC_ARRIVAL)
+                           rng=random.Random(seed), rhythm=source, arrival_degrees=TONIC_ARRIVAL,
+                           head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
 
 
 # ---- the drawn envelope reaches the composed line ---------------------------------------------

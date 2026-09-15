@@ -12,6 +12,7 @@ import random
 
 import pytest
 
+from common.constants import HEAD_RHYTHM_DISTINCTIVE
 from counterpoint.duration_window import default_window
 from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
 from counterpoint.gesture_close import triad_degrees
@@ -36,7 +37,8 @@ def _frozen_subject():
             s = compose_subject(cls=cls, metre=(4, 4), n_bars=1, home_key="C",
                                 opening_degree=1, rng=random.Random(seed),
                                 rhythm=RhythmSource(name="inventions", metre=(4, 4)),
-                                arrival_degrees=triad_degrees(1))
+                                arrival_degrees=triad_degrees(1),
+                                head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
             if s is not None:
                 return s, FrozenVoice(
                     degrees=list(s.degrees), durations=list(s.durations),

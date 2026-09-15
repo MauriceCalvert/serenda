@@ -6,7 +6,8 @@
 Loads the Bach-only head_source tables (data/counterpoint/subject_geometry.yaml, section
 `head_source`) ONCE and exposes: the head SHAPES per note-count with their Bach counts
 (`head_shape_top`), the DISTINCTIVE opening RHYTHMS per note-count (`opening_rhythm_firstN`,
-non-uniform only), and a CLASSIFIER that sorts a pitch-level shape into one of the six corpus
+non-uniform only), EVERY listed regular opening rhythm with its Bach count (uniform ones included,
+for the corpus-weighted head draw), and a CLASSIFIER that sorts a pitch-level shape into one of the six corpus
 head classes (subject_gesture_first.md section 3). One loader so head selection and the class
 quota read the same corpus -- no duplicated parse, no hand-authored head list.
 """
@@ -87,4 +88,19 @@ def rhythms_by_count() -> dict[int, tuple[tuple[Fraction, ...], ...]]:
             if len(set(vals)) > 1:
                 rhy.append(vals)
         out[n] = tuple(rhy)
+    return out
+
+
+@lru_cache(maxsize=1)
+def weighted_rhythms_by_count() -> dict[int, tuple[tuple[tuple[Fraction, ...], int], ...]]:
+    """Per note-count n, EVERY listed regular opening rhythm with its Bach count -- the uniform
+    (all-equal) rhythms included, only the 'irregular' bucket dropped. The table lists the head of each
+    distribution (423 of the 556 first-3 openings), so a count-weighted draw over it reproduces the
+    LISTED shares: uniform rhythms are about half of those, and about 40% of every Bach opening."""
+    src = _head_source()["opening_rhythm_firstN"]
+    out: dict[int, tuple[tuple[tuple[Fraction, ...], int], ...]] = {}
+    for k, table in src.items():
+        out[int(k.removeprefix("first"))] = tuple(
+            (tuple(Fraction(x) for x in r.split("|")), int(d["count"]))
+            for r, d in table["distribution"].items() if "irregular" not in r)
     return out
