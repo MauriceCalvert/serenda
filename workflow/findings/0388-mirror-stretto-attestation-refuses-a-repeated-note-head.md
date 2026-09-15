@@ -57,4 +57,5 @@ pitch shows its direction there. A line that never changes pitch still refuses, 
   passed E010 and the device attestation and reached the render: the four mirror-stretto refusals are gone.
   The render itself then failed on an unrelated limit. Harpsichord channel 1 needs two temperament bends at
   once on one pitch wheel (`publisher.temperament.temper_track`; per-note channels,
-  `performance_render_model.md` S9.3). That is not this finding's, and no bundle was written.
+  `performance_render_model.md` S9.3). That is #0382's tempered-render refusal, not this finding's, and no
+  bundle was written.
