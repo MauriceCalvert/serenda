@@ -48,8 +48,8 @@ def _select_layer_survivors(*, manifest: dict, mode: str, max_units: int) -> lis
     BOTH spans of the CURATED manifest -- the `subjects:` span (the --manifest-limit ranked
     top) UNIONED with the `prizes:` span (the full grail stratum), deduped by SUBJECT identity
     (a prize appears in both spans). The octave (0,1) invertibility is what the triple's
-    admission requires. Reading `subjects:` alone would starve the sweep -- on the 1-bar frame
-    that span is the top 500 of 2,216 prizes, so 1,716 grail subjects would never be layered; the
+    admission requires. Reading `subjects:` alone would starve the sweep -- the joint 1-bar frame
+    listed the top 500 of its 2,216 prizes, so 1,716 grail subjects would never have been layered; the
     union recovers them (operator ruling 2026-09-01: the CS2 layering input is the curated set,
     the retired complete `subject_all.yaml` is gone). The *mode* filter (major|minor|both) is
     applied BEFORE the max_units cap, so `--mode major --max-units 20` layers 20 MAJOR survivors,

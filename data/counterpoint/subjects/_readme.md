@@ -46,14 +46,21 @@ head memorability).
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:
 
-- `4-4_1bar_bar_2v/`  — the 2-voice invention frame (subject + CS1).
+- `4-4_1bar_bar_2v/`  — the 2-voice invention frame (subject + CS1). Since 2026-09-15 the COMPLEX
+  product (`subject_source.product: complex`): composed subjects, each frozen against a solved
+  countersubject — promoted after the operator's blind ranking of prize demos put it ahead of the
+  joint frame it replaced (13 of 20 winners against 0).
 - `4-4_1bar_bar_3v/`  — the 3-voice sinfonia frame (subject + CS1 + CS2), design S8. Layered
-  2026-08-29 onto the PREVIOUS 1-bar frame and deliberately **not** re-layered onto the 2026-09-15
-  one (operator, 2026-09-15): none of the three weaver anchor subjects (`prize_Am_1013_08`,
-  `prize_C_1010_13`, `prize_C_1022_24`) survives in the new 1-bar frame, so a re-layer would delete
-  the approved anchors. Its rows predate stage D and carry no `answer_clean` stamp (recomputed at
+  2026-08-29 onto an EARLIER joint 1-bar frame and deliberately **not** re-layered since (operator,
+  2026-09-15): none of the three weaver anchor subjects (`prize_Am_1013_08`, `prize_C_1010_13`,
+  `prize_C_1022_24`) survives in the current 1-bar frame, so a re-layer would delete the approved
+  anchors. Its rows predate stage D and carry no `answer_clean` stamp (recomputed at
   draw; see *Answer-clean* below).
-- `4-4_2bar_bar_2v/`  — the 2-bar invention frame.
+- `4-4_2bar_bar_2v/`  — the 2-bar invention frame (joint; the canon genres pin from it).
+- `4-4_2bar_bar_3v/`  — the 3-voice layer over the 2-bar frame (joint; 76 prizes). Committed without a
+  `provenance.json`, so its product is read from history, not a stamp.
+- `3-4_1bar_bar_2v/`  — the 3/4 1-bar 2-voice frame (joint; 74 prizes from 800 pairs). Committed without
+  a `provenance.json`, like the frame above.
 
 `cs2_reference/` is a hand-kept reference, not a swept frame.
 
@@ -64,8 +71,8 @@ complete `subject_all.yaml` is gone — the complete set OOMs structurally). It 
 spans: the full **prize** stratum and the `--manifest-limit` ranked **subjects** top.
 `subject_dcp_layered` (the CS2 sweep) lays a third line onto **every octave-invertible
 survivor**, so it reads this file and **unions** the two spans (deduped by subject identity),
-which recovers every prize even when `--manifest-limit` truncates the subject span — on the
-1-bar frame that span is the top 500 of 2,216 prizes. `--manifest-limit` therefore bounds only
+which recovers every prize even when `--manifest-limit` truncates the subject span — the joint
+1-bar frame listed the top 500 of its 2,216 prizes. `--manifest-limit` therefore bounds only
 the non-prize tail the layerer sees; the prize span is always full.
 
 ## The pipeline — search → (finalize) → promote
@@ -113,17 +120,20 @@ axis 2 deeply. The two modes are not rivals; they cover different axes:
   depth 40 → ≈800 pairs, and finds **essentially no prizes**. All prize variety on these frames
   lives in axis 2, which only seeds (or a large `--per-mode-limit`) reach.
 
-**Both committed 2-voice libraries were built by seed SWEEPS (the 1-bar ≈500 seeds / ≈400k pairs,
-re-swept 2026-09-15; the 2-bar ≈500 seeds / ≈400k pairs, re-swept 2026-09-01), not
-`--skeletons`** — and prize density is **frame-intrinsic**:
+**Both committed 2-voice libraries were built by seed SWEEPS, not `--skeletons`** — the 1-bar by a
+COMPLEX sweep (100 seeds, 2026-09-15), the 2-bar by a joint one (≈500 seeds / ≈400k pairs,
+2026-09-01) — and prize density depends on the frame AND the product:
 
-| frame | pairs | with self-stretto | prizes | prize rate |
-|---|---|---|---|---|
-| `4-4_1bar_bar_2v` | 398,600 | 7,154 | **2,216** | 0.56 %/pair |
-| `4-4_2bar_bar_2v` | 398,762 | 1,082 | **161** | 0.04 %/pair |
+| frame | product | pairs | with self-stretto | prizes | prize rate |
+|---|---|---|---|---|---|
+| `4-4_1bar_bar_2v` | complex, 100 seeds | 77,866 | 228 | **134** | 0.17 %/pair |
+| `4-4_2bar_bar_2v` | joint, ≈500 seeds | 398,762 | 1,082 | **161** | 0.04 %/pair |
 
-(The 1-bar rate was 1.2 %/pair at ≈80k pairs before its re-sweep: distinct prizes saturate with
-depth, and a sweep since stage D also refuses every pair that is not answer-clean — see below.)
+(The joint 1-bar frame it replaced held 2,216 prizes from 398,600 pairs, 0.56 %/pair. Joint pairs
+are many countersubjects of few subjects, and a joint subject is bent until it strettos; a complex
+subject is composed first and never bent, so fewer of them stretto, but the listed rows are
+distinct composed subjects. Distinct prizes saturate with depth, and a sweep since stage D also
+refuses every pair that is not answer-clean — see below.)
 
 **Answer-clean (stage D, 2026-09-02).** The sweep refuses a pair whose countersubject, transported
 to sound against the answer, carries a hard fault there, and stamps `answer_clean` on every row it
@@ -145,8 +155,12 @@ decision). Skeletons cannot help a 2-slot frame — it admits exactly one.
 .venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 500 --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_2bar_bar_2v
 ```
 Raise `--seeds` for more distinct prizes (and/or `--per-mode-limit` for deeper rhythm sampling
-per unit); watch the prize count flatten (saturation) in the live tallies. The 1-bar library is
-the same shape with `--length-bars 1` (far denser — ≈500 seeds yields ~2,200 prizes).
+per unit); watch the prize count flatten (saturation) in the live tallies.
+
+**The committed 1-bar library — the complex product** (≈37 min at `--workers 6`; 134 prizes):
+```
+.venv\Scripts\python.exe tools\dcp_subject_search.py --product complex --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_complex\4-4_1bar_bar_2v
+```
 
 **Multi-skeleton frame (≥3 slots) — complete skeleton coverage via `--skeletons`:**
 ```

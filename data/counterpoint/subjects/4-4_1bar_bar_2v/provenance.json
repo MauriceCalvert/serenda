@@ -1,6 +1,6 @@
 {
-  "source": "D:\\projects\\Barok\\barok\\source\\serenda\\output\\subjects_dcp\\4-4_1bar_bar_2v\\subject_prizes.yaml",
-  "git_rev": "732eb5f20b27fb7088aa00b34e60fe3eea54c0aa",
+  "source": "output\\subjects_complex\\4-4_1bar_bar_2v\\subject_prizes.yaml",
+  "git_rev": "cfd6d3e33ba4dd5debd68388f3058cb308fff413",
   "frame": {
     "metre": [
       4,
@@ -10,13 +10,18 @@
     "harmonic_rhythm": "bar",
     "voice_count": 2
   },
+  "subject_source": {
+    "product": "complex",
+    "archetype": "mixed",
+    "rhythm_source": "inventions"
+  },
   "subjects": 500,
-  "minor": 187,
+  "minor": 259,
   "sweep_counts": {
-    "pairs_collected": 398600,
-    "invertible_all_three": 99487,
-    "with_stretto": 7154,
-    "prize_count": 2216,
+    "pairs_collected": 77866,
+    "invertible_all_three": 4002,
+    "with_stretto": 228,
+    "prize_count": 134,
     "listed_in_manifest": 500
   }
 }
