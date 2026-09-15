@@ -512,7 +512,9 @@ cadenza_piana:
 # 4-5-1 the verticals are a fifth (1/4), the V's major third (7/5), then the
 # octave (1/1). When a suspension is drawn the soprano's degree-7 note splits into
 # a 4-3 (a degree-1 fourth over the dominant resolving down to the leading tone) --
-# a clean cantizans. A perfect (soprano-on-1) close: voiced as the OCTAVE final.
+# a clean cantizans. Where that fourth falls on a strong beat (4/4, 6/4, 6/8, 9/8) the
+# renderer's shared tie HOLDS the tonic into it (#0361); on a weak-beat lean it is re-struck.
+# A perfect (soprano-on-1) close: voiced as the OCTAVE final.
 # Self-prepared (bass opens on the pre-dominant, #0053). Both modes (the leading
 # tone is the raised degree 7 the grid already warrants over the dominant, #0045).
 final_neighbour:
@@ -598,9 +600,11 @@ final_neighbour:
 #
 # The preparation is REAL, not synthesised: the soprano's own degree 6 already sounds
 # over the subdominant bass (degree 4), where it is a consonant third. `_insert_suspension`
-# splits the degree-5 note into (degree 6, degree 5), so the 6 is RE-STRUCK on the
-# dominant -- the idiomatic harpsichord realisation of a tie -- turning the prepared
-# consonance into a ninth that resolves down by step. In minor the flat sixth over the
+# splits the degree-5 note into (degree 6, degree 5). Where the lean falls on a strong beat
+# (4/4, 6/4, 6/8, 9/8) the renderer's shared tie HOLDS the 6 from the subdominant into the
+# dominant (#0361); on a weak-beat lean (3/4, 3/2, 2/2, 3/8, 2/4) it is re-struck. Either way
+# the prepared consonance turns into a ninth that resolves down by step (held vs re-struck on
+# the harpsichord is the #0361 ear gate). In minor the flat sixth over the
 # dominant is a minor ninth, and it is the third of iv where it prepares, so both modes
 # are legal. Durations mirror `final_neighbour` (identical bass 4-5-1); every metre's
 # split half is in VALID_DURATIONS.

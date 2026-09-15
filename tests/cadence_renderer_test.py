@@ -608,3 +608,99 @@ def check_render_rejects_octave_count_mismatch() -> None:
             templates_path=TEMPLATES,
         )
 
+
+# ---------------------------------------------------------------------------
+# Suspension tie (#0361): the preparation is HELD into its dissonance
+# ---------------------------------------------------------------------------
+
+
+def _final_ninth(metre: tuple[int, int], suspension: str | None) -> list[Note]:
+    """The 9-8 close stamped in C on one flat octave per voice (soprano 5, bass 3): the
+    soprano reads A5 G5 E5 over F3 G3 C3, so the lean is a compound ninth over the dominant."""
+    template: CadenceTemplate = load_cadence_template(
+        templates_path=TEMPLATES, name="final_ninth", metre=metre,
+    )
+    spec: CadenceSpec = CadenceSpec(
+        bar=template.bars, cadence_type="PAC", local_key="C", suspension=suspension,
+        bars=template.bars,
+        octaves={0: [5] * len(template.soprano.degrees),
+                 1: [3] * len(template.bass.degrees)},
+        template="final_ninth",
+    )
+    return render_cadence(spec=spec, metre=metre, templates_path=TEMPLATES)
+
+
+def _line(notes: list[Note], voice: int) -> list[tuple[int, Fraction, Fraction]]:
+    """(pitch, onset, duration) of one voice, in time order."""
+    return [
+        (n.pitch, n.onset, n.duration)
+        for n in sorted((n for n in notes if n.voice == voice), key=lambda n: n.onset)
+    ]
+
+
+def check_strong_beat_suspension_is_held_into_the_dissonance() -> None:
+    """4/4: the preparation A5 (a consonant third over the subdominant) is HELD from beat 1
+    through the bass's move to the dominant on beat 3 -- one attack, not two -- and resolves
+    down by step. The ninth is then credited as a SUSPENSION: the soprano note sounding at the
+    dissonance was attacked before it, and no unprepared dissonance is reported."""
+    notes: list[Note] = _final_ninth(metre=METRE, suspension="9-8")
+    assert _line(notes, 0) == [
+        (81, Fraction(0), Fraction(3, 4)),
+        (79, Fraction(3, 4), Fraction(1, 4)),
+        (76, Fraction(1), Fraction(1)),
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert not [f for f in faults if f.kind == "unprepared_dissonance"], faults
+
+
+def check_weak_beat_suspension_stays_struck() -> None:
+    """Must-reject for the metre gate: in 3/4 the same close leans on beat 2, which the metre
+    model does not accent, so the shared tie leaves the preparation RE-STRUCK (two A5s)."""
+    notes: list[Note] = _final_ninth(metre=METRE_3_4, suspension="9-8")
+    assert _line(notes, 0) == [
+        (81, Fraction(0), Fraction(1, 4)),
+        (81, Fraction(1, 4), Fraction(1, 4)),
+        (79, Fraction(1, 2), Fraction(1, 4)),
+        (76, Fraction(3, 4), Fraction(3, 4)),
+    ]
+
+
+def check_suspension_tie_leaves_the_bass_restrike() -> None:
+    """Must-reject for the voice scope: cadenza_composta's bass re-strikes its dominant on the
+    strong beat (G3 G3) by design. The tie belongs to the soprano line the suspension splice
+    writes, so a SUSPENDED composta keeps both bass attacks; an all-voice tie would merge them."""
+    notes: list[Note] = render_cadence(
+        spec=_spec(cadence_type="PAC", suspension="4-3"),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    assert [pitch for pitch, _o, _d in _line(notes, 1)] == [53, 50, 55, 55, 60]
+
+
+def check_unsuspended_cadence_is_never_tied(tmp_path: Path) -> None:
+    """Must-reject for the suspension guard: a template whose soprano repeats a pitch INTO a
+    strong beat, stamped with NO suspension, keeps both attacks -- the tie is the suspension's,
+    never a template's own repeated note."""
+    path: Path = tmp_path / "repeat_close.yaml"
+    path.write_text(
+        "repeat_close:\n"
+        '  "4/4":\n'
+        "    bars: 1\n"
+        "    soprano:\n"
+        "      degrees: [3, 3]\n"
+        '      durations: ["1/2", "1/2"]\n'
+        "    bass:\n"
+        "      degrees: [1, 5]\n"
+        '      durations: ["1/2", "1/2"]\n',
+        encoding="ascii",
+    )
+    spec: CadenceSpec = CadenceSpec(
+        bar=1, cadence_type="PAC", local_key="C", suspension=None, bars=1,
+        octaves={0: [5, 5], 1: [3, 3]}, template="repeat_close",
+    )
+    notes: list[Note] = render_cadence(spec=spec, metre=METRE, templates_path=path)
+    assert _line(notes, 0) == [
+        (76, Fraction(0), Fraction(1, 2)),
+        (76, Fraction(1, 2), Fraction(1, 2)),
+    ]
+

@@ -23,12 +23,19 @@ def tie_suspensions(notes: list, metre: tuple[int, int]) -> list:
     piece_checker._dissonance_justified see a suspension (cur.onset <
     position, resolving down by step). Every realiser that can carry a
     suspension -- the statement realiser (the CS gate), the episode,
-    entry, and exordium renderers -- routes through THIS function so the
-    gate verdict and the rendered surface agree. A material with no
-    equal-pitch strong-beat repeat (every non-suspension line) is
-    returned unchanged, so the merge is byte-identical off the
-    suspension path."""
-    from common.domain import Note
+    entry, and exordium renderers, and the cadence renderer (on the
+    soprano line its suspension splice writes, #0361) -- routes through
+    THIS function so the gate verdict and the rendered surface agree. A
+    material with no equal-pitch strong-beat repeat (every non-suspension
+    line) is returned unchanged, so the merge is byte-identical off the
+    suspension path.
+
+    The held note keeps every field it carries (its local key, its
+    ornament sign) and only lengthens. A re-struck note that itself
+    carries an ornament sign is refused: tying it away would silently
+    drop the sign (#0361 -- the cadence renderer is the first caller
+    whose notes can be signed at tie time)."""
+    from dataclasses import replace
     from theory.metre import is_strong_beat_onset
 
     by_voice: dict[int, list] = {}
@@ -45,14 +52,13 @@ def tie_suspensions(notes: list, metre: tuple[int, int]) -> list:
                 and out[-1].onset + out[-1].duration == n.onset
                 and is_strong_beat_onset(onset=n.onset, metre=metre)
             ):
-                held = out[-1]
-                out[-1] = Note(
-                    pitch=held.pitch,
-                    onset=held.onset,
-                    duration=held.duration + n.duration,
-                    voice=held.voice,
-                    degree=held.degree,
+                assert n.ornament is None, (
+                    f"tie_suspensions: the re-struck pitch {n.pitch} at onset {n.onset} "
+                    f"(voice {n.voice}) carries the ornament sign {n.ornament!r}; tying it "
+                    f"into the held note would silently drop the sign -- sign the held note "
+                    f"or the resolution instead"
                 )
+                out[-1] = replace(out[-1], duration=out[-1].duration + n.duration)
             else:
                 out.append(n)
         merged.extend(out)

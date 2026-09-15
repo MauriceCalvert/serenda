@@ -2,8 +2,8 @@
 
 render_cadence stamps a CadenceSpec into absolute-time Notes for two voices; each
 stage (validate, degree/octave substitution, position build, pitch selection, note
-assembly, R016 window check) is a pure extract taking explicit keyword args and
-returning explicit values -- no closure/mutation crosses a boundary.
+assembly, suspension tie, R016 window check) is a pure extract taking explicit keyword
+args and returning explicit values -- no closure/mutation crosses a boundary.
 
 Split out of cadence_renderer for M008; render_cadence re-imports back through that
 facade so external callers (driver, entry_planner, tests) resolve unchanged.
@@ -41,6 +41,7 @@ from cadence.cadence_voice_geometry import (
     _apply_picardy,
     _cadential_raise,
     _insert_suspension,
+    _tie_suspension,
     _to_positions,
     _voice_raw,
 )
@@ -343,6 +344,11 @@ def render_cadence(
         soprano_voice=soprano_voice, bass_voice=bass_voice,
         sop_raw=sop_raw, bass_raw=bass_raw,
         sop_pitches=sop_pitches, bass_pitches=bass_pitches,
+    )
+    # A drawn suspension's preparation is HELD into its dissonance (#0361): the shared tie on
+    # the spelled soprano line, before the R016 check -- the entry/episode/exordium order.
+    notes = _tie_suspension(
+        spec=spec, notes=notes, soprano_voice=soprano_voice, metre=metre,
     )
 
     _assert_window(notes=notes, start_offset=start_offset, end_offset=end_offset)

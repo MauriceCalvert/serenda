@@ -1,9 +1,9 @@
 """Cadence voice geometry -- the pure positional/pitch internals of the renderer.
 
 These helpers turn a template's (degree, octave, duration) triples into diatonic
-positions, insert a suspension preparation, resolve positions to natural MIDI, and
-apply the pre-grid cadential leading-tone raise. All are deterministic and depend
-only on explicit inputs (L025).
+positions, insert a suspension preparation (and, once spelled, tie it over into its
+dissonance), resolve positions to natural MIDI, and apply the pre-grid cadential
+leading-tone raise. All are deterministic and depend only on explicit inputs (L025).
 
 Split out of cadence_renderer for M008; the private names re-import back through
 that facade so the existing test imports resolve unchanged.
@@ -12,11 +12,12 @@ that facade so the existing test imports resolve unchanged.
 from fractions import Fraction
 
 from common.constants import CADENCE_THIRD_MAJOR
-from common.domain import CadenceSpec
+from common.domain import CadenceSpec, Note
 from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     diatonic_pos_to_midi,
+    tie_suspensions,
 )
 from theory.sg_constants import VALID_DURATIONS
 
@@ -39,7 +40,9 @@ def _insert_suspension(
     bass_positions: list[tuple[int, int, Fraction]],
 ) -> list[tuple[int, int, Fraction]]:
     """Split the soprano note over the last dominant bass note into
-    preparation + resolution halves.
+    preparation + resolution halves. The split is positional; once the line
+    is spelled, `_tie_suspension` holds the preparation over from an
+    equal-pitch predecessor on a strong-beat lean (#0361).
 
     Preparation pitch = resolution + one diatonic step (pos + 1), in
     the same explicit octave frame -- computed, never inferred from
@@ -85,6 +88,33 @@ def _insert_suspension(
         (pos, degree, half),
     ]
     return prepared
+
+
+def _tie_suspension(
+    spec: CadenceSpec,
+    notes: list[Note],
+    soprano_voice: int,
+    metre: tuple[int, int],
+) -> list[Note]:
+    """Hold the suspension's preparation over into its dissonance (#0361).
+
+    `_insert_suspension` splits the soprano note over the dominant, so its preparation is
+    attacked afresh. Where the soprano note before it already sounds that pitch and the lean
+    falls on a strong beat, the pair is ONE held note -- merged by the shared tie every other
+    suspension producer routes through (`theory.harmony.tie_suspensions`, A007), on the SPELLED
+    notes so pitch equality is the sounding one. Elsewhere the preparation stays struck: a new
+    pitch is an accented appoggiatura, not a suspension, and the tie never merges into a weak
+    beat.
+
+    Scoped to the soprano line -- the one the splice writes -- and only when a suspension was
+    drawn: the template basses re-strike their dominant on strong beats by design (composta's
+    5-5, doppia's doubled dominant, trillata's pulsing 5-5-5), which an all-voice tie would
+    merge."""
+    if spec.suspension is None:
+        return notes
+    soprano: list[Note] = [n for n in notes if n.voice == soprano_voice]
+    others: list[Note] = [n for n in notes if n.voice != soprano_voice]
+    return tie_suspensions(notes=soprano, metre=metre) + others
 
 
 def _voice_raw(

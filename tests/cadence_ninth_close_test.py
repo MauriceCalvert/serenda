@@ -8,7 +8,8 @@ geometry and DECLARES its figure, so the spec carries the interval the ear actua
 Every property ships with the case it must REJECT:
   * the ninth close lands on 3, and the land_1 form it refuses is shown to make consecutive
     octaves -- the reason a two-voice 9-8 cannot close on the octave;
-  * the preparation is REAL (the same sounding pitch, re-struck), not an invented neighbour;
+  * the preparation is REAL (the same sounding pitch carried into the lean -- held by the
+    renderer's tie on a strong-beat lean, #0361), not an invented neighbour;
   * the loader rejects a figure outside the accepted set, and a figure declared without a
     suspension to sound it.
 """
@@ -73,8 +74,9 @@ def check_the_ninth_close_sounds_a_ninth_over_the_dominant() -> None:
 def check_the_preparation_is_the_same_pitch_already_sounding() -> None:
     """A real suspension is PREPARED: the leaning pitch already sounds as a consonance
     before it turns dissonant. The template's degree 6 stands a third above the
-    subdominant bass, then is re-struck over the dominant -- so the lean's pitch equals
-    the preceding note's pitch. It is not a neighbour invented at the barline."""
+    subdominant bass, then carries over the dominant (the renderer ties it there on a
+    strong-beat lean, #0361) -- so the lean's pitch equals the preceding note's pitch. It is
+    not a neighbour invented at the barline."""
     sop, bass = _ninth_positions()
     prepared = _insert_suspension(sop_positions=sop, bass_positions=bass)
     prep_pos, _pd, _pdur = prepared[0]

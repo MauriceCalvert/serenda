@@ -91,17 +91,36 @@ def render_cadence(
   register or proximity.
 - `Note.degree` carries the local-key template degree.
 
-## Suspension insertion
+## Suspension insertion and tie
 
 When `spec.suspension` is not None (`4-3` / `7-6` / `9-8`): the
 soprano note sounding over the LAST dominant (degree-5) bass note is
 split into two equal halves — preparation then resolution. The
 preparation pitch is the resolution + one diatonic step
 (`pos + 1` in the same explicit octave frame; degree 7 carries into
-the next octave arithmetically). In every shipped template the
-preceding soprano note already sits on that preparation pitch, so the
-split reads as a tied preparation. Half-durations must remain in
+the next octave arithmetically). Half-durations must remain in
 `VALID_DURATIONS` (asserted).
+
+**The tie (#0361).** After spelling, and before the R016 check, the
+soprano line is passed through the shared suspension tie
+(`theory.harmony.tie_suspensions` — the one every suspension producer
+uses: entry, episode, exordium, the statement realiser). Where the
+soprano note before the split already sounds the preparation pitch and
+the preparation falls on a strong beat (`theory.metre.is_strong_beat_onset`),
+the two are ONE held note: the consonance is carried into the dissonance,
+and the checker credits it as a suspension (sustained in, resolving down
+by step). Otherwise the preparation stays struck — a preparation on a NEW
+pitch (`cadenza_composta`, `cadenza_trillata`, the 4/4 `cadenza_finale`)
+is an accented appoggiatura, and a lean on a beat the metre model does not
+accent (beat 2 of 3/4, the half-bar of 3/2 and 2/2, 3/8, 2/4) is not tied.
+Among the final clausulae the tie therefore holds `final_ninth` and a
+suspended `final_neighbour` in 4/4, 6/4, 6/8 and 9/8, and a suspended
+`cadenza_finale` in 6/4 and 6/8. Only the soprano is tied, and only when a
+suspension was drawn: the template basses re-strike their dominant on
+strong beats by design (composta 5-5, doppia's doubled dominant, trillata
+5-5-5). Whether the held or the re-struck preparation is right on a
+harpsichord is ear-gated (#0361 A/B); `realizer/spun_suspension.py`
+deliberately keeps its own downbeat suspension re-struck.
 
 The suspension TYPE is planner metadata for the trace: the template's
 own voice-leading fixes the vertical interval, so all three types
