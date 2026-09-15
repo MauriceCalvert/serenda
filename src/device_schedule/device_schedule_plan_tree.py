@@ -101,6 +101,10 @@ def _key_node(i: TreeInputs) -> TraceNode:
 
 def _body_nodes(i: TreeInputs) -> list[TraceNode]:
     labels: tuple[str, ...] = tuple(f"{r.name}{r.scope.label()}" for r in global_rules(i.recipes))
+    # The piece's HEAD cell: the first spun span's, in bar order -- the ground opens on the head
+    # (figure_slot_schedule.plan_figure_runs), so the per-bar figure labels are read against it.
+    head = next((f.spun_cell for f in sorted(i.figurations, key=lambda f: f.start_bar)
+                 if f.spun_cell is not None), None)
     out: list[TraceNode] = []
     for start, bars, dev in i.blocks:
         specs: tuple[FigurationSpec, ...] = tuple(sorted(
@@ -112,7 +116,7 @@ def _body_nodes(i: TreeInputs) -> list[TraceNode]:
         out.append(block_node(
             device=dev, start=start, bars=bars, recipe=i.recipes.device(dev), specs=specs,
             from_key=from_key, to_key=to_key, rule_labels=labels, harmonic_grid=i.harmonic_grid,
-            bar_length=i.bar_length, counts=i.counts, voice_count=i.voice_count))
+            bar_length=i.bar_length, counts=i.counts, voice_count=i.voice_count, head=head))
     return out
 
 

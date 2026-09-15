@@ -72,3 +72,37 @@ def check_per_span_fields_are_preserved() -> None:
     out = _split_by_slot(spec=spec, figure_slots=slots, head=_HEAD, companion=_COMPANION)
     for s in out:
         assert (s.from_key, s.lead_role, s.spun_develop) == ("C", "soprano", "descend")
+
+
+# --- the companion draw's admission (prelude break plan A1, 2026-09-16) ------------------------
+
+def check_companion_admits_only_a_distinct_seatable_cell_at_the_currency() -> None:
+    """The companion is drawn among ADMISSIBLE cells only: not the head, at the piece's governing
+    currency, and seatable. Each refusal is a state the old draw let through and then dropped
+    silently (an off-currency companion) or never checked (the head itself)."""
+    from fractions import Fraction
+
+    from composition_model.device_schedule_seat import companion_admits
+
+    sixteenth = GestureCell(intervals=(2, 3, -5, 2, 3), durations=(Fraction(1, 16),) * 5 + (Fraction(3, 16),))
+    eighth = GestureCell(intervals=(2, -1, 2), durations=(Fraction(1, 8),) * 4)
+    other16 = GestureCell(intervals=(1, 1, -2, 1), durations=(Fraction(1, 16),) * 5)
+    admits = lambda c, seats: companion_admits(cell=c, head=sixteenth, currency="16th", seats=seats)
+    assert admits(other16, lambda c: True)
+    assert not admits(sixteenth, lambda c: True), "the head is not its own companion"
+    assert not admits(eighth, lambda c: True), "an off-currency cell is refused at source, not dropped later"
+    assert not admits(other16, lambda c: False), "an unseatable cell is refused"
+
+
+def check_merged_grounds_join_the_spine_split_trade_and_break_at_panels() -> None:
+    """The spine splits one `D.trade` ground into same-device sub-blocks; the figure schedule
+    must run over the WHOLE ground (one span), break at a climax/liquidation panel, and never
+    absorb a non-swap device. Falsifiable against the per-sub-block schedule that restarted on
+    the head at every key seam."""
+    from composition_model.device_schedule_seat import merged_grounds
+
+    blocks = [(1, 5, "D.trade"), (6, 4, "D.trade"), (10, 6, "D.trade"),
+              (16, 3, "D.sequence.down"), (19, 3, "D.trade"), (22, 2, "D.trade")]
+    assert merged_grounds(blocks=blocks, skip=frozenset()) == [(1, 15), (19, 5)]
+    assert merged_grounds(blocks=blocks, skip=frozenset({1})) == [(1, 5), (10, 6), (19, 5)],         "a skipped panel breaks the ground"
+    assert merged_grounds(blocks=[(1, 4, "D.sequence.up")], skip=frozenset()) == []

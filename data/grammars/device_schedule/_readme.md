@@ -100,6 +100,9 @@ repertoires returned the same numbers, so they are a property of the realise pri
 - `swap_halves_at` — optional float strictly in `(0, 1)`, the fraction of the piece where the swap
   period halves (the escalation). Requires `swap_period_bars` to be set, else it is a hard error.
 - `bass_figure` — optional; a known figure name for the lower voice (D.pedal's `F.hold`).
+- (`corpus_wide_cells.yaml` beside the `<slice>_cells.yaml` pools is the RETIRED corpus-wide
+  prelude pool of 2026-08-19, read by no genre since the prelude break plan's A1 promoted
+  `motion_preludes_cells.yaml` from the preludes slice's own vocabulary, 2026-09-16.)
 - `figure_family` — optional; a spin texture in `_SPIN_TEXTURES` (`spun_dialogue`, `spun_parallel`,
   `spun_gesture`, `spun_suspension`, `spun_leapbass`). A non-spun family is rejected. Absent = the
   default texture. A genre's `contract: fixed_leaping_bass` overrides every spin device's family to

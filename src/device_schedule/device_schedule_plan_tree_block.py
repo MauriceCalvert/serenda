@@ -18,7 +18,8 @@ from annotation.vocab import pc_name
 from common.domain import FigurationSpec, HarmonicGrid
 from device_schedule.device_schedule_plan_tree_op import op_line
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
-from device_schedule.device_schedule_figure_schedule import bar_figures
+from common.domain_subject import GestureCell
+from device_schedule.device_schedule_figure_schedule import bar_figures, cell_figure_label
 from theory.grid_harmony import slot_at
 from tracer_tree import TraceNode
 
@@ -81,9 +82,12 @@ def block_node(
     *, device: str, start: int, bars: int, recipe: DeviceRecipe,
     specs: tuple[FigurationSpec, ...], from_key: str, to_key: str,
     rule_labels: tuple[str, ...], harmonic_grid: HarmonicGrid, bar_length: Fraction,
-    counts: dict, voice_count: int,
+    counts: dict, voice_count: int, head: "GestureCell | None",
 ) -> TraceNode:
-    """The device block subtree: header, rules, op, per-bar leaves, realise leaves."""
+    """The device block subtree: header, rules, op, per-bar leaves, realise leaves. A spun
+    bar's figure label is read off its REALISED cell against the piece's *head* (F.subject, its
+    diminution/augmentation, or F.companion -- prelude_break_plan.md A1); a bar with no cell (a
+    pedal) keeps the recipe's own figure."""
     rules = TraceNode(label="rules    " + "  ".join(rule_labels))
     op = TraceNode(label="op       " + op_line(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key))
     family: str = specs[0].figure_family if specs else ""
@@ -98,8 +102,10 @@ def block_node(
     prev_lead: "str | None" = None
     for i, bar in enumerate(range(start, start + bars)):
         spec: FigurationSpec = _spec_at(specs=specs, bar=bar)
+        figure: str = (cell_figure_label(cell=spec.spun_cell, head=head)
+                       if head is not None and spec.spun_cell is not None else figures[i])
         bar_nodes.append(_bar_leaf(
-            bar=bar, figure=figures[i], lead=spec.lead_role, prev_lead=prev_lead,
+            bar=bar, figure=figure, lead=spec.lead_role, prev_lead=prev_lead,
             family=spec.figure_family, harmonic_grid=harmonic_grid, bar_length=bar_length))
         prev_lead = spec.lead_role
     realise: list[TraceNode] = [

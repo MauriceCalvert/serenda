@@ -78,9 +78,13 @@ default_affect:      Zaertlichkeit
 # is the fallback used only where a genre's mine attests no metre (a dance); here it is inert,
 # since the pool always attests 4/4 among the draw.
 metre:               [4, 4]
-# Finding 0330 Stage 2 sources the figure pool CORPUS-WIDE for 8th/16th currency diversity, which
-# also makes the pool attest compound and half-note metres it never did before. Metre widening is
-# Stage 3's SEPARATE axis, enabled ONE metre at a time as each clears its downstream gates.
+# The figure pool is PROMOTED from the preludes slice's own mined vocabulary (prelude break plan A1,
+# 2026-09-16: 37 figures, every source a prelude; tools/corpus/build_prelude_cells.py --slice
+# preludes). It was sourced CORPUS-WIDE from finding 0330 Stage 2 until then -- and five auditioned
+# seeds drew a pedal exercise, a gigue, a fantasia, a trio sonata and a concerto, none of its ten
+# prelude figures (the retired pool is kept as corpus_wide_cells.yaml, read by no genre). The
+# promoted pool attests {2/2, 2/4, 3/4, 3/8, 4/4, 6/8, 9/8}. Metre widening is Stage 3's
+# SEPARATE axis, enabled ONE metre at a time as each clears its downstream gates.
 #
 # 6/8 ENABLED (Stage 3, 2026-08-25): its bar length is 6*(1/8) = 3/4 -- the SAME duration as a
 # 3/4 bar -- so cells tile it identically and it adds NO new register reach vs the 3/4 preludes

@@ -20,6 +20,8 @@ from __future__ import annotations
 import dataclasses
 import random
 
+from typing import Callable
+
 from common.domain import (
     FigurationSpec,
     GestureCell,
@@ -70,6 +72,17 @@ _FIGURE_RNG_SALT: int = 0xF1607     # the ground's figure-schedule stream (head 
 _COMPANION_RNG_SALT: int = 0xC0FACE  # the companion-cell stream (a second seatable cell)
 
 
+def companion_admits(
+    *, cell: GestureCell, head: GestureCell, currency: str, seats: "Callable[[GestureCell], bool]",
+) -> bool:
+    """Whether *cell* may be the ground's COMPANION: a cell other than the head, at the piece's
+    governing *currency*, that seats. Constrained AT SOURCE (prelude_break_plan.md A1): the draw used
+    to PREFER the currency and then drop, silently, a companion drawn at another one -- so a prelude
+    planned to alternate two figures ran one and nothing said so. Now the draw sees only admissible
+    cells and refuses loudly (draw_cell's gate toll) when none exists."""
+    return cell != head and cell_currency(cell) == currency and seats(cell)
+
+
 def _figure_slots(
     *, brief: ResolvedBrief, blocks: list[tuple[int, int, str]],
     climax: "int | None", liquidation: "int | None",
@@ -92,12 +105,38 @@ def _figure_slots(
     two figures" is a claim about the ground, not about where a figure came from."""
     if brief.cell_kind != CELL_KIND_FIGURE:
         return {}
-    ground_blocks: list[tuple[int, int]] = [
-        (start, bars) for i, (start, bars, dev) in enumerate(blocks)
-        if recipes().device(dev).swap_period_bars is not None and i not in (liquidation, climax)
-    ]
     return plan_ground_figure_slots(
-        ground_blocks=ground_blocks, seed=brief.seed, salt=_FIGURE_RNG_SALT)
+        ground_blocks=merged_grounds(blocks=blocks, skip=frozenset(
+            i for i in (liquidation, climax) if i is not None)),
+        seed=brief.seed, salt=_FIGURE_RNG_SALT)
+
+
+def merged_grounds(
+    *, blocks: list[tuple[int, int, str]], skip: frozenset[int],
+) -> list[tuple[int, int]]:
+    """The swap GROUNDS to schedule, as `(start_bar, bars)` spans: consecutive blocks of one swap
+    device merged into ONE ground, the *skip*ped block indices (the climax / liquidation panels)
+    left out and breaking a ground where they fall.
+
+    The journey spine forces a block seam at every planned key arrival, so the 15-bar `D.trade`
+    ground reaches here as three or four same-device sub-blocks; scheduled one by one, each
+    restarted on the head with a fresh 4-8-bar run and the companion was rarely reached (the
+    operator's five preludes: two of five; prelude break plan A1's confirming compose: two of
+    five, 4-5 bars each). A key seam is not a figure seam: the figure schedule runs over the
+    whole ground, so its runs cross the spine's seams as they cross any other bar line."""
+    out: list[tuple[int, int]] = []
+    open_dev: "str | None" = None
+    for i, (start, bars, dev) in enumerate(blocks):
+        swaps: bool = recipes().device(dev).swap_period_bars is not None
+        if not swaps or i in skip:
+            open_dev = None
+            continue
+        if open_dev == dev and out and out[-1][0] + out[-1][1] == start:
+            out[-1] = (out[-1][0], out[-1][1] + bars)
+        else:
+            out.append((start, bars))
+        open_dev = dev
+    return out
 
 
 def seat_spun_cell(
@@ -147,14 +186,13 @@ def seat_spun_cell(
         prefer_currency=currency)
     companion: "GestureCell | None" = None
     if any(slot == FIGURE_COMPANION for slot in figure_slots.values()):
+        # Drawn among the ADMISSIBLE cells only (`companion_admits`): distinct from the head, at the
+        # piece's currency, seatable. No mixed-currency piece and no silent drop -- an empty draw
+        # throws naming each gate's toll (L021).
         companion = draw_cell(
             brief=brief, rng=random.Random(brief.seed + _COMPANION_RNG_SALT),
-            seats=lambda c: c != head and seats(c), prefer_currency=currency)
-        # No mixed-currency piece (FALLBACK IS ILLEGAL): a companion that could only be drawn at
-        # ANOTHER currency is dropped, and the ground runs the head alone rather than alternate two
-        # rhythmic worlds. Same-currency companions (the common case) stand.
-        if cell_currency(companion) != currency:
-            companion = None
+            seats=lambda c: companion_admits(cell=c, head=head, currency=currency, seats=seats),
+            prefer_currency=currency)
     if companion is None:
         return [
             f if f.spun_cell is None

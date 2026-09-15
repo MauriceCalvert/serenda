@@ -10,7 +10,30 @@ from __future__ import annotations
 
 import random
 
+from common.domain_subject import GestureCell
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
+from planner.cell_transforms import augment_cell, can_augment, can_diminish, diminish_cell
+
+# The trace's per-bar figure labels, read off the REALISED cell (D003: the label must say what the
+# notes play). The head is the piece's identity figure; its diminution and augmentation are the
+# climax wave and the closing ritard on that same figure; anything else is the COMPANION, the second
+# figure the ground alternates with (planner_authority.md S13) -- which used to be labelled
+# F.subject too, so a scheduled companion was invisible in the trace (prelude_break_plan.md A1).
+FIGURE_SUBJECT: str = "F.subject"
+FIGURE_SUBJECT_DIMINISHED: str = "F.subject/2"
+FIGURE_SUBJECT_AUGMENTED: str = "F.subject*2"
+FIGURE_COMPANION_LABEL: str = "F.companion"
+
+
+def cell_figure_label(*, cell: GestureCell, head: GestureCell) -> str:
+    """The figure label of a realised spun cell against the piece's head cell."""
+    if cell == head:
+        return FIGURE_SUBJECT
+    if can_diminish(cell=head) and cell == diminish_cell(cell=head):
+        return FIGURE_SUBJECT_DIMINISHED
+    if can_augment(cell=head) and cell == augment_cell(cell=head):
+        return FIGURE_SUBJECT_AUGMENTED
+    return FIGURE_COMPANION_LABEL
 
 
 def draw_figure(*, expands: tuple[tuple[str, int], ...], rng: random.Random) -> str:
@@ -31,7 +54,7 @@ def bar_figures(*, recipe: DeviceRecipe, bars: int) -> list[str]:
     states the invariant cell (F.subject); a pedal device realises its single upper figure family
     (arpeggio this pass -- expands is single-figure, S13)."""
     if recipe.policy == "spin":
-        return ["F.subject"] * bars
+        return [FIGURE_SUBJECT] * bars
     if recipe.policy == "pedal":
         assert len(recipe.expands) == 1, (
             f"the pedal renderer realises ONE upper figure family this pass; expands for "

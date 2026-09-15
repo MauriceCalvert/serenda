@@ -43,11 +43,12 @@ _DANCE = {"metre": [3, 4]}                                        # a minuet: no
 
 def check_mined_metres_are_the_pools_attested_metres() -> None:
     """Each figure pool's distinct source metres (all drawable, so none empties a later draw). The
-    motion_preludes pool is corpus-wide (finding 0330 Stage 2), so it attests the full metre spread
-    Bach's figures carry; the `prelude` genre then holds the compound/half-note ones back with a
-    metre_exclude ruling (metre widening is Stage 3)."""
+    motion_preludes pool is promoted from the preludes slice's own vocabulary (prelude break plan
+    A1, 2026-09-16; it was corpus-wide from finding 0330 Stage 2 until then), so it attests the
+    metres Bach's PRELUDE figures carry; the `prelude` genre then holds the compound/half-note ones
+    back with a metre_exclude ruling (metre widening is Stage 3)."""
     assert mined_metres("motion_preludes") == (
-        (2, 2), (2, 4), (3, 2), (3, 4), (3, 8), (4, 4), (6, 8), (8, 4), (9, 8), (12, 8))
+        (2, 2), (2, 4), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
     assert mined_metres("preludes") == ((2, 2), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
 
 

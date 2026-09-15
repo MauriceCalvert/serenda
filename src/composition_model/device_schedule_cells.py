@@ -67,8 +67,9 @@ def _load_vocab(path: Path) -> tuple[GestureCell, ...]:
         return _VOCAB_CACHE[path]
     assert path.exists(), (
         f"no cell vocabulary at {path}. For motion_preludes, rebuild it with "
-        f"tools/corpus/build_prelude_cells.py (corpus-wide); other slices come from the phase-12 "
-        f"mine (tools/analyse.cmd emits data/mined/<slice>/cell_vocabulary.yaml) promoted here.")
+        f"tools/corpus/build_prelude_cells.py --slice preludes (promotes the staged slice's "
+        f"cell_vocabulary.yaml); other slices come from the phase-12 mine (tools/analyse.cmd emits "
+        f"data/mined/<slice>/cell_vocabulary.yaml) promoted here.")
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(data, dict) and isinstance(data.get("cells"), list) and data["cells"], (
         f"{path} must be a mapping with a non-empty `cells:` list; got "
@@ -236,6 +237,7 @@ def _draw_mined_cell(
     assert False, (
         f"no drawable cell among {len(pool)} in {path.name} (brief seed {brief.seed}, "
         f"metre {brief.metre[0]}/{brief.metre[1]}): {unfit} do not divide the bar, "
-        f"{dull} fail no_repeat, {unseated} over-reach the spun seat on this scoring's "
-        f"figure compass. Widen the vocabulary (re-mine the slice), the figure voice's "
+        f"{dull} fail no_repeat, {unseated} are refused by the caller's seat gate (the spun seat "
+        f"on this scoring's figure compass; for a COMPANION draw also 'distinct from the head, at "
+        f"the piece's currency'). Widen the vocabulary (re-mine the slice), the figure voice's "
         f"compass, or compose in a metre the slice actually uses.")

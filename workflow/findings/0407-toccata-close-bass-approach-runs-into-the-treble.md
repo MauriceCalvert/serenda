@@ -1,5 +1,5 @@
 ---
-id: 405
+id: 407
 slug: toccata-close-bass-approach-runs-into-the-treble
 severity: low
 disposition: open
@@ -9,6 +9,9 @@ blocked_by: []
 ---
 
 # The toccata-prelude close's bass approach runs into the treble's register
+
+(Filed as #0405 in the B1a log entry of 2026-09-16; renumbered #0407 on integration -- a parallel
+session's #0405 landed on master first.)
 
 Filed 2026-09-16 from the blind Bob reads of the toccata-prelude line (prelude break plan step B1a,
 `toccata_prelude`), two of three seeds:
