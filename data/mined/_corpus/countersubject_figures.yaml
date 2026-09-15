@@ -1,0 +1,41 @@
+# Bach's GENUINE countersubject figures -- the line the first voice plays against the first
+# answer -- mined by analysis.device.extract_countersubject over the preferred inventions,
+# sinfonias and WTC fugues (meta.population). Pitch is transposed by each movement's key label to
+# C major / A minor and spelled with sharps. BWV 873's catalogue key is used AS IT STANDS: it says
+# C-sharp major for a C-sharp minor fugue, so its countersubject is spelled three accidentals off.
+# That is a known catalogue defect, not corrected here (fix at source). Every table and key is
+# defined in data/mined/_corpus/_readme.md; the design is sg_engaging_subjects_solution.md 4.7.
+# Regenerable: python tools/mine_countersubject_figures.py
+meta:
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
+  population: 'preferred movements of BWV 772-801 of corpus genre invention or sinfonia and BWV 846-893 of genre fugue; voice A = the actuator sounding first (tie: lower MIDI ordinal), voice B = the next to start, L = onset(B) - onset(A), window [onset(B), onset(B) + L); the countersubject is A''s line in the window, the answer B''s, one note per onset keeping the side away from the other voice; skipped: L under one beat, A silent for more than half the window, fewer than 3 countersubject attacks'
+  movements: 78
+  used: 54
+  skipped: {'B enters < 1 beat after A': 23, 'fewer than 3 CS attacks': 1}
+  windows: 54
+  beats: 420
+  beats_4_4: 183
+  excluded: {'beat_patterns: 4/4 beat with a CS attack off the 16th grid': 13, 'leap_sizes: augmented second (1 diatonic step)': 3, 'leap_sizes: wider than an octave (> 7 diatonic steps)': 3}
+beat_attacks:
+  0: [0, 5, 3, 1, 3]
+  1: [4, 30, 44, 30, 15]
+  2: [9, 67, 35, 16, 33]
+  3: [6, 20, 23, 9, 7]
+  4: [2, 13, 22, 9, 14]
+beat_patterns:
+  1: {'0010': 15, '1000': 53}
+  2: {'0011': 12, '1001': 1, '1010': 31}
+  3: {'0111': 10, '1011': 10, '1110': 8}
+  4: {'1111': 27}
+figures_by_attacks:
+  0: {'rest': 4, 'hold': 17}
+  1: {'single': 135}
+  2: {'two-step': 79, 'two-leap': 43, 'two-octave': 1, 'repeat': 4}
+  3: {'repeat': 0, 'run': 27, 'turn': 14, 'arpeggio': 14, 'mixed': 10}
+  4: {'repeat': 0, 'run': 7, 'turn': 31, 'arpeggio': 0, 'mixed': 34}
+strong_attack_verticals: {'unison-octave': 5, 'third': 76, 'sixth': 44, 'fifth': 10, 'fourth': 8, 'second-seventh': 8, 'tritone': 7}
+skeleton_moves: {'repeat': 69, 'step': 109, 'third': 77, 'fourth-fifth': 51, 'sixth+': 16}
+skeleton_turns: {'continue': 86, 'turn': 107}
+note_moves: {'repeat': 34, 'step': 681, 'leap': 192}
+note_turns: {'continue': 396, 'turn': 423}
+leap_sizes: {2: 88, 3: 40, 4: 33, 5: 15, 6: 5, 7: 5}

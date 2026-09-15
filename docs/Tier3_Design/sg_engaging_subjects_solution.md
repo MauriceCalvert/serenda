@@ -354,9 +354,10 @@ not fit to audition. Operator rulings after the checkpoint: the line frame's cou
 the way product A composes subjects, from Bach's counter-line figures and then checked (a design session of its
 own); until it exists the invention draws the invertible frame (`invertible: true`). What landed is the plumbing:
 the genre flag and brief field, the `_line` frame key and manifest header, the draw, `DcpCertification.admits` (the
-octave gate), and the rung-free listed order (each subject's first-drawn countersubject, in sweep order). A
-`false` sweep, from the CLI or a brief, refuses with the reason. The objective-based line pick (items 3 and 5) was
-withdrawn, and the paired A/B was set aside unheard.
+octave gate), and the rung-free listed order (each subject's first-drawn countersubject, in sweep order). The
+objective-based line pick (items 3 and 5) was withdrawn, and the paired A/B was set aside unheard. Its replacement,
+the CONSTRUCTED countersubject, is designed and measured in 4.7 and HELD there, unlanded: a `false` sweep still
+refuses on master.
 
 **Ruling.** Asked whether a nice countersubject beats a feat of maths, the operator ruled: genre YAML
 `invertible: true|false`; the invention `false`, the duetto and the sinfonia `true`; canons carry no
@@ -493,6 +494,199 @@ objective is ear-approved as a pitch preference for a fixed rhythm; nothing asks
 a rhythmic identity of its own. (c) Episodes re-certify fragments at 8/10/12 (`episode_exchange.certified_exchanges`);
 a line countersubject offers fewer tenth and twelfth exchanges, which the subject-demo A/B cannot hear and the
 confirming compose must.
+
+### 4.7 The line countersubject: constructed from Bach's countersubject figures (design 2026-09-15)
+
+**Status (2026-09-16): HELD for an operator ruling, not landed.** Landed: the countersubject figure mine and its table
+(`tools/mine_countersubject_figures.py`, `data/mined/_corpus/countersubject_figures.yaml`). Built but held on branch
+`s/subject-library-repair` (a work-in-progress commit, not on master): the composer (`counterpoint.cs_build_*`), its
+sweep wiring and tests. Its first confirming sweep met the goal the plain solve missed -- no plunge, Bach's span, turning
+and strong-beat thirds and sixths -- and failed the local motion mix; three corrections followed, each from a written
+diagnosis, and the fourth check of the same claim missed (the stops below). A blind paired A/B of the FIRST sweep's
+countersubjects against the invertible frame, and an isolated Bob read of the same pairs, wait for the operator.
+
+Operator ruling 2026-09-15: "construct the CS". A line frame's countersubject is built against the frozen composed
+subject, the way product A builds a subject (4.2), then checked by the sweep's unchanged gates: the statement walk,
+the countersubject motion floor, answer-clean, and the octave (`DcpCertification.admits(invertible=False)`).
+
+**The corpus fact, and a correction to the handoff's target.** The target the plain-mode refutation used (4.6, the
+table above) measured track 2 of the subject extracts: the lowest part over the subject's opening bars. That line is
+mostly an accompanying bass (trio sonatas, suites), and in the inventions it is often the imitation itself (bwv0772
+track 2 is the subject in the left hand). Bach's GENUINE countersubject is the line the first voice plays against
+the first answer. Measured over the preferred movements of BWV 772-801 and the WTC fugues in `canonical.db` (P1: 48
+fugues and 6 inventions; the sinfonias and nine inventions enter within a beat and have no such window) and set
+beside the extracts (P2), one script, one set of definitions (worktree `output\step4_line_ab\
+measure_bach_countersubjects.py`, `bach_countersubjects.out`, `bach_countersubjects_split.out`):
+
+| measure | P1 all (54) | P1 inventions (6) | P1 4/4 (26) | P2 extracts (601) |
+|---|---|---|---|---|
+| span, diatonic steps (p90) | 6.2 (9) | 5.7 (7) | 6.2 (9) | 5.8 (10) |
+| one direction only / continuations | 3.7% / 48.4% | 0% / 42.1% | 7.7% / 49.0% | 13.6% / 45.0% |
+| step / leap / repeat | 75 / 21 / 4 | 68 / 27 / 5 | 78 / 20 / 2 | 45 / 43 / 12 |
+| octave leaps, share of leaps | 3% | 0% | 2% | 21% |
+| CS : answer onsets (median) | 0.96 | 1.02 | 0.95 | 0.62 |
+| attacks while the answer holds | 36% | 24% | 41% | 17% |
+| strong-beat attack: 3rd+6th / 8ve / 5th | 76 / 3 / 6 | 50 / 10 / 10 | 68 / 3 / 9 | 50 / 27 / 16 |
+| dissonance stepped both sides / neither | 67% / 9% | 58% / 13% | 58% / 10% | 40% / 37% |
+| beat figure: single / two-note / run+turn+mixed | 32 / 29 / 29 | 40 / 12 / 36 | 37 / 24 / 33 | 47 / 20 / 8 |
+
+Span and continuation share do not separate the populations, so the handoff's contour target stands (span about 6,
+one direction rare, continuations about 45%). Everything else does: Bach's countersubject moves by STEP (the handoff's
+"18% repeat, 39% step, 43% leap" is the bass), runs about as fast as its answer, fills the answer's held notes, puts
+thirds and sixths on the strong beats, and treats its dissonances by step. The invention subset agrees with the fugues
+on every row that its 66 moves can carry. This is also why the per-attack objective's bass profile (STEP 25 = LEAP 25,
+grounded in the P2-like bass mix, `counterpoint_solver_legal_set.md` 11.12) is the wrong prior for a countersubject:
+it was grounded in the accompanying bass.
+
+**The design.** Authored verbs, mined distributions only (the operator's gesture method), deterministic in the sweep
+unit's rng (A005), no CP-SAT.
+
+1. *Tables* (`data/mined/_corpus/countersubject_figures.yaml`, mined by `tools/mine_countersubject_figures.py` over P1,
+   read live like `peer_rhythm` and `canon_rhythm`): `beat_attacks` (per whole beat: answer attacks 0/1/2/3/4+ against
+   countersubject attacks 0/1/2/3/4+, counts); `beat_patterns` (the 4/4 windows' crotchet beats on the 16th grid:
+   which slots a beat of k attacks strikes, counts; off-grid beats excluded and counted); `figures` (per whole beat:
+   rest, hold, single, two-step, two-leap, two-octave, repeat, run, turn, arpeggio, mixed); `skeleton_moves` (the
+   pitch sounding at consecutive beat onsets: repeat, step, third, fourth-fifth, sixth+) and `skeleton_turns`
+   (continue/turn on that beat line), CHECKED against, not drawn (see the hard stop below); `note_moves`
+   (repeat/step/leap) and `note_turns` (continue/turn) over consecutive attacks; `leap_sizes` (diatonic, a third to
+   an octave).
+2. *Rhythm, the conversation.* Per beat, the countersubject's attack count k is drawn from `beat_attacks`' row for
+   the subject's own attacks in that beat (the first beat draws k >= 1: the countersubject enters with the subject),
+   the struck slots from `beat_patterns[k]`, and the figure from `figures` restricted to k's class (k = 0 hold, 1
+   single, 2 the two-note figures and repeat, 3+ run / turn / arpeggio / mixed). A draft under the motion floor is
+   redrawn, never patched.
+3. *Pitch, the skeleton and its figures.* Absolute diatonic positions in the statement gate's seat (subject anchor
+   octave 5, countersubject octave 4, so the first note lies in octave 4, ordered by `strong_attack_verticals`). Beat
+   by beat, left to right, every move is a NOTE move: the beat's first note is reached from the previous note by a
+   move ranked from `note_moves` (a leap's size from `leap_sizes`) times `note_turns` against the line's last move
+   (the first design drew a separate beat-line move here; see the hard stop below); the figure's further notes follow
+   the verb (two-step one step; two-leap a size from `leap_sizes`; run k-1 steps one way; turn k-1 steps
+   with at least one reversal; arpeggio k-1 thirds or fourths one way; mixed at least one step and one leap, each move's
+   kind from `note_moves`), its first direction continuing or turning the move into the beat by `note_turns`, the
+   mirror as the only alternative. Each candidate note is admitted by the envelope (item 4) or the next candidate is
+   tried; a beat with no admissible candidate fails the draft, and the composer draws again (16 attempts, as 4.2).
+   The last note ARRIVES: a note move onto a chord tone of the final slot (the subject's arrival degrees), never a
+   re-strike of the note before it (the third hard stop below).
+4. *The envelope: what the pair gate and the octave inversion make illegal, prevented at source* (D010; the gate
+   stays the authority and re-checks everything). A vertical is CONSONANT when it is a diatonic third, sixth or
+   octave and sounds 0, 3, 4, 8 or 9 semitones (fifths are excluded: an octave inversion turns them into fourths).
+   A countersubject note is admitted when (a) it lies strictly below the subject at every offset it sounds through,
+   (b) wherever a vertical in its span is not consonant, it is treated as the gate treats it: where the
+   countersubject attacks it, the countersubject is a passing note (approached by step, its departure forced to a
+   step); where the subject attacks it too, the subject leaves that note by step; where the subject attacks under a
+   held countersubject note, the subject is a passing note (see the second hard stop below); (c) a leap into it or out of it starts and lands on a consonance, is at most an octave, and a diatonic step
+   is never an augmented second; (d) where the subject leaves a note by leap, the countersubject sounding at that
+   note's onset is consonant with it (the masked resolution, in both orientations); (e) where both voices attack,
+   the vertical does not repeat a unison/octave, fifth or FOURTH class in similar motion (parallel fourths invert to
+   parallel fifths). The minor leading tone is spelled by `theory.leading_tone` on the whole line, provisionally
+   raised while its successor is unknown; the finished line is re-verified with its final spelling.
+5. *Pairs and the gate.* Each subject gets the invertible sweep's per-subject budget, four draws in each of the five
+   modes, as twenty constructed countersubjects, deduplicated by content; each becomes a `GeneratedSubjectPair`
+   through `pair_export.to_generated_pair` (profile, answer, answer-clean stamped exactly as for a solved pair),
+   `cs1_transform: cs_constructed`, and `evaluate_pair` gates it unchanged. The line rank keeps each subject's
+   first-drawn survivor (4.6 item 6). The manifest header's `subject_source` records `countersubject: constructed`.
+6. *Refusals lifted.* `--invertible false` sweeps with `--product complex`; the joint product still refuses a line
+   frame (it has no frozen subject to construct against).
+
+**What the goal requires that this design does not address.**
+- *A motif of the countersubject's own.* Figures are drawn beat by beat; P1's figure SUCCESSION (single>single 15.6%,
+  two-step>two-step 6.3%, more than independent draws give) is not modelled, and no cell of the countersubject is
+  restated. Its identity is its figure mix and its conversation with the subject, not a recurring motif.
+- *The population.* P1 is 48 fugues and 6 inventions, no sinfonia; its 4/4 beat patterns come from 26 windows.
+  Windows run 2 to 24 beats, longer than the 1-bar frame. BWV 873's catalogue key is wrong (C# major for a C# minor
+  fugue; its 7 countersubject attacks are spelled three accidentals off) -- a catalogue defect, filed apart.
+- *Metre.* The beat-pattern table is the 4/4 crotchet beat on the 16th grid; any other metre refuses, naming the table.
+- *Entries.* The countersubject starts on the downbeat with the subject; Bach's is held over into the answer or
+  enters after a rest in 26% of windows.
+- *Stricter than Bach.* Untreated fifths, leaps into dissonance (38% of P1's leap targets) and rests are not
+  constructed; the two-voice gate's masked-resolution and exposed-second rules are the project's, not his.
+- *Harmony.* The one-slot skeleton gives consonance, not root motion: nothing asks the countersubject to act as a bass
+  (4.6 (a)-(c) stand, #0391 and #0368 unfolded).
+
+**Predictions for the confirming sweep** (`--product complex --invertible false`, 100 seeds, both modes, 1 bar,
+the same units as `output\subjects_complex_v3`; Bach P1 in brackets, the refuted line frame and the invertible frame
+after them):
+- C1 contour of the listed countersubjects: span 4.5-8 steps [6.2; line 13.4, invertible 7.2]; one direction only
+  <= 15% [3.7%; 76.8%, 13.6%]; continuations 38-58% [48.4%; 94.8%, 78.1%].
+- C2 motion: steps >= 60%, octave leaps <= 5% of leaps [75%, 3%].
+- C3 density: listed countersubject mean 7.0-10.0 notes against a subject mean near 9 [onset ratio 0.96; line 6.61,
+  invertible 8.93].
+- C4 strong beats (`measure_frame_beats.py`, the verticals sounding at beats 1 and 3): third+sixth >= 70% [67%
+  sounding at the strong beat, 76% at strong-beat attacks; line 81.9%, invertible 58.9%]; the beat-line continuation
+  38-58% [44.6%; line 87.6%, invertible 52.1%].
+- C5 yield: at least 3,600 subjects survive [the invertible sweep 3,810, the plain line sweep 3,693]; every listed row
+  certifies at the octave.
+- C6 wall time no longer than the plain line sweep's 14.7 min at the same worker count.
+- C7 no listed subject changes: the listed subjects are a subset of the composed batch the invertible sweep composes
+  from the same units, so the paired A/B finds at least 10 shared subjects per mode.
+
+**Confirming sweep 1 (2026-09-15, first design, `output\subjects_line_cs`, 4.3 min): HARD STOP on C2.** Held: C1
+(span 6.58, one direction 3.4%, continuations 47.1% -- Bach's 6.2 / 3.7% / 48.4%), C3 (8.32 notes against a 9.07-note
+subject), C4 (strong-beat third+sixth 74.9%, beat-line continuations 44.6%), C5 (3,993 subjects, every listed row at
+the octave), C6, C7 (39 and 36 shared subjects). Failed: C2, steps 52.1% (Bach 75%) and octave leaps 5.5% of leaps
+(Bach 3%). The plunge is gone; the line leaps too much. Splitting the listed countersubjects' moves by where they land
+(worktree `output\step4_line_ab\measure_cs_entry_moves.py`, `cs_entry_moves.out`; Bach's table 12 in
+`bach_countersubjects_split.out`), predictions written before either ran and both held:
+
+| moves | into a beat: step / leap / octave | inside a beat: step / leap | into the close: repeat / step |
+|---|---|---|---|
+| constructed, first design | 30.5% / 57.0% / 5.4% | 71.2% / 27.6% | 53.4% / 37.4% |
+| invertible frame (solved) | 67.8% / 27.7% / 0.5% | 60.4% / 34.6% | 1.8% / 60.6% |
+| Bach P1 | 75.2% / 18.9% / 2.6% (6th+) | 75.0% / 22.9% | -- |
+
+*Root.* The first design drew a beat-line move from the previous SKELETON tone, independent of the figure notes
+between. The move actually heard into the beat is then whatever closes the gap the figure left, and that is a leap.
+Bach's beat line is the sum of his note moves: his moves into a beat and inside a beat share one motion mix. A second
+defect, same table: the close took the NEAREST chord tone of the final slot, which is the previous note whenever it
+already is one, so 53% of lines ended on a repeat. *Redesign (item 3 as now written):* every move, into a beat,
+inside it by its verb, or into the close, is a note move from the mine's note motion; the close only filters its
+targets to the arrival degrees; the beat-line tables become what the output is checked against. No weight, band or
+threshold changed: the redesign removes an independent draw the corpus does not support.
+
+**Predictions for confirming sweep 2** (same command, `output\subjects_line_cs2`): C2' moves into a beat >= 55%
+steps, all moves >= 60% steps, octave leaps <= 5% of leaps, close repeats <= 15%; C1, C3, C4, C5, C6 and C7 as above.
+The beat line is no longer drawn, so C4's beat-line continuation is now a genuine check of the emergent line.
+
+**Second hard stop (2026-09-16, the targeted gate, before any sweep).** The redesign's own falsifier failed: over the
+test batch (24 major and 24 minor composed subjects), 44 of 88 moves into a beat were steps (50%; C2' said >= 55%).
+*Root, from the detector source.* At a beat onset the subject nearly always attacks as well, and a countersubject
+step lands on a non-consonance more often than not. The first envelope then required BOTH attacking voices to be
+passing notes. No detector asks that: `_check_pair_dissonance` accepts a dissonance either voice treats; the masked
+resolution only forbids the subject leaping AWAY from it; the exposed second over a sustain only needs the subject to
+resolve by step. A subject beat note approached by leap -- about half of them -- therefore refused every stepwise
+countersubject entry that met it on a dissonance, roughly a third of the step candidates, which is the gap measured.
+*Correction (item 4 (b) as now written):* when both voices attack a dissonance, the countersubject's passing note
+plus the subject leaving by step suffice; the held-countersubject case keeps its passing subject. *What the prediction
+got wrong:* Bach's 75% is not a target under this gate -- its masked-resolution and exposed-second rules are stricter
+than his practice (the "stricter than Bach" item above) and still cost stepwise entries -- so C2' measured the wrong
+claim. The design's claim is one note-motion mix: moves into a beat step about as often as moves inside one.
+**Predictions for confirming sweep 2, restated:** moves into a beat 52-62% steps and within 15 points of the moves
+inside a beat; close repeats <= 15%; octave leaps <= 5% of leaps; C1, C3, C4, C5, C6, C7 as above. All moves >= 60%
+steps is kept as written and will be reported, held or failed.
+
+**Third hard stop (2026-09-16, the targeted gate).** With the envelope corrected, the test batch's moves into a beat
+stepped within 15 points of the moves inside one (that prediction held), but 10 of 40 lines still closed on a repeat
+(25%; <= 15% predicted). *Root, on paper, missed before the run:* the close filters the note-move candidates to the
+final slot's chord, and from a chord tone every step leaves the chord, so the filter strips the 75% step mass and the
+mine's 4% repeat weight becomes a large share of what remains. *Rule (item 3 as now written):* the close arrives -- a
+move onto the final chord, never a re-strike -- the same stance as the subject's close (4.2 step 4, reached by step or
+by a leap). Repeats at the close are then absent by construction, so the test's close guard becomes a regression
+guard, not a falsifier. This is the last correction this session makes to the composer: if confirming sweep 2 misses
+any restated prediction, the composer stops for the operator's ruling.
+
+**Fourth miss, and the stop (2026-09-16, the targeted gate).** With the close rule in, the same batch's random draws
+changed, and the moves into a beat stepped 57% against 72% inside one: a gap just over the 15 points the redesign's
+claim allows. The claim that passed one draw of 40 lines failed the next, so it is not established; no sweep 2 was
+run. *What is and is not known.* Known: construction cures the plunge (sweep 1: span 6.6, one direction 3.4%,
+continuations 47.1%, strong-beat thirds and sixths 74.9%, all Bach-like) at a yield above the invertible frame's (3,993
+subjects) and a third of its wall time. Not known: whether the gate's own masked-resolution and exposed-second rules
+leave room for Bach's stepwise entries at all, or whether the remaining gap is the forced-step departure a passing
+entry imposes on the figure after it. That is measurable (count, at every beat entry of a batch, which envelope rule
+refuses each step candidate) and the next session should measure it before any further change.
+**Rulings owed:** (1) the ear on the first sweep's constructed countersubjects against the invertible frame (the blind
+pairs); (2) whether a leapier-than-Bach but non-plunging countersubject is acceptable for the invention, or the
+entry-step gap must close first; (3) whether the project gate's masked-resolution and exposed-second rules, stricter
+than Bach, should bind a constructed countersubject at all.
 
 ---
 

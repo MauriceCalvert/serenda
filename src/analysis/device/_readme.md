@@ -50,6 +50,18 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   shape the per-movement median discards, and it is what lets a consumer give the peer a
   trajectory instead of one stationary level. Stages `data/mined/_corpus/peer_rhythm.yaml`.
 
+**Countersubject-figure mining**
+
+- `extract_countersubject.py`, `extract_countersubject_streams.py`, `extract_countersubject_tables.py`,
+  `extract_countersubject_motion.py`, `extract_countersubject_io.py`, `countersubject_types.py`,
+  (`tools/mine_countersubject_figures.py`) — Bach's GENUINE countersubjects: the line the first voice plays
+  against the first answer in the inventions, sinfonias and WTC fugues (the answer window, its skips), the
+  streams and key shift it reads, the per-beat tables (attacks against the answer's, 16th-slot patterns,
+  figures by attack count), the motion tables (strong-attack verticals, the beat-line skeleton, note moves,
+  leap sizes), the corpus reader + YAML emitter, and the records. Writes
+  `data/mined/_corpus/countersubject_figures.yaml`, the figures the line countersubject composer designed in
+  sg_engaging_subjects_solution.md §4.7 draws from (that composer is held unlanded at its hard stops).
+
 **Part 3 — RELATIONS**
 
 - `device_relations.py`, `device_bars.py` — vocabulary → grammar.

@@ -8,11 +8,11 @@ canonical corpus (or a texture-defined subset of it), and each is regenerable by
 `tools/mine_*.py` script. Every file carries a `corpus:`/`meta.corpus` stamp (schema, db
 label, `derivations`) so a stale artefact read against a later corpus is caught.
 
-Four of the six are read live straight from here (a deliberate choice — the engine reads what
+Five of the seven are read live straight from here (a deliberate choice — the engine reads what
 was actually mined, not a promoted copy nobody compared against): `chord_quality`,
-`peer_rhythm`, `canon_rhythm` and `canon_register`. The other two (`close_shape`,
-`genre_length`) have their live loader pointed at `data/grammars/`, and the `_corpus` copy is
-the **staged** mine output awaiting a separate, considered promotion.
+`peer_rhythm`, `canon_rhythm`, `canon_register` and `countersubject_figures`. The other two
+(`close_shape`, `genre_length`) have their live loader pointed at `data/grammars/`, and the
+`_corpus` copy is the **staged** mine output awaiting a separate, considered promotion.
 
 ## chord_quality.yaml
 
@@ -108,6 +108,64 @@ source. Regenerable: `python tools/mine_canon_register.py`.
 - `subject_median_offset` — the subject's `median - opening` in semitones, over the leader's
   material through one lag. `zero_share` 0.067: Bach's canon subject LEAVES its opening, in
   fourteen of his fifteen shaped ones. `abs_band` is the range he observes when it is not zero.
+
+## countersubject_figures.yaml
+
+The figures of Bach's GENUINE countersubjects — the line the first voice plays against the first
+answer, not the lowest part under a subject's opening bars (mostly an accompanying bass) — which
+the line countersubject is constructed from (`docs/Tier3_Design/sg_engaging_subjects_solution.md`
+§4.7). Nothing on master reads it yet: its consumer, the line countersubject composer
+(`counterpoint.cs_build_table`), is held unlanded at that section's hard stops. Mined by
+`analysis.device.extract_countersubject` and its siblings (`_streams`, `_tables`, `_motion`, `_io`;
+records in `countersubject_types`). Regenerable: `python tools/mine_countersubject_figures.py`.
+
+**Population (P1).** The preferred movements of BWV 772–801 of corpus genre `invention` or
+`sinfonia` and BWV 846–893 of genre `fugue` (78, asserted; none changes metre, asserted). Voice A is
+the actuator whose first note sounds first (tie: lower MIDI ordinal), voice B the next to start;
+L = onset(B) − onset(A), and the window is [onset(B), onset(B) + L). The countersubject (CS) is A's
+line in the window, the answer B's, one note per onset, each keeping the note on the side away from
+the other voice (CS above = A's median attacked MIDI in the window over B's). Skipped and counted in
+`meta.skipped`: L under one beat, A silent for more than half the window, fewer than 3 CS attacks.
+Pitch is transposed by the movement's key label (`tMovement.key`, else the catalogue `work_key`) to
+C major / A minor and spelled with sharps, so motion KIND is decided in semitones and letters give
+only sizes. BWV 873's catalogue key (C♯ major for a C♯ minor fugue) is used as it stands — a known
+catalogue defect. The beat is 3/den in a compound metre (numerator divisible by 3 and above 3, 6/4
+included), else 1/den; every beat table reads only the beats lying wholly inside a window.
+
+- `meta` — `corpus` stamp, `population` (the rule in words), `movements` (queried), `used`,
+  `skipped` `{reason: n}`, `windows`, `beats` (whole beats counted), `beats_4_4` (those in 4/4
+  windows), and `excluded` `{reason: n}` for every exclusion below.
+- `beat_attacks` — `{answer_bucket: [n_cs0, n_cs1, n_cs2, n_cs3, n_cs4]}`: per whole beat, the
+  answer's attacks starting in it (the key) against the CS's (the list position), buckets 0–4, 4
+  meaning 4 or more. The rhythmic conversation: a row is what the CS does while the subject attacks
+  that often.
+- `beat_patterns` — `{k: {'SSSS': n}}`, k = 1–4: 4/4 windows only, per crotchet beat, the CS attacks
+  as four characters over the beat's 16th slots (`'1'` struck, `'0'` not; `'1010'`), keyed by the
+  beat's attack count. A beat with any attack off the 16th grid (a triplet, a 32nd) is excluded and
+  counted; a beat with no attack is not recorded. Slot strings are quoted so they load as strings.
+- `figures_by_attacks` — `{bucket: {figure: n}}`, bucket = the CS attacks starting in the beat (0–4,
+  4 meaning 4 or more), each figure under the bucket its beats actually had: `rest` (nothing
+  sounding) and `hold` (a note sustains) under 0; `single` under 1; `two-step` (1–2 st), `two-leap`,
+  `two-octave` and `repeat` (every move 0) under 2; `repeat`, `run` (all steps, one way), `turn` (all
+  steps, turning), `arpeggio` (every move 3–5 st) and `mixed` under 3 and 4. Summed over the buckets
+  it is the flat per-beat figure mix over `meta.beats`.
+- `strong_attack_verticals` — at every CS attack on a strong beat (beat 1, and beat 3 of a four-beat
+  bar) against the answer note sounding then, |CS − answer| mod 12 grouped: `unison-octave` 0,
+  `third` 3–4, `sixth` 8–9, `fifth` 7, `fourth` 5, `second-seventh` 1, 2, 10, 11, `tritone` 6. An
+  attack over an answer rest has no vertical.
+- `skeleton_moves` — the CS pitch sounding at each whole beat (attacked or held); between adjacent
+  beats that both sound: `repeat` (same pitch), `step` (0–1 letters, the pitch changing), `third`
+  (2), `fourth-fifth` (3–4), `sixth+` (5 or more). `skeleton_turns` — `continue` / `turn` between the
+  directions of consecutive non-repeat moves on that beat line; a beat in a rest breaks it. The composer
+  does NOT draw from these two: its beat line is what its note moves make, and a sweep's constructed
+  countersubjects are checked against them (sg_engaging_subjects_solution.md §4.7, the hard stop that
+  retired the independent beat-line draw).
+- `note_moves` — over consecutive CS attacks in the window: `repeat` (0 st), `step` (1–2 st), `leap`
+  (3 st or more). `note_turns` — `continue` / `turn` over consecutive non-repeat moves (a repeat is
+  not a move).
+- `leap_sizes` — `{2: n, ..., 7: n}`, each leap's size in diatonic steps (2 = a third … 7 = an
+  octave). An augmented second (1 step, 3 st) and a leap wider than an octave (more than 7 steps) are
+  excluded and counted.
 
 ## close_shape.yaml
 
