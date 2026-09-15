@@ -143,16 +143,20 @@ class DcpSubjectSource:
         # still names a committed row, so it bypasses the solo route and reads the manifest below.
         if brief.intricacy == INTRICACY_SOLO and brief.subject_stem is None:
             return _pair_from_subject(self.generate_subject(brief=brief))
+        # The brief's `invertible` flag picks the invertible frame or its LINE frame, whose
+        # countersubjects were chosen for their line (sg_engaging_subjects_solution.md 4.6).
         frame_dir: str = frame_dirname(
             metre=tuple(brief.metre), bars=brief.subject_length_bars,
             harmonic_rhythm=brief.harmonic_rhythm, voice_count=brief.voice_count,
+            invertible=brief.invertible,
         )
         manifest_path: Path = self._root / frame_dir / PRIZES_MANIFEST
         assert manifest_path.is_file(), (
             f"no committed DCP subjects for frame {frame_dir!r} (brief "
             f"metre={brief.metre} bars={brief.subject_length_bars} "
-            f"harmonic_rhythm={brief.harmonic_rhythm}): expected {manifest_path}. "
-            f"Sweep the frame (tools/dcp_subject_search.py) then promote it "
+            f"harmonic_rhythm={brief.harmonic_rhythm} invertible={brief.invertible}): expected "
+            f"{manifest_path}. Sweep the frame (tools/dcp_subject_search.py; a line frame with "
+            f"--product complex --invertible false) then promote it "
             f"(tools/dcp_promote_subjects.py) -- DCP is the sole subject source."
         )
         manifest: dict = yaml.load(

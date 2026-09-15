@@ -463,3 +463,76 @@ def check_head_memorability_no_longer_ranks() -> None:
         subject_interest=0.1)
     ranked = rank_results(results=[memorable_dull, plain_lively])
     assert [r.seed for r in ranked] == [1, 0], [r.seed for r in ranked]
+
+
+# ---- the LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6) ------------------------
+
+def _line_row(*, subject: int, cs_notes: int, ordinal: int, seed: int | None = None,
+              mode: str = "major", certified: tuple[int, ...] = (7,)) -> DcpSubjectResult:
+    """A LINE-frame survivor: subject *subject* (a scale head, so every fixture shares one head class and
+    note count), a countersubject of *cs_notes* notes, at *ordinal* in its unit."""
+    base: DcpSubjectResult = _class_row("scale", subject)
+    line_seed: int = subject if seed is None else seed
+    pair = dataclasses.replace(
+        base.pair, cs1_degrees=[1] * cs_notes, cs1_durations=[Fraction(1, cs_notes)] * cs_notes,
+        cs1_pitch_levels=[0] * cs_notes)
+    return dataclasses.replace(
+        base, pair=pair, brief=a_brief(seed=line_seed, mode=mode, invertible=False), seed=line_seed,
+        certification=_cert(*certified), unit=(mode, 1, line_seed), ordinal=ordinal)
+
+
+def check_line_frame_keeps_the_first_drawn_countersubject() -> None:
+    """One subject, three candidates: the first drawn, a later one with a livelier rhythm, and a dense one
+    certifying at the tenth and twelfth. A line frame keeps the FIRST drawn -- its countersubject is chosen by
+    the composer that constructs it, never by the rank -- where the invertible rank keeps the capable one."""
+    first = _line_row(subject=0, cs_notes=4, ordinal=0)
+    lively = dataclasses.replace(_line_row(subject=0, cs_notes=6, ordinal=1), cs_dovetail=9, cs_rhythm_changes=5)
+    capable = _line_row(subject=0, cs_notes=8, ordinal=2, certified=(7, 9, 11))
+    assert [r.ordinal for r in rank_results(results=[capable, lively, first])] == [0]
+    invertible = [dataclasses.replace(r, brief=a_brief(seed=0)) for r in (capable, lively, first)]
+    assert [r.ordinal for r in rank_results(results=invertible)] == [2]
+
+
+def check_line_frame_lists_in_sweep_order_not_capability() -> None:
+    """Two subjects of one head class and note count: the later seed is a grail, the earlier certifies at the
+    octave only. An invertible frame lists the grail first; a line frame keeps sweep order."""
+    off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    grail = dataclasses.replace(
+        _line_row(subject=1, cs_notes=4, ordinal=0, seed=5, certified=(7, 9, 11)),
+        stretto_offsets=off, inversion_stretto_offsets=off, richness=1.0, inversion_richness=1.0)
+    octave_only = _line_row(subject=2, cs_notes=4, ordinal=0, seed=1)
+    assert [r.seed for r in rank_results(results=[grail, octave_only])] == [1, 5]
+    invertible = [dataclasses.replace(r, brief=a_brief(seed=r.seed)) for r in (grail, octave_only)]
+    assert [r.seed for r in rank_results(results=invertible)] == [5, 1]
+
+
+def check_line_frame_interleaves_modes_across_seeds() -> None:
+    """Sweep order is seed first, so the listed top alternates major and minor subjects; a unit-first order
+    would list every major subject before the first minor one."""
+    rows = [_line_row(subject=i, cs_notes=4, ordinal=0, mode=mode)
+            for mode in ("major", "minor") for i in range(4)]
+    assert [r.brief.mode for r in rank_results(results=rows)] == ["major", "minor"] * 4
+
+
+def check_rank_refuses_to_mix_an_invertible_and_a_line_frame() -> None:
+    """REJECT: one ranking is one frame; survivors of both kinds together are refused."""
+    import pytest
+    line = _line_row(subject=0, cs_notes=4, ordinal=0)
+    with pytest.raises(AssertionError, match="line frame"):
+        rank_results(results=[line, dataclasses.replace(line, brief=a_brief(seed=0))])
+
+
+def check_line_frame_requires_the_octave() -> None:
+    """THE gate falsifier: the certified seed-2 pair re-stamped at the tenth and twelfth but NOT the octave
+    survives on an invertible frame (at least one distance) and is refused on a line frame, whose exposition
+    sounds the countersubject above the answer. Re-stamped at the octave alone it survives on both."""
+    from subject_generator.subject_dcp_brief import build_search_brief
+    from subject_generator.subject_dcp_search import evaluate_pair
+    no_octave = dataclasses.replace(
+        _seed2_pair(), invertible_at=(10, 12), inversion_shifts=((10, 16), (12, 11)))
+    octave_only = dataclasses.replace(_seed2_pair(), invertible_at=(8,), inversion_shifts=((8, 14),))
+    for invertible in (True, False):
+        brief = build_search_brief(mode="major", seed=2, length_bars=1, metre=(4, 4),
+                                   harmonic_rhythm="bar", invertible=invertible)
+        assert (evaluate_pair(pair=no_octave, brief=brief, seed=2) is not None) is invertible
+        assert evaluate_pair(pair=octave_only, brief=brief, seed=2) is not None

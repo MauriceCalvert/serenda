@@ -96,6 +96,7 @@ def build_search_brief(
     metre: tuple[int, int], harmonic_rhythm: str,
     opening_degree: int = _DEFAULT_OPENING_DEGREE,
     voice_count: int = _VOICE_COUNT,
+    invertible: bool = True,
 ) -> ResolvedBrief:
     """The genre-free brief for one DCP sweep unit. *mode* is "major" or
     "minor" (a "both" sweep runs each in turn); *length_bars*, *metre* and
@@ -105,6 +106,9 @@ def build_search_brief(
     S+CS1 invention sweep, the default -- byte-identical) or 3 (the sinfonia
     layered-CS2 sweep, design S8): it selects the keyboard scoring's third band
     (_solver_ranges reads brief.voice_count) and keys the library frame folder.
+    *invertible* False sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6): the
+    countersubject solved without the invertibility modes, the octave required, each
+    subject's countersubject chosen for its line.
     Every other field is the widest legal value or an inert placeholder -- the search
     is gated by invertibility, not by a genre, affect or key."""
     assert mode in _VALID_MODES, f"mode must be major|minor, got {mode!r}"
@@ -149,6 +153,7 @@ def build_search_brief(
             chromaticism=_CHROMATICISM,
             min_characteristic_leap_semitones=_MIN_CHARACTERISTIC_LEAP_SEMITONES,
         ),
+        invertible=invertible,
     )
 
 

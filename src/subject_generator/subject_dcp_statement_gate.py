@@ -31,7 +31,7 @@ from theory.sg_constants import LINE_SPAN_SAFETY_CEILING
 _UNBOUNDED_RANGE: dict[int, tuple[int, int]] = dict.fromkeys((0, 1), FULL_MIDI_RANGE)
 
 
-def _realise_statement_notes(
+def realise_statement_notes(
     subject_degrees: list[int],
     subject_durations: list,
     subject_pitch_levels: list[int],
@@ -118,7 +118,7 @@ def _statement_hard_faults(
     leading tone SOUNDS). Raw-list core shared by the pair object wrapper and the
     multi-key authority; no alteration is byte-identical to before."""
     from checker.piece_checker import check_piece
-    notes = _realise_statement_notes(
+    notes = realise_statement_notes(
         subject_degrees=subject_degrees, subject_durations=subject_durations,
         subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
         cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
@@ -235,7 +235,7 @@ def statement_pair_faults(
     # subject -- is the seed-44 clash the operator's ear rejected (verdict
     # 2026-06-20). A crossed MAJOR 2nd (seeds 13/3331) and an uncrossed minor 2nd
     # (subject above CS) are both tolerated; only the crossed semitone offends.
-    faults.extend(_crossed_minor_seconds(notes=_realise_statement_notes(
+    faults.extend(_crossed_minor_seconds(notes=realise_statement_notes(
         subject_degrees=subject_degrees, subject_durations=subject_durations,
         subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
         cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,

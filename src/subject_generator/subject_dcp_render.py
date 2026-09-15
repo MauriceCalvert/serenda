@@ -31,6 +31,7 @@ from counterpoint.answer import derive_answer_type, generate_answer
 from counterpoint.pair_export import subject_zones
 
 from subject_generator.subject_dcp_brief import build_search_brief
+from subject_generator.subject_dcp_frame import frame_invertible
 from midi.subject_writer_midi import write_mid, write_note
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -70,6 +71,8 @@ def pair_from_survivor(
         seed=int(row["seed"]), length_bars=int(frame["bars"]),
         metre=tuple(frame["metre"]), harmonic_rhythm=str(frame["harmonic_rhythm"]),
         opening_degree=opening,
+        # A line frame's rows re-gate and re-rank as a line frame (sg_engaging_subjects_solution.md 4.6).
+        invertible=frame_invertible(frame),
     )
     home_key: str = brief.home_key
     # The answer type is DERIVED from the subject on the compose path (tonal when degree 5 is in

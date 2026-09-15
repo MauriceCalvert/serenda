@@ -311,9 +311,10 @@ def a_brief(
     sequenceability_weight: float = 0.5, rhythmic_archetype: str = "even",
     notes_per_bar: tuple[int, int] = (4, 8), contour: str = "arch",
     interval_vocabulary: IntervalVocabulary | None = None,
-    composition_model: str = "imitative",
+    composition_model: str = "imitative", invertible: bool = True,
 ) -> ResolvedBrief:
-    """A short two-voice C-major invention brief (the imitative default)."""
+    """A short two-voice C-major invention brief (the imitative default). *invertible* False makes it a
+    LINE-frame brief (sg_engaging_subjects_solution.md 4.6)."""
     return ResolvedBrief(
         genre=genre, affect=affect, mode=mode, home_key=home_key,
         subject_key_path=subject_key_path if subject_key_path is not None else ["C", "G"],
@@ -334,6 +335,7 @@ def a_brief(
             else a_interval_vocab()
         ),
         composition_model=composition_model,
+        invertible=invertible,
     )
 
 

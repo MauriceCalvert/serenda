@@ -203,14 +203,11 @@ def _cs_has_rhythmic_motion(
 def evaluate_pair(
     *, pair: GeneratedSubjectPair, brief: ResolvedBrief, seed: int,
 ) -> DcpSubjectResult | None:
-    """Gate one collected pair: statement walk, then DCP certification. A
-    survivor is invertible at AT LEAST ONE of the octave/tenth/twelfth (the
-    OR criterion, operator ruling 2026-07-20) -- the certified distance set
-    is what the output reports, ranked so the tenth/twelfth-capable rise.
-    Every statement-clean pair certifies at the octave by construction (the
-    statement walk IS the octave-invertibility check), so this keeps the
-    clean pairs and LABELS each with its capabilities rather than discarding
-    all but the rare all-three subject."""
+    """Gate one collected pair: statement walk, countersubject motion, the second entry, then DCP
+    certification for its frame (DcpCertification.admits). The certified distance set is what the output
+    reports, ranked on an invertible frame so the tenth/twelfth-capable rise. A statement-clean pair does
+    NOT certify at the octave by construction: a strong-beat fifth is clean upright and a struck fourth
+    inverted, which is why a line frame, whose exposition sounds that inversion, requires the octave."""
     if not _statement_clean(pair=pair, brief=brief):
         return None
     # Two cheap refusals before the certification cost. A countersubject that does not MOVE is
@@ -222,10 +219,11 @@ def evaluate_pair(
     if not _cs_has_rhythmic_motion(pair=pair, brief=brief) or not pair.answer_clean:
         return None
     certification: DcpCertification = DcpCertification.from_pair(pair)
-    if not certification.certified_distances:
+    if not certification.admits(invertible=brief.invertible):
         _logger.debug(
-            "seed %d subject %s: invertible at NO distance (faults %s)",
-            seed, pair.subject_degrees, certification.faults_by_distance,
+            "seed %d subject %s: not invertible where its %s frame needs (faults %s)",
+            seed, pair.subject_degrees, "invertible" if brief.invertible else "line",
+            certification.faults_by_distance,
         )
         return None
     # The triple gate (design S8 sec 3/6, subject_dcp_triple_gate): a cs2-bearing pair must

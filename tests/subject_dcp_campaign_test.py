@@ -87,3 +87,17 @@ def check_rejects_bad_voices(tmp_path: Path) -> None:
     with pytest.raises(AssertionError):
         load_frame_configs(_write(tmp_path,
             "- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], voices: 4}\n"))
+
+
+def check_loads_a_line_frame(tmp_path: Path) -> None:
+    # A LINE frame (sg_engaging_subjects_solution.md 4.6) carries invertible: false.
+    cfgs = load_frame_configs(_write(tmp_path,
+        "- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], invertible: false}\n"))
+    assert cfgs[0]["invertible"] is False, cfgs
+
+
+def check_rejects_a_non_boolean_invertible(tmp_path: Path) -> None:
+    # REJECT: a quoted 'no' is a string, not a flag -- refused, never coerced.
+    with pytest.raises(AssertionError, match="invertible"):
+        load_frame_configs(_write(tmp_path,
+            "- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], invertible: 'no'}\n"))

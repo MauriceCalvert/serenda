@@ -300,6 +300,14 @@ class ResolvedBrief:
     # `RhythmSource` the composer draws its window, breath and close arrival from. Default
     # `inventions`, so every existing genre composes what it always did.
     subject_rhythm_source:  str = SUBJECT_RHYTHM_DEFAULT
+    # Whether the drawn countersubject was chosen for DOUBLE-COUNTERPOINT capability or for its LINE
+    # (operator ruling 2026-09-15, sg_engaging_subjects_solution.md 4.6). `true` (the default) draws
+    # the invertible library frame, where the intricacy rungs live; `false` draws its `_line` frame,
+    # whose countersubject is chosen for its line -- still octave-invertible, because the imitative
+    # exposition sounds it above the answer. No line frame is built yet (its countersubject is to be
+    # constructed), so every shipped genre sets true. Read from the genre YAML `invertible:` and consumed
+    # by DcpSubjectSource; `false` admits only the `solo` and `ordinary` rungs.
+    invertible:             bool = True
 
     # --- The duetto/bicinium device schedule (bicinium_genre.md S1.2-1.3) -------------
     # The DISPLAY genre's identity: it EXHIBITS a grail subject's certified double-counterpoint

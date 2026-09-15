@@ -118,12 +118,28 @@ def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
         frame={"metre": [4, 4], "bars": 2, "harmonic_rhythm": "bar"},
     )
     text: str = path.read_text(encoding="ascii")
-    # The header records the sweep frame AND its voice count (keys the library folder; a
-    # 2-voice sweep records the default 2 -- design S8).
-    assert "frame: {metre: [4, 4], bars: 2, harmonic_rhythm: bar, voice_count: 2}" in text, text
+    # The header records the sweep frame, its voice count and its kind (both key the library folder; a
+    # 2-voice invertible sweep records the defaults -- design S8, sg_engaging_subjects_solution.md 4.6).
+    assert ("frame: {metre: [4, 4], bars: 2, harmonic_rhythm: bar, voice_count: 2, invertible: true}"
+            in text), text
     assert "subject_pitch_levels: [0, 1, 2]" in text, text
     assert "cs_pitch_levels:" in text, text
     assert "kopfmotiv_notes: 3" in text, text
+
+
+def check_a_line_frame_header_states_its_own_criterion(tmp_path: Path) -> None:
+    """A LINE frame's header records `invertible: false` and states the octave criterion and the no-rung
+    order it was ranked by -- never the invertible frame's OR criterion and rung order."""
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(
+        results=[_result(degrees=[1, 2, 3], seed=3)], stems=[""],
+        completed_units=[("major", 1, 3)], pairs_collected=1, path=path, subject_source=_JOINT,
+        frame={"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar", "invertible": False},
+    )
+    text: str = path.read_text(encoding="ascii")
+    assert "voice_count: 2, invertible: false}" in text, text
+    assert "LINE frame" in text and "No rung" in text, text
+    assert "Criterion (OR)" not in text and "Rows group by intricacy RUNG" not in text, text
 
 
 def check_manifest_carries_quality_and_skeleton(tmp_path: Path) -> None:

@@ -56,6 +56,9 @@ consort:             harpsichord
 # Draws a subject with ALL FOUR capabilities (10th & 12th invertible, self- AND mirror-strettable);
 # throws if the frame/mode has none, so the mirror-stretto climax always has a subject to deploy.
 intricacy:           grail
+# The grail rung queries double counterpoint at the tenth and twelfth, which only the INVERTIBLE frame
+# (4-4_1bar_bar_2v) selects countersubjects for (sg_engaging_subjects_solution.md 4.6).
+invertible:          true
 
 # --- THE DEVICE SCHEDULE (the duetto's identity; OFF by default everywhere else) ---------------
 # OPERATOR-RULED 2026-08-23: EXHIBITION, not idiomatic restraint -- display the FULL combination

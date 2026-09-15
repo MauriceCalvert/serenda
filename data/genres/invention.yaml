@@ -5,8 +5,8 @@ occasion:            invention
 # The subject/CS pair is drawn from the committed DCP counterpoint-solver library
 # (subject_source_dcp.DcpSubjectSource, the sole subject source since the old generator was
 # retired -- docs/Tier3_Design/subject_generator_retirement.md). The library is indexed by
-# FRAME, so metre + subject_length_bars + harmonic_rhythm below MUST name a promoted frame:
-# 4/4 + 1 bar + bar -> data/counterpoint/subjects/4-4_1bar_bar_2v/. Other frames are added by
+# FRAME, so metre + subject_length_bars + harmonic_rhythm + invertible below MUST name a promoted
+# frame: 4/4 + 1 bar + bar, invertible -> data/counterpoint/subjects/4-4_1bar_bar_2v/. Other frames are added by
 # sweeping (tools/dcp_subject_search.py) and promoting (tools/dcp_promote_subjects.py). The
 # occasion's default_idiom: dialogue is inherited here (imitative admits it), so no explicit
 # idiom key.
@@ -21,8 +21,12 @@ humanisation_intensity: 0.4
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         2
-# The DCP subject-library frame (with metre + harmonic_rhythm): 4/4 + 1 bar + bar.
+# The DCP subject-library frame (with metre + harmonic_rhythm + invertible): 4/4 + 1 bar + bar.
 subject_length_bars: 1
+# Ruled `false` on 2026-09-15 (a countersubject chosen for its LINE, sg_engaging_subjects_solution.md 4.6), but
+# the line frame's plain-mode solve was measured to plunge and its countersubject is now to be CONSTRUCTED.
+# Until that composer exists the invention draws the invertible frame (operator ruling 2026-09-15).
+invertible:          true
 inversion_distances: [7]
 # stretto: OPTIONAL, not expected (2026-08-16) -- inventions are not stretto pieces; stretto
 # is fugal. So the subject-generator's stretto-viability gate does NOT bind the invention

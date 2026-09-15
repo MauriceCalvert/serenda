@@ -73,7 +73,7 @@ def _library(tmp_path: Path, rows: list[dict], frame: dict = _FRAME) -> Path:
     frame_dir: str = frame_dirname(
         metre=tuple(frame["metre"]), bars=frame["bars"],
         harmonic_rhythm=frame["harmonic_rhythm"],
-        voice_count=frame.get("voice_count", 2))
+        voice_count=frame.get("voice_count", 2), invertible=frame.get("invertible", True))
     (root / frame_dir).mkdir(parents=True)
     (root / frame_dir / "subject_prizes.yaml").write_text(
         yaml.safe_dump({"frame": frame, "subjects": rows}), encoding="utf-8")
@@ -106,6 +106,21 @@ def check_seed_wraps_modulo_the_pool(tmp_path: Path) -> None:
         brief=a_brief(mode="major", home_key="C", metre=(4, 4),
                       subject_length_bars=1, harmonic_rhythm="bar", seed=2))
     assert out.subject_degrees == _MAJ_A["subject_degrees"]
+
+
+def check_a_line_brief_draws_the_line_frame(tmp_path: Path) -> None:
+    """A brief with `invertible: false` (the invention, sg_engaging_subjects_solution.md 4.6) draws from the
+    `_line` folder. REJECT: an invertible brief over a library holding only the line frame is refused with
+    the missing invertible frame named -- the two frames never stand in for each other."""
+    root: Path = _library(tmp_path, [_MAJ_A], frame={**_FRAME, "invertible": False})
+    src: DcpSubjectSource = DcpSubjectSource(library_root=root)
+    line: GeneratedSubjectPair = src.generate(brief=a_brief(
+        mode="major", metre=(4, 4), subject_length_bars=1, harmonic_rhythm="bar", seed=0,
+        invertible=False))
+    assert line.subject_degrees == _MAJ_A["subject_degrees"]
+    with pytest.raises(AssertionError, match="frame '4-4_1bar_bar_2v'"):
+        src.generate(brief=a_brief(
+            mode="major", metre=(4, 4), subject_length_bars=1, harmonic_rhythm="bar", seed=0))
 
 
 def check_mode_filter_selects_minor_row(tmp_path: Path) -> None:

@@ -4,10 +4,14 @@ octave, tenth OR twelfth, ideally with viable stretto (overlap >= 50%).
 Criterion (OR, operator ruling 2026-07-20): a subject is kept if it is
 invertible at AT LEAST ONE of the octave (8), tenth (10) or twelfth (12); the
 output LABELS each with which distances it is capable of (7/9/11 in
-diatonic-step form) and its stretto offsets. Every statement-clean pair
-certifies at the octave by construction, so this keeps the clean subjects and
-surfaces the rarer tenth/twelfth-capable ones by ranking, rather than
-discarding all but the near-empty all-three set.
+diatonic-step form) and its stretto offsets, and the rarer tenth/twelfth-capable
+ones surface by ranking rather than by discarding all but the near-empty
+all-three set. A statement-clean pair does NOT certify at the octave by
+construction: a strong-beat fifth is clean upright and a fourth inverted.
+
+A LINE frame (--invertible false, sg_engaging_subjects_solution.md 4.6) is refused:
+its countersubject is to be constructed, not solved (a plain-mode solve was measured
+to plunge), and that composer is not built.
 
 A survivor's countersubject must additionally MOVE -- at least
 MIN_CS_ONSETS_PER_BAR attacks per bar (subject_dcp_search). A drone CS (one note
@@ -176,11 +180,18 @@ def _build_parser() -> argparse.ArgumentParser:
                              "The manifest header stamps which product built the rows "
                              "(subject_source). EAR-gated (--head-source is inert under 'complex' "
                              "-- no head pool)")
+    parser.add_argument("--invertible", choices=("true", "false"), default="true",
+                        help="'true' (default) sweeps the INVERTIBLE frame. 'false' names its LINE frame "
+                             "(sg_engaging_subjects_solution.md 4.6), whose countersubject is to be "
+                             "constructed rather than solved; that composer is not built, so 'false' is "
+                             "refused. A campaign frame sets `invertible:` in its config")
     return parser
 
 
 def main() -> None:
     args = _build_parser().parse_args()
+    assert args.configs is None or args.invertible == "true", (
+        "--invertible is a single-frame flag; a campaign frame sets `invertible:` in its config")
     set_head_source_mode(args.head_source)  # before the pool starts, so every worker inherits it
     set_subject_product_mode(args.product)  # ditto: the subject product (joint / complex product B)
     start: float = time.perf_counter()
@@ -199,6 +210,7 @@ def main() -> None:
             workers=args.workers, log_file=args.log_file, skeletons=args.skeletons,
             max_units=args.max_units, manifest_limit=args.manifest_limit,
             per_mode_limit=args.per_mode_limit, voice_count=args.voices,
+            invertible=args.invertible == "true",
         )
     # L016 sanctioned: a CLI's closing wall-clock summary (deliberate stdout report).
     elapsed: float = time.perf_counter() - start

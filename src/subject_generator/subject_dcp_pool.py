@@ -71,21 +71,22 @@ def _worker_log_init(log_file: Path | None) -> None:
 def search_one(
     seed: int, unit: tuple[str, int, tuple[str, ...] | None], *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
-    per_mode_limit: int = PER_MODE_LIMIT,
+    per_mode_limit: int = PER_MODE_LIMIT, invertible: bool = True,
 ) -> _UnitResult:
     """Build the genre-free frame for one sweep unit and run its exhaustive
     search (process-pool task; the brief builds inside the worker). *unit* is
     (mode, opening_degree, skeleton): mode is major|minor, opening_degree is the
     swept opening dimension (1 tonic | 5 dominant), and skeleton pins the harmonic
     skeleton (--skeletons mode) or is None to draw it from the seed. *per_mode_limit*
-    is the per-mode sample budget (design S7). (seed/unit are positional: the pool
+    is the per-mode sample budget (design S7). *invertible* False sweeps a LINE frame
+    (sg_engaging_subjects_solution.md 4.6). (seed/unit are positional: the pool
     feeds them.)"""
     from subject_generator.subject_dcp_brief import build_search_brief
     mode, opening_degree, skeleton = unit
     brief = build_search_brief(
         mode=mode, seed=seed, length_bars=length_bars,
         metre=metre, harmonic_rhythm=harmonic_rhythm,
-        opening_degree=opening_degree,
+        opening_degree=opening_degree, invertible=invertible,
     )
     return search_seed(
         brief=brief, seed=seed,

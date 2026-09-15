@@ -17,6 +17,8 @@ from counterpoint.certify import DCP_DISTANCES, INTERVAL_NUMBER  # noqa: F401  (
 # Interval number (8/10/12) -> diatonic step distance (7/9/11): the inverse of
 # INTERVAL_NUMBER, to read a pair's interval-named profile back into step space.
 _STEP_OF: dict[int, int] = {v: k for k, v in INTERVAL_NUMBER.items()}
+# The octave in diatonic steps: DCP_DISTANCES runs octave, tenth, twelfth.
+_OCTAVE: int = DCP_DISTANCES[0]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -46,6 +48,15 @@ class DcpCertification:
             f"distances: {sorted(shifts)}"
         )
         return shifts[distance]
+
+    def admits(self, *, invertible: bool) -> bool:
+        """Does the pair invert where its frame needs it to? An INVERTIBLE frame keeps a pair invertible
+        at AT LEAST ONE of the octave/tenth/twelfth (the OR criterion, operator ruling 2026-07-20). A LINE
+        frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6) keeps a pair invertible at the
+        OCTAVE, whatever else it certifies: the imitative exposition sounds the countersubject above the
+        answer."""
+        certified: tuple[int, ...] = self.certified_distances
+        return bool(certified) if invertible else _OCTAVE in certified
 
     @classmethod
     def from_pair(cls, pair: GeneratedSubjectPair) -> "DcpCertification":

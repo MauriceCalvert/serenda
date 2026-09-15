@@ -65,7 +65,9 @@ def _complex_unit(monkeypatch: pytest.MonkeyPatch) -> tuple[list, list[str]]:
     """One COMPLEX sweep unit on a tiny budget: two composed subjects, the plain mode only, through
     the bridge entry the sweep's workers call."""
     monkeypatch.setenv(bridge._PRODUCT_ENV, "complex")
-    monkeypatch.setattr(bridge, "_COMPLEX_SUBJECTS_PER_UNIT", 2)
+    # Product B's batch size lives in subject_dcp_complex (split from the bridge under M008).
+    import subject_generator.subject_dcp_complex as complex_unit
+    monkeypatch.setattr(complex_unit, "_COMPLEX_SUBJECTS_PER_UNIT", 2)
     brief = build_search_brief(mode="major", seed=1, length_bars=1, metre=(4, 4),
                                harmonic_rhythm="bar")
     return bridge.collect_pairs_via_solver(brief=brief, seed=1, modes=(MODE_PLAIN,))
@@ -89,3 +91,15 @@ def check_complex_pairs_arrive_on_the_tonic_slot_and_name_their_gesture(
     assert pairs
     assert all(p.subject_degrees[-1] in {1, 3, 5} for p in pairs), [p.subject_degrees for p in pairs]
     assert all(p.gesture for p in pairs), "a composed subject's recipe must travel onto its pairs"
+
+
+def check_a_line_frame_is_refused_until_its_composer_exists(monkeypatch: pytest.MonkeyPatch) -> None:
+    """REJECT, on both products: a LINE frame's countersubject is to be constructed, and the plain-mode solve
+    that stood in for it was measured to plunge (sg_engaging_subjects_solution.md 4.6), so the bridge refuses a
+    line-frame brief before it solves anything."""
+    brief = build_search_brief(mode="major", seed=1, length_bars=1, metre=(4, 4),
+                               harmonic_rhythm="bar", invertible=False)
+    for product in ("joint", "complex"):
+        monkeypatch.setenv(bridge._PRODUCT_ENV, product)
+        with pytest.raises(AssertionError, match="CONSTRUCTED"):
+            bridge.collect_pairs_via_solver(brief=brief, seed=1)

@@ -59,3 +59,13 @@ Read the `.trace`: `L2 Entry bar 9 G inversion voice=0` (and 18, 21, 27), then t
   treatment: fallback is a sin.
 - D012 says parallel fifths/octaves are reported as errors; the checker tiers these as warnings.
   Confirm the tier before designing against it.
+
+## More evidence (2026-09-15, a different library and subject)
+
+Bob, blind, on invention C/1000 composed from a trial line-frame library (worktree
+`serenda-wt\subject-library-repair`, `output\step4_line_ab\invention_C_1000`, subject `prize_C_10_484`, 0 errors):
+the inversion entries fall again at bars 9, 18 and 21 (trace `L2d Entry bar N: treatment=inversion`). The inverted
+subject holds its last note over the countersubject's fourth note, making a 9th or 7th at beat 3.5, and re-strikes it
+on beat 4. In D minor (bar 21) this becomes B♭ against A. His diagnosis matches the root above: the upright pairing is
+consonant, and the inverted one was never checked against the countersubject. So it recurs across three libraries
+and two subjects.

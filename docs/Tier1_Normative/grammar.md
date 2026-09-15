@@ -230,6 +230,11 @@ genre           ::= name: STRING
                                                           # arrival from. "canon" reads
                                                           # data/mined/_corpus/canon_rhythm.yaml, so a
                                                           # canon subject may hold a minim and rest.
+                    invertible: BOOL                      # optional; default true. false draws the
+                                                          # `_line` library frame (a countersubject
+                                                          # chosen for its line, octave-invertible;
+                                                          # none built yet). Admits intricacy
+                                                          # solo|ordinary.
                     canon: canon_block                    # optional: the canon Form's derivation
 ```
 

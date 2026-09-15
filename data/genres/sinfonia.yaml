@@ -32,9 +32,12 @@ subject_length_bars: 1
 # so all three pairs invert at the octave -- the freedom the rotating-subject exposition needs
 # (design S8 sec 2.1).
 inversion_distances: [7, 7]
+# The 3-voice frame LAYERS its second countersubject onto the INVERTIBLE 2-voice frame, and triple
+# counterpoint needs every pair octave-invertible (sg_engaging_subjects_solution.md 4.6).
+invertible:          true
 stretto:             optional
 opening_degree:      1
-# bar: completes the DCP library frame 4-4_1bar_bar_2v (1 chord-slot per bar).
+# bar: completes the DCP library frame 4-4_1bar_bar_3v (1 chord-slot per bar).
 harmonic_rhythm:     bar
 scope:               medium
 codetta:             optional

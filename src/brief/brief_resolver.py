@@ -10,6 +10,8 @@ from common.constants import (
     GROUND_DEGREES,
     INTRICACY_DEFAULT,
     INTRICACY_LEVELS,
+    INTRICACY_ORDINARY,
+    INTRICACY_SOLO,
     PIECE_VALID_METRE_DENOMINATORS,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     SUBJECT_RHYTHM_DEFAULT,
@@ -59,6 +61,23 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, bool, str]:
     )
     return (continuous_flow, final_family, bass_drone,
             confirm_key_seams, subject_rhythm_source)
+
+
+def _resolve_invertible(*, merged: dict, intricacy: str) -> bool:
+    """The genre's `invertible:` flag (sg_engaging_subjects_solution.md 4.6): whether its countersubject
+    is drawn from the invertible library frame or from the LINE frame, whose countersubjects were chosen
+    for their line. Defensive: external data, so a non-boolean throws; and `false` admits only the rungs a
+    line frame can answer -- `rich` and above query the tenth and twelfth, which it never selects for."""
+    invertible: object = merged.get("invertible", True)
+    assert isinstance(invertible, bool), (
+        f"invertible must be true or false, got {invertible!r}; fix the genre file"
+    )
+    assert invertible or intricacy in (INTRICACY_SOLO, INTRICACY_ORDINARY), (
+        f"invertible: false draws countersubjects chosen for their line, but intricacy {intricacy!r} "
+        f"asks for double counterpoint at the tenth and twelfth; draw intricacy ordinary, or set "
+        f"invertible: true"
+    )
+    return invertible
 
 
 # The certified double-counterpoint interval NUMBERS an exchange may be staged at (octave,
@@ -276,6 +295,7 @@ def resolve(
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
         intricacy=intricacy,
         subject_rhythm_source=subject_rhythm_source,
+        invertible=_resolve_invertible(merged=merged, intricacy=intricacy),
         deploy_exchange=deploy_exchange,
         deploy_mirror_stretto=deploy_mirror_stretto,
         pseudo_third_voice=pseudo_third_voice,

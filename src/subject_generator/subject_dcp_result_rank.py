@@ -16,6 +16,11 @@ twelfth, the tenth, breadth, CS rhythmic life, stretto, richness. Head memorabil
 score says nothing there. Dedup is by the SUBJECT -- its MODE and head -- since the solver yields many
 CS for one subject and the catalogue wants one entry per subject; mode is part of the identity so a
 minor and a major subject of the same degree-contour are kept as the distinct subjects they are.
+
+A LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6; none is swept yet) has no rung. Each
+subject keeps its first-drawn countersubject -- a line frame's countersubject is chosen by the composer that
+constructs it -- and the subjects keep sweep order inside the same head-class and note-count alternation:
+capability, stretto and CS life never order a line frame.
 """
 from collections import Counter
 from collections.abc import Callable, Hashable
@@ -139,11 +144,35 @@ def _interleave_rung(rows: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
     return _interleave(by_class, key=head_class_of, weights=corpus_prior())
 
 
+def _sweep_order(result: DcpSubjectResult) -> tuple:
+    """A LINE frame's order: seed, then mode, then opening degree, then the unit's own collection order -- a
+    uniform sample across the sweep with both modes and both openings interleaved, never an order of merit."""
+    mode, opening_degree, seed = result.unit
+    return (seed, mode, opening_degree, result.ordinal)
+
+
+def _rank_for_line(results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
+    """A LINE frame's ranking (sg_engaging_subjects_solution.md 4.6): no rung and no capability order. Each
+    subject keeps its first-drawn countersubject -- a line frame's countersubject is chosen by the composer that
+    constructs it, never by the rank -- and the subjects keep sweep order inside the head-class and note-count
+    alternation, like one rung."""
+    kept: dict[tuple, DcpSubjectResult] = {}
+    for result in sorted(results, key=_sweep_order):
+        kept.setdefault(_dedup_key(result), result)
+    return _interleave_rung(list(kept.values()))
+
+
 def rank_results(*, results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
     """Rank rung-first, dedupe by subject keeping the BEST-ranked pair per subject, then alternate each
     rung's rows over head class, and each class's rows over note count. Sort FIRST, then keep the first row
     per _dedup_key: the solver yields many CS per subject and the catalogue wants the best of them, so a
-    dedup-before-sort (which kept whichever pair was collected first) is a defect."""
+    dedup-before-sort (which kept whichever pair was collected first) is a defect. A LINE frame's survivors
+    (every brief `invertible: false`) rank by _rank_for_line instead; one call ranks one frame."""
+    kinds: set[bool] = {result.brief.invertible for result in results}
+    assert len(kinds) <= 1, (
+        f"{len(results)} survivors mix an invertible and a line frame; rank each frame's survivors apart")
+    if kinds == {False}:
+        return _rank_for_line(results)
     ordered: list[DcpSubjectResult] = sorted(results, key=_rank_key)
     seen: set[tuple] = set()
     unique: list[DcpSubjectResult] = []

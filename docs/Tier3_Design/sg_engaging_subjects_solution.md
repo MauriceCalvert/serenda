@@ -301,7 +301,7 @@ Two consequences, both intended:
 
 | Genre | Frame | Rung | Currency / breath | Head classes favoured | Close |
 |---|---|---|---|---|---|
-| invention | 4/4, 1 bar today; draw 1 or 2 bars per D018 (Bach's inventions are 1–2 bars) | ordinary+ | sixteenth base, few holds | scale+leap, arpeggio, resolved leap | arrives on a chord tone of the final slot, drawn uniformly (the tonic triad on the 1-bar frame; built 2026-09-15) |
+| invention | 4/4, 1 bar today; draw 1 or 2 bars per D018 (Bach's inventions are 1–2 bars) | ordinary, line frame (§4.6) | sixteenth base, few holds | scale+leap, arpeggio, resolved leap | arrives on a chord tone of the final slot, drawn uniformly (the tonic triad on the 1-bar frame; built 2026-09-15) |
 | sinfonia | 1 bar, 3 voices | triple | as invention | as invention, octave-invertible triple | as invention |
 | duetto | 1 bar | grail | as invention | stretto-friendly heads (arpeggio, hammer) | as invention |
 | canon (shipped) | 2 bars, cells re-tiled per bar | solo | eighth base with holds | frame-setting leap, spin, decoration | tonic (the coda is appended) |
@@ -345,6 +345,154 @@ path today; it becomes the class-quota key. The currency distribution is per min
   (`subject_dcp_result_rank`). The grail and tour rungs are listed whole, so they stay as thin as the
   composer makes their members. A Bach density target was considered and dropped: no two-part invention has
   a 1-bar subject, and the composer's own distribution is already corpus-grounded.
+
+### 4.6 The `invertible` genre flag: a countersubject chosen for its line (operator rulings 2026-09-15)
+
+**Status (2026-09-15, end of session).** The plain-mode line solve designed below is REFUTED by measurement:
+its countersubjects plunge whatever is picked (see *Found after the sweep*), and Bob judged its confirming invention
+not fit to audition. Operator rulings after the checkpoint: the line frame's countersubject is to be CONSTRUCTED,
+the way product A composes subjects, from Bach's counter-line figures and then checked (a design session of its
+own); until it exists the invention draws the invertible frame (`invertible: true`). What landed is the plumbing:
+the genre flag and brief field, the `_line` frame key and manifest header, the draw, `DcpCertification.admits` (the
+octave gate), and the rung-free listed order (each subject's first-drawn countersubject, in sweep order). A
+`false` sweep, from the CLI or a brief, refuses with the reason. The objective-based line pick (items 3 and 5) was
+withdrawn, and the paired A/B was set aside unheard.
+
+**Ruling.** Asked whether a nice countersubject beats a feat of maths, the operator ruled: genre YAML
+`invertible: true|false`; the invention `false`, the duetto and the sinfonia `true`; canons carry no
+countersubject. `false` solves each composed subject's countersubject WITHOUT the invertibility modes and keeps,
+per subject, the best countersubject for LINE QUALITY rather than for intricacy rung; it may still measure
+`invertible_at`. Each flag has its own library frame: `4-4_1bar_bar_2v` stays the invertible frame, the invention
+draws from the `false` one. A blind A/B against the current frame comes before promotion.
+
+**What "no invertibility at all" would leave unaddressed: the invention inverts every pair at the octave
+itself.** `standard_exposition` sounds the transported countersubject in voice 0 over the answer in voice 1, which
+`exordium_span_octave.choose_octave` stacks an octave below; every body entry the lower voice leads seats its
+countersubject above it (`entry_planner_lines._fit_and_assign`, `cs_above`); the genre declares
+`inversion_distances: [7]`. A pair that fails the octave certification turns a strong-beat fifth into a struck
+fourth, and parallel fourths into parallel fifths, at the second entry: the struck dissonance stage D refuses
+(operator ruling 2026-09-02). So the octave survives as a GATE on the realised pair, never as a solve mode. The
+claim in the `evaluate_pair` and sweep docstrings that every statement-clean pair certifies at the octave by
+construction was false: the committed invertible frame lists a `[10, 12]` row, and a strong-beat fifth that is
+clean upright inverts to a fourth.
+
+**The design.**
+
+1. *Flag.* `invertible:` is optional, default `true`: every frame swept before it used the modes.
+   `ResolvedBrief.invertible` carries it. The resolver refuses a non-boolean, and refuses `false` with an
+   intricacy above `ordinary`: `rich`, `tour_de_force` and `grail` query the tenth and twelfth, which a `false`
+   frame never selects for.
+2. *Frame key.* `false` appends `_line` to the frame folder (`4-4_1bar_bar_2v_line`); every `true` name is
+   unchanged. A line frame is 2-voice. The manifest `frame:` header records `invertible`, and promotion keys the
+   folder on it (a header without the key reads `true`).
+3. *Solve.* `--invertible false` (complex product only) solves the countersubject in the `plain` mode alone, 20
+   corpus-rhythm draws per subject: the budget of four draws in each of the five modes.
+4. *Gate.* The statement walk, span ceiling, countersubject motion floor and answer-clean check are unchanged;
+   certification requires the octave. `true` keeps "at least one of 8/10/12". The tenth and twelfth are measured
+   and stamped either way.
+5. *Line quality, per subject.* A candidate's pitches are already the per-attack objective's best for its drawn
+   rhythm. Between one subject's candidates the sweep compares `cs_line_score`: that objective summed over the
+   realised statement (`objective_realised.objective_score`, the ear-tuned scale that already ranks episode
+   arrangements), and only among candidates whose countersubject has as many notes as the subject's first-drawn
+   survivor. The score is not density-neutral. Raw, it rises with every countersubject attack, so the busiest
+   bass would win (the fast-bass defect, `counterpoint_solver_legal_set.md` §11.11); per attack, it favours the
+   sparse bass, whose held notes collect imperfect-consonance credit at every subject attack. Holding the note
+   count keeps the density the corpus draw made, the skew class §4.5 removed from the listed order.
+6. *Listed order.* No rung. One group, alternated over head class and then note count exactly as in §4.5; within
+   one class and count, sweep order (seed, then mode, then opening degree), a uniform sample with both modes and
+   both openings interleaved. Capability, stretto and countersubject rhythmic life do not order it, and neither
+   does the objective: across subjects it scores the subject's own soprano profile, which prizes steps, the heads
+   the step-3 blind ranking rejected (6 wins in 23).
+7. *Draw.* `DcpSubjectSource` resolves the folder with the brief's flag; `_select_row` is unchanged. The
+   sinfonia's layered sweep names the invertible 2-voice frame explicitly.
+
+**Predictions for the confirming sweep** (complex product, 100 seeds, both modes, 1 bar, 32 workers; the
+invertible frame's figure in brackets):
+
+- S1: wall time no longer than the invertible sweep's [about 10 min]: plain solves are the least constrained.
+- S2: at least 3,810 distinct subjects survive [3,810]: every composed subject gets 20 draws in the freest mode
+  and needs only the octave.
+- S3: every row certifies at the octave; under 80% of survivors certify at the tenth and under 80% at the twelfth
+  [97%, 98%]. Nothing now forbids the parallel thirds and sixths that break the tenth or the strong-beat sixths
+  that break the twelfth, and the objective rewards both. At 80% or more the plain solve already lands in the
+  invertible set and the flag changes nothing audible.
+- S4: listed subjects average 8.4 to 9.0 notes [8.68], none below six.
+- S5: 45% to 55% of listed rows are major [49%].
+- S6: listed countersubjects average fewer than 8.93 notes [8.93]: the invertible pick ranked countersubject
+  rhythmic life, which rises with its attacks; the line pick holds the drawn count.
+- S7 (after promotion): invention C/1000 draws a `_line` row and composes with no checker error.
+
+**Confirming sweep (2026-09-15, `output\subjects_line`): three predictions failed, a hard stop the operator
+reviewed before the A/B.** Held: every row certifies at the octave; 76% of survivors certify at the tenth and
+50% at the twelfth (S3); 50.4% of listed rows are major (S5); listed countersubjects average **6.61** notes against
+8.93 (S6), so the invertible pick had favoured busy countersubjects. Prizes fall from 70 to 30. Failed:
+- S1, 14.7 min. The premise confused feasibility with cost: a constrained draw with no solution is refuted
+  cheaply, while a plain draw usually has one, which the solver optimises in full and export certifies three
+  times. 90,367 pairs were collected against 75,896 (+19%). The rest of the gap is unmeasured, and the 10-minute
+  baseline was the handoff's figure, not a same-day measurement.
+- S2, 3,693 subjects. A subject now survives only if a plain draw inverts at the octave, and the objective does
+  not avoid the strong-beat fifths that the octave mode forbade: 117 composed subjects (3%) found no such draw in
+  20. The prediction was right in direction and wrong in size.
+- S4, listed subjects average 9.06 notes (none below six). Dropping the rung changes which 500 are listed. The
+  invertible frame lists its thin grail and tour_de_force rungs first; without them the listed span moves toward
+  the survivors' own density. The sign was predictable, but the band was set around the old figure.
+
+The gap in (a) below is measured and filed as #0391: 45 of the invertible frame's 500 listed rows, and 30 of the
+line frame's, pass `answer_profile` but fault with the countersubject above the answer.
+
+**Found after the sweep (2026-09-15): the line frame's countersubjects plunge, so the premise of item 5 is wrong.**
+Its listed countersubjects span 13.4 diatonic steps on average against 7.2 in the invertible frame. 76.8% move in
+one direction only (13.6% in the invertible frame), and 94.8% of their consecutive moves keep direction (78.1%).
+Invention C/1000 shows it: `prize_C_10_484`'s countersubject is a descending arpeggio over two octaves in one bar
+(pitch levels `[0, -3, -5, -8, -12, -15]`), where the invertible frame gives the same subject a neighbour figure
+within two steps. Root: the per-attack objective pays the countersubject's step and leap alike (25 each) and every
+same-direction continuation 40, so its best line is the longest one-way leaping run the laws allow (the rut of §0,
+now in the bass profile). The octave, tenth and twelfth modes clamp the two-voice span, and the invertible frame's
+picks stay within about an octave. The plain mode removes the clamp, leaving only the line-span safety ceiling, and
+the line pick then prefers the most continuous candidate. The objective's ear approval was earned inside the span
+the modes imposed, so it does not measure line quality outside it. The paired A/B therefore compares a mode-bounded
+countersubject with an unbounded one, not a nice line with a feat of maths. **The plain solve makes the plunge; the pick adds nothing**
+(re-run of the sweep's own units, seeds 0 and 1, both modes and openings; worktree
+`output\step4_line_ab\measure_plunge_source.py`, prediction held). Every gate survivor: 84-86% one-way, 96-97% of
+moves keep direction, span 13.5-14.1 steps. The first-drawn survivor per subject: 84-86% / 96-97% / 13.2-13.9. The
+line pick: 84-88% / 96-97% / 13.1-13.8. No choice among plain-solve candidates can make a Bach-like line.
+
+**A pick over the MODE-BOUNDED solves has headroom, not a match** (the invertible sweep's own units, seeds 0 and 1;
+worktree `output\step4_line_ab\measure_mode_bounded_headroom.py`). All survivors: span 6.9-7.3 steps, 30-32%
+one-way, 77-78% keep direction; the rung pick: 6.8-7.3 / 21-23% / 74-78%; the least-continuous survivor per subject:
+4.6-5.0 / 7-11% / 59.5-60.7% (Bach: 5.8 / 11-14% / 44-45%). The prediction (at most 60% and at most 8 steps) held on
+seed 1 and missed narrowly on seed 0 (60.7%). Minimising continuation also over-narrows the span below Bach's, so
+the pick would need Bach's span as well as his turning, and would still keep direction more often than he does.
+
+**Bach's counter-lines, measured the same way** (the subject+bass extracts under the main checkout's
+`corpus/subjects/bach`, track 2 over the subject's opening bars; script and output in the worktree's
+`output\step4_line_ab\measure_bach_bass_contour.py` / `bach_bass_contour.out`):
+
+| counter-line | span, diatonic steps | one direction only | consecutive moves keeping direction |
+|---|---|---|---|
+| Bach, two-part inventions (7 extracts with a bass) | 6.4 | 14.3% | 44.9% |
+| Bach, every extract with a bass (601) | 5.8 (p90 10) | 13.6% | 45.0% |
+| Bach, one-bar extracts (254) | 5.8 | 11.0% | 43.6% |
+| invertible frame, listed countersubjects | 7.2 | 13.6% | 78.1% |
+| line frame, listed countersubjects | 13.4 | 76.8% | 94.8% |
+
+Bach's counter-line turns more often than it continues. The invertible frame already over-continues (78% against
+45%), but its span and one-way share sit near Bach's, because the modes clamp the span. The line frame is outside
+on all three. The same continuity reward drives both. So a line frame needs a line criterion grounded in these
+figures, not the objective's argmax, before it is swept again.
+
+**The A/B.** Paired and blind: subjects listed in both frames (the two sweeps compose the same subjects from the
+same seeds), each rendered twice, once with its invertible and once with its line countersubject, on one surface
+(subject, countersubject, upright, inverted at the octave), random file names, the key outside the listening
+folder; the operator names the better file of each pair.
+
+**What this does not address.** (a) The second-entry gate judges the orientation that does not sound:
+`certify.answer_profile` realises the answer above the transported countersubject, while the exposition sounds the
+countersubject above the answer, so a tonal answer's mutated head is checked upside down, in both frames. (b) The
+objective is ear-approved as a pitch preference for a fixed rhythm; nothing asks the countersubject for a motif or
+a rhythmic identity of its own. (c) Episodes re-certify fragments at 8/10/12 (`episode_exchange.certified_exchanges`);
+a line countersubject offers fewer tenth and twelfth exchanges, which the subject-demo A/B cannot hear and the
+confirming compose must.
 
 ---
 

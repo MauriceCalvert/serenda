@@ -8,7 +8,7 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
 ## Layout — one subfolder per frame
 
 ```
-<metre>_<bars>bar_<harmonic_rhythm>_<N>v/
+<metre>_<bars>bar_<harmonic_rhythm>_<N>v[_line]/
     subject_prizes.yaml     the ONE manifest: the --manifest-limit best-ranked subjects + the
                             full prize span. COMPOSE reads it, and the layered CS2 sweep
                             (--voices 3) reads it too, unioning the prize and subject spans;
@@ -38,8 +38,18 @@ complex frame stamped without it drew distinctive heads. A manifest written befo
 slot (the tonic triad on a 1-bar frame, the dominant triad under the 2-bar I→V skeleton). It has at
 least six notes, and its notes before the close use at least two values (operator ruling 2026-09-15).
 
-**The listed order is the reachable library.** A compose draws only from the `subjects:` span, so a
-sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates
+**Invertible and line frames** (operator rulings 2026-09-15, `docs/Tier3_Design/sg_engaging_subjects_solution.md`
+§4.6). A genre's `invertible:` flag names the frame its countersubject is drawn from. The invertible frame is the
+default: every invertibility mode solved, the rung-first order below. A LINE frame (a `_line` folder) holds a
+countersubject chosen for its line, still required to invert at the octave because the exposition sounds it
+above the answer, with no rung in its listed order. No line frame exists yet. A plain-mode solve was measured to
+make plunging, one-way countersubjects (listed: 13.4 diatonic steps, 77% moving one way; Bach's counter-lines span
+5.8 and move one way 14% of the time), so the line countersubject is to be constructed, and `--invertible false`
+refuses until that composer is built. The manifest `frame:` header records `invertible`. Every shipped genre
+draws the invertible frame.
+
+**The listed order is the reachable library.** A compose draws only from the `subjects:` span, so an
+invertible frame's sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates
 HEAD CLASSES at the Bach class shares, so the top `--manifest-limit` rows keep the class mix instead of
 the stretto-quality order (which favours run-shaped heads); inside a class it alternates NOTE COUNTS at
 the survivors' own shares, so they keep the density the composer made instead of the capability order's
@@ -175,7 +185,6 @@ free commit memory; 70 prizes):
 ```
 .venv\Scripts\python.exe tools\dcp_subject_search.py --product complex --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\subjects_complex_v3\4-4_1bar_bar_2v
 ```
-
 **Multi-skeleton frame (≥3 slots) — complete skeleton coverage via `--skeletons`:**
 ```
 .venv\Scripts\python.exe tools\dcp_subject_search.py --skeletons --length-bars 4 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_4bar_bar_2v
@@ -246,6 +255,7 @@ old dedup discarded (they are not in the manifest to recover):
 | `--voices` | `2` = fresh S+CS1 sweep; `3` = layer CS2 onto the committed 2-voice frame |
 | `--product` | `joint` (default) = the head-first joint S+CS solve; `complex` = compose each subject gesture-first and solve a countersubject against it frozen (12 subjects × 4 CS draws per mode per unit; `--per-mode-limit` and `--head-source` are inert). Stamped as `subject_source`. EAR-gated |
 | `--head-source` | joint only: `enumerated` (default) or `gesture` (the resolved-leap head pool). Stamped as `subject_source.head_source` |
+| `--invertible` | `true` (default) = the invertible frame; `false` names its LINE frame (the `_line` folder) and is refused until the line countersubject's composer exists (see *Invertible and line frames*). Recorded in the manifest `frame:` header; a campaign frame sets `invertible:` in its config instead |
 
 The head-pool size (`kopfmotiv_min_pool`, default **20**, in `data/rules/sg_tunables.yaml`) is the
 **prize-space ceiling** for a fixed skeleton: no seed count exceeds the distinct subjects the top

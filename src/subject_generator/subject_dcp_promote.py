@@ -21,6 +21,7 @@ import yaml
 from subject_generator.subject_dcp_frame import (
     PRIZES_MANIFEST,
     frame_dirname,
+    frame_invertible,
 )
 from subject_generator.subject_dcp_provenance import read_subject_source
 from subject_generator.subject_dcp_readme import write_frame_readme
@@ -57,6 +58,8 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
         metre=tuple(frame["metre"]), bars=int(frame["bars"]),
         harmonic_rhythm=str(frame["harmonic_rhythm"]),
         voice_count=int(frame.get("voice_count", 2)),
+        # A line frame promotes into its own `_line` folder (sg_engaging_subjects_solution.md 4.6).
+        invertible=frame_invertible(frame),
     )
     dest: Path = dest_root / frame_dir
     dest.mkdir(parents=True, exist_ok=True)

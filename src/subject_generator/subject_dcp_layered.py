@@ -105,8 +105,11 @@ def run_layered_sweep(
         configure_logging(log_file=log_file)
     from subject_source_dcp import LIBRARY_ROOT
     import yaml
+    # The triples layer onto the INVERTIBLE 2-voice frame, never a line frame: triple counterpoint
+    # needs every pair octave-invertible (sg_engaging_subjects_solution.md 4.6).
     src_frame: str = frame_dirname(
-        metre=metre, bars=length_bars, harmonic_rhythm=harmonic_rhythm, voice_count=2)
+        metre=metre, bars=length_bars, harmonic_rhythm=harmonic_rhythm, voice_count=2,
+        invertible=True)
     # CS2 lays over the CURATED set (operator ruling 2026-09-01): _select_layer_survivors
     # unions the manifest's `prizes:` and `subjects:` spans, so the curated file carries the
     # whole layerable population -- the retired `subject_all.yaml` is gone.

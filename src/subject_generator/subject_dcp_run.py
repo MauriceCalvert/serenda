@@ -97,12 +97,20 @@ def run_search(
     per_mode_limit: int = PER_MODE_LIMIT,
     setup_logging: bool = True,
     voice_count: int = 2,
+    invertible: bool = True,
 ) -> None:
     """Run the whole sweep: build units, stream the pool with incremental
     manifest writes, then write the top-N demos and the final manifest.
     *setup_logging* is False when a campaign has already configured logging (so
     the per-config runs do not stack duplicate handlers). *voice_count* 3 dispatches
-    the layered sinfonia sweep (design S8) instead of fresh 2-voice generation."""
+    the layered sinfonia sweep (design S8) instead of fresh 2-voice generation.
+    *invertible* False names a LINE frame (sg_engaging_subjects_solution.md 4.6), which has
+    no sweep yet and is refused. The frame header records the flag either way, so a line
+    frame will promote into its own `_line` folder once one can be swept."""
+    assert invertible, (
+        "--invertible false has no sweep yet: a LINE frame's countersubject is to be CONSTRUCTED against the "
+        "composed subject, and that composer is not built (the plain-mode solve was measured to plunge, "
+        "sg_engaging_subjects_solution.md 4.6)")
     if voice_count == 3:
         run_layered_sweep(
             mode=mode, length_bars=length_bars, metre=metre,
@@ -125,14 +133,16 @@ def run_search(
     manifest_path: Path = out / PRIZES_MANIFEST
     # The sweep frame, recorded in the manifest so any row is renderable from the
     # file alone (dcp_render_entry) -- including from a killed run's manifest.
+    # Its kind is recorded too: a line frame's header says so, and promotion keys its `_line` folder on it.
     frame: dict = {
         "metre": list(metre), "bars": length_bars, "harmonic_rhythm": harmonic_rhythm,
+        "invertible": invertible,
     }
     # WHICH composer builds this sweep's rows, stamped in the manifest header: read from the
     # resolved product/head-source modes and the brief every unit resolves, not from the CLI.
     subject_source: dict[str, str] = sweep_subject_source(brief=build_search_brief(
         mode=_modes_for(mode)[0], seed=seed_base, length_bars=length_bars, metre=metre,
-        harmonic_rhythm=harmonic_rhythm))
+        harmonic_rhythm=harmonic_rhythm, invertible=invertible))
 
     def _rewrite(ranked: list[DcpSubjectResult], pairs: int,
                  completed_units: list[tuple[str, int, int]],
@@ -149,7 +159,8 @@ def run_search(
         )
 
     task = partial(search_one, length_bars=length_bars, metre=metre,
-                   harmonic_rhythm=harmonic_rhythm, per_mode_limit=per_mode_limit)
+                   harmonic_rhythm=harmonic_rhythm, per_mode_limit=per_mode_limit,
+                   invertible=invertible)
     pairs_collected, ranked, completed_units, failed_units = run_pool(
         seeds=unit_seeds, unit_args=unit_args,
         unit_id=lambda s, ua: (ua[0], ua[1], s),   # (mode, opening_degree, seed)

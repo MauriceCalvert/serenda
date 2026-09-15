@@ -843,7 +843,7 @@ same subject-hard legal set as the joint fill.
   (identical legal set → comparable profiles) with the new additive `leading_tone_voices` param
   restricting the minor leading-tone raise to the free CS voice (the frozen subject keeps its
   composed spelling). `library.fill_library(subject=…)` routes to it; the bridge composes a batch
-  per unit and freezes each (`_collect_complex_pairs`), behind the `SG_SUBJECT_PRODUCT` env
+  per unit and freezes each (`subject_dcp_complex.collect_complex_pairs`, split from the bridge 2026-09-15), behind the `SG_SUBJECT_PRODUCT` env
   (`joint` default / `complex`), exposed as `tools/dcp_subject_search.py --product complex`. The
   invertibility profile, answer-clean verdict and stretto/mirror-stretto (GRAIL) stamps come from
   the UNCHANGED `pair_export` / certify / stretto machinery — so `subject_capabilities` needs no new
@@ -923,6 +923,14 @@ the PRIZE is **stretto-bound**: only 20 (5.7%) carry a viable stretto, so the pr
 re-frame is vindicated at the *capability* level but does **not** enlarge the tour-de-force
 pool — **stretto, not octave, is the scarce axis**. Widening it is stretto-as-a-solver-mode,
 a separate follow-on explicitly out of scope here.
+
+**Line frames (2026-09-15).** A genre with `invertible: false` is to draw a frame whose countersubject is
+chosen for its line. There the octave IS required, as a gate on the realised pair (`DcpCertification.admits`),
+because the imitative exposition sounds the countersubject above the answer. The first attempt, a plain-mode
+solve, was measured to plunge: every candidate about 85% one-way over about 13.5 steps, where Bach's
+counter-lines turn more often than they continue. The per-attack objective's continuity reward had been bounded
+only by the modes' span clamps. The line countersubject is to be constructed instead: `sg_engaging_subjects_solution.md`
+§4.6.
 
 **Out of scope (unchanged):** answer co-legality (§10 deferred list); stretto-as-a-solver-mode;
 new solver constraints; CS2 / ≥3-voice.

@@ -65,6 +65,10 @@ def load_frame_configs(path: Path) -> list[dict]:
             f"frame {i}: `voices` must be in {sorted(_VALID_VOICES)}, "
             f"got {cfg.get('voices')!r}"
         )
+        # An optional LINE frame (sg_engaging_subjects_solution.md 4.6): a YAML boolean, never coerced.
+        assert isinstance(cfg.get("invertible", True), bool), (
+            f"frame {i}: `invertible` must be true or false, got {cfg.get('invertible')!r}"
+        )
     return data
 
 
@@ -85,8 +89,10 @@ def run_campaign(
         harmonic_rhythm: str = str(cfg["harmonic_rhythm"])
         mode: str = str(cfg.get("mode", _DEFAULT_MODE))
         voices: int = int(cfg.get("voices", _DEFAULT_VOICES))
+        invertible: bool = cfg.get("invertible", True)   # a boolean: load_frame_configs checked it
         sub: Path = out / frame_dirname(
             metre=metre, bars=bars, harmonic_rhythm=harmonic_rhythm, voice_count=voices,
+            invertible=invertible,
         )
         _logger.info("=== CAMPAIGN frame %d/%d: %s ===", i, len(configs), sub.name)
         run_search(
@@ -95,6 +101,7 @@ def run_campaign(
             n=n, tempo=tempo, out=sub, workers=workers, log_file=log_file,
             skeletons=True, max_units=max_units, manifest_limit=manifest_limit,
             per_mode_limit=per_mode_limit, setup_logging=False, voice_count=voices,
+            invertible=invertible,
         )
     _logger.info("=== CAMPAIGN complete: %d frame(s) under %s ===",
                  len(configs), out)

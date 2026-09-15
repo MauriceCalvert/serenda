@@ -11,9 +11,11 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
 
 - `subject_dcp_bridge.py`, `subject_dcp_pool.py`, `subject_dcp_run.py`, `subject_dcp_search.py`,
   `subject_dcp_frame.py`, `subject_dcp_brief.py` — resolve a brief to a `counterpoint` frame,
-  draw the head pool, and collect invertible-double-counterpoint pairs. `subject_dcp_search`
+  draw the head pool, and collect invertible-double-counterpoint pairs; `subject_dcp_complex.py` collects
+  product B's (composed subjects, each frozen against a solved countersubject). `subject_dcp_search`
   also holds the survivor gate: a pair is kept only if it is statement-clean, invertible at
-  >= 1 distance, AND its countersubject clears the hard rhythmic-motion floor
+  >= 1 distance (at the octave on a LINE frame, `invertible: false`), AND its countersubject
+  clears the hard rhythmic-motion floor
   (`MIN_CS_ONSETS_PER_BAR`, in `subject_dcp_statement_gate`) — a drone CS is refused, never
   promoted.
 - `subject_dcp_layered.py` — the 3-voice sinfonia sweep (design S8): LAYER a third invertible
@@ -23,6 +25,8 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
 - `subject_dcp_triple_gate.py` — the CS rhythmic-life measures (CS1 and CS2) and the CS2 TRIPLE
   gate: `triple_admitted` (both new pairs statement-clean, a moving third line, and
   `counterpoint.certify.certify_triple` admission). `evaluate_pair` calls it for a cs2 pair.
+- `subject_dcp_result_rank.py` — dedup and the listed order (rung, head class, note count); a LINE frame
+  (`invertible: false`, not yet swept) keeps each subject's first-drawn countersubject in sweep order instead.
 - `subject_dcp_certify.py`, `subject_dcp_answer.py`, `subject_dcp_promote.py`,
   `subject_dcp_entry.py`, `subject_dcp_campaign.py` — certify pairs at the octave/tenth/twelfth,
   derive the answer, and promote survivors into the committed library.
