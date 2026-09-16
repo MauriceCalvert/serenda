@@ -71,3 +71,28 @@ SOUNDING compass -- the instrument compass cut to the keys its patch sounds
 patches' tops leaves both unchanged, so the key and the certificates stay current. Only a top
 narrowed BELOW the patch's last key (e.g. 83) would change the keyed compass; the render would then
 refuse the stale certificate, naming the command to re-certify.
+
+## Update 2026-09-16: the harpsichord half is SUPERSEDED by the operator's harpsichord change
+
+**The narrowing's reach was wide, and the operator reopened the ruling on hearing why.** The build on
+branch `s/f0420-narrow-compass` confirmed a hard stop:
+- every harpsichord dance changed in 8-23 bars, and organ inventions in 13-21, because the right hand's
+  whole register plan follows the compass top;
+- two organ closes still landed on a silent A6;
+- invention C/1002 newly refused.
+
+The operator's question was: "why is harpsichord capped at c6? it's capable of f6". It is. The compass
+[29, 89] is the instrument's real range. The cap came from one sample set:
+- VCSL Flemish (Full and 8'), French and Italian stop at 84;
+- English (Normal) and "Unk" reach 89.
+
+**Ruling, 2026-09-16: "english harpsichord everywhere from now on"** (after a Flemish / English / Unk timbre
+audition on the approved `preludes4` Eb_5 and Bb_4). `src/publisher/fx_sources/harpsichord.rpp` now loads
+VCSL "Harpsichord, English - Normal.sfz", which sounds keys 34-89. So:
+- **The harpsichord TOP gap is closed**, and the harpsichord compass is NOT narrowed; the narrowing build is
+  not landed.
+- **A BOTTOM gap opens:** keys 29-33 (F1-A1) sound nothing through the English patch. Across the 20
+  harpsichord pieces delivered to `d:\downloads\serenda`, one plays there: `preludes2` Bb_1, three A1 notes
+  of 608. The fix is not decided; see (a)-(c) above, which apply to this gap unchanged.
+- **The organ half is unchanged and still open:** compass [36, 96], patch 36-89. Its ruled narrowing had the
+  same wide-reach problem.

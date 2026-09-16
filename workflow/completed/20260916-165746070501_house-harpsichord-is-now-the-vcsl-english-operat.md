@@ -1,0 +1,3 @@
+## 2026-09-16 (16:57) — House harpsichord is now the VCSL English (operator ruling)
+
+Operator: "english harpsichord everywhere from now on", after a Flemish / English / Unk timbre audition (d:\downloads\serenda\harpsichord_timbres: preludes4 Eb_5 and Bb_4, all certified). harpsichord.rpp repointed by fix_rpp_sample_paths to VCSL "Harpsichord, English - Normal.sfz" (keys 34-89); the Flemish Full stopped at C6, so composed C#6-F6 were silent. Re-certified harpsichord, harpsichord3, harpsichord4, flute_harpsichord (English slopes ~1.000, A4 414.3). New bottom gap: keys 29-33 silent (1 of 20 delivered harpsichord pieces uses them: preludes2 Bb_1, 3 A1 notes). #0420: harpsichord half superseded (no narrowing), organ half open. No notes change. 111 targeted tests pass.
