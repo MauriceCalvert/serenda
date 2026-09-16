@@ -839,6 +839,17 @@ prediction assumed the rest of the piece was clean, which nothing had measured. 
 transform loop gets no `prior_notes`, and the schedule's diminishes do nothing to an all-sixteenth
 fragment) is filed as **#0413**.
 
+**Re-gated after rebasing onto master `69a2e6d2`** (which brought #0346's exact `--bars` and a close
+change). Master's code was exported with `git archive` and selected with `PYTHONPATH`, then composed
+against the rebased branch in the same checkout:
+- 10 of 10 `.note`/`.mid` files are byte-identical again (duetto C 1000, 1015, 1025; invention C 1000;
+  sinfonia C 1000, now 31 bars).
+- Master still refuses the five seeds at the same bars and reps.
+- The branch composes them, each previously refusing rep realised by the same scheduled transform:
+  1002 at 49 bars, 912 notes, 1 error (the same `literal_repeat` at bars 25-26); 1009 at 776 notes, 0
+  errors; 1016 at 785, 0; 1018 at 808, 0; 1031 at 875, 0.
+- The note counts in the table above are from the pre-rebase base.
+
 ### Bob -> Chaz checkpoint (duetto C/1018, the three-pin case; isolated Bob)
 
 **Bob, verdict: BROKEN.** He names four broken passages:
