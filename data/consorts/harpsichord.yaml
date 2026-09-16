@@ -2,7 +2,7 @@
 # The keyboard genres (prelude, invention, fugue, minuet, chaconne, ...) are two
 # voices played by ONE harpsichord, so both voices bind the SAME instrument / mix /
 # fx_source: reaper.yaml maps the `harpsichord` mix stem to src/publisher/fx_sources/
-# harpsichord.rpp (VCSL "Harpsichord, English - Normal", Werckmeister III / A4=415, FLAC;
+# harpsichord.rpp (VCSL "Harpsichord, English - Normal", extended down to F1, Werckmeister III / A4=415, FLAC;
 # operator 2026-09-16 "english harpsichord everywhere", replacing the Flemish Full of 2026-07-09), and
 # reaper_render clones that one saved track for each hand's MIDI channel. This is the
 # home for the keyboard corpus since the default-harpsichord render was

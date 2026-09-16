@@ -93,6 +93,10 @@ VCSL "Harpsichord, English - Normal.sfz", which sounds keys 34-89. So:
   not landed.
 - **A BOTTOM gap opens:** keys 29-33 (F1-A1) sound nothing through the English patch. Across the 20
   harpsichord pieces delivered to `d:\downloads\serenda`, one plays there: `preludes2` Bb_1, three A1 notes
-  of 608. The fix is not decided; see (a)-(c) above, which apply to this gap unchanged.
+  of 608. **Closed the same day by operator ruling ("fix missing F1-A1 notes", option (b), no note changes):**
+  `tools/extend_sfz_downward.py` writes `Harpsichord, English - Normal (down to key 29).sfz` (and the Lute
+  stop's) beside the library's own patch, playing keys 29-33 from each group's lowest A#1 sample transposed
+  down; `harpsichord.rpp` and `harpsichord_lute.rpp` load them, and the four harpsichord consorts are
+  re-certified over the full compass [29, 89].
 - **The organ half is unchanged and still open:** compass [36, 96], patch 36-89. Its ruled narrowing had the
   same wide-reach problem.

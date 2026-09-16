@@ -6,7 +6,7 @@ a plugin's binary state cannot be authored as data, so each `.rpp` is made by ha
 and everything downstream is generated from it. See `publisher/_readme.md` §4 for the
 authoring procedure.
 
-- **Keyboard** — `harpsichord.rpp` (VCSL English Normal), `harpsichord_lute.rpp` (the same harpsichord on its Lute stop, a registration variant: repointed from `harpsichord.rpp` by `tools/fix_rpp_sample_paths.py`), `clavichord.rpp`, `organ.rpp`, `piano.rpp`, `harp.rpp`.
+- **Keyboard** — `harpsichord.rpp` (VCSL English Normal, loaded through the generated `... (down to key 29).sfz` copy that plays F1-A1 from the transposed A#1 sample: `tools/extend_sfz_downward.py`), `harpsichord_lute.rpp` (the same harpsichord on its Lute stop, a registration variant: repointed from `harpsichord.rpp` by `tools/fix_rpp_sample_paths.py`), `clavichord.rpp`, `organ.rpp`, `piano.rpp`, `harp.rpp`.
 - **Strings** — `violin.rpp`, `viola.rpp`, `cello.rpp`, `violone.rpp`, and the viol consort
   (`viol_treble.rpp`, `viol_tenor.rpp`, `viol_bass.rpp`).
 - **Winds** — `flute_concert.rpp`, `oboe.rpp`, `bassoon.rpp`, and the recorder consort

@@ -13,48 +13,54 @@ key:
   voices:
   - index: 0
     mix: harpsichord
-    compass: [34, 89]
+    compass: [29, 89]
     fx_source: src/publisher/fx_sources/harpsichord.rpp
-    fx_source_sha256: 358b22cef7652e9e6d270c90e23fc31ebf24f90d7f40e5be8ff3815bf3194d40
+    fx_source_sha256: 5a6645c9a064027615efe85f06a19955080b29ed7d4fa43924e5cdc1291e6226
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal.sfz', sha256: 72a493a9e96a5ede3437c153360a38d0ab9b8dc0b1654dd3b6699507737034f4}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal (down to key 29).sfz',
+      sha256: ef8c492271b51eb8d80eac8df6e49ceb969f5a08b0eae2c83965ca2f4f2f4b4a}
   - index: 1
     mix: harpsichord
-    compass: [34, 89]
+    compass: [29, 89]
     fx_source: src/publisher/fx_sources/harpsichord.rpp
-    fx_source_sha256: 358b22cef7652e9e6d270c90e23fc31ebf24f90d7f40e5be8ff3815bf3194d40
+    fx_source_sha256: 5a6645c9a064027615efe85f06a19955080b29ed7d4fa43924e5cdc1291e6226
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal.sfz', sha256: 72a493a9e96a5ede3437c153360a38d0ab9b8dc0b1654dd3b6699507737034f4}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal (down to key 29).sfz',
+      sha256: ef8c492271b51eb8d80eac8df6e49ceb969f5a08b0eae2c83965ca2f4f2f4b4a}
   - index: 2
     mix: harpsichord
-    compass: [34, 89]
+    compass: [29, 89]
     fx_source: src/publisher/fx_sources/harpsichord.rpp
-    fx_source_sha256: 358b22cef7652e9e6d270c90e23fc31ebf24f90d7f40e5be8ff3815bf3194d40
+    fx_source_sha256: 5a6645c9a064027615efe85f06a19955080b29ed7d4fa43924e5cdc1291e6226
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal.sfz', sha256: 72a493a9e96a5ede3437c153360a38d0ab9b8dc0b1654dd3b6699507737034f4}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal (down to key 29).sfz',
+      sha256: ef8c492271b51eb8d80eac8df6e49ceb969f5a08b0eae2c83965ca2f4f2f4b4a}
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 414.304
+  a4_hz: 414.127
   bands:
-  - {low: 34, slope: 0.99951, slope_se: 2.0e-05, fit_rms_cents: 0.0088, pairs: 480}
-  - {low: 46, slope: 0.99924, slope_se: 2.0e-05, fit_rms_cents: 0.0053, pairs: 480}
-  - {low: 58, slope: 0.99913, slope_se: 0.0, fit_rms_cents: 0.0027, pairs: 480}
-  - {low: 70, slope: 0.9992, slope_se: 0.0, fit_rms_cents: 0.0033, pairs: 480}
+  - {low: 29, slope: 0.99833, slope_se: 2.0e-05, fit_rms_cents: 0.0077, pairs: 480}
+  - {low: 41, slope: 0.99956, slope_se: 2.0e-05, fit_rms_cents: 0.0064, pairs: 480}
+  - {low: 53, slope: 0.99943, slope_se: 2.0e-05, fit_rms_cents: 0.0043, pairs: 480}
+  - {low: 65, slope: 0.9991, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
+  - {low: 77, slope: 0.99977, slope_se: 0.0, fit_rms_cents: 0.0043, pairs: 480}
   - {low: 78, slope: 1.00006, slope_se: 0.0, fit_rms_cents: 0.005, pairs: 480}
 - index: 1
-  a4_hz: 414.304
+  a4_hz: 414.127
   bands:
-  - {low: 34, slope: 0.99951, slope_se: 2.0e-05, fit_rms_cents: 0.0088, pairs: 480}
-  - {low: 46, slope: 0.99924, slope_se: 2.0e-05, fit_rms_cents: 0.0053, pairs: 480}
-  - {low: 58, slope: 0.99913, slope_se: 0.0, fit_rms_cents: 0.0027, pairs: 480}
-  - {low: 70, slope: 0.9992, slope_se: 0.0, fit_rms_cents: 0.0033, pairs: 480}
+  - {low: 29, slope: 0.99833, slope_se: 2.0e-05, fit_rms_cents: 0.0077, pairs: 480}
+  - {low: 41, slope: 0.99956, slope_se: 2.0e-05, fit_rms_cents: 0.0064, pairs: 480}
+  - {low: 53, slope: 0.99943, slope_se: 2.0e-05, fit_rms_cents: 0.0043, pairs: 480}
+  - {low: 65, slope: 0.9991, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
+  - {low: 77, slope: 0.99977, slope_se: 0.0, fit_rms_cents: 0.0043, pairs: 480}
   - {low: 78, slope: 1.00006, slope_se: 0.0, fit_rms_cents: 0.005, pairs: 480}
 - index: 2
-  a4_hz: 414.304
+  a4_hz: 414.127
   bands:
-  - {low: 34, slope: 0.9995, slope_se: 2.0e-05, fit_rms_cents: 0.0087, pairs: 480}
-  - {low: 46, slope: 0.99924, slope_se: 2.0e-05, fit_rms_cents: 0.0052, pairs: 480}
-  - {low: 58, slope: 0.99913, slope_se: 0.0, fit_rms_cents: 0.0027, pairs: 480}
-  - {low: 70, slope: 0.9992, slope_se: 0.0, fit_rms_cents: 0.0033, pairs: 480}
-  - {low: 78, slope: 1.00007, slope_se: 0.0, fit_rms_cents: 0.005, pairs: 480}
+  - {low: 29, slope: 0.99833, slope_se: 2.0e-05, fit_rms_cents: 0.0077, pairs: 480}
+  - {low: 41, slope: 0.99956, slope_se: 2.0e-05, fit_rms_cents: 0.0064, pairs: 480}
+  - {low: 53, slope: 0.99943, slope_se: 2.0e-05, fit_rms_cents: 0.0043, pairs: 480}
+  - {low: 65, slope: 0.9991, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
+  - {low: 77, slope: 0.99977, slope_se: 0.0, fit_rms_cents: 0.0043, pairs: 480}
+  - {low: 78, slope: 1.00006, slope_se: 0.0, fit_rms_cents: 0.005, pairs: 480}

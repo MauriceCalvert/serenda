@@ -20,39 +20,43 @@ key:
     - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2.sfz', sha256: 562e71bd3c73882d946e8d2cec3be43e85e78f27470ad4b8587cc89b2860c4a8}
   - index: 1
     mix: harpsichord_lute
-    compass: [34, 89]
+    compass: [29, 89]
     fx_source: src/publisher/fx_sources/harpsichord_lute.rpp
-    fx_source_sha256: 4a1d45ece77c5219d5e0d4f99b21976a4956c5c830468b8f48b07b888c115329
+    fx_source_sha256: c5186ba8123df1bc21f31dd2d39cab16a14c617caf5a51e1435e4754b4d5a806
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Lute.sfz', sha256: 0165278d3da2af6d15c1611f9f2026b72a38007008c952d7edbd03c75c1763ae}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Lute (down to key 29).sfz',
+      sha256: 5247bc14b94d4c65e7d7d206bdfec8181e620dbfcea35fc37ddabc421bb09119}
   - index: 2
     mix: harpsichord_lute
-    compass: [34, 89]
+    compass: [29, 89]
     fx_source: src/publisher/fx_sources/harpsichord_lute.rpp
-    fx_source_sha256: 4a1d45ece77c5219d5e0d4f99b21976a4956c5c830468b8f48b07b888c115329
+    fx_source_sha256: c5186ba8123df1bc21f31dd2d39cab16a14c617caf5a51e1435e4754b4d5a806
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Lute.sfz', sha256: 0165278d3da2af6d15c1611f9f2026b72a38007008c952d7edbd03c75c1763ae}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Lute (down to key 29).sfz',
+      sha256: 5247bc14b94d4c65e7d7d206bdfec8181e620dbfcea35fc37ddabc421bb09119}
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 415.48
+  a4_hz: 415.405
   bands:
-  - {low: 60, slope: 1.01883, slope_se: 0.03802, fit_rms_cents: 0.7414, pairs: 480}
-  - {low: 72, slope: 1.00537, slope_se: 0.0361, fit_rms_cents: 0.7684, pairs: 480}
-  - {low: 80, slope: 0.91767, slope_se: 0.03727, fit_rms_cents: 0.7123, pairs: 480}
+  - {low: 60, slope: 1.01715, slope_se: 0.03783, fit_rms_cents: 0.695, pairs: 480}
+  - {low: 72, slope: 0.98502, slope_se: 0.03681, fit_rms_cents: 0.6409, pairs: 480}
+  - {low: 80, slope: 1.03103, slope_se: 0.03952, fit_rms_cents: 0.9652, pairs: 480}
 - index: 1
-  a4_hz: 414.961
+  a4_hz: 414.997
   bands:
-  - {low: 34, slope: 0.99959, slope_se: 1.0e-05, fit_rms_cents: 0.005, pairs: 480}
-  - {low: 46, slope: 0.99879, slope_se: 1.0e-05, fit_rms_cents: 0.0052, pairs: 480}
-  - {low: 58, slope: 0.99942, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
-  - {low: 70, slope: 1.00105, slope_se: 0.0, fit_rms_cents: 0.0085, pairs: 480}
-  - {low: 78, slope: 1.002, slope_se: 1.0e-05, fit_rms_cents: 0.0164, pairs: 480}
+  - {low: 29, slope: 0.99903, slope_se: 2.0e-05, fit_rms_cents: 0.0072, pairs: 480}
+  - {low: 41, slope: 0.99919, slope_se: 1.0e-05, fit_rms_cents: 0.0059, pairs: 480}
+  - {low: 53, slope: 0.99937, slope_se: 1.0e-05, fit_rms_cents: 0.0049, pairs: 480}
+  - {low: 65, slope: 1.00052, slope_se: 0.0, fit_rms_cents: 0.0103, pairs: 480}
+  - {low: 77, slope: 1.00203, slope_se: 1.0e-05, fit_rms_cents: 0.0161, pairs: 480}
+  - {low: 78, slope: 1.002, slope_se: 1.0e-05, fit_rms_cents: 0.0162, pairs: 480}
 - index: 2
-  a4_hz: 414.961
+  a4_hz: 414.997
   bands:
-  - {low: 34, slope: 0.99956, slope_se: 1.0e-05, fit_rms_cents: 0.0053, pairs: 480}
-  - {low: 46, slope: 0.99877, slope_se: 1.0e-05, fit_rms_cents: 0.0052, pairs: 480}
-  - {low: 58, slope: 0.99943, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
-  - {low: 70, slope: 1.00104, slope_se: 0.0, fit_rms_cents: 0.0086, pairs: 480}
-  - {low: 78, slope: 1.0019, slope_se: 1.0e-05, fit_rms_cents: 0.0163, pairs: 480}
+  - {low: 29, slope: 0.99903, slope_se: 2.0e-05, fit_rms_cents: 0.0072, pairs: 480}
+  - {low: 41, slope: 0.99919, slope_se: 1.0e-05, fit_rms_cents: 0.0059, pairs: 480}
+  - {low: 53, slope: 0.99937, slope_se: 1.0e-05, fit_rms_cents: 0.0049, pairs: 480}
+  - {low: 65, slope: 1.00052, slope_se: 0.0, fit_rms_cents: 0.0103, pairs: 480}
+  - {low: 77, slope: 1.00203, slope_se: 1.0e-05, fit_rms_cents: 0.0161, pairs: 480}
+  - {low: 78, slope: 1.002, slope_se: 1.0e-05, fit_rms_cents: 0.0162, pairs: 480}
