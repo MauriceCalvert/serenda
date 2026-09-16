@@ -2,8 +2,8 @@
 
 A validator that never rejects proves nothing (E007), so each construction contract ships a fixture it
 MUST reject: an out-of-band melody note, a non-chord-tone accompaniment tone. The recipe loader ships
-its own reject fixtures (a non-mapping, a missing family). The dotted_compound rhythm ships the bar-fill
-and lilt-present positives plus a simple-metre reject.
+its own reject fixtures (a non-mapping, an undeclared key (#0397), a missing family). The dotted_compound
+rhythm ships the bar-fill and lilt-present positives plus a simple-metre reject.
 """
 from fractions import Fraction
 
@@ -63,33 +63,60 @@ _VALID_BLOCK: dict = {
 }
 
 
+# The label the resolver passes: the genre file the merged dict came from, and its brief.
+_SOURCE: str = "fixture.yaml or its brief"
+
+
 def check_surface_recipe_loads_a_valid_block() -> None:
-    recipe = surface_recipe_from_block(_VALID_BLOCK)
+    recipe = surface_recipe_from_block(block=_VALID_BLOCK, source=_SOURCE)
     assert isinstance(recipe, SurfaceRecipe) and recipe.rhythm == "dotted_compound"
 
 
 def check_surface_recipe_none_passes_through() -> None:
-    assert surface_recipe_from_block(None) is None      # a genre without a surface block keeps bespoke
+    # a genre without a surface block keeps bespoke
+    assert surface_recipe_from_block(block=None, source=_SOURCE) is None
 
 
 def check_surface_recipe_rejects_a_non_mapping() -> None:
     with pytest.raises(AssertionError):
-        surface_recipe_from_block("dotted_compound")    # a bare string is not a family mapping
+        # a bare string is not a family mapping
+        surface_recipe_from_block(block="dotted_compound", source=_SOURCE)
+
+
+def check_surface_recipe_rejects_an_extra_undeclared_key() -> None:
+    """REJECT (#0397): the five families plus a misspelt `voicng` -- a key no reader reads. The refusal
+    names the file, the block, the key and the legal set."""
+    with pytest.raises(AssertionError) as excinfo:
+        surface_recipe_from_block(block={**_VALID_BLOCK, "voicng": "voice_led_veto"}, source=_SOURCE)
+    message: str = str(excinfo.value)
+    assert _SOURCE in message and "`surface:` block" in message, message
+    assert "['voicng']" in message and "'voicing'" in message, message
+
+
+def check_surface_recipe_names_a_misspelt_family_not_a_missing_one() -> None:
+    """REJECT (#0397): `voicng` in place of `voicing` is reported as the undeclared key it is, before the
+    missing-family check could hide the typo behind "missing ['voicing']"."""
+    block: dict = {k: v for k, v in _VALID_BLOCK.items() if k != "voicing"} | {"voicng": "voice_led_veto"}
+    with pytest.raises(AssertionError, match=r"undeclared key\(s\) \['voicng'\]"):
+        surface_recipe_from_block(block=block, source=_SOURCE)
 
 
 def check_surface_recipe_rejects_a_missing_family() -> None:
     with pytest.raises(AssertionError):
-        surface_recipe_from_block({"register": "keyboard_4voice"})   # missing the other four families
+        # missing the other four families
+        surface_recipe_from_block(block={"register": "keyboard_4voice"}, source=_SOURCE)
 
 
 def check_surface_recipe_rejects_a_non_string_family_value() -> None:
     with pytest.raises(AssertionError, match="non-empty string"):
-        surface_recipe_from_block({**_VALID_BLOCK, "rhythm": 123})   # a family value must be a string
+        # a family value must be a string
+        surface_recipe_from_block(block={**_VALID_BLOCK, "rhythm": 123}, source=_SOURCE)
 
 
 def check_surface_recipe_rejects_an_empty_family_value() -> None:
     with pytest.raises(AssertionError, match="non-empty string"):
-        surface_recipe_from_block({**_VALID_BLOCK, "voicing": ""})   # a family value must be non-empty
+        # a family value must be non-empty
+        surface_recipe_from_block(block={**_VALID_BLOCK, "voicing": ""}, source=_SOURCE)
 
 
 # ---- dotted_compound rhythm (positive + reject) -----------------------------------------

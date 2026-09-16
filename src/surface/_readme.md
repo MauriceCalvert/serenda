@@ -5,7 +5,10 @@ recipe-driven dispatch renders it, replacing what used to be a bespoke renderer 
 Five families compose to make a surface: rhythm, deployment, accompaniment, voicing and frame.
 
 - `surface_types.py` — the shared types and the five family interfaces.
-- `surface_recipe.py` — load a `SurfaceRecipe` from a genre YAML's `surface:` block.
+- `surface_recipe.py` — load a `SurfaceRecipe` from a genre YAML's `surface:` block. The block's key
+  set is closed (#0397): exactly the recipe's five keys (`register`, `rhythm`, `deployment`,
+  `accompaniment`, `voicing`, read off `SurfaceRecipe`). Any other key is refused, naming the genre
+  file, the block, the key and the legal set.
 - `surface_render.py` — the one dispatch that renders a recipe.
 - `surface_contract.py` — the primitives' construction contracts.
 

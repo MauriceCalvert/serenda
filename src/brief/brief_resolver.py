@@ -113,21 +113,33 @@ def _resolve_draw_chord_quality(merged: dict) -> bool:
 # tenth, twelfth) -- the values `invertible_at` carries. Module-private: only the duetto
 # schedule reader validates against it (certify.py's diatonic DCP_DISTANCES 7/9/11 map here).
 _DEPLOY_EXCHANGE_INTERVALS: frozenset[int] = frozenset({8, 10, 12})
+# The `duetto:` block's CLOSED key set (#0397): exactly the four knobs _resolve_duetto_schedule reads, its
+# only reader. Any other key is refused, so a misspelt `deploy_exchang:` can no longer silently read as
+# "no exchange".
+_DUETTO_KEYS: frozenset[str] = frozenset({
+    "deploy_exchange", "deploy_mirror_stretto", "pseudo_third_voice", "implied_polyphony",
+})
 
 
-def _resolve_duetto_schedule(merged: dict) -> tuple[tuple[int, ...], bool, bool, bool]:
+def _resolve_duetto_schedule(*, merged: dict, source: str) -> tuple[tuple[int, ...], bool, bool, bool]:
     """The duetto/bicinium device-schedule knobs from the genre YAML's nested `duetto:`
     block (bicinium_genre.md S1.2): (deploy_exchange, deploy_mirror_stretto,
     pseudo_third_voice, implied_polyphony). An absent block -> byte-neutral defaults
     ((), False, False, False), so every non-duetto genre is unaffected (additive proof S1.5).
-    Defensive: the block is external data -- a malformed knob throws with the fix named,
-    never a truthy accident."""
+    Defensive: the block is external data -- an undeclared key or a malformed knob throws with
+    the fix named, never a truthy accident. `source` names the genre file (and its brief) for
+    the message."""
     block: object = merged.get("duetto")
     if block is None:
         return (), False, False, False
     assert isinstance(block, dict), (
         f"genre `duetto:` block must be a mapping of device knobs, got "
         f"{type(block).__name__}; fix the genre file"
+    )
+    undeclared: list[str] = sorted(str(k) for k in set(block) - _DUETTO_KEYS)
+    assert not undeclared, (
+        f"{source}: the `duetto:` block sets undeclared key(s) {undeclared} -- a misspelling, or a "
+        f"knob nothing reads. The keys it may carry: {sorted(_DUETTO_KEYS)}; fix the genre file"
     )
     raw_exchange: object = block.get("deploy_exchange", [])
     assert isinstance(raw_exchange, list) and all(
@@ -173,6 +185,9 @@ def resolve(
 
     genre = resolve_genre(genres_dir=genres_dir, brief=brief)
     merged = genre.merged
+    # Where a nested block's refusal says the offending key came from (#0397): the merged dict is the
+    # genre file with the brief overlaid, so either may have set it.
+    genre_source: str = f"{brief['genre']}.yaml or its brief"
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
     # The cadence / dance flow knobs (continuous_flow, final_family, bass_drone,
@@ -183,7 +198,7 @@ def resolve(
     # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
     # every genre without a `duetto:` block.
     deploy_exchange, deploy_mirror_stretto, pseudo_third_voice, implied_polyphony = (
-        _resolve_duetto_schedule(merged))
+        _resolve_duetto_schedule(merged=merged, source=genre_source))
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -279,7 +294,7 @@ def resolve(
         realizer=str(merged.get("realizer", "legacy")),
         borrow_mine=borrow_mine,
         base_subdivision=int(merged.get("base_subdivision", 16)),
-        surface=surface_recipe_from_block(merged.get("surface")),
+        surface=surface_recipe_from_block(block=merged.get("surface"), source=genre_source),
         figure_family=genre.figure_family,
         affect=affect_name,
         mode=journey.mode,

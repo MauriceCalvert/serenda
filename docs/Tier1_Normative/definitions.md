@@ -916,6 +916,10 @@ surprise channel as `deceptive_cadence`, never both.
 | `dark` | D, F, Bb | Serious, weighty |
 | `bright` | C, G, A | Clear, direct |
 
+No data file carries these values any more. The affect files' `key_character` field, which nothing
+read, was removed 2026-09-16 when the affect key set was closed (#0397), and a file still setting it is
+refused. The vocabulary stays as the Mattheson key-colour terms.
+
 ## Subject Archetypes
 
 Used in `archetype_bias` in genre YAML. (The affect files' `archetype_bias_refinement`

@@ -8,8 +8,7 @@ external callers resolve them unchanged.
 """
 from pathlib import Path
 
-import yaml
-
+from brief.brief_resolver_affect import load_affect_data
 from common.constants import (
     _ROOT,
     INSTRUMENTS_DIR,
@@ -40,13 +39,11 @@ HumaniseSpec = str | tuple[str, ...]
 
 
 def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
-    """Brief field wins; otherwise the affect's default (ruling 4)."""
+    """Brief field wins; otherwise the affect's default (ruling 4), read through the one validated affect
+    read (#0397), so this reader refuses an undeclared affect key exactly as the brief resolver does."""
     if "tension_curve" in brief_dict:
         return str(brief_dict["tension_curve"])
-    affect_path: Path = AFFECTS_DIR / f"{affect.lower()}.yaml"
-    assert affect_path.exists(), f"Affect file not found: {affect_path}"
-    with affect_path.open(encoding="utf-8") as fh:
-        data: dict = yaml.safe_load(fh)
+    data: dict = load_affect_data(affects_dir=AFFECTS_DIR, affect_name=affect)
     assert "default_tension_curve" in data, (
         f"Affect {affect!r} has no default_tension_curve (ruling 4 requires one)"
     )

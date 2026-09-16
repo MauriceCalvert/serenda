@@ -243,12 +243,12 @@ def check_marking_rejects_unknown_term():
 def check_bad_affect_tempo_term_rejected_at_resolve(dirs, tmp_path):
     """The affect YAML is untrusted: a typo'd tempo_term is a hard error at
     resolve time, not a silent fallback. Falsifiable: widen VALID_TEMPO_TERMS
-    or drop the check and this stops raising."""
+    or drop the check and this stops raising. Every other key is legal (the
+    affect key set is closed, #0397), so the tempo_term is the only fault."""
     bad_affect = tmp_path / "bogus.yaml"
     bad_affect.write_text(
         "name: Bogus\n"
         "mode: major\n"
-        "key_character: bright\n"
         "key_set: [C]\n"
         "tempo_term: Sprightly\n"
         "interval_vocabulary:\n"
@@ -259,7 +259,6 @@ def check_bad_affect_tempo_term_rejected_at_resolve(dirs, tmp_path):
         "  min_characteristic_leap_semitones: 4\n"
         "contour: mixed\n"
         "default_tension_curve: arch\n"
-        "default_affect: Bogus\n"
         "notes_per_bar: [4, 7]\n"
         "rhythmic_archetype: running\n"
         "sequenceability_weight: 0.9\n",

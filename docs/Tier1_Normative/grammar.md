@@ -40,6 +40,7 @@ IntervalVocabulary ::= step_bias: FLOAT
                        max_leap_semitones: INT
                        ascending_bias: FLOAT
                        chromaticism: "none" | "chromatic_passing" | "augmented_sixth"
+                       min_characteristic_leap_semitones: INT
 
 Scoring         ::= assignments: { NAT: Instrument }
                     preferences: { NAT: "high" | "mid" | "low" }
@@ -239,6 +240,22 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # none built yet). Admits intricacy
                                                           # solo|ordinary.
                     canon: canon_block                    # optional: the canon Form's derivation
+                    duetto: duetto_block                  # optional: the duetto device schedule
+                    surface: surface_block                # optional: a surface-algebra recipe
+
+                    # The nested blocks are CLOSED too (#0397): each reader refuses a key it does
+                    # not read, naming the file, the block, the key and the legal set.
+duetto_block    ::= deploy_exchange: [(8 | 10 | 12)*]     # optional; default []
+                    deploy_mirror_stretto: BOOL           # optional; default false
+                    pseudo_third_voice: BOOL              # optional; default false
+                    implied_polyphony: BOOL               # optional; default false
+                                                          # read by brief_resolver._resolve_duetto_schedule
+
+surface_block   ::= register: STRING                      # all five required: one primitive per
+                    rhythm: STRING                        # family, read by
+                    deployment: STRING                    # surface.surface_recipe (the SurfaceRecipe
+                    accompaniment: STRING                 # fields)
+                    voicing: STRING
 ```
 
 ### The `canon:` block and data/canon/presets/*.yaml
@@ -306,16 +323,23 @@ keeps resolving. Every clause above refuses at load with a message naming the fi
 ### data/rhetoric/affects/*.yaml
 
 ```
-affect          ::= name: STRING
+                    # CLOSED key set at both levels (#0397): an undeclared key is refused at load
+                    # (brief_resolver_affect.load_affect_data, the read every affect reader shares),
+                    # naming the file, the block, the key and the legal set.
+affect          ::= name: STRING                          # read by no production reader (the lab's toolbar)
                     mode: "major" | "minor"
-                    key_character: "dark" | "bright"
                     key_set: [KEY_STRING+]
-                    interval_vocabulary: IntervalVocabulary
-                    contour: "arch" | "ascending" | "descending" | "mixed"
+                    tempo_term: STRING | NULL              # optional; one of VALID_TEMPO_TERMS
+                                                          # (common/constants.py); null leaves the
+                                                          # score unmarked
+                    interval_vocabulary: IntervalVocabulary   # exactly its five fields
+                    contour: "arch" | "ascending" | "descending" | "mixed"   # optional; default "mixed"
+                    default_tension_curve: STRING          # read by driver_scoring.resolve_tension_curve
                     notes_per_bar: [POS_INT, POS_INT]
                     rhythmic_archetype: "running" | "dotted" | "suspensive" | "mixed"
                     sequenceability_weight: FLOAT
                     # archetype_bias_refinement: REMOVED 2026-09-15 (#0375) -- nothing read it.
+                    # key_character: REMOVED 2026-09-16 (#0397) -- nothing read it.
 ```
 
 ### data/treatments/treatments.yaml

@@ -52,6 +52,13 @@ Validate all genre-level fields against their type and constraint (see
 domain.md `ResolvedBrief` and the genre schema in subject_architecture.md §7).
 Raise `ValueError` naming the offending field on the first failure.
 
+The key sets are closed. A top-level genre or brief key no reader reads is refused at load
+(#0380, `brief_keys.py`). One level down (#0397), `_resolve_duetto_schedule` refuses a
+`duetto:` key outside `_DUETTO_KEYS` (`deploy_exchange`, `deploy_mirror_stretto`,
+`pseudo_third_voice`, `implied_polyphony`). `surface.surface_recipe.surface_recipe_from_block`
+refuses a `surface:` key outside the five `SurfaceRecipe` families. Each refusal is an
+`AssertionError` naming `<genre>.yaml or its brief`, the block, the key and the legal set.
+
 After overlay, the following fields are available:
 `metre`, `voice_count`, `subject_length_bars`, `inversion_distances`,
 `stretto`, `opening_degree`, `harmonic_rhythm`, `scope`,
@@ -68,13 +75,21 @@ threads the `instrumentation` / `consort` bindings (`resolve_instrument`).
 
 If `brief` contains `"affect"`, use that value. Otherwise use
 `default_affect` from the genre file. Locate
-`affects_dir / f"{affect_name.lower()}.yaml"`. Raises `FileNotFoundError`
-if absent. Parse into an `IntervalVocabulary` and extract
-`rhythmic_archetype`, `rhythm_density`, `sequenceability_weight`, `mode`.
+`affects_dir / f"{affect_name.lower()}.yaml"` through
+`brief_resolver_affect.load_affect_data`, the one read every affect reader shares
+(`driver_scoring.resolve_tension_curve` too). Raises `FileNotFoundError` if absent.
+The file must be a mapping carrying an `interval_vocabulary:` mapping, and its key set
+is closed at both levels (#0397): a top-level key outside `AFFECT_KEYS`, or a nested key
+outside `INTERVAL_VOCABULARY_KEYS` (the `IntervalVocabulary` fields), is refused with an
+`AssertionError` naming the file, the block, the key and the legal set. Parse into an
+`IntervalVocabulary` and extract `mode`, `rhythmic_archetype`, `notes_per_bar`,
+`contour` (optional, default `mixed`), `tempo_term` (optional), `sequenceability_weight`
+and `key_set`.
 
 Validate:
 - `mode` in `{"major", "minor"}`.
-- `rhythm_density` in `VALID_RHYTHM_DENSITY` (`{"dense", "moderate", "sparse"}`).
+- `notes_per_bar` a `[min, max]` pair of positive ints with `max >= min`.
+- `contour` in `VALID_CONTOURS`; `tempo_term` null or in `VALID_TEMPO_TERMS`.
 - `rhythmic_archetype` in `VALID_RHYTHMIC_ARCH`.
 - `sequenceability_weight` in `[0.0, 1.0]`.
 - `step_bias` and `ascending_bias` in `[0.0, 1.0]`.

@@ -3,7 +3,6 @@
 
 name:    Seufzer
 mode:    minor
-key_character: dark
 key_set: [Em, Bm, Dm, Am]
 
 # Tempo character (finding #0065): a restrained sigh, slow.

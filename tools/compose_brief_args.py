@@ -64,7 +64,7 @@ def _assert_affect(affect: str) -> None:
     """Reject an unknown --affect at the entry point, naming the affects that exist.
 
     The resolver's own failure is a bare `FileNotFoundError(<path>)`
-    (`brief_resolver_affect._load_affect`), which tells the operator a file is missing but
+    (`brief_resolver_affect.load_affect_data`), which tells the operator a file is missing but
     not which names are available -- the same gap `_assert_home_key` exists to close, so
     the guard sits in the same place for the same reason. Matching is case-insensitive
     because the loader lowercases the name to find the file."""

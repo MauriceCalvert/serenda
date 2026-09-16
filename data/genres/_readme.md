@@ -19,6 +19,15 @@ belongs in a brief or on the command line and is refused in a genre file. The al
 kind, not per Form: a key some Form reads is legal in every genre file, even where the active Form
 ignores it.
 
+The nested blocks are closed too (#0397), each by its own reader, and the refusal names the file, the
+block, the key and the legal set:
+
+- `duetto:` may carry only `deploy_exchange`, `deploy_mirror_stretto`, `pseudo_third_voice` and
+  `implied_polyphony` (`brief_resolver._DUETTO_KEYS`).
+- `surface:` may carry only the five families `register`, `rhythm`, `deployment`, `accompaniment` and
+  `voicing` (`surface/surface_recipe.py`, read off `SurfaceRecipe`).
+- `canon:` refused unknown keys already (`canon/canon_spec.py`, and `canon_spec_time.py` for `solver:`).
+
 ## The keys
 
 ### Identity (the taxonomy triple)

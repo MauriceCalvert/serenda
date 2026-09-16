@@ -3,9 +3,14 @@
 Extracted verbatim from brief_resolver.resolve (M008 size split): the affect
 load, field parse (including the interval vocabulary), and range/membership
 validation. brief_resolver re-imports resolve_affect.
+
+The affect file's key set is CLOSED at both levels (#0397, extending #0380's ruling to the affect
+files): `load_affect_data` is the one read every affect reader goes through, and it refuses a key no
+reader reads -- a misspelling like `contuor:`, which used to ride through as the default `mixed` --
+naming the file, the block and the legal set (L021).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 
 import yaml
@@ -17,6 +22,22 @@ VALID_CHROMATICISM: frozenset = frozenset({"none", "chromatic_passing", "augment
 VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "mixed"})
 VALID_MODES: frozenset = frozenset({"major", "minor"})
 VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed"})
+
+# The legal top-level affect keys, one set per reader (#0397). `_parse_affect` reads the fields the
+# ResolvedBrief carries (`contour` and `tempo_term` optional); `load_affect_data` reads the block.
+_READ_BY_PARSER: frozenset[str] = frozenset({
+    "mode", "rhythmic_archetype", "notes_per_bar", "contour", "tempo_term", "sequenceability_weight",
+    "key_set", "interval_vocabulary",
+})
+# driver_scoring.resolve_tension_curve: the arc when the brief names no `tension_curve` (v1_plan ruling 4).
+_READ_BY_TENSION_CURVE: frozenset[str] = frozenset({"default_tension_curve"})
+# Read by no production reader: only the lab's toolbar (tools/lab/lab_core.meta) keys its affect menu off
+# it, so it is not provably unread and stays legal. `key_character` was read by nothing at all and was
+# removed from the eight files (#0397).
+_READ_BY_LAB: frozenset[str] = frozenset({"name"})
+AFFECT_KEYS: frozenset[str] = _READ_BY_PARSER | _READ_BY_TENSION_CURVE | _READ_BY_LAB
+# The nested `interval_vocabulary:` block: exactly the IntervalVocabulary `_parse_affect` builds from it.
+INTERVAL_VOCABULARY_KEYS: frozenset[str] = frozenset(field.name for field in fields(IntervalVocabulary))
 
 
 @dataclass(frozen=True)
@@ -33,14 +54,37 @@ class AffectResolution:
     interval_vocabulary: IntervalVocabulary
 
 
-def _load_affect(*, affects_dir: Path, affect_name: str) -> dict:
-    """Load the affect YAML for affect_name."""
-    affect_path = affects_dir / f"{affect_name.lower()}.yaml"
+def _assert_declared(*, mapping: dict, legal: frozenset[str], where: str) -> None:
+    """Refuse a key `legal` does not declare (#0397): a misspelling, or a field no reader reads."""
+    undeclared: list[str] = sorted(str(k) for k in set(mapping) - legal)
+    assert not undeclared, (
+        f"{where} sets undeclared key(s) {undeclared} -- a misspelling, or a field nothing reads. "
+        f"The keys it may carry: {sorted(legal)}; fix the affect file"
+    )
+
+
+def load_affect_data(*, affects_dir: Path, affect_name: str) -> dict:
+    """The one validated read of the affect YAML for affect_name, shared by every affect reader (#0397):
+    a mapping carrying an `interval_vocabulary:` mapping, with every key at both levels declared. The
+    values are each reader's own checks."""
+    affect_path: Path = affects_dir / f"{affect_name.lower()}.yaml"
     if not affect_path.exists():
         raise FileNotFoundError(affect_path)
-
     with affect_path.open(encoding="utf-8") as fh:
-        affect_data: dict = yaml.safe_load(fh)
+        affect_data: object = yaml.safe_load(fh)
+    where: str = f"affect file {affect_path.name}"
+    assert isinstance(affect_data, dict), (
+        f"{where} must be a YAML mapping of affect keys, got {type(affect_data).__name__}; "
+        f"fix the affect file"
+    )
+    _assert_declared(mapping=affect_data, legal=AFFECT_KEYS, where=where)
+    vocabulary: object = affect_data.get("interval_vocabulary")
+    assert isinstance(vocabulary, dict), (
+        f"{where} must carry an `interval_vocabulary:` mapping of {sorted(INTERVAL_VOCABULARY_KEYS)}, "
+        f"got {vocabulary!r}; fix the affect file"
+    )
+    _assert_declared(mapping=vocabulary, legal=INTERVAL_VOCABULARY_KEYS,
+                     where=f"{where}, block `interval_vocabulary:`,")
     return affect_data
 
 
@@ -145,7 +189,7 @@ def _validate_affect(*, affect: AffectResolution) -> None:
 
 def resolve_affect(*, affects_dir: Path, affect_name: str) -> AffectResolution:
     """Load, parse, and validate the affect file for affect_name."""
-    affect_data = _load_affect(affects_dir=affects_dir, affect_name=affect_name)
+    affect_data = load_affect_data(affects_dir=affects_dir, affect_name=affect_name)
     affect = _parse_affect(affect_data=affect_data, affect_name=affect_name)
     _validate_affect(affect=affect)
     return affect

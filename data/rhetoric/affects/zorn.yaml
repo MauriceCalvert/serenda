@@ -3,7 +3,6 @@
 
 name:    Zorn
 mode:    minor
-key_character: dark
 key_set: [Dm, Cm, Gm, Bm]
 
 # Tempo character (finding #0065): violent agitation, headlong.

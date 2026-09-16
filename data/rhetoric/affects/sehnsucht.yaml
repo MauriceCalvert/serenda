@@ -3,7 +3,6 @@
 
 name:    Sehnsucht
 mode:    minor
-key_character: dark
 key_set: [Am, Em, Bm, Dm]
 
 # Tempo character (finding #0065): yearning walks, unhurried.

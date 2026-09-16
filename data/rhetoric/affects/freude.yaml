@@ -3,7 +3,6 @@
 
 name:    Freude
 mode:    major
-key_character: bright
 key_set: [C, G, D, A, F]
 
 # Tempo character (finding #0065): joy runs -- a brisk Allegro. The planner

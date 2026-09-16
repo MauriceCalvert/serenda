@@ -10,10 +10,19 @@ opens `<name>.yaml`. Eight files ship: `freude`, `klage`, `majestaet`, `sehnsuch
 Every file is one instance of the same schema, documented once below. The load, parse and
 validation live in **`brief/brief_resolver_affect.py`** (`resolve_affect`); the resolved
 values thread into the `ResolvedBrief`. Two keys are read by other modules (noted per key);
-two more are read by nobody and are documentation-only today.
+one more, `name`, is read by no production reader (below).
 
 The affect YAML is treated as untrusted external data: an out-of-set value is a hard error
 naming the fix, never a silent fallback.
+
+**The key set is closed at both levels (#0397).** `load_affect_data` is the one read every
+affect reader goes through (`resolve_affect`, and `driver_scoring.resolve_tension_curve`). It
+refuses a file that is not a mapping, a file without an `interval_vocabulary:` mapping, and any
+key no reader reads, at the top level or inside `interval_vocabulary:`. The message names the
+file, the block, the key and the legal set, so a misspelt `contuor:` no longer rides through as
+the default `mixed`. The legal sets are `AFFECT_KEYS` (one group per reader) and
+`INTERVAL_VOCABULARY_KEYS` (the `IntervalVocabulary` fields). Add a key only together with its
+reader, and add it to that reader's group or the load refuses it.
 
 ## The keys
 
@@ -52,16 +61,20 @@ naming the fix, never a silent fallback.
 
 - `default_tension_curve` — a curve name in `data/rhetoric/tension_curves.yaml`. **Required**
   (v1_plan ruling 4): `driver_scoring.resolve_tension_curve` asserts it exists and uses it as
-  the arc when the brief names no `tension_curve`. Not read by `brief_resolver_affect.py`.
+  the arc when the brief names no `tension_curve`. It reads the file through
+  `load_affect_data`, so it refuses an undeclared key too. Not read by `_parse_affect`.
 
-### Not consumed (documentation-only)
+### Read by no production reader
 
-Grepping `src/` finds no reader for either of these; they annotate the affect for a human,
-and the parser ignores them:
+- `name` — the affect's display name. The loader keys off the filename stem, not this, and
+  nothing under `src/` reads it. The lab's toolbar (`tools/lab/lab_core.meta`) keys its affect
+  menu off it, so it is not provably unread and stays legal.
 
-- `name` — the affect's display name. (The loader keys off the filename stem, not this.)
-- `key_character` — a `bright` / `dark` gloss on the key set. No code path reads it.
+### Removed
 
-`archetype_bias_refinement`, a list of subject archetypes the affect leaned toward, had no reader
-either and was removed from every affect file 2026-09-15 (operator ruling, #0375). The affect loader
-refuses no unknown key, so a stale copy would still be ignored silently.
+- `key_character`, a `bright` / `dark` gloss on the key set, was read by nothing at all (not
+  `src/`, not the tools, not the lab). It was removed from all eight files 2026-09-16 when the
+  key set closed (#0397), and a file still carrying it is refused.
+- `archetype_bias_refinement`, a list of subject archetypes the affect leaned toward, had no
+  reader either and was removed from every affect file 2026-09-15 (operator ruling, #0375). A
+  stale copy is now refused too.

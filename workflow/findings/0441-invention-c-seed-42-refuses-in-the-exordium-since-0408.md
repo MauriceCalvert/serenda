@@ -1,0 +1,50 @@
+---
+id: 441
+slug: invention-c-seed-42-refuses-in-the-exordium-since-0408
+severity: medium
+disposition: open
+scope: exordium, tests
+rules: [L004, L021]
+blocked_by: []
+---
+
+## Problem
+
+Since `d2e9e51d` (#0408), invention C/42 refuses in the exposition, so
+`tests/tempo_term_test.py::check_midi_carries_derived_bpm_matching_term` fails on master. That test only
+uses the piece as a vehicle to read the `.mid`'s set_tempo.
+
+The refusal is #0408's new seat screen working as designed, the same shape as its P3 (duetto G/1004):
+
+> _find_safe_octave: no opening octave seats this line -- opening degree 3, key C, onset 1, default
+> octave 4, compass [29, 89]: octave 4 meets or crosses a voice sharing its body; octave 5 meets or crosses
+> a voice sharing its body; octave 3 spans 26..52, outside the compass; octave 6 meets or crosses a voice
+> sharing its body; octave 2 spans 14..40, outside the compass; octave 7 spans 74..100, outside the
+> compass; octave 1 spans 2..28, outside the compass.
+
+#0408's confirming batch did not include this seed, and nobody ran the test at its gate.
+
+## Repro
+
+In a worktree, select each tree with `git archive <rev> | tar -x -C <dir>` and `PYTHONPATH=<dir>/src`
+(git_sop, "Before/after baseline"), then run
+`pytest <dir>/tests/tempo_term_test.py::check_midi_carries_derived_bpm_matching_term`:
+
+- `68275514` (`d2e9e51d^`): passes.
+- `d2e9e51d`: fails with the message above.
+- `eb814631` (master, 2026-09-16): fails identically.
+
+Found by #0397's targeted test gate, 2026-09-16. #0397's own change does not touch the exordium, and the
+test fails the same way on the untouched baseline.
+
+## Why its own session
+
+Two questions, neither #0397's:
+
+1. **Is the refusal right for this seed?** Octave 3 is 2 semitones under the compass floor (26 against
+   29), and every in-compass octave crosses the voice sharing the body. So the line itself may be the
+   fault: its span, the counter-subject draw, or the tonal answer's octave wrap (#0436). This needs the
+   #0408 analysis, not a seed swap.
+2. **The test.** It asserts nothing about the exposition, so its vehicle should not depend on one seed
+   composing. Per M010 and the house pattern (`compose_brief_output_test`), it should pick a composable
+   roster piece by property. Changing only the seed would hide question 1, so answer that first.
