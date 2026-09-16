@@ -19,7 +19,9 @@ tail_ms:           3000                      # trailing silence after the notes 
                                              # source ends at a real end-of-track and the project
                                              # tempo matches, so REAPER (loop source OFF) fills the
                                              # extra item length with silence (operator 2026-07-08).
-render_format:     inherit                   # inherit the base project's <RENDER_CFG>
+render_format:     flac24                    # FLAC at 24 bits (flac16 | flac24), written into every generated
+                                             # project's <RENDER_CFG>, overriding the fx_sources' saved 16-bit
+                                             # (operator 2026-09-16: "render 24bit").
 # The TEMPERAMENT every render is played in -- the audition listening condition (operator
 # ruling 2026-07-05: Werckmeister III on C, A4 = 415). REQUIRED (finding #0366).
 #

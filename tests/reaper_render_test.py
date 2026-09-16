@@ -83,10 +83,52 @@ def _specs(mid: "mido.MidiFile", protos: list["rr.Node"],
             for i in range(len(mids))]
 
 
-def _build(mid, specs, reverb=None) -> str:
+def _build(mid, specs, reverb=None, base=_BASE, render_bits=24) -> str:
     return rr.build_project(
-        base_nodes=rr.parse_rpp(_BASE), specs=specs,
-        out_flac=Path("out.flac"), bpm=120.0, ppq=480, reverb_nodes=reverb)
+        base_nodes=rr.parse_rpp(base), specs=specs,
+        out_flac=Path("out.flac"), bpm=120.0, ppq=480, render_bits=render_bits,
+        reverb_nodes=reverb)
+
+
+def _render_cfgs(project: str) -> list[tuple[bytes, int, int]]:
+    """Every <RENDER_CFG> block's decoded FLAC header: (fourcc, bit depth, compression)."""
+    import base64
+    import struct
+    out: list[tuple[bytes, int, int]] = []
+    for node in rr._child_nodes(rr.parse_rpp(project)[0], "RENDER_CFG"):
+        raw: bytes = base64.b64decode("".join(c.strip() for c in node.children))
+        out.append((raw[:4], *struct.unpack("<ii", raw[4:12])))
+    return out
+
+
+# --- render format: the host's bit depth, not the fx_source's saved 16-bit ----
+
+
+def check_the_project_renders_flac_at_the_host_bit_depth() -> None:
+    """HOLD: a base project with no <RENDER_CFG> gains one at the host's depth."""
+    mid = _two_voice_mid()
+    specs = _specs(mid, [_prototype(_BASE)] * 2)
+    assert _render_cfgs(_build(mid, specs)) == [(b"calf", 24, 5)]
+    assert _render_cfgs(_build(mid, specs, render_bits=16)) == [(b"calf", 16, 5)]
+
+
+def check_a_saved_16_bit_render_cfg_is_rewritten_not_inherited() -> None:
+    """MUST-REJECT the old behaviour: every committed fx_source was saved with a 16-bit FLAC
+    <RENDER_CFG> (b"calf", 16, 5); a 24-bit host must replace it, leaving exactly one block."""
+    saved = _BASE.replace('  RENDER_FILE ""\n',
+                          '  RENDER_FILE ""\n  <RENDER_CFG\n    Y2FsZhAAAAAFAAAA\n  >\n')
+    mid = _two_voice_mid()
+    specs = _specs(mid, [_prototype(saved)] * 2)
+    assert _render_cfgs(_build(mid, specs, base=saved)) == [(b"calf", 24, 5)]
+
+
+def check_reaper_host_bit_depth_defaults_to_24_and_refuses_inherit() -> None:
+    """The host's render_format is the one authority: flac24 by default, flac16 allowed, and the
+    retired `inherit` (which silently took the fx_source's 16-bit) refused."""
+    assert build_reaper_host(_host()).render_bits() == 24
+    assert build_reaper_host(_host(render_format="flac16")).render_bits() == 16
+    with pytest.raises(AssertionError, match="retired"):
+        build_reaper_host(_host(render_format="inherit"))
 
 
 # --- round-trip + channel (kept from the original) -------------------------

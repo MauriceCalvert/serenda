@@ -192,7 +192,7 @@ ReaperHost = frozen dataclass:
     channel_per_voice:  bool = True    # voice i -> MIDI channel i+1
     midi_ppq:           int = 480      # > 0
     tail_ms:            int = 1500     # >= 0
-    render_format:      str            # "inherit" | "flac"
+    render_format:      str            # "flac24" (default) | "flac16": the FLAC bit depth
     tuning:             TuningSpec     # the temperament every render plays (finding #0366)
     fx_sources:         dict[str, str] # instrument stem -> saved .rpp (opaque FX state)
     reverb_bus:         str | None     # DEFAULT room aux .rpp (ReaVerb+IR+pre-delay+EQ); None disables reverb
@@ -254,8 +254,10 @@ no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself 
 - every `instrument` named by the active consort MUST have an `fx_sources` entry
   (else the host cannot realise that voice); a missing entry throws naming the
   instrument and the consort (§5.5, the per-voice base-track requirement).
-- `midi_ppq > 0`; `tail_ms >= 0`; `render_format` ∈ {`inherit`, `flac`} (WAV was dropped
-  2026-07-08).
+- `midi_ppq > 0`; `tail_ms >= 0`; `render_format` ∈ {`flac16`, `flac24`}, default `flac24` (WAV was
+  dropped 2026-07-08). The generator writes that FLAC `<RENDER_CFG>` into every project it builds,
+  replacing the fx_source's saved one (all saved at 16-bit); `inherit` was retired 2026-09-16 (operator:
+  "render 24bit").
 - `tuning` MUST be present. `tuning.scale` MUST be a 12-degree, octave-closing Scala file
   that exists **at render time**; `tuning.tonic` a pitch name; `tuning.bend_range_cents > 0`;
   `tuning.reference_hz > 0`.

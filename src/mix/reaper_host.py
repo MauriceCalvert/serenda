@@ -29,11 +29,15 @@ _DEFAULT_LAUNCH_FLAGS: tuple[str, ...] = ("-newinst", "-nosplash")
 _DEFAULT_RENDER_VERB: str = "-renderproject"
 _DEFAULT_MIDI_PPQ: int = 480
 _DEFAULT_TAIL_MS: int = 1500
-_DEFAULT_RENDER_FORMAT: str = "inherit"
-# FLAC is the project's render standard (2026-07-08): the base .rpp carries its own
-# FLAC <RENDER_CFG>, inherited verbatim. `inherit` takes it from that saved project;
-# `flac` is accepted as an explicit synonym. WAV formats were dropped with the default render (2026-07-08).
-_VALID_RENDER_FORMATS: frozenset[str] = frozenset({"inherit", "flac"})
+_DEFAULT_RENDER_FORMAT: str = "flac24"
+# FLAC is the project's render standard (2026-07-08; WAV was dropped then). Its BIT DEPTH is
+# set here, not inherited: every fx_source .rpp was saved with a 16-bit FLAC <RENDER_CFG>,
+# and a render that quiet (raw peaks near -19 dBFS), then raised ~10 dB by the loudness
+# normalise, lifts the 16-bit noise floor with it. Operator 2026-09-16: "render 24bit".
+# reaper_render writes the chosen format into every generated project, overriding the
+# fx_source's own; the former `inherit` / `flac` values are refused.
+_RENDER_FORMAT_BITS: dict[str, int] = {"flac16": 16, "flac24": 24}
+_VALID_RENDER_FORMATS: frozenset[str] = frozenset(_RENDER_FORMAT_BITS)
 
 
 @dataclass(frozen=True)
@@ -115,7 +119,8 @@ class ReaperHost:
         )
         assert self.render_format in _VALID_RENDER_FORMATS, (
             f"reaper.yaml: render_format {self.render_format!r} is not one of "
-            f"{sorted(_VALID_RENDER_FORMATS)}"
+            f"{sorted(_VALID_RENDER_FORMATS)} (the FLAC bit depth every render is written at; "
+            f"'inherit' was retired 2026-09-16 -- the fx_sources' saved setting is 16-bit)"
         )
         assert isinstance(self.midi_ppq, int) and self.midi_ppq > 0, (
             f"reaper.yaml: midi_ppq {self.midi_ppq} must be a positive int"
@@ -144,6 +149,10 @@ class ReaperHost:
                 f"reaper.yaml: reverb_rooms[{room!r}] must be a path string, got "
                 f"{rpp!r}"
             )
+
+    def render_bits(self) -> int:
+        """The FLAC bit depth every generated project renders at (``render_format``)."""
+        return _RENDER_FORMAT_BITS[self.render_format]
 
     def reverb_room_for(self, room: str | None) -> str | None:
         """The saved bus ``.rpp`` for a consort's ``reverb_room`` (finding 0323).

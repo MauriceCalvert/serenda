@@ -255,7 +255,9 @@ consort-less fallback: the `--template` clone-one route was deleted (operator ru
   for a dry render.
 - REAPER exe defaults to `C:/Program Files/REAPER (x64)/reaper.exe`
   (config: `reaper.yaml` `executable:`). It runs headless (`-renderproject`) and
-  exits on its own; a LUFS-I loudness normalise to −23 LUFS is applied post-render
+  exits on its own; the FLAC is written at 24 bits (`reaper.yaml` `render_format`, operator 2026-09-16 --
+  a render leaves REAPER quiet, peaks near −19 dBFS, so the meter reading about −25 dB is expected); a
+  LUFS-I loudness normalise to −23 LUFS is applied post-render
   (`--no-normalize` to skip).
 - **`reaper_render.py` can also self-compose** (`--genre/--seed/--key`) instead of
   `--mid`, but for an audition compose first (so the mechanical `.mid`/`.trace`/

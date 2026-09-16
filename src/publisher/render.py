@@ -3,8 +3,9 @@
 The published render is the audition listening condition: the piece's consort (alto
 recorder, viole de gambe, ...) voiced by Sforzando under Werckmeister III / A4=415.
 The SFZ patch and the A4=415 reference pitch live in each voice's saved REAPER project
-(an fx_source ``.rpp``; ``reaper.yaml`` maps the consort's mix stems to them), whose FLAC
-``<RENDER_CFG>`` this render inherits. The TEMPERAMENT does not: Sforzando's Scala
+(an fx_source ``.rpp``; ``reaper.yaml`` maps the consort's mix stems to them). The FLAC bit
+depth does not: ``reaper.yaml`` ``render_format`` (24-bit) is written into every project. Nor does the
+TEMPERAMENT: Sforzando's Scala
 microtuning never reaches the audio (#0366), so ``tools/reaper_render.py`` plays
 ``reaper.yaml``'s ``tuning`` as a per-note pitch bend.
 

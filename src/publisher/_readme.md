@@ -106,7 +106,7 @@ carrying:
 - **one track** with a **Sforzando VST3i** instance,
 - the instrument's **SFZ** loaded in it,
 - the **A4 = 415** reference pitch (Sforzando SETTINGS → Tuning: *Baroque 415*) — the temperament is not set here (see [§5](#5-tuning-werckmeister-iii--a4415)),
-- a **FLAC** `<RENDER_CFG>` (the render format the generator inherits),
+- a **FLAC** `<RENDER_CFG>` (any bit depth: the generator rewrites it at `reaper.yaml` `render_format`, 24-bit),
 - **no** media items, sends, or receives (the generator writes pan / level /
   reverb sends itself and strips items),
 - the fader at **0 dB**.

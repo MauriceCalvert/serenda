@@ -49,7 +49,8 @@ def _render(*, host, consort: str, consort_mix, probe: mido.MidiFile,
     rpp: Path = out_flac.with_suffix(".rpp")
     rpp.write_text(rr.build_project(base_nodes=base_nodes, specs=specs, out_flac=out_flac,
                                     bpm=rr._tempo_bpm(tempered), ppq=tempered.ticks_per_beat,
-                                    tail_ms=host.tail_ms, reverb_nodes=None), encoding="utf-8")
+                                    render_bits=host.render_bits(), tail_ms=host.tail_ms,
+                                    reverb_nodes=None), encoding="utf-8")
     rr.run_reaper(host, rpp, out_flac)
 
 

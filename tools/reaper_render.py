@@ -22,10 +22,11 @@ Every render plays through a consort: the genre's own, or --consort. A genre tha
 none, or a --mid given no --consort, is refused before anything is composed or rendered,
 naming --consort (the --template clone-one route was deleted, operator ruling 2026-09-16).
 
-FLAC is the project's render standard: the base project (an fx_source .rpp) carries
-its own FLAC <RENDER_CFG>, inherited verbatim; this tool only repoints the output
-file. An fx_source saved as a bare track template, with no project settings, is
-rejected (save a project).
+FLAC is the project's render standard. The base project (an fx_source .rpp) supplies the
+project settings; this tool repoints the output file and writes the FLAC <RENDER_CFG> at the
+bit depth reaper.yaml `render_format` names (24-bit, operator 2026-09-16), overriding the
+fx_source's own saved 16-bit setting. An fx_source saved as a bare track template, with no
+project settings, is rejected (save a project).
 
 Pass --no-render to only write the .rpp (inspect it before rendering). REAPER runs from
 reaper.yaml's `executable`.
@@ -40,7 +41,9 @@ Format basis: REAPER 7 .rpp text format and the `-renderproject` CLI (verified 2
 # lawcheck: M008 render CLI tool -- a flat list of independent .rpp-generation and
 # render-edge helpers, not cohesive engine code (operator ruling 2026-08-31).
 import argparse
+import base64
 import logging
+import struct
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -77,6 +80,11 @@ _RENDER_TAIL_MS: int = 3000       # trailing silence (ms) after the notes for th
 # tail must live in the item -- content + tail_ms. It must exceed the longest instrument's
 # natural decay or the final chord is truncated (a French harpsichord bass rings ~4-6s).
 _DEFAULT_TEMPO_BPM: float = 120.0
+# REAPER's FLAC <RENDER_CFG> is one base64 line: the fourcc b"calf" then two little-endian
+# int32s, the bit depth and the compression level (decoded from the committed fx_sources, all
+# b"calf", 16, 5). The level only trades file size for encode time; 5 is what they were saved at.
+_FLAC_RENDER_FOURCC: bytes = b"calf"
+_FLAC_COMPRESSION_LEVEL: int = 5
 # Audition master level: the saved fx_source projects render quiet (a VCSL
 # harpsichord lands ~-13 dBFS peak), so a post-render LUFS-I loudness normalise
 # (_TARGET_LUFS, applied by _normalize_flac below) brings every render to the same
@@ -447,6 +455,29 @@ def _clear_render_pattern(project: Node) -> None:
     project.children.insert(0, '  RENDER_PATTERN ""')
 
 
+def _flac_render_cfg(bits: int) -> str:
+    """The base64 line of a FLAC <RENDER_CFG> at *bits* (see _FLAC_RENDER_FOURCC); the host's
+    render_format is the one authority on which depths are legal."""
+    return base64.b64encode(
+        _FLAC_RENDER_FOURCC + struct.pack("<ii", bits, _FLAC_COMPRESSION_LEVEL)).decode("ascii")
+
+
+def _set_render_format(project: Node, bits: int) -> None:
+    """Write the project's FLAC <RENDER_CFG> at *bits* (reaper.yaml render_format), replacing
+    the fx_source's own saved format -- every committed fx_source was saved at 16-bit. Rewrites
+    the one existing block or inserts one; two blocks would leave REAPER's choice ambiguous."""
+    blocks: list[Node] = _child_nodes(project, "RENDER_CFG")
+    assert len(blocks) <= 1, (
+        f"the base project carries {len(blocks)} <RENDER_CFG> blocks; re-save the fx_source "
+        f"in REAPER so it has one")
+    line: str = _flac_render_cfg(bits)
+    if blocks:
+        indent: str = blocks[0].header[:len(blocks[0].header) - len(blocks[0].header.lstrip())]
+        blocks[0].children = [f"{indent}  {line}"]
+        return
+    project.children.insert(0, Node(header="  <RENDER_CFG", children=[f"    {line}"], close="  >"))
+
+
 def _set_project_tempo(project: Node, bpm: float) -> None:
     """Set the project TEMPO to the piece's tempo. The MIDI source ticks are QN
     (musical time), so REAPER plays them at the PROJECT tempo -- if that differs from
@@ -495,16 +526,17 @@ def _first_track_of(nodes: list[Node]) -> Node:
 
 
 def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
-                  out_flac: Path, *, bpm: float, ppq: int,
+                  out_flac: Path, *, bpm: float, ppq: int, render_bits: int,
                   tail_ms: int = _RENDER_TAIL_MS,
                   reverb_nodes: list[Node] | None = None) -> str:
     """Generate the render-ready project from per-voice track specs (M4). Each
     voice rides its OWN base track (its fx_sources prototype), with the static pan
     and the mix-level <VOLENV>. When `reverb_nodes` is given, exactly ONE shared
     reverb aux is appended with an AUXRECV per voice (M5); the single-bus invariant
-    is asserted. A full base project keeps its render settings (output repointed,
-    its FLAC <RENDER_CFG> inherited); a bare track template with no project settings
-    is rejected -- the FLAC render format lives in a saved project, not a template."""
+    is asserted. A full base project keeps its other render settings (output repointed,
+    its FLAC <RENDER_CFG> rewritten at `render_bits`, the host's render_format); a bare
+    track template with no project settings is rejected -- the render settings live in a
+    saved project, not a template."""
     assert specs, "no voices to render"
     end_ticks: int = max(s.voice.end_ticks for s in specs)
     # The MIDI item length = the note content + `tail_ms` of trailing silence. With
@@ -542,6 +574,7 @@ def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
         project.children.extend(track_nodes)
         _set_render_file(project=project, out_flac=out_flac)
         _clear_render_pattern(project=project)
+        _set_render_format(project=project, bits=render_bits)
         _set_project_tempo(project=project, bpm=bpm)
         return "\n".join([*serialize(project), ""])
 
@@ -811,8 +844,8 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--key", type=str, default="C")
     parser.add_argument("--out", type=Path, required=True,
-                        help="output .flac (the standard; the base .rpp's "
-                             "<RENDER_CFG> supplies the FLAC format, inherited)")
+                        help="output .flac (the standard; its bit depth is reaper.yaml "
+                             "render_format, 24-bit)")
     parser.add_argument("--voice", type=int, default=None,
                         help="render only this 1-based voice (default: all)")
     parser.add_argument("--reaper-config", type=Path, default=None,
@@ -907,7 +940,7 @@ def main() -> None:
 
     project: str = build_project(
         base_nodes=base_nodes, specs=specs, out_flac=out_flac, bpm=bpm, ppq=ppq,
-        tail_ms=host.tail_ms, reverb_nodes=reverb_nodes)
+        render_bits=host.render_bits(), tail_ms=host.tail_ms, reverb_nodes=reverb_nodes)
     rpp_path: Path = out_flac.with_suffix(".rpp")
     rpp_path.write_text(project, encoding="utf-8")
     logger.info("wrote project %s (%d voice track(s)%s)", rpp_path, len(specs),
