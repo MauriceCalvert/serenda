@@ -4,10 +4,10 @@
 guarantees.
 
 Covers the figure-mine reader's must-reject fixtures (cs_build_table), the envelope's must-reject fixtures -- each
-refusal set beside the admitted neighbour that proves the refusal is the rule's (cs_build_envelope) -- the rhythm
-draw (cs_build_rhythm), the figure verbs (cs_build_figure), and the composer over composed subjects on the real
-mine: deterministic, verified, below its subject, arriving on the tonic triad, and NOT plunging (the plain-mode solve
-this replaces made 77-88% one-way countersubjects, 4.6).
+refusal set beside the admitted neighbour that proves the refusal is the rule's (cs_build_envelope, cs_build_clash)
+-- the rhythm draw (cs_build_rhythm), the figure verbs (cs_build_figure), and the composer over composed subjects on
+the real mine: deterministic, verified, below its subject, arriving on the tonic triad, and NOT plunging (the
+plain-mode solve this replaces made 77-88% one-way countersubjects, 4.6).
 """
 import random
 from fractions import Fraction
@@ -18,11 +18,13 @@ import yaml
 
 from common.constants import HEAD_RHYTHM_CORPUS
 from counterpoint.cs_build_compose import compose_countersubject
-from counterpoint.cs_build_envelope import Tone, admit, verify_line
+from counterpoint.cs_build_clash import FREE, Departure
+from counterpoint.cs_build_envelope import admit, verify_line
 from counterpoint.cs_build_figure import figure_moves
 from counterpoint.cs_build_line import line_tones, subject_tones
 from counterpoint.cs_build_rhythm import draw_rhythm
 from counterpoint.cs_build_table import CsFigureTable, cs_figure_table
+from counterpoint.cs_build_tone import Tone
 from counterpoint.gesture_close import triad_degrees
 from counterpoint.gesture_compose import compose_batch
 from counterpoint.gesture_rhythm import RhythmSource
@@ -31,7 +33,7 @@ from counterpoint.gesture_rhythm import RhythmSource
 _NOTE: dict[str, tuple[int, int]] = {
     "B3": (27, 59), "C4": (28, 60), "D4": (29, 62), "E4": (30, 64), "F4": (31, 65), "G4": (32, 67),
     "A4": (33, 69), "B4": (34, 71), "C5": (35, 72), "D5": (36, 74), "E5": (37, 76), "F5": (38, 77),
-    "G5": (39, 79)}
+    "G5": (39, 79), "A5": (40, 81), "B5": (41, 83)}
 
 _FIXTURE: dict = {
     "beat_attacks": {b: [1, 2, 3, 1, 1] for b in range(5)},
@@ -99,65 +101,111 @@ def check_an_unknown_figure_is_refused(tmp_path: Path) -> None:
         _table(tmp_path, figures_by_attacks={**_FIXTURE["figures_by_attacks"], 3: {"trill": 2}})
 
 
-# ---- cs_build_envelope: refusals beside their admitted neighbours ---------------------------------
+# ---- cs_build_envelope and cs_build_clash: refusals beside their admitted neighbours -----------------------
 
-def check_a_third_below_is_admitted_and_a_fifth_or_a_note_above_refused() -> None:
+def _admit(subject: list[Tone], prefix: list[Tone], cand: Tone, departure: Departure = FREE) -> Departure | None:
+    return admit(subject=subject, prefix=prefix, cand=cand, departure=departure, metre=(4, 4))
+
+
+def check_a_third_below_is_free_a_bare_fifth_owes_a_falling_step_and_a_note_above_is_refused() -> None:
+    """F4 under C5 on the downbeat is a fifth, a struck fourth once the octave certification lifts the countersubject:
+    an unprepared strong-beat dissonance the subject (which ends) cannot justify, so F4 owes an appoggiatura's falling
+    step -- and a whole-bar F4, which nothing follows, cannot pay it."""
     subject = [_t(0, 16, "C5")]
-    assert admit(subject=subject, prefix=[], cand=_t(0, 4, "A4"), forced_step=False) is False
-    assert admit(subject=subject, prefix=[], cand=_t(0, 4, "F4"), forced_step=False) is None
-    assert admit(subject=subject, prefix=[], cand=_t(0, 4, "D5"), forced_step=False) is None
+    assert _admit(subject, [], _t(0, 4, "A4")) == FREE
+    owed = _admit(subject, [], _t(0, 4, "F4"))
+    assert owed is not None and owed.step and owed.down
+    assert not verify_line(subject=subject, line=[_t(0, 16, "F4")], metre=(4, 4))
+    assert _admit(subject, [], _t(0, 4, "D5")) is None
 
 
-def check_a_passing_dissonance_forces_a_step_and_a_leap_out_of_it_is_refused() -> None:
+def check_a_weak_beat_dissonance_is_left_by_step_or_repeat_and_a_strong_one_it_steps_onto_by_step() -> None:
+    """G4 on beat 2 under a held C5 is a fourth: no leap may leave it (a leap starts on a consonance), a repeat and a
+    step may. F4 on beat 3, stepped onto, is an accented passing note that owes a step either way: D4 is refused and
+    E4 admitted."""
     subject = [_t(0, 16, "C5")]
     line = [_t(0, 4, "A4"), _t(4, 4, "G4"), _t(8, 4, "F4"), _t(12, 4, "E4")]
-    assert admit(subject=subject, prefix=line[:1], cand=line[1], forced_step=False) is True
-    assert verify_line(subject=subject, line=line)
-    assert admit(subject=subject, prefix=line[:2], cand=_t(8, 4, "D4"), forced_step=True) is None
+    weak = _admit(subject, line[:1], line[1])
+    assert weak is not None and not weak.step
+    assert _admit(subject, line[:2], _t(8, 4, "G4"), weak) is not None
+    assert _admit(subject, line[:2], _t(8, 4, "C4"), weak) is None
+    strong = _admit(subject, line[:2], line[2], weak)
+    assert strong is not None and strong.step and not strong.down
+    assert _admit(subject, line[:3], _t(12, 4, "D4"), strong) is None
+    assert verify_line(subject=subject, line=line, metre=(4, 4))
+
+
+def check_a_countersubject_attacking_a_second_under_a_held_subject_must_step_away() -> None:
+    """B4 struck under a held C5 is an exposed second: a repeat leaves it unresolved (refused), a step resolves it."""
+    subject = [_t(0, 16, "C5")]
+    prefix = [_t(0, 4, "A4"), _t(4, 4, "B4")]
+    owed = _admit(subject, prefix[:1], prefix[1])
+    assert owed is not None and owed.step and not owed.down
+    assert _admit(subject, prefix, _t(8, 4, "B4"), owed) is None
+    assert _admit(subject, prefix, _t(8, 4, "A4"), owed) is not None
+
+
+def check_a_repeat_onto_a_strong_beat_dissonance_owes_a_falling_step() -> None:
+    """F4 re-struck under C5 on beat 3 is a fourth when lifted, not approached by step: only a falling step (an
+    appoggiatura) justifies it, so a rising step is refused and a falling one admitted."""
+    subject = [_t(0, 8, "D5"), _t(8, 8, "C5")]
+    prefix = [_t(0, 8, "F4"), _t(8, 4, "F4")]
+    owed = _admit(subject, prefix[:1], prefix[1])
+    assert owed is not None and owed.step and owed.down
+    assert _admit(subject, prefix, _t(12, 4, "G4"), owed) is None
+    assert _admit(subject, prefix, _t(12, 4, "E4"), owed) is not None
+
+
+def check_a_departure_bound_refuses_a_wider_leap() -> None:
+    bound = Departure(widest=5)
+    assert bound.admits(_t(0, 4, "C5"), _t(4, 4, "G4")) and not bound.admits(_t(0, 4, "C5"), _t(4, 4, "F4"))
+    assert FREE.meet(bound).meet(Departure(widest=3)) == Departure(widest=3)
 
 
 def check_a_leap_onto_a_consonance_is_admitted_and_onto_a_fifth_refused() -> None:
     subject = [_t(0, 16, "C5")]
     prefix = [_t(0, 8, "A4")]
-    assert admit(subject=subject, prefix=prefix, cand=_t(8, 8, "E4"), forced_step=False) is False
-    assert admit(subject=subject, prefix=prefix, cand=_t(8, 8, "F4"), forced_step=False) is None
+    assert _admit(subject, prefix, _t(8, 8, "E4")) == FREE
+    assert _admit(subject, prefix, _t(8, 8, "F4")) is None
 
 
 def check_parallel_octaves_are_refused_and_contrary_motion_admitted() -> None:
     subject = [_t(0, 8, "C5"), _t(8, 8, "D5")]
     prefix = [_t(0, 8, "C4")]
-    assert admit(subject=subject, prefix=prefix, cand=_t(8, 8, "D4"), forced_step=False) is None
-    assert admit(subject=subject, prefix=prefix, cand=_t(8, 8, "B3"), forced_step=False) is False
+    assert _admit(subject, prefix, _t(8, 8, "D4")) is None
+    assert _admit(subject, prefix, _t(8, 8, "B3")) == FREE
 
 
 def check_parallel_fourths_are_refused_because_they_invert_to_fifths() -> None:
-    """Every other rule admits B4 here (the subject's E5 and F5 are passing notes, B4 is approached by step):
-    only the fourth class in similar motion refuses it; G4, in contrary motion, is admitted."""
+    """Every other rule admits B4 here: only the fourth class in similar motion refuses it; G4, in contrary motion,
+    is admitted."""
     subject = [_t(0, 2, "C5"), _t(2, 2, "D5"), _t(4, 2, "E5"), _t(6, 2, "F5"), _t(8, 8, "G5")]
     prefix = [_t(0, 4, "A4")]
-    assert admit(subject=subject, prefix=[], cand=prefix[0], forced_step=False) is False
-    assert admit(subject=subject, prefix=prefix, cand=_t(4, 4, "B4"), forced_step=False) is None
-    assert admit(subject=subject, prefix=prefix, cand=_t(4, 4, "G4"), forced_step=False) is False
+    assert _admit(subject, [], prefix[0]) == FREE
+    assert _admit(subject, prefix, _t(4, 4, "B4")) is None
+    assert _admit(subject, prefix, _t(4, 4, "G4")) == FREE
 
 
-def check_both_voices_attacking_a_dissonance_need_the_subject_to_leave_it_by_step() -> None:
-    """Where both voices attack a fourth, the countersubject's passing note justifies it and the subject must only
-    LEAVE it by step: E5, leapt into from C5, stepping down to D5 admits the passing B4; the same E5 leaping on to G5
-    refuses it (a masked resolution in one orientation or the other)."""
+def check_a_subject_leaping_from_a_shared_dissonance_is_refused_only_when_the_countersubject_masks_it() -> None:
+    """Both voices attack a fourth, B4 under E5 (5 semitones). The subject leaving by a third (3) or by a fourth (5,
+    as far as B4 and so spared, the equidistant rule) is not masked; by a fifth (7), B4 is nearer than the
+    resolution, the masked resolution the gate refuses."""
     prefix = [_t(0, 4, "A4")]
-    stepping = [_t(0, 4, "C5"), _t(4, 4, "E5"), _t(8, 8, "D5")]
-    leaping = [_t(0, 4, "C5"), _t(4, 4, "E5"), _t(8, 8, "G5")]
-    assert admit(subject=stepping, prefix=prefix, cand=_t(4, 4, "B4"), forced_step=False) is True
-    assert admit(subject=leaping, prefix=prefix, cand=_t(4, 4, "B4"), forced_step=False) is None
+    for target, verdict in (("G5", True), ("A5", True), ("B5", False)):
+        subject = [_t(0, 4, "C5"), _t(4, 4, "E5"), _t(8, 8, target)]
+        assert (_admit(subject, prefix, _t(4, 4, "B4")) is not None) is verdict, target
 
 
-def check_a_subject_leap_onto_a_dissonance_over_a_held_note_is_refused() -> None:
-    """The subject leaps up to G5 over a held A4 -- a seventh no voice treats; a held C4 meets it at a fifth, also
-    refused; a held E4 meets it at a third and is admitted."""
+def check_a_subject_leap_onto_a_dissonance_over_a_held_note_is_refused_or_owed() -> None:
+    """The subject leaps up to G5 over a held A4: a seventh that the octave lift makes a literal second, attacked
+    over a sustain and never resolved (it ends) -- refused. A held C4 meets it at a fifth, a fourth once lifted, on
+    beat 3: a suspension that owes a falling step it cannot pay as the last note. A held E4 meets it at a third."""
     subject = [_t(0, 8, "C5"), _t(8, 8, "G5")]
-    assert admit(subject=subject, prefix=[], cand=_t(0, 16, "A4"), forced_step=False) is None
-    assert admit(subject=subject, prefix=[], cand=_t(0, 16, "C4"), forced_step=False) is None
-    assert admit(subject=subject, prefix=[], cand=_t(0, 16, "E4"), forced_step=False) is False
+    assert _admit(subject, [], _t(0, 16, "A4")) is None
+    owed = _admit(subject, [], _t(0, 16, "C4"))
+    assert owed is not None and owed.down
+    assert not verify_line(subject=subject, line=[_t(0, 16, "C4")], metre=(4, 4))
+    assert _admit(subject, [], _t(0, 16, "E4")) == FREE
 
 
 # ---- cs_build_rhythm and cs_build_figure ------------------------------------------------------------
@@ -219,7 +267,7 @@ def check_constructed_lines_verify_fill_the_bar_and_arrive() -> None:
             assert sum(line.durations) == Fraction(1) and line.degrees[-1] in {1, 3, 5}
             positions = [line.pitch_levels[i] + 28 + line.degrees[0] - 1 for i in range(len(line.degrees))]
             cells = [int(d * 16) for d in line.durations]
-            assert verify_line(subject=subject_tones(subject), line=line_tones(positions, cells, key))
+            assert verify_line(subject=subject_tones(subject), line=line_tones(positions, cells, key), metre=(4, 4))
 
 
 def check_constructed_countersubjects_do_not_plunge() -> None:
@@ -236,13 +284,12 @@ def check_constructed_countersubjects_do_not_plunge() -> None:
     assert runs / pairs < 0.65, f"{runs / pairs:.0%} of consecutive moves keep direction"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="#0418: moves into a beat step 57% against 72% inside one; landed unmet by operator "
-                          "ruling 2026-09-16. strict: this marker fails the day the gap closes -- remove it then.")
 def check_moves_into_a_beat_step_like_moves_inside_it_and_the_close_rarely_repeats() -> None:
     """THE falsifier of 4.7's hard stops: one note-motion mix makes every move, so the moves INTO a beat step about as
     often as the moves inside one (Bach: 75.2% against 75.0%). The first design's independent beat line made them 30%
-    against 71%, and its nearest-chord-tone close repeated the previous note in 53% of lines."""
+    against 71%, and its nearest-chord-tone close repeated the previous note in 53% of lines. The envelope's former
+    clash proxy, stricter than the gate, held them at 57% against 72% (#0418); its exact detector conditions (ruling 3)
+    made them 78% against 78%."""
     lines = [line for key in ("C", "Am") for i, s in enumerate(_subjects(key)) if (line := _compose(s, i))]
     tally = {"entry": [0, 0], "inside": [0, 0]}
     close_repeats = 0

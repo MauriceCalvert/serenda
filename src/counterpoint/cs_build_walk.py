@@ -20,7 +20,7 @@ and the composer draws again.
 import random
 
 from counterpoint.cs_build_draw import ranked
-from counterpoint.cs_build_envelope import Tone
+from counterpoint.cs_build_tone import Tone
 from counterpoint.cs_build_figure import figure_moves
 from counterpoint.cs_build_line import CS_SEAT, degree_of, line_tones
 from counterpoint.cs_build_rhythm import CsBeat
@@ -102,13 +102,14 @@ def _place_beat(*, line: LineState, struck: CsBeat, arrival_degrees: frozenset[i
     return False
 
 
-def walk(*, subject: list[Tone], beats: list[CsBeat], key: str, arrival_degrees: frozenset[int],
-         table: CsFigureTable, rng: random.Random) -> tuple[list[int], list[int]] | None:
+def walk(*, subject: list[Tone], beats: list[CsBeat], key: str, metre: tuple[int, int],
+         arrival_degrees: frozenset[int], table: CsFigureTable,
+         rng: random.Random) -> tuple[list[int], list[int]] | None:
     """The countersubject's positions and note lengths (cells) over *beats*, or None when a beat admits nothing."""
     attacks: list[int] = [onset for beat in beats for onset in beat.onsets]
     total: int = len(beats) * BEAT_SLOTS
     cells: list[int] = [b - a for a, b in zip(attacks, attacks[1:])] + [total - attacks[-1]]
-    line: LineState = LineState(subject=subject, cells=cells, key=key)
+    line: LineState = LineState(subject=subject, cells=cells, key=key, metre=metre)
     for beat in beats:
         if beat.onsets and not _place_beat(line=line, struck=beat, arrival_degrees=arrival_degrees, table=table,
                                            rng=rng):

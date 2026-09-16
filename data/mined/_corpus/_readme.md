@@ -114,8 +114,8 @@ source. Regenerable: `python tools/mine_canon_register.py`.
 The figures of Bach's GENUINE countersubjects — the line the first voice plays against the first
 answer, not the lowest part under a subject's opening bars (mostly an accompanying bass) — which
 the line countersubject is constructed from (`docs/Tier3_Design/sg_engaging_subjects_solution.md`
-§4.7). Nothing on master reads it yet: its consumer, the line countersubject composer
-(`counterpoint.cs_build_table`), is held unlanded at that section's hard stops. Mined by
+§4.7). Its consumer is the line countersubject composer (`counterpoint.cs_build_table`, landed
+2026-09-16), reached from a `--invertible false` subject sweep. Mined by
 `analysis.device.extract_countersubject` and its siblings (`_streams`, `_tables`, `_motion`, `_io`;
 records in `countersubject_types`). Regenerable: `python tools/mine_countersubject_figures.py`.
 

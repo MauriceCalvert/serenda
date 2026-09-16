@@ -46,13 +46,14 @@ def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int],
     for _ in range(attempts):
         beats = draw_rhythm(subject_durations=subject.durations, metre=subject.metre, n_bars=int(bars),
                             table=table, rng=rng)
-        placed = walk(subject=tones, beats=beats, key=subject.home_key, arrival_degrees=arrival_degrees,
-                      table=table, rng=rng)
+        placed = walk(subject=tones, beats=beats, key=subject.home_key, metre=subject.metre,
+                      arrival_degrees=arrival_degrees, table=table, rng=rng)
         if placed is None:
             continue
         positions, cells = placed
         line = line_tones(positions, cells, subject.home_key)
-        if not verify_line(subject=tones, line=line) or degree_of(positions[-1]) not in arrival_degrees:
+        if (not verify_line(subject=tones, line=line, metre=subject.metre)
+                or degree_of(positions[-1]) not in arrival_degrees):
             continue
         alterations: list[int] = spelled(positions, subject.home_key)
         return ConstructedLine(

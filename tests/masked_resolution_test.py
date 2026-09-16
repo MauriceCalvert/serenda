@@ -60,7 +60,7 @@ def check_spares_equidistant_masker() -> None:
     """Operator ruling 2026-08-24: an EQUIDISTANT masker (exactly as far as the leap-resolution) is
     clean -- equal proximity gives the ear no cue to prefer the phantom. C5 (tritone-dissonant with
     F#5) leaps 6 st down to F#4; the F#5 masker sounds exactly 6 st above C5, so masker distance ==
-    leap. Well beyond `_EQUIDISTANT_SPARE_MIN_ST`, so it is spared."""
+    leap. Well beyond `PIECE_MASK_EQUIDISTANT_MIN_SEMITONES`, so it is spared."""
     notes = [
         _n(74, Fraction(0), _Q, 0),      # D5
         _n(72, _Q, _E, 0),               # C5 -- tritone (6 st) dissonant with F#5
@@ -73,7 +73,7 @@ def check_spares_equidistant_masker() -> None:
 
 def check_flags_equidistant_masker_when_very_close() -> None:
     """Operator ruling 2026-08-24: the equidistant spare does NOT apply when the masker is very
-    close (< `_EQUIDISTANT_SPARE_MIN_ST`) -- a voice that near still grabs the resolution. Reachable
+    close (< `PIECE_MASK_EQUIDISTANT_MIN_SEMITONES`) -- a voice that near still grabs the resolution. Reachable
     only in >= 3 voices: C5 leaps 3 st down to A4 while D#5 (a consonant m3, the NEAREST voice) sits
     3 st above -- equidistant AND within the close band -- and C#4 (M7, far) makes C5 dissonant.
     (In two voices the smallest equidistant DISSONANCE is a perfect fourth at 5 st, so the close

@@ -512,8 +512,10 @@ confirming compose must.
 
 ### 4.7 The line countersubject: constructed from Bach's countersubject figures (design 2026-09-15)
 
-**Status (2026-09-16): LANDED by operator ruling ("commit, merge, ff"), with the claim below unmet and the rulings
-below still owed.** Landed: the countersubject figure mine and its table (`tools/mine_countersubject_figures.py`,
+**Status (2026-09-16): LANDED by operator ruling ("commit, merge, ff"). The rulings below are GIVEN; the unmet claim
+(#0418) was closed the same day by relaxing the envelope's clash rules to the gate's exact detectors ("The clash rules
+relaxed to Bach's practice", after the rulings). A blind A/B of that relaxation, and the line frame's promotion, wait
+for the ear.** History as first written: Landed: the countersubject figure mine and its table (`tools/mine_countersubject_figures.py`,
 `data/mined/_corpus/countersubject_figures.yaml`), then the composer (`counterpoint.cs_build_*`), its sweep wiring
 (`--invertible false`; it also needed `--product complex` until the joint product retired on 2026-09-16) and tests. It is reachable from that sweep only: every genre stays
 `invertible: true`, so no composed piece changes. The one unmet claim -- moves into a beat step within 15 points of
@@ -607,14 +609,16 @@ unit's rng (A005), no CP-SAT.
    stays the authority and re-checks everything). A vertical is CONSONANT when it is a diatonic third, sixth or
    octave and sounds 0, 3, 4, 8 or 9 semitones (fifths are excluded: an octave inversion turns them into fourths).
    A countersubject note is admitted when (a) it lies strictly below the subject at every offset it sounds through,
-   (b) wherever a vertical in its span is not consonant, it is treated as the gate treats it: where the
-   countersubject attacks it, the countersubject is a passing note (approached by step, its departure forced to a
-   step); where the subject attacks it too, the subject leaves that note by step; where the subject attacks under a
-   held countersubject note, the subject is a passing note (see the second hard stop below); (c) a leap into it or out of it starts and lands on a consonance, is at most an octave, and a diatonic step
-   is never an augmented second; (d) where the subject leaves a note by leap, the countersubject sounding at that
-   note's onset is consonant with it (the masked resolution, in both orientations); (e) where both voices attack,
-   the vertical does not repeat a unison/octave, fifth or FOURTH class in similar motion (parallel fourths invert to
-   parallel fifths). The minor leading tone is spelled by `theory.leading_tone` on the whole line, provisionally
+   (b) wherever a vertical in its span is not consonant, the gate's own clash detectors are satisfied, in the
+   statement seat and with the countersubject lifted as the octave certification lifts it (`cs_build_clash`, since
+   ruling 3 -- see "The clash rules relaxed to Bach's practice" below): the subject's own treatment refuses the
+   candidate when it is a masked resolution or an exposed second over the held countersubject; the
+   countersubject's treatment becomes the DEPARTURE its successor owes (a step, a falling step, or a widest leap),
+   and a strong-beat dissonance the subject does not justify is owed by the countersubject; (c) a leap into it or
+   out of it starts and lands on a consonance, is at most an octave, and a diatonic step is never an augmented
+   second; (d) (retired into (b): it was the masked resolution, then demanded at every leap from any
+   non-consonance); (e) where both voices attack, the vertical does not repeat a unison/octave, fifth or FOURTH
+   class in similar motion (parallel fourths invert to parallel fifths). The minor leading tone is spelled by `theory.leading_tone` on the whole line, provisionally
    raised while its successor is unknown; the finished line is re-verified with its final spelling.
 5. *Pairs and the gate.* Each subject gets the invertible sweep's per-subject budget, four draws in each of the five
    modes, as twenty constructed countersubjects, deduplicated by content; each becomes a `GeneratedSubjectPair`
@@ -636,7 +640,8 @@ unit's rng (A005), no CP-SAT.
 - *Entries.* The countersubject starts on the downbeat with the subject; Bach's is held over into the answer or
   enters after a rest in 26% of windows.
 - *Stricter than Bach.* Untreated fifths, leaps into dissonance (38% of P1's leap targets) and rests are not
-  constructed; the two-voice gate's masked-resolution and exposed-second rules are the project's, not his.
+  constructed. (The claim that the gate's masked-resolution and exposed-second rules are stricter than Bach was
+  measured on 2026-09-16 and is mostly FALSE as he sounds: see the relaxation below.)
 - *Harmony.* The one-slot skeleton gives consonance, not root motion: nothing asks the countersubject to act as a bass
   (4.6 (a)-(c) stand, #0391 and #0368 unfolded).
 
@@ -749,6 +754,89 @@ than Bach, should bind a constructed countersubject at all.
 - relax `cs_build_envelope.admit` to that practice;
 - re-sweep a line frame (`--invertible false`) and report the entry-step gap;
 - promote the frame after the ear, and let the invention draw it (`invertible: false`, as ruled 2026-09-15).
+
+**The clash rules relaxed to Bach's practice (2026-09-16, #0418).** Measured first, predictions written before each
+run (worktree `serenda-wt\sg-constructed-cs`, `output\cs_bach_practice\`: `predictions.md`, and the scripts and
+`.out` files named below).
+
+*Bach* (`measure_bach_entry_clashes.py`; P1, the 54 windows above, 387 countersubject beat entries, 275 of them
+stepwise). The gate's real detectors, run on his two lines:
+
+| at his beat entries | masked_resolution | exposed_second_over_sustain |
+|---|---|---|
+| as he wrote them | 2 (0.5%) | 0 |
+| countersubject moved an octave across | 12 (3.1%) | 1 (0.3%) |
+
+The envelope's former proxy rules refused 49 of his 275 stepwise entries (17.8%): an answer note attacking inside
+the entry note's span that is not a passing note 28, the entry note not left by step 12, both voices attacking and
+the answer leaving by leap 9. A real detector (masked / exposed / unprepared) fires on only 5 of those 49 as he wrote
+them, and on 14 with the countersubject an octave across. **So the §4.7 premise was wrong as he sounds: the gate's
+masked-resolution and exposed-second rules are close to his practice (0.5% and 0%); what was stricter than Bach was
+the envelope's own proxy.** (The octave-across column is harsher than the gate, which lifts the countersubject as
+far as `certify.exchange_shift` needs, usually two octaves.)
+
+*The constructed line* (`census_entry_refusals.py` on the cs_build_test batch, 24 C + 24 Am subjects): at every beat
+entry the walk reached, 60.0% of the step candidates were refused -- both voices attacking and the subject leaving by
+leap 57.1% of the refusals, a subject attack inside the note not passing 20.1%, parallels 12.8%, at or above the
+subject 10.0%. With the countersubject lifted as the gate lifts it (24 semitones at 392 of 548 candidates, 36 at 66,
+12 at 88), the exact detector conditions refuse only 33 of the 188 both-attack refusals and 9 of the 66 inside ones.
+Three predictions missed and are recorded as misses: the refusal rate (said 35-50%), the parallel share (said 3-8%),
+and, in a first census that lifted by one octave only, the detectors' share of the both-attack refusals (said
+<= 30%, measured 53%; 18% once the lift is the gate's). The composed subjects leave beat notes by leap far more than
+assumed, and 214 of the 415 non-consonant verticals met were seconds and sevenths.
+
+*The relaxation* (`counterpoint.cs_build_clash`, item 4 (b) as now written). At a non-consonant vertical the envelope
+now asks exactly what `masked_resolution`, `exposed_second_over_sustain` and `unprepared_dissonance` ask, in the
+statement seat and with the countersubject lifted by the octave certification's exchange shift (a lower bound from
+the notes placed; a lower later note only lifts it further, widening every lifted distance). A fault in the subject's
+own treatment refuses the candidate; the countersubject's becomes a DEPARTURE its successor owes (a step, a falling
+step, or a widest leap), and a last note that owes one fails verification. The equidistant-masker threshold moved to
+`common.constants_piece.PIECE_MASK_EQUIDISTANT_MIN_SEMITONES`, shared by the detector and the envelope. Unchanged:
+below the subject, parallels (fourths included), and rule (c), so a non-consonant countersubject note is still never
+left by leap (the departure's widest leap binds only if (c) is ever relaxed). Unprepared dissonance is in the
+relaxation though ruling 3 names only the other two: the old proxy anticipated all three detectors at once, and
+relaxing it for two while keeping the proxy for the third would keep the refusals the ruling removes.
+
+*What it does not address.* The gate itself is not relaxed: its hard kinds still refuse Bach's residual 0.5% (and
+the octave certification the line frame requires, 3.1% for his lines). The detectors' pedal and arpeggiated-tritone
+exemptions are not anticipated (stricter, rarely met). Leaps into dissonance (rule (c)), the fifth as a
+non-consonance, rests and entries after a rest stay outside the construction.
+
+*Confirmed on the test batch* (`entry_gap.py`): 48 of 48 lines built; moves into a beat step 78.0% and moves inside
+one 78.4% (Bach 75.2 / 75.0); no line closes on a repeat. The gap is closed and #0418's strict xfail XPASSed as
+predicted, so the marker is removed. Both shares landed above the predicted bands (62-72 / 66-75): with a fifth of the
+refusals the walk mostly takes its first-ranked candidate, and the lines converge on the mine's own note motion
+(75% steps). The census on the relaxed envelope refuses 21.8% of step candidates (predicted 18-30%).
+
+*Confirming sweep 2* (`--length-bars 1 --metre 4/4 --harmonic-rhythm bar --mode both --seeds 100 --invertible false`,
+sweep 1's units, 8 workers, 4.39 min, `output\subjects_line_cs2`; `check_sweep2_predictions.py`). Every restated
+prediction held:
+
+| measure | sweep 2 | predicted | sweep 1 | Bach P1 |
+|---|---|---|---|---|
+| moves into a beat / inside one: steps | 78.2% / 74.5% | >= 70%, within 10 | 30.5% / 71.2% | 75.2% / 75.0% |
+| all moves: steps; octave leaps of leaps | 73.3%; 2.7% | >= 65%; <= 5% | 52.1%; 5.5% | 75%; 3% |
+| close repeats | 0 | 0 | 53.4% | -- |
+| span / one direction / continuations | 5.40 / 5.2% / 49.6% | 4.5-8 / <= 15% / 38-58% | 6.58 / 3.4% / 47.1% | 6.2 / 3.7% / 48.4% |
+| CS notes (subject) | 8.13 (9.11) | 7-10 | 8.32 (9.07) | ratio 0.96 |
+| strong-beat third+sixth; beat-line continuations | 61.6%; 48.6% | 60-75%; 38-58% | 74.9%; 44.6% | 67%; 44.6% |
+| subjects; shared with the invertible frame per mode | 4,082; 38 / 38 | >= 3,900; >= 10 | 3,993; 39 / 36 | -- |
+
+The strong-beat thirds and sixths fell 13 points, to the bottom of the band and below Bach: the relaxation admits
+treated strong-beat dissonances (appoggiaturas, accented passing notes, suspensions) the proxy refused. Whether that
+is heard as life or as roughness is the ear's question, not a checker's.
+
+*Blind A/B for the ear* (`paired_relaxed_demos.py`, adapted from the step-4 builder). The same subjects, the envelope
+before the relaxation (a sweep of the branch base `ecb03a82`, same units: into a beat 50.5% steps, inside 75.0%, span
+6.41, strong-beat third+sixth 71.8%, 4,062 subjects) against the relaxed one; pairs whose two countersubjects are
+identical are excluded. 10 pairs per mode in `d:\downloads\serenda\cs_relaxed_ab_blind\{major,minor}` (`pairs.txt`);
+the keys in the worktree's `output\cs_bach_practiceb_keys\`. Each file: subject, countersubject, upright, the
+octave exchange. Carried from the first A/B: the builder can sit the upper line an octave higher in section 3 than
+in section 1 (the same in both files of a pair, as the subject is shared).
+
+*Ear verdict (operator, blind, 2026-09-16; unblinded after both modes, `ab_keysesults_unblinded.txt`):* relaxed 11,
+before-relaxation 8. Major relaxed 6-4; minor relaxed 5-4, minor pair 9 unpicked. A near split: the relaxation is not
+heard as worse, and not clearly heard as better.
 
 ---
 

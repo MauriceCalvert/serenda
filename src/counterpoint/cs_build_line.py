@@ -13,7 +13,7 @@ The countersubject's minor spelling is the melodic leading-tone rule the subject
 from fractions import Fraction
 
 from common.domain import Subject
-from counterpoint.cs_build_envelope import Tone
+from counterpoint.cs_build_tone import Tone
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
 from theory.leading_tone import leading_tone_alterations
 

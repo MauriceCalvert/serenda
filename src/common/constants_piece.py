@@ -49,6 +49,13 @@ PARALLEL_SEAM_TAIL_NOTES: int = 4
 # Maximum melodic step in semitones (R015 "by step" = major second or less).
 PIECE_STEP_MAX_SEMITONES: int = 2
 
+# masked_resolution's equidistant relaxation (operator ruling 2026-08-24): a masking voice EXACTLY as far as the
+# leap-resolution is spared -- the ear has no proximity cue to prefer the phantom -- but only when the two are not
+# VERY close: an equidistant masker WITHIN this many semitones still flags. Strictly-nearer maskers always flag.
+# Shared by the detector (checker.piece_checker_proximity) and the constructed countersubject's envelope, which
+# anticipates it at source (counterpoint.cs_build_clash).
+PIECE_MASK_EQUIDISTANT_MIN_SEMITONES: int = 4
+
 # The four inverse-contract thresholds shared by the figure-shape ANALYSER
 # (analysis/device/figure_run.py) and the figuration REALIZER
 # (src/realizer/realize_contract.py). They carry cross-package normative force:

@@ -2,8 +2,8 @@
 id: 418
 slug: constructed-countersubject-steps-into-a-beat-less-often-than-inside-one
 severity: medium
-disposition: open
-scope: counterpoint.cs_build_envelope (admit), counterpoint.cs_build_figure
+disposition: implemented
+scope: counterpoint.cs_build_envelope (admit), counterpoint.cs_build_clash
 rules: []
 blocked_by: []
 ---
@@ -73,3 +73,22 @@ It needs its own measurement (step 1 and Bach's practice in step 2) before the e
 given. The blind pairs, their answers and the unblinded result are in the main checkout at
 `output\pruned_worktrees\subject-library-repair\step4_line_ab\cs_ab_keys\`; the thread's continuation prompt is
 `continue_cs_composer.md`, two levels up.
+
+## Resolution
+
+2026-09-16, worktree `sg-constructed-cs`; full record `sg_engaging_subjects_solution.md` §4.7 "The clash rules relaxed
+to Bach's practice", with the scripts, outputs and written predictions in that worktree's `output\cs_bach_practice\`.
+
+- **Census (fix sketch step 1).** 60.0% of the step candidates at beat entries were refused. By share of refusals:
+  both voices attacking with the subject leaving by leap 57.1%, a subject attack inside the note that is not passing
+  20.1%, parallels 12.8%, at or above the subject 10.0%. The forced-step departure was not the binding cause.
+- **Bach (step 2).** At his countersubject beat entries the gate's detectors fire at 0.5% (masked resolution) and 0%
+  (exposed second) as he wrote them. The envelope's proxy refused 17.8% of his stepwise entries, and a real detector
+  fired on only 5 of those 49. The strictness was the proxy's, not the gate's.
+- **Change.** `cs_build_envelope.admit` now asks exactly what `masked_resolution`, `exposed_second_over_sustain` and
+  `unprepared_dissonance` ask, in the statement seat and with the countersubject lifted as the octave certification
+  lifts it (`counterpoint.cs_build_clash`). A countersubject-side condition is a departure its successor owes.
+- **Result.** Test batch: moves into a beat step 78.0%, inside 78.4%, 48 of 48 lines built. The strict xfail
+  XPASSed and was removed. Confirming line sweep (`output\subjects_line_cs2`): into a beat 78.2%, inside 74.5%, 4,082
+  subjects, every §4.7 prediction as restated held. Strong-beat thirds and sixths fell from 74.9% to 61.6% (Bach 67%).
+
