@@ -41,8 +41,8 @@ duetto G/1005 (Bob, blind: "when the top takes that figure, it must plunge acros
 | bar 42 | statement | B4 -> B3 (-12) | D3 | no |
 
 Across the whole confirming batch of the #0408 session (duetto G 1000-1008 less 1004, invention C 1000-1004,
-invention Am 1000-1003: 105 lower-voice-led development entries in 17 pieces; worktree
-`output\f0408\scan_lower_led_entries.py` and `.out`): the upper voice falls an octave or more into 12 of them, in
+invention Am 1000-1003: 105 lower-voice-led development entries in 17 pieces; main checkout
+`output\pruned_worktrees\f0408-exordium-crossing\f0408\scan_lower_led_entries.py` and `.out`): the upper voice falls an octave or more into 12 of them, in
 six pieces (G/1005 x7; G/1000 bar 43, -14; G/1007 bar 6, -12; G/1008 bar 42, -12; C/1002 bar 34, a stretto, -12;
 **Am/1003 bar 6, A5 -> A3, -24**), and opens under the lead in 3 (all G/1005's inversions).
 

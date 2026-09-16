@@ -40,8 +40,8 @@ step D5-C5 is sounded as an octave drop.
 fourth, up a NINTH). After #0408 that piece refuses in the exordium: no octave keeps its counter-subject above an
 answer that climbs to A5 inside the harpsichord.
 
-**The whole committed library** (`4-4_1bar_bar_2v`, the 500 listed rows; worktree
-`output\f0408\measure_answer_contour.py` / `.out`): 322 rows have a tonal answer, and **all 322** realise an answer
+**The whole committed library** (`4-4_1bar_bar_2v`, the 500 listed rows; main checkout
+`output\pruned_worktrees\f0408-exordium-crossing\f0408\measure_answer_contour.py` / `.out`): 322 rows have a tonal answer, and **all 322** realise an answer
 displaced by an octave from the transported contour somewhere in the line (207 by -7 steps, 115 by +7). Some zigzag
 by octaves note to note: `prize_C_14_05`, subject levels `[0, 2, 4, 7, 7, 5, 3, 5]`, sounds `[0, 2, -2, 7, 1, -1, -3,
 -1]`.

@@ -111,7 +111,7 @@ this one is a seat that sounds wrong. #0395's screen neither caused nor cured it
 Measured read-only over `canonical.db` with the countersubject mine's own window
 (`analysis.device.extract_countersubject`: voice A sounds first, B next, L = onset(B) - onset(A), window
 [onset(B), onset(B) + L)), over its 78 movements plus the duetti BWV 802-805 and the fughetta BWV 961.
-Script and output: worktree `output\f0408\measure_exposition_register.py` / `.out`.
+Script and output: `output\pruned_worktrees\f0408-exordium-crossing\f0408\measure_exposition_register.py` / `.out` (main checkout).
 
 | population | windows | counter-subject crosses the answer anywhere in the window | at the answer's entry |
 |---|---|---|---|
@@ -170,7 +170,7 @@ Batch, as the baseline: duetto G 1000-1009, invention C 1000-1004, invention Am 
 Each seed's exposition was REPLAYED from its drawn library row through the current `choose_octave` /
 `dodge_octave` (the replay reproduces every composed `.note`, and asserts its own sweep argmin equals the
 dodge), then the proposed screens applied to the counter-subject's sweep by hand
-(`output\f0408\predict_exordium_seats.py`, `.out` beside it).
+(`output\pruned_worktrees\f0408-exordium-crossing\f0408\predict_exordium_seats.py`, `.out` beside it).
 
 - **P1 byte-identical** (`.note`, `.mid`): duetto G 1000, 1001, 1002, 1003, 1006, 1007, 1008; invention
   C 1000-1004; invention Am 1000-1003. Their seats already keep the order (closest approach 3 to 15
@@ -251,8 +251,13 @@ invention Am/1003 bar 6), and 3 open under the lead. **#0435** carries it, with 
 
 ## Resolution
 
-Closed as `implemented` 2026-09-16, on branch `s/f0408-exordium-crossing`. The change is **ear-gated**, so the
-coordinator decides whether it merges.
+Closed as `implemented` 2026-09-16, landed on master as `d2e9e51d`. It merged ON PRINCIPLE, with no A/B:
+- no invention or sinfonia changed;
+- every piece the fix cannot reach stayed byte-identical (48 of 48 files);
+- the one audible change, duetto G/1005's bar 2, moves toward what Bach does in 54 of 54 expositions.
+
+The `output\f0408\...` scripts cited above, and in #0435 and #0436, are preserved in the main checkout at
+`output\pruned_worktrees\f0408-exordium-crossing\f0408\`.
 
 - **Fix.** The exposition's octave dodge prices only SEATS. A seat is a line inside MIDI and its instrument's compass
   (`Scoring.voice_compass`, L003). It keeps its register order, strictly, against every voice sharing its body
