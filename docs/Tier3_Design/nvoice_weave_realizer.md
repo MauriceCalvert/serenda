@@ -78,7 +78,7 @@ are **hand-authored literals** — there is no planner to copy. The port is a ne
 | ficta | post-hoc `pitch += alt` on the named note |
 | voice-permutation | assign line ids to register positions (an ordering from `clean_orders`) |
 | voice-exchange | swap which position carries each episode cell per copy |
-| dwell | a held tone of the sounding copy (the copy's third/fifth, never the doubled root — the dwell law) |
+| dwell | a held tone of the sounding copy (the copy's third/fifth, never the doubled root — the dwell law), between the weaving pair and under the voice's apex, within an octave of the previous dwell; a copy with none refuses its device (#0410, `weaver_design/weaver_algorithm.md` §2.4) |
 | the gate | `check_piece(…, voice_ranges=compass)` filtered to `PAIR_GATE_HARD_KINDS` |
 
 ## 4 · Certified tables (Step 1) + admission (Step 0)

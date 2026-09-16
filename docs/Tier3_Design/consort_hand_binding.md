@@ -295,3 +295,54 @@ and the displaced entry at bar 19.
 **Fitness:** not fit. #0400's defect is closed; the piece's binding fault is the weaver's tonal plan, filed
 as #0411 (it subsumes the "tonal treadmill" the operator ruled on 2026-09-15 should be filed), with #0410 the
 separate register-dwell defect. No render and no delivery.
+
+## 10. The dwell stays between the flute and the left hand (#0410, built 2026-09-16, ear-gated)
+
+The dwell law now places the right hand's held tone in a LANE (`weave_dwell.dwell_lane`): from the left
+hand's attack up to the flute's, never above the right hand's planned apex (78), and within an octave of the
+previous dwell; a copy with no lawful dwell refuses its march or stretto instead of playing without it
+(`docs/Tier3_Design/weaver_design/weaver_algorithm.md` §2.4, grounded in `tools/mine_sinfonia_dwell.py`).
+Measured on the repro (`--consort flute_harpsichord`, C, seed 1000, `prize_C_1010_13`), before -> after, same
+checkout, 1/16 grid:
+
+| | before | after |
+|---|---|---|
+| checker | 0 errors, 0 warnings | 0 errors, 0 warnings |
+| dwells above the apex 78 | 6 (17.3 C6 ... 21.3 G5) | 0 |
+| dwells above the flute at their attack | 8 (bars 5, 6, 17, 18, 20, 21) | 0 |
+| dwells under the left hand at their attack | 1 (the bar-22 stretto's F3) | 0 (it holds F4) |
+| largest step between consecutive dwells | 26 semitones | 9 |
+| flute sounding under the right hand | 6.94 whole-notes | 3.88 |
+
+Pitches change in bars 4-6, 11-12 and 17-22 only; every other bar is identical in pitch. The bar-4 statement
+is the home order (S, CS1, CS2) instead of (S, CS2, CS1): its first candidate had been refused before only
+because no bars 5-6 march followed it cleanly, and one does now.
+
+**Bob (isolated, on the recomposed repro).** *Not fit.* He no longer reports the middle voice above the lead
+in bars 17-22, nor the 22-28 semitone leaps between held notes, and he now hears the middle voice "stay in the
+background in the episodes". His binding faults: the top voice dropping into the middle voice's octave
+(bars 2, 7, 13, 16, 21, 26), no modulation, the three-bar downhill loop with outer-voice octaves
+(bars 8-9, 17-18), and a middle voice with "no line of its own": held notes within F3-G4 broken by leaps of up
+to two octaves to its next quotation (bars 9->10, 15->16, 18->19, 29->30), which takes over the cadence at
+bar 30.
+
+**Chaz.**
+- Middle voice without a line: `weave_dwell.dwell_candidates` orders a device's FIRST dwell lowest-first
+  (`episode_notes` starts each march with no previous dwell), so the held line hugs the bottom of its lane,
+  next to the left hand, while the right hand's entries seat under its apex (`weave_place.seat_to_apex`, 78).
+  The seams into bars 10 (+24) and 16 (+17) are byte-identical to the pre-#0410 piece; the floaters hid the
+  pattern in bars 17-22. The approach from an entry into an episode now reaches -15 (17.1) and -14 (20.1),
+  past Bach's octave. Filed as #0430 -- it re-draws every anchor's dwells, the approved trio's included.
+- Top voice in the middle voice's octave (bars 2, 7, 13, 16, 26): entry material, unchanged by this work.
+  Bar 21: the flute's cell dips onto and under the held E4 mid-copy; the lane bounds the attack only (Bach's
+  treble dips under a held inner tone in 5-7% of holds).
+- No modulation, the loop, the outer-voice octaves in the sequence cells, the bass's tritone copy seams:
+  the weaver's plan and cell material, #0411.
+- The beat-3 tritones of the strettos (bars 22, 27): `weave_stretto.stretto_notes` judges the dwell against
+  the two subjects' FIRST notes only, and the follower's second attack (B5 at bar 22) sits a tritone from the
+  held F; the pre-#0410 piece held F3 there too, and bar 27 is unchanged.
+- Bar 30: the appended close, unchanged.
+
+**Fitness:** not fit, for reasons outside this change. #0410's defect is gone from the score; the change moves
+two of the three trio anchors, so it waits on the operator's blind harpsichord A/B
+(`d:\downloads\serenda\f0410_dwell_ab`).

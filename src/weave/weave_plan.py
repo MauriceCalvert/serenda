@@ -46,6 +46,14 @@ def _model(cx: WeaveComplex, copies: int, direction: int) -> Model:
     return next(m for m in models if m[2] == direction)
 
 
+def _dwelling(block: list[Placed] | None, device: str) -> list[Placed]:
+    """``block`` as realised. The demonstration's itinerary is FIXED, so a device whose middle voice
+    holds no lawful dwell (weave_dwell) refuses the demonstration outright -- it never plays the
+    device without its dwell, and there is no other candidate to take."""
+    assert block is not None, f"Example A's {device} holds no lawful dwell (weave_dwell's lane/reach)"
+    return block
+
+
 def compose_example_a(cx: WeaveComplex) -> list[Placed]:
     """Realise the full Example-A itinerary as a gate-clean woven surface: a rotating fugal
     exposition in i, a descending episode, entries in III (the modulation, subject treble then
@@ -63,18 +71,18 @@ def compose_example_a(cx: WeaveComplex) -> list[Placed]:
     out += _voice_line(cx=cx, line_id=2, voice=0, level=0, onset=2 * bar, prov="b3/CS2")
     out += entry_notes(cx=cx, order=(0, 1, 2), level=0, onset=3 * bar, prov="b4", breaths={0: (0, 1)})
     # Descending episode -> the modulation.
-    out += episode_notes(cx=cx, model=_model(cx, 4, -1), weave_voices=(0, 2), dwell_voice=1,
-                         onset=4 * bar, copies=4, prov="ep1")
+    out += _dwelling(episode_notes(cx=cx, model=_model(cx, 4, -1), weave_voices=(0, 2), dwell_voice=1,
+                                   onset=4 * bar, copies=4, prov="ep1"), "descending episode")
     # III station: the subject arrives in the mediant, treble then bass (a marked rotation).
     out += entry_notes(cx=cx, order=(0, 1, 2), level=2, onset=6 * bar, prov="III1", breaths={0: (0, 1)})
     out += entry_notes(cx=cx, order=(2, 1, 0), level=2, onset=7 * bar, prov="III2",
                        breaths={0: (0, 1), 1: (0, 1)})
     # Ascending episode -> back toward home.
-    out += episode_notes(cx=cx, model=_model(cx, 3, 1), weave_voices=(0, 2), dwell_voice=1,
-                         onset=8 * bar, copies=3, prov="ep2")
+    out += _dwelling(episode_notes(cx=cx, model=_model(cx, 3, 1), weave_voices=(0, 2), dwell_voice=1,
+                                   onset=8 * bar, copies=3, prov="ep2"), "ascending episode")
     # Stretto at +3: bass leads, treble answers a beat later -- the treble apex.
-    out += stretto_notes(cx=cx, delta=Fraction(1, 2), lead_voice=2, follow_voice=0,
-                         dwell_voice=1, level=3, onset=10 * bar, prov="st")
+    out += _dwelling(stretto_notes(cx=cx, delta=Fraction(1, 2), lead_voice=2, follow_voice=0,
+                                   dwell_voice=1, level=3, onset=10 * bar, prov="st"), "stretto")
     # No final cadence: the close is appended by the shared close engine (unified_close.md).
     return surface_sorted(out)
 

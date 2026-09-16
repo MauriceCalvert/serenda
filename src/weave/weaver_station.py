@@ -85,7 +85,8 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
 def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
     """The stretto device at the key-journey level: every certified follower delay (the Stretto
     table), bass leading, treble following, inner dwelling -- deployed if the complex strettos, else
-    nothing (the caller substitutes a statement, design point 2)."""
+    nothing (the caller substitutes a statement, design point 2). A tabled delay holds its lawful
+    dwell by construction: the table realised this very stretto, a bar-aligned onset earlier."""
     n: int = len(cx.lines)
     lead_v, follow_v, dwell_v = n - 1, 0, n - 2
     for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
@@ -96,9 +97,13 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
             coord: tuple = ("stretto", level, delta)
             if coord in used:
                 continue
-            yield stretto_notes(cx=cx, delta=delta, lead_voice=lead_v, follow_voice=follow_v,
-                                dwell_voice=dwell_v, level=level, onset=onset,
-                                prov=f"st.b{entry.bar}"), coord
+            block = stretto_notes(cx=cx, delta=delta, lead_voice=lead_v, follow_voice=follow_v,
+                                  dwell_voice=dwell_v, level=level, onset=onset,
+                                  prov=f"st.b{entry.bar}")
+            assert block is not None, (
+                f"bar {entry.bar}: the stretto table certified delay {delta} at level {level:+d}, "
+                f"but its deployment holds no lawful dwell -- the table and the deployment disagree")
+            yield block, coord
 
 
 def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):

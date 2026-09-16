@@ -6,13 +6,14 @@ The leader states the subject; the follower enters a delta later in another regi
 The overlap is where the follower's entry crosses the leader's continuation, so only certain delays
 stay counterpoint-clean -- ``stretto_entries`` searches them (the stretto table). At the itinerary's
 maximal transposition the follower's entry carries a line's placed apex (its own top note reached
-late), the register-plan gradient sec 2 asks for.
+late), the register-plan gradient sec 2 asks for. The dwell is part of the stretto: a delay whose
+middle voice holds no lawful dwell (weave_dwell) is not a stretto, and is not in the table.
 """
 from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
-from weave.weave_dwell import degree_of, dwell_candidates
+from weave.weave_dwell import dwell_lane, dwell_note
 from weave.weave_gate import gate_faults
 from weave.weave_line import breathe_tail
 from weave.weave_note import Placed, surface_sorted, to_notes
@@ -25,9 +26,14 @@ _DELTAS: tuple[Fraction, ...] = (Fraction(1, 4), Fraction(1, 2), Fraction(3, 4))
 def stretto_notes(
     *, cx: WeaveComplex, delta: Fraction, lead_voice: int, follow_voice: int,
     dwell_voice: int, level: int, onset: Fraction, prov: str,
-) -> list[Placed]:
+) -> list[Placed] | None:
     """The subject in ``lead_voice`` at ``onset`` and again in ``follow_voice`` a ``delta`` later
-    (both transposed ``level``), over a held dwell in ``dwell_voice``."""
+    (both transposed ``level``), over a held dwell in ``dwell_voice`` -- the register position
+    between them, its dwell in the lane between the two subjects' first notes, under its planned
+    apex (weave_dwell). None when no lawful dwell holds: the delay is not a stretto here."""
+    assert min(lead_voice, follow_voice) < dwell_voice < max(lead_voice, follow_voice), (
+        f"stretto dwell voice {dwell_voice} must lie between lead {lead_voice} and follower "
+        f"{follow_voice}: the dwell is the middle voice")
     subject = cx.lines[0]
     lead_seat: int = seat_octave_for(line=subject, key=cx.key, level=level,
                                      band=cx.bands[lead_voice], centre=cx.centres[lead_voice])
@@ -38,24 +44,26 @@ def stretto_notes(
     fol = realize_line(line=subject, key=cx.key, seat_octave=fol_seat, level=level,
                        voice=follow_voice, onset=onset + delta, role="S", prov=f"{prov}.fol",
                        drop_tail=breathe_tail(subject, delta))
-    out: list[Placed] = lead + fol
-    harmony: list[int] = [lead[0].pitch, fol[0].pitch]
-    for pitch in dwell_candidates(key=cx.key, band=cx.bands[dwell_voice], harmony=harmony, prev=None):
-        trial = out + [Placed(pitch=pitch, onset=onset, duration=subject.total, voice=dwell_voice,
-                              degree=degree_of(cx.key, pitch), role="dwell", prov=f"{prov}.dwell")]
-        if not gate_faults(notes=to_notes(surface_sorted(trial), cx.key),
-                           metre=cx.metre, compass=_UNBOUNDED):
-            return surface_sorted(trial)
-    return surface_sorted(out)
+    upper, lower = ((lead[0].pitch, fol[0].pitch) if lead_voice < follow_voice
+                    else (fol[0].pitch, lead[0].pitch))
+    dwell: Placed | None = dwell_note(
+        key=cx.key, metre=cx.metre, surface=lead + fol, harmony=[lead[0].pitch, fol[0].pitch],
+        lane=dwell_lane(band=cx.bands[dwell_voice],
+                        apex=None if cx.apex is None else cx.apex[dwell_voice],
+                        upper=upper, lower=lower),
+        prev=None, onset=onset, duration=subject.total, voice=dwell_voice, prov=f"{prov}.dwell")
+    return None if dwell is None else surface_sorted(lead + fol + [dwell])
 
 
 def stretto_entries(cx: WeaveComplex, level: int = 0) -> tuple[Fraction, ...]:
     """The follower delays at which the subject strettos against itself cleanly (bass leads, treble
-    answers, inner dwells) -- the stretto table at ``level``."""
+    answers, inner dwells a lawful dwell) -- the stretto table at ``level``."""
     out: list[Fraction] = []
     for delta in _DELTAS:
         notes = stretto_notes(cx=cx, delta=delta, lead_voice=2, follow_voice=0, dwell_voice=1,
                               level=level, onset=Fraction(0), prov="probe")
+        if notes is None:
+            continue
         if not gate_faults(notes=to_notes(notes, cx.key), metre=cx.metre, compass=_UNBOUNDED):
             out.append(delta)
     return tuple(out)

@@ -48,7 +48,9 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
     """Yield every certified sequence-model march for one chunk at ``(onset, copies)`` as
     ``(block, coord)`` -- the alternating ``direction`` first then the other, each direction's whole
     table walked from a position-seeded start (variety), skipping any cell pair already in ``used``
-    (novelty). No cap, no fallback: the backtracking keeps the first that leaves the surface clean."""
+    (novelty), and REFUSING a model whose copies at this chunk do not all hold a lawful dwell
+    (``episode_notes`` returns None: never a copy without its middle voice). No cap, no fallback:
+    the backtracking keeps the first that leaves the surface clean."""
     n: int = len(cx.lines)
     assert n == 3, (
         f"episode weave built for the 3-voice certified primitive (2 weave + 1 dwell); {n}-voice "
@@ -61,7 +63,9 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
                 coord: tuple = ("march", model[0].name, model[1].name, d)
                 if (coord in used) == prefer_novel:
                     continue
-                block: list[Placed] = episode_notes(
+                block: list[Placed] | None = episode_notes(
                     cx=cx, model=model, weave_voices=(0, n - 1), dwell_voice=1, onset=onset,
                     copies=copies, prov=f"ep@{onset}.{d:+d}.{j}", exchange=True)
+                if block is None:
+                    continue
                 yield block, coord

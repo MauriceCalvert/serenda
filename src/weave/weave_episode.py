@@ -6,7 +6,8 @@ An episode is where the texture travels. A sequence model is a pair of half-bar 
 a bottom, drawn from the complex) that stays counterpoint-clean over ``copies`` diatonic copies
 when the seat is held and the transposition level steps by ``direction`` each copy -- so the whole
 figure marches (descending toward a relaxation, ascending toward an arrival). The two weaving
-voices carry the cells; the third HOLDS a dwell tone per the dwell law. Cells (not whole lines)
+voices carry the cells; the third HOLDS a dwell tone per the dwell law (weave_dwell: between the
+weaving pair, under its apex, within an octave of its previous dwell). Cells (not whole lines)
 are the episode currency because a half-bar cell is portable at half-bar stride (the
 metre-anchoring law: its internal dissonances are sub-beat).
 """
@@ -14,7 +15,7 @@ from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
-from weave.weave_dwell import degree_of, dwell_candidates
+from weave.weave_dwell import dwell_lane, dwell_note
 from weave.weave_gate import gate_faults
 from weave.weave_line import WeaveLine, sliced
 from weave.weave_note import Placed, surface_sorted, to_notes
@@ -88,17 +89,20 @@ def _seat(cx: WeaveComplex, cell: WeaveLine, voice: int) -> int:
 def episode_notes(
     *, cx: WeaveComplex, model: Model, weave_voices: tuple[int, int], dwell_voice: int,
     onset: Fraction, copies: int, prov: str, exchange: bool = False,
-) -> list[Placed]:
+) -> list[Placed] | None:
     """Realise ``copies`` of the sequence ``model``: the two ``weave_voices`` carry the marching
-    cells (higher voice on top), ``dwell_voice`` holds a dwell per copy. With ``exchange`` the two
-    voices trade the top and bottom cells on alternate copies (voice-exchange -- roles rotate
-    continuously) while the register positions hold."""
+    cells (higher voice on top), ``dwell_voice`` holds a lawful dwell per copy -- in the lane between
+    the copy's attacking pair, under its planned apex, within an octave of the previous dwell
+    (weave_dwell). With ``exchange`` the two voices trade the top and bottom cells on alternate
+    copies (voice-exchange -- roles rotate continuously) while the register positions hold.
+    None when any copy holds no lawful dwell: the model is not certified at this chunk."""
     top, bot, direction = model
     v_hi, v_lo = weave_voices
     stride: Fraction = top.total
     seats: dict[tuple[str, int], int] = {
         (top.name, v_hi): _seat(cx, top, v_hi), (bot.name, v_lo): _seat(cx, bot, v_lo),
         (bot.name, v_hi): _seat(cx, bot, v_hi), (top.name, v_lo): _seat(cx, top, v_lo)}
+    apex: int | None = None if cx.apex is None else cx.apex[dwell_voice]
     out: list[Placed] = []
     prev: int | None = None
     for c in range(copies):
@@ -112,14 +116,13 @@ def episode_notes(
                           level=level, voice=v_lo, onset=base, role=lo_cell.name,
                           prov=f"{prov}.c{c}.lo")
         out += hi + lo
-        harmony: list[int] = [hi[0].pitch, lo[0].pitch]  # the copy's downbeat dyad
-        for pitch in dwell_candidates(key=cx.key, band=cx.bands[dwell_voice], harmony=harmony, prev=prev):
-            trial = out + [Placed(pitch=pitch, onset=base, duration=stride, voice=dwell_voice,
-                                  degree=degree_of(cx.key, pitch), role="dwell",
-                                  prov=f"{prov}.c{c}.dwell")]
-            if not gate_faults(notes=to_notes(surface_sorted(trial), cx.key),
-                               metre=cx.metre, compass=_UNBOUNDED):
-                out = trial
-                prev = pitch
-                break
+        dwell: Placed | None = dwell_note(
+            key=cx.key, metre=cx.metre, surface=out, harmony=[hi[0].pitch, lo[0].pitch], prev=prev,
+            lane=dwell_lane(band=cx.bands[dwell_voice], apex=apex, upper=hi[0].pitch,
+                            lower=lo[0].pitch),
+            onset=base, duration=stride, voice=dwell_voice, prov=f"{prov}.c{c}.dwell")
+        if dwell is None:
+            return None
+        out.append(dwell)
+        prev = dwell.pitch
     return out

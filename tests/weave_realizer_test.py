@@ -137,6 +137,7 @@ def check_episode_weaves_all_three_voices_clean():
     model = next(m for m in sequence_models(_CX, copies=3) if m[2] == -1)
     ep = episode_notes(cx=_CX, model=model, weave_voices=(0, 2), dwell_voice=1,
                        onset=Fraction(0), copies=3, prov="ep")
+    assert ep is not None  # every copy holds a lawful dwell (weave_dwell; weave_dwell_law_test.py)
     assert is_clean(notes=_notes(ep), metre=_CX.metre, compass=_UNBOUNDED)
     assert {p.voice for p in ep} == {0, 1, 2}  # the dwell voice sounds too
 

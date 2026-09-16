@@ -72,7 +72,7 @@ The axes (each is a real, independent degree of freedom the certificate does not
 | **Stretto delay** | `delta` | the subject overlapping itself, follower `delta` after the leader | at dramatic entries | **Stretto** |
 | **Inversion axis** | `axis` | the subject mirrored about a diatonic axis | at dramatic entries | inversion probe (`weave_line.inverted`) |
 | **Cell / sequence model** | `model` | which pair of half-bar cells marches an episode, and which direction | per episode | **Sequence models** |
-| **Dwell tone** | `pitch` | the held support tone during an episode copy | per episode copy | **dwell law** (`dwell_candidates`) |
+| **Dwell tone** | `pitch` | the held support tone during an episode copy or a stretto, in the lane between the weaving pair | per episode copy | **dwell law** (`dwell_lane` / `dwell_candidates` / `dwell_note`) |
 
 Two **directional gradients** run *over* these axes and supply the arch of the piece (they cost
 nothing in cleanliness because they only choose coordinates):
@@ -162,8 +162,30 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
 - **The dwell law.** During an episode two voices weave a sequence copy and the third **holds** a
   dwell tone. The held tone must be a chord tone of the sounding copy that is **not** the copy's bass
   root doubled (doubling the root parallels the sequence's own step motion into consecutive octaves).
-  Prefer the copy's third or fifth; connect dwell tones by step or small leap; it is a scale tone
-  consonant with everything sounding, named in provenance — support is *material*, never free fill.
+  Prefer the copy's third or fifth; it is a scale tone consonant with everything sounding, named in
+  provenance — support is *material*, never free fill. **Where it sits** (finding #0410, measured by
+  `tools/mine_sinfonia_dwell.py` over the 15 keyboard Sinfonias: 303 inner-voice holds of a crotchet or
+  more while both outer voices attack inside them):
+  - **The lane.** A hold of a dotted crotchet or longer starts *under* the treble in 129 of 129 cases
+    (by at least a minor third, median a fifth) and never under the bass (0 of 260 at its onset, 0 of
+    303 at any instant); it sits a median 10 semitones under its voice's highest note. So a dwell
+    sounds between the copy's attacking pair — no higher than the upper weaving voice's attack, no lower
+    than the lower's — inside its band and **no higher than its voice's planned apex**, the ceiling its
+    entries already seat under (`dwell_lane`). A unison with either voice is lawful (the approved
+    anchors carry unisons with the flute); the corpus's third margin and its any-instant bass bound are
+    evidence, not imposed.
+  - **The reach.** Bach moves into a held tone by at most an octave (all 302 measured approaches;
+    median a step), so consecutive dwells of one device lie within an octave (`dwell_candidates`).
+  - **The refusal.** A copy whose lane holds no gate-clean lawful tone refuses its device:
+    `episode_notes` / `stretto_notes` return `None`, the march model or stretto delay is not a candidate
+    there, and the search takes the next. A device is never emitted with a copy missing its dwell — that
+    rest would be named by the gate, the §9.10 fallback.
+
+  Before #0410 the law read the voice's whole planning band, ordered by distance to the previous dwell,
+  and dropped the dwell silently when every candidate faulted. On a consort whose band is wider than its
+  arc (`flute_harpsichord`: the right hand's band [53, 84], apex 78) the first-fit walked octave by
+  octave until the gate admitted a tone — C6 over the flute, F3 under the left hand, 22-28 semitones from
+  the previous dwell.
 
 ---
 
@@ -290,8 +312,10 @@ downbeat is not a lockstep block. Certified under unbounded ranges over the home
 
 `weave_stretto.stretto_entries(cx, level)` → the follower delays `delta ∈ {1/4,1/2,3/4}` at which the
 subject strettos against itself cleanly: **bass leads, treble follows `delta` later, inner voice
-dwells** a held tone (from `dwell_candidates`). Built by realizing that three-voice overlap at each
-delta and gating it. The dwell is part of the entry, not an afterthought.
+dwells** a held tone (the dwell law, §2.4: in the lane between the two subjects' first notes, under the
+inner voice's planned apex). Built by realizing that three-voice overlap at each delta and gating it.
+The dwell is part of the entry, not an afterthought: a delay whose inner voice holds no lawful dwell
+(`stretto_notes` returns `None`) is not in the table, so a tabled delay always deploys with its dwell.
 
 ### 4.5 Sequence models — the episode table
 
@@ -415,8 +439,11 @@ first, then the other S-bearing pairs, then the rest), walked from a **position-
 (`seed = int(onset/half)`, so consecutive episodes weave different cells), skipping any cell pair already
 in `used` (novelty), both directions offered. `episode_notes` realises `copies` copies: the two weaving
 voices carry the marching cells (**voice-exchanged** on alternate copies — roles rotate continuously),
-the third voice holds a **dwell** chosen by `dwell_candidates` (a chord tone of the copy's downbeat dyad,
-not the doubled bass root, nearest the previous dwell), each dwell gate-checked before it is kept.
+the third voice holds a **dwell** chosen by `dwell_note` (§2.4: a chord tone of the copy's downbeat dyad,
+not the doubled bass root, in the lane between that dyad and under the voice's planned apex, within an
+octave of the previous dwell, nearest it first), each dwell gate-checked before it is kept. A model any
+of whose copies holds no lawful dwell at this chunk is **refused** (`episode_notes` returns `None`) and
+`march_candidates` never yields it.
 
 ---
 
@@ -562,6 +589,10 @@ Every one of these is a real defect the build hit; each is closed by a specific,
    over **two looped statements** (the seam is inside the certification).
 8. **Doubled-root dwell (consecutive octaves).** Avoided by the dwell law (`dwell_candidates` forbids the
    bass root's pitch class and takes only chord tones consonant with the whole sounding copy).
+   **The floating dwell (#0410).** A dwell read from the whole planning band walks octave by octave until
+   the gate admits one, so on a band wider than its arc it sat above the lead and leapt 22-28 semitones
+   between copies. Avoided by the lane and the reach (§2.4); a copy that cannot hold a lawful dwell
+   refuses its device rather than playing without its middle voice (pitfall 10).
 9. **Table emptiness ("what if a search returns nothing?").** A device with an empty table is
    *substituted*, never forced. A development entry or exposition step with NO candidate at all (no
    orbit order puts the subject in the plan's lead voice, or no line seats) is closed per itinerary
@@ -755,6 +786,28 @@ All three rendered through `sinfonia_trio`:
 - LUFS-normalised to -23 from -35.1 / -34.6 / -34.1;
 - peaks -7.9 / -8.3 / -9.3 dBFS.
 
+**[2026-09-16] #0410 -- the dwell law (§2.4) moves two of the three anchors, and they await the ear.**
+Re-composed with the recipe above in the same checkout, before and after the change (branch
+`s/f0410-dwell-apex`):
+
+- `prize_Am_1013_08`: `.note` and `.mid` **byte-identical** -- every dwell already lay in its lane and
+  within an octave of the last, and no copy lacked one.
+- `prize_C_1010_13`: **changes.** Its bars 5-6 and 17-18 marches each played a copy WITHOUT a dwell (6.1,
+  17.3), and its bar-25 march held C5 over the flute's F4, above the recorder's apex 71 -- all three are
+  refused now, and the search re-draws them. Pitches change in bars 5-12, 17-18, 20-22 and 25; bars 4, 13,
+  15, 16, 19, 23 and 24 change in duration only (`grammar_rest_pass` divides each voice's long cells over
+  the whole surface, so a changed bar moves the clips of a cell that runs through it).
+- `prize_C_1022_24`: **changes.** Its bar-6.3 dwell (C5, above apex 71) becomes F4, its bars 23-24 march
+  (a copy without a dwell at 24.1) is re-drawn, and its bar-27 stretto, which held no dwell at all, now
+  holds B3. Pitches change in bars 6-7 and 23-29; bars 2-5, 8-18 and 20 change in duration only (the
+  flute, and the recorder in bars 14-15).
+
+All three stay at 0 errors, 0 warnings, 31 bars. **The committed C bundles are the PRE-#0410 anchors and
+are deliberately NOT regenerated here:** the anchors were approved by ear, so the operator hears the change
+first (blind harpsichord A/B, `d:\downloads\serenda\f0410_dwell_ab`). If he approves, the two C bundles are
+re-baselined whole in the landing commit; until then, a re-run of either C anchor on this branch differs
+from its committed files for the reason above, not by regression.
+
 ---
 
 ## 13 · Function index (quick reference)
@@ -777,7 +830,7 @@ entry_candidates / statement_candidates / stretto_candidates / inversion_candida
 level_for_key / entry_orders / entry_breaths               weaver_key.py
 realized_midis / realize_line / seat_octave_for / seat_to_apex / min_apex_excursion / seat / can_seat / seatable   weave_place.py
 breathe_tail / transposed / sliced / inverted              weave_line.py
-dwell_candidates / degree_of             weave_dwell.py    the dwell law
+dwell_lane / dwell_candidates / dwell_note / degree_of   weave_dwell.py    the dwell law
 planned_apex / complex_from_scoring / window               weave_register.py
 apex_perforations / Perforation          weave_register_check.py   the perforation diagnostic
 realise_notes / _warn_perforations       weave_realise.py  driver entry + Step 4 + final gate
