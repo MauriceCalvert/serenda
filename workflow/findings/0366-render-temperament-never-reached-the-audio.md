@@ -105,5 +105,18 @@ so the bend arrives at the correct size; a wrong span would leave both residuals
 - Only the harpsichord consort was rendered and measured. The string and wind consorts take the
   same code path, and each carries its own SFZ pitch LFO (vibrato) that the measurement would
   have to see through.
+  **[Correction 2026-09-16, finding #0409]** That caveat was right, and it is now measured. The
+  string and wind consorts do take the same code path and their bends do arrive — but their
+  audio cannot be READ: every VPO patch sets `pitch_random=12`, a ±12-cent random detune on
+  every note, which is the size of the whole temperament, on vibrato sample sets. A real
+  harpsichord's hand-tuned bass does the same to its own deep register. Those voices are now
+  refused as UNDECIDED rather than handed a verdict.
+- **[Correction 2026-09-16, finding #0409]** The confirming render above is a reading of the
+  MIX — one per-pitch-class median over both hands at once. An average certifies a render in
+  which one voice is untempered and another carries it, so this table could not have detected
+  the failure whose absence it was asserting. Re-measured per voice on the same consort and
+  genre the claim does hold (voice 1: 2.10 cents from the declared scale against 3.63 from
+  equal; voice 2: 2.72 against 3.74), so #0366's verdict stands. Every render now reads voice by
+  voice, and a voice the measurement cannot separate is refused.
 - **Every ear verdict formed on a FLAC between 2026-07-08 and this fix was formed in equal
   temperament.** Which of them to revisit is the operator's judgement.

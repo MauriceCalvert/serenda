@@ -7,10 +7,23 @@ against TWO hypotheses, equal temperament and the declared temperament, and repo
 together with the reference pitch it implies. It is evidence only because it can lose: a signal
 built at equal temperament must read EQUAL (tests/temperament_measure_test.py).
 
-Per note: a Hann window just past the attack, zero-padded, the fundamental's peak located by
-parabolic interpolation. The reference pitch is FOUND, not assumed -- first from the summed
-spectral energy at every note's fundamental over a band of candidate offsets, then refined as
-the least-squares shift under each hypothesis.
+Where each note sounds is measured by ``publisher.recording_pitch`` (a Hann-windowed, zero-padded
+FFT per note, the reference pitch FOUND rather than assumed). This module judges those pitches:
+the per-pitch-class medians are scored against both hypotheses, and the reference is refined as
+the least-squares shift under each.
+
+Two things make a reading evidence about a RENDER rather than about an average (finding #0409).
+
+It is read per VOICE, never on the mix alone: a mix reading is an average, and a consort passed
+it at 2.22 cents while voices inside it read equal-tempered, the well-behaved voice carrying the
+average. ``measure_voices`` reads the SAME recording once per voice, against only that voice's
+notes, so no line can hide behind the others.
+
+And a reading must be able to say "I CANNOT TELL". Which hypothesis fits better is meaningless
+when the data sits further from the winner than the two hypotheses sit from each other:
+``is_decisive`` demands that separation, and without it a 0.49-cent difference between two
+five-cent residuals counted as a verdict -- which is how a harpsichord bass voice that does
+follow the temperament was reported as equal-tempered.
 """
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -19,35 +32,49 @@ from itertools import accumulate
 import mido
 import numpy as np
 
+from publisher.recording_pitch import NotePitches, a4_frequency, note_pitches
 from publisher.temperament import Temperament
 
-_WINDOW: int = 16384              # samples; ~0.37 s at 44.1 kHz resolves ~1-cent peaks
-_PAD: int = 8                     # zero-padding factor on each FFT
-_ATTACK_SKIP_S: float = 0.04      # the window opens past the attack transient
-_REFERENCE_SEARCH: tuple[int, int] = (-150, 60)   # candidate offsets from A4 = 440, cents
-_FINE_BAND_CENTS: float = 40.0    # per-note peak search half-width about the found reference
-_MIN_PROMINENCE: float = 0.05     # a peak below this share of the spectrum's maximum is noise
 _MIN_NOTES_PER_PC: int = 8        # notes a pitch class needs for a stable median
 _MIN_PITCH_CLASSES: int = 6       # pitch classes a verdict needs
-_A4_HZ: float = 440.0
-_A4_MIDI: int = 69
-_SEMITONES: int = 12
-_OCTAVE_CENTS: float = 1200.0
 
 
 @dataclass(frozen=True)
 class TemperamentReading:
-    """What the audio is in: the implied A4, the residual under each hypothesis, and the
-    per-pitch-class deviation from equal temperament at that reference."""
+    """What the audio is in: the implied A4, the residual under each hypothesis, how far apart
+    the two hypotheses sit on the pitch classes actually measured, and the per-pitch-class
+    deviation from equal temperament at that reference."""
     a4_hz: float
     rms_vs_equal: float
     rms_vs_temperament: float
+    separation_cents: float
     deviation_cents: dict[int, float]
     notes_measured: int
 
     @property
+    def is_decisive(self) -> bool:
+        """True when this reading is evidence at all: the data sits closer to the better
+        hypothesis than the two hypotheses sit to each other.
+
+        Without this test a reading has no way to say "I cannot tell", and a bare
+        ``rms_vs_temperament < rms_vs_equal`` turns a coin flip into a verdict: a harpsichord
+        bass voice that demonstrably DOES follow the bends was reported EQUAL on residuals of
+        5.04 against 4.55 cents, a 0.49-cent difference between two readings whose own noise is
+        five cents (#0409). A real harpsichord's bass is tuned by hand, so its samples carry
+        per-note tuning of the same size as the temperament, and no measurement of that audio
+        can separate the hypotheses. Such a voice is refused as UNCERTIFIABLE, never passed."""
+        return min(self.rms_vs_temperament, self.rms_vs_equal) < self.separation_cents
+
+    @property
     def is_tempered(self) -> bool:
+        """Which hypothesis fits better. Only evidence when ``is_decisive``."""
         return self.rms_vs_temperament < self.rms_vs_equal
+
+    @property
+    def verdict(self) -> str:
+        if not self.is_decisive:
+            return "UNDECIDED (the measurement cannot separate the two hypotheses)"
+        return "IN TEMPERAMENT" if self.is_tempered else "EQUAL TEMPERAMENT"
 
 
 def sounding_notes(mid: mido.MidiFile) -> list[tuple[float, int]]:
@@ -59,71 +86,43 @@ def sounding_notes(mid: mido.MidiFile) -> list[tuple[float, int]]:
             if msg.type == "note_on" and msg.velocity > 0]
 
 
-def _equal_hz(note: int, offset_cents: float) -> float:
-    return _A4_HZ * 2.0 ** ((note - _A4_MIDI) / _SEMITONES + offset_cents / _OCTAVE_CENTS)
+def _sounds(track: mido.MidiTrack) -> bool:
+    return any(m.type == "note_on" for m in track)
 
 
-def _spectra(signal: np.ndarray, rate: int,
-             notes: Sequence[tuple[float, int]]) -> list[tuple[int, np.ndarray]]:
-    """(MIDI note, magnitude spectrum) for each note whose window lies inside the recording and
-    carries signal. A silent window is skipped, not measured: it has no pitch, and its zero
-    maximum would put a NaN into the reference search, where argmax returns the first NaN."""
-    window: np.ndarray = np.hanning(_WINDOW)
-    out: list[tuple[int, np.ndarray]] = []
-    for onset_s, note in notes:
-        start: int = int((onset_s + _ATTACK_SKIP_S) * rate)
-        if start + _WINDOW > len(signal):
-            continue   # the recording ends before this note's window does
-        magnitude: np.ndarray = np.abs(np.fft.rfft(signal[start:start + _WINDOW] * window,
-                                                   _WINDOW * _PAD))
-        if magnitude.max() > 0:
-            out.append((note, magnitude))
+def voice_notes(mid: mido.MidiFile) -> list[list[tuple[float, int]]]:
+    """(onset seconds, MIDI note) per SOUNDING voice of *mid*, in file order = voice order.
+
+    Each voice is read through the file's own tempo map (the meta tracks travel with every
+    voice), so ONE recording can be measured against one voice's notes at a time -- the split a
+    per-VOICE verdict needs. The mix average hides an untempered voice behind tempered ones
+    (#0409)."""
+    meta: list[mido.MidiTrack] = [t for t in mid.tracks if not _sounds(t)]
+    out: list[list[tuple[float, int]]] = []
+    for track in mid.tracks:
+        if not _sounds(track):
+            continue
+        one: mido.MidiFile = mido.MidiFile(type=1, ticks_per_beat=mid.ticks_per_beat)
+        one.tracks.extend(meta)
+        one.tracks.append(track)
+        out.append(sounding_notes(one))
     return out
 
 
-def _reference_cents(spectra: list[tuple[int, np.ndarray]], rate: int) -> float:
-    """The offset from A4 = 440 at which the notes' fundamentals carry the most energy."""
-    candidates: np.ndarray = np.arange(_REFERENCE_SEARCH[0], _REFERENCE_SEARCH[1] + 1)
-    energy: np.ndarray = np.zeros(len(candidates))
-    for note, spectrum in spectra:
-        hz: np.ndarray = _equal_hz(note, 0.0) * 2.0 ** (candidates / _OCTAVE_CENTS)
-        bins: np.ndarray = np.rint(hz * _WINDOW * _PAD / rate).astype(int)
-        assert bins.max() < len(spectrum), f"note {note} sounds above the recording's Nyquist"
-        energy += spectrum[bins] / spectrum.max()
-    return float(candidates[int(np.argmax(energy))])
-
-
-def _peak_cents(spectrum: np.ndarray, rate: int, expect_hz: float) -> float | None:
-    """Cents from *expect_hz* of the strongest interior peak in the fine band, or None."""
-    scale: float = _WINDOW * _PAD / rate
-    low: int = int(expect_hz * 2.0 ** (-_FINE_BAND_CENTS / _OCTAVE_CENTS) * scale)
-    high: int = int(np.ceil(expect_hz * 2.0 ** (_FINE_BAND_CENTS / _OCTAVE_CENTS) * scale))
-    k: int = low + int(np.argmax(spectrum[low:high + 1]))
-    if k in (low, high) or spectrum[k] < _MIN_PROMINENCE * spectrum.max():
-        return None   # the band's maximum is its edge, or too weak: no fundamental here
-    a, b, c = spectrum[k - 1], spectrum[k], spectrum[k + 1]
-    frequency: float = (k + 0.5 * (a - c) / (a - 2.0 * b + c)) / scale
-    return float(_OCTAVE_CENTS * np.log2(frequency / expect_hz))
-
-
 def measure_render(*, signal: np.ndarray, rate: int, notes: Sequence[tuple[float, int]],
-                   temperament: Temperament) -> TemperamentReading:
-    """Read the temperament of mono *signal* against the (onset seconds, MIDI note) it played."""
-    spectra: list[tuple[int, np.ndarray]] = _spectra(signal, rate, notes)
-    assert spectra, (
-        "no note window carries signal: the recording is empty, truncated or silent, so there "
-        "is no pitch to measure")
-    reference: float = _reference_cents(spectra, rate)
-    by_pc: dict[int, list[float]] = {}
-    for note, spectrum in spectra:
-        cents: float | None = _peak_cents(spectrum, rate, _equal_hz(note, reference))
-        if cents is not None:
-            by_pc.setdefault(note % _SEMITONES, []).append(cents)
+                   temperament: Temperament, label: str = "the recording") -> TemperamentReading:
+    """Read the temperament of mono *signal* against the (onset seconds, MIDI note) it played.
+
+    *label* names what is being read in the refusals, so a per-voice reading says WHICH voice
+    could not be measured rather than leaving the caller to guess (#0409)."""
+    pitches: NotePitches = note_pitches(signal=signal, rate=rate, notes=notes, label=label)
+    by_pc: dict[int, list[float]] = pitches.by_pitch_class
     medians: dict[int, float] = {
         pc: float(np.median(v)) for pc, v in by_pc.items() if len(v) >= _MIN_NOTES_PER_PC}
     assert len(medians) >= _MIN_PITCH_CLASSES, (
-        f"only {len(medians)} pitch classes carry {_MIN_NOTES_PER_PC}+ measurable notes; a "
-        f"verdict needs {_MIN_PITCH_CLASSES}. The render is silent, too short, or not this MIDI."
+        f"{label}: only {len(medians)} pitch classes carry {_MIN_NOTES_PER_PC}+ measurable "
+        f"notes; a verdict needs {_MIN_PITCH_CLASSES}. The render is silent, too short, or not "
+        f"this MIDI."
     )
     pcs: list[int] = sorted(medians)
     measured: np.ndarray = np.array([medians[pc] for pc in pcs])
@@ -133,8 +132,37 @@ def measure_render(*, signal: np.ndarray, rate: int, notes: Sequence[tuple[float
     rms_equal: float = float(np.sqrt(np.mean((measured - shift_equal) ** 2)))
     rms_tempered: float = float(np.sqrt(np.mean((measured - expected - shift_tempered) ** 2)))
     shift: float = shift_tempered if rms_tempered < rms_equal else shift_equal
+    # How far the two hypotheses sit APART on the pitch classes this reading actually measured,
+    # once the common shift each of them absorbs is removed. It is the scale a residual has to
+    # be judged against: a residual larger than this means the data is further from the winning
+    # prediction than the predictions are from each other, so the reading decides nothing.
+    separation: float = float(np.sqrt(np.mean((expected - expected.mean()) ** 2)))
     return TemperamentReading(
-        a4_hz=_equal_hz(_A4_MIDI, reference + shift), rms_vs_equal=rms_equal,
-        rms_vs_temperament=rms_tempered,
+        a4_hz=a4_frequency(pitches.reference_cents + shift), rms_vs_equal=rms_equal,
+        rms_vs_temperament=rms_tempered, separation_cents=separation,
         deviation_cents={pc: medians[pc] - shift for pc in pcs},
         notes_measured=sum(len(v) for v in by_pc.values()))
+
+
+def measure_voices(*, signal: np.ndarray, rate: int, mid: mido.MidiFile,
+                   temperament: Temperament,
+                   voice_numbers: Sequence[int] | None = None) -> list[TemperamentReading]:
+    """One reading per SOUNDING voice of *mid*, each read from the same mono *signal* against
+    only that voice's notes (#0409).
+
+    A mix-level reading is an average, and an average passes while a voice inside it sounds in
+    equal temperament -- the tempered voices carry it. Reading voice by voice is what makes the
+    claim "this render is in Werckmeister III" true of every line a listener hears.
+    *voice_numbers* names the voices for the refusal messages (the 1-based numbers of the voices
+    actually rendered); by default they are numbered from 1 in file order."""
+    per_voice: list[list[tuple[float, int]]] = voice_notes(mid)
+    assert per_voice, "this MIDI has no sounding voice, so there is no temperament to read"
+    numbers: Sequence[int] = (tuple(range(1, len(per_voice) + 1)) if voice_numbers is None
+                              else voice_numbers)
+    assert len(numbers) == len(per_voice), (
+        f"{len(numbers)} voice numbers were given for {len(per_voice)} sounding voices; they "
+        f"must correspond one to one"
+    )
+    return [measure_render(signal=signal, rate=rate, notes=notes, temperament=temperament,
+                           label=f"voice {number}")
+            for number, notes in zip(numbers, per_voice)]

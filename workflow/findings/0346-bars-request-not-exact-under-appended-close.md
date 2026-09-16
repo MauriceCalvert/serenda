@@ -477,11 +477,15 @@ files carried 215 / 228 / 182 same-channel note overlaps; the new ones carry **z
 
 **The anchors carry `.note`/`.mid` only — no FLAC — and that is now blocked on the render, not on
 #0382.** Their audio is NOT re-rendered here: the open defect *some voices render equal-tempered while
-the mix-level check passes* is being fixed on another branch (filed there as **#0404**; master's own
-#0404 is a different finding, so cite this one by subject — the ids collide across branches and the
-integrator renumbers). Rendering now would bake a known defect into a committed reference. The FLACs
+the mix-level check passes* is being fixed on another branch (filed there as **#0409**, integrated
+under that id). Rendering now would bake a known defect into a committed reference. The FLACs
 are re-rendered once that fix lands. Confirmed by READING the `.human.mid` files, never by rendering
 them.
+**[Correction 2026-09-16, #0409 integrated]** The fix has landed, and it was not a render defect: the
+bends reach every voice; the gate read the mix and decided on a bare comparison, and now certifies each
+voice or refuses. So the anchors may be re-rendered — but they play through `sinfonia_trio`, whose
+voices the measurement cannot certify (#0412, awaiting an operator ruling), and a render there now
+writes its FLAC and refuses to certify it. Re-rendering the anchors as references waits on that ruling.
 
 Gate re-run on the rebased tip: the targeted pytest set green, `validate.py` OK, lawcheck `--new-only`
 clean. Committed and integrated 2026-09-16 under the operator's standing authorisation for this

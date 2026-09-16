@@ -268,11 +268,23 @@ directly to render an existing `.human.mid` through another consort, or with `--
 Listening condition: Werckmeister III, A4=415, harpsichord ensemble, reverb on. The
 temperament is played by `reaper_render` as a per-note pitch bend (`reaper.yaml` `tuning:`)
 and the reference pitch by each fx_source; Sforzando's own Scala field never reached the
-audio (#0366). **Every render verifies its own tuning**: `reaper_render` measures the FLAC
-against the notes it played and refuses one not in temperament (a fragment too short to
-measure is refused too). To read the per-pitch-class numbers of any recording:
+audio (#0366). **Every render verifies its own tuning, VOICE BY VOICE**: `reaper_render`
+measures the FLAC against the notes each voice played and refuses the render unless every one
+of them is certified. A mix reading is an average, and it passed a consort whose voices read
+equal-tempered; and a reading counts as evidence only when the audio sits closer to the winning
+hypothesis than the two hypotheses sit to each other, so a voice the measurement cannot read is
+refused as **UNDECIDED** rather than handed a verdict (#0409). A fragment too short to measure
+is refused too. To read the per-pitch-class numbers of any recording:
 `.venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>`
-— exit 0 means in temperament.
+— it prints the mix for context, then every voice, and exits 0 only when every voice is in
+temperament. Add `--voice N` to read a single stem (written by `reaper_render.py --voice N`).
+
+**Consorts that cannot be certified today** (#0412, awaiting an operator ruling): a sampled
+instrument's audio can carry tuning of its own that no measurement sees past — a real
+harpsichord's hand-tuned bass, and every VPO patch's `pitch_random=12` (a ±12-cent random
+detune on every note). Their tempering bends demonstrably arrive, but those voices read
+UNDECIDED, so `sinfonia_trio`, `harpsichord3`, `flute_harpsichord` and the string/wind consorts
+now refuse at the gate. The two-hand `harpsichord` consort certifies cleanly.
 
 ---
 

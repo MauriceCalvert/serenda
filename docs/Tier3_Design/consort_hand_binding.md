@@ -205,7 +205,8 @@ on, as the full render; not normalised):
   performance render -- note lengths and velocities written into the `.human.mid`, the CC7 ride only with a
   target -- so re-rendering the existing `.human.mid` through the new consort sounds the same; candidate A
   needs a new performance render (the same seed composed again, `.note` and `.mid` unchanged), which was ruled
-  out. (b) The stems' temperament: the flute and left-hand stems measure equal temperament (#0409).
+  out. (b) The stems' temperament: the flute and left-hand stems measure equal temperament (#0409) --
+  corrected 2026-09-16: they are tempered but cannot be certified; see **Temperament** below.
 - **Level values computed, not rendered.** After the exemption the flute is predicted near -36.3 LUFS (+1.6 dB
   over its ducked 64%). Candidate B, flute +3 dB over the louder hand: right hand `level_db` -9.6, left -12.6;
   flute +6 dB: -12.6 / -15.6 (flute kept at 0, the left hand 3 dB under the right). Those cuts would paper over
@@ -215,6 +216,12 @@ on, as the full render; not normalised):
 **Temperament.** The full mix passed (2.22 against 2.98 cents), but per stem only the right hand is in
 Werckmeister III (2.45 / 4.55). The flute (4.02 / 3.21; C measured -2.0 against +11.7 declared) and the left
 hand (3.56 / 3.25) read equal-tempered. The mix check passes with two of three voices untempered: #0409.
+**[Correction 2026-09-16, #0409]** The flute and left hand are NOT untempered — the bends reach both (a
+stem rendered with and without the temperament moves along the declared offsets: flute r = 0.79, harpsichord
+bass r = 0.73). Their readings were coin flips: the two hypotheses sit only ~4 cents apart, and these residuals
+are as large. The VPO flute detunes its own notes (`pitch_random=12`) and a harpsichord's deep bass is
+hand-tuned in its samples. The gate now reads every voice and refuses one it cannot certify (#0409); whether
+such voices can ever be certified is #0412.
 
 ## 9. A bound hand plans in its own hand's band (#0400, built 2026-09-16)
 

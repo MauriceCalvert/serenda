@@ -715,13 +715,19 @@ explained by master, none by the weaver:
 - `.trace` / `.ly` / `.mxl` / `.pdf` — the trace now prints a half-bar as `5+1/2` rather than `5.5`,
   and the engraved files carry the compose date.
 
-**The FLACs are still absent, and it is no longer #0382 that holds them.** The blocker is now the open
-render defect *some voices render equal-tempered while the mix-level check passes*, filed as **#0404 on
-the branch that is fixing it** (master's own #0404 is a different finding — the ids collide across
-branches and the integrator renumbers, so cite this one by its subject). Rendering the anchors today
-would bake that known defect into a committed reference. **Until it lands the anchors carry
-`.note`/`.mid` only** (with the rest of the score bundle above), no audio; the `reaper_render.py`
-line in the recipe above is therefore NOT to be run for these three yet.
+**The FLACs are still absent, and it is no longer #0382 that holds them.** The blocker was the render
+defect *some voices render equal-tempered while the mix-level check passes* — **#0409**, which cited an
+id that collided across branches until it was integrated.
+
+**[2026-09-16] #0409 is fixed, and no render defect holds the anchors any more.** It turned out not to be
+a render defect: the tempering bends reach every voice (proved by the project's wheel events, by cloned
+harpsichords on three channels, and by rendering one stem with and without the temperament). The fault
+was the gate, which read the mix and called a coin flip a verdict; it now certifies every voice, or
+refuses. **The anchors may now be re-rendered — but read this before running the recipe:** they play
+through `sinfonia_trio`, whose flute and bassoon (VPO, `pitch_random=12`) and bass recorder carry tuning
+of their own that the measurement cannot see past, so a render currently writes the FLAC and then
+**refuses to certify it** (#0412, awaiting the operator's ruling). Until that ruling the anchors carry
+`.note`/`.mid` only, and the `reaper_render.py` line is not to be run for them as a reference.
 
 ---
 

@@ -134,6 +134,29 @@ change. The tempered-versus-equal margin (0.71 cents) is narrower than the harps
 #0366 (2.42 cents), presumably the wind samples' own intonation spread; the verdict stands, and
 the measurement was not loosened. None of the three patches carries a pitch LFO.
 
+**[Correction 2026-09-16, finding #0409] That in-temperament row does NOT stand, and the reason
+the margin was narrow is not what this said.** Three things were wrong with it.
+
+- It is a reading of the **mix**. Read per voice on a fresh compose of the same piece and
+  consort, the three voices give 3.74 / 7.16 / 5.69 cents from the declared scale against
+  3.30 / 6.98 / 6.18 from equal: not one of them is certified.
+- A 0.71-cent margin was never evidence. The two hypotheses sit only 3.97 cents apart on this
+  piece's pitch classes, and these readings' own residuals are 3-7 cents — further from the
+  winning prediction than the predictions are from each other. The verdict was a coin flip, in
+  both directions: the bassoon voice "passed" at 5.69 against 6.18 while its B read 14.02 where
+  the scale wants 3.91. A reading must now clear that separation (`is_decisive`) or report
+  UNDECIDED.
+- "None of the three patches carries a pitch LFO" was read from the wrong opcodes. The flute and
+  bassoon are VPO patches and both set `pitch_random=12` at group level — a ±12-cent random
+  detune on every note, on `susvib` (sustain-vibrato) sample sets — plus per-region `tune=` of
+  ±5-7 cents.
+
+The fill fix itself is untouched by this: the overlaps really were removed and `temper_track`
+really does temper. What is withdrawn is the claim that the resulting **audio** was shown to be
+in Werckmeister III. It was not shown either way; #0409 shows the bends do reach every voice
+(the stem moves with the scale under a paired render, r = 0.79), but the audio of these patches
+cannot be certified.
+
 **What this does not cover.** A released note's sampled release tail still sounds under the next
 note's bend (at most ~12 cents in Werckmeister III, #0366). An instrument that genuinely needs an
 overlap -- a harp's let-ring, a real legato patch -- needs per-note channels (MPE), not a fill.

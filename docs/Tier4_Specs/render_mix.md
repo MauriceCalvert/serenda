@@ -210,8 +210,13 @@ Sforzando's own Scala microtuning never reaches the audio (#0366), so `reaper_re
 temperament as a per-note pitch bend on each voice's channel (`publisher.temperament`), anchored
 on A. The fx_source keeps only the A4 reference pitch (Sforzando's `globalTuning`), which does
 apply. The falsifier (`publisher.temperament_measure`) runs on every render: `reaper_render`
-measures the FLAC it wrote against the notes it played and refuses one not in the declared
-temperament; `tools/measure_temperament.py` prints the same reading for any recording.
+measures the FLAC it wrote against the notes EACH VOICE played and refuses the render unless
+every voice is certified — a mix reading is an average, and it passed a consort whose voices
+read equal-tempered (#0409). A reading counts as evidence only when the audio sits closer to
+the winning hypothesis than the two hypotheses sit to each other
+(`TemperamentReading.is_decisive`); a voice failing that test reads UNDECIDED and is refused,
+never passed. `tools/measure_temperament.py` prints the same reading for any recording, per
+voice (`--voice N` for a stem).
 
 `reverb_room_for(room)` resolves the bus a render clones: `None` (the consort names
 no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself be

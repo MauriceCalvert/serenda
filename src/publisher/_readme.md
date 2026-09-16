@@ -80,7 +80,7 @@ instrument compass chart:
 | `score_pdf.py` | engrave the branded LilyPond `.pdf` (+ compressed `.mxl`). |
 | `naming.py` | the `NNN_Title_Key_Mode_Consort` bundle-stem + Roman-month date. |
 | `flac_tags.py` | write Vorbis comments (title / composer "Sérenda" / date) into the FLAC. |
-| `scala.py`, `temperament.py`, `temperament_measure.py` | the Werckmeister III temperament: the Scala parser, the per-note pitch-bend retune every render plays it with, and the FFT falsifier that proves a recording is in it (see [§5](#5-tuning-werckmeister-iii--a4415)). |
+| `scala.py`, `temperament.py`, `recording_pitch.py`, `temperament_measure.py` | the Werckmeister III temperament: the Scala parser, the per-note pitch-bend retune every render plays it with, where each note of a recording actually sounds (the per-note FFT), and the falsifier that judges those pitches voice by voice — certified, equal, or undecided (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `werck3.scl` | a copy of `data/tuning/werck3.scl` that only the fx_sources' inert Sforzando Scala field names; the render reads the `data/` copy (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `_paths.py` | path bootstrap. The resolved `.brief` in the bundle is compose's own output (`src/brief/brief_dump.py`, written by the driver at the subject draw). |
 
@@ -179,22 +179,47 @@ render was equal-tempered at A4 = 415 while every document said Werckmeister: me
 FFT on headless and GUI renders alike, including one with the scale freshly SET. Nothing
 had ever measured the output. Leave that field as it is and do not rely on it.
 
-**The render verifies its own tuning.** Tuning is the one failure that makes no sound of
-its own, so `tools/reaper_render.py` measures every FLAC it writes against the notes it
-played ([`temperament_measure.py`](temperament_measure.py)) and **refuses a render that is
-not in the declared temperament**. A synthetic equal-tempered signal and the pre-fix render
-both read EQUAL. A `--voice` render is measured against that voice alone; a render too thin
-to carry a verdict (six pitch classes of eight measurable notes each) is refused as
-unverifiable, not passed. To read the per-pitch-class numbers of any recording:
+**The render verifies its own tuning, voice by voice.** Tuning is the one failure that makes
+no sound of its own, so `tools/reaper_render.py` measures every FLAC it writes against the
+notes each voice played ([`temperament_measure.py`](temperament_measure.py)) and **refuses the
+render unless every voice is certified in the declared temperament**. A synthetic
+equal-tempered signal and the pre-fix render both read EQUAL. A `--voice` render is measured
+against that voice alone, and names that voice in its refusal; a render too thin to carry a
+verdict (six pitch classes of eight measurable notes each) is refused as unverifiable, not
+passed.
+
+Two ways this gate used to certify what it had not shown, both closed by #0409:
+
+- **It read the MIX.** A per-pitch-class median over every voice at once is an average, and a
+  consort passed at 2.22 cents while voices inside it read equal-tempered — the well-behaved
+  voice carried the others through. `measure_voices` now reads the same recording once per
+  voice, against only that voice's notes.
+- **It decided on a bare comparison.** "Whichever hypothesis fits better" is not a verdict when
+  the audio sits further from the winner than the two hypotheses sit from each other.
+  `is_decisive` demands that separation; without it a 0.49-cent difference between two
+  five-cent residuals was reported as EQUAL for a voice that demonstrably does follow the
+  bends. A voice that cannot be read is now **UNDECIDED**, and refused rather than passed.
 
 ```
 .venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>
 ```
 
-It exits 0 only when the audio is in the declared temperament. The render also refuses,
-rather than mistunes, the two things one pitch wheel cannot serve: concurrent notes on one
-voice needing different bends, and a patch whose wheel spans other than the declared
-range.
+It prints the mix for context and then every voice, and exits 0 only when every voice is in
+the declared temperament; `--voice N` reads a single stem. The render also refuses, rather
+than mistunes, the two things one pitch wheel cannot serve: concurrent notes on one voice
+needing different bends, and a patch whose wheel spans other than the declared range.
+
+**What a sampled instrument's own tuning does to this** (#0412, open for an operator ruling).
+The bends reach every voice — proved by rendering a stem twice, once with the temperament and
+once with an equal scale, and correlating the per-pitch-class difference with the declared
+offsets (harpsichord bass r = 0.73; VPO flute r = 0.79). But some patches carry tuning the
+measurement cannot see past, so their voices read UNDECIDED and the render refuses:
+
+| patch family | what it adds | effect |
+|---|---|---|
+| VCSL harpsichord, treble and middle | nothing | certifies at 1.2–2.7 cents |
+| VCSL harpsichord, deep bass | a real instrument's hand-tuned bass strings, sampled | UNDECIDED |
+| every VPO patch | `pitch_random=12` — a ±12-cent random detune per note — plus per-region `tune=` of ±5–7 cents, on vibrato sample sets | UNDECIDED |
 
 ---
 
@@ -303,7 +328,8 @@ tessitura docs in sync when the instrument set changes.
 | `genre … binds no consort` | publishing a piece with no consort | bind an consort (no default-instrument fallback) |
 | render is digital silence | the SFZ didn't load, or the MIDI has no notes | reopen the `.rpp`, confirm Sforzando shows the patch |
 | pitch sounds a semitone-ish flat / "wrong" | expected — Werckmeister III at A4=415, not equal-tempered 440 |
-| render refuses: "NOT in the declared temperament" | the tempering bends did not reach the audio — the failure that went unheard for ten weeks (#0366) | `tools/measure_temperament.py --flac <x.flac> --mid <x.human.mid>` prints the per-pitch-class reading |
+| render refuses: a voice is "EQUAL TEMPERAMENT" | the tempering bends did not reach that voice's audio — the failure that went unheard for ten weeks (#0366) | `tools/measure_temperament.py --flac <x.flac> --mid <x.human.mid>` prints the per-pitch-class reading for every voice; `--voice N` for one stem |
+| render refuses: a voice is "UNDECIDED" | that voice's audio cannot answer the question — its patch carries tuning of its own (a hand-tuned harpsichord bass, VPO's `pitch_random`) that is as large as the temperament (#0409) | not a render fault: the bends are there. Awaiting an operator ruling (#0412); render through the two-hand `harpsichord` consort meanwhile |
 | render refuses: "only N pitch classes carry 8+ measurable notes" | the render is too short (or too thin) to measure its temperament | render the whole piece; a fragment cannot be verified ([§5](#5-tuning-werckmeister-iii--a4415)) |
 | discrete slap on attacks | ReaVerb's dry leaked in the bus | see reverb_setup.md §7 (ReaVerb Dry = −inf) |
 | `.mid` voices ≠ consort voices | the consort binds a different voice count than the piece has | match the consort to the piece's voice count |

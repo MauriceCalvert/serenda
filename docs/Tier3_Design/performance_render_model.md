@@ -233,6 +233,21 @@ Stated up front (CLAUDE.md "Designing"):
    do not cover: a released note's tail still sounding when the next note's bend arrives is
    retuned by the difference (at most ~12 ¢ in Werckmeister III). Per-note channels (MPE)
    remain the complete answer, once Sforzando's per-channel wheel behaviour is verified.
+   **[2026-09-16, finding #0409] That per-channel behaviour is now verified, and the open
+   constraint is the SAMPLES, not the channels.** The bends reach every voice: a three-voice
+   consort's project carries correct wheel events on channels 0, 1 and 2 (220 / 91 / 218 of them
+   for 241 / 108 / 228 notes, each value exact — `e0 60 43` is +11.72 ¢, the declared C); three
+   cloned harpsichord instances on those channels read 1.21 and 2.39 ¢ from the declared scale
+   against 3.18 and 3.04 from equal; and rendering one stem twice — once with Werckmeister, once
+   with an equal scale — moves its per-pitch-class readings along the declared offsets
+   (harpsichord bass r = 0.73, slope 0.82; VPO flute r = 0.79, slope 0.42). What is **not**
+   solved is *verifying* the result on a sampled instrument that carries tuning of its own: a
+   real harpsichord's hand-tuned bass strings, and every VPO patch's `pitch_random=12` — a
+   ±12 ¢ random detune per note, the size of the entire temperament — leave both hypotheses
+   inside the measurement's own noise. Such a voice is refused as UNDECIDED, never passed
+   (`publisher.temperament_measure.TemperamentReading.is_decisive`). Certifying it needs either a
+   probe denser than a piece or patches that do not detune themselves: an operator ruling (#0412), not a
+   code change.
 4. **Keyswitch / overlap / CC agreement** is target-specific and fiddly — the
    adapter holds the bugs; it must be falsifiably tested per target.
 5. **The ceiling is real.** Even canonical, evolving bowed tone is where samples
