@@ -449,7 +449,11 @@ its own stream; `draw_cell` ranks the drawn shape first, the currency next, vari
 new `FIGURE` node names the head's shape, currency and cell. Confirming compose, seeds 1–5 (0 errors):
 scale (BWV 855), scale (938's neighbour), alternation (884), arpeggio (846), scale — three classes, the
 alternation on one seed instead of four. Prediction [≥ 3 classes across the five, alternation ≤ 2] HELD.
-Re-delivered to `d:\downloads\serenda\preludes2`; the operator's ear decides.
+Re-delivered to `d:\downloads\serenda\preludes2`. **Operator audition 2026-09-16: "all good; Bb_4, F_2 and
+Eb_5 are very good"** — the first acceptance of five distinct preludes since the 2026-09-15 verdict. The
+three he singles out are the arpeggio (846's cell), the leap-and-run 3/8 and the stepwise 3/4 wave; the
+alternation piece (Bb_3) and the wobble-run (Bb_1) are the two "good". Bob's blind carriers (#0404, #0407,
+#0399, the peer under a bass-led figure) stay open as findings, not blockers.
 
 #### Group B — new machinery
 
