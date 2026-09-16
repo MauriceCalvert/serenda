@@ -2,7 +2,7 @@
 id: 395
 slug: exordium-octave-dodge-prices-a-line-off-the-midi-range
 severity: high
-disposition: open
+disposition: implemented
 scope: exordium.exordium_safe_octave
 rules: [L003, D003]
 blocked_by: []
@@ -195,3 +195,15 @@ The seat search is shared by every imitative genre's exordium. Changing which oc
 changes the chosen octave whenever the search reaches its far candidates, so it changes notes. That
 needs a prediction, a confirming compose, and the Bob -> Chaz pass. #0377 (duetto C/1000, the
 episode's free tail) is a different root.
+
+## Resolution
+
+Closed as `implemented` 2026-09-16 (findings drain): the defect this finding names is fixed on master.
+- **Fix, `58cea384`:** the dodge SCREENS an octave whose line leaves MIDI instead of pricing it through
+  the strict converter, and refuses by name when no octave in the sweep is viable.
+- **Result:** P1-P4 held. Every duetto G seed 1000-1009 that already composed is byte-identical,
+  12 of 12 files. G/1005 composes with 0 errors.
+- **Fixtures:** the must-reject fixtures live in `tests/tessitura_test.py`.
+
+The finding was left open only because Bob found G/1005's exposition NOT FIT. That seat is a different
+root, a crossing the dodge never prices, and **#0408** owns it, so it is not tracked twice.
