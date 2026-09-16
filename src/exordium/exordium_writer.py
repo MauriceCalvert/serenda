@@ -24,7 +24,6 @@ from exordium.exordium_octave import (
     MIN_VOICE_SEPARATION_ST,
     _anchor_octave_in_band,
     _build_onsets,
-    _count_crossings,
     _has_collision_with_events,
     _load_tessitura_ceiling,
     _octaves_in_band,

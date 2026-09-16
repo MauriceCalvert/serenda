@@ -16,6 +16,11 @@ the other way up: `data/exordia/standard_exposition.yaml` puts `counter_subject_
 answer in voice 1, and `exordium_span_octave.choose_octave` stacks voice 1 an octave below voice 0. The body
 entries do the same whenever the lower voice leads (`entry_planner_lines._fit_and_assign`, `cs_above`).
 
+**Premise strengthened 2026-09-16 (#0408).** On a shared body (a keyboard), the exposition's octave dodge now keeps
+the countersubject strictly ABOVE the answer, or refuses. Before #0408 it could seat it under the answer (duetto
+G/1005). So the orientation this finding says the gate misjudges is now the only one a keyboard exposition sounds.
+Voices on distinct bodies (a consort) are not screened and may still sound either way up.
+
 - A REAL answer is a uniform transposition, so the sounding orientation is the pair's own octave inversion.
   Only octave certification covers it, and the invertible frame's survivor gate requires *one of* 8/10/12, not
   the octave (1 of the committed frame's 500 listed rows certifies `[10, 12]` alone).

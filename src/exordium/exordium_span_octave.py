@@ -1,16 +1,17 @@
 """Per-event octave choice for the exordium span renderer.
 
-Two steps lifted verbatim out of render_exordium (M008): choose_octave picks
-the opening octave for a voice's first event (first voice picks in its band;
-later voices stack one octave below, a consort line anchoring that stack into
-its own band), and dodge_octave prices the collision avoidance against the
-already-rendered events. Byte-identical: the octave arithmetic and the
-exordium_writer pickers are unchanged, their inputs are simply passed in.
+Two steps lifted out of render_exordium (M008): choose_octave picks the opening
+octave for a voice's first event (first voice picks in its band; later voices
+stack one octave below, a consort line anchoring that stack into its own band),
+and dodge_octave prices the collision avoidance against the already-rendered
+events, among the octaves that keep the event on its instrument and in its
+register order against the voices sharing its body (#0408).
 """
 
 from fractions import Fraction
 
-from common.domain import ExordiumEvent
+from common import voice_layout
+from common.domain import ExordiumEvent, Scoring
 from common.note_event import NoteEvent as _Event
 from exordium.exordium_writer import (
     _anchor_octave_in_band,
@@ -73,21 +74,31 @@ def dodge_octave(
     floor: int,
     ceiling: int,
     is_own_body: bool,
+    scoring: Scoring,
 ) -> int:
     """The collision-avoiding octave: if *rev* overlaps any already-rendered
     event of another voice, re-price the octave against those events; else
-    keep *octave* unchanged (byte-identical off the overlap path)."""
-    other_events: list[_Event] = []
-    for v, evs in voice_events.items():
-        if v != rev.voice:
-            other_events.extend(evs)
+    keep *octave* unchanged (byte-identical off the overlap path).
+
+    The overlap is also the exposition's REGISTER RELATION, and *scoring* is where
+    the caller knows it (#0408): a voice sharing *rev*'s body (`voice_bodies`, the
+    L004 topology) and seated above it in the canonical layout
+    (`voice_layout.from_scoring`, index 0 the highest seat -- the order
+    `choose_octave` stacks) must stay above it, one seated below must stay below,
+    and the line must stay inside its own playable compass (`voice_compass`, the
+    bound the checker gates with). A voice on another body is free to cross it:
+    register inversion between instruments is idiomatic (L004)."""
     rev_end: Fraction = rev.onset + sum(rev.durations, Fraction(0))
-    overlapping: list[_Event] = [
-        e for e in other_events
-        if e.onset < rev_end and rev.onset < e.onset + e.duration
-    ]
+    overlapping_by_voice: dict[int, list[_Event]] = {
+        v: [e for e in evs if e.onset < rev_end and rev.onset < e.onset + e.duration]
+        for v, evs in voice_events.items() if v != rev.voice
+    }
+    overlapping: list[_Event] = [e for evs in overlapping_by_voice.values() for e in evs]
     if not overlapping:
         return octave
+    bodies: dict[int, str] = scoring.voice_bodies()
+    seats: tuple[int, ...] = voice_layout.from_scoring(scoring=scoring).present
+    same_body: list[int] = [v for v in overlapping_by_voice if bodies[v] == bodies[rev.voice]]
     return _find_safe_octave(
         degrees=rev.degrees,
         pitch_levels=rev.pitch_levels,
@@ -95,6 +106,15 @@ def dodge_octave(
         other_events=overlapping,
         home_key=key,
         default_octave=octave,
+        compass=scoring.voice_compass()[rev.voice],
+        events_above=[
+            e for v in same_body if seats.index(v) < seats.index(rev.voice)
+            for e in overlapping_by_voice[v]
+        ],
+        events_below=[
+            e for v in same_body if seats.index(v) > seats.index(rev.voice)
+            for e in overlapping_by_voice[v]
+        ],
         start=rev.onset,
         floor=floor,
         ceiling=ceiling,

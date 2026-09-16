@@ -1,10 +1,12 @@
 """Collision-dodging opening-octave search for the exordium writer.
 
-Split out of ``exordium_writer`` (M008 size). ``_find_safe_octave`` scores each
-candidate octave with ``_score_octave_penalty`` (a pure per-octave cost) and keeps
-the cheapest; ``exordium_writer`` re-imports ``_find_safe_octave`` so callers resolve
-unchanged. The band constants and the collision/crossing primitives live in
-``exordium_octave`` and are imported here."""
+Split out of ``exordium_writer`` (M008 size). ``_find_safe_octave`` walks the candidate
+octaves, keeps only the SEATS (``_seat_line``: the line sounds on its instrument and keeps
+its register order against the voices sharing its body), prices each seat with
+``_score_octave_penalty`` (a pure per-octave cost) and keeps the cheapest;
+``exordium_writer`` re-imports ``_find_safe_octave`` so callers resolve unchanged. The band
+constants and the collision/order primitives live in ``exordium_octave`` and are imported
+here."""
 from fractions import Fraction
 
 from common.note_event import NoteEvent as _Event
@@ -15,8 +17,8 @@ from exordium.exordium_octave import (
     FLOOR_DEFICIT_LINEAR,
     SUBJECT_MIDI_CEILING,
     SUBJECT_MIDI_FLOOR,
+    _breaks_register_order,
     _build_onsets,
-    _count_crossings,
     _has_collision_with_events,
     _octaves_in_band,
 )
@@ -26,61 +28,66 @@ from exordium.exordium_octave import (
 # subject to dodge a 3-semitone collision.
 _GAP_PENALTY_THRESHOLD_ST: float = 24.0
 _COLLISION_PENALTY: float = 1000.0
-_CROSSING_PENALTY: float = 500.0
 _GAP_EXCESS_PENALTY: float = 100.0
 
 
-def _score_octave_penalty(
+def _seat_line(
+    *,
     oct: int,
     degrees: list[int],
     pitch_levels: list[int],
     durations: list[Fraction],
-    other_events: list[_Event],
     home_key: str,
     my_onsets: list[Fraction],
-    voice_below: bool,
-    floor: int,
-    ceiling: int,
-) -> float | None:
-    """The blended cost of opening this voice at *oct* against *other_events*:
-    a fixed collision charge, a per-note crossing charge (only when
-    *voice_below*), superlinear ceiling-excess + linear floor-deficit register
-    pricing, and a charge for hanging more than two octaves below the other
-    voice. Pure -- no caller state is mutated.
+    compass: tuple[int, int],
+    events_above: list[_Event],
+    events_below: list[_Event],
+) -> list[int] | str:
+    """The line opened at *oct* when it is a SEAT, else the reason it is not.
 
-    None when the line does not FIT at *oct* -- some note leaves valid MIDI
-    [0, 127]. That is a physical bound, so it excludes the octave from the
-    search rather than pricing it (L003, #0395): a seat that cannot sound is
-    not a cheap seat, it is not a seat. The conversion therefore reads the
-    SCREENING `degrees_to_midi_or_none`, the variant written for exactly this
-    octave-fit probe, as the three sibling sweeps in `exordium_octave`
-    (`_least_breach_octave`, `_pick_voice_octave`, `_octaves_in_band`) already
-    do; the strict converter asserted here and aborted the compose instead
-    (duetto G/1005: the counter-subject transported against the answer,
-    probed at octave 7)."""
-    my_midi: list[int] | None = degrees_to_midi_or_none(
+    Not a seat when a note leaves valid MIDI [0, 127] (#0395) or the voice's playable
+    *compass* -- a physical bound EXCLUDES an octave, it is never priced (L003) -- or when
+    the line leaves its register order against a voice sharing its body
+    (`_breaks_register_order`, L004, #0408). The conversion reads the SCREENING
+    `degrees_to_midi_or_none`, as the three sibling sweeps in `exordium_octave` do."""
+    line: list[int] | None = degrees_to_midi_or_none(
         degrees=degrees,
         pitch_levels=pitch_levels,
         home_key=home_key,
         opening_degree=degrees[0],
         opening_octave=oct,
     )
-    if my_midi is None:
-        return None
+    if line is None:
+        return "leaves MIDI [0, 127]"
+    if min(line) < compass[0] or max(line) > compass[1]:
+        return f"spans {min(line)}..{max(line)}, outside the compass"
+    if _breaks_register_order(
+        my_midi=line, my_onsets=my_onsets, my_durations=durations,
+        events_above=events_above, events_below=events_below,
+    ):
+        return "meets or crosses a voice sharing its body"
+    return line
+
+
+def _score_octave_penalty(
+    my_midi: list[int],
+    durations: list[Fraction],
+    other_events: list[_Event],
+    my_onsets: list[Fraction],
+    floor: int,
+    ceiling: int,
+) -> float:
+    """The blended cost of a SEAT (a line `_seat_line` admitted) against *other_events*:
+    a fixed collision charge, superlinear ceiling-excess + linear floor-deficit register
+    pricing, and a charge for hanging more than two octaves below the other voice. Pure --
+    no caller state is mutated. The register ORDER is not priced here: a seat that breaks
+    it is not a seat (#0408)."""
     collision: bool = _has_collision_with_events(
         my_midi=my_midi,
         my_onsets=my_onsets,
         my_durations=durations,
         other_events=other_events,
     )
-    crossing: int = 0
-    if voice_below:
-        crossing = _count_crossings(
-            my_midi=my_midi,
-            my_onsets=my_onsets,
-            my_durations=durations,
-            other_events=other_events,
-        )
     ceiling_excess: int = max(0, max(my_midi) - ceiling)
     floor_deficit: int = max(0, floor - min(my_midi))
     gaps: list[int] = []
@@ -93,7 +100,6 @@ def _score_octave_penalty(
     gap_excess: float = max(0.0, mean_gap - _GAP_PENALTY_THRESHOLD_ST)
     return (
         _COLLISION_PENALTY * int(collision)
-        + _CROSSING_PENALTY * crossing
         + CEILING_EXCESS_LINEAR * ceiling_excess
         + CEILING_EXCESS_QUADRATIC * ceiling_excess * ceiling_excess
         + FLOOR_DEFICIT_LINEAR * floor_deficit
@@ -119,16 +125,23 @@ def _find_safe_octave(
     other_events: list[_Event],
     home_key: str,
     default_octave: int,
+    *,
+    compass: tuple[int, int],
+    events_above: list[_Event],
+    events_below: list[_Event],
     start: Fraction = Fraction(0),
-    voice_below: bool = False,
     floor: int = SUBJECT_MIDI_FLOOR,
     ceiling: int = SUBJECT_MIDI_CEILING,
     band_is_hard: bool = False,
 ) -> int:
     """Find an opening octave that avoids collisions with already-rendered events.
 
-    When *voice_below* is True the candidate voice must stay strictly below
-    *other_events* (L004).  Crossings are penalised at 500 per crossing note.
+    Only a SEAT is ever priced (`_seat_line`): its line sounds inside valid MIDI and the
+    voice's playable *compass* (L003), and keeps its register order against every voice
+    sharing its body -- strictly below each overlapping note in *events_above*, strictly
+    above each in *events_below* (L004, #0408). Those three inputs are REQUIRED: the
+    relation this search once took as a defaulted-off `voice_below` flag was never passed,
+    and the exposition seated its counter-subject a third under the answer (duetto G/1005).
 
     *floor* / *ceiling* are the candidate voice's compass band, defaulting to
     the keyboard-wide tessitura band. When *band_is_hard* (a consort voice
@@ -140,13 +153,8 @@ def _find_safe_octave(
     leaves band_is_hard False and the historic soft pricing stands --
     byte-identical. Voice-agnostic (D011).
 
-    Separately from that band, an octave whose line leaves valid MIDI [0, 127]
-    is EXCLUDED from the sweep at every call, hard band or not (L003, #0395):
-    `_score_octave_penalty` returns None for it. This cannot change a piece that
-    composes today -- pricing such an octave asserted and aborted the compose, so
-    no surviving output ever depended on one -- and when NO octave in the sweep
-    can sound, this refuses naming the seat rather than returning an unplayable
-    one."""
+    When NO octave in the sweep is a seat, this refuses naming the line and each
+    octave's reason, rather than returning an unplayable or inverted one (L021)."""
     assert floor < ceiling, (
         f"_find_safe_octave: band floor {floor} must be below ceiling "
         f"{ceiling}; fix the instrument compass passed by the caller"
@@ -169,41 +177,44 @@ def _find_safe_octave(
     if allowed is not None and default_octave not in allowed:
         best_oct = min(allowed, key=lambda o: (abs(o - default_octave), o))
     best_penalty: float = float("inf")
+    not_seats: list[str] = []
     for offset in range(0, 4):
         for direction in (0, 1, -1):
             oct: int = default_octave + direction * offset
-            if oct < 1 or oct > 7:
+            if oct < 1 or oct > 7 or (allowed is not None and oct not in allowed):
+                # Outside the octave grid, or excluded by the consort-compass hard
+                # bound (R014) while a compliant octave exists.
                 continue
-            if allowed is not None and oct not in allowed:
-                # The consort-compass hard bound (R014) excludes this octave
-                # while a compliant one exists -- never let the dodge breach it.
-                continue
-            penalty: float | None = _score_octave_penalty(
-                oct=oct, degrees=degrees, pitch_levels=pitch_levels,
-                durations=durations, other_events=other_events,
-                home_key=home_key, my_onsets=my_onsets,
-                voice_below=voice_below, floor=floor, ceiling=ceiling,
+            seat: list[int] | str = _seat_line(
+                oct=oct, degrees=degrees, pitch_levels=pitch_levels, durations=durations,
+                home_key=home_key, my_onsets=my_onsets, compass=compass,
+                events_above=events_above, events_below=events_below,
             )
-            if penalty is None:
-                # The line leaves valid MIDI at this octave: a physical bound
-                # EXCLUDES the candidate, it does not price it (L003, #0395).
+            if isinstance(seat, str):
+                not_seats.append(f"octave {oct} {seat}")
                 continue
+            penalty: float = _score_octave_penalty(
+                my_midi=seat, durations=durations, other_events=other_events,
+                my_onsets=my_onsets, floor=floor, ceiling=ceiling,
+            )
             if penalty < best_penalty:
                 best_penalty = penalty
                 best_oct = oct
             if penalty == 0.0:
                 return oct
-    # Nothing in the sweep could sound. `allowed` is not None only on the consort
-    # path, where `best_oct` was pre-seeded from `in_band_octaves` -- a line inside
-    # [floor, ceiling] is inside MIDI by construction, so that seat is viable and
-    # this does not fire. Otherwise there is no octave to return, and inventing one
-    # would be a fallback (L021): refuse, naming the seat.
+    # Nothing in the sweep is a seat. `allowed` is not None only on the consort path, where
+    # `best_oct` was pre-seeded from `in_band_octaves` -- a line inside its own instrument's
+    # band sounds, and a voice alone on its body has no register order to keep -- so that
+    # seat is viable and this does not fire. Otherwise there is no octave to return, and
+    # inventing one would be a fallback (L021): refuse, naming the seat. The sweep revisits the
+    # default octave at every offset (direction 0), so the message names each reason once.
     assert best_penalty < float("inf") or allowed is not None, (
-        f"_find_safe_octave: no opening octave seats this line in valid MIDI -- "
-        f"opening degree {degrees[0]}, key {home_key}, default octave "
-        f"{default_octave}, band [{floor}, {ceiling}]; every octave of "
-        f"{default_octave - 3}..{default_octave + 3} (clamped to 1..7) drives a note "
-        f"outside [0, 127]. Fix the line or the seat that produced it; never price an "
-        f"unplayable octave, and never seat one (L003/L021, fallback is a sin)"
+        f"_find_safe_octave: no opening octave seats this line -- opening degree {degrees[0]}, "
+        f"key {home_key}, onset {start}, default octave {default_octave}, compass "
+        f"[{compass[0]}, {compass[1]}]: {'; '.join(dict.fromkeys(not_seats))}. A seat must sound "
+        f"inside valid MIDI and the instrument's compass (L003) and keep its register order "
+        f"against every voice sharing its body, never on or across one (L004, #0408). Fix the "
+        f"line or the seat that produced it (the voice it sounds against, the subject draw); "
+        f"never seat an unplayable or inverted octave (L021, fallback is a sin)"
     )
     return best_oct

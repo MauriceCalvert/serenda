@@ -15,6 +15,11 @@ from exordium.exordium_writer import (
 from planner.arc_planner import plan_arc, register_target
 from theory.harmony import degrees_to_midi_or_none, degrees_to_midi_with_octave
 
+# The fixtures below price register and MIDI, not the compass or the register order (#0408's own
+# fixtures live in exordium_register_order_test): the whole MIDI range as the compass, and no voice
+# sharing the line's body, so neither screen takes part.
+_MIDI_COMPASS: tuple[int, int] = (0, 127)
+
 
 def _inst(
     name: str, lo: int, hi: int, tessitura: int | None,
@@ -131,6 +136,7 @@ class CheckExordiumPickerPrefersTessitura:
         chosen: int = _find_safe_octave(
             degrees=degrees, pitch_levels=pls, durations=durations,
             other_events=events, home_key="C", default_octave=4,
+            compass=_MIDI_COMPASS, events_above=[], events_below=[],
         )
         midi: list[int] = degrees_to_midi_with_octave(
             degrees=degrees, pitch_levels=pls, home_key="C",
@@ -193,6 +199,7 @@ def check_octave_dodge_skips_a_candidate_whose_line_leaves_midi() -> None:
     chosen: int = _find_safe_octave(
         degrees=degrees, pitch_levels=pls, durations=durations,
         other_events=events, home_key="C", default_octave=4,
+        compass=_MIDI_COMPASS, events_above=[], events_below=[],
     )
     assert degrees_to_midi_or_none(
         degrees=degrees, pitch_levels=pls, home_key="C",
@@ -211,6 +218,7 @@ def check_octave_dodge_refuses_when_no_octave_seats_the_line() -> None:
             degrees=[1, 1], pitch_levels=[0, 203],
             durations=[Fraction(1, 4), Fraction(1, 4)],
             other_events=[], home_key="C", default_octave=4,
+            compass=_MIDI_COMPASS, events_above=[], events_below=[],
         )
 
 

@@ -21,8 +21,12 @@ kopfmotiv engine at 128812bf.)
 
 **Octave and register math**
 
-- `exordium_octave.py` — tessitura band arithmetic.
-- `exordium_safe_octave.py` — collision-dodging opening-octave search.
+- `exordium_octave.py` — tessitura band arithmetic, and the collision and register-order
+  primitives the dodge reads.
+- `exordium_safe_octave.py` — collision-dodging opening-octave search. Only a SEAT is priced: a
+  line inside MIDI and its instrument's compass that keeps its register order against every voice
+  sharing its body, so the counter-subject is never seated on or under the answer (#0408). No
+  seat refuses, naming each octave's reason.
 
 **The writer facade**
 

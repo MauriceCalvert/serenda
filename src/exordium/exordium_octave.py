@@ -217,24 +217,30 @@ def _has_collision_with_events(
     return False
 
 
-def _count_crossings(
+def _breaks_register_order(
     my_midi: list[int],
     my_onsets: list[Fraction],
     my_durations: list[Fraction],
-    other_events: list[_Event],
-) -> int:
-    """Count notes where this (lower) voice crosses above the other (upper) voice.
+    events_above: list[_Event],
+    events_below: list[_Event],
+) -> bool:
+    """True when this line leaves its seat in the register order of its body (L004, #0408): some
+    note sounds AT OR BELOW an overlapping note of a voice seated below it (*events_below*), or AT
+    OR ABOVE one of a voice seated above it (*events_above*).
 
-    A crossing occurs when this voice's pitch >= any simultaneously sounding
-    pitch in other_events.  L004: voice crossing is allowed only if intentional.
-    """
-    count: int = 0
+    A crossing and a unison are the same failure here -- the unison is the crossing's boundary
+    (#0325), the moment two hands fold into one line. Bach never does either where this is asked:
+    across the four bars from the second voice's entry of all 21 two-voice movements (the 15
+    inventions, the 4 duetti, BWV 855 and 961) his 1,035 verticals hold 0 crossings and 0 unisons,
+    and at the answer's entry the counter-subject is on its own side in 54 of 54 expositions
+    (inventions, duetti and WTC fugues; #0408's measurement). Only voices sharing the line's BODY
+    belong in either list: between instruments, register inversion is idiomatic (L004)."""
     for i, m_on in enumerate(my_onsets):
         m_end: Fraction = m_on + my_durations[i]
-        for ev in other_events:
-            ev_end: Fraction = ev.onset + ev.duration
-            if ev.onset < m_end and m_on < ev_end:
-                if my_midi[i] >= ev.pitch:
-                    count += 1
-                    break
-    return count
+        for ev in events_below:
+            if ev.onset < m_end and m_on < ev.onset + ev.duration and my_midi[i] <= ev.pitch:
+                return True
+        for ev in events_above:
+            if ev.onset < m_end and m_on < ev.onset + ev.duration and my_midi[i] >= ev.pitch:
+                return True
+    return False

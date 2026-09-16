@@ -45,8 +45,12 @@ def render_exordium(
     exposition window [0, exposition_end).
 
     Octave choice reuses the exordium machinery's deterministic
-    pickers (collision/crossing-aware); degrees are preserved from the
-    resolved recipe events so the .note carries them. Chromatic
+    pickers: an event that overlaps another voice is re-seated at the
+    cheapest collision-avoiding octave that keeps it on its instrument and
+    in its register order against the voices sharing its body -- the
+    counter-subject over the answer, never on or under it (#0408). Degrees
+    are preserved from the resolved recipe events so the .note carries
+    them. Chromatic
     spelling runs over ALL voices together at the end (spell_lines,
     v1_3_plan item 4): the exposition's voices agree on one mode per
     slot -- the bar-4 false relation of the v1.2 Am pieces (#0014)
@@ -95,6 +99,7 @@ def render_exordium(
             floor=voice_floor,
             ceiling=voice_ceiling,
             is_own_body=is_own_body,
+            scoring=scoring,
         )
         voice_octaves[rev.voice] = octave
 
