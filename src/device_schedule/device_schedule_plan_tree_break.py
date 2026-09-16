@@ -6,6 +6,7 @@ here to keep the import direction one way (plan_tree imports this, not the rever
 from __future__ import annotations
 
 from composition_model.device_schedule_currency import cell_currency
+from composition_model.device_schedule_pedal import pedal_blocks
 from composition_model.device_schedule_shape import cell_shape
 from planner.break_plan import PlannedEvent, swell_block
 from tracer_tree import TraceNode
@@ -34,7 +35,9 @@ def _unrealised(i, e: PlannedEvent) -> str:
     """Why a drawn event left no mark (D003): a swell with no climax-eligible block after the
     ground (a short piece: every tail block ends past the closing bound), or a migration whose bar
     lies in no swap ground. Re-derived from the same blocks the plan was placed on."""
-    if e.kind == "swell" and swell_block(blocks=list(i.blocks), crest_bar=e.bar, total_bars=i.total_bars) is None:
+    if e.kind == "swell" and swell_block(
+            blocks=list(i.blocks), crest_bar=e.bar, total_bars=i.total_bars,
+            exempt=pedal_blocks(blocks=list(i.blocks))) is None:
         return " (unrealised: no eligible block)"
     if e.kind == "migration" and not any(
             s <= e.bar < s + b and i.recipes.device(d).swap_period_bars is not None for s, b, d in i.blocks):

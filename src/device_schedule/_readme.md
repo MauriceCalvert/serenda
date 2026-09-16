@@ -8,7 +8,8 @@ both. The grammar is data, so a new idiom is a YAML change rather than new code.
 
 - `device_schedule_device_isa.py` — a device realises its span through a named policy;
   `device_schedule_contract.py` — what the piece's two-voice contract does to a spin device
-  (its texture, and whether its carrier swap runs).
+  (its texture, and whether its carrier swap runs) and to the walked chain (the interlocked
+  engine opens on `D.pedal.tonic`, the held tonic pedal).
 - `device_schedule_figure_isa.py` — a figure's realisation primitive binds to a figure family.
 - `device_schedule_device_rules.py` — scoped constraints, declared and surfaced rather than buried.
 

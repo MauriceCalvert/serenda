@@ -57,6 +57,7 @@ from composition_model.device_schedule_spine import (
 )
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_gather import apply_gather
+from composition_model.device_schedule_pedal import held_degrees
 from composition_model.device_schedule_seat import seat_spun_cell
 from composition_model.device_schedule_solo import solo_figure_voice, solo_lead_role
 from composition_model.device_schedule_texture import auto_texture_sequences
@@ -235,6 +236,9 @@ class DeviceScheduleModel(CompositionModel):
                 start_bar=blocks[0][0], bars=body_bars, key_journey=key_journey,
                 rng=content_rng, terminal_close=TONIC_CLOSE,
                 max_root_run=brief.body_max_root_run,
+                # A spun pedal's held degree stays a chord tone over its bars (the pedal-prelude
+                # opening, B1b; device_schedule_pedal). Empty on every other body.
+                held=held_degrees(blocks=blocks, key_journey=key_journey),
             )
             _trace_phrases(phrases=phrases, tracer=tracer)
         figurations: list[FigurationSpec] = []

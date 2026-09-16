@@ -20,7 +20,10 @@ all read the SAME number, or the piece's bar count and its blocks disagree (L017
 There is no model-authored framing outside the walk: the 2026-07-15 head-descent intro bar
 was excised by operator ruling 2026-08-04 (its premise died with the tiled-fifths body, and
 a fixed opening bar made every seed open identically), so every bar that is not a cadence
-belongs to a walked device.
+belongs to a device of the chain. The one prefix is a GENRE's, not the model's: a contract that
+opens on a held tonic pedal (the pedal-prelude line, prelude_break_plan.md B1b) prepends
+``D.pedal.tonic`` -- the seed's own drawn figure over the tonic -- to the walked chain, so that
+line opens on its foundation and every other genre's chain is the walk's.
 """
 from __future__ import annotations
 
@@ -33,6 +36,7 @@ from composition_model.device_schedule_gather import (
     deploy_pre_cadence_gather,
     widen_gather_backward,
 )
+from device_schedule.device_schedule_contract import with_opening_pedal
 from device_schedule.device_schedule_grammar_load import ScheduleGrammar, load_schedule_grammar
 from device_schedule.device_schedule_grammar_recipes import load_recipes
 from device_schedule.device_schedule_recipe_types import Recipes
@@ -107,8 +111,12 @@ def plan_devices(*, brief: ResolvedBrief) -> list[str]:
         forbid_start=recipes().non_tonic_pedal_openers(among=grammar.start),
     )
     # #0207 arc: place the pre-cadence dominant-pedal gather (prelude-scoped, deterministic).
-    # At the WALK level so every seam re-derives the same chain (device_schedule_gather).
-    return deploy_pre_cadence_gather(devices=devices, brief=brief)
+    # At the WALK level so every seam re-derives the same chain (device_schedule_gather). Then the
+    # contract's opening (B1b: the interlocked engine opens on a held tonic pedal), prepended to the
+    # chain the walk and the gather decided exactly as this seed's `prelude` does -- a no-op under
+    # every other contract (device_schedule_contract.with_opening_pedal).
+    return with_opening_pedal(
+        contract=brief.contract, devices=deploy_pre_cadence_gather(devices=devices, brief=brief))
 
 
 def body_devices(*, brief: ResolvedBrief) -> list[str]:

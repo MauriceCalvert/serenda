@@ -14,7 +14,8 @@ from device_schedule.device_schedule_recipe_types import DeviceRecipe, HarmonyOp
 # common.constants) so the parser rejects a non-spun family (chordal/arpeggio) that the spin policy
 # cannot route; the render dispatch validates the full VALID_FIGURE_FAMILIES set.
 _SPIN_TEXTURES: frozenset[str] = frozenset(
-    {"spun_dialogue", "spun_parallel", "spun_gesture", "spun_suspension", "spun_leapbass"})
+    {"spun_dialogue", "spun_parallel", "spun_gesture", "spun_suspension", "spun_leapbass",
+     "spun_pedal"})
 
 
 def parse_device(

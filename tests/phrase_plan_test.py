@@ -250,3 +250,61 @@ def check_the_one_phrase_case_matches_the_unphrased_walk():
             phrases=(PhraseSpan(bars=17, key="C", close=TONIC_CLOSE),),
             rng=random.Random(seed))
         assert one == many, f"seed {seed}: {one} != {many}"
+
+
+# --- The held pedal (prelude_break_plan.md B1b: the pedal-prelude opening) ----------------------
+
+# A three-bar tonic pedal over the body's first bars, as `device_schedule_pedal.held_degrees` hands it.
+_TONIC_PEDAL: dict[int, int] = {0: 1, 1: 1, 2: 1}
+# A first key region of four bars: one phrase whose drawn close lands on bars 3-4 (indices 2-3), so
+# its first degree sits on the pedal's last bar.
+_SHORT_FIRST_REGION: list[tuple[int, str]] = [(1, "C"), (5, "G"), (13, "C")]
+
+
+def check_roots_without_a_degree_are_the_triads_that_lack_it():
+    """REJECTS a reading that keeps V over a tonic pedal or withholds IV or vi."""
+    from planner.harmonic_grammar import roots_without
+    assert roots_without(degree=1) == frozenset({2, 3, 5, 7})
+    assert roots_without(degree=5) == frozenset({2, 4, 6, 7}), "5 is the fifth of I, third of iii, root of V"
+    import pytest
+    with pytest.raises(AssertionError, match="diatonic degree"):
+        roots_without(degree=8)
+
+
+def check_the_walk_keeps_the_held_degree_a_chord_tone_under_the_pedal():
+    """Every held bar sounds I, IV or vi over a tonic pedal, and the walk after it is free. REJECTS
+    a walk blind to `held`: unconstrained, the second bar reaches ii, iii, V or vii on many seeds."""
+    reached_off_pedal: bool = False
+    for seed in _SEEDS:
+        held, _ph = plan_phrased_body(start_bar=1, bars=20, key_journey=_HOME, rng=random.Random(seed),
+                                      terminal_close=TONIC_CLOSE, max_root_run=1, held=_TONIC_PEDAL)
+        assert held[0] == 1 and all(d in (1, 4, 6) for d in held[:3]), f"seed {seed}: {held[:3]}"
+        free, _ph = plan_phrased_body(start_bar=1, bars=20, key_journey=_HOME, rng=random.Random(seed),
+                                      terminal_close=TONIC_CLOSE, max_root_run=1)
+        reached_off_pedal = reached_off_pedal or any(d not in (1, 4, 6) for d in free[:3])
+    assert reached_off_pedal, "the fixture cannot fail: no unheld walk left I/IV/vi in its first bars"
+
+
+def check_a_close_landing_on_the_pedal_is_drawn_from_the_closes_that_keep_it():
+    """A phrase whose close starts on a held bar draws only plagal IV-I or half_tonic I-V there.
+    REJECTS an unfiltered close draw, which lands authentic V-I on the pedal on some seed."""
+    unfiltered_off: bool = False
+    for seed in _SEEDS:
+        ph = plan_phrases(start_bar=1, bars=16, key_journey=_SHORT_FIRST_REGION,
+                          rng=random.Random(seed), terminal_close=TONIC_CLOSE, held=_TONIC_PEDAL)
+        assert ph[0].bars == 4 and ph[0].close[0] in (1, 4, 6), f"seed {seed}: {ph[0]}"
+        free = plan_phrases(start_bar=1, bars=16, key_journey=_SHORT_FIRST_REGION,
+                            rng=random.Random(seed), terminal_close=TONIC_CLOSE)
+        unfiltered_off = unfiltered_off or free[0].close[0] not in (1, 4, 6)
+    assert unfiltered_off, "the fixture cannot fail: no unfiltered draw closed off the pedal"
+
+
+def check_an_authored_close_on_the_pedal_without_its_degree_is_refused():
+    """The walk cannot edit an authored close, so a V-I close stated over a tonic pedal throws by
+    name. REJECTS a walk that silently sounds V over the held tonic."""
+    import pytest
+    with pytest.raises(AssertionError, match="without the held degree"):
+        plan_phrased_progression(
+            phrases=(PhraseSpan(bars=3, key="C", close=TONIC_CLOSE),
+                     PhraseSpan(bars=6, key="C", close=TONIC_CLOSE)),
+            rng=random.Random(1000), max_root_run=1, held=_TONIC_PEDAL)

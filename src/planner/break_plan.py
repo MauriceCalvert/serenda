@@ -20,7 +20,7 @@ import random
 from dataclasses import dataclass
 
 from common.constants_planner_axes import SEED_AXIS_BREAK_SALT
-from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
+from common.constants_two_voice_contract import SELF_CARRYING_CONTRACTS
 from planner.break_grammar_vocabulary import BreakGrammar, BreakMember
 from planner.climax_placement import CLIMAX_LATEST_END, CLIMAX_MAX_BARS
 
@@ -69,11 +69,12 @@ def snap_to_seam(*, bar: int, seams: frozenset[int]) -> int:
 def draw_break_plan(
     *, grammar: BreakGrammar, seed: int, contract: str, total_bars: int, seams: frozenset[int],
 ) -> BreakPlan:
-    """Draw one member's event set and place it in this piece. A swap-dialogue piece draws among
+    """Draw one member's event set and place it in this piece. A piece whose texture does not carry
+    itself (the swap dialogue, and the pedal-prelude line whose body is that dialogue) draws among
     the members with at least one realisable event; a self-carrying contract among all members, so
-    it may come out flat (decision 2)."""
+    it may come out flat (decision 2, `SELF_CARRYING_CONTRACTS`)."""
     assert total_bars > 0, f"draw_break_plan: total_bars {total_bars} is not a length"
-    pool = [m for m in grammar.members if contract != CONTRACT_SWAP_DIALOGUE or _realisable(m)]
+    pool = [m for m in grammar.members if contract in SELF_CARRYING_CONTRACTS or _realisable(m)]
     assert pool, "draw_break_plan: no member of the break grammar carries a realisable event"
     member: BreakMember = random.Random(seed + SEED_AXIS_BREAK_SALT).choice(pool)
     events = tuple(
@@ -85,14 +86,18 @@ def draw_break_plan(
 
 def swell_block(
     *, blocks: list[tuple[int, int, str]], crest_bar: int, total_bars: int,
+    exempt: frozenset[int] = frozenset(),
 ) -> "int | None":
     """The block that carries a drawn SWELL: the climax-eligible block (at most CLIMAX_MAX_BARS,
     ending by CLIMAX_LATEST_END of the span -- climax_placement's own bounds) whose start is nearest
     the swell's crest bar, a tie going to the later one. None when no block is eligible (the crest
-    falls inside the ground and nothing after it qualifies)."""
+    falls inside the ground and nothing after it qualifies). *exempt* names block indices that are
+    never eligible -- the pedals, whose held foundation is not a diminution panel
+    (composition_model.device_schedule_pedal)."""
     eligible = [
         (i, start) for i, (start, bars, _dev) in enumerate(blocks)
-        if bars <= CLIMAX_MAX_BARS and (start + bars - 1) / total_bars <= CLIMAX_LATEST_END]  # lawcheck: L028 climax_placement's own end bound
+        if i not in exempt
+        and bars <= CLIMAX_MAX_BARS and (start + bars - 1) / total_bars <= CLIMAX_LATEST_END]  # lawcheck: L028 climax_placement's own end bound
     if not eligible:
         return None
     return min(reversed(eligible), key=lambda e: abs(e[1] - crest_bar))[0]

@@ -53,7 +53,8 @@ span to span. Calling that "no idiom" is the scalar reading applied to a distrib
 (`broken_chord`, `scalar`, `chromatic`). `figure_family`'s vocabulary is *accompaniment
 texture* — what the non-lead voice does: `spun_gesture` (held support), `spun_dialogue`
 (moving counter-line), `spun_parallel`, `spun_suspension`, `spun_leapbass` (the toccata's
-leaping bass, pinned by a genre's `contract:`), `pedal`
+leaping bass, pinned by a genre's `contract:`), `spun_pedal` (the pedal-prelude's opening: the
+figure over a held tonic), `pedal`
 ([recipe_device_parse.py:17](../../src/device_schedule/device_schedule_recipe_device_parse.py); the family is
 data-authored on the device recipe, [recipe_types.py:59](../../src/device_schedule/device_schedule_recipe_types.py),
 and stamped per device by the ISA, [device_isa.py:134](../../src/device_schedule/device_schedule_device_isa.py)

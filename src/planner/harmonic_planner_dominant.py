@@ -27,8 +27,13 @@ from tracer import NULL_TRACER, Tracer
 # is auto-upgraded to one that does (parallel -> suspension, device_schedule_texture.auto_texture_
 # sequences). Named here (not imported from device_schedule) to keep the planner below the composition-
 # model layer (A009); the strings are the data values figure_family uses (base_recipes.yaml).
+# `spun_pedal` is the drawn figure over a HELD tonic pedal (the pedal-prelude opening,
+# prelude_break_plan.md B1b): an applied dominant or a key-seam pivot there would put a chord without
+# the pedal's pitch over it, which the pedal render refuses -- so both passes skip it, as they skip
+# the VM pedal.
 _PEDAL_FAMILY: str = "pedal"
-_APPLIED_DOMINANT_SKIP_FAMILIES: frozenset[str] = frozenset({_PEDAL_FAMILY, "spun_dialogue"})
+_APPLIED_DOMINANT_SKIP_FAMILIES: frozenset[str] = frozenset(
+    {_PEDAL_FAMILY, "spun_dialogue", "spun_pedal"})
 
 
 def _prep_zone(

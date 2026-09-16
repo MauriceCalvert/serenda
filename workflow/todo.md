@@ -381,3 +381,23 @@ first.** This entry said the spec wants a rung to "re-draw the offending field".
 there mandates today's behaviour — every rung re-solves the chain, and "the ladder never edits a
 placement chain in place". Residual smell for whoever takes it: `violations` is a required keyword
 every caller must pass and `apply_ladder` discards.
+
+## Prelude-family residue from the B1b Bob panel (2026-09-16, no repro analysis yet)
+
+Raised blind on `pedal_prelude` seeds 1–5 (master `da1806fe` + B1b), each OUTSIDE the pedal opening
+and shared with `prelude`; the opening's own defect is #0415. Each needs a measurement before it is a
+finding.
+
+- **Locked parallel sixths for a whole sequence block.** Eb/5 bars 19–24: 54 consecutive struck
+  sixths, the lower voice a note-for-note shadow of a diminished figure ("fauxbourdon wearing an
+  invention's clothes"). `spun_parallel` is parallel-clean BY CONSTRUCTION, which is the complaint —
+  measure the corpus's longest run of locked imperfect consonance in a two-voice sequence first.
+- **The bass copies the upper voice's line.** Bb/3 bars 19–21 in parallel, bar 12 consecutive
+  double octaves on the eighth beat (A5/A3 → G5/G3) with a sixteenth between; the same family as the
+  already-reported see-saw octave doubling (previous Bb/4), invisible to the consecutive-vertical
+  checker.
+- **A degenerate walk can become an all-pedal body.** Read, not reproduced: a `motion_preludes` walk
+  that closes straight after its first device (`[D.trade, D.close]`, about 1 in 10 at R 0.90) meets
+  the #0207 gather deploy (about 1 in 7), which replaces the only body device with `D.pedal`
+  (`device_schedule_gather.deploy_pre_cadence_gather` checks `devices[-2]` alone) — a body of
+  `MIN_BODY_BARS` on a dominant pedal. Find a seed before filing.

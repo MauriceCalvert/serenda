@@ -7,7 +7,7 @@ from canon.canon_lock import lock_from_block
 from common.domain import CanonLock, ResolvedBrief
 from common.constants_two_voice_contract import (
     CONTRACT_SWAP_DIALOGUE,
-    TWO_VOICE_CONTRACTS_BUILT,
+    TWO_VOICE_CONTRACTS,
 )
 from common.constants import (
     CONTINUOUS_FLOW_IDIOMS,
@@ -72,10 +72,9 @@ def _resolve_contract(*, merged: dict) -> str:
     device-schedule piece holds for its whole length (prelude_break_plan.md B1). A preset names
     one; absent, the swap dialogue -- the `prelude`'s own, which names it explicitly."""
     contract: object = merged.get("contract", CONTRACT_SWAP_DIALOGUE)
-    assert contract in TWO_VOICE_CONTRACTS_BUILT, (
-        f"contract must be one of {sorted(TWO_VOICE_CONTRACTS_BUILT)} (the built two-voice "
-        f"contracts; the interlocked bass engine is prelude_break_plan.md step B1b), got "
-        f"{contract!r}; fix the genre file")
+    assert contract in TWO_VOICE_CONTRACTS, (
+        f"contract must be one of {sorted(TWO_VOICE_CONTRACTS)} (the two-voice contracts, "
+        f"common.constants_two_voice_contract), got {contract!r}; fix the genre file")
     return str(contract)
 
 

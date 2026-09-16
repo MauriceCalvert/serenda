@@ -29,6 +29,7 @@ it, so there is one walker and not two (A002). Which phrases a body gets -- how 
 key, closing how -- is `planner.phrase_plan`'s decision, not this module's.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from common.constants_harmonic_grammar import MOTION_SAME
@@ -78,9 +79,27 @@ class PhraseSpan:
     close: tuple[int, ...]
 
 
+# The diatonic steps a root's triad stacks above it: root, third, fifth.
+_TRIAD_STEPS: frozenset[int] = frozenset({0, 2, 4})
+_DIATONIC_STEPS: int = 7
+
+
+def roots_without(*, degree: int) -> frozenset[int]:
+    """The roots whose diatonic TRIAD lacks *degree* -- the chords a bass HOLDING that degree may not
+    sound under at bar level. Over a tonic pedal it withholds ii, iii, V and vii and leaves I, IV and
+    vi: the chords every tonic-pedal opening of the motion slice sets over its pedal (BWV 846, 860,
+    861, 872, 865; the non-tonic chords there are half-bar passing chords -- prelude_break_plan.md
+    S5.3 B1b)."""
+    assert 1 <= degree <= _DIATONIC_STEPS, (
+        f"a held degree must be a diatonic degree 1-7, got {degree!r}; fix the pedal recipe's degree")
+    return frozenset(r for r in range(1, _DIATONIC_STEPS + 1)
+                     if (degree - r) % _DIATONIC_STEPS not in _TRIAD_STEPS)  # lawcheck: L028 diatonic-degree wrap -- an identity, not a clock
+
+
 def plan_phrased_progression(
     *, phrases: tuple[PhraseSpan, ...], rng: RngSource, opening_degree: int = _HOME_DEGREE,
     avoid: frozenset[int] = frozenset(), max_root_run: int = 2,
+    held: "Mapping[int, int] | None" = None,
 ) -> tuple[int, ...]:
     """A whole body's root-degree progression, one degree per bar, as a sequence of PHRASES.
 
@@ -101,7 +120,14 @@ def plan_phrased_progression(
     `phrase_plan` is where that choice is made and asserted.
 
     A phrase shorter than its own close is all close, truncated from the FRONT so the final bar
-    is kept. The returned tuple is exactly `sum(p.bars for p in phrases)` degrees long."""
+    is kept. The returned tuple is exactly `sum(p.bars for p in phrases)` degrees long.
+
+    *held* maps a body bar INDEX (0-based) to the degree the bass HOLDS there -- a pedal (the
+    pedal-prelude opening, prelude_break_plan.md B1b). A free bar under it withholds
+    `roots_without(degree)`. A close is authored and not drawn here, so `phrase_plan` draws a close
+    landing on a held bar from the closes that keep the degree, and the finished walk is asserted
+    against every held bar. None (the default) holds nothing and the walk is unchanged."""
+    pedal: Mapping[int, int] = held if held is not None else {}
     assert phrases, "a phrased walk needs at least one phrase; an empty body has no harmony"
     assert 1 <= opening_degree <= 7, (
         f"opening degree {opening_degree} is not a diatonic degree; the grammar walks scale "
@@ -127,6 +153,8 @@ def plan_phrased_progression(
                 # The phrase's LAST free bar also looks ahead at the close it has to hand to; every
                 # earlier bar only looks back. Two different questions, one law (`_violates_tail`).
                 blocked: frozenset[int] = _forbidden_next(degrees, max_root_run=max_root_run)
+                if len(degrees) in pedal:
+                    blocked = blocked | roots_without(degree=pedal[len(degrees)])
                 if bar_in_phrase == free - 1 and phrase.close:
                     blocked = blocked | frozenset(
                         d for d in range(1, 8)
@@ -146,6 +174,14 @@ def plan_phrased_progression(
                 if len(degrees) >= 2 else None)
             prev_class = (
                 motion_class(semitones=prev_signed) if prev_signed is not None else MOTION_SAME)
+    off_pedal: list[tuple[int, int, int]] = [
+        (i + 1, degrees[i], d) for i, d in sorted(pedal.items())
+        if i < len(degrees) and degrees[i] in roots_without(degree=d)]
+    assert not off_pedal, (
+        f"the walk sets a chord without the held degree over its pedal at (body bar, root, held "
+        f"degree) {off_pedal}: the opening degree or an authored close lands there. The phrase plan "
+        f"must draw a close over a held bar from the closes that keep the degree "
+        f"(phrase_plan.plan_phrases), and a body cannot open on a root its pedal lacks")
     return tuple(degrees)
 
 

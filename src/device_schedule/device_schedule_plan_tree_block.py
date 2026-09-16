@@ -30,6 +30,7 @@ _ACCOMP_TEXTURE: dict[str, str] = {
     "spun_gesture":  "held strong-beat support (one chord tone per strong beat)",
     "pedal":         "held pedal drone (F.hold bass)",
     "spun_leapbass": "leaping bass (one short chord-tone strike per beat, by leap; no hand-off)",
+    "spun_pedal":    "held tonic pedal (one bass pitch, struck on each strong beat)",
 }
 
 # A one-line gloss per device (the block header), so the tree reads without the spec.
@@ -42,6 +43,7 @@ _GLOSS: dict[str, str] = {
     # the specs; this header gloss cannot, so it names the texture alone.
     "D.solo":          "a single unaccompanied line",
     "D.pedal":         "dominant pedal (5^) -- the gather into the close",
+    "D.pedal.tonic":   "the figure over a held tonic pedal (1^) -- the opening foundation",
 }
 
 
