@@ -1,24 +1,29 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""Reduce a Bach final's closing window to N voice-strata -- the retrieval geometry.
+"""The retrieval geometry of a Bach final's closing window: its voices, its strata, its landing voices.
 
-`extract_bach_finals` stores each final's closing window as VERTICALS: at every distinct attack,
-the pitches actually SOUNDING (attacked earlier and still held, or attacked now), sorted top to
-bottom. The draw (`cadence_retrieval`) reduces those verticals to exactly `n` strata for the
-piece's `voice_count`:
+`extract_bach_finals` stores each final's closing window two ways: the per-actuator VOICES
+(`voice_lines`, one line per producer of sound) and the sounding VERTICALS (`verticals`: at every
+distinct attack, the pitches actually SOUNDING, sorted top to bottom).
 
-  * `n = 2` is the outer framework -- the top and bottom sounding pitch at each attack, which is
-    exactly the retired `outer_lines`, so a two-voice draw is unchanged;
-  * `n = 3` keeps a middle line (the sinfonia's inner voice), `n = 4` two, and so on.
+  * The STRATA (`strata_from_window`) keep, at each attack, the top and bottom sounding pitch (and
+    evenly spaced inner ones for `n > 2`). The miner judges a final's outer-frame descriptors and its
+    legality on the `n = 2` strata. A stratum is an envelope, not a voice: it jumps to another voice
+    wherever the soprano rests or an inner voice crosses above it, and the join is a leap Bach never
+    wrote (finding #0394).
+  * The LANDING VOICES (`landing_voice_lines`) are what a TWO-voice close sounds (#0394): the voice
+    that sounds the top of the final sonority and the voice that sounds its bottom, each read whole.
+    Wherever the strata never change voice the two readings are identical.
+  * A three-or-more-voice close reads the voices themselves (`cadence_retrieval_voices`).
 
 Sampling the SOUNDING notes (not only those attacking) is what stops a voice that sustains while
-another moves from being dropped into a false unison -- the same rule the two-voice extraction used.
-But a sampled pitch is NOT a note: a note held across k attacks is sampled k times, and emitting one
-note per sample re-articulates Bach's held tonic as k repeated attacks (finding #0352 -- 29% of the
-library's two-voice strata attacks were such fabricated re-attacks). So a stratum carries the sounding
-note's IDENTITY, and consecutive samples of the SAME note become ONE held note (`strata_from_window`).
-Identity, not pitch equality, is the test: two genuinely re-attacked notes of the same pitch are two
-notes and stay two, so Bach's own repeated notes survive.
+another moves from being dropped into a false unison. But a sampled pitch is NOT a note: a note held
+across k attacks is sampled k times, and emitting one note per sample re-articulates Bach's held tonic
+as k repeated attacks (finding #0352 -- 29% of the library's two-voice strata attacks were such
+fabricated re-attacks). So a stratum carries the sounding note's IDENTITY, and consecutive samples of
+the SAME note become ONE held note (`strata_from_window`). Identity, not pitch equality, is the test:
+two genuinely re-attacked notes of the same pitch are two notes and stay two, so Bach's own repeated
+notes survive.
 These functions are numeric-type-agnostic: the miner feeds floats, the draw feeds Fractions.
 """
 
@@ -46,8 +51,9 @@ def voice_lines(window_rows: list) -> tuple:
     -- coherent, each within a singable ambit -- where the strata reduction (`strata_from_window`) jumps
     between voices wherever they cross or one rests. The lines are sorted by median pitch, highest
     first, so line 0 is the top voice; each line keeps its notes' REAL durations (a gap between two
-    notes is that voice resting). This is the source of a three-or-more-voice retrieved close; the
-    two-voice draw keeps the outer strata frame (`strata_from_window`)."""
+    notes is that voice resting). This is the source of every retrieved close: a three-or-more-voice
+    close reduces these lines by register, a two-voice close reads its two landing voices from them
+    (`landing_voice_lines`)."""
     by_actuator: dict = {}
     for actuator, onset, dur, midi in window_rows:
         by_actuator.setdefault(actuator, []).append((onset, dur, midi))
@@ -120,3 +126,44 @@ def strata_from_window(window: list, n: int) -> tuple:
                 lines[line_i].append((onset, span, midi))
             sounding_id[line_i] = note_id
     return tuple(tuple(line) for line in lines)
+
+
+def landing_voice_lines(voices: list) -> tuple | None:
+    """The TWO-voice close read from Bach's own voices (#0394): ``(soprano, bass)``, or None where one
+    voice sounds the whole final sonority and there is no pair to read.
+
+    ``voices`` are the window's per-actuator lines of (onset, duration, midi), as `voice_lines` stores
+    them. The soprano is the voice sounding the TOP pitch at the window's last attack and the bass the
+    voice sounding its BOTTOM -- the two notes the window-wide strata end on, so the stored
+    `final_pc_hi` / `final_pc_lo` describe this reading too. Each is read as its OWN outer stratum: its
+    top pitch per attack for the soprano, its bottom for the bass, so a keyboard hand's chord reduces
+    inside the hand and a line never leaves the voice it is. Where the window-wide strata never change
+    voice, this is exactly what they read."""
+    window: list = [note for line in voices for note in line]
+    owner: list[int] = [k for k, line in enumerate(voices) for _note in line]
+    final: tuple = identified_verticals(window)[-1][2]
+    soprano_voice: int = owner[final[0][1]]
+    bass_voice: int = owner[final[-1][1]]
+    if soprano_voice == bass_voice:
+        return None
+    soprano: tuple = strata_from_window(list(voices[soprano_voice]), 2)[0]
+    bass: tuple = strata_from_window(list(voices[bass_voice]), 2)[1]
+    return (soprano, bass)
+
+
+def pair_distinctness(voices: list, lines: tuple) -> float:
+    """The share of the window's attacks at which BOTH ``lines`` sound, on different pitches.
+
+    The miner's `distinctness` asks the same question of the stored verticals ("a genuine multi-line
+    clausula, not a monophonic slice"); this asks it of two lines drawn from the window's ``voices``,
+    each sounding from its first onset to the window end as the two-voice frame renders it. For lines
+    that are the window-wide strata it is the stored value; for landing voices it also sees a voice
+    that is silent for most of the window, which the verticals (every voice) cannot."""
+    window: list = [note for line in voices for note in line]
+    attacks: list = [onset for onset, _span, _pitched in identified_verticals(window)]
+    distinct: int = 0
+    for t in attacks:
+        upper: list[int] = [midi for onset, _d, midi in lines[0] if onset <= t]
+        lower: list[int] = [midi for onset, _d, midi in lines[1] if onset <= t]
+        distinct += bool(upper) and bool(lower) and upper[-1] != lower[-1]
+    return distinct / len(attacks)

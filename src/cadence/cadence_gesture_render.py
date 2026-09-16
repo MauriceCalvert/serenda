@@ -102,15 +102,15 @@ def _seat_to_compass(pitches: list[int], lo: int, hi: int) -> int:
 
 
 def _render_voice_line(
-    *, line: tuple, voice: int, delta_pc: int, whole_transpose: int, is_strata_frame: bool,
+    *, line: tuple, voice: int, delta_pc: int, whole_transpose: int, is_two_voice_frame: bool,
     scoring: Scoring, start_offset: Fraction, end_offset: Fraction, root_pc: int,
     scale: tuple[int, ...], local_key: str,
 ) -> list[Note]:
-    """Render one retrieved voice line into its seated ``voice``. A two-voice strata frame keeps
-    Bach's exact spacing (the whole-gesture shift) and holds its last note to the barline; an
-    N-voice draw seats the voice into its OWN instrument's compass (`_seat_to_compass`) and stamps
-    Bach's own durations and rests (a voice that resolved early stays silent, clamped to the bar)."""
-    if is_strata_frame:
+    """Render one retrieved voice line into its seated ``voice``. A two-voice frame keeps Bach's
+    exact spacing (the whole-gesture shift) and holds its last note to the barline; an N-voice draw
+    seats the voice into its OWN instrument's compass (`_seat_to_compass`) and stamps Bach's own
+    durations and rests (a voice that resolved early stays silent, clamped to the bar)."""
+    if is_two_voice_frame:
         transpose: int = whole_transpose
     else:
         inst = scoring.assignments[voice]
@@ -123,7 +123,7 @@ def _render_voice_line(
         onset_abs: Fraction = start_offset + onset
         last: bool = i == len(line) - 1
         duration: Fraction = (
-            end_offset - onset_abs if (is_strata_frame and last)
+            end_offset - onset_abs if (is_two_voice_frame and last)
             else min(dur, end_offset - onset_abs))
         assert start_offset <= onset_abs < end_offset, (
             f"R016: retrieved-cadence onset {onset_abs} outside [{start_offset}, {end_offset})")
@@ -164,20 +164,20 @@ def render_retrieved(
 
     assert len(retrieved.lines) == layout.voice_count, (
         f"retrieved final has {len(retrieved.lines)} lines but the scoring seats "
-        f"{layout.voice_count} voices; the draw takes voice_count strata (finals_geometry)")
-    # A two-voice draw is the outer STRATA frame -- one sample per attack, its last held to the
-    # barline so the close fills its bar (the bare-octave invention close, unchanged). A three-or-
-    # more-voice draw carries the true VOICES with Bach's own durations and RESTS, so it is stamped
-    # verbatim (clamped to the bar): a voice that resolved early and rests before the barline stays
-    # silent, rather than being sustained through the close.
-    is_strata_frame: bool = len(retrieved.lines) == 2
+        f"{layout.voice_count} voices; the draw takes voice_count lines (cadence_retrieval)")
+    # A two-voice draw is the FRAME of the two landing voices (#0394) -- each one pitch per attack,
+    # legato, its last note held to the barline so the close fills its bar (the bare-octave invention
+    # close). A three-or-more-voice draw carries the true VOICES with Bach's own durations and RESTS,
+    # so it is stamped verbatim (clamped to the bar): a voice that resolved early and rests before
+    # the barline stays silent, rather than being sustained through the close.
+    is_two_voice_frame: bool = len(retrieved.lines) == 2
     notes: list[Note] = []
     # lines run top -> bottom, layout.present is the seated voice indices top -> bottom, so line k
     # sounds in voice present[k]; the two-voice case is the old (hi, top), (lo, bass) mapping.
     for line, voice in zip(retrieved.lines, layout.present):
         notes.extend(_render_voice_line(
             line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose,
-            is_strata_frame=is_strata_frame, scoring=scoring, start_offset=start_offset,
+            is_two_voice_frame=is_two_voice_frame, scoring=scoring, start_offset=start_offset,
             end_offset=end_offset, root_pc=root_pc, scale=scale, local_key=spec.local_key))
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes

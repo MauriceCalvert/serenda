@@ -8,8 +8,8 @@ register -- soprano, bass, and the inner voice(s) nearest the middle -- coherent
 consort, where a strata reduction jumps between voices. It requires a FULL, rooted close: the bass
 resolves to the tonic, every voice is still sounding there, and together they root a tonic triad.
 
-The shared low-level filters (`_library`, `_frac`, `_composable_on_grid`, `_lines_fit`, `_lands`,
-`_triad_pcs`) live in `cadence_retrieval`; `draw_retrieved_final` there dispatches here for
+The shared low-level filters (`_library`, `_voices_frac`, `_composable_on_grid`, `_lines_fit`,
+`_lands`, `_triad_pcs`) live in `cadence_retrieval`; `draw_retrieved_final` there dispatches here for
 voice_count >= 3 (a function-level import, so this module can read those helpers without a cycle).
 """
 from fractions import Fraction
@@ -23,19 +23,12 @@ from common.domain import RetrievedFinal
 
 from cadence.cadence_retrieval import (
     _composable_on_grid,
-    _frac,
     _lands,
     _library,
     _lines_fit,
     _triad_pcs,
+    _voices_frac,
 )
-
-
-def _voices_frac(entry: dict) -> tuple:
-    """The entry's true per-actuator voices as exact-Fraction (onset, dur, midi) lines, top ->
-    bottom (`finals_geometry.voice_lines`, stored by the miner)."""
-    return tuple(
-        tuple((_frac(o), _frac(d), int(m)) for o, d, m in line) for line in entry["voices"])
 
 
 def _line_median(line: tuple) -> int:

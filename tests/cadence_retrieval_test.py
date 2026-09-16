@@ -4,11 +4,11 @@ Every filter ships with an entry it must REJECT: a validator that never fails
 proves nothing. The positive draws read the real committed vocabulary
 (data/cadences/bach_finals.json) -- the retrieval's contract is over that data.
 
-A final is stored two ways: the per-actuator VOICES (the source of BOTH the two-voice outer strata
-frame and a three-or-more-voice close) and the sounding VERTICALS (a projection of the same window,
-kept as the readable artefact). `_entry()` builds a fake entry from hi/lo pairs -- carrying both --
-for the two-voice filters; the N-voice path is tested against the real vocabulary and small
-hand-built voice lists. The reduction itself is tested in cadence_finals_geometry_test.py.
+A final is stored two ways: the per-actuator VOICES (the source of BOTH the two-voice close -- its
+two landing voices, #0394 -- and a three-or-more-voice close) and the sounding VERTICALS (a projection
+of the same window, kept as the readable artefact). `_entry()` builds a fake entry from hi/lo pairs --
+carrying both -- for the two-voice filters; the N-voice path is tested against the real vocabulary and
+small hand-built voice lists. The reductions themselves are tested in cadence_finals_geometry_test.py.
 """
 
 from fractions import Fraction
@@ -17,7 +17,12 @@ import pytest
 
 from cadence import cadence_retrieval as cr
 from cadence import cadence_retrieval_voices as crv
-from cadence.finals_geometry import verticals as _mk_verticals
+from cadence.finals_geometry import (
+    identified_verticals,
+    pair_distinctness,
+    strata_from_window,
+    verticals as _mk_verticals,
+)
 from theory.metre import bar_length
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
@@ -26,7 +31,7 @@ _SIXTEENTH: Fraction = Fraction(1, 16)
 def _entry(**over: object) -> dict:
     """A minimal appropriate 4/4-major-running entry; override one field to make it inappropriate.
     The default hi/lo are grid-clean half-note pairs closing on the tonic (pc 0). They are the
-    entry's two true VOICES -- which is what `cr._lines(entry, 2)` reduces (#0352) -- and its
+    entry's two true VOICES -- which is what `cr._two_voice_lines(entry)` reads (#0352, #0394) -- and its
     VERTICALS are the projection of the same window, stored beside them as the real miner does."""
     hi: list = list(over.pop("hi", [[0.0, 0.5, 72], [0.5, 0.5, 72]]))
     lo: list = list(over.pop("lo", [[0.0, 0.5, 48], [0.5, 0.5, 48]]))
@@ -43,8 +48,10 @@ def _entry(**over: object) -> dict:
 
 
 def _lines2(entry: dict) -> tuple:
-    """The entry's two-voice outer strata frame (the draw's own reduction)."""
-    return cr._lines(entry, 2)
+    """The entry's two-voice close (the draw's own reading); every `_entry()` fixture has a pair."""
+    lines = cr._two_voice_lines(entry)
+    assert lines is not None, "the fixture has no two-voice pair to read"
+    return lines
 
 
 # --- the appropriateness filter, each clause falsified ---------------------
@@ -186,6 +193,85 @@ def check_a_final_held_just_over_the_surface_lands() -> None:
     assert cr._lands(_lines2(eighth), metre=(4, 4), subdivision=_SIXTEENTH, bars=2)
 
 
+# --- the two-voice PAIR (#0394), falsified ----------------------------------
+
+
+def check_a_distinct_landing_pair_is_drawable() -> None:
+    """POSITIVE: the baseline entry's two voices sound together throughout -- a genuine pair."""
+    entry = _entry()
+    assert cr._pair_is_distinct(entry, _lines2(entry))
+
+
+def check_a_pair_silent_for_most_of_the_window_is_not_distinct() -> None:
+    """Must reject what the stored distinctness cannot see. An inner voice fills the bass's silence,
+    so every vertical is distinct (stored 1.0) and `_appropriate` admits it -- but the bass that lands
+    the close enters only at 3/4 of the window, so the pair the draw would stamp is one line for
+    two of its three attacks (BWV 639's shape, a one-voice bar)."""
+    entry = _entry(voices=[
+        [[0.0, 1.0, 72], [1.0, 1.0, 72]],   # soprano
+        [[0.0, 1.5, 60]],                   # inner voice, sounding under the soprano until 1.5
+        [[1.5, 0.5, 48]],                   # bass, entering at 1.5 to land the close
+    ])
+    assert cr._appropriate(entry, mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+    lines = _lines2(entry)
+    assert [m for _o, _d, m in lines[1]] == [48], lines
+    assert not cr._pair_is_distinct(entry, lines)
+
+
+def check_a_one_voice_resolution_is_passed_over() -> None:
+    """Must reject: the bass stops before the last attack and one hand sounds the whole final
+    sonority, so there is no two-voice close to read -- the walk passes over it."""
+    entry = _entry(voices=[
+        [[0.0, 1.0, 72], [0.5, 0.5, 60]],
+        [[0.0, 0.5, 48]],
+    ])
+    assert cr._two_voice_lines(entry) is None
+
+
+def _strata_keep_to_one_voice(entry: dict) -> bool:
+    """True where the window-wide n=2 strata never change voice: at every attack the top sample is
+    one voice's note and the bottom sample one voice's note (`strata_from_window`'s own choice, the
+    first and last of the identified vertical)."""
+    voices = cr._voices_frac(entry)
+    window: list = [note for line in voices for note in line]
+    owner: list[int] = [k for k, line in enumerate(voices) for _note in line]
+    tops: set[int] = set()
+    bottoms: set[int] = set()
+    for _onset, _span, pitched in identified_verticals(window):
+        tops.add(owner[pitched[0][1]])
+        bottoms.add(owner[pitched[-1][1]])
+    return len(tops) == 1 and len(bottoms) == 1 and tops != bottoms
+
+
+def check_landing_voices_are_the_strata_on_every_unspliced_final() -> None:
+    """The byte-identity contract over the real vocabulary: wherever the strata never change voice,
+    the landing voices ARE the strata and the drawn pair's distinctness IS the stored one -- so no
+    such final's draw, verdict or seed map can move."""
+    unspliced = [e for e in cr._library() if _strata_keep_to_one_voice(e)]
+    assert unspliced, "no unspliced final in the vocabulary -- the identity contract is vacuous"
+    for e in unspliced:
+        voices = cr._voices_frac(e)
+        strata = strata_from_window([note for line in voices for note in line], 2)
+        assert cr._two_voice_lines(e) == strata, (e["bwv"], e["movement_id"])
+        assert abs(pair_distinctness(voices, strata) - e["distinctness"]) <= 0.0005 + 1e-9, (
+            e["bwv"], e["movement_id"])
+
+
+def check_the_vocabulary_holds_appropriate_finals_the_strata_splice() -> None:
+    """The landing reading is EXERCISED, not dead: at least one final appropriate for its own slice
+    has strata that change voice, and there the two readings differ."""
+    spliced = [
+        e for e in cr._library()
+        if cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
+                           subdivision=cr._frac(e["subdivision"]), voice_count=2)
+        and not _strata_keep_to_one_voice(e)
+        and cr._two_voice_lines(e) is not None
+        and cr._two_voice_lines(e) != strata_from_window(
+            [note for line in cr._voices_frac(e) for note in line], 2)
+    ]
+    assert spliced, "no appropriate spliced final -- the landing reading is vacuous"
+
+
 # --- vocabulary invariants (the real data) ---------------------------------
 
 
@@ -197,7 +283,8 @@ def check_vocabulary_has_appropriate_non_arrival_finals() -> None:
         e for e in cr._library()
         if cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
                            subdivision=cr._frac(e["subdivision"]), voice_count=2)
-        and not cr._lands(cr._lines(e, 2), metre=tuple(e["metre"]),
+        and cr._two_voice_lines(e) is not None
+        and not cr._lands(cr._two_voice_lines(e), metre=tuple(e["metre"]),
                           subdivision=cr._frac(e["subdivision"]), bars=e["bars"])
     ]
     assert non_arrival_appropriate, "no appropriate-but-non-arrival final -- LANDING skip is vacuous"
@@ -261,7 +348,8 @@ def check_vocabulary_has_appropriate_offgrid_finals() -> None:
     appropriate for its own slice yet not stampable (an ornament finer than 1/32)."""
     offgrid_appropriate = [
         e for e in cr._library()
-        if not cr._composable_on_grid(cr._lines(e, 2))
+        if cr._two_voice_lines(e) is not None
+        and not cr._composable_on_grid(cr._two_voice_lines(e))
         and cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
                             subdivision=cr._frac(e["subdivision"]), voice_count=2)
     ]

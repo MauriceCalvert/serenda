@@ -88,12 +88,14 @@ drawn from this vocabulary (operator ruling 2026-08-21; `src/cadence/cadence_ret
 `is_final` cadence's closing two-bar window, storing:
 
 - scalar descriptors of the outer frame (`mode`, `metre`, `tonic_pc`, `subdivision`, `distinctness`,
-  `hi_range`, `final_pc_hi/lo`, `bars`, `voice_count`, `bwv`);
-- **`verticals`** — per attack `[onset, span, [sounding midi, top→bottom]]`; the two-voice draw
-  reduces these to the outer strata frame (the retired hi/lo), unchanged;
+  `hi_range`, `final_pc_hi/lo`, `bars`, `voice_count`, `bwv`), measured on the verticals and the
+  two-voice outer strata;
+- **`verticals`** — per attack `[onset, span, [sounding midi, top→bottom]]`, the readable projection
+  of the window (no draw reads it: a sample cannot say which note or voice sounds it, #0352/#0394);
 - **`voices`** — the true per-actuator voice lines (each note `[onset, dur, midi]`), register-sorted
-  top→bottom; the source of a **three-or-more-voice** close, reduced to the piece's voice count by
-  register (`cadence_retrieval._reduce_to_n_voices`).
+  top→bottom; the source of every draw. A **two-voice** close reads its two landing voices from them
+  (`finals_geometry.landing_voice_lines`, #0394); a **three-or-more-voice** close is reduced to the
+  piece's voice count by register (`cadence_retrieval_voices._reduce_to_n_voices`).
 
 The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
 and seats each voice into its own instrument's register (`cadence_gesture_render`). Rebuild:

@@ -8,7 +8,8 @@ out or a timestamp scrubbed to.
 
 The pool is the QUALITY filter only -- major, rooted+octave close, distinct, soprano ambit,
 stampable, two-voice-clean (cadence_retrieval._appropriate minus the piece-fit metre/subdivision
-gates, plus the two draw-time gates). It is NOT the piece-eligible set: for a given 2/4 prelude the
+gates, plus the draw-time gates that do not need the piece). Each clip sounds the two lines the
+draw itself would stamp: the landing voices (#0394). It is NOT the piece-eligible set: for a given 2/4 prelude the
 exact-metre gate leaves only a couple, so a sampler that respected it would be one clip long. This
 shows the whole menu, ordered duple-first so the metres nearest a 2/4 prelude lead.
 
@@ -61,15 +62,23 @@ class _Clip:
 def _quality(entry: dict) -> bool:
     """The quality gates: a real, singable, stampable two-voice major final that closes on a
     rooted tonic octave -- `_appropriate` minus its piece-fit metre/subdivision gates, plus the
-    two draw-time gates (`_composable_on_grid`, `_two_voice_fit`)."""
-    return (
+    draw-time gates on the lines the draw would stamp (a distinct landing pair, the grid, fit, no
+    unwarranted chromatic). `_lands` is left out: it needs the piece's own running subdivision."""
+    stored: bool = (
         entry["mode"] == "major"
         and entry["final_pc_lo"] == entry["tonic_pc"]
         and entry["final_pc_hi"] == entry["tonic_pc"]
         and entry["distinctness"] >= _MIN_DISTINCT
         and entry["hi_range"] <= _MAX_AMBIT
-        and R._composable_on_grid(entry)
-        and R._two_voice_fit(entry)
+    )
+    lines: tuple | None = R._two_voice_lines(entry)
+    return (
+        stored
+        and lines is not None
+        and R._pair_is_distinct(entry, lines)
+        and R._composable_on_grid(lines)
+        and R._lines_fit(lines)
+        and R._no_unwarranted_chromatic(lines, mode=entry["mode"], tonic_pc=entry["tonic_pc"])
     )
 
 
@@ -77,8 +86,9 @@ def _seated(entry: dict) -> _Clip:
     """One entry transposed to F and octave-seated so its lowest note clears the bass floor,
     both voices shifted as one (Bach's spacing and internal intervals preserved)."""
     delta_pc: int = (_TARGET_TONIC_PC - entry["tonic_pc"]) % 12
-    hi = R._to_voice(entry["hi"])
-    lo = R._to_voice(entry["lo"])
+    lines: tuple | None = R._two_voice_lines(entry)
+    assert lines is not None, f"BWV {entry['bwv']} has no two-voice pair; _quality admits only pairs"
+    hi, lo = lines
     lowest: int = min(m for _o, _d, m in (*hi, *lo)) + delta_pc
     # Smallest whole-octave lift that clears the floor (ceil((floor - lowest) / 12) octaves).
     shift: int = max(0, -(-(_BASS_FLOOR_MIDI - lowest) // 12)) * 12

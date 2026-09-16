@@ -5,12 +5,20 @@ note held across k attacks is sampled k times, and emitting one note per sample 
 k repeated attacks. `strata_from_window` rejoins the samples of one note -- keyed on the note's
 IDENTITY, never on pitch equality, so a pitch Bach genuinely strikes twice stays two notes.
 
+The second is #0394's: a stratum is an envelope, not a voice. Where the soprano rests or an inner
+voice crosses above it, the top stratum takes the inner voice's notes, and the join is a leap Bach
+never wrote. A two-voice close therefore reads `landing_voice_lines` -- the voices that sound the
+top and bottom of the final sonority, each read whole -- which is the strata wherever those keep to
+one voice.
+
 Every property ships with the case it must REJECT: a rejoin that never refuses to rejoin would be a
 blind pitch-coalescer, which is precisely the wrong fix.
 """
 
 from cadence.finals_geometry import (
     identified_verticals,
+    landing_voice_lines,
+    pair_distinctness,
     strata_from_window,
     verticals,
     voice_lines,
@@ -92,3 +100,96 @@ def check_voice_lines_keeps_real_durations() -> None:
     top, bass = voice_lines(rows)
     assert top == ((0.0, 0.5, 72), (0.5, 0.5, 71))
     assert bass == ((0.0, 1.0, 48),)
+
+
+# --- the landing voices (#0394) --------------------------------------------------------------
+
+def _flat(voices: list) -> list:
+    """The window of a per-voice fixture, as the strata read it."""
+    return [note for line in voices for note in line]
+
+
+# The soprano RESTS for the first quarter while an inner brise voice runs ABOVE where it will enter
+# (BWV 990's shape, the #0394 repro): the inner voice's C6 and D5 are the top sounding pitches there.
+_SOPRANO_ENTERS_LATE: list = [
+    [(0.25, 0.75, 76)],                                                  # soprano: E5 from beat 2
+    [(0.0, 0.125, 84), (0.125, 0.125, 74), (0.25, 0.25, 67), (0.5, 0.5, 64)],  # inner voice
+    [(0.0, 1.0, 48)],                                                    # bass
+]
+
+
+def check_the_top_stratum_splices_a_resting_soprano() -> None:
+    """The defect, asserted so a regression to the strata cannot pass silently: the top stratum
+    begins on the INNER voice's C6 and D5 and only then joins the soprano."""
+    top, _bottom = strata_from_window(_flat(_SOPRANO_ENTERS_LATE), 2)
+    assert [m for _o, _d, m in top] == [84, 74, 76], top
+
+
+def check_the_landing_soprano_is_one_voice() -> None:
+    """The fix: the soprano is the voice sounding the top of the final sonority, read whole, so it
+    carries only its own E5 -- no inner-voice note, no fabricated drop into it."""
+    soprano, bass = landing_voice_lines(_SOPRANO_ENTERS_LATE)
+    assert soprano == ((0.25, 0.75, 76),), soprano
+    assert bass == ((0.0, 1.0, 48),), bass
+
+
+def check_a_crossing_inner_voice_stays_out_of_the_soprano() -> None:
+    """An inner voice that crosses ABOVE a sounding soprano for one attack is the top stratum there,
+    and not part of the landing soprano."""
+    voices: list = [
+        [(0.0, 0.5, 72), (0.5, 0.5, 71), (1.0, 1.0, 72)],   # soprano C5 B4 C5
+        [(0.0, 0.25, 67), (0.25, 0.25, 74), (0.5, 1.5, 67)],  # inner voice jumps to D5 over C5
+        [(0.0, 1.0, 43), (1.0, 1.0, 48)],                    # bass G2 C3
+    ]
+    top, _bottom = strata_from_window(_flat(voices), 2)
+    assert 74 in [m for _o, _d, m in top], top               # the strata take the crossing D5
+    soprano, _bass = landing_voice_lines(voices)
+    assert [m for _o, _d, m in soprano] == [72, 71, 72], soprano
+
+
+def check_landing_voices_are_the_strata_when_voices_keep_their_places() -> None:
+    """Identity: where no voice rests under or crosses the outer pair, the landing voices ARE the
+    strata -- the byte-identity every unspliced final relies on."""
+    voices: list = [
+        [(0.0, 0.5, 76), (0.5, 0.5, 74), (1.0, 1.0, 72)],
+        [(0.0, 1.0, 67), (1.0, 1.0, 64)],
+        [(0.0, 0.5, 48), (0.5, 0.5, 43), (1.0, 1.0, 36)],
+    ]
+    assert landing_voice_lines(voices) == strata_from_window(_flat(voices), 2)
+
+
+def check_a_keyboard_hand_reduces_inside_itself() -> None:
+    """A polyphonic hand (one actuator playing a chord) gives the soprano its OWN top note: the G4
+    under the E5 stays out of the line."""
+    voices: list = [
+        [(0.0, 0.5, 72), (0.5, 0.5, 76), (0.5, 0.5, 67)],   # right hand: C5, then E5 over G4
+        [(0.0, 1.0, 48)],
+    ]
+    soprano, _bass = landing_voice_lines(voices)
+    assert [m for _o, _d, m in soprano] == [72, 76], soprano
+
+
+def check_a_one_voice_resolution_has_no_pair() -> None:
+    """Must reject: the bass has stopped and ONE voice sounds the whole final sonority (its chord's
+    top and bottom), so there is no two-voice close to read."""
+    voices: list = [
+        [(0.0, 1.0, 72), (0.5, 0.5, 60)],   # a hand holding C5, adding C4 at the resolution
+        [(0.0, 0.5, 48)],                   # bass ends before the last attack
+    ]
+    assert landing_voice_lines(voices) is None
+
+
+def check_pair_distinctness_of_the_strata_is_the_stored_measure() -> None:
+    """For the window-wide strata it is the miner's own `distinctness` (top != bottom per attack of
+    the verticals) -- which is why an unspliced final's verdict cannot move."""
+    vert = verticals(_flat(_SOPRANO_ENTERS_LATE))
+    stored: float = sum(1 for _o, _s, p in vert if p[0] != p[-1]) / len(vert)
+    lines = strata_from_window(_flat(_SOPRANO_ENTERS_LATE), 2)
+    assert pair_distinctness(_SOPRANO_ENTERS_LATE, lines) == stored == 1.0
+
+
+def check_pair_distinctness_sees_a_silent_landing_voice() -> None:
+    """Must reject what the verticals cannot see: the landing soprano is silent for 2 of the window's
+    4 attacks, so the drawn pair is distinct at only half of them."""
+    lines = landing_voice_lines(_SOPRANO_ENTERS_LATE)
+    assert pair_distinctness(_SOPRANO_ENTERS_LATE, lines) == 0.5

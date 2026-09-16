@@ -11,14 +11,15 @@ from fractions import Fraction
 @dataclass(frozen=True)
 class RetrievedFinal:
     """A real Bach final drawn from the corpus vocabulary (operator ruling
-    2026-08-21): the ``voice_count`` register-strata of a movement's closing
-    window, kept as absolute MIDI pitches beside the source tonic so a consumer
+    2026-08-21): ``voice_count`` of the voices of a movement's closing window,
+    kept as absolute MIDI pitches beside the source tonic so a consumer
     transposes by a pitch-class delta and octave-seats the whole gesture as one --
     Bach's own spacing and internal (chromatic) intervals preserved. `lines` runs
     top -> bottom, each a tuple of (onset, duration, midi) in whole-note units,
-    onset relative to the gesture start. A two-voice draw has two lines (the outer
-    framework); a three-voice draw carries the inner line too. This replaces the
-    stamped clausula for a running final."""
+    onset relative to the gesture start. A two-voice draw has two lines, the
+    voices that land the final sonority's top and bottom (#0394); a three-voice
+    draw carries an inner voice too. This replaces the stamped clausula for a
+    running final."""
     bwv:            str
     source_tonic_pc: int
     bars:           int   # bars the gesture occupies (the extraction window)

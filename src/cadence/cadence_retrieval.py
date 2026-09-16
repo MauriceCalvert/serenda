@@ -7,12 +7,14 @@ last bars and seed-selected among the survivors -- seed demoted to a tiebreak
 over an already-fitting set, never the selector over the whole heavy menu.
 
 The draw is VOICE-COUNT-GENERAL (docs/Tier3_Design/unified_close.md). A TWO-voice draw takes the
-outer STRATA frame of any appropriate final -- the top and bottom sounding pitch at each attack, the
-retired hi/lo, unchanged. A THREE-or-more-voice draw takes the true per-actuator VOICES of a final
-with at least that many monophonic voices, reducing Bach's richer four- and five-part closes to the
-essential N by register (soprano, bass, and the inner voice(s) nearest the middle) -- coherent
-lines that fit a consort, where a strata reduction would jump between voices. A four-voice draw is
-the same machinery over four-voice sources.
+two LANDING voices of any appropriate final (#0394, `finals_geometry.landing_voice_lines`): the
+voice that sounds the top of the final sonority and the voice that sounds its bottom, each read whole.
+It used to take the outer STRATA -- the top and bottom sounding pitch at each attack -- which jump to
+another voice wherever the soprano rests or an inner voice crosses above it; wherever they never do,
+the two readings are identical. A THREE-or-more-voice draw takes the true per-actuator VOICES of a
+final with at least that many monophonic voices, reducing Bach's richer four- and five-part closes to
+the essential N by register (soprano, bass, and the inner voice(s) nearest the middle) -- coherent
+lines that fit a consort. A four-voice draw is the same machinery over four-voice sources.
 
 Appropriateness, in order (the filters the operator agreed 2026-08-21):
   * mode           -- major vs minor, hard: a minor close on a major piece is wrong;
@@ -49,6 +51,14 @@ STAMPABILITY it is kept OUT of `_appropriate` deliberately, so the seed->final m
 stable and only a would-be non-arrival draw is redirected -- a piece that already drew a
 landing final is unchanged.
 
+A TWO-VOICE PAIR (also draw-time). The stored descriptors `_appropriate` reads were measured on
+the outer strata and on every voice's verticals, so they cannot see the drawn pair: the walk passes
+over a window whose final sonority is sounded by ONE voice (no pair to read), and applies the
+distinctness contract to the two lines it actually draws (`finals_geometry.pair_distinctness`) --
+a landing voice silent for most of the window leaves a monophonic slice the verticals hide. For a
+final the strata never splice both equal what `_appropriate` already judged, so its verdict and the
+seed->final map cannot move.
+
 No fallback (L030): the skip chooses a different real, appropriate final, never a
 degrade; if NO survivor is stampable and landing (a gap in the vocabulary or the brief),
 that is surfaced by a throw -- never a silent quantise or a stamped-clausula fallback.
@@ -67,7 +77,7 @@ from common.constants import (
 )
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
-from cadence.finals_geometry import strata_from_window
+from cadence.finals_geometry import landing_voice_lines, pair_distinctness
 from theory.metre import bar_length
 
 # The onset/duration grid the stored floats round to: musical durations are
@@ -90,22 +100,25 @@ def _frac(x: float) -> Fraction:
     return Fraction(x).limit_denominator(_DURATION_GRID)
 
 
-def _lines(entry: dict, voice_count: int) -> tuple:
-    """The ``voice_count`` register-strata of ``entry`` as exact-Fraction (onset, dur, midi) lines,
-    top -> bottom. ``voice_count == 2`` is the outer framework the two-voice draw has always used
-    (the retired hi/lo).
+def _voices_frac(entry: dict) -> tuple:
+    """The entry's true per-actuator voices as exact-Fraction (onset, dur, midi) lines, top ->
+    bottom (`finals_geometry.voice_lines`, stored by the miner) -- the source of every draw."""
+    return tuple(
+        tuple((_frac(o), _frac(d), int(m)) for o, d, m in line) for line in entry["voices"])
 
-    Reduced from the entry's true ``voices`` -- the notes themselves -- and NOT from the stored
-    ``verticals``, because a vertical is a per-attack pitch SAMPLE that cannot say whether a pitch
-    is a note being held or a note being struck again: reducing it emitted one attack per sample and
-    re-articulated Bach's held bass as a stream of repeated notes (#0352). `strata_from_window`
-    carries each sample's note identity and rejoins the held ones. The two are otherwise the same
-    window -- ``verticals`` is a projection of it -- so the pool, the filters and the seeded walk
-    are unchanged; only a note Bach held stops being restruck.
+
+def _two_voice_lines(entry: dict) -> tuple | None:
+    """The entry's two-voice close, (soprano, bass) exact-Fraction (onset, dur, midi) lines, or None
+    where one voice sounds the whole final sonority -- read from the true ``voices``, never the stored
+    ``verticals``: a vertical is a per-attack pitch SAMPLE that cannot say whether a pitch is held or
+    struck again (#0352), nor which voice sounds it (#0394). See `finals_geometry.landing_voice_lines`.
     """
-    window: list = [(_frac(o), _frac(d), int(m))
-                    for line in entry["voices"] for o, d, m in line]
-    return strata_from_window(window, voice_count)
+    return landing_voice_lines(_voices_frac(entry))
+
+
+def _pair_is_distinct(entry: dict, lines: tuple) -> bool:
+    """The distinctness contract on the pair actually drawn (module docstring, A TWO-VOICE PAIR)."""
+    return pair_distinctness(_voices_frac(entry), lines) >= CADENCE_RETRIEVAL_MIN_DISTINCTNESS
 
 
 def _composable_on_grid(lines: tuple) -> bool:
@@ -138,10 +151,11 @@ def _appropriate(
 ) -> bool:
     """Every appropriateness filter, ANDed. See the module docstring.
 
-    Reads the stored OUTER-frame descriptors (`final_pc_hi/lo`, `distinctness`, `hi_range`): the
-    top and bottom strata of any N-voice reduction are the same outer frame (max/min sounding), so
-    these characterise the close for every voice count. The per-voice-count strata (and the inner
-    voices' triad landing, and FIT) are drawn later, on the chosen final.
+    Reads the stored OUTER-frame descriptors (`final_pc_hi/lo`, `distinctness`, `hi_range`),
+    measured by the miner on the outer strata and the verticals: the top and bottom of the final
+    sonority are the notes every reduction ends on, so these characterise the close for every voice
+    count. The drawn lines (a two-voice pair's own distinctness, the inner voices' triad landing,
+    FIT) are judged later, on the chosen final.
 
     The BASS roots the close on the tonic for every voice count. The SOPRANO landing is
     voice-count-aware: a two-voice close is the bare tonic OCTAVE (soprano on the tonic, 14/15 of
@@ -264,11 +278,10 @@ def draw_retrieved_final(
     """The appropriate Bach final for a running piece at ``voice_count`` voices, seed-picked among
     the fit.
 
-    A TWO-voice draw takes the outer strata frame of any appropriate final (the retired hi/lo,
-    unchanged). A THREE-or-more-voice draw takes the true per-actuator VOICES of a final, reducing
-    Bach's richer closes to the essential N by register (`cadence_retrieval_voices`, a split for
-    M008). Both start at the seeded index and walk to the first STAMPABLE, FIT, LANDING survivor
-    (no fallback, L030)."""
+    A TWO-voice draw takes the two landing voices of any appropriate final (#0394). A THREE-or-more-
+    voice draw takes the true per-actuator VOICES of a final, reducing Bach's richer closes to the
+    essential N by register (`cadence_retrieval_voices`, a split for M008). Both start at the seeded
+    index and walk to the first STAMPABLE, FIT, LANDING survivor (no fallback, L030)."""
     if voice_count == 2:
         return _draw_outer_frame(mode=mode, metre=metre, subdivision=subdivision, variant=variant)
     from cadence.cadence_retrieval_voices import draw_voices  # function-level: breaks the import cycle
@@ -279,8 +292,9 @@ def draw_retrieved_final(
 def _draw_outer_frame(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
 ) -> RetrievedFinal:
-    """The two-voice outer-frame draw: the strata (hi/lo) of any appropriate final. Byte-identical to
-    the pre-N-voice behaviour -- the pool, the seeded walk and every filter are unchanged."""
+    """The two-voice outer-frame draw: the landing voices (soprano, bass) of any appropriate final
+    (#0394). The pool and the seeded walk are unchanged; the walk also passes over a final with no
+    two-voice pair to read (A TWO-VOICE PAIR, module docstring)."""
     survivors: list[dict] = sorted(
         (e for e in _library()
          if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision, voice_count=2)),
@@ -295,7 +309,9 @@ def _draw_outer_frame(
     start: int = variant % count  # lawcheck: L028 plain counts -- an index, not a musical quantity
     for step in range(count):
         cand: dict = survivors[(start + step) % count]  # lawcheck: L028 survivor-list index, not a musical quantity
-        lines: tuple = _lines(cand, 2)
+        lines: tuple | None = _two_voice_lines(cand)
+        if lines is None or not _pair_is_distinct(cand, lines):
+            continue
         if (_composable_on_grid(lines)
                 and _closes_on_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
                 and _lines_fit(lines)
@@ -306,8 +322,8 @@ def _draw_outer_frame(
     assert False, (
         f"no STAMPABLE, FIT, LANDING two-voice Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
         f"all {count} appropriate finals carry sub-1/32 ornament detail, collapse to a unison run / an "
-        f"unplayable internal leap, or run through the barline without broadening -- widen the "
-        f"vocabulary or the brief (no fallback, L030)"
+        f"unplayable internal leap, run through the barline without broadening, or have no distinct "
+        f"pair of landing voices -- widen the vocabulary or the brief (no fallback, L030)"
     )
 
 

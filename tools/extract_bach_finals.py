@@ -52,11 +52,15 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
     a usable gesture (fragmentary, monophonic, or triplet-timed).
 
     The window is stored two ways: the true per-actuator VOICES (`finals_geometry.voice_lines`, the
-    source of a three-or-more-voice close) and the sounding VERTICALS (a projection kept as the
-    readable artefact). The DROP gates (distinctness, dyadic timing, legality below) are evaluated on
-    the two-voice OUTER reduction -- `strata_from_window(window, 2)`, the SAME reduction the draw
-    performs (#0352), so the miner judges exactly the lines a two-voice piece will sound. Reducing
-    the stored verticals instead would judge a held note as a run of re-attacks."""
+    source of every retrieved close) and the sounding VERTICALS (a projection kept as the readable
+    artefact). The DROP gates (distinctness, dyadic timing, legality below) and `hi_range` are
+    evaluated on the two-voice OUTER strata -- `strata_from_window(window, 2)`, rejoined by note
+    identity (#0352); reducing the stored verticals instead would judge a held note as a run of
+    re-attacks. Since #0394 a two-voice piece sounds the LANDING voices instead
+    (`finals_geometry.landing_voice_lines`), which end on the same two notes and are identical wherever
+    the strata never change voice. Measured over this vocabulary (#0394): no landing pair of an
+    admitted final is illegal, and no admitted final's landing soprano is wider than the `hi_range`
+    bound. Judging these gates on the landing voices themselves is a re-mine (#0425)."""
     rows = list(conn.execute(
         "select n.actuator, n.Offset, n.Duration, n.midiNote, n.onset_tick, n.release_tick, f.ppq "
         "from vNoteStrict n "

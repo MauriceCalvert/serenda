@@ -66,13 +66,35 @@ symptom was a 2-voice close hammering the tonic as 26 consecutive 32nds (finding
 now carries its note's IDENTITY and consecutive samples of the same note rejoin into one held note;
 because the test is identity and not pitch equality, a pitch Bach genuinely strikes twice stays two
 notes. The pool, the filters and the seeded walk are unchanged.
+
+**The two-voice close reads VOICES too (#0394, 2026-09-16).** The `n = 2` strata still jumped between
+voices: in 12 of the 27 two-voice-drawable finals that come from three or more voices, and in 7 of the
+20 native two-voice windows, a stratum changed voice mid-window. At the join it made a leap Bach never
+wrote (BWV 854's bass C#4, A4, F#3; BWV 543's bass G#4, #0406) or put a brisé accompaniment in the
+soprano (BWV 990 on invention C/1000, #0394). It also refused Bach's own two-part closes (BWV 778,
+Invention 7: bass C3, D#5, C4).
+
+The two-voice draw now reads `finals_geometry.landing_voice_lines`:
+- the voice sounding the top of the final sonority (soprano) and the voice sounding its bottom (bass),
+  each as its own outer line;
+- identical to the strata wherever those never change voice (all 405 finals checked).
+
+The median roles of `_reduce_to_n_voices` are not used at `n = 2`: on organ and keyboard sources they
+misread an inner fragment as the soprano (BWV 531).
+
+The walk passes over:
+- a final whose sonority is sounded by one voice;
+- a pair failing the distinctness contract on the lines actually drawn
+  (`finals_geometry.pair_distinctness`; equal to the stored value for every unspliced final).
+
+Crossings and unisons stay: they are warnings. Measurements, reach and prediction are in #0394.
 `_reduce_to_n_voices(voices, n)` keeps the essential `n` **monophonic** voices by register —
 soprano, bass, and the inner voice(s) nearest the evenly-spaced middle — so Bach's four- and
 five-part closes reduce to three cleanly (keyboard/organ actuators, being polyphonic, are dropped
 by `_strictly_monophonic`).
 
-**Draw.** `draw_retrieved_final(*, …, voice_count)` splits: `voice_count == 2` is the unchanged outer
-frame; `>= 3` takes finals with **≥ n monophonic voices**, reduces to `n`, and requires a **FULL,
+**Draw.** `draw_retrieved_final(*, …, voice_count)` splits: `voice_count == 2` is the outer frame,
+read as its two landing voices (#0394); `>= 3` takes finals with **≥ n monophonic voices**, reduces to `n`, and requires a **FULL,
 rooted close** — the bass resolves to the tonic and **every** voice is still sounding at that
 resolution, together a tonic triad (`_closes_rooted_triad`, anchored on the bass's own last note so
 a bass-dropout junk close is rejected, and requiring all voices present so no upper voice vanishes).

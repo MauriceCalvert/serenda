@@ -5,13 +5,16 @@ severity: medium
 disposition: open
 scope: cadence / planner.harmonic_planner (the close's grid slots)
 rules: [E010, R014]
-blocked_by: [346]
+blocked_by: [394, 425]
 ---
 
-**Blocked by #0346 (2026-09-16).** `s/f0346-exact-bars` (`c572e9d3`, committed, due to land next) rewrites how every
-genre's close is planned (`cadence_planner`, `cadence_final_draw`, `formal_planner`, `genre_length`). Bar 35 of this
-36-bar piece sits in that close, so its errors may move or vanish once #0346 lands, and a fix made before then would
-collide with it. Re-run the repro on master after #0346 first.
+**Blocked by #0394 and #0425 (revised 2026-09-16).** #0346 has landed, and the repro still carries both errors
+on master (reconfirmed on `0a62339d`).
+- **#0394 settles the splice half** on its branch `s/f0394-close-strata`. That branch is ear-gated and not
+  integrated.
+- **What remains is one error:** the G#2 at bar 35 beat 2.5.
+- **#0425 is a candidate root of that error.** BWV 543's stored window is half a bar off the corpus
+  barline. Re-read the grid half only after both land.
 
 ## Problem
 
@@ -66,3 +69,26 @@ class). Other keys, seeds and genres sharing the close are unmeasured.
 
 It is an error-level fault in a shipped genre's close, probably one of #0393's family in duple metre. It needs its own
 reading of the grid against the template and its own confirming composes, apart from #0384's harmony A/B.
+
+## Update 2026-09-16 -- #0394 settles the splice half; the grid half remains
+
+**The splice half is settled, confirmed on the branch.** On `s/f0394-close-strata` a two-voice close reads
+Bach's landing voices (`finals_geometry.landing_voice_lines`), not the n=2 strata. BWV 543's bass is then the
+pedal's own line: F2, D3 (held 3/16), B2, G#2, B2, A1.
+- Composed once on each side (worktree `output\f0394\A` and `B`), invention Am/1003 changes only in bar 35.
+- The G#4 at beat 2 is gone, and so is its error: **2 errors become 1.**
+
+**The grid half remains: the G#2 at beat 2.5.** It is Bach's own pedal G#, the dominant's leading tone,
+judged against the planned iv half of bar 35. The #0394 analysis adds a fact to the second root named above.
+- **BWV 543's stored window starts half a bar off the corpus barline** (#0425: the window is cut back from
+  the restored final chord, not from a barline).
+- **So Bach's metre sits half a bar late against ours.** His dominant beat, the G#2 and B2, falls in our
+  bar 35's first half, and his pedal A1 arrives on our beat 3. The fixed half-bar annotation
+  (iv | V V | i) is set against a gesture displaced by half a bar.
+
+**Two candidate roots now stand for the remaining error.** Either can explain it:
+- the retrieved final's grid ignores the gesture's own harmonic rhythm (the analysis above);
+- the window phase (#0425).
+
+Re-running the repro after #0425 re-anchors the window will tell them apart. Until then this finding is
+blocked on #0394 (to land) and #0425.
