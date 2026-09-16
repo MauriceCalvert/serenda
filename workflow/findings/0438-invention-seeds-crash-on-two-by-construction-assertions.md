@@ -2,7 +2,7 @@
 id: 438
 slug: invention-seeds-crash-on-two-by-construction-assertions
 severity: medium
-disposition: open
+disposition: implemented
 scope: episode.render_finalise (emit crossing gate), episode.render_seams._pedal_anchor (free-tail seam pedal)
 rules: [L004, L030, L025]
 blocked_by: []
@@ -57,3 +57,26 @@ rate is invisible on the usual A/B keys.
 Trace each class to its producing site before any change. For class 2, find the pedal band's producer and why it can
 be narrower than an octave. For class 1, find the seat path that realised the crossed sixteenth. Neither assert should
 be loosened (D010: guards detect).
+
+## Resolution
+
+2026-09-16, worktree `f0438-construction-asserts`. The repros were re-run on master `c0c2787c` first:
+
+- **Class 1 (emit crossing gate) no longer reproduces.** A/1252 composes with 0 errors. E/1126 no longer crosses
+  at bar 5. It now runs past the exposition, which #0408's octave dodge changed (`d2e9e51d`), and refuses later on
+  class 2. With the pedal fixed it composes with 0 errors (below). No sighting is left to trace. The gate stays as
+  it is and will fire again if one returns.
+- **Class 2 (dominant pedal has no octave) is fixed.** Root: the episode band is a register TARGET at least a
+  fifth wide (`episode_planner_register._MIN_REGISTER_WIDTH`), not an octave, so it need not hold the pedal's pitch
+  class. `render_seams._pedal_anchor` asked it to anyway, with its own stricter octave rule. The episode's octave
+  authority (`episode_planner_octaves`, used for every skeleton pitch) already seats a pitch its band omits:
+  nearest the band. Now the pedal keeps the lowest octave its band holds, as before, so every piece that composed
+  is unchanged. Only when the band omits the pitch class does it take that authority's octave
+  (`nearest_register_octave`, which now takes an optional instrument compass bounding both of its scans, so a
+  pitch the instrument lacks is never a candidate). A compass that holds no octave of the pedal still refuses.
+  Tests: `tests/episode_pedal_anchor_test.py` (the E/1126 band 48..58 seats B2; a compass floored at 48 seats B3
+  rather than refusing; a compass holding no B refuses).
+- **Confirmed:** invention E/1126 composes with 0 errors and 9 warnings; the bar-38 dominant pedal sounds B2 (47),
+  as predicted.
+- **Blind Bob on E/1126: NOT FIT.** His faults are the queue's known classes (literal returns #0413/#0415, crossings #0439, stretto seams) plus the pedal episode's texture, which this fix only let compose: filed #0465.
+- **Em/1105** now refuses on a third invariant, the exposition's octave seat. Filed as #0464.

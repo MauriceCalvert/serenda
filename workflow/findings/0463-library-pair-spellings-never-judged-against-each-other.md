@@ -58,9 +58,25 @@ The piece checker was blind to it as well. That was fixed on `s/sg-pair-spelling
 `cross_relation` now reads the melodic-minor 6th (`grid_harmony_warrant.licit_raise_of`) and a raise in either voice.
 So a compose that sounds one of these pairs reports it now, as a warning.
 
+## What Bach does (measured 2026-09-16, answers question 1)
+
+Over the 54 P1 exposition windows of #0436's countersubject mine (canonical.db; the countersubject is voice A after
+the answer enters, judged against the answer; letters read in the C/A-minor transposition with sharp spelling), the
+countersubject and answer spell one letter two ways:
+
+| mode | windows | within the bar | at the same moment |
+|---|---|---|---|
+| minor | 23 | 8 (35%) | 1 (BWV 869, the chromatic B-minor fugue) |
+| major | 31 | 5 | 1 (BWV 873, whose catalogue key is wrong, #0405) |
+
+So the in-bar cross relation is Bach's ordinary practice (35% of minor windows, the library's own rate) and must
+not be refused. The same-moment clash is rare, and it appears in a deliberately chromatic subject. Refuse the
+same-moment clash only: the 23 same-moment listed rows. Script: `measure_cs_cross_relation.py`, in the main checkout's
+`output\pruned_worktrees\f0438-construction-asserts\f0463\` beside its dependency.
+
 ## Open questions for the session
 
-1. **What Bach does.** Measure the invention subject/countersubject pairs (data/mined first): does a melodic-minor
+1. **What Bach does.** ANSWERED above. Measure the invention subject/countersubject pairs (data/mined first): does a melodic-minor
    line in one voice sound its raised 6th or 7th against the natural in the other within the bar, or at the same
    moment? Answer that before choosing between refusing the same-moment clash only and refusing the whole bar.
 2. **Where the refusal lives.** The generators should prevent this at source (D010): the constructed countersubject's

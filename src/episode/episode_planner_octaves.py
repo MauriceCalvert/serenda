@@ -21,11 +21,12 @@ _OCTAVE_RANGE: range = range(0, 10)
 _EXTENDED_MARGIN: int = 12
 
 
-def _nearest_octave(
+def nearest_register_octave(
     sem_off: int,
     reference: float,
     reg_lo: int,
     reg_hi: int,
+    compass: tuple[int, int] | None = None,
 ) -> int:
     """Octave placing *sem_off* nearest *reference*, within register.
 
@@ -33,12 +34,16 @@ def _nearest_octave(
     compass narrower than an octave omits some pitch class), widens to
     [reg_lo - 12, reg_hi + 12].  Ties resolve to the lower octave number,
     matching the original in-line scan.  Returns -1 when even the widened
-    scan finds nothing.
+    scan finds nothing. *compass*, when given, bounds BOTH scans: a pitch the
+    instrument cannot sound is never a candidate (#0438's dominant pedal).
     """
+    c_lo, c_hi = compass if compass is not None else (0, 127)
     best_oct: int = -1
     best_dist: float = float("inf")
     for o in _OCTAVE_RANGE:
         midi: int = sem_off + 12 * (o + 1)
+        if not c_lo <= midi <= c_hi:
+            continue
         if reg_lo <= midi <= reg_hi:
             dist: float = abs(midi - reference)
             if dist < best_dist or (dist == best_dist and o < best_oct):
@@ -49,6 +54,8 @@ def _nearest_octave(
 
     for o in _OCTAVE_RANGE:
         midi = sem_off + 12 * (o + 1)
+        if not c_lo <= midi <= c_hi:
+            continue
         if reg_lo - _EXTENDED_MARGIN <= midi <= reg_hi + _EXTENDED_MARGIN:
             dist = abs(midi - reference)
             if dist < best_dist or (dist == best_dist and o < best_oct):
@@ -87,7 +94,7 @@ def _assign_octaves(
     for i, deg in enumerate(degrees):
         sem_off: int = root_pc + sem_table[deg]
         reference: float = centre if i == 0 else float(prev_midi)
-        best_oct: int = _nearest_octave(
+        best_oct: int = nearest_register_octave(
             sem_off=sem_off, reference=reference, reg_lo=reg_lo, reg_hi=reg_hi,
         )
         assert best_oct >= 0, (

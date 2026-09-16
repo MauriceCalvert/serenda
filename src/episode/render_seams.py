@@ -16,6 +16,7 @@ from common.domain import (
     Scoring,
 )
 from common.treatment_table import pedal_type
+from episode.episode_planner_octaves import nearest_register_octave
 from episode.episode_solver import (
     EpisodeKnot,
     SolverResult,
@@ -215,17 +216,23 @@ def _pedal_anchor(
     hi = min(hi, inst.sounding_high)
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    octave: int | None = None
-    for o in range(1, 9):
-        midi: int = diatonic_pos_to_midi(
-            pos=o * 7 + (degree - 1), root_pc=root_pc, scale=scale,
-        )
-        if lo <= midi <= hi:
-            octave = o
-            break
-    assert octave is not None, (
-        f"no octave places the dominant pedal (degree {degree} of "
-        f"{key!r}) inside register ({lo}, {hi})"
+
+    def pedal_midi(octave: int) -> int:
+        return diatonic_pos_to_midi(pos=octave * 7 + (degree - 1), root_pc=root_pc, scale=scale)
+
+    # The pedal sits in the LOWEST octave its band holds. The episode band is a register
+    # target at least a fifth wide (episode_planner_register._MIN_REGISTER_WIDTH), not an
+    # octave, so it need not hold the pedal's pitch class at all (#0438: B in a 48..58 band
+    # for E major). Then the octave is the one the episode's own octave authority gives every
+    # other pitch the band omits: nearest the band (episode_planner_octaves).
+    in_band: list[int] = [o for o in range(1, 9) if lo <= pedal_midi(o) <= hi]
+    octave: int = in_band[0] if in_band else nearest_register_octave(
+        sem_off=pedal_midi(0) - 12, reference=(lo + hi) / 2, reg_lo=lo, reg_hi=hi,
+        compass=(inst.sounding_low, inst.sounding_high),
+    )
+    assert octave >= 0, (
+        f"no octave inside the {inst.name} compass ({inst.sounding_low}, {inst.sounding_high}) places "
+        f"the dominant pedal (degree {degree} of {key!r}) within an octave of register ({lo}, {hi})"
     )
     return degree, octave
 
