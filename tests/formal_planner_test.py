@@ -754,6 +754,27 @@ def check_the_exposition_answer_entry_is_planned_in_the_dominant() -> None:
 
 def check_a_tonal_answer_entry_is_harmonised_window_by_window() -> None:
     """The exposition's tonal answer keeps its home-key run (answered at the fourth) as its own slot: the entry
+    carries key windows C then G, and the harmony windows of its first bar are cut where the step changes as well
+    as at the half bar -- C, then G, then G (#0462). REJECT: a real answer (one run) has no key windows."""
+    from planner.harmonic_planner_windows import entry_protos
+    args = _force_flush_peroration_args()
+    pair = dataclasses.replace(args["pair"], answer_type="tonal")
+    runs = ((Fraction(0), 3), (Fraction(1, 4), 4))
+    entries = entry_planner.plan_entries(**{**args, "pair": pair}, answer_voices=frozenset({1}), answer_runs=runs)
+    answer = entries[1]
+    assert answer.local_key == "G" and answer.key_windows == ((Fraction(0), "C"), (Fraction(1, 4), "G"))
+    protos = entry_protos(bar=answer.bar, entry=answer, bl=Fraction(1), metre=(4, 4), sounding=(),
+                          is_key_arrival=False)
+    start = Fraction(answer.bar - 1)
+    assert [(p.start - start, p.end - start, p.local_key) for p in protos] == [
+        (Fraction(0), Fraction(1, 4), "C"), (Fraction(1, 4), Fraction(1, 2), "G"), (Fraction(1, 2), Fraction(1), "G")]
+    real = entry_planner.plan_entries(**{**args, "pair": dataclasses.replace(pair, answer_type="real")},
+                                      answer_voices=frozenset({1}), answer_runs=((Fraction(0), 4),))
+    assert real[1].key_windows == () and real[1].local_key == "G"
+
+
+def check_a_woven_tonal_answer_entry_is_harmonised_window_by_window() -> None:
+    """The WOVEN sinfonia's path (#0462): the exposition's tonal answer keeps its home-key run (answered at the fourth) as its own slot: the entry
     carries key windows C then G, and the harmony grid for its first bar is two slots, C then G, split where the
     step changes. REJECT: a real answer (one run) is one G slot."""
     from planner import harmonic_planner_answer

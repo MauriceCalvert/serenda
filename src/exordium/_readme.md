@@ -7,7 +7,8 @@ kopfmotiv engine at 128812bf.)
 
 **The span renderer**
 
-- `exordium_span.py` — the imitative model's exposition span.
+- `exordium_span.py` — the imitative model's exposition span; `exordium_raw` is its unspelled sound, which the
+  harmonic planner reads (#0462).
 - `exordium_span_assembly.py`, `exordium_span_events.py` — final assembly and per-event note
   materialisation.
 - `exordium_span_octave.py`, `exordium_span_register.py` — per-event octave choice and

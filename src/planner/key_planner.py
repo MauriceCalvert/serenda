@@ -12,7 +12,12 @@ from common.constants import KEY_PC, PITCH_CLASS_NAMES_MIXED
 from planner.key_planner_arrival_jitter import jittered_journey
 from planner.key_planner_journey_shape import base_journey
 from rng import RngSource
+from theory.grid_harmony import natural_scale_pcs, triad_pcs
 from theory.harmony import parse_key
+
+_MINOR_THIRD: int = 3
+_MAJOR_THIRD: int = 4
+_PERFECT_FIFTH: int = 7
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -104,6 +109,19 @@ def dominant(key: str) -> str:
     """The dominant key (fifth above), same mode."""
     pc, mode = parse_key(key=key)
     return _name_for(pc=pc + 7, minor=mode == "minor")
+
+
+def degree_key(key: str, degree: int) -> str | None:
+    """The key whose tonic is *degree* of *key*, in the mode of that degree's diatonic triad -- the key an
+    applied dominant on that degree tonicises -- or None for a diminished triad, which is no key."""
+    scale: tuple[int, ...] = natural_scale_pcs(key=key)
+    root: int = scale[degree - 1]
+    triad: frozenset[int] = triad_pcs(key=key, root_degree=degree)
+    if (root + _MAJOR_THIRD) % 12 in triad:  # lawcheck: L028 pitch-class wrap
+        return _name_for(pc=root, minor=False)
+    if (root + _MINOR_THIRD) % 12 in triad and (root + _PERFECT_FIFTH) % 12 in triad:  # lawcheck: L028 pitch-class wrap
+        return _name_for(pc=root, minor=True)
+    return None
 
 
 def subdominant(key: str) -> str:

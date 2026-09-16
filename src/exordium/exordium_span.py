@@ -34,37 +34,17 @@ from exordium.exordium_span_octave import choose_octave, dodge_octave
 from exordium.exordium_span_register import band, shares_body
 
 
-def render_exordium(
+def exordium_raw(
     pair: GeneratedSubjectPair,
     brief: ResolvedBrief,
     exposition_end: Fraction,
-    harmonic_grid: HarmonicGrid,
     scoring: Scoring,
-) -> list[Note]:
-    """Render the exordium recipe into Notes, R016-bounded to the
-    exposition window [0, exposition_end).
-
-    Octave choice reuses the exordium machinery's deterministic
-    pickers: an event that overlaps another voice is re-seated at the
-    cheapest collision-avoiding octave that keeps it on its instrument and
-    in its register order against the voices sharing its body -- the
-    counter-subject over the answer, never on or under it (#0408). Degrees
-    are preserved from the resolved recipe events so the .note carries
-    them. Chromatic
-    spelling runs over ALL voices together at the end (spell_lines,
-    v1_3_plan item 4): the exposition's voices agree on one mode per
-    slot -- the bar-4 false relation of the v1.2 Am pieces (#0014)
-    cannot recur.
-
-    Each voice's octave is seated inside the compass of the instrument
-    actually scored to it (#0079, A006): the first voice picks within its
-    own band, the others anchor the keyboard's octave-per-voice stack into
-    THEIR band, and the collision dodge prices floor/ceiling against THAT
-    instrument. On the single-body keyboard the per-voice bands reproduce
-    the historic placement (byte-identical); on a consort each recorder
-    line is lifted to its own instrument's floor instead of stacking below
-    it (D010 prevent at the point the octave is chosen, never a downstream
-    transpose; D011 voice-agnostic -- the band is the only register input)."""
+) -> dict[int, list[tuple[Fraction, Fraction, int, int]]]:
+    """What the exposition SOUNDS before the grid spells it: the per-voice raw (onset, duration,
+    degree, midi) notes of the resolved recipe, each event seated at its chosen octave and carrying
+    its material's own accidentals, R016-bounded to [0, exposition_end). The one statement of it --
+    `render_exordium` spells these, and the harmonic planner reads them to give each chromatic its
+    chord (#0462). Octave choice reads no harmony, so this needs no grid."""
     shares: dict[int, bool] = shares_body(scoring=scoring)
     recipe = load_recipe(name=brief.exordium)
     resolved: list[ExordiumEvent] = resolve_recipe(
@@ -112,6 +92,44 @@ def render_exordium(
         raw_by_voice.setdefault(rev.voice, []).extend(raw)
         voice_events.setdefault(rev.voice, []).extend(events)
 
+    return raw_by_voice
+
+
+def render_exordium(
+    pair: GeneratedSubjectPair,
+    brief: ResolvedBrief,
+    exposition_end: Fraction,
+    harmonic_grid: HarmonicGrid,
+    scoring: Scoring,
+) -> list[Note]:
+    """Render the exordium recipe into Notes, R016-bounded to the
+    exposition window [0, exposition_end).
+
+    Octave choice reuses the exordium machinery's deterministic
+    pickers: an event that overlaps another voice is re-seated at the
+    cheapest collision-avoiding octave that keeps it on its instrument and
+    in its register order against the voices sharing its body -- the
+    counter-subject over the answer, never on or under it (#0408). Degrees
+    are preserved from the resolved recipe events so the .note carries
+    them. Chromatic
+    spelling runs over ALL voices together at the end (spell_lines,
+    v1_3_plan item 4): the exposition's voices agree on one mode per
+    slot -- the bar-4 false relation of the v1.2 Am pieces (#0014)
+    cannot recur.
+
+    Each voice's octave is seated inside the compass of the instrument
+    actually scored to it (#0079, A006): the first voice picks within its
+    own band, the others anchor the keyboard's octave-per-voice stack into
+    THEIR band, and the collision dodge prices floor/ceiling against THAT
+    instrument. On the single-body keyboard the per-voice bands reproduce
+    the historic placement (byte-identical); on a consort each recorder
+    line is lifted to its own instrument's floor instead of stacking below
+    it (D010 prevent at the point the octave is chosen, never a downstream
+    transpose; D011 voice-agnostic -- the band is the only register input)."""
+    raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = exordium_raw(
+        pair=pair, brief=brief, exposition_end=exposition_end, scoring=scoring,
+    )
+    key: str = pair.home_key
     notes: list[Note] = assemble_notes(
         raw_by_voice=raw_by_voice,
         harmonic_grid=harmonic_grid,

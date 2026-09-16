@@ -14,9 +14,14 @@ Slot assignment by bar owner:
   acceleration, item 5), each starting where the stamped template's
   bass arrives on it -- the template is the one authority for the
   cadence's harmonic rhythm (harmonic_planner_cadence, #0393).
-- entry bars: tonic for the first half of the entry, dominant-rooted
-  for the second (the convention the subject generator's own
-  harmonic_annotation heuristic states).
+- entry bars, when the plan is handed what the entries SOUND (`sounding`, the block-rendered
+  invention and duetto): one chord per HARMONIC WINDOW (the half bar where the metre has one),
+  chosen from every note the entry's lines sound there -- each non-figural chromatic must be a
+  chord tone, a key-arrival bar opens on the tonic unless that excludes it, and the best duration
+  fit wins (harmonic_planner_windows, #0462).
+- entry bars of the WOVEN sinfonia (`pair`, no `sounding`): its weave lays the surface after the
+  grid is planned, so nothing it sounds can be read here; each bar keeps one chord, the best fit of
+  the subject's strong-beat degrees (harmonic_planner_lines, harmonic_planner_answer).
 - figuration bars: the span's per-bar root, one whole-bar slot -- or, on a `half_bar` piece,
   split at the half with a drawn second chord (harmonic_planner_clock; B3).
 - episode bars: a MOVING-bass progression, one root per HALF-bar
@@ -51,11 +56,11 @@ from fractions import Fraction
 
 from common.constants import HARMONIC_FUNCTIONS
 from common.domain import (
+    GeneratedSubjectPair,
     CadenceSpec,
     EntrySpec,
     EpisodeSpec,
     FigurationSpec,
-    GeneratedSubjectPair,
     HarmonicGrid,
     HarmonicSlot,
 )
@@ -76,6 +81,8 @@ from planner.harmonic_planner_lines import (
 )
 from planner.harmonic_planner_clock import apply_half_bar_clock
 from planner.half_bar_clock import ClockContext
+from planner.harmonic_planner_sounding import SoundingNote
+from planner.harmonic_planner_windows import entry_protos
 from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.harmonic_planner_resolve import QualityContext, resolve_protos
 from planner.quality_invariants import validate_quality_invariants
@@ -121,6 +128,7 @@ def _validate(
 def _bar_protos(
     kind: str, spec: object, *,
     bar: int, key: str, metre: tuple[int, int],
+    sounding: tuple[SoundingNote, ...] | None,
     pair: GeneratedSubjectPair | None,
     is_key_arrival: bool = False,
 ) -> list[Proto]:
@@ -135,7 +143,10 @@ def _bar_protos(
     bl: Fraction = bar_length(metre=metre)
     if kind == "entry":
         assert isinstance(spec, EntrySpec)
-        assert pair is not None, "entry harmony needs the subject pair"
+        assert (sounding is None) != (pair is None), (
+            "entry harmony reads EITHER what the entries sound (`sounding`, a block-rendered piece) OR the "
+            "subject pair (`pair`, the woven sinfonia) -- pass exactly one"
+        )
         # Harmonise an entry's WHOLE span in the entry's OWN key, never the journey
         # key mid-statement. Key arrivals are placed by proportion+jitter
         # (key_planner.allocate_key_bars), span-agnostic, so an arrival can fall
@@ -143,10 +154,15 @@ def _bar_protos(
         # the new key's harmony under a subject still spelled in the entry key -- a
         # false relation at the seam (the subject's foreign degree against the
         # counter-voice, and the modulation cutting through a thematic statement).
-        # An entry is a tonally-stable object; keying by spec.local_key keeps it
-        # coherent and defers the modulation to the following span boundary (the
-        # episode), where baroque practice modulates. A non-straddling entry has
-        # spec.local_key == key at every bar, so its grid is unchanged.
+        # An entry is a tonally-stable object; its windows are keyed by spec.local_key
+        # (or its tonal answer's key windows) and the modulation waits for the following
+        # span boundary (the episode), where baroque practice modulates.
+        if sounding is not None:
+            return entry_protos(
+                bar=bar, entry=spec, bl=bl, metre=metre, sounding=sounding,
+                is_key_arrival=is_key_arrival,
+            )
+        assert pair is not None
         if spec.key_windows:
             return _entry_window_protos(bar=bar, entry=spec, bl=bl, pair=pair)
         return [_entry_bar_proto(
@@ -229,6 +245,7 @@ def plan_harmonic_grid(
     episodes: list[EpisodeSpec],
     total_bars: int,
     metre: tuple[int, int],
+    sounding: tuple[SoundingNote, ...] | None = None,
     pair: GeneratedSubjectPair | None = None,
     figurations: list[FigurationSpec] | None = None,
     tracer: Tracer = NULL_TRACER,
@@ -241,9 +258,10 @@ def plan_harmonic_grid(
 
     Requires the coverage the formal-planner invariants guarantee:
     every bar owned by exactly one entry, episode, figuration or cadence.
-    The imitative model fills entries/episodes (and passes `pair`); the
-    figuration model fills `figurations` (and needs no pair -- no subject
-    is consulted).
+    The imitative model fills entries/episodes and passes `sounding` -- every note its
+    entries sound before spelling, the exposition and each later entry -- or, for the woven
+    sinfonia whose surface is laid after planning, the subject `pair`; the figuration model
+    fills `figurations` (no entry is sounded).
 
     `applied_dominants` (opt-in, default off; device_schedule sets it): bloom the
     descending-fifths SEQUENCE's supertonic->dominant step (degree 2 -> 5) into a
@@ -281,15 +299,15 @@ def plan_harmonic_grid(
     )
 
     # The bar that STARTS each key area (the piece start included) is a structural
-    # arrival: an entry there is harmonised as the tonic it establishes, not the
-    # best-fit chord its melody happens to outline (see _entry_bar_proto).
+    # arrival: an entry there opens on the tonic it establishes unless its own chromatic
+    # excludes it (see harmonic_planner_windows).
     key_arrival_bars: set[int] = {b for b, _ in key_journey}
     protos: list[Proto] = []
     for bar in range(1, total_bars + 1):
         key: str = key_at_bar(key_journey=key_journey, bar=bar)
         kind, spec = owner[bar]
         protos.extend(_bar_protos(
-            kind=kind, spec=spec, bar=bar, key=key, metre=metre, pair=pair,
+            kind=kind, spec=spec, bar=bar, key=key, metre=metre, sounding=sounding, pair=pair,
             is_key_arrival=bar in key_arrival_bars,
         ))
 

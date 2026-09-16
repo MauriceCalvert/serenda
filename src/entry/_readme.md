@@ -4,7 +4,8 @@ The **entry renderer** — stamping a planned subject entry into absolute-time n
 planner decides which voice enters where, in which treatment and octave; this package
 realises that decision faithfully and adds nothing of its own.
 
-- `entry_renderer.py` — the renderer: an `EntrySpec` → `Note`s.
+- `entry_renderer.py` — the renderer: an `EntrySpec` → `Note`s; `entry_raw` is an entry's unspelled sound, which the
+  harmonic planner reads (#0462).
 - `entry_renderer_treatments.py` — per-voice raw-line emission for each entry treatment
   (inversion, augmentation, and the rest of the transform vocabulary).
 - `entry_renderer_register.py` — register seating and chromatic spelling for the rendered

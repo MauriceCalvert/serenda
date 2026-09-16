@@ -345,7 +345,7 @@ non-over-rejection, never equality; this is the test that makes "feasible = lega
 - **Chromatic subjects — the melodic leading tone is IN scope.** The minor leading tone and the
   melodic-minor raised 6/7 are diatonic-functional and are modelled (§5): both spellings are offered
   and `law_leading_tone` (stage E) picks one from melodic direction, superseding the old
-  `slot.raised_natural_pcs` warrant. Secondary dominants / prepared mixture (the `_pitch_is_licit`
+  `slot.raised_natural_pcs` warrant. Secondary dominants / prepared mixture (the `pitch_is_licit`
   warrant beyond the frame) remain a later extension, explicitly out of scope.
 - **Invertibility — measured as a PROFILE, the prize is a QUERY (superseded 2026-08-19, §12).**
   The modes (§5) survive as solve CONSTRAINTS for when a fill deliberately wants to force a

@@ -14,6 +14,8 @@ decisions are made here, only computations.
 - `harmony_realise.py` — realise degree / pitch-level voices into tied MIDI statements.
 - `grid_harmony.py`, `grid_harmony_spelling.py` — pure harmonic-grid query and coordinated
   chromatic spelling.
+- `grid_harmony_warrant.py` — `pitch_is_licit` / `natural_form`: the one statement of a slot's harmonic
+  warrant, read by the checker and by the planner's entry windows (#0462).
 - `harmony_infer.py` — the ONE reader of "which diatonic triad do these sounding notes imply".
   Candidates are the seven diatonic triads of the key and nothing else, so a chromatic pitch class
   can never be explained away as a chord of its own. Read by the canon's inferred grid and by the

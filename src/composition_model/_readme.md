@@ -12,6 +12,10 @@ branch in the pipeline.
 
 - `imitative.py` — `ImitativeModel`: subject stated, answered, developed. Serves invention,
   duetto and sinfonia.
+- `imitative_sounding.py` — what the imitative entries sound before spelling (the exposition and each
+  later entry, through the renderers' own raw steps), handed to the harmonic planner (#0462).
+- `woven.py` — `is_woven`: whether a piece is realised by the weave (the sinfonia) rather than the block
+  realizer; the driver routes the body on it and the imitative model plans the grid on it.
 - `periodic.py` — `PeriodicModel`: the dances, binary form over a metric gait (minuet, bourree,
   hornpipe, sarabande). Its realizer machinery lives in `src/gait/`.
 - `canon_model.py` — `CanonModel`: the strict canon, the ONE Form whose second voice is not

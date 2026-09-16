@@ -9,8 +9,9 @@ out of piece_checker (M008); re-exported from checker.piece_checker.
 from annotation.vocab import key_words, pc_name
 
 from common.constants import FIGURAL_CHROMATIC_MAX_DURATION
-from common.domain import HarmonicGrid, HarmonicSlot, Note
+from common.domain import HarmonicGrid, Note
 from theory.grid_harmony import natural_scale_pcs, slot_at
+from theory.grid_harmony_warrant import natural_form, pitch_is_licit
 
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_render import at, midi
@@ -37,11 +38,11 @@ def _check_cross_relations(
                 if pc in scale:
                     continue
                 # Which natural this pitch alters comes from the slot, not from `pc - 1`
-                # (see `_natural_form`). Reading it the old way pointed the search at the
+                # (see `grid_harmony_warrant.natural_form`). Reading it the old way pointed the search at the
                 # wrong pitch class on the flat side: Bb was compared against A, so the real
                 # clash with B natural went unreported while an ordinary major second was
                 # reported as a false relation.
-                altered: int | None = _natural_form(pc=pc, slot=slot)
+                altered: int | None = natural_form(pc=pc, slot=slot)
                 if altered is None:
                     continue  # the slot declares no alteration here; unwarranted_chromatic's case
                 natural: int = altered
@@ -62,48 +63,6 @@ def _check_cross_relations(
                         ))
                         break
     return faults
-
-
-def _natural_form(pc: int, slot: HarmonicSlot) -> int | None:
-    """The natural pitch class *pc* is the RAISE OF, according to the slot's own
-    declaration -- or None when the slot declares no raise that reaches it.
-
-    **There is one direction to ask about** (operator ruling 2026-09-14, #0360). Internal
-    spelling is sharp-only, so a non-diatonic pitch class is a raised natural; the flat
-    reading of the same pitch class is an engraving decision and never a warrant. This used
-    to consult a second, LOWERED channel, and that is precisely how the bug it now rejects
-    got through: a G-minor slot declared pc 6 a "lowered G", `pitch_name` named the note
-    F-sharp, and this function licensed the F-sharp by way of the G-flat -- an unwarranted
-    chromatic passing as warranted modal mixture, with the piece reporting error-clean."""
-    raised_from: int = (pc - 1) % 12
-    if raised_from in slot.raised_natural_pcs:
-        return raised_from
-    return None
-
-
-def _pitch_is_licit(pitch: int, slot: HarmonicSlot) -> bool:
-    """A pitch licensed by its slot's HARMONIC warrant (amended L007/L010):
-    diatonic to the slot's natural scale, a RAISED diatonic the slot requires
-    (raised_natural_pcs), or the melodic-minor 6th in a slot that raises the 7th.
-
-    **Modal mixture is still a warrant; it is just not a separate channel** (#0360).
-    A lowered-7 in C is pitch class 10, which the sharp-only internal reading states
-    as a raised A -- the same pitch class, declared the one way the engine declares
-    anything. The `lowered_natural_pcs` branch this used to carry did not widen what
-    could be licensed, it widened HOW: it let a slot license a pitch class under a
-    name the speller never gives it. A chromatic the slot did NOT declare is still a
-    fault -- the warrant licenses what the planner asked for, never chromaticism at
-    large."""
-    scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
-    pc: int = pitch % 12
-    if pc in scale:
-        return True
-    if _natural_form(pc=pc, slot=slot) is not None:
-        return True
-    # The melodic-minor 6th: licensed by the slot RAISING the 7th, not by any
-    # declaration reaching the 6th itself, so it sits outside `_natural_form`.
-    lower_neighbour: int = (pc - 1) % 12
-    return lower_neighbour == scale[5] and scale[6] in slot.raised_natural_pcs
 
 
 def _check_chromatic_warrant(
@@ -127,7 +86,7 @@ def _check_chromatic_warrant(
         vnotes: list[Note] = by_voice[voice]
         for i, n in enumerate(vnotes):
             slot = slot_at(grid=harmonic_grid, onset=n.onset)
-            if _pitch_is_licit(pitch=n.pitch, slot=slot):
+            if pitch_is_licit(pitch=n.pitch, slot=slot):
                 continue
             # Figural warrant: a brief chromatic note stepping by a semitone
             # to a licit neighbour (its resolution) is a passing/neighbour
@@ -176,4 +135,4 @@ def _steps_to_licit(
     if abs(n.pitch - nbr.pitch) != 1:
         return False
     nbr_slot = slot_at(grid=harmonic_grid, onset=nbr.onset)
-    return _pitch_is_licit(pitch=nbr.pitch, slot=nbr_slot)
+    return pitch_is_licit(pitch=nbr.pitch, slot=nbr_slot)

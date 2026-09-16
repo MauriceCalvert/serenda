@@ -1,6 +1,8 @@
 """Per-bar harmony prototypes derived from the sounding line.
 
-Entry bars take the best-fit chord of the lead voice's strong-beat degrees;
+Entry bars OF THE WOVEN SINFONIA take the best-fit chord of the lead voice's strong-beat degrees (its
+weave lays the surface after planning, so its sound cannot be read; a block-rendered entry is planned
+from what it sounds instead, harmonic_planner_windows, #0462);
 episode bars take a moving-bass progression, one root per HALF-bar (two Proto per
 bar), so the chord-tone figure stops tiling one held chord across the bar (operator
 ruling 2026-08-21); figuration bars take the span's through-composed progression

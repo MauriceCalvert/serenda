@@ -209,7 +209,7 @@ floor C2–D3; solo states: ≤2 octaves, LH floor lifted. Homorhythm ⇔ tutti.
   (contiguity, coverage `[0, total)`, `function ∈ {T,PD,D}`,
   `len(chord_pcs) ≥ 3`). Warrant audit: every chromatic in the grammar is
   sharp-side (D♯/G♯-class leading tones, the ascending G→G♯ lift, E♯/B♯ in
-  the dim7 region) — `_pitch_is_licit` licenses all of them from
+  the dim7 region) — `grid_harmony_warrant.pitch_is_licit` licenses all of them from
   `raised_natural_pcs`; the flat-7 pivot chord is declared in its DESTINATION
   key (A7 in local_key D = fully diatonic), so no flat-side warrant is ever
   needed; descending chromatic passing tones ride the figural pass

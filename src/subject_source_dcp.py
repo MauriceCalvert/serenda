@@ -48,7 +48,7 @@ from subject_source_dcp_select import _select_row
 LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
 
 # The smallest voice count the apex-seating weave realizer drives (mirrors
-# driver._WOVEN_VOICE_COUNT): at/above it the N-voice imitative sinfonia seats to the
+# composition_model.woven.WOVEN_VOICE_COUNT): at/above it the N-voice imitative sinfonia seats to the
 # register arch and warns on a perforation, so the register-arch draw gate engages; below
 # it the 2-voice block path neither seats to apex nor perforates, so its draw is untouched.
 _WEAVE_VOICE_FLOOR: int = 3

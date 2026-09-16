@@ -36,7 +36,6 @@ from checker.piece_checker_applicator import (
 from checker.piece_checker_chromatic import (
     _check_chromatic_warrant,
     _check_cross_relations,
-    _pitch_is_licit,
     _steps_to_licit,
 )
 from checker.piece_checker_crossing import (

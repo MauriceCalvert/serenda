@@ -18,9 +18,13 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `harmonic_planner*.py` — the per-bar / sub-bar functional grid: prototypes from the sounding
   line and from cadence-owned bars (whose harmonies start where the stamped template's bass
   moves, #0393), the dominant-preparation override, the function table loaded from data, the
-  proto slots, the resolve pass and the half-bar clock split (`harmonic_planner_clock.py`); an
-  entry with key windows -- the exposition's tonal answer -- gets one slot per window
-  (`harmonic_planner_answer.py`, #0436).
+  proto slots, the resolve pass and the half-bar clock split (`harmonic_planner_clock.py`). A
+  block-rendered entry bar (invention, duetto) gets one slot per harmonic window -- its half bars,
+  cut at a tonal answer's key windows (#0436) -- each chosen from every note the entry sounds so that
+  every non-figural chromatic is a chord tone (`harmonic_planner_windows.py`,
+  `harmonic_planner_sounding.py`, #0462); the woven sinfonia's entry bars, whose surface is laid after
+  planning, keep the whole-bar best fit of the subject (`harmonic_planner_lines.py`, and
+  `harmonic_planner_answer.py` for its tonal answer).
 - `half_bar_clock.py` — the half-bar harmonic clock's mined move tables, the per-piece draw
   context and the admitted draw (prelude break plan B3; the pivot and no-repeat rules are the B3
   refit, applied in `harmonic_planner_clock.py`).

@@ -34,6 +34,7 @@ from entry.entry_renderer_register import (
     spell_to_notes,
 )
 from entry.entry_renderer_treatments import (
+    RawByVoice,
     FRAGMENT_FOLLOWER_DELAY,
     FRAGMENT_NOTES,
     FRAGMENT_SEQUENCE_SHIFT,
@@ -42,6 +43,38 @@ from entry.entry_renderer_treatments import (
     _inverted_degrees,
 )
 _logger: logging.Logger = logging.getLogger(__name__)
+
+
+def entry_raw(
+    spec: EntrySpec,
+    pair: GeneratedSubjectPair,
+    bar_length: Fraction,
+    scoring: Scoring | None = None,
+) -> RawByVoice:
+    """What a development/peroration entry SOUNDS before the grid spells it: the per-voice raw
+    (onset, duration, degree, natural midi) lines, seated into compass. The one statement of it --
+    `render_entry` spells these, and the harmonic planner reads them to choose each window's chord
+    (#0462). A restatement carries no accidental of its own: the grid spells it, one mode per slot."""
+    start: Fraction = (spec.bar - 1) * bar_length
+    end: Fraction = start + spec.entry_bars * bar_length
+    lead: int = spec.lead_voice
+    other_voices: list[int] = [v for v in spec.octaves if v != lead]
+    assert len(other_voices) <= 1, "v1 renders at most one counter voice"
+    cs_voice: int | None = other_voices[0] if other_voices else None
+
+    raw_by_voice: RawByVoice = _emit_treatment(
+        spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
+        key=spec.local_key, start=start, end=end,
+    )
+
+    # No key-straddle re-fit here: an entry is harmonised in its own key across
+    # its whole span (harmonic_planner._bar_protos keys entry bars by
+    # spec.local_key), so the counter-voice's entry-key scale always matches its
+    # slots -- there is no foreign chromatic to snap. The modulation lands at the
+    # following span boundary (the episode), not inside the statement.
+
+    seat_into_compass(raw_by_voice=raw_by_voice, scoring=scoring)
+    return raw_by_voice
 
 
 def render_entry(
@@ -55,25 +88,9 @@ def render_entry(
     start: Fraction = (spec.bar - 1) * bar_length
     end: Fraction = start + spec.entry_bars * bar_length
     key: str = spec.local_key
-    lead: int = spec.lead_voice
-    other_voices: list[int] = [v for v in spec.octaves if v != lead]
-    assert len(other_voices) <= 1, "v1 renders at most one counter voice"
-    cs_voice: int | None = other_voices[0] if other_voices else None
-
-    raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = (
-        _emit_treatment(
-            spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
-            key=key, start=start, end=end,
-        )
+    raw_by_voice: RawByVoice = entry_raw(
+        spec=spec, pair=pair, bar_length=bar_length, scoring=scoring,
     )
-
-    # No key-straddle re-fit here: an entry is harmonised in its own key across
-    # its whole span (harmonic_planner._bar_protos keys entry bars by
-    # spec.local_key), so the counter-voice's entry-key scale always matches its
-    # slots -- there is no foreign chromatic to snap. The modulation lands at the
-    # following span boundary (the episode), not inside the statement.
-
-    seat_into_compass(raw_by_voice=raw_by_voice, scoring=scoring)
 
     notes: list[Note] = spell_to_notes(
         raw_by_voice=raw_by_voice, harmonic_grid=harmonic_grid,

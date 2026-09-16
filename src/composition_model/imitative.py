@@ -41,6 +41,8 @@ from common.domain import (
     Scoring,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
+from composition_model.imitative_sounding import entries_sounding, split_exposition
+from composition_model.woven import is_woven
 from episode.episode_planner import plan_episodes
 from counterpoint.answer_transposition import answer_step_runs
 from exordium.exordium_recipe import answer_voices, load_recipe
@@ -54,6 +56,7 @@ from planner.progression_planner import assign_episode_progressions
 from planner.quality_source import quality_context
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
+from theory.metre import bar_length as metre_bar_length
 from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -284,7 +287,14 @@ class ImitativeModel(CompositionModel):
             episodes=episodes,
             total_bars=total_bars,
             metre=brief.metre,
-            pair=pair,
+            # Every note the entries sound, accidentals included, so each entry window's chord holds
+            # its chromatics (#0462) -- read through the renderers' own raw steps. The woven sinfonia
+            # lays its surface after planning, so its grid is read from the subject pair instead.
+            sounding=None if is_woven(brief=brief, pair=pair) else entries_sounding(
+                entries=entries, pair=pair, brief=brief, scoring=scoring,
+                bar_length=metre_bar_length(metre=brief.metre),
+            ),
+            pair=pair if is_woven(brief=brief, pair=pair) else None,
             tracer=tracer,
             # Confirm key-area arrivals with the elided applied-dominant pivot (the
             # interior-cadence confirmation design). Opt-in per genre (default off =
@@ -317,12 +327,9 @@ class ImitativeModel(CompositionModel):
         assert pair is not None, "the imitative model needs a subject pair"
         bl: Fraction = bar_length
         notes: list[Note] = []
-        entries_by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
-        exposition: list[EntrySpec] = entries_by_bar[:plan.voice_count]
-        development: list[EntrySpec] = entries_by_bar[plan.voice_count:]
-        exposition_end: Fraction = (
-            exposition[-1].bar - 1 + exposition[-1].entry_bars
-        ) * bl
+        exposition, development, exposition_end = split_exposition(
+            entries=plan.entries, voice_count=plan.voice_count, bar_length=bl,
+        )
 
         exordium_notes: list[Note] = render_exordium(
             pair=pair, brief=brief, exposition_end=exposition_end,

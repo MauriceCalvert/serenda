@@ -1,0 +1,84 @@
+"""An entry's harmony is chosen from what its lines sound (#0462, entry_harmony_reads_lines.md).
+
+Each check pins one rule of `planner.harmonic_planner_windows` or of the line spelling it reads, and each
+must fail if that rule is removed: the warrant, the figural exception, the arrival tonic, the half-bar
+window, and planning on past an unlicensable chromatic (D015)."""
+
+from fractions import Fraction
+
+from common.domain import EntrySpec
+from planner.harmonic_planner_proto import Proto
+from planner.harmonic_planner_sounding import SoundingNote
+from planner.harmonic_planner_windows import entry_protos
+
+_METRE: tuple[int, int] = (4, 4)
+_BAR: Fraction = Fraction(1)
+_E: Fraction = Fraction(1, 8)
+_Q: Fraction = Fraction(1, 4)
+
+
+def _entry(key: str) -> EntrySpec:
+    return EntrySpec(bar=1, local_key=key, lead_voice=0, treatment="statement", register={0: (48, 84)},
+                     delay=None, entry_bars=1, octaves={0: []})
+
+
+def _line(pitches: list[int], durations: list[Fraction]) -> tuple[SoundingNote, ...]:
+    notes: list[SoundingNote] = []
+    onset: Fraction = Fraction(0)
+    for pitch, dur in zip(pitches, durations):
+        notes.append(SoundingNote(voice=0, onset=onset, duration=dur, pitch=pitch))
+        onset += dur
+    return tuple(notes)
+
+
+def _protos(key: str, sounding: tuple[SoundingNote, ...], arrival: bool = True) -> list[Proto]:
+    return entry_protos(bar=1, entry=_entry(key), bl=_BAR, metre=_METRE, sounding=sounding,
+                        is_key_arrival=arrival)
+
+
+def check_a_leaping_raised_seventh_takes_the_dominant_even_at_the_arrival() -> None:
+    """D minor A C# A G | F E D D: the C# leaps away, so the arrival half cannot be the tonic -- it is V.
+    REJECT: the arrival rule, or a best fit that ignores the warrant, keeps i."""
+    protos = _protos("Dm", _line([69, 73, 69, 67, 65, 64, 62, 62], [_E] * 8))
+    assert len(protos) == 2, "a 4/4 entry bar is two harmonic windows"
+    assert protos[0].force_dominant and protos[0].root_degree == 5, protos[0]
+    assert not protos[1].force_dominant and protos[1].root_degree == 1, protos[1]
+
+
+def check_a_raised_seventh_stepping_up_to_the_tonic_keeps_the_arrival_tonic() -> None:
+    """D minor D C# D E | F E D D: the C# is a semitone neighbour of D, a figure, so the arrival half stays i.
+    REJECT: dropping the figural exception forces V under a neighbour tone."""
+    protos = _protos("Dm", _line([62, 61, 62, 64, 65, 64, 62, 62], [_E] * 8))
+    assert protos[0].root_degree == 1 and not protos[0].force_dominant, protos[0]
+
+
+def check_a_long_raised_seventh_is_not_a_figure() -> None:
+    """D minor D C#(minim-long) inside the first half: longer than a figural tone, so it needs its chord even
+    though it steps to D. REJECT: a figural test without the duration cap keeps i."""
+    protos = _protos("Dm", _line([62, 61, 62, 62], [_E, Fraction(3, 8), _Q, _Q]), arrival=False)
+    assert protos[0].force_dominant, protos[0]
+
+
+def check_an_off_key_leading_tone_takes_its_applied_dominant() -> None:
+    """C major C F#(held) | G E F: the F# is held past a figure's length before resolving to G, the leading tone
+    of V, so the half is V/V -- not V/iii, which holds F# only as its fifth. REJECT: no applied dominants, or ones
+    not keyed to the sounding leading tone."""
+    protos = _protos("C", _line([60, 66, 67, 64, 65], [_E, Fraction(3, 8), _Q, _E, _E]), arrival=False)
+    assert protos[0].secondary_target == "G" and protos[0].numeral_override == "V/V", protos[0]
+
+
+def check_a_chromatic_no_chord_holds_is_left_for_the_checker() -> None:
+    """C major C B-flat | G C: no diatonic, dominant or applied-dominant chord licenses B-flat. That is a musical
+    fault the checker reports (`unwarranted_chromatic`, an E010 error), not an unstable program, so planning
+    continues (D015) with the best fit over every candidate -- and invents no chord for the B-flat: C is the fit.
+    REJECT: an abort, or a dominant/applied chord conjured for a pitch it does not hold."""
+    protos = _protos("C", _line([60, 70, 67, 60], [_Q, _Q, _Q, _Q]), arrival=False)
+    assert protos[0].root_degree == 1 and not protos[0].force_dominant and protos[0].secondary_target is None, protos[0]
+
+
+def check_the_fit_reads_every_note_not_two_beats() -> None:
+    """C major: beat 1 is C, but the half bar's remaining duration is all B and D -- V covers more than I.
+    REJECT: sampling only beat 1 and mid-bar picks I."""
+    protos = _protos("C", _line([60, 71, 74, 71, 60, 64, 67, 64], [_E, _E, _Q, _E, _E, _E, _Q, _E]),
+                     arrival=False)
+    assert protos[0].root_degree == 5, protos[0]

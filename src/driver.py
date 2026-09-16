@@ -90,36 +90,11 @@ from driver_pipeline import (
 )
 from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
+from composition_model.woven import is_woven
 from driver_weave import _weave_body_substituting
 from playability.breath import apply_breaths
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-# The woven N-voice realizer (weave_realizer_wiring) drives the 3-voice imitative genre -- the
-# sinfonia -- whose drawn pair carries a certified CS2 triple. Every other genre (invention, the
-# figuration Forms, ...) keeps the block realizer; the switch is per-genre by construction.
-_WOVEN_VOICE_COUNT: int = 3
-
-# The weave path is ARMED: the plan-driven scheduler ``weaver.weave`` (weaver_implementation_plan.md)
-# lays the raw surface, which ``weave_realise`` then breathes (grammar-rest fragmentation) and gates.
-# It generalises the ear-approved ``compose_example_a`` itinerary by certification transport -- the
-# replacement for the discarded arrange-only scheduler (monotony, nvoice_weave_grammar.md S3.3). The
-# register adapter, deployment gate and harmonic-grid handling around it are all exercised; the final
-# cadence is laid by a separate close engine, not the weave (design point 6).
-_WEAVE_SCHEDULER_READY: bool = True
-
-
-def _is_woven(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None) -> bool:
-    """Whether this piece is realised by the weave: a 3-voice imitative genre whose pair carries a
-    CS2 triple (the sinfonia), once the weave scheduler is armed. The pair-CS2 test keeps the switch
-    honest -- a 2-voice pair, or a non-imitative model, never enters the triple-only weave path."""
-    return (
-        _WEAVE_SCHEDULER_READY
-        and brief.composition_model == "imitative"
-        and brief.voice_count == _WOVEN_VOICE_COUNT
-        and pair is not None
-        and pair.cs2_degrees is not None)
-
 
 def _retrieved_cadence_spans(*, plan: FormalPlan, bl: Fraction) -> tuple[tuple[Fraction, Fraction], ...]:
     """[lo, hi) onset spans owned by a verbatim retrieved cadence gesture (real Bach, not engine
@@ -139,8 +114,8 @@ def _render_body_stages(
     substituting the next pool subject on an honest weave refuse; every other genre (invention
     included) keeps the block realizer + shared cadences + adaptive episodes, byte-for-byte.
     ``all_notes.sort`` canonicalises order, so which stage appends first is not output-bearing."""
-    if _is_woven(brief=brief, pair=pair):
-        assert pair is not None  # _is_woven guarantees it; for the type checker
+    if is_woven(brief=brief, pair=pair):
+        assert pair is not None  # is_woven guarantees it; for the type checker
         played: GeneratedSubjectPair = _weave_body_substituting(
             brief=brief, plan=plan, pair=pair, scoring=scoring, model=model,
             all_notes=all_notes, tracer=tracer)
@@ -387,7 +362,7 @@ def compose(
     faults, scores = _gate_and_score(
         all_notes=all_notes, brief=brief, scoring=scoring, plan=plan,
         spans=spans, bl=bl, tracer=tracer, free_tail_spans=free_tail_spans,
-        woven=_is_woven(brief=brief, pair=pair),
+        woven=is_woven(brief=brief, pair=pair),
     )
 
     paths: _OutputPaths = _OutputPaths()

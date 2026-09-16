@@ -19,6 +19,9 @@ from common.domain import (
 from common.testing.dto_builders import a_pair
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.harmonic_planner_lines import _entry_bar_proto
+from planner.harmonic_planner_sounding import SoundingNote
+from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
+from theory.leading_tone import leading_tone_alterations
 from theory.grid_harmony import (
     chord_degrees_in_frame,
     dominant_triad_pcs,
@@ -84,7 +87,7 @@ def _entry(bar: int, key: str) -> EntrySpec:
 
 
 def check_entry_bar_proto_forces_tonic_at_a_key_arrival() -> None:
-    """A key arrival establishes its key, so its entry bar is the tonic (root
+    """The WOVEN sinfonia's whole-bar entry harmony (its surface is laid after planning, #0462). A key arrival establishes its key, so its entry bar is the tonic (root
     position). Off an arrival, the best-fit heuristic still governs -- here a
     subject whose beat-3 degree is 4 makes IV cover both strong beats, so an
     interior bar is IV while the arrival is forced to I."""
@@ -106,6 +109,28 @@ def check_entry_bar_proto_forces_tonic_at_a_key_arrival() -> None:
         bar=1, entry=entry, key="C", bl=BL, pair=pair, is_key_arrival=True,
     )
     assert arrival.root_degree == 1, "a key arrival must be the tonic (root position)"
+
+
+def _sounding(pair: GeneratedSubjectPair, entry: EntrySpec) -> tuple[SoundingNote, ...]:
+    """The entry's lead line as the renderer sounds it (diatonic pitch plus its leading tones), from bar
+    `entry.bar`; an inversion mirrors the subject about its first degree, as the renderer does."""
+    degrees: list[int] = list(pair.subject_degrees)
+    levels: list[int] = list(pair.subject_pitch_levels)
+    if entry.treatment == "inversion":
+        degrees = [((2 * degrees[0] - d - 1) % 7) + 1 for d in degrees]
+        levels = [-level for level in levels]
+    root_pc, mode = parse_key(key=entry.local_key)
+    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    raises: list[int] = leading_tone_alterations(degrees, levels, entry.local_key)
+    notes: list[SoundingNote] = []
+    onset: Fraction = (entry.bar - 1) * BL
+    for degree, level, dur, raise_ in zip(degrees, levels, pair.subject_durations, raises):
+        pos: int = 35 + level + (degrees[0] - 1)
+        assert (pos % 7) + 1 == degree
+        notes.append(SoundingNote(voice=entry.lead_voice, onset=onset, duration=dur,
+                                  pitch=diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale) + raise_))
+        onset += dur
+    return tuple(notes)
 
 
 def _episode(
@@ -149,7 +174,7 @@ def _major_plan_grid() -> HarmonicGrid:
         episodes=[_episode(start_bar=3, bars=8, key="C", reps=4)],
         total_bars=12,
         metre=METRE,
-        pair=_pair(),
+        sounding=tuple(n for e in [_entry(bar=1, key="C")] for n in _sounding(pair=_pair(), entry=e)),
     )
 
 
@@ -229,7 +254,7 @@ def check_final_prep_collapsed_to_one_bar_still_carries_vv() -> None:
         ],
         total_bars=12,
         metre=METRE,
-        pair=_pair(),
+        sounding=tuple(n for e in [_entry(bar=1, key="C"), peroration] for n in _sounding(pair=_pair(), entry=e)),
     )
     vv: HarmonicSlot = slot_at(grid=grid, onset=9 * BL)   # bar 10, sole prep
     assert vv.numeral == "V/V" and vv.is_dominant_prep, (
@@ -257,7 +282,7 @@ def _final_pac_grid_with_template(template: str) -> HarmonicGrid:
         episodes=[_episode(start_bar=3, bars=8, key="C", reps=4)],
         total_bars=12,
         metre=METRE,
-        pair=_pair(),
+        sounding=tuple(n for e in [_entry(bar=1, key="C")] for n in _sounding(pair=_pair(), entry=e)),
     )
 
 
@@ -307,7 +332,7 @@ def check_minor_hc_resolution_carries_the_leading_tone() -> None:
         episodes=[_episode(start_bar=3, bars=9, key="Am", reps=4)],
         total_bars=12,
         metre=METRE,
-        pair=_pair(),
+        sounding=tuple(n for e in [_entry(bar=1, key="Am")] for n in _sounding(pair=_pair(), entry=e)),
     )
     hc: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
     assert hc.numeral == "V" and hc.function == "D"
@@ -330,7 +355,7 @@ def check_minor_full_cadence_resolution_warrants_leading_tone() -> None:
         episodes=[_episode(start_bar=3, bars=9, key="Am", reps=4)],
         total_bars=12,
         metre=METRE,
-        pair=_pair(),
+        sounding=tuple(n for e in [_entry(bar=1, key="Am")] for n in _sounding(pair=_pair(), entry=e)),
     )
     # Resolution bar = bar 12 (onset 11*BL): held dominant | tonic.
     held_dominant: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
@@ -357,7 +382,7 @@ def check_deceptive_resolution_lands_on_the_submediant() -> None:
         ],
         total_bars=16,
         metre=METRE,
-        pair=_pair(),
+        sounding=tuple(n for e in [_entry(bar=1, key="C")] for n in _sounding(pair=_pair(), entry=e)),
     )
     # Resolution bar (bar 11) splits: the held dominant occupies the
     # first half (the cantizans leading tone sounds here), the deceptive
@@ -616,9 +641,8 @@ def check_entry_slots_follow_the_sounding_line() -> None:
     """Item 5: an INVERSION entry's INTERIOR bars take the chord its mirrored
     line actually outlines, not the I|V guess. Test pair inverted around 1:
     degrees [1,6,4,1,7,2,7,4] -> bar 2 strong degrees 7/7 -> the dominant.
-    Bar 1 is the piece start (a key arrival), so it is the forced tonic that
-    establishes the key, NOT the best-fit IV its 1/4 strong beats outline --
-    the arrival exception (_entry_bar_proto)."""
+    Bar 1 is the piece start (a key arrival), so its first half is the tonic that
+    establishes the key -- the arrival rule (harmonic_planner_windows, #0462)."""
     entry: EntrySpec = EntrySpec(
         bar=1, local_key="C", lead_voice=0, treatment="inversion",
         register={0: (60, 84), 1: (40, 64)}, delay=None, entry_bars=2,
@@ -631,7 +655,7 @@ def check_entry_slots_follow_the_sounding_line() -> None:
         episodes=[_episode(start_bar=3, bars=8, key="C", reps=4)],
         total_bars=12,
         metre=METRE,
-        pair=_pair(),
+        sounding=tuple(n for e in [entry] for n in _sounding(pair=_pair(), entry=e)),
     )
     bar1: HarmonicSlot = slot_at(grid=grid, onset=Fraction(0))
     bar2: HarmonicSlot = slot_at(grid=grid, onset=BL)
