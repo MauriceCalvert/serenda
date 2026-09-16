@@ -76,6 +76,104 @@ never infer "is this a fragment" from the notes.
 - a three-voice root triad;
 - a final soprano that re-attacks over a held bass.
 
+## The corpus calibration: design and predictions (written BEFORE it runs, 2026-09-16)
+
+`output\f0399_measure\measure_final_sonority.py`. Slice: every canonical movement with at most 2
+actuators (the texture the engine composes), through the sanctioned readers -- `select_movements`,
+`partition_barrable`, `corpus_check.movement_notes`.
+
+**What is NOT measured, stated first.** The rule's FIRST clause -- "with a grid, the bass sits on the
+final slot's root" -- is not measurable on Bach at all. The harmonic grid is a planned engine
+artefact and, as `analysis.proof.corpus_check` puts it, "Bach's did not survive him". Only the
+INTERVALS above the bass can be calibrated here, so even a clean result does not validate the whole
+rule; the root clause needs its own justification.
+
+**The reading is the COLLAPSED stream, and that matters for this rule specifically.** The corpus
+writes a trill as twenty-one alternating semiquavers. Uncollapsed, a movement ending in a trill would
+read as its last semiquaver -- often the upper auxiliary -- which is not the sonority the music ends
+on. `ornament_collapse` re-encodes such a run as one note at the run's onset, pitched at the
+alternation's main note, which is the right reading of a final. A run it refuses to name passes
+through untouched, so those movements are counted and printed rather than silently trusted.
+
+**Exclusions, each counted:** unbarred movements (the rule needs no bars, but `movement_grid` refuses
+them); multi-metre movements (`movement_notes` takes one metre and asserts otherwise -- pre-filtered
+by query, since L001 forbids catching it); double-stopped movements (`simultaneity_refusal`).
+
+**One sketch detail I am deliberately NOT following.** The sketch says to read each voice through
+`theory.voice_line` "so a double-stop counts once, by its head" -- but `_chord_head` takes the LOWEST
+member. On a FINAL sonority that would discard exactly the upper chord members that make an ending
+complete: a two-voice piece closing with a double-stopped third would read as a bare note. Such
+movements are refused whole here instead (they cannot enter the engine's note domain anyway), and
+the head convention is flagged as a question the rule's author must answer before coding it.
+
+**Predictions.**
+- P1 **the headline, two-sided.** The rule refuses between 0% and 10% of judged movements. Above 10%
+  it is over-strict for Bach and the finding's own "must bend" clause becomes the main result.
+- P2 the ADMITTED classes dominate: unison/octave, third and fifth together are at least 90% of all
+  upper pitches measured.
+- P3 at least 5% of measured movements end with ONE pitch sounding -- a voice has already fallen
+  silent -- and the rule must explicitly admit those rather than refuse them for having no interval.
+- P4 the MAJOR third outnumbers the minor third above the bass (major-key finals plus the Picardy
+  third).
+- P5 **the falsifier.** If P1 misses, the rule as sketched cannot join the E010 gate, and the next
+  step is to characterise WHICH endings it refuses -- half closes, open fifths, unresolved
+  suspensions -- before any code is written. A refusal rate above 10% is a hard stop on the fix, not
+  a threshold to tune.
+
+Each is two-sided or names what would refute it, in reply to the same day's lesson from #0389's P5
+and #0377's P1/P2: a prediction that cannot come out false measures nothing.
+
+## The calibration RESULT (2026-09-16) -- P1 holds, but on a biased subset
+
+Slice: 318 canonical movements with at most 2 actuators. **Excluded and counted: 33 unbarred, 2
+multi-metre, 159 double-stopped.** 124 measured.
+
+| | |
+|---|---|
+| movements judged (2+ pitches sounding at the end) | 96 |
+| movements the rule would REFUSE | **7 (7.3%)** |
+| movements ending on ONE pitch | 28 (22.6%) |
+| movements carrying an uncollapsed ornament run | 42 |
+
+Interval above the bass, over 96 upper pitches: unison/octave 87.5%, minor third 2.1%, major third
+2.1%, fifth 1.0% (**admitted: 92.7%**); fourth 2.1%, major seventh 2.1%, major second 1.0%, minor
+sixth 1.0%, major sixth 1.0% (refused: 7.3%).
+
+The seven the rule would refuse: BWV 1075/1 canon (minor sixth), BWV 1080/22 canon (major second),
+BWV 814/1 allemande (major sixth), BWV 815/4 gavotte and 815/5 air (major seventh), BWV 825/4
+sarabande and BWV 897/1 prelude (fourth).
+
+- **P1 HELD** -- 7.3%, inside the 0-10% band. The rule as sketched is not over-strict for Bach on
+  this population, and the "must bend" clause is not triggered.
+- **P2 HELD** (92.7% admitted), but weakly: unison/octave alone is 87.5% of it.
+- **P3 HELD, and by a wide margin** -- 22.6% against a predicted 5%. More than a fifth of movements
+  end with one voice already silent. The rule MUST admit these explicitly; a rule that demanded an
+  interval would refuse a quarter of Bach outright.
+- **P4 FAILED.** Major and minor thirds tie at 2 each. The prediction that major-key finals and the
+  Picardy third would make the major third dominant is simply wrong at this sample size -- there are
+  only four thirds in the whole population, which is itself the interesting number.
+- P5 did not fire.
+
+**The result is weaker than 7.3% makes it look, and this is the part that matters.**
+
+1. **159 of 285 barrable movements -- more than half the slice -- were refused as double-stopped.**
+   That is not a footnote. A final chord is exactly where a keyboard hand plays two notes at once, so
+   the refusal is CORRELATED WITH THE THING BEING MEASURED: the excluded movements are
+   disproportionately the ones with full-triad endings. What survived is the thin-textured tail, which
+   is why unison/octave is 87.5% of all upper pitches and why only four thirds appear in 96 movements.
+   The 7.3% is a refusal rate over a biased subset, not over Bach's finals.
+2. **42 of 124 measured movements carry an uncollapsed ornament run**, so a third of the population may
+   still hold raw ornament notes at the end -- the precise misreading the collapse exists to prevent.
+   Whether any of those runs sits at the FINAL onset is not measured here.
+
+**So P1 holding is not a green light.** Before this rule is coded, the double-stop exclusion has to be
+addressed, because it removes the population the rule is really about. `theory.voice_line` is the
+sketch's own answer and it does not work here: `_chord_head` takes the LOWEST member, which on a final
+sonority discards the upper chord members that make the ending complete. The honest options are to
+read the final sonority from ALL sounding pitches (not per-voice lines), or to measure the finals
+directly from the corpus rather than through the engine's note domain. Either is a design decision for
+whoever codes it, and it should be made before the tier ruling, not after.
+
 ## Why its own session
 
 It adds a checker rule and a gate tier. That needs a Bach measurement of real finals, an operator
