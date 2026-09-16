@@ -553,6 +553,81 @@ unreachable on a `half_bar` piece — intended.
 *First follow-on fault:* the figure stating slot 1's chord across slot 2 — `chord_not_stated` on
 every second slot and strong-beat non-chord tones against it; a rise of either is the stop.
 
+**B3 re-analysed before build (2026-09-16) — the clock is a METRE property, the dominant holds its
+bar, and the figure re-seats; the four-link sketch above is replaced by a lighter one.** Measured by
+`tools/mine_half_bar_clock.py` → `data/mined/preludes/half_bar_clock.yaml` over the 91 members of the
+preludes slice's break grammar. A bar's chords are the runs of equal roots over its notated beats
+(`tHarmony`), a single-beat chord between two equal roots collapsed as the figure's neighbour (BWV 847
+bar 2 alternates F minor and D diminished every quarter); a bar with an unnamed beat is skipped.
+
+1. **What "half bar" means, per metre.** One-chord share of named bars, swap-dialogue members (all
+   contracts in brackets): 4/4 **0.13** (0.23), 2/4 0.32 (0.32), 2/2 0.35 (0.31) — against 3/4
+   **0.48** (0.51) and 3/8 **0.46** (0.51). A two-chord duple bar changes on its midpoint beat (4/4
+   beat 3 in 64 % of the raw reading; collapsing neighbours moves part of it to a last-beat approach
+   chord; 2/4 and 2/2 beat 2, forced). 6/8 and 12/8 are named too sparsely to read (14 % and 24 % of
+   bars), so the decorated midpoint labels stand in — there the midpoint IS the dotted beat — and read
+   6/8 swap dialogue 0.85 changed. So a half bar is the midpoint of a bar that divides into two equal
+   beat groups (2/4, 4/4, 2/2, 6/8, 12/8). **A triple bar has none**: in Bach's triple-metre preludes a
+   bar keeps its chord about half the time, the second chord (when there is one) lands on beat 3 of 3/4
+   (55 %) or beat 2, on the third eighth of 3/8 (70 %), per-piece one-chord shares run 0.12–0.87, and
+   no structural correlate separates the one-chord bars (tonic root 0.59 against 0.40, the previous
+   bar's downbeat root again 0.60 against 0.45, the root falling a fifth into the next bar 0.60 against
+   0.44). There is no half-bar clock to build there: **3/4 and 3/8 preludes keep the bar clock.**
+2. **Which duple bars keep one chord: the dominant held into its resolution.** A bar whose root FALLS A
+   FIFTH into the next downbeat keeps one chord in **0.60** of such bars against **0.21** of every other
+   bar (all contracts, 119 / 439 bars; swap dialogue 0.52 against 0.16; the decorated midpoint reading
+   agrees in direction, 0.30 against 0.13).
+3. **The figure RE-SEATS at the change.** 4/4 bars changing on beat 3, running voice: the first note at
+   the half bar is a tone of the new chord in 0.94 (swap dialogue 0.97); the halves share a rhythm in
+   0.56, and given a shared rhythm the contour in 0.78 (1.00) but the exact intervals in only **0.07**
+   (0.11) — against **0.76** (0.38) exact intervals over one chord. The second half restates the
+   gesture on the new chord, its intervals re-fitted; it does not run the first half's pitches on. The
+   baseline shows what running through costs: `prelude` Bb_1's head is BWV 855's two-half cell, and its
+   artefact sheet marks the upper voice's beat-3 note FREE (a non-chord tone) in bars 1, 2, 5, 13 and
+   20–24 — the cell's literal −4 join lands where 855 changed chord.
+4. **The within-bar move and the landing** (duple bars changing at the half, all contracts, 144 bars):
+   X→Y falls a fifth 0.33, rises a fifth 0.10, falls a third 0.20, rises a third 0.08, steps up 0.11,
+   down 0.12, tritone 0.06; the second chord into the next downbeat, Y→Z: falls a fifth 0.38 (the
+   second chord is the next downbeat's dominant), steps up 0.20, falls a third 0.12, steps down 0.11,
+   the same root 0.09, tritone 0.06, rises a fifth 0.03, rises a third 0.01.
+
+**The design.** Every other genre, and every 3/4 and 3/8 prelude, stays byte-identical.
+
+- **(a) The clock is the brief's `harmonic_rhythm` axis** (definitions.md: `bar` · `half_bar` · `beat`),
+  inert until now. `prelude.yaml` declares `half_bar` — the swap dialogue's mined clock, 9 of 9 motion
+  members; the brief resolver narrows it to `bar` on a metre with no half bar (item 1), so the score
+  header's "Harmonic rhythm" states the piece's real clock. `toccata_prelude` keeps `bar` (its
+  contract's mined clock).
+- **(b) The grid (planner).** On a `half_bar` piece `plan_harmonic_grid` takes a clock context (as it
+  takes `quality`) and, AFTER the functional passes (the dominant prep, the applied V/V, the seam pivot)
+  and before resolve, splits each plain figuration bar of a spun family at its half: the bar's planned
+  root X on the first half; on the second, Y drawn on the clock's own seeded stream among the local
+  key's diatonic degrees, Y ≠ X and Y ≠ Z (Z the next downbeat's root: a chord held over the barline
+  re-seats the figure onto the chord it just left), weighted by the mined within-bar move X→Y times the
+  mined landing Y→Z, each pooled to motion class and direction (the finest fold grain has an empty
+  cell at 144 bars). It HOLDS a bar whose root falls a fifth into the next downbeat (item 2), a bar that
+  already carries an authored whole-bar function (the final dominant prep, an applied V/V, a seam
+  pivot), a pedal bar and a bar with no next downbeat. The bar-level walk, the phrase plan, the break
+  plan and every earlier draw are untouched. A half-bar slot draws a triad through the existing
+  `MIN_SEVENTH_SPAN` gate; a held bar keeps its bar-long draw.
+- **(c) The figure (realiser).** The spun orchestrator reads every chord window of a bar
+  (`realize_window.bar_windows`; one window per bar everywhere today). The cell still tiles from the
+  barline; at a window start the note there re-opens on that chord's opening tone (the third for an
+  upper figure, the root for a bass figure, exactly as at a barline) and the cell's intervals run on
+  from it — a half-bar cell states each statement on its own chord, a whole-bar cell keeps every note
+  and its rhythm and re-seats its second half (item 3). The second voice is called per window on that
+  window's seat, leading tones and quality tones; a window start is always an attack (the moving peer
+  re-attacks it and states the new root when it is the bass; a held support strikes it even on a weak
+  beat, 2/4). The cell draw admits a cell only with an onset at the half bar (2 of the 16 4/4 pool
+  cells lack one) that seats in every window.
+- **(d) The trace** names both chords of a split bar and the piece's clock.
+
+Not addressed, stated: the triple metres' one-chord-in-two bars and the duple last-beat approach chord
+(no placement rule measured); the tonic correlate (0.32 against 0.14, second-order); #0415 — a bar
+replays only if both its chords return, so replays should thin, but no bar-identity rule is added;
+#0404 — split bars draw triads through the existing span gate, which removes their bar-long sevenths as
+a consequence, not as that finding's fix.
+
 **B4 — Staircase (E3).** `transform_block_cell` generalised from two block indices to an N-step
 currency plan across the tail blocks (the ground is never climax-eligible), the last step the
 climax. Reachable as ≥ 2 steps only on an 8th-currency seed (about one in four) since 1/64 is not a
@@ -613,7 +688,7 @@ with the first step that touches the peer (A4), not before.
 | 4 | **B2** — derived companion per phase — **BUILT 2026-09-16.** `planner/cell_derivations.py` names the head's derivations by verb (inv, retro, run±, lift, drop, sub±; the ornament is a first-note figure, not a bar cell) and draws ONE admissible one (distinct, at the piece's currency, seatable) on the companion's own stream; `figure_slot_schedule.phase_figure_slots` assigns the figure PER PHASE — the ground's spine-split sub-blocks alternate head / derivation from the head (decision 9), replacing the 4–8-bar run band on the prelude; the trace labels a companion bar `F.subject~<verb>`. Confirming compose, seeds 1–5 (0 errors): companion bars 3 / 3 / 8 / 5 / 7, verbs inv, retro, inv, inv, inv (the inversion is admissible on every head; the draw favoured it); head-contour share 0.65 / 0.71 / 0.48 / 0.47 / 0.52. No bar is labelled a bare `F.companion` any more. | the second figure is recognisably the first, changed | the companion cell is a named derivation of the head; the trace names the verb per phase [companion == head, or an unlabelled figure] — **HELD** |
 | 5 | **A3 + A4 + A5** — swell as a drawn event, the seam, `none` on self-carrying contracts — **BUILT 2026-09-16.** The plan draws ONE member's event set from `break_grammar.yaml` on its own stream (kinds co-occur as Bach's; loosening/staircase dropped as unbuilt); a swap-dialogue piece draws among event-carrying members only (decision 2), a self-carrying contract among all; each crest is the source's span fraction snapped to a block seam, the migration into the merged swap ground with room for its run, the swell to the climax-eligible block nearest its crest (the far-point default is retired, decision 6), the seam over the last body bars as a peer lift to the figure's onset cap. The trace's `BREAK` node states the draw and why an event left no mark. Confirming compose, seeds 1–5 (0 errors): 860 {swell@22, migration@9}, 860 {swell@19 unrealised, migration@9}, 901 {migration@8}, 899 {swell@8 unrealised}, 863 {swell@19, migration@9} — four-bar bass-led runs at 8–12 / 8–12 / 8–11 / 9–12, diminution panels at 20–21 and 17–18 only. A swell is unrealised on the two 21–23-bar pieces: no block after the 15-bar ground ends by the 0.75 closing bound, and the last block is the liquidation. No seed drew a seam (2 of 11 members carry one). | some pieces flat, some crest, one thickens two bars before the end | event sets differ across seeds; a `none` toccata seed has no flurry; a seam seed's peer reaches the figure's rate in the pre-close window with 0 `parallel_perfect` there [all seeds draw the same set; a parallel inside the seam] |
 | 6 | **B1b** — the pedal-prelude line (tonic pedal opener, held), then oscillate only if the ear asks — step 1 re-analysed and specified in §5.3 B1 before build | a piece that opens on a sounding foundation | opens on a tonic pedal; bass out-onsets the treble only if the oscillate step is taken [an inverted arrival at bar 1]. **Step 1, written before code:** `prelude` seeds 1–5 byte-identical in `.note`/`.mid`/`.trace`; `pedal_prelude` seeds 1–5 compose at 0 errors, each in its `prelude` seed's key and metre, its WALK the `prelude` seed's walk with `D.pedal.tonic` prepended; bars 1–3 (± 1 from the tiling's rounding) are the drawn head figure, soprano-led, over ONE bass pitch — the tonic, struck on each strong beat — with bar 1 on I and every pedal bar's root in {I, IV, vi}, no two adjacent alike; the ground's carrier swap starts after the pedal; no swell on bars 1–3; 0 `parallel_perfect` and no dissonance fault inside the pedal [a `prelude` seed differs; a compose throws; the bass moves or leaves the tonic inside the pedal; a pedal bar on ii, iii, V or vii; an inverted arrival at bar 1; any checker error] — **step 1 BUILT 2026-09-16, every prediction HELD** (re-gated after rebasing onto master `da1806fe`, which itself moved `prelude` seeds 1/2/3/5 in their last two bars through #0346's final draw): `prelude` 1–5 byte-identical with and without the change; `pedal_prelude` Bb/1, F/2, Bb/3, Bb/4, Eb/5 at 0 errors, 3 bars longer than their `prelude` seed, the same walk with `D.pedal.tonic` first, the same head cell and break-plan source; bars 1–3 over one bass pitch, the tonic (B♭2 ×3, F3, E♭3), struck on each strong beat, roots I·vi·I / I·vi·IV / I·IV·I / I·vi·IV / I·IV·I; the carrier swap from bar 4; swell panels at b23–24 and b21, migrations at the `prelude`'s bars + 3. One warning is new to the opening: Bb/3's `bar_shape_repeat` at bar 1. **Blind Bob panel 0/5 FIT**: the carriers are the `prelude`'s own (the bass peer smearing the chord, no interior arrival, the parallel-sixth sequence, the close — #0404, #0407, #0399), with two readings of the opening itself: "B♭ major is established convincingly over the pedal" (Bb/4) and "opens cleanly" (F/2), against "the opening stands still for three bars — bar 3 is a copy of bar 1" on Bb/1, Bb/3 and Eb/5. Measured, that replay is the engine's, not the pedal's: `prelude` replays whole bars 1–3 times a piece; the I–x–I pedal walk puts it in bars 1–3 over an identical bass. Filed as **#0415** (distinct chords inside the pedal cannot fill four bars; the corpus's answer is a figure that travels across bars, which the spun engine lacks). Delivered to `d:\downloads\serenda\pedal_preludes`. **OPERATOR, same day: "preludes2 were quite good. pedal_preludes are bad" — the line is RETIRED and reverted from master; the A/B was confounded (only the last 2–4 bars of each piece matched its `prelude` seed, §5.3 B1).** |
-| 7 | **B3** — the half-bar clock | the harmony moves inside the bar; the same figure on two chords | two roots per bar in the trace, two re-seats per bar in the notes on `half_bar` seeds [`chord_not_stated` on second slots rises, or strong-beat non-chord tones against them] |
+| 7 | **B3** — the half-bar clock — re-analysed and specified in §5.3 B3 before build | the harmony moves inside the bar; the same figure on two chords; a dominant bar still held into its arrival | two roots per bar in the trace, two re-seats per bar in the notes on `half_bar` seeds [`chord_not_stated` on second slots rises, or strong-beat non-chord tones against them]. **Written before code, against a fresh master baseline (`e28a6a72`, `prelude` seeds 1–5 composed to `output\b3_baseline`):** F_2 (3/8) and Eb_5 (3/4) byte-identical in `.note`/`.mid`/`.trace`/`.brief`, and `toccata_prelude` seeds 1–2, `prelude_arch` seed 1 and `invention` seed 1000 byte-identical in `.note`/`.mid` (`outputb3_baseline_others`); Bb_1 (4/4), Bb_3 (6/8) and Bb_4 (4/4) keep the baseline's walk, blocks, break plan, head cell, companion verb and downbeat root on every bar, their brief reads `harmonic_rhythm: half_bar`, and the spun bars holding ONE chord are exactly those the hold rule names from the baseline's roots — Bb_1 3, 4, 10, 16, 23, 26, 27 (7 of 27), Bb_3 2, 5, 6, 12–15, 20, 21 (9 of 21), Bb_4 7, 18, 19 (3 of 19), 28 % over the three against Bach's 13–35 % for duple swap dialogues — every other spun bar two slots split at the half (beat 3; the second dotted beat in 6/8), each split slot a triad; in every split bar the figure's note at the half bar sounds the second slot's chord, so Bb_1's beat-3 FREE marks in bars 1, 2, 5, 13 and 20–24 are gone; 0 checker errors on all five, `parallel_perfect` 0, `chord_not_stated` on a second slot at most 1 a piece [a triple-metre seed or another genre differs; a duple seed's walk, head or downbeat roots differ; a held bar other than those named; a split slot's half-bar note off its chord; `chord_not_stated` on second slots above 1 in a piece; any error] |
 | 8 | **B4** — staircase (needs §5.6 item 8) | an audible gear-up in stages | ≥ 2 currency steps ending at the far point on an 8th-currency seed [a step on a dialogue block the alternatives rule forbids] |
 | 9 | **B6** — alignment | anchors and seams coincide; no baseline drift | non-prelude byte-identical; the climax block after the seam is the one predicted [the ground's sub-block takes the climax] |
 
