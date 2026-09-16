@@ -73,16 +73,6 @@ def _load_km_templates() -> dict[str, list[list[Fraction]]]:
     return result
 
 
-def km_template_catalogue() -> dict[str, list[list[Fraction]]]:
-    """The curated kopfmotiv rhythm catalogue, whole (archetype -> patterns).
-
-    The public read for consumers that select on their OWN admission rule rather
-    than the subject zone geometry below -- the counterpoint head pool draws
-    ABSTRACT head rhythms from this catalogue (metre-free: a pattern is admitted
-    on its durations alone). Returns the cached parse; callers must not mutate."""
-    return _load_km_templates()
-
-
 def km_zone_admits(
     durations: list[Fraction] | tuple[Fraction, ...],
     *,

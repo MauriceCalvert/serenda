@@ -1,10 +1,10 @@
 """The provenance stamps (subject_dcp_provenance): which composer built a DCP sweep's rows.
 
-The stamp is read from the sweep's RESOLVED state (the product and head-source modes the workers
-inherit, the brief's class-quota archetype and rhythm table), round-trips through the manifest header,
-reads `product: unrecorded` on a manifest that predates it, and refuses a malformed one. A row's
-gesture is written only for a composed subject, and a subject that rests is refused by the row writer
-(the row format carries no sounding lengths).
+The stamp is read from the brief the sweep's units resolve (the class-quota archetype, the rhythm
+table and the head-rhythm policy), round-trips through the manifest header, reads
+`product: unrecorded` on a manifest that predates it, and refuses a malformed one -- and a sweep of
+the retired joint product. A row's gesture is written only for a composed subject, and a subject that
+rests is refused by the row writer (the row format carries no sounding lengths).
 """
 import dataclasses
 from fractions import Fraction
@@ -12,8 +12,6 @@ from fractions import Fraction
 import pytest
 import yaml
 
-import counterpoint.head_gesture as head_gesture
-import subject_generator.subject_dcp_bridge as bridge
 from common.testing.dto_builders import a_pair
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_provenance import (
@@ -29,25 +27,15 @@ def _brief():
                               harmonic_rhythm="bar")
 
 
-def check_a_joint_sweep_stamps_its_head_source(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv(bridge._PRODUCT_ENV, "joint")
-    monkeypatch.setenv(head_gesture._ENV, "gesture")
-    assert sweep_subject_source(brief=_brief()) == {"product": "joint", "head_source": "gesture"}
-
-
-def check_a_complex_sweep_stamps_its_class_quota_and_rhythm_table(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv(bridge._PRODUCT_ENV, "complex")
+def check_a_sweep_stamps_its_class_quota_and_rhythm_table() -> None:
     assert sweep_subject_source(brief=_brief()) == {
         "product": "complex", "archetype": "mixed", "rhythm_source": "inventions",
         "head_rhythms": "corpus"}
 
 
-def check_a_line_sweep_stamps_its_constructed_countersubject(monkeypatch: pytest.MonkeyPatch) -> None:
+def check_a_line_sweep_stamps_its_constructed_countersubject() -> None:
     """A LINE frame's header says its countersubjects are constructed (sg_engaging_subjects_solution.md 4.7); the
-    invertible frame's complex stamp above carries no such key."""
-    monkeypatch.setenv(bridge._PRODUCT_ENV, "complex")
+    invertible frame's stamp above carries no such key."""
     line_brief = build_search_brief(mode="major", seed=0, length_bars=1, metre=(4, 4), harmonic_rhythm="bar",
                                     invertible=False)
     assert sweep_subject_source(brief=line_brief) == {
@@ -71,13 +59,24 @@ def check_an_unstamped_manifest_reads_unrecorded() -> None:
 def check_a_malformed_stamp_is_refused() -> None:
     """FALSIFIABLE: an unknown product, a value that would break the flow mapping, a bare string and
     a non-string value are each refused."""
-    for bad in ({"product": "guessed"}, {"product": "joint", "head_source": "a: b"}, "joint",
+    for bad in ({"product": "guessed"}, {"product": "complex", "archetype": "a: b"}, "complex",
                 {"product": 3}):
         with pytest.raises(AssertionError):
             read_subject_source({"subject_source": bad})
 
 
-def check_a_joint_row_writes_no_gesture() -> None:
+def check_a_retired_joint_stamp_is_refused_wherever_it_is_read() -> None:
+    """FALSIFIABLE: the joint head-first product was retired (sg_engaging_subjects_solution.md 6, Session 4). A
+    manifest a sweep of it wrote is refused on read, naming the retirement, and no header can be written with it --
+    so neither a promotion nor a layered sweep carries the rejected path back into the library."""
+    joint: dict[str, str] = {"product": "joint", "head_source": "enumerated"}
+    with pytest.raises(AssertionError, match="retired"):
+        read_subject_source({"subject_source": joint})
+    with pytest.raises(AssertionError, match="retired"):
+        emit_subject_source(lines=[], source=joint)
+
+
+def check_a_row_without_a_composed_subject_writes_no_gesture() -> None:
     lines: list[str] = []
     emit_gesture(lines=lines, pair=a_pair())
     assert lines == []

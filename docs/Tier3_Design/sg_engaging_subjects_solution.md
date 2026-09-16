@@ -4,7 +4,9 @@ Written as a study; nothing in the repository was changed by it. *(Corrected 202
 its §6 build order has since landed in part — Session 1 (product A) @`a20aab6d` and Session 2 (product B, the `solo`
 rung) @`b3e7b86d`, 2026-09-03; the subject shape verbs (§4.2 step 2, `gesture_shape`) @`2a243665`, 2026-09-04,
 whose commit records Session 3's per-genre eighth-base canon currency as built, auditioned and reverted. Session 4's
-§5 deletions are not done: `counterpoint/head_pool.py` and `solve_pref.solve_drawn` still exist.)* Sources read: `docs/Tier3_Design/subject_gesture_first.md`,
+§5 deletions landed 2026-09-16 (§5, §6): the joint subject solve, its enumerated head pool and the head-memorability
+score are gone, and every sweep composes its subjects. Its ruler floor has not run; §6 says what it still needs.)*
+Sources read: `docs/Tier3_Design/subject_gesture_first.md`,
 `D:\Downloads\sg_implementation_instructions.md`, `D:\Downloads\sg_study_report_draft.md`, findings #0349 and
 #0350, the nine SG session logs of 2026-09-01..03, the live `counterpoint_solver_legal_set.md` (all of §11
 to §19), the retired `subject_generator.md` spec, every module under `src/counterpoint/` and the
@@ -209,7 +211,9 @@ distribution test, not a mean.
 - **Subject** (product A, rung `solo`): degrees, durations, pitch levels, alteration, truthful zones, a gesture
   provenance string, and the solo capabilities measured post hoc: self-stretto offsets, mirror-stretto
   offsets, and `canon_admits` per canon preset (the column `canon_engine.md` §8 already anticipates).
-  Legality: at least six notes with at least two note values before the close (operator ruling
+  *(Struck 2026-09-16 by operator approval, never built: a `solo` brief composes its subject on demand, so no
+  solo row is listed to carry these capabilities, and `canon_admits` served only the canon family, which is
+  closed.)* Legality: at least six notes with at least two note values before the close (operator ruling
   2026-09-15), compass, the melodic leading-tone spelling (`theory.leading_tone`), the stylistic leap
   ceiling, D006 asymmetry. No CS, no answer, no invertibility.
 - **Complex** (product B, rungs `ordinary` and above): a subject row plus CS1 (plus CS2), with the existing
@@ -236,8 +240,13 @@ CP-SAT, under 80 SLOC per module (M008). Its steps, in the order they run:
    population (8.60 against 7.88; five notes or fewer 5.1% against 8.6%); the canon family keeps
    `distinctive`. The thin 1-bar library the change answered, a fifth of its listed rows five notes or fewer,
    was mostly the RANK's doing, not the head's: see §4.5.) An arpeggio head is built on the
-   opening slot's chord tones (the leaps *are* the harmony); a scale head takes a leap or a turn as its second
-   gesture so it is never a bare run. The head's cell is the head's own interval list (fork 4 as ruled).
+   opening slot's chord tones (the leaps *are* the harmony). ~~A scale head takes a leap or a turn as its second
+   gesture so it is never a bare run.~~ *(Withdrawn 2026-09-15 on measurement, struck by operator approval
+   2026-09-16, never built: Bach's own heads are bare runs. Of the 181 five-note heads listed in
+   `subject_geometry.yaml` `head_source.head_shape_top`, 36 (19.9%) are bare stepwise runs, 64% of the 56 that
+   classify as scale heads, and every listed 3- and 4-note scale head is one. The thin subjects the blind ranking
+   punished are refused by the six-note rule instead.)* The head's cell is the head's own interval list (fork 4 as
+   ruled).
 2. **Spin.** Draw an operator chain from a per-genre distribution (a sequence at a step for the invention's
    `sequence` archetype; leap-fill and arpeggio for `triadic`; neighbour/turn decoration for `scalar`), each
    with its parameters drawn (step, reps, direction, figure length, currency). Apply the chain to the head cell,
@@ -325,14 +334,18 @@ path today; it becomes the class-quota key. The currency distribution is per min
 
 - The frame folder gains a subject manifest beside `subject_prizes.yaml` (suggested name `subject_solo.yaml`),
   listing product A rows with their solo capabilities and provenance. Complex rows reference their subject by
-  stem.
+  stem. *(Struck 2026-09-16 by operator approval, never built: a `solo` brief composes its subject on demand
+  (`DcpSubjectSource.generate_subject`), so there is no solo row to list, and a complex row carries its subject
+  whole.)*
 - `GeneratedSubjectPair` is untouched for consumers; a small frozen `Subject` DTO is added, and
   `DcpSubjectSource.generate_subject(brief)` returns it. The canon model and engine take it through a
   `subject_line(subject)` overload (they read only subject fields today).
 - The intricacy constants gain `solo` below `ordinary`; `_meets_intricacy` is unchanged above it.
 - The sweep tool gains `--product {joint,complex}` (built; the manifest header stamps the product as
   `subject_source`, 2026-09-15); `--head-source` and the enumerated pool stay as the byte-identical
-  default until the ear approves, then both retire in their own commit.
+  default until the ear approves, then both retire in their own commit. *(Retired 2026-09-16, Session 4:
+  `--product`, `--head-source` and `--per-mode-limit` are gone and every sweep composes. The stamp stays, and a
+  manifest stamped `product: joint` is refused wherever it is read, before promotion writes anything.)*
 - `zones` become truthful for every row; the episode planner and exordium already read them.
 - **The listed order is density-neutral** (operator ruling 2026-09-15, measured the same day). A compose draws
   `seed % n` over the listed `subjects:` span, so which survivors get listed IS the library. Rebuilding the
@@ -501,7 +514,7 @@ confirming compose must.
 **Status (2026-09-16): LANDED by operator ruling ("commit, merge, ff"), with the claim below unmet and the rulings
 below still owed.** Landed: the countersubject figure mine and its table (`tools/mine_countersubject_figures.py`,
 `data/mined/_corpus/countersubject_figures.yaml`), then the composer (`counterpoint.cs_build_*`), its sweep wiring
-(`--product complex --invertible false`) and tests. It is reachable from that sweep only: every genre stays
+(`--invertible false`; it also needed `--product complex` until the joint product retired on 2026-09-16) and tests. It is reachable from that sweep only: every genre stays
 `invertible: true`, so no composed piece changes. The one unmet claim -- moves into a beat step within 15 points of
 moves inside one -- is tracked as #0418, and its test is `xfail(strict=True)` against it, so the marker fails the day
 the gap closes. Its first confirming sweep met the goal the plain solve missed -- no plunge, Bach's span, turning
@@ -608,7 +621,8 @@ unit's rng (A005), no CP-SAT.
    `cs1_transform: cs_constructed`, and `evaluate_pair` gates it unchanged. The line rank keeps each subject's
    first-drawn survivor (4.6 item 6). The manifest header's `subject_source` records `countersubject: constructed`.
 6. *Refusals lifted.* `--invertible false` sweeps with `--product complex`; the joint product still refuses a line
-   frame (it has no frozen subject to construct against).
+   frame (it has no frozen subject to construct against). *(Since 2026-09-16 the joint product is retired, so every
+   sweep is the complex product and that refusal went with it; a 3-voice line sweep is still refused.)*
 
 **What the goal requires that this design does not address.**
 - *A motif of the countersubject's own.* Figures are drawn beat by beat; P1's figure SUCCESSION (single>single 15.6%,
@@ -723,6 +737,18 @@ than Bach, should bind a constructed countersubject at all.
 | the exposition recipes and the weaver | `subject_source_dcp`: add `generate_subject`, `solo` | |
 | canon engine solver (unchanged; it gets better subjects) | canon draw: product A | |
 
+**The right column is deleted (2026-09-16, Session 4).** The ear gate it waited on passed on 2026-09-15: the blind
+ranking put the complex 1-bar frame at 13 of 20 winners against the joint frame's 0. Gone with it: `solve_drawn`;
+`head_pool`, `head_gesture` and `head_rhythms` with the `km_template_catalogue` accessor and the `kopfmotiv_min_pool`
+tunable; the head-first contract (`SolveFrame.head`, `law_head`) and the opening-degree contract
+(`SolveFrame.opening_degree`, `law_opening`), which only the joint solve set; `rhythm_draw`'s soprano default (a draw
+names its mix, and only countersubjects draw); `select.kopfmotiv_interest`, with `subject_interest` in the sweep
+result, the manifest row, the `_readme.csv` column and the corpus geometry tool's `head_interest_score`; and the
+`SG_SUBJECT_PRODUCT` / `SG_HEAD_SOURCE` switches with `--product`, `--head-source` and `--per-mode-limit`. What the
+deletion does not address: the four frames the joint solve built (`4-4_2bar_bar_2v`, `3-4_1bar_bar_2v` and both
+3-voice frames) stay as committed data that nothing can rebuild as it was, which holds while the weaver anchors
+stay frozen, canons stay closed and no genre draws 3/4.
+
 ---
 
 ## 6. Build order (four sessions, each additive, each ear-gated)
@@ -739,8 +765,8 @@ Modules (proposed, under M006/M008): `gesture_class.py` (class quota, largest-re
 `gesture_legal.py` (the single-line check), `subject_capabilities.py` (self/mirror stretto, `canon_admits`).
 Prediction: 50 constructed 1-bar and 2-bar subjects, rendered as bare `.mid` to `d:\downloads\serenda`,
 100% carry a head cell restated at least once, every long note on the crotchet grid, none ends mid-run.
-Falsifiers: a chain that produces a four-note oscillation is refused; a bare scale head without a second
-gesture is refused; a close ending on a non-chord tone is refused; the class schedule over 100 draws lands
+Falsifiers: a chain that produces a four-note oscillation is refused; ~~a bare scale head without a second
+gesture is refused~~ (withdrawn, §4.2 step 1); a close ending on a non-chord tone is refused; the class schedule over 100 draws lands
 each class within its quota ±1. Ear gate: the operator ranks 10 constructed subjects against 10 current prizes,
 blind order. **This session stops at the subject; no CS.**
 
@@ -765,6 +791,19 @@ Compose pieces from the new library and check they sit in Bach's gesture region 
 never a score, ruling 2026-07-11); delete the retired paths (§5) in their own commit; sweep the docs
 (`counterpoint_solver_legal_set.md` §11, `subject_gesture_first.md`, the library `_readme.md`, the genre
 `_readme.md`, D020's wording, CLAUDE.md's subjects row).
+
+*Status (2026-09-16).* The deletions and the doc sweep LANDED (§5). The ruler floor has NOT run, because the
+ruler cannot yet ask the question. What exists: `gesture_ruler.report` separates two corpus DBs (distance,
+permutation p, leave-one-out accuracy), `gesture_stats.membership` ranks composer regions by distance to a
+sample set's centroid, and `analysis.io.note_reader.load_note` reads a composed `.note`, whose rows
+`gesture_features.feature_vector` reduces to the 29-d vector. What the floor still needs, none of it a deletion:
+(1) a decision rule for "inside Bach's region" that is a floor, not a score, for example "the composed set's
+nearest region is Bach's" or "the composed set separates from Bach no more than Bach separates from himself";
+(2) the ruler re-validated on `canonical.db`, since its corpus battery (`tests/gesture_ruler_test.py`) still
+reads the retired `bach.db`, so its MUST-FLAG / MUST-NOT-FLAG / ORDER results are not established on the corpus
+the floor would use; (3) a rejecting fixture for the composed-set side (E007); (4) a composed set large enough
+for a region, for example twenty inventions from the complex frame, each at least 30 melody and 20 bass notes
+(`feature_vector` drops a smaller piece). That is its own session.
 
 ---
 
@@ -806,7 +845,7 @@ start; if they move but the frozen-subject CS yield is near zero, the hybrid for
    draw; `subject_rhythm_source` is the genre key that selects the table, and `inventions` (the default)
    draws exactly the constants the composer used to hold, so every non-canon genre is unchanged.
 7. **Deletion of the enumerated head path and the joint subject solve.** After the session-2 ear gate, never
-   before.
+   before. **DONE 2026-09-16** (§5): the gate passed 2026-09-15, 13 of 20 blind winners against the joint frame's 0.
 
 ---
 

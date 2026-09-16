@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_promote import (
     discover_manifests, promote_manifest,
 )
@@ -141,6 +142,28 @@ def check_promote_refuses_a_malformed_subject_source(tmp_path: Path) -> None:
                                    "subjects": [_row(seed=0, home_mode="major")]}), "utf-8")
     with pytest.raises(AssertionError, match="not one of"):
         promote_manifest(src=src, dest_root=tmp_path / "committed", git_rev="x")
+
+
+def check_promote_refuses_a_sweep_of_the_retired_joint_product(tmp_path: Path) -> None:
+    """FALSIFIABLE: the joint head-first product was retired after the ear preferred the complex frame
+    (sg_engaging_subjects_solution.md 6, Session 4). A manifest a sweep of it wrote is refused BEFORE anything is
+    written, so promoting it over a committed frame leaves that frame exactly as it was."""
+    committed: Path = tmp_path / "committed"
+    approved: Path = tmp_path / "complex" / PRIZES_MANIFEST
+    approved.parent.mkdir()
+    approved.write_text(yaml.safe_dump({"frame": _FRAME, "subject_source": {"product": "complex"},
+                                        "subjects": [_row(seed=0, home_mode="major")]}), "utf-8")
+    frame_dir: str = promote_manifest(src=approved, dest_root=committed, git_rev="x")
+    before: str = (committed / frame_dir / PRIZES_MANIFEST).read_text("utf-8")
+    joint: Path = tmp_path / "joint" / PRIZES_MANIFEST
+    joint.parent.mkdir()
+    joint.write_text(yaml.safe_dump({"frame": _FRAME,
+                                     "subject_source": {"product": "joint", "head_source": "enumerated"},
+                                     "subjects": [_row(seed=1, home_mode="minor")]}), "utf-8")
+    with pytest.raises(AssertionError, match="retired"):
+        promote_manifest(src=joint, dest_root=committed, git_rev="x")
+    assert (committed / frame_dir / PRIZES_MANIFEST).read_text("utf-8") == before, (
+        "the refused joint manifest replaced the committed frame")
 
 
 def check_promote_rejects_frameless_manifest(tmp_path: Path) -> None:

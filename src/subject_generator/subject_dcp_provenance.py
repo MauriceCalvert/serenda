@@ -1,22 +1,24 @@
 """WHICH composer built a DCP sweep's rows -- the manifest's provenance stamps.
 
-A frame built by the joint head-first solve and one built by the complex product (composed subjects,
-each frozen against a solved countersubject) are otherwise indistinguishable on disk. So the manifest
-header carries `subject_source`, read from the sweep's RESOLVED state -- the product and head-source
-modes every worker inherits, and the class-quota archetype and rhythm table of the brief every unit
-resolves -- never from the CLI string; and each composed row carries its subject's `gesture`.
+Every sweep builds its rows with the complex product (subjects composed gesture-first, each frozen against
+its countersubjects), but a committed frame may predate it: the joint head-first S+CS solve built every
+frame before 2026-09-15 and was retired after the ear preferred the complex frame
+(sg_engaging_subjects_solution.md 6, Session 4). So the manifest header carries `subject_source`, read from
+the RESOLVED brief every unit of the sweep resolves -- the class-quota archetype, the rhythm table and the
+head-rhythm policy -- never from the CLI string; and each composed row carries its subject's `gesture`.
 Promotion copies the header stamp into provenance.json. A manifest written before the stamp reads
-`product: unrecorded`: the absence is recorded, the product is not guessed.
+`product: unrecorded`: the absence is recorded, the product is not guessed. A manifest stamped
+`product: joint` -- a sweep of the retired path -- is refused wherever it is read, so promotion cannot put
+the path the ear rejected back into the library.
 
 Engine-free at module scope: the promoter imports this module and must promote without the solver,
-so the two mode readers are imported where they are called.
+so the brief reader is imported where it is called.
 """
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 
-PRODUCT_JOINT: str = "joint"
 PRODUCT_COMPLEX: str = "complex"
 PRODUCT_UNRECORDED: str = "unrecorded"
-_PRODUCTS: tuple[str, ...] = (PRODUCT_JOINT, PRODUCT_COMPLEX, PRODUCT_UNRECORDED)
+_PRODUCTS: tuple[str, ...] = (PRODUCT_COMPLEX, PRODUCT_UNRECORDED)
 _SOURCE_KEY: str = "subject_source"
 _CONSTRUCTED: str = "constructed"
 # The gesture is written as a single-quoted YAML scalar; a quote inside it would end the scalar.
@@ -24,18 +26,12 @@ _QUOTE: str = "'"
 
 
 def sweep_subject_source(*, brief: ResolvedBrief) -> dict[str, str]:
-    """The stamp for a sweep whose units resolve *brief*: the active product and what decides its
-    subjects -- the head source for a joint sweep (it has no class quota or rhythm table), the
-    class-quota archetype and the rhythm table for a complex one (it has no head pool). A LINE frame's
-    stamp adds `countersubject: constructed` (sg_engaging_subjects_solution.md 4.7): its countersubjects
-    are built from the figure mine, not solved, and an invertible frame's header stays as it was."""
-    from counterpoint.head_gesture import head_source_mode
-    from subject_generator.subject_dcp_bridge import subject_product_mode
+    """The stamp for a sweep whose units resolve *brief*: the product, and what decides its subjects --
+    the class-quota archetype, the rhythm table and the head-rhythm policy. A LINE frame's stamp adds
+    `countersubject: constructed` (sg_engaging_subjects_solution.md 4.7): its countersubjects are built
+    from the figure mine, not solved, and an invertible frame's header stays as it was."""
     from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
-    product: str = subject_product_mode()
-    if product == PRODUCT_JOINT:
-        return {"product": product, "head_source": head_source_mode()}
-    stamp: dict[str, str] = {"product": product, "archetype": brief.archetype,
+    stamp: dict[str, str] = {"product": PRODUCT_COMPLEX, "archetype": brief.archetype,
                              "rhythm_source": brief.subject_rhythm_source,
                              "head_rhythms": sweep_head_rhythm_policy(length_bars=brief.subject_length_bars)}
     if not brief.invertible:
@@ -45,13 +41,15 @@ def sweep_subject_source(*, brief: ResolvedBrief) -> dict[str, str]:
 
 def _validated(source: object) -> dict[str, str]:
     """*source* as a stamp: a mapping of plain-word strings naming a known product. External data
-    (a hand-edited or foreign manifest) is refused with the fix named, never repaired."""
+    (a hand-edited or foreign manifest, or a sweep of the retired joint product) is refused with the fix
+    named, never repaired."""
     assert isinstance(source, dict) and all(
         isinstance(k, str) and isinstance(v, str) and v.isidentifier() for k, v in source.items()), (
         f"{_SOURCE_KEY} must be a mapping of plain-word strings, got {source!r}; re-run the sweep")
     assert source.get("product") in _PRODUCTS, (
-        f"{_SOURCE_KEY} names product {source.get('product')!r}, not one of {list(_PRODUCTS)}; "
-        f"re-run the sweep with the current writer")
+        f"{_SOURCE_KEY} names product {source.get('product')!r}, not one of {list(_PRODUCTS)}; the joint "
+        f"head-first product was retired (sg_engaging_subjects_solution.md 6, Session 4) -- re-run the sweep "
+        f"with the current writer")
     return dict(source)
 
 
@@ -71,8 +69,9 @@ def emit_subject_source(*, lines: list[str], source: dict[str, str]) -> None:
 
 def emit_gesture(*, lines: list[str], pair: GeneratedSubjectPair) -> None:
     """A row's `gesture:` -- the composed subject's construction recipe -- emitted only when the pair
-    carries one, so a joint row is unchanged. The row format has no per-note SOUNDING length, so a
-    subject that rests is refused rather than silently written legato."""
+    carries one, so a row whose subject was not composed here (a layered triple over a committed frame)
+    writes none. The row format has no per-note SOUNDING length, so a subject that rests is refused rather
+    than silently written legato."""
     assert pair.subject_sounding is None, (
         f"subject {pair.gesture!r} carries sounding lengths (it rests), which a manifest row cannot "
         f"record; sweep with the inventions rhythm table, or add subject_sounding to the row format")

@@ -38,8 +38,7 @@ def constructed_pairs(*, subject: Subject, frame: SolveFrame, draws: int, arriva
                       table: CsFigureTable, rng: random.Random) -> list[GeneratedSubjectPair]:
     """Up to *draws* distinct constructed countersubjects against *subject*, each exported as a pair over
     *frame* (its key, metre and slots). A draw that constructs nothing contributes no pair."""
-    assert frame.n_voices == 2 and frame.head is None, (
-        "a constructed countersubject pairs with a whole frozen subject on a 2-voice, head-free frame")
+    assert frame.n_voices == 2, "a constructed countersubject pairs with a whole frozen subject on a 2-voice frame"
     subject_line: VoiceLine = _voice(degrees=subject.degrees, pitch_levels=subject.pitch_levels,
                                      durations=subject.durations, midis=[t.midi for t in subject_tones(subject)],
                                      alteration=subject.alteration)

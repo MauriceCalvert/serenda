@@ -4,8 +4,9 @@
 
 Falsifiers (sg_engaging_subjects_solution.md 6, session 2): the frozen subject comes back
 byte-for-byte -- the CS solve must NEVER alter it (a subject bent for its CS is the rut's second
-cause); a feasible draw is a CLEAN, distinct countersubject (the hard laws); and an invertibility
-MODE stratifies the fill (an octave draw certifies at the octave, exactly as the joint solve).
+cause); a feasible draw is a CLEAN, distinct countersubject (the hard laws); an invertibility
+MODE stratifies the fill (an octave draw certifies at the octave); and the library fill stamps a
+consistent profile on each pair and keeps identical content once.
 """
 import dataclasses
 import random
@@ -75,8 +76,7 @@ def check_frozen_subject_is_never_altered() -> None:
 
 def check_octave_mode_pairs_certify_at_the_octave() -> None:
     """An OCTAVE-mode draw, when feasible, produces a pair the certifier reads as octave-invertible
-    (8 in its stamped profile) -- the mode stratifies the complex library exactly as the joint solve
-    (solver == checker)."""
+    (8 in its stamped profile) -- the mode stratifies the complex library (solver == checker)."""
     _subject, frozen = _frozen_subject()
     solved = solve_frozen_subject(frame=_frame(MODE_OCTAVE), subject=frozen,
                                   rng=random.Random(42), limit=8)
@@ -100,6 +100,25 @@ def check_fill_library_carries_the_composed_subject_onto_every_pair() -> None:
         assert pair.zones == subject.zones
         assert pair.gesture == subject.gesture
         assert pair.subject_pitch_levels == list(subject.pitch_levels)
+
+
+def check_fill_library_stamps_a_consistent_profile_and_keeps_content_once() -> None:
+    """The fill returns pairs (no mode scalar, S12), each carrying its measured invertibility profile
+    stamped by pair_export, and keeps identical content once however many modes solve it. A small
+    per-mode budget over every mode: the claim is the profile + dedup, not depth."""
+    subject, _frozen = _frozen_subject()
+    pairs = fill_library(frame_for_mode=_frame, per_mode_limit=3, rng=random.Random(0), subject=subject)
+    assert pairs, "the library fill produced nothing"
+    seen: set[tuple] = set()
+    for p in pairs:
+        # The profile is a subset of the three interval numbers, internally consistent:
+        # every certified distance carries its exchange shift, and no more.
+        assert set(p.invertible_at) <= {8, 10, 12}, p.invertible_at
+        assert {d for d, _ in p.inversion_shifts} == set(p.invertible_at), p
+        key = (tuple(p.subject_degrees), tuple(p.subject_durations),
+               tuple(p.cs1_degrees), tuple(p.cs1_durations))
+        assert key not in seen, "fill_library must keep identical pair content once"
+        seen.add(key)
 
 
 def check_export_refuses_a_subject_the_solve_did_not_pin() -> None:

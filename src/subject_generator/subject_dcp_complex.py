@@ -6,8 +6,8 @@ batch of product-A subjects and, against each FROZEN subject, either solve a cou
 invertibility modes (an INVERTIBLE frame) or CONSTRUCT one from Bach's countersubject figures (a LINE frame,
 `invertible: false`, 4.7 -- the plain-mode solve that stood in for it was measured to plunge, 4.6).
 
-Split from subject_dcp_bridge under M008 (2026-09-15); the bridge dispatches a unit here or to the joint
-head-first solve, which has no frozen subject and so refuses a line frame."""
+Split from subject_dcp_bridge under M008 (2026-09-15); the bridge sends every sweep unit here, the joint
+head-first S+CS solve it once dispatched to having been retired (sg_engaging_subjects_solution.md 6, Session 4)."""
 
 import random
 
@@ -19,8 +19,9 @@ from counterpoint.library import fill_library
 from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
 
 # Product B, per UNIT: how many product-A subjects to compose and, per (subject, mode), how many CS
-# rhythm draws to solve. The product of these across the modes keeps a unit's solve cost near the
-# joint path's PER_MODE_LIMIT order; a subject admitting no clean CS at a mode simply yields no row.
+# rhythm draws to solve. Their product across the five modes (240 solves) kept a unit's cost near the
+# retired joint solve's 40-draw-per-mode budget; a subject admitting no clean CS at a mode simply yields
+# no row.
 _COMPLEX_SUBJECTS_PER_UNIT: int = 12
 _COMPLEX_CS_DRAWS_PER_MODE: int = 4
 

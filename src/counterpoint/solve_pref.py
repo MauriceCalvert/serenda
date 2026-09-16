@@ -1,9 +1,11 @@
-"""The preference solves: the objective-ranked front and the drawn production fill
-(design S11.9/S11.11). Split from `solve` under M008; `solve` re-exports both names,
-so callers keep importing from `counterpoint.solve` unchanged.
-"""
+"""The preference solve: the objective-ranked front (design S11.9), and the solver settings every
+objective solve shares. Split from `solve` under M008; `solve` re-exports `solve_best`.
 
-import random
+The production fills pin a drawn rhythm and solve pitch under the objective against frozen lines --
+solve_complex (CS1 against a composed subject) and solve_layered (CS2 against a subject and CS1);
+both take their solver from `max_solver`. `solve_best` leaves rhythm free: it is the objective's
+diagnostic probe and test surface, never a library fill.
+"""
 
 from ortools.sat.python import cp_model
 
@@ -49,9 +51,9 @@ def solve_best(frame: SolveFrame, limit: int) -> list[SolvedPair]:
     maximised solve per pair, each next solve cut away from the previous solutions.
     Hard constraints are the unchanged legal set; the objective only ranks it. This is
     the FREE-RHYTHM ranked front -- the objective's diagnostic probe (and its tests);
-    the production fill draws rhythm from the corpus mix instead (solve_drawn), because
-    the movement rewards monetise "attack everywhere" and 16th-run monoculture won the
-    free front (audition, S11.11)."""
+    the library fills pin a corpus-mix rhythm draw instead, because the movement rewards
+    monetise "attack everywhere" and 16th-run monoculture won the free front (audition,
+    S11.11)."""
     from counterpoint.objective import add_objective
     gm, vt, md = build_legal_model(frame=frame)
     add_objective(gm=gm, vt=vt, md=md)
@@ -65,52 +67,4 @@ def solve_best(frame: SolveFrame, limit: int) -> list[SolvedPair]:
         # model away from this solution for the next iteration.
         out.append(extract_pair(gm=gm, value=solver.value))
         _distinctness_cut(gm=gm, value=solver.value)
-    return out
-
-
-def solve_drawn(frame: SolveFrame, limit: int, rng: random.Random) -> list[SolvedPair]:
-    """*limit* draws of the production fill (design S11.11): per draw, the subject
-    TAIL rhythm (behind any pinned head) is drawn from the SOPRANO note-value mix and the
-    whole CS rhythm from the slower BASS mix (CS_NOTE_VALUE_SHARE), both pinned, then ONE
-    maximised solve chooses the pitches. Drawing the CS from the bass mix stops it matching
-    the subject's speed (the fast-bass defect). Rhythm variety comes from the corpus
-    distributions, melodic quality from the objective, legality from the unchanged laws. An
-    infeasible draw (a rhythm no clean counterpoint fits in this mode) yields nothing and the
-    next draw proceeds."""
-    from dataclasses import replace
-
-    from counterpoint.duration_window import CS_NOTE_VALUE_SHARE, DurationWindow
-    from counterpoint.frame import VOICE_COUNTERSUBJECT
-    from counterpoint.law_rhythm import add_attack_pattern
-    from counterpoint.objective import add_objective
-    from counterpoint.rhythm_draw import draw_durations
-    # The CS draws to the longest measured bass value (minim/semibreve) -- beyond the subject
-    # window's crotchet cap. Its draw window shares the grid unit but reaches that ceiling, and
-    # voice 1's sustain cap is lifted to match so a held bass note is legal. The subject
-    # window (frame.window) and voice 0 are untouched.
-    cs_longest = max(CS_NOTE_VALUE_SHARE)
-    cs_window = DurationWindow(longest=cs_longest, ratiospan=frame.window.unit / cs_longest)
-    cs_frame = replace(frame, voice_max_cells={
-        **(frame.voice_max_cells or {}), VOICE_COUNTERSUBJECT: cs_window.max_cells})
-    out: list[SolvedPair] = []
-    head_span = frame.head.span if frame.head is not None else None
-    for _ in range(limit):
-        gm, vt, md = build_legal_model(frame=cs_frame)
-        tail_budget = frame.span_end - (head_span or 0)
-        if head_span is None:
-            add_attack_pattern(gm=gm, v=0, start_cell=0, durations=draw_durations(
-                rng=rng, budget=frame.span_end, window=frame.window))
-        elif tail_budget > 0:
-            start = head_span / frame.window.unit
-            assert start.denominator == 1, f"head span {head_span} off the grid"
-            add_attack_pattern(gm=gm, v=0, start_cell=int(start), durations=draw_durations(
-                rng=rng, budget=tail_budget, window=frame.window))
-        add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, start_cell=0, durations=draw_durations(
-            rng=rng, budget=frame.span_end, window=cs_window,
-            note_value_share=CS_NOTE_VALUE_SHARE))
-        add_objective(gm=gm, vt=vt, md=md)
-        solver = max_solver()
-        status = solver.solve(gm.model)
-        if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            out.append(extract_pair(gm=gm, value=solver.value))
     return out

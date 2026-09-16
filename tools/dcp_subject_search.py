@@ -9,10 +9,10 @@ ones surface by ranking rather than by discarding all but the near-empty
 all-three set. A statement-clean pair does NOT certify at the octave by
 construction: a strong-beat fifth is clean upright and a fourth inverted.
 
-A LINE frame (--invertible false, sg_engaging_subjects_solution.md 4.6/4.7) sweeps with
---product complex only: each composed subject is frozen against countersubjects
-CONSTRUCTED from Bach's countersubject figures (a plain-mode solve was measured to
-plunge), and a row needs the octave rather than any one of 8/10/12.
+A LINE frame (--invertible false, sg_engaging_subjects_solution.md 4.6/4.7): each
+composed subject is frozen against countersubjects CONSTRUCTED from Bach's
+countersubject figures (a plain-mode solve was measured to plunge), and a row needs
+the octave rather than any one of 8/10/12.
 
 A survivor's countersubject must additionally MOVE -- at least
 MIN_CS_ONSETS_PER_BAR attacks per bar (subject_dcp_search). A drone CS (one note
@@ -21,10 +21,11 @@ not a countersubject and cannot voice a downstream skeleton, so it is refused
 before promotion. Re-sweep + re-promote to rebuild a library that predates this
 gate.
 
-Per sweep unit the full kopfmotiv pool is enumerated (no top-K trim), every
-continuation is walked, and every cascade-clean pair is collected, gated by
-the production statement walk, then certified for DCP at 7/9/11 directly on
-the realised derivative combinations. Survivors are ranked by intricacy rung,
+Per sweep unit a batch of subjects is composed gesture-first and each is FROZEN
+against countersubjects solved across the invertibility modes (the complex product,
+sg_engaging_subjects_solution.md 4.3); every pair is collected, gated by the
+production statement walk, then certified for DCP at 7/9/11 directly on the
+realised derivative combinations. Survivors are ranked by intricacy rung,
 alternating head classes at the Bach class shares inside a rung and note counts at
 the survivors' own shares inside a class (subject_dcp_result_rank), and written like
 subject_writer.py: <out>/{subject,prize}_<key>_<seed>_<NN>.mid / .note / .pdf / .yaml,
@@ -53,11 +54,11 @@ skeleton the frame can draw (per mode; a "both" sweep unions major and minor) an
 runs one unit per skeleton, deterministically and without the coupon-collector
 redundancy of a random seed sweep. But the skeleton count is fixed by the frame --
 a bar-rate 1- or 2-bar subject admits exactly ONE skeleton (tonic open, V close, no
-interior slot to vary) -- and PRIZES live in the OTHER axis, the head x rhythm
-realization, which --skeletons samples only one unit deep. So --skeletons is the
-right mode for many-skeleton frames (>=3 slots) and for cheap deterministic
-coverage; to MINE prizes on a low-slot frame use the default seed sweep (--seeds,
-drop --skeletons) or raise --per-mode-limit. Subjects are BAR-rate (operator 2026-08-19: a `beat`-rate
+interior slot to vary) -- and PRIZES live in the OTHER axis, the composed subjects
+and their countersubject draws, which --skeletons samples only one unit deep. So
+--skeletons is the right mode for many-skeleton frames (>=3 slots) and for cheap
+deterministic coverage; to MINE prizes on a low-slot frame use the default seed sweep
+(--seeds, drop --skeletons). Subjects are BAR-rate (operator 2026-08-19: a `beat`-rate
 subject packs a chord onto every beat, a cadence device, not a subject baseline);
 `--length-bars` sets the subject length. --log-file mirrors the live progress for
 watching (Get-Content -Wait / tail -f); --max-units caps a sanity slice.
@@ -85,8 +86,6 @@ for _var in _BLAS_THREAD_VARS:
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
-from counterpoint.head_gesture import set_head_source_mode
-from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT, set_subject_product_mode
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_run import run_search
 
@@ -161,32 +160,12 @@ def _build_parser() -> argparse.ArgumentParser:
                              f"{_MANIFEST_LIST_DEFAULT}). The prize span is ALWAYS full, so "
                              f"the layered CS2 pool (--voices 3 unions both spans) is bounded "
                              f"only for NON-prize subjects; tallies cover every survivor")
-    parser.add_argument("--per-mode-limit", type=int, default=PER_MODE_LIMIT,
-                        help=f"Sample budget per invertibility mode per unit "
-                             f"(default: {PER_MODE_LIMIT}). Design S7 is COVERAGE, not "
-                             f"exhaustion: the solver draws this many rhythm templates per "
-                             f"mode, spread over the head pool. Raise it to hunt the rare "
-                             f"grail deeper -- cost scales ~linearly with it")
-    parser.add_argument("--head-source", choices=("enumerated", "gesture"), default="enumerated",
-                        help="Where the opening head comes from: 'enumerated' (default, the "
-                             "memorability-ranked shape enumeration) or 'gesture' (subject_gesture_first: "
-                             "a RESOLVED-LEAP shape on a DISTINCTIVE rhythm, selected from the corpus "
-                             "shoulder). Set once; inherited by the worker processes. EAR-gated")
-    parser.add_argument("--product", choices=("joint", "complex"), default="joint",
-                        help="How the subject is produced (sg_engaging_subjects_solution.md 4): 'joint' "
-                             "(default) is the head-first S+CS solve -- the committed library's origin, "
-                             "byte-identical; 'complex' (product B) composes product-A subjects "
-                             "gesture-first and solves a countersubject against each FROZEN subject, so "
-                             "the subject is never bent for its CS. Set once; inherited by the workers. "
-                             "The manifest header stamps which product built the rows "
-                             "(subject_source). EAR-gated (--head-source is inert under 'complex' "
-                             "-- no head pool)")
     parser.add_argument("--invertible", choices=("true", "false"), default="true",
                         help="'true' (default) sweeps the INVERTIBLE frame. 'false' sweeps its LINE frame "
-                             "(sg_engaging_subjects_solution.md 4.7): 2 voices and --product complex only, "
-                             "each composed subject frozen against countersubjects CONSTRUCTED from Bach's "
-                             "countersubject figures, rows kept when they invert at the octave; it writes "
-                             "the `_line` frame. A campaign frame sets `invertible:` in its config")
+                             "(sg_engaging_subjects_solution.md 4.7): 2 voices only, each composed subject "
+                             "frozen against countersubjects CONSTRUCTED from Bach's countersubject figures, "
+                             "rows kept when they invert at the octave; it writes the `_line` frame. A "
+                             "campaign frame sets `invertible:` in its config")
     return parser
 
 
@@ -194,15 +173,12 @@ def main() -> None:
     args = _build_parser().parse_args()
     assert args.configs is None or args.invertible == "true", (
         "--invertible is a single-frame flag; a campaign frame sets `invertible:` in its config")
-    set_head_source_mode(args.head_source)  # before the pool starts, so every worker inherits it
-    set_subject_product_mode(args.product)  # ditto: the subject product (joint / complex product B)
     start: float = time.perf_counter()
     if args.configs is not None:
         run_campaign(
             configs=load_frame_configs(args.configs), out=args.out, n=args.demos,
             tempo=args.tempo, workers=args.workers, log_file=args.log_file,
             max_units=args.max_units, manifest_limit=args.manifest_limit,
-            per_mode_limit=args.per_mode_limit,
         )
     else:
         run_search(
@@ -211,13 +187,11 @@ def main() -> None:
             seed_base=args.seed_base, n=args.demos, tempo=args.tempo, out=args.out,
             workers=args.workers, log_file=args.log_file, skeletons=args.skeletons,
             max_units=args.max_units, manifest_limit=args.manifest_limit,
-            per_mode_limit=args.per_mode_limit, voice_count=args.voices,
-            invertible=args.invertible == "true",
+            voice_count=args.voices, invertible=args.invertible == "true",
         )
     # L016 sanctioned: a CLI's closing wall-clock summary (deliberate stdout report).
     elapsed: float = time.perf_counter() - start
-    print(f"run time: {elapsed:.1f} s ({elapsed / 60:.2f} min), "
-          f"per_mode_limit={args.per_mode_limit}")
+    print(f"run time: {elapsed:.1f} s ({elapsed / 60:.2f} min)")
 
 
 if __name__ == "__main__":

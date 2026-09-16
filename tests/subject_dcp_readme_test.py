@@ -33,7 +33,6 @@ def _prize(**over: object) -> dict:
         "stretto_richness": 0.51,
         "inversion_richness": 0.44,
         "grail_quality": 0.44,
-        "subject_interest": 0.1234,
         "stretto_offsets": [{"offset": "1/4", "overlap": 0.75, "quality": 1.0}],
         "inversion_stretto_offsets": [{"offset": "1/4", "quality": 1.0}],
     }
@@ -56,7 +55,7 @@ def check_columns_derived_from_a_prize() -> None:
         "longest": 1.0,      # the whole-note countersubject
         "inv8": 1, "inv10": 1, "inv12": 1,
         "strettos": 1, "stretto_richness": 0.51, "grail_quality": 0.44,
-        "inversions": 1, "subject_interest": 0.1234,
+        "inversions": 1,
     }
 
 
@@ -76,12 +75,10 @@ def check_quality_columns_default_when_absent() -> None:
     summarised with 0.0 in those columns, not refused -- the CSV is written from
     whatever the committed manifest carries."""
     legacy: dict = _prize()
-    for k in ("grail_quality", "subject_interest", "stretto_richness",
-              "inversion_richness"):
+    for k in ("grail_quality", "stretto_richness", "inversion_richness"):
         legacy.pop(k, None)
     row: dict = build_rows({"prizes": [legacy]})[0]
     assert row["grail_quality"] == 0.0
-    assert row["subject_interest"] == 0.0
     assert row["stretto_richness"] == 0.0
 
 

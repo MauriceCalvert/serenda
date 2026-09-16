@@ -11,13 +11,13 @@ shares, so the listed top keeps the density the composer made: the capability ke
 (a sparse line strettos more easily and gives its countersubject more to dovetail against), and ranked by
 them the complex 1-bar frame listed 6.8 notes from a 7.9-note survivor pool, a fifth of it five notes or
 fewer. Within one note count of one class the capability keys order the rows: joint stretto quality, the
-twelfth, the tenth, breadth, CS rhythmic life, stretto, richness. Head memorability
-(`subject_interest`) no longer ranks: product A draws its heads on corpus class shares, so a head
-score says nothing there. Dedup is by the SUBJECT -- its MODE and head -- since the solver yields many
+twelfth, the tenth, breadth, CS rhythmic life, stretto, richness. No head-memorability score ranks
+(the one the joint path computed was retired with it): product A draws its heads on corpus class
+shares, so a head score says nothing there. Dedup is by the SUBJECT -- its MODE and head -- since the solver yields many
 CS for one subject and the catalogue wants one entry per subject; mode is part of the identity so a
 minor and a major subject of the same degree-contour are kept as the distinct subjects they are.
 
-A LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6; none is swept yet) has no rung. Each
+A LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6; none is promoted yet) has no rung. Each
 subject keeps its first-drawn countersubject -- a line frame's countersubject is chosen by the composer that
 constructs it -- and the subjects keep sweep order inside the same head-class and note-count alternation:
 capability, stretto and CS life never order a line frame.
@@ -57,7 +57,8 @@ def rung_of(result: DcpSubjectResult) -> str:
 
 def head_class_of(result: DcpSubjectResult) -> str:
     """The subject's head class: the corpus classifier over its kopfmotiv pitch levels. Product-free --
-    a composed head classifies as the class it was drawn from, and a joint row's pinned head classifies."""
+    a composed head classifies as the class it was drawn from, and so does the pinned head of a row in a frame
+    the retired joint solve built."""
     pair = result.pair
     return classify(tuple(pair.subject_pitch_levels[:pair.zones.kopfmotiv_end]))
 

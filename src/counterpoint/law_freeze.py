@@ -75,7 +75,7 @@ def add_frozen_voice(
         degrees=degrees, pitch_levels=pitch_levels, alteration=alteration,
         key=gm.frame.key, lo=lo, hi=hi,
     )
-    add_attack_pattern(gm=gm, v=v, start_cell=0, durations=durations)
+    add_attack_pattern(gm=gm, v=v, durations=durations)
     unit: Fraction = gm.geom.unit
     at: Fraction = Fraction(0)
     for k, dur in enumerate(durations):

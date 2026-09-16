@@ -21,8 +21,9 @@ from subject_generator.subject_dcp_search import DcpSubjectResult
 from subject_generator.subject_dcp_stretto import OffsetResult
 
 
-# The stamp a default (joint, enumerated-head) sweep writes -- every writer call must name one.
-_JOINT: dict[str, str] = {"product": "joint", "head_source": "enumerated"}
+# The stamp a sweep writes -- every writer call must name one.
+_STAMP: dict[str, str] = {"product": "complex", "archetype": "mixed", "rhythm_source": "inventions",
+                          "head_rhythms": "corpus"}
 
 
 def _cert(*certified: int) -> DcpCertification:
@@ -64,7 +65,7 @@ def _result(
     inversion_offsets: tuple[OffsetResult, ...] = (),
     cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
     richness: float = 0.0, inversion_richness: float = 0.0,
-    subject_interest: float = 0.0, skeleton: tuple[str, ...] = (),
+    skeleton: tuple[str, ...] = (),
 ) -> DcpSubjectResult:
     return DcpSubjectResult(
         pair=_pair(degrees=degrees), brief=a_brief(seed=seed), seed=seed,
@@ -72,7 +73,7 @@ def _result(
         richness=richness, inversion_stretto_offsets=inversion_offsets,
         inversion_richness=inversion_richness,
         cs_dovetail=cs_dovetail, cs_rhythm_changes=cs_rhythm_changes,
-        subject_interest=subject_interest, skeleton=skeleton,
+        skeleton=skeleton,
     )
 
 
@@ -87,7 +88,7 @@ def check_manifest_reports_overlap_capability_and_tallies(tmp_path: Path) -> Non
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(results=[tenth, octave], stems=["dcp_C_3_00", "dcp_C_4_01"],
                        completed_units=[("major", 1, 3), ("major", 1, 4)],
-                       pairs_collected=11, path=path, subject_source=_JOINT)
+                       pairs_collected=11, path=path, subject_source=_STAMP)
     text: str = path.read_text(encoding="ascii")
     assert "overlap: 0.67" in text, text
     assert "invertible_at: [8, 10]" in text, text  # interval names, not steps
@@ -114,7 +115,7 @@ def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
     write_dcp_manifest(
         results=[_result(degrees=[1, 2, 3], seed=3)], stems=[""],
         completed_units=[("major", 1, 3)],
-        pairs_collected=1, path=path, subject_source=_JOINT,
+        pairs_collected=1, path=path, subject_source=_STAMP,
         frame={"metre": [4, 4], "bars": 2, "harmonic_rhythm": "bar"},
     )
     text: str = path.read_text(encoding="ascii")
@@ -133,7 +134,7 @@ def check_a_line_frame_header_states_its_own_criterion(tmp_path: Path) -> None:
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(
         results=[_result(degrees=[1, 2, 3], seed=3)], stems=[""],
-        completed_units=[("major", 1, 3)], pairs_collected=1, path=path, subject_source=_JOINT,
+        completed_units=[("major", 1, 3)], pairs_collected=1, path=path, subject_source=_STAMP,
         frame={"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar", "invertible": False},
     )
     text: str = path.read_text(encoding="ascii")
@@ -144,25 +145,25 @@ def check_a_line_frame_header_states_its_own_criterion(tmp_path: Path) -> None:
 
 def check_manifest_carries_quality_and_skeleton(tmp_path: Path) -> None:
     """Each row carries the harmonic skeleton (the lossless-render datum) and the
-    subject-quality figures: both stretto richnesses, the grail quality (= the weaker of
-    the two, here min(0.6, 0.4), the within-class rank key) and the head interest at 4-dp
-    granularity (reported, no longer ranked)."""
+    subject-quality figures: both stretto richnesses and the grail quality (= the weaker of
+    the two, here min(0.6, 0.4), the within-class rank key). The head-memorability score retired
+    with the joint path writes nothing."""
     grail: DcpSubjectResult = _result(
         degrees=[1, 2, 3], seed=0, certified=(9, 11),
         offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),
         inversion_offsets=(_offset(offset=Fraction(3, 8), quality=Fraction(4, 5)),),
-        richness=0.6, inversion_richness=0.4, subject_interest=0.1234,
+        richness=0.6, inversion_richness=0.4,
         skeleton=("i", "V", "i"),
     )
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(results=[grail], stems=["prize_C_0_00"], completed_units=[("major", 1, 0)],
-                       pairs_collected=1, path=path, subject_source=_JOINT)
+                       pairs_collected=1, path=path, subject_source=_STAMP)
     text: str = path.read_text(encoding="ascii")
     assert "harmonic_skeleton: ['i', 'V', 'i']" in text, text
     assert "stretto_richness: 0.6" in text, text
     assert "inversion_richness: 0.4" in text, text
     assert "grail_quality: 0.4" in text, text          # min(0.6, 0.4), the weaker mirror
-    assert "subject_interest: 0.1234" in text, text
+    assert "subject_interest" not in text, text
 
 
 def check_manifest_prizes_span(tmp_path: Path) -> None:
@@ -183,7 +184,7 @@ def check_manifest_prizes_span(tmp_path: Path) -> None:
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(results=[grail, plain], stems=["prize_C_0_00", ""],
                        completed_units=[("major", 1, 0), ("major", 1, 1)],
-                       pairs_collected=9, path=path, subject_source=_JOINT)
+                       pairs_collected=9, path=path, subject_source=_STAMP)
     text: str = path.read_text(encoding="ascii")
     assert "prize_count: 1" in text, text                     # only the grail, not plain
     assert "with_stretto: 2" in text, text                    # both self-stretto
@@ -198,7 +199,7 @@ def check_manifest_no_prizes(tmp_path: Path) -> None:
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(results=[_result(degrees=[1, 2, 3], seed=0, certified=(7, 9))],
                        stems=[""], completed_units=[("major", 1, 0)],
-                       pairs_collected=3, path=path, subject_source=_JOINT)
+                       pairs_collected=3, path=path, subject_source=_STAMP)
     text: str = path.read_text(encoding="ascii")
     assert "prize_count: 0" in text, text
     assert "prizes: []" in text, text
@@ -211,7 +212,7 @@ def check_manifest_list_limit_caps_listing_not_tallies(tmp_path: Path) -> None:
     path: Path = tmp_path / "m.yaml"
     write_dcp_manifest(results=results, stems=[""] * 5,
                        completed_units=[("major", 1, s) for s in range(5)],
-                       pairs_collected=20, path=path, list_limit=2, subject_source=_JOINT)
+                       pairs_collected=20, path=path, list_limit=2, subject_source=_STAMP)
     text: str = path.read_text(encoding="ascii")
     assert "invertible_subjects: 5" in text, text
     assert "listed_in_manifest: 2" in text, text
@@ -222,12 +223,12 @@ def check_manifest_rejects_non_parallel_stems(tmp_path: Path) -> None:
     with pytest.raises(AssertionError):
         write_dcp_manifest(results=[_result(degrees=[1, 2, 3], seed=3)], stems=[],
                            completed_units=[("major", 1, 3)], pairs_collected=1,
-                           path=tmp_path / "m.yaml", subject_source=_JOINT)
+                           path=tmp_path / "m.yaml", subject_source=_STAMP)
 
 
 def check_manifest_header_stamps_the_subject_source(tmp_path: Path) -> None:
     """The header names the composer that built the rows, readable as YAML -- what makes a complex
-    frame distinguishable from a joint one on disk and in provenance.json."""
+    frame distinguishable from one that predates the stamp, on disk and in provenance.json."""
     path: Path = tmp_path / "m.yaml"
     stamp: dict[str, str] = {"product": "complex", "archetype": "mixed",
                              "rhythm_source": "inventions"}
@@ -247,15 +248,16 @@ def check_manifest_refuses_an_unknown_product(tmp_path: Path) -> None:
 
 def check_a_composed_row_writes_its_gesture(tmp_path: Path) -> None:
     """A composed subject's recipe is written on its row as a YAML string that reads back verbatim
-    (parentheses, commas, slashes and all); a joint row, which has none, writes no gesture key."""
+    (parentheses, commas, slashes and all); a row whose subject was not composed here (a layered
+    triple), which has none, writes no gesture key."""
     recipe = "arpeggio(0, 2, 4)+seq(x2)+arpeggio+hold(1/4)+close(1/4)"
     composed: DcpSubjectResult = _result(degrees=[1, 3, 5], seed=1)
     composed = dataclasses.replace(composed, pair=dataclasses.replace(composed.pair, gesture=recipe))
-    joint: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=2)
+    bare: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=2)
     path: Path = tmp_path / "m.yaml"
-    write_dcp_manifest(results=[composed, joint], stems=["", ""],
+    write_dcp_manifest(results=[composed, bare], stems=["", ""],
                        completed_units=[("major", 1, 1), ("major", 1, 2)], pairs_collected=2,
-                       path=path, subject_source=_JOINT)
+                       path=path, subject_source=_STAMP)
     rows: list[dict] = yaml.safe_load(path.read_text(encoding="ascii"))["subjects"]
     assert rows[0]["gesture"] == recipe
     assert "gesture" not in rows[1]

@@ -24,10 +24,6 @@ README_CSV_NAME: str = "_readme.csv"
 # CSV precision for the (already-rounded) stretto-richness and grail-quality
 # figures, matching the manifest's own (subject_dcp_report_survivor._MANIFEST_PRECISION).
 _RICHNESS_PRECISION: int = 2
-# Subject-interest at the granularity the survivor rank orders on (the manifest's
-# subject_dcp_report_survivor._INTEREST_PRECISION), so the CSV distinguishes heads
-# the ranking distinguished rather than a 2-dp-collapsed tie.
-_INTEREST_PRECISION: int = 4
 
 # Decimal places for a note value expressed as a fraction of a whole note. Six covers
 # the coarsest non-dyadic value the grid admits (a triplet, denominator 12 -> 0.083333)
@@ -45,7 +41,6 @@ _COLUMNS: tuple[str, ...] = (
     "name", "notes", "csnotes", "ambitus", "leap3", "leap5",
     "shortest", "longest", "inv8", "inv10", "inv12",
     "strettos", "stretto_richness", "grail_quality", "inversions",
-    "subject_interest",
 )
 
 
@@ -115,8 +110,6 @@ def _row_for_prize(prize: dict) -> dict[str, object]:
         "grail_quality": round(
             float(prize.get("grail_quality", 0.0)), _RICHNESS_PRECISION),
         "inversions": len(prize.get("inversion_stretto_offsets") or []),
-        "subject_interest": round(
-            float(prize.get("subject_interest", 0.0)), _INTEREST_PRECISION),
     }
 
 

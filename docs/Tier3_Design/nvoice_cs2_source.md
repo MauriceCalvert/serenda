@@ -178,7 +178,8 @@ named hard-stop reflex, `planner_authority_rejected.md` §8).
 ### 3.3 The head / material of CS2
 
 CS2 is a **free countersubject** grown by the solve under its objective — mirroring how CS1 is grown
-(head-first pins only the *subject*; the CS is free). It is **not** a subject copy: the subject-bearing
+(head-first pins only the *subject*; the CS is free — since 2026-09-16 the subject is composed and frozen whole,
+the CS still free). It is **not** a subject copy: the subject-bearing
 property is deployment's job (§1). This keeps the source additive and minimal; deriving CS2's head
 thematically from the subject (the old `generate_cs_kopfmotiv_candidates` inversion) is an optional
 *selection* refinement, deferred.
@@ -411,7 +412,8 @@ refinements — the audible probe doing its job:
    from — not an admission gate. *(prize01 is 4/6 clean, prize02 6/6; both admitted.)*
 2. **Rhythm-draw is mandatory for CS1 and CS2 too (design S11.11).** Free-rhythm + the step/run
    objective drives both countersubjects into all-16th scalar runs — the exact "tails are all scalar
-   runs" the operator rejected. The fix is the shipped 2-voice discipline (`solve_drawn`): draw each
+   runs" the operator rejected. The fix is the shipped 2-voice discipline (`solve_drawn`, retired 2026-09-16 with
+   the joint path; `solve_complex` carries it now): draw each
    CS rhythm from the corpus note-value mix and pin it, then solve pitch under the objective. CS1
    draws from the active soprano mix (R3.5: the inner voice is near-co-equal density), CS2 from the
    slower bass mix. This is not optional polish — without it the triple is unlistenable.

@@ -6,7 +6,7 @@ octave-invertible survivor (solve_layered, streamed on the pool via layer_one), 
 triples (evaluate_pair -> certify_triple admission), and write the same manifest/demo family
 into the 3-voice (`_3v`) frame folder -- NEVER overwriting the 2-voice library.
 
-The 2-voice sweep orchestration (run_search, fresh head-first generation) stays in
+The 2-voice sweep orchestration (run_search, fresh generation over composed subjects) stays in
 subject_dcp_run; this module is the additive sinfonia path it dispatches to for voice_count 3.
 """
 import logging

@@ -508,7 +508,8 @@ end on 1-bar frames it produces triple-invertible pairs (certified @8/10/12) at 
 `subject_degrees[0] == brief.opening_degree`, so the solver must open the subject on that degree.
 `SolveFrame.opening_degree` (default None = free) plus `law_opening.add_opening_degree` restricts
 the subject's first diatonic position; the bridge passes `brief.opening_degree`. It is a fugal
-CONTRACT (like the skeleton), not a melodic-taste law.
+CONTRACT (like the skeleton), not a melodic-taste law. *(RETIRED 2026-09-16, §11.14: the composed subject opens
+on the brief's degree itself, so `SolveFrame.opening_degree` and `law_opening` are deleted.)*
 
 ### 11.2 KEY is immaterial — removed from the frame (operator ruling 2026-08-17)
 
@@ -522,6 +523,9 @@ on each slot's `local_key` (the spelling context the warrant reads), and `frame.
 or search parameter.**
 
 ### 11.3 The selection layer — adapt the SG kopfmotiv scorer, score the HEAD on PITCH LEVELS
+
+> **RETIRED 2026-09-16** (§11.14) — `counterpoint/select.py` and every `subject_interest` field are DELETED with
+> the joint path. The pitch-levels-not-degrees lesson stands: product A's head classifier reads pitch levels.
 
 `enumerate` returns the LEAST-varied legal solutions first (it fixes variables low), so the raw
 legal set surfaces static, dull-but-legal subjects (a repeated degree). Taste is a separate layer
@@ -551,7 +555,8 @@ memorability no longer ranks, §11.13);
   sorts. (This retires the old `KM_MIN_CHARACTERISTIC_LEAPS` hard floor.)
 
 `counterpoint/head.py` implements this: `Head(degrees, pitch_levels, durations)` and
-`head_shapes(n, max_step, span_limit)` enumerating pitch-level SHAPES. (Session 2's
+`head_shapes(n, max_step, span_limit)` enumerating pitch-level SHAPES. *(Since 2026-09-16, §11.14, only the `Head`
+DTO and `HEAD_MAX_NOTES` remain: product A draws corpus head shapes and enumerates none.)* (Session 2's
 `generate_heads` also crossed shapes with the full window-rhythm product — the §11.5-measured
 explosion; session 3 replaced that with the km-template-bound pool, §11.8.)
 
@@ -579,6 +584,9 @@ Enumerated abstract heads, `max_step=5`, `span_limit=7`, start degree 1, window
   a length-aware fix, or the catchy 5–6-note heads never surface.
 
 ### 11.6 Open decisions / next steps — RESOLVED in session 3 (see §11.8)
+
+> **RETIRED 2026-09-16** (§11.14) — items 1–4 describe the joint head-first fill; `head_rhythms`, `head_pool`,
+> the band-normalised score and `law_head` are DELETED.
 
 1. **Bound head rhythm to km-templates** (finite, abstract) instead of the `4ⁿ` product. — DONE:
    `counterpoint/head_rhythms.py` draws from the curated catalogue
@@ -609,6 +617,10 @@ Enumerated abstract heads, `max_step=5`, `span_limit=7`, start degree 1, window
   `counterpoint`, which is the allowed direction.
 
 ## 11.8 Head-first library fill built (2026-08-17, session 3)
+
+> **RETIRED 2026-09-16** (§11.14) — the head-first fill below is the historical record of the joint path. Its
+> modules (`head_rhythms`, `select`, `head_pool`, `law_head`, `SolveFrame.head`) and the bridge's head loop are
+> DELETED; the truthful-zones and recorded-skeleton fixes survive.
 
 The §11.6 list is implemented; the DCP library is now filled HEAD-FIRST:
 
@@ -741,6 +753,10 @@ Hard constraints stay exactly the subject-legal set.
 
 ## 11.11 Second audition ("much better, but…") — rhythm draws + direction balance (2026-08-18)
 
+> **PARTLY RETIRED 2026-09-16** (§11.14) — `solve_drawn` and `head_pool`'s direction alternation are DELETED with
+> the joint path. The countersubject rhythm draw survives: `rhythm_draw.draw_durations` now names its mix at every
+> call, and only the countersubject fills (`solve_complex`, `solve_layered`) draw.
+
 Operator verdict on the objective-layer demos: *"much better but heads are all similarly
 descending and tails are all scalar runs with no rhythmic variety."* Measured and diagnosed:
 
@@ -844,7 +860,8 @@ same subject-hard legal set as the joint fill.
   restricting the minor leading-tone raise to the free CS voice (the frozen subject keeps its
   composed spelling). `library.fill_library(subject=…)` routes to it; the bridge composes a batch
   per unit and freezes each (`subject_dcp_complex.collect_complex_pairs`, split from the bridge 2026-09-15), behind the `SG_SUBJECT_PRODUCT` env
-  (`joint` default / `complex`), exposed as `tools/dcp_subject_search.py --product complex`. The
+  (`joint` default / `complex`), exposed as `tools/dcp_subject_search.py --product complex` (the switch and the flag
+  retired 2026-09-16, §11.14: every sweep composes). The
   invertibility profile, answer-clean verdict and stretto/mirror-stretto (GRAIL) stamps come from
   the UNCHANGED `pair_export` / certify / stretto machinery — so `subject_capabilities` needs no new
   module; the ladder (§12) reads the complex rows exactly as the joint ones.
@@ -854,7 +871,7 @@ same subject-hard legal set as the joint fill.
   ~71 %, because tonic-opening subjects take REAL answers — no head mutation to conflict with the
   transported CS; non-tonic openings are Session 3, fork 5). A 2-seed sweep through the full
   curation produced 2 self-stretto, 6 mirror-stretto and **2 GRAIL** subjects — the grail is
-  reachable; its per-unit count scales with `--per-mode-limit`/seeds.
+  reachable; its per-unit count scales with seeds (`--per-mode-limit`, inert on this product, retired 2026-09-16).
 
 - **Ear gate + open.** Product-B inventions compose error-clean (`compose --genre invention --seed
   1000` on the swept complex manifest: 37 bars, 0 errors). Still ear-gated: the operator ranks
@@ -875,6 +892,30 @@ same subject-hard legal set as the joint fill.
   stride their compose seeds by the batch size; and `rank_results` ranks by rung, then alternates head
   classes at the corpus shares (operator ruling 2026-09-15). The re-sweep and the blind ranking are
   step 2.
+
+## 11.14 The joint subject path retired (SG Session 4, 2026-09-16)
+
+The ear gate §11.13 left open passed on 2026-09-15: a blind ranking of prize demos put the complex 1-bar frame at
+13 of 20 winners against the joint frame's 0, and the complex frame was promoted (`sg_engaging_subjects_solution.md`
+§5, §8 fork 7). Session 4 deleted the joint head-first S+CS solve in its own commit. Every sweep unit now composes its
+subjects and freezes each against its countersubjects (`subject_dcp_complex`); the bridge has no product switch.
+
+- **Deleted modules:** `head_pool`, `head_gesture`, `head_rhythms`, `law_head`, `law_opening`, `select`, with their
+  tests; `solve_pref.solve_drawn`; `rhythm_km_templates.km_template_catalogue`; the `kopfmotiv_min_pool` tunable.
+- **Frame and laws:** `SolveFrame.head` and `SolveFrame.opening_degree` are gone, and `build_legal_model` adds only
+  the subject-hard laws, the invertibility mode and the leading-tone raise. Only the joint solve set either field: a
+  frozen line already carries its opening and its head. `law_rhythm.add_attack_pattern` pins a voice's whole span.
+- **Fills:** `library.fill_library` requires the composed `Subject`. `rhythm_draw.draw_durations` has no default
+  mix: a draw names it, and only the countersubject fills draw.
+- **Sweep and manifest:** `--product`, `--head-source`, `--per-mode-limit` and their `SG_SUBJECT_PRODUCT` /
+  `SG_HEAD_SOURCE` switches are gone. `subject_interest` is no longer computed, written to a row or indexed in
+  `_readme.csv` (the committed CSVs were regenerated, and a committed row that still carries the key is ignored), and
+  the corpus geometry tool no longer measures it (`subject_geometry.yaml` regenerated; its only change is the
+  removed `head_interest_score`). A manifest stamped `product: joint` is refused wherever it is read, and `promote_manifest` now validates the
+  stamp before it writes anything (it had written the manifest first).
+- **Not changed:** the legal set, its conformance suites and `solve_best`; `solve_complex`, `solve_layered`,
+  `law_freeze`, `certify`, `pair_export`, `answer`; every compose path. The four frames the joint solve built stay
+  as committed data that no code can rebuild as it was.
 
 ## 12. Invertibility re-framed: a capability PROFILE, not a linear prize (2026-08-19)
 

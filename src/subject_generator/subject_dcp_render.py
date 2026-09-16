@@ -60,8 +60,8 @@ def pair_from_survivor(
     )
     subj_deg: list[int] = [int(d) for d in row["subject_degrees"]]
     subj_dur: list[Fraction] = [Fraction(s) for s in row["subject_durations"]]
-    # The opening degree IS the subject's first degree (the law_opening contract);
-    # thread it into the rebuilt brief so brief.opening_degree matches the drawn
+    # The opening degree IS the subject's first degree (a subject opens on its unit's swept
+    # degree); thread it into the rebuilt brief so brief.opening_degree matches the drawn
     # subject (the .yaml regeneration reads it) rather than the sweep default.
     opening: int = 5 if subj_deg[0] == 5 else 1
     # The subject is keyless -- the row records its MODE; build_search_brief spells that
@@ -115,7 +115,8 @@ def pair_from_survivor(
     cs2_dur: list[Fraction] | None = (
         [Fraction(s) for s in row["cs2_durations"]] if has_cs2 else None)
     cs2_pl: list[int] | None = [int(p) for p in row["cs2_pitch_levels"]] if has_cs2 else None
-    # A composed (complex-product) row carries its subject's construction recipe; a joint row has none.
+    # A composed (complex-product) row carries its subject's construction recipe; a row of a frame the
+    # retired joint solve built has none.
     gesture: object = row.get("gesture")
     assert gesture is None or isinstance(gesture, str), (
         f"manifest row (seed {row.get('seed')}) gesture must be a string, got {gesture!r}")
@@ -193,7 +194,6 @@ def result_from_survivor(*, row: dict, frame: dict):
         cs_rhythm_changes=int(row.get("cs_rhythm_changes", 0)),
         cs2_dovetail=int(row.get("cs2_dovetail", 0)),
         cs2_rhythm_changes=int(row.get("cs2_rhythm_changes", 0)),
-        subject_interest=float(row.get("subject_interest", 0.0)),
         skeleton=tuple(row["harmonic_skeleton"]),
     )
 

@@ -23,10 +23,10 @@ from counterpoint.extract import SolvedPair, VoiceLine
 
 
 def subject_zones(n: int, head_notes: int | None) -> SubjectZones:
-    """Head/spin/cadence boundaries for an n-note subject. A head-pinned solve knows
-    its kopfmotiv EXACTLY (the pinned head's note count -- possibly the whole subject
-    on a short debug frame); otherwise an n-proportional heuristic stands (head ~1/4,
-    spin ~3/4). Public: the manifest render path (subject_dcp_render) rebuilds zones with it too."""
+    """Head/spin/cadence boundaries for an n-note subject. A manifest row records its head's
+    note count (`kopfmotiv_notes`), which the render path (subject_dcp_render) passes as
+    *head_notes*; with None an n-proportional heuristic stands (head ~1/4, spin ~3/4) -- a
+    line that no composer zoned, such as a bare legal-set solve."""
     kopf: int = min(head_notes, n) if head_notes is not None else max(2, round(n * 0.25))
     fort: int = max(kopf, min(n - 1, max(kopf + 1, round(n * 0.7))))
     return SubjectZones(kopfmotiv_end=kopf, fortspinnung_end=fort, kadenz_end=n, codetta_end=None)
@@ -55,7 +55,8 @@ def to_generated_pair(solved: SolvedPair, subject: Subject | None = None,
     """*subject* is the composed product-A subject a frozen-subject (complex) solve pinned to voice 0:
     its TRUTHFUL zones replace the head-length heuristic -- so the answer and the answer-clean verdict
     are derived from the real head, the head the manifest row's `kopfmotiv_notes` records -- and its
-    gesture and sounding travel onto the pair. None for a joint or layered solve. *cs1_transform* names
+    gesture and sounding travel onto the pair. None for a layered (CS2) solve, whose frozen subject is a
+    manifest row, or a bare legal-set solve. *cs1_transform* names
     what made the countersubject: the solver, or a line frame's constructed countersubject
     (`counterpoint.cs_build_pairs`, sg_engaging_subjects_solution.md 4.7)."""
     subj: VoiceLine = solved.voices[0]
@@ -65,10 +66,9 @@ def to_generated_pair(solved: SolvedPair, subject: Subject | None = None,
     cs2: VoiceLine | None = solved.voices[2] if len(solved.voices) >= 3 else None
     if subject is not None:
         _assert_frozen_subject(subj, subject)
-    head = solved.frame.head  # SolveFrame.head; None on a head-free solve
     opening_degree: int = 5 if subj.degrees[0] == 5 else 1
     zones: SubjectZones = subject.zones if subject is not None else subject_zones(
-        len(subj.degrees), head_notes=len(head.degrees) if head is not None else None)
+        len(subj.degrees), head_notes=None)
     # The answer type is DERIVED from the subject (tonal when the head emphasises the
     # dominant -- degree 5 in the head, or a V opening -- else real), never a caller default.
     # The HEAD length is the pair's kopfmotiv, so the tonal mutation is bounded to the real head.

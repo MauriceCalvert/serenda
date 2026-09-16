@@ -452,19 +452,6 @@ def check_the_listed_span_keeps_the_note_count_mix() -> None:
         assert abs(thin - 0.3 * k) < 1, (k, thin)
 
 
-def check_head_memorability_no_longer_ranks() -> None:
-    """subject_interest is retired from the rank: within one class and capability tier the livelier
-    countersubject leads even when the other subject's head scores as more memorable."""
-    memorable_dull = dataclasses.replace(
-        _result(degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 9), cs_dovetail=1),
-        subject_interest=0.9)
-    plain_lively = dataclasses.replace(
-        _result(degrees=[3, 2, 1], seed=1, richness=0.0, certified=(7, 9), cs_dovetail=8),
-        subject_interest=0.1)
-    ranked = rank_results(results=[memorable_dull, plain_lively])
-    assert [r.seed for r in ranked] == [1, 0], [r.seed for r in ranked]
-
-
 # ---- the LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6) ------------------------
 
 def _line_row(*, subject: int, cs_notes: int, ordinal: int, seed: int | None = None,

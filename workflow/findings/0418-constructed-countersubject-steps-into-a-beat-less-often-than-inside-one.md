@@ -22,7 +22,8 @@ batch (40 lines, C and Am), its moves into a beat step **57%** against **72%** i
 most the design claims, and this one is just over it. The claim passed one draw of the batch and failed the next,
 after the close rule changed the draws, so it was never established.
 
-It is reachable only from the subject sweep (`tools/dcp_subject_search.py --product complex --invertible false`).
+It is reachable only from the subject sweep (`tools/dcp_subject_search.py --invertible false`; the `--product complex`
+it once needed retired with the joint path on 2026-09-16, when every sweep became the complex product).
 Every genre is `invertible: true`, so no composed piece is affected until a genre asks for a line frame.
 
 ## Repro

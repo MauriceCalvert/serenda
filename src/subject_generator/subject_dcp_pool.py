@@ -13,7 +13,6 @@ from pathlib import Path
 
 from subject_generator.subject_dcp_progress import ProgressMeter
 from subject_generator.subject_dcp_report import write_dcp_manifest
-from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
 from subject_generator.subject_dcp_result_rank import rank_results
 from subject_generator.subject_dcp_search import (
     DcpSubjectResult,
@@ -23,15 +22,15 @@ from subject_generator.subject_dcp_search import (
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 _LOG_FORMAT: str = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
-# Per-candidate pipeline loggers quieted to WARNING during a sweep. keep_all
-# walks the FULL head pool, so each unit runs hundreds of statement-gate
+# Per-candidate pipeline loggers quieted to WARNING during a sweep. Each unit
+# gates every pair its composed subjects collect, so it runs hundreds of statement-gate
 # check_piece calls; their INFO diagnostics (out-of-compass range notes,
 # parallel rejections, per-candidate "passed all gates") would flood the
 # watched log thousands of lines deep -- a 3-unit confirm run logged 24,704
 # range lines alone. None are sweep progress and all
-# are still acted on as return values; the sweep's own INFO lines (head-pool
-# size, the Phase-3 heartbeat, DCP survivors, the per-unit funnel and overall
-# progress) stay. WARNING/ERROR from these loggers still surface.
+# are still acted on as return values; the sweep's own INFO lines (DCP survivors,
+# the per-unit funnel and overall progress) stay. WARNING/ERROR from these loggers
+# still surface.
 _QUIET_LOGGERS: tuple[str, ...] = (
     "checker.piece_checker",
 )
@@ -71,16 +70,15 @@ def _worker_log_init(log_file: Path | None) -> None:
 def search_one(
     seed: int, unit: tuple[str, int, tuple[str, ...] | None], *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
-    per_mode_limit: int = PER_MODE_LIMIT, invertible: bool = True,
+    invertible: bool = True,
 ) -> _UnitResult:
-    """Build the genre-free frame for one sweep unit and run its exhaustive
-    search (process-pool task; the brief builds inside the worker). *unit* is
+    """Build the genre-free frame for one sweep unit and run its search (process-pool
+    task; the brief builds inside the worker). *unit* is
     (mode, opening_degree, skeleton): mode is major|minor, opening_degree is the
     swept opening dimension (1 tonic | 5 dominant), and skeleton pins the harmonic
-    skeleton (--skeletons mode) or is None to draw it from the seed. *per_mode_limit*
-    is the per-mode sample budget (design S7). *invertible* False sweeps a LINE frame
-    (sg_engaging_subjects_solution.md 4.6). (seed/unit are positional: the pool
-    feeds them.)"""
+    skeleton (--skeletons mode) or is None to draw it from the seed. *invertible* False
+    sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6). (seed/unit are positional:
+    the pool feeds them.)"""
     from subject_generator.subject_dcp_brief import build_search_brief
     mode, opening_degree, skeleton = unit
     brief = build_search_brief(
@@ -91,7 +89,6 @@ def search_one(
     return search_seed(
         brief=brief, seed=seed,
         harmonic_slots=list(skeleton) if skeleton is not None else None,
-        per_mode_limit=per_mode_limit,
     )
 
 
@@ -216,8 +213,8 @@ def run_pool(
     total: int = len(seeds)
     meter: ProgressMeter = ProgressMeter(total=total, desc="DCP sweep")
     milestone: int = max(1, total // 20)   # ~5% steps for the detached --log-file view
-    # RECYCLE each worker after every unit (max_tasks_per_child=1): keep_all
-    # gives each unit a heavy footprint (hundreds of pairs + cell tables) that
+    # RECYCLE each worker after every unit (max_tasks_per_child=1): a unit's solves
+    # give it a heavy footprint (hundreds of pairs + cell tables) that
     # Python does not return to the OS, so a PERSISTENT worker's RSS climbs unit
     # after unit until 8 workers at their high-water mark exhaust RAM (the
     # MemoryError + BrokenProcessPool cascade that halved a full sweep ~unit 33).

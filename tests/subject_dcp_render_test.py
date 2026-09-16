@@ -34,7 +34,9 @@ def _row(**over) -> dict:
 
 def _certified_row(**over) -> dict:
     """A row with the full DCP verdict + quality figures a lossless reconstruction
-    reads: invertibility, both stretto blocks and the three quality scores."""
+    reads: invertibility, both stretto blocks and the three quality scores. It also carries the
+    `subject_interest` a committed row swept before that score retired still holds, which the
+    reconstruction must ignore."""
     return _row(
         invertible_at=[10, 12],
         inversion_shifts=[
@@ -128,7 +130,6 @@ def check_result_reconstructs_losslessly() -> None:
     assert result.skeleton == ("I", "V")
     assert result.richness == 0.6
     assert result.inversion_richness == 0.4
-    assert result.subject_interest == 0.1234
     assert result.grail_quality == 0.4                  # recomputed min(0.6, 0.4)
     assert result.certification.certified_distances == (9, 11)  # interval names -> steps
     assert result.certification.shift_at(9) == 16

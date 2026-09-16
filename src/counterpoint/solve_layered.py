@@ -69,7 +69,7 @@ def solve_layered(
     cs_window = DurationWindow(longest=cs_longest, ratiospan=frame.window.unit / cs_longest)
     # CS1 (frozen, drawn from the bass mix) and CS2 (drawn here from the bass mix) can hold
     # notes longer than the subject window's cap, so both voices' sustain caps are lifted to
-    # the bass window -- exactly the cs_frame widening solve_drawn applies to voice 1. The
+    # the bass window -- exactly the cs_frame widening solve_complex applies to its CS1. The
     # subject (voice 0) keeps the default cap. Without this a held bass minim is illegal.
     cs_frame: SolveFrame = replace(frame, voice_max_cells={
         **(frame.voice_max_cells or {}), 1: cs_window.max_cells, VOICE_CS2: cs_window.max_cells})
@@ -81,7 +81,7 @@ def solve_layered(
                          pitch_levels=subject.pitch_levels, alteration=subject.alteration)
         add_frozen_voice(gm, 1, degrees=cs1.degrees, durations=cs1.durations,
                          pitch_levels=cs1.pitch_levels, alteration=cs1.alteration)
-        add_attack_pattern(gm=gm, v=VOICE_CS2, start_cell=0, durations=draw_durations(
+        add_attack_pattern(gm=gm, v=VOICE_CS2, durations=draw_durations(
             rng=rng, budget=frame.span_end, window=cs_window,
             note_value_share=CS_NOTE_VALUE_SHARE))
         # CS2 is the one freely-spelled voice; S and CS1 keep their library-certified spelling

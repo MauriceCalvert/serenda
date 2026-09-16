@@ -12,21 +12,22 @@ the DB -- ruling 2026-07-10). This tool reads that whole set and writes a single
 corpus-grounded description of its geometry -- pitch AND timing -- for the counterpoint
 solver to ground its subject generation on. Its `timing`/`bass` note-value shares are the
 SOURCE the solver loads its per-voice mixes from (duration_window.CORPUS_/CS_NOTE_VALUE_SHARE),
-and the whole is the calibration target for the head-pool score (`counterpoint.select`).
+and its `head_source` tables are the head vocabulary the subject composer draws from
+(counterpoint.gesture_source).
 
 Every measurement is reported with full statistical detail: a numeric spread is
 (n, min, max, mean, median, std, p10, p25, p75, p90, cardinality); a categorical spread is
 (count, share) per value plus its cardinality and mode. The engine's own canonical helpers
 are reused for the definitions that must agree with the solver -- `is_strong_beat_onset`
-(metrical weight), `kopfmotiv_interest` (head memorability), the head band and the plodding
-gate -- so the numbers here calibrate the solver's own knobs, not a parallel invention.
+(metrical weight), the head band and the plodding gate -- so the numbers here calibrate the
+solver's own knobs, not a parallel invention.
 
 The analysis speaks the solver's vocabulary throughout:
 
-  * PITCH as diatonic staff position -- the unwrapped signed contour the head pool
-    enumerates (`counterpoint.head.head_shapes`), read on pitch-LEVELS not wrapping degrees.
-  * MOTION classified diatonically -- unison / step (2nd) / leap (>= 3rd), the split
-    `counterpoint.select` scores, alongside the raw semitone size the physical-leap law reads.
+  * PITCH as diatonic staff position -- the unwrapped signed contour a head's pitch levels
+    carry (`counterpoint.head.Head`), read on pitch-LEVELS not wrapping degrees.
+  * MOTION classified diatonically -- unison / step (2nd) / leap (>= 3rd), alongside the raw
+    semitone size the physical-leap law reads.
   * TIMING as whole-note note-value classes -- the same {1/16, 1/8, 3/16, 1/4, ...} lattice
     the `DurationWindow` is built on, plus the metrical weight of every onset.
 
@@ -47,7 +48,6 @@ import yaml
 from theory.metre import is_strong_beat_onset
 
 from counterpoint.head import HEAD_MAX_NOTES
-from counterpoint.select import kopfmotiv_interest
 
 logger: logging.Logger = logging.getLogger("analyse_subject_geometry")
 
@@ -288,7 +288,7 @@ def _motion(voice: "Subject | Voice") -> list[tuple[int, int]]:
 
 
 def _reversals(pitch_levels: list[int]) -> int:
-    """Direction reversals in the contour (the select-score signal), counted on nonzero moves."""
+    """Direction reversals in the contour, counted on nonzero moves."""
     signs = [(b > a) - (b < a) for a, b in zip(pitch_levels, pitch_levels[1:])]
     nonzero = [s for s in signs if s != 0]
     return sum(1 for i in range(1, len(nonzero)) if nonzero[i] != nonzero[i - 1])
@@ -316,7 +316,7 @@ def _contour_class(pitch_levels: list[int]) -> str:
 
 def _head_levels(subject: Subject) -> list[int]:
     """The head's pitch-level contour: the first up-to-HEAD_MAX_NOTES notes, zeroed on note 0
-    (the shape the head pool enumerates and the select score reads)."""
+    (the shape a corpus head carries into the head-source tables)."""
     return subject.pitch_levels[:HEAD_MAX_NOTES]
 
 
@@ -341,7 +341,6 @@ def _subject_scalars(subjects: list[Subject]) -> dict[str, object]:
     chrom_count, chrom_rate, long_frac = [], [], []
     leap_count, leap_rate, step_rate, repeat_rate = [], [], [], []
     max_leap_st, max_leap_dia = [], []
-    head_interest = []
     plodding = []
     for s in subjects:
         n = len(s.midis)
@@ -371,7 +370,6 @@ def _subject_scalars(subjects: list[Subject]) -> dict[str, object]:
             repeat_rate.append(len(repeats) / len(moves))
             max_leap_dia.append(max(abs(m[0]) for m in moves))
             max_leap_st.append(max(abs(m[1]) for m in moves))
-        head_interest.append(kopfmotiv_interest(_head_levels(s)))
     return {
         "note_count": describe([float(x) for x in note_count]),
         "total_span_wholenotes": describe(span),
@@ -393,7 +391,6 @@ def _subject_scalars(subjects: list[Subject]) -> dict[str, object]:
         "repeat_rate": describe(repeat_rate),
         "max_leap_semitones": describe([float(x) for x in max_leap_st]),
         "max_leap_diatonic_steps": describe([float(x) for x in max_leap_dia]),
-        "head_interest_score": describe(head_interest),
     }
 
 
@@ -491,8 +488,8 @@ def _metric_placement(subjects: list[Subject]) -> dict[str, object]:
 
 
 def _leaps(subjects: list[Subject]) -> dict[str, object]:
-    """Leap geometry: how often, how big, where, and how resolved (design language of
-    `counterpoint.select` for size/direction and `melodic_resolution` for the recovery)."""
+    """Leap geometry: how often, how big, where, and how resolved (the recovery in the design
+    language of `melodic_resolution`)."""
     all_moves = 0
     leap_dia, leap_st, leap_dir = [], [], []
     leap_pos_norm: list[float] = []
@@ -616,7 +613,7 @@ def _contour(subjects: list[Subject]) -> dict[str, object]:
 
 
 def _head(subjects: list[Subject]) -> dict[str, object]:
-    """The head-pool calibration: what the first 3-6 notes of a real subject actually do."""
+    """The head calibration: what the first 3-6 notes of a real subject actually do."""
     head_n, head_span, head_net = [], [], []
     for s in subjects:
         k = min(len(s.midis), HEAD_MAX_NOTES)
@@ -673,8 +670,8 @@ def _note_value_by_position(clean: list[Subject]) -> dict[str, object]:
 
 
 def _head_source(subjects: list[Subject]) -> dict[str, object]:
-    """The corpus-mined head-source tables (Bach, artifact-filtered) the head-pool rebuild draws
-    from (design G2): the most frequent head pitch-level SHAPES and opening RHYTHMS at n = 3..6,
+    """The corpus-mined head-source tables (Bach, artifact-filtered) the subject composer draws its
+    heads from (counterpoint.gesture_source; mined for design G2): the most frequent head pitch-level SHAPES and opening RHYTHMS at n = 3..6,
     a signed diatonic-interval BIGRAM for growing 5-/6-note heads a step at a time, and the
     note-value distribution PER IN-BAR POSITION (the anacrusis-corrected metric read stage H
     conditions its rhythm cells on). Distinct from the all-composer `contour`/`timing` tables:
@@ -909,7 +906,6 @@ def build_report(subjects: list[Subject]) -> dict[str, object]:
                 "durations": "whole-note units (1/4 = crotchet)",
                 "motion": "diatonic: unison=0, step=2nd (|1|), leap=3rd+ (|>=2|)",
                 "strong_beat": "theory.metre.is_strong_beat_onset (the solver's own read)",
-                "head_interest": "counterpoint.select.kopfmotiv_interest on head pitch-levels",
                 "vertical_interval": "soprano midi - bass midi at each soprano onset (negative = crossing)",
             },
             "n_subjects": len(subjects),

@@ -1,13 +1,13 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 # Duration convention: whole-note units (Fraction(1,4) = crotchet)
 
-"""Head SELECTION per class (subject_gesture_first.md section 3, widening head_gesture).
+"""Head SELECTION per class (subject_gesture_first.md section 3).
 
 Given a target head CLASS and a duration window, draw a corpus head SHAPE of that class from the
 Bach head_source (count-weighted) on a window-legal opening rhythm of the same note-count. This
-generalises counterpoint.head_gesture -- the resolved-leap-only step-1 selector that landed at
-6dbb3971 -- to all six classes, so the class quota (gesture_class) selects across the whole corpus
-head vocabulary, never just one class and never the frequency peak.
+generalised the resolved-leap-only step-1 selector (`head_gesture`, 6dbb3971, retired with the joint
+path in Session 4) to all six classes, so the class quota (gesture_class) selects across the whole
+corpus head vocabulary, never just one class and never the frequency peak.
 
 WHICH rhythms a head may take is the caller's policy (common.constants HEAD_RHYTHM_*): `distinctive`
 draws a non-uniform shoulder rhythm at equal odds (the canon family; its draw is exactly what this

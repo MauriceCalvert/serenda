@@ -1,12 +1,12 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 
-"""The exported GeneratedSubjectPair faithfully encodes the solver's pitches, and the
-library fill stamps each pair's invertibility profile (design S5/S7/S8, S12).
+"""The exported GeneratedSubjectPair faithfully encodes the solver's pitches (design S5/S8).
 
 Faithfulness: realising the exported (degrees, pitch_levels, alteration) through the
 engine's own degrees_to_midi_with_octave (plus the alteration the engine applies
 downstream) must reproduce the solver's certified-clean midi contour, so the pair the
-compose path draws is the pair the solver proved legal.
+compose path draws is the pair the solver proved legal. The library fill's stamped profile
+and its dedup are tested beside the fill (solve_complex_test).
 """
 
 from fractions import Fraction
@@ -14,7 +14,6 @@ from fractions import Fraction
 from common.domain import Note
 from theory.harmony_scale import degrees_to_midi_with_octave
 from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
-from counterpoint.library import fill_library
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve import solve_one
 from tests.counterpoint.support import (
@@ -78,24 +77,3 @@ def check_realised_export_is_detector_clean() -> None:
             notes.append(Note(pitch=midi, onset=onset, duration=dur, voice=v, degree=1))
             onset += dur
     assert not detector_hard_faults(notes, frame), "the realised exported pair is not clean"
-
-
-def check_library_fill_stamps_a_consistent_profile() -> None:
-    """The fill returns pairs (no mode scalar, S12), each carrying its measured
-    invertibility profile stamped by pair_export, and dedupes identical content. A
-    small per-mode budget: the claim is the profile + dedup, not depth, and each fill
-    solution is an optimisation solve over a corpus-rhythm draw."""
-    import random
-    pairs = fill_library(frame_for_mode=_minor_frame, per_mode_limit=3,
-                         rng=random.Random(0))
-    assert pairs, "the library fill produced nothing"
-    seen: set[tuple] = set()
-    for p in pairs:
-        # The profile is a subset of the three interval numbers, internally consistent:
-        # every certified distance carries its exchange shift, and no more.
-        assert set(p.invertible_at) <= {8, 10, 12}, p.invertible_at
-        assert {d for d, _ in p.inversion_shifts} == set(p.invertible_at), p
-        key = (tuple(p.subject_degrees), tuple(p.subject_durations),
-               tuple(p.cs1_degrees), tuple(p.cs1_durations))
-        assert key not in seen, "fill_library must dedupe identical pair content"
-        seen.add(key)

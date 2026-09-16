@@ -22,7 +22,6 @@ meta:
     durations: whole-note units (1/4 = crotchet)
     motion: 'diatonic: unison=0, step=2nd (|1|), leap=3rd+ (|>=2|)'
     strong_beat: theory.metre.is_strong_beat_onset (the solver's own read)
-    head_interest: counterpoint.select.kopfmotiv_interest on head pitch-levels
     vertical_interval: soprano midi - bass midi at each soprano onset (negative = crossing)
   n_subjects: 1788
   n_subjects_with_bass: 1329
@@ -388,18 +387,6 @@ subject_scalars:
     p75: 11.0
     p90: 16.0
     cardinality: 27
-  head_interest_score:
-    n: 1788
-    min: 0.175
-    max: 0.875
-    mean: 0.6047
-    median: 0.6375
-    std: 0.1466
-    p10: 0.3833
-    p25: 0.525
-    p75: 0.7125
-    p90: 0.7625
-    cardinality: 41
 pitch:
   opening_degree:
     total: 1788

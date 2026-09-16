@@ -10,7 +10,6 @@ import logging
 from functools import partial
 from pathlib import Path
 
-from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT, subject_product_mode
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_layered import run_layered_sweep
 from subject_generator.subject_dcp_pool import (
@@ -94,7 +93,6 @@ def run_search(
     harmonic_rhythm: str, seeds: int, seed_base: int,
     n: int, tempo: int, out: Path, workers: int, log_file: Path | None,
     skeletons: bool, max_units: int, manifest_limit: int,
-    per_mode_limit: int = PER_MODE_LIMIT,
     setup_logging: bool = True,
     voice_count: int = 2,
     invertible: bool = True,
@@ -104,13 +102,12 @@ def run_search(
     *setup_logging* is False when a campaign has already configured logging (so
     the per-config runs do not stack duplicate handlers). *voice_count* 3 dispatches
     the layered sinfonia sweep (design S8) instead of fresh 2-voice generation.
-    *invertible* False sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6/4.7): 2-voice, the
-    complex product only, each composed subject frozen against CONSTRUCTED countersubjects. The frame
-    header records the flag either way, and a line frame promotes into its own `_line` folder."""
-    assert invertible or (subject_product_mode() == "complex" and voice_count == 2), (
-        "--invertible false sweeps a 2-voice LINE frame with --product complex only: its countersubject is "
-        "CONSTRUCTED against a composed, frozen subject (sg_engaging_subjects_solution.md 4.7), which the joint "
-        "product does not compose and the layered 3-voice sweep does not layer")
+    *invertible* False sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6/4.7): 2-voice, each
+    composed subject frozen against CONSTRUCTED countersubjects. The frame header records the flag
+    either way, and a line frame promotes into its own `_line` folder."""
+    assert invertible or voice_count == 2, (
+        "--invertible false sweeps a 2-voice LINE frame: its countersubject is CONSTRUCTED against a composed, "
+        "frozen subject (sg_engaging_subjects_solution.md 4.7), which the layered 3-voice sweep does not layer")
     if voice_count == 3:
         run_layered_sweep(
             mode=mode, length_bars=length_bars, metre=metre,
@@ -139,7 +136,7 @@ def run_search(
         "invertible": invertible,
     }
     # WHICH composer builds this sweep's rows, stamped in the manifest header: read from the
-    # resolved product/head-source modes and the brief every unit resolves, not from the CLI.
+    # brief every unit resolves, not from the CLI.
     subject_source: dict[str, str] = sweep_subject_source(brief=build_search_brief(
         mode=_modes_for(mode)[0], seed=seed_base, length_bars=length_bars, metre=metre,
         harmonic_rhythm=harmonic_rhythm, invertible=invertible))
@@ -159,8 +156,7 @@ def run_search(
         )
 
     task = partial(search_one, length_bars=length_bars, metre=metre,
-                   harmonic_rhythm=harmonic_rhythm, per_mode_limit=per_mode_limit,
-                   invertible=invertible)
+                   harmonic_rhythm=harmonic_rhythm, invertible=invertible)
     pairs_collected, ranked, completed_units, failed_units = run_pool(
         seeds=unit_seeds, unit_args=unit_args,
         unit_id=lambda s, ua: (ua[0], ua[1], s),   # (mode, opening_degree, seed)

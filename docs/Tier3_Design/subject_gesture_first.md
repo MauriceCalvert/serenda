@@ -269,7 +269,9 @@ See `docs/Tier3_Design/canon_breathing_solution.md` Stages A1/A2 and
 The product-A subject composer (`sg_engaging_subjects_solution.md` §4.2 / §6 Session 1). It CONSTRUCTS
 a subject — never solves it — and CHECKS the realised line legal. Pure and deterministic (A005/A008),
 no CP-SAT, additive: an entirely new path that leaves the DCP subject solve (enumerated + the
-`head_gesture` step-1 switch) untouched, so the default output is byte-identical.
+`head_gesture` step-1 switch) untouched, so the default output is byte-identical. *(That old solve, its
+enumerated pool and `head_gesture` were retired 2026-09-16 in Session 4; every sweep now composes with this
+composer. `sg_engaging_subjects_solution.md` §5.)*
 
 **Modules** (`src/counterpoint/`, all under the M008 cap):
 - `gesture_source.py` — the shared Bach `head_source` reader (shapes + distinctive rhythms per
@@ -278,7 +280,7 @@ no CP-SAT, additive: an entirely new path that leaves the DCP subject solve (enu
   counts) scaled by the genre `archetype_bias`, apportioned by largest remainder into an exact,
   evenly-spread per-draw schedule (#0350: select across classes, never sample the peak).
 - `gesture_figure.py` — the mined figure currencies + run-length bands (`figure_recipes.yaml`).
-- `gesture_head.py` — head SELECTION per class (widens `head_gesture`'s resolved-leap-only case to
+- `gesture_head.py` — head SELECTION per class (widens the retired `head_gesture`'s resolved-leap-only case to
   all six), a count-weighted corpus shape on a window-legal rhythm: a distinctive one at equal odds
   (`head_rhythm_policy: distinctive`, the canon family) or any listed regular one by Bach's count, uniform
   openings included (`corpus`, the 1-bar library frame since 2026-09-15).
@@ -310,4 +312,7 @@ ambitus 4.8–6.8 diatonic (Bach clean ≈ 6.8), all in the corpus band.
 and the `solo` library rung (Session 2); `subject_capabilities` (self/mirror stretto, `canon_admits` —
 built where it is consumed); per-genre currency/frame/close tuning (Session 3); the ruler floor and
 the retirement of the old paths (Session 4). `head_gesture.py` stays as the DCP step-1 selector; a
-later pass may fold it onto `gesture_head`/`gesture_source` (both parse `head_source`).
+later pass may fold it onto `gesture_head`/`gesture_source` (both parse `head_source`). *(Session 4 deleted
+`head_gesture.py` with the joint path on 2026-09-16 instead of folding it, and struck `subject_capabilities` /
+`canon_admits`: a `solo` subject is composed on demand and the canon family is closed. The ruler floor is still
+owed; `sg_engaging_subjects_solution.md` §6 says what it needs.)*

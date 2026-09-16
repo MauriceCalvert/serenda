@@ -28,13 +28,15 @@ top `--demos` are rendered, and `tools\dcp_render_entry.py --stem` renders any o
 demand.
 
 **Which composer built a frame** (2026-09-15). The manifest header, and `provenance.json` after
-promotion, carry `subject_source`: `{product: joint, head_source: …}` for the head-first joint solve;
-`{product: complex, archetype: …, rhythm_source: …, head_rhythms: …}` for subjects COMPOSED gesture-first
-and each frozen against a solved countersubject (`--product complex`), whose rows also carry the subject's
-`gesture` recipe. `head_rhythms` is how the composed heads drew their opening rhythm: `corpus` (Bach's
+promotion, carry `subject_source`: `{product: complex, archetype: …, rhythm_source: …, head_rhythms: …}` —
+subjects COMPOSED gesture-first, each frozen against its countersubjects — and those rows also carry the
+subject's `gesture` recipe. `head_rhythms` is how the composed heads drew their opening rhythm: `corpus` (Bach's
 counts, uniform 8th/16th openings included) on a 1-bar frame since 2026-09-15, `distinctive` otherwise; a
 complex frame stamped without it drew distinctive heads. A manifest written before the stamp reads `product: unrecorded`; every frame committed before
-2026-09-15 was built by the joint path. A composed subject arrives on a chord tone of the frame's final
+2026-09-15 was built by the joint head-first S+CS solve. That path is **retired** (Session 4 of
+`docs/Tier3_Design/sg_engaging_subjects_solution.md`, after the blind ranking below): every sweep composes its
+subjects, and promotion refuses a manifest stamped `product: joint` before it writes anything, so an old
+scratch sweep cannot replace a committed frame. A composed subject arrives on a chord tone of the frame's final
 slot (the tonic triad on a 1-bar frame, the dominant triad under the 2-bar I→V skeleton). It has at
 least six notes, and its notes before the close use at least two values (operator ruling 2026-09-15).
 
@@ -42,11 +44,12 @@ least six notes, and its notes before the close use at least two values (operato
 §4.6). A genre's `invertible:` flag names the frame its countersubject is drawn from. The invertible frame is the
 default: every invertibility mode solved, the rung-first order below. A LINE frame (a `_line` folder) holds a
 countersubject chosen for its line, still required to invert at the octave because the exposition sounds it
-above the answer, with no rung in its listed order. No line frame exists yet. A plain-mode solve was measured to
-make plunging, one-way countersubjects (listed: 13.4 diatonic steps, 77% moving one way; Bach's counter-lines span
-5.8 and move one way 14% of the time), so the line countersubject is to be constructed, and `--invertible false`
-refuses until that composer is built. The manifest `frame:` header records `invertible`. Every shipped genre
-draws the invertible frame.
+above the answer, with no rung in its listed order. No line frame is promoted yet. A plain-mode solve was measured
+to make plunging, one-way countersubjects (listed: 13.4 diatonic steps, 77% moving one way; Bach's counter-lines
+span 5.8 and move one way 14% of the time), so a line frame's countersubject is CONSTRUCTED from Bach's
+countersubject figures (§4.7, landed 2026-09-16 by operator ruling; its entry-step claim is open as #0418), and
+`--invertible false` sweeps it. The manifest `frame:` header records `invertible`. Every shipped genre draws the
+invertible frame.
 
 **The listed order is the reachable library.** A compose draws only from the `subjects:` span, so an
 invertible frame's sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates
@@ -55,8 +58,9 @@ the stretto-quality order (which favours run-shaped heads); inside a class it al
 the survivors' own shares, so they keep the density the composer made instead of the capability order's
 (which favours thin subjects: ranked by it, the complex 1-bar frame listed 6.8 notes from a 7.9-note
 survivor pool, a fifth of it five notes or fewer). Joint stretto quality, capability and CS life order
-the rows within one note count of one class; head memorability (`subject_interest`) is reported, not
-ranked. A frame keeps the order it was swept with: one swept before 2026-09-15 is grail-first, then
+the rows within one note count of one class. No head-memorability score is written or ranked: the joint
+path's `subject_interest`, which rows swept before Session 4 still carry and every reader ignores, retired
+with it. A frame keeps the order it was swept with: one swept before 2026-09-15 is grail-first, then
 capability, then head memorability.
 
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
@@ -82,6 +86,9 @@ self-labelling:
   `provenance.json`, so its product is read from history, not a stamp.
 - `3-4_1bar_bar_2v/`  — the 3/4 1-bar 2-voice frame (joint; 74 prizes from 800 pairs). Committed without
   a `provenance.json`, like the frame above.
+
+The four joint frames stay as committed data. The path that built them is retired, so none can be re-swept as it
+was: a re-sweep of any of them composes its subjects.
 
 `cs2_reference/` is a hand-kept reference, not a swept frame.
 
@@ -124,22 +131,22 @@ Once the frame is fixed, generation has exactly **two axes**:
 
    (`slots = slots_per_bar(harmonic_rhythm) × bars`; `bar`→1/bar, `half_bar`→2/bar.)
 
-2. **The head × rhythm realization** — which memorable head (`kopfmotiv_min_pool` = **20** per
-   unit, tie-broken on the unit's RNG) clothed in which km-template rhythm (`--per-mode-limit`
-   templates per invertibility mode, divided across the heads). **This is where prizes live.**
+2. **The composed subjects and their countersubjects** — which subjects a unit composes (12 per
+   unit, each a corpus head class, shape and rhythm developed into a line) and which countersubject
+   rhythms it solves against each (4 draws per invertibility mode). **This is where prizes live.**
 
 `--skeletons` enumerates axis 1 exhaustively and runs **one unit per (skeleton, opening degree)**
 at a single realization depth — deterministic, complete over skeletons, zero redundancy. The
 **seed sweep** (the default; `--seeds N`, no `--skeletons`) re-runs those units under N seeds,
-and each seed draws a **different head pool and different rhythm templates** — i.e. it samples
-axis 2 deeply. The two modes are not rivals; they cover different axes:
+and each seed composes **different subjects and draws different countersubject rhythms** — i.e.
+it samples axis 2 deeply. The two modes are not rivals; they cover different axes:
 
 - **Many skeletons (≥3 slots)** → `--skeletons` is right: enumerate every progression exactly
   once instead of re-hitting the common ones by luck.
 - **Few skeletons (the 1- and 2-bar bar-rate invention frames = 1 skeleton) → the seed sweep is
-  right.** `--skeletons` there runs just **4 units** (2 modes × 2 opening degrees × 1 skeleton) at
-  depth 40 → ≈800 pairs, and finds **essentially no prizes**. All prize variety on these frames
-  lives in axis 2, which only seeds (or a large `--per-mode-limit`) reach.
+  right.** `--skeletons` there runs just **4 units** (2 modes × 2 opening degrees × 1 skeleton),
+  a few hundred pairs, and finds **essentially no prizes**. All prize variety on these frames
+  lives in axis 2, which only seeds reach.
 
 **Both committed 2-voice libraries were built by seed SWEEPS, not `--skeletons`** — the 1-bar by a
 COMPLEX sweep (100 seeds, 2026-09-15), the 2-bar by a joint one (≈500 seeds / ≈400k pairs,
@@ -164,12 +171,10 @@ writes. A frame swept before 2026-09-02 carries no stamp: the composer recompute
 row, skips a non-clean row in a draw, and refuses a pin on one wherever the exposition sounds the
 countersubject against the answer (`subject_source_dcp_select`).
 
-A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame is ≈14×
-prize-poorer** at equal depth (≈400k pairs each). "Lots of 2-bar prizes" therefore needs a **large seed budget** (distinct-prize
-yield scales ~linearly with pairs until the finite head×rhythm space saturates), and, if that
-ceiling is too low, a **wider head pool** — `kopfmotiv_min_pool` in `data/rules/sg_tunables.yaml`,
-a *global* tunable that lifts the whole prize space (touches all generation, so a deliberate
-decision). Skeletons cannot help a 2-slot frame — it admits exactly one.
+A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame was ≈14×
+prize-poorer** at equal depth (≈400k pairs each, both joint). "Lots of 2-bar prizes" therefore needs a **large seed
+budget** (distinct-prize yield scales ~linearly with pairs until the composed-subject space saturates). Skeletons
+cannot help a 2-slot frame — it admits exactly one.
 
 #### Commands
 
@@ -177,13 +182,13 @@ decision). Skeletons cannot help a 2-slot frame — it admits exactly one.
 ```
 .venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 500 --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_2bar_bar_2v
 ```
-Raise `--seeds` for more distinct prizes (and/or `--per-mode-limit` for deeper rhythm sampling
-per unit); watch the prize count flatten (saturation) in the live tallies.
+Raise `--seeds` for more distinct prizes; watch the prize count flatten (saturation) in the live
+tallies.
 
-**The committed 1-bar library — the complex product** (≈10 min at `--workers 32`, which needs ≈12 GB of
-free commit memory; 70 prizes):
+**The committed 1-bar library** (≈10 min at `--workers 32`, which needs ≈12 GB of free commit memory;
+70 prizes):
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --product complex --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\subjects_complex_v3\4-4_1bar_bar_2v
+.venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\subjects_complex_v3\4-4_1bar_bar_2v
 ```
 **Multi-skeleton frame (≥3 slots) — complete skeleton coverage via `--skeletons`:**
 ```
@@ -245,22 +250,19 @@ old dedup discarded (they are not in the manifest to recover):
 
 | flag | controls |
 |---|---|
-| `--seeds` | **seed-sweep depth**: number of random units per (mode, opening degree) — each seed a fresh head pool + rhythm draw. The prize lever on low-skeleton frames. Default `24`; the committed libraries used ≈100. **Ignored under `--skeletons`** |
+| `--seeds` | **seed-sweep depth**: number of random units per (mode, opening degree) — each seed a fresh batch of composed subjects + countersubject draws. The prize lever on low-skeleton frames. Default `24`; the committed libraries used ≈100. **Ignored under `--skeletons`** |
 | `--seed-base` | first seed of the sweep (default `0`); shift it to extend an existing sweep with fresh, non-overlapping draws |
 | `--skeletons` | enumerate every harmonic skeleton **once** (deterministic, complete, no redundancy) instead of the seed sweep. Right only for **≥3-slot** frames; on a 1-skeleton frame it runs 4 units and finds ~no prizes (see *Two sweep modes*) |
-| `--per-mode-limit` | rhythm-template draw budget per invertibility mode per unit (divided across the ~20-head pool). The *other* realization-depth lever; raise to hunt prizes deeper. Cost ~linear |
 | `--max-units` | how much of the sweep space actually runs (cost / coverage; `0` = all) |
 | `--manifest-limit` | how many top-ranked subjects `subject_prizes.yaml` lists in full beside the always-full prize span (`0` = all; default 500). Bounds only the non-prize tail the CS2 layerer sees |
 | `--demos` | how many top-ranked survivors are **rendered** as demo files (every prize is rendered on top regardless). Affects neither manifest: every listed row is named either way |
 | `--voices` | `2` = fresh S+CS1 sweep; `3` = layer CS2 onto the committed 2-voice frame |
-| `--product` | `joint` (default) = the head-first joint S+CS solve; `complex` = compose each subject gesture-first and solve a countersubject against it frozen (12 subjects × 4 CS draws per mode per unit; `--per-mode-limit` and `--head-source` are inert). Stamped as `subject_source`. EAR-gated |
-| `--head-source` | joint only: `enumerated` (default) or `gesture` (the resolved-leap head pool). Stamped as `subject_source.head_source` |
-| `--invertible` | `true` (default) = the invertible frame; `false` names its LINE frame (the `_line` folder) and is refused until the line countersubject's composer exists (see *Invertible and line frames*). Recorded in the manifest `frame:` header; a campaign frame sets `invertible:` in its config instead |
+| `--invertible` | `true` (default) = the invertible frame; `false` sweeps its LINE frame (the `_line` folder): each composed subject frozen against countersubjects constructed from Bach's countersubject figures (see *Invertible and line frames*). Recorded in the manifest `frame:` header; a campaign frame sets `invertible:` in its config instead |
 
-The head-pool size (`kopfmotiv_min_pool`, default **20**, in `data/rules/sg_tunables.yaml`) is the
-**prize-space ceiling** for a fixed skeleton: no seed count exceeds the distinct subjects the top
-heads × their rhythms can form. Widen it to raise the ceiling — but it is a *global* tunable that
-reshapes all generation, so change it deliberately, not to chase one frame.
+Every sweep composes 12 subjects per unit and solves 4 countersubject draws per invertibility mode against each
+(`subject_dcp_complex`); the stamp `subject_source` records it. There is no product or head-source switch: the
+joint head-first solve, its enumerated head pool, `--product`, `--head-source`, `--per-mode-limit` and the
+`kopfmotiv_min_pool` tunable were retired together in Session 4.
 
 A **prize** (GRAIL) is a survivor invertible at BOTH the tenth AND twelfth, **and** strettable
 against BOTH a delayed copy of itself (**self-stretto**) AND its melodic inversion

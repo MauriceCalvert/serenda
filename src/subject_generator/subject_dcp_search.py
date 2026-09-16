@@ -1,10 +1,9 @@
-"""Exhaustive sweep for subjects that work in invertible double counterpoint
-at the octave, tenth and twelfth, ideally with viable stretto.
+"""Sweep for subjects that work in invertible double counterpoint at the octave,
+tenth and twelfth, ideally with viable stretto.
 
-Per sweep seed the kopfmotiv enumeration is exhaustive and the FULL ranked
-head pool is carried (keep_all_kopfmotivs -- no top-K trim), every
-continuation stratum is walked and EVERY pair clearing the production
-cascade is collected (no first-passer stop). Each collected pair then
+Per sweep unit the bridge composes a batch of subjects and collects EVERY pair
+their countersubject fills yield (subject_dcp_bridge.collect_pairs_via_solver, the
+complex product -- no first-passer stop). Each collected pair then
 passes the same D013/R015 statement walk and line-span ceiling the
 production gate applies (generate._attempt_pair); its invertibility profile is
 MEASURED once at pair export (counterpoint.certify, at 7/9/11 on the realised
@@ -34,7 +33,6 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.certify import InvertibilityProfile, triple_profiles
-from counterpoint.select import kopfmotiv_interest
 from subject_generator.subject_dcp_rhythm_life import (
     DOVETAIL_WEIGHT,
     RHYTHM_VARIETY_WEIGHT,
@@ -54,7 +52,7 @@ from subject_generator.subject_dcp_triple_gate import (
     cs_rhythm_life_metrics,
     triple_admitted,
 )
-from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT, collect_pairs_via_solver
+from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
 from subject_generator.subject_dcp_certify import DcpCertification
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import viable_stretto_offsets
@@ -85,7 +83,6 @@ class DcpSubjectResult:
     # too, reported like CS1's. Default 0 so a 2-voice survivor is byte-identical.
     cs2_dovetail: int = 0
     cs2_rhythm_changes: int = 0
-    subject_interest: float = 0.0   # selection-layer memorability (counterpoint.select)
     # The harmonic skeleton the unit actually solved over (Roman numerals). Recorded on
     # the result so the catalogue writes the REAL skeleton, never the per-bar heuristic
     # annotation that used to stand in for it. Empty only in test fixtures.
@@ -167,18 +164,14 @@ def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> boo
 def collect_pairs(
     *, brief: ResolvedBrief, seed: int,
     harmonic_slots: list[str] | None = None,
-    per_mode_limit: int = PER_MODE_LIMIT,
 ) -> tuple[list[GeneratedSubjectPair], list[str]]:
-    """Every clean pair the COUNTERPOINT SOLVER yields for this unit's frame,
-    invertibility-stratified (design S8: the solver replaces the kopfmotiv/continuation
-    cascade). *harmonic_slots* pins the skeleton (the exhaustive skeleton sweep); None
-    draws it from the seed exactly as the old cascade did. *per_mode_limit* is the sample
-    budget per invertibility mode (design S7: coverage, not exhaustion) -- raise it to
-    hunt the rare grail deeper. The pairs flow unchanged into evaluate_pair, which
-    certifies + strettos each. Returns (pairs, the skeleton the unit solved over)."""
+    """Every clean pair this unit's frame yields: composed subjects, each frozen against its
+    countersubjects (design S8 and the complex product, sg_engaging_subjects_solution.md 4.3).
+    *harmonic_slots* pins the skeleton (the exhaustive skeleton sweep); None draws it from the
+    seed. The pairs flow unchanged into evaluate_pair, which certifies + strettos each. Returns
+    (pairs, the skeleton the unit solved over)."""
     collected, skeleton = collect_pairs_via_solver(
         brief=brief, seed=seed, harmonic_slots=harmonic_slots,
-        per_mode_limit=per_mode_limit,
     )
     _logger.info("seed %d: solver yielded %d legal pairs", seed, len(collected))
     return collected, skeleton
@@ -294,33 +287,19 @@ def evaluate_pair(
         inversion_richness=subject_inversion_stretto_richness(pair=pair),
         cs_dovetail=dovetail, cs_rhythm_changes=changes,
         cs2_dovetail=cs2_dovetail, cs2_rhythm_changes=cs2_changes,
-        subject_interest=_head_interest(pair=pair, brief=brief),
         triple_profiles=triple_profs,
     )
-
-
-def _head_interest(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> float:
-    """Memorability of the subject's HEAD -- the wheat-from-chaff signal, scored on the
-    kopfmotiv zone's pitch levels against the affect contour (counterpoint.select). A
-    head-pinned pair's zones carry the pinned head's exact note count (pair_export), so
-    this scores precisely the head the solver was given; on a short debug frame the
-    head may be the whole subject."""
-    head_levels: list[int] = list(pair.subject_pitch_levels[:pair.zones.kopfmotiv_end])
-    return kopfmotiv_interest(head_levels=head_levels, contour=brief.contour)
 
 
 def search_seed(
     *, brief: ResolvedBrief, seed: int,
     harmonic_slots: list[str] | None = None,
-    per_mode_limit: int = PER_MODE_LIMIT,
 ) -> tuple[int, list[DcpSubjectResult]]:
     """One sweep unit (a seed, or a pinned skeleton with a deterministic
-    seed): collect everything, gate everything. *per_mode_limit* is the per-mode
-    sample budget (design S7). Returns the collected-pair count (for the manifest
-    tally) and the survivors, each stamped with the skeleton the unit solved over."""
+    seed): collect everything, gate everything. Returns the collected-pair count (for the
+    manifest tally) and the survivors, each stamped with the skeleton the unit solved over."""
     collected, skeleton = collect_pairs(
         brief=brief, seed=seed, harmonic_slots=harmonic_slots,
-        per_mode_limit=per_mode_limit,
     )
     # The unit identity every survivor of this seed carries -- (mode, opening_degree, seed) --
     # so the rank's tiebreak is independent of process-pool completion order.

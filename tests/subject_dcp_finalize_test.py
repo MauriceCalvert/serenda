@@ -61,7 +61,7 @@ def _named_manifest(tmp_path: Path, rows: list[dict], stems: list[str]) -> Path:
         results=results, stems=stems,
         completed_units=[("major", 1, int(r["seed"])) for r in rows],
         pairs_collected=100, path=path,
-        subject_source={"product": "joint", "head_source": "enumerated"},
+        subject_source={"product": "complex", "archetype": "mixed", "rhythm_source": "inventions"},
         skeletons_enumerated=1, list_limit=0, frame=_FRAME,
     )
     return path

@@ -45,7 +45,7 @@ _MINOR_KEY: str = "Am"
 # The opening degree is a SWEPT dimension: the sweep runs both the tonic (1) and the
 # dominant (5) opening (subject_dcp_run._OPENING_DEGREES). This default is only for a
 # caller that does not sweep it (the render/compose path passes the drawn subject's own
-# first degree). A subject opens on exactly this degree (law_opening.add_opening_degree).
+# first degree). A composed subject opens on exactly this degree (counterpoint.gesture_compose).
 _DEFAULT_OPENING_DEGREE: int = 1
 _VALID_OPENING_DEGREES: tuple[int, ...] = (1, 5)
 _OPENING_OCTAVE: int = 4

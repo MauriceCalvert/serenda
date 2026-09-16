@@ -171,7 +171,6 @@ CODETTA_MAX_BARS:        int = 2
 
 PHASE3_SUBJECT_CAP:       int = tunable_int("phase3_subject_cap")
 CELL_TABLE_MAX_CELLS:     int = 40
-KOPFMOTIV_MIN_POOL:          int   = tunable_int("kopfmotiv_min_pool")
 SOLVER_TIME_LIMIT_MS:     int = 800
 CS_SOLVER_TIME_LIMIT_MS:  int = 200
 

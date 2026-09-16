@@ -3,8 +3,8 @@
 A genre with `invertible: false` is to draw its countersubject from a LINE frame: one CONSTRUCTED for its line (4.7),
 still octave-invertible. No line frame is promoted, so these falsify the flag's plumbing: the frame folder it keys,
 the manifest header that carries it, the genre files and brief that set it, and the refusals that guard it. The octave gate and the rung-free order sit beside their own fixtures
-(subject_dcp_search_test), the bridge's refusal beside the bridge's (subject_dcp_bridge_test), the draw beside the
-source's (subject_source_dcp_test).
+(subject_dcp_search_test), a line unit's constructed countersubjects beside the bridge's (subject_dcp_bridge_test),
+the draw beside the source's (subject_source_dcp_test).
 """
 from pathlib import Path
 
@@ -111,20 +111,13 @@ def check_a_line_frame_refuses_the_rungs_it_cannot_answer() -> None:
 
 # ---- the sweep ----------------------------------------------------------------------------------
 
-def check_a_line_sweep_is_refused_on_the_joint_product_and_on_three_voices(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """REJECT x2: `--invertible false` sweeps a 2-voice frame with the complex product, whose countersubject is
-    CONSTRUCTED against a composed, frozen subject (sg_engaging_subjects_solution.md 4.7). The joint product composes
-    no subject to freeze, and the layered sweep layers onto the invertible frame: both refuse before any unit runs."""
-    import subject_generator.subject_dcp_bridge as bridge
+def check_a_line_sweep_is_refused_on_three_voices(tmp_path: Path) -> None:
+    """REJECT: `--invertible false` sweeps a 2-voice frame, whose countersubject is CONSTRUCTED against a composed,
+    frozen subject (sg_engaging_subjects_solution.md 4.7). The layered sweep layers onto the invertible frame, so a
+    3-voice line sweep refuses before any unit runs."""
     from subject_generator.subject_dcp_run import run_search
     sweep: dict = dict(mode="major", length_bars=1, metre=(4, 4), harmonic_rhythm="bar", seeds=1, seed_base=0,
                        n=0, tempo=110, out=tmp_path, workers=1, log_file=None, skeletons=False, max_units=1,
                        manifest_limit=0, invertible=False)
-    monkeypatch.setenv(bridge._PRODUCT_ENV, "joint")
-    with pytest.raises(AssertionError, match="CONSTRUCTED"):
-        run_search(**sweep)
-    monkeypatch.setenv(bridge._PRODUCT_ENV, "complex")
     with pytest.raises(AssertionError, match="CONSTRUCTED"):
         run_search(**sweep, voice_count=3)

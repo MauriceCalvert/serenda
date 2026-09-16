@@ -7,13 +7,14 @@ material now comes from the corpus-grounded DCP counterpoint solver (`src/counte
 the bridge below, selected through `DcpSubjectSource` (`src/subject_source*.py`). This package
 holds only the bridge, the shared checkers/library, and a few keep-modules the bridge relies on.
 
-**The DCP bridge — brief → frame → head → invertible pair**
+**The DCP bridge — brief → frame → composed subject → invertible pair**
 
 - `subject_dcp_bridge.py`, `subject_dcp_pool.py`, `subject_dcp_run.py`, `subject_dcp_search.py`,
-  `subject_dcp_frame.py`, `subject_dcp_brief.py` — resolve a brief to a `counterpoint` frame,
-  draw the head pool, and collect invertible-double-counterpoint pairs; `subject_dcp_complex.py` collects
-  product B's (composed subjects, each frozen against a solved countersubject, or on a LINE frame against
-  countersubjects constructed by `counterpoint.cs_build_*` from the countersubject figure mine). `subject_dcp_search`
+  `subject_dcp_frame.py`, `subject_dcp_brief.py` — resolve a brief to a `counterpoint` frame and collect
+  invertible-double-counterpoint pairs, which `subject_dcp_complex.py` builds (product B: composed subjects, each
+  frozen against a solved countersubject, or on a LINE frame against countersubjects constructed by
+  `counterpoint.cs_build_*` from the countersubject figure mine). The joint head-first solve and its head pool
+  were retired in 2026-09 (Session 4). `subject_dcp_search`
   also holds the survivor gate: a pair is kept only if it is statement-clean, invertible at
   >= 1 distance (at the octave on a LINE frame, `invertible: false`), AND its countersubject
   clears the hard rhythmic-motion floor

@@ -48,7 +48,7 @@ _ORDER_INVERTIBLE: str = (
     "#   survivors' own shares, so it keeps the composed density; within one count, JOINT\n"
     "#   stretto quality (the weaker of the two richnesses), then capability, CS life and\n"
     "#   stretto order the rows.\n"
-    "# 'subject_source' names the composer that built the rows (product joint|complex).\n"
+    "# 'subject_source' names the composer that built the rows (product complex).\n"
     "# 'prize_count' = GRAIL stratum = tenth AND twelfth AND self-stretto AND "
     "mirror-stretto (octave is a measured capability, not a requirement).")
 _ORDER_LINE: str = (
@@ -57,7 +57,7 @@ _ORDER_LINE: str = (
     "#   alternate over the subject's HEAD CLASS at the Bach\n"
     "#   class shares, inside a class over NOTE COUNT at the survivors' own shares, and\n"
     "#   within one count keep sweep order (seed, mode, opening degree).\n"
-    "# 'subject_source' names the composer that built the rows (product joint|complex).\n"
+    "# 'subject_source' names the composer that built the rows (product complex).\n"
     "# 'prize_count' = GRAIL stratum = tenth AND twelfth AND self-stretto AND "
     "mirror-stretto, measured on a line frame and never selected for.")
 

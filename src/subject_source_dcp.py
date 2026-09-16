@@ -156,7 +156,7 @@ class DcpSubjectSource:
             f"metre={brief.metre} bars={brief.subject_length_bars} "
             f"harmonic_rhythm={brief.harmonic_rhythm} invertible={brief.invertible}): expected "
             f"{manifest_path}. Sweep the frame (tools/dcp_subject_search.py; a line frame with "
-            f"--product complex --invertible false) then promote it "
+            f"--invertible false) then promote it "
             f"(tools/dcp_promote_subjects.py) -- DCP is the sole subject source."
         )
         manifest: dict = yaml.load(

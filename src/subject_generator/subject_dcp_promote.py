@@ -51,6 +51,9 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     subjects: list = manifest.get("subjects", [])
     assert subjects, f"{src} lists no subjects to promote"
     _refuse_unfinalized(src=src, manifest=manifest)
+    # The stamp is validated BEFORE anything is written: a refused manifest (a malformed stamp, or a sweep of the
+    # retired joint product) must leave the committed frame exactly as it was.
+    subject_source: dict[str, str] = read_subject_source(manifest)
     # voice_count keys the frame folder (frame_dirname always suffixes `_Nv`): a 3-voice
     # sinfonia manifest (design S8) promotes into `_3v`, a 2-voice invention into `_2v`, so
     # they never overwrite each other. A frame header without voice_count defaults to 2.
@@ -66,7 +69,7 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     (dest / PRIZES_MANIFEST).write_text(text, encoding="utf-8")  # verbatim curated record
     provenance: dict = {
         "source": str(src), "git_rev": git_rev, "frame": frame,
-        "subject_source": read_subject_source(manifest),
+        "subject_source": subject_source,
         "subjects": len(subjects),
         "minor": sum(1 for r in subjects if r["home_mode"] == "minor"),
         "sweep_counts": {k: manifest.get(k) for k in _SWEEP_COUNT_KEYS},

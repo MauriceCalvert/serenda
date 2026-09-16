@@ -37,7 +37,6 @@ subject_long_note_fraction_max: 0.6
 
 # --- Kopfmotiv selection / pooling ---
 phase3_subject_cap: 30       # subjects enumerated per kopfmotiv
-kopfmotiv_min_pool: 20       # pool refills below this size
 
 # --- Subject continuation objective weights (phase 3 CP-SAT) ---
 figure_weight: 100           # figure regularity

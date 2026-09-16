@@ -8,7 +8,6 @@ the single-frame sweep (run_search) lives there.
 import logging
 from pathlib import Path
 
-from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
 from subject_generator.subject_dcp_frame import frame_dirname
 from subject_generator.subject_dcp_pool import configure_logging
 from subject_generator.subject_dcp_run import run_search
@@ -75,7 +74,6 @@ def load_frame_configs(path: Path) -> list[dict]:
 def run_campaign(
     *, configs: list[dict], out: Path, n: int, tempo: int, workers: int,
     log_file: Path | None, max_units: int, manifest_limit: int,
-    per_mode_limit: int = PER_MODE_LIMIT,
 ) -> None:
     """Run one exhaustive skeleton sweep per frame config, each into its own
     metre/bars subfolder of *out*. A frame config is a mapping with `bars`,
@@ -100,7 +98,7 @@ def run_campaign(
             harmonic_rhythm=harmonic_rhythm, seeds=0, seed_base=0,
             n=n, tempo=tempo, out=sub, workers=workers, log_file=log_file,
             skeletons=True, max_units=max_units, manifest_limit=manifest_limit,
-            per_mode_limit=per_mode_limit, setup_logging=False, voice_count=voices,
+            setup_logging=False, voice_count=voices,
             invertible=invertible,
         )
     _logger.info("=== CAMPAIGN complete: %d frame(s) under %s ===",
