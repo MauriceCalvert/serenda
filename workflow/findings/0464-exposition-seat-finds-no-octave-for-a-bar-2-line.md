@@ -45,3 +45,27 @@ actually take (#0391's orientation, measured on a register-free realisation).
 
 The exposition seat, the answer-clean certification and the subject draw all meet here. A fix has to find which
 one admitted a pair the exposition cannot seat, not loosen the seat.
+
+## More evidence and a root (2026-09-16, later)
+
+**It also blocks the tonal-answer correction.** On branch `s/sg-pair-spelling-blind` (unmerged), the tonal answer
+mutates only the head's structural dominant, as Bach does. Invention Am/1000 and Gm/1000 then refuse here the same
+way (`opening degree 3, onset 1`: octave 4 meets or crosses the answer, and octave 5 spans 83..93 in Am and 81..91 in
+Gm, past the compass top of 89). Dm/1000 and Cm/1000, the same subject `subject_Am_2_206` a fourth or more lower,
+compose. On master that subject took a mis-mutated tonal answer whose head ran lower, and that hid the geometry.
+
+**The answer's seat is Bach's.** Over the imitative P1 windows (canonical.db), a lower-voice answer at the fifth
+starts a FOURTH below the subject's first note in 9 of 15 cases, 7 below in 4, and 17 below in only 2. The
+exposition's stack (answer one key-octave under the subject) matches. The answer seat is not the defect.
+
+**Root (inferred from the numbers, not yet traced in code).** The second entry is certified register-free
+(`certify.answer_profile`, unbounded ranges). The exposition then seats the countersubject ABOVE an answer a
+fourth under the subject, in the subject's own register, so its top must fit under the compass ceiling. The first
+voice's octave (`exordium_span_octave.choose_octave` -> `_pick_voice_octave`, within its band) is chosen without
+looking ahead to the whole exposition: in a high key (A, G) the subject sits at A4-F5, and nothing then fits above the
+answer. Bach would seat the exposition lower as a unit. So the fix is to seat the exposition's register as ONE
+decision (subject octave from the highest line the exposition must hold: the countersubject over the answer), not
+to loosen the #0408 seat and not to transpose the answer. That moves the opening register of affected pieces, so
+it goes to the ear.
+
+Measurement: `measure_answer_seat.py`, in the main checkout's `output\pruned_worktrees\f0464-seat-analysis\`.
