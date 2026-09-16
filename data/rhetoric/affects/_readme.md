@@ -61,5 +61,7 @@ and the parser ignores them:
 
 - `name` — the affect's display name. (The loader keys off the filename stem, not this.)
 - `key_character` — a `bright` / `dark` gloss on the key set. No code path reads it.
-- `archetype_bias_refinement` — a list of subject archetypes (`scalar`, `sequence`, ...) the
-  affect leans toward. Latent: no consumer today.
+
+`archetype_bias_refinement`, a list of subject archetypes the affect leaned toward, had no reader
+either and was removed from every affect file 2026-09-15 (operator ruling, #0375). The affect loader
+refuses no unknown key, so a stale copy would still be ignored silently.

@@ -9,7 +9,8 @@ each device binds to ONE policy that decides how its figures tile its span.
            (stamped upstream by the key journey); solo is a spin whose ACCOMPANIMENT is
            dropped in render_body, leaving the figure alone on the register the planner drew
            for it (#0359 -- usually the soprano, a fifth of pieces the bass). sequence.down descends (rosalia), sequence.up ASCENDS (the mirror).
-  pedal -- the arpeggio figure over a held pedal ``degree`` (figuration_pedal).
+  pedal -- the arpeggio figure over a held pedal ``degree``, routed to the VM's pedal-GATHER span
+           (realizer.realize_plan; the figuration_pedal renderer this line named was excised at T10).
 
 The cadence policy (D.close) is realised by the cadence planner, not here (the close is a
 CadenceSpec, not a FigurationSpec), so realise_device never sees it. Determinism (A005): a pure

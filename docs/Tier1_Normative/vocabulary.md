@@ -70,7 +70,7 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   bundle `opening-gambit + development-strategy + cadence-architecture + length`
   (axes.md §5/§8 supersedes form as a chooseable class). The name
   `composition_model` denotes this bundle; still never a synonym for the piece.
-- **Idiom** — the surface manner (broken_chord, chromatic, arioso…): a real
+- **Idiom** — the surface manner (broken_chord, chordal, dialogue…): a real
   surface axis (axes.md §3).
 - **Affect** — the Affekt (freude, klage…) macro that expands into mode, density,
   surface-rhythm, contour, tempo-character and the tension shape. A **preset**,

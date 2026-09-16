@@ -1,14 +1,14 @@
-"""Per-span / per-bar register-role frame shared by the figuration renderers.
+"""Per-span / per-bar register-role frame shared by the VM realizer and the register planner.
 
 The register-role binding (finding #0072) and the per-bar base-position and
-imperfect-consonance primitives it depends on. Both figuration-family span
-renderers -- the arpeggio and chromatic families in figuration_renderer's
-siblings -- resolve their voices through this frame, so voice 0 stays above
-voice 1 (L004) whichever line leads.
+imperfect-consonance primitives it depends on. The VM realizer (realize_span), the
+device_schedule model (handover_bars; the solo span's roles) and the register planner
+(figure_register_trajectory, register_driver_step, register_events, register_script_costs)
+resolve their voices through this frame, so voice 0 stays above voice 1 (L004) whichever
+line leads.
 
-Split out of figuration_renderer for M008 (module <=80 / function <=30). The
-definitions moved here verbatim; the original module re-imports them so external
-callers resolve unchanged.
+Split out of figuration_renderer for M008 (module <=80 / function <=30). That module
+was excised at T10 (ea2e17f3), so every caller imports from here directly.
 """
 
 from dataclasses import dataclass

@@ -13,13 +13,18 @@ does. Two behaviours follow, and they are deliberately DIFFERENT:
 The counter-fixtures are the two ways this can regress: refusing the inherited
 default (which would make the invention uncomposable), and silently accepting the
 request (which is the inert axis #0306 closed).
+
+A RETIRED idiom (#0375, operator ruling 2026-09-15: the seven no live Form admitted) is
+refused with its reason wherever it is requested -- an inline --idiom above all -- never
+reported as a bare unknown name and never resolved.
 """
 from pathlib import Path
 
 import pytest
 
 from brief.legality_matrix import Legality
-from brief.vector_resolver import resolve_vectors
+from brief.vector_resolver import _RETIRED_IDIOMS, resolve_vectors
+from common.constants import _ROOT, VALID_IDIOMS
 
 # A synthetic matrix, not the shipped one: the point under test is the RULE, and a
 # test reading data/taxonomy/legality.yaml would pass or fail on today's rosters.
@@ -99,3 +104,30 @@ class CheckAFormThatAdmitsNoIdiom:
         )
         got = _resolve({"genre": "plain"}, tmp_path)
         assert (got.occasion, got.form, got.idiom) == ("plain", _IDIOMLESS_FORM, None)
+
+
+class CheckARetiredIdiom:
+    @pytest.mark.parametrize("idiom", sorted(_RETIRED_IDIOMS))
+    def check_an_inline_retired_idiom_is_refused_with_its_reason(
+        self, idiom: str, tmp_path: Path,
+    ) -> None:
+        """MUST REJECT x7: `--idiom <retired>` on a Form that takes idioms is refused naming the idiom
+        AND where it went -- not the generic unknown-idiom message, and not silently resolved."""
+        with pytest.raises(AssertionError) as excinfo:
+            _resolve({"occasion": "twoformed", "form": _IDIOM_FORM, "idiom": idiom}, tmp_path)
+        message = str(excinfo.value)
+        assert f"idiom {idiom!r} is RETIRED" in message, message
+        assert _RETIRED_IDIOMS[idiom] in message, message
+
+    def check_the_shipped_invention_refuses_a_retired_idiom(self) -> None:
+        """MUST REJECT on the shipped matrix and preset: `--genre invention --idiom fortspinnung`."""
+        with pytest.raises(AssertionError, match="'fortspinnung' is RETIRED"):
+            resolve_vectors(
+                brief={"genre": "invention", "idiom": "fortspinnung"},
+                genres_dir=_ROOT / "data" / "genres",
+            )
+
+    def check_no_retired_idiom_is_still_valid(self) -> None:
+        """CONTROL: a retired idiom cannot also be vocabulary, or the refusal would shadow a live one."""
+        assert _RETIRED_IDIOMS, "no retired idioms -- the refusal fixtures above test nothing"
+        assert not set(_RETIRED_IDIOMS) & VALID_IDIOMS, sorted(set(_RETIRED_IDIOMS) & VALID_IDIOMS)

@@ -1,17 +1,17 @@
 """The exordium MIDI / .note writer facade.
 
-This module is a FACADE: the octave/tessitura math, the event builders, the performance
-passes and the MIDI/.note writers live in ``exordium_*`` siblings and are re-imported below,
-so the driver modules, chromatic.panel_render and the test fakes resolve the public names
-from ``exordium.exordium_writer`` unchanged.
+This module is a FACADE: the octave/tessitura math, the performance passes and the
+MIDI/.note writers live in ``exordium_*`` siblings and are re-imported below, so the driver
+modules, chromatic.panel_render and the test fakes resolve the public names from
+``exordium.exordium_writer`` unchanged.
 
 It once also fronted a listening-demo CLI (``exordium_writer_cli.py`` with
 ``tools/exordium/exordium_writer_cli_entry.py``: one subject generation written out as an
 invention demo and a fugue demo). That CLI was deleted with the kopfmotiv engine at 128812bf.
+Its event builders (``exordium_events._build_exordium_events`` / ``_make_pair_for_genre``) and
+the ``tools/exordium/exordium_all_keys.py`` sweep that ran it followed on 2026-09-15 (#0375).
 """
-import argparse
 import logging
-import random
 from pathlib import Path
 
 from common.constants import _ROOT
@@ -31,10 +31,6 @@ from exordium.exordium_octave import (
     _pick_voice_octave,
 )
 from exordium.exordium_safe_octave import _find_safe_octave
-from exordium.exordium_events import (
-    _build_exordium_events,
-    _make_pair_for_genre,
-)
 from exordium.exordium_perf import (
     _apply_chord_roll,
     _apply_played_length,

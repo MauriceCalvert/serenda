@@ -40,7 +40,6 @@ from cadence.cadence_policy_select import (
     cadence_for_slot,
     cadence_tells,
     realise,
-    slots_for_model,
 )
 
 __all__ = [
@@ -52,7 +51,6 @@ __all__ = [
     "cadence_tells",
     "load_policy",
     "realise",
-    "slots_for_model",
 ]
 
 _logger: logging.Logger = logging.getLogger(__name__)

@@ -120,7 +120,6 @@ class PeriodicModel(CompositionModel):
             inversion_distances=[7] * (voice_count - 1),
             stretto="none",
             opening_degree=1,
-            codetta="none",
             archetype_bias=list(merged.get("archetype_bias", ["scalar"])),
         )
 

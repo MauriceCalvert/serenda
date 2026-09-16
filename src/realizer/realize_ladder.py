@@ -1,7 +1,8 @@
 """The chord-tone ladder seam for the VM primitives (recipe_driven_realizer.md S5.1, L025).
 
-The ladder itself is `register.chord_ladder_pos` -- ONE shared implementation (A007), which
-`figuration_pedal` also uses. This module is the realizer's thin seam onto it plus the
+The ladder itself is `register.chord_ladder_pos` -- ONE implementation (A007), which the
+`figuration_pedal` renderer also used until T10 excised it. This module is the realizer's thin
+seam onto it plus the
 degree helper the RawNote field needs.
 
 Until T3 the rungs here were `_TRIAD_POS_OFFSETS = (0, 2, 4)`: a fixed diatonic triad tiled

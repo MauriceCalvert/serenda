@@ -66,7 +66,7 @@ scope:               medium
 opening_octave:      4
 
 # A figure genre carries NONE of the imitative subject/answer knobs
-# (subject_length_bars, inversion_distances, stretto, opening_degree, codetta,
+# (subject_length_bars, inversion_distances, stretto, opening_degree,
 # archetype_bias, answer_interval): the arch opens cold on its cell and never
 # states a subject. brief_resolver gates those knobs on the Form.
 

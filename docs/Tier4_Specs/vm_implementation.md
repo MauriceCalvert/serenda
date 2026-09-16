@@ -348,7 +348,8 @@ Then delete the six from the `forms:` block.
 now falls through to a different renderer without erroring. A dangling *form* name is rot; a dangling
 *idiom* name is silently different music. The constant `FORTSPINNUNG_IDIOM` **stays** —
 `brief_resolver_genre.py:73` reads it, and an idiom is a taxonomy axis value that outlives its
-engine.
+engine. *(Superseded 2026-09-15, #0375: nothing read the constant after T10, and the idiom was
+retired with the six others no live Form admitted.)*
 
 **`baroque_grammar` is already a phantom** — it sits in `forms:` and in `prelude.legal_forms`, but
 `BaroqueGrammarModel` was excised and is not in the registry. The loader does **not** check that a

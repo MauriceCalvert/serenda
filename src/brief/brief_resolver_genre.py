@@ -44,6 +44,10 @@ _RETIRED_KNOBS: dict[str, str] = {
                "how to restore it",
     "bass_idiom": "the spun_thread WHEEL that read it (the Rameau pedal_leap bass) was deleted "
                   "2026-09-15 with its renderer; no live Form has a bass-idiom switch",
+    "codetta": "the imitative Form validated it but nothing read it after the kopfmotiv engine's "
+               "codetta generator was deleted (128812bf): a library subject carries no codetta "
+               "tail, and a close belongs to the cadence-architecture axis (axes.md S8). Retired "
+               "2026-09-15 (#0375); restore it only together with a generator that reads it",
     "name": "read by nothing: the preset file's stem is the genre's identity, and no header ever "
             "printed it (#0380, operator 2026-09-15)",
 }

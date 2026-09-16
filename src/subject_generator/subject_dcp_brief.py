@@ -55,7 +55,6 @@ _ANSWER_INTERVAL: int = 8         # inert: no answer/exposition is assembled her
 # capability is instead measured post-hoc by the brief-free viable_stretto_offsets,
 # so "none" keeps the pair space widest while still labelling every survivor.
 _STRETTO: str = "none"
-_CODETTA: str = "none"            # a bare subject+CS pair carries no codetta tail
 _SUBJECT_MODULATES: bool = False  # a single-key subject -> answer_key_path None
 
 # --- Permissive shape: the widest LEGAL settings (search domain, not a style) --
@@ -137,7 +136,6 @@ def build_search_brief(
         harmonic_rhythm=harmonic_rhythm,
         scope=_SCOPE,
         opening_octave=_OPENING_OCTAVE,
-        codetta=_CODETTA,
         subject_modulates=_SUBJECT_MODULATES,
         answer_interval=_ANSWER_INTERVAL,
         exordium=_EXORDIUM,

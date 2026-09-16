@@ -38,6 +38,26 @@ from common.constants import LEGALITY_PATH, VALID_IDIOMS
 # Decorrelates the idiom draw from the form/cadence/content streams (A005).
 _SEED_IDIOM_SALT: int = 90210
 
+# Idioms retired from VALID_IDIOMS 2026-09-15 (operator ruling, #0375), each admitted by no live Form.
+# A brief, a genre file or --idiom naming one is REFUSED with the reason, never reported as a bare
+# unknown name -- the treatment brief_resolver_genre._RETIRED_KNOBS gives a retired knob. Idiom ->
+# where it went. Restoring one is constants_taxonomy.VALID_IDIOMS's recipe (a consumer first).
+_RETIRED_IDIOMS: dict[str, str] = {
+    "fortspinnung": "its engine, the self-sizing tower, was excised (#0280) and it left every Form's "
+                    "roster at T1 (eef62753)",
+    "arioso": "its engine was deleted at T1 (eef62753) and it left the periodic roster with it",
+    "chromatic": "the figuration and variation Forms that rendered it were excised (T10 ea2e17f3, "
+                 "T1 eef62753)",
+    "scalar": "it left device_schedule's roster at #0306 (the device ISA owns that surface), and the "
+              "figuration, variation, sectional and ritornello Forms that listed it were excised",
+    "pedal": "the figuration, variation and sectional Forms that rendered it were excised (T10 "
+             "ea2e17f3, T1 eef62753); a held pedal is the device_schedule D.pedal device now",
+    "suspension_chain": "the figuration and variation Forms that rendered it were excised (T10 "
+                        "ea2e17f3, T1 eef62753)",
+    "bariolage": "the figuration and sectional Forms that rendered it were excised (T10 ea2e17f3, "
+                 "T1 eef62753)",
+}
+
 
 @dataclass(frozen=True)
 class ResolvedVectors:
@@ -141,6 +161,11 @@ def _resolve_idiom(
     explicit: str | None = requested or legality.default_idiom(occasion)
 
     if explicit is not None:
+        assert explicit not in _RETIRED_IDIOMS, (
+            f"idiom {explicit!r} is RETIRED (#0375, operator ruling 2026-09-15): "
+            f"{_RETIRED_IDIOMS[explicit]}. Drop the `idiom:` key or --idiom, or choose one Form "
+            f"{form!r} admits: {sorted(legal_idioms)}."
+        )
         assert explicit in VALID_IDIOMS, (
             f"unknown idiom {explicit!r}; known idioms: {sorted(VALID_IDIOMS)}"
         )

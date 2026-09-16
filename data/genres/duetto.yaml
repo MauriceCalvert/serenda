@@ -24,7 +24,6 @@ opening_octave:      4
 # Tonal answer at the 5th (operator-ruled 2026-08-23): a fugal/learned exposition, not the octave.
 answer_interval:     5
 exordium:            standard_exposition
-codetta:             optional
 subject_modulates:   false
 # Duetto-scale (~BWV 803's fullness): the longest length band, for the eight-section exhibition
 # plus the rounded return (bicinium_genre.md S2.3). `extended` is the longest VALID scope --

@@ -38,7 +38,6 @@ class ResolvedBrief:
     harmonic_rhythm:        str              # "bar" | "half_bar" | "beat"
     scope:                  str              # "short" | "medium" | "extended"
     opening_octave:         int
-    codetta:                str              # "none" | "optional" | "required"
     subject_modulates:      bool
     answer_interval:        int              # 5 (5th) or 8 (octave)
     exordium:               str              # recipe name, e.g. "standard_exposition"
@@ -90,18 +89,16 @@ class ResolvedBrief:
     # name so every pre-taxonomy construction site is unaffected.
     occasion:               str = ""
     # The Idiom vector (genre_taxonomy.md S3): the surface manner. Seed-drawn or
-    # pinned from the (occasion, Form) legal set. On the figuration Form it
-    # selects the content generator (broken_chord/chromatic/... via the figure
-    # engine, `fortspinnung` via the tower); inert on Forms not yet idiom-wired.
-    # None only for a container Form (assembly). Defaults to broken_chord, the
+    # pinned from the (occasion, Form) legal set. No Form dispatches its render on it
+    # (the figuration Form that did was excised at T10): it sets the `continuous_flow`
+    # default and prints in the score header. None on a Form that admits no idiom
+    # (device_schedule, prelude_arch, the assembly container). Defaults to broken_chord, the
     # historical figuration surface, so an un-migrated brief is byte-identical.
     idiom:                  str | None = "broken_chord"
-    # The ground for the variation Form (genre_taxonomy.md Phase 3): the recurring
-    # substrate degrees, one per bar. A chaconne uses a HARMONIC ground (the
-    # default i-iv-V-i); a passacaglia a recurring BASS line (the descending
-    # lament tetrachord i-VII-VI-V). Read from the genre YAML `ground:` field;
-    # defaults to GROUND_DEGREES so chaconne/folia are byte-identical. Inert off
-    # the variation Form.
+    # The recurring ground: substrate degrees, one per bar (written for the variation Form,
+    # genre_taxonomy.md Phase 3, excised since). Read from the genre YAML `ground:` field;
+    # defaults to GROUND_DEGREES. The canon Forms read it -- its length is the canon distance
+    # (canon_model, canon_engine_model, canon_draw); every other Form ignores it.
     ground_degrees:         tuple[int, ...] = GROUND_DEGREES
     # The Instrumentation axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
     # monophonic instrument file name per voice, e.g.

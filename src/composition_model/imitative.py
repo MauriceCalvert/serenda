@@ -25,7 +25,6 @@ from common.constants import (
     STRETTO_SEQUENCE_WARNING,
     TRIPLE_INVERSION_WARNING,
     VALID_ARCHETYPES,
-    VALID_CODETTA,
     VALID_INVERSION_STEPS,
     VALID_STRETTO,
 )
@@ -106,10 +105,6 @@ class ImitativeModel(CompositionModel):
         if opening_degree not in {1, 5}:
             raise ValueError(f"opening_degree must be 1 or 5, got {opening_degree!r}")
 
-        codetta = merged.get("codetta")
-        if codetta not in VALID_CODETTA:
-            raise ValueError(f"codetta must be in {VALID_CODETTA}, got {codetta!r}")
-
         archetype_bias = merged.get("archetype_bias")
         if (
             not isinstance(archetype_bias, list)
@@ -126,7 +121,6 @@ class ImitativeModel(CompositionModel):
             inversion_distances=list(inversion_distances),
             stretto=stretto,
             opening_degree=opening_degree,
-            codetta=codetta,
             archetype_bias=list(archetype_bias),
         )
 

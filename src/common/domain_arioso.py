@@ -1,6 +1,9 @@
 # Degree convention: 1-based. Duration convention: whole-note units.
 
-"""The cantabile-arioso surface plan (idiom: arioso) -- carried on FigurationSpec.
+"""The cantabile-arioso surface plan -- carried on FigurationSpec.
+
+Written for the `arioso` idiom, which was retired from VALID_IDIOMS 2026-09-15 (#0375) because no
+live Form admitted it; the plan and its surface modules remain, dormant (#0372).
 
 Split out of domain_plan (M008 module cap): the arioso's per-piece rhythm-class
 schedule + accompaniment voicing, drawn ONCE in the periodic planner (A005) and read

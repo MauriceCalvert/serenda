@@ -51,7 +51,8 @@ techniques:
       Baroque genre. Declared by no genre file yet; a technique regardless.
   arioso:
     justification: >-
-      A cantabile lyric surface. Declared `idiom: arioso` by 3 genres, so cross-genre by the
-      criterion. Not a genre-file stem today, so the `arioso_*` modules #0281 examined and
+      A cantabile lyric surface. Declared `idiom: arioso` by 3 genres before the roster cull, so
+      cross-genre by the criterion; the idiom itself was retired 2026-09-15 (#0375), while the
+      surface modules stay. Not a genre-file stem today, so the `arioso_*` modules #0281 examined and
       cleared are not candidates anyway; listed to keep them legal if `arioso` ever gains a
       genre file, and as the record that they were classified, not missed.

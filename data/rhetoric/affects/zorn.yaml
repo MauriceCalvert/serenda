@@ -21,4 +21,3 @@ default_tension_curve: dramatic
 notes_per_bar:        [5, 8]
 rhythmic_archetype:   mixed
 sequenceability_weight: 0.35
-archetype_bias_refinement: [compound, chromatic, triadic]

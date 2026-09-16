@@ -153,7 +153,8 @@ LEAD_STRATEGY_DEFAULT: str = "round_robin"
 # read one definition without an import cycle.
 VALID_STRETTO: frozenset[str] = frozenset(
     {"none", "optional", "expected", "required"})
-VALID_CODETTA: frozenset[str] = frozenset({"none", "optional", "required"})
+# VALID_CODETTA went with the `codetta` knob, retired 2026-09-15 (#0375): read by nothing since
+# 128812bf, it is refused by name now (brief_resolver_genre._RETIRED_KNOBS).
 VALID_ARCHETYPES: frozenset[str] = frozenset(
     {"scalar", "triadic", "chromatic", "compound", "sequence"})
 VALID_INVERSION_STEPS: frozenset[int] = frozenset({7, 9, 11})
@@ -376,22 +377,10 @@ GAIT_MOTIF_COUNT_RANGE: tuple[int, int] = (3, 4)
 # the cadence is the subdominant (a pre-dominant) -- the approach never
 # retrogresses (#0053).
 GROUND_DEGREES: tuple[int, ...] = (1, 4, 5, 1)
-# The variation arc: the upper voice's note budget per bar rises across the
-# cycles, from a sparse statement to a running surface (the chaconne's
-# cumulative animation). COMPUTED from the cycle index (D005), not tabled, and
-# genre-owned -- the build is intrinsic to the form, not borrowed from the
-# affect's tension curve. The minimum attacks the two strong beats of the
-# triple bar (a fresh chord tone on each, so the vertical over the held ground
-# bass stays consonant); the maximum is a running eighth-note surface in 3/4.
-GROUND_VARIATION_DENSITY_RANGE: tuple[int, int] = (2, 6)
-# The variation surface is no faster than an eighth note (a tune, not a tremolo).
-GROUND_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)
-# The variation melody's phrase arch -- a FIXED shape per cycle (the chaconne's
-# variety is the density build + the occasional bass walk, not a seed-varying
-# contour, so the arch peak is pinned, not drawn from the gait's menus). Peak
-# near the cycle middle, climbing a fourth-ish above the register base.
-GROUND_MELODY_PEAK_FRACTION: Fraction = Fraction(1, 2)
-GROUND_MELODY_ARCH_PEAK_STEPS: int = 4
+# The variation arc and melody constants that followed (GROUND_VARIATION_DENSITY_RANGE,
+# GROUND_MELODY_MIN_DURATION, GROUND_MELODY_PEAK_FRACTION, GROUND_MELODY_ARCH_PEAK_STEPS) were
+# deleted 2026-09-15 (#0375): the ground renderer that read them left with the variation Form, and
+# nothing read them after it.
 
 # Three-voice texture (three_voice_texture.md T1b sub-step 3). An interior
 # (middle) voice carries no skeleton line -- it is a computed free line layered

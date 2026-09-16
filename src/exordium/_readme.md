@@ -18,7 +18,6 @@ kopfmotiv engine at 128812bf.)
 - `exordium_recipe.py` — load and resolve an exordium recipe YAML into concrete events.
 - `exordium_recipe_material.py` — resolve a material name into degrees, durations and pitch
   levels.
-- `exordium_events.py` — interpret a recipe into a voiced event list.
 
 **Octave and register math**
 
@@ -34,12 +33,12 @@ kopfmotiv engine at 128812bf.)
   result: no voice may re-attack a pitch it is still sounding.
 - `exordium_ccrender.py` — the target-agnostic performance channel: dynamic CC and friends.
 - `exordium_buildmid.py` — the MIDI and `.note` writers.
-The runnable pieces moved out under A010: `tools/exordium/exordium_all_keys.py` (run
-the writer across every supported key) and `tools/exordium/exordium_checker.py` (an automated
-quality check on a generated opening). The writer's argv entry,
-`tools/exordium/exordium_writer_cli_entry.py`, went with the CLI at 128812bf, so
-`exordium_all_keys.py` (which runs `python -m exordium.exordium_writer`) has nothing left to
-run. `exordium_writer.py` stays here as the FACADE its importers resolve public names through.
+The runnable piece moved out under A010: `tools/exordium/exordium_checker.py`, an automated
+counterpoint check on the bars 3+ of a two-voice `.note` file. The writer's argv entry,
+`tools/exordium/exordium_writer_cli_entry.py`, went with the CLI at 128812bf. The sweep that ran
+that CLI across keys (`tools/exordium/exordium_all_keys.py`) and the demo event builders it fed
+(`exordium_events.py`) followed 2026-09-15 (#0375). `exordium_writer.py` stays here as the FACADE
+its importers resolve public names through.
 
 ## Outputs
 

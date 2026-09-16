@@ -40,15 +40,15 @@ _READ_BY_SUB_RESOLVERS: frozenset[str] = frozenset({
 })
 # The Forms: ImitativeModel.resolve_knobs / emit_warnings (inherited by CanonModel and
 # CanonEngineModel), PeriodicModel.resolve_knobs, CanonEngineModel.journey_labels (which reads
-# `development_journey_<mode>` by concatenation). `codetta` is validated but inert -- nothing has read
-# it since 128812bf; #0375's open ruling decides wire or retire, so it stays legal until then.
+# `development_journey_<mode>` by concatenation). `codetta` left this set 2026-09-15 (#0375): read by
+# nothing since 128812bf, it is a retired knob now (brief_resolver_genre._RETIRED_KNOBS).
 _READ_BY_FORMS: frozenset[str] = frozenset({
-    "subject_length_bars", "inversion_distances", "stretto", "opening_degree", "codetta",
+    "subject_length_bars", "inversion_distances", "stretto", "opening_degree",
     "archetype_bias", "canon", "development_journey_major", "development_journey_minor",
 })
 
-# `archetype_bias_refinement` (#0375's third inert knob) is an AFFECT-file key
-# (data/rhetoric/affects), not a genre or brief key, so it has no place in this allowlist.
+# `archetype_bias_refinement` was an AFFECT-file key (data/rhetoric/affects), never a genre or brief
+# key; it had no reader and was removed from the affect files 2026-09-15 (#0375).
 GENRE_FILE_KEYS: frozenset[str] = (
     _READ_BY_GENRE_RESOLVER | _READ_BY_RESOLVER | _READ_BY_SUB_RESOLVERS | _READ_BY_FORMS
 )

@@ -409,35 +409,26 @@ reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
 | Value | Group | Default Form | Status |
 |---|---|---|---|
 | `prelude` | free | device_schedule | [live] |
-| `fantaisie` | free | periodic | [planned] |
 | `invention` | imitative | imitative | [live] |
-| `fugue` | imitative | imitative | [planned] |
-| `fughetta` | imitative | imitative | [planned] |
-| `ricercar` | imitative | imitative | [planned] |
-| `capriccio` | imitative | imitative | [planned] |
-| `canzona` | imitative | imitative | [planned] |
 | `duetto` | imitative | imitative | [live] |
 | `canon` | imitative | canon | [live] |
-| `sinfonia` | imitative | imitative | [planned] (charter-blocked) |
-| `allemande` | dance | periodic | [planned] |
-| `courante` | dance | periodic | [planned] |
+| `sinfonia` | imitative | imitative | [live] (`charter_blocked` in the matrix) |
 | `sarabande` | dance | periodic | [live] |
-| `sicilienne` | dance | periodic | [planned] |
 | `minuet` | dance | periodic | [live] |
-| `gigue` | dance | imitative | [planned] |
-| `gavotte` | dance | periodic | [planned] |
 | `bourree` | dance | periodic | [live] |
-| `passepied` | dance | periodic | [planned] |
-| `loure` | dance | periodic | [planned] |
-| `rigaudon` | dance | periodic | [planned] |
 | `hornpipe` | dance | periodic | [live] |
-| `aria` | song | periodic | [planned] |
-| `suite` | assembly | assembly | [planned] |
-| `partita` | assembly | assembly | [planned] |
-| `florence` | assembly | assembly | [planned] |
+| `suite` | assembly | assembly | [parked] |
+| `partita` | assembly | assembly | [parked] |
+| `florence` | assembly | assembly | [parked] |
 
-Retaken from `legality.yaml` `occasions:` (findings-drain, 2026-08-25). The
-**`ground` group is currently empty**: its occasions (`chaconne`, `passacaglia`,
+Retaken from `legality.yaml` `occasions:` (findings-drain 2026-08-25; retaken 2026-09-15).
+**Retired 2026-09-15 (operator ruling, #0375):** the fifteen occasions whose preset the M010
+roster cull deleted — `allemande`, `aria`, `canzona`, `capriccio`, `courante`, `fantaisie`,
+`fughetta`, `fugue`, `gavotte`, `gigue`, `loure`, `passepied`, `ricercar`, `rigaudon`,
+`sicilienne` — left the matrix; the `legality.yaml` header records their rows and how to
+restore one (its preset first). With `aria` gone the **`song` group is empty**, like `ground`.
+The assemblies are parked: their movement lists name culled presets, so `compose_suite` refuses
+them. The **`ground` group is currently empty**: its occasions (`chaconne`, `passacaglia`,
 `folia`, `partite`) left with the `variation` Form, as `toccata` / `fantasia` /
 `overture` / `rondeau` left with the `sectional` Form — none is in the matrix now,
 so none is listed. The group name stays in `VALID_OCCASION_GROUPS` as vocabulary.
@@ -495,8 +486,8 @@ header states `-`. Two Forms are in that state and for two different reasons:
 figure family on every span — so no single manner describes the piece (#0306).
 Requesting an idiom on such a Form is an error, not a coercion; an occasion's
 `default_idiom` is inherited and Form-blind, so it drops there instead of
-throwing. An idiom stays in `VALID_IDIOMS` regardless: the vocabulary outlives
-any one Form's use of it.
+throwing. An idiom that **no** live Form admits is not kept as vocabulary: it is
+retired (below).
 
 | Value | Description | Status |
 |---|---|---|
@@ -504,26 +495,20 @@ any one Form's use of it.
 | `chordal` | Homophonic block harmony | [live] |
 | `broken_chord` | Arpeggiated chord tones (brisé) | [live] |
 | `walking_bass` | Stepwise running lead line | [live] |
-| `scalar` | Scale passaggi | [live] |
 | `batterie` | Broken-octave hammering | [live] |
-| `fortspinnung` | Woven odd-note run (the tower; wandering mined head) | [planned] |
-| `chromatic` | Chromatic lower-neighbour figuration | [planned] |
-| `pedal` | Pedal point / ostinato | [planned] |
-| `suspension_chain` | Durezze e ligature (suspension chain) | [planned] |
 
-**What makes an idiom live is a Form that dispatches on it**, and the `forms:`
-rosters in `legality.yaml` are the only authority on that — `IDIOM_FIGURE_FAMILY`,
-which this paragraph used to name, was excised with the figuration Form at T10. The
-status column above has been **re-taken from those rosters** (findings-drain,
-2026-08-25): `[live]` = the idiom appears in some Form's `legal_idioms`
-(`dialogue` on imitative / canon; `chordal` / `broken_chord` / `walking_bass` /
-`batterie` on periodic); `[planned]` = the
-idiom is legal `VALID_IDIOMS` vocabulary that **no Form currently dispatches on**,
-so no piece can select it. The four `[planned]` idioms (`fortspinnung`, retired with
-its engine at T1; `chromatic`; `pedal`; `suspension_chain`) stay in the vocabulary
-deliberately — a genre declaring one fails loudly instead of falling through to the
-shared figure path as silently different music — and none is lost: `VALID_IDIOMS`
-outlives any one Form's use of it.
+**What makes an idiom live is a Form that admits it**, and the `forms:` rosters in
+`legality.yaml` are the only authority on that — `IDIOM_FIGURE_FAMILY`, which this
+paragraph used to name, was excised with the figuration Form at T10. No Form dispatches
+its render on an idiom name: where one is admitted it sets the `continuous_flow` default
+and prints in the header. Every value above is on a roster (`dialogue` on imitative /
+canon / canon_engine; `chordal` / `broken_chord` / `walking_bass` / `batterie` on
+periodic). **Retired 2026-09-15 (operator ruling, #0375):** `fortspinnung`, `chromatic`,
+`scalar`, `pedal`, `suspension_chain`, `bariolage` and `arioso`, which no live Form
+admitted, left `VALID_IDIOMS`. A brief, genre file or `--idiom` naming one is refused with
+the reason (`vector_resolver._RETIRED_IDIOMS`), never silently resolved. To restore one,
+give a live Form a consumer for it first (#0306), then add it back to `VALID_IDIOMS` and
+that Form's `legal_idioms`.
 
 ## Instrumentation & Consort
 
@@ -933,8 +918,9 @@ surprise channel as `deceptive_cadence`, never both.
 
 ## Subject Archetypes
 
-Used in `archetype_bias` and `archetype_bias_refinement` in affect
-and genre YAML.
+Used in `archetype_bias` in genre YAML. (The affect files' `archetype_bias_refinement`
+list, which nothing read, was removed 2026-09-15, #0375.) `scalar` and `chromatic` here
+are subject archetypes, unrelated to the retired idioms of the same name.
 
 | Value | Description |
 |---|---|
@@ -989,11 +975,11 @@ and genre YAML.
 
 ## Codetta
 
-| Value | Description |
-|---|---|
-| `none` | No codetta |
-| `optional` | Codetta permitted |
-| `required` | Codetta mandatory |
+**Retired 2026-09-15 (operator ruling, #0375).** The `codetta` genre knob (`none` /
+`optional` / `required`) was validated by the imitative Form and read by nothing after
+128812bf; a genre file or brief that sets it is refused at load
+(`brief_resolver_genre._RETIRED_KNOBS`). A subject's own codetta zone is
+`SubjectZones.codetta_end`, which is unaffected.
 
 ## Harmonic Rhythm
 

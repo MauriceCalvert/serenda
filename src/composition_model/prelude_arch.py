@@ -270,7 +270,7 @@ class PreludeArchModel(CompositionModel):
         return ModelKnobs(
             subject_length_bars=1,  # lawcheck: L029 inert -- this Form states no subject, nothing reads it
             inversion_distances=[7] * (voice_count - 1),  # lawcheck: L029 inert -- no subject to invert
-            stretto="none", opening_degree=1, codetta="none",  # lawcheck: L029 inert -- no exposition to place
+            stretto="none", opening_degree=1,  # lawcheck: L029 inert -- no exposition to place
             archetype_bias=["scalar"],  # lawcheck: L029 inert -- the cell is drawn from the mine, not biased
         )
 

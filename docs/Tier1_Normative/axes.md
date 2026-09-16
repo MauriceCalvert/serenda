@@ -105,7 +105,7 @@ excised — §3a records why, and what carries the dance accent tell instead.
 ### surface  — per voice, all distributions (§6)
 | Axis | Class | Values | Defined today |
 |---|---|---|---|
-| idiom | distribution | the 12 `VALID_IDIOMS` | Idiom |
+| idiom | distribution | the 5 `VALID_IDIOMS` (seven retired 2026-09-15, #0375) | Idiom |
 | archetype-bias | distribution | scalar · triadic · chromatic · compound · sequence | `VALID_ARCHETYPES` |
 | density | curve | notes-per-bar (rising = animation) | `notes_per_bar` |
 | surface-rhythm | distribution | even · dotted · syncopated · mixed | `rhythmic_archetype` |
@@ -290,8 +290,8 @@ voice *is* the one orthogonal (decomposition) axis.
 | scope | → `length` |
 | opening_degree | material (the operand) |
 | opening_octave | register (compass, §6 canon) |
-| codetta | folds into cadence-architecture |
-| chromaticism | folds into tension-source + the chromatic idiom |
+| codetta | folds into cadence-architecture (the `codetta` knob itself was retired 2026-09-15, #0375) |
+| chromaticism | folds into tension-source (the `chromatic` idiom was retired 2026-09-15, #0375) |
 | subject_length_bars | material |
 | subject_modulates | modulation-plan |
 | tension | the arc objective (§4) |

@@ -93,7 +93,6 @@ genre may omit them.
   `voice_count - 1`.
 - `stretto` — `none`, `optional`, `expected`, or `required`.
 - `opening_degree` — the subject's opening scale degree, `1` or `5`.
-- `codetta` — `none`, `optional`, or `required` (a linking codetta between entries).
 - `archetype_bias` — non-empty list of subject archetypes (`scalar`, `sequence`, `triadic`,
   `compound`, …); the seed draws one unless `--archetype` pins it.
 - `answer_interval` — the answer's transposition in semitones (default `5`); `5` gives a real
@@ -136,7 +135,10 @@ resolve time (while the operator is reading the genre file), not eleven phases l
 **Retired, and refused:** `figure_trading`, `harmonic_shape` and `da_capo` were deleted 2026-09-15
 with the Forms that read them, and `bass_idiom` with the spun_thread renderer. `name` was retired the
 same day (#0380, operator ruling): nothing read it, because the preset file's stem is the genre's
-identity. A genre file or brief that still sets one fails at load
+identity. `codetta` (`none` / `optional` / `required`) followed the same day (#0375, operator ruling):
+the imitative Form validated it, but nothing had read it since the kopfmotiv engine's deletion
+(128812bf), and all eleven imitative and canon presets dropped the key. A genre file or brief that
+still sets one fails at load
 (`brief_resolver_genre._RETIRED_KNOBS`, which names where each capability went, or why it went). These, the retired
 `composition_model:` field and a `borrow_mine` declared in a genre file are refused by name before
 the #0380 allowlist, so each reports its own fix rather than an unknown key.

@@ -21,4 +21,3 @@ default_tension_curve: episodic
 notes_per_bar:        [3, 5]
 rhythmic_archetype:   suspensive
 sequenceability_weight: 0.20
-archetype_bias_refinement: [chromatic, compound]

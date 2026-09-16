@@ -41,19 +41,21 @@ def load_policy(path: Path) -> CadencePolicy:
         data: object = yaml.safe_load(fh)
     assert isinstance(data, dict), f"Cadence policy {path}: top level must be a mapping"
 
-    for required in ("authentic", "by_position", "slots_by_model", "tells", "realisation"):
+    for required in ("authentic", "by_position", "tells", "realisation"):
         assert required in data, f"Cadence policy {path}: missing top-level key {required!r}"
+    assert "slots_by_model" not in data, (
+        f"Cadence policy {path}: `slots_by_model` was RETIRED 2026-09-15 (#0375) -- no production code "
+        f"read it; a slot is placed by cadence_planner.assign_slot (role and tension). Remove the table."
+    )
 
     authentic: frozenset[str] = frozenset(str(t) for t in data["authentic"])
     by_position: dict[str, tuple[int, tuple[str, ...]]] = _parse_by_position(data["by_position"], path)
-    slots_by_model: dict[str, tuple[str, ...]] = _parse_slots_by_model(data["slots_by_model"], path)
     tells: tuple[TellRule, ...] = _parse_tells(data["tells"], path)
     realisation: dict[str, tuple[RealisationCandidate, ...]] = _parse_realisation(data["realisation"], path)
 
     policy: CadencePolicy = CadencePolicy(
         authentic=authentic,
         by_position=by_position,
-        slots_by_model=slots_by_model,
         tells=tells,
         realisation=realisation,
     )
@@ -82,23 +84,10 @@ def _parse_by_position(
         types: tuple[str, ...] = tuple(str(t) for t in entry["types"])
         assert types, f"Cadence policy {path}: slot {slot!r} has no types"
         out[slot] = (strength, types)
-    return out
-
-
-def _parse_slots_by_model(raw: object, path: Path) -> dict[str, tuple[str, ...]]:
-    assert isinstance(raw, dict), f"Cadence policy {path}: slots_by_model must be a mapping"
-    out: dict[str, tuple[str, ...]] = {}
-    for model, slots in raw.items():
-        seq: tuple[str, ...] = tuple(str(s) for s in slots)
-        for s in seq:
-            assert s in CADENCE_SLOTS, (
-                f"Cadence policy {path}: model {model!r} lists unknown slot {s!r}"
-            )
-        assert CADENCE_SLOT_FINAL in seq, (
-            f"Cadence policy {path}: model {model!r} must expose the {CADENCE_SLOT_FINAL!r} "
-            f"slot (every piece closes)"
-        )
-        out[str(model)] = seq
+    assert CADENCE_SLOT_FINAL in out, (
+        f"Cadence policy {path}: by_position must define the {CADENCE_SLOT_FINAL!r} slot "
+        f"(every piece closes on it)"
+    )
     return out
 
 
@@ -144,28 +133,20 @@ def _parse_realisation(
 
 
 def _cross_validate(policy: CadencePolicy, path: Path) -> None:
-    """Invariants that span tables: every type a placed slot can emit must be
+    """Invariants that span tables: every type a slot can emit must be
     renderable and have a reachable default realisation; every required tell
     must be defined."""
     tell_names: frozenset[str] = frozenset(r.name for r in policy.tells)
 
-    placed_slots: set[str] = set()
-    for slots in policy.slots_by_model.values():
-        placed_slots.update(slots)
-
-    for slot in placed_slots:
-        assert slot in policy.by_position, (
-            f"Cadence policy {path}: placed slot {slot!r} has no by_position entry"
-        )
-        _strength, types = policy.by_position[slot]
+    for slot, (_strength, types) in policy.by_position.items():
         for t in types:
             assert t in CADENCE_TYPES, (
-                f"Cadence policy {path}: placed slot {slot!r} emits {t!r}, which is not a "
+                f"Cadence policy {path}: slot {slot!r} emits {t!r}, which is not a "
                 f"renderable cadence type {sorted(CADENCE_TYPES)} -- wire it only after the "
                 f"renderer supports it"
             )
             assert t in policy.realisation, (
-                f"Cadence policy {path}: type {t!r} (placed via slot {slot!r}) has no "
+                f"Cadence policy {path}: type {t!r} (emitted by slot {slot!r}) has no "
                 f"realisation menu"
             )
             last: RealisationCandidate = policy.realisation[t][-1]

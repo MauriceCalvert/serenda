@@ -20,6 +20,24 @@
 # them went every occasion whose legal_forms they exhausted (toccata, fantasia,
 # overture, rondeau, and the four ground occasions), since the resolver requires a
 # non-empty list. vm_migration.md S5.6 records what restores each.
+#
+# Retired 2026-09-15 (operator ruling, finding #0375): the fifteen occasions whose preset the M010
+# roster cull deleted (ca21c0b0) and nothing rebuilt. A row with no preset only resolved to a
+# FileNotFoundError at the preset load, so the matrix placed what could not compose. Their rows were:
+#   free       fantaisie {default_form: periodic, legal_forms: [periodic, imitative],
+#                         preset: fantaisie_moto}
+#   imitative  fugue, fughetta, ricercar, capriccio, canzona
+#                        {default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
+#   dance      allemande, courante, loure
+#                        {default_form: periodic, legal_forms: [periodic], default_idiom: broken_chord}
+#              sicilienne, gavotte, passepied, rigaudon
+#                        {default_form: periodic, legal_forms: [periodic], default_idiom: chordal}
+#              gigue     {default_form: imitative, legal_forms: [imitative, periodic], default_idiom: dialogue}
+#   song       aria      {default_form: periodic, legal_forms: [periodic], default_idiom: chordal}
+# To restore one: build its data/genres/<preset>.yaml on a live Form FIRST, then re-add its row.
+# The `song` group is left empty, like `ground`. suites.yaml still names some of them as movements
+# and stays parked: compose_suite refuses a suite naming a missing preset. The seven idioms no Form
+# admitted left VALID_IDIOMS the same day (constants_taxonomy.py records them).
 
 # ---------------------------------------------------------------------------
 # Form -> the surface manners (idioms) that Form legally admits (S5.2 inverted).
@@ -27,7 +45,8 @@
 # widened only by audition. Every name must be in VALID_IDIOMS.
 # ---------------------------------------------------------------------------
 forms:
-  # `fortspinnung` left this roster with its engine (T1); `figuration` left with the budget figure
+  # `fortspinnung` left this roster with its engine (T1), and VALID_IDIOMS 2026-09-15 (#0375);
+  # `figuration` left with the budget figure
   # engine (T10), its Form dissolved (axes.md S5). The prelude and the invention are on
   # `device_schedule` + the VM; no genre selects a whole-piece figure family any more.
   imitative:
@@ -43,7 +62,8 @@ forms:
   canon_engine:
     legal_idioms: [dialogue]
   # `arioso` left with its engine (T1), for the same reason as `fortspinnung` above:
-  # a periodic genre declaring it would fall through to the plain gait unannounced.
+  # a periodic genre declaring it would fall through to the plain gait unannounced. It left
+  # VALID_IDIOMS 2026-09-15 (#0375).
   periodic:
     legal_idioms: [chordal, broken_chord, walking_bass, batterie]
   # The device_schedule Form (grammar_yaml_schema.md, operator 2026-07-14): the mined
@@ -57,9 +77,11 @@ forms:
   # gone renders as the shared figure path -- silently different music" -- and an axis nothing
   # consumes is exactly that, so the same rule applies here.
   #
-  # This does NOT retire the vocabulary. `broken_chord` and `dialogue` stay in VALID_IDIOMS
-  # and stay legal on the Forms that really do dispatch on them (periodic,
-  # imitative, canon). What is removed is the claim that device_schedule admits a choice.
+  # This did not retire the vocabulary: `broken_chord` and `dialogue` stay in VALID_IDIOMS and
+  # stay legal on periodic, imitative and canon. (Corrected 2026-09-15, #0375: no Form dispatches
+  # its render on either -- on those Forms an idiom sets the `continuous_flow` default and prints
+  # in the header, which is all any live idiom does.) What was removed is the claim that
+  # device_schedule admits a choice.
   # Restoring one means giving it a consumer FIRST; the routes are in finding #0306.
   device_schedule:
     legal_idioms: []
@@ -79,21 +101,18 @@ forms:
 # Occasion -> group, default Form, the legal Forms it may take, and the genre
 # preset that supplies its performance defaults (S5.3). `default_idiom`, when
 # present, pins the occasion's characteristic surface (else the resolver
-# seed-draws from the Form's legal set, ruling S1.7). An occasion whose preset
-# genre file does not exist yet is placed but not composable until Phase 3/4.
+# seed-draws from the Form's legal set, ruling S1.7). Every occasion outside the
+# assembly group names a preset that exists: one without is retired, not placed (the
+# 2026-09-15 note in the header).
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
   # `prelude_arch` (vm_migration.md S5.6) is the occasion's SECOND Form -- the WTC 846 phase
   # bank -- alongside the default mined device walk. `device_schedule` stays the default.
   prelude:   {group: free, default_form: device_schedule, legal_forms: [device_schedule, prelude_arch]}
-  # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French
-  # `fantaisie` is a free rhetorical function realised across several Forms, one per
-  # archetype -- periodic (galant cantabile, fantaisie_cantabile) and imitative
-  # (canonic onset, fantaisie_canon). Its third archetype was figuration/moto, whose
-  # `fantaisie_moto` preset it still names; the occasion now defaults to periodic.
-  # (The English sectional `fantasia` was removed with the sectional Form.)
-  fantaisie: {group: free, default_form: periodic, legal_forms: [periodic, imitative], preset: fantaisie_moto}
+  # `fantaisie` (the Telemann TWV 33 keyboard fantaisies, telemann_fantaisie_genre.md) was retired
+  # 2026-09-15 with its culled presets (header). The English sectional `fantasia` left with the
+  # sectional Form.
   # The `concerto` occasion (default_form: ritornello, preset: bwv1054) was removed with the
   # ritornello Form (rename_hygiene.md Phase 3, 2026-09-02). Its design survives in
   # bwv1054_genre.md / bwv1054_grammar.md; re-add it when that genre is rebuilt on a live Form.
@@ -104,11 +123,6 @@ occasions:
   # (data/grammars/device_schedule/inventions.yaml, mined from BWV 772-786). `imitative`
   # stays the DEFAULT: it is the shipped, ear-tested route (data/genres/invention.yaml).
   invention: {group: imitative, default_form: imitative, legal_forms: [imitative, device_schedule], default_idiom: dialogue}
-  fugue:     {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
-  fughetta:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
-  ricercar:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
-  capriccio: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
-  canzona:   {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   # The duetto (bicinium_genre.md): Bach's own FREE two-voice contrapuntal-display genre (the
   # Clavier-Uebung III Duetti BWV 802-805). An imitative occasion whose dramaturgy EXHIBITS a
   # grail subject's certified double-counterpoint capabilities (invertible 10th/12th, self- and
@@ -125,21 +139,12 @@ occasions:
   sinfonia:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue, charter_blocked: true}
 
   # --- dance (members-as-occasions, ruling S1.5) ----------------------------
-  allemande: {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: broken_chord}
-  courante:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: broken_chord}
   sarabande: {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
-  sicilienne: {group: dance, default_form: periodic, legal_forms: [periodic], default_idiom: chordal}
   minuet:    {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
-  gigue:     {group: dance, default_form: imitative, legal_forms: [imitative, periodic], default_idiom: dialogue}
-  gavotte:   {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
   bourree:   {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
-  passepied: {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
-  loure:     {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: broken_chord}
-  rigaudon:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
   hornpipe:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
 
-  # --- song -----------------------------------------------------------------
-  aria:      {group: song, default_form: periodic, legal_forms: [periodic], default_idiom: chordal}
+  # --- song: empty since aria was retired 2026-09-15 (header) ----------------
 
   # --- assembly (a container above the Form axis, Phase 5) ------------------
   suite:     {group: assembly, default_form: assembly, legal_forms: [assembly]}

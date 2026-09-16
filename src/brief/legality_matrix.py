@@ -60,7 +60,8 @@ class Legality:
         assert occasion in self.occasions, (
             f"Unknown occasion {occasion!r}; known: {sorted(self.occasions)}. "
             f"Add it to {LEGALITY_PATH.name} (occasion -> group, default_form, "
-            f"legal_forms)."
+            f"legal_forms) once its data/genres/ preset exists. The occasions retired "
+            f"2026-09-15 (#0375) are listed in that file's header, with how to restore one."
         )
         return self.occasions[occasion]
 

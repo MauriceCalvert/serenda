@@ -29,7 +29,8 @@ _BASS_CHORD_OFFSETS: tuple[int, ...] = (0, 2, 4)
 # seventh (10/11) are dissonant against the bass and refused on strong beats.
 # This IS the checker's notion of consonance (#0088, A007/L017): one canonical
 # definition in common/constants.py, re-exported here under the renderer-local
-# name the gait/ground bass guards read. ground_renderer imports this name.
+# name the gait bass guards read (gait_renderer imports it too; so did ground_renderer,
+# excised with the variation Form).
 _CONSONANT_ABOVE_BASS: frozenset[int] = PIECE_CONSONANT_SEMITONE_CLASSES
 
 

@@ -297,7 +297,6 @@ def resolve(
         harmonic_rhythm=genre.harmonic_rhythm,
         scope=genre.scope,
         opening_octave=opening_octave,
-        codetta=genre.knobs.codetta,
         subject_modulates=subject_modulates,
         continuous_flow=continuous_flow,
         final_family=final_family,

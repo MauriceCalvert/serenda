@@ -139,7 +139,6 @@ ResolvedBrief   ::= genre: STRING
                     harmonic_rhythm: "bar" | "half_bar" | "beat"
                     scope: "short" | "medium" | "extended"
                     opening_octave: INT
-                    codetta: "none" | "optional" | "required"
                     subject_modulates: BOOL
                     answer_interval: 5 | 8
                     exordium: STRING
@@ -200,7 +199,8 @@ defined in definitions.md.
                     # load. This production lists the core keys; the full legal set, one
                     # group per reader, is src/brief/brief_keys.py (GENRE_FILE_KEYS).
                     # `name:` is RETIRED (#0380, operator 2026-09-15) and refused by name:
-                    # the preset file's stem is the genre's identity.
+                    # the preset file's stem is the genre's identity. `codetta:` is RETIRED
+                    # too (#0375) and refused by name: nothing read it after 128812bf.
 genre           ::= form: STRING                          # the retired `composition_model:` is refused
                     default_affect: AFFECT
                     metre: [POS_INT, POS_INT]
@@ -211,7 +211,6 @@ genre           ::= form: STRING                          # the retired `composi
                     opening_degree: DEGREE
                     harmonic_rhythm: "bar" | "half_bar" | "beat"
                     scope: "short" | "medium" | "extended"
-                    codetta: "none" | "optional" | "required"
                     subject_modulates: BOOL
                     opening_octave: INT
                     answer_interval: 5 | 8
@@ -316,7 +315,7 @@ affect          ::= name: STRING
                     notes_per_bar: [POS_INT, POS_INT]
                     rhythmic_archetype: "running" | "dotted" | "suspensive" | "mixed"
                     sequenceability_weight: FLOAT
-                    archetype_bias_refinement: [STRING+]
+                    # archetype_bias_refinement: REMOVED 2026-09-15 (#0375) -- nothing read it.
 ```
 
 ### data/treatments/treatments.yaml

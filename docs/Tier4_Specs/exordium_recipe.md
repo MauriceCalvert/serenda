@@ -12,8 +12,10 @@ onsets and material references against a `GeneratedSubjectPair` and
 `resolve_material` and `VALID_MATERIALS` now live in the sibling
 `src/exordium/exordium_recipe_material.py`, re-imported by `exordium_recipe.py`; the three
 dataclasses are in `src/common/domain_exordium.py`; `compute_pitch_levels` is imported from
-`theory.harmony`; the recipe interpreter the last section asks for in `exordium_writer.py` is
-`_build_exordium_events` in `src/exordium/exordium_events.py`.)*
+`theory.harmony`; the recipe interpreter the last section asks for in `exordium_writer.py` was
+`_build_exordium_events` in `src/exordium/exordium_events.py`, deleted 2026-09-15 (#0375) with the
+demo CLI it served. The production exposition path is `render_exordium` in
+`src/exordium/exordium_span.py`.)*
 
 **Design:** `docs/archive/exordium_design.md` §11 (archived).
 **Vocabulary:** definitions.md (Exordium Recipes, Materials, Symbolic Onsets).

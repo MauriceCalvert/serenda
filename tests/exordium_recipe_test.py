@@ -73,7 +73,6 @@ def _make_brief(
         harmonic_rhythm="bar",
         scope="medium",
         opening_octave=4,
-        codetta="optional",
         subject_modulates=False,
         answer_interval=8,
         exordium=exordium,        seed=42,

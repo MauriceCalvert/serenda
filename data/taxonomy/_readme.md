@@ -21,8 +21,10 @@ non-empty.
   name must be in `VALID_IDIOMS` or `_validate_matrix` throws. An **empty list is a valid
   answer**, not a missing entry: `device_schedule` and `prelude_arch` own their surface below
   the axis and admit no idiom choice (#0306); `assembly` is a container and carries none.
-  Current Forms: `imitative`, `canon`, `periodic`, `device_schedule`,
-  `prelude_arch`, `assembly`.
+  Current Forms: `imitative`, `canon`, `canon_engine`, `periodic`, `device_schedule`,
+  `prelude_arch`, `assembly`. `VALID_IDIOMS` holds exactly the five idioms these rosters name:
+  the seven no Form admitted were retired 2026-09-15 (#0375), and one requested anyway is refused
+  with its reason (`vector_resolver._RETIRED_IDIOMS`).
 
 ### `occasions:` — occasion -> group, Forms, defaults
 
@@ -30,7 +32,7 @@ Each key is an occasion; its value is a mapping. `legality_matrix.Legality` expo
 these fields:
 
 - `group` — the occasion group; must be in `VALID_OCCASION_GROUPS` (`free`, `imitative`,
-  `dance`, `song`, `assembly`). Validated.
+  `dance`, `ground`, `song`, `assembly`; `ground` and `song` hold no occasion today). Validated.
 - `default_form` — the Form chosen when the brief names none. **Must appear in this
   occasion's `legal_forms`** or validation throws.
 - `legal_forms` — non-empty list of the Forms the occasion may take. Required.
@@ -45,7 +47,9 @@ these fields:
 
 Any other key on an occasion (none today) is parsed but unread. An occasion may sit in the
 matrix before its Form is reachable in code; placement and reachability are separate facts
-(vm_migration.md S5.6).
+(vm_migration.md S5.6). An occasion with no preset is not kept, though: the fifteen the M010 roster
+cull left without one were retired 2026-09-15 (operator ruling, #0375), and the file's header
+records their rows and how to restore one (its preset first).
 
 ## suites.yaml
 

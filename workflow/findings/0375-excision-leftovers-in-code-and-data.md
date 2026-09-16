@@ -2,7 +2,7 @@
 id: 375
 slug: excision-leftovers-in-code-and-data
 severity: medium
-disposition: open
+disposition: implemented
 scope: data.taxonomy
 rules: []
 blocked_by: []
@@ -248,3 +248,90 @@ wrong thing, and the dead code was unreachable.
 
 The retirement is a follow-on session. This commit lands the prose and dead-code part only, and the
 finding stays open.
+
+## Resolution
+
+**Retire-all, 2026-09-15** (branch `s/f0375-retire-all`; commit pending operator approval). Every item
+the rulings named was verified inert or unreachable before it went, and nothing retired was live.
+
+**What was retired, and how each is restored**
+
+- **The fifteen preset-less occasions** (allemande, aria, canzona, capriccio, courante, fantaisie,
+  fughetta, fugue, gavotte, gigue, loure, passepied, ricercar, rigaudon, sicilienne) left
+  `data/taxonomy/legality.yaml`. None had a `data/genres/` file, `fantaisie`'s `preset: fantaisie_moto`
+  included. The file header records each row. *Restore:* build the preset on a live Form first, then
+  re-add the row. `legality_matrix`'s unknown-occasion message points at that header. The `song` group is
+  now empty, like `ground`. `suites.yaml` stays parked, and `assembly_test` still pins its refusal.
+- **The seven unadmitted idioms** (fortspinnung, chromatic, scalar, pedal, suspension_chain, bariolage,
+  arioso) left `VALID_IDIOMS`, `suspension_chain` left `CONTINUOUS_FLOW_IDIOMS`, and the unread
+  `FORTSPINNUNG_IDIOM` / `PEDAL_IDIOM` constants went with their re-exports. No genre, brief, test or
+  tool passed one. A request naming one is refused with its reason
+  (`vector_resolver._RETIRED_IDIOMS`). *Restore:* give a live Form a consumer first (#0306), then add the
+  idiom to `VALID_IDIOMS` and that Form's `legal_idioms`.
+- **`codetta`** was only validated (`imitative.resolve_knobs`), then carried on `ModelKnobs` and
+  `ResolvedBrief`. Its one read was `brief_dump`'s `asdict` into the `.brief`. It was removed from
+  `ModelKnobs`, `ResolvedBrief`, the three inert-default Forms, `subject_dcp_brief`, `dto_builders`,
+  `brief_keys._READ_BY_FORMS`, `VALID_CODETTA`, the eleven presets that set it, and L029's registry
+  (`musical_fields.yaml`, `laws.md`). It now sits in `brief_resolver_genre._RETIRED_KNOBS` with its
+  reason. *Restore:* only together with a generator that reads it.
+- **`archetype_bias_refinement`** had no reader. It was removed from the eight affect files, `grammar.md`,
+  `definitions.md` and the affects readme. The affect loader still refuses no unknown key, and no refusal
+  was built here.
+- **`slots_by_model`** had no production reader. The table, its parser, its validation, the
+  `CadencePolicy` field, `slots_for_model` and that function's test were removed. `load_policy` refuses
+  the key by name and keeps the one invariant the parser carried: `by_position` must define `final`.
+  Cross-validation now covers every `by_position` slot, which for the shipped policy is the same union.
+  The false "placement layer" claims were corrected in `policy.yaml`, `cadence_planner.md` and the guide.
+  *Restore:* give every Form a row **and** make the cadence planner assert each assigned slot against its
+  row.
+- **Same-root leftovers.**
+  - The eight prose sites now name their live importers or excision points.
+  - The four `GROUND_*` variation constants were deleted.
+  - `src/exordium/exordium_events.py` was deleted whole: `_choose_voice_octave` died with its only caller.
+  - `exordium_writer`'s re-export and its unused `argparse` / `random` imports were removed.
+  - `tools/exordium/exordium_all_keys.py` was deleted: it ran `python -m exordium.exordium_writer`,
+    whose CLI went at 128812bf.
+
+**Found not dead, and KEPT — operator ruling 2026-09-16.** `tools/exordium/exordium_checker.py` invokes no
+CLI. It reads any `.note` through the header the live writer still emits
+(`offset,midi,duration,track,bar,beat,pitch`), so it runs today. Only its default input directory came from
+the deleted demo. It was put to the operator as a retire-or-keep question and he ruled **keep**: this
+retirement leaves the module untouched, and it is not to be re-proposed for deletion on the strength of the
+demo CLI having gone.
+
+**Committed snapshots that still carry the retired `codetta:` line.** Nothing loads them, so nothing refuses
+them, and none was rewritten here:
+
+- the three weaver anchors,
+  `docs/Tier3_Design/weaver_design/composes/sinfonia_prize_{Am_1013_08,C_1010_13,C_1022_24}/*.brief` — output
+  dumps of a past compose, not inputs. They lose the line whenever they are next re-composed. They were
+  deliberately NOT re-composed here: those three files ARE the weaver's byte-identity regression
+  (`weaver_design/weaver_algorithm.md`), and re-composing them would rewrite the reference they exist to be.
+- `docs/Tier3_Design/bicinium_genre.md` S1, the preset PROPOSAL `duetto.yaml` was built from — a design-record
+  snapshot of what was proposed 2026-08-23, in prose, never loaded. The live `duetto.yaml` dropped the key.
+  It is restated, not corrected, if that design is ever revisited.
+
+**Evidence.**
+
+- *Prediction, written before editing:* no note changes. Each `.brief` loses exactly its `codetta:`
+  line, `optional` for the invention and sinfonia and `none` for the prelude and bourree.
+- *Test:* invention C/1000, prelude C/1000, sinfonia C/1000 (`--subject prize_C_1010_13`) and
+  bourree C/2000, composed on master `33f7155e` from the main checkout and on the branch.
+- *Result:*
+  - `.note`, `.mid`, `.human.mid` and `.trace` are byte-identical on all four.
+  - Each `.brief` differs by that one line only.
+  - All four are error-clean, with identical metrics.
+- *Checks:* lawcheck `--new-only` is clean. Measured M008 module maxima are 80 (`device_schedule_model`,
+  unchanged) and 79 (`prelude_arch`), and every touched function is 17 statements or fewer.
+- *Tests:* 23 targeted files, 395 passed and 1 failed. The one failure is
+  `lawcheck_test::check_m006_holds_across_the_project`: `src/annotation/model.py` (56dab9d9) duplicates
+  the basename of `tools/weave_prototype/model.py` (0b7ccd71). It fails identically on master `33f7155e`,
+  so it is not this change.
+- *New must-reject fixtures:*
+  - `codetta` from a genre file and from a brief, each with its reason;
+  - each retired idiom inline, and `--genre invention --idiom fortspinnung` on the shipped matrix;
+  - the retired `slots_by_model` table;
+  - a policy without a `final` slot.
+
+**Guide.** `digests.json` and fragments 03, 05, 07 and 17 were updated, and
+`docs/Tier5_Guides/composition_guide.html` was rebuilt.

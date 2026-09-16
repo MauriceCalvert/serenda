@@ -44,8 +44,9 @@ value comes from a draw or the line carries a `# lawcheck: L029 <reason>` justif
 
 - **`fields`** — a list of field names, the governed set. Whether a field belongs here is a
   review-gate, not a query (E007): the list starts narrow and widens as the checker catches
-  real sites. Current members are the six `ModelKnobs` (`subject_length_bars`,
-  `inversion_distances`, `stretto`, `opening_degree`, `codetta`, `archetype_bias`) plus the
+  real sites. Current members are the five `ModelKnobs` (`subject_length_bars`,
+  `inversion_distances`, `stretto`, `opening_degree`, `archetype_bias`; `codetta` left with its
+  retired knob, 2026-09-15, #0375) plus the
   per-piece axes `density`, `contour`, `surface_rhythm`, `register`. `gait` is deliberately
   absent (excised, axes.md S3a); `surface_rhythm`/`register` are listed though no genre sets
   them yet, so the first site to set one is forced to draw it.

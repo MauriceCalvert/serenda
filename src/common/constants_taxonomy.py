@@ -25,38 +25,33 @@ LEGALITY_PATH = TAXONOMY_DIR / "legality.yaml"
 # The canonical idiom vocabulary (genre_taxonomy.md S5.2, ruled S9.2 stable).
 # These are the CLI --idiom values and the genre-YAML `idiom:` keys. A closed
 # set so an unknown idiom is a hard error at resolution, not a silent miss.
+# Exactly the idioms some live Form's `legal_idioms` roster admits (data/taxonomy/legality.yaml).
+#
+# RETIRED 2026-09-15 (operator ruling, #0375): fortspinnung, chromatic, scalar, pedal,
+# suspension_chain, bariolage and arioso. No live Form admitted any of them, so each was vocabulary
+# no piece could select. A brief, genre file or --idiom naming one is refused with its reason
+# (vector_resolver._RETIRED_IDIOMS). To restore one, give a live Form a consumer for it FIRST (the
+# #0306 rule: an idiom nothing reads is silently different music), then add it back here and to
+# that Form's `legal_idioms`. FORTSPINNUNG_IDIOM and PEDAL_IDIOM, read by nothing but the
+# common.constants re-export, went with them.
 VALID_IDIOMS: frozenset[str] = frozenset({
-    "fortspinnung",       # woven odd-note run (the tower)
     "broken_chord",       # arpeggiated chord tones (brise)
-    "chromatic",          # chromatic lower-neighbour figuration
     "walking_bass",       # a stepwise running lead line
-    "scalar",             # scale passaggi
     "chordal",            # homophonic block harmony
     "dialogue",           # carrier-swap / answer
-    "pedal",              # pedal point / ostinato
-    "suspension_chain",   # durezze e ligature
     "batterie",           # broken-octave hammering
-    "bariolage",          # varied single-carrier passaggi with a reiterated axis
-    "arioso",             # cantabile singing melody over a pulsing chordal accompaniment
 })
 
-# The fortspinnung idiom name. Its engine (the self-sizing tower) and the figuration
-# Form that once dispatched on it are GONE (VM migration, #0280), and the idiom left
-# every form's legal_idioms with its engine (T1), so no live path selects it. The
-# constant is retained deliberately (vm_implementation.md): an idiom is a taxonomy-axis
-# value that outlives its engine, and "fortspinnung" stays in VALID_IDIOMS as vocabulary.
-FORTSPINNUNG_IDIOM: str = "fortspinnung"
-
-# Idioms that FLOW continuously (D017): a durezze e ligature suspension chain is a
-# continuous genre, and the imitative `dialogue` surface (invention / fugue /
-# fughetta / ricercar / canzona / capriccio) is too -- a subject spun and answered
+# Idioms that FLOW continuously (D017): the imitative `dialogue` surface (the invention,
+# duetto and sinfonia, and the canons) -- a subject spun and answered
 # through elided key arrivals, not punctuated by interior cadence stamps, closing on
 # one final PAC (operator ruling 2026-07-17: interior cadences are forbidden for the
 # imitative form). The brief resolver defaults `continuous_flow` True for these so the
 # idiom flows whether composed from a genre preset or inline vectors (an explicit
 # `continuous_flow:` in the YAML still overrides -- a present value wins over the
 # default). Scoped to the idioms that are inherently continuous; other idioms keep the
-# D017 default (False).
+# D017 default (False). `suspension_chain` (a durezze e ligature chain) was a member until
+# it was retired from VALID_IDIOMS 2026-09-15 (#0375).
 #
 # `broken_chord` joined them for finding #0289. A running-figuration prelude is continuous
 # in exactly the sense `dialogue` is -- BWV 846 spins one unbroken sixteenth-note fabric to
@@ -66,17 +61,8 @@ FORTSPINNUNG_IDIOM: str = "fortspinnung"
 # grid still closes each span `IV V | V I`, so an arrival may remain audible in the harmony
 # (#0290). MEASURED, NOT JUDGED -- the ear has not ruled on the result.
 CONTINUOUS_FLOW_IDIOMS: frozenset[str] = frozenset({
-    "suspension_chain", "dialogue", "broken_chord",
+    "dialogue", "broken_chord",
 })
-
-# The pedal idiom name. On the figuration Form the pedal idiom rendered "as a
-# span" (operator 2026-07-12): the figuration model split the body into
-# alternating drone (pedal family) and walking-bass (walk family) blocks rather
-# than one whole-piece drone, and its render dispatch referenced this spelling.
-# Corrected 2026-09-15: that Form is dissolved (T10, below), so no dispatch reads
-# this constant; its only reference is the `common.constants` re-export, while
-# "pedal" itself stays in VALID_IDIOMS.
-PEDAL_IDIOM: str = "pedal"
 
 # IDIOM_FIGURE_FAMILY was EXCISED at T10: the figuration Form is dissolved (axes.md S5), so an
 # idiom no longer maps to a whole-piece figure family. Idiom survives as a taxonomy-axis value; the

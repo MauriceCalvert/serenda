@@ -30,6 +30,5 @@ class RealisationCandidate:
 class CadencePolicy:
     authentic:       frozenset[str]
     by_position:     dict[str, tuple[int, tuple[str, ...]]]   # slot -> (strength, types)
-    slots_by_model:  dict[str, tuple[str, ...]]
     tells:           tuple[TellRule, ...]
     realisation:     dict[str, tuple[RealisationCandidate, ...]]

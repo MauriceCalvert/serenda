@@ -2,9 +2,10 @@
 
 The decisions: slot assignment, slot -> (strength, type) with the seeded
 variant, the tells, and the realisation menu. Plus the falsifiable part:
-`load_policy`'s cross-validation must REJECT malformed policies (a placed
-slot emitting a non-renderable type, a gated default realisation, a model
-without a final slot, a realisation requiring an undefined tell).
+`load_policy`'s cross-validation must REJECT malformed policies (a slot
+emitting a non-renderable type, a gated default realisation, a policy
+without a final slot, a realisation requiring an undefined tell, and the
+retired `slots_by_model` table, #0375).
 """
 
 import copy
@@ -33,7 +34,6 @@ from cadence.cadence_policy import (
     cadence_tells,
     load_policy,
     realise,
-    slots_for_model,
 )
 
 
@@ -212,15 +212,6 @@ def check_requires_major_gate_is_falsifiable(tmp_path) -> None:
     )
 
 
-def check_slots_for_model_known() -> None:
-    pol = _policy()
-    for model in ("imitative", "periodic"):
-        slots = slots_for_model(pol, model)
-        assert CADENCE_SLOT_FINAL in slots
-    with pytest.raises(AssertionError):
-        slots_for_model(pol, "no-such-model")
-
-
 # ---------------------------------------------------------------------------
 # Falsifiable validator: load_policy must REJECT these malformed policies.
 # ---------------------------------------------------------------------------
@@ -232,7 +223,6 @@ _VALID = {
         "final": {"strength": 5, "types": ["PAC"]},
         "span-end": {"strength": 4, "types": ["PAC", "IAC"]},
     },
-    "slots_by_model": {"imitative": ["final", "span-end"]},
     "tells": {"suspension-4-3": {"min_strength": 3, "requires_authentic": True}},
     "realisation": {
         "PAC": [{"template": "cadenza_composta"}],
@@ -255,7 +245,7 @@ def check_valid_fixture_loads(tmp_path) -> None:
     load_policy(_write(tmp_path, lambda d: None))
 
 
-def check_rejects_nonrenderable_type_in_placed_slot(tmp_path) -> None:
+def check_rejects_nonrenderable_type_in_a_slot(tmp_path) -> None:
     def mut(d):
         d["by_position"]["span-end"]["types"] = ["PAC", "PLAGAL"]  # PLAGAL not renderable
     with pytest.raises(AssertionError):
@@ -269,10 +259,20 @@ def check_rejects_gated_default_realisation(tmp_path) -> None:
         load_policy(_write(tmp_path, mut))
 
 
-def check_rejects_model_without_final_slot(tmp_path) -> None:
+def check_rejects_policy_without_final_slot(tmp_path) -> None:
+    """Every piece closes on the final slot, so a policy that cannot place it is refused at load --
+    the invariant the retired slots_by_model parser carried, kept on by_position (#0375)."""
     def mut(d):
-        d["slots_by_model"]["imitative"] = ["span-end"]
-    with pytest.raises(AssertionError):
+        del d["by_position"][CADENCE_SLOT_FINAL]
+    with pytest.raises(AssertionError, match="must define the 'final' slot"):
+        load_policy(_write(tmp_path, mut))
+
+
+def check_rejects_the_retired_slots_by_model_table(tmp_path) -> None:
+    """REJECT (#0375): the retired placement table is refused by name, never silently ignored."""
+    def mut(d):
+        d["slots_by_model"] = {"imitative": ["final", "span-end"]}
+    with pytest.raises(AssertionError, match="`slots_by_model` was RETIRED"):
         load_policy(_write(tmp_path, mut))
 
 

@@ -119,7 +119,7 @@ class DeviceScheduleModel(CompositionModel):
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
         return ModelKnobs(
             subject_length_bars=1, inversion_distances=[7] * (voice_count - 1),
-            stretto="none", opening_degree=1, codetta="none", archetype_bias=["scalar"],
+            stretto="none", opening_degree=1, archetype_bias=["scalar"],
         )
 
     def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:

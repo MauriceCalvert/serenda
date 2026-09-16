@@ -20,7 +20,7 @@ DEFAULT_SEED: int = 42
 VALID_STRETTO:         frozenset[str] = frozenset({"none","optional","expected","required"})
 VALID_HARMONIC_RHYTHM: frozenset[str] = frozenset({"bar","half_bar","beat"})
 VALID_SCOPE:           frozenset[str] = frozenset({"short","medium","extended"})
-VALID_CODETTA:         frozenset[str] = frozenset({"none","optional","required"})
+# VALID_CODETTA retired 2026-09-15 with the `codetta` knob (#0375); the key is refused at load.
 VALID_ARCHETYPES:      frozenset[str] = frozenset({"scalar","triadic","chromatic","compound","sequence"})
 VALID_CHROMATICISM:    frozenset[str] = frozenset({"none","chromatic_passing","augmented_sixth"})
 VALID_RHYTHMIC_ARCH:   frozenset[str] = frozenset({"running","dotted","suspensive","mixed"})
@@ -56,7 +56,7 @@ After overlay, the following fields are available:
 `metre`, `voice_count`, `subject_length_bars`, `inversion_distances`,
 `stretto`, `opening_degree`, `harmonic_rhythm`, `scope`,
 `development_journey_major`, `development_journey_minor`, `archetype_bias`,
-`opening_octave`, `codetta`, `subject_modulates`, `answer_interval`,
+`opening_octave`, `subject_modulates`, `answer_interval`,
 `exordium`, `default_affect`.
 
 The former scalar `instrument_profile` parse was retired (2026-07-10): a genre no

@@ -12,7 +12,8 @@ For every valid triple the tool attempts a compose into
 ``<out>/<occasion>__<form>__<idiom>/``. A combination that cannot be realised --
 
   * an occasion with no genre preset (nothing to compose the Form/Idiom over),
-  * an idiom legal on the Form but not yet built (e.g. figuration + pedal),
+  * an idiom legal on the Form that its preset fails to compose (none is known today: since
+    2026-09-15 every VALID_IDIOMS member is on a live Form's roster, #0375),
   * a charter-blocked occasion (sinfonia: 3-voice, Forces out of scope),
   * any other compose failure,
 

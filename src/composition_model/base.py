@@ -60,7 +60,6 @@ class ModelKnobs:
     inversion_distances: list[int]
     stretto: str
     opening_degree: int
-    codetta: str
     archetype_bias: list[str]
 
 

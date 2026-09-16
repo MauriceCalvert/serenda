@@ -124,7 +124,8 @@ class FigurationSpec:
     # D.sequence.down. The SPIN/SWAP/TRANSIT development devices set descend/ascend; the
     # STATE/RESTATE statement devices leave it None.
     spun_develop: "str | None" = None
-    # The cantabile-arioso surface schedule (idiom: arioso, arioso_prelude.md): the
+    # The cantabile-arioso surface schedule (written for the arioso idiom, retired 2026-09-15,
+    # #0375; arioso_prelude.md): the
     # planner-drawn per-bar rhythm classes + accompaniment voicing the arioso renderer
     # reads. None (the default) for every other genre/idiom, which never sets it -- so
     # they are byte-identical; render_arioso asserts it is present (A005: the planner

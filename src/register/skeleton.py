@@ -1,12 +1,15 @@
-"""The shared figuration-family per-bar base-position skeleton (#0089, A007).
+"""The shared per-bar base-position skeleton for the span renderers (#0089, A007).
 
-The three figuration-family renderers -- figuration_renderer (arpeggio /
-chromatic), gait_renderer and ground_renderer -- each open their per-bar setup
-the same way: they build a ``pos -> midi`` mapper for a diatonic key, and they
-resolve each voice's per-bar register base from the bar's chord root (degree in
-the frame) and a register target. Those steps were written out in each renderer.
+A span renderer opens its per-bar setup the same way: it builds a ``pos -> midi`` mapper for a
+diatonic key, and it resolves each voice's per-bar register base from the bar's chord root (degree
+in the frame) and a register target. #0089 lifted those steps out of the three figuration-family
+renderers of the day -- figuration_renderer (arpeggio / chromatic), gait_renderer and
+ground_renderer -- of which only the gait survives (figuration_renderer was excised at T10,
+ground_renderer with the variation Form). Today the gait span renderers, the VM realizer
+(realize_span, realize_context, spun_cell, spun_gesture), the canon bass, the periodic tonic pedal
+and the register planner (figure_register_trajectory, register_script_costs) import them.
 
-This module owns the per-bar register primitives the whole family shares:
+This module owns the per-bar register primitives they share:
 
 ``_root_degree_in_frame(slot, frame_key)``
     The slot chord's root as a 1-based degree of *frame_key*'s natural scale.
@@ -22,22 +25,22 @@ This module owns the per-bar register primitives the whole family shares:
 
 ``key_pos_midi(key)``
     The ``pos -> midi`` closure over ``diatonic_pos_to_midi`` for one diatonic
-    key. gait built this as a local ``key_pos_midi``; figuration and ground
-    inlined the same one-key form. One definition now.
+    key. gait built this as a local ``key_pos_midi``; the excised figuration and
+    ground renderers inlined the same one-key form. One definition now.
 
 ``voice_base_pos(...)``
     One voice's per-bar diatonic base position ``octave * 7 + (root - 1)``: the
-    composition of the two primitives above. The three renderers differ ONLY in
-    the arguments they pass -- figuration drives both voices off ``from_key`` with
-    UPPER/LOWER targets; gait keys each bar off ``slot.local_key``; ground caps
-    the melody's instrument-high to hold the two-voice spacing. Those real
+    composition of the two primitives above. Its callers differ ONLY in the
+    arguments they pass -- the gait keys each bar off ``slot.local_key``; the
+    excised figuration renderer drove both voices off ``from_key`` with UPPER/LOWER
+    targets, and ground capped the melody's instrument-high. Those real
     differences stay at the call sites; the identical composition lives here.
 
-These are the family's lowest-level register building blocks, so they live here
-(the skeleton) and the renderers import them; the skeleton itself depends only
-on the harmony/planner primitives, never back on a renderer (no import cycle).
-The helper is figuration-family-specific (it speaks the renderers' base-position
-representation), so it stays in the figuration package rather than common/.
+These are the lowest-level register building blocks, so they live here (the
+skeleton) and the renderers import them; the skeleton itself depends only on the
+harmony/planner primitives, never back on a renderer (no import cycle). The
+helpers speak the span renderers' base-position representation, so they live in
+the register package rather than common/.
 """
 
 from typing import Callable

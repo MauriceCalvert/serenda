@@ -34,15 +34,6 @@ _METRES_CACHE: dict[str, dict[str, frozenset[str]]] = {}
 # ---------------------------------------------------------------------------
 
 
-def slots_for_model(policy: CadencePolicy, model_name: str) -> tuple[str, ...]:
-    """The structural slots this composition_model's form exposes."""
-    assert model_name in policy.slots_by_model, (
-        f"Cadence policy has no slots for model {model_name!r}; "
-        f"known: {sorted(policy.slots_by_model)}"
-    )
-    return policy.slots_by_model[model_name]
-
-
 def assign_slot(*, is_final: bool, is_medial: bool, tension: float) -> str:
     """Map a cadence's structural role to its slot. Role-based, not a direct
     type table: a peak-tension interior arrival refuses to close

@@ -30,13 +30,14 @@ by_position:
   # carried here: PLAGAL is not in CADENCE_TYPES and has no template or grid
   # branch, so an unplaced entry would be inert cruft (cadence_notes.md).
 
-# composition_model -> which structural slots its form exposes. This is the
-# placement layer: a binary dance closes its halves and antecedents; an imitative
-# piece closes spans and lets interior joints stay open or deceptive. The
-# final close is universal. (The `figuration` row left with its Form, T10.)
-slots_by_model:
-  imitative:  [final, span-end, phrase-extension, phrase-antecedent]
-  periodic:   [final, double-bar, phrase-antecedent]
+# `slots_by_model` (composition_model -> the slots its form "exposes") was RETIRED 2026-09-15
+# (operator ruling, #0375). It claimed to be the placement layer but had no production reader: only
+# load-time validation and a test read it, a Form with no row got no error and no default, and
+# placement is cadence_planner.assign_slot by role and tension (the periodic model marks its
+# double-bar medial itself). Its last rows were imitative [final, span-end, phrase-extension,
+# phrase-antecedent] and periodic [final, double-bar, phrase-antecedent]. load_policy refuses the key.
+# To restore it as a real placement authority: give every Form a row AND make the cadence planner
+# assert each assigned slot against its Form's row -- a table nothing consults constrains nothing.
 
 # tell -> the conditions under which it attaches. A tell fires when the cadence
 # meets its minimum strength and (where required) is authentic / in triple metre.

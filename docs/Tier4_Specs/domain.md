@@ -383,7 +383,6 @@ class ResolvedBrief:
     harmonic_rhythm:        str              # "bar" | "half_bar" | "beat"
     scope:                  str              # "short" | "medium" | "extended"
     opening_octave:         int
-    codetta:                str              # "none" | "optional" | "required"
     subject_modulates:      bool
     answer_interval:        int              # 5 (5th) or 8 (octave)
     exordium:               str              # recipe name, e.g. "standard_exposition"

@@ -110,7 +110,6 @@ def _make_brief(**overrides) -> ResolvedBrief:
         harmonic_rhythm="bar",
         scope="medium",
         opening_octave=4,
-        codetta="none",
         subject_modulates=False,
         answer_interval=8,
         exordium="standard_exposition",        seed=42,

@@ -179,7 +179,8 @@ mirrors 3/4) is a documented option if the ear wants the authentic duple canon.
 occasion row.** `sectional` was avoided (emits no melody, absent from `slots_by_model`);
 `ritornello` was ruled out for the canon (its `journey_labels` asserts major mode; the
 pick is D minor) — which conveniently keeps the three picks on three different models.
-All three chosen models ARE in `slots_by_model`, so cadence planning is wired.
+All three chosen models ARE in `slots_by_model`, so cadence planning is wired. *(That table
+was retired 2026-09-15, #0375: it had no production reader, so it never gated cadence planning.)*
 
 **Audition render knobs (env, not genre — [[fugue-tempo-and-uniform-makeup-render]]):**
 the cantabile is rendered three ways for the operator to choose — default gait, head-

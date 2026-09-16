@@ -132,7 +132,7 @@ opening_octave:      4
 
 # A device_schedule genre carries NONE of the imitative subject/answer knobs
 # (subject_length_bars, inversion_distances, stretto, opening_degree,
-# codetta, archetype_bias, answer_interval): the prelude opens cold on its
+# archetype_bias, answer_interval): the prelude opens cold on its
 # figure and never states a subject (prelude_probe.md S4.2, PD-2; design doc
 # retired at 6d27e2b8). DeviceScheduleModel.resolve_knobs supplies inert defaults.
 

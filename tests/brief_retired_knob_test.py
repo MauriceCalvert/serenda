@@ -1,11 +1,12 @@
 """Fixtures for the retired genre/brief knobs (2026-09-15).
 
 `figure_trading`, `harmonic_shape` and `da_capo` were deleted with the Forms that read them,
-`bass_idiom` with the spun_thread renderer, and `name` was retired because nothing read it (#0380). A
-genre file or brief that still sets one must be REFUSED with the reason, never silently ignored (L021)
--- the treatment the retired `composition_model:` field already gets. Rejects per E007: each knob from
-a brief, one from a genre FILE, `name:` from a genre FILE, and the reason in the message; plus the
-control that keeps the refusal off every shipped genre.
+`bass_idiom` with the spun_thread renderer, `name` was retired because nothing read it (#0380), and
+`codetta` because nothing read it after 128812bf (#0375). A genre file or brief that still sets one must
+be REFUSED with the reason, never silently ignored (L021) -- the treatment the retired
+`composition_model:` field already gets. Rejects per E007: each knob from a brief, one from a genre
+FILE, `name:` and `codetta:` from a genre FILE, and the reason in the message; plus the control that
+keeps the refusal off every shipped genre.
 """
 from __future__ import annotations
 
@@ -20,8 +21,8 @@ _GENRES: Path = Path("data/genres")
 
 class CheckRetiredKnobs:
     def check_each_retired_knob_is_refused_from_a_brief(self) -> None:
-        """REJECT x4: each retired key, overlaid by a brief onto a live genre, throws naming the key."""
-        for knob in ("figure_trading", "harmonic_shape", "da_capo", "bass_idiom"):
+        """REJECT x5: each retired key, overlaid by a brief onto a live genre, throws naming the key."""
+        for knob in ("figure_trading", "harmonic_shape", "da_capo", "bass_idiom", "codetta"):
             with pytest.raises(AssertionError, match=knob):
                 _load_and_overlay(genres_dir=_GENRES, brief={"genre": "invention", knob: True})
 
@@ -42,6 +43,17 @@ class CheckRetiredKnobs:
             encoding="utf-8")
         with pytest.raises(AssertionError, match=r"`name` -- read by nothing: the preset file's stem"):
             _load_and_overlay(genres_dir=tmp_path, brief={"genre": "named"})
+
+    def check_codetta_in_a_genre_FILE_is_refused_with_its_reason(self, tmp_path: Path) -> None:
+        """REJECT (#0375): `codetta:` was validated by the imitative Form and read by nothing since
+        128812bf. A genre file still carrying it -- as all eleven imitative and canon presets did -- is
+        refused naming the knob and why it went, not waved through and not reported as unknown."""
+        (tmp_path / "coda.yaml").write_text(
+            "occasion: invention\nform: imitative\nmetre: [4, 4]\nvoice_count: 2\n"
+            "codetta: optional\n", encoding="utf-8")
+        with pytest.raises(AssertionError,
+                           match=r"`codetta` -- the imitative Form validated it but nothing read it"):
+            _load_and_overlay(genres_dir=tmp_path, brief={"genre": "coda"})
 
     def check_the_refusal_names_where_the_capability_went(self) -> None:
         """REJECT: the message must make the fix obvious -- the key AND its replacement, not only

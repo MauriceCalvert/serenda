@@ -14,7 +14,8 @@ from fractions import Fraction
 from realizer.realize_context import RawNote
 
 # The pedal re-strike period (a half note): the same pitch re-struck and held to the next, so the
-# span sounds as ONE continuous pedal on a plucked keyboard (mirrors figuration_pedal._PEDAL_STRIKE).
+# span sounds as ONE continuous pedal on a plucked keyboard (the strike of the figuration_pedal
+# renderer, excised at T10).
 _DRONE_STRIKE: Fraction = Fraction(1, 2)
 
 # The root-kick re-strike period (a beat: quarter of a 4/4 bar) and note length (a 16th -- a SHORT,

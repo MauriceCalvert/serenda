@@ -21,4 +21,3 @@ default_tension_curve: arch
 notes_per_bar:        [3, 5]
 rhythmic_archetype:   dotted
 sequenceability_weight: 0.55
-archetype_bias_refinement: [triadic, compound]

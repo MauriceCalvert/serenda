@@ -119,8 +119,10 @@ instead:
    (`policy.yaml` `tells`); `realise(...)` then picks the realisation
    template from the per-type menu (see below).
 
-`policy.yaml` `slots_by_model` is the placement layer (which slots a form
-exposes). The final close is always FINAL -> PAC; `validate_cadence_invariants`
+Placement is `assign_slot` alone. `policy.yaml`'s `slots_by_model` table, once
+described here as the placement layer (which slots a form exposes), had no
+production reader and was retired 2026-09-15 (#0375); `load_policy` refuses it and
+requires `by_position` to define the `final` slot. The final close is always FINAL -> PAC; `validate_cadence_invariants`
 still asserts the last cadence is PAC. PHRYGIAN is the minor iv6 -> V half
 close (one bar, ends on V); EVADED/ELIDED are realised as the budget's
 passing-modulation demotion, not as stamps; PLAGAL/coda and the HEMIOLA tell's
