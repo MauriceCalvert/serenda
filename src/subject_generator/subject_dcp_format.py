@@ -42,8 +42,11 @@ def _emit_answer(*, lines: list[str], entry: CatalogueEntry) -> None:
     head-dominant subject, with the tonal mutations."""
     answer: OptimalAnswer = optimal_answer(
         subject_degrees=entry.subject_degrees,
-        subject_durations=entry.subject_durations,
-        opening_degree=entry.opening_degree, home_key=entry.home_key,
+        subject_pitch_levels=entry.subject_pitch_levels,
+        subject_durations=entry.subject_durations, home_key=entry.home_key,
+        # The row's own head, as the compose path answers it (subject_dcp_render); the default
+        # two-note head wrote a demo answer that disagreed with the one the piece sounds.
+        head_len=entry.kopfmotiv_notes,
     )
     _w = lines.append
     _w("answer:")

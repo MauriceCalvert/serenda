@@ -4,7 +4,8 @@
 > a duplicate; the live tonal/real/octave answer transform is `src/counterpoint/answer.py`
 > (`counterpoint.answer`, wrapped by `subject_dcp_answer.py`), tested by
 > `tests/counterpoint/answer_derive_test.py` and `tests/subject_dcp_answer_test.py`. Kept for
-> history.
+> history. **The tonic/dominant REGION rule below is refuted** (2026-09-16): a tonal answer mutates only the
+> head's structural degree 5 (`counterpoint.answer.tonal_notes`), measured over Bach's expositions.
 
 **Responsibility:** Generate the tonal or real answer for a subject.
 Replaces and supersedes `motifs/answer_generator.py`, which is not

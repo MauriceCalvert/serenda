@@ -31,8 +31,9 @@ def check_tonal_answer_mutates_only_the_head() -> None:
     the head takes the real fifth. The report's loudest defect: the old code let the boundary
     step run to the whole tail."""
     subject = [1, 5, 3, 2, 1, 2, 3, 2, 1]
-    assert derive_answer_type(subject, 1) == "tonal"
-    answer = generate_answer(subject, _Q9, "tonal", 1)[0]
+    levels = [0, 4, 2, 1, 0, 1, 2, 1, 0]
+    assert derive_answer_type(subject, levels) == "tonal"
+    answer = generate_answer(subject, levels, _Q9, "tonal")[0]
     assert answer == [5, 1, 7, 6, 5, 6, 7, 6, 5], answer  # only the head's 5 mutates (5->1)
 
 
@@ -40,8 +41,9 @@ def check_neighbour_head_without_degree_5_is_answered_real() -> None:
     """A 1-7-1 neighbour head (degrees 6/7 but no 5) is answered REAL, not tonal (operator
     ruling 2026-09-02: tonal only when the actual dominant, degree 5, sounds in the head)."""
     subject = [1, 7, 1, 2, 1]
-    assert derive_answer_type(subject, 1) == "real"
-    answer = generate_answer(subject, [Fraction(1, 4)] * 5, "real", 1)[0]
+    levels = [0, -1, 0, 1, 0]
+    assert derive_answer_type(subject, levels) == "real"
+    answer = generate_answer(subject, levels, [Fraction(1, 4)] * 5, "real")[0]
     assert answer == [5, 4, 5, 6, 5], answer   # a uniform fifth, no mutation
 
 
@@ -53,7 +55,7 @@ def check_real_answer_transport_is_uniform() -> None:
     subject = [1, 3, 5, 4, 3, 2, 1]
     cs = [5, 4, 3, 4, 5, 6, 5]
     q = [Fraction(1, 4)] * 7
-    steps = answer_steps(subject, 1, "real", 2)
+    steps = answer_steps(subject, [0, 2, 4, 3, 2, 1, 0], "real", 2)
     assert steps == [4] * 7, steps
     _deg, _dur, pl = transport_line(cs, q, [c - cs[0] for c in cs], answer_shift_map(q, steps))
     assert pl == [c - cs[0] for c in cs], "a uniform shift leaves the contour unchanged"
@@ -63,7 +65,7 @@ def check_tonal_head_transport_shifts_only_the_head() -> None:
     """A tonal answer's head takes the boundary shift, the rest the fifth -- so a CS note under
     the mutated head is transported differently from one under the tail."""
     subject = [1, 5, 3, 2, 1, 2, 3, 2, 1]
-    steps = answer_steps(subject, 1, "tonal", 2)
+    steps = answer_steps(subject, [0, 4, 2, 1, 0, 1, 2, 1, 0], "tonal", 2)
     assert steps == [4, 3, 4, 4, 4, 4, 4, 4, 4], steps   # note 1 (the head 5) takes the fourth
 
 
@@ -75,7 +77,7 @@ def check_a_real_answer_is_judged_with_the_countersubject_above_it() -> None:
     (thirds once lifted) is admitted."""
     q = [Fraction(1, 4)] * 3
     fourths = a_pair(subject_degrees=[1, 2, 3], subject_durations=q, subject_pitch_levels=[0, 1, 2],
-                     answer_degrees=generate_answer([1, 2, 3], q, "real", 1)[0], answer_durations=q,
+                     answer_degrees=generate_answer([1, 2, 3], [0, 1, 2], q, "real")[0], answer_durations=q,
                      cs1_degrees=[5, 6, 7], cs1_durations=q, cs1_pitch_levels=[0, 1, 2],
                      answer_type="real", home_key="C", metre=(4, 4))
     sixths = dataclasses.replace(fourths, cs1_degrees=[3, 4, 5])

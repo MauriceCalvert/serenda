@@ -69,6 +69,7 @@ def subject_stretto_richness(pair: GeneratedSubjectPair) -> float:
         metre=pair.metre,
         key=pair.home_key,
         subject_alteration=pair.subject_alteration,
+        answer_alteration=pair.answer_alteration,
     )
     return _blend_richness(offsets=offsets, span=span)
 

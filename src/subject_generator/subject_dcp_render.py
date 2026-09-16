@@ -61,6 +61,7 @@ def pair_from_survivor(
     )
     subj_deg: list[int] = [int(d) for d in row["subject_degrees"]]
     subj_dur: list[Fraction] = [Fraction(s) for s in row["subject_durations"]]
+    subj_pl: list[int] = [int(p) for p in row["subject_pitch_levels"]]
     # The opening degree IS the subject's first degree (a subject opens on its unit's swept
     # degree); thread it into the rebuilt brief so brief.opening_degree matches the drawn
     # subject (the .yaml regeneration reads it) rather than the sweep default.
@@ -76,15 +77,15 @@ def pair_from_survivor(
         invertible=frame_invertible(frame),
     )
     home_key: str = brief.home_key
-    # The answer type is DERIVED from the subject on the compose path (tonal when degree 5 is in
-    # the head, or a V opening; else real). The HEAD is the row's kopfmotiv -- the SAME head
+    # The answer type is DERIVED from the subject on the compose path (tonal when the head holds a
+    # structural degree 5, counterpoint.answer.tonal_notes; else real). The HEAD is the row's kopfmotiv -- the SAME head
     # pair_export used, so the rendered answer matches the certified one (stage D).
     head_len: int = int(row["kopfmotiv_notes"])
     answer_type: str = derive_answer_type(
-        subject_degrees=subj_deg, opening_degree=opening, head_len=head_len)
+        subject_degrees=subj_deg, subject_pitch_levels=subj_pl, head_len=head_len)
     answer_deg, answer_dur = generate_answer(
         subject_degrees=subj_deg, subject_durations=subj_dur,
-        answer_type=answer_type, opening_degree=opening, head_len=head_len,
+        subject_pitch_levels=subj_pl, answer_type=answer_type, head_len=head_len,
     )
     # DCP counterpoint certifications (absent on a pre-certification manifest -> empty).
     invertible_at: tuple[int, ...] = tuple(int(d) for d in (row.get("invertible_at") or []))
@@ -127,7 +128,7 @@ def pair_from_survivor(
         cs1_degrees=[int(d) for d in row["cs_degrees"]],
         cs1_durations=[Fraction(s) for s in row["cs_durations"]],
         cs2_degrees=cs2_deg, cs2_durations=cs2_dur,
-        subject_pitch_levels=[int(p) for p in row["subject_pitch_levels"]],
+        subject_pitch_levels=subj_pl,
         cs1_pitch_levels=[int(p) for p in row["cs_pitch_levels"]],
         cs2_pitch_levels=cs2_pl,
         zones=subject_zones(len(subj_deg), head_notes=int(row["kopfmotiv_notes"])),
@@ -137,8 +138,8 @@ def pair_from_survivor(
         subject_alteration=row.get("subject_alteration"),
         # The answer sounds an EXACT transposition of the subject (#0436), its accidentals included.
         answer_alteration=answer_alterations(
-            subject_degrees=subj_deg, subject_pitch_levels=[int(p) for p in row["subject_pitch_levels"]],
-            subject_alteration=row.get("subject_alteration"), answer_type=answer_type, opening_degree=opening,
+            subject_degrees=subj_deg, subject_pitch_levels=subj_pl,
+            subject_alteration=row.get("subject_alteration"), answer_type=answer_type,
             head_len=head_len, key=home_key),
         cs1_alteration=row.get("cs_alteration"),
         cs2_alteration=row.get("cs2_alteration") if has_cs2 else None,

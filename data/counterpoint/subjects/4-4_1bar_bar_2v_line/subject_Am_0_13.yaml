@@ -16,10 +16,10 @@ counter_subject:
   rhythm: {changes: 3, dovetail: 6}
 
 answer:
-  optimal: real
-  degrees: [5, 1, 2, 4, 7, 1, 2, 5, 2]
-  mutations: []
-  alternative: tonal
+  optimal: tonal
+  degrees: [5, 1, 1, 4, 7, 1, 2, 5, 2]
+  mutations: [[2, -1]]
+  alternative: real
 
 harmonic_skeleton: ['i']
 invertible_at: [8, 12]

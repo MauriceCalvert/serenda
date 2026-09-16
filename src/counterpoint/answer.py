@@ -4,9 +4,19 @@
 """The tonal / real / octave answer transform (design S5/S8).
 
 COPIED and adapted from subject_generator.answer_generator (operator ruling: no import
-from the doomed SG). Operates purely on 1-based scale degrees; durations pass through.
-The real answer transposes every degree up a diatonic fifth; the tonal answer switches to
-the complementary interval once the line crosses the tonic<->dominant boundary.
+from the doomed SG). Operates on 1-based scale degrees and the subject's pitch levels;
+durations pass through. The real answer transposes every degree up a diatonic fifth; the
+tonal answer states the head's STRUCTURAL dominant a fourth up instead, as the tonic.
+
+**Which notes a tonal answer mutates -- measured, not assumed** (2026-09-16). Over the
+imitative expositions of Bach's inventions, sinfonias and fugues (canonical.db, the P1 windows
+of #0436's countersubject mine; 29 windows with a mutation), a subject's degree 5 is answered at
+the fourth on 12 of 14 opening notes, but on only 3 of 50 PASSING notes (reached and left by
+step). The notes beside a mutated 5 keep the real fifth (BWV 866's 5 6 5, answered 1 3 1; BWV
+867, 885, 889). The former rule mutated every head note of degree 5, 6 or 7, so a head that runs
+up the scale through its dominant (1 2 3 4 5 6) was answered 5 6 7 1 1 #1: the step into the
+passing 5 became a repeated note and its neighbour a chromatic slide, the bend blind Bob heard in
+bar 2 of every seed-1000 minor invention. A passing dominant is a scale note, not a tonal event.
 """
 
 from fractions import Fraction
@@ -14,8 +24,9 @@ from fractions import Fraction
 from common.constants import ANSWER_FIFTH_STEP as _TONIC_STEP
 from common.constants import ANSWER_FOURTH_STEP as _DOMINANT_STEP
 
-_TONIC_REGION: frozenset[int] = frozenset({1, 2, 3, 4})
-_DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
+_DOMINANT_DEGREE: int = 5
+# A move of at most one diatonic step (or a repeat) is a step; anything wider is a leap.
+_MAX_STEP_LEVELS: int = 1
 ANSWER_TYPES: frozenset[str] = frozenset({"tonal", "real", "octave"})
 # The opening gesture is the first two notes: a dominant note reached later, in the
 # body of the subject, does NOT call for a tonal answer (mirror of the SG's
@@ -23,80 +34,69 @@ ANSWER_TYPES: frozenset[str] = frozenset({"tonal", "real", "octave"})
 _HEAD_LEN: int = 2
 
 
+def tonal_notes(subject_degrees: list[int], subject_pitch_levels: list[int], head_len: int) -> frozenset[int]:
+    """The indices a tonal answer states at the fourth: every degree-5 note inside the head that
+    is the subject's first note or is not PASSING (a passing note is reached and left by step).
+    Empty when the subject has no structural dominant in its head -- it then takes a real answer."""
+    assert len(subject_degrees) == len(subject_pitch_levels), (
+        f"{len(subject_degrees)} degrees against {len(subject_pitch_levels)} pitch levels")
+    assert head_len >= 1, f"a head of {head_len} notes"
+    last: int = len(subject_degrees) - 1
+
+    def passing(i: int) -> bool:
+        return (0 < i < last
+                and abs(subject_pitch_levels[i] - subject_pitch_levels[i - 1]) <= _MAX_STEP_LEVELS
+                and abs(subject_pitch_levels[i + 1] - subject_pitch_levels[i]) <= _MAX_STEP_LEVELS)
+
+    return frozenset(i for i, degree in enumerate(subject_degrees[:head_len])
+                     if degree == _DOMINANT_DEGREE and not passing(i))
+
+
 def derive_answer_type(
-    subject_degrees: list[int], opening_degree: int, head_len: int = _HEAD_LEN,
+    subject_degrees: list[int], subject_pitch_levels: list[int], head_len: int = _HEAD_LEN,
 ) -> str:
-    """The answer a subject calls for: "tonal" when its HEAD emphasises the dominant, else
-    "real". A dominant OPENING (degree 5) is always tonal; a tonic-opening subject is tonal
-    only when the actual DOMINANT (degree 5) sounds in its head (the kopfmotiv, or the first
-    two notes when the head is unknown) -- operator ruling 2026-09-02, classical practice: a
-    1-7-1 neighbour head (degrees 6/7 but no 5) is answered REAL, not tonal.
+    """The answer a subject calls for: "tonal" when its HEAD holds a structural dominant
+    (`tonal_notes`: a degree 5 that opens the subject or is touched by a leap), else "real".
+    A dominant OPENING is therefore always tonal; a 1-7-1 neighbour head (no 5) is real
+    (operator ruling 2026-09-02), and so is a head that only passes through its 5.
 
     *head_len* is the head length (zones.kopfmotiv_end, or 2). Mirrors
     subject_generator.subject_dcp_answer; counterpoint never imports the doomed SG."""
-    assert opening_degree in (1, 5), f"opening_degree {opening_degree} must be 1 or 5"
-    if opening_degree == 5:
-        return "tonal"
-    return "tonal" if 5 in subject_degrees[:head_len] else "real"
+    return "tonal" if tonal_notes(subject_degrees, subject_pitch_levels, head_len) else "real"
 
 
 def generate_answer(
-    subject_degrees: list[int], subject_durations: list[Fraction],
-    answer_type: str, opening_degree: int, head_len: int = _HEAD_LEN,
+    subject_degrees: list[int], subject_pitch_levels: list[int], subject_durations: list[Fraction],
+    answer_type: str, head_len: int = _HEAD_LEN,
 ) -> tuple[list[int], list[Fraction]]:
     """(answer_degrees, answer_durations) for a subject. Durations are unchanged. *head_len*
-    bounds the tonal mutation to the head (see _tonal_answer)."""
+    bounds the tonal mutation to the head (see `tonal_notes`)."""
     assert answer_type in ANSWER_TYPES, f"answer_type {answer_type!r} not in {sorted(ANSWER_TYPES)}"
-    assert opening_degree in (1, 5), f"opening_degree {opening_degree} must be 1 or 5"
     assert len(subject_degrees) == len(subject_durations), "degree/duration length mismatch"
     if answer_type == "octave":
         return list(subject_degrees), list(subject_durations)
-    if answer_type == "real":
-        degrees = [((deg - 1 + _TONIC_STEP) % 7) + 1 for deg in subject_degrees]
-    else:
-        degrees = _tonal_answer(
-            subject_degrees=subject_degrees, opening_degree=opening_degree, head_len=head_len)
+    steps: list[int] = answer_steps(subject_degrees=subject_degrees, subject_pitch_levels=subject_pitch_levels,
+                                    answer_type=answer_type, head_len=head_len)
+    degrees: list[int] = [((deg - 1 + step) % 7) + 1  # lawcheck: L028 diatonic transposition wrap, one unit (scale steps)
+                          for deg, step in zip(subject_degrees, steps)]
     assert all(1 <= d <= 7 for d in degrees), "answer degree out of [1,7] -- wrapping bug"
     return degrees, list(subject_durations)
 
 
 def answer_steps(
-    subject_degrees: list[int], opening_degree: int, answer_type: str, head_len: int = _HEAD_LEN,
+    subject_degrees: list[int], subject_pitch_levels: list[int], answer_type: str, head_len: int = _HEAD_LEN,
 ) -> list[int]:
     """The per-note diatonic transposition the answer applies to each subject note. Real: a
-    uniform fifth (_TONIC_STEP) on every note. Tonal: the boundary step inside the head, the
-    real fifth after it -- the exact shift a co-sounding countersubject must be transported by
-    to keep its verticals against the answer (answer_shift_map / transport_line)."""
+    uniform fifth (_TONIC_STEP) on every note. Tonal: the fourth on the head's structural
+    dominant (`tonal_notes`), the real fifth everywhere else -- the exact shift a co-sounding
+    countersubject must be transported by to keep its verticals against the answer
+    (answer_shift_map / transport_line)."""
     if answer_type == "real":
         return [_TONIC_STEP] * len(subject_degrees)
     assert answer_type == "tonal", f"answer_steps needs real|tonal, got {answer_type!r}"
-    return [
-        _step_for(degree=deg, opening_degree=opening_degree) if i < head_len else _TONIC_STEP
-        for i, deg in enumerate(subject_degrees)
-    ]
-
-
-def _tonal_answer(
-    subject_degrees: list[int], opening_degree: int, head_len: int,
-) -> list[int]:
-    """The tonal answer: the tonic<->dominant boundary step is taken ONLY inside the head
-    (a dominant-region head note answers at the complementary interval); every note AFTER
-    the head takes the REAL step (the uniform fifth). This confines the mutation to the
-    opening gesture -- the old code let the boundary step run to the whole tail, over-
-    tonicising every subsequent note (the report's loudest defect)."""
-    steps: list[int] = answer_steps(
-        subject_degrees=subject_degrees, opening_degree=opening_degree,
-        answer_type="tonal", head_len=head_len)
-    return [((deg - 1 + step) % 7) + 1  # lawcheck: L028 diatonic transposition wrap, one unit (scale steps)
-            for deg, step in zip(subject_degrees, steps)]
-
-
-def _step_for(degree: int, opening_degree: int) -> int:
-    opening_region = _TONIC_REGION if opening_degree == 1 else _DOMINANT_REGION
-    in_opening: bool = degree in opening_region
-    if opening_degree == 1:
-        return _TONIC_STEP if in_opening else _DOMINANT_STEP
-    return _DOMINANT_STEP if in_opening else _TONIC_STEP
+    fourths: frozenset[int] = tonal_notes(subject_degrees, subject_pitch_levels, head_len)
+    assert fourths, f"a tonal answer to {subject_degrees} with no structural dominant in its {head_len}-note head"
+    return [_DOMINANT_STEP if i in fourths else _TONIC_STEP for i in range(len(subject_degrees))]
 
 
 def answer_shift_map(

@@ -16,8 +16,8 @@ counter_subject:
 
 answer:
   optimal: tonal
-  degrees: [1, 1, 1, 7, 7, 6, 5, 5, 4, 4, 5]
-  mutations: [[0, -1], [1, -1]]
+  degrees: [1, 2, 1, 7, 7, 6, 5, 5, 4, 4, 5]
+  mutations: [[0, -1]]
   alternative: real
 
 harmonic_skeleton: ['I']

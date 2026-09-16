@@ -176,6 +176,15 @@ answer, where the exposition sounds it (`counterpoint.answer_transposition.secon
 `counterpoint.certify.answer_profile`). The two frames an answer exposition draws were re-swept under it:
 `4-4_1bar_bar_2v` (the duetto) and `4-4_1bar_bar_2v_line` (the invention). The 3-voice frame was re-layered onto the re-swept invertible frame.
 
+**Which notes a tonal answer mutates (2026-09-16).** Only the head's STRUCTURAL dominant is answered a fourth up: a
+degree 5 that opens the subject or is reached or left by a leap (`counterpoint.answer.tonal_notes`). A 5 the head
+passes through by step, and every neighbour of a mutated 5, takes the real fifth, and a subject with no structural
+dominant in its head is answered real. Measured over Bach's imitative expositions: 12 of 14 opening 5s mutate, 3 of
+50 passing 5s do, and the neighbours of a mutated 5 keep the fifth. The former rule mutated every head degree 5, 6
+and 7, which turned a head running up through its dominant into a repeated note and a chromatic slide. A prize's
+stretto against its answer is judged against this answer, with the answer's own accidentals. All three frames were
+re-swept under it.
+
 A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame was ≈14×
 prize-poorer** at equal depth (≈400k pairs each, both joint). "Lots of 2-bar prizes" therefore needs a **large seed
 budget** (distinct-prize yield scales ~linearly with pairs until the composed-subject space saturates). Skeletons

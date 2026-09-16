@@ -126,9 +126,10 @@ def evaluate_stretto_offset(
     Beat-strength-aware (invertible consonances on strong beats, costed passing
     dissonance on weak beats), quality-gated at STRETTO_MIN_QUALITY, with the
     follower-onset alignment and a parallel-perfect guard. The optional alterations SOUND
-    the solver's raised leading tone in the judged verticals; None on both is byte-identical
-    (the caller drops the alteration on an answer/inversion follower, whose moved degree is no
-    longer a leading tone -- viable_stretto_offsets / viable_inversion_stretto_offsets)."""
+    in the judged verticals; None on both is byte-identical. The caller chooses each voice's:
+    the subject's own on a self-stretto follower, the answer's exact-transposition accidentals on
+    an answer follower (viable_stretto_offsets), none on a melodic inversion
+    (viable_inversion_stretto_offsets)."""
     reject: OffsetResult = OffsetResult(
         offset=offset, viable=False, consonant_count=0, total_count=0,
         dissonance_cost=0, quality=Fraction(0),

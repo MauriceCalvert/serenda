@@ -47,13 +47,13 @@ def exact_alterations(*, degrees: list[int], pitch_levels: list[int], alteration
 
 
 def answer_alterations(*, subject_degrees: list[int], subject_pitch_levels: list[int],
-                       subject_alteration: list[int] | None, answer_type: str, opening_degree: int,
+                       subject_alteration: list[int] | None, answer_type: str,
                        head_len: int, key: str) -> list[int] | None:
     """The answer's own alteration: an octave answer keeps the subject's; a real or tonal one is its exact
     transposition by the answer's steps."""
     if answer_type == "octave":
         return list(subject_alteration) if subject_alteration is not None else None
-    steps: list[int] = answer_steps(subject_degrees=subject_degrees, opening_degree=opening_degree,
+    steps: list[int] = answer_steps(subject_degrees=subject_degrees, subject_pitch_levels=subject_pitch_levels,
                                     answer_type=answer_type, head_len=head_len)
     return exact_alterations(degrees=subject_degrees, pitch_levels=subject_pitch_levels,
                              alterations=subject_alteration, steps=steps, key=key)
@@ -63,12 +63,8 @@ def _pair_steps(pair: GeneratedSubjectPair) -> list[int] | None:
     """The answer's per-note steps, or None for an octave answer (no transposition)."""
     if pair.answer_type == "octave":
         return None
-    return answer_steps(subject_degrees=list(pair.subject_degrees), opening_degree=_opening_degree(pair),
+    return answer_steps(subject_degrees=list(pair.subject_degrees), subject_pitch_levels=list(pair.subject_pitch_levels),
                         answer_type=pair.answer_type, head_len=pair.zones.kopfmotiv_end)
-
-
-def _opening_degree(pair: GeneratedSubjectPair) -> int:
-    return 5 if pair.subject_degrees[0] == 5 else 1
 
 
 def second_entry(pair: GeneratedSubjectPair) -> tuple[Line, Line]:

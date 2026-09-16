@@ -1,6 +1,6 @@
 {
-  "source": "output\\f0436\\sweeps\\inv\\4-4_1bar_bar_2v\\subject_prizes.yaml",
-  "git_rev": "39f2f7dd8d1e8dd7b1f59f5444c6bfa87c80ccc3",
+  "source": "output\\answer_rule\\sweeps\\inv\\4-4_1bar_bar_2v\\subject_prizes.yaml",
+  "git_rev": "c0c2787c03471c40cfa995183dd5db8816f70817",
   "frame": {
     "metre": [
       4,
@@ -18,12 +18,12 @@
     "head_rhythms": "corpus"
   },
   "subjects": 500,
-  "minor": 250,
+  "minor": 254,
   "sweep_counts": {
     "pairs_collected": 75896,
-    "invertible_all_three": 3833,
-    "with_stretto": 134,
-    "prize_count": 72,
+    "invertible_all_three": 3830,
+    "with_stretto": 90,
+    "prize_count": 33,
     "listed_in_manifest": 500
   }
 }

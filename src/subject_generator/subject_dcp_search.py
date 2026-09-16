@@ -234,6 +234,7 @@ def evaluate_pair(
         metre=pair.metre,
         key=pair.home_key,
         subject_alteration=pair.subject_alteration,
+        answer_alteration=pair.answer_alteration,
     )
     # The mirror stretto (subject vs its own melodic inversion): a grail subject
     # strettos against BOTH. Measured here so the prize gate and the joint-quality

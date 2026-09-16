@@ -28,7 +28,6 @@ inversion_shifts:
   - {distance: 10, diatonic_shift: 16}
   - {distance: 12, diatonic_shift: 11}
 stretto_offsets:
-  - {offset: '3/8', quality: 0.8}
   - {offset: '1/2', quality: 1.0}
 inversion_stretto_offsets:
   - {offset: '3/8', quality: 0.6}

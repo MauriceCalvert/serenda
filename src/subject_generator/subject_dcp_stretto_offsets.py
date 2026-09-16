@@ -31,6 +31,7 @@ def viable_stretto_offsets(
     metre: tuple[int, int],
     key: str,
     subject_alteration: list[int] | None = None,
+    answer_alteration: list[int] | None = None,
 ) -> list[OffsetResult]:
     """Every note-onset delay at which the FULL subject strettos viably against
     BOTH its own delayed copy AND its tonal answer. Full subject, not just the
@@ -40,9 +41,11 @@ def viable_stretto_offsets(
 
     *subject_alteration* (the solver's raised leading tone) SOUNDS on the leader in both
     verticals and on the SELF-stretto follower (a delayed copy is the same line, same leading
-    tone). It is DROPPED on the ANSWER follower: the answer transposes every degree, and a
-    raised leading tone moved to another degree is no longer a leading tone (the stretto
-    counterpart of certify._derived_faults's tenth/twelfth rule)."""
+    tone). The subject's own alteration is not carried to the ANSWER follower, which takes its own.
+
+    The ANSWER follower sounds *answer_alteration*, the answer's own accidentals: it is an exact
+    transposition (#0436, counterpoint.answer_transposition), so its raised notes are the dominant's
+    (F# for B in C), the same answer the exposition sounds and the answer-clean gate judges."""
     # A real stretto is a TIGHT overlap: the follower enters within the first
     # half of the subject, so the two statements sound together for at least half
     # the span. A later entry is a near-sequential answer, not a stretto.
@@ -63,7 +66,7 @@ def viable_stretto_offsets(
             leader_degrees=subject_degrees, leader_durations=subject_durations,
             follower_degrees=answer_degrees, follower_durations=answer_durations,
             offset=offset, metre=metre, key=key,
-            leader_alteration=subject_alteration, follower_alteration=None,
+            leader_alteration=subject_alteration, follower_alteration=answer_alteration,
         )
         if sa.viable:
             out.append(ss)

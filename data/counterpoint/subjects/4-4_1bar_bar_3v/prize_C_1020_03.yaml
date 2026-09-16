@@ -1,0 +1,37 @@
+# DCP catalogue entry -- seed 1020, C. Derived tables (cells/chaining/vertical) are rebuilt at instantiation.
+frame: {metre: [4, 4], bars: 1, harmonic_rhythm: bar, mode: major}
+home_key: C
+seed: 1020
+
+subject:
+  degrees: [1, 1, 7, 1, 2, 3, 3, 1]
+  durations: ['1/8', '1/16', '1/16', '1/8', '1/16', '1/16', '1/4', '1/4']
+  pitch_levels: [0, 7, 6, 7, 8, 9, 9, 7]
+  kopfmotiv_notes: 2
+counter_subject:
+  degrees: [6, 1, 3, 4, 3, 4, 3, 2, 1, 3]
+  durations: ['1/16', '1/4', '1/8', '1/8', '1/16', '1/8', '1/16', '1/16', '1/16', '1/16']
+  pitch_levels: [0, 2, 4, 5, 4, 5, 4, 3, 2, 4]
+  rhythm: {changes: 5, dovetail: 10}
+counter_subject_2:
+  degrees: [6, 3, 1, 7, 6, 4, 3, 5]
+  durations: ['1/4', '1/16', '1/8', '1/4', '1/8', '1/16', '1/16', '1/16']
+  pitch_levels: [0, -3, -5, -6, -7, -9, -10, -15]
+
+answer:
+  optimal: real
+  degrees: [5, 5, 4, 5, 6, 7, 7, 5]
+  mutations: []
+  alternative: tonal
+
+harmonic_skeleton: ['I']
+triple_counterpoint:
+  clean_orderings: ['S / CS1 / CS2', 'S / CS2 / CS1', 'CS1 / S / CS2', 'CS1 / CS2 / S', 'CS2 / S / CS1', 'CS2 / CS1 / S']
+  pair_invertible_at:
+    S x CS1: {intervals: [8, 10, 12], shifts: {8: 14, 10: 16, 12: 18}}
+    S x CS2: {intervals: [8, 10, 12], shifts: {8: 28, 10: 30, 12: 32}}
+    CS1 x CS2: {intervals: [8, 12], shifts: {8: 28, 12: 32}}
+stretto_offsets:
+  - {offset: '1/4', quality: 0.71}
+inversion_stretto_offsets:
+  - {offset: '1/4', quality: 0.71}

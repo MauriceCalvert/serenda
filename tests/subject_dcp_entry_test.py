@@ -68,7 +68,10 @@ def check_subject_is_written_once() -> None:
     assert "cs_degrees:" not in text, text
 
 
-def check_body_dominant_subject_gets_real_answer_in_entry() -> None:
+def check_entry_answers_with_the_rows_own_head() -> None:
+    """The catalogue writes the answer the piece sounds: judged over the row's kopfmotiv (4 notes
+    here), where the leap 3-5 makes the dominant structural, so the answer is tonal. The writer used
+    the default two-note head and wrote `real`, disagreeing with the compose path (subject_dcp_render)."""
     text = format_entry(_entry())
-    assert "optimal: real" in text, text
-    assert "mutations: []" in text, text
+    assert "optimal: tonal" in text, text
+    assert "mutations: [[2, " in text, text

@@ -19,7 +19,7 @@ _Q5 = [Fraction(1, 4)] * 5
 def check_a_tonal_answer_keeps_its_subjects_contour() -> None:
     """REJECT the octave jump: subject 1 5 3 2 1 rises a fifth to its dominant, which the tonal answer states a fourth
     up from its own opening (5 -> 1). The contour rises a fourth (+3), not a tenth (+10, the nearest-wrap rule)."""
-    answer = generate_answer([1, 5, 3, 2, 1], _Q5, "tonal", 1)[0]
+    answer = generate_answer([1, 5, 3, 2, 1], [0, 4, 2, 1, 0], _Q5, "tonal")[0]
     assert answer == [5, 1, 7, 6, 5]
     assert answer_pitch_levels([1, 5, 3, 2, 1], answer, [0, 4, 2, 1, 0]) == [0, 3, 2, 1, 0]
 
@@ -27,20 +27,20 @@ def check_a_tonal_answer_keeps_its_subjects_contour() -> None:
 def check_a_real_answer_takes_the_dominants_raised_fourth() -> None:
     """In C the subject's B is answered by F#, not F (Bach: 44 of 45 major leading tones)."""
     assert answer_alterations(subject_degrees=[1, 7, 1, 2, 3], subject_pitch_levels=[0, -1, 0, 1, 2],
-                              subject_alteration=None, answer_type="real", opening_degree=1, head_len=2,
+                              subject_alteration=None, answer_type="real", head_len=2,
                               key="C") == [0, 1, 0, 0, 0]
 
 
 def check_a_minor_answer_raises_its_own_leading_tone() -> None:
     """In A minor the raised G# is answered by D#, and the natural B by F# -- the dominant minor's own tones."""
     assert answer_alterations(subject_degrees=[1, 7, 1, 2, 3], subject_pitch_levels=[0, -1, 0, 1, 2],
-                              subject_alteration=[0, 1, 0, 0, 0], answer_type="real", opening_degree=1,
+                              subject_alteration=[0, 1, 0, 0, 0], answer_type="real",
                               head_len=2, key="Am") == [0, 1, 0, 1, 0]
 
 
 def check_an_octave_answer_keeps_the_subjects_spelling() -> None:
     assert answer_alterations(subject_degrees=[1, 7, 1], subject_pitch_levels=[0, -1, 0],
-                              subject_alteration=[0, 1, 0], answer_type="octave", opening_degree=1, head_len=2,
+                              subject_alteration=[0, 1, 0], answer_type="octave", head_len=2,
                               key="Am") == [0, 1, 0]
 
 
@@ -53,7 +53,7 @@ def check_the_second_entry_transports_the_countersubjects_accidentals() -> None:
     """The countersubject's B under the subject's D answers as F# under the answer's A: one key for both lines."""
     q = [Fraction(1, 4)] * 3
     pair = a_pair(subject_degrees=[1, 2, 3], subject_durations=q, subject_pitch_levels=[0, 1, 2],
-                  answer_degrees=generate_answer([1, 2, 3], q, "real", 1)[0], answer_durations=q,
+                  answer_degrees=generate_answer([1, 2, 3], [0, 1, 2], q, "real")[0], answer_durations=q,
                   cs1_degrees=[5, 7, 1], cs1_durations=q, cs1_pitch_levels=[0, 2, 3],
                   answer_type="real", home_key="C", metre=(4, 4))
     (_, _, _, a_alt), (c_deg, _, _, c_alt) = second_entry(pair)

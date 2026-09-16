@@ -67,19 +67,18 @@ def to_generated_pair(solved: SolvedPair, subject: Subject | None = None,
     cs2: VoiceLine | None = solved.voices[2] if len(solved.voices) >= 3 else None
     if subject is not None:
         _assert_frozen_subject(subj, subject)
-    opening_degree: int = 5 if subj.degrees[0] == 5 else 1
     zones: SubjectZones = subject.zones if subject is not None else subject_zones(
         len(subj.degrees), head_notes=None)
     # The answer type is DERIVED from the subject (tonal when the head emphasises the
-    # dominant -- degree 5 in the head, or a V opening -- else real), never a caller default.
+    # dominant -- a structural degree 5 in the head, counterpoint.answer.tonal_notes -- else real), never a caller default.
     # The HEAD length is the pair's kopfmotiv, so the tonal mutation is bounded to the real head.
     answer_type: str = derive_answer_type(
-        subject_degrees=subj.degrees, opening_degree=opening_degree,
+        subject_degrees=subj.degrees, subject_pitch_levels=subj.pitch_levels,
         head_len=zones.kopfmotiv_end,
     )
     answer_degrees, answer_durations = generate_answer(
-        subject_degrees=subj.degrees, subject_durations=subj.durations,
-        answer_type=answer_type, opening_degree=opening_degree, head_len=zones.kopfmotiv_end,
+        subject_degrees=subj.degrees, subject_pitch_levels=subj.pitch_levels, subject_durations=subj.durations,
+        answer_type=answer_type, head_len=zones.kopfmotiv_end,
     )
     pair: GeneratedSubjectPair = GeneratedSubjectPair(
         subject_degrees=subj.degrees, subject_durations=subj.durations,
@@ -100,7 +99,7 @@ def to_generated_pair(solved: SolvedPair, subject: Subject | None = None,
         # The answer sounds an EXACT transposition of the subject (#0436), its accidentals included.
         answer_alteration=answer_alterations(
             subject_degrees=subj.degrees, subject_pitch_levels=subj.pitch_levels,
-            subject_alteration=_alteration(subj), answer_type=answer_type, opening_degree=opening_degree,
+            subject_alteration=_alteration(subj), answer_type=answer_type,
             head_len=zones.kopfmotiv_end, key=solved.frame.key),
         cs2_alteration=_alteration(cs2) if cs2 is not None else None,
     )
