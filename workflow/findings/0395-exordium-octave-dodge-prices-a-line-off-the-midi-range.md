@@ -160,6 +160,35 @@ have produced no output) is general, not specific to this sweep. The operator's 
 1005; there is no A/B to offer, because every other piece is unchanged to the byte and 1005 did not
 exist before.
 
+## Bob, on the piece that now exists (2026-09-16, blind, notes only)
+
+**Verdict: NOT FIT to be heard.** Recorded here in full weight, because the point of fixing a crash
+is the music that comes out of it.
+
+His worst fault is the counter-subject's seat, and it is THIS finding's own code path: at bar 2 beat
+1 the upper voice drops from D5 to E3 -- 22 semitones -- and lands a minor third BELOW the entering
+bass. **Verified against the `.note`, not taken on his word:** bar 1's upper voice ends D5 (74) at
+beat 4.5; bar 2 beat 1 the upper voice is E3 (52) and the lower is G3 (55). He also reports the same
+plunge recurring at bars 6, 12, 18, 24, 30, 36 and 42 -- those are NOT the exordium (the recipe seats
+three events inside the exposition), so their cause is unattributed here.
+
+Other faults he names, none of them this finding's: bars 3, 15 and 39 identical in both voices, and
+6, 12 and 42 likewise; the head stated twelve times, nine on the same D5; bars 9-11 circling; bar 14
+beat 3 with the voices 36 semitones apart and both stuck; the upper voice never resting in 48 bars;
+bar 47 sprouting double stops in the lower voice; bar 49 closing on a bare G4 over G1.
+
+**This is not a reason to revert.** The change converts a crash into a piece and leaves every other
+piece byte-identical (P1, 12 of 12 files). Before it, this seed produced NOTHING -- there was no
+better-sounding alternative being displaced, and the octaves the screen removed do not sound at all,
+they leave MIDI. What Bob's read establishes is that the crash was hiding a seating problem, not that
+the screen caused one.
+
+**So the disposition stays open and the crash half is done.** The seat problem is filed separately as
+**#0408** (the dodge never prices a voice crossing: `dodge_octave` omits `voice_below`, so
+`_count_crossings` is dead on this path, and a minor third clears `_has_collision_with_events`, whose
+test is `< 3` semitones). The repetition and register faults above belong to the duetto's development
+and episode paths and are not filed from a single piece.
+
 ## Why its own session
 
 The seat search is shared by every imitative genre's exordium. Changing which octaves it prices
