@@ -1,6 +1,6 @@
 {
-  "source": "output\\subjects_line_cs2\\4-4_1bar_bar_2v_line\\subject_prizes.yaml",
-  "git_rev": "fe26befca381b69edd9b07be26c4c180ab9427b8",
+  "source": "output\\f0436\\sweeps\\line\\4-4_1bar_bar_2v_line\\subject_prizes.yaml",
+  "git_rev": "39f2f7dd8d1e8dd7b1f59f5444c6bfa87c80ccc3",
   "frame": {
     "metre": [
       4,
@@ -19,11 +19,11 @@
     "countersubject": "constructed"
   },
   "subjects": 500,
-  "minor": 230,
+  "minor": 228,
   "sweep_counts": {
     "pairs_collected": 95736,
-    "invertible_all_three": 1877,
-    "with_stretto": 137,
+    "invertible_all_three": 1900,
+    "with_stretto": 140,
     "prize_count": 47,
     "listed_in_manifest": 500
   }

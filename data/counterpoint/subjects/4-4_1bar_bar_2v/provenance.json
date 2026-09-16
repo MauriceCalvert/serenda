@@ -1,6 +1,6 @@
 {
-  "source": "output\\subjects_complex_v3\\4-4_1bar_bar_2v\\subject_prizes.yaml",
-  "git_rev": "a6809cce8952c86244b8025d71eff500fa19adc1",
+  "source": "output\\f0436\\sweeps\\inv\\4-4_1bar_bar_2v\\subject_prizes.yaml",
+  "git_rev": "39f2f7dd8d1e8dd7b1f59f5444c6bfa87c80ccc3",
   "frame": {
     "metre": [
       4,
@@ -8,7 +8,8 @@
     ],
     "bars": 1,
     "harmonic_rhythm": "bar",
-    "voice_count": 2
+    "voice_count": 2,
+    "invertible": true
   },
   "subject_source": {
     "product": "complex",
@@ -17,12 +18,12 @@
     "head_rhythms": "corpus"
   },
   "subjects": 500,
-  "minor": 255,
+  "minor": 250,
   "sweep_counts": {
     "pairs_collected": 75896,
-    "invertible_all_three": 3618,
+    "invertible_all_three": 3833,
     "with_stretto": 134,
-    "prize_count": 70,
+    "prize_count": 72,
     "listed_in_manifest": 500
   }
 }
