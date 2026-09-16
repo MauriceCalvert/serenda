@@ -36,8 +36,9 @@ The FINAL close as a family (`cadence_grammar.load_final_family`):
   PERFECT closes (soprano→1, the OCTAVE final): `neighbour` (1‑7‑1, the commonest Bach close),
   `turn` (`cadenza_finale`), `descent` (`cadenza_piana`, major-only), `grand` (`cadenza_grande`,
   the 3-bar flourish, major-only). `land_3` = the IMPERFECT close (soprano→3, the TENTH final):
-  it reuses the `final_neighbour` line and the renderer's IAC ˆ3 substitution. Each entry carries
-  `modes` (mode gate), `suspension` (whether a drawn suspension applies) and `weight`.
+  `tenth` (`final_tenth`, soprano 1‑7‑1‑3 over the neighbour's 4‑5‑1 bass — the leading tone
+  resolves to the tonic before the third arrives, #0402) and `ninth` (`final_ninth`, the 9‑8).
+  Each entry carries `modes` (mode gate), `suspension` (whether a drawn suspension applies) and `weight`.
   The loader REJECTS a family whose `land_1` menu lacks the `neighbour` close (§7.8).
 - **`bass_menu`** — the bass-clausula axis (D004), separate from the soprano. Currently the one
   self-prepared `4‑5‑1`; the 2‑5‑1 / arpeggiated closes are the next extension.
@@ -68,9 +69,11 @@ One entry per clausula, keyed by **schema name** then by **metre** (the structur
 line; `load_cadence_template` validates it defensively — degrees `1..7`, durations in
 `VALID_DURATIONS`/`CADENCE_BROADENING_DURATIONS` summing to `bar_length(metre) * bars`). The
 renderer voices octaves and enharmonic spelling; the final closes land the tonic full-bar on the
-resolution downbeat.
+resolution downbeat (in the bass: `final_tenth`'s soprano splits that bar into the resolving
+tonic and the third).
 
-**Live templates.** The family draws: `final_neighbour` (1‑7‑1, also the tenth close via IAC),
+**Live templates.** The family draws: `final_neighbour` (1‑7‑1), `final_tenth` (1‑7‑1‑3, the
+tenth close, #0402), `final_ninth` (the 9‑8 tenth close),
 `cadenza_finale` (turn), `cadenza_piana` (descent), `cadenza_grande` (flourish), `comma` (the
 interior/medial light close), `half_cadence`, `phrygian_cadence`. `cadenza_composta` is the IAC
 default (`CADENCE_TEMPLATE_FOR_TYPE`). Reference/legacy shapes not drawn by the family:

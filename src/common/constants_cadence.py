@@ -121,8 +121,7 @@ CADENCE_TEMPLATES_SELF_PREPARED: frozenset[str] = frozenset({
     "cadenza_piana", "cadenza_grande",
     # The redesign's final-family addition (cadence_redesign.md sec 7.1): the 1-7-1
     # neighbour opens on the pre-dominant (bass 4-5-1), so like the other finals it
-    # supplies its own approach (#0053). (The imperfect/tenth close reuses
-    # cadenza_composta, already listed above.) The interior `comma` opens directly on
+    # supplies its own approach (#0053). The interior `comma` opens directly on
     # the dominant (bass 5-1), so it IS its own dominant -- a stamped prep would only
     # redouble it and break the light gesture D017 wants; it is self-prepared too.
     "final_neighbour", "comma",
@@ -132,6 +131,9 @@ CADENCE_TEMPLATES_SELF_PREPARED: frozenset[str] = frozenset({
     # that opening degree-4 bass, so a stamped dominant prep in front of it would
     # displace the preparation the ninth leans from, not merely retrogress (#0053).
     "final_ninth",
+    # The tenth close (final_tenth, #0402) is the neighbour's 4-5-1 bass under a 1-7-1-3
+    # soprano, so it opens on the same pre-dominant and supplies its own approach too.
+    "final_tenth",
 })
 
 # ---------------------------------------------------------------------------

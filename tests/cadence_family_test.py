@@ -58,7 +58,7 @@ def check_final_family_missing_neighbour_rejected(tmp_path) -> None:
         "  land_1:\n"
         "    - {close: turn, template: cadenza_finale, modes: [major, minor], suspension: true, weight: full}\n"
         "  land_3:\n"
-        "    - {close: tenth, template: final_neighbour, modes: [major, minor], suspension: false, weight: full}\n"
+        "    - {close: tenth, template: final_tenth, modes: [major, minor], suspension: false, weight: full}\n"
         "bass_menu:\n"
         "  - {close: pd_4_5_1, degrees: [4, 5, 1], self_prepared: true}\n"
         "voicing_weights: {octave: 60, tenth: 40}\n"
@@ -194,12 +194,17 @@ def check_draw_is_deterministic() -> None:
 # ---------------------------------------------------------------------------
 
 
+# One soprano octave per template note: final_tenth's 7 sits a step BELOW its tonic (#0402).
+_TENTH_OCTAVES: list[int] = [5, 4, 5, 5]
+_SOPRANO_OCTAVES: dict[str, list[int]] = {"final_tenth": _TENTH_OCTAVES, "final_ninth": [5, 5, 5]}
+
+
 def _tenth_spec(third: str) -> CadenceSpec:
-    # The tenth close: final_neighbour + IAC -> the renderer substitutes the final
-    # soprano 1 -> 3, so the last soprano note is the tonic third.
+    # The tenth close: final_tenth, soprano 1-7-1-3 (#0402), so the last soprano note is the
+    # tonic third (the renderer's IAC substitution is a no-op on it).
     return CadenceSpec(
         bar=2, cadence_type="IAC", local_key="Am", suspension=None, bars=2,
-        octaves={0: [5, 5, 5], 1: [3, 3, 3]}, template="final_neighbour",
+        octaves={0: _TENTH_OCTAVES, 1: [3, 3, 3]}, template="final_tenth",
         slot="final", weight="full", soprano_close="tenth", voicing="tenth",
         third_quality=third,
     )
@@ -226,7 +231,7 @@ def check_picardy_noop_in_major() -> None:
     """A major-key final is untouched by the Picardy rule (no third to raise)."""
     spec = CadenceSpec(
         bar=2, cadence_type="IAC", local_key="C", suspension=None, bars=2,
-        octaves={0: [5, 5, 5], 1: [3, 3, 3]}, template="final_neighbour",
+        octaves={0: _TENTH_OCTAVES, 1: [3, 3, 3]}, template="final_tenth",
         slot="final", weight="full", soprano_close="tenth", voicing="tenth",
         third_quality="major",
     )
@@ -248,7 +253,7 @@ def _picardy_close(template: str, suspension: str | None) -> CadenceSpec:
     """A minor Picardy tenth close as the family draws it: IAC, voicing tenth, third major."""
     return CadenceSpec(
         bar=2, cadence_type="IAC", local_key="Am", suspension=suspension, bars=2,
-        octaves={0: [5, 5, 5], 1: [3, 3, 3]}, template=template,
+        octaves={0: _SOPRANO_OCTAVES[template], 1: [3, 3, 3]}, template=template,
         slot="final", weight="full", soprano_close="tenth", voicing="tenth",
         third_quality="major",
     )
@@ -264,7 +269,7 @@ def _close_grid(spec: CadenceSpec, metre: tuple[int, int]) -> HarmonicGrid:
 
 @pytest.mark.parametrize("metre", [(4, 4), (3, 4)])
 @pytest.mark.parametrize(
-    ("template", "suspension"), [("final_neighbour", None), ("final_ninth", "9-8")])
+    ("template", "suspension"), [("final_tenth", None), ("final_ninth", "9-8")])
 def check_picardy_on_the_grid_sounds_the_major_third(
     metre: tuple[int, int], template: str, suspension: str | None,
 ) -> None:
@@ -282,7 +287,7 @@ def check_picardy_on_the_grid_sounds_the_major_third(
 def check_picardy_grid_and_pre_grid_paths_agree() -> None:
     """The grid (the planner's major tonic slot) and the pre-grid rule land the SAME pitch:
     each path raises exactly once."""
-    spec = _picardy_close(template="final_neighbour", suspension=None)
+    spec = _picardy_close(template="final_tenth", suspension=None)
     on_grid = _last_soprano(render_cadence(
         spec=spec, metre=(4, 4), templates_path=CADENCE_TEMPLATES_PATH,
         harmonic_grid=_close_grid(spec=spec, metre=(4, 4))))
@@ -292,51 +297,51 @@ def check_picardy_grid_and_pre_grid_paths_agree() -> None:
 
 
 def _tenth_line() -> list[tuple[Fraction, int, int, Fraction]]:
-    """A 1-7-3 soprano line as (onset, natural midi, degree, duration); the postcondition reads
-    only the final degree and the spelled pitches."""
+    """A 1-7-1-3 soprano line (final_tenth, #0402) as (onset, natural midi, degree, duration); the
+    postcondition reads only the final degree and the spelled pitches."""
     return [(Fraction(0), 81, 1, Fraction(1, 2)), (Fraction(1, 2), 79, 7, Fraction(1, 2)),
-            (Fraction(1), 84, 3, Fraction(1))]
+            (Fraction(1), 81, 1, Fraction(1, 2)), (Fraction(3, 2), 84, 3, Fraction(1, 2))]
 
 
 def check_drawn_third_rejects_a_doubled_picardy_raise() -> None:
     """MUST REJECT the #0387 surface: a minor Picardy close whose final soprano sounds D over A
     (five semitones, a fourth) -- the grid's raise plus a second one."""
     with pytest.raises(AssertionError, match="#0387"):
-        _assert_drawn_third(spec=_picardy_close(template="final_neighbour", suspension=None),
-                            sop_raw=_tenth_line(), sop_pitches=[81, 80, 86],
+        _assert_drawn_third(spec=_picardy_close(template="final_tenth", suspension=None),
+                            sop_raw=_tenth_line(), sop_pitches=[81, 80, 81, 86],
                             root_pc=_A_MINOR_TONIC_PC)
 
 
 def check_drawn_third_rejects_a_missing_picardy_raise() -> None:
     """MUST REJECT: a Picardy close that sounds the minor third it was drawn to raise."""
     with pytest.raises(AssertionError, match="#0387"):
-        _assert_drawn_third(spec=_picardy_close(template="final_neighbour", suspension=None),
-                            sop_raw=_tenth_line(), sop_pitches=[81, 80, 84],
+        _assert_drawn_third(spec=_picardy_close(template="final_tenth", suspension=None),
+                            sop_raw=_tenth_line(), sop_pitches=[81, 80, 81, 84],
                             root_pc=_A_MINOR_TONIC_PC)
 
 
 def check_drawn_third_holds_a_correct_picardy_close() -> None:
     """HOLDS: C# over A, the major third raised once."""
-    _assert_drawn_third(spec=_picardy_close(template="final_neighbour", suspension=None),
-                        sop_raw=_tenth_line(), sop_pitches=[81, 80, 85],
+    _assert_drawn_third(spec=_picardy_close(template="final_tenth", suspension=None),
+                        sop_raw=_tenth_line(), sop_pitches=[81, 80, 81, 85],
                         root_pc=_A_MINOR_TONIC_PC)
 
 
 def check_drawn_third_minor_holds_natural_and_rejects_raised() -> None:
     """A minor-third tenth holds its natural third and rejects a raised one."""
-    minor = replace(_picardy_close(template="final_neighbour", suspension=None),
+    minor = replace(_picardy_close(template="final_tenth", suspension=None),
                     third_quality="minor")
-    _assert_drawn_third(spec=minor, sop_raw=_tenth_line(), sop_pitches=[81, 80, 84],
+    _assert_drawn_third(spec=minor, sop_raw=_tenth_line(), sop_pitches=[81, 80, 81, 84],
                         root_pc=_A_MINOR_TONIC_PC)
     with pytest.raises(AssertionError, match="#0387"):
-        _assert_drawn_third(spec=minor, sop_raw=_tenth_line(), sop_pitches=[81, 80, 85],
+        _assert_drawn_third(spec=minor, sop_raw=_tenth_line(), sop_pitches=[81, 80, 81, 85],
                             root_pc=_A_MINOR_TONIC_PC)
 
 
 def check_drawn_third_rejects_a_third_without_a_tenth_landing() -> None:
     """MUST REJECT: a spec carrying a third_quality whose soprano lands on the tonic, not 3."""
     line = _tenth_line()
-    line[-1] = (Fraction(1), 81, 1, Fraction(1))
+    line[-1] = (Fraction(3, 2), 81, 1, Fraction(1, 2))
     with pytest.raises(AssertionError, match="degree 3"):
-        _assert_drawn_third(spec=_picardy_close(template="final_neighbour", suspension=None),
-                            sop_raw=line, sop_pitches=[81, 80, 81], root_pc=_A_MINOR_TONIC_PC)
+        _assert_drawn_third(spec=_picardy_close(template="final_tenth", suspension=None),
+                            sop_raw=line, sop_pitches=[81, 80, 81, 81], root_pc=_A_MINOR_TONIC_PC)

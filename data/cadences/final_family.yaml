@@ -21,15 +21,18 @@ soprano_menu:
     - {close: descent,   template: cadenza_piana,   modes: [major],        suspension: true,  weight: full}
     - {close: grand,     template: cadenza_grande,  modes: [major],        suspension: false, weight: grand}
   land_3:            # IMPERFECT closes -> the TENTH final (soprano 3 over bass 1)
-    # The imperfect close reuses the proven final_neighbour line 1-7-1 (parallel-clean:
-    # its 1->7 moves contrary to the bass 4->5, and its 7 states the leading tone over
-    # the dominant); the renderer's IAC path then substitutes the final soprano note
-    # 1 -> 3, so it lands a consonant TENTH over the tonic, and the Picardy draw raises
-    # that 3 in minor -- once, spelled from the grid's major tonic slot (#0387). (A bespoke 1-2-3 soprano parallels the bass 4->5 in fifths, and
-    # cadenza_composta -- built as a SUSPENDED interior -- throws an unprepared
-    # dissonance as a suspension-less final; the neighbour line avoids both.) An
+    # The imperfect close sounds the leading tone over the dominant and RESOLVES it before the
+    # third arrives: final_tenth, soprano 1-7-1-3 over final_neighbour's own 4-5-1 bass (#0402).
+    # It replaced a reuse of final_neighbour whose last soprano 1 the renderer's IAC path swapped
+    # for a 3, which left the 7 by a leap -- a diminished fourth in minor, a form Bach's two-voice
+    # writing never uses (0 of 85 third-arrivals, final and interior); he takes the 7 to 1 first,
+    # and reaches a third by step or from the held tonic. The Picardy draw raises that 3 in minor
+    # -- once, spelled from the grid's major tonic slot (#0387). The two refuted alternatives still
+    # bind: a bespoke 1-2-3 soprano parallels the bass 4->5 in fifths, and cadenza_composta -- built
+    # as a SUSPENDED interior -- throws an unprepared dissonance as a suspension-less final. Every
+    # vertical of 1-7-1-3 is consonant and its tenth is reached obliquely, so it avoids both. An
     # imperfect close carries no added suspension (it is the lighter final, sec 6.2).
-    - {close: tenth,     template: final_neighbour, modes: [major, minor], suspension: false, weight: full}
+    - {close: tenth,     template: final_tenth,     modes: [major, minor], suspension: false, weight: full}
     # The 9-8 close. The ONE imperfect close that DOES carry a suspension, and the
     # exception is the point of it: the ninth is the whole gesture -- without the drawn
     # suspension `final_ninth` is a bare 6-5-3 descent with no ache. It lands on 3 because

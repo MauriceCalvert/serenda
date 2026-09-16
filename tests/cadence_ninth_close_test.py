@@ -130,8 +130,9 @@ def check_the_ninth_close_is_registered_and_declares_its_figure() -> None:
 
 
 def check_the_legacy_tenth_close_still_declares_nothing() -> None:
-    """Additivity: the pre-existing plain tenth close is untouched -- no figure, no
-    suspension -- so every genre that drew it before draws exactly it now."""
+    """Additivity: the plain tenth close still declares no figure and draws no suspension, so
+    adding the ninth changed nothing it draws. (Its TEMPLATE changed under #0402 -- final_tenth, the
+    1-7-1-3 line -- its contract did not.)"""
     family = load_final_family(CADENCE_FINAL_FAMILY_PATH)
     tenth = [c for c in family.soprano_by_landing[3] if c.close == "tenth"]
     assert len(tenth) == 1

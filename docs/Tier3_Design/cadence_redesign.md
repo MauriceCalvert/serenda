@@ -51,11 +51,15 @@ left a fork:
 1. §7.3's independent close/voicing draws are inconsistent (a perfect close can't be a
    tenth). VOICING governs (from the 2-voice §4.5 measurement); the approach clausula is
    then drawn among the closes that land on the chosen degree.
-2. The imperfect/tenth close reuses the proven `final_neighbour` line + the renderer's
-   IAC ˆ3 substitution, NOT a bespoke soprano: a hand-rolled 1‑2‑3 over the 4‑5‑1 bass
-   parallels the bass 4→5 in fifths (D013), and `cadenza_composta` throws an unprepared
-   dissonance as a suspension-less final. The neighbour line is parallel-clean and states
-   the leading tone.
+2. The imperfect/tenth close is `final_tenth`: soprano 1‑7‑1‑3 over the neighbour's own
+   4‑5‑1 bass (#0402). It first reused the `final_neighbour` line + the renderer's IAC ˆ3
+   substitution, which turned 1‑7‑1 into 1‑7‑3 and left the leading tone by a LEAP — a
+   diminished fourth under a minor third, a form Bach's two-voice writing never uses (0 of
+   85 third-arrivals, final and interior); where he sounds a 7 before a third he resolves
+   it to 1 first. Not a bespoke 1‑2‑3 soprano: it parallels the bass 4→5 in fifths (D013);
+   and not `cadenza_composta`, which throws an unprepared dissonance as a suspension-less
+   final. 1‑7‑1‑3 keeps the leading tone over the dominant, every vertical consonant, and
+   reaches the tenth obliquely over the held tonic; the IAC substitution is a no-op on it.
 3. Ear-gated knobs (§8) keep safe defaults: `picardy_major_pct` 55, half/Phrygian finals
    OFF (every genre stays `authentic`) until a genre opts into an attacca profile.
 

@@ -114,6 +114,17 @@ defect, so this is not subject_generator work. The general engine design (`canon
 §3-§11, spec `docs/Tier4_Specs/canon_engine_specs.md`) removes both; the RED test stays red until
 that engine's Stage 2 turns it green by design (ruling R-2 requested there).
 
+## Final close: how often should a piece end on the third? (operator ruling owed, from #0402, 2026-09-16)
+
+#0402's corpus measurement: a two-voice Bach final lands its top voice on a third 8.1% of the time
+(21 of 258), and an interior cadence 9.0%. The engine's `final_family.yaml` `voicing_weights` send a
+minor authentic final to `land_3` far more often -- the tenth close alone for 20 of seeds 1000-1099,
+before the 9-8 close, which also lands on 3. Bob heard the minor-third ending as "a question, not a
+full stop". Ruling: calibrate the voicing weights against the corpus, or keep the tenth as an
+authored lighter final (sec 6.2) at its current weight. The readers are kept (gitignored) in the main
+checkout at `output\f0402_measure\` -- `measure_third_clausula.py` is the one to reuse: arrival pitch
+as the cut, never `tCadence.type`, and `tCadence.key` read with `PITCH_CLASS_NAMES`.
+
 ## Shelved (tried hard, failed)
 
 Directions the operator abandoned by ear. Recorded so they are not re-proposed

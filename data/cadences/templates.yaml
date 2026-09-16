@@ -597,6 +597,100 @@ final_neighbour:
       degrees: [4, 5, 1]
       durations: ["3/8", "3/4", "9/8"]
 
+# The TENTH close 1-7-1-3 (land_3, #0402). The imperfect final used to reuse final_neighbour
+# and let the renderer's IAC path swap its last soprano 1 for a 3, so the leading tone was
+# always left by a LEAP up to the third: a diminished fourth under a minor third, a perfect
+# fourth under a Picardy one. The corpus never writes the diminished fourth (0 of 85 two-voice
+# third-arrivals, final or interior); where Bach sounds a 7 before a third he resolves it to 1
+# first (BWV 988's close ends 7 1 3, BWV 827's 7# 1 5 3). This line does exactly that.
+#
+# The bass is final_neighbour's 4-5-1 VERBATIM, so the grid's harmonic rhythm (read from the
+# bass, #0393) and the raised leading tone over the dominant are unchanged. Verticals over it:
+# a fifth (1/4), the V's major third (7/5, contrary motion), the octave (1/1, the 7 -> 1 by step
+# over 5 -> 1), then the tenth (3/1) reached OBLIQUELY over the held tonic. All consonant, no
+# parallel perfects -- which is why neither of the land_3 pre-refutations applies (a 1-2-3 line
+# fifths the bass 4 -> 5; composta throws an unprepared dissonance as a suspension-less final).
+#
+# One rhythm rule for every metre: the first two soprano values are final_neighbour's; the
+# resolution 1 takes the final bar's first PULSE (the bar counted in two in duple and
+# quadruple metre, in three in triple) and the third takes the rest. So the leading tone
+# resolves ON the final downbeat, and the third is the last note and never the shorter one.
+# Already on 3, so the renderer's IAC substitution is a no-op. Self-prepared (#0053).
+# Suspension-less by its family row; the cadential trill is PAC-only and never reaches it.
+final_tenth:
+  "3/4":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["1/4", "1/2", "1/4", "1/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/2", "3/4"]
+  "4/4":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["1/2", "1/2", "1/2", "1/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+  "3/8":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["1/8", "1/4", "1/8", "1/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/8", "1/4", "3/8"]
+  "6/8":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["3/8", "3/8", "3/8", "3/8"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["3/8", "3/8", "3/4"]
+  "6/4":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["1/2", "1", "3/4", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1", "3/2"]
+  "3/2":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["1/2", "1", "1/2", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1", "3/2"]
+  "2/4":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["1/4", "1/4", "1/4", "1/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/4", "1/2"]
+  "2/2":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["1/2", "1/2", "1/2", "1/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+  "9/8":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1, 3]
+      durations: ["3/8", "3/4", "3/8", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["3/8", "3/4", "9/8"]
+
 # The 9-8 close (land_3). The ONLY final clausula that sounds a ninth over the
 # dominant, and the reason it lands on the TENTH rather than the octave: a 9-8
 # resolves onto the octave above the bass (soprano degree 5 over bass degree 5),

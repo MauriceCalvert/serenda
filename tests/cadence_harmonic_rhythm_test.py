@@ -43,11 +43,20 @@ def _template(name: str, metre: tuple[int, int]) -> CadenceTemplate:
 
 
 def _tenth_close(third: str) -> CadenceSpec:
-    """The minor tenth close as the family draws it: final_neighbour, IAC, no suspension."""
+    """The minor tenth close as the family draws it: final_tenth (#0402), IAC, no suspension."""
     return CadenceSpec(
         bar=2, cadence_type="IAC", local_key="Am", suspension=None, bars=2,
-        octaves={0: [5, 4, 5], 1: [3, 3, 3]}, template="final_neighbour",
+        octaves={0: [5, 4, 5, 5], 1: [3, 3, 3]}, template="final_tenth",
         slot="final", weight="full", soprano_close="tenth", voicing="tenth", third_quality=third,
+    )
+
+
+def _neighbour_close() -> CadenceSpec:
+    """The minor 1-7-1 neighbour as the family draws it for a PERFECT close: PAC, octave voicing."""
+    return CadenceSpec(
+        bar=2, cadence_type="PAC", local_key="Am", suspension=None, bars=2,
+        octaves={0: [5, 4, 5], 1: [3, 3, 3]}, template="final_neighbour",
+        slot="final", weight="full", soprano_close="neighbour", voicing="octave",
     )
 
 
@@ -101,12 +110,16 @@ def check_every_stamp_s_grid_splits_only_where_its_bass_moves(
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("metre", [(3, 4), (3, 8), (9, 8), (6, 4), (3, 2), (4, 4), (2, 2), (2, 4), (6, 8)])
+_EVERY_METRE: list[tuple[int, int]] = [
+    (3, 4), (3, 8), (9, 8), (6, 4), (3, 2), (4, 4), (2, 2), (2, 4), (6, 8)]
+
+
+@pytest.mark.parametrize("metre", _EVERY_METRE)
 @pytest.mark.parametrize("third", ["minor", "major"])
-def check_the_minor_final_neighbour_sounds_its_leading_tone_in_every_metre(
+def check_the_minor_tenth_close_sounds_its_leading_tone_in_every_metre(
     metre: tuple[int, int], third: str,
 ) -> None:
-    """Spelled against the planner's grid, the unsuspended minor final_neighbour's soprano 7 is the
+    """Spelled against the planner's grid, the unsuspended minor tenth close's soprano 7 is the
     RAISED leading tone in every metre -- in 3/4, 3/8, 9/8, 6/4 and 3/2 the fixed half-bar split put
     it in the pre-dominant slot and left it natural. The resolution downbeat is the tonic: no held
     dominant planned under it."""
@@ -114,10 +127,24 @@ def check_the_minor_final_neighbour_sounds_its_leading_tone_in_every_metre(
     grid: HarmonicGrid = _planned_grid(spec, metre)
     soprano: list[Note] = _soprano(render_cadence(
         spec=spec, metre=metre, templates_path=CADENCE_TEMPLATES_PATH, harmonic_grid=grid))
-    assert [n.degree for n in soprano] == [1, 7, 3]
+    assert [n.degree for n in soprano] == [1, 7, 1, 3]
     assert soprano[1].pitch % 12 == _G_SHARP_PC, (metre, third, soprano[1].pitch)
     downbeat = slot_at(grid=grid, onset=bar_length(metre=metre))
     assert downbeat.function == "T" and downbeat.root_pc == 9
+
+
+@pytest.mark.parametrize("metre", _EVERY_METRE)
+def check_the_minor_final_neighbour_sounds_its_leading_tone_in_every_metre(
+    metre: tuple[int, int],
+) -> None:
+    """The same #0393 regression on the PERFECT 1-7-1 close, which the tenth close no longer
+    rides on (#0402): its soprano 7 is the raised leading tone in every metre."""
+    spec: CadenceSpec = _neighbour_close()
+    grid: HarmonicGrid = _planned_grid(spec, metre)
+    soprano: list[Note] = _soprano(render_cadence(
+        spec=spec, metre=metre, templates_path=CADENCE_TEMPLATES_PATH, harmonic_grid=grid))
+    assert [n.degree for n in soprano] == [1, 7, 1]
+    assert soprano[1].pitch % 12 == _G_SHARP_PC, (metre, soprano[1].pitch)
 
 
 # ---------------------------------------------------------------------------
@@ -143,9 +170,10 @@ def _half_bar_grid(spec: CadenceSpec, metre: tuple[int, int]) -> HarmonicGrid:
 def check_a_grid_that_splits_the_stamp_where_its_bass_does_not_move_is_refused(
     metre: tuple[int, int],
 ) -> None:
-    """MUST REJECT the #0393 surface: final_neighbour spelled against the fixed half-bar split. In
-    3/4 its dominant slot starts at 3/8, off the bass's beat-2 arrival; in 4/4 the approach agrees,
-    but the held-dominant half starts the tonic at 3/2 under a tonic the bass lands at 1."""
+    """MUST REJECT the #0393 surface: the tenth close (final_neighbour's bass) spelled against the
+    fixed half-bar split. In 3/4 its dominant slot starts at 3/8, off the bass's beat-2 arrival; in
+    4/4 the approach agrees, but the held-dominant half starts the tonic at 3/2 under a tonic the
+    bass lands at 1."""
     spec: CadenceSpec = _tenth_close("minor")
     with pytest.raises(AssertionError, match="#0393"):
         render_cadence(spec=spec, metre=metre, templates_path=CADENCE_TEMPLATES_PATH,
