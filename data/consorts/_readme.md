@@ -11,8 +11,10 @@ share no data -- the machine-enforced A005 boundary (render fields can never rea
 - the planner-facing `ConsortBinding` -- just `instruments[i]` per voice, feeding the compass
   clamp exactly as `instrumentation:` does (byte-identical engraving). `brief_resolver_instrument.py`
   reads this via `load_consort_binding`.
-- the render-facing `ConsortMix` -- the per-voice profiles / mixes / pans / sends / level seats
-  and the balance, consumed by `reaper_render` and the mix resolver.
+- the render-facing `ConsortMix` -- the per-voice profiles / mixes / pans / sends / level seats /
+  ducks and the balance, consumed by `reaper_render` and the mix resolver. Its pans, and its mixes,
+  levels and ducks, are DERIVED there by the global rules below, once, so the humanisation and the
+  REAPER project agree.
 
 Dataclasses and validation: `src/mix/consort_descriptor.py` (`build_consort`, `ConsortVoice`,
 `Consort`) and `src/mix/consort_balance.py` (`Balance`, `LeadTreatment`, `DuckTreatment`). Each
@@ -22,8 +24,8 @@ naming the path (`validate_consort_libraries`). The voice COUNT must equal the s
 `voice_count`, and the indices must be exactly `0..N-1` in order (a gap or duplicate throws).
 
 A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument to every voice --
-one polyphonic player, both hands, sitting centre. A duo/consort (`violin_cello`, `florence`)
-binds one instrument per voice, each in its own compass and pan. A MIXED consort
+one polyphonic player, both hands. A duo/consort (`violin_cello`, `florence`)
+binds one instrument per voice, each in its own compass. A MIXED consort
 (`flute_harpsichord`) binds a keyboard HAND per keyboard voice beside single-line instruments: the
 flute on voice 0, the harpsichord's `right_hand` and `left_hand` on voices 1 and 2, the two hands
 still one physical keyboard (docs/Tier3_Design/consort_hand_binding.md).
@@ -42,8 +44,32 @@ re-certified:
 .venv\Scripts\python.exe tools\certify_temperament.py --consort <name>
 ```
 
-`pan`, `send`, `level_db`, `duck`, `profile` and `balance` cannot move a pitch and are not keyed:
-tune them by ear freely.
+`send`, `level_db`, `profile` and `balance` cannot move a pitch and are not keyed: tune them by ear
+freely. Nor are the derived pan and duck.
+
+## Stereo and balance are global rules, never authored (operator rulings 2026-09-16)
+
+"consorts should always be well spread stereo"; a single keyboard "Spread by register"; "make these as
+global rules, applied everywhere". The loader derives them for every consort
+(docs/Tier4_Specs/render_mix.md section 5.3) and REFUSES a voice row that authors `pan` or `duck`.
+
+- **Stereo** (`src/mix/consort_stereo.py`). A body is one instrument stem. One body with two or more
+  actuators (a keyboard) spreads by register seat: treble +0.35, bass -0.35, inner voices evenly
+  between. One single-actuator body: centre. Two bodies: upper -0.5, lower +0.5. Three: the two upper
+  -0.5 / +0.5, the bass body 0.0. Four or more: refused. A body's voices share its position.
+- **Balance** (`src/mix/consort_accompaniment.py`). Where one keyboard accompanies solo instruments, the
+  keyboard plays its mix's `accompanying_registration` if it declares one (harpsichord -> harpsichord_lute),
+  every keyboard voice sits 6 dB under its authored `level_db`, and the solo voices never duck.
+
+| consort | pans | levels (dB) | derived mix / duck |
+|---|---|---|---|
+| `harpsichord`, `clavichord`, `organ`, `piano` | +0.35 / -0.35 | 0 / -3 | as authored / all duck |
+| `harpsichord3` | +0.35 / 0.0 / -0.35 | 0 / 0 / -3 | as authored / all duck |
+| `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / -3 / 0 / 0 | as authored / all duck |
+| `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored | as authored / all duck |
+| every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `baroque_recorder_duo`, `violin_solo`) | -0.5 / +0.5 | as authored | as authored / all duck |
+| `sinfonia_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
+| `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -9 | hands `harpsichord_lute`; flute never ducks |
 
 ## Top-level keys
 
@@ -78,21 +104,21 @@ optional with unity defaults.
   voice; re-profiling them changes their render and is an ear decision.
 - `mix` -- **required.** A `data/humanisation/mix/` stem: the render-mix articulation character
   for this voice at the FLAC render.
-- `pan` -- optional float in `[-1.0, 1.0]`, default `0.0`: lateral seat (negative = left).
+- `pan` -- **refused.** Derived by the stereo rule above.
 - `send` -- optional float in `[0.0, 1.0]`, default `0.0`: depth into the shared convolution
   reverb room (higher = further back / wetter). Ear-tuned per instrument.
-- `level_db` -- optional float, default `0.0` (unity), clamped to `[DUCK_DB_MIN, LEAD_DB_MAX]`:
+- `level_db` -- optional float, default `0.0` (unity), clamped to `[DUCK_DB_MIN, LEAD_DB_MAX]`: the
+  AUTHORED seat, to which the balance rule adds -6 dB for a keyboard accompanying solo instruments;
   the voice's STATIC loudness seat, applied at the render edge as the track VOLPAN volume
-  (render_mix S5.3). It is a seat like pan/send, NOT the dynamic balance ride below -- the two
+  (render_mix S5.3). It is a seat like send, NOT the dynamic balance ride below -- the two
   compose multiplicatively (a seated voice that is also ducked lands at seat + duck dB). It exists
   because some instruments have no touch dynamic (the Sforzando harpsichord ignores note
   velocity), so a track gain is the only way to seat one hand gentler.
-- `duck` -- optional bool, default `true`. `false` exempts this voice from the lead/duck ride
-  entirely: it plays as the lead throughout (its instrument's own fills and velocity, its level ride
-  flat at `balance.lead.level_db`) however the lead moves among the other voices (render_mix §4.1).
-  A non-bool value is refused at load. Operator ruling 2026-09-15 for `flute_harpsichord` ("flute
-  can't duck here"): the solo flute over an obbligato keyboard never ducks; every other consort
-  omits it.
+- `duck` -- **refused.** Derived by the balance rule above: a solo instrument a keyboard accompanies
+  never ducks -- it plays as the lead throughout (its instrument's own fills and velocity, its level
+  ride flat at `balance.lead.level_db`) however the lead moves among the other voices (render_mix
+  §4.1; operator ruling 2026-09-15 for `flute_harpsichord`, "flute can't duck here"). Every other
+  voice takes the lead/duck ride.
 
 ## balance -- the dynamic lead/duck (`Balance`)
 

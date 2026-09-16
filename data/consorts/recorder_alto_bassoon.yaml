@@ -1,12 +1,12 @@
 # Alto recorder + bassoon duo (render_mix spec section 2): a baroque alto recorder
 # over a bassoon bass -- a wind pairing. Voice 0 = recorder_alto (treble), voice 1
 # = bassoon (bass). Rendered through their fx_sources (reaper.yaml): VCSL alto
-# recorder + VPO bassoon, Werckmeister III / A4=415. pan: the recorder a touch
-# left, the bassoon a touch right; send: the recorder forward (drier), the bassoon
+# recorder + VPO bassoon, Werckmeister III / A4=415. pan (derived, render_mix.md
+# section 5.3): the recorder left -0.5, the bassoon right +0.5; send: the recorder forward (drier), the bassoon
 # a touch back. level_db unity -- ear-tune at audition.
 voices:
-  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, pan: -0.2, send: 0.15}
-  - {index: 1, instrument: bassoon,       profile: recorder_alto, mix: bassoon,       pan:  0.2, send: 0.22}
+  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, send: 0.15}
+  - {index: 1, instrument: bassoon,       profile: recorder_alto, mix: bassoon,       send: 0.22}
 
 balance:
   ramp_ms: 120.0

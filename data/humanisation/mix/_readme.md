@@ -47,3 +47,8 @@ All keys are optional; each has a default. The top level is a mapping.
   clear each instrument's range (violin/viola/winds at 36/40; cello/bassoon/horn at 84/88), so no
   one piece-global target map can serve a mixed consort. INERT unless rendered through a
   keyswitch-mode target (e.g. `vpo_ks`).
+- `accompanying_registration` -- optional mix stem, default absent: this instrument's LIGHTER
+  registration, which it plays wherever it is a keyboard accompanying solo instruments (the global
+  balance rule, `src/mix/consort_accompaniment.py`, render_mix.md S5.3). `harpsichord` names
+  `harpsichord_lute`, its lute stop. It must name another mix file, and that file may not declare one
+  of its own (one step lighter, never a chain). Absent: the instrument keeps its mix everywhere.

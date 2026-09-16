@@ -144,10 +144,10 @@ those files own (A007).
 
 ```yaml
 # data/consorts/sine_recorder_trio.yaml
-voices:                       # pan = lateral seat, send = depth into the shared room (§6.3)
-  - {index: 0, instrument: recorder_alto,  profile: recorder, mix: bfo_recorder, pan: -0.2, send: 0.18}
-  - {index: 1, instrument: recorder_tenor, profile: recorder, mix: bfo_recorder, pan:  0.2, send: 0.22}
-  - {index: 2, instrument: recorder_bass,  profile: recorder, mix: bfo_recorder, pan:  0.0, send: 0.28}
+voices:                       # send = depth into the shared room (§6.3); pan is DERIVED (below)
+  - {index: 0, instrument: recorder_alto,  profile: recorder, mix: bfo_recorder, send: 0.18}
+  - {index: 1, instrument: recorder_tenor, profile: recorder, mix: bfo_recorder, send: 0.22}
+  - {index: 2, instrument: recorder_bass,  profile: recorder, mix: bfo_recorder, send: 0.28}
 # "who leads when" is NOT configured here — it is read from the composition's
 # FunctionSchedule (§5); the consort only defines the lead/duck treatment.
 balance:
@@ -185,7 +185,10 @@ balance:
   not a render skin swapped over fixed notes. Re-voicing the *same* instruments
   (duck/pan/profile only) leaves the notes byte-identical.
 - **`pan` + `send`** are static placement — a voice's seat in the room. `pan` is
-  the lateral seat (track pan); `send` is the **depth**: the amount fed to the one
+  the lateral seat (track pan), and since 2026-09-16 it is **derived, never authored**: a
+  global stereo rule places every consort's voices by body count and register (operator
+  rulings "consorts should always be well spread stereo", "Spread by register";
+  `docs/Tier4_Specs/render_mix.md` §5.3), and the loader refuses an authored `pan`. `send` is the **depth**: the amount fed to the one
   shared reverb bus (§6.3), more send pushing the voice further back. Neither
   changes with the lead. The close-mic'd samples are dry by design; `send` is the
   only depth cue, so it is the per-voice knob that stages the consort in space.

@@ -72,12 +72,12 @@ ConsortVoice = frozen dataclass:
     index:      int          # 0-based voice slot; top-to-bottom (= old instrumentation[i])
     instrument: str          # stem in data/instruments/*.yaml      (COMPOSE — A005)
     profile:    str          # stem in data/humanisation/instruments/*.yaml (RENDER; humanises THIS voice)
-    mix:        str          # stem in data/humanisation/mix/*.yaml  (RENDER, §1)
-    pan:        float        # in [-1, 1]; lateral seat
+    mix:        str          # stem in data/humanisation/mix/*.yaml  (RENDER, §1); the AUTHORED registration
     send:       float        # in [0, 1]; reverb send = depth (§5.4)
-    level_db:   float        # in [DUCK_DB_MIN, LEAD_DB_MAX]; static loudness seat (§5.3)
+    level_db:   float        # in [DUCK_DB_MIN, LEAD_DB_MAX]; AUTHORED static loudness seat (§5.3)
     actuator:   str | None   # one hand of a multi-actuator instrument (COMPOSE — A005); None = none named
-    duck:       bool = True  # False: this voice never ducks -- it leads throughout (RENDER, §4.1)
+    # NOT authored (operator rulings 2026-09-16): pan and duck. A voice row naming either is refused at
+    # load; the global rules of §5.3 derive them, and the final mix and level, onto ConsortMix.
 
 DuckTreatment = frozen dataclass:
     level_db:      float                       # in [DUCK_DB_MIN, 0]; OWNS balance
@@ -135,7 +135,9 @@ ConsortBinding = frozen dataclass:        # the ONLY thing the planner receives
     actuators:   tuple[str | None, ...]    # voice index -> the hand it binds (None = none named)
 
 ConsortMix = frozen dataclass:                    # the ONLY thing the render layer receives
-    profiles, mixes, pans, sends, levels, balance, reverb_room  # no instrument-compass data
+    profiles, mixes, pans, sends, levels, ducks, balance, reverb_room  # no instrument-compass data
+    # pans: the stereo rule; mixes / levels / ducks: the accompaniment rule (§5.3), derived ONCE in
+    # load_consort, so the humanisation (.human.mid) and the REAPER project read the same values
 ```
 
 - The planner-facing `ConsortBinding` carries **the compose-side instrument map only**
@@ -165,8 +167,11 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
   the instrument does not declare, one hand bound twice, an `actuator` on a single-actuator
   instrument, `actuator: null`, and a multi-actuator instrument with no `actuator` outside the
   one-keyboard form (every voice the same keyboard, no hand named) each throw naming the fix.
-- `pan` in `[-1, 1]`; `send` in `[0, 1]`; `level_db` in `[DUCK_DB_MIN, LEAD_DB_MAX]`
+- `send` in `[0, 1]`; `level_db` in `[DUCK_DB_MIN, LEAD_DB_MAX]`
   (default `0.0` = unity); out of range, or a non-number (a `bool`), throws.
+- an authored `pan` or `duck` throws, naming the global rule that derives it (§5.3); so do four or
+  more instrument bodies (no stereo rule), a body whose voices are not adjacent seats, two keyboards
+  beside a solo instrument, and an accompanying seat pushed below `DUCK_DB_MIN`.
 - `balance.duck.level_db` in `[DUCK_DB_MIN, 0]`; `lead.level_db` in
   `[0, LEAD_DB_MAX]`; `velocity_trim` in `[0, MAX_TRIM]`; `ramp_ms` in
   `[0, MAX_RAMP_MS]`. `velocity_trim` near `MAX_TRIM` is legal but the working
@@ -311,10 +316,11 @@ lead_timeline: list[(span_lo, span_hi, leader)]
   entries leads with voice 0 throughout. The timeline is therefore **total and
   gapless**.
 - **Per-voice duck exemption** (operator ruling 2026-09-15, `flute_harpsichord`: "flute
-  can't duck here"). A consort voice marked `duck: false` is LEAD over the whole piece
-  whatever the timeline says: its fills and velocity are its instrument's own and its
+  can't duck here"). A consort voice whose `ConsortMix.ducks` entry is false is LEAD over the
+  whole piece whatever the timeline says: its fills and velocity are its instrument's own and its
   level ride stays flat at `balance.lead.level_db`. The other voices' lead spans are
-  computed exactly as without it. Absent (the default, true) is the timeline above.
+  computed exactly as without it. The flag is DERIVED, never authored (§5.3, rule B3): false for
+  every solo instrument a keyboard accompanies, true everywhere else (the timeline above).
 
 ### 4.2 The subject-statement exemption (stretto)
 
@@ -437,14 +443,54 @@ The static `_LEAD_VOICE_CHANNEL` pin is **deleted**; the role comes from §4.
 
 ### 5.3 The static VOLPAN seat (pan + level)
 
-`pan` → the track's `VOLPAN` **pan** field, and `level_db` → the track's `VOLPAN`
-**volume** field (linear `10**(level_db/20)`, `0.0 dB` = unity), in the generated
+`ConsortMix.pans[i]` → the track's `VOLPAN` **pan** field, and `ConsortMix.levels[i]` → the track's
+`VOLPAN` **volume** field (linear `10**(level_db/20)`, `0.0 dB` = unity), in the generated
 `.rpp`. Both are **static** — they never change with the lead; the dynamic role
 ride is the separate `<VOLENV>` (§5.2), and the two **compose multiplicatively**
 (a seated voice that is also ducked lands at `seat + duck` dB). The static seat is
 the only loudness lever on a velocity-deaf instrument (the Sforzando harpsichord
 ignores note velocity, so `duck.velocity_trim` is inaudible there); it is what
-seats the harpsichord's left hand `-2.5 dB` under the right.
+seats the harpsichord's left hand `-3.0 dB` under the right.
+
+#### The global stereo and balance rules (operator rulings 2026-09-16)
+
+"consorts should always be well spread stereo"; a single keyboard "Spread by register"; "make these as
+global rules, applied everywhere", scope "Stereo and balance". Both are applied once, in `load_consort`,
+from instrument data; no consort authors a pan or a duck.
+
+A **body** is one physical instrument: every voice naming the same `instrument` stem (a keyboard's
+hands; the one violin of `violin_duo`). A **keyboard** is a body whose instrument file declares two or
+more actuators. Register order is the canonical seat (`common.voice_layout`: voice 0 highest, the last
+voice the bass, the seat `driver_scoring.keyboard_scoring` gives the left hand); a body ranks by its
+highest voice and its voices must be adjacent seats.
+
+**Stereo** (`src/mix/consort_stereo.py`):
+
+| bodies | pans |
+|---|---|
+| S1, one body with 2+ actuators | by register: treble `+0.35` (right) ... bass `-0.35` (left), inner voices evenly spaced (3 voices: `+0.35 / 0.0 / -0.35`) |
+| S1, one body with one actuator | every voice `0.0` |
+| S2, two | upper body `-0.5` (left), lower `+0.5` (right) |
+| S3, three | the two upper `-0.5` / `+0.5` (the higher left), the lowest (the bass) `0.0` |
+| four or more | refused: no rule defined yet |
+
+In a consort of several bodies every voice of a body takes the body's position (the hands of
+`flute_harpsichord` both sit at `+0.5`).
+
+**Balance** (`src/mix/consort_accompaniment.py`), wherever one keyboard body sounds beside one or more
+solo (single-actuator) bodies:
+
+- **B1** the keyboard plays its lighter registration when its mix declares one
+  (`accompanying_registration` in `data/humanisation/mix/<mix>.yaml`: `harpsichord` -> `harpsichord_lute`);
+  a mix declaring none keeps its mix. The declaration is render data, beside the mix it lightens, not in
+  the compose-side instrument file (A005).
+- **B2** every keyboard voice's level is its authored `level_db` seat **-6 dB** (right hand `0 -> -6`,
+  left hand `-3 -> -9`).
+- **B3** every solo voice's duck is false (§4.1).
+
+Everywhere else each voice keeps its authored `mix` and `level_db` and ducks. Two keyboards beside a
+solo instrument are refused. Of these fields only the mix is keyed by the temperament certificate, and
+the derived mix is the one the certificate was measured with.
 
 ### 5.4 The shared reverb bus (single-instance invariant)
 
@@ -500,7 +546,7 @@ past the engraving boundary like the rest of the performance layer (design §7).
    `rest_threshold: 0`; `rest_threshold: 1`. Accepts a fill of exactly `1.0`, and
    every shipped `data/humanisation/mix/*.yaml`.
 2. **Consort loader rejects**: `len(voices) != voice_count` (names both); a
-   duplicate/missing `index`; a `pan: 1.5`; a `send: -0.1`; a `duck.level_db: 4`
+   duplicate/missing `index`; an authored `pan` or `duck`; a `send: -0.1`; a `duck.level_db: 4`
    (positive); a missing `instrument`/`profile`/`mix` file; a `duck.default_fill:
    1.02` and a duck `articulation` fill of 1.02 (#0382). Accepts a duck
    `default_fill: 1.0`, and every shipped `data/consorts/*.yaml`.

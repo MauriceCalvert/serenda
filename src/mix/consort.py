@@ -13,7 +13,7 @@ returns TWO distinct surfaces, never one blended object --
 - ``ConsortBinding`` (instrument stems only) is the ONLY thing the planner
   receives, so no render field (level_db, pan, send, profile, mix) can perturb
   the engraved octave/compass decisions and break byte-reproducibility;
-- ``ConsortMix`` (profiles, mixes, pans, sends, balance) is the ONLY thing the
+- ``ConsortMix`` (profiles, mixes, pans, sends, levels, ducks, balance) is the ONLY thing the
   render layer receives -- post-engraving, byte-identical to the engraved .note.
 
 Defensive against faulty external YAML (CLAUDE.md Coding): a bad value throws
@@ -25,8 +25,9 @@ voice count and the filesystem, so they live in ``load_consort``.
 This module is a FACADE (M008 size split): the treatment dataclasses live in
 ``mix.consort_balance``, the descriptor + split surfaces in
 ``mix.consort_descriptor``, the hand-binding refusals in ``mix.consort_actuators``,
-and the loader in ``mix.consort_loader``. Every public name is re-exported here so
-external callers resolve unchanged.
+the global stereo and balance rules in ``mix.consort_stereo`` and
+``mix.consort_accompaniment``, and the loader in ``mix.consort_loader``. Every public
+name is re-exported here so external callers resolve unchanged.
 
 See docs/Tier3_Design/render_mix_model.md section 4 and
 docs/Tier4_Specs/render_mix.md section 2.

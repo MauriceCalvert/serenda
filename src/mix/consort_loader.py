@@ -13,6 +13,7 @@ from typing import Any
 import yaml
 
 from common.constants import INSTRUMENTS_DIR, _ROOT
+from mix.consort_accompaniment import DerivedBalance, derive_balance
 from mix.consort_actuators import validate_consort_actuators
 from mix.consort_descriptor import (
     Consort,
@@ -20,7 +21,7 @@ from mix.consort_descriptor import (
     ConsortMix,
     build_consort,
 )
-from mix.instrument_mix import load_instrument_mix
+from mix.consort_stereo import consort_bodies, derive_pans
 
 _CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
 _PROFILES_DIR: Path = _ROOT / "data" / "humanisation" / "instruments"
@@ -56,15 +57,20 @@ def load_consort(name: str, *, voice_count: int) -> tuple[ConsortBinding, Consor
     its library file; every ``actuator`` is a hand its instrument can bind
     (``mix.consort_actuators``); the structural range invariants (on the dataclasses). The
     split is the machine-enforced A005-boundary contract: the two return values
-    share no object, so a render field can never reach the planner."""
+    share no object, so a render field can never reach the planner.
+
+    The global rules are applied HERE, once, so the humanisation and the REAPER project read
+    the same values: every pan by the stereo rule (``mix.consort_stereo``), every mix, level
+    seat and duck by the accompaniment rule (``mix.consort_accompaniment``)."""
     consort: Consort = _load_consort_object(name, voice_count=voice_count)
+    balance: DerivedBalance = derive_balance(consort, consort_bodies(consort))
     mix: ConsortMix = ConsortMix(
         profiles=tuple(v.profile for v in consort.voices),
-        mixes=tuple(load_instrument_mix(v.mix) for v in consort.voices),
-        pans=tuple(v.pan for v in consort.voices),
+        mixes=balance.mixes,
+        pans=derive_pans(consort),
         sends=tuple(v.send for v in consort.voices),
-        levels=tuple(v.level_db for v in consort.voices),
-        ducks=tuple(v.duck for v in consort.voices),
+        levels=balance.levels,
+        ducks=balance.ducks,
         balance=consort.balance,
         reverb_room=consort.reverb_room,
     )

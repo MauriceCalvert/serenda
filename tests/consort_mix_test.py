@@ -67,9 +67,11 @@ def check_rejects_index_gap() -> None:
         _build({"voices": [_voice(0), _voice(1), _voice(3)]})
 
 
-def check_rejects_pan_out_of_range() -> None:
-    with pytest.raises(AssertionError):
-        _build({"voices": [_voice(0, pan=1.5), _voice(1), _voice(2)]})
+def check_rejects_an_authored_pan() -> None:
+    # pan is derived by the global stereo rule (operator 2026-09-16); an authored one is refused
+    # naming the rule, even a value the rule would give.
+    with pytest.raises(AssertionError, match="derived by a global rule"):
+        _build({"voices": [_voice(0, pan=-0.5), _voice(1), _voice(2)]})
 
 
 def check_rejects_send_out_of_range() -> None:
@@ -86,7 +88,7 @@ def check_rejects_level_db_out_of_range() -> None:
 
 def check_rejects_bool_level_db() -> None:
     # bool is not a number: the dataclass guard fires on direct construction (the
-    # YAML parse floats every field, as pan/send do, so a `level_db: true` there
+    # YAML parse floats every field, as send does, so a `level_db: true` there
     # coerces to 1.0 -- the guard protects the programmatic construction path).
     with pytest.raises(AssertionError):
         ConsortVoice(index=0, instrument="x", profile="y", mix="z", level_db=True)
@@ -185,7 +187,7 @@ def check_load_splits_into_two_surfaces() -> None:
     assert binding.instruments == ("recorder_alto", "recorder_bass")
     assert binding.actuators == (None, None)
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
-    assert mix.pans == (-0.2, 0.2)
+    assert mix.pans == (-0.5, 0.5)   # two bodies: the stereo rule (consort_stereo_rules_test)
     # voice 0 omits level_db (seats at unity); voice 1 carries level_db: -7.0 -- the
     # bass recorder seated below the treble (commit 6a5bfea1, intentional). This
     # assertion tracks the REAL consort; the default-to-unity rule itself is exercised

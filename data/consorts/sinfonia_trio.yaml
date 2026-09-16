@@ -12,7 +12,8 @@
 #   voice 2 = bassoon        [34,69] centre 51.5  -- the bass
 # Three distinct timbres give maximum voice clarity (timbral contrast). The
 # instrument choice is ear-tunable inside this file; the genre names the consort,
-# not the instruments. pan spreads the three across the stage; send seats the
+# not the instruments. pan is derived (the global stereo rule, render_mix.md section 5.3): the flute
+# left -0.5, the bass recorder right +0.5, the bassoon (the bass) centre; send seats the
 # treble drier/forward and the bass a touch back. level_db unity -- ear-tune at
 # audition.
 # `instrument` = compass (register separation); `mix` = the render fx_source (distinct timbre per
@@ -22,9 +23,9 @@
 # would change this trio's render and is left to the ear. The flute + harpsichord alternative for
 # the sinfonia is data/consorts/flute_harpsichord.yaml.
 voices:
-  - {index: 0, instrument: flute_concert, profile: flute_concert, mix: flute_concert, pan: -0.25, send: 0.15}
-  - {index: 1, instrument: recorder_bass, profile: flute_concert, mix: recorder_bass, pan:  0.0,  send: 0.18}
-  - {index: 2, instrument: bassoon,       profile: flute_concert, mix: bassoon,       pan:  0.25, send: 0.22}
+  - {index: 0, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 1, instrument: recorder_bass, profile: flute_concert, mix: recorder_bass, send: 0.18}
+  - {index: 2, instrument: bassoon,       profile: flute_concert, mix: bassoon,       send: 0.22}
 
 balance:
   ramp_ms: 120.0

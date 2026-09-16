@@ -14,8 +14,8 @@
 # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
 # §5.2): the alto sits forward (drier), the bass viol a touch further back. Ear-tuned.
 voices:
-  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, pan: -0.2, send: 0.15}
-  - {index: 1, instrument: viol_bass,     profile: recorder_alto, mix: viol_bass,          pan:  0.2, send: 0.22}
+  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, send: 0.15}
+  - {index: 1, instrument: viol_bass,     profile: recorder_alto, mix: viol_bass,          send: 0.22}
 
 balance:
   ramp_ms: 120.0

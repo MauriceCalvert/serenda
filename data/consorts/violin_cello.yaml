@@ -4,7 +4,7 @@
 # docs/Tier3_Design/consort_hand_binding.md -- so this duo is a timbre choice, not a
 # scoring workaround.) Voice 0 = violin (treble), voice 1 = cello (the bass line).
 # Rendered through their fx_sources (reaper.yaml): VPO violin + VPO cello,
-# Werckmeister III / A4=415. pan: the violin a touch left, the cello a touch right;
+# Werckmeister III / A4=415. pan (derived, render_mix.md section 5.3): the violin left -0.5, the cello right +0.5;
 # send: the violin forward (drier), the bass a touch back. level_db unity --
 # ear-tune at audition.
 # profile: both voices name `violin` (the string family's dedicated profile), written
@@ -12,8 +12,8 @@
 # (2026-09-15); voice 1 -> `cello` is possible but NOT done here -- it would change this
 # duo's render, an ear decision. Render with --humanise violin/cantabile.
 voices:
-  - {index: 0, instrument: violin, profile: violin, mix: violin, pan: -0.2, send: 0.15}
-  - {index: 1, instrument: cello,  profile: violin, mix: cello,  pan:  0.2, send: 0.22}
+  - {index: 0, instrument: violin, profile: violin, mix: violin, send: 0.15}
+  - {index: 1, instrument: cello,  profile: violin, mix: cello,  send: 0.22}
 
 balance:
   ramp_ms: 120.0

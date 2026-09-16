@@ -14,29 +14,28 @@
 # as a harpsichord (per-voice humanisation); --humanise picks only the style. Each voice renders
 # through its own instrument's mix / fx_source: one flute track, and one harpsichord track per hand
 # (reaper_render clones the harpsichord fx_source for each), Werckmeister III / A4=415.
-# Balance, settled by the operator's ear in a four-round A/B on 2026-09-16
-# (d:\downloads\serenda\sinfonia_flute_harpsichord_balance, listening_notes.txt):
+# Stereo and balance were settled by the operator's ear in a four-round A/B on 2026-09-16
+# (d:\downloads\serenda\sinfonia_flute_harpsichord_balance, listening_notes.txt) and then made GLOBAL
+# RULES for every consort ("make these as global rules, applied everywhere"; render_mix.md section 5.3).
+# None of them is authored here any more -- the loader derives them:
 # - the flute was MASKED, not merely quiet: its line centres on C5 where the right hand also plays, and a
 #   full registration doubles the harpsichord an octave up into the flute's range. Lowering the hands
-#   alone left it "still drowned";
-# - mix: harpsichord_lute -- the house English harpsichord on its LUTE stop, the lighter, muted sound
-#   (choice "h" over the normal registration);
-# - level_db: both hands 6 dB under ("do it with -6dB harpsichord"), the left hand keeping its unified
-#   3 dB under the right (2026-07-12): right -6.0, left -9.0;
-# - pan: flute -0.5, harpsichord (one instrument, both hands) +0.5 ("shouldn't the 2 instruments be more
-#   separated stereo?" ... "F is good").
+#   alone left it "still drowned". So a keyboard accompanying solo instruments plays its lighter
+#   registration (the harpsichord mix declares `harpsichord_lute`, its LUTE stop, choice "h"), sits 6 dB
+#   under ("do it with -6dB harpsichord") on top of its own seats, and the solo flute never ducks
+#   ("flute can't duck here", 2026-09-15). Derived here: mix harpsichord_lute on both hands, right hand
+#   -6.0, left hand -9.0 (its authored unified -3.0 seat, 2026-07-12, plus the 6), flute duck false;
+# - pan: two bodies, the upper (the flute) left at -0.5, the harpsichord (one instrument, both hands) right
+#   at +0.5 ("shouldn't the 2 instruments be more separated stereo?" ... "F is good").
 # send: the flute forward and drier (the duo treble seat, 0.15), the harpsichord at its house 0.25 on both
 # hands (one instrument, one distance).
-# duck: the flute is the solo line over an obbligato keyboard, so it never ducks (operator ruling
-# 2026-09-15, "flute can't duck here"): `duck: false` keeps it at the lead level and on its own
-# fills however the lead moves between the hands. The hands still duck, at -3.0 dB (operator
-# 2026-09-15, "-5dB seems like a lot"): -3.0 replaces the -5.0 first guess every consort copied from
-# render_mix_model.md, which was never auditioned. Other consorts keep -5.0 until he rules on a
-# house default.
+# The hands' duck is -3.0 dB (operator 2026-09-15, "-5dB seems like a lot"): -3.0 replaces the -5.0 first
+# guess every consort copied from render_mix_model.md, which was never auditioned. Other consorts keep
+# -5.0 until he rules on a house default.
 voices:
-  - {index: 0, instrument: flute_concert,                     profile: flute_concert, mix: flute_concert, pan: -0.5, send: 0.15, duck: false}
-  - {index: 1, instrument: harpsichord, actuator: right_hand, profile: harpsichord,   mix: harpsichord_lute, pan:  0.5, send: 0.25, level_db: -6.0}
-  - {index: 2, instrument: harpsichord, actuator: left_hand,  profile: harpsichord,   mix: harpsichord_lute, pan:  0.5, send: 0.25, level_db: -9.0}
+  - {index: 0, instrument: flute_concert,                     profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 1, instrument: harpsichord, actuator: right_hand, profile: harpsichord,   mix: harpsichord, send: 0.25}
+  - {index: 2, instrument: harpsichord, actuator: left_hand,  profile: harpsichord,   mix: harpsichord, send: 0.25, level_db: -3.0}
 
 balance:
   ramp_ms: 120.0

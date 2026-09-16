@@ -15,17 +15,25 @@ from common.constants import DUCK_DB_MIN, LEAD_DB_MAX
 from mix.consort_balance import Balance, _build_balance
 from mix.instrument_mix import InstrumentMix
 
+# A voice key a global rule derives, refused when authored (operator rulings 2026-09-16), and the rule.
+_DERIVED_VOICE_KEYS: dict[str, str] = {
+    "pan": "the stereo rule, mix/consort_stereo.py, render_mix.md section 5.3",
+    "duck": "the accompaniment balance rule, mix/consort_accompaniment.py, render_mix.md section 5.3",
+}
+
 
 @dataclass(frozen=True)
 class ConsortVoice:
     """One voice's binding: the COMPOSE instrument (compass), the RENDER profile /
-    mix, and its static seat (``pan`` lateral, ``send`` reverb depth, ``level_db``
-    loudness trim). ``index`` is the 0-based voice slot, top to bottom (= the old
-    ``instrumentation[index]``).
+    mix, and its authored static seat (``send`` reverb depth, ``level_db`` loudness
+    trim). ``index`` is the 0-based voice slot, top to bottom (= the old
+    ``instrumentation[index]``). Its pan and duck are not authored: global rules derive
+    them for every consort at load (``mix.consort_stereo``, ``mix.consort_accompaniment``),
+    which also derive the render mix and level the voice finally takes.
 
     ``level_db`` is the voice's STATIC loudness seat (default 0.0 = unity): where
     the voice sits in the mix regardless of role, applied at the render edge as the
-    track's VOLPAN volume (render_mix section 5.3). It is a seat like ``pan``/``send``, NOT
+    track's VOLPAN volume (render_mix section 5.3). It is a seat like ``send``, NOT
     the dynamic ``balance`` ride (section 4.4's ``level_db`` owns balance): the two compose
     multiplicatively (a seated voice that is also ducked lands at seat + duck dB).
     It exists because some instruments have no touch dynamic -- the Sforzando
@@ -37,22 +45,15 @@ class ConsortVoice:
     the voice's compass (docs/Tier3_Design/consort_hand_binding.md). ``None`` is a
     single-line instrument, or a voice of the one-keyboard form (every voice the same
     keyboard, no hand named). Which names the instrument declares is checked against its
-    file at load (``mix.consort_actuators``); here only the shape.
-
-    ``duck`` (default True) says whether this voice takes the lead/duck ride. ``False``
-    exempts it entirely: it plays as the lead throughout -- its instrument's own fills and
-    velocity, its level ride flat at the lead level -- however the lead moves among the
-    other voices (render_mix section 4.2). A render field, like ``level_db``."""
+    file at load (``mix.consort_actuators``); here only the shape."""
 
     index: int
     instrument: str
     profile: str
     mix: str
-    pan: float = 0.0
     send: float = 0.0
     level_db: float = 0.0
     actuator: str | None = None
-    duck: bool = True
 
     def __post_init__(self) -> None:
         assert isinstance(self.index, int) and not isinstance(self.index, bool), (
@@ -68,12 +69,6 @@ class ConsortVoice:
                 f"consort voice {self.index}: {label} must be a non-empty stem, "
                 f"got {name!r}"
             )
-        assert isinstance(self.pan, (int, float)) and not isinstance(self.pan, bool), (
-            f"consort voice {self.index}: pan must be a number, got {self.pan!r}"
-        )
-        assert -1.0 <= self.pan <= 1.0, (
-            f"consort voice {self.index}: pan {self.pan} is outside [-1, 1]"
-        )
         assert isinstance(self.send, (int, float)) and not isinstance(
             self.send, bool
         ), f"consort voice {self.index}: send must be a number, got {self.send!r}"
@@ -96,10 +91,6 @@ class ConsortVoice:
         ), (
             f"consort voice {self.index}: actuator must be a non-empty actuator name of "
             f"its instrument (e.g. right_hand), got {self.actuator!r}"
-        )
-        assert isinstance(self.duck, bool), (
-            f"consort voice {self.index}: duck must be true or false (YAML booleans), got "
-            f"{self.duck!r}; omit it to take the lead/duck ride"
         )
 
 
@@ -160,9 +151,12 @@ class ConsortBinding:
 @dataclass(frozen=True)
 class ConsortMix:
     """The ONLY thing the render layer receives (spec section 2.1): the per-voice
-    profiles / instrument mixes / pans / sends / static level seats, the balance,
-    and the convolution ROOM selection. No instrument-compass data -- those are the
-    planner's, on ``ConsortBinding``. All tuples are voice-index-ordered.
+    profiles / instrument mixes / pans / sends / static level seats / ducks, the balance,
+    and the convolution ROOM selection. ``pans`` are derived by the stereo rule and
+    ``mixes`` / ``levels`` / ``ducks`` by the accompaniment rule (``mix.consort_stereo``,
+    ``mix.consort_accompaniment``); ``profiles`` and ``sends`` are as authored. No
+    instrument-compass data -- those are the planner's, on ``ConsortBinding``. All tuples
+    are voice-index-ordered.
 
     ``reverb_room`` is the logical room NAME this consort renders through (finding
     0323), or ``None`` for the host's default room (``reverb_bus``, St Margaret's).
@@ -203,6 +197,11 @@ def build_consort(data: dict, name: str) -> Consort:
                 f"consort {name!r}: voice entry {i} is missing required key "
                 f"{key!r}"
             )
+        for key, rule in _DERIVED_VOICE_KEYS.items():
+            assert key not in rv, (
+                f"consort {name!r}: voice entry {i} authors `{key}`, but every consort's {key} is "
+                f"derived by a global rule ({rule}); delete the key"
+            )
         assert rv.get("actuator", "") is not None, (
             f"consort {name!r}: voice entry {i} sets `actuator: null`; omit the key for a "
             f"single-line instrument, or name the hand it binds (e.g. right_hand)"
@@ -212,11 +211,9 @@ def build_consort(data: dict, name: str) -> Consort:
             instrument=str(rv["instrument"]),
             profile=str(rv["profile"]),
             mix=str(rv["mix"]),
-            pan=float(rv.get("pan", 0.0)),
             send=float(rv.get("send", 0.0)),
             level_db=float(rv.get("level_db", 0.0)),
             actuator=rv.get("actuator"),
-            duck=rv.get("duck", True),
         ))
     voices.sort(key=lambda v: v.index)
     raw_room: Any = data.get("reverb_room")

@@ -17,13 +17,14 @@
 # the stale `harpsichord` gave the sustained recorders a plucked touch). Both
 # voices share it (written when humanisation was single-profile per piece; per-voice
 # profiles are now possible, 2026-09-15, and left to the ear); render --humanise
-# recorder_alto/cantabile. Pans/balance copied verbatim from the consort so the
-# only variable is the voice count.
+# recorder_alto/cantabile. Balance copied verbatim from the consort so the
+# only variable is the voice count. pan is derived, never authored (the global stereo
+# rule, render_mix.md section 5.3): two bodies, the alto left at -0.5, the bass right at +0.5.
 # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
 # §5.2): the treble forward (drier), the bass floor a touch further back. Ear-tuned.
 voices:
-  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, pan: -0.2, send: 0.15}
-  - {index: 1, instrument: recorder_bass, profile: recorder_alto, mix: recorder_bass, pan:  0.2, send: 0.22, level_db: -7.0}
+  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, send: 0.15}
+  - {index: 1, instrument: recorder_bass, profile: recorder_alto, mix: recorder_bass, send: 0.22, level_db: -7.0}
 
 balance:
   ramp_ms: 120.0

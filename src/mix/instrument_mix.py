@@ -122,9 +122,19 @@ class InstrumentMix:
     # range (violin/viola/winds at c2/e2 = 36/40; cello/bassoon/horn at c6/e6 =
     # 84/88), so one piece-global target map cannot serve a mixed consort.
     keyswitch: dict[str, int] = field(default_factory=dict)
+    # The mix stem of this instrument's LIGHTER registration, played when it accompanies solo
+    # instruments (the harpsichord's lute stop; the balance rule, mix.consort_accompaniment), or
+    # None: the instrument keeps this mix everywhere.
+    accompanying_registration: str | None = None
 
     def __post_init__(self) -> None:
         n: str = self.name
+        assert self.accompanying_registration is None or (
+            isinstance(self.accompanying_registration, str)
+            and self.accompanying_registration not in ("", n)), (
+            f"instrument mix {n!r}: accompanying_registration must name ANOTHER mix stem (its "
+            f"lighter registration) or be absent, got {self.accompanying_registration!r}"
+        )
         unknown: set[str] = set(self.by_label) - ARTICULATION_LABELS
         assert not unknown, (
             f"instrument mix {n!r}: unknown articulation label(s) "
@@ -220,6 +230,7 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         default_fill=fill_field(default_raw, f"instrument mix {name!r} default_fill"),
         rest_threshold=fraction_field(rest_raw, f"instrument mix {name!r} rest_threshold"),
         keyswitch=keyswitch,
+        accompanying_registration=data.get("accompanying_registration"),
     )
 
 

@@ -269,7 +269,7 @@ consort-less fallback: the `--template` clone-one route was deleted (operator ru
 
 ### Ensembles (`reaper.yaml` `fx_sources:`)
 
-- Keyboards: `harpsichord` (VCSL English Normal, keys F1-F6; operator 2026-09-16, replacing the Flemish Full whose samples stop at C6. The English samples start at A#1, so the fx_source loads a generated copy, `Harpsichord, English - Normal (down to key 29).sfz`, whose F1-A1 play the A#1 sample transposed down -- on a new machine, write it with `tools\extend_sfz_downward.py --source <the library's .sfz> --lowest-key 29 --write`, and likewise the Lute stop's), `harpsichord_lute` (the same English harpsichord on its Lute stop: flute_harpsichord's obbligato registration), `clavichord` (VCSL Italian harpsichord stand-in), `organ`, `piano`.
+- Keyboards: `harpsichord` (VCSL English Normal, keys F1-F6; operator 2026-09-16, replacing the Flemish Full whose samples stop at C6. The English samples start at A#1, so the fx_source loads a generated copy, `Harpsichord, English - Normal (down to key 29).sfz`, whose F1-A1 play the A#1 sample transposed down -- on a new machine, write it with `tools\extend_sfz_downward.py --source <the library's .sfz> --lowest-key 29 --write`, and likewise the Lute stop's), `harpsichord_lute` (the same English harpsichord on its Lute stop: the harpsichord mix's `accompanying_registration`, which the global balance rule plays wherever the harpsichord accompanies solo instruments, e.g. flute_harpsichord), `clavichord` (VCSL Italian harpsichord stand-in), `organ`, `piano`.
 - Bowed: `violin`, `viola`, `cello`, `viol_treble`, `viol_tenor`, `viol_bass`, `violone`.
 - Plucked: `harp`.
 - Winds: `recorder_{soprano,alto,tenor,bass}`, `flute_concert`, `oboe`, `bassoon`.

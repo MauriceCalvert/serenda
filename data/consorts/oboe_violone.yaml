@@ -1,12 +1,12 @@
 # Oboe + violone duo (render_mix spec section 2): a baroque oboe over a violone
 # (16' string bass). Voice 0 = oboe (treble), voice 1 = violone (bass). Rendered
 # through their fx_sources (reaper.yaml): VPO oboe + VPO double-bass proxy,
-# Werckmeister III / A4=415. pan: the oboe a touch left, the violone a touch right;
+# Werckmeister III / A4=415. pan (derived, render_mix.md section 5.3): the oboe left -0.5, the violone right +0.5;
 # send: the oboe forward (drier), the bass a touch back. level_db unity -- ear-tune
 # at audition.
 voices:
-  - {index: 0, instrument: oboe,    profile: oboe, mix: oboe,    pan: -0.2, send: 0.15}
-  - {index: 1, instrument: violone, profile: oboe, mix: violone, pan:  0.2, send: 0.22}
+  - {index: 0, instrument: oboe,    profile: oboe, mix: oboe,    send: 0.15}
+  - {index: 1, instrument: violone, profile: oboe, mix: violone, send: 0.22}
 
 balance:
   ramp_ms: 120.0

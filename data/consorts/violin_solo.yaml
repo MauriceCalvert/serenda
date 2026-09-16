@@ -16,9 +16,13 @@
 #     detaches the same whether the balance model calls it lead or duck.
 # For a real consort, use an consort WITH a duck (e.g. violin_cello); this one is
 # the isolation rig.
+#
+# pan is derived (the global stereo rule, render_mix.md section 5.3): a violin and a cello
+# are two bodies, so the violin sits LEFT at -0.5 even when it renders alone -- the solo
+# audition is no longer centred (until 2026-09-16 both voices were authored at 0.0).
 voices:
-  - {index: 0, instrument: violin, profile: violin, mix: violin, pan: 0.0, send: 0.15}
-  - {index: 1, instrument: cello,  profile: violin, mix: cello,  pan: 0.0, send: 0.15}
+  - {index: 0, instrument: violin, profile: violin, mix: violin, send: 0.15}
+  - {index: 1, instrument: cello,  profile: violin, mix: cello,  send: 0.15}
 
 balance:
   ramp_ms: 120.0

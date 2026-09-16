@@ -12,8 +12,8 @@
 # balance): lead and duck both at 0 dB, velocity_trim 0. The duck's per-label fills detach the bass
 # (staccato) so the kick reads short under the legato arpeggio.
 voices:
-  - {index: 0, instrument: violin, profile: violin, mix: violin, pan: 0.0, send: 0.15}
-  - {index: 1, instrument: violin, profile: violin, mix: violin, pan: 0.0, send: 0.15}
+  - {index: 0, instrument: violin, profile: violin, mix: violin, send: 0.15}
+  - {index: 1, instrument: violin, profile: violin, mix: violin, send: 0.15}
 
 balance:
   ramp_ms: 120.0

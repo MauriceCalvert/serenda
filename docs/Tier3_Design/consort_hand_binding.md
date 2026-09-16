@@ -200,7 +200,10 @@ on, as the full render; not normalised):
   while the velocity-deaf harpsichord stems do not change (-35.8 / -35.0 dBFS in the flute's lead / ducked
   spans).
 - **Built:** the per-voice exemption (`duck: false`, render_mix.md §4.1) and, in this consort, the flute
-  exempt and the hands' duck at -3.0.
+  exempt and the hands' duck at -3.0. **[2026-09-16]** No longer authored: the global balance rule
+  (render_mix.md §5.3) derives the exemption for every solo instrument a keyboard accompanies, and with
+  it the lute registration and the hands' 6 dB step the A/B chose; the loader refuses an authored `duck`
+  or `pan`.
 - **Candidates not rendered**, for two reasons. (a) The exemption and the duck magnitude live in the
   performance render -- note lengths and velocities written into the `.human.mid`, the CC7 ride only with a
   target -- so re-rendering the existing `.human.mid` through the new consort sounds the same; candidate A

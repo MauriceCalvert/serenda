@@ -1,4 +1,4 @@
-# The English harpsichord's LUTE stop -- the same plucked articulation as harpsichord.yaml; only the sampled registration differs. flute_harpsichord's obbligato harpsichord (operator 2026-09-16, balance A/B choice "h").
+# The English harpsichord's LUTE stop -- the same plucked articulation as harpsichord.yaml; only the sampled registration differs. The harpsichord's accompanying_registration (harpsichord.yaml), played wherever it accompanies solo instruments (operator 2026-09-16, balance A/B choice "h").
 # Harpsichord articulation character (render_mix spec section 1). A PLUCKED
 # keyboard: each note is struck and then rings/decays on its own -- there is no
 # dynamic sustain and no legato glide, so notes play nearly to the next onset (the

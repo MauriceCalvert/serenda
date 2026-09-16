@@ -1,7 +1,8 @@
-"""A consort voice exempt from the duck (`duck: false`) -- operator ruling 2026-09-15, "flute can't duck
-here" (docs/Tier3_Design/consort_hand_binding.md section 8, render_mix.md section 4.1).
+"""A consort voice exempt from the duck -- operator ruling 2026-09-15, "flute can't duck here"
+(docs/Tier3_Design/consort_hand_binding.md section 8, render_mix.md section 4.1), DERIVED since 2026-09-16 by
+the accompaniment balance rule (render_mix.md section 5.3): a solo instrument beside a keyboard never ducks.
 
-The must-reject fixtures refuse a non-bool `duck`; the hold fixture keeps the exempt flute's level ride
+The must-reject fixture refuses an authored `duck`; the hold fixture keeps the exempt flute's level ride
 at the lead level through a span a harpsichord hand leads, while the hands still duck; and every
 shipped consort that exempts no voice resolves exactly as the PRE-CHANGE resolver did (the oracle below
 reproduces it from its own public parts, never stored output -- E008).
@@ -47,17 +48,15 @@ def _grid(n: int) -> list[tuple[Fraction, Fraction, bool]]:
 # --- must reject ------------------------------------------------------------------------------------
 
 
-def check_refuses_a_string_duck() -> None:
-    with pytest.raises(AssertionError, match="duck must be true or false"):
-        ConsortVoice(index=0, instrument="flute_concert", profile="flute_concert",
-                     mix="flute_concert", duck="false")
-
-
-def check_refuses_an_integer_duck_from_the_descriptor() -> None:
+def check_refuses_an_authored_duck() -> None:
     voice: dict = {"index": 0, "instrument": "flute_concert", "profile": "flute_concert",
-                   "mix": "flute_concert", "duck": 1}
-    with pytest.raises(AssertionError, match="duck must be true or false"):
+                   "mix": "flute_concert", "duck": False}
+    with pytest.raises(AssertionError, match="derived by a global rule"):
         build_consort(data={"voices": [voice]}, name="probe")
+
+
+def check_the_voice_carries_no_duck_field() -> None:
+    assert "duck" not in {f.name for f in dataclasses.fields(ConsortVoice)}
 
 
 # --- hold: the flute never ducks, the hands still do -----------------------------------------------
@@ -128,9 +127,9 @@ def _pre_change_plan(mix: ConsortMix, entries: list[EntrySpec], total: Fraction)
 def _consorts_exempting_no_voice() -> list[tuple[str, int]]:
     out: list[tuple[str, int]] = []
     for path in sorted(_CONSORTS_DIR.glob("*.yaml")):
-        voices: list[dict] = yaml.safe_load(path.read_text(encoding="utf-8"))["voices"]
-        if all("duck" not in v for v in voices):
-            out.append((path.stem, len(voices)))
+        count: int = len(yaml.safe_load(path.read_text(encoding="utf-8"))["voices"])
+        if all(load_consort(path.stem, voice_count=count)[1].ducks):
+            out.append((path.stem, count))
     return out
 
 
