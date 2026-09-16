@@ -808,6 +808,20 @@ first (blind harpsichord A/B, `d:\downloads\serenda\f0410_dwell_ab`). If he appr
 re-baselined whole in the landing commit; until then, a re-run of either C anchor on this branch differs
 from its committed files for the reason above, not by regression.
 
+**[2026-09-16] #0410 ACCEPTED by ear ("f0410_dwell_ab accepted") and landed; the two C anchors are
+re-baselined.** The branch was rebased onto master `ee72785b`, the targeted weave tests pass (110), and the
+three anchors were re-composed with the recipe above (`--target vpo`):
+- `prize_Am_1013_08`: `.note`, `.mid`, `.human.mid` and `.brief` byte-identical, left untouched.
+- `prize_C_1010_13` and `prize_C_1022_24`: every file replaced file for file (`.note`, `.mid`, `.human.mid`,
+  `.mxl`, `.ly`, `.pdf`, `.trace`, `batch_summary.txt`); `.brief` byte-identical. They differ from the
+  pre-#0410 bundles by 422 and 238 `.note` lines, the same counts as the note events that differ in the
+  accepted A/B's two anchor pairs.
+- All three: 31 bars, 0 errors, 0 warnings. The two C FLACs were re-rendered through `sinfonia_trio`
+  (certified; LUFS -34.0 and -33.9, normalised to -23).
+
+**The regression is now: re-compose, and all three anchors' `.note`/`.mid` are byte-identical to the committed
+post-#0410 files.**
+
 ---
 
 ## 13 · Function index (quick reference)

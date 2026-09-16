@@ -89,30 +89,30 @@ global = {
         r8 a''8~[ a''8 \set stemLeftBeamCount = #1 a'16 g'16] f'8[ \set stemLeftBeamCount = #1
         e'16 \set stemRightBeamCount = #1 d'16~ \set stemLeftBeamCount = #1 d'16
         e'8 d'16] |
-        b''8[ e''8 \set stemLeftBeamCount = #1 c'''16 g''16 a''16 b''16~] b''16[
-        r8 \set stemLeftBeamCount = #1 a''16 g''8 \set stemLeftBeamCount = #1 a''16
-        b''16] |
-        a''16[ e''16 f''16 \set stemRightBeamCount = #1 g''16~ g''8. f''16] f''16[
-        e''8 \set stemRightBeamCount = #1 d''16 c''8 d''8] |
-        f''16[ c''16 d''16 \set stemRightBeamCount = #1 e''16~ \set stemLeftBeamCount = #1
-        e''16 r8 \set stemLeftBeamCount = #1 d''16] d''16[ c''8 \set stemRightBeamCount = #1
-        b'16 a'8 b'8] |
+        b''8[ e''8 \set stemLeftBeamCount = #1 c'''16 g''16 a''16 b''16~] b''8.[
+        \set stemRightBeamCount = #1 a''16 \set stemLeftBeamCount = #1 g''16 r16
+        \set stemLeftBeamCount = #1 a''16 b''16] |
+        a''16[ e''16 f''16 \set stemRightBeamCount = #1 g''16~ g''8. f''16] e''8[
+        \set stemLeftBeamCount = #1 d''16 \set stemRightBeamCount = #1 c''16~ \set stemLeftBeamCount = #1
+        c''16 d''8 c''16] |
+        f''16[ c''16 d''16 \set stemRightBeamCount = #1 e''16~ e''8. d''16] c''16[
+        r16 \set stemLeftBeamCount = #1 b'16 \set stemRightBeamCount = #1 a'16~ \set stemLeftBeamCount = #1
+        a'16 b'8 a'16] |
         b''8[ a''8~ a''8 \set stemLeftBeamCount = #1 a'16 g'16] f'8[ \set stemLeftBeamCount = #1
         e'16 \set stemRightBeamCount = #1 d'16~ \set stemLeftBeamCount = #1 d'16
-        \set stemRightBeamCount = #1 e'16 r16 \set stemLeftBeamCount = #1 d'16] |
-        \stemDown g''4 \stemUp f''16[ e''8 f''16] f''16[ e''8 \set stemRightBeamCount = #1
-        d''16 c''8 d''8] |
-        \stemDown e''4 \stemUp d''16[ \set stemRightBeamCount = #1 c''16 r16 \set stemLeftBeamCount = #1
-        d''16] d''16[ c''8 \set stemRightBeamCount = #1 b'16 a'8 b'8] |
-        f'''8[ e'''8~ e'''8 \set stemLeftBeamCount = #1 e''16 d''16] c''8[ \set stemLeftBeamCount = #1
-        b'16 \set stemRightBeamCount = #1 a'16~ \set stemLeftBeamCount = #1 a'16
-        b'8 a'16] |
+        e'8 d'16] |
         g''16[ \set stemRightBeamCount = #1 f''16 r16 \set stemLeftBeamCount = #1
         e''16 d''8 e''8] g''16[ d''16 e''16 \set stemRightBeamCount = #1 f''16~ f''8.
         e''16] |
         e''16[ d''8 \set stemRightBeamCount = #1 c''16 b'8 c''8] e''16[ b'16 c''16
-        \set stemRightBeamCount = #1 d''16~ \set stemLeftBeamCount = #1 d''16 r8
-        \set stemLeftBeamCount = #1 c''16] |
+        \set stemRightBeamCount = #1 d''16~ d''8. c''16] |
+        r4 f'''8[ e'''8~] e'''8[ \set stemLeftBeamCount = #1 e''16 \set stemRightBeamCount = #1
+        d''16 c''8 b'16] r16 |
+        \stemDown c''4 \stemUp b'16[ a'8 b'16] g''16[ d''16 e''16 \set stemRightBeamCount = #1
+        f''16~ f''8. e''16] |
+        a'4 g'16[ \set stemRightBeamCount = #1 f'16 r16 \set stemLeftBeamCount = #1
+        g'16] e''16[ b'16 c''16 \set stemRightBeamCount = #1 d''16~ d''8. c''16]
+        |
         c''8[ f'8 \set stemLeftBeamCount = #1 d''16 a'16 b'16 c''16~] c''8.[ \set stemRightBeamCount = #1
         b'16 a'8 \set stemLeftBeamCount = #1 b'16 c''16] |
         g''16[ f''8 \set stemRightBeamCount = #1 e''16 \set stemLeftBeamCount = #1
@@ -122,22 +122,23 @@ global = {
         d''16 \set stemRightBeamCount = #1 c''16 b'8] |
         r4 f'''8[ e'''8~] e'''8[ \set stemLeftBeamCount = #1 e''16 \set stemRightBeamCount = #1
         d''16 c''8 b'16] r16 |
-        f''8[ \set stemLeftBeamCount = #1 e''16 \set stemRightBeamCount = #1 d''16~
-        \set stemLeftBeamCount = #1 d''16 e''8 d''16] \stemDown f''4 \stemUp e''16[
-        d''8 e''16] |
-        d''8[ \set stemLeftBeamCount = #1 c''16 \set stemRightBeamCount = #1 b'16~
-        \set stemLeftBeamCount = #1 b'16 c''8 b'16] \stemDown d''8 r8 \stemUp c''16[
-        b'8 c''16] |
+        g'8[ \set stemLeftBeamCount = #1 a'16 \set stemRightBeamCount = #1 c''16~
+        c''8. b'16] f''16[ e''8 \set stemRightBeamCount = #1 d''16 c''8 d''8] |
+        e'8[ \set stemLeftBeamCount = #1 f'16 \set stemRightBeamCount = #1 a'16~
+        a'8. g'16] d''16[ \set stemRightBeamCount = #1 c''16 r16 \set stemLeftBeamCount = #1
+        b'16 a'8 b'8] |
         c'''8[ b''8~ b''8 \set stemLeftBeamCount = #1 b'16 a'16] g'8[ \set stemLeftBeamCount = #1
         f'16 \set stemRightBeamCount = #1 e'16~ \set stemLeftBeamCount = #1 e'16
         f'8 e'16] |
         g'8[ \set stemLeftBeamCount = #1 a'16 \set stemRightBeamCount = #1 c''16~
-        \set stemLeftBeamCount = #1 c''16 r8 \set stemLeftBeamCount = #1 b'16] f''16[
-        e''8 \set stemRightBeamCount = #1 d''16 c''8 d''8] |
+        \set stemLeftBeamCount = #1 c''16 r8 \set stemLeftBeamCount = #1 b'16] e''8[
+        \set stemLeftBeamCount = #1 d''16 \set stemRightBeamCount = #1 c''16~ \set stemLeftBeamCount = #1
+        c''16 d''8 c''16] |
         e'8[ \set stemLeftBeamCount = #1 f'16 \set stemRightBeamCount = #1 a'16~
-        a'8. g'16] d''16[ c''8 \set stemRightBeamCount = #1 b'16 a'8 b'8] |
-        r4 b'8[ e'8] c''16[ g'16 a'16 \set stemRightBeamCount = #1 b'16~ b'8. a'16]
-        |
+        a'8. g'16] c''8[ \set stemLeftBeamCount = #1 b'16 \set stemRightBeamCount = #1
+        a'16~ \set stemLeftBeamCount = #1 a'16 b'8 a'16] |
+        r4 a''8[ d''8] b''16[ f''16 g''16 \set stemRightBeamCount = #1 a''16~ a''8.
+        g''16] |
         a'8[ \set stemLeftBeamCount = #1 b'16 \set stemRightBeamCount = #1 c''16
         \set stemLeftBeamCount = #1 d''16 \set stemRightBeamCount = #1 c''16 b'8]
         e''8[ \set stemLeftBeamCount = #1 d''16 \set stemRightBeamCount = #1 c''16~
@@ -146,8 +147,8 @@ global = {
         \set stemLeftBeamCount = #1 b'16 \set stemRightBeamCount = #1 a'16 g'8] c''8[
         \set stemLeftBeamCount = #1 b'16 \set stemRightBeamCount = #1 a'16~ \set stemLeftBeamCount = #1
         a'16 b'8 a'16] |
-        b''8[ a''8~ a''8 \set stemLeftBeamCount = #1 a'16 g'16] f'8[ \set stemLeftBeamCount = #1
-        g'16 \set stemRightBeamCount = #1 b'16~ b'8. a'16] |
+        b''8[ a''8~ a''8 \set stemLeftBeamCount = #1 a'16 g'16] \stemDown b'4 \stemUp
+        a'16[ g'8 a'16] |
         r4 b''8[ a''8~] a''8[ \set stemLeftBeamCount = #1 a'16 \set stemRightBeamCount = #1
         g'16 f'8 e'16] r16 |
         r4 g''8[ c''8] a''16[ e''16 f''16 \set stemRightBeamCount = #1 g''16~ g''8.
@@ -173,40 +174,40 @@ global = {
         \set stemLeftBeamCount = #1 d'16 \set stemRightBeamCount = #1 c'16 b8] |
         r4 d''8[ c''8~] c''8[ \set stemLeftBeamCount = #1 c'16 \set stemRightBeamCount = #1
         b16 a8 g16] r16 |
-        \stemUp d'2 d'2 |
-        r2 b2 |
-        \stemDown g'8[ c'8 \set stemLeftBeamCount = #1 a'16 e'16 f'16 g'16~] g'8.[
-        \set stemRightBeamCount = #1 f'16 e'8 \set stemLeftBeamCount = #1 f'16 g'16]
-        |
-        \stemUp b4~ b8 r8 a4~ a8 r8 |
-        g2 f2 |
-        \stemDown d'8[ \set stemLeftBeamCount = #1 e'16 \set stemRightBeamCount = #1
-        g'16~ g'8. f'16] e'8[ \set stemLeftBeamCount = #1 f'16 \set stemRightBeamCount = #1
-        g'16 \set stemLeftBeamCount = #1 a'16 g'16 f'16] r16 |
-        \stemUp e'2 c'4~ c'8 r8 |
+        \stemUp a2 e'2 |
+        f'2 c'2 |
+        r4 \stemDown g'8[ c'8] a'16[ e'16 f'16 \set stemRightBeamCount = #1 g'16~
+        g'8. f'16] |
+        \stemUp e'4~ e'8 r8 c'2 |
         c'2 a2 |
-        \stemDown e''8[ d''8] r8 d'16[ c'16] b8[ \set stemLeftBeamCount = #1 a16
-        \set stemRightBeamCount = #1 g16~ \set stemLeftBeamCount = #1 g16 a8 g16]
+        \stemDown d'16[ r16 \set stemLeftBeamCount = #1 e'16 \set stemRightBeamCount = #1
+        g'16~ g'8. f'16] e'8[ \set stemLeftBeamCount = #1 f'16 \set stemRightBeamCount = #1
+        g'16 \set stemLeftBeamCount = #1 a'16 \set stemRightBeamCount = #1 g'16 f'8]
         |
+        \stemUp c'4~ c'8 r8 g2 |
+        a2 e'4~ e'8 r8 |
+        \stemDown e''8[ d''8~ d''8 \set stemLeftBeamCount = #1 d'16 c'16] b8[ \set stemLeftBeamCount = #1
+        a16 \set stemRightBeamCount = #1 g16~ \set stemLeftBeamCount = #1 g16 a8
+        g16] |
         \stemUp c'4~ c'8 r8 c'2 |
-        a2 a2 |
-        \stemDown d'16[ r16 g8 \set stemLeftBeamCount = #1 e'16 b16 c'16 d'16~] d'8.[
+        a2 a4~ a8. r16 |
+        \stemDown d'8[ g8 \set stemLeftBeamCount = #1 e'16 b16 c'16 d'16~] d'8.[
         \set stemRightBeamCount = #1 c'16 b8 \set stemLeftBeamCount = #1 c'16 d'16]
         |
-        \stemUp d'2 r2 |
-        b2 g2 |
+        \stemUp b4~ b8 r8 a2 |
+        g4~ g8 r8 f2 |
         \stemDown a8[ \set stemLeftBeamCount = #1 b16 \set stemRightBeamCount = #1
-        d'16~ \set stemLeftBeamCount = #1 d'16 r8 \set stemLeftBeamCount = #1 c'16]
-        b8[ \set stemLeftBeamCount = #1 c'16 \set stemRightBeamCount = #1 d'16 \set stemLeftBeamCount = #1
-        e'16 \set stemRightBeamCount = #1 d'16 c'8] |
-        \stemUp b2 a4~ a8 r8 |
-        g2 f4~ f8 r8 |
-        g1 |
-        a2 e'4~ e'8 r8 |
-        a2 c'2 |
-        b4~ b8 r8 \stemDown c''2 |
-        g'8[ c'8 \set stemLeftBeamCount = #1 a'16 e'16 f'16 g'16~] g'8.[ \set stemRightBeamCount = #1
-        f'16 e'8 \set stemLeftBeamCount = #1 f'16 g'32] r32 |
+        d'16~ d'8. c'16] b8[ \set stemLeftBeamCount = #1 c'16 \set stemRightBeamCount = #1
+        d'16 \set stemLeftBeamCount = #1 e'16 d'16 c'16] r16 |
+        \stemUp c'2 c'2 |
+        a4~ a8 r8 a2 |
+        f'4~ f'4~ f'4~ f'8 r8 |
+        a2 e'2 |
+        a4~ a8. r16 c'2 |
+        g4~ g8 r8 e'2 |
+        \stemDown g'8[ c'8 \set stemLeftBeamCount = #1 a'16 e'16 f'16 g'16~] g'8.[
+        \set stemRightBeamCount = #1 f'16 e'8 \set stemLeftBeamCount = #1 f'16 g'32]
+        r32 |
         e'1 |
         \stemUp g4~ g8 r8 d'2 |
         c'2 b2 |
@@ -225,29 +226,30 @@ global = {
         f16 e8 \set stemLeftBeamCount = #1 f16 g16] |
         b,8[ \set stemLeftBeamCount = #1 c16 \set stemRightBeamCount = #1 e16~ \set stemLeftBeamCount = #1
         e16 r8 \set stemLeftBeamCount = #1 d16] c8[ \set stemLeftBeamCount = #1 d16
-        \set stemRightBeamCount = #1 e16 \set stemLeftBeamCount = #1 f16 e16 d16]
-        r16 |
-        g16[ f8 \set stemRightBeamCount = #1 e16 d8 e8] g16[ d16 e16 \set stemRightBeamCount = #1
+        \set stemRightBeamCount = #1 e16 \set stemLeftBeamCount = #1 f16 \set stemRightBeamCount = #1
+        e16 d8] |
+        f16[ r16 \set stemLeftBeamCount = #1 e16 \set stemRightBeamCount = #1 d16~
+        \set stemLeftBeamCount = #1 d16 e8 d16] g16[ d16 e16 \set stemRightBeamCount = #1
         f16~ \set stemLeftBeamCount = #1 f16 r8 \set stemLeftBeamCount = #1 e16]
         |
-        e16[ d8 \set stemRightBeamCount = #1 c16 b,8 c16] r16 e16[ b,16 c16 \set stemRightBeamCount = #1
-        d16~ d8. c16] |
+        d8[ \set stemLeftBeamCount = #1 c16 \set stemRightBeamCount = #1 b,16~ \set stemLeftBeamCount = #1
+        b,16 \set stemRightBeamCount = #1 c16 r16 \set stemLeftBeamCount = #1 b,16]
+        e16[ b,16 c16 \set stemRightBeamCount = #1 d16~ d8. c16] |
         g16[ r16 \set stemLeftBeamCount = #1 a16 \set stemRightBeamCount = #1 c'16~
         c'8. b16] a8[ \set stemLeftBeamCount = #1 b16 \set stemRightBeamCount = #1
-        c'16 \set stemLeftBeamCount = #1 d'16 \set stemRightBeamCount = #1 c'16 b8]
-        |
-        g16[ f8 \set stemRightBeamCount = #1 e16 d8 e8] \stemDown f4 \stemUp e16[
-        d8 e16] |
-        e16[ \set stemRightBeamCount = #1 d16 r16 \set stemLeftBeamCount = #1 c16
-        b,8 c8] \stemDown d4 \stemUp c16[ \set stemRightBeamCount = #1 b,16 r16 \set stemLeftBeamCount = #1
-        c16] |
+        c'16 \set stemLeftBeamCount = #1 d'16 c'16 b16] r16 |
+        a16[ e16 f16 \set stemRightBeamCount = #1 g16~ g8. f16] f16[ \set stemRightBeamCount = #1
+        e16 r16 \set stemLeftBeamCount = #1 d16 c8 d8] |
+        f16[ c16 d16 \set stemRightBeamCount = #1 e16~ \set stemLeftBeamCount = #1
+        e16 r8 \set stemLeftBeamCount = #1 d16] d16[ c8 \set stemRightBeamCount = #1
+        b,16 a,8 b,16] r16 |
         d8[ g,8 \set stemLeftBeamCount = #1 e16 b,16 c16 d16~] d16[ r8 \set stemLeftBeamCount = #1
         c16 b,8 \set stemLeftBeamCount = #1 c16 d16] |
         a16[ e16 f16 \set stemRightBeamCount = #1 g16~ \set stemLeftBeamCount = #1
-        g16 r8 \set stemLeftBeamCount = #1 f16] f16[ e8 \set stemRightBeamCount = #1
-        d16 c8 d16] r16 |
-        f16[ c16 d16 \set stemRightBeamCount = #1 e16~ e8. d16] d16[ \set stemRightBeamCount = #1
-        c16 r16 \set stemLeftBeamCount = #1 b,16 a,8 b,8] |
+        g16 r8 \set stemLeftBeamCount = #1 f16] b,4 a,16[ \set stemRightBeamCount = #1
+        g,16 r16 \set stemLeftBeamCount = #1 a,16] |
+        f16[ c16 d16 \set stemRightBeamCount = #1 e16~ e8. d16] g,8 r8 f,16[ e,8
+        f,16] |
         c8[ \set stemLeftBeamCount = #1 d16 \set stemRightBeamCount = #1 f16~ \set stemLeftBeamCount = #1
         f16 r8 \set stemLeftBeamCount = #1 e16] d8[ \set stemLeftBeamCount = #1 e16
         \set stemRightBeamCount = #1 f16 \set stemLeftBeamCount = #1 g16 f16 e16]
@@ -259,24 +261,23 @@ global = {
         b,16 a,8 b,8] |
         d16[ r16 \set stemLeftBeamCount = #1 e16 \set stemRightBeamCount = #1 g16~
         g8. f16] e8[ \set stemLeftBeamCount = #1 f16 \set stemRightBeamCount = #1
-        g16 \set stemLeftBeamCount = #1 a16 \set stemRightBeamCount = #1 g16 f8]
-        |
-        \stemDown g4 \stemUp f16[ e8 f16] e16[ r16 \set stemLeftBeamCount = #1 d16
-        \set stemRightBeamCount = #1 c16~ \set stemLeftBeamCount = #1 c16 d8 c16]
-        |
-        \stemDown e8 r8 \stemUp d16[ c8 d16] c8[ \set stemLeftBeamCount = #1 b,16
-        \set stemRightBeamCount = #1 a,16~ \set stemLeftBeamCount = #1 a,16 b,8 a,16]
-        |
+        g16 \set stemLeftBeamCount = #1 a16 g16 f16] r16 |
+        g16[ f8 \set stemRightBeamCount = #1 e16 d8 e8] f,16[ r16 \set stemLeftBeamCount = #1
+        g,16 \set stemRightBeamCount = #1 b,16~ b,8. a,16] |
+        e16[ d8 \set stemRightBeamCount = #1 c16 \set stemLeftBeamCount = #1 b,16
+        r16 c8] d8[ \set stemLeftBeamCount = #1 e,16 \set stemRightBeamCount = #1
+        g,16~ g,8. f,16] |
         r4 r4 r4 a8[ d8] |
-        g16[ f8 \set stemRightBeamCount = #1 e16 \set stemLeftBeamCount = #1 d16
-        r16 e8] f,8[ \set stemLeftBeamCount = #1 g,16 \set stemRightBeamCount = #1
-        b,16~ b,8. a,16] |
-        e16[ \set stemRightBeamCount = #1 d16 r16 \set stemLeftBeamCount = #1 c16
-        b,8 c8] d8[ \set stemLeftBeamCount = #1 e,16 \set stemRightBeamCount = #1
+        f8[ \set stemLeftBeamCount = #1 e16 \set stemRightBeamCount = #1 d16~ \set stemLeftBeamCount = #1
+        d16 \set stemRightBeamCount = #1 e16 r16 \set stemLeftBeamCount = #1 d16]
+        f,8[ \set stemLeftBeamCount = #1 g,16 \set stemRightBeamCount = #1 b,16~
+        b,8. a,16] |
+        d8[ \set stemLeftBeamCount = #1 c16 \set stemRightBeamCount = #1 b,16~ \set stemLeftBeamCount = #1
+        b,16 c8 b,16] d,8[ \set stemLeftBeamCount = #1 e,16 \set stemRightBeamCount = #1
         g,16~ \set stemLeftBeamCount = #1 g,16 r8 \set stemLeftBeamCount = #1 f,16]
         |
-        b,8[ e,8 \set stemLeftBeamCount = #1 c16 g,16 a,16 b,16~] b,8.[ \set stemRightBeamCount = #1
-        a,16 g,8 \set stemLeftBeamCount = #1 a,16 b,16] |
+        a8[ d8 \set stemLeftBeamCount = #1 b16 f16 g16 a16~] a8.[ \set stemRightBeamCount = #1
+        g16 f8 \set stemLeftBeamCount = #1 g16 a16] |
         f16[ r16 \set stemLeftBeamCount = #1 e16 \set stemRightBeamCount = #1 d16~
         \set stemLeftBeamCount = #1 d16 e8 d16] g,8[ \set stemLeftBeamCount = #1
         a,16 \set stemRightBeamCount = #1 b,16 \set stemLeftBeamCount = #1 c16 b,16
@@ -285,8 +286,7 @@ global = {
         b,16 c8 b,16] e,16[ r16 \set stemLeftBeamCount = #1 f,16 \set stemRightBeamCount = #1
         g,16 \set stemLeftBeamCount = #1 a,16 \set stemRightBeamCount = #1 g,16 f,8]
         |
-        g,16[ r16 \set stemLeftBeamCount = #1 a,16 \set stemRightBeamCount = #1 c16~
-        c8. b,16] a8[ g8] r8 g,16[ f,16] |
+        c8 r8 b,16[ a,8 b,16] a8[ g8] r8 g,16[ f,16] |
         g8[ \set stemLeftBeamCount = #1 a16 \set stemRightBeamCount = #1 c'16~ c'8.
         b16] a16[ r16 \set stemLeftBeamCount = #1 b16 \set stemRightBeamCount = #1
         c'16 \set stemLeftBeamCount = #1 d'16 \set stemRightBeamCount = #1 c'16 b8]

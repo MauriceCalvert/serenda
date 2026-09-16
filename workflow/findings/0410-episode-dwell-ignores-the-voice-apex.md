@@ -62,8 +62,11 @@ what keeps the harmony sounding under a two-voice episode, so a clamp must not s
 ## Resolution
 
 Built on branch `s/f0410-dwell-apex` (2026-09-16), **ear-gated**: it moves two of the three approved trio
-anchors, so it lands only on the operator's blind A/B (`d:\downloads\serenda\f0410_dwell_ab`, the key in the
-worktree's `output\f0410_ab_key.md`).
+anchors, so it lands only on the operator's blind A/B (`d:\downloads\serenda\f0410_dwell_ab`; the key is
+preserved in the main checkout at `output\pruned_worktrees\f0410-dwell-apex\f0410_ab_key.md`).
+
+**Operator verdict 2026-09-16: "f0410_dwell_ab accepted".** Landed after rebasing onto master `ee72785b`, with
+the two changed C anchors re-baselined in the same change (`weaver_algorithm.md` §12, last entry).
 
 **Corpus fact** (`tools/mine_sinfonia_dwell.py`, the 15 keyboard Sinfonias BWV 787-801; a HOLD is an inner
 note of a crotchet or more while both outer voices attack inside it; 303 holds, all 15 pieces):
@@ -91,7 +94,8 @@ the corpus's third margin under the treble and its any-instant bass bound (they 
 stretto and `prize_C_1022_24`'s bars 17 and 22, none of which this finding reports).
 
 **Predictions and outcome** (one confirming batch, before/after in the same checkout; written out in the
-worktree's `output\f0410_predictions.md`):
+since-pruned worktree's `output\f0410_predictions.md`, kept in the main checkout at
+`output\pruned_worktrees\f0410-dwell-apex\f0410_predictions.md`):
 - Example A demonstration byte-identical: HELD. `prize_Am_1013_08` `.note`/`.mid` byte-identical: HELD.
 - Repro (`flute_harpsichord`): dwells above the apex 78: 6 -> 0; above the flute at their attack: 8 -> 0;
   under the left hand at their attack: 1 -> 0; largest step between consecutive dwells: 26 -> 9 semitones; no

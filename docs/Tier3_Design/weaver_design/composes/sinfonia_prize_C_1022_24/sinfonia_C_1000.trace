@@ -78,15 +78,15 @@ L2 Entry   bar 27 C stretto voice=2
 L2 Episode bars 28-29 C -> C
 L2 Cadence bar 31 C PAC [final s5 None tells=-]
 L3 Cadence bar 31 -> 3 notes v0 | 9 notes v1 | 6 notes v2
-L3 Total: 638 notes
+L3 Total: 626 notes
 Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
 Scores:
   hard_fault_count: 0.0000
-  smoothness: 0.7509
-  mean_interval_st: 2.6943
-  harmonic_quality: 0.5940
-  key_correlation: 0.8040
-  tension_dtw: 2.5649
-  smoothness_v0: 0.7679
-  smoothness_v1: 0.6931
-  smoothness_v2: 0.7588
+  smoothness: 0.7396
+  mean_interval_st: 2.7342
+  harmonic_quality: 0.6109
+  key_correlation: 0.7898
+  tension_dtw: 3.1960
+  smoothness_v0: 0.7576
+  smoothness_v1: 0.6796
+  smoothness_v2: 0.7489
