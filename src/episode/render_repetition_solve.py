@@ -38,6 +38,7 @@ from episode.render_refusal import (
     joint_decline,
     leader_solo_decline,
     reject_infeasible_rep,
+    transform_attempt_label,
 )
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_repetition_lines import (
@@ -287,6 +288,7 @@ def _transform_iteration(
     sl: _RepSlice,
     l_t: TransformSpec,
     f_t: TransformSpec,
+    attempt: int,
     boundary: PairBoundary | None,
     figure_history: dict[int, list[str]],
     tracer: Tracer,
@@ -294,12 +296,14 @@ def _transform_iteration(
     """One transform pair of the back-off: solve the leader, then either take
     the prep-pedal win, the joint-solve win, or carry on to the next transform
     with the decline the rejection names. Returns the verdict the facade loop
-    acts on."""
+    acts on. *attempt* is the pair's position in the back-off, which names it
+    apart from an identical pair at the other position (`transform_attempt_label`)."""
     lead: _LeaderLine = _leader_line(
         ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t,
         figure_history=figure_history, tracer=tracer,
     )
-    transforms: str = f"{l_t.name}/{f_t.name}"
+    transforms: str = transform_attempt_label(
+        leader=l_t.name, follower=f_t.name, attempt=attempt)
     if lead.result is None:
         return _LoopStep(
             kind="continue", win=None, leader_seat=lead.seat,
@@ -381,9 +385,9 @@ def _run_transform_loop(
     forbidden, and the infeasibility is fixed at source (subject draw / register
     seat), not papered over in the render."""
     tried: list[CarrierDecline | SolveDecline] = list(declines)
-    for l_t, f_t in sl.transform_pairs:
+    for attempt, (l_t, f_t) in enumerate(sl.transform_pairs):
         step: _LoopStep = _transform_iteration(
-            ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t, f_t=f_t,
+            ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t, f_t=f_t, attempt=attempt,
             boundary=boundary, figure_history=figure_history, tracer=tracer,
         )
         if step.kind == "break":

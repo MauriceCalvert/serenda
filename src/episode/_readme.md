@@ -28,7 +28,9 @@ realised by a constraint solver rather than by a template.
   directed free tail, seam and dominant-pedal handling, window escalation, and emission.
 - `render_refusal.py` — why a rep or a free tail was REJECTED (L030), as data on the refusal:
   each path tried, in order, with the gates that refused a certified carrier's candidates, or a
-  solve's pinned knots and where its search emptied (#0377).
+  solve's pinned knots and where its search emptied (#0377). A transform attempt names its
+  POSITION in the back-off (`scheduled` / `back-off`), so the two are readable apart when the
+  planner already scheduled `original` and both pairs are the same pair.
 
 **Figures and rhythm**
 

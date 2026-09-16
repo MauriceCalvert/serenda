@@ -546,3 +546,155 @@ designed here.
 **Not measured, for the next session:** whether a re-strike on an EIGHTH is ever actually put to the
 loop, and what makes the carriers decline at one rep and not at its siblings -- that, not the
 subject, is what picks the refusing rep.
+
+## Step 3 (2026-09-16): the duplicate entry answered, and the reach of the three fixes
+
+Operator ruling 2026-09-15 stands: confirm the cause, no generation fix. Steps 1 and 2 landed the
+path-realised trace (`93be9b3d`) and the five-refuser measurement (`739a8987`). This step answers
+the duplicate-entry question the #0377 integration raised, fixes it, and prices the three candidate
+fixes on paper. **Nothing in the generation changed.**
+
+### The duplicated refusal line: TWO ATTEMPTS SHARING A LABEL, not one entry written twice
+
+Read from source, then confirmed on the control compose. `_build_rep_slice` fixes
+`transform_pairs` as exactly two -- the pair the planner SCHEDULED for this rep, then
+`original`/`original` (`render_repetition_frame.py`) -- and `_run_transform_loop` runs
+`_transform_iteration` once per pair, appending each decline. At 1002's refusing rep the SCHEDULED
+pair is already `original`/`original`, so the two pairs are the SAME pair: both attempts genuinely
+ran, both genuinely declined, and they carried identical labels, identical knots and identical veto
+text. Nothing was appended twice.
+
+The second attempt is not dead code either, so it is not deduplicated: `_leader_line` mutates the
+Rule-of-Three `figure_history` accumulator, so a second run of the same pair is not guaranteed to
+decide the same way. Removing it would be a generation change, and this step makes none.
+
+Fixed as diagnostics only: each attempt now names its POSITION in the back-off
+(`render_refusal.transform_attempt_label`, over `_ATTEMPT_POSITIONS = ("scheduled", "back-off")`),
+so the refusal reads `transform original/original (scheduled): ...` then `transform
+original/original (back-off): ...`. The position also carries the fact that mattered at this rep --
+the schedule was already `original`, which subdivides nothing at any duration or index, so no
+diminish ever ran there. The label asserts a third pair must name itself. It sits in
+`render_refusal` (the module that turns what each path did into text, 51 -> 55 statements) rather
+than in `render_repetition_solve`, which was at 79 of the 80-statement M008 module cap and is left
+at 79; `_render_repetition` stays at the 30-statement function cap, unchanged.
+
+**Confirmation, predicted before composing and held exactly.** `--genre duetto --home-key C --seed
+1015 --seed 1025 --seed 1002 --no-annotate --no-pdf --mechanical`, branch against the same compose
+at this branch's base (`f50ae939`, the main checkout):
+
+- `duetto_C_1015` and `duetto_C_1025`, `.note` and `.mid`: byte-identical (md5). Summaries match
+  Step 1 (1015: 52 bars, 946 notes, 0 errors, 8 warnings; 1025: 48, 779, 0, 7).
+- 1015's `.trace`: **0** changed lines -- it reaches the transform loop at no rep.
+- 1025's `.trace`: exactly **2** changed lines, the two loop-realised reps Step 1 recorded (bar 23
+  rep 3 `inverted_kopfmotiv`, bar 38 rep 3 `kopfmotiv`), each gaining ` (scheduled)`.
+- 1002 refuses at bar 7 rep 0 with the same knots and the same `repeat 1`; its two decline headings
+  now read `(scheduled)` and `(back-off)`.
+
+### (v) closed for the short case: "shorter than an eighth" IS "no transform can separate it"
+
+Measured over all 500 listed rows of `4-4_1bar_bar_2v`, rebuilding each pair with
+`pair_from_survivor` and extracting every viable zone with the planner's own `_zone_viable` /
+`extract_paired_skeleton`: of every re-strike whose first note is shorter than an eighth, **0** are
+separable by any transform in `rhythm_transforms.yaml`. That is not a sample result -- every
+diminish carries `min_input_duration` 1/8 or 1/4, so (v)'s second conjunct `dur_i >=
+min_input_duration` is unsatisfiable below an eighth, whatever `subdivisions[i]` says. (iv)'s
+duration test and (v)'s separability test are therefore the SAME set below an eighth; (v) is the
+general statement, and it is what also decides the eighth-or-longer cases, where the note's INDEX
+picks the transform (1015 index 1 -> `diminish_one`/`diminish_aggressive`; 1025 index 0 ->
+`diminish_two`/`diminish_aggressive`).
+
+The scan reproduces the 213-row count of the earlier measurement, and `pool[seed % 32]` reproduces
+all nine recorded draws, so the transcription is checked against known values at two points.
+
+| over the 500 listed rows | rows |
+|---|---|
+| a viable zone re-strikes at all | 213 |
+| ... on a note SHORTER than an eighth (unseparable by any transform) | 136 |
+| ... only on an eighth or longer (index decides) | 77 |
+| short re-strike by zone: kadenz / kopfmotiv / inverted_kopfmotiv / fortspinnung | 94 / 37 / 37 / 34 |
+| kadenz zones that ARE the re-struck pair (2 notes, nothing left if folded) | 32 |
+
+**At the pool level the property is a clean discriminator, and Step 2's conclusion still stands.**
+Over the duetto's 32 major grail rows, "a short re-strike in a viable zone" selects exactly
+{1002, 1009, 1016, 1018, 1031} -- the five refusers -- with zero false positives among the 27 that
+compose. 1015 (1/8) and 1025 (1/8) are correctly spared, and so are 1001 and 1008, whose re-strikes
+sit on an eighth and a crotchet. It remains NECESSARY and not sufficient: Step 2 showed the same
+subject carries nearly every other rep, and the carriers' own gates pick which rep refuses.
+
+### Reach of the three candidate fixes (measured, not implemented)
+
+Pools: the duetto draws the GRAIL rung (32 major rows, 38 minor); the invention and sinfonia draw
+`ordinary`, i.e. the whole mode pool (245 major, 255 minor). Duetto seeds 1000-1031 in one key
+cover all 32 major grail rows exactly once.
+
+| | (a) planner skips the zone | (b) extraction folds the note | (c) the veto exempts a subject-pinned re-strike |
+|---|---|---|---|
+| where it acts | `_select_skeleton` / `extract_all_skeletons` | `extract_paired_skeleton` | the leader's HC1 in `solver_path` + `solver_pair` |
+| library rows touched | 136 of 500 (27%) | the same 136 | 0 |
+| ... by zone | kadenz 94, kopf 37, inv_kopf 37, fort 34 | the same | -- |
+| duetto C seeds 1000-1031 | 5 (1002, 1009, 1016, 1018, 1031) | the same 5 | the same 5 |
+| ... of those, composing today | **0** | **0** | **0** |
+| duetto minor seeds 1000-1031 | 7 (1003, 1010, 1015, 1018, 1019, 1021, 1031), status unmeasured | the same 7 | only those that refuse |
+| invention / sinfonia | 69 of 245 major rows (28%), 67 of 255 minor (26%) -- overwhelmingly pieces that compose today | the same rows, and a deeper change | 0 |
+| does a composing piece change notes? | yes, ~1 piece in 4 outside the duetto | yes, ~1 in 4, plus a re-planned rhythm | **no, provably** |
+
+**(a)'s collateral.** The zone is dropped for the WHOLE piece, not the one rep: `extract_all_skeletons`
+builds the dict once, so every episode whose cycle position selects that source changes. Worse,
+`_select_skeleton` then hands the NEXT source in the cycle, so gap 1 takes `inverted_kopfmotiv` --
+which gap 2 also takes. Two consecutive episodes then share a skeleton, defeating the cycle whose
+stated purpose is cross-episode variety. And the kadenz zone is the subject's cadential tail, the
+one zone carrying its close; (a) removes it from every episode of ~19% of rows to prevent a fault
+Step 2 measured at roughly one rep in a dozen.
+
+**(b) cannot be built as stated.** Folding a re-struck short note into its predecessor leaves fewer
+than two structural notes in **48 zones over 43 rows**, where `extract_paired_skeleton`'s
+`assert len(upper_degrees) >= 2` fires. Among them `prize_C_25_32` (seed 1009), `prize_C_99_49`
+(1016) and `prize_C_22_56` (1018) -- **three of the five seeds (b) exists to fix**. It would have to
+refuse those zones as well, at which point it IS (a) for them, with (a)'s collateral plus a
+re-planned rhythm everywhere else (the note count feeds `_compute_fragmentation_schedule` and
+`_build_transform_schedule`, so every rep of every episode on that zone is re-planned).
+
+**(c) is provably confined to pieces that are refused today.** Two facts from source:
+
+1. At a knot the leader's candidate set is exactly `[gp.knot_pl]` (`solver_path.py:279`), and the
+   leader is never given a soft last window -- only the follower is passed `knot_soft_last=True`
+   (`render_repetition_solve._joint_solve`) -- so every leader knot is hard. When knots i and i+1
+   pin the same pitch level, EVERY state arriving at column i+1 carries `pv == knot_pl`, every
+   transition is a re-strike, and the column empties. There is no state of the world in which a
+   subject-pinned re-strike is vetoed and the solve still lives, so an exemption scoped to
+   `previous position is a knot AND this position is a knot AND both pin the same pl` can only fire
+   where the solve dies today. A free position is untouched, which is what keeps the anti-stasis
+   rule doing its work everywhere else.
+2. The back-off's second pair is always `original`/`original`, which knots every skeleton note, so a
+   rep whose first pair dies on a pinned re-strike is never rescued by the second. Today such a rep
+   is refused unconditionally once both carriers decline.
+
+**What (c) does not address, and must include.** R015: `solver_path.py:406` (and `solver_pair.py:499`)
+veto any move after two equal pitch levels that is not a step down. Exempting HC1 alone moves the
+death one column later wherever the note after the re-strike is not a step down -- and where the
+subject pins THREE equal notes it still refuses: `prize_C_22_56` (seed 1018) has kadenz pitch levels
+(0, 0, 0), so the third knot is neither exempt nor a step down. **(c) as stated fixes four of the
+five refusers and not the fifth.** It must exempt the resolution rule at a pinned knot too. Second
+gap: the exempted pair is then unpriced by the suspension machinery (which normally demands the
+repeat prepare a dissonance and resolve down), so the ordinary vertical costs have to carry it.
+Third, (c) leaves the TRIGGER alone -- the carriers still pick which rep falls through -- which is
+the correct division of labour, not an omission: the carriers are the preference layer, the solve is
+the legality layer, and the re-strike is a disagreement inside the legality layer.
+
+### Recommendation: (c), scoped to a skeleton-pinned re-strike, HC1 and R015 together
+
+Ranked (c) > (a) > (b). (c) is the only one that changes no piece that composes today, and it is the
+only one aimed at the actual disagreement: the skeleton is a literal excerpt of a corpus-certified
+subject, and it pins a repeat that the leader's cantus rule forbids -- two authorities disagreeing
+about the same three notes. (a) and (b) both silence the subject to satisfy the solver, across a
+quarter of the library, to prevent a fault that materialises in about one rep in a dozen; (b)
+additionally breaks on three of the five seeds it targets.
+
+This is a direction, not a design, and it changes notes in the five refusing seeds, so it is
+ear-gated and stays unbuilt pending the operator.
+
+### Still not measured
+
+Whether a re-strike on an EIGHTH is ever actually put to the loop (1015 and 1025 never reached it),
+and what makes the carriers decline at one rep and not at its siblings. That second question, not
+the subject, is what picks the refusing rep -- and it is the one a fix to the carriers would need.

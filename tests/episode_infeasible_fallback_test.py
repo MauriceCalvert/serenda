@@ -27,6 +27,7 @@ from driver import keyboard_scoring
 from episode.render_solve import _SOFT_KNOT_WINDOWS
 from episode.solver_infeasibility import SolveDeath, VoiceAtDeath
 from episode.solver_types import SolverConfig, SolverResult
+from tracer import NullTracer
 
 METRE: tuple[int, int] = (4, 4)
 BL: Fraction = Fraction(1)
@@ -228,6 +229,58 @@ def check_a_rejected_rep_names_where_the_leader_solo_solve_emptied() -> None:
         assert strict.endswith(
             "(weak beat) with 3 surviving state(s): leader attacks pl {-1} after sounding pl {-1}; "
             "vetoed by repeat 3"), strict
+
+
+class _CapturingTracer(NullTracer):
+    """Records every decision line, so a test can read WHICH path realised each rep -- the only
+    place a REALISED rep reports itself (a refused one is named by the rejection message)."""
+
+    def __init__(self) -> None:
+        self.lines: list[str] = []
+
+    def trace_decision(self, line: str) -> None:
+        self.lines.append(line)
+
+
+_REALISED: str = "): realised by "
+
+
+def check_every_realised_rep_names_the_path_that_realised_it() -> None:
+    """FALSIFIABLE (D003, #0377): a rep the renderer REALISES traces its bar, rep index, the
+    episode's skeleton source, how much of the skeleton the fragment used, and the path that
+    seated it. Without it a composing seed cannot be read against a refused one -- the gap that
+    made #0377's first confirming run uninformative. Remove the `_realised` wrapper and no line
+    carries 'realised by', so this fails."""
+    tracer: _CapturingTracer = _CapturingTracer()
+    notes = er.render_episode(
+        spec=_spec(), scoring=keyboard_scoring("harpsichord"), bar_length=BL, metre=METRE,
+        harmonic_grid=_grid(end=Fraction(4)), tracer=tracer,
+    )
+    assert notes, "the fixture episode must render, else there is no realised rep to name"
+    realised: list[str] = [line for line in tracer.lines if _REALISED in line]
+    assert len(realised) == _spec().repetition_count, tracer.lines
+    for r, line in enumerate(realised):
+        head, path = line.split(_REALISED)
+        assert head == (
+            f"L2e Episode bar {r + 1} (rep {r}, kopfmotiv skeleton, 4 of 4 skeleton notes"), line
+        assert path, f"the rep names no realising path: {line}"
+
+
+def check_the_two_transform_attempts_are_named_apart() -> None:
+    """FALSIFIABLE (#0377): the back-off tries the SCHEDULED pair, then original/original. When the
+    schedule already names `original` -- this fixture's case, and #0377's control rep -- the two
+    pairs are IDENTICAL, and the refusal listed two lines with the same transform names, which
+    reads as one entry written twice rather than two genuine attempts. Each attempt now names its
+    position in the back-off. Drop the position and the two headings collide, so this fails."""
+    assert _spec().transform_schedule[0] == _spec().follower_transform_schedule[0] == "original", (
+        "this fixture must schedule original/original at rep 0 -- the case where both back-off "
+        "pairs are the same pair")
+    lines: list[str] = _declined_lines(
+        solver=_LeaderDeathSolver(), grid=_secondary_dominant_grid(end=Fraction(4)))
+    heads: list[str] = [line for line in lines if line.startswith("  transform ")]
+    assert len(heads) == len(set(heads)) == 2, heads
+    assert "original/original (scheduled):" in heads[0], heads
+    assert "original/original (back-off):" in heads[1], heads
 
 
 def check_render_episode_routes_solves_through_the_injected_solver() -> None:

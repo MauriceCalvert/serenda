@@ -25,6 +25,27 @@ from episode.solver_types import EpisodeKnot
 # One level of nesting in the refusal text: a path's facts sit one level under its heading.
 _INDENT: str = "  "
 
+# The two positions of the transform back-off, in the order `_build_rep_slice` builds them
+# (render_repetition_frame): the pair the PLANNER scheduled for this rep, then original/original.
+_ATTEMPT_POSITIONS: tuple[str, str] = ("scheduled", "back-off")
+
+
+def transform_attempt_label(*, leader: str, follower: str, attempt: int) -> str:
+    """One back-off attempt's name: its transform pair and its POSITION in the back-off.
+
+    The position is not decoration. When the planner already schedules `original` for a rep the
+    two pairs are IDENTICAL, so both attempts carried the same transform names, the same knots and
+    the same veto text, and the refusal listed two lines a reader could not tell apart -- reading as
+    one entry written twice rather than two genuine attempts (#0377). The position also carries the
+    fact that decided that rep: the SCHEDULED pair was `original`, which subdivides nothing at any
+    duration or index, so no diminish ever ran there. Label text only -- nothing reads it back."""
+    assert attempt < len(_ATTEMPT_POSITIONS), (
+        f"transform attempt {attempt} has no name: the back-off grew past the "
+        f"{len(_ATTEMPT_POSITIONS)} positions {_ATTEMPT_POSITIONS} it is built with. Name the new "
+        f"position here, so a refusal never lists two attempts a reader cannot tell apart."
+    )
+    return f"{leader}/{follower} ({_ATTEMPT_POSITIONS[attempt]})"
+
 
 @dataclass(frozen=True)
 class CarrierDecline:
