@@ -96,9 +96,11 @@ def check_rejects_bool_level_db() -> None:
 
 def check_level_db_defaults_to_unity() -> None:
     ens = build_consort(data=_GOOD, name="probe")
-    assert all(v.level_db == 0.0 for v in ens.voices), (
-        "an unset level_db seats the voice at unity (0 dB)"
+    assert all(v.level_db is None for v in ens.voices), (
+        "an unset level_db is recorded as unauthored, so a rule owning the seat can tell"
     )
+    _binding, mix = load_consort("violin_cello", voice_count=2)
+    assert mix.levels == (0.0, 0.0), "an unauthored seat outside every rule renders at unity (0 dB)"
 
 
 def check_rejects_positive_duck_level() -> None:
@@ -233,9 +235,8 @@ def check_reverb_room_rejects_empty_name() -> None:
 
 def check_harpsichord_seats_the_bass_below_the_treble() -> None:
     # the real harpsichord consort: the left hand (voice 1) is seated -3.0 dB under
-    # the right (operator seat 2026-07-12, unified across the harpsichord consorts).
-    # Falsifiable: drop the level_db from data/consorts/harpsichord.yaml and
-    # levels[1] returns to 0.0 == levels[0].
+    # the right by the global left-hand rule (mix.consort_keyboard_seat, operator 2026-09-16).
+    # Falsifiable: drop the rule from consort_accompaniment and levels[1] returns to 0.0.
     _binding, mix = load_consort("harpsichord", voice_count=2)
     assert mix.levels == (0.0, -3.0)
     assert mix.levels[1] < mix.levels[0], "the bass hand sits under the treble"

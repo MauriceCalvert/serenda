@@ -1,9 +1,13 @@
-"""The global stereo and balance rules (operator rulings 2026-09-16, render_mix.md section 5.3): every
-consort's pans, and a keyboard-accompanies-solo consort's mixes / levels / ducks, are derived at load.
+"""The global stereo, left-hand seat and balance rules (operator rulings 2026-09-16, render_mix.md section
+5.3): every consort's pans, a keyboard's level seats, and a keyboard-accompanies-solo consort's mixes /
+levels / ducks, are derived at load.
 
-Must-reject fixtures: four or more bodies; a body split by another instrument; two keyboards beside a solo
-instrument; a registration chain; a derived seat below the mix floor; a registration naming itself. The
-holds pin each rule's values and the shipped flute_harpsichord, whose derivation must equal the ear's A/B.
+Must-reject fixtures: four or more bodies; a body split by another instrument or a placeholder; two
+keyboards beside a solo instrument; a registration chain; a derived seat below the mix floor; a registration
+naming itself; an authored level_db on a keyboard's bass or upper hand (0.0 included); a consort of
+placeholders only; a non-bool placeholder. The holds pin each rule's values and the shipped consorts the
+rules were ruled from: flute_harpsichord (the ear's A/B), harpsichord4 (the seat on the real bass),
+violin_solo (centred), harp (its authored seat kept).
 """
 import pytest
 
@@ -16,19 +20,21 @@ from mix.instrument_mix import InstrumentMix, load_instrument_mix
 
 
 def _consort(*rows: tuple) -> Consort:
-    """Rows of (instrument, mix, actuator or None, level_db)."""
+    """Rows of (instrument, mix, actuator or None, level_db or None[, extra voice keys])."""
     voices: list[dict] = []
-    for index, (instrument, mix, actuator, level_db) in enumerate(rows):
-        voice: dict = {"index": index, "instrument": instrument, "profile": "harpsichord", "mix": mix,
-                       "level_db": level_db}
+    for index, (instrument, mix, actuator, level_db, *extra) in enumerate(rows):
+        voice: dict = {"index": index, "instrument": instrument, "profile": "harpsichord", "mix": mix}
+        if level_db is not None:
+            voice["level_db"] = level_db
         if actuator is not None:
             voice["actuator"] = actuator
+        voice.update(*extra)
         voices.append(voice)
     return build_consort(data={"voices": voices}, name="probe")
 
 
 def _keyboard(count: int, instrument: str = "harpsichord") -> Consort:
-    return _consort(*[(instrument, instrument, None, 0.0)] * count)
+    return _consort(*[(instrument, instrument, None, None)] * count)
 
 
 def _balance(consort: Consort) -> DerivedBalance:
@@ -70,8 +76,8 @@ def check_two_bodies_put_the_upper_left_and_the_lower_right() -> None:
 
 def check_a_keyboards_hands_share_its_position_beside_another_body() -> None:
     assert derive_pans(_consort(("flute_concert", "flute_concert", None, 0.0),
-                                ("harpsichord", "harpsichord", "right_hand", 0.0),
-                                ("harpsichord", "harpsichord", "left_hand", -3.0))) == (-0.5, 0.5, 0.5)
+                                ("harpsichord", "harpsichord", "right_hand", None),
+                                ("harpsichord", "harpsichord", "left_hand", None))) == (-0.5, 0.5, 0.5)
 
 
 def check_three_bodies_seat_the_bass_centre() -> None:
@@ -94,13 +100,96 @@ def check_refuses_a_body_split_by_another_instrument() -> None:
         consort_bodies(consort)
 
 
+# --- placeholders: the rules count sounding bodies only ---------------------------------------------------
+
+
+_PLACEHOLDER: dict = {"placeholder": True}
+
+
+def check_a_placeholder_places_no_body_and_sits_centre() -> None:
+    consort: Consort = _consort(("violin", "violin", None, None), ("cello", "cello", None, None, _PLACEHOLDER))
+    assert consort_bodies(consort) == ((0,),)
+    assert derive_pans(consort) == (0.0, 0.0)
+
+
+def check_a_keyboard_beside_a_placeholder_still_spreads_as_one_body() -> None:
+    consort: Consort = _consort(*[("harpsichord", "harpsichord", None, None)] * 2,
+                                ("harpsichord", "harpsichord", None, None, _PLACEHOLDER))
+    assert derive_pans(consort) == (0.35, -0.35, 0.0)
+    assert _balance(consort).levels == (0.0, -3.0, 0.0)
+
+
+def check_violin_solo_centres_its_violin_and_keeps_its_levels_and_ducks() -> None:
+    mix = load_consort("violin_solo", voice_count=2)[1]
+    assert mix.pans == (0.0, 0.0)
+    assert mix.levels == (0.0, 0.0) and mix.ducks == (True, True)
+
+
+def check_refuses_a_consort_of_placeholders_only() -> None:
+    consort: Consort = _consort(("violin", "violin", None, None, _PLACEHOLDER),
+                                ("cello", "cello", None, None, _PLACEHOLDER))
+    with pytest.raises(AssertionError, match="every voice is a placeholder"):
+        consort_bodies(consort)
+
+
+def check_refuses_a_body_split_by_a_placeholder() -> None:
+    consort: Consort = _consort(("violin", "violin", None, None), ("cello", "cello", None, None, _PLACEHOLDER),
+                                ("violin", "violin", None, None))
+    with pytest.raises(AssertionError, match="must be adjacent"):
+        consort_bodies(consort)
+
+
+def check_refuses_a_placeholder_that_is_not_a_bool() -> None:
+    with pytest.raises(AssertionError, match="placeholder must be true or false"):
+        _consort(("violin", "violin", None, None, {"placeholder": "yes"}))
+
+
+# --- K: the left-hand seat ---------------------------------------------------------------------------------
+
+
+def check_a_keyboard_duet_seats_its_left_hand_three_under() -> None:
+    assert _balance(_keyboard(2)).levels == (0.0, -3.0)
+
+
+def check_a_keyboard_seats_only_its_lowest_voice() -> None:
+    assert _balance(_keyboard(3)).levels == (0.0, 0.0, -3.0)
+    assert _balance(_keyboard(4, instrument="organ")).levels == (0.0, 0.0, 0.0, -3.0)
+
+
+def check_harpsichord4_seats_the_real_bass_and_keeps_its_spread() -> None:
+    mix = load_consort("harpsichord4", voice_count=4)[1]
+    assert mix.levels == (0.0, 0.0, 0.0, -3.0)
+    assert mix.pans[0] == 0.35 and mix.pans[3] == pytest.approx(-0.35)
+
+
+def check_the_harp_is_no_keyboard_so_its_authored_seat_stands() -> None:
+    assert load_consort("harp", voice_count=2)[1].levels == (0.0, -3.0)
+
+
+def check_a_single_actuator_body_keeps_every_authored_seat() -> None:
+    assert _balance(_consort(("violin", "violin", None, None), ("violin", "violin", None, -2.0))).levels == (
+        0.0, -2.0)
+
+
+def check_refuses_a_level_db_authored_on_a_keyboards_bass() -> None:
+    consort: Consort = _consort(("harpsichord", "harpsichord", None, None), ("harpsichord", "harpsichord", None, -3.0))
+    with pytest.raises(AssertionError, match="global left-hand rule"):
+        _balance(consort)
+
+
+def check_refuses_a_level_db_authored_on_a_keyboards_upper_hand_even_at_unity() -> None:
+    consort: Consort = _consort(("organ", "organ", None, 0.0), ("organ", "organ", None, None))
+    with pytest.raises(AssertionError, match="global left-hand rule"):
+        _balance(consort)
+
+
 # --- balance: a keyboard accompanying solo instruments -------------------------------------------------
 
 
-def _flute_and_hands(instrument: str = "harpsichord", left_db: float = -3.0) -> Consort:
-    return _consort(("flute_concert", "flute_concert", None, 0.0),
-                    (instrument, instrument, "right_hand", 0.0),
-                    (instrument, instrument, "left_hand", left_db))
+def _flute_and_hands(instrument: str = "harpsichord") -> Consort:
+    return _consort(("flute_concert", "flute_concert", None, None),
+                    (instrument, instrument, "right_hand", None),
+                    (instrument, instrument, "left_hand", None))
 
 
 def check_an_accompanying_harpsichord_plays_its_lute_stop_six_under_and_the_solo_never_ducks() -> None:
@@ -117,8 +206,8 @@ def check_a_keyboard_declaring_no_registration_keeps_its_mix_but_still_sits_unde
 
 
 def check_a_lone_keyboard_keeps_its_mix_seats_and_duck() -> None:
-    balance: DerivedBalance = _balance(_consort(("harpsichord", "harpsichord", None, 0.0),
-                                                ("harpsichord", "harpsichord", None, -3.0)))
+    balance: DerivedBalance = _balance(_consort(("harpsichord", "harpsichord", None, None),
+                                                ("harpsichord", "harpsichord", None, None)))
     assert [m.name for m in balance.mixes] == ["harpsichord", "harpsichord"]
     assert balance.levels == (0.0, -3.0) and balance.ducks == (True, True)
 
@@ -137,8 +226,11 @@ def check_refuses_two_keyboards_beside_each_other() -> None:
 
 
 def check_refuses_a_seat_the_step_pushes_below_the_mix_floor() -> None:
+    # one hand of a keyboard is a one-voice body: no left-hand seat, so its authored level stands
+    one_hand: Consort = _consort(("flute_concert", "flute_concert", None, None),
+                                 ("harpsichord", "harpsichord", "left_hand", -20.0))
     with pytest.raises(AssertionError, match="below the mix floor"):
-        _balance(_flute_and_hands(left_db=-20.0))
+        _balance(one_hand)
 
 
 def check_refuses_a_registration_chain(monkeypatch: pytest.MonkeyPatch) -> None:

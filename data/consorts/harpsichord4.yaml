@@ -8,19 +8,17 @@
 # (one player, one distance). send = shared-reverb depth
 # (docs/Tier5_Guides/reverb_setup.md §5.2); ear-tuned.
 #
-# level_db = the LEFT-hand seat (render_mix section 5.3), meant for the bass and
-# seated under the right so the plucked low strings do not dominate -- the same
-# lever the 2-voice `harpsichord` consort uses. -3.0 dB is the operator's seat,
-# unified across the harpsichord consorts (2026-07-12). A track gain, not a
-# velocity trim -- the Sforzando harpsichord ignores
-# note velocity -- and it only bites under reaper_render's UNIFORM loudness normalise
-# (LUFS-I; a peak-normalise would re-pin the loudest bass note and undo the seat).
-# UNRESOLVED (2026-09-16): the seat sits on voice 1, but driver_scoring.keyboard_scoring puts the
-# LEFT hand on the LAST voice (voice 3, the bass; surface_frame's keyboard_4voice agrees), so it
-# seats an inner right-hand voice. No genre binds this consort today; the fix is an ear decision.
+# The LEFT-hand seat (render_mix section 5.3) is derived, never authored: the bass -- voice 3, the
+# last register seat, where driver_scoring.keyboard_scoring puts the left hand (surface_frame's
+# keyboard_4voice agrees) -- sits -3.0 dB under the other three, so the plucked low strings do not
+# dominate (the global left-hand rule for every keyboard, operator "yes" 2026-09-16, from the seat
+# unified across the harpsichord consorts 2026-07-12). A track gain, not a velocity trim -- the
+# Sforzando harpsichord ignores note velocity -- and it only bites under reaper_render's UNIFORM
+# loudness normalise (LUFS-I; a peak-normalise would re-pin the loudest bass note and undo the seat).
+# Until 2026-09-16 the seat was authored on voice 1, an inner right-hand voice (operator "fix bug").
 voices:
   - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25, level_db: -3.0}
+  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
   - {index: 2, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
   - {index: 3, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
 

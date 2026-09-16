@@ -7,19 +7,21 @@ sounds beside one or more solo bodies (one actuator each):
 
 - B1, the keyboard plays its lighter registration when its mix declares one
   (``accompanying_registration``, ``data/humanisation/mix/``): the harpsichord's is its lute stop;
-- B2, every keyboard voice sits ``_KEYBOARD_UNDER_DB`` under, on top of its own authored ``level_db`` seat;
+- B2, every keyboard voice sits ``_KEYBOARD_UNDER_DB`` under, on top of its seat (the left-hand rule's,
+  ``mix.consort_keyboard_seat``: a keyboard's hands author none);
 - B3, the solo voices never duck.
 
 Everywhere else -- a lone keyboard, a lone instrument, a consort of solo instruments -- every voice keeps its
-authored mix and seat and takes the lead/duck ride. Two keyboards in one consort are refused: no rule says
+authored mix, its seat (``mix.consort_keyboard_seat``) and the lead/duck ride. Two keyboards in one consort are refused: no rule says
 which one accompanies. Derived once, in the loader, so the humanisation (mixes, ducks) and the REAPER
 project (mixes, levels) read the same values.
 """
 from dataclasses import dataclass
 
 from common.constants import DUCK_DB_MIN
-from mix.consort_actuators import instrument_actuator_names
 from mix.consort_descriptor import Consort, ConsortVoice
+from mix.consort_keyboard_seat import seated_levels
+from mix.consort_stereo import is_keyboard
 from mix.instrument_mix import InstrumentMix, load_instrument_mix
 
 _KEYBOARD_UNDER_DB: float = -6.0
@@ -35,17 +37,18 @@ class DerivedBalance:
 
 def derive_balance(consort: Consort, bodies: tuple[tuple[int, ...], ...]) -> DerivedBalance:
     """The consort's mixes, levels and ducks under the accompaniment rule (module docstring)."""
-    keyboards: list[tuple[int, ...]] = [
-        body for body in bodies if len(instrument_actuator_names(consort.voices[body[0]].instrument)) > 1]
+    keyboards: list[tuple[int, ...]] = [body for body in bodies if is_keyboard(consort, body)]
     assert len(bodies) == 1 or len(keyboards) <= 1, (
         f"consort {consort.name!r} binds {len(keyboards)} keyboards "
         f"{[consort.voices[body[0]].instrument for body in keyboards]} beside other instruments; the "
         f"balance rule (render_mix.md section 5.3) defines one keyboard accompanying solo instruments, "
         f"not which of two accompanies. Bind one keyboard, or ask the operator for a rule")
     accompanying: tuple[int, ...] = keyboards[0] if len(bodies) > 1 and keyboards else ()
+    seats: tuple[float, ...] = seated_levels(consort, bodies)
     return DerivedBalance(
         mixes=tuple(_voice_mix(consort, voice, voice.index in accompanying) for voice in consort.voices),
-        levels=tuple(_voice_level(consort, voice, voice.index in accompanying) for voice in consort.voices),
+        levels=tuple(_voice_level(consort, voice.index, seats[voice.index], voice.index in accompanying)
+                     for voice in consort.voices),
         ducks=tuple(not accompanying or voice.index in accompanying for voice in consort.voices))
 
 
@@ -63,11 +66,11 @@ def _voice_mix(consort: Consort, voice: ConsortVoice, accompanies: bool) -> Inst
     return lighter
 
 
-def _voice_level(consort: Consort, voice: ConsortVoice, accompanies: bool) -> float:
-    """B2: the voice's authored seat, under by the accompaniment step when it accompanies."""
-    level: float = voice.level_db + (_KEYBOARD_UNDER_DB if accompanies else 0.0)
+def _voice_level(consort: Consort, index: int, seat: float, accompanies: bool) -> float:
+    """B2: the voice's seat, under by the accompaniment step when it accompanies."""
+    level: float = seat + (_KEYBOARD_UNDER_DB if accompanies else 0.0)
     assert level >= DUCK_DB_MIN, (
-        f"consort {consort.name!r} voice {voice.index}: its seat {voice.level_db} dB with the "
+        f"consort {consort.name!r} voice {index}: its seat {seat} dB with the "
         f"accompaniment's {_KEYBOARD_UNDER_DB} dB lands at {level}, below the mix floor {DUCK_DB_MIN}; "
-        f"raise the authored level_db")
+        f"raise the voice's level_db")
     return level

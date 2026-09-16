@@ -13,17 +13,17 @@
 # register"): one keyboard, the right hand +0.35, the left hand -0.35.
 # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
 # section 5.2): one instrument, one distance -> uniform send on both hands. Ear-tuned.
-# level_db = static loudness seat (render_mix section 5.3): the LEFT hand (voice 1, the
-# bass) is seated -3.0 dB under the right (operator seat 2026-07-12, unified across the
-# harpsichord consorts; earlier -6.0 from the fugue, -2.5 from the minuet). A track
-# gain, not a velocity trim (the Sforzando harpsichord ignores note
+# level seat (render_mix section 5.3), derived, never authored: the LEFT hand (voice 1, the
+# bass) sits -3.0 dB under the right -- the global left-hand rule for every keyboard (operator
+# "yes", 2026-09-16), from the seat unified across the harpsichord consorts on 2026-07-12
+# (earlier -6.0 from the fugue, -2.5 from the minuet). A track gain, not a velocity trim (the Sforzando harpsichord ignores note
 # velocity). The seat only bites because reaper_render applies a UNIFORM loudness
 # normalise (LUFS-I), NOT a peak-normalise -- a peak-normalise re-pins the loudest note (the plucked bass)
 # to the ceiling and undoes the seat. Residual low boom is the church reverb's own low
 # end (fed by both hands), which no per-voice seat reaches; ear-verdict "good enough".
 voices:
   - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25, level_db: -3.0}
+  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

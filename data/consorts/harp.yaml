@@ -5,8 +5,9 @@
 # hand's MIDI channel. Both voices sit centre -- the harp's instrument file declares ONE actuator, so
 # the global stereo rule (render_mix.md section 5.3) does not spread it by register -- with a uniform room
 # send. level_db: the LEFT hand (voice 1, the bass) is seated -3 dB under the right
-# so the low strings do not boom -- the same lever the harpsichord consort uses
-# (operator seat 2026-07-12); a track gain, ear-tunable at audition.
+# so the low strings do not boom (operator seat 2026-07-12); a track gain, ear-tunable at audition.
+# It stays AUTHORED: the global left-hand rule (render_mix.md section 5.3) seats keyboards -- bodies
+# declaring two or more actuators, the class the register spread uses -- and the harp declares one.
 voices:
   - {index: 0, instrument: harp, profile: harp, mix: harp, send: 0.25}
   - {index: 1, instrument: harp, profile: harp, mix: harp, send: 0.25, level_db: -3.0}

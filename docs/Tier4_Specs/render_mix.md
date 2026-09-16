@@ -74,8 +74,11 @@ ConsortVoice = frozen dataclass:
     profile:    str          # stem in data/humanisation/instruments/*.yaml (RENDER; humanises THIS voice)
     mix:        str          # stem in data/humanisation/mix/*.yaml  (RENDER, §1); the AUTHORED registration
     send:       float        # in [0, 1]; reverb send = depth (§5.4)
-    level_db:   float        # in [DUCK_DB_MIN, LEAD_DB_MAX]; AUTHORED static loudness seat (§5.3)
+    level_db:   float | None # in [DUCK_DB_MIN, LEAD_DB_MAX]; AUTHORED static loudness seat (§5.3); None = unity.
+                             # Refused on a keyboard's hand: the left-hand rule derives those seats (§5.3)
     actuator:   str | None   # one hand of a multi-actuator instrument (COMPOSE — A005); None = none named
+    placeholder: bool        # default false; a compose-time partner the consort is not auditioned with:
+                             # the §5.3 rules count sounding bodies only. Render-side; silences nothing
     # NOT authored (operator rulings 2026-09-16): pan and duck. A voice row naming either is refused at
     # load; the global rules of §5.3 derive them, and the final mix and level, onto ConsortMix.
 
@@ -136,7 +139,8 @@ ConsortBinding = frozen dataclass:        # the ONLY thing the planner receives
 
 ConsortMix = frozen dataclass:                    # the ONLY thing the render layer receives
     profiles, mixes, pans, sends, levels, ducks, balance, reverb_room  # no instrument-compass data
-    # pans: the stereo rule; mixes / levels / ducks: the accompaniment rule (§5.3), derived ONCE in
+    # pans: the stereo rule; levels: the left-hand seat rule; mixes / levels / ducks: the accompaniment
+    # rule on top (§5.3), derived ONCE in
     # load_consort, so the humanisation (.human.mid) and the REAPER project read the same values
 ```
 
@@ -169,7 +173,9 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
   one-keyboard form (every voice the same keyboard, no hand named) each throw naming the fix.
 - `send` in `[0, 1]`; `level_db` in `[DUCK_DB_MIN, LEAD_DB_MAX]`
   (default `0.0` = unity); out of range, or a non-number (a `bool`), throws.
-- an authored `pan` or `duck` throws, naming the global rule that derives it (§5.3); so do four or
+- an authored `pan` or `duck` throws, naming the global rule that derives it (§5.3), as does a `level_db`
+  on a hand of a keyboard body of two or more voices, and a consort whose every voice is a
+  `placeholder`; so do four or
   more instrument bodies (no stereo rule), a body whose voices are not adjacent seats, two keyboards
   beside a solo instrument, and an accompanying seat pushed below `DUCK_DB_MIN`.
 - `balance.duck.level_db` in `[DUCK_DB_MIN, 0]`; `lead.level_db` in
@@ -450,19 +456,23 @@ ride is the separate `<VOLENV>` (§5.2), and the two **compose multiplicatively*
 (a seated voice that is also ducked lands at `seat + duck` dB). The static seat is
 the only loudness lever on a velocity-deaf instrument (the Sforzando harpsichord
 ignores note velocity, so `duck.velocity_trim` is inaudible there); it is what
-seats the harpsichord's left hand `-3.0 dB` under the right.
+seats a keyboard's left hand `-3.0 dB` under the right (rule K below).
 
 #### The global stereo and balance rules (operator rulings 2026-09-16)
 
 "consorts should always be well spread stereo"; a single keyboard "Spread by register"; "make these as
-global rules, applied everywhere", scope "Stereo and balance". Both are applied once, in `load_consort`,
-from instrument data; no consort authors a pan or a duck.
+global rules, applied everywhere", scope "Stereo and balance"; the keyboard's left-hand seat, "yes". All
+are applied once, in `load_consort`, from instrument data; no consort authors a pan, a duck, or a
+keyboard hand's level.
 
 A **body** is one physical instrument: every voice naming the same `instrument` stem (a keyboard's
 hands; the one violin of `violin_duo`). A **keyboard** is a body whose instrument file declares two or
 more actuators. Register order is the canonical seat (`common.voice_layout`: voice 0 highest, the last
 voice the bass, the seat `driver_scoring.keyboard_scoring` gives the left hand); a body ranks by its
-highest voice and its voices must be adjacent seats.
+highest voice and its voices must be adjacent seats. Only SOUNDING voices form bodies: a voice declaring
+`placeholder: true` (a compose-time partner the consort is not auditioned with, `violin_solo`'s cello)
+belongs to none and sits `0.0`, so `violin_solo` is one violin body, centred. The declaration silences
+nothing -- a render without `--voice` still sounds the placeholder.
 
 **Stereo** (`src/mix/consort_stereo.py`):
 
@@ -477,6 +487,14 @@ highest voice and its voices must be adjacent seats.
 In a consort of several bodies every voice of a body takes the body's position (the hands of
 `flute_harpsichord` both sit at `+0.5`).
 
+**Left-hand seat** (`src/mix/consort_keyboard_seat.py`), rule **K**: a keyboard body of two or more voices
+(the class S1's register spread applies to) seats its bass -- the body's lowest register seat, where
+`keyboard_scoring` puts the left hand -- `-3 dB` under its other voices, which sit at `0 dB`
+(`harpsichord`, `organ`, `piano`, `clavichord`: `0 / -3`; `harpsichord3`: `0 / 0 / -3`; `harpsichord4`:
+`0 / 0 / 0 / -3`). The rule owns every seat of such a body, so an authored `level_db` on any of its voices
+is refused. Every other voice keeps its authored `level_db` (unity when none): the `harp` declares one
+actuator, so its authored `-3 dB` left-hand seat stands; `baroque_recorder_duo`'s bass recorder `-7 dB`.
+
 **Balance** (`src/mix/consort_accompaniment.py`), wherever one keyboard body sounds beside one or more
 solo (single-actuator) bodies:
 
@@ -484,11 +502,11 @@ solo (single-actuator) bodies:
   (`accompanying_registration` in `data/humanisation/mix/<mix>.yaml`: `harpsichord` -> `harpsichord_lute`);
   a mix declaring none keeps its mix. The declaration is render data, beside the mix it lightens, not in
   the compose-side instrument file (A005).
-- **B2** every keyboard voice's level is its authored `level_db` seat **-6 dB** (right hand `0 -> -6`,
+- **B2** every keyboard voice's level is its seat (rule K) **-6 dB** (right hand `0 -> -6`,
   left hand `-3 -> -9`).
 - **B3** every solo voice's duck is false (§4.1).
 
-Everywhere else each voice keeps its authored `mix` and `level_db` and ducks. Two keyboards beside a
+Everywhere else each voice keeps its authored `mix`, its seat and its duck. Two keyboards beside a
 solo instrument are refused. Of these fields only the mix is keyed by the temperament certificate, and
 the derived mix is the one the certificate was measured with.
 

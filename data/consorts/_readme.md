@@ -50,8 +50,13 @@ freely. Nor are the derived pan and duck.
 ## Stereo and balance are global rules, never authored (operator rulings 2026-09-16)
 
 "consorts should always be well spread stereo"; a single keyboard "Spread by register"; "make these as
-global rules, applied everywhere". The loader derives them for every consort
-(docs/Tier4_Specs/render_mix.md section 5.3) and REFUSES a voice row that authors `pan` or `duck`.
+global rules, applied everywhere"; the keyboard's left-hand seat, "yes". The loader derives them for
+every consort (docs/Tier4_Specs/render_mix.md section 5.3) and REFUSES a voice row that authors `pan` or
+`duck`, or a `level_db` on a keyboard's hand.
+
+The rules count SOUNDING voices only. A voice marked `placeholder: true` -- a compose-time partner the
+consort is not auditioned with, `violin_solo`'s cello -- belongs to no body and sits centre. It changes
+nothing composed or rendered: a render still sounds it unless `--voice` leaves it out.
 
 - **Stereo** (`src/mix/consort_stereo.py`). A body is one instrument stem. One body with two or more
   actuators (a keyboard) spreads by register seat: treble +0.35, bass -0.35, inner voices evenly
@@ -59,15 +64,21 @@ global rules, applied everywhere". The loader derives them for every consort
   -0.5 / +0.5, the bass body 0.0. Four or more: refused. A body's voices share its position.
 - **Balance** (`src/mix/consort_accompaniment.py`). Where one keyboard accompanies solo instruments, the
   keyboard plays its mix's `accompanying_registration` if it declares one (harpsichord -> harpsichord_lute),
-  every keyboard voice sits 6 dB under its authored `level_db`, and the solo voices never duck.
+  every keyboard voice sits 6 dB under its seat, and the solo voices never duck.
+- **Left-hand seat** (`src/mix/consort_keyboard_seat.py`). A keyboard body of two or more voices (the class
+  the register spread applies to) seats its bass -- its lowest register seat, where `keyboard_scoring`
+  puts the left hand -- -3 dB under its other voices, which sit at unity. The rule owns those seats, so a
+  `level_db` authored on any hand of such a body is refused. Every other voice keeps its authored
+  `level_db`: the harp declares one actuator, so its -3 dB left-hand seat stays authored.
 
 | consort | pans | levels (dB) | derived mix / duck |
 |---|---|---|---|
 | `harpsichord`, `clavichord`, `organ`, `piano` | +0.35 / -0.35 | 0 / -3 | as authored / all duck |
 | `harpsichord3` | +0.35 / 0.0 / -0.35 | 0 / 0 / -3 | as authored / all duck |
-| `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / -3 / 0 / 0 | as authored / all duck |
-| `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored | as authored / all duck |
-| every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `baroque_recorder_duo`, `violin_solo`) | -0.5 / +0.5 | as authored | as authored / all duck |
+| `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / -3 | as authored / all duck |
+| `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored (harp 0 / -3) | as authored / all duck |
+| `violin_solo` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
+| every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `baroque_recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
 | `sinfonia_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -9 | hands `harpsichord_lute`; flute never ducks |
 
@@ -109,11 +120,15 @@ optional with unity defaults.
   reverb room (higher = further back / wetter). Ear-tuned per instrument.
 - `level_db` -- optional float, default `0.0` (unity), clamped to `[DUCK_DB_MIN, LEAD_DB_MAX]`: the
   AUTHORED seat, to which the balance rule adds -6 dB for a keyboard accompanying solo instruments;
+  **refused** on a hand of a keyboard body of two or more voices, whose seats the left-hand rule derives;
   the voice's STATIC loudness seat, applied at the render edge as the track VOLPAN volume
   (render_mix S5.3). It is a seat like send, NOT the dynamic balance ride below -- the two
   compose multiplicatively (a seated voice that is also ducked lands at seat + duck dB). It exists
   because some instruments have no touch dynamic (the Sforzando harpsichord ignores note
   velocity), so a track gain is the only way to seat one hand gentler.
+- `placeholder` -- optional bool, default `false`: the voice is a compose-time partner the consort is not
+  auditioned with, so the stereo and balance rules leave it out of every body (it sits centre). It is
+  render-side only and silences nothing.
 - `duck` -- **refused.** Derived by the balance rule above: a solo instrument a keyboard accompanies
   never ducks -- it plays as the lead throughout (its instrument's own fills and velocity, its level
   ride flat at `balance.lead.level_db`) however the lead moves among the other voices (render_mix

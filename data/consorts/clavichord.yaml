@@ -5,14 +5,14 @@
 # saved track per hand's MIDI channel. Velocity path (a struck/plucked keyboard, no
 # CC1 dynamic stream), so a render passes --allow-flat-dynamics like the harpsichord.
 #
-# Structure and the bass -3.0 dB seat are copied verbatim from the harpsichord
-# consort (one instrument, one distance -> uniform send; the left hand seated under
-# the right); only the timbre changes. Ear-tune the seats if the clavichord's softer,
-# closer voice wants a different balance. pan is derived by register (the global stereo
+# Structure is copied verbatim from the harpsichord consort (one instrument, one distance ->
+# uniform send); only the timbre changes. The left hand sits -3.0 dB under the right, derived by
+# the global left-hand rule for every keyboard (render_mix.md section 5.3; operator "yes"
+# 2026-09-16) -- a clavichord wanting another balance needs a ruling on that rule, not a key here. pan is derived by register (the global stereo
 # rule, render_mix.md section 5.3): right hand +0.35, left -0.35.
 voices:
   - {index: 0, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25}
-  - {index: 1, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25, level_db: -3.0}
+  - {index: 1, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

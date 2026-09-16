@@ -6,7 +6,10 @@ A BODY is one physical instrument: every voice naming the same ``instrument`` st
 the one violin of a consort that gives it two voices -- exactly as ``driver_scoring`` gives each such voice
 one body. Register order is the canonical SEAT (``common.voice_layout``: the first seat is the highest, the
 last the bass, which is how ``driver_scoring.keyboard_scoring`` puts the bass on the left hand), so a body
-ranks by its highest voice, and one body's voices must be adjacent seats.
+ranks by its highest voice, and one body's voices must be adjacent seats. A KEYBOARD is a body whose
+instrument declares two or more actuators (``is_keyboard``, the one test every consort rule reads). Only a
+SOUNDING voice belongs to a body: a ``placeholder`` voice (a compose-time partner the consort is not
+auditioned with, ``violin_solo``'s cello) belongs to none, places nothing, and sits centre.
 
 - S1, one body. With two or more actuators (a keyboard's hands) its voices spread by register: the bass at
   ``-_KEYBOARD_SPREAD`` (left), the treble at ``+_KEYBOARD_SPREAD`` (right), the voices between evenly
@@ -32,42 +35,53 @@ _BODY_POSITIONS: dict[int, tuple[float, ...]] = {
 
 
 def consort_bodies(consort: Consort) -> tuple[tuple[int, ...], ...]:
-    """The consort's bodies, the highest first, each as its voices' seats, the highest first."""
+    """The consort's sounding bodies, the highest first, each as its voices' seats, the highest first."""
     seats: tuple[int, ...] = voice_layout.dense(voice_count=len(consort.voices)).present
     bodies: dict[str, list[int]] = {}
     for seat in seats:
+        if consort.voices[seat].placeholder:
+            continue
         bodies.setdefault(consort.voices[seat].instrument, []).append(seat)
+    assert bodies, (
+        f"consort {consort.name!r}: every voice is a placeholder, so nothing sounds; unmark the voices "
+        f"the consort is auditioned with")
     for instrument, members in bodies.items():
         adjacent: list[int] = list(range(members[0], members[0] + len(members)))
         assert members == adjacent, (
             f"consort {consort.name!r}: the voices on {instrument!r} sit at seats {members}, split by "
-            f"another instrument's voice. A body's voices must be adjacent in register (index 0 highest) "
+            f"another instrument's or a placeholder voice. A body's voices must be adjacent in register (index 0 highest) "
             f"for the stereo and balance rules to place it; reorder the voices")
     return tuple(tuple(members) for members in bodies.values())
+
+
+def is_keyboard(consort: Consort, body: tuple[int, ...]) -> bool:
+    """Whether the body's instrument declares two or more actuators (a keyboard's hands)."""
+    return len(instrument_actuator_names(consort.voices[body[0]].instrument)) > 1
 
 
 def derive_pans(consort: Consort) -> tuple[float, ...]:
     """Every voice's pan, voice-index-ordered, by the rule for the consort's body count."""
     bodies: tuple[tuple[int, ...], ...] = consort_bodies(consort)
+    pans: list[float] = [_CENTRE] * len(consort.voices)
     if len(bodies) == 1:
-        return _spread_one_body(consort)
+        for seat, pan in zip(bodies[0], _spread_one_body(consort, bodies[0])):
+            pans[seat] = pan
+        return tuple(pans)
     assert len(bodies) in _BODY_POSITIONS, (
         f"consort {consort.name!r} has {len(bodies)} instrument bodies "
         f"{[consort.voices[body[0]].instrument for body in bodies]}; no stereo rule is defined yet for "
         f"four or more bodies (render_mix.md section 5.3 rules one, two and three). Ask the operator "
         f"for one before binding this consort")
-    pans: list[float] = [_CENTRE] * len(consort.voices)
     for body, position in zip(bodies, _BODY_POSITIONS[len(bodies)]):
         for seat in body:
             pans[seat] = position
     return tuple(pans)
 
 
-def _spread_one_body(consort: Consort) -> tuple[float, ...]:
-    """S1: a keyboard's voices spread treble right to bass left; a single-actuator body centred."""
-    seats: tuple[int, ...] = voice_layout.dense(voice_count=len(consort.voices)).present
-    actuators: int = len(instrument_actuator_names(consort.voices[0].instrument))
-    if actuators == 1 or len(seats) == 1:
-        return (_CENTRE,) * len(seats)
-    step: float = 2 * _KEYBOARD_SPREAD / (len(seats) - 1)
-    return tuple(_KEYBOARD_SPREAD - step * rank for rank, _seat in enumerate(seats))
+def _spread_one_body(consort: Consort, body: tuple[int, ...]) -> tuple[float, ...]:
+    """S1, the body's pans in seat order: a keyboard's voices spread treble right to bass left; a
+    single-actuator body centred."""
+    if not is_keyboard(consort, body) or len(body) == 1:
+        return (_CENTRE,) * len(body)
+    step: float = 2 * _KEYBOARD_SPREAD / (len(body) - 1)
+    return tuple(_KEYBOARD_SPREAD - step * rank for rank in range(len(body)))

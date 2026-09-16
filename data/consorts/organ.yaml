@@ -4,7 +4,8 @@
 # Organ", Werckmeister III / A4=415, FLAC); reaper_render clones the one saved
 # track per hand's MIDI channel. Pipes sustain and are velocity-flat, so the ONLY
 # balance lever is the static seat: the LEFT hand (voice 1, the bass) sits -3 dB
-# under the right (operator seat 2026-07-12, matching the harpsichord). pan is derived
+# under the right, derived by the global left-hand rule for every keyboard (render_mix.md section
+# 5.3; operator "yes" 2026-09-16, from the 2026-07-12 seat matching the harpsichord). pan is derived
 # by register (render_mix.md section 5.3): right hand +0.35, left -0.35. Uniform room send.
 #
 # The organ renders through the Lady Chapel (St Albans) room, not the St Margaret's
@@ -14,7 +15,7 @@
 reverb_room: organ
 voices:
   - {index: 0, instrument: organ, profile: organ, mix: organ, send: 0.25}
-  - {index: 1, instrument: organ, profile: organ, mix: organ, send: 0.25, level_db: -3.0}
+  - {index: 1, instrument: organ, profile: organ, mix: organ, send: 0.25}
 
 balance:
   ramp_ms: 120.0

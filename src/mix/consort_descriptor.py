@@ -31,14 +31,19 @@ class ConsortVoice:
     them for every consort at load (``mix.consort_stereo``, ``mix.consort_accompaniment``),
     which also derive the render mix and level the voice finally takes.
 
-    ``level_db`` is the voice's STATIC loudness seat (default 0.0 = unity): where
+    ``level_db`` is the voice's AUTHORED STATIC loudness seat (``None`` = none authored, unity): where
     the voice sits in the mix regardless of role, applied at the render edge as the
     track's VOLPAN volume (render_mix section 5.3). It is a seat like ``send``, NOT
     the dynamic ``balance`` ride (section 4.4's ``level_db`` owns balance): the two compose
     multiplicatively (a seated voice that is also ducked lands at seat + duck dB).
     It exists because some instruments have no touch dynamic -- the Sforzando
     harpsichord ignores note velocity -- so the only way to seat one hand gentler is
-    a track gain, not a velocity trim.
+    a track gain, not a velocity trim. A keyboard's hands take theirs from the global left-hand seat
+    rule instead (``mix.consort_keyboard_seat``), which refuses one authored on them.
+
+    ``placeholder`` marks a compose-time partner the consort is not auditioned with (the cello
+    ``violin_solo`` composes its violin against). It changes nothing composed or rendered: the stereo
+    and balance rules count SOUNDING bodies only, so a placeholder places no body and sits centre.
 
     ``actuator`` names ONE hand of a multi-actuator instrument (``right_hand`` of the
     harpsichord) when a consort mixes a keyboard with other instruments: that hand is
@@ -52,8 +57,9 @@ class ConsortVoice:
     profile: str
     mix: str
     send: float = 0.0
-    level_db: float = 0.0
+    level_db: float | None = None
     actuator: str | None = None
+    placeholder: bool = False
 
     def __post_init__(self) -> None:
         assert isinstance(self.index, int) and not isinstance(self.index, bool), (
@@ -75,6 +81,21 @@ class ConsortVoice:
         assert 0.0 <= self.send <= 1.0, (
             f"consort voice {self.index}: send {self.send} is outside [0, 1]"
         )
+        self._check_level_db()
+        assert isinstance(self.placeholder, bool), (
+            f"consort voice {self.index}: placeholder must be true or false, got {self.placeholder!r}"
+        )
+        assert self.actuator is None or (
+            isinstance(self.actuator, str) and self.actuator
+        ), (
+            f"consort voice {self.index}: actuator must be a non-empty actuator name of "
+            f"its instrument (e.g. right_hand), got {self.actuator!r}"
+        )
+
+    def _check_level_db(self) -> None:
+        """An authored seat is a number inside the mix dB envelope; ``None`` authors none."""
+        if self.level_db is None:
+            return
         assert isinstance(self.level_db, (int, float)) and not isinstance(
             self.level_db, bool
         ), (
@@ -85,12 +106,6 @@ class ConsortVoice:
             f"consort voice {self.index}: level_db {self.level_db} is outside "
             f"[{DUCK_DB_MIN}, {LEAD_DB_MAX}] (the mix dB envelope; negative seats "
             f"the voice quieter)"
-        )
-        assert self.actuator is None or (
-            isinstance(self.actuator, str) and self.actuator
-        ), (
-            f"consort voice {self.index}: actuator must be a non-empty actuator name of "
-            f"its instrument (e.g. right_hand), got {self.actuator!r}"
         )
 
 
@@ -212,8 +227,9 @@ def build_consort(data: dict, name: str) -> Consort:
             profile=str(rv["profile"]),
             mix=str(rv["mix"]),
             send=float(rv.get("send", 0.0)),
-            level_db=float(rv.get("level_db", 0.0)),
+            level_db=None if "level_db" not in rv else float(rv["level_db"]),
             actuator=rv.get("actuator"),
+            placeholder=rv.get("placeholder", False),
         ))
     voices.sort(key=lambda v: v.index)
     raw_room: Any = data.get("reverb_room")

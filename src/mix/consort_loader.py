@@ -60,8 +60,9 @@ def load_consort(name: str, *, voice_count: int) -> tuple[ConsortBinding, Consor
     share no object, so a render field can never reach the planner.
 
     The global rules are applied HERE, once, so the humanisation and the REAPER project read
-    the same values: every pan by the stereo rule (``mix.consort_stereo``), every mix, level
-    seat and duck by the accompaniment rule (``mix.consort_accompaniment``)."""
+    the same values: every pan by the stereo rule (``mix.consort_stereo``), a keyboard's level seats by
+    the left-hand rule (``mix.consort_keyboard_seat``), and every mix, level and duck by the
+    accompaniment rule (``mix.consort_accompaniment``), which stacks on those seats."""
     consort: Consort = _load_consort_object(name, voice_count=voice_count)
     balance: DerivedBalance = derive_balance(consort, consort_bodies(consort))
     mix: ConsortMix = ConsortMix(

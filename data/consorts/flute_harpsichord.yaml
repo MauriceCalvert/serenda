@@ -24,7 +24,7 @@
 #   registration (the harpsichord mix declares `harpsichord_lute`, its LUTE stop, choice "h"), sits 6 dB
 #   under ("do it with -6dB harpsichord") on top of its own seats, and the solo flute never ducks
 #   ("flute can't duck here", 2026-09-15). Derived here: mix harpsichord_lute on both hands, right hand
-#   -6.0, left hand -9.0 (its authored unified -3.0 seat, 2026-07-12, plus the 6), flute duck false;
+#   -6.0, left hand -9.0 (the global left-hand rule's -3.0 seat, 2026-09-16, plus the 6), flute duck false;
 # - pan: two bodies, the upper (the flute) left at -0.5, the harpsichord (one instrument, both hands) right
 #   at +0.5 ("shouldn't the 2 instruments be more separated stereo?" ... "F is good").
 # send: the flute forward and drier (the duo treble seat, 0.15), the harpsichord at its house 0.25 on both
@@ -35,7 +35,7 @@
 voices:
   - {index: 0, instrument: flute_concert,                     profile: flute_concert, mix: flute_concert, send: 0.15}
   - {index: 1, instrument: harpsichord, actuator: right_hand, profile: harpsichord,   mix: harpsichord, send: 0.25}
-  - {index: 2, instrument: harpsichord, actuator: left_hand,  profile: harpsichord,   mix: harpsichord, send: 0.25, level_db: -3.0}
+  - {index: 2, instrument: harpsichord, actuator: left_hand,  profile: harpsichord,   mix: harpsichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

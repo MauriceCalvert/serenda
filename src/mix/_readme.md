@@ -12,6 +12,7 @@ render.
 - `consort_actuators.py` — refuse a voice binding a keyboard hand its instrument cannot give.
 - `consort_balance.py` — the dynamic part of a consort.
 - `consort_stereo.py` — the global stereo rule: every voice's pan, derived from bodies and register.
+- `consort_keyboard_seat.py` — the global left-hand seat: a keyboard's bass voice 3 dB under its other voices.
 - `consort_accompaniment.py` — the global balance rule: a keyboard accompanying solo instruments
   (its lighter registration, 6 dB under, the solo never ducks).
 - `instrument_mix.py` — how one instrument articulates.
