@@ -104,12 +104,9 @@ repertoires returned the same numbers, so they are a property of the realise pri
   prelude pool of 2026-08-19, read by no genre since the prelude break plan's A1 promoted
   `motion_preludes_cells.yaml` from the preludes slice's own vocabulary, 2026-09-16.)
 - `figure_family` — optional; a spin texture in `_SPIN_TEXTURES` (`spun_dialogue`, `spun_parallel`,
-  `spun_gesture`, `spun_suspension`, `spun_leapbass`, `spun_pedal`). A non-spun family is rejected.
-  Absent = the default texture. A genre's `contract: fixed_leaping_bass` overrides every spin
-  device's family to `spun_leapbass` and switches its carrier swap off; `contract:
-  interlocked_bass_engine` prepends `D.pedal.tonic` — a state spin over `harmony: {op: pedal,
-  degree: 1}` in `spun_pedal`, walked by no grammar — to the walked chain
-  (`device_schedule_contract.py`).
+  `spun_gesture`, `spun_suspension`, `spun_leapbass`). A non-spun family is rejected. Absent = the
+  default texture. A genre's `contract: fixed_leaping_bass` overrides every spin device's family to
+  `spun_leapbass` and switches its carrier swap off (`device_schedule_contract.py`).
 
 ### `rules:` — `name -> {enforce, scope}`
 - `enforce` — **required**, a checker in `device_rules.CHECKERS`

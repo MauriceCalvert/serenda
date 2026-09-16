@@ -54,7 +54,6 @@ Determinism (A005): every draw comes from the injected planner `RngSource`, and 
 four methods that Protocol declares.
 """
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 
 from common.constants_phrase_grammar import (
@@ -63,7 +62,7 @@ from common.constants_phrase_grammar import (
     PHRASE_LENGTH_WEIGHTS,
     PHRASE_MIN_BARS,
 )
-from planner.harmonic_grammar import PhraseSpan, plan_phrased_progression, roots_without
+from planner.harmonic_grammar import PhraseSpan, plan_phrased_progression
 from planner.key_planner import key_at_bar
 from rng import RngSource
 
@@ -119,21 +118,6 @@ def _legal_closes(*, avoid: frozenset[int]) -> tuple[tuple[tuple[str, tuple[int,
         for name, degrees, weight in PHRASE_CLOSES
         if not (set(degrees) & avoid)
     )
-
-
-def _closes_over_pedal(
-    *, closes: tuple[tuple[tuple[str, tuple[int, ...]], int], ...], close_end: int, length: int,
-    held: Mapping[int, int],
-) -> tuple[tuple[tuple[str, tuple[int, ...]], int], ...]:
-    """The close menu for a phrase of *length* bars ending before body bar index *close_end*,
-    restricted to rows whose every STATED degree keeps the degree a held bar's bass holds
-    (`harmonic_grammar.roots_without`) -- over a tonic pedal that is the plagal IV -> I, the close
-    a pedal opening can arrive on. A phrase whose close reaches no held bar keeps the whole menu, so
-    a body without a pedal draws exactly as before. Filters, never reweights (as `_legal_closes`)."""
-    return tuple(
-        (row, weight) for row, weight in closes
-        if all(row[1][-k] not in roots_without(degree=held[close_end - k])
-               for k in range(1, min(len(row[1]), length) + 1) if close_end - k in held))
 
 
 def _fit_lengths(*, bars: int, rng: RngSource) -> list[int]:
@@ -197,16 +181,12 @@ def _key_regions(
 def plan_phrases(
     *, start_bar: int, bars: int, key_journey: list[tuple[int, str]], rng: RngSource,
     terminal_close: tuple[int, ...], avoid: frozenset[int] = frozenset(),
-    held: "Mapping[int, int] | None" = None,
 ) -> tuple[Phrase, ...]:
     """The body's phrases: key regions cut first, lengths fitted inside them, closes drawn.
 
     The LAST phrase of the whole body takes *terminal_close* verbatim -- its caller's existing
     endpoint contract -- so the handoff to the cadence stamp, the pedal or the wheel's terminal V
-    is byte-unchanged by phrasing. Every earlier phrase draws from the measured menu -- over a
-    HELD bar (*held*: body bar index -> the degree its bass holds) only from the rows that keep
-    that degree (`_closes_over_pedal`)."""
-    pedal: Mapping[int, int] = held if held is not None else {}
+    is byte-unchanged by phrasing. Every earlier phrase draws from the measured menu."""
     closes: tuple[tuple[tuple[str, tuple[int, ...]], int], ...] = _legal_closes(avoid=avoid)
     assert closes, (
         f"withholding degrees {sorted(avoid)} leaves the close menu empty, so this phase can be "
@@ -219,9 +199,7 @@ def plan_phrases(
     ):
         bar: int = region_start
         for length in _fit_lengths(bars=region_bars, rng=rng):
-            drawn = _weighted(options=_closes_over_pedal(
-                closes=closes, close_end=bar - start_bar + length, length=length, held=pedal),
-                rng=rng)
+            drawn = _weighted(options=closes, rng=rng)
             assert isinstance(drawn, tuple)
             name, degrees = drawn
             out.append(Phrase(
@@ -238,7 +216,6 @@ def plan_phrased_body(
     *, start_bar: int, bars: int, key_journey: list[tuple[int, str]], rng: RngSource,
     terminal_close: tuple[int, ...], opening_degree: int = 1,
     avoid: frozenset[int] = frozenset(), max_root_run: int = 2,
-    held: "Mapping[int, int] | None" = None,
 ) -> tuple[tuple[int, ...], tuple[Phrase, ...]]:
     """The whole job in one call: plan the phrases, then walk them.
 
@@ -249,19 +226,15 @@ def plan_phrased_body(
     *max_root_run* is the longest run of one root the walk admits (`harmonic_grammar._forbidden_next`):
     the shared default 2 keeps Bach's first-class prolongation; the device-schedule body passes 1 so
     the harmony moves every bar and the spun surface cannot restate an identical bar (operator
-    2026-08-16).
-
-    *held* maps a body bar index to the degree its bass HOLDS (the pedal-prelude opening, B1b): both
-    the close draw and the walk keep that degree a chord tone there. None holds nothing."""
+    2026-08-16)."""
     phrases: tuple[Phrase, ...] = plan_phrases(
         start_bar=start_bar, bars=bars, key_journey=key_journey, rng=rng,
-        terminal_close=terminal_close, avoid=avoid, held=held,
+        terminal_close=terminal_close, avoid=avoid,
     )
     degrees: tuple[int, ...] = plan_phrased_progression(
         phrases=tuple(
             PhraseSpan(bars=p.bars, key=p.key, close=p.close) for p in phrases),
         rng=rng, opening_degree=opening_degree, avoid=avoid, max_root_run=max_root_run,
-        held=held,
     )
     assert len(degrees) == bars, (
         f"the phrase plan produced {len(degrees)} root degrees for {bars} bars. The phrases must "

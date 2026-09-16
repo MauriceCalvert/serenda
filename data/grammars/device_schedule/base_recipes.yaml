@@ -95,16 +95,7 @@ devices:
   # composes; the imitative rework will re-bind it (S11/S13).
   D.imitate:       {policy: spin,    harmony: {op: sequence, dir: down}, develop: state, span_bars: 4, expands: {F.subject: 100}}
   D.pedal:         {policy: pedal,   harmony: {op: pedal, degree: 5}, span_bars: 3, expands: {F.arpeggio: 100}, bass_figure: F.hold}
-  # D.pedal.tonic is the OPENING held tonic pedal of the pedal-prelude line (prelude_break_plan.md S5.3
-  # B1b): walked by no grammar, prepended to the chain by the interlocked-engine contract
-  # (device_schedule_contract.with_opening_pedal). It is NOT the VM gather above: a STATE SPIN of the
-  # piece's own drawn figure (F.subject) over the tonic held in the bass (spun_pedal), because every
-  # tonic-pedal opening in the motion slice runs its own figure over the pedal from bar 1 -- BWV 846,
-  # 860, 861, 872 and 865, read from data/mined/motion_preludes/decorated. span_bars 3 is read from
-  # the same five: the tonic holds 2, 2.2, 2.5, 3.5 and 4 bars (median 2.5), and four of the five hold
-  # it INTO a third bar. The harmony above keeps the tonic a chord tone (phrase_plan's `held`).
-  D.pedal.tonic:   {policy: spin,    harmony: {op: pedal, degree: 1}, develop: state, span_bars: 3, expands: {F.subject: 100}, bass_figure: F.hold, figure_family: spun_pedal}
-  D.close:        {policy: cadence, harmony: {op: cadence, strength: 5, locus: home}, span_bars: 2, expands: {F.suspension: 55, F.trill: 45}}
+  D.close:         {policy: cadence, harmony: {op: cadence, strength: 5, locus: home}, span_bars: 2, expands: {F.suspension: 55, F.trill: 45}}
 
 # A rule binds a checker to a scope: global (every note) | {phase: X} | {device: X}. The global
 # rules are ENFORCED by piece_checker post-realisation (A007, not reimplemented); R.roleBraid /

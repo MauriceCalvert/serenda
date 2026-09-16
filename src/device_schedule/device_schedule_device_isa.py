@@ -18,7 +18,6 @@ function of the recipe, the drawn cell and the shared fifths cursor.
 """
 from __future__ import annotations
 
-from dataclasses import replace
 from math import gcd
 
 from common.constants import FIGURATION_LEAD_ROLES
@@ -42,8 +41,6 @@ DEVELOP_MODES: frozenset[str] = frozenset({"state", "descend", "ascend"})
 # "good lead, accompaniment is weak"). The pedal keeps its own held drone (its gather is the point).
 _SPUN: str = "spun_dialogue"
 _PEDAL_FAMILY: str = "pedal"
-# The harmony op of a device whose bass HOLDS a degree (a member of HARMONY_OPS).
-_PEDAL_OP: str = "pedal"
 # The descending-fifths cycle and its shared cursor are GONE (harmonic_grammar_campaign.md
 # step 3). Every spun span of every device-schedule prelude took its roots from
 # `_FIFTHS_CYCLE = (1, 4, 7, 3, 6, 2, 5)` walked by one continuous cursor, unbroken across span
@@ -188,14 +185,8 @@ def _spin(
                             family=family)
     develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
     if develop is None:
-        spec: FigurationSpec = _spun_spec(
-            start_bar=start_bar, bars=bars, key=key, cell=cell, progression=progression,
-            role=lead_role, develop=None, family=family)
-        # A state spin over a HELD pedal (`D.pedal.tonic`, the pedal-prelude opening, B1b) carries
-        # the degree its bass holds, as the VM pedal's spec does; every other state spin keeps the
-        # spec default.
-        return [replace(spec, pedal_degree=recipe.harmony.degree)
-                if recipe.harmony.op == _PEDAL_OP else spec]
+        return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
+                           progression=progression, role=lead_role, develop=None, family=family)]
     return _develop_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
                           progression=progression, develop=develop, family=family)
 

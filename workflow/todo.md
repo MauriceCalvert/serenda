@@ -384,9 +384,10 @@ every caller must pass and `apply_ladder` discards.
 
 ## Prelude-family residue from the B1b Bob panel (2026-09-16, no repro analysis yet)
 
-Raised blind on `pedal_prelude` seeds 1–5 (master `da1806fe` + B1b), each OUTSIDE the pedal opening
-and shared with `prelude`; the opening's own defect is #0415. Each needs a measurement before it is a
-finding.
+Raised blind on `pedal_prelude` seeds 1–5 (master `da1806fe` + B1b; the line was retired by ear the
+same day and reverted, so the bar numbers below are that line's). Each lies OUTSIDE the pedal opening,
+in machinery `prelude` shares; the opening's own defect is #0415. Re-find each on a `prelude` seed and
+measure it before it is a finding.
 
 - **Locked parallel sixths for a whole sequence block.** Eb/5 bars 19–24: 54 consecutive struck
   sixths, the lower voice a note-for-note shadow of a diminished figure ("fauxbourdon wearing an

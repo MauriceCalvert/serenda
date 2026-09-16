@@ -8,9 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from common.constants_two_voice_contract import (
-    CONTRACT_FIXED_LEAPING_BASS, CONTRACT_INTERLOCKED_BASS_ENGINE, CONTRACT_SWAP_DIALOGUE,
-)
+from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE
 from planner.break_grammar_vocabulary import BreakGrammar, BreakMember, MemberEvent, load_break_grammar
 from planner.break_plan import REALISABLE_KINDS, draw_break_plan, snap_to_seam, swell_block
 
@@ -77,25 +75,6 @@ def check_swell_block_is_the_eligible_block_nearest_the_crest() -> None:
     assert swell_block(blocks=blocks, crest_bar=21, total_bars=30) == 2
     assert swell_block(blocks=blocks, crest_bar=27, total_bars=30) == 2, "blocks 3 and 4 end past the 0.75 closing bound (24/30, 27/30)"
     assert swell_block(blocks=[(1, 15, "D.trade")], crest_bar=8, total_bars=17) is None
-
-
-def check_the_pedal_prelude_line_is_never_flat_its_body_is_the_dialogue() -> None:
-    """Decision 2 reads the TEXTURE, not the contract's name: at B1b step 1 the interlocked engine's
-    body is the swap dialogue, so it draws among event-carrying members only. REJECTS a pool test
-    keyed on `contract != swap_dialogue`, which would hand the pedal line flat pieces."""
-    g = BreakGrammar(members=(_member("flat"), _member("swell", ("swell", 13, 16))))
-    plans = {draw_break_plan(grammar=g, seed=s, contract=CONTRACT_INTERLOCKED_BASS_ENGINE, total_bars=24, seams=_SEAMS).member for s in range(40)}
-    assert plans == {"swell"}
-
-
-def check_swell_block_never_crests_on_an_exempt_pedal_block() -> None:
-    """A held pedal is not a diminution panel. REJECTS an eligibility that admits the 3-bar opening
-    pedal -- here the only short block before the closing bound, so without the exemption it would
-    carry the swell at bar 1."""
-    blocks = [(1, 3, "D.pedal.tonic"), (4, 15, "D.trade"), (19, 4, "D.sequence.down")]
-    assert swell_block(blocks=blocks, crest_bar=12, total_bars=24) == 0, "unexempt, the opener is the nearest eligible block"
-    assert swell_block(blocks=blocks, crest_bar=12, total_bars=24, exempt=frozenset({0})) is None
-    assert swell_block(blocks=blocks + [(23, 2, "D.pedal")], crest_bar=12, total_bars=40, exempt=frozenset({0, 3})) == 2
 
 
 def check_a_migration_is_placed_inside_a_swap_ground_with_room_for_its_run() -> None:

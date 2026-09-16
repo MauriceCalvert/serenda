@@ -20,7 +20,6 @@ from pathlib import Path
 from common.domain import GestureCell, ResolvedBrief
 from composition_model.device_schedule_climax import plan_and_sustain_climax, sustain_climax
 from composition_model.device_schedule_geometry import recipes
-from composition_model.device_schedule_pedal import pedal_blocks
 from composition_model.device_schedule_seat import merged_grounds
 from planner.break_grammar_vocabulary import load_break_grammar
 from planner.break_plan import (
@@ -95,8 +94,7 @@ def plan_break(
             total_bars=total_bars, body_roots=body_roots), NO_BREAK_PLAN)
     swell = plan.event("swell")
     climax: "int | None" = (
-        swell_block(blocks=blocks, crest_bar=swell.bar, total_bars=total_bars,
-                    exempt=pedal_blocks(blocks=blocks))
+        swell_block(blocks=blocks, crest_bar=swell.bar, total_bars=total_bars)
         if swell is not None and can_diminish(cell=probe) else None)
     migration = plan.event("migration")
     tracer.trace_decision(

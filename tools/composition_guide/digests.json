@@ -1609,10 +1609,6 @@
    {
     "name": "figure_family: spun_leapbass",
     "gloss": "The spun cell as one unbroken running line over a bass that STRIKES one chord tone per beat, by leap, and never takes the figure — BWV 850's toccata texture. Not a recipe field: a genre pins it for every spin device with `contract: fixed_leaping_bass` (the toccata_prelude)."
-   },
-   {
-    "name": "figure_family: spun_pedal",
-    "gloss": "The spun cell over a HELD pedal: one bass pitch — the span's pedal degree — struck on every strong beat and held to the next, never moving inside the span. Worn by D.pedal.tonic, the pedal_prelude's opening; the harmony above keeps the pedal a chord tone and the span refuses a chord without it."
    }
   ],
   "pipeline_position": "Brief resolution: after OCCASION×FORM are fixed, the resolver validates the IDIOM against the Form's legal set (legality.yaml); a genre's surface recipe is then consumed in the render_surface span loop.",
@@ -1637,7 +1633,6 @@
    "src/realizer/spun_parallel.py",
    "src/realizer/spun_suspension.py",
    "src/realizer/spun_leapbass.py",
-   "src/realizer/spun_pedal.py",
    "src/device_schedule/device_schedule_contract.py",
    "src/common/constants_two_voice_contract.py"
   ],
@@ -1782,12 +1777,6 @@
     "m4d_term": "prelude"
    },
    {
-    "name": "pedal_prelude",
-    "gloss": "The pedal-prelude line: the interlocked bass engine's contract as a preset (BWV 865). Its first step opens the piece on its own drawn figure over a held tonic pedal — the way every tonic-pedal opening of the motion preludes does — then runs the prelude's body; the co-equal oscillating bass is the ear-gated second step.",
-    "detail": "occasion prelude / form device_schedule; contract interlocked_bass_engine (D.pedal.tonic prepended to the walked chain; every walked device keeps its own texture and swap; the break plan is never flat); otherwise prelude.yaml: schedule_type motion_preludes; register_slice preludes; realizer vm; cell_source mined; body_max_root_run 1; continuous_flow true; metre [4, 4] fallback; voice_count 2; affect Zaertlichkeit; consort harpsichord.",
-    "m4d_term": "prelude"
-   },
-   {
     "name": "prelude_arch",
     "gloss": "The Bach WTC 846-family prelude as a PHASE-BANK grammar — one invariant mined cell deployed through contrasting phases (HEAD → SPIN → GATHER → PEDAL → cadence) over a single tonic arch.",
     "detail": "occasion prelude / form prelude_arch; schedule_type preludes; realizer vm; cell_source mined; metre [4, 4] (the fallback: seed-drawn among the preludes pool's attested metres; metre_exclude empty); voice_count 2; affect Zaertlichkeit.",
@@ -1821,8 +1810,6 @@
    "data/genres/prelude.yaml",
    "data/genres/sarabande.yaml",
    "data/genres/prelude_arch.yaml",
-   "data/genres/toccata_prelude.yaml",
-   "data/genres/pedal_prelude.yaml",
    "data/genres/canon.yaml",
    "data/genres/canon_contrary.yaml",
    "data/genres/canon_contrary_accompanied.yaml",
@@ -1957,13 +1944,7 @@
     "name": "D.pedal",
     "gloss": "A held pedal point: the bass sustains one scale degree while the upper voice arpeggiates the moving harmony — the dominant gather into the close.",
     "m4d_term": "pedal point",
-    "detail": "policy: pedal, harmony {op: pedal, degree: 5}, span_bars: 3, expands {F.arpeggio: 100}, bass_figure: F.hold. expands is single-figure (arpeggio only) so the trace stays honest; per-bar scale figuration is a deferred finding. The #0207 arc places a pre-cadence dominant-pedal gather at the walk level. A pedal block never carries a drawn swell."
-   },
-   {
-    "name": "D.pedal.tonic",
-    "gloss": "The opening held TONIC pedal of the pedal_prelude: the piece's own drawn figure over the tonic in the bass, walked by no grammar and prepended to the chain by the interlocked-engine contract.",
-    "m4d_term": "pedal point",
-    "detail": "policy: spin, harmony {op: pedal, degree: 1}, develop state, span_bars: 3 (the motion slice's tonic-pedal openings hold 2–4 bars, median 2.5, four of five into a third bar), expands {F.subject: 100}, bass_figure F.hold, figure_family spun_pedal. Over its bars the harmony walk withholds every root whose triad lacks the tonic (I, IV, vi remain) and a phrase close landing there keeps it."
+    "detail": "policy: pedal, harmony {op: pedal, degree: 5}, span_bars: 3, expands {F.arpeggio: 100}, bass_figure: F.hold. expands is single-figure (arpeggio only) so the trace stays honest; per-bar scale figuration is a deferred finding. The #0207 arc places a pre-cadence dominant-pedal gather at the walk level."
    },
    {
     "name": "D.sequence.down",
@@ -2221,9 +2202,7 @@
    "src/composition_model/device_schedule_geometry.py",
    "src/composition_model/device_schedule_texture.py",
    "src/planner/harmonic_grammar.py",
-   "src/planner/develop_schedule.py",
-   "src/composition_model/device_schedule_pedal.py",
-   "src/device_schedule/device_schedule_contract.py"
+   "src/planner/develop_schedule.py"
   ],
   "musical_terms": [
    "rosalia",
