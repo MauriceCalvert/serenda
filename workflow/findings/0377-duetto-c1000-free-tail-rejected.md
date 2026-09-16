@@ -2,7 +2,7 @@
 id: 377
 slug: duetto-c1000-free-tail-rejected
 severity: high
-disposition: open
+disposition: implemented
 scope: episode
 rules: [L030, D003]
 blocked_by: []
@@ -890,3 +890,32 @@ broken.
 Nothing remains in #0377's own mechanism: no subject-pinned re-strike refuses a repetition. Whether
 to close it as `implemented` now, or once #0413 and #0414 make the five seeds audition-fit, is the
 operator's call.
+
+## Resolution
+
+**Closed as `implemented` by operator ruling, 2026-09-16: "close now".** The leftovers are not this
+mechanism, and each has its own finding, so nothing is tracked twice:
+- **#0413:** duetto C/1002's `literal_repeat` at bars 25-26, from transform-realised reps.
+- **#0414:** the passages of duetto C/1018 that Bob calls broken (exchange-seam leaps, weak-beat
+  dissonance density), which the fix did not produce.
+
+What landed, all on master:
+- **The refusal names its draw and its reasons.**
+  - `c3e23b4d` (with `0f845758`): a refused compose writes its `.brief` (the drawn subject) and its
+    `.trace`, and each episode path records why it declined.
+  - `93be9b3d` / `d90cf185`: the trace names which path realised every episode rep.
+  - No notes changed.
+- **The measurements** (`739a8987`, `d90cf185`): the refusal is the strict leader solve emptying on a
+  re-strike the skeleton pins hard. The re-strike is necessary, not sufficient, and the certified
+  carriers pick which rep falls through. Of the three candidate fixes, only (c) changes no piece that
+  composes today.
+- **The fix, (c)** (`cd860501`): `episode/solver_pinning.py`. The anti-stasis vetoes (HC1 /
+  `leader_repeat`, and the R015 step-down after the re-strike) yield only where two adjacent knots pin
+  the same pitch level hard.
+- **The re-gate** (`da1806fe`, on master `69a2e6d2`):
+  - 10 of 10 `.note`/`.mid` files are byte-identical on the pieces that already composed.
+  - The five refusing duetto C seeds (1002, 1009, 1016, 1018, 1031) compose, each previously refusing
+    rep realised by its scheduled transform.
+
+The original bar-11 free-tail refusal at C/1000 was on the joint library of `cfd6d3e3`. That row is no
+longer in the library, so the refusal cannot be reproduced.
