@@ -762,6 +762,50 @@ def check_cross_relation_detected_inside_one_slot() -> None:
     assert all(f.severity == "warning" for f in cr)
 
 
+def check_cross_relation_detected_with_the_raise_in_the_lower_voice() -> None:
+    """The same G# against G natural, the raise now in voice 1 BELOW the natural in voice 0.
+    The test used to read only the lower-index voice's raises, so this passed silently."""
+    notes: list[Note] = [
+        _n(67, Fraction(1), H, 0),     # G4 natural above
+        _n(56, Fraction(1), Q, 1),     # G#3 below, same V slot
+        _n(57, Fraction(1) + Q, Q, 1),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE, harmonic_grid=_am_grid(),
+    )
+    assert "cross_relation" in _kinds(faults), [f.detail for f in faults]
+
+
+def check_cross_relation_detected_on_the_melodic_minor_sixth() -> None:
+    """F# (the melodic-minor 6th, licit under the V that raises G) against F natural in the other
+    voice of the same slot. The warrant licensed the F# while the false-relation test read only
+    the slot's declared raises, so the rub blind Bob heard in the D-minor inventions went
+    unreported (2026-09-16)."""
+    notes: list[Note] = [
+        _n(66, Fraction(1), Q, 0),     # F#4: melodic 6 under V
+        _n(68, Fraction(1) + Q, Q, 0), # G#4
+        _n(53, Fraction(1), H, 1),     # F3 natural, same slot
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE, harmonic_grid=_am_grid(),
+    )
+    assert "cross_relation" in _kinds(faults), [f.detail for f in faults]
+    assert "unwarranted_chromatic" not in _kinds(faults), [f.detail for f in faults]
+
+
+def check_no_cross_relation_on_the_melodic_sixth_without_its_natural() -> None:
+    """The same melodic F# against E, with no F natural anywhere, stays silent."""
+    notes: list[Note] = [
+        _n(66, Fraction(1), Q, 0),     # F#4
+        _n(68, Fraction(1) + Q, Q, 0), # G#4
+        _n(52, Fraction(1), H, 1),     # E3
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE, harmonic_grid=_am_grid(),
+    )
+    assert "cross_relation" not in _kinds(faults), [f.detail for f in faults]
+
+
 def check_no_cross_relation_when_voices_agree() -> None:
     notes: list[Note] = [
         _n(68, Fraction(1), Q, 0),     # G#4

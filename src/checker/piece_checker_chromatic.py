@@ -11,7 +11,7 @@ from annotation.vocab import key_words, pc_name
 from common.constants import FIGURAL_CHROMATIC_MAX_DURATION
 from common.domain import HarmonicGrid, Note
 from theory.grid_harmony import natural_scale_pcs, slot_at
-from theory.grid_harmony_warrant import natural_form, pitch_is_licit
+from theory.grid_harmony_warrant import licit_raise_of, pitch_is_licit
 
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_render import at, midi
@@ -29,22 +29,25 @@ def _check_cross_relations(
     proves it (a validator that has never failed proves nothing)."""
     faults: list[PieceFault] = []
     voices: list[int] = sorted(by_voice.keys())
-    for i, va in enumerate(voices):
-        for vb in voices[i + 1:]:
+    # Every ORDERED pair: the raised note may sound in either voice. Reading only the lower-index
+    # voice's raises left a raise in the bass against its natural above unreported.
+    for va in voices:
+        for vb in (v for v in voices if v != va):
             for na in by_voice[va]:
                 slot = slot_at(grid=harmonic_grid, onset=na.onset)
                 scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
                 pc: int = na.pitch % 12
                 if pc in scale:
                     continue
-                # Which natural this pitch alters comes from the slot, not from `pc - 1`
+                # Which natural this pitch raises comes from the slot's warrant, not from `pc - 1`
                 # (see `grid_harmony_warrant.natural_form`). Reading it the old way pointed the search at the
                 # wrong pitch class on the flat side: Bb was compared against A, so the real
                 # clash with B natural went unreported while an ordinary major second was
-                # reported as a false relation.
-                altered: int | None = natural_form(pc=pc, slot=slot)
+                # reported as a false relation. The warrant includes the melodic-minor 6th: reading
+                # only the slot's declared raises left a raised 6th against its natural unreported.
+                altered: int | None = licit_raise_of(pc=pc, slot=slot)
                 if altered is None:
-                    continue  # the slot declares no alteration here; unwarranted_chromatic's case
+                    continue  # the slot licenses no raise here; unwarranted_chromatic's case
                 natural: int = altered
                 for nb in by_voice[vb]:
                     if not (slot.start <= nb.onset < slot.end):

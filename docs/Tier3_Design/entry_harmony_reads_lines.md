@@ -170,3 +170,19 @@ leading tone" (§1 fault 2) has no observation behind it and Bob did not hear it
 octaves in the descending-scale episodes (bars 9, 18, 21, 24, 27), literal bar repeats, voice unisons at the close,
 register lurches (Dm bars 2-3, Cm bars 11-20), the duetto's countersubject offset a semiquaver. Crashes also predate it:
 `invention Em 1000` (#0438) and `sinfonia Gm 1000` (#0379).
+
+## 9. Why the checker was blind (2026-09-16, `s/sg-pair-spelling-blind`)
+
+The checker had two separate gaps in `cross_relation`, and the Dm clash went through both:
+
+1. **It read only the declared raises.** `pitch_is_licit` licenses the melodic-minor 6th (the slot raises the 7th),
+   but the false-relation test asked `natural_form`, which returns only a raise the slot DECLARES. So B natural
+   in D minor was licit to one check and not a raise to the other. Both now read one warrant,
+   `grid_harmony_warrant.licit_raise_of`.
+2. **It read only one voice order.** The loop walked the lower-index voice's notes against the higher, so a raise in the
+   bass against its natural above was never reported. The §3.2 build put the raised 6th in the bass. The test now reads
+   every ordered pair.
+
+On the §3.2 build's Dm output the checker reported one `cross_relation` (bar 29, a raised 7th in the soprano). A
+voice-symmetric scan of the same `.note` finds the six Bob heard as well (bars 3, 6, 12, 15, 30, 33). The library gap
+behind the pair itself (stored spellings never judged against each other) is finding #0463.
