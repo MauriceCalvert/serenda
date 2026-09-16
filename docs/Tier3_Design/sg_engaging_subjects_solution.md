@@ -877,7 +877,9 @@ result, the manifest row, the `_readme.csv` column and the corpus geometry tool'
 `SG_SUBJECT_PRODUCT` / `SG_HEAD_SOURCE` switches with `--product`, `--head-source` and `--per-mode-limit`. What the
 deletion does not address: the four frames the joint solve built (`4-4_2bar_bar_2v`, `3-4_1bar_bar_2v` and both
 3-voice frames) stay as committed data that nothing can rebuild as it was, which holds while the weaver anchors
-stay frozen, canons stay closed and no genre draws 3/4.
+stay frozen, canons stay closed and no genre draws 3/4. *(2026-09-16, operator: those four frames are REMOVED; the
+sinfonia's 3-voice frame is re-layered onto the composed invertible frame, the weaver anchors are retired, and the
+legacy `canon` genre has no frame. See the library `_readme.md`.)*
 
 ---
 

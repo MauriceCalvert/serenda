@@ -248,3 +248,6 @@ swapped for the linear scan, and the fault lists are equal; a wrong walk is show
 - **#0379:** the level tables certify on the deployment seat, a latent assert.
 - **Deferred:** a kind-selective `check_piece`, an exact incremental gate, and upstream orbit-coverage
   admission (which changes which subject a seed draws, so it needs the ear).
+
+**2026-09-16:** the `4-4_1bar_bar_3v` pool was re-layered onto the re-swept invertible frame: 305 admitted triples
+(was about 180), so the substitution arithmetic above changes with it.

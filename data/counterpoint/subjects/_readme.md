@@ -76,20 +76,17 @@ self-labelling:
   complex frame (10 of 20 winners against 7), then swept once more under the operator's subject rule
   (at least six notes, two note values before the close) and promoted: its listed rows average 8.68
   notes against 6.79 in the first complex frame.
-- `4-4_1bar_bar_3v/`  — the 3-voice sinfonia frame (subject + CS1 + CS2), design S8. Layered
-  2026-08-29 onto an EARLIER joint 1-bar frame and deliberately **not** re-layered since (operator,
-  2026-09-15): none of the three weaver anchor subjects (`prize_Am_1013_08`, `prize_C_1010_13`,
-  `prize_C_1022_24`) survives in the current 1-bar frame, so a re-layer would delete the approved
-  anchors. Its rows predate stage D and carry no `answer_clean` stamp (recomputed at
-  draw; see *Answer-clean* below).
-- `4-4_2bar_bar_2v/`  — the 2-bar invention frame (joint; the canon genres pin from it).
-- `4-4_2bar_bar_3v/`  — the 3-voice layer over the 2-bar frame (joint; 76 prizes). Committed without a
-  `provenance.json`, so its product is read from history, not a stamp.
-- `3-4_1bar_bar_2v/`  — the 3/4 1-bar 2-voice frame (joint; 74 prizes from 800 pairs). Committed without
-  a `provenance.json`, like the frame above.
+- `4-4_1bar_bar_2v_line/` — the invention's LINE frame (`invertible: false`): composed subjects against CONSTRUCTED
+  countersubjects (§4.7 of `docs/Tier3_Design/sg_engaging_subjects_solution.md`), every row certified at the octave.
+- `4-4_1bar_bar_3v/`  — the 3-voice sinfonia frame (subject + CS1 + CS2), design S8, LAYERED onto
+  `4-4_1bar_bar_2v` (`--voices 3`). Re-layered 2026-09-16 onto the frame re-swept for #0436/#0391: 497 subjects
+  layered, 3,895 candidate triples, 305 admitted (27 prizes), every pair invertible at the octave, tenth and twelfth.
 
-The four joint frames stay as committed data. The path that built them is retired, so none can be re-swept as it
-was: a re-sweep of any of them composes its subjects.
+**Removed 2026-09-16 (operator: "remove everything that wasn't just promoted").** The joint-built frames
+`4-4_2bar_bar_2v` (the 2-bar frame the legacy `canon` genre pinned from), `4-4_2bar_bar_3v`, `3-4_1bar_bar_2v` and the
+earlier `4-4_1bar_bar_3v` are gone; they stay in git history. Consequences, accepted with the ruling: the legacy
+`data/genres/canon.yaml` (`form: canon`, the only canon that reads the library) refuses with no frame, and the three
+weaver anchors (`prize_Am_1013_08`, `prize_C_1010_13`, `prize_C_1022_24`) no longer exist as library rows.
 
 `cs2_reference/` is a hand-kept reference, not a swept frame.
 
@@ -177,10 +174,7 @@ EXACT transposition of the subject (its contour following its steps, its acciden
 a perfect fifth or fourth above: F# for B in C), and the countersubject transported with it ABOVE the
 answer, where the exposition sounds it (`counterpoint.answer_transposition.second_entry`,
 `counterpoint.certify.answer_profile`). The two frames an answer exposition draws were re-swept under it:
-`4-4_1bar_bar_2v` (the duetto) and `4-4_1bar_bar_2v_line` (the invention). Every other frame keeps its
-stamps as they were written: the 3/4 and 2-bar frames feed no answer exposition and cannot be rebuilt,
-and the 3-voice frames carry no stamp (recomputed at draw; the three weaver anchors are clean under the
-new verdict).
+`4-4_1bar_bar_2v` (the duetto) and `4-4_1bar_bar_2v_line` (the invention). The 3-voice frame was re-layered onto the re-swept invertible frame.
 
 A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame was ≈14×
 prize-poorer** at equal depth (≈400k pairs each, both joint). "Lots of 2-bar prizes" therefore needs a **large seed

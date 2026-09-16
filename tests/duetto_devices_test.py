@@ -35,7 +35,7 @@ def check_pair_from_survivor_carries_inversion_stretto_offsets() -> None:
     """A grail manifest row's `inversion_stretto_offsets` reaches the built pair (Device A). A build
     that dropped the field (the pre-Device-A behaviour) would leave the tuple empty on a grail row."""
     from subject_generator.subject_dcp_render import pair_from_survivor
-    manifest_path = _ROOT / "data" / "counterpoint" / "subjects" / "4-4_2bar_bar_2v" / "subject_prizes.yaml"
+    manifest_path = _ROOT / "data" / "counterpoint" / "subjects" / "4-4_1bar_bar_2v" / "subject_prizes.yaml"
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     # Select a grail row by the PROPERTY under test, not a hard-coded stem: the committed
     # library is re-swept (ce988511), so a fixed stem drifts. A grail carries the field.
@@ -122,7 +122,7 @@ def check_exchange_shift_matches_the_certified_profile() -> None:
     seated_at_interval lifts the CS by). A broken shift computation would diverge from the profile."""
     from subject_generator.subject_dcp_render import pair_from_survivor
     from counterpoint.certify import exchange_shift, INTERVAL_NUMBER
-    manifest_path = _ROOT / "data" / "counterpoint" / "subjects" / "4-4_2bar_bar_2v" / "subject_prizes.yaml"
+    manifest_path = _ROOT / "data" / "counterpoint" / "subjects" / "4-4_1bar_bar_2v" / "subject_prizes.yaml"
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     # Select a grail row by the certified profile it must carry, not a hard-coded stem (the
     # committed library is re-swept, so a fixed stem drifts).

@@ -158,3 +158,6 @@ Open questions, none of them cheap to assume:
 - Operator observation 2026-09-14, unfiled: *"the subject, with a rest, is strange"* -- the
   breathing work (`55af8e76`) gives subjects holds and rests, and it affects every canon
   independently of this. Recorded so it is not lost; it needs its own repro.
+
+**2026-09-16:** the 2-bar frame `4-4_2bar_bar_2v` was REMOVED by the operator (library cleanup), so the legacy
+`data/genres/canon.yaml` now has no frame to draw from and refuses. The numbers above stay as the record.

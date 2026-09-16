@@ -766,6 +766,12 @@ re-composed with the recipe above are `.note`/`.mid` byte-identical, all 31 bars
 `G I T` at `2+1/8`; four slots on `prize_C_1022_24`). The woven sinfonia never sounds the exordium, so no note reads
 those slots. The committed `.trace` files are kept as they are.
 
+**2026-09-16 — the anchors are RETIRED as a regression.** The operator removed every subject frame except the ones
+just promoted; the sinfonia's 3-voice frame was re-layered onto the composed invertible frame, and none of the three
+anchor stems (`prize_Am_1013_08`, `prize_C_1010_13`, `prize_C_1022_24`) exists in it. The recipe above can no longer
+pin them. The files under `composes/` and `subjects/` stay as the record of what was approved; a new regression
+needs anchors drawn from the re-layered frame and the operator's approval of them.
+
 **[2026-09-16, #0412] That ruling has been built, and `sinfonia_trio` renders again.** The operator ruled
 for certification by probe: each consort is certified once, on a probe rendered with and without the
 bends so the samples' own tuning cancels, and a render needs its consort's current certificate before

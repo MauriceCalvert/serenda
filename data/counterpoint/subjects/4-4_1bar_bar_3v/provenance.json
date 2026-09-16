@@ -1,6 +1,6 @@
 {
-  "source": "C:\\Users\\Momo\\AppData\\Local\\Temp\\claude\\D--projects-Barok-barok-source-serenda\\89bd49c1-d9b6-4666-bcad-bc1f13553bd4\\scratchpad\\sinfonia_sweep\\dcp_subjects.yaml",
-  "git_rev": "22d8c337be72e4806762b156bda1c45c13fdfef4",
+  "source": "output\\relayer\\4-4_1bar_bar_3v\\subject_prizes.yaml",
+  "git_rev": "5b6abde4ea320b5ca8f905a8dde0ce5cc4ba7ac0",
   "frame": {
     "metre": [
       4,
@@ -8,15 +8,22 @@
     ],
     "bars": 1,
     "harmonic_rhythm": "bar",
-    "voice_count": 3
+    "voice_count": 3,
+    "invertible": true
   },
-  "subjects": 183,
-  "minor": 94,
+  "subject_source": {
+    "product": "complex",
+    "archetype": "mixed",
+    "rhythm_source": "inventions",
+    "head_rhythms": "corpus"
+  },
+  "subjects": 305,
+  "minor": 147,
   "sweep_counts": {
-    "pairs_collected": 1558,
-    "invertible_all_three": 183,
-    "with_stretto": 183,
-    "prize_count": 183,
-    "listed_in_manifest": 183
+    "pairs_collected": 3895,
+    "invertible_all_three": 305,
+    "with_stretto": 49,
+    "prize_count": 27,
+    "listed_in_manifest": 305
   }
 }
