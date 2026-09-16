@@ -222,7 +222,8 @@ band does and its declared render sounds A4 within half a semitone of `reaper.ya
 slope comes out good to ±0.037-0.042 on the patches that randomise (flute, violin, cello, bass);
 those that do not (VCSL; the VPO bassoon and oboe, whose default layers have `pitch_random`
 removed) read to ±0.0004. Every consort but `harp` is certified: its undamped strings pile up under
-the probe's repeated plucks, so it has no certificate and does not render (#0421).
+the probe's repeated plucks, and by operator ruling it stays uncertified -- so it does not render --
+until a genre binds it (#0421).
 
 ```
 .venv\Scripts\python.exe tools\certify_temperament.py --consort <consort>
@@ -232,8 +233,9 @@ makes or renews a certificate (a minute to a few; renders in `output\temperament
 missing or stale one refuses the render naming that command; one that does not certify is a
 render defect, which re-certifying cannot cure. Stale means: a consort voice's index, mix or
 compass changed, an fx_source was re-saved or repointed, a patch's `.sfz` changed, or `tuning:`
-changed. The REAPER and Sforzando binaries and the sample WAVs are not keyed — re-certify after
-updating them. A `--template` render binds no consort, so it is refused.
+changed. The REAPER and Sforzando binaries and the sample WAVs are not keyed — **re-certify by
+hand after updating REAPER, Sforzando or a sample library** (operator ruling 2026-09-16). Every
+render names a consort; one with none is refused, naming `--consort`.
 
 The render also refuses, rather than mistunes, the two things one pitch wheel cannot serve:
 concurrent notes on one voice needing different bends, and a patch whose wheel spans other than
@@ -361,8 +363,8 @@ tessitura docs in sync when the instrument set changes.
 | render refuses: certificate "is stale -- key...: certified …, now …" | something the certificate was measured under changed: an fx_source re-saved or repointed, a patch's `.sfz`, a voice's index / mix / compass, or `reaper.yaml` `tuning:` | re-certify that consort (the refusal names the command) |
 | render refuses: certificate "does NOT certify it" | a voice's patch does not sound the bends the render sends at full size (a slope decisively off 1), or sounds another pitch standard | a render defect: report it with the certificate's numbers; re-certifying cannot cure it |
 | render refuses: "channel's pitch wheel holds …" / "must sound on channel N" | this piece's bends are not reaching its notes, or a voice plays on another channel than its index | the bend transport is broken (`publisher.temperament.temper_track`, `reaper_render._event_line`); fix it at source |
-| render refuses: "a --template render cannot be shown to sound the declared temperament" | a bare template binds no consort, so no certificate can speak for it | render through a consort, or `--no-render` to inspect the project |
-| a harpsichord note above key 84, or an organ note above 89, is silent | the compass reaches keys the patch has no sample for (#0420) | open; `certify_temperament.py` prints each voice's silent keys |
+| render refuses: "… names no consort" | a `--mid` given no `--consort`, or a genre whose YAML binds no `consort:` (invention, hornpipe, prelude_arch, sarabande) | pass `--consort <name>` -- on `reaper_render.py`, or on `compose.py --render` / `--publish`, which then also composes for that consort |
+| a harpsichord note above key 84, or an organ note above 89, is silent | the compass reaches keys the patch has no sample for (#0420) | ruled: narrow the compasses to 84 and 89 (#0420, its own session); meanwhile `certify_temperament.py` prints each voice's silent keys |
 | discrete slap on attacks | ReaVerb's dry leaked in the bus | see reverb_setup.md §7 (ReaVerb Dry = −inf) |
 | `.mid` voices ≠ consort voices | the consort binds a different voice count than the piece has | match the consort to the piece's voice count |
 

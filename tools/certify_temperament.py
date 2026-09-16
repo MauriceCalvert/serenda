@@ -10,9 +10,9 @@ consort then requires (``publisher.temperament_certificate``). Prints each voice
 reference pitch and exits 1 when the certificate does not certify the consort: that is a render
 defect to report, not something to re-run.
 
-The two renders go to ``output/temperament_probe/<consort>/`` (dry, at their raw level) and are
-kept for listening; a consort's probe is tens of minutes of audio per render. One REAPER at a
-time.
+The two renders go to ``output/temperament_probe/<consort>/`` (dry, at their raw level): a
+consort's probe is tens of minutes of audio per render, 50-800 MB a consort, and nothing reads
+them again once the certificate is written -- delete them. One REAPER at a time.
 """
 import argparse
 import logging

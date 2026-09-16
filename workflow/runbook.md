@@ -238,6 +238,14 @@ The dynamics-guard choice below is made for you from `--target`. Call `reaper_re
 directly to render an existing `.human.mid` through another consort, or with `--voice` /
 `--no-render` / `--no-normalize`.
 
+**Every render names a consort** — the genre YAML's `consort:`, or `--consort <name>`. A genre
+that binds none (today `invention`, `hornpipe`, `prelude_arch`, `sarabande`) renders only with
+an explicit one: `reaper_render.py --mid <stem>.human.mid --consort <name>` (the command above),
+or `compose.py … --consort <name> --render` / `--publish`, which also composes the piece for that
+consort (§1). Without one, `reaper_render.py` refuses before reading the MIDI or composing, and
+`compose.py --render` / `--publish` refuse at the render, each naming `--consort`. There is no
+consort-less fallback: the `--template` clone-one route was deleted (operator ruling 2026-09-16).
+
 - **`--allow-flat-dynamics` is REQUIRED for harpsichord / organ** (plucked /
   velocity instruments). Without it the dynamics guard aborts: *"no moving CC1
   dynamic stream … this render would be dead-flat."* Only sustained CC samplers
@@ -288,12 +296,18 @@ A missing or stale certificate refuses the render and names the command that mak
 
 A certificate goes stale when its consort's voice index, mix or compass changes, when an
 fx_source is re-saved or repointed, when a patch's `.sfz` changes, or when `reaper.yaml`
-`tuning:` does; re-certify after updating REAPER, Sforzando or a sample library too (those are
-not keyed). A consort's probe takes about a minute to a few minutes (renders land in
-`output\temperament_probe\<consort>\`). A certificate that does not certify is a render defect
-to report, not something to re-run. A `--template` render binds no consort and is refused.
-Every consort but `harp` holds a certificate; the harp's undamped strings defeat the probe, so it
-does not render (#0421).
+`tuning:` does — the render detects all of these and names the command.
+
+**After updating REAPER, Sforzando or a sample library, re-certify every consort by hand**
+(operator ruling 2026-09-16). Those are not keyed, so nothing detects the change: run the command
+above once per consort in `data\consorts\`.
+
+A consort's probe takes about a minute to a few minutes; its two renders land in
+`output\temperament_probe\<consort>\` (50-800 MB a consort, not read again once the certificate
+is written — delete them). A certificate that does not certify is a render defect to report, not
+something to re-run. Every consort but `harp` holds a certificate: the harp's undamped strings
+defeat the probe, and by operator ruling it stays uncertified — so it does not render — until a
+genre binds it (#0421).
 
 `.venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>`
 still prints a per-voice reading of any piece, as a diagnostic: it cannot certify a voice whose

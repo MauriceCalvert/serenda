@@ -54,3 +54,20 @@ ruling with ear consequences:
 - **(c) Refuse a render that plays a key its patch cannot sound**, a structural check beside
   `publisher.bend_delivery` using `sfz_keys`. No silent notes ever ship, but pieces carrying such
   notes stop rendering until (a) or (b) lands.
+
+## Operator ruling (2026-09-16): "Narrow the compass"
+
+Option (a). The instrument ranges become what the samples sound: **harpsichord top 84, organ top
+89** -- the right hands' `range` in `data/instruments/harpsichord.yaml` ([53, 89] to [53, 84]) and
+`data/instruments/organ.yaml` ([53, 96] to [53, 89]), with the organ's `tessitura_high` (96) brought
+down with it. It changes the notes the planner may write, so it is built in its own session, not
+on the #0412 branch; this finding stays open until then.
+
+**The temperament certificates do not need re-certifying.** A certificate keys each voice's
+SOUNDING compass -- the instrument compass cut to the keys its patch sounds
+(`publisher.certificate_key.sounding_compass`) -- not the instrument file: today that is already
+[29, 84] for every harpsichord voice (`harpsichord`, `harpsichord3`, `harpsichord4`,
+`flute_harpsichord`) and [36, 89] for the organ's, and narrowing the compass to exactly the
+patches' tops leaves both unchanged, so the key and the certificates stay current. Only a top
+narrowed BELOW the patch's last key (e.g. 83) would change the keyed compass; the render would then
+refuse the stale certificate, naming the command to re-certify.

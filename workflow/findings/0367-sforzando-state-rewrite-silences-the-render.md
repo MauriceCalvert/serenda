@@ -62,8 +62,8 @@ round-trip — that command should refuse to write.
 **The premise was wrong: a `rebuild_state` state renders.** One real frame defect was found
 and fixed on the way.
 
-Renders, invention C/1000 `.human.mid`, harpsichord, headless `--template` path, temp copies
-only (no committed fx_source touched):
+Renders, invention C/1000 `.human.mid`, harpsichord, headless `--template` path (a route since
+deleted, #0412), temp copies only (no committed fx_source touched):
 
 | state | render |
 |---|---|

@@ -345,6 +345,9 @@ decisions to pin, then what is deliberately out of scope.
    Until both land the consort is the BFO trio's degenerate case (one
    instrument); the count guard is what makes a mixed consort fail loud rather
    than silently mono-timbre every voice on voice 0. §9 M4b.
+   **[2026-09-16]** Both landed (render_mix.md §2.1, §5.5). The clone-one path survived
+   only as the consort-less `--template` route, which is now deleted by operator ruling
+   (#0412): every render names a consort.
 
 2. **The opaque plugin state stays human — and the copy-not-author mechanism is
    what makes that safe.** `fx_sources` references a saved project per instrument

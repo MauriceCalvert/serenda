@@ -66,7 +66,8 @@ demonstrably applies.
   puts a pitch-wheel event before each note that needs a different bend than its channel holds,
   on the same tick; note timing is byte-exact.
 - `tools/reaper_render.py` — tempers every render, on both the consort and the `--template`
-  path. **`pitchwheel` was added to the event serialiser**, which had dropped wheel events
+  path (the `--template` path was deleted 2026-09-16 by operator ruling, #0412; every render now
+  names a consort). **`pitchwheel` was added to the event serialiser**, which had dropped wheel events
   silently, so no bend could ever have reached REAPER before.
 - Refusals, never approximations (L021): a voice already carrying wheel data (the vibrato
   collision); concurrent notes on one channel needing different bends; a patch declaring a wheel

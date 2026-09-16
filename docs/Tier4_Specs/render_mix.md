@@ -264,10 +264,14 @@ no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself 
 - A render (not `--no-render`) MUST pass the temperament gate above before REAPER runs: a note
   without its bend or off its voice's channel throws naming the voice and note; a missing or
   stale certificate throws naming the command that certifies; a certificate failing the rule
-  throws as a render defect; a `--template` render (no consort) throws. Fixtures:
+  throws as a render defect. Fixtures:
   `tests/bend_delivery_test.py`, `tests/temperament_certificate_test.py` (no bend, a half-size
   bend, another pitch standard, missing, stale, hand-edited — each rejected; a full-size bend,
   noise-free and under a VPO-sized random detune, held), `tests/certificate_key_test.py`.
+- Every render MUST name a consort: the genre's `consort:`, or `--consort`. A `--mid` without
+  `--consort` throws before its MIDI is read; a `--genre` whose brief resolves no consort
+  throws before it is composed; each names `--consort <name>`. The consort-less `--template`
+  clone-one route is deleted (operator ruling 2026-09-16). Fixtures: `tests/reaper_render_test.py`.
 - A voice whose concurrent notes need different temperament bends on one channel, or that
   already carries pitch-wheel data, throws: one wheel per channel cannot tune both
   (performance_render_model.md §9.3).
@@ -469,10 +473,10 @@ When the resolved bus is set, the generator (`reaper_render.py`):
 (memoised) and uses its `<TRACK>` as the prototype for that voice. Each voice
 track: FX chain copied verbatim, `<TRACK>` GUID dropped, `FXID` leaf lines
 stripped (`_strip_leaf_lines`), so clones/instances coexist with fresh identity.
-The degenerate single-instrument consort (all voices one instrument) reduces to
-today's clone-one and MUST byte-reproduce the current BFO `.rpp`. The `--template` clone-one
-path still writes its project under `--no-render`, but a `--template` RENDER is refused at the
-temperament gate (§3, #0412): it binds no consort, so no certificate can speak for its voices.
+The degenerate single-instrument consort (all voices one instrument, a keyboard
+consort) clones that one fx_source track once per voice. The consort-less `--template`
+clone-one route this section superseded is deleted (operator ruling 2026-09-16): with no
+consort there is no certificate to speak for the voices (§3, #0412), so such a render is refused.
 
 ---
 

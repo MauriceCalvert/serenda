@@ -6,9 +6,10 @@ declared reference pitch (A4 = 415) (finding #0412). Every render of a consort r
 REAPER runs, unless this directory holds that consort's certificate, current and certifying.
 
 **Status (2026-09-16):** 16 of the 17 consorts are certified. `harp` is not: its undamped strings
-pile up under the probe's repeated plucks and defeat the reading (#0421), so it has no
-certificate and does not render. The harpsichord and organ certificates cover the keys their
-patches sound (29-84 and 36-89); their compasses reach keys with no samples (#0420).
+pile up under the probe's repeated plucks and defeat the reading, and by operator ruling it stays
+uncertified -- so it does not render -- until a genre binds it (#0421, wontfix). The harpsichord
+and organ certificates cover the keys their patches sound (29-84 and 36-89); the operator ruled
+to narrow those instruments' compasses to match, which leaves the certificates current (#0420).
 
 ## Why a certificate, not a reading of the piece
 

@@ -113,9 +113,10 @@ def check_voice_event_lines_keep_the_source_channel() -> None:
 # --- M4: per-voice base + VOLENV + pan -------------------------------------
 
 
-def check_clone_one_reduces_to_one_instrument(tmp_path: Path) -> None:
-    proto = _prototype(_BASE)
-    specs = rr.clone_one_specs(proto, _two_voice_mid(), only_voice=None)
+def check_one_instrument_on_every_voice_clones_its_track_per_voice() -> None:
+    # A keyboard consort binds the same fx_source to every voice: each voice still gets its own
+    # clone of that track.
+    specs = _specs(_two_voice_mid(), [_prototype(_BASE)] * 2)
     project = _build(_two_voice_mid(), specs)
     assert project.count("<TRACK") == 2            # one cloned track per voice
     assert project.count("STATEBASE64LINE") == 2   # FX state copied to both
@@ -165,10 +166,55 @@ def check_level_db_seats_the_volpan_volume() -> None:
 
 
 def check_single_voice_render() -> None:
-    proto = _prototype(_BASE)
-    specs = rr.clone_one_specs(proto, _two_voice_mid(), only_voice=2)
+    # --voice 2 through a consort builds one track, from that voice's own fx_source.
+    from mix.consort import load_consort
+    from mix.reaper_host import load_reaper_host
+    _binding, consort_mix = load_consort("harpsichord", voice_count=2)
+    specs, _nodes = rr._consort_specs(load_reaper_host(), "harpsichord", consort_mix,
+                                      _two_voice_mid(), 2)
     project = _build(_two_voice_mid(), specs)
     assert project.count("<TRACK") == 1
+
+
+def check_a_mid_render_with_no_consort_is_refused_naming_how_to_pass_one(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """MUST-REJECT (operator ruling 2026-09-16, the --template route deleted): a render has
+    nothing to play through without a consort, and says how to name one before it reads the
+    MIDI. The MIDI here does not even exist."""
+    monkeypatch.setattr(sys, "argv", ["reaper_render.py", "--mid", str(tmp_path / "x.human.mid"),
+                                      "--out", str(tmp_path / "x.flac")])
+    with pytest.raises(AssertionError, match=r"names no consort.*Pass --consort <name>"):
+        rr.main()
+
+
+def check_the_template_route_is_gone(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """MUST-REJECT: --template is no longer an option, so argparse refuses it outright."""
+    monkeypatch.setattr(sys, "argv", ["reaper_render.py", "--template", "t.rpp",
+                                      "--mid", "x.mid", "--out", str(tmp_path / "x.flac")])
+    with pytest.raises(SystemExit):
+        rr.main()
+    assert not hasattr(rr, "clone_one_specs")
+
+
+def _consortless_genres() -> list[str]:
+    """Every roster genre whose YAML binds no consort (M010: read from the roster, never named)."""
+    import yaml
+    from driver import GENRES_DIR
+    return sorted(p.stem for p in GENRES_DIR.glob("*.yaml")
+                  if "consort" not in (yaml.safe_load(p.read_text(encoding="utf-8")) or {}))
+
+
+@pytest.mark.parametrize("genre", _consortless_genres())
+def check_a_genre_with_no_consort_is_refused_before_it_is_composed(genre: str,
+                                                                   tmp_path: Path) -> None:
+    """MUST-REJECT: `--genre` of a genre that binds no consort, and no --consort, is refused
+    after its brief resolves and BEFORE the compose runs, naming --consort."""
+    import argparse
+    args = argparse.Namespace(genre=genre, affect="Freude", key="C", seed=1000, target=None,
+                              consort=None, out=tmp_path / "x.flac")
+    with pytest.raises(AssertionError, match=rf"genre '{genre}' names no consort"):
+        rr._compose(args)
+    assert not any(tmp_path.iterdir()), "nothing may be composed for a render that cannot run"
 
 
 # --- M5: the shared reverb bus ---------------------------------------------

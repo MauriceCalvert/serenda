@@ -1,15 +1,15 @@
-"""Generate a REAPER project from a configured track template + a multitrack
-MIDI, and render it to FLAC headless (perf-render P6 Reaper manifest).
+"""Generate a REAPER project from a consort + a multitrack MIDI, and render it to FLAC
+headless (perf-render P6 Reaper manifest).
 
 The one thing that cannot be synthesised is the instrument's plugin state (which
 Sforzando SFZ patch, Mono/Switch, CC mapping): that lives as an opaque base64 chunk
-in a saved REAPER track. So you configure ONE track exactly how you want it, save
-it as a full REAPER PROJECT (carrying its own FLAC <RENDER_CFG>), and this tool
-clones it across the piece's voices -- one voice per track on its own clean MIDI
-channel (no channel remapping by hand) -- then renders via
-`reaper.exe -renderproject`, which renders and exits on its own.
+in a saved REAPER track. So each instrument is ONE track configured by hand and saved
+as a full REAPER PROJECT carrying its own FLAC <RENDER_CFG> -- an fx_source, mapped by
+reaper.yaml -- and this tool clones each consort voice's fx_source track for that voice,
+one voice per track on its own clean MIDI channel (no channel remapping by hand), then
+renders via `reaper.exe -renderproject`, which renders and exits on its own.
 
-    # render an existing multitrack .mid through a per-voice consort (fx_sources):
+    # render an existing multitrack .mid through a consort:
     python tools/reaper_render.py --mid output/.../florence.human.mid \
         --consort florence --out mix.flac
 
@@ -18,9 +18,14 @@ channel (no channel remapping by hand) -- then renders via
         --genre invention --consort baroque_recorder_duo --target vcsl_recorder \
         --seed 42 --key C --out mix.flac
 
+Every render plays through a consort: the genre's own, or --consort. A genre that binds
+none, or a --mid given no --consort, is refused before anything is composed or rendered,
+naming --consort (the --template clone-one route was deleted, operator ruling 2026-09-16).
+
 FLAC is the project's render standard: the base project (an fx_source .rpp) carries
 its own FLAC <RENDER_CFG>, inherited verbatim; this tool only repoints the output
-file. A bare track template with no project settings is rejected (save a project).
+file. An fx_source saved as a bare track template, with no project settings, is
+rejected (save a project).
 
 Pass --no-render to only write the .rpp (inspect it before rendering). REAPER runs from
 reaper.yaml's `executable`.
@@ -28,10 +33,9 @@ reaper.yaml's `executable`.
 Before REAPER runs, the render must be certified in temperament (#0412): every note is sent its
 bend on its own voice's channel (publisher.bend_delivery), and the consort holds a current
 temperament certificate (publisher.temperament_certificate; tools/certify_temperament.py makes
-one). A --template render binds no consort, so it is refused at that point.
+one).
 
-Format basis: REAPER 7 .rpp / track-template text format and the `-renderproject`
-CLI (verified 2026-06-26).
+Format basis: REAPER 7 .rpp text format and the `-renderproject` CLI (verified 2026-06-26).
 """
 # lawcheck: M008 render CLI tool -- a flat list of independent .rpp-generation and
 # render-edge helpers, not cohesive engine code (operator ruling 2026-08-31).
@@ -545,35 +549,13 @@ def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
         "the render source has no <REAPER_PROJECT> (a bare track template): FLAC "
         "render settings live in a saved PROJECT, not a track template. Save the "
         "instrument as an .rpp project carrying its own FLAC <RENDER_CFG>, and point "
-        "reaper.yaml fx_sources (or --template) at that .rpp."
+        "reaper.yaml fx_sources at that .rpp."
     )
 
 
-def clone_one_specs(prototype: Node, mid: "mido.MidiFile",
-                    only_voice: int | None) -> list[VoiceTrackSpec]:
-    """The degenerate single-instrument path (spec section 5.5): one saved track
-    cloned across every voice, centre pan, no reverb send. The `--template` flow
-    with no consort -- a flat consort with the same instrument on every line."""
-    voices: list["mido.MidiTrack"] = _voice_tracks(mid)
-    assert voices, "the MIDI has no sounding voices to render"
-    voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
-    indices: list[int] = (
-        list(range(len(voice_midis))) if only_voice is None
-        else [only_voice - 1])
-    assert all(0 <= i < len(voice_midis) for i in indices), (
-        f"--voice {only_voice} out of range; the piece has "
-        f"{len(voice_midis)} voices (1..{len(voice_midis)})")
-    return [
-        VoiceTrackSpec(prototype=prototype, voice=voice_midis[i], pan=0.0,
-                       send=0.0, name=f"Voice {i + 1}")
-        for i in indices
-    ]
-
-
 def _find_first_track(nodes: list[Node]) -> Node | None:
-    """The first `<TRACK>` block anywhere in the tree -- so a saved track
-    template (TRACK at top level) and a full project (TRACK nested under
-    REAPER_PROJECT) both work as the prototype source."""
+    """The first `<TRACK>` block anywhere in the tree -- at the top level, or nested
+    under a saved project's REAPER_PROJECT."""
     for node in nodes:
         if node.header.strip().startswith("<TRACK"):
             return node
@@ -584,9 +566,18 @@ def _find_first_track(nodes: list[Node]) -> Node | None:
     return None
 
 
+def no_consort_refusal(what: str) -> str:
+    """The refusal for a render with no consort to play through, naming how to pass one."""
+    return (f"{what} names no consort, and every render plays through one: its voices' "
+            f"fx_sources (reaper.yaml), under the consort's temperament certificate (#0412). "
+            f"Pass --consort <name>, a data/consorts/ stem (harpsichord, organ, violin_cello, "
+            f"sinfonia_trio, ...) -- or bind `consort:` in the genre YAML.")
+
+
 def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     """Compose the genre and return its .mid path AND the resolved brief (so the
-    caller can read the brief's consort for the per-voice host build)."""
+    caller can read the brief's consort for the per-voice host build). A brief with
+    no consort is refused BEFORE composing: there is nothing to render it through."""
     from driver import compose, GENRES_DIR, AFFECTS_DIR
     from brief.brief_resolver import resolve
     from humanisation.target import load_target
@@ -602,6 +593,7 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
         brief_dict["consort"] = args.consort
     resolved = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                        brief=brief_dict)
+    assert resolved.consort is not None, no_consort_refusal(f"genre {args.genre!r}")
     result = compose(brief_dict=brief_dict, output_dir=out_dir, trace=False,
                      target=target)
     assert result.human_mid_path is not None, (
@@ -809,13 +801,11 @@ def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="REAPER project + headless render")
-    parser.add_argument("--template", type=Path,
-                        help="saved REAPER project/track template (clone-one path; "
-                             "omit to use the consort's per-voice fx_sources)")
     parser.add_argument("--mid", type=Path, help="multitrack MIDI to render")
     parser.add_argument("--genre", type=str, help="compose this genre instead")
     parser.add_argument("--consort", type=str, default=None,
-                        help="override the genre's consort (audition a variant)")
+                        help="the consort to render through: required with --mid; with "
+                             "--genre it overrides the genre's own (audition a variant)")
     parser.add_argument("--target", type=str, help="render target descriptor")
     parser.add_argument("--affect", type=str, default="Freude")
     parser.add_argument("--seed", type=int, default=42)
@@ -848,6 +838,10 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     assert args.mid or args.genre, "give --mid or --genre to render"
+    # Every render plays through a consort (the --template clone-one route was deleted,
+    # operator ruling 2026-09-16): a --mid with none is refused here, before its MIDI is read;
+    # a --genre whose brief resolves none is refused in _compose, before anything is composed.
+    assert not args.mid or args.consort, no_consort_refusal(f"--mid {args.mid}")
     out_flac: Path = args.out.resolve()
     out_flac.parent.mkdir(parents=True, exist_ok=True)
 
@@ -860,73 +854,60 @@ def main() -> None:
     if not args.allow_flat_dynamics:
         assert_dynamics_present(mid)
     # The temperament (#0366). Sforzando's Scala microtuning never reaches the audio, so every
-    # render plays reaper.yaml's temperament itself, as a per-note pitch bend -- on the consort
-    # AND the --template path, so no render is silently equal-tempered.
+    # render plays reaper.yaml's temperament itself, as a per-note pitch bend.
     from mix.reaper_host import load_reaper_host
-    host_config = (load_reaper_host(args.reaper_config) if args.reaper_config
-                   else load_reaper_host())
-    temperament: Temperament = host_temperament(host_config)
+    host = (load_reaper_host(args.reaper_config) if args.reaper_config
+            else load_reaper_host())
+    temperament: Temperament = host_temperament(host)
     mid = temper_midi(mid, temperament)
-    logger.info("temperament %s on %s (pitch-wheel span +/-%g cents)", host_config.tuning.scale,
-                host_config.tuning.tonic, host_config.tuning.bend_range_cents)
+    logger.info("temperament %s on %s (pitch-wheel span +/-%g cents)", host.tuning.scale,
+                host.tuning.tonic, host.tuning.bend_range_cents)
     bpm: float = _tempo_bpm(mid)
     ppq: int = mid.ticks_per_beat
 
-    # The consort comes from the composed genre (resolved) OR, on the --mid path
-    # (no compose), directly from --consort -- so an existing .human.mid renders
-    # through its consort's per-voice fx_sources without recomposing.
-    consort_name: str | None = getattr(resolved, "consort", None) or args.consort
+    # The consort comes from the composed brief (the genre's own, or the --consort that
+    # overrode it) OR, on the --mid path (no compose), directly from --consort -- so an
+    # existing .human.mid renders through its consort's per-voice fx_sources without
+    # recomposing.
+    consort_name: str = resolved.consort if resolved is not None else args.consort
+    from mix.consort import load_consort
+    # voice_count from the composed brief, else the sounding voices of the .mid.
+    voice_count: int = (
+        resolved.voice_count if resolved is not None
+        else len(_voice_tracks(mid)))
+    binding, consort_mix = load_consort(
+        consort_name, voice_count=voice_count)
+    specs, base_nodes = _consort_specs(
+        host, consort_name, consort_mix, mid, args.voice)
+    _assert_patches_bend(
+        rpps=[_resolve_fx(host.fx_source_for(m.name, consort_name))
+              for m in consort_mix.mixes],
+        temperament=temperament)
     reverb_nodes: list[Node] | None = None
-    host = None
-    if consort_name is not None and args.template is None:
-        from mix.consort import load_consort
-        host = host_config
-        # voice_count from the composed brief, else the sounding voices of the .mid.
-        voice_count: int = (
-            resolved.voice_count if resolved is not None
-            else len(_voice_tracks(mid)))
-        binding, consort_mix = load_consort(
-            consort_name, voice_count=voice_count)
-        specs, base_nodes = _consort_specs(
-            host, consort_name, consort_mix, mid, args.voice)
-        _assert_patches_bend(
-            rpps=[_resolve_fx(host.fx_source_for(m.name, consort_name))
-                  for m in consort_mix.mixes],
-            temperament=temperament)
-        # Per-consort room SELECTION (finding 0323): the consort's reverb_room names
-        # its room; None resolves to the host default reverb_bus (St Margaret's
-        # chamber), which may itself be None (reverb disabled). The organ consort names
-        # `organ` -> the Lady Chapel bus. `_resolve_fx` handles repo-relative vs absolute
-        # exactly as for fx_sources, so a committed bus travels with the repo (S3.1).
-        if args.reverb and (
-                room_bus := host.reverb_room_for(consort_mix.reverb_room)) is not None:
-            reverb_rpp: Path = _resolve_fx(room_bus)
-            assert reverb_rpp.exists(), (
-                f"reaper.yaml reverb room "
-                f"{consort_mix.reverb_room or '(default reverb_bus)'} = {room_bus} "
-                f"-> {reverb_rpp}, but that file does not exist at render time; save "
-                f"the reverb-bus REAPER project there")
-            # The bus existing is not its ROOM existing: ReaVerb's IR is an absolute path
-            # buried in the plugin's base64 state, and a missing one hangs a headless
-            # render on a modal dialog -- or renders silently dry past it (#0240). Read it
-            # and refuse here, before REAPER is invoked.
-            logger.info("reverb IR %s (room %s)", assert_impulse_response_present(
-                rpp_path=reverb_rpp), consort_mix.reverb_room or "default")
-            reverb_nodes = parse_rpp(reverb_rpp.read_text(encoding="utf-8"))
-    else:
-        assert args.template is not None and args.template.exists(), (
-            f"no consort on the genre (or --template given): pass --template with "
-            f"one configured instrument track for the clone-one path")
-        base_nodes = parse_rpp(args.template.read_text(encoding="utf-8"))
-        _assert_patches_bend(rpps=[args.template], temperament=temperament)
-        prototype: Node | None = _find_first_track(base_nodes)
-        assert prototype is not None, "the template/project has no <TRACK> block"
-        specs = clone_one_specs(prototype, mid, args.voice)
+    # Per-consort room SELECTION (finding 0323): the consort's reverb_room names
+    # its room; None resolves to the host default reverb_bus (St Margaret's
+    # chamber), which may itself be None (reverb disabled). The organ consort names
+    # `organ` -> the Lady Chapel bus. `_resolve_fx` handles repo-relative vs absolute
+    # exactly as for fx_sources, so a committed bus travels with the repo (S3.1).
+    if args.reverb and (
+            room_bus := host.reverb_room_for(consort_mix.reverb_room)) is not None:
+        reverb_rpp: Path = _resolve_fx(room_bus)
+        assert reverb_rpp.exists(), (
+            f"reaper.yaml reverb room "
+            f"{consort_mix.reverb_room or '(default reverb_bus)'} = {room_bus} "
+            f"-> {reverb_rpp}, but that file does not exist at render time; save "
+            f"the reverb-bus REAPER project there")
+        # The bus existing is not its ROOM existing: ReaVerb's IR is an absolute path
+        # buried in the plugin's base64 state, and a missing one hangs a headless
+        # render on a modal dialog -- or renders silently dry past it (#0240). Read it
+        # and refuse here, before REAPER is invoked.
+        logger.info("reverb IR %s (room %s)", assert_impulse_response_present(
+            rpp_path=reverb_rpp), consort_mix.reverb_room or "default")
+        reverb_nodes = parse_rpp(reverb_rpp.read_text(encoding="utf-8"))
 
-    tail_ms: int = host.tail_ms if host is not None else _RENDER_TAIL_MS
     project: str = build_project(
         base_nodes=base_nodes, specs=specs, out_flac=out_flac, bpm=bpm, ppq=ppq,
-        tail_ms=tail_ms, reverb_nodes=reverb_nodes)
+        tail_ms=host.tail_ms, reverb_nodes=reverb_nodes)
     rpp_path: Path = out_flac.with_suffix(".rpp")
     rpp_path.write_text(project, encoding="utf-8")
     logger.info("wrote project %s (%d voice track(s)%s)", rpp_path, len(specs),
@@ -935,13 +916,7 @@ def main() -> None:
     if args.no_render:
         logger.info("--no-render: skipping REAPER; inspect %s", rpp_path)
         return
-    # Every render is certified in temperament before REAPER runs (#0412). A --template render
-    # binds no consort, so no certificate can speak for its voices: it is refused, not rendered
-    # uncertified.
-    assert host is not None, (
-        f"a --template render cannot be shown to sound the declared temperament: temperament "
-        f"certificates are made per consort (#0412), and a bare template binds none. Render "
-        f"through a consort (--consort), or pass --no-render to inspect the project")
+    # Every render is certified in temperament before REAPER runs (#0412).
     assert_render_in_temperament(
         host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix,
         specs=specs, indices=rendered_indices(len(consort_mix.mixes), args.voice),

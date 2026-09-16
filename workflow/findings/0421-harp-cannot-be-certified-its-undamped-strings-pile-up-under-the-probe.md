@@ -2,7 +2,7 @@
 id: 421
 slug: harp-cannot-be-certified-its-undamped-strings-pile-up-under-the-probe
 severity: low
-disposition: open
+disposition: wontfix
 scope: publisher.temperament_probe, publisher.probe_reading
 rules: [L021]
 blocked_by: []
@@ -34,15 +34,16 @@ spectrum, which is what the paired log-spectral shift reads (`publisher.probe_sh
 Measured on the two renders the command above writes to `output\temperament_probe\harp\`, by
 reading each key's per-pass shifts back through `publisher.probe_reading` (no second render):
 
-| key (declared offset) | first pluck | later plucks | declared/equal window RMS |
+| key (declared offset) | first pluck | later plucks | window RMS at the 40th pluck, declared / equal |
 |---|---|---|---|
-| 31 G1 (+7.82) | +7.82 | +4.46 .. +8.43 | ~1.0 |
-| 36 C2 (+11.73) | +12.17 | +10.05, and two at the +100-cent search edge (NaN) | 0.0098 / 0.0045 |
-| 60 C4 (+11.73) | +11.82 | +10.0 .. +10.7 | 0.020 / 0.022 |
-| 88 E6 (+1.96) | +1.95 | +1.87 .. +1.94 | ~1.0 (the top strings decay fast) |
+| 31 G1 (+7.82) | +7.82 | +4.46 .. +8.43 | 0.0089 / 0.0084 |
+| 36 C2 (+11.73) | +12.17 | +10.05, and passes 4-5 at the +100-cent search edge (NaN) | 0.0099 / 0.0045 |
+| 60 C4 (+11.73) | +11.82 | +10.0 .. +10.7 | 0.0198 / 0.0224 |
+| 88 E6 (+1.96) | +1.95 | +1.87 .. +1.94 | 0.0049 / 0.0048 (the top strings decay fast) |
 
 Each key's first pluck, on a quiet string, reads its bend exactly: the bends reach the harp. The
-readings go wrong only as the same string's voices accumulate.
+readings go wrong only as the same string's voices accumulate -- at key 36 the pile-up sums to
+twice the level in one render as in the other.
 
 ## Why its own session
 
@@ -56,3 +57,14 @@ Any cure changes the probe's design, which the drain's hard-stop rule forbids it
 - **(b) Interleave the band's keys** so a string is re-plucked only every 6 s -- sound only if
   Sforzando retunes a released note's tail with the channel's new bend, which is unmeasured.
 - **(c) Leave `harp` uncertified**, and so unrenderable, until a genre wants it.
+
+## Resolution
+
+**Operator ruling, 2026-09-16: "Leave it uncertified."** Option (c). No probe change: `harp` has no
+temperament certificate, so every render through it keeps refusing loudly ("consort 'harp' has no
+temperament certificate") -- and running the command that refusal names fails as described
+above, rather than writing a certificate nobody measured.
+
+**Reopen this finding when a genre binds `harp`** (a `consort: harp` in `data/genres/`, or a brief
+that needs it): the probe design for an undamped patch -- option (a) or (b) above -- is then this
+finding's work. Until then no genre renders through the harp, so nothing is lost.

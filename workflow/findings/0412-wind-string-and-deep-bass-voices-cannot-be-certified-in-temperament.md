@@ -162,12 +162,12 @@ recovered to 0.01 cents; 5 ms of window jitter moves them 0.01 cents.
   file its patch loads, and its sounding compass; per consort the scale's hash, tonic,
   `reference_hz`, `bend_range_cents` and the 12 wheel values sent. Not keyed: pan, send,
   `level_db`, `duck`, `profile` (none moves a pitch), nor the REAPER / Sforzando binaries and the
-  sample WAVs -- re-certify after updating those.
+  sample WAVs -- re-certify by hand after updating those.
 - **Gate** (`tools/reaper_render.py`, before REAPER runs; one authority per question):
   `publisher.bend_delivery` -- this piece sends every note its bend, on its voice's channel, read
   off the project's event lines (the transport #0409 verified by hand) -- and the consort's
   certificate: missing or stale refuses naming `tools\certify_temperament.py --consort <name>`;
-  failing refuses as a render defect. A `--template` render binds no consort and is refused.
+  failing refuses as a render defect. Every render names a consort (below).
 - **Retired as the gate**: #0409's post-render per-voice audio reading, kept as the diagnostic
   `tools/measure_temperament.py`. It is not kept as a tripwire: its decisiveness test called a
   full-size flute EQUAL, so as a tripwire it would refuse this finding's own repro, and its
@@ -202,16 +202,40 @@ rule judges the slope against 0.25 and the fit, not against its standard error a
 **`harp` is not certified -- a hard stop, filed as #0421.** Its undamped strings
 (`ampeg_release=30`) pile up under 40 repeated plucks, so the two renders stop being spectral
 translates: each key's first pluck reads its bend exactly (key 31 +7.82 against +7.82, key 60
-+11.82 against +11.73), later plucks drift, and two at key 36 land on the search edge. The probe's
-design for an undamped patch is an open question; no genre binds `harp`, whose renders now refuse.
++11.82 against +11.73), later plucks drift, and two at key 36 land on the search edge. No genre
+binds `harp`; its renders refuse.
 
 Two keyboards' compasses reach keys their patches have no samples for -- harpsichord 85-89, organ
 90-96, silent in every render -- so those certificates cover the sounding part, and
 `certify_temperament.py` prints the silent keys: filed as **#0420**.
 
-Probe audio and disk: 21.9 h of FLAC across all 17 consorts' two renders, 4.41 GiB, kept under
-`output\temperament_probe\<consort>\` for listening; certifying took 24 minutes of wall clock
+Probe audio and disk: 21.9 h of FLAC across all 17 consorts' two renders, 4.41 GiB, under
+`output\temperament_probe\<consort>\` (gitignored); certifying took 24 minutes of wall clock
 (REAPER renders a dry probe at roughly 50 times real time).
+
+### Operator rulings on this Resolution (2026-09-16)
+
+- **The constraint-4 decisions stand as built**: no per-piece audio tripwire (the old reading stays
+  as the diagnostic `measure_temperament.py`); pan / send / `level_db` / `duck` / `profile` not
+  keyed; the certificate covers the sounding compass; and updates to REAPER, Sforzando or the
+  sample libraries are re-certified BY HAND -- documented in runbook §3.
+- **"Delete it": the `--template` route is deleted.** `tools/reaper_render.py` loses `--template`,
+  the clone-one path (`clone_one_specs`) and the post-gate `--template` refusal. Every render now
+  names a consort: a `--mid` without `--consort` is refused before its MIDI is read, a `--genre`
+  whose brief resolves no consort before it is composed, each naming `--consort <name>`. No
+  documented render used the route: the genres that bind no consort (`invention`, `hornpipe`,
+  `prelude_arch`, `sarabande`) already rendered only through an explicit `--consort`, on
+  `reaper_render.py --mid` or on `compose.py --render` / `--publish` (which refuse at the render
+  without one). Tests: the two clone-one tests now run the consort path; new rejects cover a
+  `--mid` with no consort, each consort-less genre (read from the roster, M010), and `--template`
+  itself (argparse refuses it).
+- **"Leave it uncertified": `harp`.** #0421 is `wontfix`, to reopen when a genre binds the harp;
+  harp renders keep refusing loudly until then.
+- **"Narrow the compass": #0420.** The harpsichord's range top becomes 84 and the organ's 89, in
+  #0420's own session because it changes notes. It needs no re-certification: the certificates
+  already key the sounding compass, [29, 84] and [36, 89].
+- **"Delete": the probe audio.** Nothing to commit -- the 4.41 GiB under
+  `output\temperament_probe\` is removed by the coordinator at prune.
 
 ### Confirmed, one render each, each predicted beforehand
 
@@ -236,11 +260,12 @@ key in the compass (`tests/certificate_key_test.py`); an unsent bend, a wrong-si
 another channel (`tests/bend_delivery_test.py`); a silent pair and a shift past the search reading
 NaN (`tests/probe_shift_test.py`); release and keyswitch keys, unmodelled key moves
 (`tests/sfz_keys_test.py`); a sub-octave compass, a single pass (`tests/temperament_probe_test.py`);
-a host without `reference_hz` (`tests/reaper_render_test.py`). Must-hold: a full-size bend
+a host without `reference_hz`, a render with no consort, `--template` (`tests/reaper_render_test.py`).
+Must-hold: a full-size bend
 certifies, noise-free and under a VPO-sized unipolar detune at 40 passes (slope SE 0.0375, as
 sized). Three temperament-gate tests #0409 left stale in `tests/reaper_render_test.py` (they called
 the old gate without `voice_numbers`) were replaced. Docs: runbook §3; `src/publisher/_readme.md`
-§3, §4, §5, §7, §8, §9; `render_mix.md` §3 and §5.5; `performance_render_model.md` §9.3;
-`data/consorts/_readme.md`; `data/tuning/_readme.md` and the new
-`data/tuning/certificates/_readme.md`; `tools/fix_rpp_sample_paths.md`; dated notes in #0409,
-`consort_hand_binding.md` and `weaver_algorithm.md` §12.
+§3, §4, §5, §7, §8, §9; `render_mix.md` §3 and §5.5; `render_mix_model.md` §8;
+`performance_render_model.md` §9.3; `data/consorts/_readme.md`; `data/tuning/_readme.md` and the
+new `data/tuning/certificates/_readme.md`; `tools/fix_rpp_sample_paths.md`; dated notes in #0366,
+#0367, #0409, `consort_hand_binding.md` and `weaver_algorithm.md` §12.
