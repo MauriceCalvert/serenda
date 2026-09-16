@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from model import Metre, Note
+from pitch_model import Metre, Note
 
 LIT_BARS = 3        # identical (pitch+rhythm) consecutive bars -> error at this count
 CONTOUR_BARS = 4    # identical contour consecutive bars -> error at this count

@@ -2,7 +2,7 @@
 id: 392
 slug: m006-duplicate-model-basename
 severity: low
-disposition: open
+disposition: implemented
 scope: tools.weave_prototype
 rules: [M006]
 blocked_by: []
@@ -42,3 +42,19 @@ prototype's own tools afterwards.
 
 Operator ruling 2026-09-15: filed rather than renamed inside the planner-axis refusal, because the
 rename touches the weave prototype's modules, outside that change.
+
+## Resolution
+
+2026-09-16, branch `s/drain-0916`. Following the fix sketch, the rename stays inside the prototype:
+`tools/weave_prototype/model.py` is now `tools/weave_prototype/pitch_model.py`, named for what its
+docstring says it holds (pitch, key and metre). Its 22 sibling importers each change their
+`from model import` line; `exb_tables.py` has two, one at function level. No other line changed, and
+nothing outside the directory imported the module. `src/annotation/model.py` is untouched.
+
+Verified:
+- `lawcheck_test.py::check_m006_holds_across_the_project` passes.
+- Every prototype module compiles.
+- `tools/weave_capture_frames.py --proto tools/weave_prototype` drives the prototype's build chain
+  (`ex{a,b,c}_build` through `gate`, `ops`, `tables` and the renamed module). Its three frame
+  modules are byte-identical before and after the rename, and before the rename they were already
+  identical to the committed `src/weave/weave_example_{a,b,c}.py`.

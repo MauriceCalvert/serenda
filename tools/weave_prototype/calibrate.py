@@ -7,7 +7,7 @@ from itertools import permutations
 
 from exa_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from gate import check
-from model import surface_sorted
+from pitch_model import surface_sorted
 from ops import aligned_block, seat_line
 
 

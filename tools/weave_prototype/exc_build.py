@@ -16,7 +16,7 @@ from exc_data import COMPASS, KEY, LINES, METRE
 from exc_tables import slice_line
 from gate import check
 from mine import measure
-from model import Line, Note, SP, surface_sorted, realize
+from pitch_model import Line, Note, SP, surface_sorted, realize
 
 S, CS1, CS2 = LINES["S"], LINES["CS1"], LINES["CS2"]
 SH = slice_line(S, 0, 4)      # A C B A head (3/8)

@@ -7,7 +7,7 @@ from typing import Dict, List, Optional, Tuple
 
 from exb_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from gate import check
-from model import Line, surface_sorted, realize
+from pitch_model import Line, surface_sorted, realize
 from ops import seat_candidates, seat_line
 
 NAMES = ["S", "CS1", "CS2", "CS3"]
@@ -81,7 +81,7 @@ def stretto_table() -> List[Tuple[int, F, int, int, Optional[int]]]:
     the piece deploys a stretto (the dwell completes 6/4 verticals).
     """
     print("== stretto table: S vs S (leader v2, follower v0/v1, opt. v3 dwell)")
-    from model import Note, SP
+    from pitch_model import Note, SP
     S = LINES["S"]
     out: List[Tuple[int, F, int, int, Optional[int]]] = []
     lead_seat = _seat_or_none(S, 2)

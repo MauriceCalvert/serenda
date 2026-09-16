@@ -4,7 +4,7 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from model import Key, Line, Metre, Note, realize
+from pitch_model import Key, Line, Metre, Note, realize
 from gate import check
 
 Band = Tuple[int, int]  # midi inclusive

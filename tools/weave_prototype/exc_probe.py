@@ -5,7 +5,7 @@ from fractions import Fraction as F
 
 from exc_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from exc_tables import show, slice_line
-from model import surface_sorted, realize
+from pitch_model import surface_sorted, realize
 from ops import seat_line
 
 

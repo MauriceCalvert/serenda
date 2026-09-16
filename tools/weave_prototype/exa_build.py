@@ -17,7 +17,7 @@ from typing import Dict, List, Optional, Tuple
 from exa_data import COMPASS, KEY, LINES, METRE
 from gate import check
 from mine import measure
-from model import Line, Note, SP, surface_sorted, realize
+from pitch_model import Line, Note, SP, surface_sorted, realize
 from probe2 import slice_line
 
 S, CS1, CS2 = LINES["S"], LINES["CS1"], LINES["CS2"]

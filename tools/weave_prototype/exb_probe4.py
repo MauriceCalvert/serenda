@@ -7,7 +7,7 @@ from typing import List
 
 from exb_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from gate import check
-from model import surface_sorted, realize
+from pitch_model import surface_sorted, realize
 from ops import seat_line
 
 NAMES = ["S", "CS1", "CS2", "CS3"]

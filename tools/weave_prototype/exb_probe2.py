@@ -8,7 +8,7 @@ from typing import List, Optional
 from exb_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from exb_tables import _home_block, _seat_or_none
 from gate import check
-from model import Line, surface_sorted, realize
+from pitch_model import Line, surface_sorted, realize
 from probe2 import slice_line
 
 NAMES = ["S", "CS1", "CS2", "CS3"]

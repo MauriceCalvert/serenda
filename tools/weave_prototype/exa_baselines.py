@@ -8,7 +8,7 @@ from typing import Dict, List, Tuple
 from exa_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from gate import check
 from mine import measure
-from model import Note, surface_sorted
+from pitch_model import Note, surface_sorted
 from ops import aligned_block, seat_line
 
 N_BARS = 16

@@ -4,7 +4,7 @@ from __future__ import annotations
 from fractions import Fraction as F
 from typing import Dict, Tuple
 
-from model import C_MAJOR, Line, M34
+from pitch_model import C_MAJOR, Line, M34
 
 S = Line(
     degrees=(1, 5, 4, 3, 1),

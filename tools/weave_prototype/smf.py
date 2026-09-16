@@ -4,7 +4,7 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Dict, List, Sequence, Tuple
 
-from model import Note
+from pitch_model import Note
 
 PPQ = 480
 WHOLE = 4 * PPQ

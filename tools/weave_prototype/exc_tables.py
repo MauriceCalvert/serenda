@@ -7,7 +7,7 @@ from typing import List
 
 from exc_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from gate import check
-from model import Line, surface_sorted, realize
+from pitch_model import Line, surface_sorted, realize
 from ops import seat_line
 
 

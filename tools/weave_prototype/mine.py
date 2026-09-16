@@ -4,7 +4,7 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from model import Metre, Note
+from pitch_model import Metre, Note
 
 
 def _grid_slots(notes: Sequence[Note], metre: Metre) -> List[Fraction]:

@@ -9,7 +9,7 @@ from __future__ import annotations
 from fractions import Fraction as F
 from typing import Dict, Tuple
 
-from model import A_MINOR, Line, M68
+from pitch_model import A_MINOR, Line, M68
 
 # fast upper subject: 3+3 grouping, leap-then-steps head, running second group
 S = Line(

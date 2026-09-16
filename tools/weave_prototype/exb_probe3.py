@@ -9,7 +9,7 @@ from typing import Dict, List, Optional, Tuple
 from exb_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from exb_tables import _seat_or_none
 from gate import check
-from model import Line, surface_sorted, realize
+from pitch_model import Line, surface_sorted, realize
 
 NAMES = ["S", "CS1", "CS2", "CS3"]
 FICTA: Dict[int, Tuple[str, Dict[int, int]]] = {

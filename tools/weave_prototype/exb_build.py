@@ -28,7 +28,7 @@ from exb_data import BANDS, CENTERS, COMPASS, KEY, LINES, METRE
 from exb_tables import invert_line
 from gate import check
 from mine import measure
-from model import Line, Note, SP, surface_sorted, realize
+from pitch_model import Line, Note, SP, surface_sorted, realize
 from ops import seat_line
 
 S, CS1, CS2, CS3 = LINES["S"], LINES["CS1"], LINES["CS2"], LINES["CS3"]

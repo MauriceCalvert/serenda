@@ -5,7 +5,7 @@ from fractions import Fraction as F
 from typing import List
 
 from gate import check
-from model import M44, Note, SP
+from pitch_model import M44, Note, SP
 
 C = {0: (36, 96), 1: (36, 96), 2: (36, 96)}
 Q = F(1, 4)

@@ -15,7 +15,7 @@ from typing import Dict, List, Tuple
 
 from exb_data import BANDS, CENTERS, COMPASS, KEY, METRE, S
 from gate import check
-from model import Line, surface_sorted, realize
+from pitch_model import Line, surface_sorted, realize
 from ops import seat_line
 
 EIGHTHS = (F(1, 8),) * 6
