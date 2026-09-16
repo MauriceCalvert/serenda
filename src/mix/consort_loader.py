@@ -75,6 +75,18 @@ def _load_consort_object(name: str, *, voice_count: int) -> Consort:
     """Load + validate ``data/consorts/<name>.yaml`` into an ``Consort`` (the
     voice-count match and the per-library file-existence checks). Shared by
     ``load_consort`` and ``load_consort_binding`` (A007)."""
+    consort: Consort = _parse_consort(name)
+    assert len(consort.voices) == voice_count, (
+        f"consort {name!r} has {len(consort.voices)} voices but the genre needs "
+        f"{voice_count}; a binding must cover exactly the genre's voices"
+    )
+    validate_consort_libraries(consort)
+    validate_consort_actuators(consort)
+    return consort
+
+
+def _parse_consort(name: str) -> Consort:
+    """``data/consorts/<name>.yaml`` parsed into a structurally valid ``Consort``."""
     path: Path = _CONSORTS_DIR / f"{name}.yaml"
     assert path.exists(), (
         f"consort {name!r} not found at {path}; add the descriptor YAML or fix "
@@ -86,14 +98,13 @@ def _load_consort_object(name: str, *, voice_count: int) -> Consort:
         f"{path}: expected a YAML mapping at the top level, got "
         f"{type(loaded).__name__}"
     )
-    consort: Consort = build_consort(data=loaded, name=name)
-    assert len(consort.voices) == voice_count, (
-        f"consort {name!r} has {len(consort.voices)} voices but the genre needs "
-        f"{voice_count}; a binding must cover exactly the genre's voices"
-    )
-    validate_consort_libraries(consort)
-    validate_consort_actuators(consort)
-    return consort
+    return build_consort(data=loaded, name=name)
+
+
+def consort_voice_count(name: str) -> int:
+    """How many voices ``data/consorts/<name>.yaml`` binds -- for a caller that plays a consort
+    as written rather than for a genre: the temperament probe (#0412)."""
+    return len(_parse_consort(name).voices)
 
 
 def _binding_of(consort: Consort) -> ConsortBinding:

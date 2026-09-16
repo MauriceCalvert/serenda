@@ -28,17 +28,22 @@ render_format:     inherit                   # inherit the base project's <RENDE
 # a GUI render with the scale freshly SET, while Sforzando's globalTuning (the A4=415 reference)
 # does apply. So the render now plays the temperament itself, as a per-note pitch bend on each
 # voice's own channel (src/publisher/temperament.py), anchored on A so the reference pitch the
-# fx_sources set is kept. Every render measures its own FLAC and refuses one not in this
-# temperament; tools/measure_temperament.py prints the reading for any recording.
+# fx_sources set is kept. A render refuses unless its consort holds a current temperament
+# certificate (data/tuning/certificates/, finding #0412): measured once per consort on a probe
+# rendered with and without the bends, it shows every voice follows them at full size in every
+# register, at this reference pitch. tools/certify_temperament.py makes one.
 #   scale             Scala .scl, repo-relative; the canonical data copy
 #   tonic             the pitch class the scale's 1/1 sits on
 #   bend_range_cents  the patches' pitch-wheel span: the SFZ default 200, which every one of the
 #                     21 patches uses (none declares bend_up / bend_down); a render refuses a
 #                     patch that declares a different span.
+#   reference_hz      A4 as every fx_source's Sforzando globalTuning sets it (Baroque 415). The
+#                     render cannot set it; a certificate measures it and refuses another standard.
 tuning:
   scale:             "data/tuning/werck3.scl"
   tonic:             C
   bend_range_cents:  200
+  reference_hz:      415
 fx_sources:
   # One entry per registered instrument, keyed by the instrument's own name (stem
   # = data/instruments/<name>.yaml = data/humanisation/mix/<name>.yaml = the .rpp

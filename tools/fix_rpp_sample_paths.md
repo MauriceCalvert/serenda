@@ -111,3 +111,8 @@ to narrow. Run with the checkout's own interpreter.
 
 `--from`/`--to` are prefix-anchored (not loose substrings) and must be paired. Add
 `--check` to any run to also verify the resulting paths exist.
+
+**After a `--write`, re-certify every consort that uses a rewritten `.rpp`.** A temperament
+certificate (`data/tuning/certificates/`, finding #0412) hashes the fx_source it was measured
+through and the path of the patch it loads, so a repoint makes it stale and the render refuses,
+naming `tools\certify_temperament.py --consort <consort>`.

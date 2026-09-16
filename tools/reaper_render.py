@@ -22,8 +22,13 @@ FLAC is the project's render standard: the base project (an fx_source .rpp) carr
 its own FLAC <RENDER_CFG>, inherited verbatim; this tool only repoints the output
 file. A bare track template with no project settings is rejected (save a project).
 
-Pass --no-render to only write the .rpp (inspect it before rendering). The
-REAPER path defaults to the standard Windows install; override with --reaper.
+Pass --no-render to only write the .rpp (inspect it before rendering). REAPER runs from
+reaper.yaml's `executable`.
+
+Before REAPER runs, the render must be certified in temperament (#0412): every note is sent its
+bend on its own voice's channel (publisher.bend_delivery), and the consort holds a current
+temperament certificate (publisher.temperament_certificate; tools/certify_temperament.py makes
+one). A --template render binds no consort, so it is refused at that point.
 
 Format basis: REAPER 7 .rpp / track-template text format and the `-renderproject`
 CLI (verified 2026-06-26).
@@ -39,12 +44,15 @@ from pathlib import Path
 
 import mido
 
+from publisher.bend_delivery import assert_bends_delivered
+from publisher.certificate_io import CERTIFICATES_DIR
+from publisher.certificate_key import VoiceSlot, certificate_key
 from publisher.reverb_ir import assert_impulse_response_present
 from publisher.rpp_sforzando import repoint_file
 from publisher.temperament import (
     Temperament, assert_patch_bends, load_temperament, temper_midi,
 )
-from publisher.temperament_measure import TemperamentReading, measure_voices
+from publisher.temperament_certificate import assert_certified
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
@@ -59,7 +67,6 @@ def _resolve_fx(rpp: str) -> Path:
     p: Path = Path(rpp)
     return p if p.is_absolute() else (_ROOT / p)
 
-_DEFAULT_REAPER: str = r"C:\Program Files\REAPER (x64)\reaper.exe"
 _RENDER_TAIL_MS: int = 3000       # trailing silence (ms) after the notes for the decay to ring out
 # The render bound IS the MIDI item length: REAPER's RENDER_RANGE render-tail flag is NOT
 # honoured by -renderproject here (verified by measuring the output, 2026-07-08), so the
@@ -620,13 +627,22 @@ def _parsed_first_track(path: str, cache: dict[str, Node]) -> Node:
     return cache[path]
 
 
+def rendered_indices(voice_count: int, only_voice: int | None) -> list[int]:
+    """The 0-based consort indices a render plays: every voice, or the one --voice names."""
+    indices: list[int] = (list(range(voice_count)) if only_voice is None
+                          else [only_voice - 1])
+    assert all(0 <= i < voice_count for i in indices), (
+        f"--voice {only_voice} out of range; the piece has {voice_count} voices")
+    return indices
+
+
 def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
                     mid: "mido.MidiFile",
                     only_voice: int | None) -> tuple[list[VoiceTrackSpec], list[Node]]:
     """Build the per-voice track specs from the consort + reaper.yaml (M4): each
     voice's base track is its mix's fx_sources `.rpp`, its pan/send from the
-    consort. Returns the specs and the base project nodes (the first fx_source's
-    project, for its render settings)."""
+    consort. Returns the specs, in ``rendered_indices`` order, and the base project nodes
+    (the first fx_source's project, for its render settings)."""
     voices: list["mido.MidiTrack"] = _voice_tracks(mid)
     assert voices, "the MIDI has no sounding voices to render"
     assert len(voices) == len(consort_mix.mixes), (
@@ -634,12 +650,7 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
         f"{len(consort_mix.mixes)}; they must match"
     )
     voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
-    indices: list[int] = (
-        list(range(len(voice_midis))) if only_voice is None
-        else [only_voice - 1])
-    assert all(0 <= i < len(voice_midis) for i in indices), (
-        f"--voice {only_voice} out of range; the piece has "
-        f"{len(voice_midis)} voices")
+    indices: list[int] = rendered_indices(len(voice_midis), only_voice)
     cache: dict[str, Node] = {}
     specs: list[VoiceTrackSpec] = []
     for i in indices:
@@ -731,70 +742,69 @@ def _normalize_flac(out_flac: Path) -> None:
         20.0 * float(np.log10(peak * gain)), out_flac)
 
 
-def _played_midi(mid: "mido.MidiFile",
-                 only_voice: int | None) -> tuple["mido.MidiFile", tuple[int, ...]]:
-    """The part of *mid* the render actually played, with the 1-based numbers of those voices:
-    all of it, or under --voice the tempo/meta tracks plus that one voice -- so a single-voice
-    render is never measured against notes it did not play, and a refusal names the voice the
-    operator asked for rather than calling it voice 1."""
-    if only_voice is None:
-        return mid, tuple(range(1, len(_voice_tracks(mid)) + 1))
-    played: mido.MidiFile = mido.MidiFile(type=1, ticks_per_beat=mid.ticks_per_beat)
-    played.tracks.extend(t for t in mid.tracks if not any(m.type == "note_on" for m in t))
-    played.tracks.append(_voice_tracks(mid)[only_voice - 1])
-    return played, (only_voice,)
+def host_temperament(host: "ReaperHost") -> Temperament:
+    """The temperament reaper.yaml's ``tuning:`` declares (#0366)."""
+    return load_temperament(scale=host.tuning.scale_path(), tonic=host.tuning.tonic,
+                            bend_range_cents=host.tuning.bend_range_cents)
 
 
-def _refusal_line(voice: int, reading: TemperamentReading) -> str:
-    """One refused voice, in the terms that say WHY: its residual under each hypothesis, and
-    the separation those residuals have to beat for the reading to decide anything."""
-    return (f"voice {voice} is {reading.verdict} -- {reading.rms_vs_temperament:.2f} cents RMS "
-            f"from the declared scale against {reading.rms_vs_equal:.2f} from equal, on "
-            f"hypotheses that sit {reading.separation_cents:.2f} cents apart (A4 "
-            f"{reading.a4_hz:.2f} Hz, {reading.notes_measured} notes)")
+def consort_key(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
+                temperament: Temperament) -> dict:
+    """The key a render of *consort_name* needs its temperament certificate to have been measured
+    under (publisher.certificate_key, #0412): each voice's index, mix, fx_source, patch files and
+    compass, and the declared tuning."""
+    slots: list[VoiceSlot] = [
+        VoiceSlot(index=i, mix=mix.name, instrument=binding.instruments[i],
+                  fx_source=host.fx_source_for(mix.name, consort_name),
+                  fx_path=_resolve_fx(host.fx_source_for(mix.name, consort_name)))
+        for i, mix in enumerate(consort_mix.mixes)]
+    return certificate_key(slots=slots, scale=host.tuning.scale,
+                           scale_path=host.tuning.scale_path(), tonic=host.tuning.tonic,
+                           reference_hz=host.tuning.reference_hz, temperament=temperament)
 
 
-def _assert_in_temperament(*, out_flac: Path, played: "mido.MidiFile",
-                           voice_numbers: tuple[int, ...],
-                           temperament: Temperament) -> None:
-    """Refuse a render unless EVERY VOICE's audio is measurably in the declared temperament
-    (#0366, #0409) -- read from the recording against the notes each voice played, never assumed.
+def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
+                                 specs: list[VoiceTrackSpec], indices: list[int],
+                                 temperament: Temperament) -> None:
+    """The temperament gate, before REAPER is invoked (#0412). Two questions, one authority each:
 
-    Two ways this gate used to certify what it had not shown. Measured on the MIX it passed a
-    consort whose flute and left hand read equal-tempered, the one clean voice carrying the
-    average. And deciding on a bare comparison it called a 0.49-cent difference between two
-    five-cent residuals a verdict, so a voice the measurement could not read at all got one
-    anyway. A voice is now refused both when it reads EQUAL and when it reads UNDECIDED: a
-    render that cannot be shown to be in temperament is not certified to be (#0409).
+    - does THIS render send every note its bend, on its voice's own channel? -- read off the
+      event lines written into the project (publisher.bend_delivery);
+    - does each voice's PATCH sound the bends it is sent, at full size, in every register, at the
+      declared reference pitch? -- the consort's temperament certificate, measured once on a
+      probe rendered with and without the bends, and current for exactly this consort, these
+      patches and this tuning (publisher.temperament_certificate).
 
-    An equal-tempered render sounds perfectly well, which is how every FLAC from 2026-07-08 to
-    2026-09-15 went out equal-tempered while every document said Werckmeister III. Render-edge
-    IO (A008)."""
-    import soundfile as sf
-    signal, rate = sf.read(str(out_flac), always_2d=True)
-    readings: list[TemperamentReading] = measure_voices(
-        signal=signal.mean(axis=1), rate=rate, mid=played, temperament=temperament,
-        voice_numbers=voice_numbers)
-    refused: list[tuple[int, TemperamentReading]] = [
-        (v, r) for v, r in zip(voice_numbers, readings)
-        if not (r.is_decisive and r.is_tempered)]
-    assert not refused, (
-        f"{out_flac}: {len(refused)} of {len(readings)} rendered voice(s) are not certified in "
-        f"the declared temperament -- "
-        + "; ".join(_refusal_line(v, r) for v, r in refused)
-        + ". EQUAL means the tempering pitch bends did not reach that voice's audio. UNDECIDED "
-          "means the audio cannot answer the question -- a patch whose samples carry their own "
-          "per-note tuning (a real harpsichord's hand-tuned bass), that randomises its pitch "
-          "(every VPO patch sets pitch_random=12), or that vibratos across the search band. "
-          "tools/measure_temperament.py --voice N prints the per-pitch-class reading "
-          "(#0366, #0409)."
+    Reading the piece's own audio answered neither for a patch that tunes its own samples: the
+    VPO strings' and flute's random detune and the harpsichord's hand-tuned bass are the size of
+    the temperament, so that reading could not certify them (#0409), and it read a flute whose
+    bends demonstrably arrive as decisively EQUAL. Render-edge IO (A008)."""
+    assert_bends_delivered(voices=[(i, spec.voice.event_lines) for i, spec in zip(indices, specs)],
+                           temperament=temperament)
+    assert_certified(consort=consort_name, temperament=temperament, directory=CERTIFICATES_DIR,
+                     key=consort_key(host=host, consort_name=consort_name, binding=binding,
+                                     consort_mix=consort_mix, temperament=temperament))
+    logger.info("temperament certified: consort %s, %d voice(s) sent their bends", consort_name,
+                len(specs))
+
+
+def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path) -> None:
+    """Render *rpp_path* headless and refuse unless REAPER wrote *out_flac*."""
+    reaper_exe: Path = Path(host.executable)
+    assert reaper_exe.exists(), (
+        f"REAPER not found at {reaper_exe}; fix reaper.yaml executable / install path"
     )
-    for voice, reading in zip(voice_numbers, readings):
-        logger.info(
-            "temperament verified on %s voice %d: %.2f cents RMS from the declared scale, %.2f "
-            "from equal, %.2f cents apart (A4 %.2f Hz, %d notes)", out_flac, voice,
-            reading.rms_vs_temperament, reading.rms_vs_equal, reading.separation_cents,
-            reading.a4_hz, reading.notes_measured)
+    cmd: list[str] = [str(reaper_exe), *host.launch_flags, host.render_verb, str(rpp_path)]
+    logger.info("rendering: %s", " ".join(cmd))
+    completed = subprocess.run(cmd, check=False, startupinfo=_reaper_startupinfo())
+    assert completed.returncode == 0, (
+        f"REAPER exited {completed.returncode}; the render may have failed"
+    )
+    assert out_flac.exists(), (
+        f"REAPER returned 0 but {out_flac} is missing; check the project's render "
+        f"settings / that the SINE plugin is installed"
+    )
+    logger.info("rendered %s", out_flac)
 
 
 def main() -> None:
@@ -855,9 +865,7 @@ def main() -> None:
     from mix.reaper_host import load_reaper_host
     host_config = (load_reaper_host(args.reaper_config) if args.reaper_config
                    else load_reaper_host())
-    temperament: Temperament = load_temperament(
-        scale=host_config.tuning.scale_path(), tonic=host_config.tuning.tonic,
-        bend_range_cents=host_config.tuning.bend_range_cents)
+    temperament: Temperament = host_temperament(host_config)
     mid = temper_midi(mid, temperament)
     logger.info("temperament %s on %s (pitch-wheel span +/-%g cents)", host_config.tuning.scale,
                 host_config.tuning.tonic, host_config.tuning.bend_range_cents)
@@ -877,7 +885,7 @@ def main() -> None:
         voice_count: int = (
             resolved.voice_count if resolved is not None
             else len(_voice_tracks(mid)))
-        _binding, consort_mix = load_consort(
+        binding, consort_mix = load_consort(
             consort_name, voice_count=voice_count)
         specs, base_nodes = _consort_specs(
             host, consort_name, consort_mix, mid, args.voice)
@@ -927,29 +935,20 @@ def main() -> None:
     if args.no_render:
         logger.info("--no-render: skipping REAPER; inspect %s", rpp_path)
         return
-    reaper_exe: Path = Path(host.executable) if host is not None else Path(_DEFAULT_REAPER)
-    assert reaper_exe.exists(), (
-        f"REAPER not found at {reaper_exe}; fix reaper.yaml executable / install path"
-    )
-    flags: list[str] = list(host.launch_flags) if host is not None else ["-newinst", "-nosplash"]
-    verb: str = host.render_verb if host is not None else "-renderproject"
-    cmd: list[str] = [str(reaper_exe), *flags, verb, str(rpp_path)]
-    logger.info("rendering: %s", " ".join(cmd))
-    completed = subprocess.run(cmd, check=False, startupinfo=_reaper_startupinfo())
-    assert completed.returncode == 0, (
-        f"REAPER exited {completed.returncode}; the render may have failed"
-    )
-    assert out_flac.exists(), (
-        f"REAPER returned 0 but {out_flac} is missing; check the project's render "
-        f"settings / that the SINE plugin is installed"
-    )
-    logger.info("rendered %s", out_flac)
+    # Every render is certified in temperament before REAPER runs (#0412). A --template render
+    # binds no consort, so no certificate can speak for its voices: it is refused, not rendered
+    # uncertified.
+    assert host is not None, (
+        f"a --template render cannot be shown to sound the declared temperament: temperament "
+        f"certificates are made per consort (#0412), and a bare template binds none. Render "
+        f"through a consort (--consort), or pass --no-render to inspect the project")
+    assert_render_in_temperament(
+        host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix,
+        specs=specs, indices=rendered_indices(len(consort_mix.mixes), args.voice),
+        temperament=temperament)
+    run_reaper(host, rpp_path, out_flac)
     if not args.no_normalize:
         _normalize_flac(out_flac)
-    # After the normalise, so a silent render is still reported as silence (its own assert).
-    played, voice_numbers = _played_midi(mid, args.voice)
-    _assert_in_temperament(out_flac=out_flac, played=played, voice_numbers=voice_numbers,
-                           temperament=temperament)
 
 
 if __name__ == "__main__":

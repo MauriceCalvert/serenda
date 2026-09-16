@@ -18,6 +18,17 @@ blocked_by: []
 > can see — is its own open question for the operator, **#0412**. The id is this finding's own; a
 > parallel copy filed on the fixing branch was folded in here at integration.
 
+> **[2026-09-16, #0412] The per-voice audio gate this finding built is retired as the render
+> gate.** The operator ruled for certification by probe, and #0412 built it: each consort's
+> voices are certified once, on a probe rendered with and without the bends so their samples' own
+> tuning cancels, and a render refuses before REAPER runs unless its consort holds a current
+> certificate and every note is sent its bend on its own channel. The probe settles two numbers
+> this finding left open. The VPO flute's piece A/B slope of **0.42 was noise**: on the probe the
+> flute's bands read 1.020 / 1.039 / 0.966 +/- 0.035. And `is_decisive` did not only abstain, it
+> misled: sinfonia_trio's flute, "EQUAL" in the table below on 3.74 vs 3.30 against a 3.97
+> separation, follows the bends at full size. The per-voice reading survives as the diagnostic
+> `tools/measure_temperament.py`; the Resolution below records what it was built as.
+
 ## Problem
 
 A consort render can pass `reaper_render`'s temperament check while two of its three voices sound in

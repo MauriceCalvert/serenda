@@ -3,8 +3,8 @@
 A plain compose writes the score and the performance MIDI, never audio (runbook S1). --render
 adds the audition .flac beside them, through the edge --publish already renders with
 (publisher.render.render_flac -> tools/reaper_render.py): the piece's consort, Werckmeister III
-played as a pitch bend and verified on the audio, A4=415 from each fx_source, the shared reverb
-room unless --no-reverb, LUFS-I normalised.
+played as a pitch bend and certified before REAPER runs (the consort's temperament certificate,
+#0412), A4=415 from each fx_source, the shared reverb room unless --no-reverb, LUFS-I normalised.
 
 The renders run ONE AT A TIME in the parent, after the parallel compose batch has finished:
 REAPER is single-instance, so seeds cannot render concurrently (the constraint that runs the

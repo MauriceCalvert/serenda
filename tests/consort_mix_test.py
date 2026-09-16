@@ -15,6 +15,7 @@ from mix.consort import (
     ConsortVoice,
     DuckTreatment,
     build_consort,
+    consort_voice_count,
     load_consort,
     validate_consort_libraries,
 )
@@ -144,6 +145,17 @@ def check_every_shipped_consort_loads() -> None:
     for path in paths:
         voices: list = yaml.safe_load(path.read_text(encoding="utf-8"))["voices"]
         load_consort(path.stem, voice_count=len(voices))
+
+
+def check_consort_voice_count_reads_the_consort_as_written() -> None:
+    # The temperament probe plays a consort as written, not for a genre (#0412), so it asks the
+    # file how many voices it binds. Falsifiable: a count off by one fails load_consort's match.
+    for path in sorted(_CONSORTS_DIR.glob("*.yaml")):
+        count: int = consort_voice_count(path.stem)
+        assert count == len(yaml.safe_load(path.read_text(encoding="utf-8"))["voices"])
+        load_consort(path.stem, voice_count=count)
+    with pytest.raises(AssertionError, match="not found"):
+        consort_voice_count("no_such_consort")
 
 
 def check_rejects_missing_library_file() -> None:

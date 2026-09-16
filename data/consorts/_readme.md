@@ -28,6 +28,23 @@ binds one instrument per voice, each in its own compass and pan. A MIXED consort
 flute on voice 0, the harpsichord's `right_hand` and `left_hand` on voices 1 and 2, the two hands
 still one physical keyboard (docs/Tier3_Design/consort_hand_binding.md).
 
+## Every consort renders under a temperament certificate
+
+A consort renders only while `data/tuning/certificates/<name>.yaml` holds its **temperament
+certificate** (finding #0412): the evidence, measured once on a probe rendered through the
+consort's own tracks with and without the Werckmeister bends, that every voice sounds them at
+full size in every register it can sound, at A4 = 415 ([its readme](../tuning/certificates/_readme.md)).
+A new consort needs one before its first render, and editing a voice's `index`, `mix` or
+`instrument` (its compass) makes the certificate stale, so the render refuses until the consort is
+re-certified:
+
+```
+.venv\Scripts\python.exe tools\certify_temperament.py --consort <name>
+```
+
+`pan`, `send`, `level_db`, `duck`, `profile` and `balance` cannot move a pitch and are not keyed:
+tune them by ear freely.
+
 ## Top-level keys
 
 - `voices` -- **required.** A non-empty list, one entry per sounding voice. Index-ordered top to

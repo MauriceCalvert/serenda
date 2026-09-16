@@ -1,0 +1,45 @@
+# Temperament certificate (finding #0412), written by tools/certify_temperament.py.
+# Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
+# re-certify instead.
+consort: organ
+key:
+  tuning:
+    scale: data/tuning/werck3.scl
+    scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
+    tonic: C
+    reference_hz: 415.0
+    bend_range_cents: 200.0
+    wheel: [480, 80, 160, 240, 80, 400, 0, 320, 160, 0, 320, 160]
+  voices:
+  - index: 0
+    mix: organ
+    compass: [36, 89]
+    fx_source: src/publisher/fx_sources/organ.rpp
+    fx_source_sha256: 862b2305de92635154a687a4b0bd280875240e5ece3472cd327c2add40a9cf36
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full.sfz', sha256: 10f5264d78257e379a56e0594600f8c585efecd09141f8f6361373b9e33ecb88}
+  - index: 1
+    mix: organ
+    compass: [36, 89]
+    fx_source: src/publisher/fx_sources/organ.rpp
+    fx_source_sha256: 862b2305de92635154a687a4b0bd280875240e5ece3472cd327c2add40a9cf36
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full.sfz', sha256: 10f5264d78257e379a56e0594600f8c585efecd09141f8f6361373b9e33ecb88}
+probe: {passes: 40}
+voices:
+- index: 0
+  a4_hz: 414.99
+  bands:
+  - {low: 36, slope: 0.99741, slope_se: 1.0e-05, fit_rms_cents: 0.0151, pairs: 480}
+  - {low: 48, slope: 0.99963, slope_se: 0.0, fit_rms_cents: 0.0035, pairs: 480}
+  - {low: 60, slope: 0.99915, slope_se: 0.0, fit_rms_cents: 0.0022, pairs: 480}
+  - {low: 72, slope: 1.00017, slope_se: 0.0, fit_rms_cents: 0.0074, pairs: 480}
+  - {low: 78, slope: 1.00181, slope_se: 0.0, fit_rms_cents: 0.0031, pairs: 480}
+- index: 1
+  a4_hz: 414.99
+  bands:
+  - {low: 36, slope: 0.99741, slope_se: 1.0e-05, fit_rms_cents: 0.0151, pairs: 480}
+  - {low: 48, slope: 0.99963, slope_se: 0.0, fit_rms_cents: 0.0035, pairs: 480}
+  - {low: 60, slope: 0.99915, slope_se: 0.0, fit_rms_cents: 0.0022, pairs: 480}
+  - {low: 72, slope: 1.00017, slope_se: 0.0, fit_rms_cents: 0.0074, pairs: 480}
+  - {low: 78, slope: 1.00181, slope_se: 0.0, fit_rms_cents: 0.0031, pairs: 480}

@@ -2,10 +2,17 @@
 
 The render path cannot hear pitch. For six weeks every render was reported as Werckmeister III
 while its audio was equal temperament, because nothing ever measured the output -- an
-equal-tempered render plays perfectly well. This is the falsifier. It scores ONE measurement
-against TWO hypotheses, equal temperament and the declared temperament, and reports which fits
-together with the reference pitch it implies. It is evidence only because it can lose: a signal
-built at equal temperament must read EQUAL (tests/temperament_measure_test.py).
+equal-tempered render plays perfectly well. This reads ONE recording against TWO hypotheses,
+equal temperament and the declared temperament, and reports which fits together with the
+reference pitch it implies. It can lose: a signal built at equal temperament must read EQUAL
+(tests/temperament_measure_test.py).
+
+It is a per-piece DIAGNOSTIC (tools/measure_temperament.py), no longer the render gate (#0412).
+A piece is too thin to read a voice whose samples tune themselves -- VPO's random detune, a
+harpsichord's hand-tuned bass -- and on such a voice ``is_decisive`` can hand down a wrong
+verdict as readily as none: #0409 read a flute decisively EQUAL on a render whose bends reach it.
+A render is certified instead per consort, on a probe rendered with and without the bends
+(``publisher.temperament_certificate``).
 
 Where each note sounds is measured by ``publisher.recording_pitch`` (a Hann-windowed, zero-padded
 FFT per note, the reference pitch FOUND rather than assumed). This module judges those pitches:
@@ -62,7 +69,12 @@ class TemperamentReading:
         5.04 against 4.55 cents, a 0.49-cent difference between two readings whose own noise is
         five cents (#0409). A real harpsichord's bass is tuned by hand, so its samples carry
         per-note tuning of the same size as the temperament, and no measurement of that audio
-        can separate the hypotheses. Such a voice is refused as UNCERTIFIABLE, never passed."""
+        can separate the hypotheses. Such a voice reads UNDECIDED.
+
+        The test is necessary, not sufficient: a residual under the separation can still be the
+        samples' tuning rather than the render's -- it called the VPO flute decisively EQUAL on a
+        render whose bends reach it at full size (#0412). It is a diagnostic's criterion, never a
+        certificate's."""
         return min(self.rms_vs_temperament, self.rms_vs_equal) < self.separation_cents
 
     @property

@@ -15,7 +15,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-_WINDOW: int = 16384              # samples; ~0.37 s at 44.1 kHz resolves ~1-cent peaks
+# Samples; ~0.37 s at 44.1 kHz resolves ~1-cent peaks. Public: the temperament probe cuts its
+# windows to this length, so a probe note and a piece note are read over the same span (#0412).
+WINDOW_SAMPLES: int = 16384
 _PAD: int = 8                     # zero-padding factor on each FFT
 _ATTACK_SKIP_S: float = 0.04      # the window opens past the attack transient
 _REFERENCE_SEARCH: tuple[int, int] = (-150, 60)   # candidate offsets from A4 = 440, cents
@@ -44,19 +46,22 @@ def a4_frequency(offset_cents: float) -> float:
     return _equal_hz(_A4_MIDI, offset_cents)
 
 
+def _magnitude(window: np.ndarray) -> np.ndarray:
+    """The zero-padded, Hann-windowed magnitude spectrum of one note's window."""
+    return np.abs(np.fft.rfft(window * np.hanning(WINDOW_SAMPLES), WINDOW_SAMPLES * _PAD))
+
+
 def _spectra(signal: np.ndarray, rate: int,
              notes: Sequence[tuple[float, int]]) -> list[tuple[int, np.ndarray]]:
     """(MIDI note, magnitude spectrum) for each note whose window lies inside the recording and
     carries signal. A silent window is skipped, not measured: it has no pitch, and its zero
     maximum would put a NaN into the reference search, where argmax returns the first NaN."""
-    window: np.ndarray = np.hanning(_WINDOW)
     out: list[tuple[int, np.ndarray]] = []
     for onset_s, note in notes:
         start: int = int((onset_s + _ATTACK_SKIP_S) * rate)
-        if start + _WINDOW > len(signal):
+        if start + WINDOW_SAMPLES > len(signal):
             continue   # the recording ends before this note's window does
-        magnitude: np.ndarray = np.abs(np.fft.rfft(signal[start:start + _WINDOW] * window,
-                                                   _WINDOW * _PAD))
+        magnitude: np.ndarray = _magnitude(signal[start:start + WINDOW_SAMPLES])
         if magnitude.max() > 0:
             out.append((note, magnitude))
     return out
@@ -68,7 +73,7 @@ def _reference_cents(spectra: list[tuple[int, np.ndarray]], rate: int) -> float:
     energy: np.ndarray = np.zeros(len(candidates))
     for note, spectrum in spectra:
         hz: np.ndarray = _equal_hz(note, 0.0) * 2.0 ** (candidates / _OCTAVE_CENTS)
-        bins: np.ndarray = np.rint(hz * _WINDOW * _PAD / rate).astype(int)
+        bins: np.ndarray = np.rint(hz * WINDOW_SAMPLES * _PAD / rate).astype(int)
         assert bins.max() < len(spectrum), f"note {note} sounds above the recording's Nyquist"
         energy += spectrum[bins] / spectrum.max()
     return float(candidates[int(np.argmax(energy))])
@@ -76,7 +81,7 @@ def _reference_cents(spectra: list[tuple[int, np.ndarray]], rate: int) -> float:
 
 def _peak_cents(spectrum: np.ndarray, rate: int, expect_hz: float) -> float | None:
     """Cents from *expect_hz* of the strongest interior peak in the fine band, or None."""
-    scale: float = _WINDOW * _PAD / rate
+    scale: float = WINDOW_SAMPLES * _PAD / rate
     low: int = int(expect_hz * 2.0 ** (-_FINE_BAND_CENTS / _OCTAVE_CENTS) * scale)
     high: int = int(np.ceil(expect_hz * 2.0 ** (_FINE_BAND_CENTS / _OCTAVE_CENTS) * scale))
     k: int = low + int(np.argmax(spectrum[low:high + 1]))
@@ -91,7 +96,25 @@ def note_pitches(*, signal: np.ndarray, rate: int, notes: Sequence[tuple[float, 
                  label: str) -> NotePitches:
     """Where each of *notes* (onset seconds, MIDI note) sounds in mono *signal*. *label* names
     what is being read, so a refusal says which voice had nothing to measure."""
-    spectra: list[tuple[int, np.ndarray]] = _spectra(signal, rate, notes)
+    return _pitches(_spectra(signal, rate, notes), rate, label)
+
+
+def window_pitches(*, windows: np.ndarray, rate: int, notes: Sequence[int],
+                   label: str) -> NotePitches:
+    """Where each MIDI note of *notes* sounds, read from its own pre-cut mono window (one row of
+    *windows*, ``WINDOW_SAMPLES`` long). The temperament probe cuts its windows itself, past each
+    note's settling time, reading a long render window by window rather than whole (#0412)."""
+    assert windows.shape == (len(notes), WINDOW_SAMPLES), (
+        f"{label}: {windows.shape} windows for {len(notes)} notes; each note needs one window "
+        f"of {WINDOW_SAMPLES} samples")
+    spectra: list[tuple[int, np.ndarray]] = [
+        (note, magnitude) for note, magnitude in zip(notes, map(_magnitude, windows))
+        if magnitude.max() > 0]
+    return _pitches(spectra, rate, label)
+
+
+def _pitches(spectra: list[tuple[int, np.ndarray]], rate: int, label: str) -> NotePitches:
+    """The found reference and each measurable note's cents from equal temperament there."""
     assert spectra, (
         f"{label}: no note window carries signal: the recording is empty, truncated or silent, "
         f"so there is no pitch to measure")

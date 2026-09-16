@@ -45,12 +45,15 @@ class TuningSpec:
     SFZ default +/-200 unless a patch overrides it, which the render refuses. REQUIRED, with no
     default: the temperament used to live only inside each fx_source's Sforzando microtuning,
     which never reached the audio, and nothing noticed for six weeks. The render applies it as a
-    per-note pitch bend (``publisher.temperament``); the host's fx_sources keep the A4 = 415
-    reference pitch, which Sforzando does apply."""
+    per-note pitch bend (``publisher.temperament``); the host's fx_sources keep the reference
+    pitch, which Sforzando does apply. ``reference_hz`` DECLARES that pitch (A4 = 415): the render
+    cannot set it, but a consort's temperament certificate measures it on the probe's audio and
+    refuses a voice sounding another pitch standard (#0412) -- nothing checked it before."""
 
     scale: str
     tonic: str
     bend_range_cents: float
+    reference_hz: float
 
     def __post_init__(self) -> None:
         assert isinstance(self.scale, str) and self.scale.endswith(".scl"), (
@@ -65,6 +68,10 @@ class TuningSpec:
         assert self.bend_range_cents > 0, (
             f"reaper.yaml: tuning.bend_range_cents must be positive, got {self.bend_range_cents} "
             f"(the SFZ default pitch-wheel span is 200)"
+        )
+        assert self.reference_hz > 0, (
+            f"reaper.yaml: tuning.reference_hz must be the positive A4 frequency every fx_source "
+            f"is set to, got {self.reference_hz} (the audition condition is 415)"
         )
 
     def scale_path(self) -> Path:
@@ -184,10 +191,10 @@ def build_reaper_host(data: dict) -> ReaperHost:
     )
     tuning_raw: Any = data.get("tuning")
     assert isinstance(tuning_raw, dict), (
-        "reaper.yaml: `tuning:` is required -- a mapping {scale, tonic, bend_range_cents} naming "
-        "the temperament every render is played in. Without it a render is silently equal-"
-        "tempered (#0366). Add: tuning: {scale: data/tuning/werck3.scl, tonic: C, "
-        "bend_range_cents: 200}"
+        "reaper.yaml: `tuning:` is required -- a mapping {scale, tonic, bend_range_cents, "
+        "reference_hz} naming the temperament and pitch every render is played in. Without it a "
+        "render is silently equal-tempered (#0366). Add: tuning: {scale: data/tuning/werck3.scl, "
+        "tonic: C, bend_range_cents: 200, reference_hz: 415}"
     )
     rooms_raw: Any = data.get("reverb_rooms", {})
     assert isinstance(rooms_raw, dict), (
@@ -203,7 +210,8 @@ def build_reaper_host(data: dict) -> ReaperHost:
         render_format=str(data.get("render_format", _DEFAULT_RENDER_FORMAT)),
         tuning=TuningSpec(
             scale=str(tuning_raw.get("scale", "")), tonic=str(tuning_raw.get("tonic", "")),
-            bend_range_cents=float(tuning_raw.get("bend_range_cents", 0))),
+            bend_range_cents=float(tuning_raw.get("bend_range_cents", 0)),
+            reference_hz=float(tuning_raw.get("reference_hz", 0))),
         fx_sources={str(k): str(v) for k, v in fx_raw.items()},
         reverb_bus=(
             None if data.get("reverb_bus") is None else str(data["reverb_bus"])

@@ -1,15 +1,20 @@
-r"""Measure the temperament of a rendered FLAC against the MIDI it played (findings #0366, #0409).
+r"""Read the temperament of a rendered FLAC against the MIDI it played (findings #0366, #0409).
 
     .venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>
 
-Exit 0 when EVERY VOICE of the audio is in reaper.yaml's declared temperament, 1 when any is
-not. It is a gate rather than a report because this failure makes no sound of its own: an
-equal-tempered render plays perfectly well, and one did, unnoticed, for six weeks. Measure
-against the .human.mid the FLAC was rendered from, so the onsets match the audio.
+A DIAGNOSTIC reading of one piece's audio, per voice: exit 0 when every voice reads decisively
+in reaper.yaml's declared temperament, 1 otherwise. Measure against the .human.mid the FLAC was
+rendered from, so the onsets match the audio. The mix is printed for context only: read on the
+mix alone, a consort whose flute and left hand looked equal-tempered passed, the one clean voice
+carrying the average (#0409).
 
-The verdict is per VOICE and the mix is printed for context only: read on the mix alone this
-gate passed a consort whose flute and left hand sounded in equal temperament, because the one
-tempered voice carried the average (#0409).
+It is NOT the render gate, and its verdict is not evidence for a voice whose samples carry
+tuning of their own. A VPO patch's random detune (pitch_random=12) and a harpsichord's
+hand-tuned bass are the size of the temperament, so on such a voice a piece reading lands
+wherever the samples put it: #0409 read a VPO flute decisively EQUAL on a render whose bends
+reach it. Renders are gated before REAPER runs, on the consort's temperament certificate --
+measured once on a probe rendered with and without the bends, where the samples' own tuning
+cancels (tools/certify_temperament.py, #0412).
 """
 import argparse
 import sys

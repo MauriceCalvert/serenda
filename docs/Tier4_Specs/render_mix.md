@@ -204,19 +204,39 @@ TuningSpec = frozen dataclass:            # reaper.yaml `tuning:` -- REQUIRED, n
     scale:              str    # Scala .scl, repo-relative (resolved against the repo root) or absolute
     tonic:              str    # the pitch class the scale's 1/1 sits on (a KEY_PC name)
     bend_range_cents:   float  # the patches' pitch-wheel span; > 0 (the SFZ default is 200)
+    reference_hz:       float  # A4 as every fx_source's Sforzando globalTuning sets it; > 0 (415)
 ```
 
 Sforzando's own Scala microtuning never reaches the audio (#0366), so `reaper_render` plays the
 temperament as a per-note pitch bend on each voice's channel (`publisher.temperament`), anchored
 on A. The fx_source keeps only the A4 reference pitch (Sforzando's `globalTuning`), which does
-apply. The falsifier (`publisher.temperament_measure`) runs on every render: `reaper_render`
-measures the FLAC it wrote against the notes EACH VOICE played and refuses the render unless
-every voice is certified — a mix reading is an average, and it passed a consort whose voices
-read equal-tempered (#0409). A reading counts as evidence only when the audio sits closer to
-the winning hypothesis than the two hypotheses sit to each other
-(`TemperamentReading.is_decisive`); a voice failing that test reads UNDECIDED and is refused,
-never passed. `tools/measure_temperament.py` prints the same reading for any recording, per
-voice (`--voice N` for a stem).
+apply; `reference_hz` declares it so it can be checked.
+
+**The temperament gate** (#0412) runs before REAPER is invoked, and answers two questions with
+one authority each:
+
+1. *This piece sends every note its bend on its own voice's channel* —
+   `publisher.bend_delivery.assert_bends_delivered` reads the event lines written into the
+   project: every note-on of consort voice N is on MIDI channel N with the wheel at
+   `Temperament.bend(note)`.
+2. *Each voice's patch sounds those bends at full size, in every register it can sound, at
+   `reference_hz`* — `publisher.temperament_certificate.assert_certified`: the consort's
+   certificate `data/tuning/certificates/<consort>.yaml` must exist, must have been measured
+   under the current key (`publisher.certificate_key`: per voice its index, mix, fx_source hash,
+   the hashes of every SFZ file its patch loads, and its sounding compass — the instrument's
+   compass cut to the keys the patch has samples for; per consort the scale's hash, tonic,
+   `reference_hz`, `bend_range_cents` and the 12 wheel values), and must pass the rule on its
+   stored measurements: every band's slope within 0.25 of 1 by three standard errors with its
+   per-key means within a quarter of the offsets' RMS of that line, and every voice's A4 within
+   half a semitone of `reference_hz`.
+
+A certificate is measured by `tools/certify_temperament.py --consort <name>`: the consort's
+probe (`publisher.temperament_probe` — octave bands tiling each voice's sounding compass, 40
+notes a key) rendered through the consort's own tracks twice, with the declared bends and with
+none; each note's log-spectral shift against its twin (`publisher.probe_shift`) fitted per band
+(`publisher.probe_reading`). The per-piece audio reading (`publisher.temperament_measure`,
+`tools/measure_temperament.py`) is a diagnostic only: on a patch whose samples tune themselves
+(VPO's `pitch_random`, a hand-tuned harpsichord bass) it can certify nothing (#0409).
 
 `reverb_room_for(room)` resolves the bus a render clones: `None` (the consort names
 no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself be
@@ -237,9 +257,17 @@ no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself 
 - `midi_ppq > 0`; `tail_ms >= 0`; `render_format` ∈ {`inherit`, `flac`} (WAV was dropped
   2026-07-08).
 - `tuning` MUST be present. `tuning.scale` MUST be a 12-degree, octave-closing Scala file
-  that exists **at render time**; `tuning.tonic` a pitch name; `tuning.bend_range_cents > 0`.
+  that exists **at render time**; `tuning.tonic` a pitch name; `tuning.bend_range_cents > 0`;
+  `tuning.reference_hz > 0`.
   Every SFZ patch a render loads MUST declare no `bend_up`/`bend_down` span other than
   `bend_range_cents` (else every bend sounds the wrong size); a violation throws naming it.
+- A render (not `--no-render`) MUST pass the temperament gate above before REAPER runs: a note
+  without its bend or off its voice's channel throws naming the voice and note; a missing or
+  stale certificate throws naming the command that certifies; a certificate failing the rule
+  throws as a render defect; a `--template` render (no consort) throws. Fixtures:
+  `tests/bend_delivery_test.py`, `tests/temperament_certificate_test.py` (no bend, a half-size
+  bend, another pitch standard, missing, stale, hand-edited — each rejected; a full-size bend,
+  noise-free and under a VPO-sized random detune, held), `tests/certificate_key_test.py`.
 - A voice whose concurrent notes need different temperament bends on one channel, or that
   already carries pitch-wheel data, throws: one wheel per channel cannot tune both
   (performance_render_model.md §9.3).
@@ -442,7 +470,9 @@ When the resolved bus is set, the generator (`reaper_render.py`):
 track: FX chain copied verbatim, `<TRACK>` GUID dropped, `FXID` leaf lines
 stripped (`_strip_leaf_lines`), so clones/instances coexist with fresh identity.
 The degenerate single-instrument consort (all voices one instrument) reduces to
-today's clone-one and MUST byte-reproduce the current BFO `.rpp`.
+today's clone-one and MUST byte-reproduce the current BFO `.rpp`. The `--template` clone-one
+path still writes its project under `--no-render`, but a `--template` RENDER is refused at the
+temperament gate (§3, #0412): it binds no consort, so no certificate can speak for its voices.
 
 ---
 

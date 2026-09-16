@@ -222,6 +222,11 @@ bass r = 0.73). Their readings were coin flips: the two hypotheses sit only ~4 c
 are as large. The VPO flute detunes its own notes (`pitch_random=12`) and a harpsichord's deep bass is
 hand-tuned in its samples. The gate now reads every voice and refuses one it cannot certify (#0409); whether
 such voices can ever be certified is #0412.
+**[2026-09-16, #0412]** They can, and are: `flute_harpsichord` is certified by probe (rendered with and
+without the bends, so the samples' own tuning cancels). The flute follows the bends at full size (bands
+1.00 / 1.00 / 0.98 +/- 0.037), and both hands on channels 1 and 2 do too in every register their patch sounds,
+deep bass included (29-40: 0.998). The patch has no samples above key 84, so the right hand's keys 85-89 are
+silent in every render (#0420).
 
 ## 9. A bound hand plans in its own hand's band (#0400, built 2026-09-16)
 

@@ -126,17 +126,20 @@ def temper_midi(mid: mido.MidiFile, temperament: Temperament) -> mido.MidiFile:
     return out
 
 
-def _bend_opcodes(sfz: Path, root: Path, seen: set[Path]) -> list[tuple[str, float]]:
-    """Every wheel-span opcode in *sfz* and the files it includes (resolved from *root*'s
-    directory, as the SFZ format specifies)."""
-    assert sfz.is_file(), f"SFZ patch not found: {sfz} -- the render would load no sound"
-    if sfz in seen:
-        return []
-    seen.add(sfz)
-    text: str = sfz.read_text(encoding="utf-8", errors="replace")
-    found: list[tuple[str, float]] = [(k, float(v)) for k, v in _BEND_OPCODE.findall(text)]
-    for include in _INCLUDE.findall(text):
-        found += _bend_opcodes((root.parent / include).resolve(), root, seen)
+def patch_files(sfz: Path) -> list[Path]:
+    """*sfz* and every file it includes, transitively, each include resolved from *sfz*'s own
+    directory as the SFZ format specifies: the whole text a patch loads -- what the wheel-span
+    check reads, and what a temperament certificate hashes (#0412)."""
+    found: list[Path] = []
+    pending: list[Path] = [sfz]
+    while pending:
+        path: Path = pending.pop()
+        assert path.is_file(), f"SFZ patch not found: {path} -- the render would load no sound"
+        if path in found:
+            continue
+        found.append(path)
+        text: str = path.read_text(encoding="utf-8", errors="replace")
+        pending += [(sfz.parent / include).resolve() for include in _INCLUDE.findall(text)]
     return found
 
 
@@ -145,7 +148,9 @@ def assert_patch_bends(*, sfz: Path, temperament: Temperament) -> None:
 
     The bend VALUE is computed from the declared span, so a patch that bends further would
     scale every tempered offset silently -- the same class of invisible mis-tuning as #0366."""
-    found: list[tuple[str, float]] = _bend_opcodes(sfz, sfz, set())
+    found: list[tuple[str, float]] = [
+        (k, float(v)) for path in patch_files(sfz)
+        for k, v in _BEND_OPCODE.findall(path.read_text(encoding="utf-8", errors="replace"))]
     span: float = temperament.bend_range_cents
     wrong: list[tuple[str, float]] = [
         (k, v) for k, v in found if v != (span if k == "bend_up" else -span)]

@@ -1,0 +1,42 @@
+# Temperament certificate (finding #0412), written by tools/certify_temperament.py.
+# Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
+# re-certify instead.
+consort: recorder_alto_bassoon
+key:
+  tuning:
+    scale: data/tuning/werck3.scl
+    scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
+    tonic: C
+    reference_hz: 415.0
+    bend_range_cents: 200.0
+    wheel: [480, 80, 160, 240, 80, 400, 0, 320, 160, 0, 320, 160]
+  voices:
+  - index: 0
+    mix: recorder_alto
+    compass: [65, 91]
+    fx_source: src/publisher/fx_sources/recorder_alto.rpp
+    fx_source_sha256: 8811c2fde72bab5735360160403d25712de37ab744c286633aac86a372bfa0e7
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain.sfz',
+      sha256: 5e5477d23697a3e98efe6521a0ea682e8765daac26a248772366f02de6c1ab7d}
+  - index: 1
+    mix: bassoon
+    compass: [34, 69]
+    fx_source: src/publisher/fx_sources/bassoon.rpp
+    fx_source_sha256: 7d2de76b43ef17bc64d92c718e278e5633535270585c7ad9a71187f4fe18f3b7
+    patches:
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/bassoon-SOLO-PERF-KS-C6.sfz', sha256: d23e37472be07ccf2f27d48fd73b7e9e5325a4f17f26257b3f93d20e6fb19ac4}
+probe: {passes: 40}
+voices:
+- index: 0
+  a4_hz: 415.426
+  bands:
+  - {low: 65, slope: 1.00655, slope_se: 1.0e-05, fit_rms_cents: 0.0453, pairs: 480}
+  - {low: 77, slope: 1.00076, slope_se: 0.0, fit_rms_cents: 0.0148, pairs: 480}
+  - {low: 80, slope: 1.00085, slope_se: 0.0, fit_rms_cents: 0.0125, pairs: 480}
+- index: 1
+  a4_hz: 414.429
+  bands:
+  - {low: 34, slope: 0.98783, slope_se: 0.00012, fit_rms_cents: 0.0521, pairs: 480}
+  - {low: 46, slope: 0.98654, slope_se: 0.00012, fit_rms_cents: 0.0337, pairs: 480}
+  - {low: 58, slope: 1.00341, slope_se: 0.00014, fit_rms_cents: 0.1108, pairs: 480}

@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 import reaper_render as rr
 from mix.reaper_host import build_reaper_host, ReaperHost
-from publisher.temperament import Temperament, load_temperament
-from publisher.temperament_measure import sounding_notes
+from publisher.bend_delivery import assert_bends_delivered
+from publisher.temperament import Temperament, load_temperament, temper_midi
 
 _BASE: str = (
     '<REAPER_PROJECT 0.1 "7.75" 1 0\n'
@@ -197,7 +197,7 @@ def _host(**over) -> dict:
     # `tuning` is REQUIRED with no default (#0366), so the minimal valid host declares one.
     base: dict = {"executable": "reaper.exe", "fx_sources": {"flute_concert": "f.rpp"},
                   "tuning": {"scale": "data/tuning/werck3.scl", "tonic": "C",
-                             "bend_range_cents": 200}}
+                             "bend_range_cents": 200, "reference_hz": 415}}
     base.update(over)
     return base
 
@@ -212,13 +212,23 @@ def check_reaper_host_requires_a_temperament() -> None:
 def check_reaper_host_rejects_a_non_scala_temperament() -> None:
     with pytest.raises(AssertionError, match="Scala .scl"):
         build_reaper_host(_host(tuning={"scale": "werck3.txt", "tonic": "C",
-                                        "bend_range_cents": 200}))
+                                        "bend_range_cents": 200, "reference_hz": 415}))
 
 
 def check_reaper_host_rejects_an_unknown_tonic() -> None:
     with pytest.raises(AssertionError, match="not a pitch name"):
         build_reaper_host(_host(tuning={"scale": "w.scl", "tonic": "H",
-                                        "bend_range_cents": 200}))
+                                        "bend_range_cents": 200, "reference_hz": 415}))
+
+
+def check_reaper_host_requires_the_reference_pitch() -> None:
+    """FALSIFIABLE (#0412): a temperament certificate checks the probe's A4 against the declared
+    reference, so a host that declares none -- or a non-positive one -- must not build."""
+    for tuning in ({"scale": "w.scl", "tonic": "C", "bend_range_cents": 200},
+                   {"scale": "w.scl", "tonic": "C", "bend_range_cents": 200, "reference_hz": 0}):
+        with pytest.raises(AssertionError, match="reference_hz must be the positive A4"):
+            build_reaper_host(_host(tuning=tuning))
+    assert build_reaper_host(_host()).tuning.reference_hz == 415.0
 
 
 def check_reaper_host_tuning_scale_resolves_against_repo_root() -> None:
@@ -386,70 +396,37 @@ def check_normalize_rejects_digital_silence(tmp_path: Path) -> None:
         rr._normalize_flac(flac)
 
 
-# --- the temperament gate (#0366) -------------------------------------------
-# A render must MEASURE in the declared temperament. A synthetic recording whose tuning is
-# known by construction, written as a real render is, stands in for REAPER's output.
+# --- the temperament gate (#0366, #0409, #0412) ---------------------------------------------
+# The render is certified in temperament BEFORE REAPER runs: publisher.bend_delivery reads the
+# event lines the project is built from, and the consort's temperament certificate speaks for its
+# patches (publisher.temperament_certificate) -- each tested in its own file. Here: the gate pairs
+# every rendered voice with the consort index, and so the channel, its certificate was measured on.
 
 _WERCK3: Path = Path(__file__).resolve().parent.parent / "data" / "tuning" / "werck3.scl"
-_GATE_RATE: int = 44100
-_GATE_PPQ: int = 480
-_GATE_TEMPO: int = 500000          # 120 bpm
-_GATE_NOTE_TICKS: int = 432        # 0.9 beat = 0.45 s a note
-_GATE_A4_HZ: float = 415.0
-_GATE_RUN: tuple[int, ...] = (60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83)
-_GATE_REPEATS: int = 8
 
 
 def _werck3() -> Temperament:
     return load_temperament(scale=_WERCK3, tonic="C", bend_range_cents=200.0)
 
 
-def _gate_render(tmp_path: Path, offsets: tuple[float, ...]) -> tuple[Path, "mido.MidiFile"]:
-    """A C-major run played eight times, each note moved by its pitch class's offset: the FLAC
-    (PCM_16, as REAPER writes) and the MIDI it played."""
-    import numpy as np
-    import soundfile as sf
-    notes = [_GATE_RUN[i % len(_GATE_RUN)] for i in range(_GATE_REPEATS * len(_GATE_RUN))]
-    seconds = mido.tick2second(_GATE_NOTE_TICKS, _GATE_PPQ, _GATE_TEMPO)
-    t = np.arange(int(seconds * _GATE_RATE)) / _GATE_RATE
-    signal = np.zeros(int((len(notes) + 1) * seconds * _GATE_RATE))
-    voice = mido.MidiTrack()
-    for i, note in enumerate(notes):
-        voice.append(mido.Message("note_on", note=note, velocity=80, time=0))
-        voice.append(mido.Message("note_off", note=note, velocity=0, time=_GATE_NOTE_TICKS))
-        hz = _GATE_A4_HZ * 2.0 ** ((note - 69) / 12.0 + offsets[note % 12] / 1200.0)
-        start = int(round(i * seconds * _GATE_RATE))
-        signal[start:start + len(t)] += 0.4 * np.exp(-3.0 * t) * np.sin(2 * np.pi * hz * t)
-    mid = mido.MidiFile(type=1, ticks_per_beat=_GATE_PPQ)
-    mid.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=_GATE_TEMPO)]))
-    mid.tracks.append(voice)
-    flac = tmp_path / "gate.flac"
-    sf.write(str(flac), np.stack([signal, signal], axis=1), _GATE_RATE, subtype="PCM_16")
-    return flac, mid
+def check_rendered_indices_name_the_consort_voices_a_render_plays() -> None:
+    assert rr.rendered_indices(3, None) == [0, 1, 2]
+    assert rr.rendered_indices(3, 2) == [1]          # --voice is 1-based; the index is 0-based
+    with pytest.raises(AssertionError, match="out of range"):
+        rr.rendered_indices(3, 4)
 
 
-def check_temperament_gate_passes_a_tempered_render(tmp_path: Path) -> None:
-    flac, mid = _gate_render(tmp_path, _werck3().offsets_cents)
-    rr._assert_in_temperament(out_flac=flac, played=mid, temperament=_werck3())
-
-
-def check_temperament_gate_refuses_an_equal_tempered_render(tmp_path: Path) -> None:
-    """FALSIFIABLE: the render that went out for ten weeks -- equal temperament while
-    Werckmeister III was declared -- must now fail the render instead of passing silently."""
-    flac, mid = _gate_render(tmp_path, (0.0,) * 12)
-    with pytest.raises(AssertionError, match="NOT in the declared temperament"):
-        rr._assert_in_temperament(out_flac=flac, played=mid, temperament=_werck3())
-
-
-def check_a_single_voice_render_is_measured_against_that_voice_alone() -> None:
-    """--voice renders one voice, so the gate reads the recording against that voice's notes
-    only, still under the tempo map (60 bpm: a note 480 ticks in starts at 1.0 s).
-    FALSIFIABLE: handing the gate the whole MIDI would add the unrendered voice's note."""
-    mid = mido.MidiFile(type=1, ticks_per_beat=_GATE_PPQ)
-    mid.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=1_000_000)]))
-    for note in (60, 67):
-        mid.tracks.append(mido.MidiTrack([
-            mido.Message("note_on", note=note, velocity=80, time=_GATE_PPQ),
-            mido.Message("note_off", note=note, velocity=0, time=_GATE_PPQ)]))
-    assert sounding_notes(rr._played_midi(mid, 2)) == [(1.0, 67)]
-    assert sounding_notes(rr._played_midi(mid, None)) == [(1.0, 60), (1.0, 67)]
+def check_a_voice_render_is_gated_on_that_voice_and_its_own_channel() -> None:
+    """A --voice 2 render builds one track from voice 2's events, on channel 2, and the gate
+    checks it as consort index 1. FALSIFIABLE: paired with index 0 -- the pairing a --voice
+    render would get if the gate numbered the rendered tracks from 0 -- it is refused."""
+    from mix.consort import load_consort
+    from mix.reaper_host import load_reaper_host
+    _binding, consort_mix = load_consort("harpsichord", voice_count=2)
+    mid = temper_midi(_two_voice_mid(), _werck3())
+    specs, _nodes = rr._consort_specs(load_reaper_host(), "harpsichord", consort_mix, mid, 2)
+    voices = list(zip(rr.rendered_indices(2, 2), (s.voice.event_lines for s in specs)))
+    assert [index for index, _lines in voices] == [1]
+    assert_bends_delivered(voices=voices, temperament=_werck3())
+    with pytest.raises(AssertionError, match="must sound on channel N"):
+        assert_bends_delivered(voices=[(0, voices[0][1])], temperament=_werck3())

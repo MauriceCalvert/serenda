@@ -248,6 +248,21 @@ Stated up front (CLAUDE.md "Designing"):
    (`publisher.temperament_measure.TemperamentReading.is_decisive`). Certifying it needs either a
    probe denser than a piece or patches that do not detune themselves: an operator ruling (#0412), not a
    code change.
+   **[2026-09-16, finding #0412] Verified by probe; the per-piece reading is retired as the gate.**
+   The operator ruled for the probe. Each consort plays a chromatic probe once — every key of each
+   voice's sounding compass, 40 notes a key — rendered twice through its own tracks, with the
+   Werckmeister bends and with none; each note's log-spectral shift against its twin cancels
+   whatever the samples carry of their own, and a per-band slope on the declared offsets reads the
+   bend's size. The certificate (`data/tuning/certificates/`) is keyed on everything that decides
+   the sounding tuning, and a render refuses before REAPER runs without a current one, or when a
+   note is not sent its bend on its own voice's channel. Measured: every voice of 16 consorts
+   follows the bends at full size in every register its patch sounds, the VPO voices that
+   randomise their pitch to +/-0.04 and the rest to +/-0.0004, the harpsichord's deep bass
+   included (keys 29-40: 0.998). The harp's undamped strings pile up under the probe's repeated
+   plucks and defeat it, so `harp` is uncertified (#0421).
+   #0409's piece A/B slopes (flute 0.42, bass 0.82) were noise. What the samples add of their own
+   is now outside the claim by design: the operator accepted the differential "so the samples'
+   own tuning cancels".
 4. **Keyswitch / overlap / CC agreement** is target-specific and fiddly — the
    adapter holds the bugs; it must be falsifiably tested per target.
 5. **The ceiling is real.** Even canonical, evolving bowed tone is where samples

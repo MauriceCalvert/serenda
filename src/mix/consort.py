@@ -48,6 +48,7 @@ from mix.consort_descriptor import (
     build_consort,
 )
 from mix.consort_loader import (
+    consort_voice_count,
     load_consort,
     load_consort_binding,
     validate_consort_libraries,

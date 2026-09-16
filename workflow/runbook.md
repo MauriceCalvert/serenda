@@ -268,23 +268,37 @@ directly to render an existing `.human.mid` through another consort, or with `--
 Listening condition: Werckmeister III, A4=415, harpsichord ensemble, reverb on. The
 temperament is played by `reaper_render` as a per-note pitch bend (`reaper.yaml` `tuning:`)
 and the reference pitch by each fx_source; Sforzando's own Scala field never reached the
-audio (#0366). **Every render verifies its own tuning, VOICE BY VOICE**: `reaper_render`
-measures the FLAC against the notes each voice played and refuses the render unless every one
-of them is certified. A mix reading is an average, and it passed a consort whose voices read
-equal-tempered; and a reading counts as evidence only when the audio sits closer to the winning
-hypothesis than the two hypotheses sit to each other, so a voice the measurement cannot read is
-refused as **UNDECIDED** rather than handed a verdict (#0409). A fragment too short to measure
-is refused too. To read the per-pitch-class numbers of any recording:
-`.venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>`
-— it prints the mix for context, then every voice, and exits 0 only when every voice is in
-temperament. Add `--voice N` to read a single stem (written by `reaper_render.py --voice N`).
+audio (#0366).
 
-**Consorts that cannot be certified today** (#0412, awaiting an operator ruling): a sampled
-instrument's audio can carry tuning of its own that no measurement sees past — a real
-harpsichord's hand-tuned bass, and every VPO patch's `pitch_random=12` (a ±12-cent random
-detune on every note). Their tempering bends demonstrably arrive, but those voices read
-UNDECIDED, so `sinfonia_trio`, `harpsichord3`, `flute_harpsichord` and the string/wind consorts
-now refuse at the gate. The two-hand `harpsichord` consort certifies cleanly.
+**Every render is certified in temperament before REAPER runs** (#0412), on two questions:
+
+- *Does this piece send every note its bend, on its own voice's channel?* Read off the event
+  lines written into the project (`publisher.bend_delivery`).
+- *Does each voice's patch sound the bends it is sent, at full size, in every register, at
+  A4 = 415?* The consort's **temperament certificate**, `data/tuning/certificates/<consort>.yaml`,
+  measured once per consort on a probe: every key of every voice's sounding compass, 40 notes a
+  key, rendered with the declared bends and again with none, each note compared with its twin so
+  the samples' own tuning (VPO's `pitch_random`, the harpsichord's hand-tuned bass) cancels.
+
+A missing or stale certificate refuses the render and names the command that makes one:
+
+```
+.venv\Scripts\python.exe tools\certify_temperament.py --consort <consort>
+```
+
+A certificate goes stale when its consort's voice index, mix or compass changes, when an
+fx_source is re-saved or repointed, when a patch's `.sfz` changes, or when `reaper.yaml`
+`tuning:` does; re-certify after updating REAPER, Sforzando or a sample library too (those are
+not keyed). A consort's probe takes about a minute to a few minutes (renders land in
+`output\temperament_probe\<consort>\`). A certificate that does not certify is a render defect
+to report, not something to re-run. A `--template` render binds no consort and is refused.
+Every consort but `harp` holds a certificate; the harp's undamped strings defeat the probe, so it
+does not render (#0421).
+
+`.venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>`
+still prints a per-voice reading of any piece, as a diagnostic: it cannot certify a voice whose
+samples tune themselves, and read a flute whose bends reach it at full size as EQUAL (#0409,
+#0412).
 
 ---
 

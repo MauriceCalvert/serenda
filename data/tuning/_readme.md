@@ -25,9 +25,12 @@ Scala (http://www.huygens-fokker.org/scala/scl_format.html) describes one octave
 and every render parses it with `src/publisher/scala.py` (`parse_scala`) and plays the
 temperament as a per-note pitch bend on each voice's own channel
 (`src/publisher/temperament.py`), anchored on A so the fx_sources' A4 = 415 reference pitch is
-kept. Every render then measures its own `.flac` against the notes it played and refuses one
-that is not in it (`src/publisher/temperament_measure.py`); `tools/measure_temperament.py`
-prints that reading for any recording.
+kept. Before REAPER runs, every render checks that each note is sent its bend on its own voice's
+channel and that its consort holds a current **temperament certificate** in
+[`certificates/`](certificates/_readme.md) (finding #0412). The certificate hashes this file,
+so editing the scale stales every certificate; re-certify each consort with
+`tools/certify_temperament.py`. `tools/measure_temperament.py` still prints a per-piece reading
+of any recording, as a diagnostic.
 
 It used to be applied inside each fx_source's Sforzando Scala microtuning instead. That never
 reached the audio: from 2026-07-08, when the REAPER pipeline replaced the FFT-verified FluidSynth

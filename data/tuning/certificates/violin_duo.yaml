@@ -1,0 +1,43 @@
+# Temperament certificate (finding #0412), written by tools/certify_temperament.py.
+# Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
+# re-certify instead.
+consort: violin_duo
+key:
+  tuning:
+    scale: data/tuning/werck3.scl
+    scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
+    tonic: C
+    reference_hz: 415.0
+    bend_range_cents: 200.0
+    wheel: [480, 80, 160, 240, 80, 400, 0, 320, 160, 0, 320, 160]
+  voices:
+  - index: 0
+    mix: violin
+    compass: [55, 96]
+    fx_source: src/publisher/fx_sources/violin.rpp
+    fx_source_sha256: 1fcbbe23e2e197bb7f6604d8a6f8bfd9d4875a0570fd2de91f2c6760c1c1863a
+    patches:
+    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/1st-violin-SOLO-PERF-KS-C2.sfz', sha256: 073cbbadacc160ae80255d35f76e4bea6d49e0364a6f3ca40fc61d8a99971df5}
+  - index: 1
+    mix: violin
+    compass: [55, 96]
+    fx_source: src/publisher/fx_sources/violin.rpp
+    fx_source_sha256: 1fcbbe23e2e197bb7f6604d8a6f8bfd9d4875a0570fd2de91f2c6760c1c1863a
+    patches:
+    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/1st-violin-SOLO-PERF-KS-C2.sfz', sha256: 073cbbadacc160ae80255d35f76e4bea6d49e0364a6f3ca40fc61d8a99971df5}
+probe: {passes: 40}
+voices:
+- index: 0
+  a4_hz: 415.872
+  bands:
+  - {low: 55, slope: 0.98544, slope_se: 0.03571, fit_rms_cents: 0.8914, pairs: 480}
+  - {low: 67, slope: 0.97259, slope_se: 0.03922, fit_rms_cents: 0.6248, pairs: 480}
+  - {low: 79, slope: 0.99862, slope_se: 0.0358, fit_rms_cents: 0.9481, pairs: 480}
+  - {low: 85, slope: 0.96371, slope_se: 0.03625, fit_rms_cents: 0.4472, pairs: 480}
+- index: 1
+  a4_hz: 416.05
+  bands:
+  - {low: 55, slope: 1.02012, slope_se: 0.0376, fit_rms_cents: 0.8439, pairs: 480}
+  - {low: 67, slope: 1.0008, slope_se: 0.03446, fit_rms_cents: 0.806, pairs: 480}
+  - {low: 79, slope: 1.04809, slope_se: 0.0374, fit_rms_cents: 0.8151, pairs: 480}
+  - {low: 85, slope: 0.99132, slope_se: 0.03508, fit_rms_cents: 0.7182, pairs: 480}

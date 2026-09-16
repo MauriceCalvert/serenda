@@ -729,6 +729,13 @@ of their own that the measurement cannot see past, so a render currently writes 
 **refuses to certify it** (#0412, awaiting the operator's ruling). Until that ruling the anchors carry
 `.note`/`.mid` only, and the `reaper_render.py` line is not to be run for them as a reference.
 
+**[2026-09-16, #0412] That ruling has been built, and `sinfonia_trio` renders again.** The operator ruled
+for certification by probe: each consort is certified once, on a probe rendered with and without the
+bends so the samples' own tuning cancels, and a render needs its consort's current certificate before
+REAPER runs. `sinfonia_trio` certifies (flute bands 1.02 / 1.04 / 0.97 +/- 0.035, bass recorder and
+bassoon 0.99-1.00), so the recipe above may now be run for the anchors' FLACs. (The bassoon, above,
+does not randomise its pitch: its default layer has `pitch_random` removed.)
+
 ---
 
 ## 13 · Function index (quick reference)

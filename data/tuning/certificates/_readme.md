@@ -1,0 +1,58 @@
+# tuning / certificates
+
+**One temperament certificate per consort** — `<consort>.yaml`, the evidence that each of the
+consort's voices sounds `reaper.yaml`'s declared temperament (Werckmeister III on C) at the
+declared reference pitch (A4 = 415) (finding #0412). Every render of a consort refuses, before
+REAPER runs, unless this directory holds that consort's certificate, current and certifying.
+
+**Status (2026-09-16):** 16 of the 17 consorts are certified. `harp` is not: its undamped strings
+pile up under the probe's repeated plucks and defeat the reading (#0421), so it has no
+certificate and does not render. The harpsichord and organ certificates cover the keys their
+patches sound (29-84 and 36-89); their compasses reach keys with no samples (#0420).
+
+## Why a certificate, not a reading of the piece
+
+A piece is too thin to read a voice whose samples tune themselves: the VPO strings and flute set
+`pitch_random=12` (a fresh 0..+12-cent detune per note), and the VCSL harpsichord's deep bass is
+hand-tuned in its samples. Both are the size of the temperament, so no reading of one piece can
+separate Werckmeister from equal temperament on those voices (#0409). The certificate is measured
+instead on a **probe**: every key of every voice's compass, in octave bands, 40 times a key,
+rendered twice through the consort's own tracks — once with the declared bends, once with none —
+and each note compared with its twin, so everything the samples do on their own cancels
+(`src/publisher/temperament_probe.py`, `probe_shift.py`, `probe_reading.py`).
+
+## What a file holds
+
+- `consort`, and `key` — the content it was measured under (`src/publisher/certificate_key.py`):
+  per voice its index (the MIDI channel), mix, fx_source path and hash, every SFZ file its
+  patch loads with their hashes, and its compass; for the consort the scale file's hash, tonic,
+  reference pitch, wheel span and the 12 wheel values sent.
+- `probe.passes` — notes per key per band.
+- `voices[]` — per voice the A4 its declared render sounds, and per band (`low` = the lowest of
+  its 12 keys) the `slope` of the declared-minus-equal shift on the declared offsets, its
+  `slope_se`, the `fit_rms_cents` of the per-key means about that line, and the `pairs` read.
+
+**Measurements, not verdicts.** The render gate re-judges them every time
+(`src/publisher/temperament_certificate.py`): a band certifies when its slope is within 0.25
+of 1 by three standard errors and its keys sit on the line to within a quarter of the offsets'
+RMS; a voice certifies when every band does and its A4 is within half a semitone of the
+declared reference.
+
+## When a certificate goes stale
+
+Any change to the keyed content — re-saving or repointing an fx_source
+(`tools/fix_rpp_sample_paths.py`), editing a patch's `.sfz`, changing a consort voice's index,
+mix or instrument compass, or `reaper.yaml`'s `tuning:` — makes the render refuse, naming what
+changed and the command:
+
+```
+.venv\Scripts\python.exe tools\certify_temperament.py --consort <consort>
+```
+
+Not keyed, deliberately: pan, send, `level_db`, `duck` and `profile` (none moves a pitch). The
+REAPER and Sforzando binaries and the sample WAVs are outside the key too — **re-certify after
+updating any of them.**
+
+A certificate that does **not** certify is not stale: its voices do not sound the bends the
+render sends. That is a render defect to report, and re-certifying will not cure it. Never edit a
+certificate by hand; the loader refuses one whose bands do not tile its keyed compass.
