@@ -29,7 +29,7 @@ freely.
   oscillate family), `realize_hold.py` (the holder / frame line), `realize_ladder.py` (the
   chord-tone ladder with explicit diatonic positions, never proximity).
 - `realize_window.py` — the sub-bar chord window: the harmonic grain everything is seated
-  against.
+  against -- the VM's pedal gather and the spun orchestrator (`spun_gesture`) both walk it.
 
 **The companion / line-engine socket**
 

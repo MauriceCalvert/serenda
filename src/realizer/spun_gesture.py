@@ -21,11 +21,14 @@ and the grid -- no RNG; the born-in-compass seat reserves the cell's reach both 
 single-exit range guard is the net.
 """
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import (
     FigurationSpec,
+    GestureCell,
     HarmonicGrid,
+    Instrument,
     Note,
     Scoring,
 )
@@ -40,15 +43,32 @@ from realizer.spun_carry import (
     SpunCarry,
     bar_spun_carry,
 )
+from realizer.realize_window import ChordWindow, bar_windows
 from realizer.spun_cell import RawNote
-from realizer.spun_request import SecondVoice, SecondVoiceRequest
+from realizer.spun_request import SecondVoice, SecondVoiceRequest, window_strikes
 from realizer.spun_seat import _bar_bases
 from register.seat_window import cell_reach
+from register.skeleton import PosMidi
 from realizer.spun_support import spin_bar_support
 from theory.chord_spelling import quality_tone_pcs
-from theory.grid_harmony import slot_at
-from theory.metre import strong_beat_onsets_in_range
 from tracer import NULL_TRACER, Tracer
+
+
+@dataclass(frozen=True)
+class _SpanFrame:
+    """A spun span's per-span invariants, built once so the window loop stays small (M008)."""
+    spec: FigurationSpec
+    cell: GestureCell
+    roles: SpanRoles
+    pos_midi: PosMidi
+    up: int
+    down: int
+    fig_inst: Instrument
+    sup_inst: Instrument
+    metre: tuple[int, int]
+    opens_on_root: bool
+    second_voice: SecondVoice
+
 
 def render_spun_span(
     spec: FigurationSpec,
@@ -75,65 +95,47 @@ def render_spun_span(
     0175); that is deleted -- it broke L025 and, measured, manufactured seam leaps of its own.
 
     ``carry`` is the PREVIOUS span's closing notes per voice (finding 0177). An elaborate span threads
-    it bar to bar, handing each bar's second voice the previous BAR's closing pair -- the previous
-    SPAN's at the first bar -- so the shared D013 authority sees the vertical pair that straddles the
-    boundary. A non-elaborate span passes the empty carry throughout and is byte-unchanged."""
+    it window to window, handing each window's second voice the previous WINDOW's closing pair -- the
+    previous SPAN's at the first -- so the shared D013 authority sees the vertical pair that straddles
+    the boundary. A non-elaborate span passes the empty carry throughout and is byte-unchanged.
+
+    The loop walks each bar's CHORD WINDOWS (`realize_window.bar_windows`): one per bar wherever the
+    harmony holds the bar -- every bar of a bar-clock piece, which therefore renders exactly as it
+    did -- and two where the half-bar clock changes chord at the half (prelude_break_plan.md S5.3
+    B3). Each window seats its own chord, re-seats the figure there and calls the second voice on
+    it, so the second half is the same gesture on the new chord, never the first chord run on."""
     assert spec.spun_cell is not None, (
         f"{label} span carries no cell -- the planner must draw the mined gesture and "
         "carry it on the FigurationSpec (A005); an empty cell means the executor ran "
         "without its planner draw. Fix the planner."
     )
-    cell = spec.spun_cell
     roles: SpanRoles = span_roles(
         spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
-    frame_key: str = spec.from_key
-    pos_midi = key_pos_midi(frame_key)
-    up, down = cell_reach(cell.intervals)
-    fig_inst = scoring.assignments[roles.fig_voice]
-    sup_inst = scoring.assignments[roles.walk_voice]
+    up, down = cell_reach(spec.spun_cell.intervals)
+    frame: _SpanFrame = _SpanFrame(
+        spec=spec, cell=spec.spun_cell, roles=roles, pos_midi=key_pos_midi(spec.from_key),
+        up=up, down=down, fig_inst=scoring.assignments[roles.fig_voice],
+        sup_inst=scoring.assignments[roles.walk_voice], metre=metre,
+        opens_on_root=opens_on_root, second_voice=second_voice)
     raw: dict[int, list[RawNote]] = {roles.fig_voice: [], roles.walk_voice: []}
     prev_sup_pos: int | None = None
-    # The seam context handed to each bar's second voice: the previous SPAN's close at the first
-    # bar, then this span's own previous BAR (finding 0177). Empty off the elaborate path.
+    # The seam context handed to each window's second voice: the previous SPAN's close at the first
+    # window, then this span's own previous WINDOW (finding 0177). Empty off the elaborate path.
     seam: SpunCarry = carry if spec.elaborate else EMPTY_SPUN_CARRY
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
-        bar_start: Fraction = (bar - 1) * bar_length
-        bar_end: Fraction = bar * bar_length
-        slot = slot_at(grid=harmonic_grid, onset=bar_start)
-        fig_base, sup_base = _bar_bases(
-            slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
-            sup_inst=sup_inst, up=up, down=down,
-        )
-        fig_notes = _bar_fig_notes(
-            spec=spec, cell=cell, fig_base=fig_base, up=up, down=down, fig_inst=fig_inst,
-            bar=bar, bar_start=bar_start, bar_end=bar_end, metre=metre, pos_midi=pos_midi,
-            figure_is_bass=not roles.fig_is_upper, slot=slot, opens_on_root=opens_on_root,
-        )
-        raw[roles.fig_voice].extend(fig_notes)
-        # The support seats against the figure's PLANNED register, which is now the register
-        # that actually sounds -- nothing re-octaves the bar after the fact -- so its
-        # imperfect-consonance/parallel checks are against the emitted notes (L004).
-        # The applied-dominant leading-tone exclusion is device_schedule-only (elaborate), so a
-        # non-elaborate span (wtc_prelude / prelude_arch) keeps its byte-identical support.
-        sup_notes, prev_sup_pos = second_voice(SecondVoiceRequest(
-            fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
-            bar_start=bar_start, bar_end=bar_end, metre=metre,
-            inst_low=sup_inst.sounding_low, inst_high=sup_inst.sounding_high,
-            prev_pos=prev_sup_pos, pos_midi=pos_midi,
-            raised_pcs=slot.raised_natural_pcs if spec.elaborate else frozenset(),
-            quality_pcs=(quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
-                         if spec.elaborate else frozenset()),
-            prev_fig=seam.tail(voice=roles.fig_voice),
-            prev_sup=seam.tail(voice=roles.walk_voice),
-        ))
-        raw[roles.walk_voice].extend(sup_notes)
-        seam = bar_spun_carry(
-            fig_notes=fig_notes, fig_voice=roles.fig_voice,
-            sup_notes=sup_notes, sup_voice=roles.walk_voice,
-        ) if spec.elaborate else EMPTY_SPUN_CARRY
+        for window in bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid):
+            fig_notes, sup_notes, prev_sup_pos = _spin_window(
+                frame=frame, bar=bar, bar_length=bar_length, window=window,
+                prev_sup_pos=prev_sup_pos, seam=seam)
+            raw[roles.fig_voice].extend(fig_notes)
+            raw[roles.walk_voice].extend(sup_notes)
+            seam = bar_spun_carry(
+                fig_notes=fig_notes, fig_voice=roles.fig_voice,
+                sup_notes=sup_notes, sup_voice=roles.walk_voice,
+            ) if spec.elaborate else EMPTY_SPUN_CARRY
     tracer.trace_decision(
         f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{frame_key}: cell {cell.intervals} ({spec.lead_role}-led figure "
+        f"{spec.from_key}: cell {spec.spun_cell.intervals} ({spec.lead_role}-led figure "
         f"v{roles.fig_voice} over v{roles.walk_voice})"
     )
     notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
@@ -144,12 +146,52 @@ def render_spun_span(
     return notes
 
 
+def _spin_window(
+    *, frame: _SpanFrame, bar: int, bar_length: Fraction, window: ChordWindow,
+    prev_sup_pos: "int | None", seam: SpunCarry,
+) -> tuple[list[RawNote], list[RawNote], int]:
+    """One chord window: seat its chord, spin the figure over it, and call the second voice on it.
+    A whole-bar window takes the bar-clock path exactly (the figure's ``window`` is then None)."""
+    spec, roles, slot = frame.spec, frame.roles, window.slot
+    bar_start: Fraction = (bar - 1) * bar_length
+    bar_end: Fraction = bar * bar_length
+    whole: bool = (window.win_start, window.win_end) == (bar_start, bar_end)
+    fig_base, sup_base = _bar_bases(
+        slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
+        fig_inst=frame.fig_inst, sup_inst=frame.sup_inst, up=frame.up, down=frame.down,
+    )
+    fig_notes: list[RawNote] = _bar_fig_notes(
+        spec=spec, cell=frame.cell, fig_base=fig_base, up=frame.up, down=frame.down,
+        fig_inst=frame.fig_inst, bar=bar, bar_start=bar_start, bar_end=bar_end,
+        metre=frame.metre, pos_midi=frame.pos_midi, figure_is_bass=not roles.fig_is_upper,
+        slot=slot, opens_on_root=frame.opens_on_root,
+        window=None if whole else (window.win_start, window.win_end),
+    )
+    # The support seats against the figure's PLANNED register, which is now the register that
+    # actually sounds -- nothing re-octaves the bar after the fact -- so its imperfect-consonance/
+    # parallel checks are against the emitted notes (L004). The applied-dominant leading-tone
+    # exclusion is device_schedule-only (elaborate), so a non-elaborate span (wtc_prelude /
+    # prelude_arch) keeps its byte-identical support.
+    sup_notes, sup_pos = frame.second_voice(SecondVoiceRequest(
+        fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
+        bar_start=window.win_start, bar_end=window.win_end, bar_span=(bar_start, bar_end),
+        metre=frame.metre, inst_low=frame.sup_inst.sounding_low,
+        inst_high=frame.sup_inst.sounding_high, prev_pos=prev_sup_pos, pos_midi=frame.pos_midi,
+        raised_pcs=slot.raised_natural_pcs if spec.elaborate else frozenset(),
+        quality_pcs=(quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
+                     if spec.elaborate else frozenset()),
+        prev_fig=seam.tail(voice=roles.fig_voice),
+        prev_sup=seam.tail(voice=roles.walk_voice),
+    ))
+    return fig_notes, sup_notes, sup_pos
+
+
 def _strong_beat_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
-    """The spun_gesture second voice: a held chord tone per strong beat (the drone)."""
+    """The spun_gesture second voice: a held chord tone per strong beat (the drone), and at the
+    start of a chord window that begins off one (`window_strikes`)."""
     return spin_bar_support(
         fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
-        strong_onsets=strong_beat_onsets_in_range(
-            start=req.bar_start, end=req.bar_end, metre=req.metre),
+        strong_onsets=window_strikes(req),
         bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
         prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
         prev_fig=req.prev_fig, prev_sup=req.prev_sup)

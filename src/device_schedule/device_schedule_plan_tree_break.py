@@ -1,4 +1,5 @@
-"""The trace tree's BREAK node: the drawn break plan and why an event left no mark (D003).
+"""The trace tree's FIGURE, CLOCK and BREAK nodes: the head figure, the harmonic clock, the drawn
+break plan and why an event left no mark (D003).
 
 Split out of device_schedule_plan_tree (M008): `i` is that module's TreeInputs, typed loosely
 here to keep the import direction one way (plan_tree imports this, not the reverse).
@@ -8,6 +9,8 @@ from __future__ import annotations
 from composition_model.device_schedule_currency import cell_currency
 from composition_model.device_schedule_shape import cell_shape
 from planner.break_plan import PlannedEvent, swell_block
+from planner.half_bar_clock import HALF_BAR
+from realizer.realize_window import bar_windows
 from tracer_tree import TraceNode
 
 
@@ -19,6 +22,20 @@ def figure_node(i) -> TraceNode:
     if head is None:
         return TraceNode(label="FIGURE   none (no spun span)")
     return TraceNode(label=f"FIGURE   {cell_shape(head)} {cell_currency(head)} cell {head.intervals}")
+
+
+def clock_node(i) -> "TraceNode | None":
+    """The HALF-BAR CLOCK, when the piece has one (prelude_break_plan.md S5.3 B3): how many spun bars
+    change chord at the half, read off the planned grid. None on a bar-clock piece -- its trace is
+    the one it always had, and its brief names the clock."""
+    if i.brief.harmonic_rhythm != HALF_BAR:
+        return None
+    bars: list[int] = [b for f in i.figurations if f.spun_cell is not None
+                       for b in range(f.start_bar, f.start_bar + f.bars)]
+    split: int = sum(len(bar_windows(bar=b, bar_length=i.bar_length, grid=i.harmonic_grid)) > 1
+                     for b in bars)
+    return TraceNode(label=f"CLOCK    half_bar  {split} of {len(bars)} spun bars change chord at "
+                           f"the half (a bar falling a fifth into the next holds its chord)")
 
 
 def break_node(i) -> TraceNode:

@@ -24,7 +24,7 @@ from register.skeleton import PosMidi
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote, _SUPPORT_OFFSETS
 from realizer.spun_gesture import render_spun_span
-from realizer.spun_request import SecondVoiceRequest
+from realizer.spun_request import SecondVoiceRequest, window_strikes
 from checker.piece_checker_parallels import is_parallel_perfect_pair
 from realizer.spun_support import _ranked_support_positions
 from realizer.spun_vertical import (
@@ -36,7 +36,6 @@ from realizer.spun_vertical import (
     figure_clear_midi,
 )
 from tracer import NULL_TRACER, Tracer
-from theory.metre import strong_beat_onsets_in_range
 
 # A dissonance rank of 2 is a true dissonance (a 2nd/4th/7th/tritone) -- the only interval a real
 # suspension leans on; a 6th/3rd (rank 0) or an octave/5th (rank 1) is no ache. The resolution must
@@ -178,11 +177,11 @@ def spin_bar_suspension(
 
 def _suspension_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     """The spun_suspension second voice: the held support that leans into a downbeat suspension.
-    The suspension path re-strikes the carried pitch and resolves it one diatonic step."""
+    The suspension path re-strikes the carried pitch and resolves it one diatonic step. It strikes
+    each strong beat of the request's chord window and the window's own start (`window_strikes`)."""
     return spin_bar_suspension(
         fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
-        strong_onsets=strong_beat_onsets_in_range(
-            start=req.bar_start, end=req.bar_end, metre=req.metre),
+        strong_onsets=window_strikes(req),
         bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
         prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
         prev_fig=req.prev_fig, prev_sup=req.prev_sup,

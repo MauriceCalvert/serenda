@@ -38,7 +38,7 @@ from register.skeleton import (
 from common import voice_layout
 from register.seat_window import cell_reach, fig_seat_window
 from register.span_frame import SpanRoles, fig_register_target, span_roles
-from theory.grid_harmony import slot_at
+from realizer.realize_window import bar_windows
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -180,6 +180,13 @@ def _bar_bases(
     return fig_base, sup_octave * 7 + (root_degree - 1)
 
 
+def _attacks_at(*, cell: GestureCell, offset: Fraction) -> bool:
+    """Whether the cell, tiled from the barline, attacks a note *offset* whole notes into the bar."""
+    span: Fraction = sum(cell.durations, Fraction(0))
+    starts: set[Fraction] = {sum(cell.durations[:k], Fraction(0)) for k in range(len(cell.durations))}
+    return offset % span in starts  # lawcheck: L028 whole-note offset folded by the whole-note cell span, one unit
+
+
 def cell_seats_spans(
     *,
     cell: GestureCell,
@@ -188,13 +195,19 @@ def cell_seats_spans(
     scoring: Scoring,
     bar_length: Fraction,
 ) -> bool:
-    """True iff *cell*'s figure seat is born in compass for EVERY bar of every spun span --
-    the exact, NON-throwing prediction of the render seat (``_bar_bases`` -> ``_voice_octave``),
-    over the real grid, roles and scoring. The draw-time gate (#0163): the device_schedule model
-    picks the top-ranked kopfmotiv whose cell passes this, so a cell whose down-reach cannot fit
-    the figure voice's narrow compass in some key/degree is never chosen -- fixing feasibility at
-    the DRAW (L021), not aborting render. Non-spun specs (the head-descent intro carries no
-    ``spun_cell``) do not use this seat and are skipped."""
+    """True iff *cell*'s figure seat is born in compass for EVERY chord window of every bar of
+    every spun span -- the exact, NON-throwing prediction of the render seat (``_bar_bases`` ->
+    ``_voice_octave``), over the real grid, roles and scoring. The draw-time gate (#0163): the
+    device_schedule model picks the top-ranked kopfmotiv whose cell passes this, so a cell whose
+    down-reach cannot fit the figure voice's narrow compass in some key/degree is never chosen --
+    fixing feasibility at the DRAW (L021), not aborting render. Non-spun specs (the head-descent
+    intro carries no ``spun_cell``) do not use this seat and are skipped.
+
+    Where the half-bar clock splits a bar (prelude_break_plan.md S5.3 B3) the second window's chord
+    must seat too, and the cell must ATTACK at the window's start, where the figure re-seats onto
+    the new chord: a cell holding one note across the half would carry the old chord's tone into
+    the new one (2 of the 16 4/4 pool cells). A bar the harmony holds is one window from the
+    barline, so a bar-clock piece is gated exactly as before."""
     up, down = cell_reach(cell.intervals)
     for spec in figurations:
         if spec.spun_cell is None:
@@ -204,10 +217,10 @@ def cell_seats_spans(
         fig_inst: Instrument = scoring.assignments[roles.fig_voice]
         max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
-            slot = slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length)
-            if not voice_base_fits(
-                slot=slot, frame_key=spec.from_key,
-                max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
-            ):
-                return False
+            for window in bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid):
+                if not voice_base_fits(
+                    slot=window.slot, frame_key=spec.from_key,
+                    max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
+                ) or not _attacks_at(cell=cell, offset=window.win_start - (bar - 1) * bar_length):
+                    return False
     return True

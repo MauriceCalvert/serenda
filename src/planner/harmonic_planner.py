@@ -17,6 +17,8 @@ Slot assignment by bar owner:
 - entry bars: tonic for the first half of the entry, dominant-rooted
   for the second (the convention the subject generator's own
   harmonic_annotation heuristic states).
+- figuration bars: the span's per-bar root, one whole-bar slot -- or, on a `half_bar` piece,
+  split at the half with a drawn second chord (harmonic_planner_clock; B3).
 - episode bars: a MOVING-bass progression, one root per HALF-bar
   (episode.harmonic_progression, a mined grammar walk; plan_episode_progression).
   Replaces the former single held transposition-root triad, which let the chord-tone
@@ -71,6 +73,8 @@ from planner.harmonic_planner_lines import (
     _episode_bar_protos,
     _figuration_bar_proto,
 )
+from planner.harmonic_planner_clock import apply_half_bar_clock
+from planner.half_bar_clock import ClockContext
 from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.harmonic_planner_resolve import QualityContext, resolve_protos
 from planner.quality_invariants import validate_quality_invariants
@@ -228,6 +232,7 @@ def plan_harmonic_grid(
     applied_dominants: bool = False,
     pivot_seams: bool = False,
     quality: QualityContext | None = None,
+    clock: ClockContext | None = None,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -257,7 +262,13 @@ def plan_harmonic_grid(
     each diatonic slot DRAWS its quality instead of taking the single triad its degree
     implies -- the fix for a planner emitting 8 chord types where Bach plays 18 on the same
     roots. Without it the grid is bit-for-bit what it was. Root motion, span structure,
-    cadence placement and length are untouched either way."""
+    cadence placement and length are untouched either way.
+
+    `clock` (opt-in, default None; the device schedule passes one on a `half_bar` piece,
+    prelude_break_plan.md S5.3 B3): after every functional pass, split each plain figuration bar
+    at its half and draw its second chord (`harmonic_planner_clock`). A bar whose root falls a
+    fifth into the next downbeat, and a bar a functional pass authored, keep one chord. Without
+    it every figuration bar keeps its one whole-bar slot, as before."""
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []
 
@@ -285,6 +296,8 @@ def plan_harmonic_grid(
         applied_dominants=applied_dominants, pivot_seams=pivot_seams, tracer=tracer,
     )
 
+    if clock is not None:
+        protos = apply_half_bar_clock(protos=protos, owner=owner, metre=metre, clock=clock)
     slots: list[HarmonicSlot] = resolve_protos(protos=protos, quality=quality)
     _validate(slots=slots, total_bars=total_bars, bl=bl)
     grid = HarmonicGrid(slots=tuple(slots))

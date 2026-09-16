@@ -263,6 +263,7 @@ def spin_bar_figure(
     *, cell: GestureCell, anchors: list[int], base_pos: int, bar_start: Fraction,
     bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi,
     snap_offsets: frozenset[int] | None = None,
+    window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
     """Tile the drawn cell across [bar_start, bar_end): each statement opens on the NEXT
     rotation anchor, rolling over, the last statement truncated at the bar line. The bar's FIRST
@@ -284,19 +285,34 @@ def spin_bar_figure(
     It carries the OFFSETS rather than a `snap_strong` flag so the snap cannot run without the chord
     it snaps to: the caller that wants the rule must supply the harmony that defines it, and there is
     no state in which this function must guess a chord (S3.1, a gate that cannot check must refuse).
-    ``None`` is the non-elaborate path -- no snap at all, byte-unchanged."""
+    ``None`` is the non-elaborate path -- no snap at all, byte-unchanged.
+
+    ``window`` is ONE CHORD WINDOW of the bar (prelude_break_plan.md S5.3 B3), None for the whole
+    bar. The cell still tiles from the BARLINE, so its rhythm is the bar's; only the notes attacked
+    inside the window are made here, and the first of them RE-SEATS on ``anchors`` (this window's
+    chord) with the cell's own intervals running on from it -- a statement that began in the
+    previous window keeps every note and its rhythm and restates its tail on the new chord, as
+    Bach's second half keeps the gesture and re-fits it (measured: exact intervals kept across a
+    chord change in 0.07 of bars, over one chord in 0.76). A note sounding across the window start
+    keeps its length. The whole bar is the one-window case and tiles exactly as before."""
     cell_span: Fraction = sum(cell.durations, Fraction(0))
     assert cell_span > 0, f"spun cell has non-positive total duration {cell_span}"
+    win_start, win_end = window if window is not None else (bar_start, bar_end)
     notes: list[RawNote] = []
     t: Fraction = bar_start
     s: int = 0
-    while t < bar_end:
+    while t < win_end:
         stmt: list[tuple[Fraction, Fraction]] = _statement_notes(
             start=t, durations=cell.durations, limit=bar_end)
+        first: int = next((k for k, (o, _d) in enumerate(stmt) if o >= win_start), len(stmt))
+        inside: list[tuple[Fraction, Fraction]] = [(o, d) for o, d in stmt[first:] if o < win_end]
+        t = t + cell_span
+        if not inside:
+            continue
         positions: list[int] = _cell_positions(
-            intervals=cell.intervals, anchor_pos=anchors[s % len(anchors)],
-            onsets=[o for o, _d in stmt])
-        for (onset, dur), p in zip(stmt, positions):
+            intervals=cell.intervals[first:], anchor_pos=anchors[s % len(anchors)],
+            onsets=[o for o, _d in inside])
+        for (onset, dur), p in zip(inside, positions):
             q: int = (
                 _snap_to_chord_tone(pos=p, base_pos=base_pos, offsets=snap_offsets)
                 if snap_offsets is not None and dur >= PIECE_VERTICAL_MIN_DURATION
@@ -304,6 +320,5 @@ def spin_bar_figure(
                 else p
             )
             notes.append((onset, dur, pos_midi(q), (q % 7) + 1))
-        t = t + cell_span
         s += 1
     return notes

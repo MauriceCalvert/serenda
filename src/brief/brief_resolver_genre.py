@@ -19,6 +19,7 @@ from common.constants import (
     LEAD_STRATEGY_DEFAULT,
     VALID_LEAD_STRATEGIES,
 )
+from theory.metre import has_half_bar
 
 # The figuration Form is EXCISED (T10), and with it the figure-family vocabulary
 # (IDIOM_FIGURE_FAMILY / VALID_FIGURE_FAMILIES / FIGURE_FAMILY_DEFAULT). `brief.figure_family`
@@ -28,6 +29,18 @@ from common.constants import (
 _FIGURE_FAMILY_VESTIGIAL: str = "arpeggio"
 
 VALID_HARMONIC_RHYTHM: frozenset = frozenset({"bar", "half_bar", "beat"})
+_HALF_BAR: str = "half_bar"
+_BAR: str = "bar"
+
+
+def resolved_harmonic_rhythm(*, declared: str, metre: tuple[int, int]) -> str:
+    """The piece's harmonic rhythm: the genre's declared one, with `half_bar` narrowed to `bar` on a
+    metre whose bar has no half beat (`theory.metre.has_half_bar` -- 3/4, 3/8, 9/8). Measured, not
+    assumed (prelude_break_plan.md S5.3 B3): Bach's triple-metre preludes keep one chord in about
+    half their bars with no structural correlate, so there is no half-bar clock there to state. The
+    metre is seed-drawn on some presets, which is why this is resolved per piece and not in the
+    genre file; the brief (and the score header) then names the clock the piece actually has."""
+    return _BAR if declared == _HALF_BAR and not has_half_bar(metre=metre) else declared
 VALID_SCOPE: frozenset = frozenset({"short", "medium", "extended"})
 
 # Genre/brief knobs retired 2026-09-15 -- most deleted with the Forms that read them, `name` because

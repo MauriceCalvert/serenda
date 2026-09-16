@@ -69,9 +69,12 @@ It has a price, and the price is paid in phrase LENGTH -- see section 3.
 At ONE CHORD PER BAR an audible interior close costs a whole barline of fifth motion. Bach's
 0.187 fifth budget survives his own punctuation because most of his interior closes are either
 prolongations (`1 -> 1`) or a V and a I inside the SAME bar -- his harmonic rhythm accelerates
-into a cadence. This engine can do neither: `realizer.spun_gesture.render_spun_span` reads one
-grid slot per bar at the downbeat and tiles one invariant cell from it, so a chord change inside
-a bar is invisible to the figure that would have to sound it.
+into a cadence. This engine can do neither: `realizer.spun_gesture.render_spun_span` read one
+grid slot per bar at the downbeat and tiled one invariant cell from it, so a chord change inside
+a bar was invisible to the figure that would have to sound it. (Corrected 2026-09-16: it now walks
+every chord window of a bar, and a `half_bar` piece changes chord at the half -- prelude break plan
+B3 -- but the half-bar clock HOLDS a bar whose root falls a fifth into the next, so a close's
+dominant still spends its whole bar, and the price below stands for the closes.)
 
 So the campaign's section 4 target contains two clauses that pull against each other at one chord
 per bar -- "a sequence of PHRASES, each closing" and "root-motion mix within ~1.5x of fifth

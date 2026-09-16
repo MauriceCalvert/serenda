@@ -23,7 +23,7 @@ from common.constants import (
     VALID_TEMPO_TERMS,
 )
 from brief.brief_mined_gate import assert_mined_or_borrowed
-from brief.brief_resolver_genre import resolve_genre
+from brief.brief_resolver_genre import resolve_genre, resolved_harmonic_rhythm
 from brief.brief_resolver_canon import resolve_canon_spec
 from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
@@ -295,7 +295,7 @@ def resolve(
         inversion_distances=list(genre.knobs.inversion_distances),
         stretto=genre.knobs.stretto,
         opening_degree=genre.knobs.opening_degree,
-        harmonic_rhythm=genre.harmonic_rhythm,
+        harmonic_rhythm=resolved_harmonic_rhythm(declared=genre.harmonic_rhythm, metre=metre),
         scope=genre.scope,
         opening_octave=opening_octave,
         subject_modulates=subject_modulates,

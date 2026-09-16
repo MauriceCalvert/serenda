@@ -69,6 +69,7 @@ from planner.develop_schedule import plan_develop_runs
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_grammar import TONIC_CLOSE
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.half_bar_clock import half_bar_clock
 from planner.phrase_plan import Phrase, plan_phrased_body
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
@@ -316,6 +317,10 @@ class DeviceScheduleModel(CompositionModel):
             # the flat side was MISFILED as its sharp enharmonic until the lowered channel and
             # the stack-reading producer existed (S10.3).
             quality=quality_context(seed=brief.seed),
+            # THE HALF-BAR CLOCK (prelude_break_plan.md S5.3 B3): on a `half_bar` piece each plain
+            # figuration bar splits at its half onto a drawn second chord, after every functional
+            # pass; a bar falling a fifth into the next holds. None on a bar-clock piece.
+            clock=half_bar_clock(harmonic_rhythm=brief.harmonic_rhythm, seed=brief.seed),
         )
         # Auto-texture: a parallel-sixth sequence span that carries a V/V upgrades to a held support
         # (the locked shadow cannot spin the raised leading tone); a V/V-free span keeps parallel 6ths.

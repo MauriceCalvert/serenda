@@ -19,7 +19,8 @@ which names each member's two-voice contract):
      at the change or runs through it.
 
 and it emits the two move tables the planner's second-chord draw reads (the within-bar move and
-the move from the second chord into the next downbeat).
+the move from the second chord into the next downbeat) to `data/mined/_corpus/half_bar_clock.yaml`,
+beside `chord_quality.yaml` -- the same prelude population, read by `planner.half_bar_clock`.
 
 **The bar reading.** Each notated beat of a bar takes the root of the `tHarmony` row covering it;
 a bar with a beat no row covers is UNNAMED and skipped (the identifier withholds low-confidence
@@ -319,7 +320,7 @@ def main(argv: list[str]) -> int:
     m = _measure(conn, members)
     stamp_json: str = json.dumps(to_json(stamp_of(conn, args.db.name)))
     conn.close()
-    out: Path = _MINED_ROOT / args.slice / _OUT_NAME
+    out: Path = _MINED_ROOT / "_corpus" / _OUT_NAME
     out.write_text(_emit(m=m, stamp_json=stamp_json, slice_name=args.slice, members=len(members)),
                    encoding="utf-8")
     for pop in ("all", "swap_dialogue"):

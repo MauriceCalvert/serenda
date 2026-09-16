@@ -24,19 +24,22 @@ from typing import Callable
 from common.domain import Note
 from register.skeleton import PosMidi
 from realizer.spun_cell import RawNote
+from theory.metre import strong_beat_onsets_in_range
 
 
 @dataclass(frozen=True)
 class SecondVoiceRequest:
-    """One bar's worth of span context for a family's second voice. ``prev_pos`` is the
+    """One CHORD WINDOW's worth of span context for a family's second voice -- the whole bar, or
+    one half of it on a half-bar-clock piece (prelude_break_plan.md S5.3 B3). ``prev_pos`` is the
     threaded voice-leading state (None at the piece's first bar) and ``prev_fig`` /
-    ``prev_sup`` the previous bar's / span's closing pair (the SpunCarry, finding 0177);
+    ``prev_sup`` the previous window's / span's closing pair (the SpunCarry, finding 0177);
     ``raised_pcs`` is empty off the elaborate path."""
-    fig_notes:    list[RawNote]        # this bar's figure notes, already seated and spelled
-    base_pos:     int                  # the second voice's diatonic base position for the bar
+    fig_notes:    list[RawNote]        # this window's figure notes, already seated and spelled
+    base_pos:     int                  # the second voice's diatonic base position for the window
     fig_is_upper: bool                 # True: the figure sounds ABOVE the second voice
-    bar_start:    Fraction             # bar bounds, in whole notes from the piece's start
-    bar_end:      Fraction
+    bar_start:    Fraction             # the WINDOW's bounds, in whole notes from the piece's start --
+    bar_end:      Fraction             # the bar's own bounds wherever the harmony holds the bar
+    bar_span:     tuple[Fraction, Fraction]  # the BAR's bounds, for what is drawn per bar (a peer rhythm)
     metre:        tuple[int, int]      # (numerator, denominator)
     inst_low:     int                  # the second voice's instrument compass, sounding MIDI
     inst_high:    int
@@ -55,3 +58,12 @@ class SecondVoiceRequest:
 # strong-beat HELD support; the spun_dialogue family passes a MOVING peer -- the one axis the
 # textures differ on (the rest of the span is shared).
 SecondVoice = Callable[[SecondVoiceRequest], tuple[list[RawNote], int]]
+
+
+def window_strikes(req: SecondVoiceRequest) -> list[Fraction]:
+    """The onsets a HELD second voice strikes in the request's window: its strong beats, and the
+    window's own start -- a new chord is struck where it begins even on a weak beat (the second half
+    of a 2/4 bar), or the support would sustain the previous chord's tone under it. A whole bar
+    starts on its downbeat, which is already strong, so a bar-clock bar strikes exactly as before."""
+    return sorted(set(strong_beat_onsets_in_range(
+        start=req.bar_start, end=req.bar_end, metre=req.metre)) | {req.bar_start})

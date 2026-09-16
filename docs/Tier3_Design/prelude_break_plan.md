@@ -2,7 +2,9 @@
 
 **Status: DESIGN, 2026-09-15, after one adversarial pass (five lenses: rulings, code seams, analysis
 facts, corpus, operator taste). Step 0 (the mine) RUN 2026-09-16 -- its falsifier FIRED on the
-far-point anchor and the placement principle in §5.1 is amended below; see §5.2 *Outcome*.** Written against the five preludes the operator
+far-point anchor and the placement principle in §5.1 is amended below; see §5.2 *Outcome*. Step B3
+(the half-bar clock) BUILT on branch `s/prelude-b3` 2026-09-16 and STOPPED at the Bob checkpoint: its
+structural predictions held and its realisation made new faults -- §5.3 B3 *Outcome*; not merged.** Written against the five preludes the operator
 auditioned (`d:\downloads\serenda\preludes`, seeds 1–5, master `1d5d4fbf`) and his verdict: *"they
 are all cut from the same cloth and each on its own has little variety, very predictable."*
 
@@ -152,7 +154,8 @@ renders it, and neither does the interlocked bass engine of 865.
 **P5 — Harmonic clock = one root per bar.** `plan_phrased_body(max_root_run=1)`; the bar is the
 unit at every link (the phrase plan, `FigurationSpec.progression`, the ISA's `len(progression) ==
 bars`, one grid proto per bar, and `spun_gesture` reading one slot per bar). Half-bar slots exist
-only as applied-dominant blooms, and the figure never sees them. The motion slice turns 1.2 (850) to
+only as applied-dominant blooms, and the figure never sees them. *(B3, 2026-09-16: a duple-metre
+`prelude` now splits a plain bar at its half and the figure re-seats there; §5.3 B3.)* The motion slice turns 1.2 (850) to
 5.5 (856) chords per bar — the dossier's chord-row counts index density only, its key-area labels
 are near-floor confidence, but the contrast with a flat one-per-bar is not in doubt.
 
@@ -555,7 +558,7 @@ every second slot and strong-beat non-chord tones against it; a rise of either i
 
 **B3 re-analysed before build (2026-09-16) — the clock is a METRE property, the dominant holds its
 bar, and the figure re-seats; the four-link sketch above is replaced by a lighter one.** Measured by
-`tools/mine_half_bar_clock.py` → `data/mined/preludes/half_bar_clock.yaml` over the 91 members of the
+`tools/mine_half_bar_clock.py` → `data/mined/_corpus/half_bar_clock.yaml` over the 91 members of the
 preludes slice's break grammar. A bar's chords are the runs of equal roots over its notated beats
 (`tHarmony`), a single-beat chord between two equal roots collapsed as the figure's neighbour (BWV 847
 bar 2 alternates F minor and D diminished every quarter); a bar with an unnamed beat is skipped.
@@ -628,6 +631,49 @@ replays only if both its chords return, so replays should thin, but no bar-ident
 #0404 — split bars draw triads through the existing span gate, which removes their bar-long sevenths as
 a consequence, not as that finding's fix.
 
+**Outcome (2026-09-16, branch `s/prelude-b3`, NOT merged) — the structure held, the realisation made new
+faults, and the method's hard stop fired.** One confirming compose against the fresh master baseline
+(`output\b3_baseline` / `output\b3_confirm`, read by file only):
+
+- *Held.* F_2 (3/8) and Eb_5 (3/4) byte-identical in `.note`/`.mid`/`.trace`/`.brief`; `toccata_prelude`
+  1–2, `prelude_arch` 1 and `invention` 1000 byte-identical in `.note`/`.mid`. Bb_1, Bb_3, Bb_4 keep the
+  walk, blocks, break plan, head figure, companion verb and every downbeat root; Bb_3 and Bb_4 hold exactly
+  the predicted bars; every split bar engraves two triads; in every split bar the figure's note at the half
+  sounds the second chord; the lower voice attacks every half (47 of 47) and states the new root in 41;
+  0 errors, 0 `chord_not_stated`, 0 `parallel_perfect`; Bb_1's beat-3 FREE marks are gone from bars 1, 2,
+  5, 13, 20–22, 24. 737 targeted tests green, lawcheck clean.
+- *Missed, both in the bar list and not in the rule.* Bb_1 bar 25 also holds: it carries the sequence's
+  applied V/V (the prep's degree 5 blooms the degree-2 bar before it), an authored whole-bar function the
+  design names; the list modelled falling fifths and the final prep only. Bb_1 bar 23 keeps its FREE mark:
+  it is a held bar (A falls a fifth to D), so the list contradicted itself.
+- *Blind Bob, 0 of 3 FIT* (Bb_1, Bb_3, Bb_4; the unchanged F_2 and Eb_5 not re-read). Attributed bar by bar
+  against the baseline, his faults split into what the baseline already had -- the appended close (Bb_1
+  b28, #0417/#0407/#0399), the replay of a returning bar (Bb_1 b25–26, Bb_3 b8/b11, #0415), the
+  parallel-sixth return (Bb_3 b16–18), the seams' cross-relations -- and faults B3 MADE, from three roots:
+  1. **The mid-statement re-seat (realiser; the design's over-claim).** `spun_cell.spin_bar_figure` /
+     `spun_rosalia._spin_bar_rosalia` re-open the FIRST note inside a window on the chord's opening tone and
+     run the cell's intervals on from it. Where the window starts inside a statement -- every whole-bar
+     cell, and a relief or liquidation augment of a half-bar one -- that note is not the statement's
+     opening, so the cell's skeleton lands on the new chord a step or two off: F5 repeated over E2 (Bb_1
+     b17–19), the alternation cell's axis on B♭1 under F (Bb_3 b10), a held E♭5 over G minor (Bb_4 b17).
+     Item 3 measured that Bach RE-FITS the intervals at the change (exact intervals kept in 0.07); the build
+     kept them literal. Anchoring the statement instead of the note is not the cure: it puts BWV 855's
+     second half a step below its chord on the strong beat. How a whole-bar gesture's second half is
+     re-fitted to a new chord is unmeasured -- the next analysis.
+  2. **Two root obligations a bar (realiser, the moving peer).** `spun_peer._ranked_peer_positions` ranks the
+     root above the step tier at each window's first onset (#0329), and nothing vetoes a melodic tritone:
+     with a root at every half the bass leaps twice as often -- B♭2→E3 into Bb_4 b6, E3→B♭3 in b11 -- and
+     the peer's consonance with the figure after the leap gave Bb_3 b3 parallel ninths.
+  3. **The second chord's context (planner).** `harmonic_planner_clock.second_degree` (a) draws in the
+     outgoing key at a key seam, so A minor slides a semitone into the incoming A♭ (Bb_4 b12→13); (b)
+     concentrates on the next downbeat's dominant, so bars sharing their neighbours draw one chord and a
+     literal bass-led half repeats (Bb_3 b8, b9, b11 all over G minor; Bb_1 b11–12 over D).
+
+  These are follow-on faults of the change -- the first hard stop in `way_of_working.md` -- so no second
+  compose was run and nothing is merged. Delivered for the ear as built (`d:\downloads\serenda\preludes3`,
+  F_2 and Eb_5 unchanged against a fresh master). What to do next is the operator's call: re-analyse root
+  1 (the re-fit) and roots 2–3 into a second B3 build, or retire the clock.
+
 **B4 — Staircase (E3).** `transform_block_cell` generalised from two block indices to an N-step
 currency plan across the tail blocks (the ground is never climax-eligible), the last step the
 climax. Reachable as ≥ 2 steps only on an 8th-currency seed (about one in four) since 1/64 is not a
@@ -688,7 +734,7 @@ with the first step that touches the peer (A4), not before.
 | 4 | **B2** — derived companion per phase — **BUILT 2026-09-16.** `planner/cell_derivations.py` names the head's derivations by verb (inv, retro, run±, lift, drop, sub±; the ornament is a first-note figure, not a bar cell) and draws ONE admissible one (distinct, at the piece's currency, seatable) on the companion's own stream; `figure_slot_schedule.phase_figure_slots` assigns the figure PER PHASE — the ground's spine-split sub-blocks alternate head / derivation from the head (decision 9), replacing the 4–8-bar run band on the prelude; the trace labels a companion bar `F.subject~<verb>`. Confirming compose, seeds 1–5 (0 errors): companion bars 3 / 3 / 8 / 5 / 7, verbs inv, retro, inv, inv, inv (the inversion is admissible on every head; the draw favoured it); head-contour share 0.65 / 0.71 / 0.48 / 0.47 / 0.52. No bar is labelled a bare `F.companion` any more. | the second figure is recognisably the first, changed | the companion cell is a named derivation of the head; the trace names the verb per phase [companion == head, or an unlabelled figure] — **HELD** |
 | 5 | **A3 + A4 + A5** — swell as a drawn event, the seam, `none` on self-carrying contracts — **BUILT 2026-09-16.** The plan draws ONE member's event set from `break_grammar.yaml` on its own stream (kinds co-occur as Bach's; loosening/staircase dropped as unbuilt); a swap-dialogue piece draws among event-carrying members only (decision 2), a self-carrying contract among all; each crest is the source's span fraction snapped to a block seam, the migration into the merged swap ground with room for its run, the swell to the climax-eligible block nearest its crest (the far-point default is retired, decision 6), the seam over the last body bars as a peer lift to the figure's onset cap. The trace's `BREAK` node states the draw and why an event left no mark. Confirming compose, seeds 1–5 (0 errors): 860 {swell@22, migration@9}, 860 {swell@19 unrealised, migration@9}, 901 {migration@8}, 899 {swell@8 unrealised}, 863 {swell@19, migration@9} — four-bar bass-led runs at 8–12 / 8–12 / 8–11 / 9–12, diminution panels at 20–21 and 17–18 only. A swell is unrealised on the two 21–23-bar pieces: no block after the 15-bar ground ends by the 0.75 closing bound, and the last block is the liquidation. No seed drew a seam (2 of 11 members carry one). | some pieces flat, some crest, one thickens two bars before the end | event sets differ across seeds; a `none` toccata seed has no flurry; a seam seed's peer reaches the figure's rate in the pre-close window with 0 `parallel_perfect` there [all seeds draw the same set; a parallel inside the seam] |
 | 6 | **B1b** — the pedal-prelude line (tonic pedal opener, held), then oscillate only if the ear asks — step 1 re-analysed and specified in §5.3 B1 before build | a piece that opens on a sounding foundation | opens on a tonic pedal; bass out-onsets the treble only if the oscillate step is taken [an inverted arrival at bar 1]. **Step 1, written before code:** `prelude` seeds 1–5 byte-identical in `.note`/`.mid`/`.trace`; `pedal_prelude` seeds 1–5 compose at 0 errors, each in its `prelude` seed's key and metre, its WALK the `prelude` seed's walk with `D.pedal.tonic` prepended; bars 1–3 (± 1 from the tiling's rounding) are the drawn head figure, soprano-led, over ONE bass pitch — the tonic, struck on each strong beat — with bar 1 on I and every pedal bar's root in {I, IV, vi}, no two adjacent alike; the ground's carrier swap starts after the pedal; no swell on bars 1–3; 0 `parallel_perfect` and no dissonance fault inside the pedal [a `prelude` seed differs; a compose throws; the bass moves or leaves the tonic inside the pedal; a pedal bar on ii, iii, V or vii; an inverted arrival at bar 1; any checker error] — **step 1 BUILT 2026-09-16, every prediction HELD** (re-gated after rebasing onto master `da1806fe`, which itself moved `prelude` seeds 1/2/3/5 in their last two bars through #0346's final draw): `prelude` 1–5 byte-identical with and without the change; `pedal_prelude` Bb/1, F/2, Bb/3, Bb/4, Eb/5 at 0 errors, 3 bars longer than their `prelude` seed, the same walk with `D.pedal.tonic` first, the same head cell and break-plan source; bars 1–3 over one bass pitch, the tonic (B♭2 ×3, F3, E♭3), struck on each strong beat, roots I·vi·I / I·vi·IV / I·IV·I / I·vi·IV / I·IV·I; the carrier swap from bar 4; swell panels at b23–24 and b21, migrations at the `prelude`'s bars + 3. One warning is new to the opening: Bb/3's `bar_shape_repeat` at bar 1. **Blind Bob panel 0/5 FIT**: the carriers are the `prelude`'s own (the bass peer smearing the chord, no interior arrival, the parallel-sixth sequence, the close — #0404, #0407, #0399), with two readings of the opening itself: "B♭ major is established convincingly over the pedal" (Bb/4) and "opens cleanly" (F/2), against "the opening stands still for three bars — bar 3 is a copy of bar 1" on Bb/1, Bb/3 and Eb/5. Measured, that replay is the engine's, not the pedal's: `prelude` replays whole bars 1–3 times a piece; the I–x–I pedal walk puts it in bars 1–3 over an identical bass. Filed as **#0415** (distinct chords inside the pedal cannot fill four bars; the corpus's answer is a figure that travels across bars, which the spun engine lacks). Delivered to `d:\downloads\serenda\pedal_preludes`. **OPERATOR, same day: "preludes2 were quite good. pedal_preludes are bad" — the line is RETIRED and reverted from master; the A/B was confounded (only the last 2–4 bars of each piece matched its `prelude` seed, §5.3 B1).** |
-| 7 | **B3** — the half-bar clock — re-analysed and specified in §5.3 B3 before build | the harmony moves inside the bar; the same figure on two chords; a dominant bar still held into its arrival | two roots per bar in the trace, two re-seats per bar in the notes on `half_bar` seeds [`chord_not_stated` on second slots rises, or strong-beat non-chord tones against them]. **Written before code, against a fresh master baseline (`e28a6a72`, `prelude` seeds 1–5 composed to `output\b3_baseline`):** F_2 (3/8) and Eb_5 (3/4) byte-identical in `.note`/`.mid`/`.trace`/`.brief`, and `toccata_prelude` seeds 1–2, `prelude_arch` seed 1 and `invention` seed 1000 byte-identical in `.note`/`.mid` (`outputb3_baseline_others`); Bb_1 (4/4), Bb_3 (6/8) and Bb_4 (4/4) keep the baseline's walk, blocks, break plan, head cell, companion verb and downbeat root on every bar, their brief reads `harmonic_rhythm: half_bar`, and the spun bars holding ONE chord are exactly those the hold rule names from the baseline's roots — Bb_1 3, 4, 10, 16, 23, 26, 27 (7 of 27), Bb_3 2, 5, 6, 12–15, 20, 21 (9 of 21), Bb_4 7, 18, 19 (3 of 19), 28 % over the three against Bach's 13–35 % for duple swap dialogues — every other spun bar two slots split at the half (beat 3; the second dotted beat in 6/8), each split slot a triad; in every split bar the figure's note at the half bar sounds the second slot's chord, so Bb_1's beat-3 FREE marks in bars 1, 2, 5, 13 and 20–24 are gone; 0 checker errors on all five, `parallel_perfect` 0, `chord_not_stated` on a second slot at most 1 a piece [a triple-metre seed or another genre differs; a duple seed's walk, head or downbeat roots differ; a held bar other than those named; a split slot's half-bar note off its chord; `chord_not_stated` on second slots above 1 in a piece; any error] |
+| 7 | **B3** — the half-bar clock — re-analysed and specified in §5.3 B3 before build | the harmony moves inside the bar; the same figure on two chords; a dominant bar still held into its arrival | two roots per bar in the trace, two re-seats per bar in the notes on `half_bar` seeds [`chord_not_stated` on second slots rises, or strong-beat non-chord tones against them]. **Written before code, against a fresh master baseline (`e28a6a72`, `prelude` seeds 1–5 composed to `output\b3_baseline`):** F_2 (3/8) and Eb_5 (3/4) byte-identical in `.note`/`.mid`/`.trace`/`.brief`, and `toccata_prelude` seeds 1–2, `prelude_arch` seed 1 and `invention` seed 1000 byte-identical in `.note`/`.mid` (`outputb3_baseline_others`); Bb_1 (4/4), Bb_3 (6/8) and Bb_4 (4/4) keep the baseline's walk, blocks, break plan, head cell, companion verb and downbeat root on every bar, their brief reads `harmonic_rhythm: half_bar`, and the spun bars holding ONE chord are exactly those the hold rule names from the baseline's roots — Bb_1 3, 4, 10, 16, 23, 26, 27 (7 of 27), Bb_3 2, 5, 6, 12–15, 20, 21 (9 of 21), Bb_4 7, 18, 19 (3 of 19), 28 % over the three against Bach's 13–35 % for duple swap dialogues — every other spun bar two slots split at the half (beat 3; the second dotted beat in 6/8), each split slot a triad; in every split bar the figure's note at the half bar sounds the second slot's chord, so Bb_1's beat-3 FREE marks in bars 1, 2, 5, 13 and 20–24 are gone; 0 checker errors on all five, `parallel_perfect` 0, `chord_not_stated` on a second slot at most 1 a piece [a triple-metre seed or another genre differs; a duple seed's walk, head or downbeat roots differ; a held bar other than those named; a split slot's half-bar note off its chord; `chord_not_stated` on second slots above 1 in a piece; any error] — **BUILT 2026-09-16 on `s/prelude-b3`, every structural prediction HELD** (byte-identity, walk/head/roots, two triads and the second chord's tone at every half, 0 errors, 0 `chord_not_stated`, 0 parallels) **with two misses in the bar list, not the rule** (Bb_1 b25 holds as an applied V/V; b23 is held, so its FREE mark stays). **Blind Bob 0 of 3 FIT, and three of his fault classes are B3's own** (the mid-statement re-seat, the bass leaping to two roots a bar, the second chord's context at seams and repeats; §5.3 B3 *Outcome*): the hard stop fired, NOT merged, delivered to `d:\downloads\serenda\preludes3` for the operator's ruling. |
 | 8 | **B4** — staircase (needs §5.6 item 8) | an audible gear-up in stages | ≥ 2 currency steps ending at the far point on an 8th-currency seed [a step on a dialogue block the alternatives rule forbids] |
 | 9 | **B6** — alignment | anchors and seams coincide; no baseline drift | non-prelude byte-identical; the climax block after the seam is the one predicted [the ground's sub-block takes the climax] |
 

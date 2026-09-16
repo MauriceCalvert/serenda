@@ -3,7 +3,8 @@
 A device block node carries: the rules-in-scope, the op line, one leaf per bar (figure, lead-role,
 key:chord function, figure family), and one realise leaf per FigurationSpec (family + render
 counts). The per-bar harmony is spelled as a LETTER chord name -- never a roman numeral (CLAUDE.md
-notation / L026; S13): ``local_key:<root-letter> <function>``.
+notation / L026; S13): ``local_key:<root-letter> <function>``, and a bar the half-bar clock splits
+names both chords, ``local_key:<root> <function> | <root> <function>`` (prelude_break_plan.md B3).
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ from device_schedule.device_schedule_plan_tree_op import op_line
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from common.domain_subject import GestureCell
 from device_schedule.device_schedule_figure_schedule import bar_figures, cell_figure_label
-from theory.grid_harmony import slot_at
+from realizer.realize_window import bar_windows
 from tracer_tree import TraceNode
 
 # The accompaniment (second-voice) texture per figure family, surfaced so the trace shows what the
@@ -45,11 +46,12 @@ _GLOSS: dict[str, str] = {
 }
 
 
-def _chord_token(*, harmonic_grid: HarmonicGrid, onset: Fraction) -> str:
-    """``local_key:<root-letter> <function>`` at *onset* -- the same source as the retired L2h
-    Harmony lines, read at plan time (letter chord name, never a roman numeral)."""
-    slot = slot_at(grid=harmonic_grid, onset=onset)
-    return f"{slot.local_key}:{pc_name(slot.root_pc)} {slot.function}"
+def _chord_token(*, harmonic_grid: HarmonicGrid, bar: int, bar_length: Fraction) -> str:
+    """``local_key:<root-letter> <function>`` for each chord window of *bar* -- the same source as
+    the retired L2h Harmony lines, read at plan time (letter chord name, never a roman numeral)."""
+    windows = bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid)
+    return f"{windows[0].slot.local_key}:" + " | ".join(
+        f"{pc_name(w.slot.root_pc)} {w.slot.function}" for w in windows)
 
 
 def _spec_at(specs: tuple[FigurationSpec, ...], bar: int) -> FigurationSpec:
@@ -63,7 +65,7 @@ def _bar_leaf(
     *, bar: int, figure: str, lead: str, prev_lead: "str | None", family: str,
     harmonic_grid: HarmonicGrid, bar_length: Fraction,
 ) -> TraceNode:
-    token: str = _chord_token(harmonic_grid=harmonic_grid, onset=(bar - 1) * bar_length)
+    token: str = _chord_token(harmonic_grid=harmonic_grid, bar=bar, bar_length=bar_length)
     hands: str = f"   (hands to {lead})" if prev_lead is not None and lead != prev_lead else ""
     return TraceNode(label=f"b{bar}  {figure}  {lead}-led  {token}  -> {family}{hands}")
 

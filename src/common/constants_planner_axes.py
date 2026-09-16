@@ -40,6 +40,10 @@ SEED_AXIS_PEER_SHAPE_SALT:      int = 653
 # The BREAK PLAN (prelude_break_plan.md S5.1): one member's event set drawn per piece, on its
 # own stream for the reason above -- adding it re-rolls nothing that existed.
 SEED_AXIS_BREAK_SALT:           int = 719
+# The HALF-BAR CLOCK (prelude_break_plan.md S5.3 B3): the second chord of each split bar is drawn
+# on its own stream, so a bar-clock piece's streams are untouched and a half-bar piece's walk,
+# figure and break plan are the bar-clock piece's own.
+SEED_AXIS_HALF_BAR_CLOCK_SALT:  int = 727
 # --- Register-authority frame salts (register_authority_specs.md S4.2 / S12.2 B.6) ---
 # The register FRAME draws one field per stream, each stream salted PER FIELD then offset
 # PER VOICE by +2*voice (register_frame_draw). Because axis_rng is Random(seed + salt),
@@ -60,7 +64,7 @@ REG_VOICE_SALT_STRIDE: int = 2
 # The tuple exists for the distinctness test: nothing else in the tree guarantees salt
 # distinctness -- no registry, no enum, no fixture (S6.3).
 AXIS_SALTS: tuple[int, ...] = (
-    SEED_AXIS_BREAK_SALT,
+    SEED_AXIS_BREAK_SALT, SEED_AXIS_HALF_BAR_CLOCK_SALT,
     SEED_AXIS_REGISTER_SALT, SEED_AXIS_CLOSE_LENGTH_SALT, SEED_AXIS_HULL_SALT,
     SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT, SEED_AXIS_PEER_SALT,
     SEED_AXIS_PEER_SHAPE_SALT,

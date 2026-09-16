@@ -65,6 +65,15 @@ def is_compound_metre(metre: tuple[int, int]) -> bool:
     return den in (8, 16) and num % 3 == 0 and num > 3
 
 
+def has_half_bar(metre: tuple[int, int]) -> bool:
+    """True when the bar divides into two equal groups of its felt beats -- 2/4, 4/4, 2/2 (an even
+    count of simple beats), 6/8, 12/8 (an even count of dotted beats) -- so its midpoint is a beat
+    and a harmony can change there. A triple bar (3/4, 3/8, 9/8) has no half: its midpoint falls
+    inside a beat (prelude_break_plan.md S5.3 B3, measured: Bach's triple-metre preludes keep one
+    chord in about half their bars and change on beat 2 or 3, never at a midpoint)."""
+    return (metre[0] // 3 if is_compound_metre(metre=metre) else metre[0]) % 2 == 0  # lawcheck: L028 the parity of a count of felt beats -- one unit, no clock
+
+
 def is_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
     """True if onset falls on a metrical strong beat.
 

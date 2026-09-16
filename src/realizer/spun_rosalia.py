@@ -73,6 +73,7 @@ def _in_compass_anchor(
 def _spin_bar_rosalia(
     *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
     pos_midi: PosMidi, step: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
+    window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
     """Tile the cell across [bar_start, bar_end) as a diatonic SEQUENCE -- a rosalia. Each
     successive statement opens one diatonic *step* from the last (-1 = down, +1 = up), so the
@@ -81,24 +82,34 @@ def _spin_bar_rosalia(
     cell's OWN rhythm (the agogic lean is deleted -- see the note above the step table), so a
     statement that divides the bar still divides it here. The anchor re-seats to *start_anchor*
     at each bar (this bar's chord seat) and octave-wraps to stay in compass, so the directed
-    gesture stays within the bar's harmony and its instrument."""
+    gesture stays within the bar's harmony and its instrument.
+
+    ``window`` is ONE CHORD WINDOW of the bar (prelude_break_plan.md S5.3 B3), None for the whole
+    bar -- the same contract as `spun_cell.spin_bar_figure`: the cell tiles from the barline, the
+    first note attacked inside the window re-seats on *start_anchor* (this window's chord) and the
+    march runs on from there. The whole bar is the one-window case and tiles exactly as before."""
     durs: tuple[Fraction, ...] = cell.durations
     cell_span: Fraction = sum(durs, Fraction(0))
     assert cell_span > 0, f"spun cell has non-positive total duration {cell_span}"
+    win_start, win_end = window if window is not None else (bar_start, bar_end)
     notes: list[RawNote] = []
     t: Fraction = bar_start
     anchor: int = start_anchor
-    while t < bar_end:
+    while t < win_end:
+        stmt: list[tuple[Fraction, Fraction]] = _statement_notes(
+            start=t, durations=durs, limit=bar_end)
+        first: int = next((k for k, (o, _d) in enumerate(stmt) if o >= win_start), len(stmt))
+        inside: list[tuple[Fraction, Fraction]] = [(o, d) for o, d in stmt[first:] if o < win_end]
+        t = t + cell_span
+        if not inside:
+            continue
         anchor = _in_compass_anchor(
             anchor=anchor, up_reach=up_reach, down_reach=down_reach,
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
-        stmt: list[tuple[Fraction, Fraction]] = _statement_notes(
-            start=t, durations=durs, limit=bar_end)
         positions: list[int] = _cell_positions(
-            intervals=cell.intervals, anchor_pos=anchor, onsets=[o for o, _d in stmt])
-        for (onset, dur), p in zip(stmt, positions):
+            intervals=cell.intervals[first:], anchor_pos=anchor, onsets=[o for o, _d in inside])
+        for (onset, dur), p in zip(inside, positions):
             notes.append((onset, dur, pos_midi(p), (p % 7) + 1))
-        t = t + cell_span
         anchor = anchor + step
     return notes
 
@@ -106,21 +117,23 @@ def _spin_bar_rosalia(
 def spin_bar_descend(
     *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
     pos_midi: PosMidi, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
+    window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
     """A DESCENDING rosalia: each statement opens one diatonic step below the last."""
     return _spin_bar_rosalia(
         cell=cell, start_anchor=start_anchor, bar_start=bar_start, bar_end=bar_end,
         pos_midi=pos_midi, step=_ROSALIA_STEP["descend"], up_reach=up_reach,
-        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high)
+        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high, window=window)
 
 
 def spin_bar_ascend(
     *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
     pos_midi: PosMidi, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
+    window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
     """The MIRROR rosalia: each statement opens one diatonic step ABOVE the last, so
     D.sequence.up genuinely rises rather than folding onto D.sequence.down."""
     return _spin_bar_rosalia(
         cell=cell, start_anchor=start_anchor, bar_start=bar_start, bar_end=bar_end,
         pos_midi=pos_midi, step=_ROSALIA_STEP["ascend"], up_reach=up_reach,
-        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high)
+        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high, window=window)

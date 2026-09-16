@@ -126,7 +126,14 @@ voice_count:         2
 # render since it was retired 2026-07-08); both voices bind the same harpsichord the keyboard
 # default already scored, so the composed notes are unchanged and only the render mix is added.
 consort:             harpsichord
-harmonic_rhythm:     bar
+# The HALF-BAR HARMONIC CLOCK (prelude_break_plan.md S5.3 B3): the swap dialogue's mined clock (9 of
+# the 9 motion-prelude members change chord inside the bar). A plain body bar sounds its planned root
+# on the first half and a drawn second chord on the second, and the running figure re-seats onto it;
+# a bar whose root falls a fifth into the next downbeat holds its chord (measured: 0.60 one-chord
+# against 0.21). The body walk above still plans ONE root per bar -- the downbeat's -- so
+# `body_max_root_run: 1` keeps its meaning. On a metre with no half beat (3/4, 3/8) the brief resolver
+# narrows this to `bar`: Bach's triple-metre preludes keep one chord in about half their bars.
+harmonic_rhythm:     half_bar
 scope:               medium
 opening_octave:      4
 

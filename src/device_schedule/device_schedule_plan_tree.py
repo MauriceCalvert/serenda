@@ -13,7 +13,7 @@ from fractions import Fraction
 from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ResolvedBrief
 from device_schedule.device_schedule_device_rules import global_rules, phase_rules, picardy_active
 from device_schedule.device_schedule_plan_tree_block import block_node
-from device_schedule.device_schedule_plan_tree_break import break_node, figure_node
+from device_schedule.device_schedule_plan_tree_break import break_node, clock_node, figure_node
 from device_schedule.device_schedule_recipe_types import Recipes
 from planner.break_plan import BreakPlan
 from planner.key_planner import is_major, key_at_bar
@@ -46,6 +46,9 @@ def build_plan_tree(*, inputs: TreeInputs) -> TraceNode:
     """The whole trace tree root."""
     children: list[TraceNode] = [_grammar_node(inputs), _walk_node(inputs), _key_node(inputs),
                                  figure_node(inputs), break_node(inputs)]
+    clock: "TraceNode | None" = clock_node(inputs)
+    if clock is not None:
+        children.append(clock)
     intro: "TraceNode | None" = _intro_node(inputs)
     if intro is not None:
         children.append(intro)

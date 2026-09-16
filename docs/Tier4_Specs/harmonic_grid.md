@@ -73,6 +73,7 @@ bar has exactly one owner). Per bar:
 | cadence, HC | true V (the half cadence arrives on the dominant) |
 | cadence, Phrygian | iv then true V, at the bass's (b)6 -> 5 step |
 | entry | best-fit chord of the LEAD LINE's strong-beat degrees in the bar (treatment-transformed: inversions are mirrored first; v1.3 item 5 — replaced the tonic-half/dominant-half guess that declared dominants over content outlining nothing of the kind, #0014); falls back to the old convention when the line ends before the bar |
+| figuration (device schedule) | the span's planned root for the bar, one whole-bar slot. On a `half_bar` piece (`ResolvedBrief.harmonic_rhythm`, prelude break plan B3) a plain bar is SPLIT at its half after every functional pass (`harmonic_planner_clock`): the planned root on the first half, a second chord drawn from the mined within-bar move and landing (`data/mined/_corpus/half_bar_clock.yaml`) on the second, never the bar's own root nor the next downbeat's. A bar whose root falls a fifth into the next downbeat holds (the dominant held into its resolution: one chord in 0.60 of such bars in the corpus against 0.21), as do a bar carrying an authored whole-bar function (dominant prep, applied V/V, seam pivot, Picardy tonic), a pedal bar and the last proto. A metre with no half beat never reaches it: the brief narrows it to `bar` |
 | episode (whole span) | a MOVING-bass progression: one root per HALF-bar (two slots per bar) from `episode.harmonic_progression` — a mined grammar walk (`plan_episode_progression`, `max_root_run=1`, open close). Replaced the single held transposition-root triad `root = wrap(1 + transposition_interval * rep + pl_offset)`, which held one chord across the bar on a non-modulating gap (every gap is single-key, so transposition is 0) and let the chord-tone figure TILE it (operator ruling 2026-08-21, episodes need real harmonic motion). ~2 root-changes/bar; no whole-bar-static chord. A **two-voice** episode also WITHHOLDS the key's diminished-triad degree(s) from the walk (`progression_planner._diminished_degrees`: vii in major, ii in minor): a root-position diminished triad has no omissible tone (root+dim-fifth tritone names its quality — all three tones essential), so two voices cannot state it and the grid would label a chord it never sounds (`chord_not_stated`). Bach's two-part inventions imply the diminished/dominant colour as a passing tritone between two lines, never as a spelled harmonic-skeleton root (operator ruling 2026-08-21). Gated on `voice_count == 2`; three+ voices spell it |
 
 An entry's bars are all keyed in the entry's OWN `local_key`, never the
@@ -117,9 +118,10 @@ has no template: its bars keep the half-bar functional annotation (IV | V,
 V | I; the grand IV | ii, V | V, I | I), which the checker scopes the chord
 checks out of.
 
-Sub-bar slots exist in cadence bars and episode bars (the episode's half-bar
-moving bass, above) and nowhere else: the cadence concentration IS the
-harmonic-rhythm acceleration of item 5.
+Sub-bar slots exist in cadence bars, episode bars (the episode's half-bar
+moving bass, above) and the figuration bars of a `half_bar` device-schedule
+piece (above), and nowhere else: outside that clock the cadence concentration
+IS the harmonic-rhythm acceleration of item 5.
 
 ## The dominant upgrade rule (OD-1/B2)
 

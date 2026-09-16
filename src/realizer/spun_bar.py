@@ -40,6 +40,7 @@ def _bar_fig_notes(
     *, spec: FigurationSpec, cell, fig_base: int, up: int, down: int, fig_inst,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
     figure_is_bass: bool, slot: HarmonicSlot, opens_on_root: bool = False,
+    window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
     """One bar's figure notes. A DEVELOP span rides the cell as a rosalia (marches down/up per
     statement -- travel/develop); otherwise the cell rotates the chord (root/3rd/5th) -- a
@@ -67,7 +68,12 @@ def _bar_fig_notes(
     (D008: fix at source, never hide): a non-elaborate span states one invariant cell per chord,
     so a repeated root is a repeated BAR. `prelude_fortspinnung` does not have that problem because
     it is `elaborate` and `bar_rhythm_cell` varies each bar's rhythm -- variation that costs no
-    register. The arch has no such variation, and that is the real defect the parity trick hid."""
+    register. The arch has no such variation, and that is the real defect the parity trick hid.
+
+    ``window`` is one CHORD WINDOW of the bar when its harmony changes inside it (the half-bar clock,
+    prelude_break_plan.md S5.3 B3) -- *slot* and *fig_base* are then that window's chord and seat,
+    and both builders re-seat the cell there -- or None for the whole bar, which is every bar of a
+    bar-clock piece and builds exactly as before."""
     # The derivation-identity pin (anchor_bar): an echo/sequence/recall keys its
     # bar-dependent decisions (rhythm relief, rotation-arch parity) off its SOURCE bar,
     # so the derivation relationship renders audibly (operator 2026-07-21). None (every
@@ -92,7 +98,7 @@ def _bar_fig_notes(
                 figure_is_bass=figure_is_bass, opens_on_root=opens_on_root),
             bar_start=bar_start, bar_end=bar_end,
             pos_midi=pos_midi, up_reach=up, down_reach=down,
-            inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
+            inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, window=window,
         )
     else:
         # BOTH of the figure's ladders now read the BAR CHORD's own degrees rather than a triad
@@ -112,6 +118,7 @@ def _bar_fig_notes(
             snap_offsets=(
                 chord_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=pos_midi)
                 if spec.elaborate else None),
+            window=window,
         )
     if not spec.elaborate:
         # The weave is device_schedule scope (`elaborate`, root_pin.md Stage 3), the same seam

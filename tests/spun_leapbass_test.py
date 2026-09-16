@@ -33,7 +33,7 @@ def _request(*, prev_pos: int | None, metre: tuple[int, int] = (4, 4)) -> Second
     bar_end = Fraction(metre[0], metre[1])
     return SecondVoiceRequest(
         fig_notes=list(_FIG), base_pos=_BASE_POS, fig_is_upper=True,
-        bar_start=Fraction(0), bar_end=bar_end, metre=metre,
+        bar_start=Fraction(0), bar_end=bar_end, bar_span=(Fraction(0), bar_end), metre=metre,
         inst_low=_LOW, inst_high=_HIGH, prev_pos=prev_pos, pos_midi=key_pos_midi("C"),
         raised_pcs=frozenset(), quality_pcs=frozenset(), prev_fig=(), prev_sup=())
 

@@ -5,6 +5,8 @@ SEQUENCE per bar (the chord windows), clipped to the bar and agreeing with the p
 `HarmonicGrid`. A length-1 sequence is exactly today's pedal-GATHER (one slot per bar), so
 the existing single-slot path (`_bar_base_positions`) is the degenerate case -- confirmed by
 the substrate audit (`register.span_frame._bar_base_positions` returns one slot per bar today).
+The spun orchestrator (`spun_gesture.render_spun_span`) walks these windows too: one per bar on
+a bar-clock piece, two where the half-bar clock splits a bar (prelude break plan B3).
 
 Within one window a voice is WHOLLY runner or WHOLLY follower, so a mid-bar carrier flip falls
 BETWEEN windows and the runner contract applies per window unchanged. `pack_runs` is

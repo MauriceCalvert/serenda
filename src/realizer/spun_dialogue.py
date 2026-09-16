@@ -37,11 +37,12 @@ def _make_moving_peer(
     slot draw, the metre's slot rates, the hand-over bars, and the piece-wide figure register
     targets -- all resolved in the planner and read off the FigurationSpec (A009). The grammar is
     the same for every bar of the piece, so it is captured once here rather than threaded through
-    the per-bar `SecondVoiceRequest` (which stays byte-unchanged, shared with the three
-    held-support families); the bar arrives per-call in the request and indexes `patterns`."""
+    the per-window `SecondVoiceRequest` (shared with the three held-support families); the bar
+    arrives per-call in the request's `bar_span` and indexes `patterns`."""
 
     def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
-        """One bar's moving peer. ``req.fig_notes`` is this bar's figure, already seated; the
+        """One chord window's moving peer -- the whole bar, or one half of a half-bar-clock bar
+        (`_window_onsets`). ``req.fig_notes`` is this window's figure, already seated; the
         peer's onset count is bounded by it (`peer_onsets_in_bar`), so the accompaniment can
         never out-move the melody, and the metre marks which peer onsets are strong beats
         (chord-tone-consonant) vs weak (passing tones).
@@ -53,8 +54,10 @@ def _make_moving_peer(
         is unread: every live parallel_perfect of finding 0177 sits in a HELD-support span."""
         # The bar is 1-based; bar_start = (bar-1)*bar_length, so bar-1 indexes the draw. A bar
         # past the drawn schedule (never in a well-formed piece) falls back to an empty pattern
-        # -- the peer then sounds only the mandatory strong-beat accents.
-        bar_index: int = int(req.bar_start / (req.bar_end - req.bar_start))
+        # -- the peer then sounds only the mandatory strong-beat accents. The rhythm is drawn
+        # per BAR, so it is read off `bar_span`; the request's own bounds are the chord WINDOW.
+        bar_start, bar_end = req.bar_span
+        bar_index: int = int(bar_start / (bar_end - bar_start))
         pattern: tuple[int, ...] = patterns[bar_index] if bar_index < len(patterns) else ()
         # #0333 Part 2: on a HAND-OVER bar the peer (which BECOMES the figure next bar) leads its
         # final onset toward that bar's PLANNED figure entry -- the register it will itself take.
@@ -63,7 +66,7 @@ def _make_moving_peer(
         # WHERE. Off a hand-over bar `approach_midi` stays None and the peer is byte-identical.
         entry_bar: int = bar_index + 2  # the 1-based bar AFTER this one
         approach_midi: int | None = None
-        if (bar_index + 1) in handover_bars:
+        if (bar_index + 1) in handover_bars and req.bar_end == bar_end:
             assert entry_bar - 1 < len(targets), (
                 f"hand-over bar {bar_index + 1}'s entry bar {entry_bar} has no planned figure "
                 f"target: register_targets spans {len(targets)} bars. handover_bars only marks a "
@@ -77,15 +80,35 @@ def _make_moving_peer(
         window: "tuple[int, int] | None" = windows[bar_index] if bar_index < len(windows) else None
         return spin_bar_peer(
             fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
-            peer_onsets=peer_onsets_in_bar(
-                bar_start=req.bar_start, bar_end=req.bar_end, metre=req.metre,
-                fig_notes=req.fig_notes, pattern=pattern, rates=rates),
+            peer_onsets=_window_onsets(req=req, pattern=pattern, rates=rates),
             bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
             prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
             quality_pcs=req.quality_pcs,
             approach_midi=approach_midi, window=window)
 
     return _moving_peer
+
+
+def _window_onsets(
+    *, req: SecondVoiceRequest, pattern: tuple[int, ...], rates: tuple[float, ...],
+) -> list[Fraction]:
+    """The peer's onsets in the request's chord window. A whole bar is `peer_onsets_in_bar`
+    exactly. A window of a split bar (prelude_break_plan.md S5.3 B3) keeps the bar's drawn slots
+    that fall inside it, bounds them by the window's own figure, and always attacks the window's
+    start: the new chord is struck where it begins, so the first onset -- whose ranking states the
+    ROOT when the peer is the bass -- sits on it."""
+    bar_start, bar_end = req.bar_span
+    if (req.bar_start, req.bar_end) == (bar_start, bar_end):
+        return peer_onsets_in_bar(
+            bar_start=bar_start, bar_end=bar_end, metre=req.metre,
+            fig_notes=req.fig_notes, pattern=pattern, rates=rates)
+    slot_length: Fraction = (bar_end - bar_start) / len(rates)   # the profile's grid spans the bar
+    inside: tuple[int, ...] = tuple(
+        slot for slot in pattern if req.bar_start <= bar_start + slot * slot_length < req.bar_end)
+    drawn: list[Fraction] = peer_onsets_in_bar(
+        bar_start=bar_start, bar_end=bar_end, metre=req.metre,
+        fig_notes=req.fig_notes, pattern=inside, rates=rates)
+    return sorted({o for o in drawn if req.bar_start <= o < req.bar_end} | {req.bar_start})
 
 
 def _render_spun_dialogue_span(
