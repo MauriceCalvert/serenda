@@ -45,19 +45,31 @@ marker then.
   stepwise beat entries at all, or whether the gap is the forced-step departure a passing entry imposes on the
   figure after it.
 
+## Rulings (operator, 2026-09-16)
+
+The three §4.7 rulings this finding waited on are given.
+
+1. **Ear.** The blind pairs preferred the constructed countersubject over the invertible frame's solved one, 11 to
+   4: major 7-3, and minor 4-1 in the five pairs he could choose. The other five minor pairs were awful in both
+   versions, a subject-side question deferred by his ruling.
+2. **The gap is acceptable.** A leapier-than-Bach but non-plunging countersubject is fine for the invention. This
+   finding no longer blocks a line frame; the gap is a measurement to report.
+3. **Relax to Bach.** The gate's masked-resolution and exposed-second rules, stricter than Bach, do not bind a
+   constructed countersubject beyond Bach's practice.
+
 ## Fix sketch — measure first
 
 1. At every beat entry of a test batch, count WHICH envelope rule (`cs_build_envelope.admit`) refuses each step
    candidate: a consonance-with-forced-step conflict with the next figure move, the subject not leaving by step,
    parallel classes, or the candidate falling below the subject. **Predict the census on paper first.**
-2. Only then choose between relaxing the envelope to the gate's exact conditions, changing the figure after a
-   passing entry, or accepting the gap — the last is ruling (2) of §4.7 and is the operator's.
+2. Measure Bach's own practice for the masked-resolution and exposed-second conditions at his countersubjects'
+   beat entries, and relax the envelope to it (ruling 3). This retires the earlier choice between the gate's exact
+   conditions, a figure change and accepting the gap. The gap itself is accepted (ruling 2), so re-measure it after
+   the relaxation, report it, and remove the strict xfail marker if it closes.
 
 ## Why its own session
 
-It needs its own measurement and it waits on two operator rulings (§4.7: whether a leapier-than-Bach but
-non-plunging countersubject is acceptable for the invention; whether the gate's masked-resolution and
-exposed-second rules, stricter than Bach, should bind a constructed countersubject at all), plus the ear verdict on
-the blind pairs at `d:\downloads\serenda\cs_line_ab_blind` (keys, gitignored, in the main checkout at
+It needs its own measurement (step 1 and Bach's practice in step 2) before the envelope changes. The rulings are
+given. The blind pairs, their answers and the unblinded result are in the main checkout at
 `output\pruned_worktrees\subject-library-repair\step4_line_ab\cs_ab_keys\`; the thread's continuation prompt is
-`continue_cs_composer.md` beside them).
+`continue_cs_composer.md`, two levels up.

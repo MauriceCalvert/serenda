@@ -24,8 +24,9 @@ voice_count:         2
 subject_length_bars: 1
 # Ruled `false` on 2026-09-15 (a countersubject chosen for its LINE, sg_engaging_subjects_solution.md 4.6), but
 # the line frame's plain-mode solve was measured to plunge, so its countersubject is CONSTRUCTED (4.7, landed
-# 2026-09-16 with three rulings owed and #0418 open). No line frame is promoted, so the invention draws the
-# invertible frame (operator ruling 2026-09-15).
+# 2026-09-16). The operator's blind ear preferred it 11-4 over the invertible frame, ruled its leaps acceptable and
+# its clash rules relaxed to Bach's practice (4.7 rulings, 2026-09-16; #0418). No line frame is promoted yet, so the
+# invention draws the invertible frame (operator ruling 2026-09-15).
 invertible:          true
 inversion_distances: [7]
 # stretto: OPTIONAL, not expected (2026-08-16) -- inventions are not stretto pieces; stretto

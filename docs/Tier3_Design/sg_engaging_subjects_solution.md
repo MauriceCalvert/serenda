@@ -725,6 +725,31 @@ pairs); (2) whether a leapier-than-Bach but non-plunging countersubject is accep
 entry-step gap must close first; (3) whether the project gate's masked-resolution and exposed-second rules, stricter
 than Bach, should bind a constructed countersubject at all.
 
+**Rulings given (operator, 2026-09-16).**
+
+1. **Ear: the constructed countersubject wins.** The blind pairs set sweep 1's constructed countersubjects (the
+   FIRST design, before the three corrections above) against the invertible frame's solved ones, on the same
+   subject. The key was read only after both rounds were answered.
+   - *Major:* a pick in every pair; constructed 7, solved 3.
+   - *Minor, pairs 6-10:* "least worse"; constructed 4, solved 1. The one solved win is a demo whose lower line
+     already sits on top.
+   - *Minor, pairs 1-5:* "pretty awful" in both versions. Both files share the subject, so the fault is the minor
+     subject, or how those demos were built, not the countersubject. Its diagnosis is deferred by his ruling.
+   - *Where he chose:* constructed 11, solved 4. Bob's notes-only read had major the other way, solved 7-3.
+   - The answers and the unblinded result are in the main checkout's
+     `output\pruned_worktrees\subject-library-repair\step4_line_ab\cs_ab_keys\`.
+2. **The leaps are acceptable.** A leapier-than-Bach but non-plunging countersubject is fine for the invention. The
+   entry-step gap (#0418) is no longer a blocker; it is a measurement to report.
+3. **The clash rules relax to Bach.** The gate's masked-resolution and exposed-second rules, stricter than Bach's
+   practice, do not bind a constructed countersubject beyond what Bach does.
+
+*Next, one session, measure first:*
+- measure Bach's own practice at countersubject beat entries for those two rules, from the corpus, with the census
+  #0418 names;
+- relax `cs_build_envelope.admit` to that practice;
+- re-sweep a line frame (`--invertible false`) and report the entry-step gap;
+- promote the frame after the ear, and let the invention draw it (`invertible: false`, as ruled 2026-09-15).
+
 ---
 
 ## 5. What changes, what stays, what is deleted (after the ear)
