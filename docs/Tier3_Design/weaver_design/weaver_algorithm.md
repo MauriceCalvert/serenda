@@ -15,9 +15,9 @@ The reference material for regression sits beside this file:
 - `subjects/` — the three operator-approved reference subjects (`prize_Am_1013_08`, `prize_C_1010_13`,
   `prize_C_1022_24`) as `.mid` / `.note` / `.yaml`. These are the weaver's **anchors**: if the weaver
   changes behaviour later, re-run against these three and compare by ear.
-- `composes/` — a full pipeline compose of each of the three. **No FLAC today** (§12): the bundle is
-  `.note` / `.mid` / `.human.mid` / `.mxl` / `.ly` / `.pdf` / `.trace` / `.brief`, and the audio waits
-  on the open render-temperament defect.
+- `composes/` — a full pipeline compose of each of the three: `.note` / `.mid` / `.human.mid` / `.mxl` /
+  `.ly` / `.pdf` / `.trace` / `.brief`, and a `.flac` rendered through `sinfonia_trio`, certified in
+  Werckmeister III (§12, 2026-09-16).
 
 ---
 
@@ -637,8 +637,7 @@ Read the geometry off the material:
 6. `grammar_rest_pass` fragments to the mined cell/rest targets; the final gate confirms **zero faults**.
 
 The result is `composes/sinfonia_prize_Am_1013_08/`, the operator-approved reference. *(Its FLAC was
-removed at the 2026-09-15 #0346 re-baseline and has NOT come back — §12: the anchor carries
-`.note`/`.mid` only until the open render-temperament defect is fixed.)* The measured signatures land in
+removed at the 2026-09-15 #0346 re-baseline and came back on 2026-09-16, certified in temperament — §12.)* The measured signatures land in
 the Bach-like bands (rest ≈5–11% per voice, all-attack ≈20%, apexes late and distinct).
 
 ---
@@ -650,9 +649,9 @@ worktree, with the BLAS caps set (runbook §0). A full compose of one reference 
 
 ```
 python tools/compose.py --genre sinfonia --home-key Am --seed 1000 \
-    --subject prize_Am_1013_08 --out <dir>
+    --subject prize_Am_1013_08 --target vpo --out <dir>
 python tools/reaper_render.py --mid <dir>/sinfonia_Am_1000.human.mid \
-    --consort <sinfonia consort> --out <dir>/sinfonia_Am_1000.flac
+    --consort sinfonia_trio --out <dir>/sinfonia_Am_1000.flac
 ```
 
 `--subject STEM` pins the exact certified row (overriding the seed draw). The three reference subjects
@@ -735,6 +734,26 @@ bends so the samples' own tuning cancels, and a render needs its consort's curre
 REAPER runs. `sinfonia_trio` certifies (flute bands 1.02 / 1.04 / 0.97 +/- 0.035, bass recorder and
 bassoon 0.99-1.00), so the recipe above may now be run for the anchors' FLACs. (The bassoon, above,
 does not randomise its pitch: its default layer has `pitch_random` removed.)
+
+**[2026-09-16] The FLACs are back.** On master `2f7046f3` the recipe above reproduced all three anchors
+exactly: `.note`, `.mid` and `.human.mid` were byte-identical to the committed files, 31 bars, 0 errors,
+0 warnings each. The render then refused them on the dynamics guard: the committed `.human.mid` was
+humanised with no render target, so the VPO flute and bassoon had no CC1 curve and would have played
+dead-flat.
+
+The recipe therefore gains `--target vpo`:
+- **Unchanged:** `.note`, `.mid` and `.brief` stay byte-identical.
+- **Changed:** `.human.mid` gains its CC1 dynamic curve (1,056 / 1,043 / 1,027 CC1 events); it replaces
+  the committed one.
+
+`vpo` rather than `vpo_ks`: `vpo` sends no switch key, so every note plays the patch's default layer,
+the layer the temperament probe certified. `vpo_ks` would switch the bassoon's staccato notes onto a
+layer that still sets `pitch_random` and that no probe measured.
+
+All three rendered through `sinfonia_trio`:
+- "temperament certified: consort sinfonia_trio, 3 voice(s) sent their bends";
+- LUFS-normalised to -23 from -35.1 / -34.6 / -34.1;
+- peaks -7.9 / -8.3 / -9.3 dBFS.
 
 ---
 

@@ -1,0 +1,3 @@
+## 2026-09-16 (15:23) — Weaver anchor FLACs restored through sinfonia_trio, certified in temperament
+
+Weaver anchor FLACs restored. On master 2f7046f3 the three anchors re-composed byte-identical (.note/.mid/.human.mid). The dynamics guard refused the targetless .human.mid (VPO flute/bassoon need CC1), so the §12 recipe gains --target vpo: .note/.mid/.brief byte-identical, .human.mid gains ~1,040 CC1 events and replaces the committed one. vpo (not vpo_ks) keeps every note on the patch's default layer, the one the #0412 probe certified. Rendered through sinfonia_trio: temperament certified (3 voices), LUFS -23. weaver_algorithm.md §12 + header updated.
