@@ -698,3 +698,184 @@ ear-gated and stays unbuilt pending the operator.
 Whether a re-strike on an EIGHTH is ever actually put to the loop (1015 and 1025 never reached it),
 and what makes the carriers decline at one rep and not at its siblings. That second question, not
 the subject, is what picks the refusing rep -- and it is the one a fix to the carriers would need.
+
+## Step 4 (2026-09-16): (c) built -- the anti-stasis vetoes yield to a re-strike the subject pins
+
+Operator, 2026-09-16: unattended, sensible decisions, Bob for musical opinions, no auditions, authority
+to commit and fast-forward. Direction (c) from Step 3, HC1 and R015 together.
+
+### The rule, as designed (written before any code)
+
+**A re-strike is PINNED at grid index i when position i and position i-1 are both knots the skeleton
+pins HARD to the same pitch level** -- hard meaning the caller did not soften that knot, so the
+voice's candidate set there is the single skeleton level. At such a position:
+
+- the anti-stasis veto does not fire: the solo solve's HC1 (`repeat`) and the pair solve's
+  `leader_repeat` (and, by the same property, the follower's licence test) have nothing to choose
+  between -- every state arriving carries the pinned level and the only candidate is the pinned
+  level, so the veto can only refuse what the subject itself states;
+- the R015 resolution rule does not fire on the move AFTER it (the repeat at i-1 was admitted by the
+  pin, not by the suspension licence, so it is not a suspension to resolve). Without this a subject
+  pinning three equal notes (`prize_C_22_56`, seed 1018) still refuses one column later.
+
+Everywhere else -- a free position, a soft knot (the follower's window, a soft last knot) -- the
+voice has somewhere else to go, a repeat is a CHOICE, and both vetoes keep their full force.
+
+**Where it lives.** The property is computed once per solve, per voice, from the grid the DP walks
+(`GridPosition.is_knot` / `knot_pl`) and the set of knots the caller SOFTENED, by one function in a
+new module `episode/solver_pinning.py`. Each caller derives the softened set from the very
+expression that builds its candidate lists -- `_find_path` from its `soft_last`, `solve_episode_pair`
+from `_voice_legal`'s anchors (an anchor is recorded exactly where a knot was widened) -- so the
+exemption cannot drift from the pinning. The two DP loops only read the mask in their existing
+conditions. No flag is threaded from any renderer, and nothing is per-genre.
+
+**Not touched.** `hard_constraint_cost` / `transition_cost` (the context-free reference surface) have
+no grid, so they cannot see a pin and keep HC1 strict; the carriers, the transform schedule and the
+skeleton are untouched -- the carriers still pick which rep falls through (Step 3).
+
+**What the rule does not address.** (1) A pinned re-strike whose second note attacks on a strong beat
+will be merged into one held note by `tie_suspensions` (contiguous equal pitch, strong-beat second
+attack). None of the five refusing re-strikes is on a strong beat (all at beat X.25), so it does not
+reach them; where it does, the subject's re-articulation engraves as a tie. (2) The exempted repeat
+is priced only by the ordinary costs (step 0, oblique motion, the departed-vertical dissonance); the
+suspension reward never applies to it. (3) The solver cannot tell a subject knot from a
+renderer-built one. `render_knots_context.chord_resolving_tail` has a degenerate branch: when the
+slot's only chord tone in the frame is the last skeleton degree, its tail knot repeats the last
+skeleton level. That is a hard re-strike too, and it is now realised instead of emptying the solve.
+As with every pinned re-strike, that can only happen inside a solve that returns None today.
+
+### Prediction (written before composing)
+
+The baseline is this branch's base `d90cf185` (= master), composed in this worktree before the code
+change (git_sop "Before/after baseline").
+
+- **P1, byte identity -- a proof, not a hope.** Every piece that composes today is byte-identical in
+  `.note` and `.mid`: duetto C 1000, 1015, 1025, invention C 1000, sinfonia C 1000. In `_find_path`,
+  `pinned[t]` makes the only candidate at t the pinned level and every state at t-1 carry it, so today
+  EVERY transition into t is vetoed by HC1 and the solve returns None; the R015 exemption needs
+  `pinned[t-1]`, whose column already emptied, so it is never reached today either. In the pair solve
+  the leader's knots are hard at both production call sites (`knot_window` 0), so `leader_repeat` at a
+  pinned index empties that column the same way; the follower's knots are soft at both call sites
+  (window 2/4/7 plus `knot_soft_last`), so its mask is all False and its arms are inert. The exemption
+  can therefore only fire inside a solve that returns None today.
+- **P2, the five refusers compose.** duetto C 1002, 1009, 1016, 1018, 1031 each compose with **0
+  checker errors**. Warnings may appear; the piece checker has no repeated-note rule, so a re-struck
+  pitch adds no error class. Their bar counts are those of the plan (the refusal fell mid-body).
+- **P3, the trace at each previously refusing rep** (1002 bar 7 rep 0, 1009 bar 20 rep 2, 1016 bar 44
+  rep 3, 1018 bar 32 rep 3, 1031 bar 8 rep 3) names a TRANSFORM as the realising path -- the scheduled
+  pair (`(scheduled)`) -- never the compound carrier or the plain arpeggio, because nothing in this
+  change reaches a carrier and both declined there on master. And its realised leader line holds the
+  pinned levels at the re-struck knots (the equal pl on adjacent attacks).
+- **Falsifiers, each a hard stop.** Any byte difference in P1. A refuser that still refuses naming
+  `repeat` or `leader_repeat` at a pinned knot, or `suspension_resolution` right after one (the
+  exemption did not reach). A previously refusing rep realised by a carrier. A refuser that still
+  refuses on a DIFFERENT veto is not a falsifier of the rule but a new fact (the joint solve has never
+  run at those reps): it is reported with its diagnostics, not iterated on.
+
+### What was built
+
+- `src/episode/solver_pinning.py` (new, 7 statements): `pinned_restrike_mask(grid, soft_knots)` and
+  `softened_knots(anchors)`.
+- `solver_path._find_path`: one hoisted mask, softened set `{n-1}` when `soft_last`. HC1 reads
+  `not pinned[t]`; the R015 step-down reads `not pinned[t - 1]`.
+- `solver_pair.solve_episode_pair`: `_voice_legal` returns the mask as a third element, from the
+  anchors it records, with no new statement. The leader repeat reads `not l_pinned[l_i]`; the
+  follower's licence reads `not f_pinned[f_i]`; its R015 step-down reads `not f_pinned[f_i - 1]`.
+- M008, counted directly: `solver_pair.py` 295 -> 295, `solve_episode_pair` 247 -> 247.
+  `solver_path.py` 457 -> 458 and `_find_path` 407 -> 408, the one mask read. Both modules predate
+  2026-06-29 and are exempt by date. Putting the mask read into the inner loop instead would cost a
+  call per state per column, against the module's inlining performance contract.
+- Spec: `docs/Tier4_Specs/episode_solver.md` §5.1 (HC1 row, the pinned re-strike, R015). It also
+  corrects the tie sentence: a pinned re-strike whose second note attacks on a strong beat is now
+  merged by `tie_suspensions` too.
+- Tests:
+  - `tests/episode_solver_pinned_restrike_test.py` (13).
+    - Mask units.
+    - HOLD: a solo pinned re-strike; three pinned equal knots then a rise (this fails with the
+      repeat exemption alone); a pair leader pinned re-strike.
+    - MUST-REJECT: a re-strike through a free position (solo and pair); a re-strike onto a soft last
+      knot; the step-down after a licensed, unpinned suspension.
+  - `tests/episode_solver_infeasibility_test.py`: its two census fixtures were pinned re-strikes, so
+    they now reach the same level through a free position that the bound leaves one choice, with
+    identical expected deaths.
+
+### Step 4 RESULT: P1 and P3 held, P2 held for composition but not for "0 errors"
+
+One confirming batch per genre, `output\f0377_c\fix`, against the same composes on the unchanged
+branch base, `output\f0377_c\base`.
+
+**P1 held, 10 of 10 files byte-identical (md5):** duetto C 1000, 1015 and 1025, invention C 1000
+(37 bars, 0 errors) and sinfonia C 1000 (28 bars, 0 errors, directed free tail through the pair
+solve), each in `.note` and `.mid`.
+
+**The five refusers:**
+
+| seed | row | result | previously refusing rep, now realised by |
+|---|---|---|---|
+| 1002 | `prize_C_91_18` | 49 bars, 911 notes, **1 error**, 7 warnings | bar 7 rep 0: `transform original/original (scheduled)` |
+| 1009 | `prize_C_25_32` | 49 bars, 781 notes, 0 errors, 3 warnings | bar 20 rep 2: `transform diminish_two/diminish_two (scheduled)` |
+| 1016 | `prize_C_99_49` | 49 bars, 776 notes, 0 errors, 2 warnings | bar 44 rep 3: `transform diminish_aggressive/diminish_aggressive (scheduled)` |
+| 1018 | `prize_C_22_56` | 46 bars, 806 notes, 0 errors, 4 warnings | bar 32 rep 3: `transform diminish_aggressive/diminish_aggressive (scheduled)` |
+| 1031 | `prize_C_12_15` | 50 bars, 877 notes, 0 errors, 2 warnings | bar 8 rep 3: `transform diminish_aggressive/diminish_aggressive (scheduled)` |
+
+**P3 held.** Each rep is realised by exactly the scheduled pair master tried first. The re-struck
+pitches sound as the subject states them:
+- 1002 bar 7: G3, then G4 G4 on beats 2 and 2.25.
+- 1009 bar 20: B4 B4.
+- 1016 bar 44: E4 E4.
+- 1018 bar 32: F4 F4 F4, then E4.
+- 1031 bar 8: C5 C5. The first C5 is tied back across beat 3 by `tie_suspensions`, from the previous
+  rep's C5; that is a rep-seam repeat, not a pin.
+
+1018's trace is identical to master's through the refusal point, and every later rep is
+carrier-realised. The rule acted at that one rep and nowhere else.
+
+**P2's "0 errors" failed for 1002, and the cause is not this rule.** The error is
+`literal_repeat (soprano)` at bars 25-26: C5 D5 E5 looped five times by five transform-realised reps
+of a same-key fortspinnung episode. That skeleton (subject pl -2, -1, 0, 1) has no adjacent equal
+levels, so no position in it is pinned. Its seams come from the bar 24 stamp, rendered before any
+episode. On master the episode was never rendered, so the refusal at bar 7 was hiding it. The
+prediction assumed the rest of the piece was clean, which nothing had measured. The mechanism (the
+transform loop gets no `prior_notes`, and the schedule's diminishes do nothing to an all-sixteenth
+fragment) is filed as **#0413**.
+
+### Bob -> Chaz checkpoint (duetto C/1018, the three-pin case; isolated Bob)
+
+**Bob, verdict: BROKEN.** He names four broken passages:
+- bar 26 beat 1.5 to bar 27 beat 1: dense half-step clashes, F and F sharp in one figure, an
+  unresolved held E4 over D#3;
+- bar 28: a passing bass note held across the beat as a minor ninth;
+- bar 33 beat 4 to bar 34 beat 1: the upper voice drops two octaves onto a repeated bare fourth and
+  merges into the bass;
+- bar 9 to bar 10 (medium confidence): an unresolved ninth, then both voices leap onto a downbeat
+  second.
+
+He lists bar 32 (B-flat4 x4, F4 x3), **the rep this rule realised**, as "marking time, not broken".
+He puts bars 8 and 20 in the same class; those are the carrier-realised kadenz reps of the same
+subject. He also notes parallel octaves on entry downbeats (checker warnings).
+
+**Chaz.** No passage Bob calls broken is in the diff's reach.
+- Bars 9-10, 26-27 and 28 lie inside the trace prefix identical on master, so they are master's own
+  computation.
+- Bars 33-34 are a stamp into a certified-exchange rep. It was never rendered on master and is not
+  produced by the rule: a certified exchange never reaches the solve, and its seams come from the
+  stamp.
+- Two pre-existing mechanism classes: exchange-seam register leaps, unbounded since the `max_leap`
+  excision; and weak-beat dissonance density that the certified arpeggio and the joint solve admit
+  off an authentic cadence (D012). Filed as **#0414**, following the #0408 precedent: Bob's blind
+  read of a piece a fix made composable.
+
+**The rule's own material is not broken. The pieces it unblocks are not all audition-fit:** 1002
+fails E010 (#0413), and Bob calls 1018 broken elsewhere (#0414).
+
+### Disposition: left OPEN, on the evidence
+
+The operator's criterion for `implemented` was: the five seeds compose, and Bob does not call them
+broken.
+- Held: the five compose, and Bob does not call the rule's material broken.
+- Not held: Bob calls piece 1018 broken, in passages the rule did not produce; and 1002 carries an
+  E010 error from an unrelated mechanism.
+
+Nothing remains in #0377's own mechanism: no subject-pinned re-strike refuses a repetition. Whether
+to close it as `implemented` now, or once #0413 and #0414 make the five seeds audition-fit, is the
+operator's call.

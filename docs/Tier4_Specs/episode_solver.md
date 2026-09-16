@@ -383,7 +383,7 @@ def hard_constraint_cost(
 
 | ID | Name | Condition |
 |---|---|---|
-| HC1 | Anti-stasis | any `prev_pl == curr_pl` repeat — EXCEPT under the suspension license below |
+| HC1 | Anti-stasis | any `prev_pl == curr_pl` repeat — EXCEPT under the suspension license below, and EXCEPT a re-strike the skeleton pins (below) |
 | HC2 | Spacing ceiling | `abs(curr_pl - leader_curr_pl) > config.max_spacing`. In a multi-neighbour solve this is measured against the ADJACENT neighbour only (§5.10a), never folded over every frozen voice. |
 | HC3 | Parallel perfects | Both voices move, same perfect interval class at t-1 and t. The leader's t-1 vertical is read at the common offset just BEFORE this voice's attack (`ExistingVoiceGrid.pre_pitch_levels`) when supplied, not its attack-sampled value, so a leader move landing during this voice's sustain — a figure or neighbour the attack-sampled resample collapses — is still seen (#0023 realised-parallel leak). Falls back to the attack-sampled previous when `pre_pitch_levels` is None. |
 | HC6 | Similar-motion leaps | Both voices leap >= third (step >= 2) in same direction into perfect consonance |
@@ -392,7 +392,29 @@ def hard_constraint_cost(
 Returns `(INF, rule_name)` if violated, `(0.0, "")` otherwise.
 `hard_constraint_cost` (the context-free primitive) keeps HC1 strict;
 the license lives in `transition_cost` and the DP fast path, which
-have beat and leader context.
+have beat and leader context. The pinned-re-strike exemption lives only
+in the two DP loops (`_find_path`, `solve_episode_pair`), which have the
+grid; `hard_constraint_cost` and `transition_cost` see no knots and stay
+strict.
+
+**A re-strike the skeleton pins (#0377).** Grid position i is PINNED when
+it and position i-1 are both knots pinned HARD to the same pitch level —
+hard meaning the caller did not soften the knot (the solo solve's soft
+last knot; a pair voice's `knot_window` / `knot_soft_last` knots), so the
+voice's candidate set there is the single skeleton level
+(`episode/solver_pinning.pinned_restrike_mask`, one mask per voice per
+solve, the softened indices read off the same expression that builds the
+candidates). At a pinned position the anti-stasis tests do not fire: the
+solo HC1, the pair solve's leader repeat, and the follower's license test.
+Every state arriving there already sounds the level and the level is the
+only candidate, so the veto could only refuse what the subject itself
+states — and a re-strike on a note shorter than an eighth is not separable
+by any rhythm transform (every diminish carries `min_input_duration` 1/8
+or 1/4). A free position or a softened knot keeps both vetoes in full: the
+voice has alternatives there, so a repeat is a choice. Because a
+hard-pinned re-strike empties its column unconditionally, the exemption
+fires only inside a solve that would otherwise return None — no line that
+realises without it changes.
 
 **Suspension license (v1.1 item 1; v1.2 Phase R item 7 adds the
 zone gate and the chain reward).** HC1 made suspension preparation
@@ -417,11 +439,16 @@ scattered singles.
 
 After a licensed repeat the only legal next move is `prev_pl - 1`
 (rule `suspension_resolution`; R015: suspensions resolve downward by
-step, no exception). The renderer notates the licensed pair as a tie
-(`episode_renderer._tie_suspensions` merges contiguous equal-pitch
-pairs whose second note attacks on a strong beat — under HC1 exactly
-the licensed shapes), so the tie license is pre-cadentially
-restricted by construction.
+step, no exception). A repeat the skeleton PINNED (above) was admitted
+by the pin, not the license, prepares no suspension, and is not followed
+by this rule: the move after it is free (#0377 — without this a subject
+pinning three equal notes still refuses, one column later). The renderer
+notates the licensed pair as a tie (`theory.harmony_realise.tie_suspensions`
+merges contiguous equal-pitch pairs whose second note attacks on a strong
+beat), so the tie license is pre-cadentially restricted by construction.
+Under HC1 those are the licensed shapes plus one more: a pinned re-strike
+whose second note attacks on a strong beat is merged the same way, so the
+subject's re-articulation engraves as a held note there.
 
 ### 5.2 Step Cost
 

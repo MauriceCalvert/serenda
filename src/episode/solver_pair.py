@@ -20,6 +20,7 @@ from theory.harmony import diatonic_pos_to_midi
 from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
 from episode.solver_infeasibility import SolveDeath, VoiceAtDeath, solve_death, sounding
+from episode.solver_pinning import pinned_restrike_mask, softened_knots
 from episode.voice_leading import is_crossed
 from episode.solver_constraints import (
     _dissonance_treated,
@@ -195,7 +196,9 @@ def solve_episode_pair(
 
     The follower is the voice licensed to suspend (a repeated pitch into a
     dissonant strong beat that then resolves down by step); the leader, like
-    a cantus, may never repeat. The dissonance at a departed vertical is
+    a cantus, may never repeat -- save a re-strike its own skeleton pins on two
+    adjacent hard knots, which it has no alternative to (#0377,
+    `solver_pinning`). The dissonance at a departed vertical is
     attributed to whichever voice attacks next (the resolver).
 
     `enforce_no_cross` (default True, keyboard) prunes every crossed vertical
@@ -260,17 +263,26 @@ def solve_episode_pair(
         grid_pos: list[GridPosition], lo: int, hi: int, window: int,
         soft_last: bool, comp_low: int | None, comp_high: int | None,
         allowed: frozenset[int] | None,
-    ) -> tuple[list[list[int]], list[int | None]]:
-        """Per-grid-index (legal pls, knot anchor). A non-knot ranges freely
-        WITHIN the voice's capability (#0111 Stage 2.1 -- an out-of-compass
-        figure is never produced, D010 prevent); a knot is the singleton skeleton
-        pl -- except a soft knot (window > 0) which may deviate within +/-window
-        (capability-filtered) and pays the knot_pull toward its anchor (#0054).
-        Interior knots are soft; the last knot is soft only when soft_last; the
-        first knot (the seed) is always the hard anchor. A HARD knot is left at
-        its skeleton pl even off-compass (the skeleton must render, D015); the
-        register authority seats it -- a residual off-compass hard knot surfaces
-        as a checker fault, not papered over here."""
+    ) -> tuple[list[list[int]], list[int | None], tuple[bool, ...]]:
+        """Per-grid-index (legal pls, knot anchor, pinned re-strike). A non-knot
+        ranges freely WITHIN the voice's capability (#0111 Stage 2.1 -- an
+        out-of-compass figure is never produced, D010 prevent); a knot is the
+        singleton skeleton pl -- except a soft knot (window > 0) which may deviate
+        within +/-window (capability-filtered) and pays the knot_pull toward its
+        anchor (#0054). Interior knots are soft; the last knot is soft only when
+        soft_last; the first knot (the seed) is always the hard anchor. A HARD
+        knot is left at its skeleton pl even off-compass (the skeleton must
+        render, D015); the register authority seats it -- a residual off-compass
+        hard knot surfaces as a checker fault, not papered over here.
+
+        The third element marks a re-strike the voice's SKELETON pins (#0377,
+        `solver_pinning`): two adjacent hard knots on one pitch level. The
+        anti-stasis tests (the leader repeat; the follower's licence and its R015
+        step-down) yield there, and only there. It is read off the anchors this
+        function records -- an anchor exactly where it softened a knot -- so it
+        cannot drift from the candidate lists. Both production callers solve the
+        leader with hard knots and the follower with a window and a soft last
+        knot, so in practice only the leader is ever pinned."""
         gn: int = len(grid_pos)
         legal: list[list[int]] = []
         anchor: list[int | None] = []
@@ -296,13 +308,14 @@ def solve_episode_pair(
             else:
                 legal.append([kpl])
                 anchor.append(None)
-        return legal, anchor
+        return legal, anchor, pinned_restrike_mask(
+            grid=grid_pos, soft_knots=softened_knots(anchors=anchor))
 
-    l_legal, l_anchor = _voice_legal(
+    l_legal, l_anchor, l_pinned = _voice_legal(
         l_grid_pos, l_low, l_high, leader.knot_window, leader.knot_soft_last,
         leader.comp_pl_low, leader.comp_pl_high, leader.allowed_pls,
     )
-    f_legal, f_anchor = _voice_legal(
+    f_legal, f_anchor, f_pinned = _voice_legal(
         f_grid_pos, f_low, f_high, follower.knot_window, follower.knot_soft_last,
         follower.comp_pl_low, follower.comp_pl_high, follower.allowed_pls,
     )
@@ -475,11 +488,16 @@ def solve_episode_pair(
 
                     # --- HARD: anti-stasis / suspension license ---
                     # Leader, like a cantus, may never repeat its sounding
-                    # pitch on an attack.
-                    if l_att and l_c == l_pv:
+                    # pitch on an attack -- unless its skeleton PINS the
+                    # re-strike (#0377): at two adjacent hard knots on one
+                    # level the leader's only candidate is that level and
+                    # every state already sounds it, so the veto could only
+                    # refuse the subject's own material. The follower's
+                    # licence test yields to its own pin the same way.
+                    if l_att and l_c == l_pv and not l_pinned[l_i]:
                         n_leader_repeat += 1
                         continue
-                    f_repeat: bool = f_att and f_c == f_pv
+                    f_repeat: bool = f_att and f_c == f_pv and not f_pinned[f_i]
                     susp_chain: float = 0.0
                     if f_repeat:
                         licensed: bool = (
@@ -495,10 +513,12 @@ def solve_episode_pair(
                             susp_chain = cfg.suspension_chain_reward
                     # Suspension resolution: after a licensed follower repeat
                     # (its previous two attacks equal), the only legal next
-                    # follower move is a step down (R015).
+                    # follower move is a step down (R015). A repeat the
+                    # follower's skeleton PINNED (#0377) prepared no
+                    # suspension, so nothing is resolved after it.
                     if (
                         f_att and f_pp_real and f_pp == f_pv
-                        and f_c != f_pv - 1
+                        and f_c != f_pv - 1 and not f_pinned[f_i - 1]
                     ):
                         n_resolution += 1
                         continue

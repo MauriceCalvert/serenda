@@ -24,6 +24,7 @@ from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 from episode.solver_adjacency import adjacent_neighbours
 from episode.solver_costs import melodic_tritone_penalty
 from episode.solver_infeasibility import SolveDeath, VoiceAtDeath, solve_death, sounding
+from episode.solver_pinning import pinned_restrike_mask
 from episode.solver_types import (
     INF,
     PERFECT_INTERVAL_CLASSES,
@@ -109,6 +110,13 @@ def _find_path(
     # knot a hard pin, byte-identical to the old behaviour.
     soft_last: bool = soft_last_window > 0 and n >= 2 and grid[-1].is_knot
     soft_last_anchor: int | None = grid[-1].knot_pl if soft_last else None
+    # A re-strike the SKELETON pins (#0377, `solver_pinning`): two adjacent hard knots on one
+    # pitch level. HC1 and the R015 resolution rule below read it and yield there, and only
+    # there. The one knot this solve softens is the soft LAST knot (the window branch of
+    # `legal_pls` below); every other knot's candidate set is the skeleton singleton.
+    pinned: tuple[bool, ...] = pinned_restrike_mask(
+        grid=grid, soft_knots=frozenset({n - 1}) if soft_last else frozenset(),
+    )
 
     # Frozen multi-voice context (three_voice_texture.md T1b sub-step 2).
     # `neighbours` is empty for a solo line and a one-element tuple for the
@@ -371,7 +379,14 @@ def _find_path(
                 # resolution rule below forces the step down. A
                 # preparation that IS the previous resolution (prev
                 # reached by step down) is a 7-6 chain link.
-                if pv == cpl:
+                # A re-strike the skeleton PINS (`pinned[t]`, #0377) is
+                # exempt: at two adjacent hard knots on one pitch level
+                # the only candidate here is that level and every state
+                # arriving already sounds it, so the veto has nothing to
+                # choose between -- it could only refuse the subject's
+                # own material. A repeat at a free position or a soft
+                # knot is a choice, and still needs the licence.
+                if pv == cpl and not pinned[t]:
                     # The held pitch must be dissonant against AT LEAST
                     # ONE neighbour to be a suspension preparation; with a
                     # single neighbour this is exactly the old test.
@@ -402,8 +417,13 @@ def _find_path(
                         chain_reward = cfg_susp_chain
                 # Suspension resolution: after a licensed repeat the
                 # only legal move is a step down (R015: suspensions
-                # resolve downward by step, no exception).
-                if t >= 2 and pp_val == pv and cpl != pv - 1:
+                # resolve downward by step, no exception). A repeat the
+                # skeleton PINNED (`pinned[t - 1]`, #0377) was admitted
+                # by the pin, not the licence -- it prepares no
+                # suspension, so there is nothing to resolve and the
+                # move after it is free. Without this a subject pinning
+                # three equal notes still refuses, one column later.
+                if t >= 2 and pp_val == pv and cpl != pv - 1 and not pinned[t - 1]:
                     n_resolution += 1
                     continue
 

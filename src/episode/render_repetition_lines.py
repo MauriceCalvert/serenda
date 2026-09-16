@@ -96,8 +96,9 @@ def _leader_tail_knot(
         tail_pl = sl.upper_pls_t[-1] + spec.transposition_interval
     else:
         # A same-key extension has no sequence direction; the running figure RESOLVES onto a chord
-        # tone of its final slot (never a repeat -- the strict leader admits none, and the old
-        # repeat-fallback was the #0054 reject misread as a blind register seat).
+        # tone of its final slot (not a repeat -- padding the extension with the last pitch is the old
+        # repeat-fallback, the #0054 reject misread as a blind register seat; the strict leader admits
+        # a repeat only where two adjacent hard knots pin it, #0377).
         tail_deg, tail_pl = chord_resolving_tail(
             harmonic_grid=ctx.harmonic_grid, onset=l_grid.positions[-1][0],
             frame_key=ctx.key, last_degree=sl.upper_deg_t[-1], last_pl=sl.upper_pls_t[-1],

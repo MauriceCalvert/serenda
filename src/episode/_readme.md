@@ -43,6 +43,9 @@ realised by a constraint solver rather than by a template.
 
 - `episode_solver.py` — the facade over a diatonic second-order pathfinder.
 - `solver_path.py` (single voice), `solver_pair.py` (the two-voice joint solve).
+- `solver_pinning.py` — where a voice's skeleton pins a re-strike (two adjacent hard knots on one
+  pitch level): the one place the anti-stasis vetoes (HC1 / leader repeat, and the R015 step-down
+  after a repeat) yield, since the voice has no alternative candidate there (#0377).
 - `solver_constraints*.py` — hard vetoes and the composite transition cost, including oriented
   vertical-dissonance handling.
 - `solver_costs*.py` — the named soft-cost terms, melodic and pairwise. Note there are two
