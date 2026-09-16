@@ -44,12 +44,13 @@ least six notes, and its notes before the close use at least two values (operato
 §4.6). A genre's `invertible:` flag names the frame its countersubject is drawn from. The invertible frame is the
 default: every invertibility mode solved, the rung-first order below. A LINE frame (a `_line` folder) holds a
 countersubject chosen for its line, still required to invert at the octave because the exposition sounds it
-above the answer, with no rung in its listed order. No line frame is promoted yet. A plain-mode solve was measured
+above the answer, with no rung in its listed order. One line frame is promoted, `4-4_1bar_bar_2v_line` (2026-09-16,
+from `--invertible false` sweep 2 of §4.7). A plain-mode solve was measured
 to make plunging, one-way countersubjects (listed: 13.4 diatonic steps, 77% moving one way; Bach's counter-lines
 span 5.8 and move one way 14% of the time), so a line frame's countersubject is CONSTRUCTED from Bach's
-countersubject figures (§4.7, landed 2026-09-16 by operator ruling; its entry-step claim is open as #0418), and
-`--invertible false` sweeps it. The manifest `frame:` header records `invertible`. Every shipped genre draws the
-invertible frame.
+countersubject figures (§4.7, landed 2026-09-16 by operator ruling; its clash rules are the gate's own detectors
+since #0418), and `--invertible false` sweeps it. The manifest `frame:` header records `invertible`. The invention
+draws the line frame (`invertible: false`); every other shipped genre draws the invertible frame.
 
 **The listed order is the reachable library.** A compose draws only from the `subjects:` span, so an
 invertible frame's sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates

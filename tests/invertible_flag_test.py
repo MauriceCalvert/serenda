@@ -1,8 +1,9 @@
 """Fixtures for the `invertible` genre flag (operator rulings 2026-09-15, sg_engaging_subjects_solution.md 4.6).
 
 A genre with `invertible: false` is to draw its countersubject from a LINE frame: one CONSTRUCTED for its line (4.7),
-still octave-invertible. No line frame is promoted, so these falsify the flag's plumbing: the frame folder it keys,
-the manifest header that carries it, the genre files and brief that set it, and the refusals that guard it. The octave gate and the rung-free order sit beside their own fixtures
+still octave-invertible. These falsify the flag's plumbing: the frame folder it keys, the manifest header that
+carries it, the genre files and brief that set it (the invention draws the promoted line frame since 2026-09-16), and
+the refusals that guard it. The octave gate and the rung-free order sit beside their own fixtures
 (subject_dcp_search_test), a line unit's constructed countersubjects beside the bridge's (subject_dcp_bridge_test),
 the draw beside the source's (subject_source_dcp_test).
 """
@@ -74,23 +75,32 @@ def check_a_line_frame_row_rebuilds_a_line_brief() -> None:
 
 # ---- the genre flag -----------------------------------------------------------------------------
 
-def check_every_shipped_genre_draws_the_invertible_frame() -> None:
-    """CONTROL (operator ruling 2026-09-15): no line frame is promoted, so the invention, the duetto and the
-    sinfonia all draw the invertible frame."""
-    for genre in ("invention", "duetto", "sinfonia"):
+def check_the_invention_draws_the_line_frame_and_the_duetto_and_sinfonia_the_invertible_one() -> None:
+    """CONTROL (operator rulings 2026-09-15 and 2026-09-16): the line frame `4-4_1bar_bar_2v_line` is promoted and the
+    invention draws it; the duetto and the sinfonia keep the invertible frame."""
+    for genre, expected in (("invention", False), ("duetto", True), ("sinfonia", True)):
         merged: dict = _load_and_overlay(genres_dir=_GENRES, brief={"genre": genre})
         intricacy: str = merged.get("intricacy", INTRICACY_DEFAULT)
-        assert _resolve_invertible(merged=merged, intricacy=intricacy) is True, genre
+        assert _resolve_invertible(merged=merged, intricacy=intricacy) is expected, genre
+
+
+def check_the_promoted_line_frame_certifies_every_row_at_the_octave() -> None:
+    """The frame the invention draws exists, is headed as a line frame, and every listed row inverts at the octave
+    (the exposition sounds the countersubject over the answer)."""
+    manifest: Path = _ROOT / "data" / "counterpoint" / "subjects" / "4-4_1bar_bar_2v_line" / "subject_prizes.yaml"
+    doc: dict = yaml.load(manifest.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
+    assert frame_invertible(doc["frame"]) is False
+    assert doc["subjects"] and all(8 in row["invertible_at"] for row in doc["subjects"])  # interval numbers
 
 
 def check_the_resolved_brief_carries_the_flag() -> None:
-    """The wiring falsifier: the flag reaches the brief DcpSubjectSource reads. The invention resolves true, and
-    the same brief overlaid with `invertible: false` resolves false."""
+    """The wiring falsifier: the flag reaches the brief DcpSubjectSource reads. The invention resolves false, and
+    the same brief overlaid with `invertible: true` resolves true."""
     from brief.brief_resolver import resolve
     base: dict = {"genre": "invention", "affect": "Freude", "home_key": "C"}
-    assert resolve(genres_dir=_GENRES, affects_dir=_AFFECTS, brief=base).invertible is True
+    assert resolve(genres_dir=_GENRES, affects_dir=_AFFECTS, brief=base).invertible is False
     assert resolve(genres_dir=_GENRES, affects_dir=_AFFECTS,
-                   brief={**base, "invertible": False}).invertible is False
+                   brief={**base, "invertible": True}).invertible is True
 
 
 def check_a_non_boolean_flag_is_refused() -> None:

@@ -1,0 +1,30 @@
+{
+  "source": "output\\subjects_line_cs2\\4-4_1bar_bar_2v_line\\subject_prizes.yaml",
+  "git_rev": "fe26befca381b69edd9b07be26c4c180ab9427b8",
+  "frame": {
+    "metre": [
+      4,
+      4
+    ],
+    "bars": 1,
+    "harmonic_rhythm": "bar",
+    "voice_count": 2,
+    "invertible": false
+  },
+  "subject_source": {
+    "product": "complex",
+    "archetype": "mixed",
+    "rhythm_source": "inventions",
+    "head_rhythms": "corpus",
+    "countersubject": "constructed"
+  },
+  "subjects": 500,
+  "minor": 230,
+  "sweep_counts": {
+    "pairs_collected": 95736,
+    "invertible_all_three": 1877,
+    "with_stretto": 137,
+    "prize_count": 47,
+    "listed_in_manifest": 500
+  }
+}

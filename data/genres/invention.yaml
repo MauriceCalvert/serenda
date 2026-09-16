@@ -5,7 +5,7 @@ occasion:            invention
 # (subject_source_dcp.DcpSubjectSource, the sole subject source since the old generator was
 # retired -- docs/Tier3_Design/subject_generator_retirement.md). The library is indexed by
 # FRAME, so metre + subject_length_bars + harmonic_rhythm + invertible below MUST name a promoted
-# frame: 4/4 + 1 bar + bar, invertible -> data/counterpoint/subjects/4-4_1bar_bar_2v/. Other frames are added by
+# frame: 4/4 + 1 bar + bar, line (invertible: false) -> data/counterpoint/subjects/4-4_1bar_bar_2v_line/. Other frames are added by
 # sweeping (tools/dcp_subject_search.py) and promoting (tools/dcp_promote_subjects.py). The
 # occasion's default_idiom: dialogue is inherited here (imitative admits it), so no explicit
 # idiom key.
@@ -24,17 +24,19 @@ voice_count:         2
 subject_length_bars: 1
 # Ruled `false` on 2026-09-15 (a countersubject chosen for its LINE, sg_engaging_subjects_solution.md 4.6), but
 # the line frame's plain-mode solve was measured to plunge, so its countersubject is CONSTRUCTED (4.7, landed
-# 2026-09-16). The operator's blind ear preferred it 11-4 over the invertible frame, ruled its leaps acceptable and
-# its clash rules relaxed to Bach's practice (4.7 rulings, 2026-09-16; #0418). No line frame is promoted yet, so the
-# invention draws the invertible frame (operator ruling 2026-09-15).
-invertible:          true
+# 2026-09-16). The operator's blind ear preferred it 11-4 over the invertible frame and ruled its leaps acceptable;
+# its clash rules were relaxed to the gate's exact detectors (Bach's practice, #0418), heard blind 11-8 over the
+# stricter envelope and kept. The line frame 4-4_1bar_bar_2v_line was promoted and this genre switched to it on
+# 2026-09-16 (operator ruling). The frame still certifies every row at the octave, which intricacy `ordinary`
+# (the default) and inversion_distances [7] need.
+invertible:          false
 inversion_distances: [7]
 # stretto: OPTIONAL, not expected (2026-08-16) -- inventions are not stretto pieces; stretto
 # is fugal. So the subject-generator's stretto-viability gate does NOT bind the invention
 # (it binds only stretto in {required, expected}); reserve it for the fugue.
 stretto:             optional
 opening_degree:      1
-# bar: completes the DCP library frame 4-4_1bar_bar_2v (1 chord-slot per bar).
+# bar: completes the DCP library frame 4-4_1bar_bar_2v_line (1 chord-slot per bar).
 harmonic_rhythm:     bar
 scope:               medium
 subject_modulates:   false

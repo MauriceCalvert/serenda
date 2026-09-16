@@ -366,7 +366,8 @@ path today; it becomes the class-quota key. The currency distribution is per min
 its countersubjects plunge whatever is picked (see *Found after the sweep*), and Bob judged its confirming invention
 not fit to audition. Operator rulings after the checkpoint: the line frame's countersubject is to be CONSTRUCTED,
 the way product A composes subjects, from Bach's counter-line figures and then checked (a design session of its
-own); until it exists the invention draws the invertible frame (`invertible: true`). What landed is the plumbing:
+own); until it exists the invention draws the invertible frame (`invertible: true`) -- it exists since 2026-09-16
+(4.7), and the invention draws it. What landed is the plumbing:
 the genre flag and brief field, the `_line` frame key and manifest header, the draw, `DcpCertification.admits` (the
 octave gate), and the rung-free listed order (each subject's first-drawn countersubject, in sweep order). The
 objective-based line pick (items 3 and 5) was withdrawn, and the paired A/B was set aside unheard. Its replacement,
@@ -515,7 +516,9 @@ confirming compose must.
 **Status (2026-09-16): LANDED by operator ruling ("commit, merge, ff"). The rulings below are GIVEN; the unmet claim
 (#0418) was closed the same day by relaxing the envelope's clash rules to the gate's exact detectors ("The clash rules
 relaxed to Bach's practice", after the rulings). A blind A/B of that relaxation, and the line frame's promotion, wait
-for the ear.** History as first written: Landed: the countersubject figure mine and its table (`tools/mine_countersubject_figures.py`,
+for the ear.** **The ear kept the relaxation (11-8); the line frame `4-4_1bar_bar_2v_line` was promoted from
+confirming sweep 2 and the invention switched to `invertible: false` (operator ruling, 2026-09-16).** History as
+first written: Landed: the countersubject figure mine and its table (`tools/mine_countersubject_figures.py`,
 `data/mined/_corpus/countersubject_figures.yaml`), then the composer (`counterpoint.cs_build_*`), its sweep wiring
 (`--invertible false`; it also needed `--product complex` until the joint product retired on 2026-09-16) and tests. It is reachable from that sweep only: every genre stays
 `invertible: true`, so no composed piece changes. The one unmet claim -- moves into a beat step within 15 points of
@@ -834,9 +837,22 @@ the keys in the worktree's `output\cs_bach_practiceb_keys\`. Each file: subject
 octave exchange. Carried from the first A/B: the builder can sit the upper line an octave higher in section 3 than
 in section 1 (the same in both files of a pair, as the subject is shared).
 
-*Ear verdict (operator, blind, 2026-09-16; unblinded after both modes, `ab_keysesults_unblinded.txt`):* relaxed 11,
+*Ear verdict (operator, blind, 2026-09-16; unblinded after both modes, `ab_keys
+esults_unblinded.txt`):* relaxed 11,
 before-relaxation 8. Major relaxed 6-4; minor relaxed 5-4, minor pair 9 unpicked. A near split: the relaxation is not
 heard as worse, and not clearly heard as better.
+
+*Promotion and the confirming composes (operator ruling 2026-09-16: "keep relaxed").* Confirming sweep 2 promoted as
+`4-4_1bar_bar_2v_line`, and the invention switched to `invertible: false`. `compose --genre invention --seed 1000`:
+C major 0 errors, 5 warnings (drew `subject_C_6_348`); D minor 1 error (drew `subject_Am_2_184`), an unwarranted
+raised leading tone in the subject itself, which the leading-tone speller raises when it leaps away. That affects 71
+of 255 listed minor subjects in the invertible frame and 75 of 230 in the line frame, filed as #0462. Blind Bob on C:
+NOT FIT. His faults trace to open findings, not to the frame: the broken first answer at bar 2, and the countersubject
+seated two octaves above it (#0436), the parallel octaves at every inversion entry (bars 9, 18, 21, 24, 27; #0368),
+and the episodes' struck sevenths and ninths over a rocking bass (#0439). One observation is this frame's own: the
+drawn countersubject spans a fourth, ends where it began and shakes on two notes in its middle ("an ornament playing
+at being a counter-subject"). The listed order keeps each subject's first-drawn survivor, with nothing asking for
+direction, which is the "motif of its own" gap above.
 
 ---
 
