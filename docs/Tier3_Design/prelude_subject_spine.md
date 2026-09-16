@@ -37,6 +37,7 @@ generator" — is why the 2026-08-04 rescope found *"every prelude sounds the sa
 request was for nothing but sixteenths. The rescope misattributed the fault to the generator and
 moved the prelude to the mined-cell path; that produced root cause 1 by a different route. The
 invention calls the same function, so **it has been forced into uniform sixteenths too.**
+(History: the km selector and its template catalogue were retired 2026-09-16, #0419.)
 
 ## The design
 

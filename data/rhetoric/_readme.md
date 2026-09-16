@@ -1,37 +1,16 @@
 # rhetoric
 
-**The affect / rhetoric layer's data home.** Two files here, plus the `affects/` subfolder.
+**The affect / rhetoric layer's data home.** One file here, plus the `affects/` subfolder.
 An *affect* (the named passion a genre is composed in) supplies mode, tempo character,
-interval vocabulary and a default tension curve; the two files here are the metre-agnostic
-rhythm shapes a subject head may take (`km_rhythm_templates.yaml`) and the named dramaturgic
+interval vocabulary and a default tension curve; the file here holds the named dramaturgic
 arcs a piece may follow (`tension_curves.yaml`). The affect definitions themselves are one
 file each under `affects/` — see `affects/_readme.md`.
 
 Nothing here is auto-loaded; each file has a distinct consumer named below.
 
-## km_rhythm_templates.yaml
-
-A **kopfmotiv (head-motif) rhythm catalogue**, keyed by `rhythmic_archetype`. Loaded and
-validated by `theory/rhythm_km_templates.py` (`_load_km_templates`), then consumed by the
-subject generator through `enumerate_km_rhythm_patterns` (`subject_generator/
-generate_seed_setup.py`, `spun_cell.py`). Each template is a rhythmic CHARACTER, not a
-pitched motif — a head's rhythm is a metre-agnostic PROPORTION and these lists are 4/4's
-grid instantiation of it; for a metre whose authored set is empty the selector down-scales
-the ratio onto that metre's grid.
-
-- **Top-level keys** — the four `rhythmic_archetype` values, exactly the closed set
-  `VALID_RHYTHMIC_ARCH` in `brief/brief_resolver_affect.py`: `running`, `dotted`,
-  `suspensive`, `mixed`. An affect's `rhythmic_archetype` selects the bucket; a key here
-  that is not one of the four is dead (never selected), a missing one starves that archetype.
-- **Each value** — a non-empty list of patterns. A pattern is a list of duration strings
-  (`["1/2", "1/8", "1/8"]`). The loader asserts the value is a list and each pattern is a
-  list; every duration is parsed as a `Fraction` and **must be in `VALID_DURATIONS`**
-  (`theory/sg_constants.py`) or the load throws. Patterns run 3 or 4 notes today (the
-  `KM_MIN_NOTES` / `KM_MAX_NOTES_OFFSET` zone); the inline comments (`# held attack then
-  run`, etc.) are documentation only, never parsed.
-
-There is no default and no per-metre variant in this file: it is one authored grid
-instantiation per archetype, and the selector derives every other metre from it.
+The kopfmotiv rhythm catalogue `km_rhythm_templates.yaml` is retired (#0419, 2026-09-16): its
+selector had no caller once the joint subject path was deleted
+(`docs/Tier3_Design/counterpoint_solver_legal_set.md` §11.14).
 
 ## tension_curves.yaml
 

@@ -30,8 +30,8 @@ reader, and add it to that reader's group or the load refuses it.
 
 - `mode` — `major` or `minor` (`VALID_MODES`). Sets the scale the piece is built on.
 - `rhythmic_archetype` — one of `running`, `dotted`, `suspensive`, `mixed`
-  (`VALID_RHYTHMIC_ARCH`). Selects the head-rhythm bucket in
-  `data/rhetoric/km_rhythm_templates.yaml`.
+  (`VALID_RHYTHMIC_ARCH`). `running` makes the piece draw its final from Bach's real finals
+  (`composition_model/base.py`).
 - `notes_per_bar` — `[min, max]`, two positive ints with `max >= min`. The subject/figure
   density band. Validated as exactly a two-element list of positive ascending ints.
 - `contour` — `arch`, `ascending`, `descending`, or `mixed` (`VALID_CONTOURS`). **Optional;

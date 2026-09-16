@@ -270,8 +270,7 @@ examples.
 | `instrument_profiles` | [string, ...] | One instrument name per voice; length = `voice_count`; names reference `instruments.yaml` |
 
 Zone sizes are not genre fields. Per-zone note counts are derived from
-the subject length: the Kopfmotiv has between `KM_MIN_NOTES` (3) and
-`length_bars + KM_MAX_NOTES_OFFSET` (length_bars + 2) notes, the
+the subject length: the Kopfmotiv has at least `KM_MIN_NOTES` (3) notes, the
 Fortspinnung at least `FORT_MIN_NOTES` (3), the Kadenz at least
 `KAD_MIN_NOTES` (2). Zone durations are not prescribed either — they
 emerge from the rhythm patterns chosen for each zone, subject to

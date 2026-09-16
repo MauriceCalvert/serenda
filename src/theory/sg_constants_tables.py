@@ -122,8 +122,8 @@ from common.constants_duration import (  # noqa: F401,E402  re-export
 # T6 constants
 # ---------------------------------------------------------------------------
 
-# The SUBJECT GENERATOR's tick lattice -- its cell geometry, its km rhythm ratios and its
-# transform catalogue all count in 1/SLOTS_PER_WHOLE_NOTE units. It is NOT the legal note-carry
+# The SUBJECT GENERATOR's tick lattice -- its cell geometry and its transform catalogue count in
+# 1/SLOTS_PER_WHOLE_NOTE units. It is NOT the legal note-carry
 # grid: that is `common.constants_duration.LEGAL_GRID`, which `output.score_source` asserts.
 #
 # The two were the same number until 2026-08-03 and `score_source` simply borrowed this one,
@@ -133,6 +133,20 @@ from common.constants_duration import (  # noqa: F401,E402  re-export
 # and counter-subject at the QUAVER, eight times coarser. The demisemiquaver is the figure
 # vocabulary's, not the subject's (operator ruling 2026-08-03).
 SLOTS_PER_WHOLE_NOTE:  int = 16
+
+
+def off_generator_lattice(durations: frozenset[Fraction]) -> list[Fraction]:
+    """The durations that are not a whole multiple of 1/SLOTS_PER_WHOLE_NOTE, ascending."""
+    return sorted(d for d in durations if (d * SLOTS_PER_WHOLE_NOTE).denominator != 1)
+
+
+# Catches the generator vocabulary and this lattice drifting apart: bind VALID_DURATIONS to the
+# wider composed set and its demisemiquaver fails here at import, since 1/32 is off a 1/16 lattice.
+assert not off_generator_lattice(VALID_DURATIONS), (
+    f"every generator duration must land on the 1/{SLOTS_PER_WHOLE_NOTE} lattice; "
+    f"{off_generator_lattice(VALID_DURATIONS)} do not -- keep common.constants_duration."
+    f"GENERATOR_DURATIONS floored at 1/{SLOTS_PER_WHOLE_NOTE}"
+)
 
 CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 8)
 

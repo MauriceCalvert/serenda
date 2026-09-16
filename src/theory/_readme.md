@@ -37,8 +37,6 @@ decisions are made here, only computations.
 - `rhythm_partition.py`, `rhythm_enumerate.py` — constrained duration-partition enumeration and
   the public pattern enumeration the subject generator uses.
 - `rhythm_order.py` — orderings of a duration multiset by zone character.
-- `rhythm_km_templates.py`, `rhythm_km_ratio.py` — curated head rhythm templates and their
-  metre-relative instantiation.
 - `rhythm_shape.py` — duration runs, undotting, grid alignment.
 - `tempo_notation.py` — metronome beat-unit arithmetic.
 

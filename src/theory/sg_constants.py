@@ -70,10 +70,7 @@ def tunable_float(name: str) -> float:
 # ---------------------------------------------------------------------------
 
 KM_MIN_NOTES:         int = 3
-# km_max = length_bars + KM_MAX_NOTES_OFFSET; the tunable widens the kopfmotiv
-# head-note ceiling (admits longer head gestures) without a code change.
-KM_MAX_NOTES_OFFSET:  int = tunable_int("km_max_notes_offset")
-KAD_MIN_NOTES:        int = 2
+KAD_MIN_NOTES:       int = 2
 FORT_MIN_NOTES:       int = 3
 
 # ---------------------------------------------------------------------------

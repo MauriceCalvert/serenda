@@ -1,5 +1,9 @@
 # Closing #0136 — the imitative 6/8 gigue
 
+> **Change 1 RETIRED 2026-09-16 (#0419):** the metre-relative km selector
+> (`theory.rhythm_km_templates`, `theory.rhythm_km_ratio`) and `km_rhythm_templates.yaml` are
+> deleted — no caller survived the joint subject path. The Change 1 sections below are history.
+
 Status: **Change 1 + Change 3 IMPLEMENTED** on `s/metre-relative-heads` (2026-07-17),
 together with the register fix
 [#0160](../../workflow/findings/archive/0160-ricercar-voice0-register-overflow.md) that

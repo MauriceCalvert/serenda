@@ -41,9 +41,7 @@ cap.
 - `km_tonic_max_count` (1) — tonic occurrences allowed in the kopfmotiv.
 - `km_min_characteristic_leaps` (1) — realised leaps the kopfmotiv must contain.
 - `km_leap_floor_diatonic` (3) — smallest interval counting as such a leap (3 = a fourth).
-- `km_max_notes_offset` (3) — `km_max = subject_length_bars + this` (head-note ceiling).
 - `phase3_subject_cap` (30) — subjects enumerated per kopfmotiv.
-- `kopfmotiv_min_pool` (20) — pool refills below this size.
 - `figure_weight` (100) — phase-3 CP-SAT reward for figure regularity.
 - `ascending_bonus` (10) — reward for upward direction.
 - `span_bonus` (30) — reward for a wide (soft-limited) range.

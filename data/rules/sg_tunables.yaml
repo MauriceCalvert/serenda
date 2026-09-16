@@ -26,7 +26,6 @@ tonic_max_recurrence: 2      # tonic repetitions allowed in the subject
 km_tonic_max_count: 1        # tonic occurrences allowed in the kopfmotiv
 km_min_characteristic_leaps: 1  # realised leaps the kopfmotiv must contain
 km_leap_floor_diatonic: 3    # smallest interval counting as such a leap (3 = fourth)
-km_max_notes_offset: 3       # km_max = subject_length_bars + this (head-note ceiling)
 
 # --- Rhythm gate (subject_gate_and_pick.md) ---
 # Reject a subject whose fraction of quarter-or-longer notes exceeds this. Corpus p90 over

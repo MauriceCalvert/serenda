@@ -99,8 +99,8 @@ melodic score; `gesture_pool_bias`; `KM_ARCHETYPE_STEER_WEIGHT`; `line_span_soft
 **ADD:** `subject_long_note_fraction_max = 0.6` — the only new number.
 
 **KEEP (gates / structural):** span window; `km_tonic_max_count`; `tonic_max_recurrence`;
-`km_min_characteristic_leaps`; `km_leap_floor_diatonic`; `km_max_notes_offset`; `KM_MIN_NOTES`;
-`phase3_subject_cap`; `kopfmotiv_min_pool`; `line_span_safety_ceiling`; `cs_max_descent_diatonic`;
+`km_min_characteristic_leaps`; `km_leap_floor_diatonic`; `KM_MIN_NOTES`;
+`phase3_subject_cap`; `line_span_safety_ceiling`; `cs_max_descent_diatonic`;
 CS suspension/contrary bonuses (`cs_weights.yaml`, out of scope here).
 
 Net: ~34 numbers → ~12, one new; archetype pin becomes an admit-only-that-family gate (boolean).

@@ -902,6 +902,10 @@ subjects and freezes each against its countersubjects (`subject_dcp_complex`); t
 
 - **Deleted modules:** `head_pool`, `head_gesture`, `head_rhythms`, `law_head`, `law_opening`, `select`, with their
   tests; `solve_pref.solve_drawn`; `rhythm_km_templates.km_template_catalogue`; the `kopfmotiv_min_pool` tunable.
+  With that accessor gone the rest of the km catalogue had no reader and was retired after it (#0419):
+  `theory.rhythm_km_templates`, `theory.rhythm_km_ratio`, `data/rhetoric/km_rhythm_templates.yaml`, their test and
+  the `km_max_notes_offset` tunable. The generator-lattice assert that lived in `rhythm_km_ratio` moved to
+  `theory.sg_constants_tables`.
 - **Frame and laws:** `SolveFrame.head` and `SolveFrame.opening_degree` are gone, and `build_legal_model` adds only
   the subject-hard laws, the invertibility mode and the leading-tone raise. Only the joint solve set either field: a
   frozen line already carries its opening and its head. `law_rhythm.add_attack_pattern` pins a voice's whole span.

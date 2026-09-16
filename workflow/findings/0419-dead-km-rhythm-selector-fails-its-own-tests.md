@@ -2,7 +2,7 @@
 id: 419
 slug: dead-km-rhythm-selector-fails-its-own-tests
 severity: low
-disposition: open
+disposition: implemented
 scope: theory.rhythm_km_templates, theory.rhythm_km_ratio, data/rhetoric/km_rhythm_templates.yaml
 rules: []
 blocked_by: []
@@ -46,3 +46,21 @@ the selector to its tests instead would serve no consumer.
 ```
 
 3 failed, 7 passed on master `0a62339d` (and on `s/sg-retire-joint-path`).
+
+## Resolution
+
+Retired, not repaired (2026-09-16, `s/sg-retire-km-catalogue`). Deleted `src/theory/rhythm_km_templates.py`,
+`src/theory/rhythm_km_ratio.py`, `data/rhetoric/km_rhythm_templates.yaml`, `tests/km_metre_relative_test.py`,
+`sg_constants.KM_MAX_NOTES_OFFSET` and the `km_max_notes_offset` tunable. `KM_MIN_NOTES` stays (read by
+`corpus/tools/subject_extract.py`).
+
+One live guard lived in the dead module: the import-time assert that every generator duration lands on the
+1/`SLOTS_PER_WHOLE_NOTE` lattice (it is what fails if `GENERATOR_DURATIONS` is ever bound to the composed set and
+its demisemiquaver). It moved beside the lattice in `theory.sg_constants_tables` as `off_generator_lattice`, with
+falsifiers in `tests/generator_lattice_test.py` (the composed 1/32 and an off-grid fixture must be rejected).
+
+Docs updated: `data/rhetoric/_readme.md`, `data/rhetoric/affects/_readme.md`, `data/rules/_readme.md` (also dropped
+the stale `kopfmotiv_min_pool` line Session 4 left), `src/theory/_readme.md`, `subject_architecture.md`,
+`subject_gate_and_pick.md`, `counterpoint_solver_legal_set.md` §11.14, `prelude_subject_spine.md`,
+`gigue_0136_closure.md`. The superseded Tier4 `subject_generator.md` / `subject_generator/rules.md`, archives, logs
+and `tools/lab/manifest.yaml` (lab is to be rewritten) are left as history.

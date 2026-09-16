@@ -85,7 +85,7 @@ LEGAL_GRID: Fraction = min(VALID_DURATIONS)
 # measured, as `fortspinnung` losing its fault-clean gate.
 #
 # Every duration here lands on the subject lattice; that is the invariant, and it is asserted
-# where the lattice is defined (`theory.rhythm_km_ratio`) rather than restated here.
+# where the lattice is defined (`theory.sg_constants_tables`) rather than restated here.
 GENERATOR_DURATIONS: frozenset[Fraction] = frozenset(
     d for d in VALID_DURATIONS if d >= Fraction(1, 16)
 )
