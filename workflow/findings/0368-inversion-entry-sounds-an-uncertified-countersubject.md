@@ -72,3 +72,32 @@ subject holds its last note over the countersubject's fourth note, making a 9th 
 on beat 4. In D minor (bar 21) this becomes B♭ against A. His diagnosis matches the root above: the upright pairing is
 consonant, and the inverted one was never checked against the countersubject. So it recurs across three libraries
 and two subjects.
+
+## What Bach sets against an inverted subject (measured 2026-09-16)
+
+The two-part inventions (canonical.db, BWV 772-786). The subject head is voice A's first K attacks and the
+countersubject head is voice A's attacks from the answer's entry at the same offsets. An inverted statement is K
+attacks with the head's rhythm and its negated diatonic steps (tolerance TOL steps per interval). At the statement's
+offsets, the other voice is classed as the countersubject upright, the countersubject inverted, or free:
+
+| K, TOL | inverted statements | countersubject upright | countersubject inverted | free | other voice not attacking |
+|---|---|---|---|---|---|
+| 5, 0 | 3 | 0 | 0 | 3 | 0 |
+| 4, 0 | 11 | 0 | 0 | 11 | 0 |
+| 5, 1 | 23 | 1 | 0 | 19 | 3 |
+| 6, 1 | 4 | 0 | 0 | 2 | 2 |
+
+For comparison, UPRIGHT statements are accompanied by the upright countersubject 8 to 12 times (K 5/4, TOL 0/1).
+Bach accompanies an inverted subject with free counterpoint. He does not use the countersubject, upright or
+inverted. So the first fix option above (certify CS1 x inv(S) at the sweep and gate the treatment on it) would
+certify a combination Bach does not write. The corpus supports the second: a counter-line solved against the
+inverted subject, the way an episode's free voice is. That changes what every inversion entry sounds, so the choice
+is the operator's.
+
+This is also the fault blind Bob heard in every seed-1000 minor invention (continue_sg.md item 1): the "parallel
+octaves in the descending-scale episodes at beat 2.5, bars 9, 18, 21, 24, 27" are these inversion entries (trace
+`L2 Entry bar 9 Dm inversion`; checker `parallel_perfect` warnings at bars 9, 18, 21, 24 and 27, beat 2.5, in
+invention Dm 1000 on `a7f4beaa`).
+
+Scripts (main checkout): `output\pruned_worktrees\f0368-bach-inversion-measure\`,
+`measure_inversion_accompaniment.py` (exact) and `mia2.py K TOL` (tolerant).
