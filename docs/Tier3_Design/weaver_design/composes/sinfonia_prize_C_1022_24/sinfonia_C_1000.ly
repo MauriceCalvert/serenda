@@ -1,7 +1,7 @@
 \version "2.24.0"
 \header {
   title = "Sinfonia in C"
-  composer = "Sérenda 26/09/15"
+  composer = "Sérenda 26/09/16"
   instrument = "Bassoon, Flute_Concert, Recorder_Bass"
   tagline = ##f
 }

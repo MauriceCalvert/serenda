@@ -39,7 +39,7 @@
    {
     "name": "--bars / --total-bars N",
     "gloss": "Request the PIECE total in bars; default is the genre's own length (derived by the model, or seed-drawn).",
-    "detail": "The close's span is taken off and the body's share stamped as brief.schedule_bars (it must leave MIN_BODY_BARS); a device_schedule genre runs a length-targeted walk to fill it. N is not yet exact — the close engine appends the final's own span (#0346)."
+    "detail": "N is EXACT (#0346): the final cadence is drawn first, off its own seeded stream (planner/cadence_final_draw.py), and its own span is what comes off N — so the body's share, stamped as brief.schedule_bars (it must leave MIN_BODY_BARS), plus the appended final equals N. A device_schedule genre runs a length-targeted walk to fill its share."
    },
    {
     "name": "--form",

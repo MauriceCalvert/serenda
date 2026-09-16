@@ -334,11 +334,15 @@ workflow/tools/lawcheck/
 
 **These counts are MEASURED, not estimated, and the distinction is load-bearing.** This spec's first
 revision put `mod_positions` in `r1_rules.py` under a "~55 SLOC" estimate; the transcription came out
-at **98 statements, 18 over the cap** — and M008 said nothing, because `gitdate.is_new` FAILS OPEN on a
-file git does not yet track (`gitdate.py`'s own docstring: "the path is untracked … treated as EXEMPT").
-The size gate is therefore structurally blind to a new module until the commit that introduces it has
-already landed, so a SLOC estimate in a spec is a number nobody can check at the moment it matters.
-Anyone re-splitting these modules re-measures with `check_m008._statement_lines`; nobody re-estimates.
+at **98 statements, 18 over the cap** — and M008 said nothing, because `gitdate.is_new` then FAILED
+OPEN on any file git did not yet track. **Since #0279 it does not**: a path present on disk but absent
+from `HEAD`'s tree is classified NEW, and only genuinely unknown provenance (git unavailable, no
+resolvable `HEAD`, a dateless shallow clone) still fails open — so the gate would catch that
+98-statement module today, while it is being written. It is still not proof. A green lawcheck run does
+not on its own establish that a new or edited module obeys M006/M008: `--new-only` reports an
+already-over-cap module only when it grows, and the hook lints the working tree, not the index. A SLOC
+estimate in a spec therefore remains a number nobody should trust. Anyone re-splitting these modules
+re-measures with `check_m008._statement_lines`; nobody re-estimates.
 
 The cap is a forcing function for cohesion, and here it forces two right seams: **classification is a
 question about a NAME, position is a question about WHERE an expression sits, judgement is a question
@@ -4485,20 +4489,22 @@ where.
     table and its `total_bars` prose wrong, and `arc_planner.md` interpolates over position at three
     of the sites L028 rejects. Step 3 makes `cadence_planner.md`'s bar-reservation rules wrong. Each
     must be updated with the step that breaks it, not after.
-15. **M008 is structurally blind to a new module until after the commit that introduces it lands** —
-    found while transcribing step 1, 2026-08-06, and NOT a step-1 defect. `check_m008.check` gates on
-    `gitdate.is_new(path=path)`, and `gitdate.add_date` reads `git log --diff-filter=A`, which sees only
-    COMMITS. An untracked or merely staged file has no add-date, `is_new` fails open by documented
-    design ("the path is untracked … treated as EXEMPT — we never fail closed on a file whose
-    provenance we cannot establish"), and the size cap is therefore not enforced at the one moment it
-    would help: while the module is being written. Step 1's `r1_rules.py` reached **98 statements
-    against a cap of 80** with `lawcheck_run.py` exiting 0 on it. The same hole applies to M006. The
-    fail-open is right for a file whose provenance is genuinely unknown and wrong for a file that is new
-    *because it does not exist at `HEAD`* — a state `git status` can tell apart and `add_date` cannot.
-    *Triage: a finding, and its own session — it is a defect in the lawcheck suite, reachable by every
-    future new module, and repairing it means deciding how `is_new` should read the index, which is
-    nothing to do with L028.* Step 1 works around it by stating MEASURED statement counts (§3.3a) and
-    by §15 running the counter explicitly.
+15. **M008 was structurally blind to a new module until after the commit that introduced it landed —
+    CLOSED by #0279.** Found while transcribing step 1, 2026-08-06, and NOT a step-1 defect.
+    `check_m008.check` gates on `gitdate.is_new(path=path)`, and `gitdate.add_date` reads
+    `git log --diff-filter=A`, which sees only COMMITS; an untracked or merely staged file has no
+    add-date. `is_new` then blanket-grandfathered that missing date, so the size cap was not enforced
+    at the one moment it would help: while the module is being written. Step 1's `r1_rules.py` reached
+    **98 statements against a cap of 80** with `lawcheck_run.py` exiting 0 on it, and the same hole
+    applied to M006. **#0279 split the ambiguous None**, exactly along the line this item drew: a path
+    absent from `HEAD`'s tree but present on disk is classified NEW (`git ls-tree HEAD -- <path>`
+    empty against a resolvable HEAD is the falsifiable test), while genuinely unknown provenance — git
+    unavailable, no resolvable `HEAD`, a dateless shallow clone — still fails open, because a file
+    whose age cannot be established must never block a commit. #0369 then made the classification the
+    same inside a worktree's pre-commit hook as from a shell. What remains true, and is why §3.3a
+    states MEASURED counts and §15 runs the counter explicitly: a green lawcheck run is still not
+    proof, since `--new-only` reports an already-over-cap module only when it grows, and the hook lints
+    the working tree, not the index.
 16. **`prelude_derivation` is a registered model with no genre and no test of its own class** — found
     2026-08-06 while ruling §4.2's `resolve_total_bars` deletion, and NOT a step-2 defect. No
     `data/genres/*.yaml` carries `form: prelude_derivation`, so it is reachable only by an explicit

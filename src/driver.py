@@ -351,8 +351,10 @@ def compose(
 
     # Render the body (weave_realizer_wiring S4.4): the woven 3-voice sinfonia lays its whole
     # surface at once; every other genre keeps the block realizer + shared cadences + adaptive
-    # episodes + the #0150 cadence reseat, byte-for-byte. Returns the directed free-tail spans; the
-    # all_notes.sort below canonicalises order, so stage interleaving is not output-bearing.
+    # episodes, byte-for-byte. (The #0150 cadence reseat that used to sit at the end of that list
+    # went with the physical max_leap excision, `c87fa7b3` -- it was leap-keyed machinery.) Returns
+    # the directed free-tail spans; the all_notes.sort below canonicalises order, so stage
+    # interleaving is not output-bearing.
     free_tail_spans, played = _render_body_stages(
         brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
         spans=spans, all_notes=all_notes, tracer=tracer,

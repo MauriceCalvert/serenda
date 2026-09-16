@@ -450,4 +450,39 @@ master `3e83fde8`.
   closed). `canon` is untouched.
 - **Gate:** 262 targeted tests passed; lawcheck `--new-only` clean; M008 measured; `validate.py` OK.
 
-Commit pending operator approval.
+### Integration 2026-09-16 — rebased onto master `8ebca3b1`, re-confirmed, anchors re-composed
+
+The branch was rebased onto master `8ebca3b1` (26 commits on, notably #0393 `c7ada6da`, #0375
+`8ebca3b1` and the whole prelude break-plan arc). **The rebase was clean — no conflict.** The
+confirmation was re-predicted from the rebased code, not carried over from the run above, because
+#0393 had landed in between; predictions went to `output\f0346_integrate\PREDICTIONS.md` first.
+
+| piece | predicted | result |
+|---|---|---|
+| prelude C/1000 `--bars 32` | exactly 32; the break-plan work changed the prelude's figures, not the walk's arithmetic | **32 bars**, 0 errors, 0 warnings |
+| sarabande Am/1000 | 32; 0 errors; ends on the major third (C#5 over A2); and with #0393 now on master the bar-31 approach should carry **G#**, the leading tone the earlier run lacked | **32 bars**, 0 errors, 3 warnings; bar 32 **C#5 over A2**; bar 31 is A4 then **G#4** over D2 E2 |
+| invention C/1000 | 0 errors | **37 bars**, 0 errors, 1 warning |
+
+All three held; the #0393 exposure recorded above is closed by #0393's own landing, exactly as
+predicted from the rebased code.
+
+**Weaver anchors re-composed on the rebased tip (`weaver_algorithm.md` §12).** The 2026-09-15 anchors
+were humanised before #0382 (`33f7155e`) cut the consort connection fill to 1.0 tick, so their
+`.human.mid` still carried ducked-note overlaps and `publisher/temperament.temper_track` refused the
+render (`tick 2752, channel 0: note 71 starts while [72] still sound`). Re-composed with the §12
+recipe, each **31 bars, 0 errors, 0 warnings**, and `.note`/`.mid` came out **byte-identical** to the
+committed files on all three — the weaver regression held exactly. Read as MIDI, the old `.human.mid`
+files carried 215 / 228 / 182 same-channel note overlaps; the new ones carry **zero**. `.brief` loses
+`codetta` (#0375) and gains `contract` / `draw_chord_quality`; `.trace` prints half-bars as `5+1/2`.
+
+**The anchors carry `.note`/`.mid` only — no FLAC — and that is now blocked on the render, not on
+#0382.** Their audio is NOT re-rendered here: the open defect *some voices render equal-tempered while
+the mix-level check passes* is being fixed on another branch (filed there as **#0404**; master's own
+#0404 is a different finding, so cite this one by subject — the ids collide across branches and the
+integrator renumbers). Rendering now would bake a known defect into a committed reference. The FLACs
+are re-rendered once that fix lands. Confirmed by READING the `.human.mid` files, never by rendering
+them.
+
+Gate re-run on the rebased tip: the targeted pytest set green, `validate.py` OK, lawcheck `--new-only`
+clean. Committed and integrated 2026-09-16 under the operator's standing authorisation for this
+unattended session.

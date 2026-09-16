@@ -15,7 +15,9 @@ The reference material for regression sits beside this file:
 - `subjects/` — the three operator-approved reference subjects (`prize_Am_1013_08`, `prize_C_1010_13`,
   `prize_C_1022_24`) as `.mid` / `.note` / `.yaml`. These are the weaver's **anchors**: if the weaver
   changes behaviour later, re-run against these three and compare by ear.
-- `composes/` — a full pipeline compose of each of the three (all standard files + a FLAC render).
+- `composes/` — a full pipeline compose of each of the three. **No FLAC today** (§12): the bundle is
+  `.note` / `.mid` / `.human.mid` / `.mxl` / `.ly` / `.pdf` / `.trace` / `.brief`, and the audio waits
+  on the open render-temperament defect.
 
 ---
 
@@ -634,11 +636,10 @@ Read the geometry off the material:
    it lands in the sub-bass — gate-clean, nothing else touched.
 6. `grammar_rest_pass` fragments to the mined cell/rest targets; the final gate confirms **zero faults**.
 
-The result is `composes/sinfonia_prize_Am_1013_08/` (full bundle + FLAC), the operator-approved
-reference. *(Its FLAC was removed at the 2026-09-15 #0346 re-baseline, §12: it rendered the superseded
-28-bar piece. It is re-rendered at integration once #0382 is on master; until then the anchor carries
-`.mid`/`.note` only.)* The measured signatures land in the Bach-like bands (rest ≈5–11% per voice, all-attack
-≈20%, apexes late and distinct).
+The result is `composes/sinfonia_prize_Am_1013_08/`, the operator-approved reference. *(Its FLAC was
+removed at the 2026-09-15 #0346 re-baseline and has NOT come back — §12: the anchor carries
+`.note`/`.mid` only until the open render-temperament defect is fixed.)* The measured signatures land in
+the Bach-like bands (rest ≈5–11% per voice, all-attack ≈20%, apexes late and distinct).
 
 ---
 
@@ -679,7 +680,8 @@ was not bisected.
 committed and the re-composed final, on both C anchors. The anchors are therefore kept as committed,
 not regenerated: compare a re-run's BODY (bars 1-26) against these files, and read a differing final
 on the two C anchors as expected, not as a regression. Regenerating them whole would also mean
-re-rendering their `.flac`, which the tempered render refuses for this consort today (#0382).
+re-rendering their `.flac`, which the tempered render refused for this consort at the time (#0382,
+since fixed — but see the 2026-09-16 entry below for what blocks the render now).
 
 **2026-09-15 — RE-BASELINED for #0346 (exact length under the appended close; operator ruling: land on
 principle, re-baseline accepted with it).** The sinfonia is a MINED-length genre, and the mined draw is a
@@ -692,11 +694,34 @@ are redrawn (`prize_Am_1013_08` BWV 578; both C anchors BWV 787). Re-composed on
 errors, 0 warnings** (the two C anchors previously carried 1 warning); 12 entries, 8 episodes (was 11/7).
 Every committed file was replaced file for file (`.note`, `.mid`, `.human.mid`, `.mxl`, `.ly`, `.pdf`,
 `.trace`, `.brief`, `batch_summary.txt`), **except the `.flac`, which was REMOVED**: it rendered the
-superseded 28-bar piece, and the tempered render still refuses `sinfonia_trio`. **The anchors' FLAC
-renders are re-rendered at integration, once #0382 is on master** (the consort fill fix that lets
-`sinfonia_trio` render in temperament); #0382 was being integrated at the time of this re-baseline.
-**Until then the anchors carry `.mid`/`.note` only** (with the rest of the score bundle above), no audio. **The regression is now: re-compose, and every `.note`/`.mid` is byte-identical, all 31 bars**
-(the body is no longer 26 bars, and the close is the one committed here).
+superseded 28-bar piece. **The regression is now: re-compose, and every `.note`/`.mid` is
+byte-identical, all 31 bars** (the body is no longer 26 bars, and the close is the one committed here).
+
+**2026-09-16 — re-composed at integration, and the FLACs are NOT coming back yet.** #0346 was rebased
+onto master `8ebca3b1` and the three anchors were re-composed on that tip with the recipe above. The
+regression above **held exactly**: `.note` and `.mid` are byte-identical to the files committed on
+2026-09-15, on all three, 31 bars, 0 errors, 0 warnings each. Three kinds of file did change, all
+explained by master, none by the weaver:
+
+- `.human.mid` — **the point of the re-compose.** The 2026-09-15 anchors were humanised before #0382
+  (`33f7155e`) cut the consort connection fill to 1.0 tick, so their ducked notes still overlapped:
+  read as MIDI, `prize_Am_1013_08` carried 215 same-channel note overlaps, `prize_C_1010_13` 228 and
+  `prize_C_1022_24` 182, and `publisher/temperament.temper_track` refused the render on the first one
+  whose two pitches need different Werckmeister bends (`tick 2752, channel 0: note 71 starts while
+  [72] still sound`). The re-composed files carry **zero** same-channel overlaps. That was confirmed by
+  READING the three `.human.mid` files, not by rendering them — see below.
+- `.brief` — `codetta` is gone (retired by #0375, `8ebca3b1`, refused at load); `contract:
+  swap_dialogue` and `draw_chord_quality: false` are new keys from `51c117ea` and `f836b351`.
+- `.trace` / `.ly` / `.mxl` / `.pdf` — the trace now prints a half-bar as `5+1/2` rather than `5.5`,
+  and the engraved files carry the compose date.
+
+**The FLACs are still absent, and it is no longer #0382 that holds them.** The blocker is now the open
+render defect *some voices render equal-tempered while the mix-level check passes*, filed as **#0404 on
+the branch that is fixing it** (master's own #0404 is a different finding — the ids collide across
+branches and the integrator renumbers, so cite this one by its subject). Rendering the anchors today
+would bake that known defect into a committed reference. **Until it lands the anchors carry
+`.note`/`.mid` only** (with the rest of the score bundle above), no audio; the `reaper_render.py`
+line in the recipe above is therefore NOT to be run for these three yet.
 
 ---
 
