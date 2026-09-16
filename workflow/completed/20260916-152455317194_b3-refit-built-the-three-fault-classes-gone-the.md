@@ -1,0 +1,13 @@
+## 2026-09-16 (15:24) — B3 refit built: the three fault classes gone, the hard stop fired on follow-on faults; not merged
+
+Prelude break plan B3 refit (docs/Tier3_Design/prelude_break_plan.md S5.3 *B3 refit* and *B3 refit Outcome*, S5.5 row 7b), branch s/prelude-b3-refit. Operator ear verdict on preludes3 (B3 as built): approved.
+
+Analysis first (corpus, preludes slice, two-chord duple bars): Bach re-fits a second half, he does not transpose it (uniform diatonic shift 0.20, chord role kept 0.27, a chord tone stays one 0.90, second-half pulse on the new chord 0.82/0.88 swap); one shift per STRAND of the figure's implied polyphony scores 0.87/0.95 with contour 0.96/0.93. The bass attacked at the half is the root only 0.28-0.32 and never arrives by tritone (0 of 106). A key-seam second chord is diatonic to both keys 0.59/0.54; consecutive split bars repeat the second chord 0.13/0.06.
+
+Built: (e) spun_refit -- a window inside a statement re-fits the literal tail strand by strand (the builders render only statements starting in a window); (f) spun_peer_change -- the peer's first onset at a mid-bar change is a line onset (no root obligation, no tritone, a chord tone by step/third); (g) harmonic_planner_clock -- the second chord is a pivot at a seam and never repeats the bar before (ticket thrown over every option, excluded draws re-mapped: half_bar_clock.drawn_admitted).
+
+One confirming compose against a fresh master baseline (byte-identical to preludes3): triple-metre seeds and other genres byte-identical; structure unchanged; the 8 predicted second chords moved (Bb_1 b18's degree spelled C#dim by the quality draw); 5 of 6 named tails exact, the 6th within a note; no tritone into a half (2 before), the root at 9 of 47 halves (28); 0 errors, 0 parallels; 265 targeted tests, lawcheck clean.
+
+HARD STOP: chord_not_stated 0 -> 8 in Bb_1 and 0 -> 1 in Bb_4 (the second chord's root unstated: in Bach the first beat of the second half sounds the root 0.91, the refit 0.77), a strand collision (Bb_3 b19 D5 D5 D5, the inward tie rule), an exact within-bar repeat where the chords share the strand's tones (Bb_1 b7, b17-18), downbeat tritones 2 -> 4 (Bb_4 b13 etc.). Blind Bob 0/3 FIT: every B3 fault class he named in preludes3 is gone; the new ones are the above. Root cause: the refit chose each voice's notes at the change independently; Bach composes the beat with both voices. Next: measure that joint beat before any code.
+
+Delivered as built to d:\downloads\serenda\preludes4 (Bb_1, Bb_3, Bb_4 change; F_2, Eb_5 unchanged). Not merged to master: awaiting the operator's ear and ruling.

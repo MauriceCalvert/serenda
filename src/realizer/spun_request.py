@@ -49,6 +49,8 @@ class SecondVoiceRequest:
     quality_pcs:  frozenset[int]       # the slot's mandatory quality tones (7th, dim/aug 5th) a
                                        # moving voice should reach for; empty off the elaborate path
                                        # and on plain triads, so the quality bias is then inert
+    chord_pcs:    frozenset[int]       # the window's chord: what a moving voice sounds where a chord
+                                       # changes INSIDE the bar (the B3 refit's line onset)
     prev_fig:     tuple[Note, ...]     # the seam carry: previous close, figure voice
     prev_sup:     tuple[Note, ...]     # the seam carry: previous close, second voice
 

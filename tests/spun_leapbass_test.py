@@ -35,7 +35,7 @@ def _request(*, prev_pos: int | None, metre: tuple[int, int] = (4, 4)) -> Second
         fig_notes=list(_FIG), base_pos=_BASE_POS, fig_is_upper=True,
         bar_start=Fraction(0), bar_end=bar_end, bar_span=(Fraction(0), bar_end), metre=metre,
         inst_low=_LOW, inst_high=_HIGH, prev_pos=prev_pos, pos_midi=key_pos_midi("C"),
-        raised_pcs=frozenset(), quality_pcs=frozenset(), prev_fig=(), prev_sup=())
+        raised_pcs=frozenset(), quality_pcs=frozenset(), chord_pcs=frozenset(), prev_fig=(), prev_sup=())
 
 
 def check_beat_onsets_strike_every_beat_simple_and_compound():

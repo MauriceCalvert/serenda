@@ -35,7 +35,8 @@ def clock_node(i) -> "TraceNode | None":
     split: int = sum(len(bar_windows(bar=b, bar_length=i.bar_length, grid=i.harmonic_grid)) > 1
                      for b in bars)
     return TraceNode(label=f"CLOCK    half_bar  {split} of {len(bars)} spun bars change chord at "
-                           f"the half (a bar falling a fifth into the next holds its chord)")
+                           f"the half (a bar falling a fifth into the next holds its chord; the second "
+                           f"chord never repeats the bar before's, and at a key seam it is a pivot)")
 
 
 def break_node(i) -> TraceNode:

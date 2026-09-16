@@ -28,6 +28,7 @@ from common.domain import (
     FigurationSpec,
     GestureCell,
     HarmonicGrid,
+    HarmonicSlot,
     Instrument,
     Note,
     Scoring,
@@ -102,8 +103,9 @@ def render_spun_span(
     The loop walks each bar's CHORD WINDOWS (`realize_window.bar_windows`): one per bar wherever the
     harmony holds the bar -- every bar of a bar-clock piece, which therefore renders exactly as it
     did -- and two where the half-bar clock changes chord at the half (prelude_break_plan.md S5.3
-    B3). Each window seats its own chord, re-seats the figure there and calls the second voice on
-    it, so the second half is the same gesture on the new chord, never the first chord run on."""
+    B3). Each window seats its own chord and calls the second voice on it; a statement that opens in a
+    window opens on its chord, and the tail of one that began in an earlier window is re-fitted onto
+    it strand by strand (`spun_bar`, the B3 refit), never the first chord run on."""
     assert spec.spun_cell is not None, (
         f"{label} span carries no cell -- the planner must draw the mined gesture and "
         "carry it on the FigurationSpec (A005); an empty cell means the executor ran "
@@ -123,9 +125,11 @@ def render_spun_span(
     # window, then this span's own previous WINDOW (finding 0177). Empty off the elaborate path.
     seam: SpunCarry = carry if spec.elaborate else EMPTY_SPUN_CARRY
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
-        for window in bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid):
+        windows: tuple[ChordWindow, ...] = bar_windows(
+            bar=bar, bar_length=bar_length, grid=harmonic_grid)
+        for window in windows:
             fig_notes, sup_notes, prev_sup_pos = _spin_window(
-                frame=frame, bar=bar, bar_length=bar_length, window=window,
+                frame=frame, bar=bar, bar_length=bar_length, window=window, windows=windows,
                 prev_sup_pos=prev_sup_pos, seam=seam)
             raw[roles.fig_voice].extend(fig_notes)
             raw[roles.walk_voice].extend(sup_notes)
@@ -148,24 +152,25 @@ def render_spun_span(
 
 def _spin_window(
     *, frame: _SpanFrame, bar: int, bar_length: Fraction, window: ChordWindow,
-    prev_sup_pos: "int | None", seam: SpunCarry,
+    windows: tuple[ChordWindow, ...], prev_sup_pos: "int | None", seam: SpunCarry,
 ) -> tuple[list[RawNote], list[RawNote], int]:
     """One chord window: seat its chord, spin the figure over it, and call the second voice on it.
-    A whole-bar window takes the bar-clock path exactly (the figure's ``window`` is then None)."""
+    A whole-bar window takes the bar-clock path exactly (the figure's ``window`` is then None). The
+    bar's EARLIER windows go to the figure with their seats, where a statement crossing into this one
+    began (the B3 refit)."""
     spec, roles, slot = frame.spec, frame.roles, window.slot
     bar_start: Fraction = (bar - 1) * bar_length
     bar_end: Fraction = bar * bar_length
     whole: bool = (window.win_start, window.win_end) == (bar_start, bar_end)
-    fig_base, sup_base = _bar_bases(
-        slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
-        fig_inst=frame.fig_inst, sup_inst=frame.sup_inst, up=frame.up, down=frame.down,
-    )
+    fig_base, sup_base = _seat(frame=frame, bar=bar, slot=slot)
     fig_notes: list[RawNote] = _bar_fig_notes(
         spec=spec, cell=frame.cell, fig_base=fig_base, up=frame.up, down=frame.down,
         fig_inst=frame.fig_inst, bar=bar, bar_start=bar_start, bar_end=bar_end,
         metre=frame.metre, pos_midi=frame.pos_midi, figure_is_bass=not roles.fig_is_upper,
         slot=slot, opens_on_root=frame.opens_on_root,
         window=None if whole else (window.win_start, window.win_end),
+        earlier=tuple((w, _seat(frame=frame, bar=bar, slot=w.slot)[0])
+                      for w in windows if w.win_end <= window.win_start),
     )
     # The support seats against the figure's PLANNED register, which is now the register that
     # actually sounds -- nothing re-octaves the bar after the fact -- so its imperfect-consonance/
@@ -180,10 +185,19 @@ def _spin_window(
         raised_pcs=slot.raised_natural_pcs if spec.elaborate else frozenset(),
         quality_pcs=(quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
                      if spec.elaborate else frozenset()),
+        chord_pcs=slot.chord_pcs,
         prev_fig=seam.tail(voice=roles.fig_voice),
         prev_sup=seam.tail(voice=roles.walk_voice),
     ))
     return fig_notes, sup_notes, sup_pos
+
+
+def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot) -> tuple[int, int]:
+    """The (figure, support) diatonic seats of *slot*'s chord in *bar* (`spun_seat._bar_bases`)."""
+    return _bar_bases(
+        slot=slot, spec=frame.spec, bar=bar, roles=frame.roles, frame_key=frame.spec.from_key,
+        fig_inst=frame.fig_inst, sup_inst=frame.sup_inst, up=frame.up, down=frame.down,
+    )
 
 
 def _strong_beat_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:

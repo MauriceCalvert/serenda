@@ -84,7 +84,10 @@ def _make_moving_peer(
             bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
             prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
             quality_pcs=req.quality_pcs,
-            approach_midi=approach_midi, window=window)
+            approach_midi=approach_midi, window=window,
+            # A window opening INSIDE the bar: its first onset is a line onset onto the new chord, not a
+            # second downbeat (prelude_break_plan.md S5.3 B3 refit (f)).
+            change_pcs=req.chord_pcs if req.bar_start != bar_start else frozenset())
 
     return _moving_peer
 
@@ -95,8 +98,8 @@ def _window_onsets(
     """The peer's onsets in the request's chord window. A whole bar is `peer_onsets_in_bar`
     exactly. A window of a split bar (prelude_break_plan.md S5.3 B3) keeps the bar's drawn slots
     that fall inside it, bounds them by the window's own figure, and always attacks the window's
-    start: the new chord is struck where it begins, so the first onset -- whose ranking states the
-    ROOT when the peer is the bass -- sits on it."""
+    start: the new chord is struck where it begins, by a line onset onto one of its tones (the B3
+    refit: no root obligation there, never a tritone into it)."""
     bar_start, bar_end = req.bar_span
     if (req.bar_start, req.bar_end) == (bar_start, bar_end):
         return peer_onsets_in_bar(

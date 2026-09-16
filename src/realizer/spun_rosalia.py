@@ -85,9 +85,11 @@ def _spin_bar_rosalia(
     gesture stays within the bar's harmony and its instrument.
 
     ``window`` is ONE CHORD WINDOW of the bar (prelude_break_plan.md S5.3 B3), None for the whole
-    bar -- the same contract as `spun_cell.spin_bar_figure`: the cell tiles from the barline, the
-    first note attacked inside the window re-seats on *start_anchor* (this window's chord) and the
-    march runs on from there. The whole bar is the one-window case and tiles exactly as before."""
+    bar -- the same contract as `spun_cell.spin_bar_figure`: the cell tiles from the barline, and
+    only the statements that START inside the window are made here, the first opening on
+    *start_anchor* (this window's chord) and the march running on from it. The tail of a statement
+    that began in an earlier window is re-fitted by `spun_refit` (the B3 refit). The whole bar is
+    the one-window case and tiles exactly as before."""
     durs: tuple[Fraction, ...] = cell.durations
     cell_span: Fraction = sum(durs, Fraction(0))
     assert cell_span > 0, f"spun cell has non-positive total duration {cell_span}"
@@ -98,8 +100,8 @@ def _spin_bar_rosalia(
     while t < win_end:
         stmt: list[tuple[Fraction, Fraction]] = _statement_notes(
             start=t, durations=durs, limit=bar_end)
-        first: int = next((k for k, (o, _d) in enumerate(stmt) if o >= win_start), len(stmt))
-        inside: list[tuple[Fraction, Fraction]] = [(o, d) for o, d in stmt[first:] if o < win_end]
+        inside: list[tuple[Fraction, Fraction]] = (
+            [(o, d) for o, d in stmt if o < win_end] if t >= win_start else [])
         t = t + cell_span
         if not inside:
             continue
@@ -107,7 +109,7 @@ def _spin_bar_rosalia(
             anchor=anchor, up_reach=up_reach, down_reach=down_reach,
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
         positions: list[int] = _cell_positions(
-            intervals=cell.intervals[first:], anchor_pos=anchor, onsets=[o for o, _d in inside])
+            intervals=cell.intervals, anchor_pos=anchor, onsets=[o for o, _d in inside])
         for (onset, dur), p in zip(inside, positions):
             notes.append((onset, dur, pos_midi(p), (p % 7) + 1))
         anchor = anchor + step

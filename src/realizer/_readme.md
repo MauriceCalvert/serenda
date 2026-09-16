@@ -29,7 +29,10 @@ freely.
   oscillate family), `realize_hold.py` (the holder / frame line), `realize_ladder.py` (the
   chord-tone ladder with explicit diatonic positions, never proximity).
 - `realize_window.py` — the sub-bar chord window: the harmonic grain everything is seated
-  against -- the VM's pedal gather and the spun orchestrator (`spun_gesture`) both walk it.
+  against -- the VM's pedal gather and the spun orchestrator (`spun_gesture`) both walk it. Where a
+  window opens inside a statement of the spun figure, the statement's tail is re-fitted onto the new
+  chord strand by strand (`spun_refit.py`), and the moving peer's first onset there is a line onset
+  onto that chord (`spun_peer_change.py`) -- the prelude break plan's B3 refit.
 
 **The companion / line-engine socket**
 

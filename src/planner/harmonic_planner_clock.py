@@ -1,8 +1,8 @@
 """The HALF-BAR CLOCK pass of the harmonic grid (prelude_break_plan.md S5.3 B3).
 
 On a `half_bar` piece a plain figuration bar is SPLIT at its half: its planned root X keeps the
-first half and a second chord Y, drawn here, takes the second. Three corpus facts shape it
-(`data/mined/_corpus/half_bar_clock.yaml`):
+first half and a second chord Y, drawn here, takes the second. Four corpus facts shape it
+(`data/mined/_corpus/half_bar_clock.yaml`; the fourth, prelude_break_plan.md S5.3 B3 refit):
 
   * WHERE: at the midpoint of a bar whose beats divide into two equal groups (4/4 beat 3, 2/4 beat 2,
     6/8 the second dotted beat). A triple bar has no half, and the brief narrows its clock to `bar`
@@ -17,6 +17,14 @@ first half and a second chord Y, drawn here, takes the second. Three corpus fact
     left), each weighted by the mined within-bar move X->Y times the mined landing Y->Z. The landing
     is what makes the second chord usually the next downbeat's dominant (0.38 of the corpus's moves)
     without a rule that it must be.
+  * WHICH Y the context ADMITS (the B3 refit, design (g)). At a KEY SEAM -- the next downbeat in
+    another local key -- Y is a PIVOT, its triad inside the incoming key too: Bach's bar before a key
+    change splits as often as any bar, and its second chord is diatonic to both keys in 0.59 of them
+    (swap dialogue 0.54), to neither in 0.03; an outgoing-key-only Y slid a semitone into the new key
+    (preludes3 Bb_4 b12, A minor into A-flat). And Y never REPEATS the second chord of the bar just
+    split: 0.13 of Bach's consecutive split bars (0.06), 0.17 of preludes3's. The ticket is thrown over
+    every option as before; an admitted draw stands where it fell, an excluded one is re-mapped onto
+    the admitted mass (`half_bar_clock.drawn_admitted`), and a bar with no admitted second chord holds.
 
 It runs AFTER every functional pass and BEFORE resolve, so the bar-level walk, the phrase closes and
 the authored dominants are exactly what they were; only a plain bar's second half is new.
@@ -26,11 +34,11 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
-from planner.half_bar_clock import ClockContext, move_class
+from planner.half_bar_clock import ClockContext, drawn_admitted, move_class
 from planner.harmonic_grammar_sampler import _fold
 from planner.harmonic_planner_proto import Proto
-from theory.grid_harmony import natural_scale_pcs
-from theory.harmony import parse_key
+from theory.grid_harmony import natural_scale_pcs, triad_pcs
+from theory.harmony import MAJOR_SCALE_ST, parse_key
 from theory.metre import bar_length, has_half_bar
 
 # The figure family the VM renders bar by bar from `slot_at(bar_start)` (realize_span's pedal path).
@@ -42,6 +50,9 @@ _FALLS_A_FIFTH: int = 5
 _DOMINANT_ABOVE_TONIC: int = 7
 _DEGREES: int = 7
 _PCS: int = 12
+# The degrees a minor key RAISES for its own chords (the melodic sixth, the harmonic leading tone), which
+# sit at the major scale's distance from the tonic.
+_MINOR_RAISED_DEGREES: tuple[int, ...] = (6, 7)
 
 
 def proto_root_pc(*, proto: Proto) -> int:
@@ -63,28 +74,51 @@ def _splits(*, proto: Proto, owner: tuple[str, object], bl: Fraction) -> bool:
             and not proto.picardy_third)
 
 
-def second_degree(*, proto: Proto, landing_pc: int, clock: ClockContext) -> int:
-    """The second half's root degree in the bar's local key: every diatonic degree but the bar's
-    own root and the next downbeat's, weighted by the mined within-bar move times the mined landing,
-    one draw off the clock's stream."""
+def second_degree(
+    *, proto: Proto, landing: Proto, clock: ClockContext, before: "int | None" = None,
+) -> "int | None":
+    """The second half's root degree in the bar's local key, or None where the context admits none (the
+    bar then holds). The options are every diatonic degree but the bar's own root and the next
+    downbeat's (*landing*'s), weighted by the mined within-bar move times the mined landing; ONE ticket
+    off the clock's stream is thrown over all of them, and `_admits` decides which the context admits
+    (*before*: the root pc of the previous bar's second chord, None where that bar did not split)."""
     x_pc: int = proto_root_pc(proto=proto)
+    z_pc: int = proto_root_pc(proto=landing)
     pcs: tuple[int, ...] = natural_scale_pcs(key=proto.local_key)
     options: list[tuple[int, int]] = [
         (d, clock.table.within.get(move_class(fold=_fold(pcs[d - 1] - x_pc)), 0)
-         * clock.table.landing.get(move_class(fold=_fold(landing_pc - pcs[d - 1])), 0))
-        for d in range(1, _DEGREES + 1) if pcs[d - 1] not in (x_pc, landing_pc)]
+         * clock.table.landing.get(move_class(fold=_fold(z_pc - pcs[d - 1])), 0))
+        for d in range(1, _DEGREES + 1) if pcs[d - 1] not in (x_pc, z_pc)]
     total: int = sum(w for _d, w in options)
     assert total > 0, (
         f"no second chord is reachable in {proto.local_key} from root pc {x_pc} into pc "
-        f"{landing_pc}: every candidate's within-bar or landing count is zero ({options}). The "
+        f"{z_pc}: every candidate's within-bar or landing count is zero ({options}). The "
         f"pooled tables are dense by construction -- re-mine data/mined/_corpus/half_bar_clock.yaml")
     ticket: float = clock.rng.random() * total
-    seen: int = 0
-    for degree, weight in options:
-        seen += weight
-        if ticket < seen:
-            return degree
-    return options[-1][0]
+    admitted: frozenset[int] = frozenset(
+        d for d, _w in options if _admits(degree=d, proto=proto, landing=landing, before=before))
+    return drawn_admitted(options=options, admitted=admitted, ticket=ticket)
+
+
+def _admits(*, degree: int, proto: Proto, landing: Proto, before: "int | None") -> bool:
+    """Whether the context admits *degree* as the second chord: never the previous split bar's second
+    chord again, and at a key seam only a PIVOT, its natural triad inside the incoming key's collection."""
+    if natural_scale_pcs(key=proto.local_key)[degree - 1] == before:
+        return False
+    if landing.local_key == proto.local_key:
+        return True
+    return triad_pcs(key=proto.local_key, root_degree=degree) <= _collection(key=landing.local_key)
+
+
+def _collection(*, key: str) -> frozenset[int]:
+    """The pitch classes *key* builds its own chords from: its natural scale, and in minor its raised
+    sixth and seventh too."""
+    tonic, mode = parse_key(key=key)
+    natural: frozenset[int] = frozenset(natural_scale_pcs(key=key))
+    if mode != "minor":
+        return natural
+    return natural | frozenset(
+        (tonic + MAJOR_SCALE_ST[d - 1]) % _PCS for d in _MINOR_RAISED_DEGREES)  # lawcheck: L028 pitch-class wrap
 
 
 def apply_half_bar_clock(
@@ -97,17 +131,25 @@ def apply_half_bar_clock(
         f"brief resolver narrows such a metre to `bar` (theory.metre.has_half_bar) -- fix the brief")
     bl: Fraction = bar_length(metre=metre)
     out: list[Proto] = []
+    # The root pc of the second chord of the bar just split -- None where that bar held.
+    before: "int | None" = None
     for i, proto in enumerate(protos):
         bar: int = int(proto.start / bl) + 1
         if i + 1 >= len(protos) or not _splits(proto=proto, owner=owner[bar], bl=bl):
             out.append(proto)
+            before = None
             continue
-        z_pc: int = proto_root_pc(proto=protos[i + 1])
-        if _fold(z_pc - proto_root_pc(proto=proto)) == _FALLS_A_FIFTH:
+        if _fold(proto_root_pc(proto=protos[i + 1]) - proto_root_pc(proto=proto)) == _FALLS_A_FIFTH:
             out.append(proto)
+            before = None
+            continue
+        degree: "int | None" = second_degree(
+            proto=proto, landing=protos[i + 1], clock=clock, before=before)
+        if degree is None:
+            out.append(proto)
+            before = None
             continue
         mid: Fraction = proto.start + bl / 2
-        out.extend((replace(proto, end=mid), replace(
-            proto, start=mid,
-            root_degree=second_degree(proto=proto, landing_pc=z_pc, clock=clock))))
+        out.extend((replace(proto, end=mid), replace(proto, start=mid, root_degree=degree)))
+        before = natural_scale_pcs(key=proto.local_key)[degree - 1]
     return out

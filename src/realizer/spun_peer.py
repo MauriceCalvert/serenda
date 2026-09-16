@@ -28,6 +28,7 @@ from fractions import Fraction
 from common.domain import Note
 from register.skeleton import PosMidi
 from realizer.spun_cell import RawNote
+from realizer.spun_peer_change import change_rank
 from realizer.spun_vertical import (
     _FIG_V,
     _consonance_rank,
@@ -142,6 +143,7 @@ def _ranked_peer_positions(
     inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
     raised_pcs: frozenset[int] = frozenset(), want: frozenset[int] = frozenset(),
     approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
+    change_pcs: frozenset[int] = frozenset(),
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
     but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
@@ -187,7 +189,13 @@ def _ranked_peer_positions(
     off its root. The two terms therefore never compete -- the downbeat belongs to the harmony, the
     rest of the bar to the line. Runaway is bounded by the existing ``_PEER_BAND`` window, and the
     term is scoped WITHIN the bar (``spin_bar_peer`` restarts it), so no cross-bar state is
-    threaded and the first onset of each bar keeps its free choice."""
+    threaded and the first onset of each bar keeps its free choice.
+
+    ``change_pcs`` (non-empty only for the first onset of a chord window that starts INSIDE the bar, the
+    half-bar clock) makes that onset a LINE onset onto the new chord, not a second downbeat: no root
+    obligation, no melodic tritone, a tone of the window's chord reached by a second or a third
+    (`spun_peer_change.change_rank`; prelude_break_plan.md S5.3 B3 refit (f)). Empty everywhere else, so
+    every other onset ranks byte-identically."""
     prev: int = prev_pos if prev_pos is not None else base_pos
     cands: list[tuple[int, int]] = _band_candidates(
         fig_midi=fig_midi, clear_midi=clear_midi, base_pos=base_pos, fig_is_upper=fig_is_upper,
@@ -261,6 +269,10 @@ def _ranked_peer_positions(
         # Continue the peer's OWN line before minimising the interval: a reversal back onto the
         # note just left is what the old key preferred, and it is the two-pitch metronome.
         persist: int = 0 if (prev_dir != 0 and peer_dir(pos) == prev_dir) else 1
+        if change_pcs:   # a chord change inside the bar: a line onset onto the new chord (B3 refit)
+            return change_rank(pos=pos, prev=prev, pos_midi=pos_midi, chord_pcs=change_pcs, cons=cons,
+                               clear=clear, tier=tier, in_window=in_window, states_want=states_want,
+                               approach=approach, persist=persist, contrary=contrary)
         if is_strong:
             return (tier, cons, clear, in_window, states_want, approach, persist, step, contrary)  # consonant + clear, then in-window, then the quality tone, seam, line
         melodic: int = 0 if 1 <= step <= 2 else 1           # weak 8th: prefer a real 2nd/3rd step
@@ -275,6 +287,7 @@ def spin_bar_peer(
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
     raised_pcs: frozenset[int] = frozenset(), quality_pcs: frozenset[int] = frozenset(),
     approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
+    change_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
     onset -- so the second voice runs near the figure's DRAWN density and interlocks with it,
@@ -295,7 +308,11 @@ def spin_bar_peer(
     tendency tone, not a pass-through. A sustained peer note is exposed exactly as the held drone is,
     so the peer now shares the drone's exclusion (spun_support): it never sounds the raised tone,
     and the line takes the diatonic chord tone instead. Empty (a diatonic slot) leaves the peer
-    byte-identical."""
+    byte-identical.
+
+    ``change_pcs`` is the chord of a window that starts INSIDE the bar (the half-bar clock): its first
+    onset is then a line onset onto that chord, not the bar's downbeat (`_ranked_peer_positions`).
+    Empty for a window that starts the bar, which ranks exactly as before."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     # The peer's own direction, restarted each bar so no cross-bar state is threaded: the first
@@ -316,10 +333,11 @@ def spin_bar_peer(
             fig_midi=_fig_sounding(fig_notes=fig_notes, onset=onset), clear_midi=clear_midi,
             base_pos=peer_base_pos, fig_is_upper=fig_is_upper, prev_pos=prev,
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
-            is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0),
+            is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0 and not change_pcs),
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir,
             raised_pcs=raised_pcs, want=frozenset(want),
-            approach_midi=approach_midi if j == len(peer_onsets) - 1 else None, window=window)
+            approach_midi=approach_midi if j == len(peer_onsets) - 1 else None, window=window,
+            change_pcs=change_pcs if j == 0 else frozenset())
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi)

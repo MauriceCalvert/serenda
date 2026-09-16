@@ -19,8 +19,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   line and from cadence-owned bars (whose harmonies start where the stamped template's bass
   moves, #0393), the dominant-preparation override, the function table loaded from data, the
   proto slots, the resolve pass and the half-bar clock split (`harmonic_planner_clock.py`).
-- `half_bar_clock.py` — the half-bar harmonic clock's mined move tables and the per-piece draw
-  context (prelude break plan B3).
+- `half_bar_clock.py` — the half-bar harmonic clock's mined move tables, the per-piece draw
+  context and the admitted draw (prelude break plan B3; the pivot and no-repeat rules are the B3
+  refit, applied in `harmonic_planner_clock.py`).
 - `progression_planner.py` — composed functional progressions.
 
 **Rhetoric and shape**

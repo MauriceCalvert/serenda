@@ -288,13 +288,13 @@ def spin_bar_figure(
     ``None`` is the non-elaborate path -- no snap at all, byte-unchanged.
 
     ``window`` is ONE CHORD WINDOW of the bar (prelude_break_plan.md S5.3 B3), None for the whole
-    bar. The cell still tiles from the BARLINE, so its rhythm is the bar's; only the notes attacked
-    inside the window are made here, and the first of them RE-SEATS on ``anchors`` (this window's
-    chord) with the cell's own intervals running on from it -- a statement that began in the
-    previous window keeps every note and its rhythm and restates its tail on the new chord, as
-    Bach's second half keeps the gesture and re-fits it (measured: exact intervals kept across a
-    chord change in 0.07 of bars, over one chord in 0.76). A note sounding across the window start
-    keeps its length. The whole bar is the one-window case and tiles exactly as before."""
+    bar. The cell still tiles from the BARLINE, so its rhythm is the bar's; only the statements that
+    START inside the window are made here, the first of them opening on ``anchors[0]`` (this
+    window's chord), each truncated at the window's end. A statement that began in an earlier
+    window is not this function's: its tail is its literal continuation re-fitted onto the new
+    chord strand by strand (`spun_refit`, the B3 refit) -- the re-seat of that tail's first note
+    that stood here left a whole strand a step off the chord. The whole bar is the one-window case
+    and tiles exactly as before."""
     cell_span: Fraction = sum(cell.durations, Fraction(0))
     assert cell_span > 0, f"spun cell has non-positive total duration {cell_span}"
     win_start, win_end = window if window is not None else (bar_start, bar_end)
@@ -304,13 +304,13 @@ def spin_bar_figure(
     while t < win_end:
         stmt: list[tuple[Fraction, Fraction]] = _statement_notes(
             start=t, durations=cell.durations, limit=bar_end)
-        first: int = next((k for k, (o, _d) in enumerate(stmt) if o >= win_start), len(stmt))
-        inside: list[tuple[Fraction, Fraction]] = [(o, d) for o, d in stmt[first:] if o < win_end]
+        inside: list[tuple[Fraction, Fraction]] = (
+            [(o, d) for o, d in stmt if o < win_end] if t >= win_start else [])
         t = t + cell_span
         if not inside:
             continue
         positions: list[int] = _cell_positions(
-            intervals=cell.intervals[first:], anchor_pos=anchors[s % len(anchors)],
+            intervals=cell.intervals, anchor_pos=anchors[s % len(anchors)],
             onsets=[o for o, _d in inside])
         for (onset, dur), p in zip(inside, positions):
             q: int = (

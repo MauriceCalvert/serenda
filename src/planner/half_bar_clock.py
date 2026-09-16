@@ -13,7 +13,8 @@ POOLED to a motion class with its direction: the finest signed-fold grain leaves
 
 The piece's context is built once per compose from the brief's `harmonic_rhythm`: None on a `bar`
 piece, so the grid builder never sees a clock and every bar-clock piece is byte-identical.
-Determinism (A005): the draw's stream is seeded from the piece's seed and its own salt.
+Determinism (A005): the draw's stream is seeded from the piece's seed and its own salt, and one ticket
+is spent per candidate bar whatever the context admits (`drawn_admitted`).
 """
 from __future__ import annotations
 
@@ -108,3 +109,36 @@ def half_bar_clock(
     if key not in _CACHE:
         _CACHE[key] = load_clock_table(path=path)
     return ClockContext(table=_CACHE[key], rng=random.Random(seed + SEED_AXIS_HALF_BAR_CLOCK_SALT))
+
+
+def drawn_admitted(
+    *, options: list[tuple[int, int]], admitted: frozenset[int], ticket: float,
+) -> "int | None":
+    """The option *ticket* draws among the ADMITTED ones (weighted `(option, weight)` pairs), None where
+    none is admitted (prelude_break_plan.md S5.3 B3 refit (g)). The ticket lies in [0, every option's
+    mass). Where it lands on an admitted option that option stands, so a draw the context does not touch
+    stays exactly where it fell; where it lands on an excluded option, its place inside the excluded mass
+    is mapped proportionally onto the admitted mass. A uniform ticket then draws each admitted option in
+    proportion to its own weight -- the filtered distribution -- without spending the stream again, so no
+    later bar's draw moves."""
+    kept: list[tuple[int, int]] = [(o, w) for o, w in options if o in admitted]
+    kept_mass: int = sum(w for _o, w in kept)
+    if kept_mass == 0:
+        return None
+    seen: float = 0.0
+    excluded_before: float = 0.0
+    for option, weight in options:
+        if ticket < seen + weight:
+            if option in admitted:
+                return option
+            excluded_before += ticket - seen
+            break
+        excluded_before += 0 if option in admitted else weight
+        seen += weight
+    remapped: float = excluded_before / (sum(w for _o, w in options) - kept_mass) * kept_mass
+    seen = 0.0
+    for option, weight in kept:
+        seen += weight
+        if remapped < seen:
+            return option
+    return kept[-1][0]

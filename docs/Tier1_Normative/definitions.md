@@ -990,7 +990,7 @@ are subject archetypes, unrelated to the retired idioms of the same name.
 | Value | Description |
 |---|---|
 | `bar` | One chord per bar |
-| `half_bar` | Two chords per bar: the device-schedule body splits a plain bar at its half onto a drawn second chord, a bar falling a fifth into the next holds one (prelude break plan B3). Narrowed to `bar` on a metre whose bar has no half beat (3/4, 3/8, 9/8) |
+| `half_bar` | Two chords per bar: the device-schedule body splits a plain bar at its half onto a drawn second chord, a bar falling a fifth into the next holds one; the second chord never repeats the previous bar's, and at a key seam it is a pivot (a triad of both keys) or the bar holds (prelude break plan B3 and its refit). Narrowed to `bar` on a metre whose bar has no half beat (3/4, 3/8, 9/8) |
 | `beat` | One chord per beat |
 
 ---
