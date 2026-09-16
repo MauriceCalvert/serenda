@@ -5,8 +5,20 @@ here to keep the import direction one way (plan_tree imports this, not the rever
 """
 from __future__ import annotations
 
+from composition_model.device_schedule_currency import cell_currency
+from composition_model.device_schedule_shape import cell_shape
 from planner.break_plan import PlannedEvent, swell_block
 from tracer_tree import TraceNode
+
+
+def figure_node(i) -> TraceNode:
+    """The piece's HEAD figure: its shape class, currency and cell (device_schedule_shape draws the
+    shape per piece; the cell's intervals are the mined statement)."""
+    head = next((f.spun_cell for f in sorted(i.figurations, key=lambda f: f.start_bar)
+                 if f.spun_cell is not None), None)
+    if head is None:
+        return TraceNode(label="FIGURE   none (no spun span)")
+    return TraceNode(label=f"FIGURE   {cell_shape(head)} {cell_currency(head)} cell {head.intervals}")
 
 
 def break_node(i) -> TraceNode:

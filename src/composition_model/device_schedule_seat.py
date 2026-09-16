@@ -36,6 +36,7 @@ from composition_model.device_schedule_currency import (
     piece_currency,
 )
 from composition_model.device_schedule_geometry import recipes
+from composition_model.device_schedule_shape import cell_shape, feasible_shapes, piece_shape
 from planner.cell_transforms import (
     augment_cell,
     can_augment,
@@ -188,9 +189,14 @@ def seat_spun_cell(
     # is a plain structure-builder, and every span's cell is re-derived onto the drawn head below.
     currency: str = piece_currency(
         brief=brief, feasible=feasible_currencies(brief=brief, seats=seats, bar_length=bl))
+    # The piece's figure SHAPE (arpeggio / scale / alternation / mixed), drawn among the shapes
+    # feasible at that currency at the pool's own counts (device_schedule_shape) -- the operator
+    # heard five pieces of one shape when it was left to the ranking (2026-09-16).
+    shape: str = piece_shape(brief=brief, feasible=feasible_shapes(
+        brief=brief, seats=seats, bar_length=bl, currency=currency))
     head: GestureCell = draw_cell(
         brief=brief, rng=random.Random(brief.seed + cell_rng_salt), seats=seats,
-        prefer_currency=currency)
+        prefer_currency=currency, prefer=lambda c: cell_shape(c) == shape)
     companion: "GestureCell | None" = None
     if any(slot == FIGURE_COMPANION for slot in figure_slots.values()):
         # A DERIVATION of the head (prelude_break_plan.md B2, decision 7) -- inverted, run stepwise

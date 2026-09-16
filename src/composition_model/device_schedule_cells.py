@@ -174,8 +174,15 @@ def draw_cell(
     seats: "Callable[[GestureCell], bool] | None" = None,
     prefer_contour: "str | None" = None,
     prefer_currency: "str | None" = None,
+    prefer: "Callable[[GestureCell], bool] | None" = None,
 ) -> GestureCell:
     """The piece's invariant cell, from the source its GENRE declares.
+
+    `prefer` ranks the cells it admits FIRST -- the MOST significant key, above currency: the seat
+    passes the piece's drawn figure SHAPE (device_schedule_shape, operator 2026-09-16: "all cut
+    from the same cloth, alternating notes"), so the draw takes a cell of the shape the piece drew
+    at the pool's shares rather than whichever shape the ranking happened to put first. A
+    preference, never a filter. None keeps the ordering byte-identical.
 
     `prefer_contour` ("arpeggio"/"scalar") ranks the draw by shape instead of by variety -- the
     Form that wants a shape passes it (prelude_arch asks for "arpeggio"). None keeps the
@@ -193,8 +200,8 @@ def draw_cell(
         f"genre {brief.genre!r}: cell_source={brief.cell_source!r} is not "
         f"{CELL_SOURCE_MINED!r} (the slice's mined cell vocabulary) -- the subject-generator "
         f"cell source was retired with the kopfmotiv engine. Fix the genre YAML.")
-    return _draw_mined_cell(brief=brief, rng=rng, seats=seats,
-                            prefer_contour=prefer_contour, prefer_currency=prefer_currency)
+    return _draw_mined_cell(brief=brief, rng=rng, seats=seats, prefer_contour=prefer_contour,
+                            prefer_currency=prefer_currency, prefer=prefer)
 
 
 def _draw_mined_cell(
@@ -202,6 +209,7 @@ def _draw_mined_cell(
     seats: "Callable[[GestureCell], bool] | None",
     prefer_contour: "str | None" = None,
     prefer_currency: "str | None" = None,
+    prefer: "Callable[[GestureCell], bool] | None" = None,
 ) -> GestureCell:
     """The seed's figure cell: a seeded shuffle of the slice vocabulary, first candidate
     past the metre + interest (+ *seats*, when given) gates. The same rng stream drawn
@@ -222,6 +230,9 @@ def _draw_mined_cell(
     # puts the target-currency cells first while keeping the contour/variety order within each.
     if prefer_currency is not None:
         pool = currency_first(pool, prefer_currency)
+    # The caller's own most-significant key (the drawn SHAPE), sorted last so it outranks currency.
+    if prefer is not None:
+        pool = sorted(pool, key=lambda c: not prefer(c))
     unfit = dull = unseated = 0
     for cell in pool:
         if not _fits_metre(cell, bl):

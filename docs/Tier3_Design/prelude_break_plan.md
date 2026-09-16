@@ -436,6 +436,21 @@ texture carries itself without an event (A6's leaping bass, the interlocked engi
 rung-0 arpeggio-over-slow-bass); for the swap dialogue it is today's piece minus the flurry, which
 the operator has heard five times, so it is refused there until those contracts exist.
 
+**A1b — the figure SHAPE drawn per piece (added 2026-09-16 after the operator's audition of the A1 +
+events + B2 state: *"they are still all cut from the same cloth, alternating notes"*).** Measured
+(`composition_model/device_schedule_shape.py` docstring): the promoted pool is balanced by shape —
+arpeggio 12, alternation 11, scale 11, mixed 3 — but every alternation cell is "interesting" and most
+are sixteenth-currency, so under the variety-first and currency-first ordering the first admissible
+candidate is an alternation cell 45–65 % of the time in the triple metres (forty seeds simulated) and
+was on four of the five delivered pieces; the seat refused nothing. The shape was a musical decision the
+piece never made (D018): it fell out of an ordering. It is now drawn per piece exactly as the currency
+is (finding 0330 Stage 2): among the shapes feasible at the drawn currency, at the pool's own counts, on
+its own stream; `draw_cell` ranks the drawn shape first, the currency next, variety within. The trace's
+new `FIGURE` node names the head's shape, currency and cell. Confirming compose, seeds 1–5 (0 errors):
+scale (BWV 855), scale (938's neighbour), alternation (884), arpeggio (846), scale — three classes, the
+alternation on one seed instead of four. Prediction [≥ 3 classes across the five, alternation ≤ 2] HELD.
+Re-delivered to `d:\downloads\serenda\preludes2`; the operator's ear decides.
+
 #### Group B — new machinery
 
 **B1 — The two missing textures (E4), as genre lines.** Per the opening dossier's own reuse map and
