@@ -57,5 +57,6 @@ marker then.
 It needs its own measurement and it waits on two operator rulings (§4.7: whether a leapier-than-Bach but
 non-plunging countersubject is acceptable for the invention; whether the gate's masked-resolution and
 exposed-second rules, stricter than Bach, should bind a constructed countersubject at all), plus the ear verdict on
-the blind pairs at `d:\downloads\serenda\cs_line_ab_blind` (keys preserved in the worktree
-`serenda-wt\subject-library-repair\output\step4_line_ab\cs_ab_keys\`).
+the blind pairs at `d:\downloads\serenda\cs_line_ab_blind` (keys, gitignored, in the main checkout at
+`output\pruned_worktrees\subject-library-repair\step4_line_ab\cs_ab_keys\`; the thread's continuation prompt is
+`continue_cs_composer.md` beside them).

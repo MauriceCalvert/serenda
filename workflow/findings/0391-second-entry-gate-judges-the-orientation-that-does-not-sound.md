@@ -27,8 +27,8 @@ entries do the same whenever the lower voice leads (`entry_planner_lines._fit_an
 
 For each listed row with a tonal answer, the (answer, transported countersubject) pair was certified at the
 octave: the countersubject lifted above the answer through `certify.invertibility_profile`, the same
-realiser and hard-fault set as `answer_profile`. Script: worktree `serenda-wt\subject-library-repair`,
-`output\step4_line_ab\measure_second_entry.py` (read-only over the manifests).
+realiser and hard-fault set as `answer_profile`. Script (its worktree since pruned): main checkout
+`output\pruned_worktrees\subject-library-repair\step4_line_ab\measure_second_entry.py` (read-only over the manifests).
 
 | frame | listed | tonal answer | answer_clean | fault with the CS above the answer |
 |---|---|---|---|---|
