@@ -64,6 +64,14 @@ class Instrument:
     # Empty falls back to `name` in voice_compass(), so a bare Instrument
     # still groups sanely by its own name (one voice, one body).
     body: str = ""
+    # The key `voice_planning_band()` groups by (#0400). Empty = the physical `body`,
+    # so a keyboard's two hands share the body's UNION planning band -- the historic
+    # keyboard frame, where voice:hand is not a fixed binding and a hand wanders. A
+    # voice bound to ONE hand for the whole piece (a mixed consort: flute + harpsichord
+    # right hand + left hand) sets its own name here instead, so it PLANS in that hand's
+    # own tessitura while its COMPASS stays the body union -- the hand can still reach
+    # into the other's keys, it just does not plan there.
+    planning_body: str = ""
     # The capability port's pitch-set lock (#0111, Phase-2 seam): the concert
     # MIDI of a valveless natural brass's 1st partial. None for every chromatic
     # body (the recorders, flute, the keyboard) -- the data already lives in the

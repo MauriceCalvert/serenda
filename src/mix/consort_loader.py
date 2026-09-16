@@ -13,6 +13,7 @@ from typing import Any
 import yaml
 
 from common.constants import INSTRUMENTS_DIR, _ROOT
+from mix.consort_actuators import validate_consort_actuators
 from mix.consort_descriptor import (
     Consort,
     ConsortBinding,
@@ -52,7 +53,8 @@ def load_consort(name: str, *, voice_count: int) -> tuple[ConsortBinding, Consor
 
     Validates (section 2.2): ``len(voices) == voice_count`` of the selected genre
     (names both counts); every ``instrument`` / ``profile`` / ``mix`` resolves to
-    its library file; the structural range invariants (on the dataclasses). The
+    its library file; every ``actuator`` is a hand its instrument can bind
+    (``mix.consort_actuators``); the structural range invariants (on the dataclasses). The
     split is the machine-enforced A005-boundary contract: the two return values
     share no object, so a render field can never reach the planner."""
     consort: Consort = _load_consort_object(name, voice_count=voice_count)
@@ -62,6 +64,7 @@ def load_consort(name: str, *, voice_count: int) -> tuple[ConsortBinding, Consor
         pans=tuple(v.pan for v in consort.voices),
         sends=tuple(v.send for v in consort.voices),
         levels=tuple(v.level_db for v in consort.voices),
+        ducks=tuple(v.duck for v in consort.voices),
         balance=consort.balance,
         reverb_room=consort.reverb_room,
     )
@@ -89,12 +92,14 @@ def _load_consort_object(name: str, *, voice_count: int) -> Consort:
         f"{voice_count}; a binding must cover exactly the genre's voices"
     )
     validate_consort_libraries(consort)
+    validate_consort_actuators(consort)
     return consort
 
 
 def _binding_of(consort: Consort) -> ConsortBinding:
     return ConsortBinding(
-        instruments=tuple(v.instrument for v in consort.voices))
+        instruments=tuple(v.instrument for v in consort.voices),
+        actuators=tuple(v.actuator for v in consort.voices))
 
 
 def load_consort_binding(name: str, *, voice_count: int) -> ConsortBinding:

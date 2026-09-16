@@ -30,7 +30,19 @@ class ConsortVoice:
     multiplicatively (a seated voice that is also ducked lands at seat + duck dB).
     It exists because some instruments have no touch dynamic -- the Sforzando
     harpsichord ignores note velocity -- so the only way to seat one hand gentler is
-    a track gain, not a velocity trim."""
+    a track gain, not a velocity trim.
+
+    ``actuator`` names ONE hand of a multi-actuator instrument (``right_hand`` of the
+    harpsichord) when a consort mixes a keyboard with other instruments: that hand is
+    the voice's compass (docs/Tier3_Design/consort_hand_binding.md). ``None`` is a
+    single-line instrument, or a voice of the one-keyboard form (every voice the same
+    keyboard, no hand named). Which names the instrument declares is checked against its
+    file at load (``mix.consort_actuators``); here only the shape.
+
+    ``duck`` (default True) says whether this voice takes the lead/duck ride. ``False``
+    exempts it entirely: it plays as the lead throughout -- its instrument's own fills and
+    velocity, its level ride flat at the lead level -- however the lead moves among the
+    other voices (render_mix section 4.2). A render field, like ``level_db``."""
 
     index: int
     instrument: str
@@ -39,6 +51,8 @@ class ConsortVoice:
     pan: float = 0.0
     send: float = 0.0
     level_db: float = 0.0
+    actuator: str | None = None
+    duck: bool = True
 
     def __post_init__(self) -> None:
         assert isinstance(self.index, int) and not isinstance(self.index, bool), (
@@ -77,6 +91,16 @@ class ConsortVoice:
             f"[{DUCK_DB_MIN}, {LEAD_DB_MAX}] (the mix dB envelope; negative seats "
             f"the voice quieter)"
         )
+        assert self.actuator is None or (
+            isinstance(self.actuator, str) and self.actuator
+        ), (
+            f"consort voice {self.index}: actuator must be a non-empty actuator name of "
+            f"its instrument (e.g. right_hand), got {self.actuator!r}"
+        )
+        assert isinstance(self.duck, bool), (
+            f"consort voice {self.index}: duck must be true or false (YAML booleans), got "
+            f"{self.duck!r}; omit it to take the lead/duck ride"
+        )
 
 
 @dataclass(frozen=True)
@@ -114,14 +138,23 @@ class Consort:
 
 @dataclass(frozen=True)
 class ConsortBinding:
-    """The ONLY thing the planner receives (spec section 2.1): instrument stems
-    per voice index, and nothing else. A render field reaching the planner is the
-    failure this split prevents -- it would perturb the engraved octave/compass
-    decisions and break byte-reproducibility. ``instruments[i]`` is voice ``i``'s
-    compass instrument, feeding ``scoring_from_consort`` -> ``Scoring`` exactly
-    as ``instrumentation:`` does today."""
+    """The ONLY thing the planner receives (spec section 2.1): the compose-side
+    instrument map per voice index, and nothing else. A render field reaching the
+    planner is the failure this split prevents -- it would perturb the engraved
+    octave/compass decisions and break byte-reproducibility. ``instruments[i]`` is
+    voice ``i``'s compass instrument and ``actuators[i]`` the hand of it that voice
+    binds (``None`` = no hand named), feeding ``scoring_from_consort`` -> ``Scoring``;
+    a binding that names no hand scores exactly as ``instrumentation:`` does."""
 
     instruments: tuple[str, ...]
+    actuators: tuple[str | None, ...]
+
+    def __post_init__(self) -> None:
+        assert len(self.actuators) == len(self.instruments), (
+            f"ConsortBinding: {len(self.instruments)} instruments but "
+            f"{len(self.actuators)} actuators; name one actuator slot per voice "
+            f"(None where the voice binds no hand)"
+        )
 
 
 @dataclass(frozen=True)
@@ -141,6 +174,7 @@ class ConsortMix:
     pans: tuple[float, ...]
     sends: tuple[float, ...]
     levels: tuple[float, ...]
+    ducks: tuple[bool, ...]
     balance: Balance
     reverb_room: str | None = None
 
@@ -169,6 +203,10 @@ def build_consort(data: dict, name: str) -> Consort:
                 f"consort {name!r}: voice entry {i} is missing required key "
                 f"{key!r}"
             )
+        assert rv.get("actuator", "") is not None, (
+            f"consort {name!r}: voice entry {i} sets `actuator: null`; omit the key for a "
+            f"single-line instrument, or name the hand it binds (e.g. right_hand)"
+        )
         voices.append(ConsortVoice(
             index=rv["index"],
             instrument=str(rv["instrument"]),
@@ -177,6 +215,8 @@ def build_consort(data: dict, name: str) -> Consort:
             pan=float(rv.get("pan", 0.0)),
             send=float(rv.get("send", 0.0)),
             level_db=float(rv.get("level_db", 0.0)),
+            actuator=rv.get("actuator"),
+            duck=rv.get("duck", True),
         ))
     voices.sort(key=lambda v: v.index)
     raw_room: Any = data.get("reverb_room")

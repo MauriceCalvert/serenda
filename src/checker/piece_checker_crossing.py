@@ -10,8 +10,10 @@ Two verticals-over-a-pair detectors that share ONE persistent-run engine
   the boundary case of a crossing (the two lines meet before they invert), which
   folds the two-voice frame into one audible line.
 
-Both scope to shared-body voice pairs (#0103), fold at the same zero-tolerance
-threshold, and are an ERROR. They differ only in the vertical relation and the span
+Both scope to shared-body voice pairs (#0103) and fold at the same zero-tolerance
+threshold. Both are a WARNING (D012 tier, `PIECE_WARNING_KINDS`: demoted from error by the
+operator ruling of 2026-08-28, docs/Tier3_Design/checker_bach_calibration.md -- Bach crosses
+hands routinely). They differ only in the vertical relation and the span
 exemption: crossing excuses a crossing_exempt span; unison excuses that AND a cadence
 span (a cadential unison, where two voices converge on the tonic, is idiomatic, not a
 mid-phrase collapse). A single voice's DOUBLE-STOP (the duetto's Device D) shares ONE

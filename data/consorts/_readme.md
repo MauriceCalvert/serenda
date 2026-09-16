@@ -23,7 +23,10 @@ naming the path (`validate_consort_libraries`). The voice COUNT must equal the s
 
 A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument to every voice --
 one polyphonic player, both hands, sitting centre. A duo/consort (`violin_cello`, `florence`)
-binds one instrument per voice, each in its own compass and pan.
+binds one instrument per voice, each in its own compass and pan. A MIXED consort
+(`flute_harpsichord`) binds a keyboard HAND per keyboard voice beside single-line instruments: the
+flute on voice 0, the harpsichord's `right_hand` and `left_hand` on voices 1 and 2, the two hands
+still one physical keyboard (docs/Tier3_Design/consort_hand_binding.md).
 
 ## Top-level keys
 
@@ -40,10 +43,22 @@ optional with unity defaults.
 - `index` -- **required.** 0-based voice slot, top to bottom (`>= 0`). Entries are sorted by
   index; the set must be exactly `0..N-1`.
 - `instrument` -- **required.** A `data/instruments/` stem: the COMPOSE instrument whose compass
-  clamps this voice. The only field the planner sees.
+  clamps this voice. With `actuator`, the only fields the planner sees.
+- `actuator` -- optional. ONE hand of a multi-actuator instrument (`right_hand` / `left_hand` of
+  the harpsichord) that this voice plays, for a consort mixing a keyboard with other instruments.
+  Refused at load, naming the fix: an actuator the instrument does not declare; one hand bound by
+  two voices; an `actuator` on a single-actuator instrument; `actuator: null`; and a multi-actuator
+  instrument with no `actuator` unless every voice names that same keyboard with no hand anywhere
+  (the keyboard consort above, which keeps scoring as the keyboard pair). A bound hand PLANS in that
+  hand's own band (right hand [53, 84], left [41, 65] on the harpsichord) while its COMPASS stays the
+  whole keyboard's, so the hands keep their registers but may still reach into each other's keys
+  (#0400). The keyboard consort's hands, which no voice holds for the whole piece, keep the union band.
 - `profile` -- **required.** A `data/humanisation/instruments/` stem: the timing/velocity
-  humanisation physical profile for this voice. (Today humanisation is single-profile-per-piece,
-  so both voices often name the same stem; per-voice profiles are the pending enabler.)
+  humanisation physical profile for THIS voice -- each voice is humanised by its own (2026-09-15).
+  The profiles of one consort must agree on the tempo terms (every `rubato_*` field and whether
+  timing is enabled -- one ensemble plays one tempo), or the compose throws naming them. Several
+  consorts written when humanisation was single-profile still name the treble's profile for every
+  voice; re-profiling them changes their render and is an ear decision.
 - `mix` -- **required.** A `data/humanisation/mix/` stem: the render-mix articulation character
   for this voice at the FLAC render.
 - `pan` -- optional float in `[-1.0, 1.0]`, default `0.0`: lateral seat (negative = left).
@@ -55,6 +70,12 @@ optional with unity defaults.
   compose multiplicatively (a seated voice that is also ducked lands at seat + duck dB). It exists
   because some instruments have no touch dynamic (the Sforzando harpsichord ignores note
   velocity), so a track gain is the only way to seat one hand gentler.
+- `duck` -- optional bool, default `true`. `false` exempts this voice from the lead/duck ride
+  entirely: it plays as the lead throughout (its instrument's own fills and velocity, its level ride
+  flat at `balance.lead.level_db`) however the lead moves among the other voices (render_mix §4.1).
+  A non-bool value is refused at load. Operator ruling 2026-09-15 for `flute_harpsichord` ("flute
+  can't duck here"): the solo flute over an obbligato keyboard never ducks; every other consort
+  omits it.
 
 ## balance -- the dynamic lead/duck (`Balance`)
 

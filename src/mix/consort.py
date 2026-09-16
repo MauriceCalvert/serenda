@@ -24,12 +24,17 @@ voice count and the filesystem, so they live in ``load_consort``.
 
 This module is a FACADE (M008 size split): the treatment dataclasses live in
 ``mix.consort_balance``, the descriptor + split surfaces in
-``mix.consort_descriptor``, and the loader in ``mix.consort_loader``. Every
-public name is re-exported here so external callers resolve unchanged.
+``mix.consort_descriptor``, the hand-binding refusals in ``mix.consort_actuators``,
+and the loader in ``mix.consort_loader``. Every public name is re-exported here so
+external callers resolve unchanged.
 
 See docs/Tier3_Design/render_mix_model.md section 4 and
 docs/Tier4_Specs/render_mix.md section 2.
 """
+from mix.consort_actuators import (
+    instrument_actuator_names,
+    validate_consort_actuators,
+)
 from mix.consort_balance import (
     Balance,
     DuckTreatment,

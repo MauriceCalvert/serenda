@@ -113,7 +113,10 @@ def _resolve_consort(
         # a render-only binding, so the piece keeps the DEFAULT keyboard scoring and
         # instrumentation stays unpopulated -- the scoring pass (scoring_from_consort, cd28e08)
         # and the playability veto both reject a multi-actuator instrument as a
-        # single-line instrumentation voice. A multi-INSTRUMENT consort populates instrumentation.
+        # single-line instrumentation voice. A multi-INSTRUMENT consort populates instrumentation
+        # with its stems; one that binds keyboard HANDS (flute + harpsichord right/left hand)
+        # contributes the keyboard's stem per hand, and every compass reader scores the consort's
+        # binding instead (docs/Tier3_Design/consort_hand_binding.md).
         if not all(_instrument_is_keyboard(i) for i in instruments):
             instrumentation = instruments
     return consort, instrumentation

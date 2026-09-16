@@ -10,10 +10,12 @@ shift is not a whole number of octaves, so the same row can perforate in one key
 """
 from __future__ import annotations
 
+from mix.consort import ConsortBinding, load_consort_binding
 from subject_source_register_admits import register_admits
 
 # The stepped wind trio the sinfonia scores (flute / bass-recorder-as-middle / bassoon).
-_TRIO: tuple[str, ...] = ("flute_concert", "recorder_bass", "bassoon")
+_TRIO: ConsortBinding = ConsortBinding(
+    instruments=("flute_concert", "recorder_bass", "bassoon"), actuators=(None, None, None))
 _METRE: tuple[int, int] = (4, 4)
 
 # A compact subject + CS1: stepwise thirds that fit under any reasonable apex.
@@ -45,7 +47,7 @@ def _compact_row() -> dict:
 class CheckRegisterAdmits:
     def check_wide_cs2_is_refused_in_G(self) -> None:
         reasons = register_admits(
-            row=_wide_cs2_row(), instrumentation=_TRIO, key="G", metre=_METRE)
+            row=_wide_cs2_row(), binding=_TRIO, key="G", metre=_METRE)
         assert reasons, "the eleventh-wide CS2 must perforate the trio arch in G"
         assert any("CS2" in r for r in reasons), reasons
 
@@ -53,17 +55,25 @@ class CheckRegisterAdmits:
         # the must-NOT-reject fixture: an over-eager gate would wrongly flag this
         for key in ("C", "E", "G", "B"):
             assert register_admits(
-                row=_compact_row(), instrumentation=_TRIO, key=key, metre=_METRE) == [], key
+                row=_compact_row(), binding=_TRIO, key=key, metre=_METRE) == [], key
 
     def check_reason_names_every_voice(self) -> None:
         reasons = register_admits(
-            row=_wide_cs2_row(), instrumentation=_TRIO, key="G", metre=_METRE)
+            row=_wide_cs2_row(), binding=_TRIO, key="G", metre=_METRE)
         assert all("every voice" in r for r in reasons), reasons
 
     def check_key_exact(self) -> None:
         # The SAME wide row fits under the arch in C but perforates in G -- absolute-MIDI, so a
         # +7 key shift is not absorbed by the octave grid. This is why the gate reads home_key.
         assert register_admits(
-            row=_wide_cs2_row(), instrumentation=_TRIO, key="C", metre=_METRE) == []
+            row=_wide_cs2_row(), binding=_TRIO, key="C", metre=_METRE) == []
         assert register_admits(
-            row=_wide_cs2_row(), instrumentation=_TRIO, key="G", metre=_METRE)
+            row=_wide_cs2_row(), binding=_TRIO, key="G", metre=_METRE)
+
+    def check_a_hand_bound_consort_scores_for_the_gate(self) -> None:
+        # The hold fixture for a consort binding keyboard hands (flute + harpsichord): the gate
+        # scores the consort's own binding, so it neither refuses the harpsichord as a single-line
+        # instrument nor flags a compact row. Falsifiable: scoring the stems through the
+        # instrumentation path threw on the two-actuator harpsichord.
+        binding: ConsortBinding = load_consort_binding("flute_harpsichord", voice_count=3)
+        assert register_admits(row=_compact_row(), binding=binding, key="C", metre=_METRE) == []

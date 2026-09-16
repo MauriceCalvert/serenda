@@ -39,6 +39,7 @@ from exordium.exordium_writer import (
 from midi.subject_writer import VOICE_VELOCITIES
 
 from driver_reprise import _expand_reprise_labels, _expand_reprises
+from driver_scoring import HumaniseSpec
 from driver_sidecar import (
     build_humanise_sidecar,
     humanise_events_and_labels_from_sidecar,
@@ -173,7 +174,7 @@ def _write_performance_render(
     bl: Fraction,
     brief: ResolvedBrief,
     tempo: int,
-    humanise_profile: str,
+    humanise_profile: HumaniseSpec,
     humaniser: Humaniser,
     target: RenderTarget | None,
     consort_mix: ConsortMix | None,
@@ -181,7 +182,8 @@ def _write_performance_render(
     mid_writer: MidiWriter,
     write_sidecar: bool,
 ) -> Path:
-    """X.human.mid = the PERFORMANCE render: humanised timing/velocity, target
+    """X.human.mid = the PERFORMANCE render: humanised timing/velocity (one profile, or one
+    per voice for a consort of different instruments), target
     dialect (CC curves / keyswitches) and the consort mix. The replay sidecar is
     built in memory to drive this render; it is written to `X.humanise.json` only
     when `write_sidecar` is set -- the lab opts in so it can re-humanise at a new
@@ -277,7 +279,7 @@ def _write_outputs(
     tempo: int,
     scoring: Scoring,
     consort_mix: ConsortMix | None,
-    humanise_profile: str | None,
+    humanise_profile: HumaniseSpec | None,
     target: RenderTarget | None,
     notation: bool | None,
     note_writer: NoteWriter,

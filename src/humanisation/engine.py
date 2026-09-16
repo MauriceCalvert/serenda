@@ -22,12 +22,9 @@ from common.constants import (
     HUMANISATION_TICKS_PER_WHOLE,
 )
 from humanisation.analysis import NoteContext, PerfNote, PhraseSpan, build_contexts
-from humanisation.articulation import apply_articulation, articulation_label
-from humanisation.chords import snap_chord_onsets
-from humanisation.dynamics import apply_dynamics
+from humanisation.articulation import articulation_label
 from humanisation.performable import assert_performable
-from humanisation.profile import HumanisationProfile
-from humanisation.timing import apply_timing
+from humanisation.voice_profiles import ProfileBinding, shape_ensemble
 
 
 class SourceNote(Protocol):
@@ -66,7 +63,7 @@ def _is_thematic(onset: float, spans: Sequence[tuple[float, float]]) -> bool:
 def humanise(
     notes: Sequence[SourceNote],
     base_velocity: Mapping[int, int],
-    profile: HumanisationProfile,
+    profile: ProfileBinding,
     metre: tuple[int, int],
     tempo_bpm: int,
     bar_length: Fraction,
@@ -120,7 +117,7 @@ def _articulation_labels(
 def humanise_with_labels(
     notes: Sequence[SourceNote],
     base_velocity: Mapping[int, int],
-    profile: HumanisationProfile,
+    profile: ProfileBinding,
     metre: tuple[int, int],
     tempo_bpm: int,
     bar_length: Fraction,
@@ -131,7 +128,10 @@ def humanise_with_labels(
     """As `humanise`, plus the per-voice abstract articulation labels keyed by
     HUMANISED onset tick (perf-render P3), for a keyswitch-mode render target.
     The HumanisedNote list is byte-identical to `humanise`; the labels are an
-    extra output a velocity/duration target ignores."""
+    extra output a velocity/duration target ignores.
+
+    `profile` is one profile for every voice, or a voice -> profile mapping: each voice
+    is then shaped by its own instrument's profile (`humanisation.voice_profiles`)."""
     if not notes:
         return [], {}
     assert tempo_bpm > 0, f"tempo_bpm must be positive, got {tempo_bpm}"
@@ -166,18 +166,12 @@ def humanise_with_labels(
     bar_whole: float = float(bar_length)
     contexts = build_contexts(base_perf, metre_str, bar_whole, list(phrases))
 
-    enabled: tuple[str, ...] = profile.enabled_models
-    perf: list[PerfNote] = base_perf
-    if "timing" in enabled:
-        perf = apply_timing(perf, contexts, profile, tempo_bpm, intensity)
-    # A double-stop (Device D, S3.3a) is one struck gesture: re-unite its members' onsets, which
-    # the timing stage displaced independently, BEFORE articulation reads the gap to the next
-    # attack. A chordless surface is untouched (every group is a single note).
-    perf = snap_chord_onsets(perf, base_perf)
-    if "dynamics" in enabled:
-        perf = apply_dynamics(perf, contexts, profile, intensity)
-    if "articulation" in enabled:
-        perf = apply_articulation(perf, contexts, profile, intensity)
+    # Timing, then the chord-onset snap (a double-stop, Device D S3.3a, is one struck gesture:
+    # its members' onsets are re-united BEFORE articulation reads the gap to the next attack),
+    # then dynamics, then articulation -- each voice through its own profile.
+    perf: list[PerfNote] = shape_ensemble(
+        base_perf=base_perf, contexts=contexts, profile=profile,
+        tempo_bpm=tempo_bpm, intensity=intensity)
 
     performed: list[HumanisedNote] = [
         HumanisedNote(
@@ -209,7 +203,7 @@ class Humaniser(Protocol):
         self,
         notes: Sequence[SourceNote],
         base_velocity: Mapping[int, int],
-        profile: HumanisationProfile,
+        profile: ProfileBinding,
         metre: tuple[int, int],
         tempo_bpm: int,
         bar_length: Fraction,
@@ -229,7 +223,7 @@ class _RealHumaniser:
         self,
         notes: Sequence[SourceNote],
         base_velocity: Mapping[int, int],
-        profile: HumanisationProfile,
+        profile: ProfileBinding,
         metre: tuple[int, int],
         tempo_bpm: int,
         bar_length: Fraction,
@@ -261,7 +255,7 @@ class IdentityHumaniser:
         self,
         notes: Sequence[SourceNote],
         base_velocity: Mapping[int, int],
-        profile: HumanisationProfile,
+        profile: ProfileBinding,
         metre: tuple[int, int],
         tempo_bpm: int,
         bar_length: Fraction,

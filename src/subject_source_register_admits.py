@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 """Register-arch admissibility of a DCP subject row -- the Tier-1 register gate.
 
-``register_admits(row, instrumentation, key, metre)`` returns the reasons a committed
+``register_admits(row, binding, key, metre)`` returns the reasons a committed
 subject row PERFORATES the consort's register arch in every voice (empty = admitted),
 computed WITHOUT composing. A line PERFORATES when its best apex-fitting seat still pokes
 above the voice apex in EVERY voice it can sound in (``weave_register_check.apex_perforations``):
@@ -17,7 +17,8 @@ anchors carry deliberate wide countersubjects, and pinning one is the operator's
 narrows the RANDOM draw.
 
 Shares ONE definition with the deployed warning so the two can never disagree: it builds the
-SAME ``Scoring`` the driver resolves for the consort (``scoring_from_instrumentation``), the SAME
+SAME ``Scoring`` the driver resolves for the consort (``scoring_from_consort`` over the consort's
+own binding, so a voice bound to one keyboard hand scores as that hand), the SAME
 per-voice apex (``arc_planner.voice_register_apex`` clamped by ``weave_register.planned_apex``) and
 the SAME perforation reader (``apex_perforations``). Key-exact: the excursion is absolute-MIDI and
 octave-grid dependent (a key shift is not a whole number of octaves), so the row is realised in the
@@ -31,7 +32,8 @@ line is arch-unplaceable everywhere.
 from fractions import Fraction
 from functools import lru_cache
 
-from driver_scoring import scoring_from_instrumentation
+from driver_scoring import scoring_from_consort
+from mix.consort import ConsortBinding
 from planner.arc_planner import voice_register_apex
 from weave.weave_complex import Band, WeaveComplex
 from weave.weave_line import WeaveLine
@@ -51,14 +53,14 @@ _LINES: tuple[tuple[str, str, str, str], ...] = (
 
 @lru_cache(maxsize=None)
 def _register_frame(
-    instrumentation: tuple[str, ...],
+    binding: ConsortBinding,
 ) -> tuple[dict[int, Band], dict[int, Band], dict[int, int], dict[int, int]]:
     """The consort's per-voice ``(compass, bands, centres, register_apex)`` -- the register
     plan the arch gate reads. Built from the SAME ``Scoring`` the driver resolves for this
-    instrumentation and the SAME ``voice_register_apex`` the arc planner uses, so the gate's
+    binding and the SAME ``voice_register_apex`` the arc planner uses, so the gate's
     apex equals the deployed apex. Memoised: the pool filter reads the same consort for every
     row of a draw."""
-    scoring = scoring_from_instrumentation(instrumentation)
+    scoring = scoring_from_consort(binding)
     voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
     compass: dict[int, Band] = scoring.voice_compass()
     bands: dict[int, Band] = scoring.voice_planning_band()
@@ -86,14 +88,14 @@ def _lines_of(row: dict) -> tuple[WeaveLine, ...]:
 
 
 def register_admits(
-    *, row: dict, instrumentation: tuple[str, ...], key: str, metre: tuple[int, int],
+    *, row: dict, binding: ConsortBinding, key: str, metre: tuple[int, int],
 ) -> list[str]:
-    """Reasons *row* perforates the consort's register arch (empty = admitted). Realise the
-    row's lines in the brief's home *key*, seat them under the consort's per-voice apex, and
-    report every line whose best seat pokes above the apex in EVERY voice
+    """Reasons *row* perforates the register arch of the consort *binding* scores (empty =
+    admitted). Realise the row's lines in the brief's home *key*, seat them under the consort's
+    per-voice apex, and report every line whose best seat pokes above the apex in EVERY voice
     (``apex_perforations``) -- the arch-unplaceable lines a blind draw must skip."""
-    assert instrumentation, "register_admits needs a non-empty instrument list"
-    compass, bands, centres, register_apex = _register_frame(instrumentation)
+    assert binding.instruments, "register_admits needs a consort binding naming its voices"
+    compass, bands, centres, register_apex = _register_frame(binding)
     cx = WeaveComplex(
         lines=_lines_of(row), key=key, metre=metre,
         compass=compass, bands=bands, centres=centres,

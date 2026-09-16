@@ -1,12 +1,73 @@
-"""Read the capability-port fields off an instrument's actuator block.
+"""Read an instrument's actuator block into the physical `Instrument` a voice rides.
 
 Split out of driver_scoring (M008 size): the one place an actuator dict is read
 into the physical `Instrument` fields -- the natural-brass fundamental, the
-simultaneity, and the breath constraint. Shared by the keyboard and consort
-builders (A007); driver_scoring re-imports `_capability_fields` so its callers
-resolve it unchanged.
+simultaneity, and the breath constraint -- and the one builder of a keyboard HAND
+as a voice's Instrument (`hand_instrument`), shared by the keyboard pair
+(`keyboard_scoring`) and a consort voice bound to one hand (A007,
+docs/Tier3_Design/consort_hand_binding.md). driver_scoring re-imports these names so
+its callers resolve them unchanged. The instrument file itself is read through
+``playability_schema_loader.load_instrument_data`` -- the one validated reader (#0380) --
+so a hand can never be built off a misspelt or out-of-range field.
 """
 from fractions import Fraction
+from pathlib import Path
+
+from common.constants import INSTRUMENTS_DIR, MIDI_PROGRAM_HARPSICHORD
+from common.domain import Instrument
+from playability.playability_schema_loader import load_instrument_data
+
+# The two hands a keyboard instrument file declares, and each one's short label in its
+# voice's Instrument name (`harpsichord_rh`).
+RIGHT_HAND: str = "right_hand"
+LEFT_HAND: str = "left_hand"
+HAND_LABELS: dict[str, str] = {RIGHT_HAND: "rh", LEFT_HAND: "lh"}
+
+
+def _opt_int(value: object) -> int | None:
+    """An optional int actuator field (a tessitura hint): the int of a present
+    value, else None."""
+    return int(value) if value is not None else None
+
+
+def hand_instrument(
+    *, instrument: str, actuator: str, plans_alone: bool = False,
+) -> Instrument:
+    """One HAND of the keyboard *instrument* as the Instrument a voice rides: that hand's
+    range and tessitura, the keyboard's GM program, and the keyboard as its `body` -- both
+    hands ride ONE physical keyboard, so the compass clamp (#0074) unions them and a line
+    crossing into the other hand's register is keyboard writing (S001), not a fault.
+
+    `plans_alone` (#0400) marks a hand a voice is bound to for the WHOLE piece -- a mixed
+    consort's keyboard voice: it then PLANS in this hand's own band (`planning_body`)
+    instead of the keyboard's union, its compass unchanged. The keyboard pair
+    (`keyboard_scoring`), whose hands are not fixed to voices, leaves it False and keeps
+    the union band byte-identically."""
+    path: Path = INSTRUMENTS_DIR / f"{instrument}.yaml"
+    data: dict = load_instrument_data(path)
+    hands: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
+    assert actuator in hands and actuator in HAND_LABELS, (
+        f"{instrument!r} hand {actuator!r}: a keyboard hand is one of {sorted(HAND_LABELS)} "
+        f"and the instrument declares {sorted(hands)}; bind a declared hand")
+    block: dict = hands[actuator]
+    rng: list[int] = block["range"]
+    gm: object = data.get("gm_program")
+    name: str = f"{instrument}_{HAND_LABELS[actuator]}"
+    return Instrument(
+        name=name,
+        sounding_low=int(rng[0]),
+        sounding_high=int(rng[1]),
+        written_low=int(rng[0]),
+        written_high=int(rng[1]),
+        transposition=0,
+        monophonic=True,
+        tessitura_high=_opt_int(block.get("tessitura_high")),
+        tessitura_low=_opt_int(block.get("tessitura_low")),
+        gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
+        body=instrument,
+        planning_body=name if plans_alone else "",
+        **_capability_fields(block),
+    )
 
 
 def _capability_fields(actuator: dict) -> dict[str, object]:

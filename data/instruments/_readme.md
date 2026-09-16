@@ -13,18 +13,21 @@ Two consumers read this folder, and each reads a different subset:
   `validate_instrument_data`, playability.md S9) builds the falsifiable `InstrumentReach`
   the vertical / harmonic vetoes enforce. It reads and VALIDATES `name`, `gm_program`,
   `actuators`, and every actuator field below.
-- `src/driver_scoring.py` (`keyboard_scoring`, `_monophonic_instrument`) reads `gm_program`
-  and each actuator's `range` / `tessitura_high` / `tessitura_low` to build the `Instrument`
-  compass that the subject generator's clamp and the scoring pass see. The breath fields flow
-  through `src/driver_capability.py` (`_capability_fields`).
+- `src/driver_scoring.py` (`keyboard_scoring`, `_monophonic_instrument`) and
+  `src/driver_capability.py` (`hand_instrument`, one keyboard hand) read `gm_program` and each
+  actuator's `range` / `tessitura_high` / `tessitura_low` to build the `Instrument` compass that
+  the subject generator's clamp and the scoring pass see. The breath fields flow through
+  `src/driver_capability.py` (`_capability_fields`). `src/mix/consort_actuators.py` reads the
+  actuator names to refuse a consort voice binding a hand the file does not declare.
 
-Every reader -- the reach loader, `driver_scoring`, `brief_resolver_instrument`'s keyboard test and
-`exordium_octave`'s register ceiling -- reads the file through
+Every reader -- the reach loader, `driver_scoring`, `driver_capability`'s hand builder,
+`brief_resolver_instrument`'s keyboard test and `exordium_octave`'s register ceiling -- reads the file through
 `playability_schema_loader.load_instrument_data`, which validates it first.
 
 A keyboard names two actuators (`right_hand` + `left_hand`) and is scored as two hands of ONE
 body; a single-line instrument (recorder, flute, string) names exactly one actuator and is one
-consort voice. The library was authored unchecked (playability.md S10); the schema validator is
+consort voice. A consort that mixes a keyboard with other instruments binds one hand per keyboard
+voice (`actuator:` in the consort row, `data/consorts/_readme.md`); both hands still ride one body. The library was authored unchecked (playability.md S10); the schema validator is
 what makes each file answer for itself, so an unknown value fails at load with a message naming
 the fix, not eleven phases later.
 

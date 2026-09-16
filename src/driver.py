@@ -263,7 +263,7 @@ def compose(
     # The consort resolution also DERIVES the effective humanise profile from the consort's
     # own instrument (operator ruling 2026-08-24), so `--consort organ` humanises as organ
     # with no matching --humanise; a non-consort piece keeps humanise_profile verbatim.
-    scoring, consort_mix, humanise_profile = _resolve_scoring(
+    scoring, consort_mix, humanise_spec = _resolve_scoring(
         brief=brief, humanise_profile=humanise_profile,
     )
 
@@ -396,7 +396,7 @@ def compose(
             output_dir=output_dir, trace_name=trace_name, all_notes=all_notes,
             model=model, plan=plan, spans=spans, phrase_grid=phrase_grid,
             bl=bl, brief=brief, tempo=tempo, scoring=scoring,
-            consort_mix=consort_mix, humanise_profile=humanise_profile,
+            consort_mix=consort_mix, humanise_profile=humanise_spec,
             target=target, notation=notation, note_writer=note_writer,
             mid_writer=mid_writer, humaniser=humaniser,
             scores=scores, annotate=annotate, write_sidecar=write_sidecar,

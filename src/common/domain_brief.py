@@ -105,7 +105,11 @@ class ResolvedBrief:
     # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
     # driver scores each voice on its own instrument (a consort) instead of
     # the default harpsichord RH/LH pair. None = the keyboard default; len
-    # equals voice_count when present.
+    # equals voice_count when present. Populated from a consort, it is the binding's
+    # instrument STEMS: a voice bound to one keyboard hand names the keyboard, and its
+    # hand lives only on the consort binding -- so a reader that needs compasses scores
+    # the binding (scoring_from_consort), never these stems
+    # (docs/Tier3_Design/consort_hand_binding.md).
     instrumentation:                 tuple[str, ...] | None = None
     # The consort (render_mix spec section 2): a named data/consorts/<name>.yaml
     # that binds an instrument to each voice AND carries the render mix (profile /

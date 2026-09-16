@@ -36,6 +36,7 @@ from tracer import Tracer, reset_tracer, set_trace_enabled
 from pathlib import Path
 
 from driver_scoring import (
+    HumaniseSpec,
     keyboard_scoring,
     scoring_from_consort,
     scoring_from_instrumentation,
@@ -54,7 +55,7 @@ def _resolve_scoring(
     *,
     brief: ResolvedBrief,
     humanise_profile: str | None,
-) -> tuple[Scoring, ConsortMix | None, str | None]:
+) -> tuple[Scoring, ConsortMix | None, HumaniseSpec | None]:
     """Resolve the piece's Scoring, the optional render mix, and the EFFECTIVE humanise
     profile. The consort SUPERSEDES instrumentation (operator ruling 2026-06-26): its
     planner-facing binding drives the Scoring exactly as instrumentation does (byte-identical
@@ -63,10 +64,11 @@ def _resolve_scoring(
 
     The consort also DERIVES the humanise instrument (operator ruling 2026-08-24): its
     per-voice `profile` is who plays, so the effective humanise profile is
-    `<consort profile>/<style>` -- the caller's `humanise_profile` supplies only the style.
+    `<consort profile>/<style>` -- the caller's `humanise_profile` supplies only the style --
+    and, for a consort of different instruments, one such spec per voice (ruling 2026-09-15).
     A non-consort piece keeps the caller's `humanise_profile` verbatim."""
     consort_mix: ConsortMix | None = None
-    effective_profile: str | None = humanise_profile
+    effective_profile: HumaniseSpec | None = humanise_profile
     if brief.consort is not None:
         binding, consort_mix = load_consort(
             brief.consort, voice_count=brief.voice_count)

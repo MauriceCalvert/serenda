@@ -1,0 +1,47 @@
+# Flute + obbligato harpsichord (render_mix spec section 2) for the three-voice sinfonia -- the
+# texture of Bach's flute sonatas with obbligato harpsichord (BWV 1030, 1032): the flute on top, the
+# harpsichord's RIGHT hand a second upper / inner line, its LEFT hand the bass. Operator ruling
+# 2026-09-15: through the stepped wind trio (sinfonia_trio) the three lines blend into mush -- three
+# winds, one family -- so here they separate by TIMBRAL CONTRAST: a blown, sustaining flute against a
+# plucked, decaying harpsichord.
+#
+#   voice 0 = flute_concert            [60,91]  the treble line
+#   voice 1 = harpsichord right_hand   [53,89]  the inner line   } ONE harpsichord (one body): the two
+#   voice 2 = harpsichord left_hand    [29,65]  the bass         } hands keep every one-keyboard check
+#
+# `actuator` binds one hand per harpsichord voice (docs/Tier3_Design/consort_hand_binding.md). Each
+# voice humanises through its OWN instrument's profile -- the flute phrased as a flute, the harpsichord
+# as a harpsichord (per-voice humanisation); --humanise picks only the style. Each voice renders
+# through its own instrument's mix / fx_source: one flute track, and one harpsichord track per hand
+# (reaper_render clones the harpsichord fx_source for each), Werckmeister III / A4=415.
+# pan: the flute a touch left, the harpsichord (one instrument, both hands) a touch right. send: the
+# flute forward and drier (the duo treble seat, 0.15), the harpsichord at its house 0.25 on both hands
+# (one instrument, one distance). level_db: the left hand -3.0 dB under the right, the unified
+# harpsichord seat (2026-07-12). All ear-tunable at audition.
+# duck: the flute is the solo line over an obbligato keyboard, so it never ducks (operator ruling
+# 2026-09-15, "flute can't duck here"): `duck: false` keeps it at the lead level and on its own
+# fills however the lead moves between the hands. The hands still duck, at -3.0 dB (operator
+# 2026-09-15, "-5dB seems like a lot"): -3.0 replaces the -5.0 first guess every consort copied from
+# render_mix_model.md, which was never auditioned. Other consorts keep -5.0 until he rules on a
+# house default.
+voices:
+  - {index: 0, instrument: flute_concert,                     profile: flute_concert, mix: flute_concert, pan: -0.2, send: 0.15, duck: false}
+  - {index: 1, instrument: harpsichord, actuator: right_hand, profile: harpsichord,   mix: harpsichord,   pan:  0.2, send: 0.25}
+  - {index: 2, instrument: harpsichord, actuator: left_hand,  profile: harpsichord,   mix: harpsichord,   pan:  0.2, send: 0.25, level_db: -3.0}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -3.0
+    velocity_trim: 6
+    # 1.0 = a ducked note releases exactly as the next one attacks: maximum connection with no
+    # overlap, and since finding #0382 (2026-09-15) the most any consort may take -- the loader
+    # refuses a fill above 1, which would hold a note past the next onset on the same voice
+    # channel, two notes the render's one per-channel temperament bend cannot both tune
+    # (render_mix.md section 5.1). Nothing here would overlap in any case: a harpsichord has no
+    # sustained-library glide to trigger and the flute's own mix never fills past 0.96.
+    default_fill: 1.0
+    articulation:
+      staccato: {fill: 0.55}

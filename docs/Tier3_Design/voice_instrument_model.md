@@ -207,7 +207,9 @@ voices a third-to-a-sixth below their floor. Now:
   the per-voice planning band via the single-source
   `Scoring.voice_planning_band()` (the planning analogue of `voice_compass()`:
   it groups voices by body and gives each its body's union planning band — the
-  keyboard's piece-wide frame, a consort voice's own band). A line whose stored
+  keyboard's piece-wide frame, a consort voice's own band; a voice bound to ONE
+  keyboard hand for the whole piece plans in that hand's own band instead, #0400,
+  its compass still the keyboard's). A line whose stored
   anchor would leave the compass is shifted by whole octaves into it before
   realisation (`render_grids.best_octave_shift_into_compass`) — the contour and
   degrees are preserved (L025), only the register moves. On the wide single-body

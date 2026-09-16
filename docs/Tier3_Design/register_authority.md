@@ -269,7 +269,9 @@ RegisterFrame(
 **`draw_homes` conditions on the carrying instrument (2026-08-27 ensemble audit).** Each
 voice's home is drawn truncated inside its `VoiceCapability.planning_band` — which is already
 body-grouped (`Scoring.voice_planning_band`, the A006 consort-floor-leak fix): keyboard hands
-keep the body-union band, a consort voice gets its own instrument's tessitura. The mined
+keep the body-union band, a consort voice gets its own instrument's tessitura -- except a voice
+bound to ONE keyboard hand for the whole piece, which plans in that hand's own band
+(#0400, 2026-09-16; its compass stays the keyboard's). The mined
 centres are the **harpsichord prior**; unconditioned they are provably infeasible on consorts
 shipping today (`violin.yaml` floor 55 > bass home 54; `recorder_soprano.yaml` floor 72 >
 treble home 71.5, and `baroque_recorder_duo` / `oboe_violone` compose via `--consort` now).
@@ -792,10 +794,16 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    BWV 1014 model): the topology model fits it exactly** — violin-vs-RH crossing free
    (distinct bodies, the idiom), RH-vs-LH strict (shared body), voice:actuator static so
    §6.8(iv)'s hand items vanish — and it is the **cheapest 3-voice entry point**, riding
-   S8's continuo frame work; but it is **unconstructible today at the scoring layer**
-   (builders are all-keyboard OR all-monophonic; `_monophonic_instrument` asserts
-   `len(actuators)==1`; consort YAML has no actuator field; single-profile humanise assert)
-   — bounded scoring/loader work, outside this design's authority. **The build/mine
+   S8's continuo frame work; it was **unconstructible at the scoring layer** when audited
+   (builders all-keyboard OR all-monophonic; `_monophonic_instrument` asserted
+   `len(actuators)==1`; consort YAML had no actuator field; single-profile humanise assert) —
+   bounded scoring/loader work, outside this design's authority. **Status 2026-09-15: that
+   scoring/loader work is BUILT** (`consort_hand_binding.md`: the consort row's `actuator:`, the
+   hand-bound scoring builder, per-voice humanisation; `flute_harpsichord` ships). The register seat
+   of the obbligato hands followed on 2026-09-16 (#0400): a statically bound hand PLANS in its own
+   hand's band (right [53,84], left [41,65] on the harpsichord) instead of the keyboard's union
+   [41,84], which is what the weave's episode seat and dwell read; its compass stays the keyboard's.
+   The keyboard pair, whose hands are not bound to voices, keeps the union band. **The build/mine
    inversion is the decision-shaping fact:** the formations buildable today (pure duos) are
    corpus-starved — telemann holds 6 clean duo movements against `HULL_MIN_POPULATION=16`,
    the legacy DBs are channel-lossy (type-0 collapse, `tTrack.name` NULL everywhere,
@@ -809,8 +817,9 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    **presence scheduler** — the plan-side owner that writes TACET into the script (the DP
    never invents rests; `apply_breaths` is only a catch-breath shaver) — named here so the
    tacet door of §4.3 has an owner before any wind consort campaign. Escalations (D014):
-   distinct-body acceptance = S3's added seed; `body:` override + mixed scoring builder +
-   per-voice humanise = scoring-layer roadmap items outside this doc; ensemble corpus =
+   distinct-body acceptance = S3's added seed; `body:` override (still open) + mixed scoring
+   builder + per-voice humanise (both built 2026-09-15, `consort_hand_binding.md`) = scoring-layer
+   roadmap items outside this doc; ensemble corpus =
    external data debt (new part-per-track imports; cross-composer pooling to reach n=16
    collides with the slice-is-the-category discipline and needs an operator ruling);
    normative L004/R014 wording = §6.8(i), unchanged.

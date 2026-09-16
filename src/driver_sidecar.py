@@ -12,7 +12,8 @@ from fractions import Fraction
 
 from checker.piece_checker import PieceSpan
 from common.domain import FormalPlan, Note
-from humanisation import load_profile
+from driver_scoring import HumaniseSpec
+from humanisation import HumanisationProfile, load_profile
 from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
 from humanisation.engine import Humaniser, REAL_HUMANISER
@@ -65,6 +66,48 @@ def _unfrac(pair: list[int]) -> Fraction:
     return Fraction(int(pair[0]), int(pair[1]))
 
 
+def _spec_names(spec: str) -> tuple[str, str]:
+    """The (instrument, style) of one "instrument/style" humanise spec."""
+    instrument, _, style = spec.partition("/")
+    assert instrument and style, (
+        f"humanise profile must be 'instrument/style', got {spec!r}"
+    )
+    return instrument, style
+
+
+def _assert_spec(spec: HumaniseSpec) -> None:
+    """A humanise spec is one "instrument/style", or a per-voice tuple naming two or more
+    DIFFERENT specs under one style (the single-profile case only travels as the string)."""
+    if isinstance(spec, str):
+        _spec_names(spec)
+        return
+    assert len(set(spec)) > 1, (
+        f"a per-voice humanise spec must name at least two different profiles, got {spec!r}; "
+        f"one profile for every voice travels as one 'instrument/style' string"
+    )
+    assert len({_spec_names(s)[1] for s in spec}) == 1, (
+        f"per-voice humanise spec {spec!r} mixes styles; the style is the piece's, one for "
+        f"every voice"
+    )
+
+
+def _sidecar_profile(raw: object) -> HumanisationProfile | dict[int, HumanisationProfile]:
+    """The profile a sidecar's "profile" names: one for every voice (a string), or one per
+    voice (a list, index-ordered)."""
+    if isinstance(raw, str):
+        instrument, style = _spec_names(raw)
+        return load_profile(instrument=instrument, style=style)
+    assert isinstance(raw, list), (
+        f"sidecar profile must be an 'instrument/style' string or a per-voice list, got {raw!r}"
+    )
+    specs: tuple[str, ...] = tuple(str(s) for s in raw)
+    _assert_spec(specs)
+    return {
+        voice: load_profile(instrument=_spec_names(s)[0], style=_spec_names(s)[1])
+        for voice, s in enumerate(specs)
+    }
+
+
 def build_humanise_sidecar(
     notes: list[Note],
     plan: FormalPlan,
@@ -72,7 +115,7 @@ def build_humanise_sidecar(
     bl: Fraction,
     metre: tuple[int, int],
     tempo_bpm: int,
-    spec: str,
+    spec: HumaniseSpec,
     home_key: str,
     programs: dict[int, int],
 ) -> dict:
@@ -82,19 +125,17 @@ def build_humanise_sidecar(
     next to a run so the lab can re-humanise (and re-render) on an
     intensity change without recomposing.
 
-    `spec` is "instrument/style" (e.g. "harpsichord/baroque").
+    `spec` is "instrument/style" (e.g. "harpsichord/baroque"), or -- for a consort of
+    different instruments -- one such spec per voice, index-ordered, persisted as a list.
     `programs` maps voice -> GM program; persisted (JSON-string keys) so the
     re-render carries each voice's scored timbre instead of defaulting to the
     harpsichord (#0104). Read back with `programs_from_sidecar`."""
-    instrument, _, style = spec.partition("/")
-    assert instrument and style, (
-        f"humanise profile must be 'instrument/style', got {spec!r}"
-    )
+    _assert_spec(spec)
     total_whole: Fraction = plan.total_bars * bl
     voices: set[int] = {n.voice for n in notes}
     phrases = _humanisation_phrases(spans=spans, total_whole=total_whole)
     return {
-        "profile": spec,
+        "profile": spec if isinstance(spec, str) else list(spec),
         "metre": list(metre),
         "tempo_bpm": tempo_bpm,
         "bar_length": _frac(bl),
@@ -139,9 +180,9 @@ def humanise_events_and_labels_from_sidecar(
     The labels (and, in compose, the dynamic curve) are recomputed here rather
     than stored in the sidecar JSON, because they depend on the replay
     intensity -- a statically stored curve would be wrong at any other slider
-    position."""
-    instrument, _, style = str(sidecar["profile"]).partition("/")
-    profile = load_profile(instrument=instrument, style=style)
+    position. A per-voice "profile" humanises each voice through its own instrument."""
+    profile: HumanisationProfile | dict[int, HumanisationProfile] = _sidecar_profile(
+        sidecar["profile"])
     notes: list[_SidecarNote] = [
         _SidecarNote(
             pitch=int(d["pitch"]), onset=_unfrac(d["onset"]),

@@ -373,8 +373,10 @@ Renders for audition always go dry, mechanical `.mid` + `.flac` to `D:/Downloads
 - **Per-voice keyswitch maps** (§5) — **done** (2026-07-12): each instrument's
   switch octave lives in its mix descriptor, gated per-voice, so mixed KS/non-KS
   consorts render safely. What remains is the **manual** step: authoring each VPO
-  instrument's `.rpp` to load its `-KS` patch. Note that per-voice *humanisation*
-  (a piece is still single-profile) is a separate, still-open refactor.
+  instrument's `.rpp` to load its `-KS` patch. Per-voice *humanisation* is built
+  (2026-09-15, `docs/Tier3_Design/consort_hand_binding.md` §3): each consort voice is
+  humanised by its own `profile`. The string duos (`violin_cello`, `flute_cello`) still
+  name the treble's profile for both voices -- re-profiling the cello is an ear decision.
 - **`attack_velocity` + per-label boost** (§6) — restore a narrow articulation-
   driven velocity band for short notes without the phrase-dynamic double-count.
 - **The unused canon levers** — a neutral **CC11** expression trim, a small

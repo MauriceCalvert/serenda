@@ -2,9 +2,9 @@
 
 Split out of ``driver`` (M008 size). Holds the genre/affect data-dir constants and
 the scoring builders: the keyboard pair, the declarative Instrumentation consort, the
-consort binding, and the humanise-profile agreement check. ``driver`` re-imports
-every public name below so external callers resolve them unchanged. Pure move: the
-function bodies are byte-for-byte the historic ``driver`` definitions.
+consort binding (including a voice bound to one keyboard hand), and the derivation of
+the humanise profile from the consort. ``driver`` re-imports every public name below so
+external callers resolve them unchanged.
 """
 from pathlib import Path
 
@@ -22,17 +22,21 @@ from common.domain import (
 from common import voice_layout
 from common.voice_layout import VoiceLayout
 from mix.consort import ConsortBinding, ConsortMix
-from driver_capability import _capability_fields
+from driver_capability import (
+    LEFT_HAND,
+    RIGHT_HAND,
+    _capability_fields,
+    _opt_int,
+    hand_instrument,
+)
 from playability.playability_schema_loader import load_instrument_data
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
 
-
-def _opt_int(value: object) -> int | None:
-    """An optional int actuator field (a tessitura hint): the int of a present
-    value, else None."""
-    return int(value) if value is not None else None
+# The effective humanisation (render_mix spec section 2): one "instrument/style" for every
+# voice, or -- when a consort's voices are different instruments -- one per voice, index-ordered.
+HumaniseSpec = str | tuple[str, ...]
 
 
 def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
@@ -67,44 +71,22 @@ def keyboard_scoring(instrument: str, voice_count: int = 2) -> Scoring:
     )
     data: dict = load_instrument_data(INSTRUMENTS_DIR / f"{instrument}.yaml")
     actuators: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
-    assert {"right_hand", "left_hand"} <= actuators.keys(), (
-        f"keyboard scoring needs `right_hand` and `left_hand` actuators, but "
+    assert {RIGHT_HAND, LEFT_HAND} <= actuators.keys(), (
+        f"keyboard scoring needs `{RIGHT_HAND}` and `{LEFT_HAND}` actuators, but "
         f"{instrument!r} declares {sorted(actuators)}; a keyboard is two hands"
     )
-    rh: dict = actuators["right_hand"]
-    lh: dict = actuators["left_hand"]
-
-    gm: object = data.get("gm_program")
-
-    def _inst(name: str, actuator: dict) -> Instrument:
-        rng: list[int] = actuator["range"]
-        return Instrument(
-            name=name,
-            sounding_low=int(rng[0]),
-            sounding_high=int(rng[1]),
-            written_low=int(rng[0]),
-            written_high=int(rng[1]),
-            transposition=0,
-            monophonic=True,
-            tessitura_high=_opt_int(actuator.get("tessitura_high")),
-            tessitura_low=_opt_int(actuator.get("tessitura_low")),
-            gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
-            # Both hands ride ONE physical keyboard: same body, so the compass
-            # clamp (#0074) unions them -- a line crossing into the other hand's
-            # register is keyboard writing (S001), not a fault.
-            body=instrument,
-            **_capability_fields(actuator),
-        )
 
     # The bottom voice takes the left hand; every voice above it the right hand.
     # The duet keeps voice 0 = rh, voice 1 = lh exactly (byte-identical). This seat
     # IS the canonical register layout (#0156): the bass is `layout.bass`, and the
-    # register preferences come from the layout rather than being spelled again.
+    # register preferences come from the layout rather than being spelled again. Each
+    # hand is `hand_instrument`: both hands ride ONE physical keyboard (one body), the
+    # same Instrument a consort voice bound to that hand rides.
     layout: VoiceLayout = voice_layout.dense(voice_count=voice_count)
     assignments: dict[int, Instrument] = {}
     for v in layout.present:
-        actuator, hand = (lh, "lh") if v == layout.bass else (rh, "rh")
-        assignments[v] = _inst(name=f"{instrument}_{hand}", actuator=actuator)
+        hand: str = LEFT_HAND if v == layout.bass else RIGHT_HAND
+        assignments[v] = hand_instrument(instrument=instrument, actuator=hand)
     return Scoring(assignments=assignments, preferences=layout.preferences())
 
 
@@ -177,17 +159,18 @@ def _instrument_actuator_count(name: str) -> int:
 
 def scoring_from_consort(binding: ConsortBinding) -> Scoring:
     """Score a consort from an consort's PLANNER-facing binding (render_mix spec
-    section 2.1). The binding carries instrument stems only -- exactly the map
-    `instrumentation:` already used -- so a MONOPHONIC consort (recorders, viols) delegates
-    to `scoring_from_instrumentation` and the Scoring (and thus the engraved .note) is
-    byte-identical to the equivalent `instrumentation:` genre. A KEYBOARD consort instead
-    names ONE multi-actuator instrument (a keyboard's two hands) for every voice:
+    section 2.1). A binding that binds no hand carries instrument stems only -- exactly
+    the map `instrumentation:` already used -- so a MONOPHONIC consort (recorders, viols)
+    delegates to `scoring_from_instrumentation` and the Scoring (and thus the engraved
+    .note) is byte-identical to the equivalent `instrumentation:` genre. A KEYBOARD consort
+    instead names ONE multi-actuator instrument (a keyboard's two hands) for every voice:
     those actuators are hands, not monophonic instrumentation, so it scores through
     `keyboard_scoring` for that keyboard -- the same scoring the keyboard genres get
     with no consort at all -- which is what lets a keyboard genre publish through
-    that keyboard's fx_source (reaper.yaml). The `isinstance` gate
-    is the machine-enforced A005 boundary: a render-bearing `ConsortMix` can never
-    reach the scoring pass (spec row 3)."""
+    that keyboard's fx_source (reaper.yaml). A MIXED consort binds one hand per keyboard
+    voice (flute + harpsichord right hand + left hand) and scores voice by voice
+    (`_hand_bound_scoring`). The `isinstance` gate is the machine-enforced A005 boundary:
+    a render-bearing `ConsortMix` can never reach the scoring pass (spec row 3)."""
     assert isinstance(binding, ConsortBinding), (
         f"scoring_from_consort takes the planner-facing ConsortBinding, not "
         f"{type(binding).__name__}; the loader split keeps render fields "
@@ -195,6 +178,8 @@ def scoring_from_consort(binding: ConsortBinding) -> Scoring:
         f"engraved octave/compass decisions (A005 boundary)"
     )
     instruments: tuple[str, ...] = binding.instruments
+    if any(actuator is not None for actuator in binding.actuators):
+        return _hand_bound_scoring(binding)
     if len(set(instruments)) == 1 and _instrument_actuator_count(instruments[0]) > 1:
         # any two-hand keyboard (harpsichord, clavichord, organ, piano) scores
         # through the keyboard pair; the per-voice instrumentation path is for single-line
@@ -203,10 +188,37 @@ def scoring_from_consort(binding: ConsortBinding) -> Scoring:
     return scoring_from_instrumentation(instruments)
 
 
+def _hand_bound_scoring(binding: ConsortBinding) -> Scoring:
+    """Score a consort that binds keyboard HANDS alongside other instruments
+    (docs/Tier3_Design/consort_hand_binding.md): voice i rides its single-line instrument, or
+    the one hand of its keyboard it binds -- the same Instrument `keyboard_scoring` gives that
+    hand, so two voices on two hands of one keyboard share its body and keep every
+    one-keyboard check (compass union, crossing scope, vertical veto). The binding was
+    validated at load (`mix.consort_actuators`); the preferences are the same register layout
+    both other builders read (#0156)."""
+    layout: VoiceLayout = voice_layout.dense(voice_count=len(binding.instruments))
+    return Scoring(
+        assignments={
+            i: _bound_voice_instrument(stem=stem, actuator=actuator)
+            for i, (stem, actuator) in enumerate(zip(binding.instruments, binding.actuators))
+        },
+        preferences=layout.preferences(),
+    )
+
+
+def _bound_voice_instrument(*, stem: str, actuator: str | None) -> Instrument:
+    """One voice of a hand-bound consort: its single-line instrument, or its keyboard hand.
+    A bound hand PLANS alone (#0400): the voice holds that hand for the whole piece, so its
+    register frame is the hand's own band, not the keyboard's union."""
+    if actuator is None:
+        return _monophonic_instrument(stem)
+    return hand_instrument(instrument=stem, actuator=actuator, plans_alone=True)
+
+
 def _effective_humanise_profile(
     *, consort_mix: ConsortMix, profile: str | None
-) -> str | None:
-    """The humanise profile the consort actually renders through (operator ruling
+) -> HumaniseSpec | None:
+    """The humanisation the consort actually renders through (operator ruling
     2026-08-24). The consort's per-voice `profile` (render_mix spec section 2) IS the
     humanise INSTRUMENT -- who plays determines how it is humanised -- so the instrument
     is DERIVED from the consort and only the STYLE ('baroque', 'cantabile', ...) is kept
@@ -214,18 +226,16 @@ def _effective_humanise_profile(
     with no matching `--humanise`: the consort is the single source of who plays, and the
     two can no longer disagree (this REPLACES the former mismatch assertion).
 
-    A None `profile` is a mechanical render -- nothing to humanise, nothing to derive. The
-    consort must be SINGLE-profile (every voice the same instrument); a heterogeneous
-    consort is the per-voice-humanisation axis, not built, so it throws here rather than
-    silently picking one voice's instrument for all -- the `profile` field stays a
-    load-bearing contract, not decoration."""
+    A None `profile` is a mechanical render -- nothing to humanise, nothing to derive. When
+    every voice shares one profile the result is that one "instrument/style", exactly as
+    before. When the voices are different instruments each voice is humanised by its own
+    (operator ruling 2026-09-15, per-voice humanisation): the result is one spec per voice,
+    index-ordered, under the ONE style of the piece. A tuple therefore always names two or
+    more different specs -- the single-profile case only ever travels as the string."""
     if profile is None:
         return None
-    instruments: list[str] = sorted(set(consort_mix.profiles))
-    assert len(instruments) == 1, (
-        f"consort has heterogeneous humanise profiles {instruments}; the humanisation "
-        f"pass is single-profile, so every voice must share one instrument (per-voice "
-        f"humanisation is a separate axis, not yet built)"
-    )
     _, _, style = profile.partition("/")
-    return f"{consort_mix.profiles[0]}/{style}"
+    specs: tuple[str, ...] = tuple(f"{instrument}/{style}" for instrument in consort_mix.profiles)
+    if len(set(specs)) == 1:
+        return specs[0]
+    return specs

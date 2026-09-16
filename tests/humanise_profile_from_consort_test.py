@@ -10,8 +10,6 @@ only `consort_mix.profiles`, so a minimal stand-in with that attribute is the fi
 
 from types import SimpleNamespace
 
-import pytest
-
 from driver_scoring import _effective_humanise_profile
 
 
@@ -50,11 +48,19 @@ def check_mechanical_render_derives_nothing() -> None:
         consort_mix=_mix(["organ"]), profile=None) is None
 
 
-def check_heterogeneous_consort_is_refused() -> None:
-    """A consort whose voices are different instruments is the per-voice-humanisation axis,
-    not built: derive would have to pick one instrument for all, so it throws instead. The
-    reject fixture that keeps the single-profile contract load-bearing."""
-    with pytest.raises(AssertionError) as excinfo:
-        _effective_humanise_profile(
-            consort_mix=_mix(["violin", "cello"]), profile="violin/baroque")
-    assert "heterogeneous" in str(excinfo.value), excinfo.value
+def check_heterogeneous_consort_derives_one_spec_per_voice() -> None:
+    """A consort whose voices are different instruments humanises each voice through its own
+    (per-voice humanisation, ruling 2026-09-15; it was refused before that). Falsifiable: the old
+    code threw here, and a derivation that picked one instrument for all would return a string."""
+    got = _effective_humanise_profile(
+        consort_mix=_mix(["violin", "cello"]), profile="harpsichord/baroque")
+    assert got == ("violin/baroque", "cello/baroque"), got
+
+
+def check_a_shared_profile_stays_one_string() -> None:
+    """Voices sharing one profile keep the single string (the byte-identical path), never a tuple
+    of equal specs -- the normal form the sidecar and the engine rely on."""
+    got = _effective_humanise_profile(
+        consort_mix=_mix(["recorder_alto", "recorder_alto", "recorder_alto"]),
+        profile="harpsichord/baroque")
+    assert got == "recorder_alto/baroque", got

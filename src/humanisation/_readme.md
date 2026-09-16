@@ -23,6 +23,8 @@ renders of it may differ, exactly as two performances would.
 - `performable.py` — the playability guard: refuse a shaped note-set no instrument could
   sound. Run by this layer on its own input and output, and by the `.mid` writer on the
   final event list.
+- `voice_profiles.py` — per-voice humanisation: each voice shaped by its own instrument's
+  profile over one shared ensemble tempo.
 
 **Configuration and target**
 

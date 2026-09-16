@@ -44,6 +44,16 @@ Scope of the port versus this plan:
   the realised gap to the next attack in the voice, and the gate multiplies
   `min(written duration, that gap)` — so a rest after the note is still never
   filled, and the result satisfies `assert_performable` by construction.
+- **Implemented — per-voice profiles** (2026-09-15, `docs/Tier3_Design/consort_hand_binding.md`
+  §3; `src/humanisation/voice_profiles.py`). The pass takes one profile or a voice -> profile
+  map: a consort of different instruments humanises each voice through its own `profile` (the
+  flute phrased as a flute, the harpsichord as a harpsichord), under the caller's one style. The
+  analysis contexts stay ensemble-wide; timing and articulation run over the whole ensemble per
+  profile group and each note keeps its own group's result; the velocity window is fitted per
+  group (the window is the instrument's). The rubato arch and the final ritardando are TEMPO
+  terms, so the profiles must agree on every `rubato_*` field and on whether timing is enabled —
+  one ensemble plays one tempo — or the pass throws naming them. One profile for every voice runs
+  exactly the historic stages.
 - **Implemented — sustained-instrument continuous control** (the 2026-06-21
   Addendum's "open problem", built since this status was first written).
   `src/humanisation/curve.py` emits a per-voice continuous **dynamic curve**:

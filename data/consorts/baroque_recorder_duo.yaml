@@ -15,7 +15,8 @@
 #
 # profile is `recorder_alto` (the recorder's own sustained cantabile profile;
 # the stale `harpsichord` gave the sustained recorders a plucked touch). Both
-# voices share it (single-profile-per-piece); render --humanise
+# voices share it (written when humanisation was single-profile per piece; per-voice
+# profiles are now possible, 2026-09-15, and left to the ear); render --humanise
 # recorder_alto/cantabile. Pans/balance copied verbatim from the consort so the
 # only variable is the voice count.
 # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md

@@ -435,14 +435,14 @@ accepted at Gate R1b.
 
 ## R4 · Scoring & infrastructure (bounded engineering; parallel with R3)
 
-- **R4.1 — Mixed keyboard+melody scoring builder** (the obbligato unblocker): builders
-  are all-keyboard OR all-monophonic today; `_monophonic_instrument` asserts
-  `len(actuators)==1`; the consort YAML has no actuator field; humanisation asserts a
-  single profile. Includes **per-voice humanisation** (a heterogeneous consort throws
-  today — and timbral contrast is the voice-clarity lever composition cannot supply:
-  same-family consorts blend, the operator's standing observation) and the per-voice
-  **`body:` override** in the consort row (two same instruments currently conflate to one
-  body — data shape, not design).
+- **R4.1 — Mixed keyboard+melody scoring builder** (the obbligato unblocker). **BUILT
+  2026-09-15** (`consort_hand_binding.md`): the consort row's `actuator:` binds one keyboard
+  hand per voice, `scoring_from_consort` scores a hand-bound consort voice by voice, and
+  **per-voice humanisation** gives each voice its own profile (timbral contrast is the
+  voice-clarity lever composition cannot supply: same-family consorts blend, the operator's
+  standing observation); `flute_harpsichord` ships. **Still open:** the per-voice **`body:`
+  override** in the consort row (two same instruments conflate to one body — data shape, not
+  design).
 - **R4.2 — Per-bar voice→hand assignment** (keyboard N-voice only; **vanishes under an
   obbligato entry**): a register-coupled decision the RegisterScript is exactly the input
   for; hooks exist (`body_can_hold`, `vertical_veto`, the OD-2 schedule binding);

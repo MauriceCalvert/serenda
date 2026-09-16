@@ -81,7 +81,7 @@ def static_mix_plan(
     voices: dict[int, VoicePhrasing] = {
         i: VoicePhrasing(
             instrument=instrument,
-            lead_spans=whole if i == lead_voice else (),
+            lead_spans=whole if (i == lead_voice or not consort_mix.ducks[i]) else (),
         )
         for i, instrument in enumerate(consort_mix.mixes)
     }
@@ -101,7 +101,9 @@ def resolve_mix_plan(
     lead timeline (the most-recent subject entry per phrase) plus the
     subject-statement exemption, and its dB level ride. The duck follows whoever
     holds the material -- the structural, time-varying balance the operator asked
-    for. Pure (deterministic past the A005 boundary, section 6)."""
+    for. A voice the consort marks ``duck: false`` leads over the whole piece instead
+    (section 4.2), so its ride stays flat at the lead level; the other voices' spans are
+    untouched. Pure (deterministic past the A005 boundary, section 6)."""
     assert total > 0, f"resolve_mix_plan: total must be > 0, got {total}"
     timeline: list[tuple[Fraction, Fraction, int]] = lead_timeline(
         entries, phrase_grid, bar_length)
@@ -117,9 +119,11 @@ def resolve_mix_plan(
     voices: dict[int, VoicePhrasing] = {}
     rides: dict[int, LevelRide] = {}
     for i, instrument in enumerate(consort_mix.mixes):
-        lead_spans: tuple[tuple[Fraction, Fraction], ...] = _voice_lead_spans(
-            voice=i, timeline=timeline, exempt=exempt_by_voice.get(i, ()),
-            all_exempt=all_exempt, total=total)
+        lead_spans: tuple[tuple[Fraction, Fraction], ...] = (
+            _voice_lead_spans(
+                voice=i, timeline=timeline, exempt=exempt_by_voice.get(i, ()),
+                all_exempt=all_exempt, total=total)
+            if consort_mix.ducks[i] else ((Fraction(0), total),))
         voices[i] = VoicePhrasing(instrument=instrument, lead_spans=lead_spans)
         rides[i] = _build_ride(
             _role_runs(lead_spans, total),

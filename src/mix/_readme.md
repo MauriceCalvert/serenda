@@ -9,6 +9,7 @@ render.
 - `consort.py` — the single named selection of who plays what and how the voices sit.
 - `consort_loader.py` — load `data/consorts/<name>.yaml` and split it into its parts.
 - `consort_descriptor.py` — the parsed descriptor dataclasses.
+- `consort_actuators.py` — refuse a voice binding a keyboard hand its instrument cannot give.
 - `consort_balance.py` — the dynamic part of a consort.
 - `instrument_mix.py` — how one instrument articulates.
 

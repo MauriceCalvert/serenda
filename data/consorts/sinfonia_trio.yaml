@@ -16,10 +16,11 @@
 # treble drier/forward and the bass a touch back. level_db unity -- ear-tune at
 # audition.
 # `instrument` = compass (register separation); `mix` = the render fx_source (distinct timbre per
-# voice); `profile` = the humanise STYLE, which must be SHARED -- the humanisation pass is
-# single-profile (driver_scoring single-profile assert; per-voice humanise is a separate axis,
-# register_authority.md 6.8, not built). The shipping duos (oboe_violone, recorder_alto_bassoon)
-# do exactly this: distinct instrument/mix, one shared profile (the treble's).
+# voice); `profile` = the humanise instrument, SHARED here (the treble's) because the pass was
+# single-profile when this trio was written. Per-voice humanisation is now built (2026-09-15,
+# docs/Tier3_Design/consort_hand_binding.md); giving the recorder and bassoon their own profiles
+# would change this trio's render and is left to the ear. The flute + harpsichord alternative for
+# the sinfonia is data/consorts/flute_harpsichord.yaml.
 voices:
   - {index: 0, instrument: flute_concert, profile: flute_concert, mix: flute_concert, pan: -0.25, send: 0.15}
   - {index: 1, instrument: recorder_bass, profile: flute_concert, mix: recorder_bass, pan:  0.0,  send: 0.18}

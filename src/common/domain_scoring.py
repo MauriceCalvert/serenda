@@ -27,13 +27,24 @@ class Scoring:
         }
 
     def _voices_by_body(self) -> dict[str, list[int]]:
-        """Voices grouped by physical body, in assignment order. The grouping
-        `voice_compass()` and `voice_planning_band()` share (A007); both union
-        a range across each body's voices."""
+        """Voices grouped by physical body, in assignment order -- the grouping
+        `voice_compass()` unions a range across."""
         by_body: dict[str, list[int]] = {}
         for voice, body in self.voice_bodies().items():
             by_body.setdefault(body, []).append(voice)
         return by_body
+
+    def _voices_by_planning_group(self) -> dict[str, list[int]]:
+        """Voices grouped for the PLANNING band (#0400): by `Instrument.planning_body`
+        when the instrument names one, else by the physical body. The two differ in
+        exactly one case -- a voice bound to ONE keyboard hand for the whole piece plans
+        in that hand's own band while sharing the keyboard's compass; a keyboard's
+        wandering hands (`keyboard_scoring`) name no planning_body and stay unioned."""
+        by_group: dict[str, list[int]] = {}
+        for voice, inst in self.assignments.items():
+            key: str = inst.planning_body or inst.body or inst.name
+            by_group.setdefault(key, []).append(voice)
+        return by_group
 
     def voice_compass(self) -> dict[int, tuple[int, int]]:
         """Per-voice hard playable compass (#0074, voice_instrument_model.md
@@ -62,9 +73,8 @@ class Scoring:
 
     def voice_planning_band(self) -> dict[int, tuple[int, int]]:
         """Per-voice register-planning band (#0079): the tessitura band
-        (planning_low / planning_high) of the *physical body* a voice rides,
-        grouped by `Instrument.body` exactly as `voice_compass()` groups the
-        hard compass.
+        (planning_low / planning_high) of the group a voice plans in
+        (`_voices_by_planning_group`).
 
         This is the soft register frame generators budget octaves against --
         the planning analogue of `voice_compass()`'s hard gate. Voices sharing
@@ -74,13 +84,17 @@ class Scoring:
         each get their own instrument's planning band, so an octave chosen
         against this band lands a consort voice inside its own instrument
         rather than the consort-wide union (the consort-floor leak, A006).
+        A voice bound to ONE keyboard hand plans in THAT hand's band (#0400):
+        it names its own `planning_body`, so the union that let the inner line
+        roam the whole keyboard no longer reaches it, while its compass stays
+        the keyboard's (a hand may still reach the other's keys).
 
         Single source of truth for the per-voice planning frame (A007/L017):
         the exordium exposition, the entry planner, and the episode planner
         all reach the instrument through this one method instead of each
         re-deriving a union across `assignments`."""
         band: dict[int, tuple[int, int]] = {}
-        for voices in self._voices_by_body().values():
+        for voices in self._voices_by_planning_group().values():
             lo: int = min(self.assignments[v].planning_low() for v in voices)
             hi: int = max(self.assignments[v].planning_high() for v in voices)
             for v in voices:

@@ -71,11 +71,13 @@ names `consort: <name>` and this file is the source of truth for the binding.
 ConsortVoice = frozen dataclass:
     index:      int          # 0-based voice slot; top-to-bottom (= old instrumentation[i])
     instrument: str          # stem in data/instruments/*.yaml      (COMPOSE — A005)
-    profile:    str          # stem in data/humanisation/instruments/*.yaml (RENDER)
+    profile:    str          # stem in data/humanisation/instruments/*.yaml (RENDER; humanises THIS voice)
     mix:        str          # stem in data/humanisation/mix/*.yaml  (RENDER, §1)
     pan:        float        # in [-1, 1]; lateral seat
     send:       float        # in [0, 1]; reverb send = depth (§5.4)
     level_db:   float        # in [DUCK_DB_MIN, LEAD_DB_MAX]; static loudness seat (§5.3)
+    actuator:   str | None   # one hand of a multi-actuator instrument (COMPOSE — A005); None = none named
+    duck:       bool = True  # False: this voice never ducks -- it leads throughout (RENDER, §4.1)
 
 DuckTreatment = frozen dataclass:
     level_db:      float                       # in [DUCK_DB_MIN, 0]; OWNS balance
@@ -94,6 +96,21 @@ Consort = frozen dataclass:
     balance: Balance
     reverb_room: str | None = None       # logical room NAME (§5.4); None = the host default room
 ```
+
+`actuator` binds ONE hand of a keyboard to a voice in a consort that mixes the keyboard with
+other instruments (the obbligato texture, `flute_harpsichord`): the voice's compass is that
+hand, and the two hands of one keyboard still share its body, so every one-keyboard check holds
+(`docs/Tier3_Design/consort_hand_binding.md` §2). Such a voice also PLANS in that hand's own band
+rather than the keyboard's union (#0400, `consort_hand_binding.md` §9) -- the hands keep their
+registers while either may still reach into the other's keys. A consort that names no hand scores exactly as
+before: every voice the same keyboard -> the keyboard pair; otherwise one single-line instrument
+per voice.
+
+`profile` humanises its own voice (per-voice humanisation, 2026-09-15): the effective spec is
+`<profile>/<style>` per voice under the caller's one style, a single string when every voice
+shares a profile. The profiles must agree on the tempo terms (every `rubato_*` field and whether
+timing is enabled); the velocity window is fitted per instrument
+(`consort_hand_binding.md` §3).
 
 `reverb_room` is a whole-consort RENDER field (finding 0323): the name of the
 convolution room this consort renders through, resolved at render time through
@@ -115,21 +132,24 @@ object:
 ```
 ConsortBinding = frozen dataclass:        # the ONLY thing the planner receives
     instruments: tuple[str, ...]           # voice index -> instrument stem
+    actuators:   tuple[str | None, ...]    # voice index -> the hand it binds (None = none named)
 
 ConsortMix = frozen dataclass:                    # the ONLY thing the render layer receives
     profiles, mixes, pans, sends, levels, balance, reverb_room  # no instrument-compass data
 ```
 
-- The planner-facing `ConsortBinding` carries **instrument stems only** — no
+- The planner-facing `ConsortBinding` carries **the compose-side instrument map only**
+  (instrument stems and the hand each keyboard voice binds) — no
   `level_db`, `pan`, `send`, `profile`, or `mix`. A render field reaching the
   planner is the failure this split prevents (it would break byte-reproducibility
   by perturbing the engraved octave/compass decisions). Falsifiable: a test
   asserts `ConsortBinding` exposes no render attribute, and that the function
   building `Scoring` accepts only `ConsortBinding`.
-- `ConsortBinding.instruments` feeds `driver.scoring_from_instrumentation`'s successor
+- `ConsortBinding` feeds `driver.scoring_from_instrumentation`'s successor
   (`scoring_from_consort`) → `Scoring.assignments` → the #0074 compass clamp,
-  exactly as `instrumentation:` does today. The consort path is unchanged downstream of the
-  binding.
+  exactly as `instrumentation:` does when it binds no hand. The subject draw's register gate
+  (`subject_source_register_admits`) scores the same binding, so a hand-bound voice is its hand
+  there too.
 
 ### 2.2 Validation (falsifiable)
 
@@ -141,6 +161,10 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
   to `data/humanisation/instruments/<stem>.yaml`; every `mix` to
   `data/humanisation/mix/<stem>.yaml`. A missing file throws naming the path
   (the existing `instrumentation:` registry-validation rule, extended to three libraries).
+- every `actuator` is a hand its instrument can bind (`mix.consort_actuators`): an actuator
+  the instrument does not declare, one hand bound twice, an `actuator` on a single-actuator
+  instrument, `actuator: null`, and a multi-actuator instrument with no `actuator` outside the
+  one-keyboard form (every voice the same keyboard, no hand named) each throw naming the fix.
 - `pan` in `[-1, 1]`; `send` in `[0, 1]`; `level_db` in `[DUCK_DB_MIN, LEAD_DB_MAX]`
   (default `0.0` = unity); out of range, or a non-number (a `bool`), throws.
 - `balance.duck.level_db` in `[DUCK_DB_MIN, 0]`; `lead.level_db` in
@@ -230,22 +254,28 @@ consort. Pure function of `FormalPlan` + `Consort` (§7).
 
 ### 4.1 The timeline (no assembly — it already exists)
 
-The lead timeline is `FormalPlan.function_schedule` projected through the phrase
-grid:
+The lead timeline is the most recent subject ENTRY projected through the phrase grid
+(`mix.mix_resolve_timeline.lead_timeline`, #0108 -- the foreground follows whoever last
+took the subject). Corrected 2026-09-15 to the code: this section used to specify
+`FormalPlan.function_schedule.lead_for(p)` and to say `entries.lead_voice` is not
+consulted; the resolver has read the entries since #0108.
 
 ```
 lead_timeline: list[(span_lo, span_hi, leader)]
-  = [ (phrase.start, phrase.end, function_schedule.lead_for(p))
-      for p, phrase in enumerate(phrase_grid) ]
+  = [ (phrase.start, phrase.end, lead_voice of the latest entry starting at or before phrase.start)
+      for phrase in phrase_grid ]
 ```
 
 - `phrase_grid` is `driver._phrase_bounds` (exact `Fraction` spans, contiguous
   over `[0, total)`).
-- `function_schedule.lead_for(p)` returns the single `lead` voice of phrase `p`
-  (`FunctionSchedule` guarantees **exactly one** — design §5). The timeline is
-  therefore **total and gapless**; there is no fallback case to spec.
-- `LeadSchedule` and `entries.lead_voice` are NOT consulted for the lead — the
-  function schedule subsumes them (design §5).
+- A phrase before the first entry takes the first entry's lead voice; a genre with no
+  entries leads with voice 0 throughout. The timeline is therefore **total and
+  gapless**.
+- **Per-voice duck exemption** (operator ruling 2026-09-15, `flute_harpsichord`: "flute
+  can't duck here"). A consort voice marked `duck: false` is LEAD over the whole piece
+  whatever the timeline says: its fills and velocity are its instrument's own and its
+  level ride stays flat at `balance.lead.level_db`. The other voices' lead spans are
+  computed exactly as without it. Absent (the default, true) is the timeline above.
 
 ### 4.2 The subject-statement exemption (stretto)
 

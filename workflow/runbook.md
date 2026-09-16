@@ -127,9 +127,11 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The
   humanisation follows automatically: the consort is who plays, so the humanise **instrument**
   is derived from it (operator ruling 2026-08-24) — `--humanise`, if given, only picks the
-  **style** (`baroque`/`cantabile`); no `--humanise` is needed. (A heterogeneous-profile
-  consort — different instruments per voice — is the per-voice-humanisation axis, not built,
-  and is refused.)
+  **style** (`baroque`/`cantabile`); no `--humanise` is needed. A consort whose voices name
+  different profiles humanises each voice through its own (per-voice humanisation, 2026-09-15);
+  their tempo terms must agree, or the compose throws naming them. A consort may also bind a
+  keyboard hand per voice (`--consort flute_harpsichord`: flute + harpsichord right hand + left
+  hand; `data/consorts/_readme.md`).
 - **Length:** `--bars N` (`--total-bars`) requests the piece length; a device_schedule
   genre (the prelude) runs a length-targeted walk and the request is narrowed by the final
   cadence's own span, so the piece comes out at exactly N (#0346). The other models ignore

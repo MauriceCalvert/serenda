@@ -29,6 +29,7 @@ from common.constants import (
     INTRICACY_TOUR_DE_FORCE,
 )
 from common.domain import ResolvedBrief
+from mix.consort import ConsortBinding, load_consort_binding
 from subject_source_admits import consort_admits
 from subject_source_register_admits import register_admits
 
@@ -84,6 +85,19 @@ def _row_answer_clean(row: dict, frame: dict) -> bool:
     on the pre-stage-D 1-bar frame)."""
     from subject_generator.subject_dcp_render import pair_from_survivor
     return pair_from_survivor(row, frame)[0].answer_clean
+
+
+def _draw_binding(brief: ResolvedBrief) -> ConsortBinding:
+    """The instrument map the register gate scores: the consort's own binding -- a voice bound to
+    one keyboard hand needs its actuator, which the `brief.instrumentation` stems cannot carry --
+    else the instrumentation stems with no hand bound. The same map the driver scores
+    (driver_pipeline._resolve_scoring: the consort first, then instrumentation)."""
+    assert brief.instrumentation is not None, (
+        "the consort gates run only for a brief that binds per-voice instruments")
+    if brief.consort is not None:
+        return load_consort_binding(brief.consort, voice_count=brief.voice_count)
+    return ConsortBinding(
+        instruments=brief.instrumentation, actuators=(None,) * len(brief.instrumentation))
 
 
 def _select_row(
@@ -156,11 +170,11 @@ def _select_row(
         # (this filter narrows only the random draw). The 2-voice block path neither seats to
         # apex nor perforates, so it keeps the byte-identical draw.
         if brief.composition_model == "imitative" and brief.voice_count >= _WEAVE_VOICE_FLOOR:
+            binding: ConsortBinding = _draw_binding(brief)
             under_arch: list[dict] = [
                 row for row in pool
                 if not register_admits(
-                    row=row, instrumentation=brief.instrumentation,
-                    key=brief.home_key, metre=brief.metre)
+                    row=row, binding=binding, key=brief.home_key, metre=brief.metre)
             ]
             assert under_arch, (
                 f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "

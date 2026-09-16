@@ -157,20 +157,21 @@ def check_rejects_missing_library_file() -> None:
 
 def check_binding_exposes_no_render_attribute() -> None:
     names: set[str] = {f.name for f in dataclasses.fields(ConsortBinding)}
-    assert names == {"instruments"}, (
-        "ConsortBinding must carry instrument stems ONLY; a render field here "
-        "would break the A005 boundary"
+    assert names == {"instruments", "actuators"}, (
+        "ConsortBinding must carry the compose-side instrument map ONLY (instrument stems and "
+        "the hand each keyboard voice binds); a render field here would break the A005 boundary"
     )
     for forbidden in ("pan", "pans", "send", "sends", "level_db", "levels",
                       "balance", "mix", "mixes", "profile", "profiles",
                       "reverb_room", "reverb_rooms"):
-        assert not hasattr(ConsortBinding(instruments=("x",)), forbidden)
+        assert not hasattr(ConsortBinding(instruments=("x",), actuators=(None,)), forbidden)
 
 
 def check_load_splits_into_two_surfaces() -> None:
     binding, mix = load_consort("baroque_recorder_duo", voice_count=2)
     assert isinstance(binding, ConsortBinding) and isinstance(mix, ConsortMix)
     assert binding.instruments == ("recorder_alto", "recorder_bass")
+    assert binding.actuators == (None, None)
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
     assert mix.pans == (-0.2, 0.2)
     # voice 0 omits level_db (seats at unity); voice 1 carries level_db: -7.0 -- the
