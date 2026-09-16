@@ -19,40 +19,40 @@ key:
     patches:
     - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2.sfz', sha256: 562e71bd3c73882d946e8d2cec3be43e85e78f27470ad4b8587cc89b2860c4a8}
   - index: 1
-    mix: harpsichord
+    mix: harpsichord_lute
     compass: [34, 89]
-    fx_source: src/publisher/fx_sources/harpsichord.rpp
-    fx_source_sha256: 358b22cef7652e9e6d270c90e23fc31ebf24f90d7f40e5be8ff3815bf3194d40
+    fx_source: src/publisher/fx_sources/harpsichord_lute.rpp
+    fx_source_sha256: 4a1d45ece77c5219d5e0d4f99b21976a4956c5c830468b8f48b07b888c115329
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal.sfz', sha256: 72a493a9e96a5ede3437c153360a38d0ab9b8dc0b1654dd3b6699507737034f4}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Lute.sfz', sha256: 0165278d3da2af6d15c1611f9f2026b72a38007008c952d7edbd03c75c1763ae}
   - index: 2
-    mix: harpsichord
+    mix: harpsichord_lute
     compass: [34, 89]
-    fx_source: src/publisher/fx_sources/harpsichord.rpp
-    fx_source_sha256: 358b22cef7652e9e6d270c90e23fc31ebf24f90d7f40e5be8ff3815bf3194d40
+    fx_source: src/publisher/fx_sources/harpsichord_lute.rpp
+    fx_source_sha256: 4a1d45ece77c5219d5e0d4f99b21976a4956c5c830468b8f48b07b888c115329
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal.sfz', sha256: 72a493a9e96a5ede3437c153360a38d0ab9b8dc0b1654dd3b6699507737034f4}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Lute.sfz', sha256: 0165278d3da2af6d15c1611f9f2026b72a38007008c952d7edbd03c75c1763ae}
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 415.571
+  a4_hz: 415.48
   bands:
-  - {low: 60, slope: 0.97857, slope_se: 0.03759, fit_rms_cents: 0.7582, pairs: 480}
-  - {low: 72, slope: 1.02446, slope_se: 0.0354, fit_rms_cents: 0.5977, pairs: 480}
-  - {low: 80, slope: 0.97776, slope_se: 0.03572, fit_rms_cents: 0.9155, pairs: 480}
+  - {low: 60, slope: 1.01883, slope_se: 0.03802, fit_rms_cents: 0.7414, pairs: 480}
+  - {low: 72, slope: 1.00537, slope_se: 0.0361, fit_rms_cents: 0.7684, pairs: 480}
+  - {low: 80, slope: 0.91767, slope_se: 0.03727, fit_rms_cents: 0.7123, pairs: 480}
 - index: 1
-  a4_hz: 414.292
+  a4_hz: 414.961
   bands:
-  - {low: 34, slope: 0.99951, slope_se: 2.0e-05, fit_rms_cents: 0.0088, pairs: 480}
-  - {low: 46, slope: 0.99923, slope_se: 2.0e-05, fit_rms_cents: 0.0054, pairs: 480}
-  - {low: 58, slope: 0.99915, slope_se: 0.0, fit_rms_cents: 0.0026, pairs: 480}
-  - {low: 70, slope: 0.9992, slope_se: 0.0, fit_rms_cents: 0.0035, pairs: 480}
-  - {low: 78, slope: 1.0001, slope_se: 0.0, fit_rms_cents: 0.0055, pairs: 480}
+  - {low: 34, slope: 0.99959, slope_se: 1.0e-05, fit_rms_cents: 0.005, pairs: 480}
+  - {low: 46, slope: 0.99879, slope_se: 1.0e-05, fit_rms_cents: 0.0052, pairs: 480}
+  - {low: 58, slope: 0.99942, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
+  - {low: 70, slope: 1.00105, slope_se: 0.0, fit_rms_cents: 0.0085, pairs: 480}
+  - {low: 78, slope: 1.002, slope_se: 1.0e-05, fit_rms_cents: 0.0164, pairs: 480}
 - index: 2
-  a4_hz: 414.292
+  a4_hz: 414.961
   bands:
-  - {low: 34, slope: 0.9995, slope_se: 2.0e-05, fit_rms_cents: 0.0087, pairs: 480}
-  - {low: 46, slope: 0.99922, slope_se: 2.0e-05, fit_rms_cents: 0.0054, pairs: 480}
-  - {low: 58, slope: 0.99915, slope_se: 0.0, fit_rms_cents: 0.0025, pairs: 480}
-  - {low: 70, slope: 0.9992, slope_se: 0.0, fit_rms_cents: 0.0035, pairs: 480}
-  - {low: 78, slope: 1.00011, slope_se: 0.0, fit_rms_cents: 0.0055, pairs: 480}
+  - {low: 34, slope: 0.99956, slope_se: 1.0e-05, fit_rms_cents: 0.0053, pairs: 480}
+  - {low: 46, slope: 0.99877, slope_se: 1.0e-05, fit_rms_cents: 0.0052, pairs: 480}
+  - {low: 58, slope: 0.99943, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
+  - {low: 70, slope: 1.00104, slope_se: 0.0, fit_rms_cents: 0.0086, pairs: 480}
+  - {low: 78, slope: 1.0019, slope_se: 1.0e-05, fit_rms_cents: 0.0163, pairs: 480}

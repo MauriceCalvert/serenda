@@ -1,0 +1,3 @@
+## 2026-09-16 (17:06) — flute_harpsichord balance: the English Lute stop, hands -6 dB, wide stereo (operator choice H)
+
+Operator chose H ("h") in the flute_harpsichord balance A/B round 4: the English harpsichord's Lute stop (new registration-variant mix stem harpsichord_lute, repointed from harpsichord.rpp), both hands 6 dB under (right -6, left -9), flute pan -0.5 / harpsichord +0.5, flute never ducks. Recomposed sinfonia C/1000 prize_C_1010_13 on master (0 errors 0 warnings); flute_harpsichord re-certified through the Lute stop (A4 414.96, keys 34-89). Supersedes the unmerged Flemish-8' F on s/fh-8ft-registration. 128 targeted tests pass.

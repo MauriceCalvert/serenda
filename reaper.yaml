@@ -53,6 +53,7 @@ fx_sources:
   # cloned across voices by tools/reaper_render.py. Its Scala setting is inert (#0366).
   # -- keyboards --
   harpsichord:      "src/publisher/fx_sources/harpsichord.rpp"      # VCSL "Harpsichord, English - Normal.sfz" (operator 2026-09-16: "english harpsichord everywhere"; was Flemish Full, whose samples stop at C6)
+  harpsichord_lute: "src/publisher/fx_sources/harpsichord_lute.rpp"   # VCSL "Harpsichord, English - Lute.sfz": a REGISTRATION variant of harpsichord (no instrument file of its own; a consort binds instrument: harpsichord, mix: harpsichord_lute) -- flute_harpsichord's obbligato stop (operator 2026-09-16)
   clavichord:       "src/publisher/fx_sources/clavichord.rpp"       # VCSL harpsichord (soft) stand-in
   organ:            "src/publisher/fx_sources/organ.rpp"            # VCSL "Renaissance Organ"
   piano:            "src/publisher/fx_sources/piano.rpp"            # VCSL "Grand Piano, Steinway B" (anachronistic, kept as an option)
