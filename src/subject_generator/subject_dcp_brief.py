@@ -105,9 +105,9 @@ def build_search_brief(
     S+CS1 invention sweep, the default -- byte-identical) or 3 (the sinfonia
     layered-CS2 sweep, design S8): it selects the keyboard scoring's third band
     (_solver_ranges reads brief.voice_count) and keys the library frame folder.
-    *invertible* False sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6): the
-    countersubject solved without the invertibility modes, the octave required, each
-    subject's countersubject chosen for its line.
+    *invertible* False sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6/4.7): each
+    composed subject's countersubject CONSTRUCTED from Bach's countersubject figures, the
+    octave required, each subject's first-drawn survivor listed.
     Every other field is the widest legal value or an inert placeholder -- the search
     is gated by invertibility, not by a genre, affect or key."""
     assert mode in _VALID_MODES, f"mode must be major|minor, got {mode!r}"

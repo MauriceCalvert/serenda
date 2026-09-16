@@ -44,6 +44,17 @@ def check_a_complex_sweep_stamps_its_class_quota_and_rhythm_table(
         "head_rhythms": "corpus"}
 
 
+def check_a_line_sweep_stamps_its_constructed_countersubject(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A LINE frame's header says its countersubjects are constructed (sg_engaging_subjects_solution.md 4.7); the
+    invertible frame's complex stamp above carries no such key."""
+    monkeypatch.setenv(bridge._PRODUCT_ENV, "complex")
+    line_brief = build_search_brief(mode="major", seed=0, length_bars=1, metre=(4, 4), harmonic_rhythm="bar",
+                                    invertible=False)
+    assert sweep_subject_source(brief=line_brief) == {
+        "product": "complex", "archetype": "mixed", "rhythm_source": "inventions", "head_rhythms": "corpus",
+        "countersubject": "constructed"}
+
+
 def check_the_header_stamp_round_trips_through_yaml() -> None:
     stamp: dict[str, str] = {"product": "complex", "archetype": "mixed",
                              "rhythm_source": "inventions"}

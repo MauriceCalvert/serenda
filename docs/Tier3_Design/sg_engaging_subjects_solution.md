@@ -356,8 +356,8 @@ own); until it exists the invention draws the invertible frame (`invertible: tru
 the genre flag and brief field, the `_line` frame key and manifest header, the draw, `DcpCertification.admits` (the
 octave gate), and the rung-free listed order (each subject's first-drawn countersubject, in sweep order). The
 objective-based line pick (items 3 and 5) was withdrawn, and the paired A/B was set aside unheard. Its replacement,
-the CONSTRUCTED countersubject, is designed and measured in 4.7 and HELD there, unlanded: a `false` sweep still
-refuses on master.
+the CONSTRUCTED countersubject, is designed and measured in 4.7 and LANDED there by operator ruling (2026-09-16),
+with its own rulings still owed: a `false` sweep now constructs (item 3 below is superseded).
 
 **Ruling.** Asked whether a nice countersubject beats a feat of maths, the operator ruled: genre YAML
 `invertible: true|false`; the invention `false`, the duetto and the sinfonia `true`; canons carry no
@@ -386,7 +386,8 @@ clean upright inverts to a fourth.
 2. *Frame key.* `false` appends `_line` to the frame folder (`4-4_1bar_bar_2v_line`); every `true` name is
    unchanged. A line frame is 2-voice. The manifest `frame:` header records `invertible`, and promotion keys the
    folder on it (a header without the key reads `true`).
-3. *Solve.* `--invertible false` (complex product only) solves the countersubject in the `plain` mode alone, 20
+3. *Solve* (superseded by 4.7: a line frame's countersubject is now CONSTRUCTED, never solved).
+   `--invertible false` (complex product only) solved the countersubject in the `plain` mode alone, 20
    corpus-rhythm draws per subject: the budget of four draws in each of the five modes.
 4. *Gate.* The statement walk, span ceiling, countersubject motion floor and answer-clean check are unchanged;
    certification requires the octave. `true` keeps "at least one of 8/10/12". The tenth and twelfth are measured
@@ -497,10 +498,13 @@ confirming compose must.
 
 ### 4.7 The line countersubject: constructed from Bach's countersubject figures (design 2026-09-15)
 
-**Status (2026-09-16): HELD for an operator ruling, not landed.** Landed: the countersubject figure mine and its table
-(`tools/mine_countersubject_figures.py`, `data/mined/_corpus/countersubject_figures.yaml`). Built but held on branch
-`s/subject-library-repair` (a work-in-progress commit, not on master): the composer (`counterpoint.cs_build_*`), its
-sweep wiring and tests. Its first confirming sweep met the goal the plain solve missed -- no plunge, Bach's span, turning
+**Status (2026-09-16): LANDED by operator ruling ("commit, merge, ff"), with the claim below unmet and the rulings
+below still owed.** Landed: the countersubject figure mine and its table (`tools/mine_countersubject_figures.py`,
+`data/mined/_corpus/countersubject_figures.yaml`), then the composer (`counterpoint.cs_build_*`), its sweep wiring
+(`--product complex --invertible false`) and tests. It is reachable from that sweep only: every genre stays
+`invertible: true`, so no composed piece changes. The one unmet claim -- moves into a beat step within 15 points of
+moves inside one -- is tracked as #0418, and its test is `xfail(strict=True)` against it, so the marker fails the day
+the gap closes. Its first confirming sweep met the goal the plain solve missed -- no plunge, Bach's span, turning
 and strong-beat thirds and sixths -- and failed the local motion mix; three corrections followed, each from a written
 diagnosis, and the fourth check of the same claim missed (the stops below). A blind paired A/B of the FIRST sweep's
 countersubjects against the invertible frame waits for the operator's ear.
@@ -700,7 +704,7 @@ continuations 47.1%, strong-beat thirds and sixths 74.9%, all Bach-like) at a yi
 subjects) and a third of its wall time. Not known: whether the gate's own masked-resolution and exposed-second rules
 leave room for Bach's stepwise entries at all, or whether the remaining gap is the forced-step departure a passing
 entry imposes on the figure after it. That is measurable (count, at every beat entry of a batch, which envelope rule
-refuses each step candidate) and the next session should measure it before any further change.
+refuses each step candidate) and the next session should measure it before any further change (#0418).
 **Rulings owed:** (1) the ear on the first sweep's constructed countersubjects against the invertible frame (the blind
 pairs); (2) whether a leapier-than-Bach but non-plunging countersubject is acceptable for the invention, or the
 entry-step gap must close first; (3) whether the project gate's masked-resolution and exposed-second rules, stricter

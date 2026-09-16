@@ -93,13 +93,33 @@ def check_complex_pairs_arrive_on_the_tonic_slot_and_name_their_gesture(
     assert all(p.gesture for p in pairs), "a composed subject's recipe must travel onto its pairs"
 
 
-def check_a_line_frame_is_refused_until_its_composer_exists(monkeypatch: pytest.MonkeyPatch) -> None:
-    """REJECT, on both products: a LINE frame's countersubject is to be constructed, and the plain-mode solve
-    that stood in for it was measured to plunge (sg_engaging_subjects_solution.md 4.6), so the bridge refuses a
-    line-frame brief before it solves anything."""
-    brief = build_search_brief(mode="major", seed=1, length_bars=1, metre=(4, 4),
-                               harmonic_rhythm="bar", invertible=False)
-    for product in ("joint", "complex"):
-        monkeypatch.setenv(bridge._PRODUCT_ENV, product)
-        with pytest.raises(AssertionError, match="CONSTRUCTED"):
-            bridge.collect_pairs_via_solver(brief=brief, seed=1)
+def _line_brief():
+    return build_search_brief(mode="major", seed=1, length_bars=1, metre=(4, 4), harmonic_rhythm="bar",
+                              invertible=False)
+
+
+def check_the_joint_product_refuses_a_line_frame(monkeypatch: pytest.MonkeyPatch) -> None:
+    """REJECT: a LINE frame's countersubject is constructed against a composed, frozen subject
+    (sg_engaging_subjects_solution.md 4.7), and the joint head-first solve composes none, so the bridge refuses a
+    joint line-frame brief before it solves anything."""
+    monkeypatch.setenv(bridge._PRODUCT_ENV, "joint")
+    with pytest.raises(AssertionError, match="CONSTRUCTED"):
+        bridge.collect_pairs_via_solver(brief=_line_brief(), seed=1)
+
+
+def check_a_line_frame_complex_unit_constructs_countersubjects_the_gate_keeps(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A LINE frame's complex unit, end to end through the bridge: every pair's countersubject is CONSTRUCTED, not
+    solved, and the sweep's unchanged gate (statement walk, motion floor, answer-clean, the octave) keeps some."""
+    from subject_generator.subject_dcp_search import evaluate_pair
+    monkeypatch.setenv(bridge._PRODUCT_ENV, "complex")
+    import subject_generator.subject_dcp_complex as complex_unit
+    monkeypatch.setattr(complex_unit, "_COMPLEX_SUBJECTS_PER_UNIT", 2)
+    brief = _line_brief()
+    pairs, skeleton = bridge.collect_pairs_via_solver(brief=brief, seed=1)
+    assert skeleton == ["I"] and pairs, "a line-frame complex unit constructed no pair"
+    assert {p.cs1_transform for p in pairs} == {"cs_constructed"}, {p.cs1_transform for p in pairs}
+    survivors = [r for p in pairs if (r := evaluate_pair(pair=p, brief=brief, seed=1)) is not None]
+    assert survivors, f"none of {len(pairs)} constructed pairs cleared the line frame's gate"
+    assert all(8 in r.pair.invertible_at for r in survivors)

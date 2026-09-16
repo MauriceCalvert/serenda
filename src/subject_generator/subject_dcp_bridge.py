@@ -22,9 +22,9 @@ DCP brief:
 
 The solver enumerates each head's invertibility-stratified legal set; the DCP layer
 (evaluate_pair) certifies + strettos each pair exactly as before. The COMPLEX product
-(product B: composed subjects, each frozen against a solved countersubject) lives in
-subject_dcp_complex; collect_pairs_via_solver dispatches a unit there under the
-SG_SUBJECT_PRODUCT switch. This module lives on the CONSUMER side (subject_generator), so
+(product B: composed subjects, each frozen against a solved countersubject, or against a
+constructed one on a LINE frame) lives in subject_dcp_complex; collect_pairs_via_solver
+dispatches a unit there under the SG_SUBJECT_PRODUCT switch. This module lives on the CONSUMER side (subject_generator), so
 importing counterpoint here is the allowed direction (counterpoint never imports
 subject_generator)."""
 
@@ -189,10 +189,10 @@ def collect_pairs_via_solver(
     it from *seed* exactly as the old cascade did. Returns (pairs, the skeleton
     actually solved over) -- the catalogue records the real skeleton, never a
     heuristic."""
-    assert brief.invertible, (
-        "a LINE frame (invertible: false) has no sweep yet: its countersubject is to be CONSTRUCTED against "
-        "the composed subject, and that composer is not built. The plain-mode solve was measured to plunge "
-        "(sg_engaging_subjects_solution.md 4.6); sweep the invertible frame instead")
+    assert brief.invertible or subject_product_mode() == "complex", (
+        "a LINE frame (invertible: false) is swept by the COMPLEX product only: its countersubject is CONSTRUCTED "
+        "against a composed, frozen subject (sg_engaging_subjects_solution.md 4.7), and the joint head-first solve "
+        "has no frozen subject to construct against; pass --product complex")
     rng: random.Random = random.Random(seed)
     skeleton: list[str] = (
         list(harmonic_slots) if harmonic_slots is not None

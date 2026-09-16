@@ -10,7 +10,7 @@ import logging
 from functools import partial
 from pathlib import Path
 
-from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT
+from subject_generator.subject_dcp_bridge import PER_MODE_LIMIT, subject_product_mode
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_layered import run_layered_sweep
 from subject_generator.subject_dcp_pool import (
@@ -104,13 +104,13 @@ def run_search(
     *setup_logging* is False when a campaign has already configured logging (so
     the per-config runs do not stack duplicate handlers). *voice_count* 3 dispatches
     the layered sinfonia sweep (design S8) instead of fresh 2-voice generation.
-    *invertible* False names a LINE frame (sg_engaging_subjects_solution.md 4.6), which has
-    no sweep yet and is refused. The frame header records the flag either way, so a line
-    frame will promote into its own `_line` folder once one can be swept."""
-    assert invertible, (
-        "--invertible false has no sweep yet: a LINE frame's countersubject is to be CONSTRUCTED against the "
-        "composed subject, and that composer is not built (the plain-mode solve was measured to plunge, "
-        "sg_engaging_subjects_solution.md 4.6)")
+    *invertible* False sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6/4.7): 2-voice, the
+    complex product only, each composed subject frozen against CONSTRUCTED countersubjects. The frame
+    header records the flag either way, and a line frame promotes into its own `_line` folder."""
+    assert invertible or (subject_product_mode() == "complex" and voice_count == 2), (
+        "--invertible false sweeps a 2-voice LINE frame with --product complex only: its countersubject is "
+        "CONSTRUCTED against a composed, frozen subject (sg_engaging_subjects_solution.md 4.7), which the joint "
+        "product does not compose and the layered 3-voice sweep does not layer")
     if voice_count == 3:
         run_layered_sweep(
             mode=mode, length_bars=length_bars, metre=metre,

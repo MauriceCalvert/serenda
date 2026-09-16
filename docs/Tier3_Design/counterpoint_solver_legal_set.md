@@ -929,8 +929,8 @@ chosen for its line. There the octave IS required, as a gate on the realised pai
 because the imitative exposition sounds the countersubject above the answer. The first attempt, a plain-mode
 solve, was measured to plunge: every candidate about 85% one-way over about 13.5 steps, where Bach's
 counter-lines turn more often than they continue. The per-attack objective's continuity reward had been bounded
-only by the modes' span clamps. The line countersubject is to be constructed instead: `sg_engaging_subjects_solution.md`
-§4.6.
+only by the modes' span clamps. The line countersubject is CONSTRUCTED instead (`counterpoint.cs_build_*`, landed
+2026-09-16, not solved): `sg_engaging_subjects_solution.md` §4.6 and §4.7.
 
 **Out of scope (unchanged):** answer co-legality (§10 deferred list); stretto-as-a-solver-mode;
 new solver constraints; CS2 / ≥3-voice.

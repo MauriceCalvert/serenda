@@ -2,19 +2,18 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet)
 
 """The COMPLEX product (product B, sg_engaging_subjects_solution.md 4.3) for one DCP sweep unit: compose a
-batch of product-A subjects and solve a countersubject against each FROZEN subject, across the invertibility
-modes.
+batch of product-A subjects and, against each FROZEN subject, either solve a countersubject across the
+invertibility modes (an INVERTIBLE frame) or CONSTRUCT one from Bach's countersubject figures (a LINE frame,
+`invertible: false`, 4.7 -- the plain-mode solve that stood in for it was measured to plunge, 4.6).
 
 Split from subject_dcp_bridge under M008 (2026-09-15); the bridge dispatches a unit here or to the joint
-head-first solve. Only an INVERTIBLE frame is swept: a LINE frame's countersubject (`invertible: false`, 4.6) is
-to be constructed, not solved -- the plain-mode solve was measured to plunge -- and that composer is not built,
-so the bridge refuses a line-frame brief before it reaches here."""
+head-first solve, which has no frozen subject and so refuses a line frame."""
 
 import random
 
-from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief
+from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief, Subject
 from counterpoint.duration_window import default_window
-from counterpoint.frame import SolveFrame
+from counterpoint.frame import INVERTIBILITY_MODES, MODE_PLAIN, SolveFrame
 from counterpoint.library import fill_library
 
 from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
@@ -59,9 +58,26 @@ def collect_complex_pairs(
             n_bars=brief.subject_length_bars, invertibility=mode)
 
     rng: random.Random = random.Random(seed)
+    if not brief.invertible:
+        return _line_pairs(subjects=subjects, frame=frame_for_mode(MODE_PLAIN), rng=rng,
+                           arrival_degrees=arrival_degrees)
     pairs: list[GeneratedSubjectPair] = []
     for subj in subjects:
         pairs.extend(fill_library(
             frame_for_mode=frame_for_mode, per_mode_limit=_COMPLEX_CS_DRAWS_PER_MODE,
             rng=rng, modes=modes, subject=subj))
     return pairs
+
+
+def _line_pairs(
+    *, subjects: list[Subject], frame: SolveFrame, rng: random.Random, arrival_degrees: frozenset[int],
+) -> list[GeneratedSubjectPair]:
+    """A LINE frame's unit (4.7): each subject gets the invertible sweep's per-subject budget -- its draws per mode
+    over every mode -- as CONSTRUCTED countersubjects, landing on the final slot's chord like the subject. The
+    frame is head-free and mode-free (plain): it carries the key, metre and slots the export reads."""
+    from counterpoint.cs_build_pairs import constructed_pairs
+    from counterpoint.cs_build_table import cs_figure_table
+    draws: int = _COMPLEX_CS_DRAWS_PER_MODE * len(INVERTIBILITY_MODES)
+    table = cs_figure_table()
+    return [pair for subject in subjects for pair in constructed_pairs(
+        subject=subject, frame=frame, draws=draws, arrival_degrees=arrival_degrees, table=table, rng=rng)]

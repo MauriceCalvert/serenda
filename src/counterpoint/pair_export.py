@@ -50,11 +50,14 @@ def _assert_frozen_subject(line: VoiceLine, subject: Subject) -> None:
         f"!= composed {composed}; law_freeze must pin voice 0 cell by cell")
 
 
-def to_generated_pair(solved: SolvedPair, subject: Subject | None = None) -> GeneratedSubjectPair:
+def to_generated_pair(solved: SolvedPair, subject: Subject | None = None,
+                      cs1_transform: str = "counterpoint_solver") -> GeneratedSubjectPair:
     """*subject* is the composed product-A subject a frozen-subject (complex) solve pinned to voice 0:
     its TRUTHFUL zones replace the head-length heuristic -- so the answer and the answer-clean verdict
     are derived from the real head, the head the manifest row's `kopfmotiv_notes` records -- and its
-    gesture and sounding travel onto the pair. None for a joint or layered solve."""
+    gesture and sounding travel onto the pair. None for a joint or layered solve. *cs1_transform* names
+    what made the countersubject: the solver, or a line frame's constructed countersubject
+    (`counterpoint.cs_build_pairs`, sg_engaging_subjects_solution.md 4.7)."""
     subj: VoiceLine = solved.voices[0]
     cs: VoiceLine = solved.voices[1]
     # The third line of a layered triple (design S8); None on a 2-voice solve, leaving
@@ -90,7 +93,7 @@ def to_generated_pair(solved: SolvedPair, subject: Subject | None = None) -> Gen
         gesture=subject.gesture if subject is not None else None,
         subject_sounding=(list(subject.sounding)
                           if subject is not None and subject.sounding is not None else None),
-        cs1_transform="counterpoint_solver",
+        cs1_transform=cs1_transform,
         cs2_transform="counterpoint_solver" if cs2 is not None else None,
         subject_alteration=_alteration(subj), cs1_alteration=_alteration(cs),
         cs2_alteration=_alteration(cs2) if cs2 is not None else None,

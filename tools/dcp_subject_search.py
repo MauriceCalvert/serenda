@@ -9,9 +9,10 @@ ones surface by ranking rather than by discarding all but the near-empty
 all-three set. A statement-clean pair does NOT certify at the octave by
 construction: a strong-beat fifth is clean upright and a fourth inverted.
 
-A LINE frame (--invertible false, sg_engaging_subjects_solution.md 4.6) is refused:
-its countersubject is to be constructed, not solved (a plain-mode solve was measured
-to plunge), and that composer is not built.
+A LINE frame (--invertible false, sg_engaging_subjects_solution.md 4.6/4.7) sweeps with
+--product complex only: each composed subject is frozen against countersubjects
+CONSTRUCTED from Bach's countersubject figures (a plain-mode solve was measured to
+plunge), and a row needs the octave rather than any one of 8/10/12.
 
 A survivor's countersubject must additionally MOVE -- at least
 MIN_CS_ONSETS_PER_BAR attacks per bar (subject_dcp_search). A drone CS (one note
@@ -181,10 +182,11 @@ def _build_parser() -> argparse.ArgumentParser:
                              "(subject_source). EAR-gated (--head-source is inert under 'complex' "
                              "-- no head pool)")
     parser.add_argument("--invertible", choices=("true", "false"), default="true",
-                        help="'true' (default) sweeps the INVERTIBLE frame. 'false' names its LINE frame "
-                             "(sg_engaging_subjects_solution.md 4.6), whose countersubject is to be "
-                             "constructed rather than solved; that composer is not built, so 'false' is "
-                             "refused. A campaign frame sets `invertible:` in its config")
+                        help="'true' (default) sweeps the INVERTIBLE frame. 'false' sweeps its LINE frame "
+                             "(sg_engaging_subjects_solution.md 4.7): 2 voices and --product complex only, "
+                             "each composed subject frozen against countersubjects CONSTRUCTED from Bach's "
+                             "countersubject figures, rows kept when they invert at the octave; it writes "
+                             "the `_line` frame. A campaign frame sets `invertible:` in its config")
     return parser
 
 

@@ -1,0 +1,62 @@
+# Degree convention: 1-based (tonic=1, leading tone=7)
+# Duration convention: whole-note units
+
+"""The line countersubject COMPOSER -- construct, do not solve (sg_engaging_subjects_solution.md 4.7).
+
+One countersubject against one frozen composed subject: a rhythm drawn beat by beat in conversation with the
+subject (cs_build_rhythm), pitches walked beat by beat from Bach's countersubject figures inside the envelope that
+keeps the pair gate and the octave inversion clean (cs_build_walk, cs_build_envelope), the finished line replayed
+through the envelope with its final minor spelling. A draft that will not place, or will not verify, is refused and
+the composer draws again, up to *attempts* times; nothing is patched (D008). Deterministic in its rng (A005); no
+CP-SAT. The sweep's gates (`evaluate_pair`) remain the authority over the pair it becomes.
+"""
+import random
+from dataclasses import dataclass
+from fractions import Fraction
+
+from common.domain import Subject
+from counterpoint.cs_build_envelope import verify_line
+from counterpoint.cs_build_line import CELL, degree_of, line_tones, spelled, subject_tones
+from counterpoint.cs_build_rhythm import draw_rhythm
+from counterpoint.cs_build_table import CsFigureTable
+from counterpoint.cs_build_walk import walk
+
+
+@dataclass(frozen=True)
+class ConstructedLine:
+    """A constructed countersubject in the pair's conventions (degrees 1-based, pitch levels from 0, whole-note
+    durations, alteration None when diatonic), its MIDI in the gate's seat, and its provenance: the beat figures."""
+
+    degrees: tuple[int, ...]
+    pitch_levels: tuple[int, ...]
+    durations: tuple[Fraction, ...]
+    alteration: tuple[int, ...] | None
+    midis: tuple[int, ...]
+    figures: str
+
+
+def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int], table: CsFigureTable,
+                           rng: random.Random, attempts: int) -> ConstructedLine | None:
+    """One countersubject for *subject*, landing on one of *arrival_degrees* (the final slot's chord), or None when
+    no draft places and verifies in *attempts* draws."""
+    bars: Fraction = sum(subject.durations, Fraction(0)) / Fraction(*subject.metre)
+    assert bars.denominator == 1 and bars > 0, (
+        f"subject {subject.gesture!r} spans {bars} bars; a countersubject is constructed over whole bars")
+    tones = subject_tones(subject)
+    for _ in range(attempts):
+        beats = draw_rhythm(subject_durations=subject.durations, metre=subject.metre, n_bars=int(bars),
+                            table=table, rng=rng)
+        placed = walk(subject=tones, beats=beats, key=subject.home_key, arrival_degrees=arrival_degrees,
+                      table=table, rng=rng)
+        if placed is None:
+            continue
+        positions, cells = placed
+        line = line_tones(positions, cells, subject.home_key)
+        if not verify_line(subject=tones, line=line) or degree_of(positions[-1]) not in arrival_degrees:
+            continue
+        alterations: list[int] = spelled(positions, subject.home_key)
+        return ConstructedLine(
+            degrees=tuple(degree_of(p) for p in positions), pitch_levels=tuple(p - positions[0] for p in positions),
+            durations=tuple(c * CELL for c in cells), alteration=tuple(alterations) if any(alterations) else None,
+            midis=tuple(t.midi for t in line), figures="+".join(beat.figure for beat in beats))
+    return None

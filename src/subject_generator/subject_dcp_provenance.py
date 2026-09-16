@@ -18,6 +18,7 @@ PRODUCT_COMPLEX: str = "complex"
 PRODUCT_UNRECORDED: str = "unrecorded"
 _PRODUCTS: tuple[str, ...] = (PRODUCT_JOINT, PRODUCT_COMPLEX, PRODUCT_UNRECORDED)
 _SOURCE_KEY: str = "subject_source"
+_CONSTRUCTED: str = "constructed"
 # The gesture is written as a single-quoted YAML scalar; a quote inside it would end the scalar.
 _QUOTE: str = "'"
 
@@ -25,16 +26,21 @@ _QUOTE: str = "'"
 def sweep_subject_source(*, brief: ResolvedBrief) -> dict[str, str]:
     """The stamp for a sweep whose units resolve *brief*: the active product and what decides its
     subjects -- the head source for a joint sweep (it has no class quota or rhythm table), the
-    class-quota archetype and the rhythm table for a complex one (it has no head pool)."""
+    class-quota archetype and the rhythm table for a complex one (it has no head pool). A LINE frame's
+    stamp adds `countersubject: constructed` (sg_engaging_subjects_solution.md 4.7): its countersubjects
+    are built from the figure mine, not solved, and an invertible frame's header stays as it was."""
     from counterpoint.head_gesture import head_source_mode
     from subject_generator.subject_dcp_bridge import subject_product_mode
     from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
     product: str = subject_product_mode()
     if product == PRODUCT_JOINT:
         return {"product": product, "head_source": head_source_mode()}
-    return {"product": product, "archetype": brief.archetype,
-            "rhythm_source": brief.subject_rhythm_source,
-            "head_rhythms": sweep_head_rhythm_policy(length_bars=brief.subject_length_bars)}
+    stamp: dict[str, str] = {"product": product, "archetype": brief.archetype,
+                             "rhythm_source": brief.subject_rhythm_source,
+                             "head_rhythms": sweep_head_rhythm_policy(length_bars=brief.subject_length_bars)}
+    if not brief.invertible:
+        stamp["countersubject"] = _CONSTRUCTED
+    return stamp
 
 
 def _validated(source: object) -> dict[str, str]:

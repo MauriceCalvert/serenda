@@ -1,0 +1,61 @@
+---
+id: 418
+slug: constructed-countersubject-steps-into-a-beat-less-often-than-inside-one
+severity: medium
+disposition: open
+scope: counterpoint.cs_build_envelope (admit), counterpoint.cs_build_figure
+rules: []
+blocked_by: []
+---
+
+# The constructed countersubject steps into a beat less often than it steps inside one
+
+Filed 2026-09-16 at the merge of the constructed line countersubject, which the operator ruled to land with this
+claim unmet. The design record, the four hard stops and the three rulings still owed are
+`docs/Tier3_Design/sg_engaging_subjects_solution.md` §4.7.
+
+## Problem
+
+Bach's countersubjects make every move from one note-motion mix: the moves INTO a beat step 75.2% of the time and
+the moves inside a beat 75.0% (the §4.7 corpus measurement). The constructed countersubject does not. Over the test
+batch (40 lines, C and Am), its moves into a beat step **57%** against **72%** inside one — a 15-point gap is the
+most the design claims, and this one is just over it. The claim passed one draw of the batch and failed the next,
+after the close rule changed the draws, so it was never established.
+
+It is reachable only from the subject sweep (`tools/dcp_subject_search.py --product complex --invertible false`).
+Every genre is `invertible: true`, so no composed piece is affected until a genre asks for a line frame.
+
+## Repro
+
+```
+.venv\Scripts\python.exe -m pytest tests/counterpoint/cs_build_test.py::check_moves_into_a_beat_step_like_moves_inside_it_and_the_close_rarely_repeats --runxfail
+```
+
+`--runxfail` shows the real assertion (`moves into a beat step 57%, moves inside one 72%`); without it the test is
+`xfail(strict=True)` against this finding, and it FAILS as an unexpected pass the day the gap closes — remove the
+marker then.
+
+## What is known and what is not
+
+- **Known** (sweep 1, first design): construction cures the plunge the plain-mode solve had — span 6.6, one
+  direction 3.4%, continuations 47.1%, strong-beat thirds and sixths 74.9%, all Bach-like — at a yield above the
+  invertible frame's and a third of its wall time.
+- **Not known:** whether the statement gate's own masked-resolution and exposed-second rules leave room for Bach's
+  stepwise beat entries at all, or whether the gap is the forced-step departure a passing entry imposes on the
+  figure after it.
+
+## Fix sketch — measure first
+
+1. At every beat entry of a test batch, count WHICH envelope rule (`cs_build_envelope.admit`) refuses each step
+   candidate: a consonance-with-forced-step conflict with the next figure move, the subject not leaving by step,
+   parallel classes, or the candidate falling below the subject. **Predict the census on paper first.**
+2. Only then choose between relaxing the envelope to the gate's exact conditions, changing the figure after a
+   passing entry, or accepting the gap — the last is ruling (2) of §4.7 and is the operator's.
+
+## Why its own session
+
+It needs its own measurement and it waits on two operator rulings (§4.7: whether a leapier-than-Bach but
+non-plunging countersubject is acceptable for the invention; whether the gate's masked-resolution and
+exposed-second rules, stricter than Bach, should bind a constructed countersubject at all), plus the ear verdict on
+the blind pairs at `d:\downloads\serenda\cs_line_ab_blind` (keys preserved in the worktree
+`serenda-wt\subject-library-repair\output\step4_line_ab\cs_ab_keys\`).
