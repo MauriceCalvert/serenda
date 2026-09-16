@@ -71,7 +71,9 @@ It moves the close of every retrieved-final piece, so it is ear-gated.
 - **A fourth, unnamed layer is wrong.** The stored window is anchored to the final chord, not to a
   barline. Filed as **#0425**.
 
-Probes: worktree `f0394-close-strata`, `output\f0394\analysis\` (each script states what it reads).
+Probes: worktree `f0394-close-strata`, `output\f0394\analysis\` (each script states what it reads). That worktree
+is pruned; every `output\f0394\...` path in this finding is kept verbatim in the main checkout at
+`output\pruned_worktrees\f0394-close-strata\f0394\...`.
 
 ### Layer 1: the two-voice draw reads a sampled envelope, not voices
 

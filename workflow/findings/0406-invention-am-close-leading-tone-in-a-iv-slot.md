@@ -5,13 +5,12 @@ severity: medium
 disposition: open
 scope: cadence / planner.harmonic_planner (the close's grid slots)
 rules: [E010, R014]
-blocked_by: [394, 425]
+blocked_by: [425]
 ---
 
-**Blocked by #0394 and #0425 (revised 2026-09-16).** #0346 has landed, and the repro still carries both errors
-on master (reconfirmed on `0a62339d`).
-- **#0394 settles the splice half** on its branch `s/f0394-close-strata`. That branch is ear-gated and not
-  integrated.
+**Blocked by #0425 (revised 2026-09-16).** #0346 has landed.
+- **#0394 settles the splice half.** It landed on master at `ce5e8b71` (closed `9b71e7b1`, on principle
+  after an inconclusive blind A/B).
 - **What remains is one error:** the G#2 at bar 35 beat 2.5.
 - **#0425 is a candidate root of that error.** BWV 543's stored window is half a bar off the corpus
   barline. Re-read the grid half only after both land.
@@ -75,7 +74,8 @@ reading of the grid against the template and its own confirming composes, apart 
 **The splice half is settled, confirmed on the branch.** On `s/f0394-close-strata` a two-voice close reads
 Bach's landing voices (`finals_geometry.landing_voice_lines`), not the n=2 strata. BWV 543's bass is then the
 pedal's own line: F2, D3 (held 3/16), B2, G#2, B2, A1.
-- Composed once on each side (worktree `output\f0394\A` and `B`), invention Am/1003 changes only in bar 35.
+- Composed once on each side (`output\f0394\A` and `B` of the since-pruned worktree, kept in the main checkout at
+  `output\pruned_worktrees\f0394-close-strata\f0394\`), invention Am/1003 changes only in bar 35.
 - The G#4 at beat 2 is gone, and so is its error: **2 errors become 1.**
 
 **The grid half remains: the G#2 at beat 2.5.** It is Bach's own pedal G#, the dominant's leading tone,

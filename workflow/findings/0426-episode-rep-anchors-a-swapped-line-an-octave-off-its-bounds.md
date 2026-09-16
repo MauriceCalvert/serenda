@@ -29,8 +29,8 @@ analysis: invention C/1000's dominant-prep zone (bars 34-35) sits at median C4 a
    caller that realises pitches from these bounds MUST anchor on it. The bounds are then applied an
    octave away from the frame they were measured in.
 
-**Read on the objects for C/1000** (read-only wrappers in the #0394 worktree:
-`output\f0394\analysis\trace_rep_solve.py`, `read_rep_anchor.py`).
+**Read on the objects for C/1000** (read-only wrappers from the since-pruned #0394 worktree, kept in the main
+checkout: `output\pruned_worktrees\f0394-close-strata\f0394\analysis\trace_rep_solve.py`, `read_rep_anchor.py`).
 - **The planned octave was for another degree.** Episode bars 34-35 has lead v1 and opening_octave
   {0: 4, 1: 3}. v0's octave 4 was chosen for the lower line's degree 3 (E4, in band).
 - **The anchor lands under the band.** The prep swap gives v0 the upper line, degree 1. At octave 4 that

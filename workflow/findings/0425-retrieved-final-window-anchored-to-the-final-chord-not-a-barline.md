@@ -22,7 +22,8 @@ wherever the movement's last onset is not a downbeat.
 - **What it does to the piece.** Bach's whole close shifts against our metre by the window's phase: his
   downbeats land off our beats and his tonic arrival lands off the beat.
 
-Found by #0394's analysis (worktree `f0394-close-strata`, `output\f0394\analysis\`).
+Found by #0394's analysis (worktree `f0394-close-strata`, `output\f0394\analysis\`; the worktree is pruned, and
+its output is kept in the main checkout at `output\pruned_worktrees\f0394-close-strata\f0394\analysis\`).
 
 ## Repro
 
