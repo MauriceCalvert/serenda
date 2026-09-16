@@ -365,7 +365,14 @@ dossier named them (850 fixed leaping bass, 865 interlocked, 856/860 swap dialog
 fourth bin the design had only named in passing: `slow_bass` (846 and three others of the 20 — the
 rung-0 arpeggio over a stepping/static bass), so the 20 read swap 9 · interlocked 6 · slow 4 · fixed
 1. The **clock** is half-bar in 17 of 20 (only 846, 850 and 899 turn ≤ 1.5 chord rows a bar), so B3
-is the majority case, not a variant. The per-bar **busy share** is overdispersed — X²/df 5.63 (20)
+is the majority case, not a variant. *(Re-measured 2026-09-16 at the start of B3: `tHarmony` rows are
+sparse beat-windows kept where the labeller was confident — 850 has gaps of 1–2 bars — so rows per bar
+counts coverage, not chord changes. Read instead as "the bar's second half carries a different chord"
+from the decorated `harm X|Y` labels: swap dialogue median 0.86 of bars (9 pieces, 0.67–1.00),
+interlocked 0.83, slow bass 0.79, 846 0.00, 856 1.00 — and 850 0.86, confirmed against its notes: bar 2
+ii → V7, bar 4 vii°/V → V, bar 5 → V/V at mid-bar. The labeller's root names are noisy, the second chord
+is real. So the half-bar clock is stronger than the row count said, and §3.6's "850 turns 1.2 chords a
+bar" is that sparse table's artefact.)* The per-bar **busy share** is overdispersed — X²/df 5.63 (20)
 and 7.95 (91) on the lower-busier class, per-piece lower share p10 0.00 / median 0.21 / p90 0.56 —
 which is decision 4's condition: the migration contract is lifted (§5.6 item 4). One correction to
 §3.2: 856's "32nd climax" is ten notes, under the 10 % floor a window currency must carry, so the
