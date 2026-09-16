@@ -103,6 +103,12 @@ bars coincide by arithmetic rather than design: with `peak=2/5@4`, span 1 gives
 `peak = round(7 x 2/5) = 3` and `round(4 x 1/4) = 1`, span 3 gives `peak = round(8 x 2/5) = 3` and
 `round(4 x 1/5) = 1` -- both one step above base.
 
+**CORRECTED BY THE MEASUREMENT BELOW (2026-09-16).** The paragraph that follows was written before
+step 1 ran. Its mechanics stand -- a per-span draw cannot move the closing PITCH -- but its
+conclusion does not: the measurement shows the pitch replay is NOT the population's defect, so the
+lever is not refuted. It is aimed at the right thing (the rhythm) for the wrong stated reason. Read
+"Step 1 RESULT" before acting on it.
+
 **So step 2's lever is refuted for the half that matters.** A per-span `GaitVariant` draw changes
 `cadence_rank`, hence the closing bar's RHYTHM. It cannot move the closing PITCH at all, because the
 arch endpoint is variant-independent by construction. Drawing the variant per span would leave bars 8
@@ -123,6 +129,97 @@ but not `secondary_rank` or `rhythm_plan_rank`, so which rhythm plan produced th
 cannot be read from the trace. Not guessed here.
 
 **Not traced:** the octaves of step 3 (bars 6-7, 17-18, and the 13 bare octaves) are untouched.
+
+## Step 1: the measurement, its hazard, and its predictions (written BEFORE it runs)
+
+**The question.** Within ONE Bach dance movement, does a phrase close repeat an earlier phrase close
+note for note in both voices? That is precisely what the generated sarabande does at bars 7-8 / 18-19,
+and it is the claim the fix rests on.
+
+**Population.** The two-actuator barred movements of `canonical.db`, by corpus genre: 16 sarabandes,
+18 gigues, 17 allemandes, 16 courantes, 10 bourrees, 4 gavottes (81). Movements whose corpus states no
+usable metre carry NULL bar/beat and are excluded, named, as in #0389. There is no minuet in the
+corpus, so the "a minuet keeps one identity" rationale cannot be checked against Bach at all.
+
+**THE HAZARD, named before measuring.** A baroque dance is binary with literal repeats. If a movement's
+notes are an EXPANDED performance, whole sections recur note for note and an "exact 2-bar repeat" count
+would measure the repeat barlines, not the phrase closes -- it would come back near 100% and mean
+nothing. So the measurement must first detect sectional repetition (the largest exact repeated block of
+bars, both voices) and collapse each section to one copy, then measure within the collapsed movement.
+The census must print, per movement, whether such a block was found and how long it was; if most
+movements turn out to be expanded, that fact is the result and the rest is not interpretable.
+
+**Measured, per movement, after collapsing:** every ordered pair of 2-bar windows, exact in BOTH voices
+on pitch AND duration; the same for single bars; and the bar distance between any repeats found.
+
+**Predictions.**
+- P1 after collapsing, fewer than 20% of movements contain ANY exact 2-bar repeat in both voices.
+- P2 the exact-repeat rate per movement is below 0.5; the generated sarabande's is 1 in a 19-bar body,
+  so the current behaviour sits outside the corpus. If P1 and P2 both hold, the fault is confirmed as a
+  real divergence and not a matter of taste.
+- P3 where Bach does repeat two bars exactly, the two are separated by a multiple of 4 bars (a phrase
+  or section boundary), not an arbitrary distance.
+- P4 **the falsifier.** If Bach repeats phrase closes at a comparable or higher rate than the engine,
+  the finding's premise is wrong: the replay would not be the defect, and what Bob heard would have to
+  be attributed to something else in the piece (the bare octaves, or the absence of any other variety).
+  That is a hard stop on the fix, not a detail.
+- P5 predictions P1-P3 are two-sided by construction (a share, a rate, a distance), and P4 names what
+  would refute the premise. This is written in reply to #0389's and #0377's lesson the same day: a
+  prediction that cannot come out false measures nothing.
+
+## Step 1 RESULT (2026-09-16): P4 FIRED -- the premise is refuted, and the defect is the mirror image
+
+`output\f0403_measure\measure_phrase_close_repeats.py`. Bach: 82 two-actuator barred movements over
+six dance genres, 23 excluded and named for stating no usable metre. Generated: ten sarabandes, Am,
+seeds 1000-1009, all composing with 0 errors (21-43 bars).
+
+**The hazard was real and was handled.** Section collapse fired on the BWV 806-811 suite movements
+(48 -> 24 bars and similar) and on several gigues and courantes; the allemandes and most courantes
+did not collapse at all, so those corpus files are not expanded performances. Without the collapse
+the exact-repeat count would have measured the repeat barlines.
+
+| | Bach (82) | generated (10) |
+|---|---|---|
+| movements with ANY exact 2-bar repeat | **51.2%** | 20.0% |
+| exact repeats per movement (mean) | **11.35** | **0.20** |
+| window pairs: exact | 0.63% | 0.04% |
+| window pairs: rhythm_only | **2.62%** | **41.42%** |
+| exact repeats at a multiple of 4 bars | 75.5% (703 of 931) | 0 of 2 |
+
+- **P1 FAILED** (predicted under 20% of Bach movements; actual 51.2%).
+- **P2 FAILED** (predicted under 0.5 exact repeats per movement; actual 11.35, a factor of ~23).
+- **P3 HELD.** Bach's exact repeats are phrase-aligned: 75.5% at a multiple of 4 bars, with masses at
+  8, 12, 16, 24, 32, 48 and 52. When he repeats two bars he repeats them structurally.
+- **P4 FIRED, which is a hard stop on the premise.** Bach repeats exact 2-bar material roughly
+  SIXTEEN TIMES more often per movement than the engine does. The engine does not over-repeat pitch
+  material; it barely repeats it at all (0.20 per movement, 0.04% of pairs). **"A phrase close is
+  replayed note for note" is not a divergence from Bach -- it is something Bach does far more.**
+  Seed 1003, the piece this finding was filed from, is an outlier: 1 of the 10 sarabandes.
+
+**The real divergence is the mirror image, and it is large.** `rhythm_only` -- both voices' attacks in
+the same places across two bars, with different pitches -- is **41.42%** of the engine's window pairs
+against Bach's **2.62%**, 2072 of 5003. It rose from 12.11% when only seed 1003 was measured, so it is
+a population trait, not one piece. That is exactly what `build_spans` predicts: one `cadence_cell`,
+one primary and one secondary statement cell, one rhythm plan, all drawn once per piece and stamped on
+every span. The finding's TITLE is literally right -- every span closes on the same cell -- but the
+cell is a RHYTHM, and the fault is rhythmic sameness, not a pitch replay.
+
+**So the lever is re-aimed, not refuted.** A per-span planner draw of the variant moves
+`cadence_rank`, `motif_rank`, `secondary_rank` and `rhythm_plan_rank` -- i.e. precisely the attack
+placements that are 16x too uniform. The "Traced" section above is right that it cannot move the
+closing PITCH; the measurement says it does not need to.
+
+**Caveats, stated rather than buried.** (1) `rhythm_only` measures ATTACK PLACEMENT, not rhythmic
+interest; a dance with few cells is expected to score high, which is the defect itself but makes the
+raw share a blunt number. (2) The engine's 2 exact repeats are far too few to judge P3's alignment on
+the generated side; nothing is concluded from "0 of 2". (3) Only the sarabande was generated; the
+other dance genres share the periodic model but were not composed. (4) Bach's movements are longer
+(19-169 bars against 21-43), which the pair shares normalise but which still leaves his pieces more
+room for structural repetition.
+
+**Next, before any code:** predict what a per-span variant draw does to `rhythm_only` (a two-sided
+prediction: it must fall toward Bach's 2.62% without driving exact repeats to zero), then make it,
+then re-measure with this same script. Step 3's octaves remain untraced.
 
 ## Why its own session
 
