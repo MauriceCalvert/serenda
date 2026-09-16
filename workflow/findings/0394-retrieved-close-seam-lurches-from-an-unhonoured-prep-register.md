@@ -2,7 +2,7 @@
 id: 394
 slug: retrieved-close-seam-lurches-from-an-unhonoured-prep-register
 severity: medium
-disposition: open
+disposition: implemented
 scope: cadence.finals_geometry, cadence.cadence_gesture_render, planner.register_driver_step
 rules: [L017]
 blocked_by: []
@@ -387,3 +387,25 @@ code change), B in `output\f0394\B`. Every close was checked note for note again
      entry) and 916 (2 of 12 major 3/4 prelude seeds).
 2. **Crossings.** Crossings of Bach's two voices now reach two-voice closes (BWV 649 on prelude C/1002)
    as warnings, per the 2026-08-28 ruling.
+
+## Resolution
+
+**Landed on principle, 2026-09-16, by operator ruling.** The blind A/B was inconclusive: "they are all
+good, I can't say better or worse". Offered landing on principle, he chose it. The principle:
+- the two-voice close now reads Bach's own two landing lines, instead of stitching a line from two of his
+  voices;
+- the isolated Bob preferred the branch on C/1000, where the baseline's bar-36 downbeat is "a blunder";
+- the splice half of #0406 is settled (Am/1003: 2 errors -> 1).
+
+**Rulings as landed:**
+1. The distinctness pass-over stands as built. BWV 990 and 916 stay in the two-voice draw; the
+   late-entry refusal was not taken. BWV 990's late-sounding close is #0425's window alignment, not
+   a reason to drop the final.
+2. Crossings of Bach's own voices reach two-voice closes as warnings (the 2026-08-28 ruling).
+
+**Left open, filed with this change:**
+- #0425: the stored window is cut from the final chord, not a barline.
+- #0426: an episode rep anchors a swapped line an octave off its bounds, the real layer 3.
+- #0406: keeps its remaining error, blocked by #0425.
+
+The doubled dominant preparation Chaz named before the close is recorded in #0386 (update 2026-09-16).

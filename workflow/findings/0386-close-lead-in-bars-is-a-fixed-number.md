@@ -54,6 +54,17 @@ a `ClosePlan` any more.** `plan_close_length` is called only by `tests/close_eng
 that has to be created, not an existing one re-pointed. The line citations under *Where it is read*
 predate the retirement; cite by symbol (`ClosePlan.__post_init__`, `plan_close_length`).
 
+## Update 2026-09-16 — the body's dominant preparation doubles Bach's own (#0394)
+
+Chaz, on #0394's checkpoint for invention C/1000: the close "prepares the dominant again". This is at the plan
+level:
+- `harmonic_planner_dominant` stamps V/V then V on the two body bars before every retrieved final
+  (`unified_close.md` §3.3, S4.5);
+- BWV 990's retrieved window opens on its own V/V (F#3).
+
+The body's preparation and Bach's are therefore laid end to end. Whatever draws the lead-in has to know what the
+retrieved window already prepares, so the approach is not stated twice. #0394 did not change this.
+
 ## Why its own session
 
 It sits inside the close that every genre appends (the unified close), so a draw moves the final bars
