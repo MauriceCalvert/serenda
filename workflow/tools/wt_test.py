@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import wt  # noqa: E402
 
-REPO: Path = Path("D:/projects/Barok/barok/source/serenda")
+REPO: Path = Path("D:/projects/serenda")
 
 
 def check_branch_name_is_flat_s_prefixed() -> None:

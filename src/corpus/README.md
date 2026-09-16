@@ -2,7 +2,7 @@
 
 **Rule (load-bearing).** Everything this prototype needs is copied *into*
 this folder. **Nothing here points outside
-`D:\projects\Barok\barok\source\serenda`.** All code, corpus, schemas, and
+`D:\projects\serenda`.** All code, corpus, schemas, and
 rationale that originally lived in sibling trees (`barok/source/*`,
 `BarokV4/source/diatonic`, `barok/db`, `Barok/Design`) has been vendored
 below. If you add a dependency, copy it in — do not reference an external

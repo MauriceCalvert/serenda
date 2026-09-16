@@ -436,7 +436,7 @@ two-voice pieces, so compose them into ONE `--out` directory first (§1; every `
 needs its `.brief`), then, reading the corpus DBs in the MAIN checkout:
 
 ```bash
-.venv/Scripts/python.exe tools/analysis/gesture_floor_cli.py --corpus D:/projects/Barok/barok/source/serenda/corpus --composed <dir> --against telemann,handel,pachelbel,vivaldi,rameau
+.venv/Scripts/python.exe tools/analysis/gesture_floor_cli.py --corpus D:/projects/serenda/corpus --composed <dir> --against telemann,handel,pachelbel,vivaldi,rameau
 ```
 
 Exit 0 = PASS, 1 = FAIL. The report leads with the verdict, then NEAREST (every region's centre
@@ -446,7 +446,7 @@ DB with at least ten two-voice pieces; a smaller region is refused, never judged
 the floor's measurements (the ruler battery on canonical.db, and all four rules on known sets):
 
 ```bash
-.venv/Scripts/python.exe tools/analysis/gesture_floor_measure.py --corpus D:/projects/Barok/barok/source/serenda/corpus --against telemann,handel,pachelbel,vivaldi,rameau
+.venv/Scripts/python.exe tools/analysis/gesture_floor_measure.py --corpus D:/projects/serenda/corpus --against telemann,handel,pachelbel,vivaldi,rameau
 ```
 
 ---

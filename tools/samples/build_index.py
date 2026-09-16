@@ -19,7 +19,7 @@ The default matters: in an external worktree the local ``corpus/samples/`` is em
 (the samples live only in the main checkout), so point it at the checkout that
 actually holds the ``.note`` files, e.g.
 
-    python build_index.py "D:/projects/Barok/barok/source/serenda/corpus/samples"
+    python build_index.py "D:/projects/serenda/corpus/samples"
 """
 from __future__ import annotations
 
@@ -291,7 +291,7 @@ def main(argv: list[str]) -> int:
     assert samples_root.is_dir(), (
         f"samples directory does not exist: {samples_root}. Pass a populated "
         f"samples dir, e.g. python build_index.py "
-        f'"D:/projects/Barok/barok/source/serenda/corpus/samples"'
+        f'"D:/projects/serenda/corpus/samples"'
     )
     by_composer: dict[str, list[Piece]] = collect(samples_root)
     total: int = sum(len(v) for v in by_composer.values())

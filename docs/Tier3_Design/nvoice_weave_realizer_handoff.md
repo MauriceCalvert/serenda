@@ -111,7 +111,7 @@ checkout `serenda/tools/weave_prototype/`) builds each example by a hand-authore
   sys.path, monkeypatch its `stmt`/`hold` to record args, run `build()`:
 
   ```python
-  import sys; sys.path.insert(0, 'D:/projects/Barok/barok/source/serenda/tools/weave_prototype')
+  import sys; sys.path.insert(0, 'D:/projects/serenda/tools/weave_prototype')
   import exa_build  # exb_build / exc_build for B / C
   rec = []
   _s, _h = exa_build.stmt, exa_build.hold
@@ -172,7 +172,7 @@ scratchpad but scratch does not survive a fresh session -- re-run the capture (i
 - This worktree `serenda-wt/weave-realizer` (branch `s/weave-realizer`) is off `22d8c337`. Master is
   now `0b7ccd71` (prototype vendored into `tools/weave_prototype/` -- orthogonal). Nothing committed.
 - Consider `git merge --ff-only`/rebase onto master so `tools/weave_prototype/` is in-worktree (it is
-  currently read from the main checkout path `D:/projects/Barok/barok/source/serenda/tools/weave_prototype/`).
+  currently read from the main checkout path `D:/projects/serenda/tools/weave_prototype/`).
 - Uncommitted here: all of `src/weave/`, `tests/weave_realizer_test.py`, this doc +
   `nvoice_weave_realizer.md`, and the two moved reference docs `weave_problem_for_fable.md` /
   `weave_solution_from_fable.md` (moved from d:\downloads into `docs/Tier3_Design/`).

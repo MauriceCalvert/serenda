@@ -12,7 +12,7 @@ what keeps merges race-free. Never commit on it, never check it out.
 
 ## Why the worktree is EXTERNAL
 
-Under `D:\projects\Barok\barok\source\serenda-wt\` — a *sibling* of the repo, never nested
+Under `D:\projects\serenda-wt\` — a *sibling* of the repo, never nested
 inside `serenda\`. A worktree nested in the repo can silently fall through to the main
 checkout (`maurice`) if its `.git` gitfile breaks or a tool resolves a path against the repo
 root; an external worktree errors out instead of corrupting mainline.

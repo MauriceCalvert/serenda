@@ -54,7 +54,7 @@ the plan is in `gesture_floor.md` §8.1), gather every `.note` and `.brief` into
 worktree:
 
 ```
-.venv\Scripts\python.exe tools\analysis\gesture_floor_cli.py --corpus D:\projects\Barok\barok\source\serenda\corpus --composed <dir> --against telemann,handel,pachelbel,vivaldi,rameau
+.venv\Scripts\python.exe tools\analysis\gesture_floor_cli.py --corpus D:\projects\serenda\corpus --composed <dir> --against telemann,handel,pachelbel,vivaldi,rameau
 ```
 
 The measured set is preserved at `serenda-wt\sg-ruler-floor\output\gesture_floor\` (pruning the worktree moves it
