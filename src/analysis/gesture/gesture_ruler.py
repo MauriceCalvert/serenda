@@ -12,8 +12,12 @@ sanctioned per-composer corpus DBs; all RNG is seeded and explicit.
 The falsifiable battery (a validator that cannot fail proves nothing) lives in
 tests/gesture_ruler_test.py: MUST-FLAG (two real composers separate), MUST-NOT-FLAG
 (a composer vs itself is chance), ORDER (contour-scramble collapses the separation).
+Re-validated on canonical.db 2026-09-16 (docs/Tier3_Design/gesture_floor.md S2): the
+first two hold; ORDER holds for the TONAL histograms, whose separation falls to chance,
+while the whole vector's survives, because its rhythm histograms are duration shares a
+scramble cannot move. A composed SET is judged by `gesture_floor`, not by this report.
 
-    python -m analysis.gesture.gesture_ruler <corpus_dir> <composerA> <composerB>
+    .venv\\Scripts\\python.exe tools\\analysis\\gesture_ruler_cli.py <corpus_dir> <composerA> <composerB>
 """
 
 import os

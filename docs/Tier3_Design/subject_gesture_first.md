@@ -314,5 +314,5 @@ built where it is consumed); per-genre currency/frame/close tuning (Session 3); 
 the retirement of the old paths (Session 4). `head_gesture.py` stays as the DCP step-1 selector; a
 later pass may fold it onto `gesture_head`/`gesture_source` (both parse `head_source`). *(Session 4 deleted
 `head_gesture.py` with the joint path on 2026-09-16 instead of folding it, and struck `subject_capabilities` /
-`canon_admits`: a `solo` subject is composed on demand and the canon family is closed. The ruler floor is still
-owed; `sg_engaging_subjects_solution.md` §6 says what it needs.)*
+`canon_admits`: a `solo` subject is composed on demand and the canon family is closed. The ruler floor was built
+the same day, `gesture_floor.md`; it fails the composed inventions, which the operator hears as pleasant (#0437).)*

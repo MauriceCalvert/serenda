@@ -5,7 +5,8 @@ its §6 build order has since landed in part — Session 1 (product A) @`a20aab6
 rung) @`b3e7b86d`, 2026-09-03; the subject shape verbs (§4.2 step 2, `gesture_shape`) @`2a243665`, 2026-09-04,
 whose commit records Session 3's per-genre eighth-base canon currency as built, auditioned and reverted. Session 4's
 §5 deletions landed 2026-09-16 (§5, §6): the joint subject solve, its enumerated head pool and the head-memorability
-score are gone, and every sweep composes its subjects. Its ruler floor has not run; §6 says what it still needs.)*
+score are gone, and every sweep composes its subjects. Its ruler floor was built the same day
+(`gesture_floor.md`) and FAILS the composed inventions (§6).)*
 Sources read: `docs/Tier3_Design/subject_gesture_first.md`,
 `D:\Downloads\sg_implementation_instructions.md`, `D:\Downloads\sg_study_report_draft.md`, findings #0349 and
 #0350, the nine SG session logs of 2026-09-01..03, the live `counterpoint_solver_legal_set.md` (all of §11
@@ -792,18 +793,24 @@ never a score, ruling 2026-07-11); delete the retired paths (§5) in their own c
 (`counterpoint_solver_legal_set.md` §11, `subject_gesture_first.md`, the library `_readme.md`, the genre
 `_readme.md`, D020's wording, CLAUDE.md's subjects row).
 
-*Status (2026-09-16).* The deletions and the doc sweep LANDED (§5). The ruler floor has NOT run, because the
-ruler cannot yet ask the question. What exists: `gesture_ruler.report` separates two corpus DBs (distance,
-permutation p, leave-one-out accuracy), `gesture_stats.membership` ranks composer regions by distance to a
-sample set's centroid, and `analysis.io.note_reader.load_note` reads a composed `.note`, whose rows
-`gesture_features.feature_vector` reduces to the 29-d vector. What the floor still needs, none of it a deletion:
-(1) a decision rule for "inside Bach's region" that is a floor, not a score, for example "the composed set's
-nearest region is Bach's" or "the composed set separates from Bach no more than Bach separates from himself";
-(2) the ruler re-validated on `canonical.db`, since its corpus battery (`tests/gesture_ruler_test.py`) still
-reads the retired `bach.db`, so its MUST-FLAG / MUST-NOT-FLAG / ORDER results are not established on the corpus
-the floor would use; (3) a rejecting fixture for the composed-set side (E007); (4) a composed set large enough
-for a region, for example twenty inventions from the complex frame, each at least 30 melody and 20 bass notes
-(`feature_vector` drops a smaller piece). That is its own session.
+*Status (2026-09-16).* The deletions and the doc sweep LANDED (§5). The ruler floor was BUILT the same day, as its
+own session (`docs/Tier3_Design/gesture_floor.md`), and it FAILS the composed inventions.
+
+- **Ruler.** Re-validated on `canonical.db`: it separates composers and not Bach from himself. ORDER holds for its
+  tonal half only, because the rhythm half is duration shares a contour scramble cannot move.
+- **Rule.** Neither suggested rule was a floor alone. NEAREST passed Bach's notes re-ordered into runs 200 times in
+  200, and random-half self-separation refused Bach's own inventions. The floor is NEAREST (Bach's region is the
+  nearest composer region) AND INSIDE (the set's centre sits no farther from Bach's than his farthest catalogued
+  genre does), with sampling scatter discounted and Bach's ornaments signed.
+- **Fixtures.** Rejecting fixtures on both tiers, including a composed directory of scale exercises.
+- **Composed set.** 18 inventions from the complex 1-bar frame (24 seeds, 6 refused, #0438). They FAIL on both
+  conditions: Telemann 2.58, Handel 2.64 and Bach 2.67 are nearly equidistant, and the centre shift is 2.43 against
+  Bach's farthest genre at 2.27. The deviation is systemic: a melody that leaps in nearly every four-note span, with
+  few turns or sequences, over a bass that holds and re-strikes notes where Bach's runs. That was predicted before
+  composing.
+- **Ear.** The operator heard three of the pieces as "all very pleasant", so the verdict stands as a provenance
+  note and nothing changes (#0437, wontfix). The subject library is not implicated by anything measured: a
+  one-bar subject is one bar of a 37-bar piece, and the set sits nowhere near the noodle controls.
 
 ---
 

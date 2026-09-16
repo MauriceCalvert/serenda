@@ -3,9 +3,16 @@
 Two tiers. The UNIT tier (no corpus) proves the classifiers and statistics can
 FAIL: a scale reads as ascent, identical distributions do NOT separate, disjoint
 ones DO. The CORPUS tier (skipped when the gitignored corpus DBs are absent -- runs
-in the main checkout) is the acceptance battery: MUST-FLAG Bach vs Telemann,
-MUST-NOT-FLAG Bach vs itself, and ORDER -- contour-scramble collapses the
-separation. A validator that cannot fail proves nothing (workflow/README).
+in the main checkout) is the acceptance battery, on canonical.db since 2026-09-16
+(it read the retired bach.db until then): MUST-FLAG Bach vs Telemann, MUST-NOT-FLAG
+Bach vs itself, and ORDER. A validator that cannot fail proves nothing (workflow/README).
+
+ORDER is asserted where canonical.db shows it (docs/Tier3_Design/gesture_floor.md S2).
+The whole vector's separation SURVIVES a contour scramble there (LOO 85.8% real, 81.7%
+scrambled, both p < 0.001): its rhythm histograms are duration shares, and a scramble
+moves durations between slots without changing their shares. The order-borne half is
+the TONAL histogram, whose separation collapses to chance (72.6% to 54.6%, p 0.002 to
+0.378), so that is the collapse asserted; the whole vector keeps its weaker check.
 """
 
 import os
@@ -17,11 +24,15 @@ from analysis.gesture import gesture_ruler
 from analysis.gesture.gesture_features import shuffle_line
 from analysis.gesture.gesture_stats import membership, separate
 from analysis.gesture.gesture_figures import FEATURES, TONAL, rhythm_histogram, sequence_fraction, tonal_histogram
+from analysis.gesture.gesture_stats import Region
 
 _CORPUS = os.environ.get("SERENDA_CORPUS") or os.path.join(
     os.path.dirname(os.path.dirname(__file__)), "corpus")
-_HAVE = (os.path.isfile(os.path.join(_CORPUS, "bach.db"))
+# Bach is canonical.db; bach.db is RETIRED and never analysed (CLAUDE.md).
+_BACH = "canonical"
+_HAVE = (os.path.isfile(os.path.join(_CORPUS, f"{_BACH}.db"))
          and os.path.isfile(os.path.join(_CORPUS, "telemann.db")))
+_TONAL = [j for j, name in enumerate(FEATURES) if name[1:3] == "T_"]
 _needs_corpus = pytest.mark.skipif(not _HAVE, reason=f"corpus DBs absent under {_CORPUS}")
 _CACHE: dict = {}
 
@@ -108,22 +119,37 @@ def check_membership_ranks_the_matching_region_first() -> None:
 @_needs_corpus
 def check_corpus_must_flag_bach_vs_telemann() -> None:
     """Two real composers separate order-borne: small p, LOO well above chance."""
-    _d, p, acc = separate(_region("bach"), _region("telemann"), random.Random(1729))
+    _d, p, acc = separate(_region(_BACH), _region("telemann"), random.Random(1729))
     assert p < 0.05 and acc > 0.6, (p, acc)
 
 
 @_needs_corpus
 def check_corpus_must_not_flag_bach_vs_bach() -> None:
     """A composer does not separate from itself: the self-null LOO sits near 0.5."""
-    mean_loo, _max_loo = gesture_ruler.null_split(_region("bach"), random.Random(1729))
+    mean_loo, _max_loo = gesture_ruler.null_split(_region(_BACH), random.Random(1729))
     assert mean_loo < 0.6, mean_loo
 
 
 @_needs_corpus
 def check_corpus_order_scramble_collapses_separation() -> None:
-    """Contour-scramble destroys the discrimination -- the decisive order test: the
-    scrambled LOO drops below the real one."""
+    """Contour-scramble weakens the whole vector's discrimination: the scrambled LOO
+    drops below the real one."""
     rng = random.Random(1729)
-    _d, _p, real = separate(_region("bach"), _region("telemann"), rng)
-    _ds, _ps, scrambled = separate(_region("bach", 1729), _region("telemann", 1729), rng)
+    _d, _p, real = separate(_region(_BACH), _region("telemann"), rng)
+    _ds, _ps, scrambled = separate(_region(_BACH, 1729), _region("telemann", 1729), rng)
     assert scrambled < real, (real, scrambled)
+
+
+def _tonal(region: Region) -> Region:
+    return [[row[j] for j in _TONAL] for row in region]
+
+
+@_needs_corpus
+def check_corpus_order_scramble_collapses_the_tonal_separation() -> None:
+    """The decisive order test, on the order-borne half: Bach and Telemann separate on
+    their tonal histograms, and contour-scrambled they no longer do."""
+    _d, p_real, _acc = separate(_tonal(_region(_BACH)), _tonal(_region("telemann")),
+                                random.Random(1729))
+    _ds, p_scrambled, _accs = separate(_tonal(_region(_BACH, 1729)),
+                                       _tonal(_region("telemann", 1729)), random.Random(1729))
+    assert p_real < 0.05 < p_scrambled, (p_real, p_scrambled)

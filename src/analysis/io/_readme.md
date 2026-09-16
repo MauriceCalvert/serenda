@@ -57,6 +57,10 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
   (Tier 1) before detected opening area (Tier 2), `None` where it states none. The ONE
   precedence, read by the gesture region and the DETECT pass alike (#0232): a guessed tonic
   rotates every gesture histogram and re-spells every degree token in a decorated piece.
+- `movement_genre.py` — `movement_genres`: every given canonical movement's catalogue genre in
+  one read, `''` where the catalogue withholds one. The gesture floor groups Bach's two-voice
+  region by it to measure how far he separates from himself; `selection.py` answers the
+  inverse question (which movements one genre holds) and refuses an empty genre.
 - `corpus_provenance.py` — corpus identity: the schema probe (`is_canonical_schema`) and the
   `CorpusStamp` an artefact carries to say which corpus generation its ids address.
 - `membership.py` — the id-carrying-artefact gate: right corpus first

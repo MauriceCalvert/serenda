@@ -128,19 +128,21 @@ FLAGS: tuple[tuple[str, str], ...] = (
      "the divergence study's reader: a movement as per-actuator streams with ornaments already "
      "signed. 'The ONE place the corpus becomes engine-shaped notes' means the COMPOSER's note "
      "shape; the harness reads the corpus through corpus_reader/canonical_reader into its own "
-     "Row/Piece, so the two are different targets and not a DRY breach. Imported only by "
+     "Row/Piece, so the two are different targets and not a DRY breach. Imported by "
      "proof/corpus_check (proof/opening_cell_pin was retired 2026-09-15) -- see "
-     "src/analysis/proof/ above."),
+     "src/analysis/proof/ above -- and by gesture/gesture_signed_region, which reads Bach in the "
+     "composer's vocabulary for the gesture floor (see gesture_floor below)."),
     ("src/analysis/io/ornament_collapse.py",
      "re-encodes written-out ornaments as one structural note plus a sign. Imported only by "
      "canonical_stream (the reference in common/constants_cadence.py is a comment, not an "
-     "import), so it runs exactly when the divergence study runs -- see above."),
+     "import), so it runs exactly when canonical_stream's two consumers run -- see above."),
     # --- the `.note`-READING route ---
     ("src/analysis/io/note_reader.py",
      "reads a `.note` file into Piece/Row -- the COMPOSED-OUTPUT path, as its own docstring "
      "says. The engine WRITES .note text (phase 8 dumps openings for the agent step) and never "
      "reads one back: its input is the corpus DB, per the 2026-07-10 ruling. A reader for "
-     "composed output has no place in a corpus-slice pipeline."),
+     "composed output has no place in a corpus-slice pipeline; the gesture floor reads "
+     "composed sets through it (see gesture_floor below)."),
     ("src/analysis/io/note_metre.py",
      "recovers a HEADERLESS .note file's metre from its bar/beat columns -- the samples dialect "
      "carries `## timenum`/`## timeden` and needs no recovery. Same route as note_reader, and "
@@ -155,6 +157,20 @@ FLAGS: tuple[tuple[str, str], ...] = (
      "the composer-CHARACTER ruler compares TWO composers' regions. canonical.db is Bach alone, "
      "so the ruler needs a second corpus (a legacy composer DB) and is run per PAIR rather than "
      "per corpus: `tools/analysis/gesture_ruler_cli.py <corpus_dir> A B`."),
+    # --- the gesture FLOOR (SG Session 4, 2026-09-16) ---
+    ("src/analysis/gesture/gesture_floor.py",
+     "judges a COMPOSED set against Bach's region (docs/Tier3_Design/gesture_floor.md). Its "
+     "input is compose output, not a corpus slice, so it runs per question: "
+     "`tools/analysis/gesture_floor_cli.py --corpus <dir> --composed <compose --out> --against ...`."),
+    ("src/analysis/gesture/gesture_note_set.py",
+     "the floor's composed-set reader (every .note in a compose --out, tonic from its .brief) -- "
+     "compose output again, so it runs with the floor, never with a corpus slice."),
+    ("src/analysis/gesture/gesture_signed_region.py",
+     "Bach's two-voice region with his written-out ornaments signed, which the floor compares a "
+     "composed set against. It serves the floor's question, not a slice's, and runs with it."),
+    ("src/analysis/io/movement_genre.py",
+     "every movement's catalogue genre in one read, for the floor's genre bound; a slice already "
+     "names its genre through selection.py, so the engine has no caller for it."),
 )
 
 # The TABLE-level twin of FLAGS (#0258). Phase 1 gates eighteen phase-8/9 tables and its

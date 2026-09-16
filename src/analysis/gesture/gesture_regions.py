@@ -145,6 +145,26 @@ def piece_notes(conn: sqlite3.Connection, *,
     return out
 
 
+def region_by_unit(db_path: str, rng: random.Random | None = None, *,
+                   movements: tuple[int, ...] | None = None) -> dict[int, list[float]]:
+    """The region KEYED by its piece or movement id: `{unit: 29-d vector}` for every clean
+    two-voice unit in ``db_path`` (``rng`` given => contour-scrambled, the order control).
+
+    The keyed form exists for a caller that must know WHICH unit a vector belongs to: the
+    gesture floor groups Bach's region by catalogue genre and leaves units out of it
+    (`gesture_floor`). `load_region` is this, unkeyed."""
+    conn = open_ro(db_path)
+    tonics = piece_tonics(conn, movements=movements)
+    notes = piece_notes(conn, movements=movements)
+    conn.close()
+    region: dict[int, list[float]] = {}
+    for pid, tonic in tonics.items():
+        vector = feature_vector(notes.get(pid, []), tonic, rng)
+        if vector is not None:
+            region[pid] = vector
+    return region
+
+
 def load_region(db_path: str, rng: random.Random | None = None, *,
                 movements: tuple[int, ...] | None = None) -> list[list[float]]:
     """The composer's region: the 29-d gesture vector of every clean two-voice
@@ -154,13 +174,4 @@ def load_region(db_path: str, rng: random.Random | None = None, *,
     any naming label on purpose (#0228): the engine used to pass the slice's NAME to the
     miner and nothing at all to the region, so a four-movement slice reported the whole
     corpus's 247 pieces under the slice's own name."""
-    conn = open_ro(db_path)
-    tonics = piece_tonics(conn, movements=movements)
-    notes = piece_notes(conn, movements=movements)
-    conn.close()
-    region: list[list[float]] = []
-    for pid, tonic in tonics.items():
-        vector = feature_vector(notes.get(pid, []), tonic, rng)
-        if vector is not None:
-            region.append(vector)
-    return region
+    return list(region_by_unit(db_path=db_path, rng=rng, movements=movements).values())
