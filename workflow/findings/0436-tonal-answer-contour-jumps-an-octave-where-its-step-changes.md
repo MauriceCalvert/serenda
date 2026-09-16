@@ -2,7 +2,7 @@
 id: 436
 slug: tonal-answer-contour-jumps-an-octave-where-its-step-changes
 severity: high
-disposition: open
+disposition: implemented
 scope: theory.harmony_degrees.answer_pitch_levels
 rules: [L025, A007]
 blocked_by: []
@@ -84,3 +84,32 @@ Read bar 2, track 1 (the answer) against bar 1, track 0 (the subject).
 
 It changes the second statement of the subject in 64% of the library's expositions, touches the certification that
 selects which subjects are drawn, and needs its own ear A/B.
+
+## Resolution
+
+2026-09-16, worktree `f0436-tonal-answer-wrap`, joint with #0391 (operator ruling: fix both together, option 1:
+the answer's key too). Measurements, scripts and every prediction with its result: that worktree's
+`output\f0436\` (`predictions.md`).
+
+- **Contour.** `answer_pitch_levels` takes each note's UPWARD step in [0, 6], the representation `answer_steps`
+  issues and `transport_line` applies, instead of the nearest wrap into [-3, 3]. Across the four 2-voice frames,
+  0 of 1,486 tonal rows remain displaced from the transported contour (all 1,486 were before); real and octave
+  answers are byte-identical; every tonal answer spans its subject's range +-1 step.
+- **Key (measured first).** Bach's answer is an EXACT transposition: over 52 imitative P1 windows, 947 notes matched
+  by offset, 92.6% at the window's perfect fifth or fourth and 6.2% at the exact tonal swap; the home-key diatonic
+  signature appears on 0.5%; 44 of 45 major leading tones after the head are answered by the dominant's raised
+  tone. So `counterpoint.answer_transposition` gives the answer (`answer_alteration`, set where the pair is built)
+  and the countersubject transported against it (`second_entry`) the accidentals that make each note an exact
+  perfect fifth or fourth above its original; the former "alteration dropped" rule is gone.
+- **Planner.** The exposition entry the recipe gives `answer` material is keyed to the dominant when the answer
+  transposes; a tonal answer's runs answered at the fourth keep the home key as `EntrySpec.key_windows`, and the
+  harmony grid gives each window its own slot (`entry_planner_answer`, `harmonic_planner_answer`). A single
+  dominant bar was tried first and refused 89 tonal major rows' head notes (the head answered at the fourth is in
+  the tonic); the runs are exact because a note's slot and its transposition are both read at its onset.
+- **Frames.** `4-4_1bar_bar_2v` and `4-4_1bar_bar_2v_line` re-swept and re-promoted under the new gate (#0391):
+  pairs collected unchanged; survivors 3,810 -> 3,911 and 4,082 -> 4,095.
+- **Confirmed.** invention C/1000: 0 errors, 0 warnings (was 5 warnings), bar 2 G B C F# A C B G G B over G / C / G
+  slots. duetto G/1005 pinned `prize_C_22_55` (this finding's shape): answer G A G G F# F# D C# A, no octave drop,
+  0 errors. The three weaver anchors are `.note`/`.mid` byte-identical. Blind Bob: bar 2 of the duetto "is a correct
+  tonal answer"; his NOT FIT verdicts on both pieces rest on the countersubject against the subject (bar 3), the
+  development and episodes (#0439, #0368), not on the answer.

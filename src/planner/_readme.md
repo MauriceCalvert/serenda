@@ -18,7 +18,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `harmonic_planner*.py` — the per-bar / sub-bar functional grid: prototypes from the sounding
   line and from cadence-owned bars (whose harmonies start where the stamped template's bass
   moves, #0393), the dominant-preparation override, the function table loaded from data, the
-  proto slots, the resolve pass and the half-bar clock split (`harmonic_planner_clock.py`).
+  proto slots, the resolve pass and the half-bar clock split (`harmonic_planner_clock.py`); an
+  entry with key windows -- the exposition's tonal answer -- gets one slot per window
+  (`harmonic_planner_answer.py`, #0436).
 - `half_bar_clock.py` — the half-bar harmonic clock's mined move tables, the per-piece draw
   context and the admitted draw (prelude break plan B3; the pivot and no-repeat rules are the B3
   refit, applied in `harmonic_planner_clock.py`).
@@ -44,7 +46,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `entry_planner*.py` — bars, voices, treatments, registers and explicit octaves for every
   entry: the lead schedule, per-span placement across exposition / development / peroration,
   key-arrival alignment, register fitting, the seam context and the realisation gate with its
-  register-collision scoring.
+  register-collision scoring; the exposition's answer entry keyed to the dominant, a tonal answer's
+  fourth-answered runs kept in the home key (`entry_planner_answer.py`, #0436).
 - `figuration_variety.py` — the per-piece figuration variety draw.
 - `figure_register_trajectory.py` — the per-bar figure register: which OCTAVE each bar's figure
   sits in, stated as an exact target so the seat has no choice left to make (L025). Absolute-bar

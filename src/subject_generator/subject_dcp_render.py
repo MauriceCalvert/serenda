@@ -28,6 +28,7 @@ from pathlib import Path
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.answer import derive_answer_type, generate_answer
+from counterpoint.answer_transposition import answer_alterations
 from counterpoint.pair_export import subject_zones
 
 from subject_generator.subject_dcp_brief import build_search_brief
@@ -134,6 +135,11 @@ def pair_from_survivor(
         cs1_transform="counterpoint_solver",
         cs2_transform="counterpoint_solver" if has_cs2 else None,
         subject_alteration=row.get("subject_alteration"),
+        # The answer sounds an EXACT transposition of the subject (#0436), its accidentals included.
+        answer_alteration=answer_alterations(
+            subject_degrees=subj_deg, subject_pitch_levels=[int(p) for p in row["subject_pitch_levels"]],
+            subject_alteration=row.get("subject_alteration"), answer_type=answer_type, opening_degree=opening,
+            head_len=head_len, key=home_key),
         cs1_alteration=row.get("cs_alteration"),
         cs2_alteration=row.get("cs2_alteration") if has_cs2 else None,
         invertible_at=invertible_at,

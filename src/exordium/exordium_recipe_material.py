@@ -3,7 +3,8 @@
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
-from theory.harmony import answer_pitch_levels, compute_pitch_levels
+from counterpoint.answer_transposition import second_entry
+from theory.harmony import compute_pitch_levels
 
 VALID_MATERIALS: frozenset[str] = frozenset({
     "subject", "answer", "counter_subject", "counter_subject_with_answer",
@@ -29,12 +30,7 @@ def resolve_material(
             _alt(pair.subject_alteration),
         )
     if material == "answer":
-        return (
-            list(pair.answer_degrees),
-            list(pair.answer_durations),
-            _answer_pitch_levels(pair=pair),
-            _alt(pair.answer_alteration),
-        )
+        return second_entry(pair)[0]
     if material == "counter_subject":
         return (
             list(pair.cs1_degrees),
@@ -43,15 +39,13 @@ def resolve_material(
             _alt(pair.cs1_alteration),
         )
     if material == "counter_subject_with_answer":
-        # CS1 TRANSPORTED to sound against the ANSWER (the second entry), by the answer's
-        # per-note diatonic shift (stage D). For a real answer this is a uniform transposition;
-        # a tonal answer's head takes the boundary shift. The alteration is DROPPED -- every
-        # answer shift is a fifth/fourth (non-octave), so a raised leading tone moved to a new
-        # degree is no longer a leading tone (stage C's rule). A pair whose second entry clashes
-        # even transported is refused BEFORE it gets here -- at the sweep for a stage-D frame, and
-        # at subject selection (subject_source_dcp_select) for a draw or a pin on an older one --
-        # so reaching this assert means a pair source skipped that gate, not a silent clash.
-        from counterpoint.answer import answer_shift_map, answer_steps, transport_line
+        # CS1 TRANSPORTED to sound against the ANSWER (the second entry): each note moved by the
+        # answer's step for the subject note sounding at its onset, as an EXACT transposition with
+        # its accidentals (#0436: Bach's answer and its countersubject move by exact fifths and
+        # fourths; the former rule dropped the alteration). A pair whose second entry clashes even
+        # transported is refused BEFORE it gets here -- at the sweep for a stage-D frame, and at
+        # subject selection (subject_source_dcp_select) for a draw or a pin on an older one -- so
+        # reaching this assert means a pair source skipped that gate, not a silent clash.
         assert pair.answer_clean, (
             "recipe uses counter_subject_with_answer but the pair is NOT answer_clean -- its "
             "transported CS1 carries a hard fault against the answer (stage D). Subject "
@@ -60,15 +54,7 @@ def resolve_material(
             "gate: route it through the selection gate, or use an exposition that sounds "
             "counter_subject against the subject entry"
         )
-        opening_degree: int = 5 if pair.subject_degrees[0] == 5 else 1
-        steps: list[int] = answer_steps(
-            subject_degrees=list(pair.subject_degrees), opening_degree=opening_degree,
-            answer_type=pair.answer_type, head_len=pair.zones.kopfmotiv_end)
-        shift_map = answer_shift_map(list(pair.subject_durations), steps)
-        t_deg, t_dur, t_pl = transport_line(
-            list(pair.cs1_degrees), list(pair.cs1_durations), list(pair.cs1_pitch_levels),
-            shift_map)
-        return (t_deg, t_dur, t_pl, None)
+        return second_entry(pair)[1]
     if material == "counter_subject_2":
         # The second counter-subject -- the third voice's line under the
         # subject's third entry (three_voice_texture.md). Generated only for a
@@ -102,16 +88,6 @@ def resolve_material(
 def _alt(alteration: list[int] | None) -> list[int] | None:
     """Copy the alteration list (None stays None)."""
     return list(alteration) if alteration is not None else None
-
-
-def _answer_pitch_levels(pair: GeneratedSubjectPair) -> list[int]:
-    """The answer's realised contour, derived from the subject's (the
-    shared authority lives in harmony.answer_pitch_levels, #0056)."""
-    return answer_pitch_levels(
-        subject_degrees=pair.subject_degrees,
-        answer_degrees=pair.answer_degrees,
-        subject_pitch_levels=pair.subject_pitch_levels,
-    )
 
 
 def _invert_degrees(degrees: list[int]) -> list[int]:

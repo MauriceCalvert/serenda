@@ -68,6 +68,7 @@ from planner.harmonic_planner_seam import (
     _apply_seam_applied_dominant,
     _apply_seam_applied_dominant_imitative,
 )
+from planner.harmonic_planner_answer import _entry_window_protos
 from planner.harmonic_planner_lines import (
     _entry_bar_proto,
     _episode_bar_protos,
@@ -146,6 +147,8 @@ def _bar_protos(
         # coherent and defers the modulation to the following span boundary (the
         # episode), where baroque practice modulates. A non-straddling entry has
         # spec.local_key == key at every bar, so its grid is unchanged.
+        if spec.key_windows:
+            return _entry_window_protos(bar=bar, entry=spec, bl=bl, pair=pair)
         return [_entry_bar_proto(
             bar=bar, entry=spec, key=spec.local_key, bl=bl, pair=pair,
             is_key_arrival=is_key_arrival,

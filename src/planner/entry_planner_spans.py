@@ -29,6 +29,7 @@ from planner.entry_planner_build import _build_entry
 from planner.entry_planner_lines import _fit_and_assign, treatment_for
 from planner.entry_planner_registers import _registers_for_entry
 from planner.entry_planner_seam import _adjacent_context_notes
+from planner.entry_planner_answer import exposition_key
 from planner.key_planner import key_at_bar
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -63,11 +64,19 @@ def _append_exposition_entries(
     scoring: Scoring,
     total_bars: int,
     pair: GeneratedSubjectPair,
+    answer_voices: frozenset[int],
+    answer_runs: tuple[tuple[Fraction, int], ...],
 ) -> None:
-    """Exposition: one entry per voice, back to back from bar 1."""
+    """Exposition: one entry per voice, back to back from bar 1. An entry whose voice the exordium
+    recipe gives the ANSWER, when the answer transposes (real or tonal), is keyed to the dominant:
+    the answer sounds there, its accidentals included (#0436; Bach's answers are exact
+    transpositions), so its bar's harmony is planned in the dominant, a tonal answer's runs answered
+    at the fourth in the home key (entry_planner_answer.exposition_key)."""
     for i, voice in enumerate(entry_voice_order):
         bar: int = 1 + i * entry_bars
-        local_key: str = key_at_bar(key_journey=key_journey, bar=bar)
+        local_key, key_windows = exposition_key(
+            home=key_at_bar(key_journey=key_journey, bar=bar), index=i, voice=voice,
+            answer_type=pair.answer_type, answer_voices=answer_voices, answer_runs=answer_runs)
         active: list[int] = [voice] if i == 0 else sorted(entry_voice_order[:i + 1])
         register: dict[int, tuple[int, int]] = _registers_for_entry(
             voices=active, bar=bar, arc=arc, scoring=scoring, total_bars=total_bars,
@@ -95,6 +104,7 @@ def _append_exposition_entries(
             delay=None,
             entry_bars=entry_bars,
             octaves=octaves,
+            key_windows=key_windows,
         ))
 
 

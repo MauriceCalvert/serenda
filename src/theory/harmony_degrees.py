@@ -70,27 +70,35 @@ def answer_pitch_levels(
     subject_pitch_levels: list[int] | tuple[int, ...],
 ) -> list[int]:
     """The answer restates the subject's CONTOUR; its pitch levels come
-    from the subject's, adjusted by the per-note degree delta of tonal
-    mutations. Reconstructing them from degrees alone (compute_pitch_levels)
+    from the subject's, each note moved by the diatonic step the answer
+    transposes it by. Reconstructing them from degrees alone (compute_pitch_levels)
     takes the shortest diatonic path per move and flips every leap of a
     fifth or wider into its inversion -- an octave answer then drifts
     octaves away from the subject's shape. Falls back to reconstruction
     only when the answer's note count differs (modulating real answers).
 
     Single source of truth for the answer's realised contour (#0056):
-    the exordium recipe (exordium_recipe._answer_pitch_levels) and the
+    the second entry (counterpoint.answer_transposition.second_entry, read by the
+    exposition's material and the answer-clean gate) and the
     subject generator (which couples the cs1 solve against the answer as
     double counterpoint) both derive it here."""
     if len(answer_degrees) != len(subject_degrees):
         return compute_pitch_levels(degrees=answer_degrees)
+    # The step is the UPWARD transposition in [0, 6] -- exactly the representation
+    # counterpoint.answer.answer_steps issues (a fifth 4, a fourth 3, the octave 0) and
+    # transport_line applies to the countersubject (pl + step - step0), so the answer
+    # and the countersubject transported against it share one contour. The former
+    # nearest wrap into [-3, 3] turned every fifth into a fourth DOWN while a fourth
+    # stayed up, so a tonal answer, which mixes the two, jumped an octave wherever its
+    # step changed (#0436).
     pls: list[int] = []
     for s_deg, a_deg, s_pl in zip(
         subject_degrees, answer_degrees, subject_pitch_levels,
     ):
-        delta: int = ((a_deg - s_deg + 3) % 7) - 3
-        pls.append(s_pl + delta)
+        step: int = (a_deg - s_deg) % 7  # lawcheck: L028 diatonic transposition wrap (an identity)
+        pls.append(s_pl + step)
     # Normalise to the pair convention pl[0] = 0 (#0016): a FIFTH answer
-    # shifts every pl uniformly (-3), which the octave-anchored writers
+    # shifts every pl uniformly (+4), which the octave-anchored writers
     # reject -- they anchor the OPENING note and expect relative levels.
     # Octave answers have delta 0 throughout, so the invention path is
     # untouched.

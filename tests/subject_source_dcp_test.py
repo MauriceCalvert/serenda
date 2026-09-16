@@ -22,7 +22,9 @@ _FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
 
 
 def _row(*, seed: int, home_mode: str, degrees: list[int]) -> dict:
-    """A committed, NAMED library row (every committed row carries a stem)."""
+    """A committed, NAMED library row (every committed row carries a stem) stamped answer-clean, as a frame swept
+    since stage D is. The synthetic pairs here are not musical: unstamped, the second-entry gate would judge them
+    (and, since #0391 judges every answer as it sounds, refuse them) -- selection is what these fixtures test."""
     n: int = len(degrees)
     return {
         "stem": f"subject_{home_mode}_{seed}_{''.join(str(d) for d in degrees)}",
@@ -31,7 +33,7 @@ def _row(*, seed: int, home_mode: str, degrees: list[int]) -> dict:
         "subject_pitch_levels": list(range(n)),
         "cs_degrees": [((d + 2 - 1) % 7) + 1 for d in degrees],
         "cs_durations": ["1/4"] * n, "cs_pitch_levels": [-i for i in range(n)],
-        "kopfmotiv_notes": 2,
+        "kopfmotiv_notes": 2, "answer_clean": True,
     }
 
 

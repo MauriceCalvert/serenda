@@ -42,7 +42,8 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from episode.episode_planner import plan_episodes
-from exordium.exordium_recipe import load_recipe
+from counterpoint.answer_transposition import answer_step_runs
+from exordium.exordium_recipe import answer_voices, load_recipe
 from exordium.exordium_span import render_exordium
 from entry.entry_renderer import render_entry
 from planner import entry_planner
@@ -243,6 +244,8 @@ class ImitativeModel(CompositionModel):
             # planner, replayed in the executor). round_robin ignores it.
             lead_rng=random.Random(brief.seed + SEED_FORM_LEAD_SALT),
             schedule=DeviceSchedule.from_brief(brief),
+            answer_voices=answer_voices(brief.exordium),
+            answer_runs=answer_step_runs(pair),
         )
         # assign_episode_progressions gives every episode a moving-bass harmony (one root per
         # half-bar) so its tiling chord-tone figure stops re-stating a single held chord across

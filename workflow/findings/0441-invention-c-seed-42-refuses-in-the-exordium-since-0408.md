@@ -48,3 +48,11 @@ Two questions, neither #0397's:
 2. **The test.** It asserts nothing about the exposition, so its vehicle should not depend on one seed
    composing. Per M010 and the house pattern (`compose_brief_output_test`), it should pick a composable
    roster piece by property. Changing only the seed would hide question 1, so answer that first.
+
+## Another seat (2026-09-16, #0436 session)
+
+`compose --genre duetto --home-key G --seed 1005` refuses the same way on master `aa266a24` once the draw lands on
+`prize_C_21_36` (opening degree 3, key G, onset 1: octave 4 meets or crosses the answer, octave 5 spans 83..91 over
+the compass top 89). Reproduced on master with `--subject prize_C_21_36`, so it is this finding's seat screen, not the
+#0436 re-sweep that moved seed 1005's draw onto that row. Its answer is real; the countersubject spans 8 semitones
+above an answer whose top sits near the compass ceiling.

@@ -11,8 +11,9 @@ the complementary interval once the line crosses the tonic<->dominant boundary.
 
 from fractions import Fraction
 
-_TONIC_STEP: int = 4       # a diatonic fifth up
-_DOMINANT_STEP: int = 3    # a diatonic fourth up
+from common.constants import ANSWER_FIFTH_STEP as _TONIC_STEP
+from common.constants import ANSWER_FOURTH_STEP as _DOMINANT_STEP
+
 _TONIC_REGION: frozenset[int] = frozenset({1, 2, 3, 4})
 _DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
 ANSWER_TYPES: frozenset[str] = frozenset({"tonal", "real", "octave"})
@@ -116,7 +117,7 @@ def answer_shift_map(
     return windows
 
 
-def _shift_at(onset: Fraction, shift_map: list[tuple[Fraction, Fraction, int]]) -> int:
+def shift_at(onset: Fraction, shift_map: list[tuple[Fraction, Fraction, int]]) -> int:
     """The shift of the subject-note window containing *onset*; the last window's shift for a
     CS note at or past the subject's end (the tail sounds against the answer's last note)."""
     for lo, hi, shift in shift_map:
@@ -140,18 +141,19 @@ def transport_line(
     transposition that reproduces the certified verticals; a TONAL answer's head takes the
     boundary shift, the rest the fifth.
 
-    Represented the way answer_pitch_levels represents the answer, so the two are consistent:
+    Represented the way answer_pitch_levels represents the answer (each note's upward step in
+    [0, 6], normalised to the first; #0436 made the two agree), so the two are consistent:
     the degrees WRAP 1-7 to the transposed degree (the renderer's opening anchor), and the
     pitch levels stay RELATIVE to the first note (pl[0] = 0) but carry each note's shift MINUS
     the first note's shift -- the octave rides in the wrapped opening degree + the renderer's
     opening octave, and degrees_to_midi_with_octave stays self-consistent (degree == position
     mod 7). For a uniform shift the pitch-level contour is unchanged (== the original)."""
-    shift0: int = _shift_at(onset=Fraction(0), shift_map=shift_map)
+    shift0: int = shift_at(onset=Fraction(0), shift_map=shift_map)
     out_degrees: list[int] = []
     out_levels: list[int] = []
     t: Fraction = Fraction(0)
     for deg, dur, pl in zip(degrees, durations, pitch_levels):
-        shift: int = _shift_at(onset=t, shift_map=shift_map)
+        shift: int = shift_at(onset=t, shift_map=shift_map)
         out_degrees.append(((deg - 1 + shift) % 7) + 1)
         out_levels.append(pl + shift - shift0)
         t += dur

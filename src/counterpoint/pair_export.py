@@ -18,6 +18,7 @@ import dataclasses
 
 from common.domain import GeneratedSubjectPair, Subject, SubjectZones
 from counterpoint.answer import derive_answer_type, generate_answer
+from counterpoint.answer_transposition import answer_alterations
 from counterpoint.certify import answer_profile, invertibility_profile
 from counterpoint.extract import SolvedPair, VoiceLine
 
@@ -96,6 +97,11 @@ def to_generated_pair(solved: SolvedPair, subject: Subject | None = None,
         cs1_transform=cs1_transform,
         cs2_transform="counterpoint_solver" if cs2 is not None else None,
         subject_alteration=_alteration(subj), cs1_alteration=_alteration(cs),
+        # The answer sounds an EXACT transposition of the subject (#0436), its accidentals included.
+        answer_alteration=answer_alterations(
+            subject_degrees=subj.degrees, subject_pitch_levels=subj.pitch_levels,
+            subject_alteration=_alteration(subj), answer_type=answer_type, opening_degree=opening_degree,
+            head_len=zones.kopfmotiv_end, key=solved.frame.key),
         cs2_alteration=_alteration(cs2) if cs2 is not None else None,
     )
     # Measure the (0,1) S x CS1 invertibility profile ONCE, on the finalised concrete pitches,

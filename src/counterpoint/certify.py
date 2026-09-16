@@ -148,44 +148,30 @@ def invertibility_profile(pair: GeneratedSubjectPair) -> InvertibilityProfile:
 
 
 def answer_profile(pair: GeneratedSubjectPair) -> bool:
-    """True when the SECOND entry is clean: CS1 TRANSPORTED to sound against the ANSWER
-    (counterpoint.answer.transport_line, by the answer's per-note diatonic shift) carries no
-    PAIR_GATE_HARD_KIND fault against the answer, realised and judged by the pair gate's
-    authorities in the pair's own key.
+    """True when the SECOND entry is clean AS IT SOUNDS: the countersubject transported to the answer
+    (counterpoint.answer_transposition.second_entry -- an exact transposition, accidentals included)
+    lifted ABOVE the answer by the octave exchange shift, carries no PAIR_GATE_HARD_KIND fault, realised
+    and judged by the pair gate's authorities in the pair's own key.
 
-    The answer is a diatonic transposition, so it carries NO alteration; the transported CS1's
-    alteration is dropped -- every answer shift is a fifth/fourth (a non-octave move), so a
-    raised leading tone lands on a new degree and is no longer a leading tone (stage C's rule).
-    For a REAL answer the transported verticals reproduce the certified S/CS1 exactly (a uniform
-    transposition); a TONAL answer's mutated head is where a new strong-beat clash can appear --
-    the report's 'struck dissonance at entry 2'.
-
-    A REAL answer is a UNIFORM diatonic transposition of both voices, so the answer-vs-CS
-    verticals are the certified S/CS1 verticals transposed -- every interval class preserved.
-    A pair reaching here is already statement-clean (evaluate_pair gated it), so a real answer
-    is always answer_clean; we return True directly rather than re-realise it in a different
-    register and risk a spurious register-only fault. Only a TONAL answer's mutated head changes
-    the verticals, so only it is re-checked: (answer, transported CS1) realised through the
-    statement realiser (the same authority the S/CS1 gate uses), alteration DROPPED (every
-    answer shift is a non-octave move -- stage C's rule)."""
-    if pair.answer_type == "real":
-        return True
+    ABOVE because that is where the exposition sounds it: `standard_exposition` and
+    `three_part_exposition` put counter_subject_with_answer in the voice over the answer, and the
+    exordium's octave dodge keeps it strictly above on a shared body (#0408). The former gate judged it
+    BELOW, the orientation that never sounds (#0391), and against an answer whose contour jumped an
+    octave wherever its step changed and whose accidentals were dropped (#0436). Every answer type is
+    realised, a real answer included: the second entry is its own seat, and the distance kinds
+    (masked resolution, the exposed second) are seat-dependent, so the statement's certification does
+    not carry over."""
     from checker.piece_checker import check_piece
-    from theory.harmony import answer_pitch_levels, realise_statement_voices
-    from counterpoint.answer import answer_shift_map, answer_steps, transport_line
-    opening_degree: int = 5 if pair.subject_degrees[0] == 5 else 1
-    steps: list[int] = answer_steps(
-        subject_degrees=list(pair.subject_degrees), opening_degree=opening_degree,
-        answer_type="tonal", head_len=pair.zones.kopfmotiv_end)
-    shift_map = answer_shift_map(list(pair.subject_durations), steps)
-    c_deg, c_dur, c_pl = transport_line(  # CS1 transported to sound against the tonal answer
-        list(pair.cs1_degrees), list(pair.cs1_durations), list(pair.cs1_pitch_levels), shift_map)
-    a_pl: list[int] = answer_pitch_levels(
-        subject_degrees=list(pair.subject_degrees), answer_degrees=list(pair.answer_degrees),
-        subject_pitch_levels=list(pair.subject_pitch_levels))
+    from counterpoint.answer_transposition import second_entry
+    from theory.harmony import realise_statement_voices
+    (a_deg, a_dur, a_pl, a_alt), (c_deg, c_dur, c_pl, c_alt) = second_entry(pair)
+    shift: int = exchange_shift(subject_degrees=a_deg, subject_pitch_levels=a_pl, cs_degrees=c_deg,
+                                cs_pitch_levels=c_pl, distance=DCP_DISTANCES[0])
+    base: int = _CS_ANCHOR_OCT * 7 + (c_deg[0] - 1) + shift
+    lifted: list[int] = [((d - 1 + shift) % 7) + 1 for d in c_deg]  # lawcheck: L028 diatonic-degree wrap (an identity)
     notes = realise_statement_voices(voices=[
-        (list(pair.answer_degrees), list(pair.answer_durations), a_pl, _SUBJECT_ANCHOR_OCT),
-        (c_deg, c_dur, c_pl, _CS_ANCHOR_OCT),
+        (lifted, c_dur, c_pl, base // 7, c_alt),
+        (a_deg, a_dur, a_pl, _SUBJECT_ANCHOR_OCT, a_alt),
     ], key=pair.home_key, metre=pair.metre)
     return not [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
                 if f.kind in PAIR_GATE_HARD_KINDS]

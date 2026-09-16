@@ -63,6 +63,9 @@ from common.constants_piece import (
 )
 
 from common.constants_form import (
+    ANSWER_FIFTH_STEP,
+    ANSWER_FOURTH_STEP,
+    ANSWER_STEP_SEMITONES,
     CADENCE_BUDGET_BARS_PER,
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,

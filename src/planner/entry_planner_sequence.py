@@ -8,6 +8,7 @@ original single-list construction and evaluation order exactly.
 """
 
 import logging
+from fractions import Fraction
 
 from common.constants import LEAD_STRATEGY_DEFAULT
 from common.domain import (
@@ -89,9 +90,13 @@ def plan_entries(
     lead_strategy: str = LEAD_STRATEGY_DEFAULT,
     lead_rng: "RngSource | None" = None,
     schedule: DeviceSchedule | None = None,
+    answer_voices: frozenset[int] = frozenset(),
+    answer_runs: tuple[tuple[Fraction, int], ...] = (),
 ) -> list[EntrySpec]:
     """Entries for exposition, development, and peroration. `schedule` carries the duetto's
-    device exhibition (bicinium_genre.md S3); None for every other genre (byte-identical)."""
+    device exhibition (bicinium_genre.md S3); None for every other genre (byte-identical).
+    `answer_voices` are the voices the exordium recipe states the answer in (keyed to the dominant), and
+    `answer_runs` where the answer's step changes (counterpoint.answer_transposition.answer_step_runs)."""
     # Two-voice keyboard or three-voice consort (three_voice_texture.md,
     # TV-1/TV-3). The exposition, development and peroration layout below is
     # written over entry_voice_order / range(voice_count), so it carries N
@@ -134,6 +139,8 @@ def plan_entries(
         scoring=scoring,
         total_bars=total_bars,
         pair=pair,
+        answer_voices=answer_voices,
+        answer_runs=answer_runs,
     )
     dev_index: int = _append_development_entries(
         entries=entries,

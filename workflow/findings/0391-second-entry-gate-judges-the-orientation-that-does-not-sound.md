@@ -2,7 +2,7 @@
 id: 391
 slug: second-entry-gate-judges-the-orientation-that-does-not-sound
 severity: medium
-disposition: open
+disposition: implemented
 scope: counterpoint.certify
 rules: []
 blocked_by: []
@@ -62,3 +62,19 @@ Judge the transported countersubject against the answer in BOTH orientations, si
 is octave certification of the (answer, transported countersubject) pair, at the sweep (`evaluate_pair`) and
 in `answer_profile`. The fix changes which rows survive, so re-sweeping and re-promoting each frame is the
 operator's call.
+
+## Resolution
+
+2026-09-16, with #0436 (see its Resolution and the worktree's `output\f0436\predictions.md`).
+`counterpoint.certify.answer_profile` now judges the second entry AS IT SOUNDS: the answer as an exact transposition
+with its accidentals, and the countersubject transported with it, lifted ABOVE the answer by the octave exchange
+shift -- the orientation `standard_exposition` and `three_part_exposition` sound, and #0408's dodge enforces on a shared
+body. Every answer type is realised; the real-answer short-circuit is gone, because the distance kinds (masked
+resolution, the exposed second) are seat-dependent and the statement's certification does not carry to the answer's
+seat. Judged BELOW (the old orientation) on the corrected answer, 70-75 of the 322 tonal rows of each 1-bar frame were
+refused; ABOVE, 18-19. The new verdict refuses 27 of 500 listed rows on the invertible frame and 12 on the line
+frame; both frames were re-swept and re-promoted (every listed row clean). The BOTH-orientations direction sketched
+above was not taken: the answer and its countersubject sound in one orientation only (the exposition), measured.
+Unchanged, and recorded in the library readme: the 3/4 and 2-bar frames keep their old stamps (no answer exposition
+draws them; not rebuildable), and the 3-voice frames carry no stamp (recomputed at draw; the three weaver anchors are
+clean under the new verdict).

@@ -759,6 +759,13 @@ of their own that the measurement cannot see past, so a render currently writes 
 **refuses to certify it** (#0412, awaiting the operator's ruling). Until that ruling the anchors carry
 `.note`/`.mid` only, and the `reaper_render.py` line is not to be run for them as a reference.
 
+**2026-09-16 — #0436 / #0391 (the answer as an exact transposition): regression HELD.** The imitative planner now keys
+the exposition's answer entry to the dominant, splitting a tonal answer's bar at its step changes. The three anchors
+re-composed with the recipe above are `.note`/`.mid` byte-identical, all 31 bars, 0 errors, 0 warnings each. Their
+`.trace` differs in bar 2 only: the entry line's key (`Em` / `G` / `G`) and its harmony slots (`Em i T`; `C I T`,
+`G I T` at `2+1/8`; four slots on `prize_C_1022_24`). The woven sinfonia never sounds the exordium, so no note reads
+those slots. The committed `.trace` files are kept as they are.
+
 **[2026-09-16, #0412] That ruling has been built, and `sinfonia_trio` renders again.** The operator ruled
 for certification by probe: each consort is certified once, on a probe rendered with and without the
 bends so the samples' own tuning cancels, and a render needs its consort's current certificate before

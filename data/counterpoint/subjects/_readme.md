@@ -172,6 +172,16 @@ writes. A frame swept before 2026-09-02 carries no stamp: the composer recompute
 row, skips a non-clean row in a draw, and refuses a pin on one wherever the exposition sounds the
 countersubject against the answer (`subject_source_dcp_select`).
 
+**The second entry as it sounds (2026-09-16, #0436 / #0391).** The verdict judges the answer as an
+EXACT transposition of the subject (its contour following its steps, its accidentals making every note
+a perfect fifth or fourth above: F# for B in C), and the countersubject transported with it ABOVE the
+answer, where the exposition sounds it (`counterpoint.answer_transposition.second_entry`,
+`counterpoint.certify.answer_profile`). The two frames an answer exposition draws were re-swept under it:
+`4-4_1bar_bar_2v` (the duetto) and `4-4_1bar_bar_2v_line` (the invention). Every other frame keeps its
+stamps as they were written: the 3/4 and 2-bar frames feed no answer exposition and cannot be rebuilt,
+and the 3-voice frames carry no stamp (recomputed at draw; the three weaver anchors are clean under the
+new verdict).
+
 A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame was ≈14×
 prize-poorer** at equal depth (≈400k pairs each, both joint). "Lots of 2-bar prizes" therefore needs a **large seed
 budget** (distinct-prize yield scales ~linearly with pairs until the composed-subject space saturates). Skeletons

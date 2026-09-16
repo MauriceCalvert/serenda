@@ -79,6 +79,10 @@ class EntrySpec:
     delay:      Fraction | None              # stretto/imitation offset in beats; None for all other treatments
     entry_bars: int                          # bars occupied: ceil(sum(pair.subject_durations) / pair.bar_length)
     octaves:    dict[int, list[int]]         # voice_index -> [octave per note in that voice's rendered sequence]
+    # (offset from the entry's start, key) at 0 and at each key change INSIDE the entry; empty when the whole
+    # entry sounds in local_key. Set only on the exposition's tonal answer, whose head notes answered at the
+    # fourth sound in the home key and the rest in the dominant (#0436).
+    key_windows: tuple[tuple[Fraction, str], ...] = ()
 
 @dataclass(frozen=True)
 class LeadSchedule:

@@ -3,8 +3,7 @@ countersubject transported to sound cleanly against the answer.
 
 D1: the tonal mutation applies ONLY inside the head; every note after it takes the real step,
 and a tonic-opening subject is tonal only when degree 5 sounds in its head (a 1-7-1 neighbour
-head is answered real). D2: a REAL answer is a uniform transposition and always answer-clean; a
-tonal answer's mutated head is re-checked; the transported CS shifts by the answer's per-note
+head is answered real). D2: every second entry is judged as it sounds, the countersubject above the answer (#0391); the transported CS shifts by the answer's per-note
 map; and a recipe naming counter_subject_with_answer on a non-answer-clean pair throws.
 """
 import dataclasses
@@ -68,16 +67,20 @@ def check_tonal_head_transport_shifts_only_the_head() -> None:
     assert steps == [4, 3, 4, 4, 4, 4, 4, 4, 4], steps   # note 1 (the head 5) takes the fourth
 
 
-def check_real_answer_pair_is_always_answer_clean() -> None:
-    """A REAL answer is a uniform transposition of a statement-clean pair, so its second entry
-    is clean by construction -- answer_profile short-circuits to True without re-realising."""
-    pair = a_pair(
-        subject_degrees=[1, 3, 5, 3, 1], subject_durations=[Fraction(1, 4)] * 5,
-        subject_pitch_levels=[0, 2, 4, 2, 0],
-        cs1_degrees=[5, 4, 3, 2, 1], cs1_durations=[Fraction(1, 4)] * 5,
-        cs1_pitch_levels=[0, -1, -2, -3, -4],
-        answer_type="real", home_key="C", metre=(4, 4))
-    assert answer_profile(pair) is True
+def check_a_real_answer_is_judged_with_the_countersubject_above_it() -> None:
+    """REJECT (#0391): the second entry is judged as the exposition sounds it, the countersubject ABOVE
+    the answer. A countersubject a fourth under a stepping subject becomes parallel FIFTHS once lifted
+    over the answer, so the pair is refused although its answer is real -- the former gate judged it
+    below and short-circuited every real answer to clean. The same countersubject a sixth under it
+    (thirds once lifted) is admitted."""
+    q = [Fraction(1, 4)] * 3
+    fourths = a_pair(subject_degrees=[1, 2, 3], subject_durations=q, subject_pitch_levels=[0, 1, 2],
+                     answer_degrees=generate_answer([1, 2, 3], q, "real", 1)[0], answer_durations=q,
+                     cs1_degrees=[5, 6, 7], cs1_durations=q, cs1_pitch_levels=[0, 1, 2],
+                     answer_type="real", home_key="C", metre=(4, 4))
+    sixths = dataclasses.replace(fourths, cs1_degrees=[3, 4, 5])
+    assert answer_profile(fourths) is False
+    assert answer_profile(sixths) is True
 
 
 def check_recipe_throws_on_a_non_answer_clean_pair() -> None:

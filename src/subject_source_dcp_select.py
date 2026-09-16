@@ -122,10 +122,9 @@ def _select_row(
         assert not require_answer_clean or _row_answer_clean(named[0], frame), (
             f"pinned subject_stem {brief.subject_stem!r} is not answer_clean: the "
             f"{brief.exordium!r} exposition sounds the countersubject against the ANSWER, and "
-            f"this subject's tonal answer clashes with the transported countersubject (stage D). "
-            f"Pin another stem from {frame_dir!r} -- a subject opening on degree 1 with no degree "
-            f"5 in its head is answered real, which is always answer-clean -- or re-sweep and "
-            f"re-promote the frame (the sweep refuses such pairs)."
+            f"the countersubject transported over this subject's answer carries a hard fault "
+            f"(stage D, judged as it sounds: #0391). Pin another stem from {frame_dir!r}, or "
+            f"re-sweep and re-promote the frame (the sweep refuses such pairs)."
         )
         return named[0]
     by_mode: list[dict] = [

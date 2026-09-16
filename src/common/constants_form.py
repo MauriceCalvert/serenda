@@ -111,3 +111,10 @@ SEED_FORM_METRE_SALT: int = 421  # the composing-metre draw: the seed picks a me
 SEED_EPISODE_HARMONY_SALT: int = 433  # the per-episode half-bar root-motion walk (moving-bass
                                       # progression). Salted further by the episode's gap index so
                                       # each episode of one piece draws an independent sequence.
+
+# The answer's per-note diatonic transposition (counterpoint.answer): a fifth up (the real answer, and a tonal
+# answer's tonic-region notes) or a fourth up (a tonal answer's dominant-region head notes), and the exact semitones
+# each sounds (counterpoint.answer_transposition, #0436: Bach's answer is an exact transposition).
+ANSWER_FIFTH_STEP: int = 4
+ANSWER_FOURTH_STEP: int = 3
+ANSWER_STEP_SEMITONES: dict[int, int] = {ANSWER_FIFTH_STEP: 7, ANSWER_FOURTH_STEP: 5}

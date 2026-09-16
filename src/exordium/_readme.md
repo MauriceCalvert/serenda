@@ -16,8 +16,9 @@ kopfmotiv engine at 128812bf.)
 **Recipes**
 
 - `exordium_recipe.py` — load and resolve an exordium recipe YAML into concrete events.
-- `exordium_recipe_material.py` — resolve a material name into degrees, durations and pitch
-  levels.
+- `exordium_recipe_material.py` — resolve a material name into degrees, durations, pitch
+  levels and alteration; the answer and the countersubject transported against it come from
+  `counterpoint.answer_transposition.second_entry` (an exact transposition, #0436).
 
 **Octave and register math**
 

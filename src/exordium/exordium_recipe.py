@@ -17,11 +17,10 @@ from common.domain import (
 from common.constants import _ROOT
 
 # Material resolution lives in a sibling module; re-imported here so the public
-# surface (resolve_material, _answer_pitch_levels) and the VALID_MATERIALS set
+# surface (resolve_material) and the VALID_MATERIALS set
 # used by load_recipe below stay importable from exordium.exordium_recipe.
 from exordium.exordium_recipe_material import (  # noqa: F401
     VALID_MATERIALS,
-    _answer_pitch_levels,
     resolve_material,
 )
 
@@ -179,3 +178,10 @@ def resolve_recipe(
 
     events.sort(key=lambda e: e.onset)
     return events
+
+
+def answer_voices(name: str, exordia_dir: Path = EXORDIA_DIR) -> frozenset[int]:
+    """The voices a recipe states the ANSWER in -- the exposition entries the planner keys to the
+    dominant, where an answer sounds (#0436)."""
+    return frozenset(spec.voice for spec in load_recipe(name=name, exordia_dir=exordia_dir).events
+                     if spec.material == "answer")

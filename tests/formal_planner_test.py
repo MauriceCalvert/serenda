@@ -8,6 +8,7 @@ the runtime plan invariants, and the tracer.
 roster-independent, and a better assertion besides.
 """
 
+import dataclasses
 from fractions import Fraction
 from pathlib import Path
 
@@ -737,3 +738,35 @@ def check_tracer_plan_and_write(tmp_path: Path) -> None:
 
 def check_tracer_singleton() -> None:
     assert get_tracer() is get_tracer()
+
+
+def check_the_exposition_answer_entry_is_planned_in_the_dominant() -> None:
+    """The exposition entry the recipe gives the answer is keyed to the dominant (G in C) when the answer transposes;
+    REJECT: no answer voice named, or an octave answer, keeps the home key."""
+    args = _force_flush_peroration_args()
+    real = dataclasses.replace(args["pair"], answer_type="real")
+    keyed = entry_planner.plan_entries(**{**args, "pair": real}, answer_voices=frozenset({1}))
+    assert [(e.bar, e.local_key) for e in keyed[:2]] == [(1, "C"), (1 + keyed[0].entry_bars, "G")]
+    assert entry_planner.plan_entries(**{**args, "pair": real})[1].local_key == "C"
+    octave = dataclasses.replace(real, answer_type="octave")
+    assert entry_planner.plan_entries(**{**args, "pair": octave}, answer_voices=frozenset({1}))[1].local_key == "C"
+
+
+def check_a_tonal_answer_entry_is_harmonised_window_by_window() -> None:
+    """The exposition's tonal answer keeps its home-key run (answered at the fourth) as its own slot: the entry
+    carries key windows C then G, and the harmony grid for its first bar is two slots, C then G, split where the
+    step changes. REJECT: a real answer (one run) is one G slot."""
+    from planner import harmonic_planner_answer
+    args = _force_flush_peroration_args()
+    pair = dataclasses.replace(args["pair"], answer_type="tonal")
+    runs = ((Fraction(0), 3), (Fraction(1, 4), 4))
+    entries = entry_planner.plan_entries(**{**args, "pair": pair}, answer_voices=frozenset({1}), answer_runs=runs)
+    answer = entries[1]
+    assert answer.local_key == "G" and answer.key_windows == ((Fraction(0), "C"), (Fraction(1, 4), "G"))
+    protos = harmonic_planner_answer._entry_window_protos(bar=answer.bar, entry=answer, bl=Fraction(1), pair=pair)
+    start = Fraction(answer.bar - 1)
+    assert [(p.start - start, p.end - start, p.local_key) for p in protos] == [
+        (Fraction(0), Fraction(1, 4), "C"), (Fraction(1, 4), Fraction(1), "G")]
+    real = entry_planner.plan_entries(**{**args, "pair": dataclasses.replace(pair, answer_type="real")},
+                                      answer_voices=frozenset({1}), answer_runs=((Fraction(0), 4),))
+    assert real[1].key_windows == () and real[1].local_key == "G"
