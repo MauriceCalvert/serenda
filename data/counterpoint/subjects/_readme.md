@@ -76,7 +76,10 @@ the widest Bach wrote (`counterpoint.span_draw`, `data/mined/_corpus/countersubj
 subject, 15 over a 2-bar one; the old ceiling was 16). **Every frame below was swept before it and awaits a re-sweep**
 (the order under *Re-sweep after 2026-09-17* below); their numbers are the old sweeps'. The committed 3-voice frame's
 CS2 lines spanned a median 14 steps (Bach's: 4 to 6); an 8-unit slice of the 1-bar invertible frame under the new
-solve gave its countersubjects a median of 4 and a maximum of 7.
+solve gave its countersubjects a median of 4 and a maximum of 7. *(The operator's first re-sweep confirmed the spans
+in every frame but starved the 2-bar triple -- 4 admitted, the layered solve timing out over the whole shared range
+-- so each solve's grid now gives every voice only the range its seat needs, and all six frames are re-swept again:
+§20 of `counterpoint_solver_legal_set.md`.)*
 
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:

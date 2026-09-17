@@ -151,8 +151,10 @@ For each certified `S+CS1` survivor in the committed library (per frame, per see
    hand's floor to slide to -- median span 14 steps.)*
 2. **Freeze** voices 0 and 1 to the survivor's realised material (attack pattern + diatonic `pos`
    contour), leaving voice 2 free — the "fixed voices" of `_cand_cs2`, expressed as pinned grid
-   variables. S seats at its highest placement in the domain; CS1's octave is a decision of the solve,
-   among the placements that never cross S (`law_freeze`).
+   variables. S seats at its highest placement in the domain, CS1 at its highest placement never above S
+   (`law_freeze`), and each draw's grid gives every voice only the range its seat needs
+   (`solve_register.stack_ranges`; over the whole shared domain the 2-bar solve timed out, §20 of
+   `counterpoint_solver_legal_set.md`).
 3. Apply the subject-hard laws to the **two new pairs** `(0,2)` and `(1,2)` (parallels, unprepared
    dissonance, exposed second, crossing, physical leap, range) — one `Verticals` per pair via the
    already-parameterised `build_verticals(off0, off1, tag)`.

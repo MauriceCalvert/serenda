@@ -5,23 +5,24 @@
 
 The library carries S and CS1 as `degrees + pitch_levels + alteration` -- a contour, not a seated line. To
 solve a countersubject against them (nvoice_cs2_source.md sec 3.1) they are PINNED, not re-solved: their
-attack pattern (law_rhythm), and cell by cell their diatonic `pos` and realised `midi` up to a whole
-octave. The stored alteration IS the slot's warrant (the line was realised through the same spelling
-table), so every frozen (pos, midi) is in the cell's table in any octave by construction.
+attack pattern (law_rhythm), and cell by cell their diatonic `pos` and realised `midi`. The stored alteration
+IS the slot's warrant (the line was realised through the same spelling table), so every frozen (pos, midi) is
+in the cell's table in any octave by construction.
 
 The OCTAVE is the only register decision, and the solve domain is register-neutral
-(counterpoint.solve_register, counterpoint_solver_legal_set.md sec 20), so only the voices' ORDER decides it:
+(counterpoint.solve_register, counterpoint_solver_legal_set.md sec 20), so only the voices' ORDER decides it,
+BEFORE the grid is built (the solve then gives each voice only the range its seat needs):
 
- * voice 0, the top line, is the transposition anchor: seated at its highest whole-octave placement inside
-   the domain, which leaves the whole domain below it for the lines it sits over;
- * a frozen voice below it (the triple's CS1) takes its octave as a MODEL decision, among the placements
-   inside the domain that never cross the frozen voice above -- the order the library pair was certified
-   in -- so the countersubject solved against the two chooses the pair's spacing with it.
+ * the top line is the transposition anchor: seated at its highest whole-octave placement inside the shared
+   domain (`seat_top`), which leaves the domain below it for the lines it sits over;
+ * a frozen line under it takes its highest placement that never sounds above the line over it, cell by cell
+   (`seat_under`) -- the order the library pair was certified in.
 
 Before sec 20 each line was centred on its own harpsichord hand, and the triple's S and CS1 shared the right
 hand's centre: CS1 sounded above S on 59% of the 1-bar frame's 16ths, and CS2 was solved under that crossing.
 """
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 from ortools.sat.python import cp_model
@@ -35,6 +36,20 @@ _DIATONIC_OCTAVE: int = 7
 # Whole-octave shifts from octave 0 worth searching: the MIDI compass holds fewer than eleven octaves, and an
 # octave-0 line sits within an octave of MIDI 12, so no seat lies outside these.
 _OCTAVE_SHIFTS: range = range(-11, 12)
+
+
+@dataclass(frozen=True)
+class Seat:
+    """A frozen line seated: per note its absolute diatonic position and realised MIDI, and per grid cell the
+    MIDI sounding (the line fills the frame, so every cell sounds one of its notes)."""
+
+    positions: tuple[int, ...]
+    midis: tuple[int, ...]
+    cell_midis: tuple[int, ...]
+
+    @property
+    def compass(self) -> tuple[int, int]:
+        return min(self.midis), max(self.midis)
 
 
 def _octave_zero(
@@ -56,46 +71,66 @@ def placements(*, midis: list[int], lo: int, hi: int) -> list[int]:
     return [k for k in _OCTAVE_SHIFTS if lo <= min(midis) + _OCTAVE * k and max(midis) + _OCTAVE * k <= hi]
 
 
-def _onset_cells(gm: GridModel, durations: list[Fraction]) -> list[int]:
-    unit: Fraction = gm.geom.unit
-    cells: list[int] = []
-    at: Fraction = Fraction(0)
+def _cells(durations: list[Fraction], unit: Fraction) -> list[int]:
+    """Each note's length in grid cells, refused off the grid."""
+    out: list[int] = []
     for dur in durations:
-        cell: Fraction = at / unit
-        assert cell.denominator == 1, f"frozen onset {at} is off the {unit} grid"
-        cells.append(int(cell))
-        at += dur
-    return cells
+        cells: Fraction = dur / unit
+        assert cells.denominator == 1 and cells > 0, f"frozen duration {dur} is off the {unit} grid"
+        out.append(int(cells))
+    return out
 
 
-def add_frozen_voice(
-    gm: GridModel, v: int, *, degrees: list[int], durations: list[Fraction],
-    pitch_levels: list[int], alteration: list[int] | None,
-) -> None:
-    """Pin voice *v* to a committed line: its attack pattern, then its `pos`/`midi` at each attack cell
-    (sustains carry from _bind_spelling), seated as the module docstring rules. The line fills the frame
-    exactly -- the same budget-exact contract as law_rhythm's draw. A frozen voice below the top is ordered
-    against the voice above it, which is frozen first."""
-    lo, hi = gm.frame.voice_ranges[v]
-    positions, midis = _octave_zero(degrees=degrees, pitch_levels=pitch_levels, alteration=alteration,
-                                    key=gm.frame.key)
-    fits: list[int] = placements(midis=midis, lo=lo, hi=hi)
+def _seat(*, positions: list[int], midis: list[int], lengths: list[int], octave: int) -> Seat:
+    seated: list[int] = [m + _OCTAVE * octave for m in midis]
+    return Seat(positions=tuple(p + _DIATONIC_OCTAVE * octave for p in positions), midis=tuple(seated),
+                cell_midis=tuple(m for m, n in zip(seated, lengths) for _ in range(n)))
+
+
+def seat_top(
+    *, degrees: list[int], durations: list[Fraction], pitch_levels: list[int], alteration: list[int] | None,
+    key: str, domain: tuple[int, int], unit: Fraction,
+) -> Seat:
+    """The top line at its highest whole-octave placement inside *domain*."""
+    positions, midis = _octave_zero(degrees=degrees, pitch_levels=pitch_levels, alteration=alteration, key=key)
+    fits: list[int] = placements(midis=midis, lo=domain[0], hi=domain[1])
     assert fits, (
-        f"a line spanning MIDI {max(midis) - min(midis)} semitones fits the voice domain [{lo}, {hi}] at no "
-        f"whole-octave placement; the register-neutral domain (counterpoint.solve_register) is too narrow for it")
+        f"a line spanning MIDI {max(midis) - min(midis)} semitones fits the domain {domain} at no whole-octave "
+        f"placement; the register-neutral domain (counterpoint.solve_register) is too narrow for it")
+    return _seat(positions=positions, midis=midis, lengths=_cells(durations, unit), octave=fits[-1])
+
+
+def seat_under(
+    *, degrees: list[int], durations: list[Fraction], pitch_levels: list[int], alteration: list[int] | None,
+    key: str, domain: tuple[int, int], unit: Fraction, above: Seat,
+) -> Seat:
+    """A frozen line at its highest whole-octave placement inside *domain* that never sounds above *above* in any
+    cell, or a refusal naming the order it cannot keep."""
+    positions, midis = _octave_zero(degrees=degrees, pitch_levels=pitch_levels, alteration=alteration, key=key)
+    lengths: list[int] = _cells(durations, unit)
+    assert sum(lengths) == len(above.cell_midis), (
+        f"a frozen line of {sum(lengths)} cells cannot sit under one of {len(above.cell_midis)}: both fill the frame")
+    uncrossed: list[Seat] = [
+        seat for seat in (_seat(positions=positions, midis=midis, lengths=lengths, octave=k)
+                          for k in placements(midis=midis, lo=domain[0], hi=domain[1]))
+        if all(low <= high for low, high in zip(seat.cell_midis, above.cell_midis))]
+    assert uncrossed, (
+        f"the frozen line cannot sit under the line above it at any whole-octave placement inside {domain}; the "
+        f"pair was certified uncrossed, so the domain (counterpoint.solve_register) is too narrow for it")
+    return uncrossed[-1]
+
+
+def add_frozen_voice(gm: GridModel, v: int, *, durations: list[Fraction], seat: Seat) -> None:
+    """Pin voice *v* to a seated committed line: its attack pattern, then its `pos`/`midi` at each attack cell
+    (sustains carry from _bind_spelling). The line fills the frame exactly -- the same budget-exact contract as
+    law_rhythm's draw."""
+    lo, hi = gm.frame.voice_ranges[v]
+    assert lo <= min(seat.midis) and max(seat.midis) <= hi, (
+        f"voice {v}'s seat {seat.compass} lies outside its range [{lo}, {hi}]")
     add_attack_pattern(gm=gm, v=v, durations=durations)
-    cells: list[int] = _onset_cells(gm, durations)
     m: cp_model.CpModel = gm.model
-    if v == 0:
-        top: int = fits[-1]
-        for cell, pos, midi in zip(cells, positions, midis):
-            m.add(gm.pos[v][cell] == pos + _DIATONIC_OCTAVE * top)
-            m.add(gm.midi[v][cell] == midi + _OCTAVE * top)
-        return
-    octave: cp_model.IntVar = m.new_int_var(fits[0], fits[-1], f"frozen_octave_{v}")
-    for cell, pos, midi in zip(cells, positions, midis):
-        m.add(gm.pos[v][cell] == pos + _DIATONIC_OCTAVE * octave)
-        m.add(gm.midi[v][cell] == midi + _OCTAVE * octave)
-    # The order the pair was certified in: never above the line over it, in any cell (sustains included).
-    for c in range(gm.n_cells):
-        m.add(gm.midi[v][c] <= gm.midi[v - 1][c])
+    cell: int = 0
+    for pos, midi, length in zip(seat.positions, seat.midis, _cells(durations, gm.geom.unit)):
+        m.add(gm.pos[v][cell] == pos)
+        m.add(gm.midi[v][cell] == midi)
+        cell += length

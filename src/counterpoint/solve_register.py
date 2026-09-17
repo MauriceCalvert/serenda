@@ -25,9 +25,20 @@ The range is derived from what that register-free stack needs, so no law is ever
 A countersubject's width is the widest a line of the span law's ceiling (`span_draw.span_ceiling`) can sound,
 so the domain follows the corpus and never the other way round. The range is centred on the middle of the
 MIDI compass; absolute pitch is irrelevant to a row, which records none.
+
+That shared range is where the frozen lines are SEATED (`law_freeze.seat_top`, `seat_under`). The grid a solve
+builds does not span it: each voice gets only the range its part of the stack needs (`stack_ranges`) -- a frozen
+line exactly its seat, the free line two whole-octave placements under the seated line above it at the width of
+the span bound it DREW. Every per-cell pitch table is as wide as its voice's range, and CP-SAT's deterministic
+budget pays for propagating all of them: measured on 12 re-swept 2-bar survivors (8 CS2 draws each), the layered
+solve found a triple in 96 of 96 draws over a 60-semitone range, 47 over 82, 10 over 100 and 1 over the shared
+121, every draw feasible given ten times the budget. The per-solve ranges admit exactly what the shared one did
+for the free line's two placements, at a fraction of the width.
 """
 from counterpoint.counterpoint_spelling import MIDI_HI, MIDI_LO
+from counterpoint.frame import SolveFrame
 from counterpoint.gesture_legal import AMBITUS_CAP_ST
+from counterpoint.law_freeze import Seat
 from counterpoint.span_draw import span_ceiling
 
 _OCTAVE: int = 12
@@ -60,3 +71,28 @@ def neutral_voice_ranges(*, n_voices: int, n_bars: int) -> dict[int, tuple[int, 
         f"a {n_voices}-voice stack over a {n_bars}-bar subject needs {depth} semitones, more than the MIDI "
         f"compass [{MIDI_LO}, {MIDI_HI}] holds; the solver seats at most as many voices as fit")
     return dict.fromkeys(range(n_voices), (lo, hi))
+
+
+def stack_ranges(*, frozen: list[Seat], bound: int, domain: tuple[int, int]) -> dict[int, tuple[int, int]]:
+    """Per-voice ranges for one solve: voices 0..len(frozen)-1 are the seated frozen lines, each its own compass;
+    the next voice is the free line, two whole-octave placements under the lowest frozen line at the width of its
+    drawn span *bound*. Inside the shared *domain* the seats were chosen in, by construction."""
+    assert frozen, "a sweep solve seats at least one frozen line over the line it solves"
+    above: Seat = frozen[-1]
+    free_lo: int = min(above.midis) - _FREE_PLACEMENTS * _OCTAVE - line_width_semitones(bound)
+    assert domain[0] <= free_lo, (
+        f"the free line's two placements under {above.compass} reach {free_lo}, below the shared domain {domain}: "
+        f"the domain derivation (neutral_voice_ranges) no longer covers the span bound {bound}")
+    ranges: dict[int, tuple[int, int]] = {v: seat.compass for v, seat in enumerate(frozen)}
+    ranges[len(frozen)] = (free_lo, max(above.midis))
+    return ranges
+
+
+def shared_domain(frame: SolveFrame) -> tuple[int, int]:
+    """The one range a sweep frame gives every voice (neutral_voice_ranges), or a refusal: a frame whose voices
+    differ in register is not register-neutral."""
+    ranges: set[tuple[int, int]] = set(frame.voice_ranges.values())
+    assert len(ranges) == 1 and set(frame.voice_ranges) == set(range(frame.n_voices)), (
+        f"a sweep solve takes ONE shared register-neutral range for all {frame.n_voices} voices "
+        f"(solve_register.neutral_voice_ranges), got {frame.voice_ranges}")
+    return next(iter(ranges))

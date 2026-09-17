@@ -1709,9 +1709,12 @@ in any window is 33 semitones (BWV 776), per-window maxima q50 18, q90 27.
    layering now reads `LIBRARY_ROOT` from the leaf `subject_dcp_frame`, not the compose-side source whose draw gates
    load instrument data.
 2. **The ordering seat (`law_freeze`).** The top frozen line seats at its highest whole-octave placement inside the
-   domain; a frozen line under it takes its octave as a MODEL decision among the placements that never cross the line
-   above, so the triple's CS2 is solved in the order the certifier's home arrangement names, and the solve chooses the
-   frozen pair's spacing with it.
+   domain; a frozen line under it at its highest placement that never sounds above the line over it, cell by cell, so
+   the triple's CS2 is solved in the order the certifier's home arrangement names. The seats are chosen BEFORE the
+   grid, and each solve's grid gives every voice only the range its seat needs (`solve_register.stack_ranges`): a
+   frozen line its own compass, the free line its two placements under the line above at the width of the span bound
+   it drew. *(Amended the same day, after the re-sweep's cross-check below: the first build let the frozen CS1's
+   octave be a model decision over the whole shared domain.)*
 3. **The countersubject span law (`counterpoint.span_draw`, `counterpoint.law_span`).** Every maker of a
    countersubject draws the span its line must keep: the solved CS1 (`solve_complex`), the solved CS2
    (`solve_layered`), the constructed line countersubject (`cs_build_compose`, and so `inversion_counter`). The bound
@@ -1773,3 +1776,34 @@ invention 1-bar 1 refused (was 0), 28 of 39 clean, 13 errors; 2-bar 3 refused (w
 Both new refusals are the known emit-crossing invariant (a sixteenth crossed on beat 3 of an episode's last bar),
 which already fires on master (invention Dm 2-bar, seed 1000): filed as #0472, with #0471 for the corpus defect the
 mine exposed.
+
+**The re-sweep, cross-checked (2026-09-17; the operator re-swept and promoted all six frames on `c58d250b` /
+`e10a1607`).** Five frames confirmed the predictions; one did not.
+
+| frame | countersubject span, old -> new (median / max) | other |
+|---|---|---|
+| `4-4_1bar_bar_2v` | 7 / 16 -> 4 / 7 | leap of a 7th or wider 10% -> 1%; one-way 11% -> 2%; 75,896 -> 92,409 pairs; 33 prizes both |
+| `4-4_1bar_bar_2v_line` | 5 / 14 -> 4 / 7 | 16 -> 13 prizes |
+| `4-4_2bar_bar_2v` | 8 / 16 -> 6 / 12 | 61,829 -> 67,306 pairs; 3 rows over 10 |
+| `4-4_2bar_bar_2v_line` | 8 / 16 -> 6 / 14 | |
+| `4-4_1bar_bar_3v` (CS2) | 14 / 16 -> 4 / 7 | 7th-or-wider leaps 60% -> 1%; one-way 59% -> 9%; 288 -> 369 admitted, 18 -> 21 prizes |
+| `4-4_2bar_bar_3v` | -- | **72 -> 4 admitted triples (3,985 -> 67 candidates): not predicted** |
+
+No row of any frame exceeds its class ceiling. Two readings beyond the predictions: a subject's listed rows change
+with its countersubjects (144 of the 1-bar invertible frame's 500 listed subjects kept; a line frame, listing each
+subject's first survivor, kept nearly all), so "the same subjects" held for the composed pool, not for the listed
+span; and the 2-bar countersubjects now leap less than Bach's (a 7th or wider in 6-7% of lines against his 21% for
+subjects of 1-2 bars; 1 bar: 1% against 3%). The span law does not forbid a leap; the solver spends a drawn compass
+on steps. Recorded, not acted on.
+
+**The 2-bar triple's collapse was solve effort, not feasibility.** Twelve re-swept 2-bar survivors, 8 CS2 draws each,
+at the production budget (`solve_pref.max_solver`: 2.0 deterministic time, one worker): 1 of 96 draws solved, 95
+UNKNOWN. Every draw was feasible given ten times the budget (96 of 96). Neither the span law (lifted: 96 of 96) nor the
+octave freedom of the frozen CS1 (limited to its two highest uncrossed placements: 1 of 96) was the cause; the width
+of the grid's pitch domain was: 96 of 96 over a shared 60-semitone range, 47 over 82, 10 over 100, 1 over the derived
+121. Every voice carries a per-cell (position, pitch) table as wide as its range, and the deterministic budget pays
+for propagating them. The 1-bar triple (93 semitones, half the cells) had lost 22 of 96 draws the same way. Hence the
+amended seat above: each voice's range is only what its seat needs. On the same survivors and budget: 2 bars 96 of 96
+solved, 1 bar 96 of 96 (93 optimal); an 8-unit 2-bar 2-voice slice collected 1,081 pairs where the shared domain
+collected 916 (same 56 invertible subjects), a 1-bar one 1,833 against 1,832. **Every frame is re-swept again under
+the amendment** (the 2-voice solve changed too): `tools\dcp_resweep_all.cmd`.

@@ -14,7 +14,7 @@ import yaml
 from ortools.sat.python import cp_model
 
 from common.domain import GeneratedSubjectPair
-from counterpoint.law_freeze import add_frozen_voice
+from counterpoint.law_freeze import add_frozen_voice, seat_top
 from counterpoint.law_span import add_line_span
 from counterpoint.model_grid import build_grid
 from counterpoint.pair_export import subject_zones
@@ -112,7 +112,8 @@ def _pinned_model(bound: int) -> cp_model.CpModel:
     """The symptom's CS2 contour frozen as voice 0 of a 1-bar C major frame, under a span bound."""
     frame = make_frame(key="C", n_bars=1, ranges={0: (24, 108), 1: (24, 108)})
     gm = build_grid(frame=frame)
-    add_frozen_voice(gm, 0, **_SYMPTOM_CS2, alteration=None)
+    seat = seat_top(**_SYMPTOM_CS2, alteration=None, key="C", domain=(24, 108), unit=frame.window.unit)
+    add_frozen_voice(gm, 0, durations=_SYMPTOM_CS2["durations"], seat=seat)
     add_line_span(gm=gm, v=0, bound=bound)
     return gm.model
 

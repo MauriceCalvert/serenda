@@ -2,19 +2,18 @@
 
 """The solver's REGISTER-NEUTRAL domain and the ordering seat (counterpoint_solver_legal_set.md sec 20).
 
-Falsifiers: every voice shares one range, inside MIDI, wide enough for the top line plus two whole-octave placements
-of every line under it; the top frozen line seats at its highest placement; a frozen lower line never sounds above
-the line over it -- the pair prize_C_1003_05's S and CS1 came from, which the harpsichord seat crossed on 15 of its
-16 sixteenths.
+Falsifiers: every voice shares one seating range, inside MIDI, derived from the stack; the top frozen line seats at
+its highest placement; a frozen lower line at its highest placement never above the line over it -- the pair
+prize_C_1003_05's S and CS1 came from, which the harpsichord seat crossed on 15 of its 16 sixteenths -- and a solve
+gives each voice only the range its seat needs.
 """
 from fractions import Fraction
 
-from ortools.sat.python import cp_model
+import pytest
 
 from counterpoint.gesture_legal import AMBITUS_CAP_ST
-from counterpoint.law_freeze import add_frozen_voice, placements
-from counterpoint.model_grid import build_grid
-from counterpoint.solve_register import line_width_semitones, neutral_voice_ranges
+from counterpoint.law_freeze import Seat, placements, seat_top, seat_under
+from counterpoint.solve_register import line_width_semitones, neutral_voice_ranges, shared_domain, stack_ranges
 from counterpoint.span_draw import span_ceiling
 from tests.counterpoint.support import make_frame
 
@@ -71,37 +70,50 @@ def check_a_line_width_is_the_widest_a_diatonic_line_sounds() -> None:
         assert max(_sounding_widths(k)) == line_width_semitones(k), (k, max(_sounding_widths(k)))
 
 
-def _stack() -> tuple[cp_model.CpSolver, object]:
-    frame = make_frame(key="C", n_bars=1, ranges=neutral_voice_ranges(n_voices=2, n_bars=1))
-    gm = build_grid(frame=frame)
-    add_frozen_voice(gm, 0, **_S, alteration=None)
-    add_frozen_voice(gm, 1, **_CS1, alteration=None)
-    solver = cp_model.CpSolver()
-    status = solver.solve(gm.model)
-    assert status in (cp_model.OPTIMAL, cp_model.FEASIBLE), "the frozen S over CS1 has no uncrossed seat"
-    return solver, gm
+_UNIT: Fraction = Fraction(1, 16)
+
+
+def _seats(domain: tuple[int, int]) -> tuple[Seat, Seat]:
+    s: Seat = seat_top(**_S, alteration=None, key="C", domain=domain, unit=_UNIT)
+    return s, seat_under(**_CS1, alteration=None, key="C", domain=domain, unit=_UNIT, above=s)
 
 
 def check_the_top_line_seats_highest_and_a_frozen_line_under_it_never_crosses() -> None:
-    solver, gm = _stack()
-    lo, hi = gm.frame.voice_ranges[0]
-    top: list[int] = [solver.value(gm.midi[0][c]) for c in range(gm.n_cells)]
-    below: list[int] = [solver.value(gm.midi[1][c]) for c in range(gm.n_cells)]
-    assert max(top) <= hi and max(top) + _OCTAVE > hi, f"the top line is not at its highest placement: {top}"
-    assert all(b <= t for b, t in zip(below, top)), f"CS1 crossed S: {list(zip(top, below))}"
+    domain: tuple[int, int] = neutral_voice_ranges(n_voices=3, n_bars=1)[0]
+    s, cs1 = _seats(domain)
+    assert max(s.midis) <= domain[1] < max(s.midis) + _OCTAVE, f"S is not at its highest placement: {s.midis}"
+    assert all(b <= t for b, t in zip(cs1.cell_midis, s.cell_midis)), "CS1 crossed S"
+    assert any(b + _OCTAVE > t for b, t in zip(cs1.cell_midis, s.cell_midis)), (
+        "CS1 is not at its highest uncrossed placement: an octave higher would still sit under S")
+    assert len(s.cell_midis) == len(cs1.cell_midis) == 16
 
 
-def check_a_frozen_line_that_cannot_sit_under_the_line_above_is_infeasible() -> None:
+def check_a_frozen_line_that_cannot_sit_under_the_line_above_is_refused() -> None:
     """FALSIFIABLE: in a domain of 19 semitones (MIDI 60-79) S has one placement (G4 C4 E4 G4 G4 C5) and CS1 one
-    (E5 B4 A4 E4 B4 D5 E5 F5), above S at the downbeat -- the seat the harpsichord hands gave this pair. The model has
-    no solution rather than a crossed one."""
-    lo: int = 60
-    frame = make_frame(key="C", n_bars=1, ranges={0: (lo, lo + 19), 1: (lo, lo + 19)})
-    gm = build_grid(frame=frame)
-    add_frozen_voice(gm, 0, **_S, alteration=None)
-    add_frozen_voice(gm, 1, **_CS1, alteration=None)
-    status = cp_model.CpSolver().solve(gm.model)
-    assert status == cp_model.INFEASIBLE, f"a crossed frozen pair was admitted (status {status})"
+    (E5 B4 A4 E4 B4 D5 E5 F5), above S at the downbeat -- the seat the harpsichord hands gave this pair. The seat is
+    refused rather than kept crossed."""
+    with pytest.raises(AssertionError, match="cannot sit under the line above"):
+        _seats((60, 79))
+
+
+def check_a_solve_gives_each_voice_only_the_range_its_seat_needs() -> None:
+    """The frozen lines their own compass; the free line two octave placements under the lowest frozen line at the
+    width of its drawn bound. FALSIFIABLE: a shared domain that cannot hold those placements is refused."""
+    domain: tuple[int, int] = neutral_voice_ranges(n_voices=3, n_bars=1)[0]
+    s, cs1 = _seats(domain)
+    ranges = stack_ranges(frozen=[s, cs1], bound=4, domain=domain)
+    assert ranges[0] == s.compass and ranges[1] == cs1.compass
+    assert ranges[2] == (min(cs1.midis) - 2 * _OCTAVE - line_width_semitones(4), max(cs1.midis))
+    assert ranges[2][1] - ranges[2][0] < domain[1] - domain[0]
+    with pytest.raises(AssertionError, match="below the shared domain"):
+        stack_ranges(frozen=[s, cs1], bound=4, domain=(min(cs1.midis) - 1, domain[1]))
+
+
+def check_a_frame_whose_voices_differ_in_register_is_refused() -> None:
+    domain: tuple[int, int] = neutral_voice_ranges(n_voices=2, n_bars=1)[0]
+    assert shared_domain(make_frame(key="C", n_bars=1, ranges={0: domain, 1: domain})) == domain
+    with pytest.raises(AssertionError, match="ONE shared register-neutral range"):
+        shared_domain(make_frame(key="C", n_bars=1, ranges={0: (53, 89), 1: (29, 65)}))
 
 
 def check_placements_are_whole_octaves_inside_the_domain() -> None:

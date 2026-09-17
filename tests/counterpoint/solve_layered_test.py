@@ -7,12 +7,14 @@ reference prize01_minor_s522), draw and solve CS2 against them, and assert the s
 yields a triple that is ADMITTED -- every pair octave-invertible AND the home register
 order counterpoint-clean (the certifier oracle, midi.triple_demo.triple_capabilities).
 Plus falsifiers: the freeze is EXACT (the frozen voices come back unchanged), the frozen pair keeps
-its order and CS2 sits under both, and a CS2 range with no room under the subject yields nothing
-(reject-on-infeasible, #0076).
+its order and CS2 sits under both, an unsolved draw yields nothing (reject-on-infeasible, #0076), and
+a frame whose voices do not share one range is refused.
 """
 
 import random
 from fractions import Fraction
+
+import pytest
 
 from counterpoint.duration_window import default_window
 from counterpoint.frame import SolveFrame
@@ -114,18 +116,29 @@ def check_the_frozen_pair_keeps_its_order_and_cs2_sits_under_both() -> None:
                     f"voice {lower} sounds {low.pitch} above voice {upper} at {low.onset}")
 
 
-def check_a_cs2_range_above_the_subjects_lowest_note_yields_nothing() -> None:
-    """CS2 given only the top five semitones of the domain: the frozen subject seats at its highest
-    placement and spans more than five semitones, so at its lowest note CS2 has no pitch under it,
-    no-crossing cannot hold and every draw is infeasible. The solve rejects the survivor -- the
-    reject-on-infeasible that keeps a 3-voice library to admitted triples (#0076)."""
-    lo, hi = _solver_ranges(brief=_Brief())[0]
-    squeezed = {0: (lo, hi), 1: (lo, hi), 2: (hi - 5, hi)}
+def check_an_unsolved_draw_yields_nothing(monkeypatch) -> None:
+    """A draw the solver does not solve contributes nothing -- reject-on-infeasible keeps a 3-voice
+    library to admitted triples (#0076). FALSIFIABLE: with no search budget every draw ends unsolved
+    and the solve returns no triple, never a partial one."""
+    import counterpoint.solve_layered as layered
+    from ortools.sat.python import cp_model
+
+    def no_budget() -> cp_model.CpSolver:
+        solver = cp_model.CpSolver()
+        solver.parameters.max_deterministic_time = 0.0
+        return solver
+
+    monkeypatch.setattr(layered, "max_solver", no_budget)
     solved = solve_layered(
-        frame=_frame(squeezed), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
+        frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
         rng=random.Random(1000), limit=3,
     )
-    assert solved == [], (
-        f"a CS2 range above the subject's lowest note must make no-crossing infeasible, but the solve "
-        f"returned {len(solved)} triples"
-    )
+    assert solved == [], f"an unsolved draw returned {len(solved)} triples"
+
+
+def check_a_frame_that_is_not_register_neutral_is_refused() -> None:
+    """The per-hand bands this solve once took are refused: the voices must share one range."""
+    lo, hi = _solver_ranges(brief=_Brief())[0]
+    with pytest.raises(AssertionError, match="ONE shared register-neutral range"):
+        solve_layered(frame=_frame({0: (lo, hi), 1: (lo, hi), 2: (lo, hi - 12)}), subject=_SUBJECT, cs1=_CS1,
+                      distances=(7, 7), rng=random.Random(1000), limit=1)
