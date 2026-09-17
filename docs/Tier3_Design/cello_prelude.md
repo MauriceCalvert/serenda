@@ -1,0 +1,694 @@
+# Solo cello prelude: what Bach does, and the design that follows
+
+## 0. Status
+
+- **2026-09-17.** Operator ruling: the first solo-strings engine target is a prelude for solo cello in the manner of
+  BWV 1007-1012/1. The partita/suite assembly stays parked until one movement type passes his ear.
+- **Sections 1-5 are MEASUREMENTS** (three rounds, each independently verified); **section 6 holds the operator's
+  rulings**, section 7 the state of the measurement tools, **section 8 the design** and section 9 the rulings the
+  design still owes. Nothing here has been built.
+- **Corpus:** `canonical.db` built 2026-09-17 (#0461: the six suites split per movement, catalogued, certify GREEN).
+- **Data:** `data/mined/cello_preludes/`. It has one `provenance.json` and five files, each written by a tool in
+  `tools/`:
+  - `implied_harmony.yaml` (`mine_cello_prelude_harmony.py`)
+  - `figures.yaml` (`mine_cello_prelude_figures.py`)
+  - `register.yaml` (`mine_cello_prelude_register.py`)
+  - `arc.yaml` (`mine_cello_prelude_arc.py`)
+  - `strands.yaml` (`mine_cello_prelude_strands.py`)
+  - `succession.yaml` (`mine_cello_prelude_succession.py`) — the figure's next move given the harmony, and scale runs
+  - `chains.yaml` (`mine_cello_prelude_chains.py`) — **the hand-read root grid**, the chains, the two-chord bars, the
+    chord-to-chord grammar
+  - `plan.yaml` (`mine_cello_prelude_plan.py`) — the bass as a plan, the climb and retreat, the openings
+  - `texture.yaml` (`mine_cello_prelude_texture.py`) — texture changes against form events, and every chord
+
+  Every tool re-runs as `.venv\Scripts\python.exe tools\<tool>.py --db corpus\canonical.db`. `arc` and `strands`
+  read `implied_harmony.yaml`, and `arc` also reads `figures.yaml`; each tool asserts the corpus stamp.
+- **Method:** five measurers, then an independent verifier that re-derived 12 design-critical claims with its own
+  code and about 220 hand-read bars (4 confirmed, 8 partly, 0 refuted), and a completeness critic.
+- **Why not the banalyser engine:** it fixes `voice_roles` at `keyboard_2hand`. That reads a one-instrument,
+  two-track cello line as two hands, a misreading rather than a refusal.
+
+- **Round 2 (2026-09-17, 9 agents).** Repairs: the figure tool's echo/return classes and the register tool's
+  open-string summary and gate claim were fixed; the strands sentence was fixed; `arc.yaml` and `strands.yaml` were
+  regenerated. **The chord reader was NOT repaired: the attempt hit the way-of-working hard stop and was reverted**
+  (§7). New measurements: figure succession (`succession.yaml`), harmonic chains and the chord grammar
+  (`chains.yaml`), the bass/climb/opening plan (`plan.yaml`), texture against form and the chords (`texture.yaml`).
+  A verifier re-derived 10 claims independently and hand-read the roots of **all 193 core bars**; a design-readiness
+  critic assessed what a design can and cannot predict.
+
+**Confidence tags** used below:
+- **[HAND]** confirmed by independent hand reading of the notes. **The roots of every core bar are now hand-read**
+  (twice, by two agents, agreeing bar for bar on chains and two-chord bars except 1009 bar 81);
+- **[MEAS]** reproduced by independent code;
+- **[READER]** rests on the chord reader. **Round 2 measured it on a fresh 72-bar core hold-out: 0.63 strict, 0.67
+  on roots** — not the 0.82/0.88 round 1 reported from easier bars. Its main error is a spurious seventh, and it has
+  no sus4 or cadential 6-4. **Chord quality, inversion and seventh counts are therefore NOT design-grade**; roots are,
+  because they are hand-read;
+- **[WEAK]** small n or threshold-dependent.
+
+All bar numbers are 1-based. Positions are (bar − 1) / bars.
+
+## 1. The slice and the family
+
+| BWV | Key, metre, bars | Note value | Verdict |
+|---|---|---|---|
+| 1007 | G major 4/4, 42 | 16ths | **core** |
+| 1008 | D minor 3/4, 63 | 16ths | **core** for the arc and the harmony; it has no figure unit (a free melodic line), so do not take figure vocabulary from it |
+| 1009 | C major 3/4, 88 | 16ths | **core** |
+| 1012 | D major 12/8, 104 | 8ths | its **key plan** matches the core arc. Its texture does not: written for a five-string cello (reaches G5), with echo bar pairs throughout |
+| 1010 | E♭ major 4/4, 91 | 8ths | **a second type**: a rounded arc whose bars 1-6 return at bar 82, no dominant-pedal block, and a highest note that is no climax |
+| 1011 | C minor 4/4 (1-26), then 3/8 (27-223) | mixed | **out**: a French-overture introduction plus a fugue |
+
+**The core is n = 3 (1007, 1008, 1009).** Design from the three pieces one by one, not from averages. The violin
+Preludio (BWV 1006/1) was measured as a comparator and resembles the cello family on most measures.
+
+## 2. Facts that hold across the core
+
+### 2.1 Texture: one line
+- **Each prelude is ONE merged line [MEAS].** The source's second MIDI track is not a voice. It carries, depending on
+  the passage:
+  - unison doublings (1007 5 notes, 1012 58 notes, which are real unison double stops),
+  - the moving line against a repeated open-string note (1007 bars 33-36),
+  - whole stretches of the line (1009 bars 82-88),
+  - lower notes of chords.
+- **One note value throughout [MEAS].** Sixteenths make up 0.95-0.99 of the core's notes. Disruptions come late:
+  chords, silences, 32nd-note trills.
+- **Silences [MEAS].** Silence occurs only around late chords: 1008 bar 48 (0.76), 1009 bars 78/80/81 (0.88-0.91).
+  1007 has no silence anywhere; its bar 22 is a dotted-eighth D4, not a rest. The MIDI gate times follow the written
+  values (gate ≈ 0.95 of the value), so gate-based silence readings are notation-faithful.
+
+### 2.2 Harmonic clock: one chord per bar
+- **One chord per bar [HAND].**
+
+  | Prelude | Share of one-chord bars (hand) | Bars hand-read |
+  |---|---|---|
+  | 1007 | 0.91 | 32 |
+  | 1008 | 0.89-0.91 | 35 |
+  | 1009 | 0.98-1.00 | 52 |
+  | 1010 | 1.00 | 30 |
+  | 1012 | 0.75-0.78 | 72 |
+
+  In 1012, when the chord changes inside the bar, it changes at the half bar.
+- **The keyboard preludes the engine was mined from change much faster.** Their one-chord share is 0.13-0.23 in 4/4
+  and 0.48 in 3/4. **The engine's half-bar clock (prelude B3) is wrong for this target.**
+- **The two-chord bars, hand-read in full [HAND].** 1007: bars 25, 26, 30 (the interior V7-I region, 0.57-0.69).
+  1008: bars 10, 22, 26-29 (in bars 26-29 beat 3 is the applied dominant of the next bar's chord, with downbeats
+  rising by thirds). 1009: **bar 81 only** (I then V4-3, inside the closing tonic pedal). They sit in restated
+  material (6 of 9) and at tonicisations, and — outside 1009 bar 81 — never in the pedal block or the close.
+- **Chords rarely carry over the bar line in the core [READER]:** 0.07-0.18 of bar lines, against 0.39 in 1010 and
+  0.32 in 1012, where echo bars hold a chord for two bars.
+- **Root motion: the falling fifth leads** [HAND]: 1007 18-19 of ~30 links, 1009 bars 4-42 0.47.
+- **Chains of four or more chords, hand-read [HAND] — they are a feature of 1008 and 1009, NOT of 1007:**
+
+  | Prelude | Bars in chains | The chains |
+  |---|---|---|
+  | 1007 | 0 of 42 | falling fifths never run more than 2 links; they come in cells of rising step + fifth down + fifth down (bars 9-14, 16-21) |
+  | 1008 | 13 of 63 | 5-9, 10-13, 23-26, all falling fifths |
+  | 1009 | 29 of 88 | 9-13, 47-56, 62-65, 66-69 (falling fifths) and 71-76 (rising step) |
+
+  **Three chain types, told apart by the bass:** over a held pedal with the figure re-fitted (1009 47-56); with the
+  bass on the root (1008 5-9, 1009 71-76); with the bass moving by step in two-chord legs (1009 62-65, 66-69). Half
+  of the chains end on a graded cadence.
+- **The core's one fully verified passage is 1009 bars 47-56** [HAND, independently reproduced to the unit]: a
+  10-chord falling-fifth chain over the re-struck G2, a seventh on every other chord, each prepared and resolving
+  down by step; the figure re-fitted (19 re-fits, 7 new shapes, 1 exact against the next chord; 23 of 24 re-fits
+  against the chord two on). **Caveat:** in bars 47, 49, 51 and 53 the chord's third is never sounded. The chain is
+  real as a *two-bar sequence over a pedal*; the seventh-chord labels are inference.
+- **Chord-to-chord grammar on hand roots, family pooled [HAND]:**
+  - major regions (98 transitions): V→I 24/27, II→V 14/18, VI→II 6/8, III→VI 5/8, VII→III 3/3; I goes to II 10, V 8, IV 6;
+  - minor regions (70): V→I 20/25, IV→V 6/7, II→V 5/7; I goes to V 10, IV 6, II 3.
+- **Degree share of chord time by phase** [HAND roots, READER phases]: opening I .52 V .32; excursion V .34 I .30;
+  home stretch V .37 I .28 II .19; pedal block V .48 I .23 II .15; close I .65 V .21.
+- **Chord vocabulary is NOT design-grade.** Sevenths, inversions and applied-dominant counts come from the reader,
+  whose main error class is exactly a spurious seventh (§0). Quality must be re-measured on the hand roots (§5, M-A).
+
+### 2.3 Key plan: leave early, come home early, no remote goal [READER; boundaries ±1-3 bars]
+- **Key paths:**
+  - 1007: I-V-ii-I
+  - 1008: i-III-iv-v-iv-i
+  - 1009: I-V-vi-I
+  - 1012: I-V-ii-vi-IV-I
+- **First departure** at 0.05-0.10. In major the first region is V (three of four majors; 1010 goes to IV).
+- **Only close keys.** Every established region is within one accidental of home. There is **no late, remote far
+  point**; the most remote region comes at 0.08-0.29.
+- **Final return home** at 0.29 (1007), 0.41 (1008), 0.32 (1009), 0.59 (1012). The rest of the piece stays at home
+  and on its dominant. In 1007, 16 of the 30 chord spans in bars 19-41 are V, V7 or V/V: after the return, "home"
+  means a long stretch of dominant harmony.
+  - **Correction (round 2, [HAND]):** 1008 is not home from 0.41 onwards. Bars 49-54 (0.76-0.84) are a G minor (iv)
+    region — bar 49 has F♯ and E♭, bar 52 is D7♭9, bar 53 G minor, bar 54 C♯°7 resolving to i at bar 55. The key
+    reader and the round-1 text both missed it. So a late excursion to iv, just before the close, is in the family.
+- **Cadences are sparse.** Graded home cadences before the close: 1007 one, 1008 three, 1009 two. An interior tonic
+  cadence at 0.43-0.62 is **not** a family rule (2 of 6).
+
+### 2.4 The dominant-pedal block and the highest note [MEAS, HAND]
+- **Every core prelude, and 1012, builds a block on the home dominant.** Its bass is **re-struck** (never held) for
+  4-17 bars while the harmony changes above it (3-13 chords):
+
+  | Prelude | Block | Start | Notes |
+  |---|---|---|---|
+  | 1007 | D3, bars 37-41 | 0.86 | a chromatic climb E3→G4 over bars 37-39, 16 notes, lands on the highest note |
+  | 1008 | A3, bars 43-46 | 0.67 | the bass is struck on beat 2, not the downbeat |
+  | 1009 | G2, bars 45-61 | 0.50 | a 10-chord falling-fifth chain runs above it, bars 47-56 |
+  | 1012 | A3, bars 68-74 | 0.64 | |
+  | 1010 | none | — | |
+
+- **The piece's highest note sits inside that block in all four:** 1007 G4 bar 39 (on a cadential 6-4, G4 B3 D3 over
+  the D3 pedal [HAND]), 1008 G4 bar 44, 1009 G4 bar 48, 1012 G5 bar 73.
+- The start of the block ranges from 0.50 to 0.86. **Place the high point by the block, not by a fraction of the
+  piece.**
+- It is a clear, isolated high point only in 1007 and 1012 [MEAS]: outside the climb, the next highest bar is 4-5
+  semitones below the apex there, but only 2 in 1008 and 1009.
+- **A sequence can run on top of a pedal** (1009 bars 47-56). A plan that makes "pedal" and "sequence" separate
+  devices cannot express this.
+- **1008 separates two jobs the others merge [HAND].** Its high-note block is A3 bars 43-46 (0.67); its pre-close
+  dominant is A2 bars 59-62 (0.92), four whole-bar three-note chords. 1007 merges both into D3 bars 37-41; 1009
+  closes over a tonic pedal instead.
+- **The climb to the high note is built three different ways** — one instance each, so these are examples, not a
+  distribution [HAND]:
+  - **1007:** a chromatic line of 16 step links (15 semitones) from D3/E3 up to G4 over bars 37-39, alternating with
+    the D3 pedal, starting at the pedal's first strike. The piece then ends on the apex: no retreat.
+  - **1008:** the bass leaps G♯2→A3 into the block, then 6 step links over A3 reach G4; the retreat is a stepwise
+    one-bar sequence, G4 F4 E4 D4 over bars 44-47, the same contour each bar.
+  - **1009:** a rising two-bar-leg sequence over bars 37-44 (per-leg highs C4 D4 E4 F4) lifts the line 12 semitones;
+    the apex G4 at bar 48 is then leapt to from B3; the retreat descends the falling-fifth chain (bar highs G4 F4 E4
+    D4 at bars 48, 50, 52, 54).
+- **High bars cluster, and the descent is gradual:** after a bar in the top decile the next bar is lower in 16 of 23
+  cases (baseline 0.40 across all bar pairs, 0.92 under random bar order) [MEAS].
+
+### 2.5 Openings and closes
+- **Openings [HAND]. Each is built differently, and each departs at bar 6-8 (0.08-0.12):**
+  - **1007:** 5 bars over the G2 pedal (I, IV, a rootless V7, I, vi), one figure shape re-fitted per bar; departs
+    through an applied V6/5 of V at bar 6 (C♯3), cadence in D at bar 7.
+  - **1008:** 4 bars, no pedal, a new figure every bar (i, then a rootless V7♭9 in diminished-seventh form across
+    bars 2-3, then i); departs by pivot (VI at bar 5, C7 at bar 6); no chord outside the key before bar 14; first
+    cadence in F at bar 13.
+  - **1009:** 7 bars of scales (I I V7 I V7 I I), bar 5 restating bar 3 an octave higher; departs through an applied
+    V4/2 of V at bar 8 into a descending two-bar-leg sequence whose bass steps C3 B2 A2 G2 over bars 7-13; cadence in
+    G at bar 13.
+  - So the opening pedal is optional; the departure by applied dominant at bar 6-8 is not.
+- **Closes [HAND].**
+
+  | Prelude | Close |
+  |---|---|
+  | 1007 | the dominant block runs to bar 41, then a final chord G2+B3+G4 held for the whole bar |
+  | 1008 | block chords over an A2 dominant bass, bars 59-62, then D2+A2+F3+D4 |
+  | 1009 | chords and silences at bars 77-81; a new C2 tonic pedal with chords, bars 81-85; a 32nd-note B3-C4 trill in bar 86; a scale down in bar 87; then C2+G2+E3+C4 |
+  | 1010 | bars 1-6 return |
+  | 1012 | bars 1-6 return |
+
+- **The last sound is a 3- or 4-note tonic chord in all core preludes** (and in 1010). The engine's cello allows 2
+  simultaneous notes.
+- **The final chord is the root-position tonic with its root doubled two octaves above the bass** [MEAS]: 1007
+  G2 B3 G4 (16, 24 semitones above the bass; no fifth), 1008 D2 A2 F3 D4 (7, 15, 24), 1009 C2 G2 E3 C4 (7, 16, 24),
+  1010 E♭2 B♭2 G3 E♭4 (7, 16, 24). 1007 and 1008 hold it a whole bar. 1012 has no final chord: it plays the same
+  spacing as a broken arpeggio and ends on a single held D4.
+- **Chords are placed by position, not by form event** [MEAS]: the family has 18 real chords, 17 of them on beat 1,
+  and 13 of the 18 sit in the last 8 bars. The first chord of each piece comes at 0.746 (1008 bar 48), 0.864 (1009
+  bar 77) and 0.976 (1007 bar 42). So the texture break runs from 0.75 rather than 0.87.
+- **The MIDI cannot tell a rolled chord from a block chord** [MEAS]: every co-onset group sits on one tick, no onset
+  comes within a 32nd of a chord, and every velocity is 127. How a chord is realised is a rendering decision, not a
+  corpus fact.
+
+### 2.6 The bass and the upper line inside the single line [MEAS; function shares READER]
+These are statistics per chord window (the lowest and highest note of a window), never per-note voice labels.
+CLAUDE.md refuses corpus voice separation.
+
+- **The bass is struck, never held.**
+  - Struck 1.2-2.2 times a bar in the core.
+  - Usually on **slot 0 of the figure window**:
+    - 1007: slot 0 of the first half bar in 25 of 42 bars, of the second in 19;
+    - 1009: slot 0 of beat 1 in 44 of 88 bars; beat 3 splits between slot 0 (30) and slot 3 (29);
+    - 1008: slot 0 of beat 1 in 38 of 63 bars.
+- **The bass is the chord root** about 0.4 of the time: 1007 0.39-0.42 by hand, 1009 0.62 in bars 4-42 but lower over
+  the pedal. It is the fifth about 0.2 of the time.
+- **The bass falls more often than it rises** in 1007 and 1009, and a falling step is its most common move. In 1008
+  up and down are balanced.
+- **At PLAN level the bass does not walk** [MEAS]: taking one lowest note per bar, a move keeps the previous move's
+  direction at chance (1007 0.41 of 17, 1008 0.49 of 41, 1009 0.56 of 45), and repeats are the largest class. It is a
+  series of re-struck pedals joined by leaps. The exceptions are real but local: stepwise runs lead INTO a closing
+  pedal (1008 bars 54-59 C♯2 up to A2; 1009 bars 76-81 G2 down to C2), and 1009's last quarter genuinely walks.
+- **Pedals are entered by step and left by leap** [MEAS; the exits are definition-sensitive]. Three exits are the
+  same device [HAND]: a tritone to the third of an applied dominant in first inversion — 1007 G2→C♯3 (A7, bar 6),
+  1008 D3→G♯2 (E7, bar 23), 1009 G2→C♯3 (A7, bar 62).
+- **Cadence basses are not one formula** [READER cadences]: of 18 graded cadences, 5→1 occurs 3 times and those are
+  the three strong ones; 7→1 occurs 6 times (5 of them in 1008).
+- **Slot 0 of the figure window is a chord tone** in 0.89-0.94 of windows.
+  - Non-chord tones sit on weak subdivisions and are passing (0.48-0.69) or neighbour notes.
+  - In 1007's 8-note cell the weakest slots are 3 (0.49 chord tones) and 6 (0.65).
+- **The line carries real voice-leading.**
+  - An implied seventh resolves down by step **in the same register** in the next window: 0.84 (1007), 0.94 (1008),
+    0.90 (1009). The same step an octave away scores 0.26-0.39.
+  - Leading tones rise to the tonic in register: 1007 0.91 against 0.45, 1009 0.94 against 0.39.
+  - Parallel perfect intervals between the window's bass and top occur at chance: neither avoided nor sought.
+
+### 2.7 Figures: re-fitted to each chord, not repeated [MEAS]
+- **The figure unit.**
+  - 1007: 8 sixteenths per half bar; the exact period covers 0.38 of bars.
+  - 1009: 4 sixteenths per beat; covers 0.24.
+  - 1008: none (0.03).
+  - No run of one exact figure is longer than 2-3 tiles.
+- **Adjacent tiles** (exact repeat / same shape re-fitted / new shape):
+
+  | Prelude | Repeat | Re-fitted | New shape | Pairs |
+  |---|---|---|---|---|
+  | 1007 | 16 | 17 | 50 | 83 |
+  | 1008 | 0 | 6 | 53 | 62 |
+  | 1009 | 46 | 52 | 165 | 263 |
+
+- **A re-fit keeps the rhythm and the profile and moves some slots, mostly by step.**
+- **Round 2 split "re-fit" into two different operations** [MEAS]:
+  - **Voice-leading re-fit, when the root changes** (mostly over a held bass): the moved notes go by step (1007
+    39/43, 1009 30/34, 1008 10/12) and land on a chord tone of the new chord (33/43, 34/34, 9/12), usually the
+    nearest; the bass slot holds (1007 5/7, 1009 12/16). Whole-figure transposition is almost absent (1/7, 0/16, 0/3).
+  - **Revoicing under the same root:** the notes move by step in only 12/33 (1007) and 23/58 (1009). This is
+    re-spelling the same chord, not voice-leading.
+- **The rule the design can rest on** [MEAS]: **an exact repeat never crosses a root change** — 0 of 35 (1007), 0 of
+  63 (1008), 1 of 78 (1009, and that one is a transposed restatement). Under one chord the preludes differ: 1007
+  repeats its half bar literally (16 repeats, all untransposed, never across a bar line); 1009 repeats its beat
+  (40 of 41 same-chord repeats untransposed); 1008 barely repeats at all.
+- **When the root changes and the bass does NOT hold, the next tile is a new shape** (1007 23/25, 1008 59/62, 1009
+  56/61). The figure is kept and re-fitted mainly when the root changes over a held bass — which in the core happens
+  in about three passages (1007 bars 1-4 and their return at 16-18, 1007 37-38, 1009 45-61).
+- **Scale runs are joins** [MEAS]: a falling run that crosses into the next figure window ends on that window's
+  lowest note (1007 8/8, 1008 33/35, 1009 13/25, against a 0.17-0.27 baseline), and a run reaching the next chord
+  lands on its first note (7/8, 14/24, 10/11). In 1009 rising runs end on the window's top note (23/23).
+- **No prelude keeps one figure class.** The engine's arpeggio/alternation boundary splits the same broken-chord
+  figure, so treat arpeggio and alternation as one "leaping" family. Its share of bars: 1007 0.48, 1008 0.32,
+  1009 0.43; scales fill most of the rest.
+- **Strict melodic sequences are short and few:** 1007 bars 29-30, three legs; 1009 several legs of 2-4.
+- **Returns.** 1007 bar 18 = bar 3 (its only identical pair). 1009 bar 87 = bar 1. 1008 has none.
+
+### 2.8 Register and instrument [MEAS]
+- **Compass:** C2 (C♯2 in 1008) to G4. The median pitch is F3-F♯3 and does not drift. The shape lives in the
+  extremes.
+- **Span inside a half bar (4/4) or a bar (3/4):** median 12-15 semitones.
+- **Open-string pitches** (C2, G2, D3, A3) are 0.22-0.33 of notes.
+  - Pedals of 4 or more bars mostly fall on open strings.
+  - That follows from the scale degree: tonic and dominant are open strings in G, C and D. The key picks the pedal and
+    the open string follows (1008's A2 and 1010's D2 pedals are not open).
+- **Bariolage** (a repeated open string against the line) is short: 1007 A3 bars 31-37, an upper pedal on II.
+- **Multi-stops are rare before the close:** 0.2-2% of onsets (1009 bars 77-88 are the exception).
+- **Against the engine's cello** (`data/instruments/cello.yaml`: MIDI 36-74, 2 simultaneous notes):
+  - The core compass fits.
+  - Every final chord (3-4 notes) does not.
+  - 1012 needs a fifth string (20 notes above 74).
+- **The MIDI records sounding pitch,** including 1011's scordatura.
+- **`data/instruments/cello.yaml` carries a string-reach model** (`reach.method: strings`, the four strings,
+  `max_position`, `finger_reach`, `combinable` pairs, `max_simultaneous: 2`). Its vetoes are inert today (nothing
+  outside `src/playability` calls them). Under R2 it stays inert: the idiom is copied as style, not enforced as
+  geometry.
+
+### 2.9 Texture against form [MEAS, WEAK]
+- **Texture changes do NOT reliably mark form events.** Pooled over the three preludes, 32 of 121 texture changes
+  fall exactly on a major event against 24.9 expected (p 0.006), but the effect comes mostly from the close: with the
+  last 8 bars removed it is 27 of 101 against 21.5 (p 0.097), and against the full event set (one event every two
+  bars) there is nothing. 1008 shows no alignment at all.
+- **What does move at an event is the FIGURE, on the event's bar line:** figure-family changes against the full event
+  set, 40 of 77 exact against 34.7 expected (p 0.023). A design may change the figure at a key change, a cadence or a
+  pedal-block bar line; it may not treat every texture change as an event.
+- **Chords, silences, rhythm breaks and octave leaps are placed by position in the piece** (the last eighth), not by
+  form event (p 0.63-0.98).
+- **The dominant-pedal block is leaping in 23 of 26 bars** (1007 5/5, 1009 16/17, 1008 2/4), against an even mix in
+  spin phases. Openings differ per piece (1007 leaping, 1009 stepwise, 1008 mixed).
+
+### 2.10 What the chord is made of, and what the figure does with it (round 3)
+
+Measured on the hand roots, independently reproduced to the unit.
+
+- **The chord is rarely complete, and the missing member is the fifth** [MEAS]. 79 of 176 spans (0.449) are incomplete:
+  the fifth never sounds in 50, the root in 24, the third in 13. A complete triad reaches the span's first figure
+  window in only 54 of 136 (0.397). **Requiring the triad inside the opening figure would not reproduce Bach.**
+- **A seventh sounds in 146 of 176 spans (0.83) but carries weight in 87 (0.494)** [MEAS]. A line that arpeggiates
+  its degrees touches the seventh nearly everywhere, which is exactly why a presence-based reader hears sevenths
+  everywhere (§7). **A chord member must be gated on weight, never on presence.**
+- **The figure opens on the THIRD, not the root** [MEAS]. Across spans, the third is struck first at slot 0 in 84 of
+  169 (0.497) against the root's 49 of 167 (0.293). At tile resolution, after a root change with a moving bass the
+  arriving tile opens on the third in 67 of 134 (0.50).
+- **The lowest note is the root only 0.46 of the time** (third 0.18, fifth 0.19, **seventh 0.10**, non-chord 0.07).
+- **Over a pedal the root may be one weak note in the bar** [HAND]: 1009 bars 50, 52, 54 strike their root once, at
+  slot 6 of 12, at 0.077 of the bar's weight; bars 47, 49, 51, 53 sound no third at all. This independently refutes
+  the "the root must be supported" rule whose attempt the hard stop reverted (§7).
+- **In-bar chord changes happen on beat 3** [HAND]: 9 of 193 core bars (0.047) — 1007 bars 25, 26, 30 and 1008 bars
+  10, 26-29 — plus 1008 bar 22 (beats 2 and 3) and 1009 bar 81 (beat 2). In 4/4 beat 3 is the half bar; in 3/4 it is
+  the last beat, an upbeat applied dominant, not a half-bar split.
+- **Sevenths: 54 of 87 prepared, 76 of 87 resolve down in register** [MEAS].
+
+**How a figure moves from tile to tile** [MEAS, verified on a stricter independent definition]:
+
+- **The slot-to-chord-member map is never kept across a re-fit: 0 of 81** (0 of 89 under the verifier's stricter
+  definition), against 66 of 69 exact repeats. **The figure keeps its shape in PITCH space while the harmony turns
+  over underneath it.** A design must not model a re-fit as transposing the figure onto the new chord's members.
+- **The change is drawable as a graded distance**, not a three-way class: exact repeat 0.03, re-fit 0.36, new shape
+  0.79 of the maximum, on both tile sizes (1007's 8-slot half bar, 1009's 4-slot beat).
+- **Neither the bar line nor the harmony makes the change bigger** [MEAS, negative]: the distance is the same at a bar
+  line as inside the bar, and the same under a root change as under one chord. The bar line decides *where* a change
+  is placed, not *how big* it is.
+- **The tile seam falls while the interior is balanced** [MEAS]: interior intervals 851 down / 901 up (0.486 down);
+  seams 315 down / 188 up (0.63 down).
+- **The seam's SIZE is set by the bass** [MEAS]: median absolute seam interval 3 semitones under the same root, 2
+  when the root changes and the bass moves with it, **9 when the bass holds a pedal** (landing on the tile's lowest
+  note 23 of 34). When a pedal holds, the tile leaps back to its anchor.
+- **Over a pedal the tile resets to the anchor, and which end of the tile the pedal occupies decides the direction**
+  [HAND]: 1009 bars 45-61, 50 seams, 49 down, median 11, 48 landing on the tile's lowest note (the G2 opens each
+  tile); 1007 bars 37-41, 9 seams, 9 up, median 9, 6 landing on the highest (the D3 ends each tile). The same device,
+  mirrored.
+- **1009's pedal chain has an exactly periodic two-bar figure grammar** [HAND]: bars 47/49/51/53 are ABB' and bars
+  48/50/52/54-58/60 are AA'A. A bar line inside a bass pedal makes one shape hold for the whole bar in all three
+  preludes.
+
+### 2.11 What a single-line checker must allow (round 3)
+
+- **Accented dissonance is Bach's, not an error** [MEAS]: 92 of 2318 notes (0.040) are non-chord tones on a downbeat,
+  half bar or beat; 16 of 193 bars carry one on the downbeat; the ceiling is **4 in one bar**. In 1009 the accented
+  dissonance IS the re-struck pedal under a changing chord (19 of 35); in 1007 it is the chromatic climb and the 4-3
+  suspension alternating with the D3 pedal.
+- **The textbook leaning note never occurs**: 0 of 2318 notes are approached by leap and left by step. The same shape
+  unaccented occurs 63 times, almost always on the last sixteenth of a beat. Anticipations: 0.
+- **"Every non-chord tone has a stepwise neighbour" is false** — the reader forces it to 1.00; the truth is
+  0.881-0.961, and **17.4% of dissonances are left by leap** (escape 33, leapt both sides 64).
+- **No figure slot always carries a chord tone**: slot 0 of the figure window is a chord tone 0.833-0.882. A rule
+  "the figure opens on a chord tone" would refuse 71 of 553 windows. At span level it is 165 of 176 (0.938), and 9 of
+  the 11 misses are the re-struck pedal.
+- **Implied sevenths and leading tones do resolve**: 76 of 87 sevenths resolve down in register, and only **1 of 87**
+  is genuinely unresolved; 59 of 63 leading tones rise in register, 1 genuinely unresolved. **The doc's earlier "9
+  unresolved sevenths" was a reader artefact** — 4 were root errors, 2 resolve inside the next hand span, 1 is
+  retained as a chord tone, 1 has the same root next, 1 waits a span.
+
+### 2.12 The style laws R2 asks for (round 3)
+
+- **The open-string OCTAVE is NOT preferred once pitch class and register are fixed** [MEAS, refuted]. Pooled, 607 of
+  1280 notes of class C/D/G/A sound at the open octave against 568.8 expected from the octaves available in the bar's
+  own band (ratio 1.07); BWV 1008 is 0.97, below chance. The semitone control settles it: G♯3 (0.844) beats A3
+  (0.774), D♯3 (0.742) beats D3 (0.654). Only G2 beats both its neighbours.
+- **What is real is a ROLE law** [MEAS]: the share of open-class notes at the open octave is 0.85/0.52/0.67 in the
+  bass role against 0.45/0.36/0.20 in the top. Of C notes in the top role, **0 of 86 are C2**; of G notes in the top,
+  2 of 62 are G2; A3 takes 64 of 67 A notes in the top. **Seat a window's bass on D3, then G2/A3; never put C2 or G2
+  on top; A3 is free anywhere.**
+- **Pedal tones sit on open strings**, and that is where the whole G2 effect lives: every pedal D is D3 (27/27), 66 of
+  70 pedal A are A3, 66 of 96 pedal G are G2 — and 66 of the family's 116 G2 notes are pedal notes.
+- **The leap leaves slot 0 of the tile** [MEAS]: the share of intervals above a fifth is 0.333 at tile slot 0 against
+  0.085-0.171 for the other slots (1007 and 1009; 1008, which has no unit, shows no peak). Anchor the leap to the
+  tile start, not to every beat.
+- **Step sizes to draw from, per figure family** [MEAS]: leaping (n 1173) median 5, p75 8, p90 10, max 17, 0.254 above
+  a fifth; stepwise (n 725) median 2, p90 4, 0.061; mixed (n 366) median 2, p75 4, p90 8.
+- **The jump off the bass is family-graded**: leaping median +7, mixed +4, stepwise +2 — but stepwise keeps a long
+  tail (p90 +10, max +22: scales that open with a leap off the floor). The leap off the bass is independent of the
+  family of the rest of the tile.
+
+### 2.13 The engine's checker refuses all three Bach preludes (round 3)
+
+- **`check_piece` returns 16 / 16 / 49 faults on BWV 1007 / 1008 / 1009, nearly all ERRORS** [MEAS on a constructed
+  plan]. E010 would call every one of them unfit for audition. Only three kinds fire: `unwarranted_chromatic` (72),
+  `literal_repeat` (8), `bar_shape_repeat` (1).
+- **Ten of the sixteen fault kinds cannot fire on one voice** [HAND, from the source]: eight walk voice PAIRS, so
+  `_all_voice_pairs([0])` is empty (parallels, unprepared dissonance, exposed seconds, masked resolution, crossing,
+  unison, cross relation); two run but are scoped out by the monophonic exemptions (`chord_not_stated`,
+  `unrooted_arrival`). **A single line is unfalsifiable on harmony and counterpoint today.**
+- **`literal_repeat` is an error and Bach trips it 8 times** [MEAS, verified]: 1007 bars 31-33 (the bariolage cell,
+  3 copies) and 1009 bars 21-23, 45-47, 62, 64, 66, 68, 70 (a beat repeated three times inside a 3/4 bar). What
+  spares the rest is the two-pitch oscillation exemption.
+- **Most of `unwarranted_chromatic` is the missing chord quality**, not a style conflict: 111 faults on a root-only
+  grid fall to 27 when a root whose next root lies a fifth below is read as a dominant seventh. Two residual classes
+  are real and cello-specific: the alternation hides the resolution (the chromatic check reads only the adjacent
+  note, and 1007's climb alternates with the D3 pedal), and a chromatic held longer than the figural cap.
+- **Re-enabling the two exempted harmony rules would also refuse Bach**: 9 of 176 spans never sound their root (all
+  rootless dominants), and 12 of 18 graded cadence onsets do not sound the root either.
+
+## 3. Earlier claims this measurement refutes
+
+These were 2026-09-16 readings from raw MIDI with crude methods; do not design on them.
+
+- "One figure class per prelude": **refuted** (§2.7).
+- "A dominant pedal starting at 0.51-0.74": **refuted as a window.** The block starts at 0.50/0.67/0.86/0.64 and is
+  absent in 1010; anchor to the block (§2.4).
+- "A tonic-pedal close from about 0.9 in five of six": **refuted.** Only 1009 writes a new closing tonic pedal. In
+  1010 and 1012 it is the opening coming back, and 1007/1008 close from the dominant block.
+- "An interior tonic arrival at 0.43-0.62": **refuted** as a family rule (2 of 6).
+- "1007's only rest at bar 22": **refuted** (a held D4; 1007 never falls silent).
+- "1007 bars 1-4 read I IV vii°7 I": **partly.** Bar 3 is F♯-C with a B neighbour over the G pedal, a rootless V7;
+  no diminished seventh sounds.
+- "1007 chromatic climb G3-F♯4 in bars 37-38": **corrected** to E3→G4 over bars 37-39.
+
+**Round 2 also moved these round-1 statements** (the doc above now carries the corrected form):
+- Chains "1009 0.28, 1007 0.10, 1008 0" [READER] → hand: 1007 **none**, 1008 13/63, 1009 29/88 (§2.2).
+- "1008 stays home after 0.41" → it has a late iv region at bars 49-54 (§2.3).
+- "One dominant block per prelude" → 1008 separates the high-note block (0.67) from the pre-close dominant (0.92) (§2.4).
+- "1009 has no two-chord bar" → bar 81 is one, inside the closing tonic pedal (§2.2).
+- The chord reader's accuracy: 0.82/0.88 → **0.63 strict / 0.67 roots** on a fresh core hold-out (§0, §7).
+- "A late texture break at 0.87-0.95" → from 0.746 (§2.5).
+
+## 4. Against the engine today
+
+From the 2026-09-17 inventory. Each fact above that the engine cannot express:
+
+- **One line.** A one-voice piece is refused at resolve (`voice_count` 2-4). Every prelude realiser is a two-voice
+  keyboard texture. The `D.solo` block and the retired rondo `tacet` companion drop a voice after planning, which is
+  the bolted-on route the operator rejects ("N-voice native, not bolted on").
+- **The bar clock.** `prelude.yaml` runs the half-bar clock (B3). The break events (swell, migration, seam) are defined
+  on two streams, and the register frame is a keyboard pair.
+- **The dominant-pedal block carrying the high point, and sequences over a pedal.** The device walk's `D.pedal` has a
+  median of 2 bars and never carries the apex.
+- **Implied voice-leading in one line.** The checker's harmony checks (`chord_not_stated`, `unrooted_arrival`) skip a
+  single voice, so the harmonic plan would be unfalsifiable.
+- **3-4-note final chords.** `cello.yaml` allows 2 simultaneous notes. There is no `cello_solo` consort,
+  `engrave_solo` is treble-only, and `cello.yaml` has no `gm_program`.
+
+## 5. Where the design stands, and what is still missing
+
+**After round 3 the table below is closed**, except where it names a ruling. M-A closed (b), (d) and the harmony half
+of (g) (§2.10); M-B/C/D closed (c) (§2.10); M-E/F closed the checker bounds (§2.11); M-G/H closed (e)'s style law
+(§2.12); M-I calibrated the checker and found it refuses Bach (§2.13); R4 settles (a). **The design in §8 is written
+from these.** The round-2 table is kept below for the record.
+
+**The design-readiness verdict after round 2** (critic, with the verifier's checks):
+
+| Design decision | Predictable on paper? | Blocked by |
+|---|---|---|
+| (a) The plan: length, key plan, phases, pedal block, high note, close | **Per piece only.** Every device has n = 1 per prelude, and the block lengths (5/42, 4/63, 17/88 bars) do not scale with length | Not a measurement. **A ruling:** copy one named prelude's plan per composition, or recombine devices on no evidence |
+| (b) The harmonic walk per bar | **Roots yes** (hand-read grid, the grammar in §2.2); **quality, inversion and which chord notes sound, no** | M-A |
+| (c) The line realiser: which figure next | **No.** Two rules hold (§2.7), but the majority outcome "new shape" is not something a generator can draw | M-B, M-C, M-D |
+| (d) The implied bass and upper line | **Partly** (§2.6 resolutions are robust) | M-A (bass degree against hand roots), M-E |
+| (e) Register | **Envelope per piece yes; a style law no** | M-G, M-H (R2's own requirement) |
+| (f) Chords and the close | **Yes** (§2.5) | Nothing from the corpus; rendering of a rolled chord is a render decision |
+| (g) What a checker verifies on one line | **No.** No single-line harmony test has been calibrated on Bach, and §2.6's slot figures are partly built into the reader | M-A, M-E, M-F, M-I |
+
+**The measurements still owed**, each reusing the data already mined:
+
+- **M-A: a chord census on the HAND roots.** For every hand-read chord: which members sound (root, third, fifth,
+  seventh) and in which slot each is first struck; the lowest note's degree against the hand root; flags for sus4,
+  cadential 6-4 and rootless chords; the beat of any in-bar change. Unblocks (b), (d) and (g), and replaces every
+  [READER] quality number.
+- **M-B: how new a "new shape" is** — the share that keeps the contour, the family, or the slot-to-chord-member map.
+- **M-C: tile patterns inside the bar** (1007 half-bar pairs AA / AA' / AB; 1009 beat triples), split by whether the
+  bar line carries a chord change or a pedal.
+- **M-D: tile seam intervals** — last note of a tile to first note of the next, by context; every tile id excludes
+  the seam today.
+- **M-E: the unresolved cases** — hand-class the 9 unresolved sevenths and 3 unresolved leading tones.
+- **M-F: a non-chord-tone census free of the reader's legality filter** (accented dissonance, notes left by leap,
+  escape tones, per slot).
+- **M-G: open-string octave choice** — for pitch classes C, G, D and A, the share at the open-string octave against
+  the other octaves available in the same register.
+- **M-H: leap and span per figure slot and family** — R2 names this as the style model, and no report gives it.
+- **M-I: checker calibration** — run the engine's single-voice checker kinds over the three Bach lines and count what
+  fires. Needs the engine, not composing.
+
+**Not testable from this corpus:** tempo, bowing and slurs, dynamics, which string played a note.
+
+## 6. Rulings (operator, 2026-09-17)
+
+- **R1, the family: BWV 1007, 1008, 1009.** 1012's arc counts as a fourth example of the shape only; its 12/8
+  echo texture and five-string range are not copied. 1010 (the rounded type) and 1011 are out.
+- **R2, the instrument idiom is modelled as STYLE.** Measure and reproduce Bach's habits (leap and span per figure
+  slot, open-string use, chord placement). No string, position or stretch model; this keeps the 2026-08-31 excision of
+  physical leap limits.
+- **R3, Bach's rolled chords are allowed.** The cello may sound a rolled 3-4-note chord where Bach puts one (the
+  close, a few cadences), and stays at 2 simultaneous notes everywhere else.
+- **R4, one prelude per piece.** Each composition follows ONE named prelude's plan — its proportions, its climb, its
+  close — in a new key with new figures. What varies between pieces is the key, the figure material and the harmony,
+  never the architecture. The devices are not recombined: with n = 3 and one instance of each device per piece, there
+  is no evidence that a mixed architecture works.
+
+## 7. The measurement tools: state after round 2
+
+**Fixed (round 2):**
+- **`figures`:** echoes and returns are now classed LITERAL / OCTAVE / NEAR instead of all being called "literal".
+- **`register`:** the open-string pedal summary is computed from its own table, and the false "gates are uniform"
+  warning is replaced by the measured gate ratios (about 0.95 of the written value — the gates are notation-faithful,
+  so gate-based silence readings stand).
+- **`strands`:** the closing-tonic-run sentence now states the rule it uses.
+
+**NOT fixed — the chord reader, and this is the standing limit on the harmonic layer.** The repair attempt
+(root-support for sevenths, plus a half-bar split rule) raised every stored hand set but lowered accuracy on a fresh
+72-bar core hold-out, so the **way-of-working hard stop fired and the change was reverted byte for byte**. What the
+attempt bought:
+
+- The reader's real accuracy on hard core bars: **45/72 strict, 48/72 on roots** (1007 4/12, 1008 14/23, 1009 27/37).
+  Seven of 1007's eight misses fall in bars 26-40, around the dominant-pedal block.
+- The error class has two mechanisms: the seventh a third below wins on score even when the triad explains the bar,
+  and in other bars the triad cannot explain it at all because the leapt note fails the legality test.
+- "Fewest chords wins" cannot be separated by a score margin: in 1007 bar 25, Bm7 scores 0.82 against D 0.81 plus
+  G 0.80.
+- A veto keyed on "the root is unsupported" breaks exactly the passages that matter — over a bass pedal the root
+  always sits on a weak slot, which damaged 1009 bars 49, 51 and 53 inside the verified chain.
+
+**Consequence for the design:** the harmonic layer is designed from the **hand-read root grid** (`chains.yaml`), not
+from the reader's labels. Chord quality comes from M-A. Only about 17 core bars remain unread, so a further reader
+repair cannot be validated on fresh family bars; validate on 1010, 1012 or 1006, or leave the reader as it is.
+
+## 8. The design
+
+Written from sections 2 and 6. Everything here is additive: the existing keyboard prelude path
+(`data/genres/prelude.yaml`, the device-schedule Form, the break plan) is untouched, because its clock, its
+two-stream events and its keyboard register frame are all measured wrong for this music (§2.2, §2.9).
+
+### 8.1 The one idea
+
+**A cello prelude is ONE line that states a chord per bar over a planned bass, and re-hears its own figure as the
+harmony turns underneath it.**
+
+The measurements decide the representation, and they refuse both routes the engine offers today:
+
+- It is **not** two or three voices merged. Across 81 re-fits the figure never once keeps its slot-to-chord-member
+  map (§2.10): Bach keeps the shape in pitch space and lets the harmonic reading of each slot change. A projection
+  of planned voices onto one bow would keep the map, because that is what a voice is.
+- It is **not** a two-voice texture with a voice dropped (the `D.solo` route the operator has rejected before).
+  The bass here is a planned strand — re-struck pedals joined by leaps, entered by step, left by a tritone into an
+  applied dominant (§2.6) — not a companion that happens to be silent.
+
+So the piece is planned in three layers and realised as one voice:
+
+1. **The plan** — which model prelude, its phases and proportions, the key plan, the pedal block, the high note, the
+   close.
+2. **The walk** — one chord per bar over a planned bass anchor per window.
+3. **The line** — one tile per figure window, drawn as a graded distance from the tile before it, re-fitted rather
+   than transposed, with the bass anchoring slot 0 and the seam carrying the leap.
+
+Implied polyphony is a **constraint on the line**, never an object: a sounded seventh resolves down by step in the
+same register, a leading tone rises in register (§2.11). Those are checks, not voices.
+
+### 8.2 Layer 1: the plan (R4 — one model per piece)
+
+- `data/models/cello_prelude/{bwv1007,bwv1008,bwv1009}.yaml`, authored from §2 and citing the mined data: bar count,
+  metre, phase order with bar spans, the opening device, the departure bar, the key itinerary as degrees, the pedal
+  block (degree, length, which end of the tile the pedal occupies), the climb method, the close.
+- A piece **draws a model, then a key**; it does not recombine devices across models. Per model, what is drawn is the
+  key, the figure material and the harmonic detail inside each phase.
+- Length is the model's own (42 / 63 / 88 bars): block lengths do not scale with length (5 / 4 / 17), so scaling has
+  no measured basis.
+- The key plan per model: depart at 0.05-0.12 through an applied dominant, one or two close regions (within one
+  accidental), home by 0.29-0.41, and — on the 1008 model — a late iv at 0.76-0.84 (§2.3).
+
+### 8.3 Layer 2: the walk and the bass
+
+- **Clock: one chord per bar.** An in-bar change is drawn only on beat 3, only near a cadence or in restated
+  material, at about 1 bar in 20 (§2.10). The half-bar clock is not used.
+- **Degrees** are drawn from the grammar in §2.2 (V→I 24/27 in major, 20/25 in minor; II→V 14/18; I to II, V, IV).
+  Chains of four or more falling fifths belong to the 1008 and 1009 models only; the 1007 model gets cells of at most
+  two links.
+- **Chord members are planned by weight, not presence** (§2.10): the fifth may be absent (it is in 50 of 176 spans),
+  the root may be absent in a rootless dominant, and the third is the member that carries the identity.
+- **The bass is a plan of anchors**: one anchor per chord window, re-struck 1.2-2.2 times a bar, root under about
+  half the windows. Pedals are runs of one anchor under a changing chord; they are entered by step and left by leap,
+  with the tritone-to-an-applied-dominant exit available as a device (§2.6). The anchor seats on an open string by
+  the role law (§2.12): D3 first, then G2 and A3; C2 and G2 never in the top role.
+
+### 8.4 Layer 3: the line
+
+Per figure window (half bar in 4/4, beat in 3/4):
+
+- **Draw a distance, not a class** (§2.10): 0.03 exact repeat, 0.36 re-fit, 0.79 new shape, on the same scale for
+  both tile sizes. The bar line decides where a change falls, not how big it is.
+- **Hard rule: an exact repeat never crosses a root change** (0 of 176 pairs, one transposed exception).
+- **Over a held bass with a root change, re-fit**: keep the rhythm and profile, move some slots by step onto chord
+  tones of the new chord, and let the slot roles turn over (do not re-map members).
+- **The tile opens on the third about half the time** after a root change with a moving bass; slot 0 carries a chord
+  tone about 0.85 of the time, never always.
+- **The seam carries the leap**: it falls in 0.63 of cases, and its size is set by the bass — median 2-3 semitones
+  when the bass moves, **9 when a pedal holds**, landing back on the tile's anchor. Which end of the tile the pedal
+  occupies decides whether the seam leaps down to it or up away from it (§2.10).
+- **Leaps leave slot 0** (0.33 of intervals above a fifth there, against 0.09-0.17 elsewhere), and their size is drawn
+  per family: leaping median 5 (p90 10), mixed 2 (p90 8), stepwise 2 (p90 4). The jump off the bass is drawn
+  separately: +7 leaping, +4 mixed, +2 stepwise with a long tail (§2.12).
+- **Scale runs are joins**: a falling run ends on the next window's lowest note; a run that reaches the next chord
+  lands on its first note.
+
+### 8.5 The close, and the chords
+
+- Chords are placed **by position, not by form event**: the first chord falls at 0.75-0.98, and 13 of 18 chords sit
+  in the last 8 bars (§2.5, §2.9).
+- The final sonority is the **root-position tonic with its root doubled two octaves above the bass** (7, 16, 24
+  semitones; 1007 omits the fifth), rolled per R3.
+- The close follows the model: the dominant block running into the final chord (1007), block chords over a dominant
+  bass (1008), or a new tonic pedal with chords, a trill and a scale (1009).
+
+### 8.6 The checker (E010 is unreachable today)
+
+The engine's checker **refuses all three Bach preludes** (§2.13), so the current gate would refuse a correct cello
+prelude. Three changes, each falsifiable and each shipping the fixture it must reject:
+
+1. **Scope the two repetition errors to the texture.** A beat repeated three times inside one bar is Bach's ordinary
+   3/4 cello writing (1009 does it in 7 bars); a bariolage cell stated three times is the device itself. The
+   repetition law must count repeats **across** bars for a one-line piece, not within one.
+2. **Let the chromatic check see through an alternation.** `piece_checker_chromatic` reads only the adjacent note, so
+   a chromatic line alternating with a pedal (1007 bars 37-39) never finds its resolution. It must look past the
+   alternating anchor. This is a defect for any alternating texture, not only for cello.
+3. **Add the single-line harmony checks that replace the ten dead pair checks**, calibrated so Bach passes:
+   - a sounded seventh resolves down by step in the same register, within one span (Bach 76 of 87; genuinely
+     unresolved 1 of 87);
+   - a leading tone rises in register (59 of 63);
+   - the span states its root, **exempting the rootless dominant** (9 of 176 spans never sound it);
+   - accented dissonance is capped per bar (Bach's ceiling is 4);
+   - the figure-window's slot 0 carries a chord tone as a **band** (0.83-0.88), never as a hard rule.
+
+   A calibration test runs these checks over Bach's three lines from the corpus and fails if any of them refuses him.
+
+### 8.7 Instrument, consort, engraving, render
+
+- `cello.yaml`: add `gm_program` 42, and the rolled-chord allowance of R3 (up to 4 notes at the close and at a
+  cadence, 2 elsewhere). The string-reach model stays **inert** under R2 — the idiom is copied as style (§2.12), not
+  enforced as geometry.
+- A `cello_solo` consort with one voice, and its temperament certificate.
+- `engrave_solo` gains a bass-clef staff (it is treble-only today).
+- Render through the VPO cello patch with `--target vpo`; the rolled chord needs a bowed-roll setting, which today
+  exists only for the pianoteq target.
+
+### 8.8 What the goal requires that this design does not address
+
+- **The minor mode has no measured line grammar.** 1008 is the only minor model and it has no figure unit at all, so
+  a minor piece would follow its plan with a figure vocabulary drawn from the major preludes. Ruling owed (§9).
+- **Variety between pieces is thin by construction.** With R4, two pieces on the same model differ only in key, figure
+  material and harmonic detail. Whether that is enough is an ear question.
+- **Bowing, slurs, dynamics and tempo are not in the corpus** and cannot be designed from it; they are render
+  decisions.
+- **n = 3.** Every device is one instance per model: the design copies three pieces' architecture faithfully and
+  claims nothing about a fourth architecture.
+- **Nothing here predicts that the result is good music.** The measurements bound what is Bach-like; the operator's
+  ear is the only oracle (E008).
+
+### 8.9 Build stages, each with its gate
+
+- **S0 — promote the grammar.** Distil the mined data into `data/grammars/cello_prelude/{walk,line,style}.yaml` and
+  author the three model files. No engine change. Gate: a test proves each promoted number reproduces its mined
+  source.
+- **S1 — one voice end to end.** Admit `voice_count: 1` at resolve and scoring, add the `cello_solo` consort, a
+  one-staff bass-clef layout, and the genre's checker profile. Gate: a trivial one-line piece composes, checks and
+  renders; targeted tests.
+- **S2 — the plan layer.** Model file to phases, key plan, bass anchors and pedal runs, apex and close placement.
+  Gate: the trace's proportions equal the model's, predicted on paper first.
+- **S3 — the walk.** Bar clock, degree grammar, chains per model, beat-3 in-bar changes. Gate: the realised degree
+  and root-motion distributions sit inside Bach's bands.
+- **S4 — the line.** Tiles, graded distance, re-fit, seam and leap rules, pedal anchor reset. Gate: error-clean
+  surface, and the style statistics (§2.12) of the output inside Bach's bands.
+- **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration test.
+- **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
+  ear (the only acceptance gate).
+
+## 9. Rulings on the design (operator, 2026-09-17)
+
+- **R5, major only first.** Build on the **1007 and 1009** models. The 1008 minor model waits until a major piece has
+  passed his ear; its figures would otherwise be borrowed from the major preludes on no evidence (§8.8).
+- **R6, the checker changes are genre-scoped first** (§8.6 items 1-2). The alternation blindness and the within-bar
+  repetition error are fixed for the one-line texture now, so nothing already approved by ear changes. Widening them
+  engine-wide is a later change with its own ear gate.
+- **R7, promote at S0.** The measurements are distilled into `data/grammars/cello_prelude/` at the first build step,
+  with a test proving each promoted number reproduces its mined source.

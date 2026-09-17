@@ -1,0 +1,1667 @@
+# CHECKER CALIBRATION on Bach's three solo-cello prelude lines (M-I).
+# Measured by tools/mine_cello_prelude_checkcal.py: the engine's own checker.check_piece run over
+# BWV 1007/1, 1008/1 and 1009/1 read as ONE line each, with the HAND root grid
+# (mine_cello_prelude_chains.py::_HAND_ROOTS) and the M1 key regions (arc.yaml) supplied as the plan.
+# Every kind under `family.kinds_that_fire_on_bach` is a rule the engine would use to refuse a
+# correct cello prelude. `not_runnable_on_one_voice` is the checker gap the design must fill.
+# The root grid is [HAND]; chord_pcs, numerals, spans and cadence onsets are CONSTRUCTED (see the
+# tool docstring and each part's `plan.constructed`). Bars 1-based.
+# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_checkcal.py --db <main>\corpus\canonical.db
+meta:
+  measure: 'M-I checker calibration: the engine''s piece checker over Bach''s three solo-cello prelude lines'
+  tool: tools/mine_cello_prelude_checkcal.py
+  slice:
+    catalog: BWV
+    numbers: ['1007', '1008', '1009']
+    ordinal: 1
+    preferred: 1
+    query: SELECT m.ID, w.catalog_number FROM tMovement m JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work WHERE m.preferred = 1 AND
+      w.catalog = ? AND m.ordinal = ? AND w.catalog_number = ?
+  movement_ids: {BWV 1007: 368, BWV 1008: 375, BWV 1009: 382}
+  corpus:
+    schema: canonical
+    db_label: canonical.db
+    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
+      'select@2.0.0@2026-09-17T15:23:02']
+  interpret_version: 3.0.0
+  inputs:
+    chains: {path: data/mined/cello_preludes/chains.yaml, sha256: 4f8016021d5e98d101afdcbb6a970a5ca6ffa6d0071a7d4d4211f08ced531ebe, stamp: asserted
+        equal}
+    arc: {path: data/mined/cello_preludes/arc.yaml, sha256: 9aaedecd145fc363eeadfc8133fdecf11561691827b98c3a76031e2b95e08942, stamp: asserted
+        equal}
+    cello:
+      path: data/instruments/cello.yaml
+      sha256: 08954962f303d6ec7852f44af2c12cf7ce98091aad21d502ce52be078bf30626
+      range: [36, 74]
+    hand_roots: tools/mine_cello_prelude_chains.py::_HAND_ROOTS (imported, never copied)
+  parameters:
+    variants: [no_grid, root_only, triad, triad_minor_leading, applied_dominant]
+    primary_variant: triad
+    voice: 0
+    voice_body: cello
+    graded_cadence_grades: [cadence, strong]
+checker_surface:
+- {kind: bar_shape_repeat, tier: warning, on_one_voice: runs_on_one_voice, in_PIECE_FAULT_KINDS: true, code_reason: piece_checker_repetition._check_repetition_invariant
+    reads the LEAD voice; with one voice that voice IS the lead}
+- {kind: chord_not_stated, tier: warning, on_one_voice: exempt_when_monophonic, in_PIECE_FAULT_KINDS: true, code_reason: 'piece_checker_harmony.check_chord_stated
+    skips every slot for which _monophonic(slot, notes) is true (<= 1 sounding voice) -- finding 0329'}
+- {kind: cross_relation, tier: warning, on_one_voice: needs_two_voices, in_PIECE_FAULT_KINDS: true, code_reason: 'piece_checker_chromatic._check_cross_relations
+    iterates ordered pairs (va, vb) with vb != va; empty for one voice'}
+- {kind: exposed_second, tier: warning, on_one_voice: needs_two_voices, in_PIECE_FAULT_KINDS: true, code_reason: 'piece_checker_exposed_seconds._check_exposed_seconds
+    iterates voices[i + 1:], empty for one voice'}
+- {kind: exposed_second_over_sustain, tier: cadence_scoped, on_one_voice: needs_two_voices, in_PIECE_FAULT_KINDS: false, code_reason: 'piece_checker_exposed_sustain.exposed_second_over_sustain
+    iterates voices[i + 1:], empty for one voice'}
+- {kind: literal_repeat, tier: error, on_one_voice: runs_on_one_voice, in_PIECE_FAULT_KINDS: true, code_reason: 'piece_checker_repetition._check_literal_repeats
+    -> repetition.find_loops, per voice'}
+- {kind: masked_resolution, tier: cadence_scoped, on_one_voice: needs_two_voices, in_PIECE_FAULT_KINDS: false, code_reason: 'piece_checker_proximity._check_masked_resolutions
+    builds `sounding` from the OTHER voices; it is empty, so _nearest_masker returns None at every note'}
+- {kind: monotone_pitch_field, tier: warning, on_one_voice: runs_on_one_voice, in_PIECE_FAULT_KINDS: true, code_reason: piece_checker_pitch_field.check_pitch_field
+    folds the whole piece's pitch classes}
+- {kind: parallel_perfect, tier: warning, on_one_voice: needs_two_voices, in_PIECE_FAULT_KINDS: true, code_reason: 'piece_checker_parallels._check_parallel_perfects
+    -> for_simultaneous_pairs; _all_voice_pairs([0]) is empty, so the rule body never runs'}
+- {kind: range, tier: error, on_one_voice: runs_on_one_voice, in_PIECE_FAULT_KINDS: true, code_reason: piece_checker_geometry._check_ranges walks
+    each voice's notes against its declared range}
+- {kind: span_boundary, tier: error, on_one_voice: runs_on_one_voice, in_PIECE_FAULT_KINDS: true, code_reason: piece_checker_spans._check_span_boundaries
+    tests each note against the span list}
+- {kind: unprepared_dissonance, tier: cadence_scoped, on_one_voice: needs_two_voices, in_PIECE_FAULT_KINDS: true, code_reason: 'piece_checker_dissonance._check_strong_beat_dissonance
+    iterates voices[i + 1:], empty for one voice'}
+- {kind: unrooted_arrival, tier: warning, on_one_voice: exempt_when_monophonic, in_PIECE_FAULT_KINDS: true, code_reason: 'piece_checker_harmony.check_rooted_arrivals
+    skips an arrival where len({n.voice for n in at_onset}) < 2 -- finding 0320'}
+- {kind: unwarranted_chromatic, tier: error, on_one_voice: runs_on_one_voice, in_PIECE_FAULT_KINDS: true, code_reason: piece_checker_chromatic._check_chromatic_warrant
+    tests each note against its slot}
+- {kind: voice_crossing, tier: warning, on_one_voice: needs_two_voices, in_PIECE_FAULT_KINDS: true, code_reason: piece_checker_crossing._check_voice_crossing
+    -> for_simultaneous_pairs; no pair}
+- {kind: voice_unison, tier: warning, on_one_voice: needs_two_voices, in_PIECE_FAULT_KINDS: true, code_reason: piece_checker_crossing._check_voice_unison
+    -> for_simultaneous_pairs; no pair}
+not_runnable_on_one_voice:
+- {kind: cross_relation, tier: warning, code_reason: 'piece_checker_chromatic._check_cross_relations iterates ordered pairs (va, vb) with vb !=
+    va; empty for one voice'}
+- {kind: exposed_second, tier: warning, code_reason: 'piece_checker_exposed_seconds._check_exposed_seconds iterates voices[i + 1:], empty for
+    one voice'}
+- {kind: exposed_second_over_sustain, tier: cadence_scoped, code_reason: 'piece_checker_exposed_sustain.exposed_second_over_sustain iterates voices[i
+    + 1:], empty for one voice'}
+- {kind: masked_resolution, tier: cadence_scoped, code_reason: 'piece_checker_proximity._check_masked_resolutions builds `sounding` from the OTHER
+    voices; it is empty, so _nearest_masker returns None at every note'}
+- {kind: parallel_perfect, tier: warning, code_reason: 'piece_checker_parallels._check_parallel_perfects -> for_simultaneous_pairs; _all_voice_pairs([0])
+    is empty, so the rule body never runs'}
+- {kind: unprepared_dissonance, tier: cadence_scoped, code_reason: 'piece_checker_dissonance._check_strong_beat_dissonance iterates voices[i +
+    1:], empty for one voice'}
+- {kind: voice_crossing, tier: warning, code_reason: piece_checker_crossing._check_voice_crossing -> for_simultaneous_pairs; no pair}
+- {kind: voice_unison, tier: warning, code_reason: piece_checker_crossing._check_voice_unison -> for_simultaneous_pairs; no pair}
+family:
+  variant: triad
+  kinds_that_fire_on_bach: {bar_shape_repeat: 1, literal_repeat: 8, unwarranted_chromatic: 72}
+  kinds_that_fire_as_ERRORS: {literal_repeat: 8, unwarranted_chromatic: 72}
+  kinds_silent_on_bach: [chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+    parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+  preludes_unfit_for_audition_E010: [BWV 1007, BWV 1008, BWV 1009]
+parts:
+  BWV 1007:
+    movement: 368
+    metre: 4/4
+    bars: 42
+    home_key: G
+    input_reduction: {corpus_notes: 661, corpus_actuators: 2, distinct_onsets: 654, co_onset_groups: 6, largest_co_onset_group: 3, notes_dropped_as_chord_members: 7,
+      durations_moved_by_the_merge: 0, checked_notes: 654, lowest: C2, highest: G4, bars: 42, metre: 4/4, rests: 'invisible -- the corpus Duration
+        is an inter-onset interval, so a written rest reaches the checker as a longer note'}
+    literal_runs:
+      literal_runs: 9
+      reported_as_literal_repeat: 1
+      spared: 8
+      spared_distinct_pitches: [2]
+      spared_bar_spans: [1, 2]
+    literal_run_detail:
+    - bars: [6, 6]
+      period_events: 2
+      copies: 3
+      distinct_pitches: 2
+      cell: G3 A3
+      reported: false
+    - bars: [6, 6]
+      period_events: 2
+      copies: 3
+      distinct_pitches: 2
+      cell: G3 A3
+      reported: false
+    - bars: [15, 15]
+      period_events: 2
+      copies: 3
+      distinct_pitches: 2
+      cell: C3 D3
+      reported: false
+    - bars: [15, 15]
+      period_events: 2
+      copies: 3
+      distinct_pitches: 2
+      cell: C3 D3
+      reported: false
+    - bars: [31, 33]
+      period_events: 8
+      copies: 3
+      distinct_pitches: 5
+      cell: A3 G3 A3 E3 A3 F#3 A3 D3
+      reported: true
+    - bars: [39, 39]
+      period_events: 2
+      copies: 3
+      distinct_pitches: 2
+      cell: B3 G4
+      reported: false
+    - bars: [39, 40]
+      period_events: 2
+      copies: 3
+      distinct_pitches: 2
+      cell: B3 G4
+      reported: false
+    - bars: [40, 40]
+      period_events: 2
+      copies: 3
+      distinct_pitches: 2
+      cell: A3 G4
+      reported: false
+    - bars: [41, 41]
+      period_events: 2
+      copies: 3
+      distinct_pitches: 2
+      cell: C4 F#4
+      reported: false
+    what_the_monophonic_exemptions_hide:
+      slots: 33
+      slots_exempt_as_monophonic: 33
+      slots_whose_hand_root_never_sounds: 3
+      those_bars: [3, 13, 18]
+      cadence_onsets: 5
+      cadence_onsets_not_on_the_root: 4
+      those_cadence_bars: [7, 10, 12, 14]
+    plan:
+      hand_root_changes: 33
+      slots: 33
+      slots_cut_by_a_key_region: 0
+      key_regions: [Am, D, G]
+      spans: 16
+      cadence_spans: 5
+      cadence_onsets: 5
+      constructed: [chord_pcs (the hand table reads no quality), raised_natural_pcs (derived from chord_pcs), numeral and function (report text
+          only), spans from the M1 phases, cadence onsets from the M1 graded cadences]
+      hand: [root_pc (the hand root grid), local_key (the M1 key regions)]
+    variants:
+      no_grid:
+        slots: 0
+        verdict: {faults: 1, errors: 1, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 1
+            severity: [error]
+            bars: [31]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, unwarranted_chromatic, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 0
+          semitones_above_the_hand_root: {}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 0
+          would_be_licit_as_the_major_third_of_the_hand_root: 0
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 0
+          raised_6th_of_a_minor_key: 0
+          the_hand_alternative_root_licenses_it: 0
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {}
+          resolution_present_but_not_adjacent: 0
+        chromatic_faults: []
+        faults:
+        - {where: bar 31, bar: 31, kind: literal_repeat, severity: error, detail: voice 0 loops a 8-event cell 3x across bars 31-33 (literal pitch+duration
+            repeat)}
+      root_only:
+        slots: 33
+        verdict: {faults: 19, errors: 19, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 1
+            severity: [error]
+            bars: [31]
+          unwarranted_chromatic:
+            faults: 18
+            severity: [error]
+            bars: [11, 12, 13, 16, 20, 26, 27, 37, 38]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 18
+          semitones_above_the_hand_root: {'1': 1, '3': 1, '4': 10, '6': 1, '8': 1, '9': 1, '10': 2, '11': 1}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 1
+          would_be_licit_as_the_major_third_of_the_hand_root: 10
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 2
+          raised_6th_of_a_minor_key: 1
+          the_hand_alternative_root_licenses_it: 3
+          a_neighbouring_key_region_licenses_it: 1
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {'2': 5, '3': 3, '4': 2, None: 8}
+          resolution_present_but_not_adjacent: 10
+        chromatic_faults:
+        - {where: bar 11, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/16,
+          over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 11 beat 2.5, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 11 beat 4.5, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 12 beat 4.5, pitch: F#3, slot: I of Am, semitones_above_root: 9, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: true,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 13 beat 1.5, pitch: D#3, slot: III of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 13 beat 3, pitch: D#3, slot: III of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 13 beat 3.5, pitch: D#3, slot: III of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 16 beat 2.5, pitch: F3, slot: I of G, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 16 beat 4.5, pitch: F3, slot: I of G, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 20 beat 3, pitch: C#2, slot: II of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 26 beat 3, pitch: C#4, slot: II of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 27 beat 2.5, pitch: C#3, slot: II of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 27 beat 3.25, pitch: C#3, slot: II of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 37 beat 3.5, pitch: G#3, slot: V of G, semitones_above_root: 6, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 37 beat 4.5, pitch: A#3, slot: V of G, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 2, pitch: C#4, slot: V of G, semitones_above_root: 11, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 3, pitch: D#4, slot: V of G, semitones_above_root: 1, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 4, pitch: F4, slot: V of G, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        faults:
+        - {where: bar 31, bar: 31, kind: literal_repeat, severity: error, detail: voice 0 loops a 8-event cell 3x across bars 31-33 (literal pitch+duration
+            repeat)}
+      triad:
+        slots: 33
+        verdict: {faults: 16, errors: 16, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 1
+            severity: [error]
+            bars: [31]
+          unwarranted_chromatic:
+            faults: 15
+            severity: [error]
+            bars: [12, 13, 16, 20, 26, 27, 37, 38]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 15
+          semitones_above_the_hand_root: {'1': 1, '3': 1, '4': 7, '6': 1, '8': 1, '9': 1, '10': 2, '11': 1}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 1
+          would_be_licit_as_the_major_third_of_the_hand_root: 7
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 2
+          raised_6th_of_a_minor_key: 1
+          the_hand_alternative_root_licenses_it: 3
+          a_neighbouring_key_region_licenses_it: 1
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {'2': 5, '3': 3, None: 7}
+          resolution_present_but_not_adjacent: 8
+        chromatic_faults:
+        - {where: bar 12 beat 4.5, pitch: F#3, slot: i of Am, semitones_above_root: 9, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: true,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 13 beat 1.5, pitch: D#3, slot: iii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 13 beat 3, pitch: D#3, slot: iii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 13 beat 3.5, pitch: D#3, slot: iii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 16 beat 2.5, pitch: F3, slot: I of G, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 16 beat 4.5, pitch: F3, slot: I of G, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 20 beat 3, pitch: C#2, slot: ii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 26 beat 3, pitch: C#4, slot: ii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 27 beat 2.5, pitch: C#3, slot: ii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 27 beat 3.25, pitch: C#3, slot: ii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 37 beat 3.5, pitch: G#3, slot: V of G, semitones_above_root: 6, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 37 beat 4.5, pitch: A#3, slot: V of G, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 2, pitch: C#4, slot: V of G, semitones_above_root: 11, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 3, pitch: D#4, slot: V of G, semitones_above_root: 1, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 4, pitch: F4, slot: V of G, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        faults:
+        - {where: bar 31, bar: 31, kind: literal_repeat, severity: error, detail: voice 0 loops a 8-event cell 3x across bars 31-33 (literal pitch+duration
+            repeat)}
+      triad_minor_leading:
+        slots: 33
+        verdict: {faults: 15, errors: 15, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 1
+            severity: [error]
+            bars: [31]
+          unwarranted_chromatic:
+            faults: 14
+            severity: [error]
+            bars: [13, 16, 20, 26, 27, 37, 38]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 14
+          semitones_above_the_hand_root: {'1': 1, '3': 1, '4': 7, '6': 1, '8': 1, '10': 2, '11': 1}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 1
+          would_be_licit_as_the_major_third_of_the_hand_root: 7
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 2
+          raised_6th_of_a_minor_key: 0
+          the_hand_alternative_root_licenses_it: 3
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {'2': 5, '3': 3, None: 6}
+          resolution_present_but_not_adjacent: 8
+        chromatic_faults:
+        - {where: bar 13 beat 1.5, pitch: D#3, slot: iii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 13 beat 3, pitch: D#3, slot: iii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 13 beat 3.5, pitch: D#3, slot: iii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 16 beat 2.5, pitch: F3, slot: I of G, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 16 beat 4.5, pitch: F3, slot: I of G, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 20 beat 3, pitch: C#2, slot: ii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 26 beat 3, pitch: C#4, slot: ii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 27 beat 2.5, pitch: C#3, slot: ii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 27 beat 3.25, pitch: C#3, slot: ii of G, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 37 beat 3.5, pitch: G#3, slot: V of G, semitones_above_root: 6, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 37 beat 4.5, pitch: A#3, slot: V of G, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 2, pitch: C#4, slot: V of G, semitones_above_root: 11, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 3, pitch: D#4, slot: V of G, semitones_above_root: 1, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 4, pitch: F4, slot: V of G, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        faults:
+        - {where: bar 31, bar: 31, kind: literal_repeat, severity: error, detail: voice 0 loops a 8-event cell 3x across bars 31-33 (literal pitch+duration
+            repeat)}
+      applied_dominant:
+        slots: 33
+        verdict: {faults: 7, errors: 7, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 1
+            severity: [error]
+            bars: [31]
+          unwarranted_chromatic:
+            faults: 6
+            severity: [error]
+            bars: [12, 37, 38]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 6
+          semitones_above_the_hand_root: {'1': 1, '3': 1, '6': 1, '8': 1, '9': 1, '11': 1}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 1
+          would_be_licit_as_the_major_third_of_the_hand_root: 0
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 0
+          raised_6th_of_a_minor_key: 1
+          the_hand_alternative_root_licenses_it: 0
+          a_neighbouring_key_region_licenses_it: 1
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {'2': 5, None: 1}
+          resolution_present_but_not_adjacent: 5
+        chromatic_faults:
+        - {where: bar 12 beat 4.5, pitch: F#3, slot: i of Am, semitones_above_root: 9, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: true,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 37 beat 3.5, pitch: G#3, slot: V of G, semitones_above_root: 6, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 37 beat 4.5, pitch: A#3, slot: V of G, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 2, pitch: C#4, slot: V of G, semitones_above_root: 11, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 3, pitch: D#4, slot: V of G, semitones_above_root: 1, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 38 beat 4, pitch: F4, slot: V of G, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        faults:
+        - {where: bar 31, bar: 31, kind: literal_repeat, severity: error, detail: voice 0 loops a 8-event cell 3x across bars 31-33 (literal pitch+duration
+            repeat)}
+  BWV 1008:
+    movement: 375
+    metre: 3/4
+    bars: 63
+    home_key: Dm
+    input_reduction: {corpus_notes: 649, corpus_actuators: 2, distinct_onsets: 634, co_onset_groups: 7, largest_co_onset_group: 4, notes_dropped_as_chord_members: 15,
+      durations_moved_by_the_merge: 5, checked_notes: 634, lowest: C#2, highest: G4, bars: 63, metre: 3/4, rests: 'invisible -- the corpus Duration
+        is an inter-onset interval, so a written rest reaches the checker as a longer note'}
+    literal_runs:
+      literal_runs: 0
+      reported_as_literal_repeat: 0
+      spared: 0
+      spared_distinct_pitches: []
+      spared_bar_spans: []
+    literal_run_detail: []
+    what_the_monophonic_exemptions_hide:
+      slots: 65
+      slots_exempt_as_monophonic: 65
+      slots_whose_hand_root_never_sounds: 5
+      those_bars: [18, 22, 47, 48, 60]
+      cadence_onsets: 9
+      cadence_onsets_not_on_the_root: 5
+      those_cadence_bars: [15, 26, 31, 41, 43]
+    plan:
+      hand_root_changes: 65
+      slots: 65
+      slots_cut_by_a_key_region: 0
+      key_regions: [Am, Dm, F, Gm]
+      spans: 24
+      cadence_spans: 9
+      cadence_onsets: 9
+      constructed: [chord_pcs (the hand table reads no quality), raised_natural_pcs (derived from chord_pcs), numeral and function (report text
+          only), spans from the M1 phases, cadence onsets from the M1 graded cadences]
+      hand: [root_pc (the hand root grid), local_key (the M1 key regions)]
+    variants:
+      no_grid:
+        slots: 0
+        verdict: {faults: 1, errors: 0, warnings: 1, audition_fit_E010: true}
+        by_kind:
+          bar_shape_repeat:
+            faults: 1
+            severity: [warning]
+            bars: [59]
+        silent_kinds: [chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, literal_repeat, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, unwarranted_chromatic, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 0
+          semitones_above_the_hand_root: {}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 0
+          would_be_licit_as_the_major_third_of_the_hand_root: 0
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 0
+          raised_6th_of_a_minor_key: 0
+          the_hand_alternative_root_licenses_it: 0
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {}
+          resolution_present_but_not_adjacent: 0
+        chromatic_faults: []
+        faults:
+        - {where: bar 59, bar: 59, kind: bar_shape_repeat, severity: warning, detail: 'lead voice 0 contour unchanged for 5 bars from bar 59 --
+            a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)'}
+      root_only:
+        slots: 65
+        verdict: {faults: 44, errors: 43, warnings: 1, audition_fit_E010: false}
+        by_kind:
+          bar_shape_repeat:
+            faults: 1
+            severity: [warning]
+            bars: [59]
+          unwarranted_chromatic:
+            faults: 43
+            severity: [error]
+            bars: [3, 14, 16, 18, 22, 23, 27, 30, 32, 33, 35, 37, 39, 40, 42, 43, 44, 46, 47, 49, 53, 54, 56, 58]
+        silent_kinds: [chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, literal_repeat, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 43
+          semitones_above_the_hand_root: {'2': 8, '4': 25, '7': 4, '8': 6}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 0
+          would_be_licit_as_the_major_third_of_the_hand_root: 25
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 0
+          raised_6th_of_a_minor_key: 12
+          the_hand_alternative_root_licenses_it: 6
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {'2': 9, '3': 2, '4': 4, None: 28}
+          resolution_present_but_not_adjacent: 15
+        chromatic_faults:
+        - {where: bar 3 beat 1.75, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 14 beat 3, pitch: F#3, slot: V of Gm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 16 beat 3, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 18 beat 1.5, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 22 beat 2, pitch: C#3, slot: I of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 23, pitch: G#2, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/16,
+          over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 23 beat 3, pitch: G#2, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 27 beat 3, pitch: C#3, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 30 beat 3, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 32, pitch: G#3, slot: II of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/16,
+          over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 32 beat 3, pitch: G#3, slot: II of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 33 beat 1.25, pitch: B2, slot: V of Dm, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 33 beat 1.5, pitch: C#3, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 33 beat 2.5, pitch: C#3, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 35 beat 1.75, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 35 beat 2.25, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 35 beat 2.75, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 37 beat 3.5, pitch: D#4, slot: IV of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 39 beat 2.25, pitch: B2, slot: V of Dm, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 40, pitch: C#2, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/8,
+          over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 42, pitch: G#2, slot: II of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/8,
+          over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 43 beat 1.25, pitch: B3, slot: V of Dm, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 43 beat 1.75, pitch: B3, slot: V of Dm, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 43 beat 2, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 44 beat 1.5, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 44 beat 2.25, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 46 beat 1.25, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 46 beat 1.5, pitch: B3, slot: V of Dm, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 46 beat 1.75, pitch: C#4, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 46 beat 2.25, pitch: B3, slot: V of Dm, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 1.25, pitch: B3, slot: II of Dm, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 1.75, pitch: B3, slot: II of Dm, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 2.25, pitch: G#3, slot: II of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 47 beat 2.5, pitch: B3, slot: II of Dm, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 3.75, pitch: B3, slot: II of Dm, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 49 beat 2, pitch: D#3, slot: IV of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 49 beat 3, pitch: D#3, slot: IV of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 53 beat 2, pitch: D#2, slot: IV of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 53 beat 3, pitch: D#2, slot: IV of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 54 beat 2.75, pitch: B2, slot: V of Dm, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 56 beat 1.5, pitch: C#3, slot: V of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 56 beat 3.25, pitch: B2, slot: V of Dm, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3, pitch: D#4, slot: IV of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        faults:
+        - {where: bar 59, bar: 59, kind: bar_shape_repeat, severity: warning, detail: 'lead voice 0 contour unchanged for 5 bars from bar 59 --
+            a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)'}
+      triad:
+        slots: 65
+        verdict: {faults: 16, errors: 15, warnings: 1, audition_fit_E010: false}
+        by_kind:
+          bar_shape_repeat:
+            faults: 1
+            severity: [warning]
+            bars: [59]
+          unwarranted_chromatic:
+            faults: 15
+            severity: [error]
+            bars: [22, 32, 37, 42, 47, 49, 53, 58]
+        silent_kinds: [chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, literal_repeat, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 15
+          semitones_above_the_hand_root: {'4': 5, '7': 4, '8': 6}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 0
+          would_be_licit_as_the_major_third_of_the_hand_root: 5
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 0
+          raised_6th_of_a_minor_key: 4
+          the_hand_alternative_root_licenses_it: 6
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {'2': 6, '3': 1, '4': 2, None: 6}
+          resolution_present_but_not_adjacent: 9
+        chromatic_faults:
+        - {where: bar 22 beat 2, pitch: C#3, slot: i of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 32, pitch: G#3, slot: ii of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/16,
+          over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 32 beat 3, pitch: G#3, slot: ii of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 37 beat 3.5, pitch: D#4, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 42, pitch: G#2, slot: ii of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/8,
+          over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 1.25, pitch: B3, slot: ii of Dm, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 1.75, pitch: B3, slot: ii of Dm, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 2.25, pitch: G#3, slot: ii of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 47 beat 2.5, pitch: B3, slot: ii of Dm, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 3.75, pitch: B3, slot: ii of Dm, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 49 beat 2, pitch: D#3, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 49 beat 3, pitch: D#3, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 53 beat 2, pitch: D#2, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 53 beat 3, pitch: D#2, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 58 beat 3, pitch: D#4, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        faults:
+        - {where: bar 59, bar: 59, kind: bar_shape_repeat, severity: warning, detail: 'lead voice 0 contour unchanged for 5 bars from bar 59 --
+            a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)'}
+      triad_minor_leading:
+        slots: 65
+        verdict: {faults: 12, errors: 11, warnings: 1, audition_fit_E010: false}
+        by_kind:
+          bar_shape_repeat:
+            faults: 1
+            severity: [warning]
+            bars: [59]
+          unwarranted_chromatic:
+            faults: 11
+            severity: [error]
+            bars: [22, 32, 37, 42, 47, 49, 53, 58]
+        silent_kinds: [chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, literal_repeat, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 11
+          semitones_above_the_hand_root: {'4': 5, '8': 6}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 0
+          would_be_licit_as_the_major_third_of_the_hand_root: 5
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 0
+          raised_6th_of_a_minor_key: 0
+          the_hand_alternative_root_licenses_it: 6
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {'2': 5, '3': 1, '4': 2, None: 3}
+          resolution_present_but_not_adjacent: 8
+        chromatic_faults:
+        - {where: bar 22 beat 2, pitch: C#3, slot: i of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 32, pitch: G#3, slot: ii of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/16,
+          over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 32 beat 3, pitch: G#3, slot: ii of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 37 beat 3.5, pitch: D#4, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 42, pitch: G#2, slot: ii of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/8,
+          over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 47 beat 2.25, pitch: G#3, slot: ii of Dm, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 49 beat 2, pitch: D#3, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 49 beat 3, pitch: D#3, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 53 beat 2, pitch: D#2, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 53 beat 3, pitch: D#2, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 58 beat 3, pitch: D#4, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        faults:
+        - {where: bar 59, bar: 59, kind: bar_shape_repeat, severity: warning, detail: 'lead voice 0 contour unchanged for 5 bars from bar 59 --
+            a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)'}
+      applied_dominant:
+        slots: 65
+        verdict: {faults: 7, errors: 6, warnings: 1, audition_fit_E010: false}
+        by_kind:
+          bar_shape_repeat:
+            faults: 1
+            severity: [warning]
+            bars: [59]
+          unwarranted_chromatic:
+            faults: 6
+            severity: [error]
+            bars: [37, 49, 53, 58]
+        silent_kinds: [chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, literal_repeat, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 6
+          semitones_above_the_hand_root: {'8': 6}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 0
+          would_be_licit_as_the_major_third_of_the_hand_root: 0
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 0
+          raised_6th_of_a_minor_key: 0
+          the_hand_alternative_root_licenses_it: 6
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {'2': 5, None: 1}
+          resolution_present_but_not_adjacent: 5
+        chromatic_faults:
+        - {where: bar 37 beat 3.5, pitch: D#4, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 49 beat 2, pitch: D#3, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 49 beat 3, pitch: D#3, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 53 beat 2, pitch: D#2, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 53 beat 3, pitch: D#2, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 58 beat 3, pitch: D#4, slot: iv of Dm, semitones_above_root: 8, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        faults:
+        - {where: bar 59, bar: 59, kind: bar_shape_repeat, severity: warning, detail: 'lead voice 0 contour unchanged for 5 bars from bar 59 --
+            a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)'}
+  BWV 1009:
+    movement: 382
+    metre: 3/4
+    bars: 88
+    home_key: C
+    input_reduction: {corpus_notes: 1033, corpus_actuators: 2, distinct_onsets: 995, co_onset_groups: 19, largest_co_onset_group: 4, notes_dropped_as_chord_members: 38,
+      durations_moved_by_the_merge: 15, checked_notes: 995, lowest: C2, highest: G4, bars: 88, metre: 3/4, rests: 'invisible -- the corpus Duration
+        is an inter-onset interval, so a written rest reaches the checker as a longer note'}
+    literal_runs:
+      literal_runs: 14
+      reported_as_literal_repeat: 10
+      spared: 4
+      spared_distinct_pitches: [2]
+      spared_bar_spans: [1]
+    literal_run_detail:
+    - bars: [21, 21]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 3
+      cell: A3 D#3 A3 B3
+      reported: true
+    - bars: [21, 22]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 4
+      cell: A3 B3 C4 E3
+      reported: true
+    - bars: [22, 23]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 4
+      cell: E3 B3 C4 D4
+      reported: true
+    - bars: [45, 46]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 3
+      cell: G2 B3 F4 B3
+      reported: true
+    - bars: [46, 47]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 3
+      cell: G2 C4 E4 C4
+      reported: true
+    - bars: [62, 62]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 3
+      cell: G3 C#3 G3 A3
+      reported: true
+    - bars: [64, 64]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 3
+      cell: F3 B2 F3 G3
+      reported: true
+    - bars: [66, 66]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 3
+      cell: C3 F#2 C3 D3
+      reported: true
+    - bars: [68, 68]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 3
+      cell: A#2 E2 A#2 C3
+      reported: true
+    - bars: [70, 70]
+      period_events: 4
+      copies: 3
+      distinct_pitches: 3
+      cell: B2 D2 B2 F3
+      reported: true
+    - bars: [85, 85]
+      period_events: 2
+      copies: 4
+      distinct_pitches: 2
+      cell: D3 E3
+      reported: false
+    - bars: [86, 86]
+      period_events: 2
+      copies: 10
+      distinct_pitches: 2
+      cell: C4 B3
+      reported: false
+    - bars: [86, 86]
+      period_events: 4
+      copies: 5
+      distinct_pitches: 2
+      cell: C4 B3 C4 B3
+      reported: false
+    - bars: [86, 86]
+      period_events: 6
+      copies: 3
+      distinct_pitches: 2
+      cell: C4 B3 C4 B3 C4 B3
+      reported: false
+    what_the_monophonic_exemptions_hide:
+      slots: 78
+      slots_exempt_as_monophonic: 78
+      slots_whose_hand_root_never_sounds: 4
+      those_bars: [60, 70, 79, 80]
+      cadence_onsets: 4
+      cadence_onsets_not_on_the_root: 3
+      those_cadence_bars: [37, 65, 78]
+    plan:
+      hand_root_changes: 78
+      slots: 78
+      slots_cut_by_a_key_region: 0
+      key_regions: [Am, C, G]
+      spans: 16
+      cadence_spans: 4
+      cadence_onsets: 4
+      constructed: [chord_pcs (the hand table reads no quality), raised_natural_pcs (derived from chord_pcs), numeral and function (report text
+          only), spans from the M1 phases, cadence onsets from the M1 graded cadences]
+      hand: [root_pc (the hand root grid), local_key (the M1 key regions)]
+    variants:
+      no_grid:
+        slots: 0
+        verdict: {faults: 7, errors: 7, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 7
+            severity: [error]
+            bars: [21, 45, 62, 64, 66, 68, 70]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, unwarranted_chromatic, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 0
+          semitones_above_the_hand_root: {}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 0
+          would_be_licit_as_the_major_third_of_the_hand_root: 0
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 0
+          raised_6th_of_a_minor_key: 0
+          the_hand_alternative_root_licenses_it: 0
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 0
+          licit_semitone_partner_lag: {}
+          resolution_present_but_not_adjacent: 0
+        chromatic_faults: []
+        faults:
+        - {where: bar 21, bar: 21, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 8x across bars 21-23 (literal pitch+duration
+            repeat)}
+        - {where: bar 45, bar: 45, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 6x across bars 45-47 (literal pitch+duration
+            repeat)}
+        - {where: bar 62, bar: 62, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 62-62 (literal pitch+duration
+            repeat)}
+        - {where: bar 64, bar: 64, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 64-64 (literal pitch+duration
+            repeat)}
+        - {where: bar 66, bar: 66, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 66-66 (literal pitch+duration
+            repeat)}
+        - {where: bar 68, bar: 68, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 68-68 (literal pitch+duration
+            repeat)}
+        - {where: bar 70, bar: 70, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 70-70 (literal pitch+duration
+            repeat)}
+      root_only:
+        slots: 78
+        verdict: {faults: 57, errors: 57, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 7
+            severity: [error]
+            bars: [21, 45, 62, 64, 66, 68, 70]
+          unwarranted_chromatic:
+            faults: 50
+            severity: [error]
+            bars: [15, 17, 20, 21, 23, 24, 25, 26, 31, 40, 58, 59, 60, 62, 66, 68, 79, 83]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 50
+          semitones_above_the_hand_root: {'2': 3, '3': 7, '4': 21, '6': 1, '7': 4, '9': 1, '10': 13}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 7
+          would_be_licit_as_the_major_third_of_the_hand_root: 21
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 13
+          raised_6th_of_a_minor_key: 4
+          the_hand_alternative_root_licenses_it: 5
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 1
+          licit_semitone_partner_lag: {'1': 1, '2': 5, '3': 3, '4': 11, None: 30}
+          resolution_present_but_not_adjacent: 19
+        chromatic_faults:
+        - {where: bar 15 beat 1.75, pitch: C#3, slot: I of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 17 beat 1.75, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 17 beat 2.25, pitch: F#3, slot: V of Am, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 20 beat 2.75, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 21 beat 1.25, pitch: D#3, slot: II of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 21 beat 2.25, pitch: D#3, slot: II of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 21 beat 3.25, pitch: D#3, slot: II of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 23 beat 3.5, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 23 beat 3.75, pitch: F#3, slot: V of Am, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 24 beat 3.75, pitch: F#3, slot: I of Am, semitones_above_root: 9, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 25, pitch: D#3, slot: VI of Am, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 26 beat 1.5, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 26 beat 1.75, pitch: F#3, slot: V of Am, semitones_above_root: 2, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 26 beat 2, pitch: G#3, slot: V of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 31 beat 3, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 31 beat 3.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 1.25, pitch: F#3, slot: VII of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 1.75, pitch: F#3, slot: VII of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 2.25, pitch: F#3, slot: VII of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 2.75, pitch: F#3, slot: VII of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 58 beat 1.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 1.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.5, pitch: D#4, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 59 beat 1.25, pitch: F#3, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 59 beat 1.75, pitch: F#3, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 1.25, pitch: F#3, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 1.75, pitch: F#3, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 3.25, pitch: F#3, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 60 beat 3.75, pitch: F#3, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 62 beat 1.25, pitch: C#3, slot: VI of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 62 beat 2.25, pitch: C#3, slot: VI of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 62 beat 3.25, pitch: C#3, slot: VI of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 66 beat 1.25, pitch: F#2, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 66 beat 2.25, pitch: F#2, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 66 beat 3.25, pitch: F#2, slot: II of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false, is_minor_seventh_of_root: true,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/16,
+          over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 68 beat 1.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68 beat 2, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 68 beat 2.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 68 beat 3, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68 beat 3.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 79, pitch: D#2, slot: VI of C, semitones_above_root: 6, is_minor_third_of_root: false, is_major_third_of_root: false, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 3/4,
+          over_figural_cap: true, licit_semitone_partner_lag: 1}
+        - {where: bar 83 beat 2, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 2.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 3, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 3.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        faults:
+        - {where: bar 21, bar: 21, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 8x across bars 21-23 (literal pitch+duration
+            repeat)}
+        - {where: bar 45, bar: 45, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 6x across bars 45-47 (literal pitch+duration
+            repeat)}
+        - {where: bar 62, bar: 62, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 62-62 (literal pitch+duration
+            repeat)}
+        - {where: bar 64, bar: 64, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 64-64 (literal pitch+duration
+            repeat)}
+        - {where: bar 66, bar: 66, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 66-66 (literal pitch+duration
+            repeat)}
+        - {where: bar 68, bar: 68, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 68-68 (literal pitch+duration
+            repeat)}
+        - {where: bar 70, bar: 70, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 70-70 (literal pitch+duration
+            repeat)}
+      triad:
+        slots: 78
+        verdict: {faults: 49, errors: 49, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 7
+            severity: [error]
+            bars: [21, 45, 62, 64, 66, 68, 70]
+          unwarranted_chromatic:
+            faults: 42
+            severity: [error]
+            bars: [15, 21, 24, 25, 31, 40, 58, 59, 60, 62, 66, 68, 79, 83]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 42
+          semitones_above_the_hand_root: {'3': 7, '4': 16, '6': 1, '7': 4, '9': 1, '10': 13}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 7
+          would_be_licit_as_the_major_third_of_the_hand_root: 16
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 13
+          raised_6th_of_a_minor_key: 1
+          the_hand_alternative_root_licenses_it: 5
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 1
+          licit_semitone_partner_lag: {'1': 1, '2': 5, '3': 2, '4': 7, None: 27}
+          resolution_present_but_not_adjacent: 14
+        chromatic_faults:
+        - {where: bar 15 beat 1.75, pitch: C#3, slot: i of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 21 beat 1.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 21 beat 2.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 21 beat 3.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 24 beat 3.75, pitch: F#3, slot: i of Am, semitones_above_root: 9, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 25, pitch: D#3, slot: VI of Am, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 31 beat 3, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 31 beat 3.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 1.25, pitch: F#3, slot: vii of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 1.75, pitch: F#3, slot: vii of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 2.25, pitch: F#3, slot: vii of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 2.75, pitch: F#3, slot: vii of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 58 beat 1.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 1.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.5, pitch: D#4, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 59 beat 1.25, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 59 beat 1.75, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 1.25, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 1.75, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 3.25, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 60 beat 3.75, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 62 beat 1.25, pitch: C#3, slot: vi of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 62 beat 2.25, pitch: C#3, slot: vi of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 62 beat 3.25, pitch: C#3, slot: vi of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 66 beat 1.25, pitch: F#2, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 66 beat 2.25, pitch: F#2, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 66 beat 3.25, pitch: F#2, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false, is_minor_seventh_of_root: true,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/16,
+          over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 68 beat 1.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68 beat 2, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 68 beat 2.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 68 beat 3, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68 beat 3.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 79, pitch: D#2, slot: vi of C, semitones_above_root: 6, is_minor_third_of_root: false, is_major_third_of_root: false, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 3/4,
+          over_figural_cap: true, licit_semitone_partner_lag: 1}
+        - {where: bar 83 beat 2, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 2.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 3, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 3.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        faults:
+        - {where: bar 21, bar: 21, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 8x across bars 21-23 (literal pitch+duration
+            repeat)}
+        - {where: bar 45, bar: 45, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 6x across bars 45-47 (literal pitch+duration
+            repeat)}
+        - {where: bar 62, bar: 62, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 62-62 (literal pitch+duration
+            repeat)}
+        - {where: bar 64, bar: 64, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 64-64 (literal pitch+duration
+            repeat)}
+        - {where: bar 66, bar: 66, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 66-66 (literal pitch+duration
+            repeat)}
+        - {where: bar 68, bar: 68, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 68-68 (literal pitch+duration
+            repeat)}
+        - {where: bar 70, bar: 70, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 70-70 (literal pitch+duration
+            repeat)}
+      triad_minor_leading:
+        slots: 78
+        verdict: {faults: 48, errors: 48, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 7
+            severity: [error]
+            bars: [21, 45, 62, 64, 66, 68, 70]
+          unwarranted_chromatic:
+            faults: 41
+            severity: [error]
+            bars: [15, 21, 25, 31, 40, 58, 59, 60, 62, 66, 68, 79, 83]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 41
+          semitones_above_the_hand_root: {'3': 7, '4': 16, '6': 1, '7': 4, '10': 13}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 7
+          would_be_licit_as_the_major_third_of_the_hand_root: 16
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 13
+          raised_6th_of_a_minor_key: 0
+          the_hand_alternative_root_licenses_it: 4
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 1
+          licit_semitone_partner_lag: {'1': 1, '2': 5, '3': 2, '4': 7, None: 26}
+          resolution_present_but_not_adjacent: 14
+        chromatic_faults:
+        - {where: bar 15 beat 1.75, pitch: C#3, slot: i of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 21 beat 1.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 21 beat 2.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 21 beat 3.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 25, pitch: D#3, slot: VI of Am, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 31 beat 3, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 31 beat 3.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 1.25, pitch: F#3, slot: vii of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 1.75, pitch: F#3, slot: vii of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 2.25, pitch: F#3, slot: vii of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 40 beat 2.75, pitch: F#3, slot: vii of C, semitones_above_root: 7, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        - {where: bar 58 beat 1.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 1.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.5, pitch: D#4, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 59 beat 1.25, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 59 beat 1.75, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 1.25, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 1.75, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 60 beat 3.25, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 60 beat 3.75, pitch: F#3, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 62 beat 1.25, pitch: C#3, slot: vi of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 62 beat 2.25, pitch: C#3, slot: vi of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 62 beat 3.25, pitch: C#3, slot: vi of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 66 beat 1.25, pitch: F#2, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 66 beat 2.25, pitch: F#2, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 66 beat 3.25, pitch: F#2, slot: ii of C, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false, is_minor_seventh_of_root: true,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 1/16,
+          over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 68 beat 1.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68 beat 2, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 68 beat 2.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 68 beat 3, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 68 beat 3.5, pitch: A#2, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 2}
+        - {where: bar 79, pitch: D#2, slot: vi of C, semitones_above_root: 6, is_minor_third_of_root: false, is_major_third_of_root: false, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 3/4,
+          over_figural_cap: true, licit_semitone_partner_lag: 1}
+        - {where: bar 83 beat 2, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 2.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 3, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 83 beat 3.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 3}
+        faults:
+        - {where: bar 21, bar: 21, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 8x across bars 21-23 (literal pitch+duration
+            repeat)}
+        - {where: bar 45, bar: 45, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 6x across bars 45-47 (literal pitch+duration
+            repeat)}
+        - {where: bar 62, bar: 62, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 62-62 (literal pitch+duration
+            repeat)}
+        - {where: bar 64, bar: 64, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 64-64 (literal pitch+duration
+            repeat)}
+        - {where: bar 66, bar: 66, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 66-66 (literal pitch+duration
+            repeat)}
+        - {where: bar 68, bar: 68, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 68-68 (literal pitch+duration
+            repeat)}
+        - {where: bar 70, bar: 70, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 70-70 (literal pitch+duration
+            repeat)}
+      applied_dominant:
+        slots: 78
+        verdict: {faults: 22, errors: 22, warnings: 0, audition_fit_E010: false}
+        by_kind:
+          literal_repeat:
+            faults: 7
+            severity: [error]
+            bars: [21, 45, 62, 64, 66, 68, 70]
+          unwarranted_chromatic:
+            faults: 15
+            severity: [error]
+            bars: [21, 24, 25, 31, 58, 79]
+        silent_kinds: [bar_shape_repeat, chord_not_stated, cross_relation, exposed_second, exposed_second_over_sustain, masked_resolution, monotone_pitch_field,
+          parallel_perfect, range, span_boundary, unprepared_dissonance, unrooted_arrival, voice_crossing, voice_unison]
+        chromatic_diagnosis:
+          faults: 15
+          semitones_above_the_hand_root: {'3': 7, '4': 3, '6': 1, '9': 1, '10': 3}
+          would_be_licit_as_the_minor_third_of_the_hand_root: 7
+          would_be_licit_as_the_major_third_of_the_hand_root: 3
+          would_be_licit_as_the_minor_seventh_of_the_hand_root: 3
+          raised_6th_of_a_minor_key: 1
+          the_hand_alternative_root_licenses_it: 2
+          a_neighbouring_key_region_licenses_it: 0
+          over_the_figural_duration_cap: 1
+          licit_semitone_partner_lag: {'1': 1, '4': 1, None: 13}
+          resolution_present_but_not_adjacent: 1
+        chromatic_faults:
+        - {where: bar 21 beat 1.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 21 beat 2.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 21 beat 3.25, pitch: D#3, slot: ii of Am, semitones_above_root: 4, is_minor_third_of_root: false, is_major_third_of_root: true,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: 4}
+        - {where: bar 24 beat 3.75, pitch: F#3, slot: i of Am, semitones_above_root: 9, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: true, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 25, pitch: D#3, slot: VI of Am, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: true, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 31 beat 3, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 31 beat 3.5, pitch: A#3, slot: I of C, semitones_above_root: 10, is_minor_third_of_root: false, is_major_third_of_root: false,
+          is_minor_seventh_of_root: true, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 1.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 1.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.5, pitch: D#4, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 2.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3.25, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 58 beat 3.75, pitch: D#3, slot: I of C, semitones_above_root: 3, is_minor_third_of_root: true, is_major_third_of_root: false,
+          is_minor_seventh_of_root: false, is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false,
+          duration: 1/16, over_figural_cap: false, licit_semitone_partner_lag: null}
+        - {where: bar 79, pitch: D#2, slot: vi of C, semitones_above_root: 6, is_minor_third_of_root: false, is_major_third_of_root: false, is_minor_seventh_of_root: false,
+          is_raised_6th_of_a_minor_key: false, hand_alternative_root_licenses_it: false, a_neighbouring_key_region_licenses_it: false, duration: 3/4,
+          over_figural_cap: true, licit_semitone_partner_lag: 1}
+        faults:
+        - {where: bar 21, bar: 21, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 8x across bars 21-23 (literal pitch+duration
+            repeat)}
+        - {where: bar 45, bar: 45, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 6x across bars 45-47 (literal pitch+duration
+            repeat)}
+        - {where: bar 62, bar: 62, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 62-62 (literal pitch+duration
+            repeat)}
+        - {where: bar 64, bar: 64, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 64-64 (literal pitch+duration
+            repeat)}
+        - {where: bar 66, bar: 66, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 66-66 (literal pitch+duration
+            repeat)}
+        - {where: bar 68, bar: 68, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 68-68 (literal pitch+duration
+            repeat)}
+        - {where: bar 70, bar: 70, kind: literal_repeat, severity: error, detail: voice 0 loops a 4-event cell 3x across bars 70-70 (literal pitch+duration
+            repeat)}

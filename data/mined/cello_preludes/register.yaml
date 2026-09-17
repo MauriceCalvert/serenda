@@ -1,0 +1,2588 @@
+# M5 THE INSTRUMENT -- register, open strings, multi-stops and the second MIDI track of the
+# six cello-suite preludes (BWV 1007-1012 movement 1) + BWV 1006/1 violin comparator.
+# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_register.py --db D:\projects\serenda\corpus\canonical.db
+# Method and every definition: that tool's docstring. Units: MIDI numbers, 1-based bars,
+# corpus denominator-unit beats, frac = start of bar/onset over the part's length (bar 1 = 0).
+# A part is one METRE SEGMENT: BWV 1011 has two (bars 1-26 4/4 introduction, 27-223 3/8 fugue).
+# Register/open-string/interval/multi-stop numbers read the MERGED line (both actuators, same-
+# onset same-pitch duplicates dropped). Negative results are data: an empty list means measured
+# and absent. Pedal detection is strict onset-periodic (see the docstring): it misses a pedal
+# recurring irregularly and a sustained (held) pedal -- held notes are listed separately.
+# tKeyArea local keys are the corpus's detected areas (low confidence): a cross-check only.
+# GATES follow the written value (measured; `gates` per part, method in the docstring):
+# median gate / IOI where no silence follows, by duration class in whole notes (n notes).
+#   1007 whole: 1/16 0.958 (651), 1/8 0.953 (1), 3/16 0.986 (1); 0 of 653 notes followed by silence
+#   1008 whole: 1/16 0.958 (600), 1/8 0.953 (12), 3/16 0.951 (12), 5/16 0.992 (6), 3/4 0.951 (12); 3 of 645 notes followed by silence
+#   1009 whole: 1/32 1.0 (20), 1/16 0.958 (970), 1/8 0.953 (2), 1/4 0.951 (24), 5/16 0.992 (1); 12 of 1029 notes followed by silence
+#   1010 whole: 1/32 1.0 (33), 1/16 0.958 (215), 1/8 0.953 (589), 3/16 1.267 (10), 1/4 0.951 (7), 5/16 0.992 (1); 1 of 856 notes followed by silence
+#   1011 bars 1-26 in 4/4: 1/32 1.0 (32), 1/16 0.958 (170), 1/8 0.953 (9), 3/16 0.951 (28), 1/4 0.951 (48), 5/16 0.992 (2), 3/8 0.951 (16); 0 of 305 notes followed by silence
+#   1011 bars 27-223 in 3/8: 1/32 1.0 (12), 1/16 0.958 (982), 1/8 0.953 (98), 1/4 0.951 (4); 7 of 1103 notes followed by silence
+#   1012 whole: 1/32 1.0 (8), 1/16 1.0 (202), 1/8 0.953 (1136), 3/16 0.951 (3), 7/16 0.994 (1); 18 of 1368 notes followed by silence
+#   1006 whole: 1/32 1.0 (2), 1/16 1.0 (1613), 1/8 1.0 (10), 1/4 1.0 (3), 3/8 1.0 (6); 0 of 1634 notes followed by silence
+meta:
+  corpus_stamp:
+    schema: canonical
+    db_label: canonical.db
+    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02', 'select@2.0.0@2026-09-17T15:23:02']
+  slice:
+    catalog: BWV
+    catalog_numbers: ['1007', '1008', '1009', '1010', '1011', '1012']
+    ordinal: 1
+    preferred: 1
+    query: SELECT m.ID, m.title, m.key FROM tMovement m JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work WHERE w.catalog = :catalog AND w.catalog_number = :number AND m.ordinal = :ordinal AND m.preferred = 1
+  comparator:
+    catalog: BWV
+    catalog_numbers: ['1006']
+    ordinal: 1
+  movement_ids: {'1007': 368, '1008': 375, '1009': 382, '1010': 389, '1011': 396, '1012': 403}
+  comparator_ids: {'1006': 770}
+  engine_instrument:
+    file: data/instruments/cello.yaml
+    range: [36, 74]
+    max_simultaneous: 2
+  constants:
+    pedal_periods_onsets: [2, 3, 4, 6, 8, 12, 16]
+    pedal_min_hits: 6
+    extreme_band_semitones: 2
+    window_bars: 4
+    ornament_run: {max_ioi_whole_notes: 1/32, max_step_semitones: 2, min_notes: 6}
+    hold_tolerance_whole_notes: 1/32
+claims:
+- {claim: BWV 1007 bars 1-4 sit over a G2 pedal, verdict: confirmed, evidence: 'G2 pedal periods [8] hits 9 1:1-5:1'}
+- {claim: BWV 1007 nadir C2 at bar 21, verdict: confirmed, evidence: 'C2 first at bar 21 (frac 0.476); bars at it [[21, 22]]; bars within 2 semitones [[19, 22], [25, 26], [29, 29]]'}
+- {claim: BWV 1007 open-A pedal bariolage bars 31-36, verdict: confirmed, evidence: 'A3 pedal periods [2, 12, 16] hits 48 30:3.25-37:1.25'}
+- {claim: BWV 1007 D pedal at bars 37-38, verdict: confirmed, evidence: 'D3 pedal periods [2, 8] hits 20 37:2.25-41:3.5'}
+- {claim: BWV 1007 apex G4 at bars 39-41, verdict: partly, evidence: 'G4 first at bar 39 (frac 0.905); bars at it [[39, 40], [42, 42]]; bars within 2 semitones [[38, 42]]'}
+- {claim: BWV 1007 final chord G2 B3 G4 at bar 42, verdict: confirmed, evidence: '42:1 G2+B3+G4'}
+- {claim: 'BWV 1012 reaches G5, above the engine cello ceiling', verdict: confirmed, evidence: 'compass hi G5 (MIDI 79), 20 notes above 74 in bars [[69, 69], [71, 75]]'}
+preludes:
+- catalog_number: '1007'
+  movement_id: 368
+  title: Prelude
+  home_key: G major
+  instrument: cello, standard tuning C2 G2 D3 A3
+  ppq: 384
+  metre_segments: 1
+  parts:
+  - label: whole
+    bars: [1, 42]
+    n_bars: 42
+    metre: 4/4
+    units_whole_notes: {beat: 1/4, half_bar: 1/2}
+    notes_read: 661
+    onsets: 654
+    notes_after_dropping_duplicates: 656
+    actuators:
+      reference_ordinal: 1
+      per_actuator:
+        '1': {notes: 631, lo: C2, hi: G4}
+        '2': {notes: 30, lo: D3, hi: D4}
+      actuator_2_vs_1:
+        notes: 30
+        classes: {interleaved: 4, unison_same_onset: 5, interleaved_reference_repeats_one_pitch: 21}
+        same_onset_intervals_semitones_vs_reference: {}
+        stretches:
+        - {bars: [33, 36], notes: 30, reference_notes: 39, classes: {interleaved: 4, unison_same_onset: 5, interleaved_reference_repeats_one_pitch: 21}}
+    duplicates:
+      count: 5
+      by_actuator_pair_kept_dropped: {1+2: 5}
+      dropped: ['33:3.75 A3', '35:2.75 A3', '35:3.75 A3', '36:1.25 A3', '36:2.25 A3']
+    register:
+      compass: {lo: C2, lo_midi: 36, hi: G4, hi_midi: 67, span_semitones: 31}
+      median_midi: 54.0
+      per_bar:
+        first_bar: 1
+        lo: [43, 43, 43, 43, 43, 49, 50, 40, 40, 50, 50, 48, 51, 43, 42, 43, 43, 43, 38, 37, 36, 36, 50, 45, 38, 38, 45, 40, 38, 47, 45, 50, 50, 50, 55, 52, 50, 50, 50, 50, 50, 43]
+        hi: [59, 60, 60, 59, 59, 57, 62, 55, 62, 62, 59, 60, 57, 57, 50, 53, 52, 60, 59, 55, 54, 62, 62, 63, 60, 61, 62, 62, 60, 59, 57, 57, 59, 62, 60, 57, 58, 66, 67, 67, 66, 67]
+        median: [53.5, 55.5, 56.5, 56.0, 54.0, 55.0, 56.0, 50.5, 52.0, 54.0, 52.5, 55.5, 54.0, 54.0, 48.0, 49.5, 49.0, 56.5, 49.0, 53.0, 51.0, 51.0, 57.0, 59.5, 50.0, 57.0, 55.0, 50.0, 55, 52.0, 54.5, 56.0, 57.0, 57.0, 57.0, 57.0, 52.5, 54.5, 59.0, 57.0, 60.0, 59]
+      windows_4_bar:
+      - {bars: [1, 4], frac: 0.0, lo: 43, hi: 60, median: 56.0}
+      - {bars: [5, 8], frac: 0.095, lo: 40, hi: 62, median: 55.0}
+      - {bars: [9, 12], frac: 0.19, lo: 40, hi: 62, median: 53.0}
+      - {bars: [13, 16], frac: 0.286, lo: 42, hi: 57, median: 51.0}
+      - {bars: [17, 20], frac: 0.381, lo: 37, hi: 60, median: 52.0}
+      - {bars: [21, 24], frac: 0.476, lo: 36, hi: 63, median: 54.0}
+      - {bars: [25, 28], frac: 0.571, lo: 38, hi: 62, median: 54.0}
+      - {bars: [29, 32], frac: 0.667, lo: 38, hi: 60, median: 54}
+      - {bars: [33, 36], frac: 0.762, lo: 50, hi: 62, median: 57.0}
+      - {bars: [37, 40], frac: 0.857, lo: 50, hi: 67, median: 57.0}
+      - {bars: [41, 42], frac: 0.952, lo: 43, hi: 67, median: 60}
+      apex:
+        pitch: G4
+        midi: 67
+        first: {bar: 39, beat: 1, frac: 0.905}
+        notes_at_extreme: 13
+        bars_at_extreme:
+        - [39, 40]
+        - [42, 42]
+        band_semitones: 2
+        band_bar_runs:
+        - [38, 42]
+        longest_band_run:
+          bars: [38, 42]
+          length: 5
+          frac_start: 0.881
+          frac_end: 1.0
+      nadir:
+        pitch: C2
+        midi: 36
+        first: {bar: 21, beat: 1, frac: 0.476}
+        notes_at_extreme: 3
+        bars_at_extreme:
+        - [21, 22]
+        band_semitones: 2
+        band_bar_runs:
+        - [19, 22]
+        - [25, 26]
+        - [29, 29]
+        longest_band_run:
+          bars: [19, 22]
+          length: 4
+          frac_start: 0.429
+          frac_end: 0.524
+      span_per_unit:
+        beat:
+          units_with_notes: 165
+          median: 7
+          p90: 16
+          max: 24
+          max_at: {bar: 42, beat: 1, frac: 0.976}
+          share_ge_octave: 0.206
+        half_bar:
+          units_with_notes: 83
+          median: 12
+          p90: 18
+          max: 26
+          max_at: {bar: 22, beat: 1, frac: 0.5}
+          share_ge_octave: 0.506
+      arc:
+        quarters:
+        - bars: [1, 10]
+          median: 55.0
+          lo: 40
+          hi: 62
+          mean_bar_hi: 59.5
+          mean_bar_lo: 44.4
+        - bars: [11, 21]
+          median: 52.0
+          lo: 36
+          hi: 60
+          mean_bar_hi: 56.0
+          mean_bar_lo: 43.1
+        - bars: [22, 31]
+          median: 54
+          lo: 36
+          hi: 63
+          mean_bar_hi: 60.8
+          mean_bar_lo: 42.2
+        - bars: [32, 42]
+          median: 57
+          lo: 43
+          hi: 67
+          mean_bar_hi: 62.4
+          mean_bar_lo: 50.0
+        bar_median_trend: {pearson_r: 0.347, semitones_per_10_bars: 0.87}
+        highest_median_window: {bars: [41, 42], frac: 0.952, lo: 43, hi: 67, median: 60}
+        lowest_median_window: {bars: [13, 16], frac: 0.286, lo: 42, hi: 57, median: 51.0}
+    open_strings:
+      strings: [C2, G2, D3, A3]
+      notes: 656
+      on_open_string_pitch: 213
+      share: 0.325
+      per_string:
+        C2: {exact: 3, share: 0.005, same_pitch_class_other_octave: 65}
+        G2: {exact: 22, share: 0.034, same_pitch_class_other_octave: 74}
+        D3: {exact: 76, share: 0.116, same_pitch_class_other_octave: 18}
+        A3: {exact: 112, share: 0.171, same_pitch_class_other_octave: 16}
+      per_bar_counts:
+        first_bar: 1
+        C2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        G2: [2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+        D3: [6, 0, 0, 0, 1, 0, 2, 0, 2, 3, 6, 1, 0, 1, 6, 0, 2, 0, 2, 0, 4, 2, 1, 1, 2, 1, 0, 2, 2, 2, 1, 2, 2, 1, 0, 0, 7, 8, 2, 2, 2, 0]
+        A3: [2, 0, 0, 2, 1, 6, 5, 0, 1, 3, 0, 4, 4, 1, 0, 0, 0, 0, 1, 0, 0, 1, 4, 1, 2, 4, 2, 2, 2, 2, 6, 8, 9, 9, 10, 10, 2, 0, 0, 8, 0, 0]
+    top_string_pitch_test:
+      top_open_string: A3
+      pitch_classes_at_or_above: {C: 41, C#: 8, D: 14, D#: 2, E: 1, F: 1, F#: 7, G: 13, G#: 0, A: 112, A#: 4, B: 52}
+      home_key:
+        at_or_above_top_string: {notes: 255, outside_collection: 0.059, outside_collection_a_tone_above: 0.239, fits: sounding}
+        control_below: {notes: 401, outside_collection: 0.075, outside_collection_a_tone_above: 0.312, fits: sounding}
+      local_key_area:
+        at_or_above_top_string: {notes: 255, outside_collection: 0.082, outside_collection_a_tone_above: 0.404, fits: sounding}
+        control_below: {notes: 401, outside_collection: 0.1, outside_collection_a_tone_above: 0.416, fits: sounding}
+    pedals:
+      summary:
+        regions: 12
+        pedals: 6
+        pedals_on_open_string: 4
+        figure_pivots: 6
+        figure_pivots_on_open_string: 1
+        downbeat_bass_pedals: 2
+        downbeat_bass_pedals_on_open_string: 2
+        bars_under_either_pedal: 21
+        bars_under_either_pedal_share: 0.5
+        pedals_home_degree_5:
+        - {pitch: D3, open_string: true, bars: [37, 41], frac: [0.865, 0.967]}
+        pedals_home_degree_1:
+        - {pitch: G2, open_string: true, bars: [1, 5], frac: [0.0, 0.095]}
+        - {pitch: G2, open_string: true, bars: [16, 19], frac: [0.357, 0.429]}
+        - {pitch: G4, open_string: false, bars: [39, 40], frac: [0.905, 0.946]}
+        bass_pedals_home_degree_5: []
+        bass_pedals_home_degree_1:
+        - {pitch: G2, bars: [1, 5], frac_span: [0.0, 0.119]}
+        - {pitch: G2, bars: [16, 19], frac_span: [0.357, 0.452]}
+        apex_first_onset_inside:
+        - {pitch: D3, kind: pedal, home_degree: '5'}
+        - {pitch: G4, kind: pedal, home_degree: '1'}
+        pedals_4_plus_bars:
+          min_bars: 4
+          count: 4
+          on_open_string: 4
+          off_open_string: 0
+          bass_count: 3
+          bass_on_open_string: 3
+          bass_off_open_string: 0
+          items:
+          - {pitch: G2, open_string: true, bars: [1, 5], n_bars: 5, detectors: [downbeat_bass, periodic], positions: [downbeat_lowest, lowest], home_degree: '1'}
+          - {pitch: G2, open_string: true, bars: [16, 19], n_bars: 4, detectors: [downbeat_bass, periodic], positions: [downbeat_lowest, lowest], home_degree: '1'}
+          - {pitch: A3, open_string: true, bars: [30, 37], n_bars: 8, detectors: [periodic], positions: [inner], home_degree: '2'}
+          - {pitch: D3, open_string: true, bars: [37, 41], n_bars: 5, detectors: [periodic], positions: [lowest], home_degree: '5'}
+      regions:
+      - {pitch: G2, midi: 43, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [8], hits: 9, start: {bar: 1, beat: 1, frac: 0.0}, end: {bar: 5, beat: 1, frac: 0.095}, span_bars: 4.0, home_degree: '1', local_key: G major, local_degree: '1', span_share_sounding_pitch: 0.138, hits_per_beat: 0.53}
+      - {pitch: C4, midi: 60, open_string: false, kind: pedal, position_in_span: highest, alternation: false, periods: [4], hits: 8, start: {bar: 2, beat: 1.5, frac: 0.027}, end: {bar: 3, beat: 4.5, frac: 0.068}, span_bars: 1.75, home_degree: '4', local_key: G major, local_degree: '4', span_share_sounding_pitch: 0.414, hits_per_beat: 1.0}
+      - {pitch: G3, midi: 55, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 6, beat: 1.25, frac: 0.121}, end: {bar: 6, beat: 4.75, frac: 0.141}, span_bars: 0.88, home_degree: '1', local_key: G major, local_degree: '1', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: F#3, midi: 54, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 9, start: {bar: 13, beat: 1.25, frac: 0.287}, end: {bar: 14, beat: 1.25, frac: 0.311}, span_bars: 1.0, home_degree: '7', local_key: D major, local_degree: '3', span_share_sounding_pitch: 0.529, hits_per_beat: 1.8}
+      - {pitch: C3, midi: 48, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 15, beat: 1.25, frac: 0.335}, end: {bar: 15, beat: 4.75, frac: 0.356}, span_bars: 0.88, home_degree: '4', local_key: C major, local_degree: '1', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: G2, midi: 43, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [8], hits: 7, start: {bar: 16, beat: 1, frac: 0.357}, end: {bar: 19, beat: 1, frac: 0.429}, span_bars: 3.0, home_degree: '1', local_key: C major, local_degree: '5', span_share_sounding_pitch: 0.143, hits_per_beat: 0.54}
+      - {pitch: A3, midi: 57, open_string: true, kind: pedal, position_in_span: inner, alternation: true, periods: [2, 12, 16], hits: 48, start: {bar: 30, beat: 3.25, frac: 0.704}, end: {bar: 37, beat: 1.25, frac: 0.859}, span_bars: 6.5, home_degree: '2', local_key: D major, local_degree: '5', span_share_sounding_pitch: 0.514, hits_per_beat: 1.78}
+      - {pitch: D3, midi: 50, open_string: true, kind: pedal, position_in_span: lowest, alternation: true, periods: [2, 8], hits: 20, start: {bar: 37, beat: 2.25, frac: 0.865}, end: {bar: 41, beat: 3.5, frac: 0.967}, span_bars: 4.31, home_degree: '5', local_key: D major, local_degree: '1', span_share_sounding_pitch: 0.286, hits_per_beat: 1.11}
+      - {pitch: G4, midi: 67, open_string: false, kind: pedal, position_in_span: highest, alternation: false, periods: [4], hits: 8, start: {bar: 39, beat: 1, frac: 0.905}, end: {bar: 40, beat: 4, frac: 0.946}, span_bars: 1.75, home_degree: '1', local_key: D major, local_degree: '4', span_share_sounding_pitch: 0.379, hits_per_beat: 1.0}
+      - {pitch: B3, midi: 59, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 39, beat: 1.25, frac: 0.906}, end: {bar: 39, beat: 4.75, frac: 0.927}, span_bars: 0.88, home_degree: '3', local_key: D major, local_degree: '6', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: A3, midi: 57, open_string: true, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 40, beat: 1.25, frac: 0.93}, end: {bar: 40, beat: 4.75, frac: 0.951}, span_bars: 0.88, home_degree: '2', local_key: G major, local_degree: '2', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: C4, midi: 60, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 41, beat: 1.25, frac: 0.954}, end: {bar: 41, beat: 4.75, frac: 0.975}, span_bars: 0.88, home_degree: '4', local_key: G major, local_degree: '4', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      downbeat_bass_pedals:
+      - {pitch: G2, midi: 43, open_string: true, bars: [1, 5], n_bars: 5, frac_span: [0.0, 0.119], held_downbeats: 0, home_degree: '1', local_key: G major, local_degree: '1'}
+      - {pitch: G2, midi: 43, open_string: true, bars: [16, 19], n_bars: 4, frac_span: [0.357, 0.452], held_downbeats: 0, home_degree: '1', local_key: C major, local_degree: '5'}
+    intervals:
+      chain_breaks_at_multistops: 1
+      all:
+        n: 652
+        abs_histogram: {'0': 17, '1': 95, '2': 181, '3': 76, '4': 39, '5': 39, '6': 50, '7': 35, '8': 34, '9': 29, '10': 24, '11': 12, '12': 6, over_12: 15}
+        share: {repeat_0: 0.026, step_1_2: 0.423, third_3_4: 0.176, fourth_5: 0.06, tritone_6: 0.077, fifth_or_more_ge_7: 0.238, octave_or_more_ge_12: 0.032}
+        ascending_share_of_moves: 0.483
+        mean_abs: 4.3
+      ornament_runs: []
+      without_ornament_runs:
+        n: 652
+        abs_histogram: {'0': 17, '1': 95, '2': 181, '3': 76, '4': 39, '5': 39, '6': 50, '7': 35, '8': 34, '9': 29, '10': 24, '11': 12, '12': 6, over_12: 15}
+        share: {repeat_0: 0.026, step_1_2: 0.423, third_3_4: 0.176, fourth_5: 0.06, tritone_6: 0.077, fifth_or_more_ge_7: 0.238, octave_or_more_ge_12: 0.032}
+        ascending_share_of_moves: 0.483
+        mean_abs: 4.3
+      largest_leaps:
+      - {semitones: 22, from: D2, to: C4, at: {bar: 29, beat: 1.5, frac: 0.67}}
+      - {semitones: -19, from: G3, to: C2, at: {bar: 21, beat: 1, frac: 0.476}}
+      - {semitones: -18, from: G3, to: C#2, at: {bar: 20, beat: 3, frac: 0.464}}
+      - {semitones: -18, from: F#3, to: C2, at: {bar: 21, beat: 3, frac: 0.488}}
+      - {semitones: -18, from: F#3, to: C2, at: {bar: 22, beat: 1, frac: 0.5}}
+      - {semitones: -17, from: D4, to: A2, at: {bar: 22, beat: 3.25, frac: 0.513}}
+      - {semitones: 17, from: D3, to: G4, at: {bar: 39, beat: 1, frac: 0.905}}
+      - {semitones: 16, from: D3, to: F#4, at: {bar: 38, beat: 4.5, frac: 0.902}}
+      unit_boundaries:
+        beat:
+          across_boundary: {n: 163, mean_abs: 4.26, median_abs: 2, share_ge_5: 0.344, share_ge_7: 0.245}
+          within_unit: {n: 489, mean_abs: 4.31, median_abs: 3, share_ge_5: 0.384, share_ge_7: 0.235}
+        half_bar:
+          across_boundary: {n: 81, mean_abs: 5.79, median_abs: 5, share_ge_5: 0.506, share_ge_7: 0.383}
+          within_unit: {n: 571, mean_abs: 4.09, median_abs: 3, share_ge_5: 0.356, share_ge_7: 0.217}
+    multistops:
+      count: 1
+      share_of_onsets: 0.002
+      by_size: {3: 1}
+      with_a_held_note: 0
+      items:
+      - {at: {bar: 42, beat: 1, frac: 0.976}, pitches: [G2, B3, G4], midis: [43, 59, 67], intervals_from_lowest: [16, 24], actuators: [1, 1, 1], roles: [final_bar, downbeat, corpus_cadence_bar, apex_band, open_string_lowest], held_over_onsets: {}}
+    held_notes:
+      count: 0
+      hold_tolerance_whole_notes: 1/32
+      items: []
+    gates:
+      interior_notes: 653
+      followed_by_silence: 0
+      silence_min_whole_notes: 1/16
+      ratio_median_without_silence: 0.958
+      by_duration_class:
+      - {ioi_whole_notes: 1/16, notes: 651, followed_by_silence: 0, without_silence: 651, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 0.958, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 497, gate_reaches_next_onset: 154, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/8, notes: 1, followed_by_silence: 0, without_silence: 1, ratio_min: 0.953, ratio_p10: 0.953, ratio_median: 0.953, ratio_p90: 0.953, ratio_max: 0.953, modal_shortfall_whole_notes: 3/512, modal_shortfall_notes: 1, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/16, notes: 1, followed_by_silence: 0, without_silence: 1, ratio_min: 0.986, ratio_p10: 0.986, ratio_median: 0.986, ratio_p90: 0.986, ratio_max: 0.986, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 1, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      silence_followed_notes: []
+      short_without_silence: []
+    final_bars: ['41:1 F#4(0.24q)', '41:1.25 C4(0.25q)', '41:1.5 D3(0.25q)', '41:1.75 C4(0.24q)', '41:2 F#4(0.24q)', '41:2.25 C4(0.24q)', '41:2.5 F#4(0.24q)', '41:2.75 C4(0.24q)', '41:3 F#4(0.24q)', '41:3.25 C4(0.25q)', '41:3.5 D3(0.25q)', '41:3.75 C4(0.24q)', '41:4 F#4(0.24q)', '41:4.25 C4(0.24q)', '41:4.5 F#4(0.24q)', '41:4.75 C4(0.24q)', '42:1 G2(3.8q)+B3(3.8q)+G4(3.8q)']
+    engine_range:
+      engine_range: [36, 74]
+      engine_max_simultaneous: 2
+      notes_above: 0
+      above_bar_runs: []
+      above_pitches: []
+      notes_below: 0
+      multistops_over_max: 1
+      over_max_bar_runs:
+      - [42, 42]
+      widest_double_stop_semitones: null
+- catalog_number: '1008'
+  movement_id: 375
+  title: Prelude
+  home_key: D minor
+  instrument: cello, standard tuning C2 G2 D3 A3
+  ppq: 384
+  metre_segments: 1
+  parts:
+  - label: whole
+    bars: [1, 63]
+    n_bars: 63
+    metre: 3/4
+    units_whole_notes: {beat: 1/4, bar: 3/4}
+    notes_read: 649
+    onsets: 634
+    notes_after_dropping_duplicates: 649
+    actuators:
+      reference_ordinal: 1
+      per_actuator:
+        '1': {notes: 647, lo: C#2, hi: G4}
+        '2': {notes: 2, lo: C#2, hi: A#2}
+      actuator_2_vs_1:
+        notes: 2
+        classes: {other_interval_same_onset: 2}
+        same_onset_intervals_semitones_vs_reference: {-18: 1, -9: 1}
+        stretches:
+        - {bars: [54, 54], notes: 2, reference_notes: 10, classes: {other_interval_same_onset: 2}}
+    duplicates:
+      count: 0
+      by_actuator_pair_kept_dropped: {}
+      dropped: []
+    register:
+      compass: {lo: C#2, lo_midi: 37, hi: G4, hi_midi: 67, span_semitones: 30}
+      median_midi: 53
+      per_bar:
+        first_bar: 1
+        lo: [50, 49, 52, 45, 46, 46, 45, 50, 43, 45, 45, 43, 41, 38, 43, 40, 45, 47, 48, 50, 50, 48, 44, 43, 42, 43, 46, 50, 53, 45, 50, 45, 45, 50, 45, 50, 50, 49, 45, 37, 50, 44, 57, 57, 57, 57, 53, 43, 50, 49, 49, 42, 38, 37, 38, 40, 41, 43, 45, 45, 45, 45, 38]
+        hi: [57, 58, 64, 57, 62, 62, 60, 60, 58, 60, 62, 55, 48, 54, 50, 56, 57, 62, 64, 65, 62, 57, 59, 60, 57, 55, 58, 62, 65, 61, 62, 56, 57, 62, 64, 65, 63, 62, 55, 58, 62, 65, 65, 67, 65, 64, 62, 61, 58, 64, 62, 51, 46, 55, 53, 55, 62, 63, 61, 62, 62, 61, 62]
+        median: [52.5, 55.0, 56.0, 51.5, 56.0, 55.0, 54.0, 54.0, 53.0, 52.5, 55.0, 49.0, 45.0, 47.0, 46.0, 49.0, 51.0, 57.0, 57.0, 61.0, 58.0, 52.5, 50.0, 50.0, 48.0, 50.5, 54.0, 57.5, 61.0, 55.0, 55.0, 52.0, 52.0, 57.0, 55.0, 57.5, 55.0, 53.0, 49.5, 55.0, 53.0, 62.0, 59.0, 64.0, 62.0, 61.0, 59.0, 52, 55.0, 55.0, 53.0, 46.0, 43.0, 46.5, 47.0, 49.0, 55.0, 55.0, 55, 53, 52, 52, 49.0]
+      windows_4_bar:
+      - {bars: [1, 4], frac: 0.0, lo: 45, hi: 64, median: 53.0}
+      - {bars: [5, 8], frac: 0.063, lo: 45, hi: 62, median: 55.0}
+      - {bars: [9, 12], frac: 0.127, lo: 43, hi: 62, median: 52.0}
+      - {bars: [13, 16], frac: 0.19, lo: 38, hi: 56, median: 46.5}
+      - {bars: [17, 20], frac: 0.254, lo: 45, hi: 65, median: 57.0}
+      - {bars: [21, 24], frac: 0.317, lo: 43, hi: 62, median: 52.0}
+      - {bars: [25, 28], frac: 0.381, lo: 42, hi: 62, median: 51.5}
+      - {bars: [29, 32], frac: 0.444, lo: 45, hi: 65, median: 55.0}
+      - {bars: [33, 36], frac: 0.508, lo: 45, hi: 65, median: 55.0}
+      - {bars: [37, 40], frac: 0.571, lo: 37, hi: 63, median: 53.0}
+      - {bars: [41, 44], frac: 0.635, lo: 44, hi: 67, median: 60.0}
+      - {bars: [45, 48], frac: 0.698, lo: 43, hi: 65, median: 61}
+      - {bars: [49, 52], frac: 0.762, lo: 42, hi: 64, median: 53.0}
+      - {bars: [53, 56], frac: 0.825, lo: 37, hi: 55, median: 45.5}
+      - {bars: [57, 60], frac: 0.889, lo: 41, hi: 63, median: 55.0}
+      - {bars: [61, 63], frac: 0.952, lo: 38, hi: 62, median: 52.0}
+      apex:
+        pitch: G4
+        midi: 67
+        first: {bar: 44, beat: 1, frac: 0.683}
+        notes_at_extreme: 3
+        bars_at_extreme:
+        - [44, 44]
+        band_semitones: 2
+        band_bar_runs:
+        - [20, 20]
+        - [29, 29]
+        - [36, 36]
+        - [42, 45]
+        longest_band_run:
+          bars: [42, 45]
+          length: 4
+          frac_start: 0.651
+          frac_end: 0.714
+      nadir:
+        pitch: C#2
+        midi: 37
+        first: {bar: 40, beat: 1, frac: 0.619}
+        notes_at_extreme: 2
+        bars_at_extreme:
+        - [40, 40]
+        - [54, 54]
+        band_semitones: 2
+        band_bar_runs:
+        - [14, 14]
+        - [40, 40]
+        - [53, 55]
+        - [63, 63]
+        longest_band_run:
+          bars: [53, 55]
+          length: 3
+          frac_start: 0.825
+          frac_end: 0.873
+      span_per_unit:
+        beat:
+          units_with_notes: 177
+          median: 6
+          p90: 12
+          max: 24
+          max_at: {bar: 63, beat: 1, frac: 0.984}
+          share_ge_octave: 0.119
+        bar:
+          units_with_notes: 63
+          median: 13
+          p90: 18
+          max: 24
+          max_at: {bar: 63, beat: 1, frac: 0.984}
+          share_ge_octave: 0.746
+      arc:
+        quarters:
+        - bars: [1, 15]
+          median: 53.0
+          lo: 38
+          hi: 64
+          mean_bar_hi: 57.8
+          mean_bar_lo: 45.4
+        - bars: [16, 31]
+          median: 53.0
+          lo: 40
+          hi: 65
+          mean_bar_hi: 60.1
+          mean_bar_lo: 46.5
+        - bars: [32, 47]
+          median: 57.0
+          lo: 37
+          hi: 67
+          mean_bar_hi: 62.0
+          mean_bar_lo: 49.4
+        - bars: [48, 63]
+          median: 51
+          lo: 37
+          hi: 64
+          mean_bar_hi: 58.6
+          mean_bar_lo: 43.0
+        bar_median_trend: {pearson_r: -0.003, semitones_per_10_bars: -0.01}
+        highest_median_window: {bars: [45, 48], frac: 0.698, lo: 43, hi: 65, median: 61}
+        lowest_median_window: {bars: [53, 56], frac: 0.825, lo: 37, hi: 55, median: 45.5}
+    open_strings:
+      strings: [C2, G2, D3, A3]
+      notes: 649
+      on_open_string_pitch: 142
+      share: 0.219
+      per_string:
+        C2: {exact: 0, share: 0.0, same_pitch_class_other_octave: 46}
+        G2: {exact: 17, share: 0.026, same_pitch_class_other_octave: 68}
+        D3: {exact: 55, share: 0.085, same_pitch_class_other_octave: 41}
+        A3: {exact: 70, share: 0.108, same_pitch_class_other_octave: 36}
+      per_bar_counts:
+        first_bar: 1
+        C2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        G2: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0]
+        D3: [2, 0, 0, 1, 1, 0, 0, 1, 1, 1, 2, 1, 0, 1, 1, 3, 1, 1, 0, 1, 1, 2, 3, 0, 2, 1, 2, 1, 0, 0, 1, 3, 0, 1, 0, 2, 1, 1, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 2, 0, 1, 2, 1, 2, 1, 0, 0, 0, 0, 0]
+        A3: [1, 2, 1, 1, 2, 1, 1, 3, 1, 2, 1, 0, 0, 0, 0, 0, 1, 2, 3, 1, 3, 1, 0, 2, 1, 0, 2, 1, 2, 1, 3, 0, 1, 4, 0, 3, 2, 2, 0, 1, 2, 0, 5, 1, 1, 1, 1, 0, 0, 2, 1, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0]
+    top_string_pitch_test:
+      top_open_string: A3
+      pitch_classes_at_or_above: {C: 19, C#: 22, D: 36, D#: 2, E: 19, F: 11, F#: 0, G: 3, G#: 0, A: 70, A#: 27, B: 17}
+      home_key:
+        at_or_above_top_string: {notes: 226, outside_collection: 0.009, outside_collection_a_tone_above: 0.168, fits: sounding}
+        control_below: {notes: 423, outside_collection: 0.076, outside_collection_a_tone_above: 0.27, fits: sounding}
+      local_key_area:
+        at_or_above_top_string: {notes: 226, outside_collection: 0.071, outside_collection_a_tone_above: 0.261, fits: sounding}
+        control_below: {notes: 423, outside_collection: 0.085, outside_collection_a_tone_above: 0.322, fits: sounding}
+    pedals:
+      summary:
+        regions: 0
+        pedals: 0
+        pedals_on_open_string: 0
+        figure_pivots: 0
+        figure_pivots_on_open_string: 0
+        downbeat_bass_pedals: 1
+        downbeat_bass_pedals_on_open_string: 0
+        bars_under_either_pedal: 4
+        bars_under_either_pedal_share: 0.063
+        pedals_home_degree_5: []
+        pedals_home_degree_1: []
+        bass_pedals_home_degree_5:
+        - {pitch: A2, bars: [59, 62], frac_span: [0.921, 0.984]}
+        bass_pedals_home_degree_1: []
+        apex_first_onset_inside: []
+        pedals_4_plus_bars:
+          min_bars: 4
+          count: 1
+          on_open_string: 0
+          off_open_string: 1
+          bass_count: 1
+          bass_on_open_string: 0
+          bass_off_open_string: 1
+          items:
+          - {pitch: A2, open_string: false, bars: [59, 62], n_bars: 4, detectors: [downbeat_bass], positions: [downbeat_lowest], home_degree: '5'}
+      regions: []
+      downbeat_bass_pedals:
+      - {pitch: A2, midi: 45, open_string: false, bars: [59, 62], n_bars: 4, frac_span: [0.921, 0.984], held_downbeats: 0, home_degree: '5', local_key: D minor, local_degree: '5'}
+    intervals:
+      chain_breaks_at_multistops: 7
+      all:
+        n: 624
+        abs_histogram: {'0': 0, '1': 147, '2': 175, '3': 101, '4': 59, '5': 35, '6': 21, '7': 22, '8': 16, '9': 24, '10': 20, '11': 2, '12': 0, over_12: 2}
+        share: {repeat_0: 0.0, step_1_2: 0.516, third_3_4: 0.256, fourth_5: 0.056, tritone_6: 0.034, fifth_or_more_ge_7: 0.138, octave_or_more_ge_12: 0.003}
+        ascending_share_of_moves: 0.457
+        mean_abs: 3.34
+      ornament_runs: []
+      without_ornament_runs:
+        n: 624
+        abs_histogram: {'0': 0, '1': 147, '2': 175, '3': 101, '4': 59, '5': 35, '6': 21, '7': 22, '8': 16, '9': 24, '10': 20, '11': 2, '12': 0, over_12: 2}
+        share: {repeat_0: 0.0, step_1_2: 0.516, third_3_4: 0.256, fourth_5: 0.056, tritone_6: 0.034, fifth_or_more_ge_7: 0.138, octave_or_more_ge_12: 0.003}
+        ascending_share_of_moves: 0.457
+        mean_abs: 3.34
+      largest_leaps:
+      - {semitones: -16, from: C#4, to: A2, at: {bar: 35, beat: 3, frac: 0.55}}
+      - {semitones: -14, from: A3, to: G2, at: {bar: 58, beat: 1, frac: 0.905}}
+      - {semitones: -11, from: A3, to: A#2, at: {bar: 26, beat: 1, frac: 0.397}}
+      - {semitones: -11, from: E4, to: F3, at: {bar: 51, beat: 1, frac: 0.794}}
+      - {semitones: -10, from: F3, to: G2, at: {bar: 9, beat: 1, frac: 0.127}}
+      - {semitones: -10, from: G3, to: A2, at: {bar: 10, beat: 1, frac: 0.143}}
+      - {semitones: -10, from: C3, to: D2, at: {bar: 14, beat: 2, frac: 0.212}}
+      - {semitones: 10, from: D2, to: C3, at: {bar: 14, beat: 2.25, frac: 0.213}}
+      unit_boundaries:
+        beat:
+          across_boundary: {n: 168, mean_abs: 3.8, median_abs: 2.0, share_ge_5: 0.333, share_ge_7: 0.208}
+          within_unit: {n: 456, mean_abs: 3.18, median_abs: 2.0, share_ge_5: 0.189, share_ge_7: 0.112}
+        bar:
+          across_boundary: {n: 54, mean_abs: 3.44, median_abs: 2.0, share_ge_5: 0.278, share_ge_7: 0.204}
+          within_unit: {n: 570, mean_abs: 3.34, median_abs: 3.0, share_ge_5: 0.223, share_ge_7: 0.132}
+    multistops:
+      count: 7
+      share_of_onsets: 0.011
+      by_size: {3: 6, 4: 1}
+      with_a_held_note: 1
+      items:
+      - {at: {bar: 48, beat: 1, frac: 0.746}, pitches: [G2, E3, C#4], midis: [43, 52, 61], intervals_from_lowest: [9, 18], actuators: [1, 1, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 54, beat: 1, frac: 0.841}, pitches: [C#2, A#2, G3], midis: [37, 46, 55], intervals_from_lowest: [9, 18], actuators: [2, 2, 1], roles: [downbeat, corpus_cadence_bar], held_over_onsets: {C#2: 1, A#2: 1}}
+      - {at: {bar: 59, beat: 1, frac: 0.921}, pitches: [A2, G3, C#4], midis: [45, 55, 61], intervals_from_lowest: [10, 16], actuators: [1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 60, beat: 1, frac: 0.937}, pitches: [A2, F3, D4], midis: [45, 53, 62], intervals_from_lowest: [8, 17], actuators: [1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 61, beat: 1, frac: 0.952}, pitches: [A2, E3, D4], midis: [45, 52, 62], intervals_from_lowest: [7, 17], actuators: [1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 62, beat: 1, frac: 0.968}, pitches: [A2, E3, C#4], midis: [45, 52, 61], intervals_from_lowest: [7, 16], actuators: [1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 63, beat: 1, frac: 0.984}, pitches: [D2, A2, F3, D4], midis: [38, 45, 53, 62], intervals_from_lowest: [7, 15, 24], actuators: [1, 1, 1, 1], roles: [final_bar, downbeat, corpus_section_start_bar], held_over_onsets: {}}
+    held_notes:
+      count: 2
+      hold_tolerance_whole_notes: 1/32
+      items: ['54:1 C#2 gate 0.95q over 1 onsets', '54:1 A#2 gate 0.95q over 1 onsets']
+    gates:
+      interior_notes: 645
+      followed_by_silence: 3
+      silence_min_whole_notes: 1/16
+      ratio_median_without_silence: 0.958
+      by_duration_class:
+      - {ioi_whole_notes: 1/16, notes: 600, followed_by_silence: 0, without_silence: 600, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 0.958, ratio_p90: 0.958, ratio_max: 0.958, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 600, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/8, notes: 12, followed_by_silence: 0, without_silence: 12, ratio_min: 0.953, ratio_p10: 0.953, ratio_median: 0.953, ratio_p90: 0.953, ratio_max: 0.953, modal_shortfall_whole_notes: 3/512, modal_shortfall_notes: 12, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/16, notes: 12, followed_by_silence: 0, without_silence: 12, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 1.267, ratio_max: 1.267, modal_shortfall_whole_notes: 7/768, modal_shortfall_notes: 10, gate_reaches_next_onset: 0, held_past_next_onset: 2}
+      - {ioi_whole_notes: 5/16, notes: 6, followed_by_silence: 0, without_silence: 6, ratio_min: 0.992, ratio_p10: 0.992, ratio_median: 0.992, ratio_p90: 0.992, ratio_max: 0.992, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 6, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/4, notes: 15, followed_by_silence: 3, without_silence: 12, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 0.951, ratio_max: 0.951, modal_shortfall_whole_notes: 19/512, modal_shortfall_notes: 12, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      silence_followed_notes: ['48:1 G2 ioi 3/4 gate 0.95q ratio 0.317', '48:1 E3 ioi 3/4 gate 0.95q ratio 0.317', '48:1 C#4 ioi 3/4 gate 0.95q ratio 0.317']
+      short_without_silence: []
+    final_bars: ['62:1 A2(2.85q)+E3(2.85q)+C#4(2.85q)', '63:1 D2(2.85q)+A2(2.85q)+F3(2.85q)+D4(2.85q)']
+    engine_range:
+      engine_range: [36, 74]
+      engine_max_simultaneous: 2
+      notes_above: 0
+      above_bar_runs: []
+      above_pitches: []
+      notes_below: 0
+      multistops_over_max: 7
+      over_max_bar_runs:
+      - [48, 48]
+      - [54, 54]
+      - [59, 63]
+      widest_double_stop_semitones: null
+- catalog_number: '1009'
+  movement_id: 382
+  title: Prelude
+  home_key: C major
+  instrument: cello, standard tuning C2 G2 D3 A3
+  ppq: 384
+  metre_segments: 1
+  parts:
+  - label: whole
+    bars: [1, 88]
+    n_bars: 88
+    metre: 3/4
+    units_whole_notes: {beat: 1/4, bar: 3/4}
+    notes_read: 1033
+    onsets: 995
+    notes_after_dropping_duplicates: 1033
+    actuators:
+      reference_ordinal: 1
+      per_actuator:
+        '1': {notes: 945, lo: C2, hi: G4}
+        '2': {notes: 88, lo: C2, hi: D4}
+      actuator_2_vs_1:
+        notes: 88
+        classes: {other_interval_same_onset: 10, interleaved: 14, alone_no_reference_within_a_beat: 64}
+        same_onset_intervals_semitones_vs_reference: {-17: 1, -10: 1, -9: 4, -8: 4}
+        stretches:
+        - {bars: [81, 88], notes: 88, reference_notes: 14, classes: {other_interval_same_onset: 10, interleaved: 14, alone_no_reference_within_a_beat: 64}}
+    duplicates:
+      count: 0
+      by_actuator_pair_kept_dropped: {}
+      dropped: []
+    register:
+      compass: {lo: C2, lo_midi: 36, hi: G4, hi_midi: 67, span_semitones: 31}
+      median_midi: 53
+      per_bar:
+        first_bar: 1
+        lo: [40, 36, 43, 48, 55, 50, 48, 48, 47, 47, 45, 45, 43, 53, 45, 50, 52, 43, 41, 40, 51, 52, 52, 52, 51, 50, 45, 45, 47, 47, 48, 48, 50, 48, 48, 43, 36, 45, 38, 47, 40, 48, 41, 50, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 49, 48, 47, 43, 42, 41, 40, 40, 38, 36, 48, 50, 52, 53, 43, 41, 40, 39, 38, 36, 36, 36, 36, 36, 59, 40, 36]
+        hi: [60, 48, 53, 60, 65, 65, 64, 57, 62, 55, 60, 54, 62, 62, 55, 62, 62, 62, 59, 62, 59, 60, 62, 60, 60, 59, 60, 60, 62, 62, 62, 60, 62, 60, 55, 55, 52, 60, 53, 62, 55, 64, 57, 65, 65, 64, 62, 67, 60, 65, 59, 64, 57, 62, 62, 64, 62, 63, 60, 60, 59, 57, 57, 55, 55, 50, 50, 48, 48, 53, 53, 58, 60, 62, 64, 59, 59, 60, 57, 59, 60, 62, 60, 57, 60, 60, 60, 60]
+        median: [52, 42.0, 48.0, 52.5, 60.0, 59.5, 60.0, 54.0, 59.0, 52.0, 57.0, 50.0, 57.0, 58.0, 52.0, 56.0, 59.0, 52.5, 50.0, 56.0, 57.0, 59.0, 59.0, 57.0, 57.0, 53.5, 50.0, 50.0, 52.5, 53.0, 53.5, 53.5, 56.0, 54.0, 53.0, 53.0, 45.0, 52.0, 46.5, 54.0, 48.5, 55.0, 50.0, 57.0, 59.0, 60.0, 59.0, 59.0, 57.0, 57.0, 55.0, 55.0, 53.0, 53.0, 53.0, 52.0, 53.0, 51.0, 52.0, 54.0, 54.0, 55.0, 52.5, 53.0, 48.0, 48.0, 47.0, 46.0, 45.0, 47.0, 46.0, 55.0, 57.0, 59.0, 60.0, 52.5, 46.5, 51.0, 49.0, 48.0, 51.0, 60.0, 58.0, 53.0, 52.0, 59, 52, 47.5]
+      windows_4_bar:
+      - {bars: [1, 4], frac: 0.0, lo: 36, hi: 60, median: 50}
+      - {bars: [5, 8], frac: 0.045, lo: 48, hi: 65, median: 59.0}
+      - {bars: [9, 12], frac: 0.091, lo: 45, hi: 62, median: 54.0}
+      - {bars: [13, 16], frac: 0.136, lo: 43, hi: 62, median: 55.0}
+      - {bars: [17, 20], frac: 0.182, lo: 40, hi: 62, median: 56.0}
+      - {bars: [21, 24], frac: 0.227, lo: 51, hi: 62, median: 57.0}
+      - {bars: [25, 28], frac: 0.273, lo: 45, hi: 60, median: 53.0}
+      - {bars: [29, 32], frac: 0.318, lo: 47, hi: 62, median: 53.0}
+      - {bars: [33, 36], frac: 0.364, lo: 43, hi: 62, median: 53.0}
+      - {bars: [37, 40], frac: 0.409, lo: 36, hi: 62, median: 52.0}
+      - {bars: [41, 44], frac: 0.455, lo: 40, hi: 65, median: 55.0}
+      - {bars: [45, 48], frac: 0.5, lo: 43, hi: 67, median: 59.0}
+      - {bars: [49, 52], frac: 0.545, lo: 43, hi: 65, median: 56.0}
+      - {bars: [53, 56], frac: 0.591, lo: 43, hi: 64, median: 53.0}
+      - {bars: [57, 60], frac: 0.636, lo: 43, hi: 63, median: 52.5}
+      - {bars: [61, 64], frac: 0.682, lo: 43, hi: 59, median: 53.0}
+      - {bars: [65, 68], frac: 0.727, lo: 40, hi: 55, median: 47.5}
+      - {bars: [69, 72], frac: 0.773, lo: 36, hi: 58, median: 47.0}
+      - {bars: [73, 76], frac: 0.818, lo: 43, hi: 64, median: 57.0}
+      - {bars: [77, 80], frac: 0.864, lo: 38, hi: 60, median: 50.0}
+      - {bars: [81, 84], frac: 0.909, lo: 36, hi: 62, median: 53.0}
+      - {bars: [85, 88], frac: 0.955, lo: 36, hi: 60, median: 59.0}
+      apex:
+        pitch: G4
+        midi: 67
+        first: {bar: 48, beat: 2.5, frac: 0.54}
+        notes_at_extreme: 1
+        bars_at_extreme:
+        - [48, 48]
+        band_semitones: 2
+        band_bar_runs:
+        - [5, 6]
+        - [44, 45]
+        - [48, 48]
+        - [50, 50]
+        longest_band_run:
+          bars: [5, 6]
+          length: 2
+          frac_start: 0.045
+          frac_end: 0.068
+      nadir:
+        pitch: C2
+        midi: 36
+        first: {bar: 2, beat: 1, frac: 0.011}
+        notes_at_extreme: 10
+        bars_at_extreme:
+        - [2, 2]
+        - [37, 37]
+        - [71, 71]
+        - [81, 85]
+        - [88, 88]
+        band_semitones: 2
+        band_bar_runs:
+        - [2, 2]
+        - [37, 37]
+        - [39, 39]
+        - [70, 71]
+        - [80, 85]
+        - [88, 88]
+        longest_band_run:
+          bars: [80, 85]
+          length: 6
+          frac_start: 0.898
+          frac_end: 0.966
+      span_per_unit:
+        beat:
+          units_with_notes: 256
+          median: 8.0
+          p90: 19
+          max: 24
+          max_at: {bar: 48, beat: 2, frac: 0.538}
+          share_ge_octave: 0.34
+        bar:
+          units_with_notes: 88
+          median: 15.0
+          p90: 22
+          max: 26
+          max_at: {bar: 82, beat: 1, frac: 0.92}
+          share_ge_octave: 0.693
+      arc:
+        quarters:
+        - bars: [1, 22]
+          median: 55
+          lo: 36
+          hi: 65
+          mean_bar_hi: 59.5
+          mean_bar_lo: 46.5
+        - bars: [23, 44]
+          median: 53.0
+          lo: 36
+          hi: 65
+          mean_bar_hi: 59.4
+          mean_bar_lo: 46.3
+        - bars: [45, 66]
+          median: 53.0
+          lo: 42
+          hi: 67
+          mean_bar_hi: 60.4
+          mean_bar_lo: 43.6
+        - bars: [67, 88]
+          median: 53.0
+          lo: 36
+          hi: 64
+          mean_bar_hi: 57.7
+          mean_bar_lo: 41.5
+        bar_median_trend: {pearson_r: -0.191, semitones_per_10_bars: -0.32}
+        highest_median_window: {bars: [5, 8], frac: 0.045, lo: 48, hi: 65, median: 59.0}
+        lowest_median_window: {bars: [69, 72], frac: 0.773, lo: 36, hi: 58, median: 47.0}
+    open_strings:
+      strings: [C2, G2, D3, A3]
+      notes: 1033
+      on_open_string_pitch: 252
+      share: 0.244
+      per_string:
+        C2: {exact: 10, share: 0.01, same_pitch_class_other_octave: 155}
+        G2: {exact: 77, share: 0.075, same_pitch_class_other_octave: 89}
+        D3: {exact: 66, share: 0.064, same_pitch_class_other_octave: 45}
+        A3: {exact: 99, share: 0.096, same_pitch_class_other_octave: 30}
+      per_bar_counts:
+        first_bar: 1
+        C2: [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1]
+        G2: [2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 2, 1, 1, 2, 1, 1, 0, 0, 0, 2, 1]
+        D3: [1, 0, 3, 2, 0, 1, 0, 1, 0, 2, 0, 5, 1, 0, 1, 1, 0, 1, 3, 1, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 1, 1, 2, 0, 1, 0, 1, 0, 1, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 3, 0, 1, 3, 3, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 5, 0, 1, 0]
+        A3: [1, 0, 0, 1, 2, 1, 1, 1, 2, 0, 4, 0, 2, 3, 0, 3, 1, 1, 1, 1, 6, 2, 0, 5, 5, 0, 2, 2, 0, 0, 0, 1, 3, 1, 0, 0, 0, 0, 0, 1, 0, 1, 3, 5, 0, 0, 2, 0, 2, 6, 2, 0, 3, 2, 0, 0, 0, 0, 0, 0, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 1, 2, 1, 0, 1, 1, 0, 0, 0, 0, 3, 0, 0, 1, 0]
+    top_string_pitch_test:
+      top_open_string: A3
+      pitch_classes_at_or_above: {C: 99, C#: 0, D: 37, D#: 1, E: 13, F: 8, F#: 0, G: 1, G#: 0, A: 99, A#: 11, B: 101}
+      home_key:
+        at_or_above_top_string: {notes: 370, outside_collection: 0.032, outside_collection_a_tone_above: 0.322, fits: sounding}
+        control_below: {notes: 663, outside_collection: 0.1, outside_collection_a_tone_above: 0.305, fits: sounding}
+      local_key_area:
+        at_or_above_top_string: {notes: 370, outside_collection: 0.043, outside_collection_a_tone_above: 0.319, fits: sounding}
+        control_below: {notes: 663, outside_collection: 0.059, outside_collection_a_tone_above: 0.406, fits: sounding}
+    pedals:
+      summary:
+        regions: 26
+        pedals: 11
+        pedals_on_open_string: 3
+        figure_pivots: 15
+        figure_pivots_on_open_string: 2
+        downbeat_bass_pedals: 2
+        downbeat_bass_pedals_on_open_string: 2
+        bars_under_either_pedal: 36
+        bars_under_either_pedal_share: 0.409
+        pedals_home_degree_5:
+        - {pitch: G3, open_string: false, bars: [29, 32], frac: [0.321, 0.363]}
+        - {pitch: G3, open_string: false, bars: [35, 36], frac: [0.389, 0.408]}
+        - {pitch: G2, open_string: true, bars: [45, 61], frac: [0.5, 0.682]}
+        pedals_home_degree_1:
+        - {pitch: C4, open_string: false, bars: [24, 25], frac: [0.262, 0.281]}
+        - {pitch: C4, open_string: false, bars: [58, 60], frac: [0.657, 0.68]}
+        - {pitch: C3, open_string: false, bars: [68, 69], frac: [0.764, 0.783]}
+        bass_pedals_home_degree_5:
+        - {pitch: G2, bars: [45, 61], frac_span: [0.5, 0.693]}
+        bass_pedals_home_degree_1:
+        - {pitch: C2, bars: [81, 85], frac_span: [0.909, 0.966]}
+        apex_first_onset_inside:
+        - {pitch: G2, kind: pedal, home_degree: '5'}
+        - {pitch: B3, kind: figure_pivot, home_degree: '7'}
+        - {pitch: G2, kind: downbeat_bass_pedal, home_degree: '5'}
+        pedals_4_plus_bars:
+          min_bars: 4
+          count: 3
+          on_open_string: 2
+          off_open_string: 1
+          bass_count: 2
+          bass_on_open_string: 2
+          bass_off_open_string: 0
+          items:
+          - {pitch: G3, open_string: false, bars: [29, 32], n_bars: 4, detectors: [periodic], positions: [inner], home_degree: '5'}
+          - {pitch: G2, open_string: true, bars: [45, 61], n_bars: 17, detectors: [downbeat_bass, periodic], positions: [downbeat_lowest, lowest], home_degree: '5'}
+          - {pitch: C2, open_string: true, bars: [81, 85], n_bars: 5, detectors: [downbeat_bass], positions: [downbeat_lowest], home_degree: '1'}
+      regions:
+      - {pitch: A3, midi: 57, open_string: true, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 21, beat: 1, frac: 0.227}, end: {bar: 21, beat: 3.5, frac: 0.237}, span_bars: 0.83, home_degree: '6', local_key: A minor, local_degree: '1', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: C4, midi: 60, open_string: false, kind: pedal, position_in_span: highest, alternation: false, periods: [4], hits: 6, start: {bar: 24, beat: 1.25, frac: 0.262}, end: {bar: 25, beat: 3.25, frac: 0.281}, span_bars: 1.67, home_degree: '1', local_key: A minor, local_degree: b3, span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: A3, midi: 57, open_string: true, kind: pedal, position_in_span: inner, alternation: false, periods: [4], hits: 6, start: {bar: 24, beat: 1.5, frac: 0.263}, end: {bar: 25, beat: 3.5, frac: 0.282}, span_bars: 1.67, home_degree: '6', local_key: A minor, local_degree: '1', span_share_sounding_pitch: 0.476, hits_per_beat: 1.0}
+      - {pitch: G3, midi: 55, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [4], hits: 12, start: {bar: 29, beat: 1.75, frac: 0.321}, end: {bar: 32, beat: 3.75, frac: 0.363}, span_bars: 3.67, home_degree: '5', local_key: C major, local_degree: '5', span_share_sounding_pitch: 0.267, hits_per_beat: 1.0}
+      - {pitch: F3, midi: 53, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2], hits: 12, start: {bar: 35, beat: 1, frac: 0.386}, end: {bar: 36, beat: 3.5, frac: 0.407}, span_bars: 1.83, home_degree: '4', local_key: C major, local_degree: '4', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: G3, midi: 55, open_string: false, kind: pedal, position_in_span: highest, alternation: false, periods: [4], hits: 6, start: {bar: 35, beat: 1.75, frac: 0.389}, end: {bar: 36, beat: 3.75, frac: 0.408}, span_bars: 1.67, home_degree: '5', local_key: C major, local_degree: '5', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: G2, midi: 43, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [4], hits: 49, start: {bar: 45, beat: 1, frac: 0.5}, end: {bar: 61, beat: 1, frac: 0.682}, span_bars: 16.0, home_degree: '5', local_key: C major, local_degree: '5', span_share_sounding_pitch: 0.254, hits_per_beat: 1.0}
+      - {pitch: B3, midi: 59, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 45, beat: 1.25, frac: 0.501}, end: {bar: 45, beat: 3.75, frac: 0.51}, span_bars: 0.83, home_degree: '7', local_key: C major, local_degree: '7', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: C4, midi: 60, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 46, beat: 1.25, frac: 0.512}, end: {bar: 47, beat: 1.75, frac: 0.526}, span_bars: 1.17, home_degree: '1', local_key: G major, local_degree: '4', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: B3, midi: 59, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 48, beat: 1.25, frac: 0.535}, end: {bar: 49, beat: 1.75, frac: 0.548}, span_bars: 1.17, home_degree: '7', local_key: G major, local_degree: '3', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: A3, midi: 57, open_string: true, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 50, beat: 1.25, frac: 0.558}, end: {bar: 51, beat: 1.75, frac: 0.571}, span_bars: 1.17, home_degree: '6', local_key: G major, local_degree: '2', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: G3, midi: 55, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 52, beat: 1.25, frac: 0.58}, end: {bar: 53, beat: 1.75, frac: 0.594}, span_bars: 1.17, home_degree: '5', local_key: G major, local_degree: '1', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: F3, midi: 53, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2], hits: 12, start: {bar: 54, beat: 1.25, frac: 0.603}, end: {bar: 55, beat: 3.75, frac: 0.624}, span_bars: 1.83, home_degree: '4', local_key: C major, local_degree: '4', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: E3, midi: 52, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 56, beat: 1.25, frac: 0.626}, end: {bar: 56, beat: 3.75, frac: 0.635}, span_bars: 0.83, home_degree: '3', local_key: F major, local_degree: '7', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: F3, midi: 53, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 57, beat: 1.25, frac: 0.637}, end: {bar: 57, beat: 3.75, frac: 0.647}, span_bars: 0.83, home_degree: '4', local_key: C major, local_degree: '4', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: D#3, midi: 51, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 58, beat: 1.25, frac: 0.649}, end: {bar: 58, beat: 3.75, frac: 0.658}, span_bars: 0.83, home_degree: b3, local_key: C major, local_degree: b3, span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: C4, midi: 60, open_string: false, kind: pedal, position_in_span: highest, alternation: false, periods: [4], hits: 7, start: {bar: 58, beat: 3.5, frac: 0.657}, end: {bar: 60, beat: 3.5, frac: 0.68}, span_bars: 2.0, home_degree: '1', local_key: C major, local_degree: '1', span_share_sounding_pitch: 0.28, hits_per_beat: 1.0}
+      - {pitch: G3, midi: 55, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 61, beat: 3, frac: 0.689}, end: {bar: 62, beat: 3.5, frac: 0.703}, span_bars: 1.17, home_degree: '5', local_key: G major, local_degree: '1', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: F3, midi: 53, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2, 4], hits: 10, start: {bar: 63, beat: 1, frac: 0.705}, end: {bar: 64, beat: 3.5, frac: 0.725}, span_bars: 1.83, home_degree: '4', local_key: C major, local_degree: '4', span_share_sounding_pitch: 0.435, hits_per_beat: 1.67}
+      - {pitch: C3, midi: 48, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 9, start: {bar: 65, beat: 2.5, frac: 0.733}, end: {bar: 66, beat: 3.5, frac: 0.748}, span_bars: 1.33, home_degree: '1', local_key: C major, local_degree: '1', span_share_sounding_pitch: 0.529, hits_per_beat: 1.8}
+      - {pitch: D3, midi: 50, open_string: true, kind: pedal, position_in_span: highest, alternation: false, periods: [4], hits: 6, start: {bar: 66, beat: 1.75, frac: 0.741}, end: {bar: 67, beat: 3.75, frac: 0.76}, span_bars: 1.67, home_degree: '2', local_key: C major, local_degree: '2', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: B2, midi: 47, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 67, beat: 1, frac: 0.75}, end: {bar: 67, beat: 3.5, frac: 0.759}, span_bars: 0.83, home_degree: '7', local_key: C major, local_degree: '7', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: A#2, midi: 46, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 68, beat: 1, frac: 0.761}, end: {bar: 68, beat: 3.5, frac: 0.771}, span_bars: 0.83, home_degree: b7, local_key: F major, local_degree: '4', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: C3, midi: 48, open_string: false, kind: pedal, position_in_span: highest, alternation: false, periods: [4], hits: 6, start: {bar: 68, beat: 1.75, frac: 0.764}, end: {bar: 69, beat: 3.75, frac: 0.783}, span_bars: 1.67, home_degree: '1', local_key: F major, local_degree: '5', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: A2, midi: 45, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 69, beat: 1, frac: 0.773}, end: {bar: 69, beat: 3.5, frac: 0.782}, span_bars: 0.83, home_degree: '6', local_key: A minor, local_degree: '1', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: B2, midi: 47, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 70, beat: 1, frac: 0.784}, end: {bar: 70, beat: 3.5, frac: 0.794}, span_bars: 0.83, home_degree: '7', local_key: A minor, local_degree: '2', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      downbeat_bass_pedals:
+      - {pitch: G2, midi: 43, open_string: true, bars: [45, 61], n_bars: 17, frac_span: [0.5, 0.693], held_downbeats: 0, home_degree: '5', local_key: C major, local_degree: '5'}
+      - {pitch: C2, midi: 36, open_string: true, bars: [81, 85], n_bars: 5, frac_span: [0.909, 0.966], held_downbeats: 0, home_degree: '1', local_key: C major, local_degree: '1'}
+    intervals:
+      chain_breaks_at_multistops: 19
+      all:
+        n: 968
+        abs_histogram: {'0': 1, '1': 140, '2': 266, '3': 123, '4': 75, '5': 45, '6': 74, '7': 52, '8': 48, '9': 47, '10': 34, '11': 7, '12': 17, over_12: 39}
+        share: {repeat_0: 0.001, step_1_2: 0.419, third_3_4: 0.205, fourth_5: 0.046, tritone_6: 0.076, fifth_or_more_ge_7: 0.252, octave_or_more_ge_12: 0.058}
+        ascending_share_of_moves: 0.495
+        mean_abs: 4.56
+      ornament_runs:
+      - {start: {bar: 86, beat: 1.5, frac: 0.968}, notes: 21, pitches: [B3, C4]}
+      without_ornament_runs:
+        n: 948
+        abs_histogram: {'0': 1, '1': 120, '2': 266, '3': 123, '4': 75, '5': 45, '6': 74, '7': 52, '8': 48, '9': 47, '10': 34, '11': 7, '12': 17, over_12: 39}
+        share: {repeat_0: 0.001, step_1_2: 0.407, third_3_4: 0.209, fourth_5: 0.047, tritone_6: 0.078, fifth_or_more_ge_7: 0.257, octave_or_more_ge_12: 0.059}
+        ascending_share_of_moves: 0.495
+        mean_abs: 4.64
+      largest_leaps:
+      - {semitones: 20, from: E2, to: C4, at: {bar: 78, beat: 1.25, frac: 0.876}}
+      - {semitones: -17, from: C4, to: G2, at: {bar: 45, beat: 1, frac: 0.5}}
+      - {semitones: 17, from: G2, to: C4, at: {bar: 46, beat: 1.25, frac: 0.512}}
+      - {semitones: -17, from: C4, to: G2, at: {bar: 46, beat: 2, frac: 0.515}}
+      - {semitones: 17, from: G2, to: C4, at: {bar: 46, beat: 2.25, frac: 0.516}}
+      - {semitones: -17, from: C4, to: G2, at: {bar: 46, beat: 3, frac: 0.519}}
+      - {semitones: 17, from: G2, to: C4, at: {bar: 46, beat: 3.25, frac: 0.52}}
+      - {semitones: -17, from: C4, to: G2, at: {bar: 47, beat: 1, frac: 0.523}}
+      unit_boundaries:
+        beat:
+          across_boundary: {n: 234, mean_abs: 4.91, median_abs: 2.0, share_ge_5: 0.372, share_ge_7: 0.312}
+          within_unit: {n: 714, mean_abs: 4.54, median_abs: 3.0, share_ge_5: 0.387, share_ge_7: 0.239}
+        bar:
+          across_boundary: {n: 75, mean_abs: 5.07, median_abs: 3, share_ge_5: 0.4, share_ge_7: 0.32}
+          within_unit: {n: 873, mean_abs: 4.6, median_abs: 3, share_ge_5: 0.381, share_ge_7: 0.252}
+    multistops:
+      count: 19
+      share_of_onsets: 0.019
+      by_size: {2: 9, 3: 1, 4: 9}
+      with_a_held_note: 1
+      items:
+      - {at: {bar: 77, beat: 1, frac: 0.864}, pitches: [F2, G2, D3, B3], midis: [41, 43, 50, 59], intervals_from_lowest: [2, 9, 18], actuators: [1, 1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 79, beat: 1, frac: 0.886}, pitches: [D#2, G2, G3, A3], midis: [39, 43, 55, 57], intervals_from_lowest: [4, 16, 18], actuators: [1, 1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 80, beat: 1, frac: 0.898}, pitches: [D2, G2, F3, B3], midis: [38, 43, 53, 59], intervals_from_lowest: [5, 15, 21], actuators: [1, 1, 1, 1], roles: [downbeat, corpus_section_start_bar], held_over_onsets: {}}
+      - {at: {bar: 81, beat: 1, frac: 0.909}, pitches: [C2, G2, E3, C4], midis: [36, 43, 52, 60], intervals_from_lowest: [7, 16, 24], actuators: [1, 1, 1, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 81, beat: 2, frac: 0.913}, pitches: [G2, D3, C4], midis: [43, 50, 60], intervals_from_lowest: [7, 17], actuators: [2, 2, 1], roles: [open_string_lowest], held_over_onsets: {G2: 1, D3: 1}}
+      - {at: {bar: 82, beat: 1, frac: 0.92}, pitches: [C2, G2, E3, C4], midis: [36, 43, 52, 60], intervals_from_lowest: [7, 16, 24], actuators: [2, 2, 2, 2], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 83, beat: 1, frac: 0.932}, pitches: [C2, G2, E3, A#3], midis: [36, 43, 52, 58], intervals_from_lowest: [7, 16, 22], actuators: [2, 2, 2, 2], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 84, beat: 1, frac: 0.943}, pitches: [C2, A2, F3, A3], midis: [36, 45, 53, 57], intervals_from_lowest: [9, 17, 21], actuators: [2, 2, 2, 2], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 1, frac: 0.955}, pitches: [C2, G#2, D3, B3], midis: [36, 44, 50, 59], intervals_from_lowest: [8, 14, 23], actuators: [2, 2, 2, 2], roles: [downbeat, corpus_cadence_bar, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 2, frac: 0.958}, pitches: [D3, B3], midis: [50, 59], intervals_from_lowest: [9], actuators: [2, 1], roles: [corpus_cadence_bar, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 2.25, frac: 0.959}, pitches: [E3, C4], midis: [52, 60], intervals_from_lowest: [8], actuators: [2, 1], roles: [corpus_cadence_bar], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 2.5, frac: 0.96}, pitches: [D3, B3], midis: [50, 59], intervals_from_lowest: [9], actuators: [2, 1], roles: [corpus_cadence_bar, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 2.75, frac: 0.961}, pitches: [E3, C4], midis: [52, 60], intervals_from_lowest: [8], actuators: [2, 1], roles: [corpus_cadence_bar], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 3, frac: 0.962}, pitches: [D3, B3], midis: [50, 59], intervals_from_lowest: [9], actuators: [2, 1], roles: [corpus_cadence_bar, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 3.25, frac: 0.963}, pitches: [E3, C4], midis: [52, 60], intervals_from_lowest: [8], actuators: [2, 1], roles: [corpus_cadence_bar], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 3.5, frac: 0.964}, pitches: [D3, B3], midis: [50, 59], intervals_from_lowest: [9], actuators: [2, 1], roles: [corpus_cadence_bar, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 85, beat: 3.75, frac: 0.965}, pitches: [E3, C4], midis: [52, 60], intervals_from_lowest: [8], actuators: [2, 1], roles: [corpus_cadence_bar], held_over_onsets: {}}
+      - {at: {bar: 86, beat: 1.25, frac: 0.967}, pitches: [B3, C4], midis: [59, 60], intervals_from_lowest: [1], actuators: [2, 2], roles: [], held_over_onsets: {}}
+      - {at: {bar: 88, beat: 1, frac: 0.989}, pitches: [C2, G2, E3, C4], midis: [36, 43, 52, 60], intervals_from_lowest: [7, 16, 24], actuators: [2, 2, 2, 2], roles: [final_bar, downbeat, open_string_lowest], held_over_onsets: {}}
+    held_notes:
+      count: 2
+      hold_tolerance_whole_notes: 1/32
+      items: ['81:2 G2 gate 1.9q over 1 onsets', '81:2 D3 gate 1.9q over 1 onsets']
+    gates:
+      interior_notes: 1029
+      followed_by_silence: 12
+      silence_min_whole_notes: 1/16
+      ratio_median_without_silence: 0.958
+      by_duration_class:
+      - {ioi_whole_notes: 1/32, notes: 20, followed_by_silence: 0, without_silence: 20, ratio_min: 1.0, ratio_p10: 1.0, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 20, gate_reaches_next_onset: 20, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/16, notes: 970, followed_by_silence: 0, without_silence: 970, ratio_min: 0.5, ratio_p10: 0.958, ratio_median: 0.958, ratio_p90: 0.958, ratio_max: 1.0, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 968, gate_reaches_next_onset: 1, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/8, notes: 2, followed_by_silence: 0, without_silence: 2, ratio_min: 0.953, ratio_p10: 0.953, ratio_median: 0.953, ratio_p90: 0.953, ratio_max: 0.953, modal_shortfall_whole_notes: 3/512, modal_shortfall_notes: 2, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/4, notes: 24, followed_by_silence: 0, without_silence: 24, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 0.982, ratio_max: 1.901, modal_shortfall_whole_notes: 19/1536, modal_shortfall_notes: 18, gate_reaches_next_onset: 0, held_past_next_onset: 2}
+      - {ioi_whole_notes: 5/16, notes: 1, followed_by_silence: 0, without_silence: 1, ratio_min: 0.992, ratio_p10: 0.992, ratio_median: 0.992, ratio_p90: 0.992, ratio_max: 0.992, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 1, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/4, notes: 12, followed_by_silence: 12, without_silence: 0, ratio_min: null, ratio_p10: null, ratio_median: null, ratio_p90: null, ratio_max: null, modal_shortfall_whole_notes: null, modal_shortfall_notes: 0, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      silence_followed_notes: ['77:1 F2 ioi 3/4 gate 0.95q ratio 0.317', '77:1 G2 ioi 3/4 gate 0.95q ratio 0.317', '77:1 D3 ioi 3/4 gate 0.95q ratio 0.317', '77:1 B3 ioi 3/4 gate 0.95q ratio 0.317', '79:1 D#2 ioi 3/4 gate 0.95q ratio 0.317', '79:1 G2 ioi 3/4 gate 0.95q ratio 0.317', '79:1 G3 ioi 3/4 gate 0.95q ratio 0.317', '79:1 A3 ioi 3/4 gate 0.95q ratio 0.317', '80:1 D2 ioi 3/4 gate 0.95q ratio 0.317', '80:1 G2 ioi 3/4 gate 0.95q ratio 0.317', '80:1 F3 ioi 3/4 gate 0.95q ratio 0.317', '80:1 B3 ioi 3/4 gate 0.95q ratio 0.317']
+      short_without_silence: ['86:1.25 C4 ioi 1/16 gate 0.12q ratio 0.5']
+    final_bars: ['87:1 C4(0.48q)', '87:1.5 B3(0.24q)', '87:1.75 A3(0.24q)', '87:2 G3(0.24q)', '87:2.25 F3(0.24q)', '87:2.5 E3(0.24q)', '87:2.75 D3(0.24q)', '87:3 C3(0.24q)', '87:3.25 G2(0.24q)', '87:3.5 E2(0.24q)', '87:3.75 G2(0.24q)', '88:1 C2(0.95q)+G2(0.95q)+E3(0.95q)+C4(0.95q)']
+    engine_range:
+      engine_range: [36, 74]
+      engine_max_simultaneous: 2
+      notes_above: 0
+      above_bar_runs: []
+      above_pitches: []
+      notes_below: 0
+      multistops_over_max: 10
+      over_max_bar_runs:
+      - [77, 77]
+      - [79, 85]
+      - [88, 88]
+      widest_double_stop_semitones: 9
+- catalog_number: '1010'
+  movement_id: 389
+  title: Prelude
+  home_key: D# major
+  instrument: cello, standard tuning C2 G2 D3 A3
+  ppq: 384
+  metre_segments: 1
+  parts:
+  - label: whole
+    bars: [1, 91]
+    n_bars: 91
+    metre: 4/4
+    units_whole_notes: {beat: 1/4, half_bar: 1/2}
+    notes_read: 860
+    onsets: 843
+    notes_after_dropping_duplicates: 860
+    actuators:
+      reference_ordinal: 1
+      per_actuator:
+        '1': {notes: 786, lo: C2, hi: F4}
+        '2': {notes: 74, lo: D2, hi: D#4}
+      actuator_2_vs_1:
+        notes: 74
+        classes: {interleaved: 44, octave_same_onset: 1, other_interval_same_onset: 8, alone_no_reference_within_a_beat: 21}
+        same_onset_intervals_semitones_vs_reference: {-24: 1, -16: 1, -9: 1, -7: 1, -5: 1, -4: 1, -3: 2, 2: 1}
+        stretches:
+        - {bars: [59, 61], notes: 27, reference_notes: 26, classes: {interleaved: 19, octave_same_onset: 1, other_interval_same_onset: 6, alone_no_reference_within_a_beat: 1}}
+        - {bars: [81, 84], notes: 47, reference_notes: 2, classes: {interleaved: 25, other_interval_same_onset: 2, alone_no_reference_within_a_beat: 20}}
+    duplicates:
+      count: 0
+      by_actuator_pair_kept_dropped: {}
+      dropped: []
+    register:
+      compass: {lo: C2, lo_midi: 36, hi: F4, hi_midi: 65, span_semitones: 29}
+      median_midi: 54.0
+      per_bar:
+        first_bar: 1
+        lo: [39, 39, 39, 39, 39, 39, 39, 39, 39, 38, 36, 46, 45, 41, 46, 44, 43, 39, 44, 43, 41, 39, 38, 36, 47, 43, 36, 36, 46, 46, 44, 44, 40, 40, 41, 39, 38, 38, 39, 43, 45, 43, 42, 50, 43, 41, 39, 38, 37, 49, 54, 38, 38, 38, 38, 38, 54, 40, 38, 38, 50, 42, 43, 43, 43, 44, 48, 45, 45, 46, 55, 53, 50, 47, 44, 36, 51, 46, 46, 44, 46, 39, 39, 39, 39, 39, 39, 46, 46, 41, 39]
+        hi: [63, 63, 61, 61, 60, 60, 56, 56, 55, 55, 63, 63, 63, 63, 62, 62, 61, 61, 60, 60, 56, 56, 56, 56, 62, 62, 63, 63, 64, 64, 65, 60, 61, 58, 58, 56, 56, 56, 55, 58, 60, 63, 63, 62, 58, 58, 58, 58, 57, 58, 63, 60, 60, 58, 58, 61, 58, 55, 63, 62, 57, 58, 62, 61, 61, 60, 62, 63, 63, 62, 59, 58, 54, 63, 59, 54, 63, 63, 58, 59, 56, 63, 63, 61, 61, 60, 60, 56, 63, 63, 63]
+        median: [55.0, 55.0, 55.0, 55.0, 51.0, 51.0, 50.0, 50.0, 46.0, 46.0, 55.0, 55.0, 52.0, 57.0, 53.0, 53.0, 51.0, 55.0, 51.0, 51.0, 47.0, 48.0, 45.5, 48.0, 53.0, 53.0, 55.0, 55.0, 55.0, 55.0, 56.0, 53.0, 55.0, 50.5, 50.0, 48.0, 51.5, 48.0, 46.0, 51.0, 55.5, 53.0, 48.0, 57.0, 50.0, 50.0, 50.0, 50.0, 52, 55.0, 58.0, 54.0, 54.0, 50.0, 50.0, 58.0, 55.0, 48.0, 54.0, 55, 55.0, 50.0, 54.0, 55.0, 52.0, 53.0, 53.0, 55.5, 52.5, 58.0, 57.0, 55.0, 51.5, 56.0, 52.0, 51.0, 54.0, 54.0, 52.5, 56, 48, 55.0, 55.0, 55.0, 55.0, 51.0, 51.0, 52.0, 54.0, 57.0, 50.5]
+      windows_4_bar:
+      - {bars: [1, 4], frac: 0.0, lo: 39, hi: 63, median: 55.0}
+      - {bars: [5, 8], frac: 0.044, lo: 39, hi: 60, median: 50.5}
+      - {bars: [9, 12], frac: 0.088, lo: 36, hi: 63, median: 51.0}
+      - {bars: [13, 16], frac: 0.132, lo: 41, hi: 63, median: 53.0}
+      - {bars: [17, 20], frac: 0.176, lo: 39, hi: 61, median: 51.0}
+      - {bars: [21, 24], frac: 0.22, lo: 36, hi: 56, median: 47.5}
+      - {bars: [25, 28], frac: 0.264, lo: 36, hi: 63, median: 54.0}
+      - {bars: [29, 32], frac: 0.308, lo: 44, hi: 65, median: 55.0}
+      - {bars: [33, 36], frac: 0.352, lo: 39, hi: 61, median: 52.0}
+      - {bars: [37, 40], frac: 0.396, lo: 38, hi: 58, median: 50.0}
+      - {bars: [41, 44], frac: 0.44, lo: 42, hi: 63, median: 54.0}
+      - {bars: [45, 48], frac: 0.484, lo: 38, hi: 58, median: 50.0}
+      - {bars: [49, 52], frac: 0.527, lo: 37, hi: 63, median: 55}
+      - {bars: [53, 56], frac: 0.571, lo: 38, hi: 61, median: 56.0}
+      - {bars: [57, 60], frac: 0.615, lo: 38, hi: 63, median: 54}
+      - {bars: [61, 64], frac: 0.659, lo: 42, hi: 62, median: 55.0}
+      - {bars: [65, 68], frac: 0.703, lo: 43, hi: 63, median: 53.0}
+      - {bars: [69, 72], frac: 0.747, lo: 45, hi: 63, median: 56.5}
+      - {bars: [73, 76], frac: 0.791, lo: 36, hi: 63, median: 51.0}
+      - {bars: [77, 80], frac: 0.835, lo: 44, hi: 63, median: 54}
+      - {bars: [81, 84], frac: 0.879, lo: 39, hi: 63, median: 51}
+      - {bars: [85, 88], frac: 0.923, lo: 39, hi: 61, median: 51.0}
+      - {bars: [89, 91], frac: 0.967, lo: 39, hi: 63, median: 55.0}
+      apex:
+        pitch: F4
+        midi: 65
+        first: {bar: 31, beat: 1.5, frac: 0.331}
+        notes_at_extreme: 1
+        bars_at_extreme:
+        - [31, 31]
+        band_semitones: 2
+        band_bar_runs:
+        - [1, 2]
+        - [11, 14]
+        - [27, 31]
+        - [42, 43]
+        - [51, 51]
+        - [59, 59]
+        - [68, 69]
+        - [74, 74]
+        - [77, 78]
+        - [82, 83]
+        - [89, 91]
+        longest_band_run:
+          bars: [27, 31]
+          length: 5
+          frac_start: 0.286
+          frac_end: 0.341
+      nadir:
+        pitch: C2
+        midi: 36
+        first: {bar: 11, beat: 1, frac: 0.11}
+        notes_at_extreme: 5
+        bars_at_extreme:
+        - [11, 11]
+        - [24, 24]
+        - [27, 28]
+        - [76, 76]
+        band_semitones: 2
+        band_bar_runs:
+        - [10, 11]
+        - [23, 24]
+        - [27, 28]
+        - [37, 38]
+        - [48, 49]
+        - [52, 56]
+        - [59, 60]
+        - [76, 76]
+        longest_band_run:
+          bars: [52, 56]
+          length: 5
+          frac_start: 0.56
+          frac_end: 0.615
+      span_per_unit:
+        beat:
+          units_with_notes: 360
+          median: 6.0
+          p90: 18
+          max: 27
+          max_at: {bar: 11, beat: 1, frac: 0.11}
+          share_ge_octave: 0.178
+        half_bar:
+          units_with_notes: 181
+          median: 12
+          p90: 22
+          max: 27
+          max_at: {bar: 11, beat: 1, frac: 0.11}
+          share_ge_octave: 0.624
+      arc:
+        quarters:
+        - bars: [1, 22]
+          median: 51.0
+          lo: 36
+          hi: 63
+          mean_bar_hi: 60.0
+          mean_bar_lo: 40.7
+        - bars: [23, 45]
+          median: 53.0
+          lo: 36
+          hi: 65
+          mean_bar_hi: 60.0
+          mean_bar_lo: 41.6
+        - bars: [46, 68]
+          median: 55.0
+          lo: 37
+          hi: 63
+          mean_bar_hi: 59.6
+          mean_bar_lo: 42.4
+        - bars: [69, 91]
+          median: 54.0
+          lo: 36
+          hi: 63
+          mean_bar_hi: 60.2
+          mean_bar_lo: 44.1
+        bar_median_trend: {pearson_r: 0.208, semitones_per_10_bars: 0.24}
+        highest_median_window: {bars: [69, 72], frac: 0.747, lo: 45, hi: 63, median: 56.5}
+        lowest_median_window: {bars: [21, 24], frac: 0.22, lo: 36, hi: 56, median: 47.5}
+    open_strings:
+      strings: [C2, G2, D3, A3]
+      notes: 860
+      on_open_string_pitch: 116
+      share: 0.135
+      per_string:
+        C2: {exact: 5, share: 0.006, same_pitch_class_other_octave: 85}
+        G2: {exact: 24, share: 0.028, same_pitch_class_other_octave: 99}
+        D3: {exact: 48, share: 0.056, same_pitch_class_other_octave: 34}
+        A3: {exact: 39, share: 0.045, same_pitch_class_other_octave: 14}
+      per_bar_counts:
+        first_bar: 1
+        C2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        G2: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 2, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+        D3: [0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 2, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 1, 1, 0, 1, 1, 2, 2, 0, 0, 1, 1, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 2, 1, 0]
+        A3: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 0, 1, 4, 2, 2, 2, 0, 0, 4, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    top_string_pitch_test:
+      top_open_string: A3
+      pitch_classes_at_or_above: {C: 44, C#: 13, D: 20, D#: 26, E: 2, F: 1, F#: 0, G: 0, G#: 0, A: 39, A#: 72, B: 11}
+      home_key:
+        at_or_above_top_string: {notes: 228, outside_collection: 0.285, outside_collection_a_tone_above: 0.219, fits: a_tone_high}
+        control_below: {notes: 632, outside_collection: 0.191, outside_collection_a_tone_above: 0.384, fits: sounding}
+      local_key_area:
+        at_or_above_top_string: {notes: 228, outside_collection: 0.167, outside_collection_a_tone_above: 0.434, fits: sounding}
+        control_below: {notes: 632, outside_collection: 0.073, outside_collection_a_tone_above: 0.334, fits: sounding}
+    pedals:
+      summary:
+        regions: 6
+        pedals: 2
+        pedals_on_open_string: 0
+        figure_pivots: 4
+        figure_pivots_on_open_string: 0
+        downbeat_bass_pedals: 3
+        downbeat_bass_pedals_on_open_string: 0
+        bars_under_either_pedal: 20
+        bars_under_either_pedal_share: 0.22
+        pedals_home_degree_5: []
+        pedals_home_degree_1:
+        - {pitch: D#2, open_string: false, bars: [1, 9], frac: [0.0, 0.088]}
+        - {pitch: D#2, open_string: false, bars: [82, 87], frac: [0.89, 0.945]}
+        bass_pedals_home_degree_5: []
+        bass_pedals_home_degree_1:
+        - {pitch: D#2, bars: [1, 9], frac_span: [0.0, 0.099]}
+        - {pitch: D#2, bars: [82, 87], frac_span: [0.89, 0.956]}
+        apex_first_onset_inside: []
+        pedals_4_plus_bars:
+          min_bars: 4
+          count: 3
+          on_open_string: 0
+          off_open_string: 3
+          bass_count: 3
+          bass_on_open_string: 0
+          bass_off_open_string: 3
+          items:
+          - {pitch: D#2, open_string: false, bars: [1, 9], n_bars: 9, detectors: [downbeat_bass, periodic], positions: [downbeat_lowest, lowest], home_degree: '1'}
+          - {pitch: D2, open_string: false, bars: [52, 56], n_bars: 5, detectors: [downbeat_bass], positions: [downbeat_lowest], home_degree: '7'}
+          - {pitch: D#2, open_string: false, bars: [82, 87], n_bars: 6, detectors: [downbeat_bass, periodic], positions: [downbeat_lowest, lowest], home_degree: '1'}
+      regions:
+      - {pitch: D#2, midi: 39, open_string: false, kind: pedal, position_in_span: lowest, alternation: false, periods: [8], hits: 9, start: {bar: 1, beat: 1, frac: 0.0}, end: {bar: 9, beat: 1, frac: 0.088}, span_bars: 8.0, home_degree: '1', local_key: D# major, local_degree: '1', span_share_sounding_pitch: 0.138, hits_per_beat: 0.27}
+      - {pitch: A#3, midi: 58, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 7, start: {bar: 56, beat: 1.5, frac: 0.606}, end: {bar: 56, beat: 4.5, frac: 0.614}, span_bars: 0.75, home_degree: '5', local_key: G minor, local_degree: b3, span_share_sounding_pitch: 0.538, hits_per_beat: 1.75}
+      - {pitch: G3, midi: 55, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 57, beat: 1, frac: 0.615}, end: {bar: 57, beat: 4.5, frac: 0.625}, span_bars: 0.88, home_degree: '3', local_key: G minor, local_degree: '1', span_share_sounding_pitch: 0.533, hits_per_beat: 2.0}
+      - {pitch: G3, midi: 55, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 60, beat: 3, frac: 0.654}, end: {bar: 61, beat: 2.5, frac: 0.663}, span_bars: 0.88, home_degree: '3', local_key: G minor, local_degree: '1', span_share_sounding_pitch: 0.545, hits_per_beat: 1.5}
+      - {pitch: F#3, midi: 54, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 8, start: {bar: 77, beat: 1.5, frac: 0.837}, end: {bar: 78, beat: 1, frac: 0.846}, span_bars: 0.88, home_degree: b3, local_key: D# minor, local_degree: b3, span_share_sounding_pitch: 0.533, hits_per_beat: 1.6}
+      - {pitch: D#2, midi: 39, open_string: false, kind: pedal, position_in_span: lowest, alternation: false, periods: [8], hits: 6, start: {bar: 82, beat: 1, frac: 0.89}, end: {bar: 87, beat: 1, frac: 0.945}, span_bars: 5.0, home_degree: '1', local_key: D# major, local_degree: '1', span_share_sounding_pitch: 0.146, hits_per_beat: 0.29}
+      downbeat_bass_pedals:
+      - {pitch: D#2, midi: 39, open_string: false, bars: [1, 9], n_bars: 9, frac_span: [0.0, 0.099], held_downbeats: 0, home_degree: '1', local_key: D# major, local_degree: '1'}
+      - {pitch: D2, midi: 38, open_string: false, bars: [52, 56], n_bars: 5, frac_span: [0.56, 0.615], held_downbeats: 0, home_degree: '7', local_key: D major, local_degree: '1'}
+      - {pitch: D#2, midi: 39, open_string: false, bars: [82, 87], n_bars: 6, frac_span: [0.89, 0.956], held_downbeats: 0, home_degree: '1', local_key: D# major, local_degree: '1'}
+    intervals:
+      chain_breaks_at_multistops: 8
+      all:
+        n: 827
+        abs_histogram: {'0': 2, '1': 128, '2': 102, '3': 183, '4': 80, '5': 88, '6': 36, '7': 59, '8': 24, '9': 54, '10': 3, '11': 1, '12': 3, over_12: 64}
+        share: {repeat_0: 0.002, step_1_2: 0.278, third_3_4: 0.318, fourth_5: 0.106, tritone_6: 0.044, fifth_or_more_ge_7: 0.252, octave_or_more_ge_12: 0.081}
+        ascending_share_of_moves: 0.433
+        mean_abs: 5.14
+      ornament_runs:
+      - {start: {bar: 61, beat: 3.25, frac: 0.666}, notes: 11, pitches: [F#3, G3]}
+      - {start: {bar: 81, beat: 3.25, frac: 0.885}, notes: 10, pitches: [A#2, C3]}
+      - {start: {bar: 90, beat: 1.25, frac: 0.979}, notes: 8, pitches: [D#4, D4]}
+      without_ornament_runs:
+        n: 801
+        abs_histogram: {'0': 2, '1': 111, '2': 93, '3': 183, '4': 80, '5': 88, '6': 36, '7': 59, '8': 24, '9': 54, '10': 3, '11': 1, '12': 3, over_12: 64}
+        share: {repeat_0: 0.002, step_1_2: 0.255, third_3_4: 0.328, fourth_5: 0.11, tritone_6: 0.045, fifth_or_more_ge_7: 0.26, octave_or_more_ge_12: 0.084}
+        ascending_share_of_moves: 0.432
+        mean_abs: 5.26
+      largest_leaps:
+      - {semitones: 27, from: C2, to: D#4, at: {bar: 11, beat: 1.5, frac: 0.111}}
+      - {semitones: 27, from: C2, to: D#4, at: {bar: 27, beat: 1.5, frac: 0.287}}
+      - {semitones: 27, from: C2, to: D#4, at: {bar: 28, beat: 1.5, frac: 0.298}}
+      - {semitones: 24, from: D#2, to: D#4, at: {bar: 1, beat: 1.5, frac: 0.001}}
+      - {semitones: 24, from: D#2, to: D#4, at: {bar: 2, beat: 1.5, frac: 0.012}}
+      - {semitones: 24, from: D#2, to: D#4, at: {bar: 82, beat: 1.5, frac: 0.891}}
+      - {semitones: 24, from: D#2, to: D#4, at: {bar: 83, beat: 1.5, frac: 0.902}}
+      - {semitones: 23, from: D2, to: C#4, at: {bar: 56, beat: 1.25, frac: 0.605}}
+      unit_boundaries:
+        beat:
+          across_boundary: {n: 347, mean_abs: 3.85, median_abs: 3, share_ge_5: 0.285, share_ge_7: 0.112}
+          within_unit: {n: 454, mean_abs: 6.34, median_abs: 5.0, share_ge_5: 0.513, share_ge_7: 0.372}
+        half_bar:
+          across_boundary: {n: 173, mean_abs: 4.13, median_abs: 3, share_ge_5: 0.41, share_ge_7: 0.156}
+          within_unit: {n: 628, mean_abs: 5.58, median_abs: 4.0, share_ge_5: 0.416, share_ge_7: 0.288}
+    multistops:
+      count: 8
+      share_of_onsets: 0.009
+      by_size: {2: 2, 3: 3, 4: 3}
+      with_a_held_note: 5
+      items:
+      - {at: {bar: 59, beat: 1, frac: 0.637}, pitches: [D2, A2, F#3, D#4], midis: [38, 45, 54, 63], intervals_from_lowest: [7, 16, 25], actuators: [2, 2, 2, 2], roles: [downbeat, apex_band], held_over_onsets: {}}
+      - {at: {bar: 60, beat: 1, frac: 0.648}, pitches: [D2, A#2, G3, D4], midis: [38, 46, 55, 62], intervals_from_lowest: [8, 17, 24], actuators: [2, 2, 2, 1], roles: [downbeat], held_over_onsets: {D2: 1, A#2: 1, G3: 1}}
+      - {at: {bar: 60, beat: 3, frac: 0.654}, pitches: [C#3, G3, A#3], midis: [49, 55, 58], intervals_from_lowest: [6, 9], actuators: [2, 2, 1], roles: [pedal_pitch], held_over_onsets: {C#3: 1, G3: 1}}
+      - {at: {bar: 61, beat: 1, frac: 0.659}, pitches: [D3, G3, A3], midis: [50, 55, 57], intervals_from_lowest: [5, 7], actuators: [2, 1, 2], roles: [downbeat, pedal_pitch, open_string_lowest], held_over_onsets: {D3: 1, A3: 1}}
+      - {at: {bar: 80, beat: 1, frac: 0.868}, pitches: [G#2, E3, B3], midis: [44, 52, 59], intervals_from_lowest: [8, 15], actuators: [1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 81, beat: 3, frac: 0.885}, pitches: [A#2, D3], midis: [46, 50], intervals_from_lowest: [4], actuators: [2, 1], roles: [], held_over_onsets: {D3: 9}}
+      - {at: {bar: 81, beat: 4.5, frac: 0.889}, pitches: [C3, D#3], midis: [48, 51], intervals_from_lowest: [3], actuators: [2, 1], roles: [], held_over_onsets: {D#3: 2}}
+      - {at: {bar: 91, beat: 1, frac: 0.989}, pitches: [D#2, A#2, G3, D#4], midis: [39, 46, 55, 63], intervals_from_lowest: [7, 16, 24], actuators: [1, 1, 1, 1], roles: [final_bar, downbeat, apex_band], held_over_onsets: {}}
+    held_notes:
+      count: 9
+      hold_tolerance_whole_notes: 1/32
+      items: ['60:1 D2 gate 0.95q over 1 onsets', '60:1 A#2 gate 0.95q over 1 onsets', '60:1 G3 gate 0.95q over 1 onsets', '60:3 C#3 gate 0.95q over 1 onsets', '60:3 G3 gate 0.95q over 1 onsets', '61:1 D3 gate 0.95q over 1 onsets', '61:1 A3 gate 0.95q over 1 onsets', '81:3 D3 gate 1.43q over 9 onsets', '81:4.5 D#3 gate 0.48q over 2 onsets']
+    gates:
+      interior_notes: 856
+      followed_by_silence: 1
+      silence_min_whole_notes: 1/16
+      ratio_median_without_silence: 0.953
+      by_duration_class:
+      - {ioi_whole_notes: 1/32, notes: 33, followed_by_silence: 0, without_silence: 33, ratio_min: 1.0, ratio_p10: 1.0, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 3.812, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 32, gate_reaches_next_onset: 32, held_past_next_onset: 1}
+      - {ioi_whole_notes: 1/16, notes: 215, followed_by_silence: 0, without_silence: 215, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 0.958, ratio_p90: 0.958, ratio_max: 5.708, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 214, gate_reaches_next_onset: 0, held_past_next_onset: 1}
+      - {ioi_whole_notes: 1/8, notes: 589, followed_by_silence: 0, without_silence: 589, ratio_min: 0.953, ratio_p10: 0.953, ratio_median: 0.953, ratio_p90: 0.953, ratio_max: 0.953, modal_shortfall_whole_notes: 3/512, modal_shortfall_notes: 589, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/16, notes: 10, followed_by_silence: 0, without_silence: 10, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 1.267, ratio_p90: 1.267, ratio_max: 1.267, modal_shortfall_whole_notes: -77/1536, modal_shortfall_notes: 7, gate_reaches_next_onset: 0, held_past_next_onset: 7}
+      - {ioi_whole_notes: 1/4, notes: 7, followed_by_silence: 0, without_silence: 7, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 0.951, ratio_max: 0.951, modal_shortfall_whole_notes: 19/1536, modal_shortfall_notes: 7, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 5/16, notes: 1, followed_by_silence: 0, without_silence: 1, ratio_min: 0.992, ratio_p10: 0.992, ratio_median: 0.992, ratio_p90: 0.992, ratio_max: 0.992, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 1, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 5/8, notes: 1, followed_by_silence: 1, without_silence: 0, ratio_min: null, ratio_p10: null, ratio_median: null, ratio_p90: null, ratio_max: null, modal_shortfall_whole_notes: null, modal_shortfall_notes: 0, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      silence_followed_notes: ['49:1 C#2 ioi 5/8 gate 0.95q ratio 0.38']
+      short_without_silence: []
+    final_bars: ['90:1 D4(0.24q)', '90:1.25 D#4(0.12q)', '90:1.375 D4(0.12q)', '90:1.5 D#4(0.12q)', '90:1.625 D4(0.12q)', '90:1.75 D#4(0.12q)', '90:1.875 D4(0.12q)', '90:2 D#4(0.12q)', '90:2.125 D4(0.12q)', '90:2.25 A#3(0.24q)', '90:2.5 G#3(0.24q)', '90:2.75 G3(0.24q)', '90:3 F3(0.24q)', '90:3.25 D#3(0.24q)', '90:3.5 D3(0.24q)', '90:3.75 C3(0.24q)', '90:4 A#2(0.24q)', '90:4.25 G#2(0.24q)', '90:4.5 G2(0.24q)', '90:4.75 F2(0.24q)', '91:1 D#2(0.95q)+A#2(0.95q)+G3(0.95q)+D#4(0.95q)']
+    engine_range:
+      engine_range: [36, 74]
+      engine_max_simultaneous: 2
+      notes_above: 0
+      above_bar_runs: []
+      above_pitches: []
+      notes_below: 0
+      multistops_over_max: 6
+      over_max_bar_runs:
+      - [59, 61]
+      - [80, 80]
+      - [91, 91]
+      widest_double_stop_semitones: 4
+- catalog_number: '1011'
+  movement_id: 396
+  title: Prelude
+  home_key: C minor
+  instrument: 'cello in scordatura, A string tuned down to G3: C2 G2 D3 G3'
+  ppq: 384
+  metre_segments: 2
+  parts:
+  - label: bars 1-26 in 4/4
+    bars: [1, 26]
+    n_bars: 26
+    metre: 4/4
+    units_whole_notes: {beat: 1/4, half_bar: 1/2}
+    notes_read: 307
+    onsets: 268
+    notes_after_dropping_duplicates: 306
+    actuators:
+      reference_ordinal: 1
+      per_actuator:
+        '1': {notes: 178, lo: C2, hi: D#4}
+        '2': {notes: 129, lo: C2, hi: D#4}
+      actuator_2_vs_1:
+        notes: 129
+        classes: {alone_no_reference_within_a_beat: 69, interleaved: 49, other_interval_same_onset: 10, unison_same_onset: 1}
+        same_onset_intervals_semitones_vs_reference: {-9: 1, -8: 1, -7: 1, -6: 2, -5: 1, -3: 4}
+        stretches:
+        - {bars: [2, 10], notes: 68, reference_notes: 30, classes: {alone_no_reference_within_a_beat: 37, interleaved: 24, other_interval_same_onset: 7}}
+        - {bars: [14, 19], notes: 44, reference_notes: 27, classes: {interleaved: 19, alone_no_reference_within_a_beat: 22, other_interval_same_onset: 2, unison_same_onset: 1}}
+        - {bars: [25, 26], notes: 17, reference_notes: 7, classes: {interleaved: 6, alone_no_reference_within_a_beat: 10, other_interval_same_onset: 1}}
+    duplicates:
+      count: 1
+      by_actuator_pair_kept_dropped: {1+2: 1}
+      dropped: ['18:2.75 D4']
+    register:
+      compass: {lo: C2, lo_midi: 36, hi: D#4, hi_midi: 63, span_semitones: 27}
+      median_midi: 53.0
+      per_bar:
+        first_bar: 1
+        lo: [36, 36, 36, 43, 36, 36, 36, 47, 36, 43, 43, 43, 43, 43, 39, 38, 39, 36, 43, 42, 43, 36, 48, 38, 46, 48]
+        hi: [53, 56, 51, 52, 60, 60, 56, 56, 53, 60, 63, 60, 61, 61, 56, 60, 62, 63, 62, 60, 58, 60, 57, 48, 62, 58]
+        median: [48.0, 53.0, 48, 46, 53, 56, 52.0, 53.0, 51.0, 55.0, 58, 51, 58, 56, 45.0, 58, 55, 58, 47.0, 57.5, 48, 54.0, 52.5, 45.0, 57.0, 54.5]
+      windows_4_bar:
+      - {bars: [1, 4], frac: 0.0, lo: 36, hi: 56, median: 49.0}
+      - {bars: [5, 8], frac: 0.154, lo: 36, hi: 60, median: 53.0}
+      - {bars: [9, 12], frac: 0.308, lo: 36, hi: 63, median: 53.0}
+      - {bars: [13, 16], frac: 0.462, lo: 38, hi: 61, median: 57}
+      - {bars: [17, 20], frac: 0.615, lo: 36, hi: 63, median: 55.0}
+      - {bars: [21, 24], frac: 0.769, lo: 36, hi: 60, median: 48}
+      - {bars: [25, 26], frac: 0.923, lo: 46, hi: 62, median: 55.0}
+      apex:
+        pitch: D#4
+        midi: 63
+        first: {bar: 11, beat: 1, frac: 0.385}
+        notes_at_extreme: 3
+        bars_at_extreme:
+        - [11, 11]
+        - [18, 18]
+        band_semitones: 2
+        band_bar_runs:
+        - [11, 11]
+        - [13, 14]
+        - [17, 19]
+        - [25, 25]
+        longest_band_run:
+          bars: [17, 19]
+          length: 3
+          frac_start: 0.615
+          frac_end: 0.731
+      nadir:
+        pitch: C2
+        midi: 36
+        first: {bar: 1, beat: 1, frac: 0.0}
+        notes_at_extreme: 9
+        bars_at_extreme:
+        - [1, 3]
+        - [5, 7]
+        - [9, 9]
+        - [18, 18]
+        - [22, 22]
+        band_semitones: 2
+        band_bar_runs:
+        - [1, 3]
+        - [5, 7]
+        - [9, 9]
+        - [16, 16]
+        - [18, 18]
+        - [22, 22]
+        - [24, 24]
+        longest_band_run:
+          bars: [1, 3]
+          length: 3
+          frac_start: 0.0
+          frac_end: 0.115
+      span_per_unit:
+        beat:
+          units_with_notes: 104
+          median: 3.0
+          p90: 16
+          max: 26
+          max_at: {bar: 18, beat: 2, frac: 0.663}
+          share_ge_octave: 0.144
+        half_bar:
+          units_with_notes: 52
+          median: 10.0
+          p90: 20
+          max: 27
+          max_at: {bar: 18, beat: 1, frac: 0.654}
+          share_ge_octave: 0.442
+      arc:
+        quarters:
+        - bars: [1, 6]
+          median: 50.0
+          lo: 36
+          hi: 60
+          mean_bar_hi: 55.3
+          mean_bar_lo: 37.2
+        - bars: [7, 13]
+          median: 53
+          lo: 36
+          hi: 63
+          mean_bar_hi: 58.4
+          mean_bar_lo: 41.6
+        - bars: [14, 19]
+          median: 56.0
+          lo: 36
+          hi: 63
+          mean_bar_hi: 60.7
+          mean_bar_lo: 39.7
+        - bars: [20, 26]
+          median: 51
+          lo: 36
+          hi: 62
+          mean_bar_hi: 57.6
+          mean_bar_lo: 43.0
+        bar_median_trend: {pearson_r: 0.159, semitones_per_10_bars: 0.89}
+        highest_median_window: {bars: [13, 16], frac: 0.462, lo: 38, hi: 61, median: 57}
+        lowest_median_window: {bars: [21, 24], frac: 0.769, lo: 36, hi: 60, median: 48}
+    open_strings:
+      strings: [C2, G2, D3, G3]
+      notes: 306
+      on_open_string_pitch: 74
+      share: 0.242
+      per_string:
+        C2: {exact: 9, share: 0.029, same_pitch_class_other_octave: 45}
+        G2: {exact: 15, share: 0.049, same_pitch_class_other_octave: 25}
+        D3: {exact: 25, share: 0.082, same_pitch_class_other_octave: 7}
+        G3: {exact: 25, share: 0.082, same_pitch_class_other_octave: 15}
+      per_bar_counts:
+        first_bar: 1
+        C2: [1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0]
+        G2: [1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 2, 1, 0, 1, 0, 0]
+        D3: [2, 1, 1, 2, 0, 0, 1, 1, 2, 3, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 2, 1, 3, 0, 1, 1]
+        G3: [0, 1, 0, 0, 0, 1, 0, 2, 0, 2, 0, 1, 1, 2, 0, 0, 3, 1, 1, 0, 1, 0, 3, 0, 1, 5]
+    top_string_pitch_test:
+      top_open_string: G3
+      pitch_classes_at_or_above: {C: 25, C#: 3, D: 5, D#: 3, E: 0, F: 0, F#: 0, G: 25, G#: 15, A: 13, A#: 34, B: 1}
+      home_key:
+        at_or_above_top_string: {notes: 124, outside_collection: 0.024, outside_collection_a_tone_above: 0.145, fits: sounding}
+        control_below: {notes: 182, outside_collection: 0.11, outside_collection_a_tone_above: 0.269, fits: sounding}
+      local_key_area:
+        at_or_above_top_string: {notes: 124, outside_collection: 0.024, outside_collection_a_tone_above: 0.315, fits: sounding}
+        control_below: {notes: 182, outside_collection: 0.011, outside_collection_a_tone_above: 0.242, fits: sounding}
+    pedals:
+      summary:
+        regions: 0
+        pedals: 0
+        pedals_on_open_string: 0
+        figure_pivots: 0
+        figure_pivots_on_open_string: 0
+        downbeat_bass_pedals: 1
+        downbeat_bass_pedals_on_open_string: 1
+        bars_under_either_pedal: 5
+        bars_under_either_pedal_share: 0.192
+        pedals_home_degree_5: []
+        pedals_home_degree_1: []
+        bass_pedals_home_degree_5:
+        - {pitch: G2, bars: [10, 14], frac_span: [0.346, 0.538]}
+        bass_pedals_home_degree_1: []
+        apex_first_onset_inside:
+        - {pitch: G2, kind: downbeat_bass_pedal, home_degree: '5'}
+        pedals_4_plus_bars:
+          min_bars: 4
+          count: 1
+          on_open_string: 1
+          off_open_string: 0
+          bass_count: 1
+          bass_on_open_string: 1
+          bass_off_open_string: 0
+          items:
+          - {pitch: G2, open_string: true, bars: [10, 14], n_bars: 5, detectors: [downbeat_bass], positions: [downbeat_lowest], home_degree: '5'}
+      regions: []
+      downbeat_bass_pedals:
+      - {pitch: G2, midi: 43, open_string: true, bars: [10, 14], n_bars: 5, frac_span: [0.346, 0.538], held_downbeats: 0, home_degree: '5', local_key: G minor, local_degree: '1'}
+    intervals:
+      chain_breaks_at_multistops: 24
+      all:
+        n: 220
+        abs_histogram: {'0': 6, '1': 70, '2': 101, '3': 15, '4': 4, '5': 4, '6': 4, '7': 1, '8': 1, '9': 4, '10': 5, '11': 0, '12': 1, over_12: 4}
+        share: {repeat_0: 0.027, step_1_2: 0.777, third_3_4: 0.086, fourth_5: 0.018, tritone_6: 0.018, fifth_or_more_ge_7: 0.073, octave_or_more_ge_12: 0.023}
+        ascending_share_of_moves: 0.523
+        mean_abs: 2.61
+      ornament_runs:
+      - {start: {bar: 9, beat: 3.25, frac: 0.329}, notes: 10, pitches: [D#3, F3]}
+      - {start: {bar: 16, beat: 3.25, frac: 0.599}, notes: 10, pitches: [A#3, C4]}
+      without_ornament_runs:
+        n: 202
+        abs_histogram: {'0': 6, '1': 70, '2': 83, '3': 15, '4': 4, '5': 4, '6': 4, '7': 1, '8': 1, '9': 4, '10': 5, '11': 0, '12': 1, over_12: 4}
+        share: {repeat_0: 0.03, step_1_2: 0.757, third_3_4: 0.094, fourth_5: 0.02, tritone_6: 0.02, fifth_or_more_ge_7: 0.079, octave_or_more_ge_12: 0.025}
+        ascending_share_of_moves: 0.531
+        mean_abs: 2.67
+      largest_leaps:
+      - {semitones: -27, from: D#4, to: C2, at: {bar: 18, beat: 2, frac: 0.663}}
+      - {semitones: 26, from: C2, to: D4, at: {bar: 18, beat: 2.75, frac: 0.671}}
+      - {semitones: 17, from: C2, to: F3, at: {bar: 7, beat: 3, frac: 0.25}}
+      - {semitones: 15, from: F#2, to: A3, at: {bar: 20, beat: 1.75, frac: 0.738}}
+      - {semitones: 12, from: C2, to: C3, at: {bar: 3, beat: 3, frac: 0.096}}
+      - {semitones: -10, from: G3, to: A2, at: {bar: 19, beat: 4, frac: 0.721}}
+      - {semitones: -10, from: C4, to: D3, at: {bar: 20, beat: 3, frac: 0.75}}
+      - {semitones: 10, from: D3, to: C4, at: {bar: 20, beat: 3.75, frac: 0.757}}
+      unit_boundaries:
+        beat:
+          across_boundary: {n: 55, mean_abs: 3.27, median_abs: 2, share_ge_5: 0.218, share_ge_7: 0.127}
+          within_unit: {n: 147, mean_abs: 2.44, median_abs: 2, share_ge_5: 0.082, share_ge_7: 0.061}
+        half_bar:
+          across_boundary: {n: 28, mean_abs: 3.43, median_abs: 1.0, share_ge_5: 0.286, share_ge_7: 0.179}
+          within_unit: {n: 174, mean_abs: 2.55, median_abs: 2.0, share_ge_5: 0.092, share_ge_7: 0.063}
+    multistops:
+      count: 24
+      share_of_onsets: 0.09
+      by_size: {2: 12, 3: 10, 4: 2}
+      with_a_held_note: 3
+      items:
+      - {at: {bar: 1, beat: 1, frac: 0.0}, pitches: [C2, C3], midis: [36, 48], intervals_from_lowest: [12], actuators: [1, 1], roles: [part_first_bar, downbeat, corpus_section_start_bar, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 2, beat: 1, frac: 0.038}, pitches: [C2, B2, G#3], midis: [36, 47, 56], intervals_from_lowest: [11, 20], actuators: [1, 1, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 3, beat: 1, frac: 0.077}, pitches: [C3, D#3], midis: [48, 51], intervals_from_lowest: [3], actuators: [2, 1], roles: [downbeat, corpus_cadence_bar], held_over_onsets: {D#3: 1}}
+      - {at: {bar: 4, beat: 1, frac: 0.115}, pitches: [B2, D3], midis: [47, 50], intervals_from_lowest: [3], actuators: [2, 1], roles: [downbeat], held_over_onsets: {B2: 1}}
+      - {at: {bar: 4, beat: 3, frac: 0.135}, pitches: [A#2, E3], midis: [46, 52], intervals_from_lowest: [6], actuators: [2, 1], roles: [], held_over_onsets: {}}
+      - {at: {bar: 5, beat: 1, frac: 0.154}, pitches: [G#2, F3], midis: [44, 53], intervals_from_lowest: [9], actuators: [2, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 5, beat: 3, frac: 0.173}, pitches: [G#2, F3, C4], midis: [44, 53, 60], intervals_from_lowest: [9, 16], actuators: [2, 2, 2], roles: [], held_over_onsets: {}}
+      - {at: {bar: 6, beat: 1, frac: 0.192}, pitches: [C2, G2, F3, C4], midis: [36, 43, 53, 60], intervals_from_lowest: [7, 17, 24], actuators: [1, 1, 1, 1], roles: [downbeat, corpus_section_start_bar, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 6, beat: 3, frac: 0.212}, pitches: [E3, A#3], midis: [52, 58], intervals_from_lowest: [6], actuators: [2, 1], roles: [corpus_section_start_bar], held_over_onsets: {E3: 1}}
+      - {at: {bar: 7, beat: 1, frac: 0.231}, pitches: [F3, G#3], midis: [53, 56], intervals_from_lowest: [3], actuators: [2, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 8, beat: 1, frac: 0.269}, pitches: [B2, F3], midis: [47, 53], intervals_from_lowest: [6], actuators: [2, 2], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 9, beat: 1, frac: 0.308}, pitches: [C2, G2, D#3], midis: [36, 43, 51], intervals_from_lowest: [7, 15], actuators: [1, 1, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 10, beat: 1, frac: 0.346}, pitches: [G2, D3], midis: [43, 50], intervals_from_lowest: [7], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 11, beat: 1, frac: 0.385}, pitches: [G2, F#3, D#4], midis: [43, 54, 63], intervals_from_lowest: [11, 20], actuators: [1, 1, 1], roles: [downbeat, corpus_cadence_bar, apex_band, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 12, beat: 1, frac: 0.423}, pitches: [G2, F3, B3], midis: [43, 53, 59], intervals_from_lowest: [10, 16], actuators: [1, 1, 1], roles: [downbeat, corpus_cadence_bar, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 13, beat: 1, frac: 0.462}, pitches: [G2, D3, C4], midis: [43, 50, 60], intervals_from_lowest: [7, 17], actuators: [1, 1, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 14, beat: 1, frac: 0.5}, pitches: [G2, E3, C#4], midis: [43, 52, 61], intervals_from_lowest: [9, 18], actuators: [2, 2, 2], roles: [downbeat, apex_band, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 15, beat: 1, frac: 0.538}, pitches: [F3, G#3], midis: [53, 56], intervals_from_lowest: [3], actuators: [2, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 16, beat: 1, frac: 0.577}, pitches: [D2, A#2, G#3], midis: [38, 46, 56], intervals_from_lowest: [8, 18], actuators: [1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 17, beat: 1, frac: 0.615}, pitches: [D#2, A#2, G3], midis: [39, 46, 55], intervals_from_lowest: [7, 16], actuators: [1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 19, beat: 1, frac: 0.692}, pitches: [F#3, D4], midis: [54, 62], intervals_from_lowest: [8], actuators: [2, 1], roles: [downbeat, apex_band], held_over_onsets: {}}
+      - {at: {bar: 21, beat: 1, frac: 0.769}, pitches: [G2, D3, A#3], midis: [43, 50, 58], intervals_from_lowest: [7, 15], actuators: [1, 1, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 22, beat: 1, frac: 0.808}, pitches: [C2, G2, D#3, A#3], midis: [36, 43, 51, 58], intervals_from_lowest: [7, 15, 22], actuators: [1, 1, 1, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 26, beat: 3, frac: 0.981}, pitches: [D3, G3], midis: [50, 55], intervals_from_lowest: [5], actuators: [2, 1], roles: [final_bar, open_string_lowest], held_over_onsets: {}}
+    held_notes:
+      count: 3
+      hold_tolerance_whole_notes: 1/32
+      items: ['3:1 D#3 gate 1.9q over 1 onsets', '4:1 B2 gate 1.9q over 1 onsets', '6:3 E3 gate 0.95q over 1 onsets']
+    gates:
+      interior_notes: 305
+      followed_by_silence: 0
+      silence_min_whole_notes: 1/16
+      ratio_median_without_silence: 0.958
+      by_duration_class:
+      - {ioi_whole_notes: 1/32, notes: 32, followed_by_silence: 0, without_silence: 32, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 24, gate_reaches_next_onset: 24, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/16, notes: 170, followed_by_silence: 0, without_silence: 170, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 0.958, ratio_p90: 0.958, ratio_max: 0.958, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 170, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/8, notes: 9, followed_by_silence: 0, without_silence: 9, ratio_min: 0.953, ratio_p10: 0.953, ratio_median: 0.953, ratio_p90: 0.953, ratio_max: 0.953, modal_shortfall_whole_notes: 3/512, modal_shortfall_notes: 9, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/16, notes: 28, followed_by_silence: 0, without_silence: 28, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 0.951, ratio_max: 1.267, modal_shortfall_whole_notes: 7/768, modal_shortfall_notes: 27, gate_reaches_next_onset: 0, held_past_next_onset: 1}
+      - {ioi_whole_notes: 1/4, notes: 48, followed_by_silence: 0, without_silence: 48, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 0.982, ratio_max: 1.901, modal_shortfall_whole_notes: 19/1536, modal_shortfall_notes: 34, gate_reaches_next_onset: 1, held_past_next_onset: 1}
+      - {ioi_whole_notes: 5/16, notes: 2, followed_by_silence: 0, without_silence: 2, ratio_min: 0.992, ratio_p10: 0.992, ratio_median: 0.992, ratio_p90: 0.992, ratio_max: 0.992, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 2, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/8, notes: 16, followed_by_silence: 0, without_silence: 16, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 0.951, ratio_max: 1.267, modal_shortfall_whole_notes: 7/384, modal_shortfall_notes: 15, gate_reaches_next_onset: 0, held_past_next_onset: 1}
+      silence_followed_notes: []
+      short_without_silence: []
+    final_bars: ['25:1 A#2(0.24q)', '25:1.25 D3(0.24q)', '25:1.5 E3(0.24q)', '25:1.75 F#3(0.24q)', '25:2 G3(0.24q)', '25:2.25 A3(0.24q)', '25:2.5 A#3(0.24q)', '25:2.75 C4(0.24q)', '25:3 D4(1.24q)', '25:4.25 C4(0.24q)', '25:4.5 A#3(0.24q)', '25:4.75 A3(0.24q)', '26:1 A#3(0.71q)', '26:1.75 F#3(0.24q)', '26:2 G3(0.71q)', '26:2.75 C3(0.24q)', '26:3 D3(0.95q)+G3(0.95q)', '26:4 F#3(0.24q)', '26:4.25 G3(0.12q)', '26:4.375 F#3(0.12q)', '26:4.5 G3(0.12q)', '26:4.625 F#3(0.12q)', '26:4.75 G3(0.24q)']
+    engine_range:
+      engine_range: [36, 74]
+      engine_max_simultaneous: 2
+      notes_above: 0
+      above_bar_runs: []
+      above_pitches: []
+      notes_below: 0
+      multistops_over_max: 12
+      over_max_bar_runs:
+      - [2, 2]
+      - [5, 6]
+      - [9, 9]
+      - [11, 14]
+      - [16, 17]
+      - [21, 22]
+      widest_double_stop_semitones: 12
+  - label: bars 27-223 in 3/8
+    bars: [27, 223]
+    n_bars: 197
+    metre: 3/8
+    units_whole_notes: {beat: 1/8, bar: 3/8}
+    notes_read: 1107
+    onsets: 1073
+    notes_after_dropping_duplicates: 1107
+    actuators:
+      reference_ordinal: 1
+      per_actuator:
+        '1': {notes: 801, lo: C2, hi: D#4}
+        '2': {notes: 306, lo: C2, hi: D#4}
+      actuator_2_vs_1:
+        notes: 306
+        classes: {octave_same_onset: 2, other_interval_same_onset: 23, alone_no_reference_within_a_beat: 224, interleaved: 57}
+        same_onset_intervals_semitones_vs_reference: {-16: 1, -15: 1, -12: 2, -10: 1, -9: 1, -8: 6, -7: 8, -5: 2, -4: 1, -3: 3}
+        stretches:
+        - {bars: [27, 29], notes: 11, reference_notes: 1, classes: {octave_same_onset: 1, other_interval_same_onset: 1, alone_no_reference_within_a_beat: 7, interleaved: 2}}
+        - {bars: [31, 32], notes: 10, reference_notes: 0, classes: {interleaved: 2, alone_no_reference_within_a_beat: 8}}
+        - {bars: [38, 42], notes: 22, reference_notes: 6, classes: {interleaved: 3, alone_no_reference_within_a_beat: 17, other_interval_same_onset: 2}}
+        - {bars: [54, 58], notes: 21, reference_notes: 6, classes: {other_interval_same_onset: 2, interleaved: 3, alone_no_reference_within_a_beat: 16}}
+        - {bars: [61, 63], notes: 10, reference_notes: 12, classes: {interleaved: 4, alone_no_reference_within_a_beat: 2, other_interval_same_onset: 4}}
+        - {bars: [74, 76], notes: 16, reference_notes: 0, classes: {interleaved: 2, alone_no_reference_within_a_beat: 14}}
+        - {bars: [78, 82], notes: 19, reference_notes: 13, classes: {other_interval_same_onset: 2, octave_same_onset: 1, interleaved: 3, alone_no_reference_within_a_beat: 13}}
+        - {bars: [110, 111], notes: 10, reference_notes: 1, classes: {interleaved: 3, alone_no_reference_within_a_beat: 7}}
+        - {bars: [114, 118], notes: 25, reference_notes: 4, classes: {interleaved: 5, alone_no_reference_within_a_beat: 20}}
+        - {bars: [134, 135], notes: 12, reference_notes: 0, classes: {interleaved: 4, alone_no_reference_within_a_beat: 8}}
+        - {bars: [138, 148], notes: 57, reference_notes: 6, classes: {interleaved: 9, alone_no_reference_within_a_beat: 48}}
+        - {bars: [168, 177], notes: 35, reference_notes: 22, classes: {interleaved: 7, alone_no_reference_within_a_beat: 25, other_interval_same_onset: 3}}
+        - {bars: [180, 182], notes: 15, reference_notes: 6, classes: {interleaved: 4, alone_no_reference_within_a_beat: 10, other_interval_same_onset: 1}}
+        - {bars: [207, 216], notes: 20, reference_notes: 46, classes: {interleaved: 3, alone_no_reference_within_a_beat: 10, other_interval_same_onset: 7}}
+        - {bars: [218, 222], notes: 23, reference_notes: 4, classes: {alone_no_reference_within_a_beat: 19, interleaved: 3, other_interval_same_onset: 1}}
+    duplicates:
+      count: 0
+      by_actuator_pair_kept_dropped: {}
+      dropped: []
+    register:
+      compass: {lo: C2, lo_midi: 36, hi: D#4, hi_midi: 63, span_semitones: 27}
+      median_midi: 53
+      per_bar:
+        first_bar: 27
+        lo: [43, 48, 51, 45, 48, 50, 43, 50, 50, 55, 58, 52, 55, 55, 54, 50, 50, 52, 48, 50, 46, 44, 39, 41, 36, 38, 47, 43, 48, 53, 46, 48, 43, 45, 54, 50, 43, 48, 53, 46, 51, 51, 48, 45, 46, 51, 55, 48, 51, 53, 46, 46, 39, 50, 53, 51, 55, 55, 53, 51, 55, 56, 51, 53, 48, 47, 41, 39, 45, 50, 50, 51, 51, 50, 51, 43, 46, 40, 43, 54, 48, 46, 43, 45, 46, 43, 44, 47, 53, 53, 50, 47, 48, 44, 46, 43, 44, 38, 40, 43, 52, 52, 56, 53, 56, 50, 53, 52, 46, 44, 41, 50, 46, 46, 51, 48, 44, 44, 50, 53, 47, 43, 43, 44, 39, 41, 36, 38, 50, 50, 48, 50, 43, 45, 46, 50, 51, 55, 55, 53, 55, 56, 54, 55, 43, 43, 43, 43, 50, 48, 51, 45, 48, 50, 55, 55, 53, 52, 48, 47, 43, 42, 43, 51, 43, 57, 43, 59, 43, 41, 39, 43, 36, 39, 45, 48, 41, 50, 47, 42, 48, 43, 36, 36, 36, 36, 36, 36, 38, 39, 40, 41, 42, 43, 47, 42, 36]
+        hi: [55, 56, 55, 53, 51, 56, 53, 53, 62, 63, 62, 60, 58, 63, 63, 60, 58, 60, 56, 56, 55, 50, 51, 47, 48, 44, 53, 53, 53, 57, 58, 54, 55, 51, 60, 60, 62, 63, 60, 62, 58, 60, 56, 53, 58, 60, 60, 56, 56, 60, 51, 55, 55, 58, 58, 60, 60, 63, 62, 60, 60, 62, 63, 59, 60, 53, 50, 48, 53, 58, 55, 60, 57, 58, 58, 63, 62, 60, 58, 60, 57, 55, 50, 50, 55, 52, 53, 51, 56, 62, 55, 51, 53, 52, 55, 53, 56, 55, 46, 50, 58, 56, 61, 61, 61, 58, 58, 58, 55, 53, 56, 56, 56, 60, 56, 55, 55, 58, 55, 62, 55, 56, 55, 62, 63, 59, 60, 53, 60, 60, 53, 60, 51, 53, 51, 58, 56, 63, 60, 63, 63, 63, 63, 63, 53, 60, 59, 60, 62, 56, 55, 53, 51, 56, 60, 63, 60, 61, 56, 56, 51, 51, 53, 56, 55, 60, 57, 63, 62, 60, 60, 58, 56, 55, 53, 51, 61, 56, 51, 50, 53, 55, 46, 53, 52, 53, 52, 53, 51, 55, 58, 57, 60, 63, 56, 59, 60]
+        median: [52.5, 50, 53, 47, 50, 53, 48, 51.0, 53.0, 57, 60, 54, 57, 59.0, 59.0, 57.5, 52.0, 55.5, 50.5, 53.0, 50.5, 48, 43, 45, 39, 41.0, 50.0, 50.5, 50.5, 55.0, 50, 51.0, 46, 48.0, 57.0, 57.5, 57.5, 52.0, 56.0, 50.5, 55.0, 55.5, 52.0, 49.0, 50, 55, 57.0, 51, 54.0, 56, 49.0, 53, 51, 58, 55.5, 60, 57.0, 63, 60.0, 58.0, 58.0, 59.0, 55.0, 54.0, 51.0, 50.0, 46.0, 43.0, 48.0, 53.0, 54.0, 53.0, 55.0, 53.0, 55.0, 45, 60, 42, 57, 57.0, 53.0, 50.0, 46.5, 48, 51.0, 46.0, 49.0, 50, 54.0, 55.5, 51.0, 48.0, 50.5, 46.0, 52.5, 44.0, 54.0, 40.0, 43.0, 45.0, 55.0, 54.0, 59.0, 57.0, 59.0, 54.0, 55.5, 55.0, 51.0, 48.0, 53, 53, 51.5, 55.5, 54.0, 51, 49.5, 54.0, 52.0, 59, 50.0, 52.0, 51.0, 60, 43, 57, 39, 46.0, 56.0, 55.0, 50.5, 52.0, 49.0, 49.0, 49.0, 54.0, 54.0, 59.5, 59.0, 61.0, 61.0, 61.0, 61.0, 61.0, 51, 51, 53, 51, 59, 50, 53, 47, 50, 53.0, 59.0, 62, 56.0, 57.0, 52.0, 52.0, 47.0, 47.5, 47.0, 54.0, 49.5, 58.0, 51.0, 60, 57.0, 57, 41, 56, 38, 53, 47, 50, 60, 54.5, 48.0, 46.0, 50.5, 49.0, 44, 44, 46, 44, 46, 48, 47, 50, 51.5, 52.0, 51, 59.5, 52.5, 45.5, 47.5]
+      windows_4_bar:
+      - {bars: [27, 30], frac: 0.0, lo: 43, hi: 56, median: 51}
+      - {bars: [31, 34], frac: 0.02, lo: 43, hi: 56, median: 51}
+      - {bars: [35, 38], frac: 0.041, lo: 50, hi: 63, median: 58}
+      - {bars: [39, 42], frac: 0.061, lo: 50, hi: 63, median: 58}
+      - {bars: [43, 46], frac: 0.081, lo: 48, hi: 60, median: 53.0}
+      - {bars: [47, 50], frac: 0.102, lo: 39, hi: 55, median: 47}
+      - {bars: [51, 54], frac: 0.122, lo: 36, hi: 53, median: 48}
+      - {bars: [55, 58], frac: 0.142, lo: 46, hi: 58, median: 51}
+      - {bars: [59, 62], frac: 0.162, lo: 43, hi: 60, median: 55}
+      - {bars: [63, 66], frac: 0.183, lo: 43, hi: 63, median: 55.0}
+      - {bars: [67, 70], frac: 0.203, lo: 45, hi: 60, median: 53.0}
+      - {bars: [71, 74], frac: 0.223, lo: 46, hi: 60, median: 55}
+      - {bars: [75, 78], frac: 0.244, lo: 46, hi: 60, median: 53.0}
+      - {bars: [79, 82], frac: 0.264, lo: 39, hi: 60, median: 55}
+      - {bars: [83, 86], frac: 0.284, lo: 51, hi: 63, median: 58}
+      - {bars: [87, 90], frac: 0.305, lo: 51, hi: 63, median: 56.0}
+      - {bars: [91, 94], frac: 0.325, lo: 39, hi: 60, median: 48.0}
+      - {bars: [95, 98], frac: 0.345, lo: 45, hi: 60, median: 52.5}
+      - {bars: [99, 102], frac: 0.365, lo: 43, hi: 63, median: 55}
+      - {bars: [103, 106], frac: 0.386, lo: 40, hi: 62, median: 57}
+      - {bars: [107, 110], frac: 0.406, lo: 43, hi: 57, median: 50}
+      - {bars: [111, 114], frac: 0.426, lo: 43, hi: 55, median: 50}
+      - {bars: [115, 118], frac: 0.447, lo: 47, hi: 62, median: 53.0}
+      - {bars: [119, 122], frac: 0.467, lo: 43, hi: 55, median: 49.0}
+      - {bars: [123, 126], frac: 0.487, lo: 38, hi: 56, median: 44.0}
+      - {bars: [127, 130], frac: 0.508, lo: 52, hi: 61, median: 56.0}
+      - {bars: [131, 134], frac: 0.528, lo: 50, hi: 61, median: 55.5}
+      - {bars: [135, 138], frac: 0.548, lo: 41, hi: 56, median: 51.0}
+      - {bars: [139, 142], frac: 0.569, lo: 46, hi: 60, median: 53}
+      - {bars: [143, 146], frac: 0.589, lo: 44, hi: 62, median: 53}
+      - {bars: [147, 150], frac: 0.609, lo: 43, hi: 62, median: 51}
+      - {bars: [151, 154], frac: 0.629, lo: 36, hi: 63, median: 43}
+      - {bars: [155, 158], frac: 0.65, lo: 48, hi: 60, median: 53.0}
+      - {bars: [159, 162], frac: 0.67, lo: 43, hi: 58, median: 50.0}
+      - {bars: [163, 166], frac: 0.69, lo: 51, hi: 63, median: 58.5}
+      - {bars: [167, 170], frac: 0.711, lo: 54, hi: 63, median: 61.0}
+      - {bars: [171, 174], frac: 0.731, lo: 43, hi: 60, median: 52.0}
+      - {bars: [175, 178], frac: 0.751, lo: 45, hi: 62, median: 53.0}
+      - {bars: [179, 182], frac: 0.772, lo: 48, hi: 63, median: 56.5}
+      - {bars: [183, 186], frac: 0.792, lo: 47, hi: 61, median: 55.0}
+      - {bars: [187, 190], frac: 0.812, lo: 42, hi: 56, median: 49.0}
+      - {bars: [191, 194], frac: 0.832, lo: 43, hi: 63, median: 57}
+      - {bars: [195, 198], frac: 0.853, lo: 39, hi: 62, median: 56}
+      - {bars: [199, 202], frac: 0.873, lo: 36, hi: 56, median: 50.5}
+      - {bars: [203, 206], frac: 0.893, lo: 41, hi: 61, median: 50}
+      - {bars: [207, 210], frac: 0.914, lo: 36, hi: 55, median: 47.5}
+      - {bars: [211, 214], frac: 0.934, lo: 36, hi: 53, median: 46.0}
+      - {bars: [215, 218], frac: 0.954, lo: 38, hi: 58, median: 50.0}
+      - {bars: [219, 222], frac: 0.975, lo: 42, hi: 63, median: 53}
+      - {bars: [223, 223], frac: 0.995, lo: 36, hi: 60, median: 47.5}
+      apex:
+        pitch: D#4
+        midi: 63
+        first: {bar: 36, beat: 1, frac: 0.046}
+        notes_at_extreme: 20
+        bars_at_extreme:
+        - [36, 36]
+        - [40, 41]
+        - [64, 64]
+        - [84, 84]
+        - [89, 89]
+        - [102, 102]
+        - [151, 151]
+        - [164, 164]
+        - [166, 170]
+        - [182, 182]
+        - [194, 194]
+        - [220, 220]
+        band_semitones: 2
+        band_bar_runs:
+        - [35, 37]
+        - [40, 41]
+        - [63, 64]
+        - [66, 66]
+        - [84, 85]
+        - [88, 89]
+        - [102, 103]
+        - [116, 116]
+        - [129, 131]
+        - [146, 146]
+        - [150, 151]
+        - [164, 164]
+        - [166, 170]
+        - [175, 175]
+        - [182, 182]
+        - [184, 184]
+        - [194, 195]
+        - [203, 203]
+        - [220, 220]
+        longest_band_run:
+          bars: [166, 170]
+          length: 5
+          frac_start: 0.706
+          frac_end: 0.731
+      nadir:
+        pitch: C2
+        midi: 36
+        first: {bar: 51, beat: 3.5, frac: 0.126}
+        notes_at_extreme: 10
+        bars_at_extreme:
+        - [51, 51]
+        - [153, 153]
+        - [199, 199]
+        - [209, 214]
+        - [223, 223]
+        band_semitones: 2
+        band_bar_runs:
+        - [51, 52]
+        - [124, 124]
+        - [153, 154]
+        - [199, 199]
+        - [209, 215]
+        - [223, 223]
+        longest_band_run:
+          bars: [209, 215]
+          length: 7
+          frac_start: 0.924
+          frac_end: 0.959
+      span_per_unit:
+        beat:
+          units_with_notes: 583
+          median: 2
+          p90: 8
+          max: 24
+          max_at: {bar: 223, beat: 1, frac: 0.995}
+          share_ge_octave: 0.039
+        bar:
+          units_with_notes: 197
+          median: 8
+          p90: 17
+          max: 24
+          max_at: {bar: 151, beat: 1, frac: 0.629}
+          share_ge_octave: 0.284
+      arc:
+        quarters:
+        - bars: [27, 75]
+          median: 53
+          lo: 36
+          hi: 63
+          mean_bar_hi: 56.4
+          mean_bar_lo: 48.2
+        - bars: [76, 124]
+          median: 53.0
+          lo: 38
+          hi: 63
+          mean_bar_hi: 56.5
+          mean_bar_lo: 47.8
+        - bars: [125, 173]
+          median: 53
+          lo: 36
+          hi: 63
+          mean_bar_hi: 57.5
+          mean_bar_lo: 47.9
+        - bars: [174, 223]
+          median: 51
+          lo: 36
+          hi: 63
+          mean_bar_hi: 56.1
+          mean_bar_lo: 44.3
+        bar_median_trend: {pearson_r: -0.078, semitones_per_10_bars: -0.07}
+        highest_median_window: {bars: [167, 170], frac: 0.711, lo: 54, hi: 63, median: 61.0}
+        lowest_median_window: {bars: [151, 154], frac: 0.629, lo: 36, hi: 63, median: 43}
+    open_strings:
+      strings: [C2, G2, D3, G3]
+      notes: 1107
+      on_open_string_pitch: 288
+      share: 0.26
+      per_string:
+        C2: {exact: 10, share: 0.009, same_pitch_class_other_octave: 154}
+        G2: {exact: 46, share: 0.042, same_pitch_class_other_octave: 127}
+        D3: {exact: 105, share: 0.095, same_pitch_class_other_octave: 45}
+        G3: {exact: 127, share: 0.115, same_pitch_class_other_octave: 46}
+      per_bar_counts:
+        first_bar: 27
+        C2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+        G2: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 2, 1]
+        D3: [1, 1, 0, 0, 1, 1, 1, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 1, 1, 1, 0, 0, 0, 0, 2, 2, 2, 0, 2, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 1, 1, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 2, 1, 1, 2, 0, 1, 2, 0, 0, 2, 1, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 2, 2, 0, 0, 0, 0, 0, 1, 0, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 2, 1, 1, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 2, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0]
+        G3: [2, 0, 2, 0, 0, 1, 0, 0, 1, 1, 0, 0, 2, 1, 0, 1, 1, 2, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 2, 1, 1, 0, 0, 1, 2, 0, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1, 1, 0, 2, 0, 2, 1, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 2, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 2, 1, 1, 0, 0, 0, 1, 0, 2, 1, 0, 0, 2, 2, 0, 1, 0, 2, 1, 2, 1, 0, 0, 0, 0, 1, 2, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 2, 0, 1, 0, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 2, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 2, 1, 0, 0, 0, 1, 1, 0, 1, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0]
+    top_string_pitch_test:
+      top_open_string: G3
+      pitch_classes_at_or_above: {C: 71, C#: 5, D: 37, D#: 20, E: 0, F: 0, F#: 0, G: 127, G#: 63, A: 29, A#: 60, B: 25}
+      home_key:
+        at_or_above_top_string: {notes: 437, outside_collection: 0.011, outside_collection_a_tone_above: 0.19, fits: sounding}
+        control_below: {notes: 670, outside_collection: 0.072, outside_collection_a_tone_above: 0.249, fits: sounding}
+      local_key_area:
+        at_or_above_top_string: {notes: 437, outside_collection: 0.046, outside_collection_a_tone_above: 0.27, fits: sounding}
+        control_below: {notes: 670, outside_collection: 0.061, outside_collection_a_tone_above: 0.279, fits: sounding}
+    pedals:
+      summary:
+        regions: 2
+        pedals: 2
+        pedals_on_open_string: 0
+        figure_pivots: 0
+        figure_pivots_on_open_string: 0
+        downbeat_bass_pedals: 2
+        downbeat_bass_pedals_on_open_string: 2
+        bars_under_either_pedal: 18
+        bars_under_either_pedal_share: 0.091
+        pedals_home_degree_5: []
+        pedals_home_degree_1: []
+        bass_pedals_home_degree_5:
+        - {pitch: G2, bars: [171, 174], frac_span: [0.731, 0.751]}
+        bass_pedals_home_degree_1:
+        - {pitch: C2, bars: [209, 214], frac_span: [0.924, 0.954]}
+        apex_first_onset_inside: []
+        pedals_4_plus_bars:
+          min_bars: 4
+          count: 3
+          on_open_string: 2
+          off_open_string: 1
+          bass_count: 2
+          bass_on_open_string: 2
+          bass_off_open_string: 0
+          items:
+          - {pitch: D4, open_string: false, bars: [166, 170], n_bars: 5, detectors: [periodic], positions: [inner], home_degree: '2'}
+          - {pitch: G2, open_string: true, bars: [171, 174], n_bars: 4, detectors: [downbeat_bass], positions: [downbeat_lowest], home_degree: '5'}
+          - {pitch: C2, open_string: true, bars: [209, 214], n_bars: 6, detectors: [downbeat_bass], positions: [downbeat_lowest], home_degree: '1'}
+      regions:
+      - {pitch: D#3, midi: 51, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [3], hits: 6, start: {bar: 157, beat: 1, frac: 0.66}, end: {bar: 159, beat: 2.5, frac: 0.673}, span_bars: 2.5, home_degree: b3, local_key: C minor, local_degree: b3, span_share_sounding_pitch: 0.375, hits_per_beat: 0.75}
+      - {pitch: D4, midi: 62, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [3], hits: 10, start: {bar: 166, beat: 2, frac: 0.707}, end: {bar: 170, beat: 3.5, frac: 0.73}, span_bars: 4.5, home_degree: '2', local_key: C minor, local_degree: '2', span_share_sounding_pitch: 0.357, hits_per_beat: 0.71}
+      downbeat_bass_pedals:
+      - {pitch: G2, midi: 43, open_string: true, bars: [171, 174], n_bars: 4, frac_span: [0.731, 0.751], held_downbeats: 4, home_degree: '5', local_key: G minor, local_degree: '1'}
+      - {pitch: C2, midi: 36, open_string: true, bars: [209, 214], n_bars: 6, frac_span: [0.924, 0.954], held_downbeats: 6, home_degree: '1', local_key: C minor, local_degree: '1'}
+    intervals:
+      chain_breaks_at_multistops: 25
+      all:
+        n: 1025
+        abs_histogram: {'0': 10, '1': 250, '2': 338, '3': 150, '4': 67, '5': 58, '6': 32, '7': 30, '8': 23, '9': 27, '10': 9, '11': 4, '12': 3, over_12: 24}
+        share: {repeat_0: 0.01, step_1_2: 0.574, third_3_4: 0.212, fourth_5: 0.057, tritone_6: 0.031, fifth_or_more_ge_7: 0.117, octave_or_more_ge_12: 0.026}
+        ascending_share_of_moves: 0.514
+        mean_abs: 3.26
+      ornament_runs: []
+      without_ornament_runs:
+        n: 1025
+        abs_histogram: {'0': 10, '1': 250, '2': 338, '3': 150, '4': 67, '5': 58, '6': 32, '7': 30, '8': 23, '9': 27, '10': 9, '11': 4, '12': 3, over_12: 24}
+        share: {repeat_0: 0.01, step_1_2: 0.574, third_3_4: 0.212, fourth_5: 0.057, tritone_6: 0.031, fifth_or_more_ge_7: 0.117, octave_or_more_ge_12: 0.026}
+        ascending_share_of_moves: 0.514
+        mean_abs: 3.26
+      largest_leaps:
+      - {semitones: -21, from: C4, to: D#2, at: {bar: 153, beat: 2, frac: 0.641}}
+      - {semitones: -21, from: C4, to: D#2, at: {bar: 197, beat: 2, frac: 0.865}}
+      - {semitones: -20, from: D#4, to: G2, at: {bar: 102, beat: 2, frac: 0.382}}
+      - {semitones: -20, from: C4, to: E2, at: {bar: 104, beat: 2, frac: 0.393}}
+      - {semitones: -20, from: D#4, to: G2, at: {bar: 151, beat: 2, frac: 0.631}}
+      - {semitones: -20, from: G#3, to: C2, at: {bar: 199, beat: 2, frac: 0.875}}
+      - {semitones: 20, from: F2, to: C#4, at: {bar: 203, beat: 2, frac: 0.895}}
+      - {semitones: 20, from: G2, to: D#4, at: {bar: 220, beat: 1.5, frac: 0.981}}
+      unit_boundaries:
+        beat:
+          across_boundary: {n: 554, mean_abs: 3.2, median_abs: 2.0, share_ge_5: 0.226, share_ge_7: 0.123}
+          within_unit: {n: 471, mean_abs: 3.34, median_abs: 3, share_ge_5: 0.18, share_ge_7: 0.11}
+        bar:
+          across_boundary: {n: 176, mean_abs: 2.73, median_abs: 2.0, share_ge_5: 0.21, share_ge_7: 0.102}
+          within_unit: {n: 849, mean_abs: 3.37, median_abs: 2, share_ge_5: 0.204, share_ge_7: 0.12}
+    multistops:
+      count: 25
+      share_of_onsets: 0.023
+      by_size: {2: 18, 3: 5, 4: 2}
+      with_a_held_note: 18
+      items:
+      - {at: {bar: 27, beat: 1, frac: 0.0}, pitches: [G2, D3, G3], midis: [43, 50, 55], intervals_from_lowest: [7, 12], actuators: [2, 2, 1], roles: [part_first_bar, downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 42, beat: 1, frac: 0.076}, pitches: [G3, A#3], midis: [55, 58], intervals_from_lowest: [3], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {G3: 1}}
+      - {at: {bar: 42, beat: 2, frac: 0.078}, pitches: [D3, A3], midis: [50, 57], intervals_from_lowest: [7], actuators: [2, 1], roles: [open_string_lowest], held_over_onsets: {D3: 3}}
+      - {at: {bar: 54, beat: 1, frac: 0.137}, pitches: [C3, D#3], midis: [48, 51], intervals_from_lowest: [3], actuators: [2, 1], roles: [downbeat], held_over_onsets: {C3: 1}}
+      - {at: {bar: 54, beat: 2, frac: 0.139}, pitches: [G2, D3], midis: [43, 50], intervals_from_lowest: [7], actuators: [2, 1], roles: [open_string_lowest], held_over_onsets: {G2: 3}}
+      - {at: {bar: 62, beat: 1, frac: 0.178}, pitches: [G3, A#3], midis: [55, 58], intervals_from_lowest: [3], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {G3: 1}}
+      - {at: {bar: 62, beat: 2, frac: 0.179}, pitches: [D3, A3], midis: [50, 57], intervals_from_lowest: [7], actuators: [2, 1], roles: [open_string_lowest], held_over_onsets: {D3: 3}}
+      - {at: {bar: 63, beat: 1, frac: 0.183}, pitches: [G2, D3, A#3], midis: [43, 50, 58], intervals_from_lowest: [7, 15], actuators: [2, 2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 78, beat: 2, frac: 0.261}, pitches: [A#2, F3], midis: [46, 53], intervals_from_lowest: [7], actuators: [2, 1], roles: [], held_over_onsets: {A#2: 5}}
+      - {at: {bar: 79, beat: 1, frac: 0.264}, pitches: [D#2, A#2, D#3], midis: [39, 46, 51], intervals_from_lowest: [7, 12], actuators: [2, 2, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 172, beat: 1, frac: 0.736}, pitches: [G2, D#3], midis: [43, 51], intervals_from_lowest: [8], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {G2: 1}}
+      - {at: {bar: 173, beat: 1, frac: 0.741}, pitches: [G2, D3], midis: [43, 50], intervals_from_lowest: [7], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {G2: 1}}
+      - {at: {bar: 174, beat: 1, frac: 0.746}, pitches: [G2, D#3], midis: [43, 51], intervals_from_lowest: [8], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {G2: 1}}
+      - {at: {bar: 182, beat: 2, frac: 0.788}, pitches: [G3, D4], midis: [55, 62], intervals_from_lowest: [7], actuators: [2, 1], roles: [apex_band, open_string_lowest], held_over_onsets: {G3: 5}}
+      - {at: {bar: 210, beat: 1, frac: 0.929}, pitches: [C2, G#2], midis: [36, 44], intervals_from_lowest: [8], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {C2: 1}}
+      - {at: {bar: 211, beat: 1, frac: 0.934}, pitches: [C2, G2], midis: [36, 43], intervals_from_lowest: [7], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {C2: 1}}
+      - {at: {bar: 212, beat: 1, frac: 0.939}, pitches: [C2, G#2], midis: [36, 44], intervals_from_lowest: [8], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {C2: 1}}
+      - {at: {bar: 213, beat: 1, frac: 0.944}, pitches: [C2, G2], midis: [36, 43], intervals_from_lowest: [7], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {C2: 1}}
+      - {at: {bar: 214, beat: 1, frac: 0.949}, pitches: [C2, G#2], midis: [36, 44], intervals_from_lowest: [8], actuators: [2, 1], roles: [downbeat, open_string_lowest], held_over_onsets: {C2: 1}}
+      - {at: {bar: 215, beat: 1, frac: 0.954}, pitches: [D2, B2], midis: [38, 47], intervals_from_lowest: [9], actuators: [2, 1], roles: [downbeat], held_over_onsets: {D2: 1}}
+      - {at: {bar: 216, beat: 1, frac: 0.959}, pitches: [D#2, G2], midis: [39, 43], intervals_from_lowest: [4], actuators: [2, 1], roles: [downbeat], held_over_onsets: {D#2: 1}}
+      - {at: {bar: 217, beat: 1, frac: 0.964}, pitches: [E2, C3, G3, A#3], midis: [40, 48, 55, 58], intervals_from_lowest: [8, 15, 18], actuators: [1, 1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 219, beat: 1, frac: 0.975}, pitches: [F#2, D#3, C4], midis: [42, 51, 60], intervals_from_lowest: [9, 18], actuators: [2, 2, 2], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 222, beat: 3, frac: 0.993}, pitches: [G2, F3, B3], midis: [43, 53, 59], intervals_from_lowest: [10, 16], actuators: [2, 1, 1], roles: [open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 223, beat: 1, frac: 0.995}, pitches: [C2, G2, E3, C4], midis: [36, 43, 52, 60], intervals_from_lowest: [7, 16, 24], actuators: [1, 1, 1, 1], roles: [final_bar, downbeat, corpus_cadence_bar, open_string_lowest], held_over_onsets: {}}
+    held_notes:
+      count: 25
+      hold_tolerance_whole_notes: 1/32
+      items: ['42:1 G3 gate 0.48q over 1 onsets', '42:2 D3 gate 0.95q over 3 onsets', '54:1 C3 gate 0.48q over 1 onsets', '54:2 G2 gate 0.95q over 3 onsets', '62:1 G3 gate 0.48q over 1 onsets', '62:2 D3 gate 0.95q over 3 onsets', '78:2 A#2 gate 0.95q over 5 onsets', '110:1 D3 gate 1.43q over 4 onsets', '114:1 B2 gate 1.43q over 4 onsets', '138:1 G#3 gate 1.43q over 4 onsets', '142:1 G3 gate 1.43q over 4 onsets', '146:1 F3 gate 1.43q over 4 onsets', '171:1 G2 gate 1.43q over 4 onsets', '172:1 G2 gate 0.48q over 1 onsets', '173:1 G2 gate 0.48q over 1 onsets', '174:1 G2 gate 0.48q over 1 onsets', '182:2 G3 gate 0.95q over 5 onsets', '209:1 C2 gate 1.43q over 4 onsets', '210:1 C2 gate 0.48q over 1 onsets', '211:1 C2 gate 0.48q over 1 onsets', '212:1 C2 gate 0.48q over 1 onsets', '213:1 C2 gate 0.48q over 1 onsets', '214:1 C2 gate 0.48q over 1 onsets', '215:1 D2 gate 0.48q over 1 onsets', '216:1 D#2 gate 0.48q over 1 onsets']
+    gates:
+      interior_notes: 1103
+      followed_by_silence: 7
+      silence_min_whole_notes: 1/16
+      ratio_median_without_silence: 0.958
+      by_duration_class:
+      - {ioi_whole_notes: 1/32, notes: 12, followed_by_silence: 0, without_silence: 12, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 10, gate_reaches_next_onset: 10, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/16, notes: 982, followed_by_silence: 0, without_silence: 982, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 0.958, ratio_p90: 0.958, ratio_max: 3.802, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 964, gate_reaches_next_onset: 0, held_past_next_onset: 18}
+      - {ioi_whole_notes: 1/8, notes: 98, followed_by_silence: 0, without_silence: 98, ratio_min: 0.953, ratio_p10: 0.953, ratio_median: 0.953, ratio_p90: 0.953, ratio_max: 2.854, modal_shortfall_whole_notes: 3/512, modal_shortfall_notes: 91, gate_reaches_next_onset: 0, held_past_next_onset: 7}
+      - {ioi_whole_notes: 1/4, notes: 4, followed_by_silence: 0, without_silence: 4, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 0.951, ratio_max: 0.951, modal_shortfall_whole_notes: 19/1536, modal_shortfall_notes: 4, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/8, notes: 7, followed_by_silence: 7, without_silence: 0, ratio_min: null, ratio_p10: null, ratio_median: null, ratio_p90: null, ratio_max: null, modal_shortfall_whole_notes: null, modal_shortfall_notes: 0, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      silence_followed_notes: ['217:1 E2 ioi 3/8 gate 0.48q ratio 0.318', '217:1 C3 ioi 3/8 gate 0.48q ratio 0.318', '217:1 G3 ioi 3/8 gate 0.48q ratio 0.318', '217:1 A#3 ioi 3/8 gate 0.48q ratio 0.318', '219:1 F#2 ioi 3/8 gate 0.48q ratio 0.318', '219:1 D#3 ioi 3/8 gate 0.48q ratio 0.318', '219:1 C4 ioi 3/8 gate 0.48q ratio 0.318']
+      short_without_silence: []
+    final_bars: ['222:1 C3(0.24q)', '222:1.5 F#2(0.24q)', '222:2 G2(0.48q)', '222:3 G2(0.48q)+F3(0.48q)+B3(0.48q)', '223:1 C2(1.43q)+G2(1.43q)+E3(1.43q)+C4(1.43q)']
+    engine_range:
+      engine_range: [36, 74]
+      engine_max_simultaneous: 2
+      notes_above: 0
+      above_bar_runs: []
+      above_pitches: []
+      notes_below: 0
+      multistops_over_max: 7
+      over_max_bar_runs:
+      - [27, 27]
+      - [63, 63]
+      - [79, 79]
+      - [217, 217]
+      - [219, 219]
+      - [222, 223]
+      widest_double_stop_semitones: 9
+- catalog_number: '1012'
+  movement_id: 403
+  title: Prelude
+  home_key: D major
+  instrument: five-string instrument C2 G2 D3 A3 E4
+  ppq: 384
+  metre_segments: 1
+  parts:
+  - label: whole
+    bars: [1, 104]
+    n_bars: 104
+    metre: 12/8
+    units_whole_notes: {beat: 3/8, half_bar: 3/4}
+    notes_read: 1427
+    onsets: 1337
+    notes_after_dropping_duplicates: 1369
+    actuators:
+      reference_ordinal: 1
+      per_actuator:
+        '1': {notes: 1151, lo: D2, hi: G5}
+        '2': {notes: 276, lo: G2, hi: A4}
+      actuator_2_vs_1:
+        notes: 276
+        classes: {interleaved: 35, unison_same_onset: 58, interleaved_reference_repeats_one_pitch: 135, alone_no_reference_within_a_beat: 28, other_interval_same_onset: 20}
+        same_onset_intervals_semitones_vs_reference: {-6: 2, -5: 1, -3: 1, -2: 1, 2: 4, 3: 9, 7: 2}
+        stretches:
+        - {bars: [1, 2], notes: 24, reference_notes: 8, classes: {interleaved: 3, unison_same_onset: 8, interleaved_reference_repeats_one_pitch: 13}}
+        - {bars: [12, 14], notes: 36, reference_notes: 8, classes: {interleaved: 8, unison_same_onset: 8, interleaved_reference_repeats_one_pitch: 13, alone_no_reference_within_a_beat: 7}}
+        - {bars: [21, 32], notes: 144, reference_notes: 38, classes: {interleaved: 14, alone_no_reference_within_a_beat: 21, unison_same_onset: 18, interleaved_reference_repeats_one_pitch: 71, other_interval_same_onset: 20}}
+        - {bars: [54, 55], notes: 24, reference_notes: 8, classes: {interleaved: 4, unison_same_onset: 8, interleaved_reference_repeats_one_pitch: 12}}
+        - {bars: [90, 93], notes: 48, reference_notes: 16, classes: {interleaved: 6, unison_same_onset: 16, interleaved_reference_repeats_one_pitch: 26}}
+    duplicates:
+      count: 58
+      by_actuator_pair_kept_dropped: {1+2: 58}
+      dropped: ['1:2 D3', '1:5 D3', '1:8 D3', '1:11 D3', '2:2 D3', '2:5 D3', '2:8 D3', '2:11 D3', '12:2 A3', '12:5 A3', '12:8 A3', '12:11 A3', '13:2 A3', '13:5 A3', '13:8 A3', '13:11 A3', '23:2 E3', '23:5 E3', '23:8 E3', '23:11 E3', '24:2 E3', '24:5 E3', '24:8 E3', '24:11 E3', '25:2 E3', '25:5 E3', '25:8 E3', '25:11 E3', '26:2 E3', '26:5 E3', '26:8 E3', '26:11 E3', '30:7 E4', '31:1 E4', '54:2 G2', '54:5 G2', '54:8 G2', '54:11 G2', '55:2 G2', '55:5 G2', '55:8 G2', '55:11 G2', '90:2 A3', '90:5 A3', '90:8 A3', '90:11 A3', '91:2 A3', '91:5 A3', '91:8 A3', '91:11 A3', '92:2 D3', '92:5 D3', '92:8 D3', '92:11 D3', '93:2 D3', '93:5 D3', '93:8 D3', '93:11 D3']
+    register:
+      compass: {lo: D2, lo_midi: 38, hi: G5, hi_midi: 79, span_semitones: 41}
+      median_midi: 57
+      per_bar:
+        first_bar: 1
+        lo: [50, 50, 50, 50, 45, 45, 44, 45, 52, 57, 57, 57, 57, 57, 57, 52, 52, 51, 51, 47, 52, 52, 51, 51, 51, 52, 52, 52, 52, 63, 59, 54, 59, 55, 64, 62, 54, 52, 49, 44, 41, 42, 43, 59, 49, 47, 47, 45, 45, 50, 50, 55, 50, 43, 43, 43, 43, 42, 38, 43, 43, 45, 45, 50, 50, 52, 52, 57, 57, 57, 57, 57, 57, 57, 64, 62, 61, 57, 55, 52, 45, 40, 55, 50, 45, 43, 38, 45, 44, 57, 57, 50, 50, 56, 55, 52, 50, 46, 44, 50, 50, 61, 54, 38]
+        hi: [62, 62, 62, 62, 55, 54, 52, 59, 68, 69, 69, 69, 69, 69, 69, 62, 61, 66, 64, 63, 64, 64, 55, 55, 55, 57, 59, 59, 59, 67, 67, 67, 66, 74, 73, 71, 65, 64, 59, 54, 62, 62, 65, 71, 59, 59, 59, 57, 55, 59, 60, 67, 67, 55, 55, 55, 55, 48, 62, 55, 55, 55, 64, 62, 62, 62, 71, 67, 76, 74, 76, 78, 79, 79, 78, 74, 71, 67, 66, 62, 59, 54, 73, 69, 69, 69, 66, 62, 62, 69, 69, 62, 62, 64, 64, 69, 71, 65, 62, 62, 71, 74, 74, 62]
+        median: [50.0, 50.0, 58.0, 58.0, 54.0, 51.0, 49.0, 53.0, 61.0, 61.0, 61.0, 57.0, 57.0, 65.0, 65.0, 61.0, 58.0, 59.5, 55.0, 55.0, 55.0, 55.0, 52.0, 52.0, 52.0, 53.0, 53.0, 53.0, 53.0, 64, 64, 63.0, 62.0, 68.5, 66.5, 68.5, 62.0, 60.0, 53.0, 48.0, 54.0, 54.0, 59.0, 64.0, 54.0, 53.0, 52.0, 51.0, 50.5, 54.0, 56.0, 59.0, 59.0, 43.0, 43.0, 51.0, 51.0, 45.0, 50.0, 46.0, 47.0, 49.5, 54.5, 53.0, 54.0, 56.5, 61.5, 61.5, 66.5, 66.0, 67.0, 69.0, 71.0, 74.0, 71.5, 70.0, 67.0, 64, 61.0, 57.0, 52.0, 47.0, 66.5, 60.0, 57.0, 57.0, 51.0, 54.0, 52.0, 57.0, 57.0, 50.0, 50.0, 62.0, 61.5, 61.0, 66.5, 62.0, 52.5, 55.5, 62.0, 67.0, 66.0, 52.0]
+      windows_4_bar:
+      - {bars: [1, 4], frac: 0.0, lo: 50, hi: 62, median: 54.0}
+      - {bars: [5, 8], frac: 0.038, lo: 44, hi: 59, median: 52.0}
+      - {bars: [9, 12], frac: 0.077, lo: 52, hi: 69, median: 61.0}
+      - {bars: [13, 16], frac: 0.115, lo: 52, hi: 69, median: 62.0}
+      - {bars: [17, 20], frac: 0.154, lo: 47, hi: 66, median: 57.0}
+      - {bars: [21, 24], frac: 0.192, lo: 51, hi: 64, median: 54.0}
+      - {bars: [25, 28], frac: 0.231, lo: 51, hi: 59, median: 52.0}
+      - {bars: [29, 32], frac: 0.269, lo: 52, hi: 67, median: 64.0}
+      - {bars: [33, 36], frac: 0.308, lo: 55, hi: 74, median: 66.0}
+      - {bars: [37, 40], frac: 0.346, lo: 44, hi: 65, median: 55.0}
+      - {bars: [41, 44], frac: 0.385, lo: 41, hi: 71, median: 59.0}
+      - {bars: [45, 48], frac: 0.423, lo: 45, hi: 59, median: 52.0}
+      - {bars: [49, 52], frac: 0.462, lo: 45, hi: 67, median: 55.0}
+      - {bars: [53, 56], frac: 0.5, lo: 43, hi: 67, median: 49.0}
+      - {bars: [57, 60], frac: 0.538, lo: 38, hi: 62, median: 47.0}
+      - {bars: [61, 64], frac: 0.577, lo: 43, hi: 64, median: 52.0}
+      - {bars: [65, 68], frac: 0.615, lo: 50, hi: 71, median: 59.0}
+      - {bars: [69, 72], frac: 0.654, lo: 57, hi: 78, median: 67.0}
+      - {bars: [73, 76], frac: 0.692, lo: 57, hi: 79, median: 72.0}
+      - {bars: [77, 80], frac: 0.731, lo: 52, hi: 71, median: 62}
+      - {bars: [81, 84], frac: 0.769, lo: 40, hi: 73, median: 57.0}
+      - {bars: [85, 88], frac: 0.808, lo: 38, hi: 69, median: 55.0}
+      - {bars: [89, 92], frac: 0.846, lo: 44, hi: 69, median: 53.0}
+      - {bars: [93, 96], frac: 0.885, lo: 50, hi: 69, median: 61.0}
+      - {bars: [97, 100], frac: 0.923, lo: 44, hi: 71, median: 58.5}
+      - {bars: [101, 104], frac: 0.962, lo: 38, hi: 74, median: 62.0}
+      apex:
+        pitch: G5
+        midi: 79
+        first: {bar: 73, beat: 3, frac: 0.694}
+        notes_at_extreme: 4
+        bars_at_extreme:
+        - [73, 74]
+        band_semitones: 2
+        band_bar_runs:
+        - [72, 75]
+        longest_band_run:
+          bars: [72, 75]
+          length: 4
+          frac_start: 0.683
+          frac_end: 0.721
+      nadir:
+        pitch: D2
+        midi: 38
+        first: {bar: 59, beat: 1, frac: 0.558}
+        notes_at_extreme: 3
+        bars_at_extreme:
+        - [59, 59]
+        - [87, 87]
+        - [104, 104]
+        band_semitones: 2
+        band_bar_runs:
+        - [59, 59]
+        - [82, 82]
+        - [87, 87]
+        - [104, 104]
+        longest_band_run:
+          bars: [59, 59]
+          length: 1
+          frac_start: 0.558
+          frac_end: 0.567
+      span_per_unit:
+        beat:
+          units_with_notes: 416
+          median: 5.0
+          p90: 12
+          max: 26
+          max_at: {bar: 86, beat: 1, frac: 0.817}
+          share_ge_octave: 0.111
+        half_bar:
+          units_with_notes: 208
+          median: 9.0
+          p90: 15
+          max: 26
+          max_at: {bar: 86, beat: 1, frac: 0.817}
+          share_ge_octave: 0.356
+      arc:
+        quarters:
+        - bars: [1, 26]
+          median: 57.0
+          lo: 44
+          hi: 69
+          mean_bar_hi: 62.2
+          mean_bar_lo: 51.3
+        - bars: [27, 52]
+          median: 57.0
+          lo: 41
+          hi: 74
+          mean_bar_hi: 63.0
+          mean_bar_lo: 51.7
+        - bars: [53, 78]
+          median: 57
+          lo: 38
+          hi: 79
+          mean_bar_hi: 65.5
+          mean_bar_lo: 51.0
+        - bars: [79, 104]
+          median: 57.0
+          lo: 38
+          hi: 74
+          mean_bar_hi: 65.8
+          mean_bar_lo: 49.3
+        bar_median_trend: {pearson_r: 0.154, semitones_per_10_bars: 0.34}
+        highest_median_window: {bars: [73, 76], frac: 0.692, lo: 57, hi: 79, median: 72.0}
+        lowest_median_window: {bars: [57, 60], frac: 0.538, lo: 38, hi: 62, median: 47.0}
+    open_strings:
+      strings: [C2, G2, D3, A3, E4]
+      notes: 1369
+      on_open_string_pitch: 380
+      share: 0.278
+      per_string:
+        C2: {exact: 0, share: 0.0, same_pitch_class_other_octave: 21}
+        G2: {exact: 32, share: 0.023, same_pitch_class_other_octave: 110}
+        D3: {exact: 104, share: 0.076, same_pitch_class_other_octave: 106}
+        A3: {exact: 134, share: 0.098, same_pitch_class_other_octave: 82}
+        E4: {exact: 110, share: 0.08, same_pitch_class_other_octave: 140}
+      per_bar_counts:
+        first_bar: 1
+        C2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        G2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 2, 2, 1, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        D3: [9, 9, 2, 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 2, 3, 4, 1, 0, 1, 1, 0, 1, 1, 1, 2, 2, 0, 2, 1, 1, 1, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 3, 8, 0, 0, 9, 9, 0, 0, 0, 1, 0, 0, 2, 1, 0, 0, 2]
+        A3: [1, 1, 2, 2, 0, 0, 0, 2, 2, 1, 1, 9, 9, 2, 2, 1, 3, 3, 0, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 3, 3, 3, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 3, 4, 4, 4, 2, 0, 9, 9, 1, 1, 1, 2, 1, 1, 0, 0, 4, 0, 0, 1, 1]
+        E4: [0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 1, 1, 2, 2, 0, 0, 0, 1, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 9, 9, 5, 1, 1, 4, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, 2, 2, 0, 0, 0, 1, 2, 1, 3, 2, 0, 0, 0, 2, 2, 4, 4, 0, 0, 0, 1, 1, 0, 0, 10, 10, 1, 1, 0, 0, 0, 1, 2, 0, 0]
+    top_string_pitch_test:
+      top_open_string: E4
+      pitch_classes_at_or_above: {C: 0, C#: 12, D: 12, D#: 0, E: 119, F: 5, F#: 57, G: 41, G#: 8, A: 42, A#: 4, B: 23}
+      home_key:
+        at_or_above_top_string: {notes: 323, outside_collection: 0.053, outside_collection_a_tone_above: 0.192, fits: sounding}
+        control_below: {notes: 1046, outside_collection: 0.074, outside_collection_a_tone_above: 0.324, fits: sounding}
+      local_key_area:
+        at_or_above_top_string: {notes: 323, outside_collection: 0.04, outside_collection_a_tone_above: 0.257, fits: sounding}
+        control_below: {notes: 1046, outside_collection: 0.049, outside_collection_a_tone_above: 0.392, fits: sounding}
+    pedals:
+      summary:
+        regions: 14
+        pedals: 14
+        pedals_on_open_string: 8
+        figure_pivots: 0
+        figure_pivots_on_open_string: 0
+        downbeat_bass_pedals: 2
+        downbeat_bass_pedals_on_open_string: 1
+        bars_under_either_pedal: 43
+        bars_under_either_pedal_share: 0.413
+        pedals_home_degree_5:
+        - {pitch: A3, open_string: true, bars: [12, 15], frac: [0.106, 0.14]}
+        - {pitch: A2, open_string: false, bars: [60, 61], frac: [0.569, 0.583]}
+        - {pitch: A3, open_string: true, bars: [85, 86], frac: [0.808, 0.825]}
+        - {pitch: A3, open_string: true, bars: [90, 91], frac: [0.856, 0.873]}
+        pedals_home_degree_1:
+        - {pitch: D3, open_string: true, bars: [1, 4], frac: [0.0, 0.034]}
+        - {pitch: D3, open_string: true, bars: [92, 93], frac: [0.875, 0.893]}
+        bass_pedals_home_degree_5:
+        - {pitch: A3, bars: [70, 74], frac_span: [0.663, 0.712]}
+        bass_pedals_home_degree_1: []
+        apex_first_onset_inside:
+        - {pitch: A3, kind: downbeat_bass_pedal, home_degree: '5'}
+        pedals_4_plus_bars:
+          min_bars: 4
+          count: 5
+          on_open_string: 4
+          off_open_string: 1
+          bass_count: 5
+          bass_on_open_string: 4
+          bass_off_open_string: 1
+          items:
+          - {pitch: D3, open_string: true, bars: [1, 4], n_bars: 4, detectors: [periodic], positions: [lowest], home_degree: '1'}
+          - {pitch: A3, open_string: true, bars: [12, 15], n_bars: 4, detectors: [periodic], positions: [lowest], home_degree: '5'}
+          - {pitch: E3, open_string: false, bars: [22, 29], n_bars: 8, detectors: [downbeat_bass, periodic], positions: [downbeat_lowest, inner], home_degree: '2'}
+          - {pitch: G2, open_string: true, bars: [54, 57], n_bars: 4, detectors: [periodic], positions: [lowest], home_degree: '4'}
+          - {pitch: A3, open_string: true, bars: [70, 74], n_bars: 5, detectors: [downbeat_bass], positions: [downbeat_lowest], home_degree: '5'}
+      regions:
+      - {pitch: D3, midi: 50, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [3, 4, 6], hits: 22, start: {bar: 1, beat: 1, frac: 0.0}, end: {bar: 4, beat: 8, frac: 0.034}, span_bars: 3.58, home_degree: '1', local_key: D major, local_degree: '1', span_share_sounding_pitch: 0.5, hits_per_beat: 1.47}
+      - {pitch: A3, midi: 57, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [3, 4, 6], hits: 22, start: {bar: 12, beat: 1, frac: 0.106}, end: {bar: 15, beat: 8, frac: 0.14}, span_bars: 3.58, home_degree: '5', local_key: A major, local_degree: '1', span_share_sounding_pitch: 0.5, hits_per_beat: 1.47}
+      - {pitch: E3, midi: 52, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [3, 12], hits: 45, start: {bar: 22, beat: 1, frac: 0.202}, end: {bar: 29, beat: 11, frac: 0.277}, span_bars: 7.83, home_degree: '2', local_key: E minor, local_degree: '1', span_share_sounding_pitch: 0.537, hits_per_beat: 1.41}
+      - {pitch: E4, midi: 64, open_string: true, kind: pedal, position_in_span: inner, alternation: false, periods: [3, 6], hits: 21, start: {bar: 30, beat: 1, frac: 0.279}, end: {bar: 32, beat: 10, frac: 0.305}, span_bars: 2.75, home_degree: '2', local_key: E minor, local_degree: '1', span_share_sounding_pitch: 0.676, hits_per_beat: 1.75}
+      - {pitch: B3, midi: 59, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [3], hits: 8, start: {bar: 52, beat: 1, frac: 0.49}, end: {bar: 53, beat: 10, frac: 0.507}, span_bars: 1.75, home_degree: '6', local_key: G major, local_degree: '3', span_share_sounding_pitch: 0.364, hits_per_beat: 1.0}
+      - {pitch: G2, midi: 43, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [3, 4, 6], hits: 22, start: {bar: 54, beat: 1, frac: 0.51}, end: {bar: 57, beat: 8, frac: 0.544}, span_bars: 3.58, home_degree: '4', local_key: G major, local_degree: '1', span_share_sounding_pitch: 0.5, hits_per_beat: 1.47}
+      - {pitch: B2, midi: 47, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [3], hits: 8, start: {bar: 60, beat: 1, frac: 0.567}, end: {bar: 61, beat: 10, frac: 0.584}, span_bars: 1.75, home_degree: '6', local_key: D major, local_degree: '6', span_share_sounding_pitch: 0.364, hits_per_beat: 1.0}
+      - {pitch: A2, midi: 45, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [3], hits: 7, start: {bar: 60, beat: 3, frac: 0.569}, end: {bar: 61, beat: 9, frac: 0.583}, span_bars: 1.5, home_degree: '5', local_key: D major, local_degree: '5', span_share_sounding_pitch: 0.368, hits_per_beat: 1.0}
+      - {pitch: F#3, midi: 54, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [3], hits: 8, start: {bar: 64, beat: 1, frac: 0.606}, end: {bar: 65, beat: 10, frac: 0.623}, span_bars: 1.75, home_degree: '3', local_key: A major, local_degree: '6', span_share_sounding_pitch: 0.364, hits_per_beat: 1.0}
+      - {pitch: E3, midi: 52, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [3], hits: 7, start: {bar: 64, beat: 3, frac: 0.607}, end: {bar: 65, beat: 9, frac: 0.622}, span_bars: 1.5, home_degree: '2', local_key: A major, local_degree: '5', span_share_sounding_pitch: 0.368, hits_per_beat: 1.0}
+      - {pitch: A3, midi: 57, open_string: true, kind: pedal, position_in_span: inner, alternation: false, periods: [6], hits: 8, start: {bar: 85, beat: 2, frac: 0.808}, end: {bar: 86, beat: 11, frac: 0.825}, span_bars: 1.75, home_degree: '5', local_key: A major, local_degree: '1', span_share_sounding_pitch: 0.186, hits_per_beat: 1.0}
+      - {pitch: A3, midi: 57, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [3, 4], hits: 18, start: {bar: 90, beat: 1, frac: 0.856}, end: {bar: 91, beat: 11, frac: 0.873}, span_bars: 1.83, home_degree: '5', local_key: A major, local_degree: '1', span_share_sounding_pitch: 0.783, hits_per_beat: 2.25}
+      - {pitch: D3, midi: 50, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [3, 4], hits: 18, start: {bar: 92, beat: 1, frac: 0.875}, end: {bar: 93, beat: 11, frac: 0.893}, span_bars: 1.83, home_degree: '1', local_key: D major, local_degree: '1', span_share_sounding_pitch: 0.783, hits_per_beat: 2.25}
+      - {pitch: E4, midi: 64, open_string: true, kind: pedal, position_in_span: highest, alternation: true, periods: [2, 8], hits: 20, start: {bar: 94, beat: 3.5, frac: 0.896}, end: {bar: 96, beat: 2, frac: 0.914}, span_bars: 1.88, home_degree: '2', local_key: D major, local_degree: '2', span_share_sounding_pitch: 0.467, hits_per_beat: 2.22}
+      downbeat_bass_pedals:
+      - {pitch: E3, midi: 52, open_string: false, bars: [22, 29], n_bars: 8, frac_span: [0.202, 0.279], held_downbeats: 0, home_degree: '2', local_key: E minor, local_degree: '1'}
+      - {pitch: A3, midi: 57, open_string: true, bars: [70, 74], n_bars: 5, frac_span: [0.663, 0.712], held_downbeats: 0, home_degree: '5', local_key: A major, local_degree: '1'}
+    intervals:
+      chain_breaks_at_multistops: 26
+      all:
+        n: 1289
+        abs_histogram: {'0': 78, '1': 194, '2': 299, '3': 211, '4': 162, '5': 122, '6': 22, '7': 57, '8': 30, '9': 54, '10': 23, '11': 4, '12': 26, over_12: 7}
+        share: {repeat_0: 0.061, step_1_2: 0.382, third_3_4: 0.289, fourth_5: 0.095, tritone_6: 0.017, fifth_or_more_ge_7: 0.156, octave_or_more_ge_12: 0.026}
+        ascending_share_of_moves: 0.537
+        mean_abs: 3.6
+      ornament_runs: []
+      without_ornament_runs:
+        n: 1289
+        abs_histogram: {'0': 78, '1': 194, '2': 299, '3': 211, '4': 162, '5': 122, '6': 22, '7': 57, '8': 30, '9': 54, '10': 23, '11': 4, '12': 26, over_12: 7}
+        share: {repeat_0: 0.061, step_1_2: 0.382, third_3_4: 0.289, fourth_5: 0.095, tritone_6: 0.017, fifth_or_more_ge_7: 0.156, octave_or_more_ge_12: 0.026}
+        ascending_share_of_moves: 0.537
+        mean_abs: 3.6
+      largest_leaps:
+      - {semitones: -19, from: E5, to: A3, at: {bar: 70, beat: 1, frac: 0.663}}
+      - {semitones: -19, from: A4, to: D3, at: {bar: 92, beat: 1, frac: 0.875}}
+      - {semitones: -17, from: B3, to: F#2, at: {bar: 42, beat: 1, frac: 0.394}}
+      - {semitones: -16, from: B3, to: G2, at: {bar: 43, beat: 1, frac: 0.404}}
+      - {semitones: 16, from: A3, to: C#5, at: {bar: 74, beat: 2, frac: 0.703}}
+      - {semitones: 14, from: A3, to: B4, at: {bar: 73, beat: 2, frac: 0.693}}
+      - {semitones: 13, from: F#3, to: G4, at: {bar: 32, beat: 8, frac: 0.304}}
+      - {semitones: 12, from: D3, to: D4, at: {bar: 1, beat: 12, frac: 0.009}}
+      unit_boundaries:
+        beat:
+          across_boundary: {n: 388, mean_abs: 3.46, median_abs: 2.0, share_ge_5: 0.232, share_ge_7: 0.16}
+          within_unit: {n: 901, mean_abs: 3.66, median_abs: 3, share_ge_5: 0.283, share_ge_7: 0.154}
+        half_bar:
+          across_boundary: {n: 194, mean_abs: 3.82, median_abs: 3.0, share_ge_5: 0.258, share_ge_7: 0.186}
+          within_unit: {n: 1095, mean_abs: 3.56, median_abs: 3, share_ge_5: 0.269, share_ge_7: 0.151}
+    multistops:
+      count: 26
+      share_of_onsets: 0.019
+      by_size: {2: 20, 3: 6}
+      with_a_held_note: 0
+      items:
+      - {at: {bar: 27, beat: 1, frac: 0.25}, pitches: [E3, G3], midis: [52, 55], intervals_from_lowest: [3], actuators: [1, 2], roles: [downbeat, pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 27, beat: 4, frac: 0.252}, pitches: [E3, G3], midis: [52, 55], intervals_from_lowest: [3], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 27, beat: 7, frac: 0.255}, pitches: [E3, B3], midis: [52, 59], intervals_from_lowest: [7], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 27, beat: 10, frac: 0.257}, pitches: [E3, G3], midis: [52, 55], intervals_from_lowest: [3], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 28, beat: 1, frac: 0.26}, pitches: [E3, G3], midis: [52, 55], intervals_from_lowest: [3], actuators: [1, 2], roles: [downbeat, pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 28, beat: 4, frac: 0.262}, pitches: [E3, G3], midis: [52, 55], intervals_from_lowest: [3], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 28, beat: 7, frac: 0.264}, pitches: [E3, B3], midis: [52, 59], intervals_from_lowest: [7], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 28, beat: 10, frac: 0.267}, pitches: [E3, G3], midis: [52, 55], intervals_from_lowest: [3], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 29, beat: 1, frac: 0.269}, pitches: [E3, G3], midis: [52, 55], intervals_from_lowest: [3], actuators: [1, 2], roles: [downbeat, pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 29, beat: 4, frac: 0.272}, pitches: [E3, F#3], midis: [52, 54], intervals_from_lowest: [2], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 29, beat: 7, frac: 0.274}, pitches: [E3, G3], midis: [52, 55], intervals_from_lowest: [3], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 29, beat: 10, frac: 0.276}, pitches: [E3, F#3], midis: [52, 54], intervals_from_lowest: [2], actuators: [1, 2], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 30, beat: 1, frac: 0.279}, pitches: [E4, G4], midis: [64, 67], intervals_from_lowest: [3], actuators: [1, 2], roles: [downbeat, pedal_pitch, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 30, beat: 4, frac: 0.281}, pitches: [E4, F#4], midis: [64, 66], intervals_from_lowest: [2], actuators: [1, 2], roles: [pedal_pitch, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 30, beat: 10, frac: 0.286}, pitches: [E4, F#4], midis: [64, 66], intervals_from_lowest: [2], actuators: [1, 2], roles: [pedal_pitch, open_string_lowest], held_over_onsets: {}}
+      - {at: {bar: 31, beat: 4, frac: 0.291}, pitches: [D4, E4], midis: [62, 64], intervals_from_lowest: [2], actuators: [2, 1], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 31, beat: 7, frac: 0.293}, pitches: [C#4, E4], midis: [61, 64], intervals_from_lowest: [3], actuators: [2, 1], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 31, beat: 10, frac: 0.296}, pitches: [B3, E4], midis: [59, 64], intervals_from_lowest: [5], actuators: [2, 1], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 32, beat: 1, frac: 0.298}, pitches: [A#3, E4], midis: [58, 64], intervals_from_lowest: [6], actuators: [2, 1], roles: [downbeat, pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 32, beat: 4, frac: 0.3}, pitches: [A#3, E4], midis: [58, 64], intervals_from_lowest: [6], actuators: [2, 1], roles: [pedal_pitch], held_over_onsets: {}}
+      - {at: {bar: 98, beat: 7, frac: 0.938}, pitches: [B2, G#3, D4], midis: [47, 56, 62], intervals_from_lowest: [9, 15], actuators: [1, 1, 1], roles: [corpus_section_start_bar], held_over_onsets: {}}
+      - {at: {bar: 98, beat: 10, frac: 0.94}, pitches: [A#2, G3, D4], midis: [46, 55, 62], intervals_from_lowest: [9, 16], actuators: [1, 1, 1], roles: [corpus_section_start_bar], held_over_onsets: {}}
+      - {at: {bar: 99, beat: 1, frac: 0.942}, pitches: [A2, F#3, D4], midis: [45, 54, 62], intervals_from_lowest: [9, 17], actuators: [1, 1, 1], roles: [downbeat], held_over_onsets: {}}
+      - {at: {bar: 99, beat: 4, frac: 0.945}, pitches: [G#2, F3, D4], midis: [44, 53, 62], intervals_from_lowest: [9, 18], actuators: [1, 1, 1], roles: [], held_over_onsets: {}}
+      - {at: {bar: 99, beat: 7, frac: 0.947}, pitches: [A2, E3, D4], midis: [45, 52, 62], intervals_from_lowest: [7, 17], actuators: [1, 1, 1], roles: [], held_over_onsets: {}}
+      - {at: {bar: 99, beat: 10, frac: 0.95}, pitches: [A2, E3, C#4], midis: [45, 52, 61], intervals_from_lowest: [7, 16], actuators: [1, 1, 1], roles: [], held_over_onsets: {}}
+    held_notes:
+      count: 0
+      hold_tolerance_whole_notes: 1/32
+      items: []
+    gates:
+      interior_notes: 1368
+      followed_by_silence: 18
+      silence_min_whole_notes: 1/16
+      ratio_median_without_silence: 0.964
+      by_duration_class:
+      - {ioi_whole_notes: 1/32, notes: 8, followed_by_silence: 0, without_silence: 8, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 7, gate_reaches_next_onset: 7, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/16, notes: 202, followed_by_silence: 0, without_silence: 202, ratio_min: 0.958, ratio_p10: 0.958, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 152, gate_reaches_next_onset: 152, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/8, notes: 1136, followed_by_silence: 0, without_silence: 1136, ratio_min: 0.953, ratio_p10: 0.953, ratio_median: 0.953, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: 3/512, modal_shortfall_notes: 583, gate_reaches_next_onset: 509, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/16, notes: 3, followed_by_silence: 0, without_silence: 3, ratio_min: 0.951, ratio_p10: 0.951, ratio_median: 0.951, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: 7/768, modal_shortfall_notes: 2, gate_reaches_next_onset: 1, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/8, notes: 18, followed_by_silence: 18, without_silence: 0, ratio_min: null, ratio_p10: null, ratio_median: null, ratio_p90: null, ratio_max: null, modal_shortfall_whole_notes: null, modal_shortfall_notes: 0, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      - {ioi_whole_notes: 7/16, notes: 1, followed_by_silence: 0, without_silence: 1, ratio_min: 0.994, ratio_p10: 0.994, ratio_median: 0.994, ratio_p90: 0.994, ratio_max: 0.994, modal_shortfall_whole_notes: 1/384, modal_shortfall_notes: 1, gate_reaches_next_onset: 0, held_past_next_onset: 0}
+      silence_followed_notes: ['98:7 B2 ioi 3/8 gate 0.48q ratio 0.318', '98:7 G#3 ioi 3/8 gate 0.48q ratio 0.318', '98:7 D4 ioi 3/8 gate 0.48q ratio 0.318', '98:10 A#2 ioi 3/8 gate 0.48q ratio 0.318', '98:10 G3 ioi 3/8 gate 0.48q ratio 0.318', '98:10 D4 ioi 3/8 gate 0.48q ratio 0.318', '99:1 A2 ioi 3/8 gate 0.48q ratio 0.318', '99:1 F#3 ioi 3/8 gate 0.48q ratio 0.318', '99:1 D4 ioi 3/8 gate 0.48q ratio 0.318', '99:4 G#2 ioi 3/8 gate 0.48q ratio 0.318', '99:4 F3 ioi 3/8 gate 0.48q ratio 0.318', '99:4 D4 ioi 3/8 gate 0.48q ratio 0.318', '99:7 A2 ioi 3/8 gate 0.48q ratio 0.318', '99:7 E3 ioi 3/8 gate 0.48q ratio 0.318', '99:7 D4 ioi 3/8 gate 0.48q ratio 0.318', '99:10 A2 ioi 3/8 gate 0.48q ratio 0.318', '99:10 E3 ioi 3/8 gate 0.48q ratio 0.318', '99:10 C#4 ioi 3/8 gate 0.48q ratio 0.318']
+      short_without_silence: []
+    final_bars: ['103:1 D5(0.5q)', '103:2 A4(0.5q)', '103:3 F#4(0.48q)', '103:4 A4(0.5q)', '103:5 F#4(0.5q)', '103:6 D4(0.48q)', '103:7 F#4(0.5q)', '103:8 D4(0.5q)', '103:9 A4(0.48q)', '103:10 D4(0.5q)', '103:11 A3(0.5q)', '103:12 F#3(0.48q)', '104:1 A3(0.48q)', '104:2 F#3(0.48q)', '104:3 D3(0.48q)', '104:4 F#3(0.48q)', '104:5 D3(0.48q)', '104:6 A2(0.48q)', '104:7 D2(0.48q)', '104:8 A2(0.48q)', '104:9 F#3(0.48q)', '104:10 D4(1.43q)']
+    engine_range:
+      engine_range: [36, 74]
+      engine_max_simultaneous: 2
+      notes_above: 20
+      above_bar_runs:
+      - [69, 69]
+      - [71, 75]
+      above_pitches: [E5, F#5, G5]
+      notes_below: 0
+      multistops_over_max: 6
+      over_max_bar_runs:
+      - [98, 99]
+      widest_double_stop_semitones: 7
+comparators:
+- catalog_number: '1006'
+  movement_id: 770
+  title: Preludio
+  home_key: E major
+  instrument: violin G3 D4 A4 E5 (comparator)
+  ppq: 480
+  metre_segments: 1
+  parts:
+  - label: whole
+    bars: [1, 138]
+    n_bars: 138
+    metre: 3/4
+    units_whole_notes: {beat: 1/4, bar: 3/4}
+    notes_read: 1635
+    onsets: 1629
+    notes_after_dropping_duplicates: 1635
+    actuators:
+      reference_ordinal: 1
+      per_actuator:
+        '1': {notes: 1168, lo: G#3, hi: E6}
+        '2': {notes: 336, lo: C#4, hi: E6}
+        '3': {notes: 130, lo: A3, hi: E6}
+        '4': {notes: 1, lo: B3, hi: B3}
+      actuator_2_vs_1:
+        notes: 336
+        classes: {interleaved: 271, alone_no_reference_within_a_beat: 15, interleaved_reference_repeats_one_pitch: 48, other_interval_same_onset: 2}
+        same_onset_intervals_semitones_vs_reference: {-9: 1, -6: 1}
+        stretches:
+        - {bars: [3, 3], notes: 6, reference_notes: 6, classes: {interleaved: 6}}
+        - {bars: [5, 5], notes: 6, reference_notes: 0, classes: {interleaved: 2, alone_no_reference_within_a_beat: 4}}
+        - {bars: [9, 28], notes: 80, reference_notes: 110, classes: {interleaved: 49, alone_no_reference_within_a_beat: 7, interleaved_reference_repeats_one_pitch: 24}}
+        - {bars: [42, 50], notes: 54, reference_notes: 54, classes: {interleaved: 54}}
+        - {bars: [53, 54], notes: 12, reference_notes: 12, classes: {interleaved: 12}}
+        - {bars: [57, 78], notes: 90, reference_notes: 138, classes: {interleaved: 66, interleaved_reference_repeats_one_pitch: 24}}
+        - {bars: [97, 99], notes: 12, reference_notes: 24, classes: {interleaved: 12}}
+        - {bars: [108, 112], notes: 26, reference_notes: 34, classes: {interleaved: 26}}
+        - {bars: [114, 114], notes: 6, reference_notes: 6, classes: {interleaved: 6}}
+        - {bars: [116, 116], notes: 6, reference_notes: 6, classes: {interleaved: 6}}
+        - {bars: [118, 118], notes: 6, reference_notes: 6, classes: {interleaved: 6}}
+        - {bars: [130, 134], notes: 24, reference_notes: 29, classes: {interleaved: 22, other_interval_same_onset: 2}}
+        - {bars: [136, 137], notes: 8, reference_notes: 8, classes: {interleaved: 4, alone_no_reference_within_a_beat: 4}}
+      actuator_3_vs_1:
+        notes: 130
+        classes: {interleaved: 33, alone_no_reference_within_a_beat: 34, interleaved_reference_repeats_one_pitch: 60, other_interval_same_onset: 3}
+        same_onset_intervals_semitones_vs_reference: {-16: 1, -15: 1, 7: 1}
+        stretches:
+        - {bars: [5, 6], notes: 18, reference_notes: 0, classes: {interleaved: 6, alone_no_reference_within_a_beat: 12}}
+        - {bars: [11, 12], notes: 14, reference_notes: 0, classes: {interleaved: 4, alone_no_reference_within_a_beat: 10}}
+        - {bars: [17, 28], notes: 36, reference_notes: 72, classes: {interleaved_reference_repeats_one_pitch: 30, interleaved: 6}}
+        - {bars: [67, 78], notes: 36, reference_notes: 72, classes: {interleaved_reference_repeats_one_pitch: 30, interleaved: 6}}
+        - {bars: [134, 138], notes: 26, reference_notes: 12, classes: {other_interval_same_onset: 3, interleaved: 11, alone_no_reference_within_a_beat: 12}}
+      actuator_4_vs_1:
+        notes: 1
+        classes: {other_interval_same_onset: 1}
+        same_onset_intervals_semitones_vs_reference: {-22: 1}
+        stretches:
+        - {bars: [134, 134], notes: 1, reference_notes: 3, classes: {other_interval_same_onset: 1}}
+    duplicates:
+      count: 0
+      by_actuator_pair_kept_dropped: {}
+      dropped: []
+    register:
+      compass: {lo: G#3, lo_midi: 56, hi: E6, hi_midi: 88, span_semitones: 32}
+      median_midi: 73
+      per_bar:
+        first_bar: 1
+        lo: [80, 68, 64, 64, 64, 64, 64, 76, 78, 76, 78, 76, 75, 76, 75, 76, 76, 75, 74, 73, 71, 71, 69, 69, 68, 68, 66, 66, 64, 68, 71, 59, 61, 65, 68, 71, 66, 61, 68, 68, 61, 60, 56, 56, 56, 56, 56, 56, 56, 56, 61, 59, 58, 58, 59, 69, 68, 64, 71, 69, 71, 69, 68, 69, 68, 69, 69, 68, 67, 66, 64, 64, 62, 62, 61, 61, 59, 59, 57, 61, 64, 64, 59, 62, 66, 66, 65, 69, 71, 73, 77, 80, 73, 71, 68, 65, 66, 65, 57, 61, 66, 73, 73, 66, 65, 69, 57, 61, 64, 63, 64, 70, 71, 62, 61, 61, 59, 56, 57, 59, 59, 59, 73, 71, 71, 69, 64, 63, 71, 71, 69, 68, 69, 59, 57, 76, 66, 64]
+        hi: [88, 78, 71, 76, 71, 76, 81, 88, 88, 88, 83, 88, 80, 81, 80, 81, 80, 80, 80, 81, 81, 80, 80, 78, 78, 76, 76, 76, 71, 76, 80, 83, 68, 73, 77, 83, 78, 80, 80, 78, 75, 66, 75, 76, 75, 76, 76, 76, 75, 75, 73, 73, 76, 76, 83, 83, 83, 76, 81, 81, 76, 81, 73, 74, 73, 74, 73, 73, 73, 74, 74, 73, 73, 71, 71, 69, 69, 69, 64, 69, 73, 76, 66, 71, 75, 78, 83, 85, 86, 80, 83, 86, 86, 81, 78, 74, 71, 74, 69, 80, 85, 85, 83, 80, 83, 85, 74, 74, 69, 69, 76, 76, 81, 83, 80, 81, 78, 80, 81, 81, 80, 82, 83, 83, 81, 80, 76, 81, 88, 88, 81, 80, 80, 83, 81, 88, 76, 88]
+        median: [85.0, 75.5, 70.0, 72.0, 70.0, 72.0, 74.0, 83.0, 83.0, 82.0, 82.0, 82.0, 76.0, 76.0, 76.0, 76.0, 78.0, 78.0, 78.0, 78.5, 78.5, 78.0, 78.0, 77.0, 77.0, 76.0, 76.0, 75.0, 66.0, 69.0, 73.0, 69.5, 63.0, 66.0, 69.0, 77.5, 72.5, 68.0, 75.5, 75.5, 68.5, 64.5, 66.0, 64.0, 66.0, 64.0, 67.0, 67.0, 68.0, 66.0, 68.0, 64.0, 66.0, 66.0, 78.0, 75.0, 74.0, 74.0, 76.0, 75.0, 75.0, 75.0, 69.0, 69.0, 69.0, 69.0, 71.0, 71.0, 71.0, 71.5, 71.5, 71.0, 71.0, 70.0, 70.0, 69.0, 69.0, 68.0, 59.0, 62.0, 66.0, 72.0, 61.0, 64.0, 68.0, 74.0, 79.0, 80.5, 82.0, 75.0, 78.0, 81.0, 80.5, 78.0, 74.0, 71.0, 69.0, 67.0, 63.5, 68.0, 73.0, 80.5, 80.5, 73.5, 77.5, 79.0, 66.0, 66.0, 69.0, 69.0, 72.0, 76.0, 75.5, 71.0, 72.0, 69.0, 70.0, 64.0, 74.5, 76.5, 73.5, 74.5, 78.0, 78.0, 76.0, 75.0, 69.0, 76.5, 80.0, 76.0, 76.0, 76.0, 76.0, 73.0, 78.0, 86.0, 75.5, 76]
+      windows_4_bar:
+      - {bars: [1, 4], frac: 0.0, lo: 64, hi: 88, median: 71.0}
+      - {bars: [5, 8], frac: 0.029, lo: 64, hi: 88, median: 73.0}
+      - {bars: [9, 12], frac: 0.058, lo: 76, hi: 88, median: 83.0}
+      - {bars: [13, 16], frac: 0.087, lo: 75, hi: 81, median: 76.0}
+      - {bars: [17, 20], frac: 0.116, lo: 73, hi: 81, median: 78.0}
+      - {bars: [21, 24], frac: 0.145, lo: 69, hi: 81, median: 77.0}
+      - {bars: [25, 28], frac: 0.174, lo: 66, hi: 78, median: 76.0}
+      - {bars: [29, 32], frac: 0.203, lo: 59, hi: 83, median: 70.0}
+      - {bars: [33, 36], frac: 0.232, lo: 61, hi: 83, median: 68.0}
+      - {bars: [37, 40], frac: 0.261, lo: 61, hi: 80, median: 73.0}
+      - {bars: [41, 44], frac: 0.29, lo: 56, hi: 76, median: 66.0}
+      - {bars: [45, 48], frac: 0.319, lo: 56, hi: 76, median: 67.0}
+      - {bars: [49, 52], frac: 0.348, lo: 56, hi: 75, median: 68.0}
+      - {bars: [53, 56], frac: 0.377, lo: 58, hi: 83, median: 73.0}
+      - {bars: [57, 60], frac: 0.406, lo: 64, hi: 83, median: 74.0}
+      - {bars: [61, 64], frac: 0.435, lo: 68, hi: 81, median: 71.0}
+      - {bars: [65, 68], frac: 0.464, lo: 68, hi: 74, median: 69.0}
+      - {bars: [69, 72], frac: 0.493, lo: 64, hi: 74, median: 71.0}
+      - {bars: [73, 76], frac: 0.522, lo: 61, hi: 73, median: 69.0}
+      - {bars: [77, 80], frac: 0.551, lo: 57, hi: 69, median: 63.0}
+      - {bars: [81, 84], frac: 0.58, lo: 59, hi: 76, median: 66.0}
+      - {bars: [85, 88], frac: 0.609, lo: 65, hi: 85, median: 75.0}
+      - {bars: [89, 92], frac: 0.638, lo: 71, hi: 86, median: 80.0}
+      - {bars: [93, 96], frac: 0.667, lo: 65, hi: 86, median: 76.0}
+      - {bars: [97, 100], frac: 0.696, lo: 57, hi: 80, median: 68.0}
+      - {bars: [101, 104], frac: 0.725, lo: 66, hi: 85, median: 77.5}
+      - {bars: [105, 108], frac: 0.754, lo: 57, hi: 85, median: 71.0}
+      - {bars: [109, 112], frac: 0.783, lo: 63, hi: 76, median: 69.0}
+      - {bars: [113, 116], frac: 0.812, lo: 61, hi: 83, median: 71.0}
+      - {bars: [117, 120], frac: 0.841, lo: 56, hi: 81, median: 73.0}
+      - {bars: [121, 124], frac: 0.87, lo: 59, hi: 83, median: 76.0}
+      - {bars: [125, 128], frac: 0.899, lo: 63, hi: 81, median: 73.0}
+      - {bars: [129, 132], frac: 0.928, lo: 68, hi: 88, median: 76.0}
+      - {bars: [133, 136], frac: 0.957, lo: 57, hi: 88, median: 78.0}
+      - {bars: [137, 138], frac: 0.986, lo: 64, hi: 88, median: 76}
+      apex:
+        pitch: E6
+        midi: 88
+        first: {bar: 1, beat: 1.5, frac: 0.001}
+        notes_at_extreme: 15
+        bars_at_extreme:
+        - [1, 1]
+        - [8, 10]
+        - [12, 12]
+        - [129, 130]
+        - [136, 136]
+        - [138, 138]
+        band_semitones: 2
+        band_bar_runs:
+        - [1, 1]
+        - [8, 10]
+        - [12, 12]
+        - [89, 89]
+        - [92, 93]
+        - [129, 130]
+        - [136, 136]
+        - [138, 138]
+        longest_band_run:
+          bars: [8, 10]
+          length: 3
+          frac_start: 0.051
+          frac_end: 0.072
+      nadir:
+        pitch: G#3
+        midi: 56
+        first: {bar: 43, beat: 1, frac: 0.304}
+        notes_at_extreme: 9
+        bars_at_extreme:
+        - [43, 50]
+        - [118, 118]
+        band_semitones: 2
+        band_bar_runs:
+        - [43, 50]
+        - [53, 54]
+        - [79, 79]
+        - [99, 99]
+        - [107, 107]
+        - [118, 119]
+        - [135, 135]
+        longest_band_run:
+          bars: [43, 50]
+          length: 8
+          frac_start: 0.304
+          frac_end: 0.362
+      span_per_unit:
+        beat:
+          units_with_notes: 414
+          median: 7.0
+          p90: 12
+          max: 24
+          max_at: {bar: 55, beat: 1, frac: 0.391}
+          share_ge_octave: 0.109
+        bar:
+          units_with_notes: 138
+          median: 11.0
+          p90: 20
+          max: 24
+          max_at: {bar: 32, beat: 1, frac: 0.225}
+          share_ge_octave: 0.478
+      arc:
+        quarters:
+        - bars: [1, 34]
+          median: 76.0
+          lo: 59
+          hi: 88
+          mean_bar_hi: 79.3
+          mean_bar_lo: 70.2
+        - bars: [35, 69]
+          median: 71.0
+          lo: 56
+          hi: 83
+          mean_bar_hi: 76.5
+          mean_bar_lo: 63.6
+        - bars: [70, 103]
+          median: 71.0
+          lo: 57
+          hi: 86
+          mean_bar_hi: 76.0
+          mean_bar_lo: 65.6
+        - bars: [104, 138]
+          median: 74
+          lo: 56
+          hi: 88
+          mean_bar_hi: 80.3
+          mean_bar_lo: 64.7
+        bar_median_trend: {pearson_r: -0.019, semitones_per_10_bars: -0.03}
+        highest_median_window: {bars: [9, 12], frac: 0.058, lo: 76, hi: 88, median: 83.0}
+        lowest_median_window: {bars: [77, 80], frac: 0.551, lo: 57, hi: 69, median: 63.0}
+    open_strings:
+      strings: [G3, D4, A4, E5]
+      notes: 1635
+      on_open_string_pitch: 404
+      share: 0.247
+      per_string:
+        G3: {exact: 0, share: 0.0, same_pitch_class_other_octave: 21}
+        D4: {exact: 21, share: 0.013, same_pitch_class_other_octave: 60}
+        A4: {exact: 171, share: 0.105, same_pitch_class_other_octave: 69}
+        E5: {exact: 212, share: 0.13, same_pitch_class_other_octave: 83}
+      per_bar_counts:
+        first_bar: 1
+        G3: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        D4: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 4, 0, 0, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        A4: [0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 4, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 5, 0, 5, 8, 7, 8, 7, 6, 3, 3, 3, 3, 3, 3, 3, 3, 9, 9, 3, 0, 2, 0, 0, 0, 0, 2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3, 1, 2, 0, 3, 0, 0, 1, 0, 1, 0, 1, 7, 7, 1, 0, 0, 1, 1, 6, 1, 0, 0, 0, 1, 0, 0, 0, 0, 2, 3, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0]
+        E5: [0, 3, 0, 2, 0, 2, 1, 1, 0, 5, 0, 5, 8, 7, 8, 7, 6, 3, 3, 3, 3, 3, 3, 3, 3, 9, 9, 3, 0, 2, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 2, 0, 2, 2, 2, 0, 0, 0, 0, 2, 3, 1, 1, 2, 1, 5, 2, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 2, 0, 2, 0, 1, 0, 2, 0, 3, 3, 1, 1, 3, 1, 1, 0, 2, 5, 6, 6, 7, 0, 1, 1, 6, 1]
+    top_string_pitch_test:
+      top_open_string: E5
+      pitch_classes_at_or_above: {C: 2, C#: 16, D: 5, D#: 8, E: 227, F: 26, F#: 88, G: 2, G#: 116, A: 60, A#: 6, B: 56}
+      home_key:
+        at_or_above_top_string: {notes: 612, outside_collection: 0.067, outside_collection_a_tone_above: 0.484, fits: sounding}
+        control_below: {notes: 1023, outside_collection: 0.136, outside_collection_a_tone_above: 0.353, fits: sounding}
+      local_key_area:
+        at_or_above_top_string: {notes: 612, outside_collection: 0.067, outside_collection_a_tone_above: 0.477, fits: sounding}
+        control_below: {notes: 1023, outside_collection: 0.079, outside_collection_a_tone_above: 0.371, fits: sounding}
+    pedals:
+      summary:
+        regions: 42
+        pedals: 27
+        pedals_on_open_string: 7
+        figure_pivots: 15
+        figure_pivots_on_open_string: 2
+        downbeat_bass_pedals: 2
+        downbeat_bass_pedals_on_open_string: 0
+        bars_under_either_pedal: 64
+        bars_under_either_pedal_share: 0.464
+        pedals_home_degree_5:
+        - {pitch: B4, open_string: false, bars: [21, 22], frac: [0.147, 0.159]}
+        - {pitch: B4, open_string: false, bars: [74, 75], frac: [0.529, 0.542]}
+        - {pitch: B3, open_string: false, bars: [77, 79], frac: [0.553, 0.572]}
+        pedals_home_degree_1:
+        - {pitch: E5, open_string: true, bars: [12, 28], frac: [0.083, 0.201]}
+        - {pitch: E4, open_string: false, bars: [71, 72], frac: [0.509, 0.521]}
+        - {pitch: E5, open_string: true, bars: [111, 113], frac: [0.8, 0.812]}
+        - {pitch: E5, open_string: true, bars: [129, 133], frac: [0.932, 0.963]}
+        bass_pedals_home_degree_5: []
+        bass_pedals_home_degree_1:
+        - {pitch: E4, bars: [3, 7], frac_span: [0.014, 0.051]}
+        apex_first_onset_inside: []
+        pedals_4_plus_bars:
+          min_bars: 4
+          count: 8
+          on_open_string: 3
+          off_open_string: 5
+          bass_count: 2
+          bass_on_open_string: 0
+          bass_off_open_string: 2
+          items:
+          - {pitch: E4, open_string: false, bars: [3, 7], n_bars: 5, detectors: [downbeat_bass], positions: [downbeat_lowest], home_degree: '1'}
+          - {pitch: E5, open_string: true, bars: [12, 28], n_bars: 17, detectors: [periodic], positions: [inner], home_degree: '1'}
+          - {pitch: G#5, open_string: false, bars: [16, 19], n_bars: 4, detectors: [periodic], positions: [inner], home_degree: '3'}
+          - {pitch: G#3, open_string: false, bars: [43, 50], n_bars: 8, detectors: [downbeat_bass, periodic], positions: [downbeat_lowest, lowest], home_degree: '3'}
+          - {pitch: C#5, open_string: false, bars: [46, 49], n_bars: 4, detectors: [periodic], positions: [inner], home_degree: '6'}
+          - {pitch: A4, open_string: true, bars: [62, 78], n_bars: 17, detectors: [periodic], positions: [inner], home_degree: '4'}
+          - {pitch: C#5, open_string: false, bars: [66, 69], n_bars: 4, detectors: [periodic], positions: [inner], home_degree: '6'}
+          - {pitch: E5, open_string: true, bars: [129, 133], n_bars: 5, detectors: [periodic], positions: [inner], home_degree: '1'}
+      regions:
+      - {pitch: B4, midi: 71, open_string: false, kind: figure_pivot, position_in_span: highest, alternation: true, periods: [2], hits: 8, start: {bar: 2, beat: 2.5, frac: 0.011}, end: {bar: 3, beat: 3.75, frac: 0.021}, span_bars: 1.42, home_degree: '5', local_key: E major, local_degree: '5', span_share_sounding_pitch: 0.533, hits_per_beat: 1.6}
+      - {pitch: B4, midi: 71, open_string: false, kind: figure_pivot, position_in_span: highest, alternation: true, periods: [2], hits: 6, start: {bar: 5, beat: 1.25, frac: 0.03}, end: {bar: 5, beat: 3.75, frac: 0.036}, span_bars: 0.83, home_degree: '5', local_key: B major, local_degree: '1', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: B5, midi: 83, open_string: false, kind: figure_pivot, position_in_span: highest, alternation: true, periods: [2], hits: 6, start: {bar: 9, beat: 1.25, frac: 0.059}, end: {bar: 9, beat: 3.75, frac: 0.065}, span_bars: 0.83, home_degree: '5', local_key: E major, local_degree: '5', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: B5, midi: 83, open_string: false, kind: figure_pivot, position_in_span: highest, alternation: true, periods: [2], hits: 6, start: {bar: 11, beat: 1.25, frac: 0.073}, end: {bar: 11, beat: 3.75, frac: 0.079}, span_bars: 0.83, home_degree: '5', local_key: E major, local_degree: '5', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: E5, midi: 76, open_string: true, kind: pedal, position_in_span: inner, alternation: true, periods: [2, 4, 6], hits: 79, start: {bar: 12, beat: 2.25, frac: 0.083}, end: {bar: 28, beat: 3.25, frac: 0.201}, span_bars: 16.33, home_degree: '1', local_key: E major, local_degree: '1', span_share_sounding_pitch: 0.431, hits_per_beat: 1.58}
+      - {pitch: G#5, midi: 80, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2, 6, 8], hits: 19, start: {bar: 16, beat: 2.5, frac: 0.112}, end: {bar: 19, beat: 3.5, frac: 0.136}, span_bars: 3.33, home_degree: '3', local_key: E major, local_degree: '3', span_share_sounding_pitch: 0.463, hits_per_beat: 1.73}
+      - {pitch: A5, midi: 81, open_string: false, kind: pedal, position_in_span: highest, alternation: true, periods: [2], hits: 12, start: {bar: 20, beat: 1, frac: 0.138}, end: {bar: 21, beat: 3.5, frac: 0.151}, span_bars: 1.83, home_degree: '4', local_key: E major, local_degree: '4', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: B4, midi: 71, open_string: false, kind: pedal, position_in_span: lowest, alternation: false, periods: [4], hits: 6, start: {bar: 21, beat: 1.75, frac: 0.147}, end: {bar: 22, beat: 3.75, frac: 0.159}, span_bars: 1.67, home_degree: '5', local_key: E major, local_degree: '5', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: G#5, midi: 80, open_string: false, kind: pedal, position_in_span: highest, alternation: true, periods: [2], hits: 12, start: {bar: 22, beat: 1, frac: 0.152}, end: {bar: 23, beat: 3.5, frac: 0.165}, span_bars: 1.83, home_degree: '3', local_key: E major, local_degree: '3', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: A4, midi: 69, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [4], hits: 6, start: {bar: 23, beat: 1.75, frac: 0.161}, end: {bar: 24, beat: 3.75, frac: 0.173}, span_bars: 1.67, home_degree: '4', local_key: E major, local_degree: '4', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: F#5, midi: 78, open_string: false, kind: pedal, position_in_span: highest, alternation: true, periods: [2], hits: 12, start: {bar: 24, beat: 1, frac: 0.167}, end: {bar: 25, beat: 3.5, frac: 0.18}, span_bars: 1.83, home_degree: '2', local_key: E major, local_degree: '2', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: G#4, midi: 68, open_string: false, kind: pedal, position_in_span: lowest, alternation: false, periods: [4], hits: 6, start: {bar: 25, beat: 1.75, frac: 0.176}, end: {bar: 26, beat: 3.75, frac: 0.188}, span_bars: 1.67, home_degree: '3', local_key: E major, local_degree: '3', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: F#4, midi: 66, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [4], hits: 9, start: {bar: 27, beat: 1.75, frac: 0.19}, end: {bar: 29, beat: 3.75, frac: 0.21}, span_bars: 2.67, home_degree: '2', local_key: E major, local_degree: '2', span_share_sounding_pitch: 0.303, hits_per_beat: 1.0}
+      - {pitch: D#5, midi: 75, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 28, beat: 1, frac: 0.196}, end: {bar: 28, beat: 3.5, frac: 0.202}, span_bars: 0.83, home_degree: '7', local_key: E major, local_degree: '7', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: F#4, midi: 66, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2], hits: 12, start: {bar: 42, beat: 1.25, frac: 0.298}, end: {bar: 43, beat: 3.75, frac: 0.311}, span_bars: 1.83, home_degree: '2', local_key: C# minor, local_degree: '4', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: G#3, midi: 56, open_string: false, kind: pedal, position_in_span: lowest, alternation: false, periods: [12], hits: 8, start: {bar: 43, beat: 1, frac: 0.304}, end: {bar: 50, beat: 1, frac: 0.355}, span_bars: 7.0, home_degree: '3', local_key: F# major, local_degree: '2', span_share_sounding_pitch: 0.094, hits_per_beat: 0.36}
+      - {pitch: E4, midi: 64, open_string: false, kind: figure_pivot, position_in_span: lowest, alternation: true, periods: [2], hits: 6, start: {bar: 44, beat: 1.25, frac: 0.312}, end: {bar: 44, beat: 3.75, frac: 0.318}, span_bars: 0.83, home_degree: '1', local_key: C# minor, local_degree: b3, span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: F#4, midi: 66, open_string: false, kind: figure_pivot, position_in_span: lowest, alternation: true, periods: [2], hits: 6, start: {bar: 45, beat: 1.25, frac: 0.319}, end: {bar: 45, beat: 3.75, frac: 0.325}, span_bars: 0.83, home_degree: '2', local_key: C# minor, local_degree: '4', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: E4, midi: 64, open_string: false, kind: figure_pivot, position_in_span: lowest, alternation: true, periods: [2], hits: 6, start: {bar: 46, beat: 1.25, frac: 0.327}, end: {bar: 46, beat: 3.75, frac: 0.333}, span_bars: 0.83, home_degree: '1', local_key: C# minor, local_degree: b3, span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: C#5, midi: 73, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [4], hits: 12, start: {bar: 46, beat: 1.5, frac: 0.327}, end: {bar: 49, beat: 3.5, frac: 0.354}, span_bars: 3.67, home_degree: '6', local_key: C# minor, local_degree: '1', span_share_sounding_pitch: 0.267, hits_per_beat: 1.0}
+      - {pitch: G4, midi: 67, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2], hits: 12, start: {bar: 47, beat: 1.25, frac: 0.334}, end: {bar: 48, beat: 3.75, frac: 0.347}, span_bars: 1.83, home_degree: b3, local_key: C# minor, local_degree: '#4', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: G#4, midi: 68, open_string: false, kind: figure_pivot, position_in_span: lowest, alternation: true, periods: [2], hits: 6, start: {bar: 49, beat: 1.25, frac: 0.348}, end: {bar: 49, beat: 3.75, frac: 0.354}, span_bars: 0.83, home_degree: '3', local_key: C# minor, local_degree: '5', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: F#4, midi: 66, open_string: false, kind: figure_pivot, position_in_span: lowest, alternation: true, periods: [2], hits: 6, start: {bar: 50, beat: 1.25, frac: 0.356}, end: {bar: 50, beat: 3.75, frac: 0.362}, span_bars: 0.83, home_degree: '2', local_key: C# minor, local_degree: '4', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: F#4, midi: 66, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2], hits: 12, start: {bar: 53, beat: 1.25, frac: 0.377}, end: {bar: 54, beat: 3.75, frac: 0.391}, span_bars: 1.83, home_degree: '2', local_key: F# major, local_degree: '1', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: D5, midi: 74, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2], hits: 12, start: {bar: 57, beat: 1.25, frac: 0.406}, end: {bar: 58, beat: 3.75, frac: 0.42}, span_bars: 1.83, home_degree: b7, local_key: E major, local_degree: b7, span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: E5, midi: 76, open_string: true, kind: figure_pivot, position_in_span: highest, alternation: true, periods: [2], hits: 6, start: {bar: 61, beat: 1.25, frac: 0.435}, end: {bar: 61, beat: 3.75, frac: 0.441}, span_bars: 0.83, home_degree: '1', local_key: A major, local_degree: '5', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: A4, midi: 69, open_string: true, kind: pedal, position_in_span: inner, alternation: true, periods: [2, 4, 6], hits: 79, start: {bar: 62, beat: 2.25, frac: 0.445}, end: {bar: 78, beat: 3.25, frac: 0.563}, span_bars: 16.33, home_degree: '4', local_key: A major, local_degree: '1', span_share_sounding_pitch: 0.431, hits_per_beat: 1.58}
+      - {pitch: C#5, midi: 73, open_string: false, kind: pedal, position_in_span: inner, alternation: true, periods: [2, 6, 8], hits: 19, start: {bar: 66, beat: 2.5, frac: 0.475}, end: {bar: 69, beat: 3.5, frac: 0.499}, span_bars: 3.33, home_degree: '6', local_key: A major, local_degree: '3', span_share_sounding_pitch: 0.463, hits_per_beat: 1.73}
+      - {pitch: D5, midi: 74, open_string: false, kind: pedal, position_in_span: highest, alternation: true, periods: [2], hits: 12, start: {bar: 70, beat: 1, frac: 0.5}, end: {bar: 71, beat: 3.5, frac: 0.513}, span_bars: 1.83, home_degree: b7, local_key: A major, local_degree: '4', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: E4, midi: 64, open_string: false, kind: pedal, position_in_span: lowest, alternation: false, periods: [4], hits: 6, start: {bar: 71, beat: 1.75, frac: 0.509}, end: {bar: 72, beat: 3.75, frac: 0.521}, span_bars: 1.67, home_degree: '1', local_key: A major, local_degree: '5', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: C#5, midi: 73, open_string: false, kind: pedal, position_in_span: highest, alternation: true, periods: [2], hits: 12, start: {bar: 72, beat: 1, frac: 0.514}, end: {bar: 73, beat: 3.5, frac: 0.528}, span_bars: 1.83, home_degree: '6', local_key: A major, local_degree: '3', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: D4, midi: 62, open_string: true, kind: pedal, position_in_span: lowest, alternation: false, periods: [4], hits: 6, start: {bar: 73, beat: 1.75, frac: 0.524}, end: {bar: 74, beat: 3.75, frac: 0.536}, span_bars: 1.67, home_degree: b7, local_key: A major, local_degree: '4', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: B4, midi: 71, open_string: false, kind: pedal, position_in_span: highest, alternation: true, periods: [2], hits: 12, start: {bar: 74, beat: 1, frac: 0.529}, end: {bar: 75, beat: 3.5, frac: 0.542}, span_bars: 1.83, home_degree: '5', local_key: A major, local_degree: '2', span_share_sounding_pitch: 0.522, hits_per_beat: 2.0}
+      - {pitch: C#4, midi: 61, open_string: false, kind: pedal, position_in_span: lowest, alternation: false, periods: [4], hits: 6, start: {bar: 75, beat: 1.75, frac: 0.538}, end: {bar: 76, beat: 3.75, frac: 0.55}, span_bars: 1.67, home_degree: '6', local_key: A major, local_degree: '3', span_share_sounding_pitch: 0.286, hits_per_beat: 1.0}
+      - {pitch: B3, midi: 59, open_string: false, kind: pedal, position_in_span: inner, alternation: false, periods: [4], hits: 9, start: {bar: 77, beat: 1.75, frac: 0.553}, end: {bar: 79, beat: 3.75, frac: 0.572}, span_bars: 2.67, home_degree: '5', local_key: A major, local_degree: '2', span_share_sounding_pitch: 0.303, hits_per_beat: 1.0}
+      - {pitch: G#4, midi: 68, open_string: false, kind: figure_pivot, position_in_span: inner, alternation: true, periods: [2], hits: 6, start: {bar: 78, beat: 1, frac: 0.558}, end: {bar: 78, beat: 3.5, frac: 0.564}, span_bars: 0.83, home_degree: '3', local_key: A major, local_degree: '7', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: A4, midi: 69, open_string: true, kind: pedal, position_in_span: highest, alternation: true, periods: [2], hits: 13, start: {bar: 109, beat: 1.25, frac: 0.783}, end: {bar: 111, beat: 1.25, frac: 0.798}, span_bars: 2.0, home_degree: '4', local_key: F# minor, local_degree: b3, span_share_sounding_pitch: 0.6, hits_per_beat: 1.86}
+      - {pitch: E5, midi: 76, open_string: true, kind: pedal, position_in_span: highest, alternation: true, periods: [2], hits: 11, start: {bar: 111, beat: 2.25, frac: 0.8}, end: {bar: 113, beat: 1.25, frac: 0.812}, span_bars: 1.67, home_degree: '1', local_key: A major, local_degree: '5', span_share_sounding_pitch: 0.571, hits_per_beat: 1.83}
+      - {pitch: B4, midi: 71, open_string: false, kind: figure_pivot, position_in_span: highest, alternation: true, periods: [2], hits: 6, start: {bar: 114, beat: 1.25, frac: 0.819}, end: {bar: 114, beat: 3.75, frac: 0.825}, span_bars: 0.83, home_degree: '5', local_key: E major, local_degree: '5', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: A4, midi: 69, open_string: true, kind: figure_pivot, position_in_span: highest, alternation: true, periods: [2], hits: 6, start: {bar: 116, beat: 1.25, frac: 0.834}, end: {bar: 116, beat: 3.75, frac: 0.84}, span_bars: 0.83, home_degree: '4', local_key: E major, local_degree: '4', span_share_sounding_pitch: 0.545, hits_per_beat: 2.0}
+      - {pitch: E4, midi: 64, open_string: false, kind: figure_pivot, position_in_span: highest, alternation: true, periods: [2], hits: 7, start: {bar: 118, beat: 1.25, frac: 0.848}, end: {bar: 119, beat: 1.25, frac: 0.856}, span_bars: 1.0, home_degree: '1', local_key: A major, local_degree: '5', span_share_sounding_pitch: 0.538, hits_per_beat: 1.75}
+      - {pitch: E5, midi: 76, open_string: true, kind: pedal, position_in_span: inner, alternation: true, periods: [2, 8], hits: 24, start: {bar: 129, beat: 2.75, frac: 0.932}, end: {bar: 133, beat: 3.75, frac: 0.963}, span_bars: 4.33, home_degree: '1', local_key: E major, local_degree: '1', span_share_sounding_pitch: 0.472, hits_per_beat: 1.71}
+      downbeat_bass_pedals:
+      - {pitch: E4, midi: 64, open_string: false, bars: [3, 7], n_bars: 5, frac_span: [0.014, 0.051], held_downbeats: 0, home_degree: '1', local_key: B major, local_degree: '4'}
+      - {pitch: G#3, midi: 56, open_string: false, bars: [43, 50], n_bars: 8, frac_span: [0.304, 0.362], held_downbeats: 0, home_degree: '3', local_key: F# major, local_degree: '2'}
+    intervals:
+      chain_breaks_at_multistops: 3
+      all:
+        n: 1622
+        abs_histogram: {'0': 60, '1': 232, '2': 334, '3': 205, '4': 167, '5': 170, '6': 80, '7': 86, '8': 61, '9': 110, '10': 63, '11': 16, '12': 29, over_12: 9}
+        share: {repeat_0: 0.037, step_1_2: 0.349, third_3_4: 0.229, fourth_5: 0.105, tritone_6: 0.049, fifth_or_more_ge_7: 0.231, octave_or_more_ge_12: 0.023}
+        ascending_share_of_moves: 0.499
+        mean_abs: 4.26
+      ornament_runs: []
+      without_ornament_runs:
+        n: 1622
+        abs_histogram: {'0': 60, '1': 232, '2': 334, '3': 205, '4': 167, '5': 170, '6': 80, '7': 86, '8': 61, '9': 110, '10': 63, '11': 16, '12': 29, over_12: 9}
+        share: {repeat_0: 0.037, step_1_2: 0.349, third_3_4: 0.229, fourth_5: 0.105, tritone_6: 0.049, fifth_or_more_ge_7: 0.231, octave_or_more_ge_12: 0.023}
+        ascending_share_of_moves: 0.499
+        mean_abs: 4.26
+      largest_leaps:
+      - {semitones: 24, from: B3, to: B5, at: {bar: 55, beat: 1.25, frac: 0.392}}
+      - {semitones: 24, from: A3, to: A5, at: {bar: 135, beat: 1.25, frac: 0.972}}
+      - {semitones: -19, from: F#5, to: B3, at: {bar: 121, beat: 1, frac: 0.87}}
+      - {semitones: 18, from: F4, to: B5, at: {bar: 87, beat: 1.25, frac: 0.624}}
+      - {semitones: -17, from: E5, to: B3, at: {bar: 120, beat: 1, frac: 0.862}}
+      - {semitones: -17, from: E5, to: B3, at: {bar: 122, beat: 1, frac: 0.877}}
+      - {semitones: 16, from: A4, to: C#6, at: {bar: 88, beat: 1.25, frac: 0.631}}
+      - {semitones: -16, from: G#5, to: E4, at: {bar: 118, beat: 1.25, frac: 0.848}}
+      unit_boundaries:
+        beat:
+          across_boundary: {n: 407, mean_abs: 4.39, median_abs: 3, share_ge_5: 0.396, share_ge_7: 0.292}
+          within_unit: {n: 1215, mean_abs: 4.22, median_abs: 4, share_ge_5: 0.381, share_ge_7: 0.21}
+        bar:
+          across_boundary: {n: 135, mean_abs: 4.61, median_abs: 4, share_ge_5: 0.422, share_ge_7: 0.341}
+          within_unit: {n: 1487, mean_abs: 4.23, median_abs: 3, share_ge_5: 0.381, share_ge_7: 0.221}
+    multistops:
+      count: 3
+      share_of_onsets: 0.002
+      by_size: {2: 1, 3: 1, 4: 1}
+      with_a_held_note: 1
+      items:
+      - {at: {bar: 134, beat: 1, frac: 0.964}, pitches: [B3, F#4, D#5, A5], midis: [59, 66, 75, 81], intervals_from_lowest: [7, 16, 22], actuators: [4, 3, 2, 1], roles: [downbeat, corpus_cadence_bar], held_over_onsets: {}}
+      - {at: {bar: 134, beat: 3, frac: 0.969}, pitches: [E4, B4, G#5], midis: [64, 71, 80], intervals_from_lowest: [7, 16], actuators: [3, 2, 1], roles: [corpus_cadence_bar], held_over_onsets: {}}
+      - {at: {bar: 135, beat: 2, frac: 0.973}, pitches: [B4, F#5], midis: [71, 78], intervals_from_lowest: [7], actuators: [1, 3], roles: [], held_over_onsets: {B4: 1}}
+    held_notes:
+      count: 1
+      hold_tolerance_whole_notes: 1/32
+      items: ['135:2 B4 gate 2.0q over 1 onsets']
+    gates:
+      interior_notes: 1634
+      followed_by_silence: 0
+      silence_min_whole_notes: 1/16
+      ratio_median_without_silence: 1.0
+      by_duration_class:
+      - {ioi_whole_notes: 1/32, notes: 2, followed_by_silence: 0, without_silence: 2, ratio_min: 1.0, ratio_p10: 1.0, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 2, gate_reaches_next_onset: 2, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/16, notes: 1613, followed_by_silence: 0, without_silence: 1613, ratio_min: 1.0, ratio_p10: 1.0, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 1613, gate_reaches_next_onset: 1613, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/8, notes: 10, followed_by_silence: 0, without_silence: 10, ratio_min: 1.0, ratio_p10: 1.0, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 10, gate_reaches_next_onset: 10, held_past_next_onset: 0}
+      - {ioi_whole_notes: 1/4, notes: 3, followed_by_silence: 0, without_silence: 3, ratio_min: 1.0, ratio_p10: 1.0, ratio_median: 1.0, ratio_p90: 1.0, ratio_max: 1.0, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 3, gate_reaches_next_onset: 3, held_past_next_onset: 0}
+      - {ioi_whole_notes: 3/8, notes: 6, followed_by_silence: 0, without_silence: 6, ratio_min: 1.0, ratio_p10: 1.0, ratio_median: 1.0, ratio_p90: 1.333, ratio_max: 1.333, modal_shortfall_whole_notes: '0', modal_shortfall_notes: 5, gate_reaches_next_onset: 5, held_past_next_onset: 1}
+      silence_followed_notes: []
+      short_without_silence: []
+    final_bars: ['137:1 E5(0.25q)', '137:1.25 E5(0.25q)', '137:1.5 D#5(0.25q)', '137:1.75 C#5(0.25q)', '137:2 B4(0.25q)', '137:2.25 E5(0.25q)', '137:2.5 A4(0.25q)', '137:2.75 E5(0.25q)', '137:3 G#4(0.25q)', '137:3.25 E5(0.25q)', '137:3.5 F#4(0.25q)', '137:3.75 E5(0.25q)', '138:1 E4(0.25q)', '138:1.25 G#4(0.25q)', '138:1.5 B4(0.25q)', '138:1.75 D#5(0.25q)', '138:2 E5(0.25q)', '138:2.25 G#5(0.25q)', '138:2.5 B5(0.25q)', '138:2.75 D#6(0.25q)', '138:3 E6(0.5q)']
+    engine_range: not applicable (violin comparator)

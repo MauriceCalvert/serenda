@@ -1,0 +1,3286 @@
+# HARMONIC CHAINS, TWO-CHORD BARS and the CHORD-TO-CHORD GRAMMAR of Bach's solo-cello preludes (S2).
+# Measured by tools/mine_cello_prelude_chains.py from implied_harmony.yaml (M2 chord grid), arc.yaml (M1 key
+# regions, cadences, phases), strands.yaml (M3 window bass) and figures.yaml (M4 tiles); method in the tool
+# docstring. Family = BWV 1007, 1008, 1009; BWV 1012 is reported apart, never pooled. Bars 1-based;
+# at = (bar - 1) / bars. Chord labels are degrees in the M1 LOCAL key. `parts` and the `_m2` family blocks rest
+# on the M2 chord reader [READER]; `validation.hand_roots` (a hand root for every chord change of the family)
+# and the `_hand` family blocks rest on hand reading [HAND]; the two are scored against each other.
+# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_chains.py --db <main>\corpus\canonical.db
+meta:
+  measure: S2 harmonic chains, two-chord bars and the chord-to-chord grammar
+  tool: tools/mine_cello_prelude_chains.py
+  slice:
+    catalog: BWV
+    numbers: ['1007', '1008', '1009', '1012']
+    family: ['1007', '1008', '1009']
+    reported_apart: ['1012']
+    ordinal: 1
+    preferred: 1
+    query: SELECT m.ID, w.catalog_number FROM tMovement m JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work WHERE m.preferred = 1 AND
+      w.catalog = ? AND m.ordinal = ? AND w.catalog_number = ?
+  movement_ids: {BWV 1007: 368, BWV 1008: 375, BWV 1009: 382, BWV 1012: 403}
+  corpus:
+    schema: canonical
+    db_label: canonical.db
+    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
+      'select@2.0.0@2026-09-17T15:23:02']
+  interpret_version: 3.0.0
+  inputs:
+    implied_harmony: {path: data/mined/cello_preludes/implied_harmony.yaml, sha256: 9af7d6b4cd39e0fff15ccf6fb1764e2b08c573408fdf27c9dbc8132051b12ac5,
+      stamp: asserted equal}
+    arc: {path: data/mined/cello_preludes/arc.yaml, sha256: 9aaedecd145fc363eeadfc8133fdecf11561691827b98c3a76031e2b95e08942, stamp: asserted
+        equal}
+    strands: {path: data/mined/cello_preludes/strands.yaml, sha256: b84504b0de1d695f32d8ba26467758ed2fcbd835d1beb036b3491a1f1604c854, stamp: asserted
+        equal}
+    figures: {path: data/mined/cello_preludes/figures.yaml, sha256: 51d91e57dcff954104086a2e2f834841b27711d3f04ab8ffa7439295f456aef6, stamp: asserted
+        equal}
+  parameters: {min_links: 3, context_reach_bars: 1, step_max_semitones: 2, apex_block_min_bars: 3}
+validation:
+  hand_roots:
+    BWV 1007:
+      positions: 33
+      m2_root_agree_either_reading: 25
+      m2_root_agree_primary_reading: 23
+      functional_variant_root_agree_either_reading: 27
+      functional_variant_root_agree_primary_reading: 26
+      positions_with_an_alternative: 4
+      m2_misses: [3.1 hand D m2 F#, 11.1 hand E m2 G#, 18.1 hand D m2 C, 25.3 hand G m2 B, 26.3 hand A m2 F#, 30.3 hand G m2 C, 35.1 hand A/D
+          m2 F, 40.1 hand D/A m2 unexplained]
+      m2_changes_scored:
+        m2_chord_runs: 40
+        hand_root_differs: 9
+        rows: [3.1 m2 F# hand D, 11.1 m2 G# hand E, 24.1 m2 D# hand D, 25.1 m2 B hand D, 26.3 m2 F# hand A, 30.1 m2 C hand D, 35.1 m2 F hand A,
+          37.3 m2 G hand D, 38.1 m2 E hand D]
+      hand_reading:
+        chords: 31
+        links: 30
+        link_shares: {falling_fifth: 0.6, rising_fifth: 0.1, rising_step: 0.233, falling_step: 0.033, falling_third: 0.033, rising_third: 0.0,
+          tritone: 0.0}
+        chains: []
+        chain_coverage:
+          bars: 0
+          of: 42
+          share: 0.0
+          chains: 0
+          by_class:
+            falling_fifth: {bars: 0, share: 0.0, chains: 0}
+            rising_fifth: {bars: 0, share: 0.0, chains: 0}
+            rising_step: {bars: 0, share: 0.0, chains: 0}
+            falling_step: {bars: 0, share: 0.0, chains: 0}
+            falling_third: {bars: 0, share: 0.0, chains: 0}
+            rising_third: {bars: 0, share: 0.0, chains: 0}
+        period_2_runs:
+        - classes: falling_fifth+rising_step
+          bars: [9, 14]
+          chords: 6
+          roots: 9.1:A 10.1:D 11.1:E 12.1:A 13.1:B 14.1:E
+        - classes: falling_fifth+rising_step
+          bars: [16, 21]
+          chords: 6
+          roots: 16.1:G 17.1:C 18.1:D 19.1:G 20.1:A 21.1:D
+      hand_alternative_reading:
+        chords: 32
+        links: 31
+        link_shares: {falling_fifth: 0.581, rising_fifth: 0.097, rising_step: 0.226, falling_step: 0.0, falling_third: 0.032, rising_third: 0.032,
+          tritone: 0.032}
+        chains: []
+        chain_coverage:
+          bars: 0
+          of: 42
+          share: 0.0
+          chains: 0
+          by_class:
+            falling_fifth: {bars: 0, share: 0.0, chains: 0}
+            rising_fifth: {bars: 0, share: 0.0, chains: 0}
+            rising_step: {bars: 0, share: 0.0, chains: 0}
+            falling_step: {bars: 0, share: 0.0, chains: 0}
+            falling_third: {bars: 0, share: 0.0, chains: 0}
+            rising_third: {bars: 0, share: 0.0, chains: 0}
+        period_2_runs:
+        - classes: falling_fifth+rising_step
+          bars: [16, 21]
+          chords: 6
+          roots: 16.1:G 17.1:C 18.1:D 19.1:G 20.1:A 21.1:D
+      hand_two_chord_bars:
+        bars: 3
+        of: 42
+        share: 0.071
+        rows:
+        - bar: 25
+          at: 0.571
+          phase_type: home_stretch
+          roots: [D, 25.3 G]
+          contexts: [phase_boundary]
+        - bar: 26
+          at: 0.595
+          phase_type: home_stretch
+          roots: [G, 26.3 A]
+          contexts: []
+        - bar: 30
+          at: 0.69
+          phase_type: home_stretch
+          roots: [D, 30.3 G]
+          contexts: [phase_boundary, restated_material]
+        contexts:
+          near_graded_cadence: {two_chord_bars: 0, of: 3, all_bars: 12, baseline_share: 0.286}
+          near_half_cadence: {two_chord_bars: 0, of: 3, all_bars: 3, baseline_share: 0.071}
+          near_tonicisation: {two_chord_bars: 0, of: 3, all_bars: 16, baseline_share: 0.381}
+          in_chain: {two_chord_bars: 0, of: 3, all_bars: 0, baseline_share: 0.0}
+          phase_boundary: {two_chord_bars: 2, of: 3, all_bars: 14, baseline_share: 0.333}
+          pedal_block: {two_chord_bars: 0, of: 3, all_bars: 5, baseline_share: 0.119}
+          close: {two_chord_bars: 0, of: 3, all_bars: 1, baseline_share: 0.024}
+          restated_material: {two_chord_bars: 1, of: 3, all_bars: 2, baseline_share: 0.048}
+    BWV 1008:
+      positions: 65
+      m2_root_agree_either_reading: 53
+      m2_root_agree_primary_reading: 42
+      functional_variant_root_agree_either_reading: 58
+      functional_variant_root_agree_primary_reading: 47
+      positions_with_an_alternative: 13
+      m2_misses: [2.1 hand A m2 G, 18.1 hand E m2 G#, 22.2 hand A m2 C#, 22.3 hand D m2 C#, 25.1 hand D m2 F#, 27.3 hand A m2 G, 39.1 hand A m2
+          C#, 42.1 hand E m2 D, 47.1 hand E m2 F, 48.1 hand A m2 C#, 50.1 hand A m2 C#, 54.1 hand A m2 G]
+      m2_changes_scored:
+        m2_chord_runs: 65
+        hand_root_differs: 12
+        rows: [2.1 m2 G hand A, 3.1 m2 E hand A, 18.1 m2 G# hand E, 22.2 m2 C# hand A, 25.1 m2 F# hand D, 27.3 m2 G hand A, 39.1 m2 C# hand A,
+          40.1 m2 G hand A, 47.1 m2 F hand E, 48.1 m2 C# hand A, 50.1 m2 C# hand A, 54.1 m2 G hand A]
+      hand_reading:
+        chords: 65
+        links: 64
+        link_shares: {falling_fifth: 0.562, rising_fifth: 0.125, rising_step: 0.156, falling_step: 0.094, falling_third: 0.047, rising_third: 0.016,
+          tritone: 0.0}
+        chains:
+        - class: falling_fifth
+          bars: [5, 9]
+          chords: 5
+          roots: 5.1:A# 6.1:E 7.1:A 8.1:D 9.1:G
+          bass:
+            class: root
+            basses: [A#2, A#2, A2, D3, G2]
+            same_pitch_links: 1
+            step_links: 1
+            leap_links: 2
+            root_bass_chords: 4
+            chords: 5
+          m1_bass_pedals_overlapping: [A#2 5-6]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 4, no_tile: 0}
+              per_pair: ['5.1->6.1: new_shape', '6.1->7.1: new_shape', '7.1->8.1: new_shape', '8.1->9.1: new_shape']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 1, new_shape: 2, no_tile: 0}
+              per_pair: ['5.1->7.1: refit', '6.1->8.1: new_shape', '7.1->9.1: new_shape']
+        - class: falling_fifth
+          bars: [10, 13]
+          chords: 5
+          roots: 10.1:A 10.3:D 11.1:G 12.1:C 13.1:F
+          bass:
+            class: root
+            basses: [A2, D3, A2, G2, F2]
+            same_pitch_links: 0
+            step_links: 2
+            leap_links: 2
+            root_bass_chords: 3
+            chords: 5
+          m1_bass_pedals_overlapping: [A2 10-11]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 2, no_tile: 2}
+              per_pair: ['10.1->10.3: no_tile', '10.3->11.1: no_tile', '11.1->12.1: new_shape', '12.1->13.1: new_shape']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 2, no_tile: 1}
+              per_pair: ['10.1->11.1: new_shape', '10.3->12.1: no_tile', '11.1->13.1: new_shape']
+        - class: falling_fifth
+          bars: [23, 26]
+          chords: 4
+          roots: 23.1:E 24.1:A 25.1:D 26.1:G
+          bass:
+            class: inversion_stepwise
+            basses: [G#2, G2, F#2, G2]
+            same_pitch_links: 0
+            step_links: 3
+            leap_links: 0
+            root_bass_chords: 1
+            chords: 4
+          m1_bass_pedals_overlapping: []
+          figures:
+            lag_1:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 3, no_tile: 0}
+              per_pair: ['23.1->24.1: new_shape', '24.1->25.1: new_shape', '25.1->26.1: new_shape']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 2, no_tile: 0}
+              per_pair: ['23.1->25.1: new_shape', '24.1->26.1: new_shape']
+        chain_coverage:
+          bars: 13
+          of: 63
+          share: 0.206
+          chains: 3
+          by_class:
+            falling_fifth: {bars: 13, share: 0.206, chains: 3}
+            rising_fifth: {bars: 0, share: 0.0, chains: 0}
+            rising_step: {bars: 0, share: 0.0, chains: 0}
+            falling_step: {bars: 0, share: 0.0, chains: 0}
+            falling_third: {bars: 0, share: 0.0, chains: 0}
+            rising_third: {bars: 0, share: 0.0, chains: 0}
+        period_2_runs:
+        - classes: falling_fifth+falling_third
+          bars: [12, 16]
+          chords: 5
+          roots: 12.1:C 13.1:F 14.1:D 15.1:G 16.1:E
+        - classes: falling_fifth+falling_step
+          bars: [25, 30]
+          chords: 10
+          roots: 25.1:D 26.1:G 26.3:F 27.1:A# 27.3:A 28.1:D 28.3:C 29.1:F 29.3:E 30.1:A
+      hand_alternative_reading:
+        chords: 63
+        links: 62
+        link_shares: {falling_fifth: 0.371, rising_fifth: 0.113, rising_step: 0.258, falling_step: 0.097, falling_third: 0.081, rising_third: 0.016,
+          tritone: 0.065}
+        chains:
+        - class: falling_fifth
+          bars: [23, 26]
+          chords: 4
+          roots: 23.1:E 24.1:A 25.1:D 26.1:G
+          bass:
+            class: inversion_stepwise
+            basses: [G#2, G2, F#2, G2]
+            same_pitch_links: 0
+            step_links: 3
+            leap_links: 0
+            root_bass_chords: 1
+            chords: 4
+          m1_bass_pedals_overlapping: []
+          figures:
+            lag_1:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 3, no_tile: 0}
+              per_pair: ['23.1->24.1: new_shape', '24.1->25.1: new_shape', '25.1->26.1: new_shape']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 2, no_tile: 0}
+              per_pair: ['23.1->25.1: new_shape', '24.1->26.1: new_shape']
+        chain_coverage:
+          bars: 4
+          of: 63
+          share: 0.063
+          chains: 1
+          by_class:
+            falling_fifth: {bars: 4, share: 0.063, chains: 1}
+            rising_fifth: {bars: 0, share: 0.0, chains: 0}
+            rising_step: {bars: 0, share: 0.0, chains: 0}
+            falling_step: {bars: 0, share: 0.0, chains: 0}
+            falling_third: {bars: 0, share: 0.0, chains: 0}
+            rising_third: {bars: 0, share: 0.0, chains: 0}
+        period_2_runs:
+        - classes: rising_step+falling_third
+          bars: [4, 10]
+          chords: 6
+          roots: 4.1:A# 6.1:C 7.1:A 8.1:A# 9.1:G 10.1:A
+        - classes: falling_fifth+falling_third
+          bars: [12, 16]
+          chords: 5
+          roots: 12.1:C 13.1:F 14.1:D 15.1:G 16.1:E
+        - classes: falling_fifth+falling_step
+          bars: [25, 29]
+          chords: 8
+          roots: 25.1:D 26.1:G 26.3:F 27.1:A# 27.3:A 28.1:D 28.3:C 29.1:F
+        - classes: falling_fifth+rising_fifth
+          bars: [30, 36]
+          chords: 6
+          roots: 30.1:A 31.1:D 32.1:A 34.1:D 35.1:A 36.1:D
+      hand_two_chord_bars:
+        bars: 6
+        of: 63
+        share: 0.095
+        rows:
+        - bar: 10
+          at: 0.143
+          phase_type: excursion
+          roots: [A, 10.3 D]
+          contexts: [in_chain, phase_boundary]
+        - bar: 22
+          at: 0.333
+          phase_type: excursion
+          roots: [F, 22.2 A, 22.3 D]
+          contexts: [restated_material]
+        - bar: 26
+          at: 0.397
+          phase_type: excursion
+          roots: [G, 26.3 F]
+          contexts: [near_graded_cadence, near_tonicisation, in_chain, restated_material]
+        - bar: 27
+          at: 0.413
+          phase_type: excursion
+          roots: [A#, 27.3 A]
+          contexts: [near_graded_cadence, near_tonicisation, restated_material]
+        - bar: 28
+          at: 0.429
+          phase_type: excursion
+          roots: [D, 28.3 C]
+          contexts: [near_tonicisation, restated_material]
+        - bar: 29
+          at: 0.444
+          phase_type: excursion
+          roots: [F, 29.3 E]
+          contexts: [near_tonicisation, restated_material]
+        contexts:
+          near_graded_cadence: {two_chord_bars: 2, of: 6, all_bars: 23, baseline_share: 0.365}
+          near_half_cadence: {two_chord_bars: 0, of: 6, all_bars: 3, baseline_share: 0.048}
+          near_tonicisation: {two_chord_bars: 4, of: 6, all_bars: 30, baseline_share: 0.476}
+          in_chain: {two_chord_bars: 2, of: 6, all_bars: 13, baseline_share: 0.206}
+          phase_boundary: {two_chord_bars: 1, of: 6, all_bars: 22, baseline_share: 0.349}
+          pedal_block: {two_chord_bars: 0, of: 6, all_bars: 4, baseline_share: 0.063}
+          close: {two_chord_bars: 0, of: 6, all_bars: 5, baseline_share: 0.079}
+          restated_material: {two_chord_bars: 5, of: 6, all_bars: 5, baseline_share: 0.079}
+    BWV 1009:
+      positions: 78
+      m2_root_agree_either_reading: 71
+      m2_root_agree_primary_reading: 65
+      functional_variant_root_agree_either_reading: 72
+      functional_variant_root_agree_primary_reading: 66
+      positions_with_an_alternative: 8
+      m2_misses: [26.1 hand E m2 G#, 36.1 hand G m2 B, 65.1 hand C m2 A, 71.1 hand C m2 F, 73.1 hand D m2 B, 74.1 hand E m2 C, 75.1 hand F m2
+          D]
+      m2_changes_scored:
+        m2_chord_runs: 82
+        hand_root_differs: 8
+        rows: [26.1 m2 G# hand E, 31.3 m2 G hand C, 36.1 m2 B hand G, 65.1 m2 A hand C, 71.1 m2 F hand C, 73.1 m2 B hand D, 74.1 m2 C hand E,
+          75.1 m2 D hand F]
+      hand_reading:
+        chords: 75
+        links: 74
+        link_shares: {falling_fifth: 0.541, rising_fifth: 0.068, rising_step: 0.203, falling_step: 0.081, falling_third: 0.108, rising_third: 0.0,
+          tritone: 0.0}
+        chains:
+        - class: falling_fifth
+          bars: [9, 13]
+          chords: 5
+          roots: 9.1:B 10.1:E 11.1:A 12.1:D 13.1:G
+          bass:
+            class: root
+            basses: [B2, B2, A2, A2, G2]
+            same_pitch_links: 2
+            step_links: 2
+            leap_links: 0
+            root_bass_chords: 3
+            chords: 5
+          m1_bass_pedals_overlapping: [B2 9-10, A2 11-12]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 3, refit: 3, new_shape: 6, no_tile: 0}
+              per_pair: ['9.1->10.1: new_shape refit exact', '10.1->11.1: new_shape exact refit', '11.1->12.1: new_shape refit exact', '12.1->13.1:
+                  new_shape new_shape new_shape']
+            lag_2:
+              tile_pairs: {exact: 1, refit: 6, new_shape: 2, no_tile: 0}
+              per_pair: ['9.1->11.1: refit refit refit', '10.1->12.1: exact refit refit', '11.1->13.1: refit new_shape new_shape']
+        - class: falling_fifth
+          bars: [47, 56]
+          chords: 10
+          roots: 47.1:D 48.1:G 49.1:C 50.1:F 51.1:B 52.1:E 53.1:A 54.1:D 55.1:G 56.1:C
+          bass:
+            class: held_pedal
+            basses: [G2, G2, G2, G2, G2, G2, G2, G2, G2, G2]
+            same_pitch_links: 9
+            step_links: 0
+            leap_links: 0
+            root_bass_chords: 2
+            chords: 10
+          m1_bass_pedals_overlapping: [G2 45-61]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 1, refit: 19, new_shape: 7, no_tile: 0}
+              per_pair: ['47.1->48.1: new_shape refit refit', '48.1->49.1: new_shape refit refit', '49.1->50.1: new_shape refit refit', '50.1->51.1:
+                  new_shape refit refit', '51.1->52.1: new_shape refit refit', '52.1->53.1: new_shape refit refit', '53.1->54.1: new_shape refit
+                  refit', '54.1->55.1: refit exact refit', '55.1->56.1: refit refit refit']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 23, new_shape: 1, no_tile: 0}
+              per_pair: ['47.1->49.1: refit refit refit', '48.1->50.1: refit refit refit', '49.1->51.1: refit refit refit', '50.1->52.1: refit
+                  refit refit', '51.1->53.1: refit refit refit', '52.1->54.1: refit refit refit', '53.1->55.1: new_shape refit refit', '54.1->56.1:
+                  refit refit refit']
+        - class: falling_fifth
+          bars: [62, 65]
+          chords: 4
+          roots: 62.1:A 63.1:D 64.1:G 65.1:C
+          bass:
+            class: inversion_stepwise
+            basses: [C#3, C3, B2, G2]
+            same_pitch_links: 0
+            step_links: 2
+            leap_links: 1
+            root_bass_chords: 0
+            chords: 4
+          m1_bass_pedals_overlapping: []
+          figures:
+            lag_1:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 9, no_tile: 0}
+              per_pair: ['62.1->63.1: new_shape new_shape new_shape', '63.1->64.1: new_shape new_shape new_shape', '64.1->65.1: new_shape new_shape
+                  new_shape']
+            lag_2:
+              tile_pairs: {exact: 4, refit: 2, new_shape: 0, no_tile: 0}
+              per_pair: ['62.1->64.1: exact exact exact', '63.1->65.1: refit refit exact']
+        - class: falling_fifth
+          bars: [66, 69]
+          chords: 4
+          roots: 66.1:D 67.1:G 68.1:C 69.1:F
+          bass:
+            class: inversion_stepwise
+            basses: [F#2, F2, E2, E2]
+            same_pitch_links: 1
+            step_links: 2
+            leap_links: 0
+            root_bass_chords: 0
+            chords: 4
+          m1_bass_pedals_overlapping: [E2 68-69]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 9, no_tile: 0}
+              per_pair: ['66.1->67.1: new_shape new_shape new_shape', '67.1->68.1: new_shape new_shape new_shape', '68.1->69.1: new_shape new_shape
+                  new_shape']
+            lag_2:
+              tile_pairs: {exact: 5, refit: 1, new_shape: 0, no_tile: 0}
+              per_pair: ['66.1->68.1: exact exact exact', '67.1->69.1: exact exact refit']
+        - class: rising_step
+          bars: [71, 76]
+          chords: 5
+          roots: 71.1:C 73.1:D 74.1:E 75.1:F 76.1:G
+          bass:
+            class: root
+            basses: [C2, D3, E3, F3, G2]
+            same_pitch_links: 0
+            step_links: 2
+            leap_links: 2
+            root_bass_chords: 5
+            chords: 5
+          m1_bass_pedals_overlapping: []
+          figures:
+            lag_1:
+              tile_pairs: {exact: 2, refit: 8, new_shape: 2, no_tile: 0}
+              per_pair: ['71.1->73.1: refit refit exact', '73.1->74.1: refit refit refit', '74.1->75.1: refit refit refit', '75.1->76.1: new_shape
+                  new_shape exact']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 7, new_shape: 2, no_tile: 0}
+              per_pair: ['71.1->74.1: refit refit refit', '73.1->75.1: refit refit refit', '74.1->76.1: new_shape new_shape refit']
+        chain_coverage:
+          bars: 29
+          of: 88
+          share: 0.33
+          chains: 5
+          by_class:
+            falling_fifth: {bars: 23, share: 0.261, chains: 4}
+            rising_fifth: {bars: 0, share: 0.0, chains: 0}
+            rising_step: {bars: 6, share: 0.068, chains: 1}
+            falling_step: {bars: 0, share: 0.0, chains: 0}
+            falling_third: {bars: 0, share: 0.0, chains: 0}
+            rising_third: {bars: 0, share: 0.0, chains: 0}
+        period_2_runs:
+        - classes: rising_fifth+falling_fifth
+          bars: [1, 6]
+          chords: 5
+          roots: 1.1:C 3.1:G 4.1:C 5.1:G 6.1:C
+        - classes: falling_fifth+rising_step
+          bars: [12, 20]
+          chords: 8
+          roots: 12.1:D 13.1:G 15.1:A 16.1:D 17.1:E 18.1:A 19.1:B 20.1:E
+        - classes: falling_step+falling_fifth
+          bars: [25, 31]
+          chords: 5
+          roots: 25.1:F 26.1:E 27.1:A 29.1:G 31.1:C
+        - classes: falling_fifth+falling_third
+          bars: [36, 45]
+          chords: 10
+          roots: 36.1:G 37.1:C 38.1:A 39.1:D 40.1:B 41.1:E 42.1:C 43.1:F 44.1:D 45.1:G
+        - classes: falling_fifth+rising_step
+          bars: [57, 63]
+          chords: 6
+          roots: 57.1:G 58.1:C 59.1:D 61.1:G 62.1:A 63.1:D
+        - classes: falling_fifth+rising_step
+          bars: [68, 73]
+          chords: 5
+          roots: 68.1:C 69.1:F 70.1:G 71.1:C 73.1:D
+      hand_alternative_reading:
+        chords: 78
+        links: 77
+        link_shares: {falling_fifth: 0.506, rising_fifth: 0.065, rising_step: 0.208, falling_step: 0.078, falling_third: 0.117, rising_third: 0.026,
+          tritone: 0.0}
+        chains:
+        - class: falling_fifth
+          bars: [24, 27]
+          chords: 4
+          roots: 24.1:F# 25.1:B 26.1:E 27.1:A
+          bass:
+            class: inversion_stepwise
+            basses: [E3, D#3, D3, A2]
+            same_pitch_links: 0
+            step_links: 2
+            leap_links: 1
+            root_bass_chords: 1
+            chords: 4
+          m1_bass_pedals_overlapping: [E3 22-24, A2 27-28]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 1, refit: 4, new_shape: 4, no_tile: 0}
+              per_pair: ['24.1->25.1: refit exact refit', '25.1->26.1: refit refit new_shape', '26.1->27.1: new_shape new_shape new_shape']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 3, new_shape: 3, no_tile: 0}
+              per_pair: ['24.1->26.1: refit refit new_shape', '25.1->27.1: new_shape new_shape refit']
+        - class: falling_fifth
+          bars: [47, 56]
+          chords: 10
+          roots: 47.1:D 48.1:G 49.1:C 50.1:F 51.1:B 52.1:E 53.1:A 54.1:D 55.1:G 56.1:C
+          bass:
+            class: held_pedal
+            basses: [G2, G2, G2, G2, G2, G2, G2, G2, G2, G2]
+            same_pitch_links: 9
+            step_links: 0
+            leap_links: 0
+            root_bass_chords: 2
+            chords: 10
+          m1_bass_pedals_overlapping: [G2 45-61]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 1, refit: 19, new_shape: 7, no_tile: 0}
+              per_pair: ['47.1->48.1: new_shape refit refit', '48.1->49.1: new_shape refit refit', '49.1->50.1: new_shape refit refit', '50.1->51.1:
+                  new_shape refit refit', '51.1->52.1: new_shape refit refit', '52.1->53.1: new_shape refit refit', '53.1->54.1: new_shape refit
+                  refit', '54.1->55.1: refit exact refit', '55.1->56.1: refit refit refit']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 23, new_shape: 1, no_tile: 0}
+              per_pair: ['47.1->49.1: refit refit refit', '48.1->50.1: refit refit refit', '49.1->51.1: refit refit refit', '50.1->52.1: refit
+                  refit refit', '51.1->53.1: refit refit refit', '52.1->54.1: refit refit refit', '53.1->55.1: new_shape refit refit', '54.1->56.1:
+                  refit refit refit']
+        - class: falling_fifth
+          bars: [61, 65]
+          chords: 5
+          roots: 61.1:E 62.1:A 63.1:D 64.1:G 65.1:C
+          bass:
+            class: inversion_stepwise
+            basses: [G2, C#3, C3, B2, G2]
+            same_pitch_links: 0
+            step_links: 2
+            leap_links: 2
+            root_bass_chords: 0
+            chords: 5
+          m1_bass_pedals_overlapping: [G2 45-61]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 0, refit: 0, new_shape: 12, no_tile: 0}
+              per_pair: ['61.1->62.1: new_shape new_shape new_shape', '62.1->63.1: new_shape new_shape new_shape', '63.1->64.1: new_shape new_shape
+                  new_shape', '64.1->65.1: new_shape new_shape new_shape']
+            lag_2:
+              tile_pairs: {exact: 5, refit: 3, new_shape: 1, no_tile: 0}
+              per_pair: ['61.1->63.1: new_shape refit exact', '62.1->64.1: exact exact exact', '63.1->65.1: refit refit exact']
+        - class: falling_fifth
+          bars: [66, 70]
+          chords: 5
+          roots: 66.1:D 67.1:G 68.1:C 69.1:F 70.1:B
+          bass:
+            class: inversion_stepwise
+            basses: [F#2, F2, E2, E2, D2]
+            same_pitch_links: 1
+            step_links: 3
+            leap_links: 0
+            root_bass_chords: 0
+            chords: 5
+          m1_bass_pedals_overlapping: [E2 68-69]
+          figures:
+            lag_1:
+              tile_pairs: {exact: 0, refit: 3, new_shape: 9, no_tile: 0}
+              per_pair: ['66.1->67.1: new_shape new_shape new_shape', '67.1->68.1: new_shape new_shape new_shape', '68.1->69.1: new_shape new_shape
+                  new_shape', '69.1->70.1: refit refit refit']
+            lag_2:
+              tile_pairs: {exact: 5, refit: 1, new_shape: 3, no_tile: 0}
+              per_pair: ['66.1->68.1: exact exact exact', '67.1->69.1: exact exact refit', '68.1->70.1: new_shape new_shape new_shape']
+        - class: rising_step
+          bars: [70, 76]
+          chords: 6
+          roots: 70.1:B 71.1:C 73.1:D 74.1:E 75.1:F 76.1:G
+          bass:
+            class: root
+            basses: [D2, C2, D3, E3, F3, G2]
+            same_pitch_links: 0
+            step_links: 3
+            leap_links: 2
+            root_bass_chords: 5
+            chords: 6
+          m1_bass_pedals_overlapping: []
+          figures:
+            lag_1:
+              tile_pairs: {exact: 2, refit: 8, new_shape: 5, no_tile: 0}
+              per_pair: ['70.1->71.1: new_shape new_shape new_shape', '71.1->73.1: refit refit exact', '73.1->74.1: refit refit refit', '74.1->75.1:
+                  refit refit refit', '75.1->76.1: new_shape new_shape exact']
+            lag_2:
+              tile_pairs: {exact: 0, refit: 7, new_shape: 5, no_tile: 0}
+              per_pair: ['70.1->73.1: new_shape new_shape new_shape', '71.1->74.1: refit refit refit', '73.1->75.1: refit refit refit', '74.1->76.1:
+                  new_shape new_shape refit']
+        chain_coverage:
+          bars: 30
+          of: 88
+          share: 0.341
+          chains: 5
+          by_class:
+            falling_fifth: {bars: 24, share: 0.273, chains: 4}
+            rising_fifth: {bars: 0, share: 0.0, chains: 0}
+            rising_step: {bars: 7, share: 0.08, chains: 1}
+            falling_step: {bars: 0, share: 0.0, chains: 0}
+            falling_third: {bars: 0, share: 0.0, chains: 0}
+            rising_third: {bars: 0, share: 0.0, chains: 0}
+        period_2_runs:
+        - classes: rising_fifth+falling_fifth
+          bars: [1, 6]
+          chords: 5
+          roots: 1.1:C 3.1:G 4.1:C 5.1:G 6.1:C
+        - classes: rising_step+falling_third
+          bars: [6, 11]
+          chords: 5
+          roots: 6.1:C 8.1:D 9.1:B 10.1:C 11.1:A
+        - classes: falling_fifth+rising_step
+          bars: [15, 20]
+          chords: 6
+          roots: 15.1:A 16.1:D 17.1:E 18.1:A 19.1:B 20.1:E
+        - classes: falling_fifth+falling_third
+          bars: [36, 45]
+          chords: 10
+          roots: 36.1:G 37.1:C 38.1:A 39.1:D 40.1:B 41.1:E 42.1:C 43.1:F 44.1:D 45.1:G
+      hand_two_chord_bars:
+        bars: 0
+        of: 88
+        share: 0.0
+        rows: []
+        contexts:
+          near_graded_cadence: {two_chord_bars: 0, of: 0, all_bars: 12, baseline_share: 0.136}
+          near_half_cadence: {two_chord_bars: 0, of: 0, all_bars: 6, baseline_share: 0.068}
+          near_tonicisation: {two_chord_bars: 0, of: 0, all_bars: 50, baseline_share: 0.568}
+          in_chain: {two_chord_bars: 0, of: 0, all_bars: 29, baseline_share: 0.33}
+          phase_boundary: {two_chord_bars: 0, of: 0, all_bars: 18, baseline_share: 0.205}
+          pedal_block: {two_chord_bars: 0, of: 0, all_bars: 17, baseline_share: 0.193}
+          close: {two_chord_bars: 0, of: 0, all_bars: 8, baseline_share: 0.091}
+          restated_material: {two_chord_bars: 0, of: 0, all_bars: 32, baseline_share: 0.364}
+  hand_chain_links:
+    links: 54
+    agree: 30
+    disagree: 21
+    ambiguous: 3
+    functional_variant: {agree: 38, disagree: 13, ambiguous: 3}
+    rows:
+    - work: BWV 1009
+      link: 47.1->48.1
+      hand: D7 (D-A-C; no third sounds) -> G
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: C4-B3-A3 descends under a D4 upper pedal over G2; C is a prepared seventh resolving to B
+      notes: {47: G2 C4 D4 C4 | G2 B3 D4 B3 | G2 A3 D4 A3, 48: G2 B3 D4 B3 | G2 B3 G4 B3 | G2 B3 D4 B3}
+    - work: BWV 1009
+      link: 48.1->49.1
+      hand: G -> CM7 (C-B-A-G line under C4)
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: B (prepared) is the seventh
+      notes: {48: G2 B3 D4 B3 | G2 B3 G4 B3 | G2 B3 D4 B3, 49: G2 B3 C4 B3 | G2 A3 C4 A3 | G2 G3 C4 G3}
+    - work: BWV 1009
+      link: 49.1->50.1
+      hand: CM7 -> F/G
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: seventh B resolves to A
+      notes: {49: G2 B3 C4 B3 | G2 A3 C4 A3 | G2 G3 C4 G3, 50: G2 A3 C4 A3 | G2 A3 F4 A3 | G2 A3 C4 A3}
+    - work: BWV 1009
+      link: 50.1->51.1
+      hand: F/G -> Bh7 (B-A-G-F under B3)
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: diatonic diminished fifth IV->vii
+      notes: {50: G2 A3 C4 A3 | G2 A3 F4 A3 | G2 A3 C4 A3, 51: G2 A3 B3 A3 | G2 G3 B3 G3 | G2 F3 B3 F3}
+    - work: BWV 1009
+      link: 51.1->52.1
+      hand: Bh7 -> Em/G
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: seventh A resolves to G
+      notes: {51: G2 A3 B3 A3 | G2 G3 B3 G3 | G2 F3 B3 F3, 52: G2 G3 B3 G3 | G2 G3 E4 G3 | G2 G3 B3 G3}
+    - work: BWV 1009
+      link: 52.1->53.1
+      hand: Em/G -> Am7 (A-G-F-E under A3)
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: G prepared seventh
+      notes: {52: G2 G3 B3 G3 | G2 G3 E4 G3 | G2 G3 B3 G3, 53: G2 G3 A3 G3 | G2 F3 A3 F3 | G2 E3 A3 E3}
+    - work: BWV 1009
+      link: 53.1->54.1
+      hand: Am7 -> Dm/G
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: seventh G resolves to F
+      notes: {53: G2 G3 A3 G3 | G2 F3 A3 F3 | G2 E3 A3 E3, 54: G2 F3 A3 F3 | G2 F3 D4 F3 | G2 F3 A3 F3}
+    - work: BWV 1009
+      link: 54.1->55.1
+      hand: Dm/G -> G7
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: F held as the seventh of G7
+      notes: {54: G2 F3 A3 F3 | G2 F3 D4 F3 | G2 F3 A3 F3, 55: G2 F3 B3 F3 | G2 F3 D4 F3 | G2 F3 B3 F3}
+    - work: BWV 1009
+      link: 55.1->56.1
+      hand: G7 -> C/G
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: F resolves to E
+      notes: {55: G2 F3 B3 F3 | G2 F3 D4 F3 | G2 F3 B3 F3, 56: G2 E3 C4 E3 | G2 E3 E4 E3 | G2 E3 C4 E3}
+    - work: BWV 1009
+      link: 62.1->63.1
+      hand: A7/C# -> Dm7
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: C#3-G3 tritone resolves to D3-F3
+      notes: {62: G3 C#3 G3 A3 | G3 C#3 G3 A3 | G3 C#3 G3 A3, 63: F3 D3 A3 G3 | F3 E3 D3 C3 | F3 D3 F3 C3}
+    - work: BWV 1009
+      link: 63.1->64.1
+      hand: Dm7 -> G7/B
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {63: F3 D3 A3 G3 | F3 E3 D3 C3 | F3 D3 F3 C3, 64: F3 B2 F3 G3 | F3 B2 F3 G3 | F3 B2 F3 G3}
+    - work: BWV 1009
+      link: 66.1->67.1
+      hand: D7/F# -> G7 (B2, then F2 in the bass)
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {66: C3 F#2 C3 D3 | C3 F#2 C3 D3 | C3 F#2 C3 D3, 67: B2 G2 B2 D3 | B2 G2 B2 D3 | B2 F2 B2 D3}
+    - work: BWV 1009
+      link: 67.1->68.1
+      hand: G7 -> C7/E
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {67: B2 G2 B2 D3 | B2 G2 B2 D3 | B2 F2 B2 D3, 68: A#2 E2 A#2 C3 | A#2 E2 A#2 C3 | A#2 E2 A#2 C3}
+    - work: BWV 1009
+      link: 68.1->69.1
+      hand: C7/E -> F/A (E2 passing in the bass at beat 3)
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {68: A#2 E2 A#2 C3 | A#2 E2 A#2 C3 | A#2 E2 A#2 C3, 69: A2 F2 A2 C3 | A2 F2 A2 C3 | A2 E2 A2 C3}
+    - work: BWV 1009
+      link: 69.1->70.1
+      hand: F -> G (Bo/D, a rootless G7)
+      hand_class: rising_step
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: B-D-F resolves to bar 71's C (M2 reads FM7), so it is V7; read as the sequence's own vii it is a falling fifth
+      notes: {69: A2 F2 A2 C3 | A2 F2 A2 C3 | A2 E2 A2 C3, 70: B2 D2 B2 F3 | B2 D2 B2 F3 | B2 D2 B2 F3}
+    - work: BWV 1009
+      link: 70.1->71.1
+      hand: G (rootless) -> C (E3, then a C-major scale from C2)
+      hand_class: falling_fifth
+      m2_class: rising_fifth
+      functional_variant_class: rising_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: M2 reads bar 71 as FM7 over C2
+      notes: {70: B2 D2 B2 F3 | B2 D2 B2 F3 | B2 D2 B2 F3, 71: E3 C2 D2 E2 | F2 G2 A2 B2 | C3 D3 E3 F3}
+    - work: BWV 1009
+      link: 72.1->73.1
+      hand: C7 -> Dm7 (bar 72 transposed up a step)
+      hand_class: rising_step
+      m2_class: falling_step
+      functional_variant_class: rising_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: 'bars 72-75 are M4''s interval sequence, legs +2 +2 +1: C7 Dm7 Em7 FM7, then G7'
+      notes: {72: G3 E3 C3 D3 | E3 F3 G3 A3 | A#3 A3 A#3 G3, 73: A3 F3 D3 E3 | F3 G3 A3 B3 | C4 B3 C4 A3}
+    - work: BWV 1009
+      link: 73.1->74.1
+      hand: Dm7 -> Em7
+      hand_class: rising_step
+      m2_class: rising_step
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: disagree
+      remark: M2 reads Bh7 then CM7 over the rising bass D3-E3
+      notes: {73: A3 F3 D3 E3 | F3 G3 A3 B3 | C4 B3 C4 A3, 74: B3 G3 E3 F3 | G3 A3 B3 C4 | D4 C4 D4 B3}
+    - work: BWV 1009
+      link: 74.1->75.1
+      hand: Em7 -> FM7
+      hand_class: rising_step
+      m2_class: rising_step
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: M2 reads CM7 then Dm7
+      notes: {74: B3 G3 E3 F3 | G3 A3 B3 C4 | D4 C4 D4 B3, 75: C4 A3 F3 G3 | A3 B3 C4 D4 | E4 D4 E4 C4}
+    - work: BWV 1009
+      link: 75.1->76.1
+      hand: FM7 -> G7
+      hand_class: rising_step
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: ''
+      notes: {75: C4 A3 F3 G3 | A3 B3 C4 D4 | E4 D4 E4 C4, 76: B3 A3 B3 G3 | F3 E3 F3 D3 | B2 A2 B2 G2}
+    - work: BWV 1009
+      link: 64.1->65.1
+      hand: G7/B -> C (then A at beat 3)
+      hand_class: falling_fifth
+      m2_class: rising_step
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: bar 65 opens E3-C3-G3 on a C chord; M2 reads the whole bar as Am7 over its last note G2
+      notes: {64: F3 B2 F3 G3 | F3 B2 F3 G3 | F3 B2 F3 G3, 65: E3 C3 G3 F3 | E3 D3 C3 B2 | C3 A2 C3 G2}
+    - work: BWV 1009
+      link: 61.1->62.1
+      hand: G then Em7 (G3-E3-G3-D3 at beat 3) -> A7/C#
+      hand_class: null
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: ambiguous
+      functional_variant_verdict: ambiguous
+      remark: bar 61 opens G-B-A over the last G2 of the pedal; E enters only at beat 3
+      notes: {61: G2 G3 B3 A3 | G3 F3 E3 D3 | G3 E3 G3 D3, 62: G3 C#3 G3 A3 | G3 C#3 G3 A3 | G3 C#3 G3 A3}
+    - work: BWV 1009
+      link: 11.1->12.1
+      hand: Am -> D7/A (D3-F#3-C3; B2 and A2 at beat 3)
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {11: A2 G3 A3 B3 | C4 B3 A3 G3 | F#3 A3 E3 A3, 12: D3 C3 D3 E3 | F#3 E3 D3 C3 | B2 D3 A2 D3}
+    - work: BWV 1009
+      link: 12.1->13.1
+      hand: D7/A -> G
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: graded cadence into G at bar 13
+      notes: {12: D3 C3 D3 E3 | F#3 E3 D3 C3 | B2 D3 A2 D3, 13: G2 D3 E3 F#3 | G3 A3 B3 C4 | D4 C4 B3 A3}
+    - work: BWV 1009
+      link: 9.1->10.1
+      hand: Bm (B2-D4-G3 strong beats) -> Em or CM7/B (E3-G3-C3 strong beats)
+      hand_class: null
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: ambiguous
+      functional_variant_verdict: ambiguous
+      remark: 'bars 9-10 are an exact down-a-step transposition of bars 7-8 (C, D7/C): literally Bm, CM7/B'
+      notes: {9: B2 A3 B3 C4 | D4 C4 B3 A3 | G3 B3 F#3 B3, 10: E3 D3 E3 F#3 | G3 F#3 E3 D3 | C3 E3 B2 E3}
+    - work: BWV 1009
+      link: 10.1->11.1
+      hand: Em or CM7/B -> Am
+      hand_class: null
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: true
+      verdict: ambiguous
+      functional_variant_verdict: ambiguous
+      remark: as above
+      notes: {10: E3 D3 E3 F#3 | G3 F#3 E3 D3 | C3 E3 B2 E3, 11: A2 G3 A3 B3 | C4 B3 A3 G3 | F#3 A3 E3 A3}
+    - work: BWV 1008
+      link: 5.1->6.1
+      hand: BbM7 -> Eh7 (E3-G3-Bb3-D4 on the downbeat)
+      hand_class: falling_fifth
+      m2_class: rising_step
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: diatonic diminished fifth; M2 reads C7 over the Bb2 that ends the bar
+      notes: {5: A#2 D3 F3 A3 | D4 C4 | A#3 A3 G3 F3, 6: E3 G3 A#3 D4 | C4 A3 A#3 G3 | F3 E3 G3 A#2}
+    - work: BWV 1008
+      link: 6.1->7.1
+      hand: Eh7 -> Am7
+      hand_class: falling_fifth
+      m2_class: falling_third
+      functional_variant_class: falling_third
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: ''
+      notes: {6: E3 G3 A#3 D4 | C4 A3 A#3 G3 | F3 E3 G3 A#2, 7: A2 C3 E3 G3 | C4 A#3 | A3 G3 F3 E3}
+    - work: BWV 1008
+      link: 7.1->8.1
+      hand: Am7 -> Dm7 (D3-F3-A3-C4 on the downbeat)
+      hand_class: falling_fifth
+      m2_class: rising_step
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: M2 reads BbM7 over D3
+      notes: {7: A2 C3 E3 G3 | C4 A#3 | A3 G3 F3 E3, 8: D3 F3 A3 C4 | A#3 G3 A3 F3 | E3 F3 A3 F3}
+    - work: BWV 1008
+      link: 8.1->9.1
+      hand: Dm7 -> Gm7
+      hand_class: falling_fifth
+      m2_class: falling_third
+      functional_variant_class: falling_third
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: ''
+      notes: {8: D3 F3 A3 C4 | A#3 G3 A3 F3 | E3 F3 A3 F3, 9: G2 A#2 D3 F3 | A#3 A3 | G3 F3 E3 G3}
+    - work: BWV 1008
+      link: 9.1->10.1
+      hand: Gm7 -> Am7
+      hand_class: rising_step
+      m2_class: rising_step
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: bars 7-9 and 10-12 are parallel
+      notes: {9: G2 A#2 D3 F3 | A#3 A3 | G3 F3 E3 G3, 10: A2 C3 E3 G3 | C4 A3 E3 G3 | F3 A3 D3 D#3}
+    - work: BWV 1008
+      link: 10.1->10.3
+      hand: Am7 -> Dm
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {10: A2 C3 E3 G3 | C4 A3 E3 G3 | F3 A3 D3 D#3}
+    - work: BWV 1008
+      link: 22.3->23.1
+      hand: Dm -> E7(b9) (G#2-D3-E3-F3)
+      hand_class: rising_step
+      m2_class: rising_third
+      functional_variant_class: rising_third
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: M2 holds bar 22's C# chord to the bar line
+      notes: {22: C3 A3 G3 F3 | C#3 G3 F3 E3 | D3 F3 E3 D3, 23: G#2 D3 E3 F3 | B3 F3 E3 D3 | G#2 D3 C3 B2}
+    - work: BWV 1008
+      link: 23.1->24.1
+      hand: E7 -> Am
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: with 24-26, a four-chord chain E A D G by hand
+      notes: {23: G#2 D3 E3 F3 | B3 F3 E3 D3 | G#2 D3 C3 B2, 24: A2 B2 C3 E3 | A3 B3 C4 A3 | E3 C3 A2 G2}
+    - work: BWV 1008
+      link: 10.3->11.1
+      hand: Dm (F3-A3-D3) -> Gm (G3 on beat 2; A2 and A3 on weak sixteenths)
+      hand_class: falling_fifth
+      m2_class: falling_third
+      functional_variant_class: falling_third
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: 'M2 reads bar 11 as BbM7: its tie rule prefers a chord holding the lowest note, A2'
+      notes: {10: A2 C3 E3 G3 | C4 A3 E3 G3 | F3 A3 D3 D#3, 11: D3 A2 A#2 D3 | G3 A#3 A3 C4 | A#3 G3 D4 F3}
+    - work: BWV 1008
+      link: 11.1->12.1
+      hand: Gm -> C7/E
+      hand_class: falling_fifth
+      m2_class: rising_step
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: disagree
+      remark: with 10.3-11 and 12-13, a four-chord chain by hand
+      notes: {11: D3 A2 A#2 D3 | G3 A#3 A3 C4 | A#3 G3 D4 F3, 12: E3 B2 C3 E3 | G3 D3 E3 C3 | A#2 G2 E3 A#2}
+    - work: BWV 1008
+      link: 12.1->13.1
+      hand: C7/E -> F
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: graded cadence into F at bar 13
+      notes: {12: E3 B2 C3 E3 | G3 D3 E3 C3 | A#2 G2 E3 A#2, 13: F2 A2 | C3 | A#2 A2 G2}
+    - work: BWV 1008
+      link: 24.1->25.1
+      hand: Am -> D7/F# (F#2-A2-C3-D3, Eb neighbour)
+      hand_class: falling_fifth
+      m2_class: falling_third
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: 'D3 sounds: M2''s F#o7 is D7(b9)'
+      notes: {24: A2 B2 C3 E3 | A3 B3 C4 A3 | E3 C3 A2 G2, 25: F#2 A2 C3 D3 | D#3 D3 | C3 A#2 C3 A3}
+    - work: BWV 1008
+      link: 25.1->26.1
+      hand: D7/F# -> Gm
+      hand_class: falling_fifth
+      m2_class: rising_step
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {25: F#2 A2 C3 D3 | D#3 D3 | C3 A#2 C3 A3, 26: A#2 A2 A#2 D3 | G2 D#3 F3 G3 | A2 G3 F3 D#3}
+    - work: BWV 1008
+      link: 26.3->27.1
+      hand: F7/A -> Bb/D
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {26: A#2 A2 A#2 D3 | G2 D#3 F3 G3 | A2 G3 F3 D#3, 27: D3 C3 D3 F3 | A#2 G3 A3 A#3 | C#3 A#3 A3 G3}
+    - work: BWV 1008
+      link: 27.3->28.1
+      hand: A7 (C#3-Bb3-A3-G3) -> Dm
+      hand_class: falling_fifth
+      m2_class: rising_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: M2's G diminished {G, Bb, C#} is the rootless A7(b9)
+      notes: {27: D3 C3 D3 F3 | A#2 G3 A3 A#3 | C#3 A#3 A3 G3, 28: F3 E3 F3 A3 | D3 A#3 C4 D4 | E3 D4 C4 A#3}
+    - work: BWV 1008
+      link: 28.3->29.1
+      hand: C7/E -> F
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {28: F3 E3 F3 A3 | D3 A#3 C4 D4 | E3 D4 C4 A#3, 29: A3 G3 A3 C4 | F3 D4 E4 F4 | G3 F4 E4 D4}
+    - work: BWV 1008
+      link: 30.1->31.1
+      hand: A7 -> Dm
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: graded cadence into D minor at bar 31
+      notes: {30: C#4 G3 F3 E3 | A2 E3 F3 G3 | C#4 A#3 A3 G3, 31: F3 G3 A3 C#4 | D4 A3 G3 F3 | A3 F3 E3 D3}
+    - work: BWV 1008
+      link: 33.1->34.1
+      hand: A -> Dm
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {33: C#3 B2 C#3 E3 | A3 E3 C#3 E3 | A2 G3 F3 E3, 34: F3 E3 F3 A3 | D4 A3 F3 A3 | D3 C4 A#3 A3}
+    - work: BWV 1007
+      link: 2.1->3.1
+      hand: C/G -> D7 rootless (F#3-C4 over G2)
+      hand_class: rising_step
+      m2_class: falling_fifth
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {2: G2 E3 C4 B3 | C4 E3 C4 E3 | G2 E3 C4 B3 | C4 E3 C4 E3, 3: G2 F#3 C4 B3 | C4 F#3 C4 F#3 | G2 F#3 C4 B3 | C4 F#3 C4 F#3}
+    - work: BWV 1007
+      link: 3.1->4.1
+      hand: D7 rootless -> G
+      hand_class: falling_fifth
+      m2_class: rising_step
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {3: G2 F#3 C4 B3 | C4 F#3 C4 F#3 | G2 F#3 C4 B3 | C4 F#3 C4 F#3, 4: G2 G3 B3 A3 | B3 G3 B3 G3 | G2 G3 B3 A3 | B3 G3 B3 F#3}
+    - work: BWV 1007
+      link: 8.1->9.1
+      hand: Em -> A7/E
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {8: E2 B2 G3 F#3 | G3 B2 G3 B2 | E2 B2 G3 F#3 | G3 B2 G3 B2, 9: E2 C#3 D3 E3 | D3 C#3 B2 A2 | G3 F#3 E3 D4 | C#4 B3 A3 G3}
+    - work: BWV 1007
+      link: 9.1->10.1
+      hand: A7/E -> D
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: graded cadence into D at bar 10
+      notes: {9: E2 C#3 D3 E3 | D3 C#3 B2 A2 | G3 F#3 E3 D4 | C#4 B3 A3 G3, 10: F#3 E3 D3 D4 | A3 D4 F#3 A3 | D3 E3 F#3 A3 | G3 F#3 E3 D3}
+    - work: BWV 1007
+      link: 10.1->11.1
+      hand: D -> E7(b9) as G#o7 (G#3-D3-F3-B3)
+      hand_class: rising_step
+      m2_class: tritone
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {10: F#3 E3 D3 D4 | A3 D4 F#3 A3 | D3 E3 F#3 A3 | G3 F#3 E3 D3, 11: G#3 D3 F3 E3 | F3 D3 G#3 D3 | B3 D3 F3 E3 | F3 D3 G#3 D3}
+    - work: BWV 1007
+      link: 11.1->12.1
+      hand: E7(b9) -> Am
+      hand_class: falling_fifth
+      m2_class: rising_step
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: graded cadence into A minor at bar 12
+      notes: {11: G#3 D3 F3 E3 | F3 D3 G#3 D3 | B3 D3 F3 E3 | F3 D3 G#3 D3, 12: C3 E3 A3 B3 | C4 A3 E3 D3 | C3 E3 A3 B3 | C4 A3 F#3 E3}
+    - work: BWV 1007
+      link: 15.1->16.1
+      hand: D7/F# -> G7
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {15: F#2 C3 D3 C3 | D3 C3 D3 C3 | F#2 C3 D3 C3 | D3 C3 D3 C3, 16: G2 B2 F3 E3 | F3 B2 F3 B2 | G2 B2 F3 E3 | F3 B2 F3 B2}
+    - work: BWV 1007
+      link: 16.1->17.1
+      hand: G7 -> C/G
+      hand_class: falling_fifth
+      m2_class: falling_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: agree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {16: G2 B2 F3 E3 | F3 B2 F3 B2 | G2 B2 F3 E3 | F3 B2 F3 B2, 17: G2 C3 E3 D3 | E3 C3 E3 C3 | G2 C3 E3 D3 | E3 C3 E3 C3}
+    - work: BWV 1007
+      link: 17.1->18.1
+      hand: C/G -> D7 rootless (bar 18 = bar 3)
+      hand_class: rising_step
+      m2_class: null
+      functional_variant_class: rising_step
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: M2 roots bar 18 on C by template order and merges it into bar 17's C run
+      notes: {17: G2 C3 E3 D3 | E3 C3 E3 C3 | G2 C3 E3 D3 | E3 C3 E3 C3, 18: G2 F#3 C4 B3 | C4 F#3 C4 F#3 | G2 F#3 C4 B3 | C4 F#3 C4 F#3}
+    - work: BWV 1007
+      link: 18.1->19.1
+      hand: D7 rootless -> G
+      hand_class: falling_fifth
+      m2_class: rising_fifth
+      functional_variant_class: falling_fifth
+      m2_link_in_a_measured_chain: false
+      verdict: disagree
+      functional_variant_verdict: agree
+      remark: ''
+      notes: {18: G2 F#3 C4 B3 | C4 F#3 C4 F#3 | G2 F#3 C4 B3 | C4 F#3 C4 F#3, 19: G2 D3 B3 A3 | B3 G3 F#3 E3 | D3 C3 B2 A2 | G2 F#2 E2 D2}
+  hand_two_chord_bars:
+    bars: 12
+    real: 7
+    not_real: 5
+    per_work:
+      BWV 1007: {m2_two_chord_bars: 4, hand_read: 4, real: 1}
+      BWV 1008: {m2_two_chord_bars: 6, hand_read: 6, real: 6}
+      BWV 1009: {m2_two_chord_bars: 2, hand_read: 2, real: 0}
+    rows:
+    - {work: BWV 1007, bar: 24, m2: '#V7 (D#:dom7) | V7 (D:dom7)', hand: D7, split_real: false, remark: 'the beat-1 D#4 is a chromatic upper neighbour
+        of D4 (D#4-D4-C#4-D4), not a D#7 chord', notes: D#4 D4 C#4 D4 | D4 C4 B3 C4 | C4 A3 F#3 E3 | D3 A2 B2 C3}
+    - {work: BWV 1007, bar: 26, m2: 'I (G:major) | vii (F#:minor)', hand: G/D | A (beat 3), split_real: true, remark: 'the split is real, but
+        the second chord is A (C#4 over A3 with A#/G# neighbours; A7 follows), not F#m', notes: D2 G2 B2 D3 | G3 A3 B3 G3 | C#4 A#3 A3 A#3 | A#3
+        A3 G#3 A3}
+    - {work: BWV 1007, bar: 37, m2: 'V (D:major) | i (G:minor)', hand: D (chromatic climb over the D3 pedal), split_real: false, remark: 'beats
+        3-4 G3-G#3-A3-A#3 are chromatic passing notes of the climb, not a G minor chord', notes: F#3 A3 D3 E3 | F3 D3 F#3 D3 | G3 D3 G#3 D3 |
+        A3 D3 A#3 D3}
+    - {work: BWV 1007, bar: 38, m2: 'vi7 (E:minor7) | v (D:minor)', hand: D (chromatic climb over the D3 pedal), split_real: false, remark: B3-C4-C#4-D4-D#4-E4-F4-F#4
+        passes to G4, notes: B3 D3 C4 D3 | C#4 D3 D4 D3 | D#4 D3 E4 D3 | F4 D3 F#4 D3}
+    - {work: BWV 1008, bar: 10, m2: 'iii7 (A:minor7) | vi (D:minor)', hand: 'Am7 | Dm (beat 3: F3-A3-D3, D#3 neighbour)', split_real: true, remark: '',
+      notes: A2 C3 E3 G3 | C4 A3 E3 G3 | F3 A3 D3 D#3}
+    - {work: BWV 1008, bar: 22, m2: 'VI (F:major) | #iiio (C#:diminished)', hand: F/C | A7/C# (beat 2) | Dm (beat 3), split_real: true, remark: a
+        chromatic bass C-C#-D under A-G-F / G-F-E / F-E-D; M2 merges beat 3 into the C# chord, notes: C3 A3 G3 F3 | C#3 G3 F3 E3 | D3 F3 E3 D3}
+    - {work: BWV 1008, bar: 26, m2: 'i (G:minor) | VII7 (F:dom7)', hand: Gm | F7/A (beat 3), split_real: true, remark: beat 3 is the applied dominant
+        of bar 27's B-flat, notes: A#2 A2 A#2 D3 | G2 D#3 F3 G3 | A2 G3 F3 D#3}
+    - {work: BWV 1008, bar: 27, m2: 'VI (A#:major) | ivo (G:diminished)', hand: 'Bb/D | C#o (A7, beat 3)', split_real: true, remark: M2 roots
+        the diminished triad on G; same pitch classes, notes: D3 C3 D3 F3 | A#2 G3 A3 A#3 | C#3 A#3 A3 G3}
+    - {work: BWV 1008, bar: 28, m2: 'i (D:minor) | VII7 (C:dom7)', hand: Dm | C7/E (beat 3), split_real: true, remark: applied dominant of bar
+        29's F, notes: F3 E3 F3 A3 | D3 A#3 C4 D4 | E3 D4 C4 A#3}
+    - {work: BWV 1008, bar: 29, m2: 'III (F:major) | iih7 (E:halfdim7)', hand: 'F | E(h7)/G (beat 3, G3-F4-E4-D4)', split_real: true, remark: predominant
+        before A7 in bar 30; quality unclear, notes: A3 G3 A3 C4 | F3 D4 E4 F4 | G3 F4 E4 D4}
+    - {work: BWV 1009, bar: 31, m2: 'I (C:major) | v (G:minor)', hand: 'C, then C7(9) (beat 3: Bb3-D4-Bb3-G3 over the C3 bass)', split_real: false,
+      remark: 'the pedal-sequence leg re-voices its chord upward at beat 3 (bars 29, 30 do the same)', notes: E3 C3 E3 G3 | E3 C3 E3 G3 | A#3
+        D4 A#3 G3}
+    - {work: BWV 1009, bar: 36, m2: 'viih7 (B:halfdim7) | V7 (G:dom7)', hand: G7 (bass B2-A2-G2 under F3-G3), split_real: false, remark: 'A2 is
+        a passing bass note, not a B half-diminished chord', notes: F3 B2 F3 G3 | F3 A2 F3 G3 | F3 G2 F3 G3}
+    hand_two_chord_bars_m2_misses:
+    - {work: BWV 1007, bar: 25, hand: D7 | G (beat 3), remark: M2 merges the half-bar V7-I into one Bm7 (the known M2 fault), m2_two_chord: false,
+      notes: D2 A2 D3 F#3 | A3 B3 C4 A3 | B3 G3 D3 C3 | B2 G2 A2 B2}
+    - {work: BWV 1007, bar: 30, hand: D7/C | G/B (beat 3), remark: the stepwise-descending scale bar of the 29-30 sequence, m2_two_chord: false,
+      notes: C3 B3 A3 G3 | F#3 E3 D3 C3 | B2 A3 G3 F#3 | E3 D3 C3 B2}
+  m1_harmonic_sequences:
+    m1_period_1_sequences: 6
+    inside_a_chain: 6
+    rows: ['BWV 1009 M1 9-13 B E A D G: inside falling_fifth chain 9-13', 'BWV 1009 M1 47-50 D G C F: inside falling_fifth chain 47-56', 'BWV
+        1009 M1 51-56 B E A D G C: inside falling_fifth chain 47-56', 'BWV 1009 M1 61-64 E A D G: inside falling_fifth chain 61-64', 'BWV 1009
+        M1 65-69 A D G C F: inside falling_fifth chain 65-70', 'BWV 1012 M1 65-70 B E A D: inside falling_fifth chain 65-70']
+family:
+  works: [BWV 1007, BWV 1008, BWV 1009]
+  transitions_m2:
+    major_regions:
+      transitions: 112
+      cross_region_transitions: 5
+      from:
+        I:
+          n: 26
+          to: {IV: 6, V: 6, ii: 5, II: 2, '#viio': 1, iio: 1, v: 1, vi: 1, vii: 1, viio: 1, vio: 1}
+        V:
+          n: 25
+          to: {I: 16, iii: 3, i: 2, '#V': 1, IV: 1, v: 1, vi: 1}
+        ii:
+          n: 12
+          to: {V: 8, I: 1, iii: 1, vii: 1, viio: 1}
+        IV:
+          n: 10
+          to: {viio: 3, V: 2, ii: 2, I: 1, III: 1, ivo: 1}
+        iii:
+          n: 7
+          to: {vi: 3, I: 2, IV: 1, VI: 1}
+        II:
+          n: 6
+          to: {V: 5, '#ivo': 1}
+        vi:
+          n: 6
+          to: {ii: 3, II: 1, IV: 1, v: 1}
+        viio:
+          n: 5
+          to: {I: 2, IV: 1, V: 1, iii: 1}
+        v:
+          n: 3
+          to: {I: 2, bVII: 1}
+        i:
+          n: 2
+          to: {II: 1, vi: 1}
+        vii:
+          n: 2
+          to: {II: 1, iii: 1}
+        '#V':
+          n: 1
+          to: {V: 1}
+        '#ivo':
+          n: 1
+          to: {iii: 1}
+        '#vo':
+          n: 1
+          to: {I: 1}
+        III:
+          n: 1
+          to: {I: 1}
+        VI:
+          n: 1
+          to: {ii: 1}
+        bVII:
+          n: 1
+          to: {II: 1}
+        ivo:
+          n: 1
+          to: {I: 1}
+        vio:
+          n: 1
+          to: {V: 1}
+      top: ['V -> I: 16', 'ii -> V: 8', 'I -> IV: 6', 'I -> V: 6 (2 across a region seam)', 'I -> ii: 5 (1 across a region seam)', 'II -> V: 5',
+        'IV -> viio: 3', 'V -> iii: 3', 'iii -> vi: 3', 'vi -> ii: 3', 'I -> II: 2', 'IV -> V: 2', 'IV -> ii: 2', 'V -> i: 2', 'iii -> I: 2']
+    minor_regions:
+      transitions: 73
+      cross_region_transitions: 6
+      from:
+        i:
+          n: 19
+          to: {V: 6, '#I': 2, '#viio': 2, VII: 2, iio: 2, '#vo': 1, VI: 1, io: 1, iv: 1, ivo: 1}
+        V:
+          n: 15
+          to: {i: 10, VI: 2, '#vio': 1, II: 1, iiio: 1}
+        '#viio':
+          n: 7
+          to: {i: 4, '#I': 1, VI: 1, ivo: 1}
+        VI:
+          n: 7
+          to: {'#viio': 2, V: 2, '#iiio': 1, I: 1, ivo: 1}
+        iio:
+          n: 5
+          to: {V: 3, I: 1, VI: 1}
+        '#I':
+          n: 4
+          to: {'#viio': 1, V: 1, i: 1, ivo: 1}
+        ivo:
+          n: 4
+          to: {i: 3, iio: 1}
+        I:
+          n: 2
+          to: {'#I': 1, iv: 1}
+        VII:
+          n: 2
+          to: {III: 1, VI: 1}
+        iv:
+          n: 2
+          to: {V: 2}
+        '#iiio':
+          n: 1
+          to: {V: 1}
+        '#vio':
+          n: 1
+          to: {VI: 1}
+        II:
+          n: 1
+          to: {i: 1}
+        III:
+          n: 1
+          to: {iio: 1}
+        iiio:
+          n: 1
+          to: {'#viio': 1}
+        io:
+          n: 1
+          to: {V: 1}
+      top: ['V -> i: 10', 'i -> V: 6 (1 across a region seam)', '#viio -> i: 4', 'iio -> V: 3', 'ivo -> i: 3', 'V -> VI: 2', 'VI -> #viio: 2',
+        'VI -> V: 2 (2 across a region seam)', 'i -> #I: 2', 'i -> #viio: 2 (1 across a region seam)', 'i -> VII: 2', 'i -> iio: 2', 'iv -> V:
+          2', '#I -> #viio: 1', '#I -> V: 1']
+  transitions_hand_roots:
+    major_regions:
+      transitions: 98
+      cross_region_transitions: 5
+      from:
+        I:
+          n: 27
+          to: {II: 10, V: 8, IV: 6, VI: 2, I: 1}
+        V:
+          n: 27
+          to: {I: 24, II: 1, III: 1, VI: 1}
+        II:
+          n: 18
+          to: {V: 14, III: 2, I: 1, VII: 1}
+        III:
+          n: 8
+          to: {VI: 5, I: 2, IV: 1}
+        VI:
+          n: 8
+          to: {II: 6, V: 2}
+        IV:
+          n: 7
+          to: {V: 4, II: 1, III: 1, VII: 1}
+        VII:
+          n: 3
+          to: {III: 3}
+      top: ['V -> I: 24', 'II -> V: 14', 'I -> II: 10 (1 across a region seam)', 'I -> V: 8 (3 across a region seam)', 'I -> IV: 6', 'VI -> II:
+          6', 'III -> VI: 5', 'IV -> V: 4', 'VII -> III: 3', 'I -> VI: 2', 'II -> III: 2', 'III -> I: 2', 'VI -> V: 2', 'I -> I: 1 (1 across a
+          region seam)', 'II -> I: 1']
+    minor_regions:
+      transitions: 70
+      cross_region_transitions: 6
+      from:
+        V:
+          n: 25
+          to: {I: 20, II: 2, VI: 2, IV: 1}
+        I:
+          n: 24
+          to: {V: 10, IV: 6, II: 3, VI: 2, VII: 2, III: 1}
+        IV:
+          n: 7
+          to: {V: 6, I: 1}
+        II:
+          n: 6
+          to: {V: 5, I: 1}
+        VI:
+          n: 5
+          to: {V: 3, I: 1, VII: 1}
+        VII:
+          n: 2
+          to: {III: 1, VI: 1}
+        III:
+          n: 1
+          to: {II: 1}
+      top: ['V -> I: 20', 'I -> V: 10 (3 across a region seam)', 'I -> IV: 6', 'IV -> V: 6', 'II -> V: 5', 'I -> II: 3', 'VI -> V: 3', 'I -> VI:
+          2', 'I -> VII: 2', 'V -> II: 2', 'V -> VI: 2', 'I -> III: 1 (1 across a region seam)', 'II -> I: 1', 'III -> II: 1', 'IV -> I: 1']
+  root_degrees_by_phase_type_hand:
+    opening:
+      whole_notes: 12.5
+      degrees: {I: 0.52, V: 0.32, II: 0.08, IV: 0.08}
+    excursion:
+      whole_notes: 47.5
+      degrees: {V: 0.342, I: 0.295, VI: 0.121, II: 0.105, III: 0.074, IV: 0.037, VII: 0.026}
+    home_stretch:
+      whole_notes: 63.75
+      degrees: {V: 0.365, I: 0.278, II: 0.188, IV: 0.098, VI: 0.035, III: 0.024, VII: 0.012}
+    pedal_block:
+      whole_notes: 20.75
+      degrees: {V: 0.482, I: 0.229, II: 0.145, III: 0.036, IV: 0.036, VI: 0.036, VII: 0.036}
+    close:
+      whole_notes: 10.75
+      degrees: {I: 0.651, V: 0.209, III: 0.07, IV: 0.07}
+  degrees_by_phase_type_m2:
+    opening:
+      bars: 15
+      spans: 15
+      degrees:
+        I: {spans: 6, time_share: 0.4}
+        V: {spans: 2, time_share: 0.12}
+        IV: {spans: 1, time_share: 0.08}
+        ii: {spans: 1, time_share: 0.08}
+        viio: {spans: 1, time_share: 0.08}
+        VI: {spans: 1, time_share: 0.06}
+        i: {spans: 1, time_share: 0.06}
+        iio: {spans: 1, time_share: 0.06}
+        ivo: {spans: 1, time_share: 0.06}
+    excursion:
+      bars: 60
+      spans: 66
+      degrees:
+        V: {spans: 17, time_share: 0.284}
+        i: {spans: 9, time_share: 0.137}
+        I: {spans: 7, time_share: 0.126}
+        VI: {spans: 6, time_share: 0.079}
+        '#viio': {spans: 4, time_share: 0.068}
+        ii: {spans: 3, time_share: 0.053}
+        iii: {spans: 3, time_share: 0.042}
+        iio: {spans: 3, time_share: 0.037}
+        IV: {spans: 2, time_share: 0.032}
+        iv: {spans: 2, time_share: 0.032}
+        '#vo': {spans: 1, time_share: 0.021}
+        vi: {spans: 2, time_share: 0.021}
+        '#vio': {spans: 1, time_share: 0.016}
+        II: {spans: 1, time_share: 0.016}
+        '#iiio': {spans: 1, time_share: 0.011}
+        III: {spans: 1, time_share: 0.011}
+        VII: {spans: 2, time_share: 0.011}
+        ivo: {spans: 1, time_share: 0.005}
+    home_stretch:
+      bars: 78
+      spans: 82
+      degrees:
+        V: {spans: 19, time_share: 0.239}
+        I: {spans: 13, time_share: 0.158}
+        i: {spans: 7, time_share: 0.085}
+        ii: {spans: 6, time_share: 0.073}
+        IV: {spans: 5, time_share: 0.069}
+        II: {spans: 4, time_share: 0.061}
+        '#I': {spans: 4, time_share: 0.049}
+        ivo: {spans: 3, time_share: 0.04}
+        viio: {spans: 3, time_share: 0.032}
+        '#viio': {spans: 3, time_share: 0.028}
+        iii: {spans: 2, time_share: 0.028}
+        VI: {spans: 2, time_share: 0.024}
+        vi: {spans: 2, time_share: 0.024}
+        v: {spans: 2, time_share: 0.02}
+        vii: {spans: 2, time_share: 0.02}
+        bVII: {spans: 1, time_share: 0.016}
+        iiio: {spans: 1, time_share: 0.012}
+        io: {spans: 1, time_share: 0.012}
+        '#V': {spans: 1, time_share: 0.004}
+        vio: {spans: 1, time_share: 0.004}
+    pedal_block:
+      bars: 26
+      spans: 29
+      degrees:
+        V: {spans: 9, time_share: 0.333}
+        I: {spans: 4, time_share: 0.16}
+        i: {spans: 3, time_share: 0.099}
+        II: {spans: 2, time_share: 0.074}
+        iii: {spans: 2, time_share: 0.074}
+        vi: {spans: 2, time_share: 0.074}
+        ii: {spans: 3, time_share: 0.062}
+        '#ivo': {spans: 1, time_share: 0.037}
+        IV: {spans: 1, time_share: 0.037}
+        viio: {spans: 1, time_share: 0.037}
+        v: {spans: 1, time_share: 0.012}
+    close:
+      bars: 14
+      spans: 14
+      degrees:
+        I: {spans: 7, time_share: 0.488}
+        V: {spans: 2, time_share: 0.146}
+        i: {spans: 2, time_share: 0.146}
+        III: {spans: 1, time_share: 0.073}
+        IV: {spans: 1, time_share: 0.073}
+        iio: {spans: 1, time_share: 0.073}
+  two_chord_bar_contexts:
+    near_graded_cadence: {two_chord_bars: 3, of: 12, all_clock_bars: 47, baseline_share: 0.245}
+    near_half_cadence: {two_chord_bars: 2, of: 12, all_clock_bars: 12, baseline_share: 0.062}
+    near_tonicisation: {two_chord_bars: 8, of: 12, all_clock_bars: 96, baseline_share: 0.5}
+    in_chain: {two_chord_bars: 0, of: 12, all_clock_bars: 25, baseline_share: 0.13}
+    phase_boundary: {two_chord_bars: 5, of: 12, all_clock_bars: 54, baseline_share: 0.281}
+    pedal_block: {two_chord_bars: 2, of: 12, all_clock_bars: 25, baseline_share: 0.13}
+    close: {two_chord_bars: 0, of: 12, all_clock_bars: 14, baseline_share: 0.073}
+    restated_material: {two_chord_bars: 7, of: 12, all_clock_bars: 39, baseline_share: 0.203}
+  chain_coverage_m2:
+    BWV 1007:
+      bars: 0/42
+      share: 0.0
+      by_class: {}
+    BWV 1008:
+      bars: 0/63
+      share: 0.0
+      by_class: {}
+    BWV 1009:
+      bars: 25/88
+      share: 0.284
+      by_class: {falling_fifth: '25/88 bars, 4 chains'}
+  chain_coverage_hand:
+    BWV 1007:
+      bars: 0/42
+      share: 0.0
+      alternative_reading_share: 0.0
+      chains: []
+    BWV 1008:
+      bars: 13/63
+      share: 0.206
+      alternative_reading_share: 0.063
+      chains: [falling_fifth 5-9 (5 chords), falling_fifth 10-13 (5 chords), falling_fifth 23-26 (4 chords)]
+    BWV 1009:
+      bars: 29/88
+      share: 0.33
+      alternative_reading_share: 0.341
+      chains: [falling_fifth 9-13 (5 chords), falling_fifth 47-56 (10 chords), falling_fifth 62-65 (4 chords), falling_fifth 66-69 (4 chords),
+        rising_step 71-76 (5 chords)]
+  hand_two_chord_bar_contexts:
+    near_graded_cadence: {two_chord_bars: 2, of: 9, all_bars: 47, baseline_share: 0.244}
+    near_half_cadence: {two_chord_bars: 0, of: 9, all_bars: 12, baseline_share: 0.062}
+    near_tonicisation: {two_chord_bars: 4, of: 9, all_bars: 96, baseline_share: 0.497}
+    in_chain: {two_chord_bars: 2, of: 9, all_bars: 42, baseline_share: 0.218}
+    phase_boundary: {two_chord_bars: 3, of: 9, all_bars: 54, baseline_share: 0.28}
+    pedal_block: {two_chord_bars: 0, of: 9, all_bars: 26, baseline_share: 0.135}
+    close: {two_chord_bars: 0, of: 9, all_bars: 14, baseline_share: 0.073}
+    restated_material: {two_chord_bars: 6, of: 9, all_bars: 39, baseline_share: 0.202}
+parts:
+  BWV 1007:
+    movement: 368
+    family: true
+    bars: [1, 42]
+    home_key: G major
+    phase_types:
+      opening: [1-5]
+      excursion: [6-15]
+      home_stretch: [16-36]
+      pedal_block: [37-41]
+      close: ['42']
+    apex_block: D3 37-41
+    final_home_return_bar: 13
+    link_classes:
+      links: 37
+      counts: {falling_fifth: 15, rising_fifth: 2, rising_step: 6, falling_step: 4, falling_third: 4, rising_third: 4, tritone: 2}
+      shares: {falling_fifth: 0.405, rising_fifth: 0.054, rising_step: 0.162, falling_step: 0.108, falling_third: 0.108, rising_third: 0.108,
+        tritone: 0.054}
+    chain_coverage:
+      bars: 0
+      of: 42
+      share: 0.0
+      chains: 0
+      by_class:
+        falling_fifth: {bars: 0, share: 0.0, chains: 0}
+        rising_fifth: {bars: 0, share: 0.0, chains: 0}
+        rising_step: {bars: 0, share: 0.0, chains: 0}
+        falling_step: {bars: 0, share: 0.0, chains: 0}
+        falling_third: {bars: 0, share: 0.0, chains: 0}
+        rising_third: {bars: 0, share: 0.0, chains: 0}
+    chains: []
+    functional_root_variant:
+      link_classes:
+        links: 38
+        counts: {falling_fifth: 19, rising_fifth: 1, rising_step: 7, falling_step: 4, falling_third: 4, rising_third: 3, tritone: 0}
+        shares: {falling_fifth: 0.5, rising_fifth: 0.026, rising_step: 0.184, falling_step: 0.105, falling_third: 0.105, rising_third: 0.079,
+          tritone: 0.0}
+      chain_coverage:
+        bars: 4
+        of: 42
+        share: 0.095
+        chains: 1
+        by_class:
+          falling_fifth: {bars: 4, share: 0.095, chains: 1}
+          rising_fifth: {bars: 0, share: 0.0, chains: 0}
+          rising_step: {bars: 0, share: 0.0, chains: 0}
+          falling_step: {bars: 0, share: 0.0, chains: 0}
+          falling_third: {bars: 0, share: 0.0, chains: 0}
+          rising_third: {bars: 0, share: 0.0, chains: 0}
+      chains:
+      - class: falling_fifth
+        bars: [11, 14]
+        chords: 4
+        labels: ['11.1 #viio7 as E', 12.1 i, '13.1 #vo as D', 14.1 IM7]
+    downbeat_chains:
+      chains: []
+      bars: 0
+      share: 0.0
+    two_chord_bars:
+      clock_bars: 41
+      unexplained_bars: [40]
+      two_chord_bars: 4
+      share: 0.098
+      rows:
+      - bar: 24
+        at: 0.548
+        phase_type: home_stretch
+        change_beats: [2]
+        chords: '#V7 (D#:dom7) | V7 (D:dom7)'
+        key: G major
+        contexts: [phase_boundary]
+      - bar: 26
+        at: 0.595
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: I (G:major) | vii (F#:minor)
+        key: G major
+        contexts: []
+      - bar: 37
+        at: 0.857
+        phase_type: pedal_block
+        change_beats: [3]
+        chords: V (D:major) | i (G:minor)
+        key: G major
+        contexts: [near_half_cadence, near_tonicisation, phase_boundary, pedal_block]
+      - bar: 38
+        at: 0.881
+        phase_type: pedal_block
+        change_beats: [4]
+        chords: vi7 (E:minor7) | v (D:minor)
+        key: G major
+        contexts: [near_half_cadence, near_tonicisation, pedal_block]
+      contexts:
+        near_graded_cadence: {two_chord_bars: 0, of: 4, all_clock_bars: 12, baseline_share: 0.293}
+        near_half_cadence: {two_chord_bars: 2, of: 4, all_clock_bars: 3, baseline_share: 0.073}
+        near_tonicisation: {two_chord_bars: 2, of: 4, all_clock_bars: 16, baseline_share: 0.39}
+        in_chain: {two_chord_bars: 0, of: 4, all_clock_bars: 0, baseline_share: 0.0}
+        phase_boundary: {two_chord_bars: 2, of: 4, all_clock_bars: 14, baseline_share: 0.341}
+        pedal_block: {two_chord_bars: 2, of: 4, all_clock_bars: 4, baseline_share: 0.098}
+        close: {two_chord_bars: 0, of: 4, all_clock_bars: 1, baseline_share: 0.024}
+        restated_material: {two_chord_bars: 0, of: 4, all_clock_bars: 2, baseline_share: 0.049}
+    transitions:
+      major_regions:
+        transitions: 37
+        cross_region_transitions: 2
+        from:
+          V:
+            n: 9
+            to: {I: 4, '#V': 1, IV: 1, i: 1, iii: 1, v: 1}
+          I:
+            n: 8
+            to: {IV: 2, ii: 2, '#viio': 1, II: 1, V: 1, vii: 1}
+          II:
+            n: 3
+            to: {V: 3}
+          IV:
+            n: 3
+            to: {V: 1, ivo: 1, viio: 1}
+          ii:
+            n: 3
+            to: {V: 3}
+          v:
+            n: 2
+            to: {I: 1, bVII: 1}
+          '#V':
+            n: 1
+            to: {V: 1}
+          '#vo':
+            n: 1
+            to: {I: 1}
+          bVII:
+            n: 1
+            to: {II: 1}
+          i:
+            n: 1
+            to: {vi: 1}
+          iii:
+            n: 1
+            to: {I: 1}
+          ivo:
+            n: 1
+            to: {I: 1}
+          vi:
+            n: 1
+            to: {v: 1}
+          vii:
+            n: 1
+            to: {II: 1}
+          viio:
+            n: 1
+            to: {I: 1}
+        top: ['V -> I: 4', 'II -> V: 3', 'ii -> V: 3', 'I -> IV: 2', 'I -> ii: 2 (1 across a region seam)', '#V -> V: 1', '#vo -> I: 1', 'I ->
+            #viio: 1 (1 across a region seam)', 'I -> II: 1', 'I -> V: 1', 'I -> vii: 1', 'IV -> V: 1', 'IV -> ivo: 1', 'IV -> viio: 1', 'V ->
+            #V: 1']
+      minor_regions:
+        transitions: 2
+        cross_region_transitions: 1
+        from:
+          '#viio':
+            n: 1
+            to: {i: 1}
+          i:
+            n: 1
+            to: {'#vo': 1}
+        top: ['#viio -> i: 1', 'i -> #vo: 1 (1 across a region seam)']
+    sevenths_and_inversions:
+      per_token:
+        I: {inversion_root: 7, inversion_second: 3, runs: 10, with_seventh: 3}
+        V: {inversion_bass_not_chord_tone: 1, inversion_first: 2, inversion_root: 2, inversion_second: 3, inversion_third: 1, runs: 9, with_seventh: 6}
+        ii: {inversion_first: 1, inversion_root: 3, runs: 4, with_seventh: 2}
+        IV: {inversion_second: 2, inversion_third: 1, runs: 3, with_seventh: 1}
+        II: {inversion_first: 1, inversion_root: 1, inversion_second: 1, runs: 3, with_seventh: 3}
+        i: {inversion_first: 1, inversion_second: 1, runs: 2, with_seventh: 0}
+        v: {inversion_root: 2, runs: 2, with_seventh: 1}
+        viio: {inversion_bass_not_chord_tone: 1, runs: 1, with_seventh: 0}
+        '#viio': {inversion_second: 1, runs: 1, with_seventh: 1}
+        '#vo': {inversion_root: 1, runs: 1, with_seventh: 0}
+        ivo: {inversion_bass_not_chord_tone: 1, runs: 1, with_seventh: 0}
+        '#V': {inversion_third: 1, runs: 1, with_seventh: 1}
+        iii: {inversion_first: 1, runs: 1, with_seventh: 1}
+        vii: {inversion_bass_not_chord_tone: 1, runs: 1, with_seventh: 0}
+        bVII: {inversion_bass_not_chord_tone: 1, runs: 1, with_seventh: 0}
+        vi: {inversion_third: 1, runs: 1, with_seventh: 1}
+      root_motion_leaving_a_seventh_chord: {falling_fifth: 9, falling_third: 3, rising_step: 3, falling_step: 2, rising_fifth: 1, rising_third: 1}
+    degrees_by_phase_type:
+      opening:
+        bars: 5
+        spans: 5
+        degrees:
+          I: {spans: 2, time_share: 0.4}
+          IV: {spans: 1, time_share: 0.2}
+          ii: {spans: 1, time_share: 0.2}
+          viio: {spans: 1, time_share: 0.2}
+      excursion:
+        bars: 10
+        spans: 10
+        degrees:
+          I: {spans: 3, time_share: 0.3}
+          V: {spans: 3, time_share: 0.3}
+          '#viio': {spans: 1, time_share: 0.1}
+          '#vo': {spans: 1, time_share: 0.1}
+          i: {spans: 1, time_share: 0.1}
+          ii: {spans: 1, time_share: 0.1}
+      home_stretch:
+        bars: 21
+        spans: 23
+        degrees:
+          V: {spans: 9, time_share: 0.417}
+          II: {spans: 3, time_share: 0.143}
+          I: {spans: 3, time_share: 0.119}
+          IV: {spans: 2, time_share: 0.095}
+          bVII: {spans: 1, time_share: 0.048}
+          iii: {spans: 1, time_share: 0.048}
+          ivo: {spans: 1, time_share: 0.048}
+          v: {spans: 1, time_share: 0.048}
+          vii: {spans: 1, time_share: 0.024}
+          '#V': {spans: 1, time_share: 0.012}
+      pedal_block:
+        bars: 5
+        spans: 8
+        degrees:
+          V: {spans: 2, time_share: 0.333}
+          I: {spans: 1, time_share: 0.222}
+          vi: {spans: 1, time_share: 0.167}
+          i: {spans: 1, time_share: 0.111}
+          ii: {spans: 2, time_share: 0.111}
+          v: {spans: 1, time_share: 0.056}
+      close:
+        bars: 1
+        spans: 1
+        degrees:
+          I: {spans: 1, time_share: 1.0}
+    hand_grammar:
+      transitions:
+        major_regions:
+          transitions: 28
+          cross_region_transitions: 2
+          from:
+            V:
+              n: 10
+              to: {I: 9, II: 1}
+            I:
+              n: 9
+              to: {II: 4, V: 3, IV: 2}
+            II:
+              n: 5
+              to: {V: 5}
+            IV:
+              n: 2
+              to: {V: 2}
+            III:
+              n: 1
+              to: {VI: 1}
+            VI:
+              n: 1
+              to: {V: 1}
+          top: ['V -> I: 9', 'II -> V: 5', 'I -> II: 4 (1 across a region seam)', 'I -> V: 3 (1 across a region seam)', 'I -> IV: 2', 'IV -> V:
+              2', 'III -> VI: 1', 'V -> II: 1', 'VI -> V: 1']
+        minor_regions:
+          transitions: 2
+          cross_region_transitions: 1
+          from:
+            I:
+              n: 1
+              to: {III: 1}
+            V:
+              n: 1
+              to: {I: 1}
+          top: ['I -> III: 1 (1 across a region seam)', 'V -> I: 1']
+      root_degrees_by_phase_type:
+        opening:
+          whole_notes: 5.0
+          degrees: {I: 0.4, II: 0.2, IV: 0.2, V: 0.2}
+        excursion:
+          whole_notes: 10.0
+          degrees: {V: 0.4, I: 0.3, II: 0.1, III: 0.1, VI: 0.1}
+        home_stretch:
+          whole_notes: 21.0
+          degrees: {V: 0.571, II: 0.214, I: 0.167, IV: 0.048}
+        pedal_block:
+          whole_notes: 5.0
+          degrees: {V: 0.8, I: 0.2}
+        close:
+          whole_notes: 1.0
+          degrees: {I: 1.0}
+  BWV 1008:
+    movement: 375
+    family: true
+    bars: [1, 63]
+    home_key: D minor
+    phase_types:
+      opening: [1-4]
+      excursion: [5-30]
+      home_stretch: [31-42, 47-58]
+      pedal_block: [43-46]
+      close: [59-63]
+    apex_block: A3 43-46
+    final_home_return_bar: 27
+    link_classes:
+      links: 64
+      counts: {falling_fifth: 17, rising_fifth: 9, rising_step: 14, falling_step: 6, falling_third: 12, rising_third: 4, tritone: 2}
+      shares: {falling_fifth: 0.266, rising_fifth: 0.141, rising_step: 0.219, falling_step: 0.094, falling_third: 0.188, rising_third: 0.062,
+        tritone: 0.031}
+    chain_coverage:
+      bars: 0
+      of: 63
+      share: 0.0
+      chains: 0
+      by_class:
+        falling_fifth: {bars: 0, share: 0.0, chains: 0}
+        rising_fifth: {bars: 0, share: 0.0, chains: 0}
+        rising_step: {bars: 0, share: 0.0, chains: 0}
+        falling_step: {bars: 0, share: 0.0, chains: 0}
+        falling_third: {bars: 0, share: 0.0, chains: 0}
+        rising_third: {bars: 0, share: 0.0, chains: 0}
+    chains: []
+    functional_root_variant:
+      link_classes:
+        links: 65
+        counts: {falling_fifth: 24, rising_fifth: 5, rising_step: 13, falling_step: 8, falling_third: 11, rising_third: 2, tritone: 2}
+        shares: {falling_fifth: 0.369, rising_fifth: 0.077, rising_step: 0.2, falling_step: 0.123, falling_third: 0.169, rising_third: 0.031,
+          tritone: 0.031}
+      chain_coverage:
+        bars: 4
+        of: 63
+        share: 0.063
+        chains: 1
+        by_class:
+          falling_fifth: {bars: 4, share: 0.063, chains: 1}
+          rising_fifth: {bars: 0, share: 0.0, chains: 0}
+          rising_step: {bars: 0, share: 0.0, chains: 0}
+          falling_step: {bars: 0, share: 0.0, chains: 0}
+          falling_third: {bars: 0, share: 0.0, chains: 0}
+          rising_third: {bars: 0, share: 0.0, chains: 0}
+      chains:
+      - class: falling_fifth
+        bars: [23, 26]
+        chords: 4
+        labels: [23.1 V7, 24.1 i, '25.1 #viio7 as D', 26.1 i]
+    downbeat_chains:
+      chains:
+      - class: rising_step
+        bars: [9, 12]
+        chords: 4
+        labels: [9 ii7, 10 iii7, 11 IVM7, 12 V7]
+      - class: rising_third
+        bars: [26, 30]
+        chords: 5
+        labels: [26 i, 27 VI, 28 i, 29 III, 30 V7]
+      bars: 9
+      share: 0.143
+    two_chord_bars:
+      clock_bars: 63
+      unexplained_bars: []
+      two_chord_bars: 6
+      share: 0.095
+      rows:
+      - bar: 10
+        at: 0.143
+        phase_type: excursion
+        change_beats: [3]
+        chords: iii7 (A:minor7) | vi (D:minor)
+        key: F major
+        contexts: [phase_boundary]
+      - bar: 22
+        at: 0.333
+        phase_type: excursion
+        change_beats: [2]
+        chords: 'VI (F:major) | #iiio (C#:diminished)'
+        key: A minor
+        contexts: [restated_material]
+      - bar: 26
+        at: 0.397
+        phase_type: excursion
+        change_beats: [3]
+        chords: i (G:minor) | VII7 (F:dom7)
+        key: G minor
+        contexts: [near_graded_cadence, near_tonicisation, restated_material]
+      - bar: 27
+        at: 0.413
+        phase_type: excursion
+        change_beats: [3]
+        chords: VI (A#:major) | ivo (G:diminished)
+        key: D minor
+        contexts: [near_graded_cadence, near_tonicisation, restated_material]
+      - bar: 28
+        at: 0.429
+        phase_type: excursion
+        change_beats: [3]
+        chords: i (D:minor) | VII7 (C:dom7)
+        key: D minor
+        contexts: [near_tonicisation, restated_material]
+      - bar: 29
+        at: 0.444
+        phase_type: excursion
+        change_beats: [3]
+        chords: III (F:major) | iih7 (E:halfdim7)
+        key: D minor
+        contexts: [near_tonicisation, restated_material]
+      contexts:
+        near_graded_cadence: {two_chord_bars: 2, of: 6, all_clock_bars: 23, baseline_share: 0.365}
+        near_half_cadence: {two_chord_bars: 0, of: 6, all_clock_bars: 3, baseline_share: 0.048}
+        near_tonicisation: {two_chord_bars: 4, of: 6, all_clock_bars: 30, baseline_share: 0.476}
+        in_chain: {two_chord_bars: 0, of: 6, all_clock_bars: 0, baseline_share: 0.0}
+        phase_boundary: {two_chord_bars: 1, of: 6, all_clock_bars: 22, baseline_share: 0.349}
+        pedal_block: {two_chord_bars: 0, of: 6, all_clock_bars: 4, baseline_share: 0.063}
+        close: {two_chord_bars: 0, of: 6, all_clock_bars: 5, baseline_share: 0.079}
+        restated_material: {two_chord_bars: 5, of: 6, all_clock_bars: 5, baseline_share: 0.079}
+    transitions:
+      major_regions:
+        transitions: 9
+        cross_region_transitions: 1
+        from:
+          IV:
+            n: 2
+            to: {V: 1, ii: 1}
+          V:
+            n: 2
+            to: {I: 1, iii: 1}
+          iii:
+            n: 2
+            to: {IV: 1, vi: 1}
+          I:
+            n: 1
+            to: {V: 1}
+          ii:
+            n: 1
+            to: {iii: 1}
+          vi:
+            n: 1
+            to: {IV: 1}
+        top: ['I -> V: 1 (1 across a region seam)', 'IV -> V: 1', 'IV -> ii: 1', 'V -> I: 1', 'V -> iii: 1', 'ii -> iii: 1', 'iii -> IV: 1', 'iii
+            -> vi: 1', 'vi -> IV: 1']
+      minor_regions:
+        transitions: 56
+        cross_region_transitions: 4
+        from:
+          i:
+            n: 15
+            to: {V: 5, '#I': 2, '#viio': 2, VII: 2, iio: 1, io: 1, iv: 1, ivo: 1}
+          V:
+            n: 12
+            to: {i: 9, VI: 2, iiio: 1}
+          '#viio':
+            n: 5
+            to: {i: 2, '#I': 1, VI: 1, ivo: 1}
+          VI:
+            n: 5
+            to: {'#iiio': 1, '#viio': 1, I: 1, V: 1, ivo: 1}
+          '#I':
+            n: 4
+            to: {'#viio': 1, V: 1, i: 1, ivo: 1}
+          ivo:
+            n: 4
+            to: {i: 3, iio: 1}
+          iio:
+            n: 3
+            to: {V: 2, VI: 1}
+          VII:
+            n: 2
+            to: {III: 1, VI: 1}
+          '#iiio':
+            n: 1
+            to: {V: 1}
+          I:
+            n: 1
+            to: {'#I': 1}
+          III:
+            n: 1
+            to: {iio: 1}
+          iiio:
+            n: 1
+            to: {'#viio': 1}
+          io:
+            n: 1
+            to: {V: 1}
+          iv:
+            n: 1
+            to: {V: 1}
+        top: ['V -> i: 9', 'i -> V: 5 (1 across a region seam)', 'ivo -> i: 3', '#viio -> i: 2', 'V -> VI: 2', 'i -> #I: 2', 'i -> #viio: 2 (1
+            across a region seam)', 'i -> VII: 2', 'iio -> V: 2', '#I -> #viio: 1', '#I -> V: 1', '#I -> i: 1', '#I -> ivo: 1', '#iiio -> V: 1',
+          '#viio -> #I: 1']
+    sevenths_and_inversions:
+      per_token:
+        i: {inversion_bass_not_chord_tone: 2, inversion_first: 2, inversion_root: 10, inversion_second: 2, runs: 16, with_seventh: 0}
+        V: {inversion_first: 1, inversion_root: 9, inversion_second: 2, inversion_third: 2, runs: 14, with_seventh: 12}
+        VI: {inversion_bass_not_chord_tone: 1, inversion_first: 1, inversion_root: 1, inversion_second: 1, inversion_third: 1, runs: 5, with_seventh: 2}
+        '#viio': {inversion_bass_not_chord_tone: 1, inversion_first: 1, inversion_root: 2, inversion_second: 1, runs: 5, with_seventh: 3}
+        ivo: {inversion_second: 4, runs: 4, with_seventh: 0}
+        '#I': {inversion_bass_not_chord_tone: 1, inversion_first: 1, inversion_third: 2, runs: 4, with_seventh: 3}
+        iio: {inversion_bass_not_chord_tone: 1, inversion_first: 1, inversion_root: 1, runs: 3, with_seventh: 3}
+        iii: {inversion_root: 2, runs: 2, with_seventh: 2}
+        IV: {inversion_first: 1, inversion_third: 1, runs: 2, with_seventh: 2}
+        I: {inversion_first: 1, inversion_root: 1, runs: 2, with_seventh: 1}
+        VII: {inversion_first: 2, runs: 2, with_seventh: 2}
+        ii: {inversion_root: 1, runs: 1, with_seventh: 1}
+        vi: {inversion_root: 1, runs: 1, with_seventh: 0}
+        iv: {inversion_root: 1, runs: 1, with_seventh: 0}
+        '#iiio': {inversion_root: 1, runs: 1, with_seventh: 0}
+        III: {inversion_root: 1, runs: 1, with_seventh: 0}
+        io: {inversion_second: 1, runs: 1, with_seventh: 0}
+        iiio: {inversion_root: 1, runs: 1, with_seventh: 1}
+      root_motion_leaving_a_seventh_chord: {falling_fifth: 14, rising_step: 8, falling_third: 4, tritone: 3, rising_third: 2, falling_step: 1}
+    degrees_by_phase_type:
+      opening:
+        bars: 4
+        spans: 4
+        degrees:
+          VI: {spans: 1, time_share: 0.25}
+          i: {spans: 1, time_share: 0.25}
+          iio: {spans: 1, time_share: 0.25}
+          ivo: {spans: 1, time_share: 0.25}
+      excursion:
+        bars: 26
+        spans: 32
+        degrees:
+          V: {spans: 7, time_share: 0.269}
+          i: {spans: 5, time_share: 0.167}
+          VI: {spans: 4, time_share: 0.115}
+          '#viio': {spans: 2, time_share: 0.077}
+          IV: {spans: 2, time_share: 0.077}
+          iii: {spans: 2, time_share: 0.064}
+          I: {spans: 1, time_share: 0.038}
+          ii: {spans: 1, time_share: 0.038}
+          iv: {spans: 1, time_share: 0.038}
+          '#iiio': {spans: 1, time_share: 0.026}
+          III: {spans: 1, time_share: 0.026}
+          VII: {spans: 2, time_share: 0.026}
+          iio: {spans: 1, time_share: 0.013}
+          ivo: {spans: 1, time_share: 0.013}
+          vi: {spans: 1, time_share: 0.013}
+      home_stretch:
+        bars: 24
+        spans: 24
+        degrees:
+          i: {spans: 7, time_share: 0.3}
+          '#I': {spans: 4, time_share: 0.171}
+          V: {spans: 4, time_share: 0.171}
+          '#viio': {spans: 3, time_share: 0.1}
+          ivo: {spans: 2, time_share: 0.086}
+          I: {spans: 1, time_share: 0.043}
+          VI: {spans: 1, time_share: 0.043}
+          iiio: {spans: 1, time_share: 0.043}
+          io: {spans: 1, time_share: 0.043}
+      pedal_block:
+        bars: 4
+        spans: 4
+        degrees:
+          V: {spans: 3, time_share: 0.75}
+          i: {spans: 1, time_share: 0.25}
+      close:
+        bars: 5
+        spans: 5
+        degrees:
+          V: {spans: 2, time_share: 0.4}
+          i: {spans: 2, time_share: 0.4}
+          iio: {spans: 1, time_share: 0.2}
+    hand_grammar:
+      transitions:
+        major_regions:
+          transitions: 9
+          cross_region_transitions: 1
+          from:
+            II:
+              n: 2
+              to: {III: 1, V: 1}
+            III:
+              n: 2
+              to: {VI: 2}
+            VI:
+              n: 2
+              to: {II: 2}
+            I:
+              n: 1
+              to: {V: 1}
+            V:
+              n: 1
+              to: {I: 1}
+            VII:
+              n: 1
+              to: {III: 1}
+          top: ['III -> VI: 2', 'VI -> II: 2', 'I -> V: 1 (1 across a region seam)', 'II -> III: 1', 'II -> V: 1', 'V -> I: 1', 'VII -> III: 1']
+        minor_regions:
+          transitions: 55
+          cross_region_transitions: 4
+          from:
+            V:
+              n: 20
+              to: {I: 16, VI: 2, II: 1, IV: 1}
+            I:
+              n: 18
+              to: {V: 8, IV: 5, II: 2, VII: 2, VI: 1}
+            IV:
+              n: 6
+              to: {V: 5, I: 1}
+            II:
+              n: 4
+              to: {V: 4}
+            VI:
+              n: 4
+              to: {V: 2, I: 1, VII: 1}
+            VII:
+              n: 2
+              to: {III: 1, VI: 1}
+            III:
+              n: 1
+              to: {II: 1}
+          top: ['V -> I: 16', 'I -> V: 8 (2 across a region seam)', 'I -> IV: 5', 'IV -> V: 5', 'II -> V: 4', 'I -> II: 2', 'I -> VII: 2', 'V
+              -> VI: 2', 'VI -> V: 2', 'I -> VI: 1', 'III -> II: 1', 'IV -> I: 1', 'V -> II: 1', 'V -> IV: 1', 'VI -> I: 1']
+      root_degrees_by_phase_type:
+        opening:
+          whole_notes: 3.0
+          degrees: {I: 0.5, V: 0.5}
+        excursion:
+          whole_notes: 19.5
+          degrees: {V: 0.321, I: 0.218, VI: 0.167, II: 0.09, III: 0.09, VII: 0.064, IV: 0.051}
+        home_stretch:
+          whole_notes: 18.0
+          degrees: {I: 0.375, V: 0.333, IV: 0.167, II: 0.125}
+        pedal_block:
+          whole_notes: 3.0
+          degrees: {V: 0.75, I: 0.25}
+        close:
+          whole_notes: 3.75
+          degrees: {V: 0.6, I: 0.4}
+  BWV 1009:
+    movement: 382
+    family: true
+    bars: [1, 88]
+    home_key: C major
+    phase_types:
+      opening: [1-6]
+      excursion: [7-30]
+      home_stretch: [31-44, 62-80]
+      pedal_block: [45-61]
+      close: [81-88]
+    apex_block: G2 45-61
+    final_home_return_bar: 29
+    link_classes:
+      links: 81
+      counts: {falling_fifth: 39, rising_fifth: 8, rising_step: 13, falling_step: 8, falling_third: 10, rising_third: 3, tritone: 0}
+      shares: {falling_fifth: 0.481, rising_fifth: 0.099, rising_step: 0.16, falling_step: 0.099, falling_third: 0.123, rising_third: 0.037, tritone: 0.0}
+    chain_coverage:
+      bars: 25
+      of: 88
+      share: 0.284
+      chains: 4
+      by_class:
+        falling_fifth: {bars: 25, share: 0.284, chains: 4}
+        rising_fifth: {bars: 0, share: 0.0, chains: 0}
+        rising_step: {bars: 0, share: 0.0, chains: 0}
+        falling_step: {bars: 0, share: 0.0, chains: 0}
+        falling_third: {bars: 0, share: 0.0, chains: 0}
+        rising_third: {bars: 0, share: 0.0, chains: 0}
+    chains:
+    - class: falling_fifth
+      bars: [9, 13]
+      at: 0.091
+      end_at: 0.148
+      chords: 5
+      links: 4
+      share_of_bars: 0.057
+      length_bars: 5.0
+      starts: '9.1'
+      keys: [G major]
+      chord_labels: [9.1 iii, 10.1 vi, 11.1 ii, 12.1 V, 13.1 I]
+      qualities: [minor, minor, minor, major, major]
+      m2_inversions: [root, second, root, second, root]
+      chord_status: [diatonic, diatonic, diatonic, diatonic, diatonic]
+      status_counts: {diatonic: 5}
+      diatonic_throughout: true
+      sevenths: {pattern: no_sevenths, chords_with_seventh: 0, chords: 5, links_leaving_a_seventh: 0, links: 4}
+      bass:
+        class: root
+        basses: [B2, B2, A2, A2, G2]
+        same_pitch_links: 2
+        step_links: 2
+        leap_links: 0
+        root_bass_chords: 3
+        chords: 5
+        functions_m2: [root, fifth, root, fifth, root]
+      m1_bass_pedals_overlapping: [B2 9-10, A2 11-12]
+      figures:
+        lag_1:
+          tile_pairs: {exact: 3, refit: 3, new_shape: 6, no_tile: 0}
+          per_pair: ['9.1->10.1: new_shape refit exact', '10.1->11.1: new_shape exact refit', '11.1->12.1: new_shape refit exact', '12.1->13.1:
+              new_shape new_shape new_shape']
+        lag_2:
+          tile_pairs: {exact: 1, refit: 6, new_shape: 2, no_tile: 0}
+          per_pair: ['9.1->11.1: refit refit refit', '10.1->12.1: exact refit refit', '11.1->13.1: refit new_shape new_shape']
+      m4_melodic_sequences_overlapping: [interval 7-12 legs 3 step -1]
+      m1_harmonic_sequences_overlapping: [9-13 period 1 B E A D G]
+    - class: falling_fifth
+      bars: [47, 56]
+      at: 0.523
+      end_at: 0.636
+      chords: 10
+      links: 9
+      share_of_bars: 0.114
+      length_bars: 10.0
+      starts: '47.1'
+      keys: [C major]
+      chord_labels: [47.1 II7, 48.1 V, 49.1 IM7, 50.1 IV, 51.1 viih7, 52.1 iii, 53.1 vi7, 54.1 ii, 55.1 V7, 56.1 I]
+      qualities: [dom7, major, major7, major, halfdim7, minor, minor7, minor, dom7, major]
+      m2_inversions: [bass_not_chord_tone, root, second, bass_not_chord_tone, bass_not_chord_tone, first, third, bass_not_chord_tone, root, second]
+      chord_status: [applied_dominant, diatonic, diatonic, diatonic, diatonic, diatonic, diatonic, diatonic, diatonic, diatonic]
+      status_counts: {applied_dominant: 1, diatonic: 9}
+      diatonic_throughout: false
+      sevenths: {pattern: alternating, chords_with_seventh: 5, chords: 10, links_leaving_a_seventh: 5, links: 9}
+      bass:
+        class: held_pedal
+        basses: [G2, G2, G2, G2, G2, G2, G2, G2, G2, G2]
+        same_pitch_links: 9
+        step_links: 0
+        leap_links: 0
+        root_bass_chords: 2
+        chords: 10
+        functions_m2: [nct, root, fifth, nct, nct, third, seventh, nct, root, fifth]
+      m1_bass_pedals_overlapping: [G2 45-61]
+      figures:
+        lag_1:
+          tile_pairs: {exact: 1, refit: 19, new_shape: 7, no_tile: 0}
+          per_pair: ['47.1->48.1: new_shape refit refit', '48.1->49.1: new_shape refit refit', '49.1->50.1: new_shape refit refit', '50.1->51.1:
+              new_shape refit refit', '51.1->52.1: new_shape refit refit', '52.1->53.1: new_shape refit refit', '53.1->54.1: new_shape refit refit',
+            '54.1->55.1: refit exact refit', '55.1->56.1: refit refit refit']
+        lag_2:
+          tile_pairs: {exact: 0, refit: 23, new_shape: 1, no_tile: 0}
+          per_pair: ['47.1->49.1: refit refit refit', '48.1->50.1: refit refit refit', '49.1->51.1: refit refit refit', '50.1->52.1: refit refit
+              refit', '51.1->53.1: refit refit refit', '52.1->54.1: refit refit refit', '53.1->55.1: new_shape refit refit', '54.1->56.1: refit
+              refit refit']
+      m4_melodic_sequences_overlapping: []
+      m1_harmonic_sequences_overlapping: [47-50 period 1 D G C F, 51-56 period 1 B E A D G C]
+    - class: falling_fifth
+      bars: [61, 64]
+      at: 0.682
+      end_at: 0.727
+      chords: 4
+      links: 3
+      share_of_bars: 0.045
+      length_bars: 4.0
+      starts: '61.1'
+      keys: [C major]
+      chord_labels: [61.1 iii7, 62.1 VI7, 63.1 ii7, 64.1 V7]
+      qualities: [minor7, dom7, minor7, dom7]
+      m2_inversions: [first, first, third, first]
+      chord_status: [diatonic, applied_dominant, diatonic, diatonic]
+      status_counts: {applied_dominant: 1, diatonic: 3}
+      diatonic_throughout: false
+      sevenths: {pattern: seventh_on_every_chord, chords_with_seventh: 4, chords: 4, links_leaving_a_seventh: 3, links: 3}
+      bass:
+        class: inversion_stepwise
+        basses: [G2, C#3, C3, B2]
+        same_pitch_links: 0
+        step_links: 2
+        leap_links: 1
+        root_bass_chords: 0
+        chords: 4
+        functions_m2: [third, third, seventh, third]
+      m1_bass_pedals_overlapping: [G2 45-61]
+      figures:
+        lag_1:
+          tile_pairs: {exact: 0, refit: 0, new_shape: 9, no_tile: 0}
+          per_pair: ['61.1->62.1: new_shape new_shape new_shape', '62.1->63.1: new_shape new_shape new_shape', '63.1->64.1: new_shape new_shape
+              new_shape']
+        lag_2:
+          tile_pairs: {exact: 4, refit: 1, new_shape: 1, no_tile: 0}
+          per_pair: ['61.1->63.1: new_shape refit exact', '62.1->64.1: exact exact exact']
+      m4_melodic_sequences_overlapping: []
+      m1_harmonic_sequences_overlapping: [61-64 period 1 E A D G]
+    - class: falling_fifth
+      bars: [65, 70]
+      at: 0.727
+      end_at: 0.795
+      chords: 6
+      links: 5
+      share_of_bars: 0.068
+      length_bars: 6.0
+      starts: '65.1'
+      keys: [C major]
+      chord_labels: [65.1 vi7, 66.1 II7, 67.1 V7, 68.1 I7, 69.1 IVM7, 70.1 viio]
+      qualities: [minor7, dom7, dom7, dom7, major7, diminished]
+      m2_inversions: [third, first, third, first, third, first]
+      chord_status: [diatonic, applied_dominant, diatonic, applied_dominant, diatonic, diatonic]
+      status_counts: {applied_dominant: 2, diatonic: 4}
+      diatonic_throughout: false
+      sevenths: {pattern: mixed, chords_with_seventh: 5, chords: 6, links_leaving_a_seventh: 5, links: 5}
+      bass:
+        class: inversion_stepwise
+        basses: [G2, F#2, F2, E2, E2, D2]
+        same_pitch_links: 1
+        step_links: 4
+        leap_links: 0
+        root_bass_chords: 0
+        chords: 6
+        functions_m2: [seventh, third, seventh, third, seventh, third]
+      m1_bass_pedals_overlapping: [E2 68-69]
+      figures:
+        lag_1:
+          tile_pairs: {exact: 0, refit: 3, new_shape: 12, no_tile: 0}
+          per_pair: ['65.1->66.1: new_shape new_shape new_shape', '66.1->67.1: new_shape new_shape new_shape', '67.1->68.1: new_shape new_shape
+              new_shape', '68.1->69.1: new_shape new_shape new_shape', '69.1->70.1: refit refit refit']
+        lag_2:
+          tile_pairs: {exact: 5, refit: 1, new_shape: 6, no_tile: 0}
+          per_pair: ['65.1->67.1: new_shape new_shape new_shape', '66.1->68.1: exact exact exact', '67.1->69.1: exact exact refit', '68.1->70.1:
+              new_shape new_shape new_shape']
+      m4_melodic_sequences_overlapping: [shape 69-70 legs 3 step -1]
+      m1_harmonic_sequences_overlapping: [65-69 period 1 A D G C F]
+    functional_root_variant:
+      link_classes:
+        links: 81
+        counts: {falling_fifth: 41, rising_fifth: 9, rising_step: 11, falling_step: 8, falling_third: 10, rising_third: 2, tritone: 0}
+        shares: {falling_fifth: 0.506, rising_fifth: 0.111, rising_step: 0.136, falling_step: 0.099, falling_third: 0.123, rising_third: 0.025,
+          tritone: 0.0}
+      chain_coverage:
+        bars: 28
+        of: 88
+        share: 0.318
+        chains: 5
+        by_class:
+          falling_fifth: {bars: 25, share: 0.284, chains: 4}
+          rising_fifth: {bars: 4, share: 0.045, chains: 1}
+          rising_step: {bars: 0, share: 0.0, chains: 0}
+          falling_step: {bars: 0, share: 0.0, chains: 0}
+          falling_third: {bars: 0, share: 0.0, chains: 0}
+          rising_third: {bars: 0, share: 0.0, chains: 0}
+      chains:
+      - class: falling_fifth
+        bars: [9, 13]
+        chords: 5
+        labels: [9.1 iii, 10.1 vi, 11.1 ii, 12.1 V, 13.1 I]
+      - class: falling_fifth
+        bars: [47, 56]
+        chords: 10
+        labels: [47.1 II7, 48.1 V, 49.1 IM7, 50.1 IV, 51.1 viih7, 52.1 iii, 53.1 vi7, 54.1 ii, 55.1 V7, 56.1 I]
+      - class: falling_fifth
+        bars: [61, 64]
+        chords: 4
+        labels: [61.1 iii7, 62.1 VI7, 63.1 ii7, 64.1 V7]
+      - class: falling_fifth
+        bars: [65, 70]
+        chords: 6
+        labels: [65.1 vi7, 66.1 II7, 67.1 V7, 68.1 I7, 69.1 IVM7, 70.1 viio]
+      - class: rising_fifth
+        bars: [70, 73]
+        chords: 4
+        labels: [70.1 viio, 71.1 IVM7, 72.1 I7, 73.1 viih7 as G]
+    downbeat_chains:
+      chains:
+      - class: falling_fifth
+        bars: [9, 13]
+        chords: 5
+        labels: [9 iii, 10 vi, 11 ii, 12 V, 13 I]
+      - class: falling_fifth
+        bars: [47, 56]
+        chords: 10
+        labels: [47 II7, 48 V, 49 IM7, 50 IV, 51 viih7, 52 iii, 53 vi7, 54 ii, 55 V7, 56 I]
+      - class: falling_fifth
+        bars: [61, 64]
+        chords: 4
+        labels: [61 iii7, 62 VI7, 63 ii7, 64 V7]
+      - class: falling_fifth
+        bars: [65, 70]
+        chords: 6
+        labels: [65 vi7, 66 II7, 67 V7, 68 I7, 69 IVM7, 70 viio]
+      bars: 25
+      share: 0.284
+    two_chord_bars:
+      clock_bars: 88
+      unexplained_bars: []
+      two_chord_bars: 2
+      share: 0.023
+      rows:
+      - bar: 31
+        at: 0.341
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: I (C:major) | v (G:minor)
+        key: C major
+        contexts: [near_tonicisation, phase_boundary, restated_material]
+      - bar: 36
+        at: 0.398
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: viih7 (B:halfdim7) | V7 (G:dom7)
+        key: C major
+        contexts: [near_graded_cadence, near_tonicisation, phase_boundary, restated_material]
+      contexts:
+        near_graded_cadence: {two_chord_bars: 1, of: 2, all_clock_bars: 12, baseline_share: 0.136}
+        near_half_cadence: {two_chord_bars: 0, of: 2, all_clock_bars: 6, baseline_share: 0.068}
+        near_tonicisation: {two_chord_bars: 2, of: 2, all_clock_bars: 50, baseline_share: 0.568}
+        in_chain: {two_chord_bars: 0, of: 2, all_clock_bars: 25, baseline_share: 0.284}
+        phase_boundary: {two_chord_bars: 2, of: 2, all_clock_bars: 18, baseline_share: 0.205}
+        pedal_block: {two_chord_bars: 0, of: 2, all_clock_bars: 17, baseline_share: 0.193}
+        close: {two_chord_bars: 0, of: 2, all_clock_bars: 8, baseline_share: 0.091}
+        restated_material: {two_chord_bars: 2, of: 2, all_clock_bars: 32, baseline_share: 0.364}
+    transitions:
+      major_regions:
+        transitions: 66
+        cross_region_transitions: 2
+        from:
+          I:
+            n: 17
+            to: {IV: 4, V: 4, ii: 3, II: 1, iio: 1, v: 1, vi: 1, viio: 1, vio: 1}
+          V:
+            n: 14
+            to: {I: 11, i: 1, iii: 1, vi: 1}
+          ii:
+            n: 8
+            to: {V: 5, I: 1, vii: 1, viio: 1}
+          IV:
+            n: 5
+            to: {viio: 2, I: 1, III: 1, ii: 1}
+          iii:
+            n: 4
+            to: {vi: 2, I: 1, VI: 1}
+          vi:
+            n: 4
+            to: {ii: 3, II: 1}
+          viio:
+            n: 4
+            to: {I: 1, IV: 1, V: 1, iii: 1}
+          II:
+            n: 3
+            to: {V: 2, '#ivo': 1}
+          '#ivo':
+            n: 1
+            to: {iii: 1}
+          III:
+            n: 1
+            to: {I: 1}
+          VI:
+            n: 1
+            to: {ii: 1}
+          i:
+            n: 1
+            to: {II: 1}
+          v:
+            n: 1
+            to: {I: 1}
+          vii:
+            n: 1
+            to: {iii: 1}
+          vio:
+            n: 1
+            to: {V: 1}
+        top: ['V -> I: 11', 'ii -> V: 5', 'I -> IV: 4', 'I -> V: 4 (1 across a region seam)', 'I -> ii: 3', 'vi -> ii: 3', 'II -> V: 2', 'IV ->
+            viio: 2', 'iii -> vi: 2', '#ivo -> iii: 1', 'I -> II: 1', 'I -> iio: 1 (1 across a region seam)', 'I -> v: 1', 'I -> vi: 1', 'I ->
+            viio: 1']
+      minor_regions:
+        transitions: 15
+        cross_region_transitions: 1
+        from:
+          V:
+            n: 3
+            to: {'#vio': 1, II: 1, i: 1}
+          i:
+            n: 3
+            to: {V: 1, VI: 1, iio: 1}
+          VI:
+            n: 2
+            to: {'#viio': 1, V: 1}
+          iio:
+            n: 2
+            to: {I: 1, V: 1}
+          '#viio':
+            n: 1
+            to: {i: 1}
+          '#vio':
+            n: 1
+            to: {VI: 1}
+          I:
+            n: 1
+            to: {iv: 1}
+          II:
+            n: 1
+            to: {i: 1}
+          iv:
+            n: 1
+            to: {V: 1}
+        top: ['#viio -> i: 1', '#vio -> VI: 1', 'I -> iv: 1', 'II -> i: 1', 'V -> #vio: 1', 'V -> II: 1', 'V -> i: 1', 'VI -> #viio: 1', 'VI ->
+            V: 1 (1 across a region seam)', 'i -> V: 1', 'i -> VI: 1', 'i -> iio: 1', 'iio -> I: 1', 'iio -> V: 1', 'iv -> V: 1']
+    sevenths_and_inversions:
+      per_token:
+        I: {inversion_bass_not_chord_tone: 1, inversion_first: 4, inversion_root: 10, inversion_second: 3, inversion_third: 1, runs: 19, with_seventh: 7}
+        V: {inversion_first: 2, inversion_root: 11, inversion_second: 2, inversion_third: 2, runs: 17, with_seventh: 13}
+        ii: {inversion_bass_not_chord_tone: 1, inversion_first: 1, inversion_root: 4, inversion_third: 2, runs: 8, with_seventh: 3}
+        IV: {inversion_bass_not_chord_tone: 1, inversion_root: 1, inversion_second: 2, inversion_third: 1, runs: 5, with_seventh: 2}
+        iii: {inversion_first: 2, inversion_root: 2, runs: 4, with_seventh: 1}
+        vi: {inversion_root: 1, inversion_second: 1, inversion_third: 2, runs: 4, with_seventh: 2}
+        i: {inversion_bass_not_chord_tone: 1, inversion_root: 1, inversion_second: 2, runs: 4, with_seventh: 0}
+        II: {inversion_bass_not_chord_tone: 2, inversion_first: 2, runs: 4, with_seventh: 4}
+        viio: {inversion_bass_not_chord_tone: 1, inversion_first: 2, inversion_third: 1, runs: 4, with_seventh: 3}
+        VI: {inversion_first: 2, inversion_third: 1, runs: 3, with_seventh: 3}
+        iio: {inversion_second: 2, runs: 2, with_seventh: 2}
+        iv: {inversion_root: 1, runs: 1, with_seventh: 0}
+        '#vio': {inversion_third: 1, runs: 1, with_seventh: 1}
+        '#viio': {inversion_second: 1, runs: 1, with_seventh: 1}
+        v: {inversion_root: 1, runs: 1, with_seventh: 0}
+        vii: {inversion_root: 1, runs: 1, with_seventh: 0}
+        '#ivo': {inversion_bass_not_chord_tone: 1, runs: 1, with_seventh: 1}
+        vio: {inversion_second: 1, runs: 1, with_seventh: 1}
+        III: {inversion_bass_not_chord_tone: 1, runs: 1, with_seventh: 1}
+      root_motion_leaving_a_seventh_chord: {falling_fifth: 23, falling_step: 6, rising_step: 6, falling_third: 4, rising_fifth: 2, rising_third: 2,
+        tritone: 1}
+    degrees_by_phase_type:
+      opening:
+        bars: 6
+        spans: 6
+        degrees:
+          I: {spans: 4, time_share: 0.667}
+          V: {spans: 2, time_share: 0.333}
+      excursion:
+        bars: 24
+        spans: 24
+        degrees:
+          V: {spans: 7, time_share: 0.292}
+          I: {spans: 3, time_share: 0.125}
+          i: {spans: 3, time_share: 0.125}
+          VI: {spans: 2, time_share: 0.083}
+          iio: {spans: 2, time_share: 0.083}
+          '#viio': {spans: 1, time_share: 0.042}
+          '#vio': {spans: 1, time_share: 0.042}
+          II: {spans: 1, time_share: 0.042}
+          ii: {spans: 1, time_share: 0.042}
+          iii: {spans: 1, time_share: 0.042}
+          iv: {spans: 1, time_share: 0.042}
+          vi: {spans: 1, time_share: 0.042}
+      home_stretch:
+        bars: 33
+        spans: 35
+        degrees:
+          I: {spans: 9, time_share: 0.28}
+          ii: {spans: 6, time_share: 0.194}
+          V: {spans: 6, time_share: 0.129}
+          IV: {spans: 3, time_share: 0.097}
+          viio: {spans: 3, time_share: 0.086}
+          vi: {spans: 2, time_share: 0.065}
+          II: {spans: 1, time_share: 0.032}
+          VI: {spans: 1, time_share: 0.032}
+          iii: {spans: 1, time_share: 0.032}
+          vii: {spans: 1, time_share: 0.032}
+          v: {spans: 1, time_share: 0.011}
+          vio: {spans: 1, time_share: 0.011}
+      pedal_block:
+        bars: 17
+        spans: 17
+        degrees:
+          V: {spans: 4, time_share: 0.235}
+          I: {spans: 3, time_share: 0.176}
+          II: {spans: 2, time_share: 0.118}
+          iii: {spans: 2, time_share: 0.118}
+          '#ivo': {spans: 1, time_share: 0.059}
+          IV: {spans: 1, time_share: 0.059}
+          i: {spans: 1, time_share: 0.059}
+          ii: {spans: 1, time_share: 0.059}
+          vi: {spans: 1, time_share: 0.059}
+          viio: {spans: 1, time_share: 0.059}
+      close:
+        bars: 8
+        spans: 8
+        degrees:
+          I: {spans: 6, time_share: 0.727}
+          III: {spans: 1, time_share: 0.136}
+          IV: {spans: 1, time_share: 0.136}
+    hand_grammar:
+      transitions:
+        major_regions:
+          transitions: 61
+          cross_region_transitions: 2
+          from:
+            I:
+              n: 17
+              to: {II: 6, IV: 4, V: 4, VI: 2, I: 1}
+            V:
+              n: 16
+              to: {I: 14, III: 1, VI: 1}
+            II:
+              n: 11
+              to: {V: 8, I: 1, III: 1, VII: 1}
+            III:
+              n: 5
+              to: {I: 2, VI: 2, IV: 1}
+            IV:
+              n: 5
+              to: {V: 2, II: 1, III: 1, VII: 1}
+            VI:
+              n: 5
+              to: {II: 4, V: 1}
+            VII:
+              n: 2
+              to: {III: 2}
+          top: ['V -> I: 14', 'II -> V: 8', 'I -> II: 6', 'I -> IV: 4', 'I -> V: 4 (1 across a region seam)', 'VI -> II: 4', 'I -> VI: 2', 'III
+              -> I: 2', 'III -> VI: 2', 'IV -> V: 2', 'VII -> III: 2', 'I -> I: 1 (1 across a region seam)', 'II -> I: 1', 'II -> III: 1', 'II
+              -> VII: 1']
+        minor_regions:
+          transitions: 13
+          cross_region_transitions: 1
+          from:
+            I:
+              n: 5
+              to: {V: 2, II: 1, IV: 1, VI: 1}
+            V:
+              n: 4
+              to: {I: 3, II: 1}
+            II:
+              n: 2
+              to: {I: 1, V: 1}
+            IV:
+              n: 1
+              to: {V: 1}
+            VI:
+              n: 1
+              to: {V: 1}
+          top: ['V -> I: 3', 'I -> V: 2 (1 across a region seam)', 'I -> II: 1', 'I -> IV: 1', 'I -> VI: 1', 'II -> I: 1', 'II -> V: 1', 'IV ->
+              V: 1', 'V -> II: 1', 'VI -> V: 1']
+      root_degrees_by_phase_type:
+        opening:
+          whole_notes: 4.5
+          degrees: {I: 0.667, V: 0.333}
+        excursion:
+          whole_notes: 18.0
+          degrees: {I: 0.375, V: 0.333, II: 0.125, VI: 0.083, III: 0.042, IV: 0.042}
+        home_stretch:
+          whole_notes: 24.75
+          degrees: {I: 0.303, II: 0.212, V: 0.212, IV: 0.091, VI: 0.091, III: 0.061, VII: 0.03}
+        pedal_block:
+          whole_notes: 12.75
+          degrees: {V: 0.294, I: 0.235, II: 0.235, III: 0.059, IV: 0.059, VI: 0.059, VII: 0.059}
+        close:
+          whole_notes: 6.0
+          degrees: {I: 0.75, III: 0.125, IV: 0.125}
+  BWV 1012:
+    movement: 403
+    family: false
+    bars: [1, 104]
+    home_key: D major
+    phase_types:
+      opening: [1-9]
+      excursion: [10-67]
+      home_stretch: [75-97]
+      pedal_block: [68-74]
+      close: [98-104]
+    apex_block: A3 68-74
+    final_home_return_bar: 62
+    link_classes:
+      links: 94
+      counts: {falling_fifth: 29, rising_fifth: 13, rising_step: 19, falling_step: 13, falling_third: 13, rising_third: 6, tritone: 1}
+      shares: {falling_fifth: 0.309, rising_fifth: 0.138, rising_step: 0.202, falling_step: 0.138, falling_third: 0.138, rising_third: 0.064,
+        tritone: 0.011}
+    chain_coverage:
+      bars: 18
+      of: 104
+      share: 0.173
+      chains: 3
+      by_class:
+        falling_fifth: {bars: 15, share: 0.144, chains: 2}
+        rising_fifth: {bars: 0, share: 0.0, chains: 0}
+        rising_step: {bars: 0, share: 0.0, chains: 0}
+        falling_step: {bars: 3, share: 0.029, chains: 1}
+        falling_third: {bars: 0, share: 0.0, chains: 0}
+        rising_third: {bars: 0, share: 0.0, chains: 0}
+    chains:
+    - class: falling_fifth
+      bars: [48, 56]
+      at: 0.452
+      end_at: 0.538
+      chords: 4
+      links: 3
+      share_of_bars: 0.087
+      length_bars: 8.5
+      starts: '48.1'
+      keys: [B minor, G major]
+      chord_labels: [48.1 VII, 50.1 V, 52.1 I, 56.1 IV]
+      qualities: [major/dom7, major/dom7, major, major]
+      m2_inversions: [root, root, root, second]
+      chord_status: [diatonic, diatonic, diatonic, diatonic]
+      status_counts: {diatonic: 4}
+      diatonic_throughout: true
+      sevenths: {pattern: mixed, chords_with_seventh: 2, chords: 4, links_leaving_a_seventh: 2, links: 3}
+      bass:
+        class: root
+        basses: [A2, D3, G3, G2]
+        same_pitch_links: 0
+        step_links: 0
+        leap_links: 3
+        root_bass_chords: 3
+        chords: 4
+        functions_m2: [root, root, root, fifth]
+      m1_bass_pedals_overlapping: [A2 48-49, D3 50-51, G2 54-57]
+      figures:
+        lag_1:
+          tile_pairs: {exact: 0, refit: 0, new_shape: 5, no_tile: 0}
+          per_pair: ['48.1->50.1: new_shape new_shape', '50.1->52.1: new_shape new_shape', '52.1->56.1: new_shape']
+        lag_2:
+          tile_pairs: {exact: 0, refit: 0, new_shape: 3, no_tile: 0}
+          per_pair: ['48.1->52.1: new_shape new_shape', '50.1->56.1: new_shape']
+      m4_melodic_sequences_overlapping: []
+      m1_harmonic_sequences_overlapping: []
+    - class: falling_fifth
+      bars: [65, 70]
+      at: 0.615
+      end_at: 0.673
+      chords: 4
+      links: 3
+      share_of_bars: 0.058
+      length_bars: 6.0
+      starts: '65.1'
+      keys: [D major]
+      chord_labels: [65.1 vi7, 66.1 II7, 68.1 V7, 70.1 I]
+      qualities: [minor7, dom7/major, dom7/major, major]
+      m2_inversions: [first, root, root, second]
+      chord_status: [diatonic, applied_dominant, diatonic, diatonic]
+      status_counts: {applied_dominant: 1, diatonic: 3}
+      diatonic_throughout: false
+      sevenths: {pattern: mixed, chords_with_seventh: 3, chords: 4, links_leaving_a_seventh: 3, links: 3}
+      bass:
+        class: root
+        basses: [D3, E3, A3, A3]
+        same_pitch_links: 1
+        step_links: 1
+        leap_links: 1
+        root_bass_chords: 2
+        chords: 4
+        functions_m2: [third, root, root, fifth]
+      m1_bass_pedals_overlapping: [D3 64-65, E3 66-67, A3 68-74]
+      figures:
+        lag_1:
+          tile_pairs: {exact: 2, refit: 0, new_shape: 2, no_tile: 0}
+          per_pair: ['65.1->66.1: new_shape', '66.1->68.1: exact exact', '68.1->70.1: new_shape']
+        lag_2:
+          tile_pairs: {exact: 0, refit: 0, new_shape: 2, no_tile: 0}
+          per_pair: ['65.1->68.1: new_shape', '66.1->70.1: new_shape']
+      m4_melodic_sequences_overlapping: []
+      m1_harmonic_sequences_overlapping: [65-70 period 1 B E A D]
+    - class: falling_step
+      bars: [76, 78]
+      at: 0.721
+      end_at: 0.75
+      chords: 4
+      links: 3
+      share_of_bars: 0.029
+      length_bars: 2.5
+      starts: '76.3'
+      keys: [D major]
+      chord_labels: [76.3 iii7, 77.1 ii7, 77.3 IM7, 78.1 viih7]
+      qualities: [minor7, minor7, major7, halfdim7]
+      m2_inversions: [third, third, third, bass_not_chord_tone]
+      chord_status: [diatonic, diatonic, diatonic, diatonic]
+      status_counts: {diatonic: 4}
+      diatonic_throughout: true
+      sevenths: {pattern: seventh_on_every_chord, chords_with_seventh: 4, chords: 4, links_leaving_a_seventh: 3, links: 3}
+      bass:
+        class: inversion_stepwise
+        basses: [E4, D4, C#4, A3]
+        same_pitch_links: 0
+        step_links: 2
+        leap_links: 1
+        root_bass_chords: 0
+        chords: 4
+        functions_m2: [seventh, seventh, seventh, nct]
+      m1_bass_pedals_overlapping: [E4 75-76, D4 76-77, A3 78-79]
+      figures:
+        lag_1:
+          tile_pairs: {exact: 0, refit: 0, new_shape: 0, no_tile: 3}
+          per_pair: ['76.3->77.1: no_tile', '77.1->77.3: no_tile', '77.3->78.1: no_tile']
+        lag_2:
+          tile_pairs: {exact: 0, refit: 0, new_shape: 1, no_tile: 1}
+          per_pair: ['76.3->77.3: no_tile', '77.1->78.1: new_shape']
+      m4_melodic_sequences_overlapping: [interval 75-76 legs 3 step -1, interval 76-78 legs 4 step -1]
+      m1_harmonic_sequences_overlapping: []
+    functional_root_variant:
+      link_classes:
+        links: 94
+        counts: {falling_fifth: 39, rising_fifth: 14, rising_step: 15, falling_step: 12, falling_third: 9, rising_third: 4, tritone: 1}
+        shares: {falling_fifth: 0.415, rising_fifth: 0.149, rising_step: 0.16, falling_step: 0.128, falling_third: 0.096, rising_third: 0.043,
+          tritone: 0.011}
+      chain_coverage:
+        bars: 35
+        of: 104
+        share: 0.337
+        chains: 5
+        by_class:
+          falling_fifth: {bars: 32, share: 0.308, chains: 4}
+          rising_fifth: {bars: 0, share: 0.0, chains: 0}
+          rising_step: {bars: 0, share: 0.0, chains: 0}
+          falling_step: {bars: 3, share: 0.029, chains: 1}
+          falling_third: {bars: 0, share: 0.0, chains: 0}
+          rising_third: {bars: 0, share: 0.0, chains: 0}
+      chains:
+      - class: falling_fifth
+        bars: [17, 26]
+        chords: 5
+        labels: [17.1 iii7, 17.3 vi7, '18.1 #viio7 as B', 19.1 i, 26.1 IV7]
+      - class: falling_fifth
+        bars: [48, 56]
+        chords: 4
+        labels: [48.1 VII, 50.1 V, 52.1 I, 56.1 IV]
+      - class: falling_fifth
+        bars: [65, 70]
+        chords: 4
+        labels: [65.1 vi7, 66.1 II7, 68.1 V7, 70.1 I]
+      - class: falling_step
+        bars: [76, 78]
+        chords: 4
+        labels: [76.3 iii7, 77.1 ii7, 77.3 IM7, 78.1 viih7]
+      - class: falling_fifth
+        bars: [87, 93]
+        chords: 4
+        labels: [87.1 vi7, '89.1 #ivo7 as E', 90.1 V, 92.1 I]
+    downbeat_chains:
+      chains:
+      - class: falling_fifth
+        bars: [48, 58]
+        chords: 5
+        labels: [48 VII, 50 V, 52 I, 56 IV, 58 viio]
+      - class: falling_fifth
+        bars: [65, 70]
+        chords: 4
+        labels: [65 vi7, 66 II7, 68 V7, 70 I]
+      bars: 17
+      share: 0.163
+    two_chord_bars:
+      clock_bars: 104
+      unexplained_bars: []
+      two_chord_bars: 23
+      share: 0.221
+      rows:
+      - bar: 3
+        at: 0.019
+        phase_type: opening
+        change_beats: [3]
+        chords: IV (G:major) | I (D:major)
+        key: D major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 4
+        at: 0.029
+        phase_type: opening
+        change_beats: [3]
+        chords: IV (G:major) | I (D:major)
+        key: D major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 5
+        at: 0.038
+        phase_type: opening
+        change_beats: [3]
+        chords: IVM7 (G:major7) | V7 (A:dom7)
+        key: D major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 6
+        at: 0.048
+        phase_type: opening
+        change_beats: [3]
+        chords: vi7 (F#:minor7) | ii7 (B:minor7)
+        key: A major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 7
+        at: 0.058
+        phase_type: opening
+        change_beats: [4]
+        chords: IM7 (A:major7) | viio (G#:diminished)
+        key: A major
+        contexts: [near_graded_cadence]
+      - bar: 14
+        at: 0.125
+        phase_type: excursion
+        change_beats: [3]
+        chords: IV (D:major) | I (A:major)
+        key: A major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 15
+        at: 0.135
+        phase_type: excursion
+        change_beats: [3]
+        chords: IV (D:major) | I (A:major)
+        key: A major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 16
+        at: 0.144
+        phase_type: excursion
+        change_beats: [3]
+        chords: IVM7 (D:major7) | V7 (E:dom7)
+        key: A major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 17
+        at: 0.154
+        phase_type: excursion
+        change_beats: [3]
+        chords: iii7 (C#:minor7) | vi7 (F#:minor7)
+        key: A major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 29
+        at: 0.269
+        phase_type: excursion
+        change_beats: [4]
+        chords: i (E:minor) | iih7 (F#:halfdim7)
+        key: E minor
+        contexts: [phase_boundary]
+      - bar: 34
+        at: 0.317
+        phase_type: excursion
+        change_beats: [3]
+        chords: VIM7 (G:major7) | iv7 (E:minor7)
+        key: B minor
+        contexts: [near_graded_cadence]
+      - bar: 40
+        at: 0.375
+        phase_type: excursion
+        change_beats: [3]
+        chords: 'V7 (F#:dom7) | #vio (G#:diminished)'
+        key: B minor
+        contexts: [near_graded_cadence]
+      - bar: 43
+        at: 0.404
+        phase_type: excursion
+        change_beats: [3]
+        chords: 'iv (E:minor) | #vii (A#:minor)'
+        key: B minor
+        contexts: []
+      - bar: 45
+        at: 0.423
+        phase_type: excursion
+        change_beats: [3]
+        chords: V7 (F#:dom7) | i (B:minor)
+        key: B minor
+        contexts: [near_tonicisation]
+      - bar: 56
+        at: 0.529
+        phase_type: excursion
+        change_beats: [3]
+        chords: IV (C:major) | I (G:major)
+        key: G major
+        contexts: [near_tonicisation, in_chain, restated_material]
+      - bar: 57
+        at: 0.538
+        phase_type: excursion
+        change_beats: [3]
+        chords: IV (C:major) | I (G:major)
+        key: G major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 75
+        at: 0.712
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: iii (F#:minor) | ii (E:minor)
+        key: D major
+        contexts: [phase_boundary, restated_material]
+      - bar: 76
+        at: 0.721
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: I (D:major) | iii7 (F#:minor7)
+        key: D major
+        contexts: [in_chain, restated_material]
+      - bar: 77
+        at: 0.731
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: ii7 (E:minor7) | IM7 (D:major7)
+        key: D major
+        contexts: [in_chain, restated_material]
+      - bar: 81
+        at: 0.769
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: ii7 (E:minor7) | viih7 (C#:halfdim7)
+        key: D major
+        contexts: [near_tonicisation, restated_material]
+      - bar: 82
+        at: 0.779
+        phase_type: home_stretch
+        change_beats: [2, 3]
+        chords: viio (C#:diminished) | I (D:major) | V (A:major)
+        key: D major
+        contexts: [near_tonicisation, phase_boundary, restated_material]
+      - bar: 96
+        at: 0.913
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: iii7 (F#:minor7) | V7 (A:dom7)
+        key: D major
+        contexts: [near_tonicisation]
+      - bar: 97
+        at: 0.923
+        phase_type: home_stretch
+        change_beats: [3]
+        chords: vi7 (B:minor7) | V7 (A:dom7)
+        key: D major
+        contexts: [near_tonicisation, phase_boundary, restated_material]
+      contexts:
+        near_graded_cadence: {two_chord_bars: 3, of: 23, all_clock_bars: 26, baseline_share: 0.25}
+        near_half_cadence: {two_chord_bars: 0, of: 23, all_clock_bars: 9, baseline_share: 0.087}
+        near_tonicisation: {two_chord_bars: 15, of: 23, all_clock_bars: 44, baseline_share: 0.423}
+        in_chain: {two_chord_bars: 3, of: 23, all_clock_bars: 18, baseline_share: 0.173}
+        phase_boundary: {two_chord_bars: 4, of: 23, all_clock_bars: 20, baseline_share: 0.192}
+        pedal_block: {two_chord_bars: 0, of: 23, all_clock_bars: 7, baseline_share: 0.067}
+        close: {two_chord_bars: 0, of: 23, all_clock_bars: 7, baseline_share: 0.067}
+        restated_material: {two_chord_bars: 16, of: 23, all_clock_bars: 49, baseline_share: 0.471}
+    transitions:
+      major_regions:
+        transitions: 69
+        cross_region_transitions: 3
+        from:
+          I:
+            n: 22
+            to: {IV: 8, V: 3, ii: 3, viio: 3, iii: 2, vi: 2, II: 1}
+          V:
+            n: 12
+            to: {I: 7, vi: 3, IV: 1, iii: 1}
+          IV:
+            n: 9
+            to: {I: 7, V: 2}
+          ii:
+            n: 6
+            to: {I: 4, viio: 2}
+          vi:
+            n: 6
+            to: {V: 2, '#ivo': 1, '#viio': 1, II: 1, ii: 1}
+          viio:
+            n: 6
+            to: {I: 3, iii: 2, V: 1}
+          iii:
+            n: 5
+            to: {ii: 2, I: 1, V: 1, vi: 1}
+          II:
+            n: 2
+            to: {V: 1, viio: 1}
+          '#ivo':
+            n: 1
+            to: {V: 1}
+        top: ['I -> IV: 8', 'IV -> I: 7', 'V -> I: 7', 'ii -> I: 4', 'I -> V: 3', 'I -> ii: 3', 'I -> viio: 3', 'V -> vi: 3 (1 across a region
+            seam)', 'viio -> I: 3', 'I -> iii: 2', 'I -> vi: 2', 'IV -> V: 2', 'ii -> viio: 2', 'iii -> ii: 2', 'vi -> V: 2 (1 across a region
+            seam)']
+      minor_regions:
+        transitions: 26
+        cross_region_transitions: 2
+        from:
+          i:
+            n: 7
+            to: {IV: 1, V: 1, VI: 1, VII: 1, iiio: 1, iio: 1, iv: 1}
+          V:
+            n: 5
+            to: {i: 3, '#vio': 1, VI: 1}
+          VI:
+            n: 3
+            to: {V: 1, iio: 1, iv: 1}
+          iio:
+            n: 2
+            to: {V: 1, VI: 1}
+          iv:
+            n: 2
+            to: {'#vii': 1, V: 1}
+          '#vii':
+            n: 1
+            to: {i: 1}
+          '#viio':
+            n: 1
+            to: {i: 1}
+          '#vio':
+            n: 1
+            to: {io: 1}
+          IV:
+            n: 1
+            to: {i: 1}
+          VII:
+            n: 1
+            to: {V: 1}
+          iiio:
+            n: 1
+            to: {V: 1}
+          io:
+            n: 1
+            to: {i: 1}
+        top: ['V -> i: 3', '#vii -> i: 1', '#viio -> i: 1', '#vio -> io: 1', 'IV -> i: 1', 'V -> #vio: 1', 'V -> VI: 1', 'VI -> V: 1', 'VI ->
+            iio: 1 (1 across a region seam)', 'VI -> iv: 1', 'VII -> V: 1 (1 across a region seam)', 'i -> IV: 1', 'i -> V: 1', 'i -> VI: 1',
+          'i -> VII: 1']
+    sevenths_and_inversions:
+      per_token:
+        I: {inversion_bass_not_chord_tone: 2, inversion_first: 2, inversion_root: 14, inversion_second: 3, inversion_third: 2, runs: 23, with_seventh: 6}
+        V: {inversion_first: 1, inversion_root: 10, inversion_second: 4, inversion_third: 2, runs: 17, with_seventh: 16}
+        IV: {inversion_bass_not_chord_tone: 1, inversion_second: 9, runs: 10, with_seventh: 4}
+        i: {inversion_bass_not_chord_tone: 1, inversion_first: 2, inversion_root: 3, inversion_second: 1, runs: 7, with_seventh: 1}
+        vi: {inversion_first: 4, inversion_second: 1, inversion_third: 1, runs: 6, with_seventh: 6}
+        ii: {inversion_bass_not_chord_tone: 2, inversion_root: 1, inversion_third: 3, runs: 6, with_seventh: 4}
+        viio: {inversion_bass_not_chord_tone: 2, inversion_root: 3, inversion_second: 1, runs: 6, with_seventh: 4}
+        iii: {inversion_bass_not_chord_tone: 1, inversion_root: 2, inversion_second: 1, inversion_third: 1, runs: 5, with_seventh: 4}
+        VI: {inversion_bass_not_chord_tone: 2, inversion_root: 1, runs: 3, with_seventh: 2}
+        iio: {inversion_third: 2, runs: 2, with_seventh: 2}
+        iv: {inversion_first: 1, inversion_root: 1, runs: 2, with_seventh: 1}
+        II: {inversion_first: 1, inversion_root: 1, runs: 2, with_seventh: 2}
+        '#viio': {inversion_root: 1, runs: 1, with_seventh: 1}
+        iiio: {inversion_bass_not_chord_tone: 1, runs: 1, with_seventh: 0}
+        '#vio': {inversion_root: 1, runs: 1, with_seventh: 0}
+        io: {inversion_second: 1, runs: 1, with_seventh: 0}
+        '#vii': {inversion_root: 1, runs: 1, with_seventh: 0}
+        VII: {inversion_root: 1, runs: 1, with_seventh: 1}
+        '#ivo': {inversion_root: 1, runs: 1, with_seventh: 1}
+      root_motion_leaving_a_seventh_chord: {falling_fifth: 19, rising_step: 13, falling_third: 9, falling_step: 9, rising_fifth: 2, rising_third: 2,
+        tritone: 1}
+    degrees_by_phase_type:
+      opening:
+        bars: 9
+        spans: 14
+        degrees:
+          I: {spans: 7, time_share: 0.639}
+          IV: {spans: 3, time_share: 0.167}
+          V: {spans: 1, time_share: 0.056}
+          ii: {spans: 1, time_share: 0.056}
+          vi: {spans: 1, time_share: 0.056}
+          viio: {spans: 1, time_share: 0.028}
+      excursion:
+        bars: 58
+        spans: 69
+        degrees:
+          i: {spans: 17, time_share: 0.28}
+          I: {spans: 14, time_share: 0.207}
+          V: {spans: 11, time_share: 0.164}
+          IV: {spans: 6, time_share: 0.06}
+          VI: {spans: 3, time_share: 0.043}
+          vi: {spans: 3, time_share: 0.043}
+          II: {spans: 2, time_share: 0.034}
+          VII: {spans: 2, time_share: 0.034}
+          iio: {spans: 2, time_share: 0.022}
+          '#viio': {spans: 1, time_share: 0.017}
+          iiio: {spans: 1, time_share: 0.017}
+          io: {spans: 1, time_share: 0.017}
+          iv: {spans: 2, time_share: 0.017}
+          viio: {spans: 1, time_share: 0.017}
+          '#vii': {spans: 1, time_share: 0.009}
+          '#vio': {spans: 1, time_share: 0.009}
+          iii: {spans: 1, time_share: 0.009}
+      home_stretch:
+        bars: 23
+        spans: 31
+        degrees:
+          V: {spans: 8, time_share: 0.283}
+          I: {spans: 7, time_share: 0.228}
+          viio: {spans: 4, time_share: 0.12}
+          iii: {spans: 4, time_share: 0.109}
+          vi: {spans: 3, time_share: 0.109}
+          ii: {spans: 3, time_share: 0.065}
+          '#ivo': {spans: 1, time_share: 0.043}
+          II: {spans: 1, time_share: 0.043}
+      pedal_block:
+        bars: 7
+        spans: 7
+        degrees:
+          I: {spans: 3, time_share: 0.429}
+          V: {spans: 3, time_share: 0.429}
+          ii: {spans: 1, time_share: 0.143}
+      close:
+        bars: 7
+        spans: 7
+        degrees:
+          I: {spans: 4, time_share: 0.571}
+          IV: {spans: 1, time_share: 0.143}
+          ii: {spans: 1, time_share: 0.143}
+          viio: {spans: 1, time_share: 0.143}
