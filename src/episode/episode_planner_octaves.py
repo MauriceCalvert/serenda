@@ -7,7 +7,7 @@ episode_planner for M008 size.
 """
 from __future__ import annotations
 
-from common.constants import MIDDLE_VOICE_ANCHOR_DEGREE
+from common.constants import FULL_MIDI_RANGE, MIDDLE_VOICE_ANCHOR_DEGREE
 from common.domain import PairedSkeleton
 from common import voice_layout
 from theory.harmony import parse_key
@@ -37,7 +37,7 @@ def nearest_register_octave(
     scan finds nothing. *compass*, when given, bounds BOTH scans: a pitch the
     instrument cannot sound is never a candidate (#0438's dominant pedal).
     """
-    c_lo, c_hi = compass if compass is not None else (0, 127)
+    c_lo, c_hi = compass if compass is not None else FULL_MIDI_RANGE
     best_oct: int = -1
     best_dist: float = float("inf")
     for o in _OCTAVE_RANGE:

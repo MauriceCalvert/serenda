@@ -59,6 +59,10 @@ The key sets are closed. A top-level genre or brief key no reader reads is refus
 refuses a `surface:` key outside the five `SurfaceRecipe` families. Each refusal is an
 `AssertionError` naming `<genre>.yaml or its brief`, the block, the key and the legal set.
 
+`subject_length_bars` is DRAWN when the genre names a `subject_length_source` and the brief states no
+length: the seed (salted `SEED_SUBJECT_LENGTH_SALT`) picks from `data/mined/<slice>/subject_length.yaml`'s
+`bars` counts (`brief_resolver_subject_length`, #0468).
+
 After overlay, the following fields are available:
 `metre`, `voice_count`, `subject_length_bars`, `inversion_distances`,
 `stretto`, `opening_degree`, `harmonic_rhythm`, `scope`,

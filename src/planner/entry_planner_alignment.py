@@ -9,11 +9,8 @@ docs/Tier4_Specs/entry_planner.md.
 """
 
 from common.domain import CadenceSpec, GeneratedSubjectPair
-from planner.entry_planner_spans import (
-    DEVELOPMENT_EPISODE_GAP_BARS,
-    _entry_bars,
-    _recap_bar,
-)
+from planner.entry_planner_grid import development_starts
+from planner.entry_planner_spans import _entry_bars, _recap_bar
 
 
 def align_journey_to_entries(
@@ -24,10 +21,12 @@ def align_journey_to_entries(
 ) -> list[tuple[int, str]]:
     """Snap every key ARRIVAL onto a development-entry START bar.
 
-    A new key must be ESTABLISHED by a subject entry in that key: the density grid
-    re-enters at ``dev_start + k*(entry_bars + DEVELOPMENT_EPISODE_GAP_BARS)`` and
-    the recap, so each tour-key arrival is moved to the nearest such start
-    (ascending, distinct) and the home return to the recap bar. Then NO entry and NO
+    A new key must be ESTABLISHED by a subject entry in that key: the development
+    re-enters on `development_starts` (the grid the entry loop walks, each statement
+    ending by the recap) and at the recap, so each arrival is moved to the nearest such
+    start (ascending, distinct). Only a start a statement can take: a 2-bar subject's
+    grid start one bar before the recap holds no entry, and an arrival snapped there
+    fell inside the episode before the recap (#0468). Then NO entry and NO
     episode straddles a key change: every note's degree frame matches its slot's
     key, so the engraver can spell it (spelling.py) and the checker sees no cross-key
     naturalisation clang. The journey's KEY SEQUENCE (L017, from the brief) is
@@ -40,9 +39,10 @@ def align_journey_to_entries(
     recap: int = _recap_bar(
         cadences=cadences, key_journey=key_journey, entry_bars=entry_bars,
     )
-    dev_start: int = 1 + voice_count * entry_bars
-    period: int = entry_bars + DEVELOPMENT_EPISODE_GAP_BARS
-    starts: list[int] = list(range(dev_start, recap, period)) + [recap]
+    starts: list[int] = [
+        s for s in development_starts(recap=recap, voice_count=voice_count, entry_bars=entry_bars)
+        if s < recap
+    ] + [recap]
 
     aligned: list[tuple[int, str]] = [key_journey[0]]
     for _bar, key in key_journey[1:]:

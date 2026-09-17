@@ -1,0 +1,20 @@
+# The two-part inventions' subject lengths (#0468, SG Session 3, 2026-09-17).
+#
+# Measured on canonical.db: the P1 imitative windows of measure_bach_countersubjects.py (main checkout,
+# output\pruned_worktrees\f0464-seat-analysis\), BWV 772-786. A subject's length is the time from voice A's first
+# attack to voice B's entry. That is measurable only where the second voice ENTERS after the first. The accompanied
+# openings (BWV 776-778, 780, 782-786: both hands from the downbeat) give no length and are not counted.
+#
+# `bars` is the invention frame's length (4/4), the subject's whole-note span rounded UP to whole bars: the
+# library frame is whole bars, and a subject longer than one 4/4 bar needs two.
+source: canonical.db P1 windows, BWV 772-786 (voice B entering after voice A)
+subjects_whole_notes:
+  BWV 772: 1/2
+  BWV 773: 2
+  BWV 774: 3/4
+  BWV 775: 3/4
+  BWV 779: 3/4
+  BWV 781: 9/8
+bars:
+  1: 4
+  2: 2

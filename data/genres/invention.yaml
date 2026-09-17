@@ -5,7 +5,7 @@ occasion:            invention
 # (subject_source_dcp.DcpSubjectSource, the sole subject source since the old generator was
 # retired -- docs/Tier3_Design/subject_generator_retirement.md). The library is indexed by
 # FRAME, so metre + subject_length_bars + harmonic_rhythm + invertible below MUST name a promoted
-# frame: 4/4 + 1 bar + bar, line (invertible: false) -> data/counterpoint/subjects/4-4_1bar_bar_2v_line/. Other frames are added by
+# frame: 4/4 + 1 or 2 bars (drawn, subject_length_source below) + bar, line (invertible: false) -> data/counterpoint/subjects/4-4_{1,2}bar_bar_2v_line/. Other frames are added by
 # sweeping (tools/dcp_subject_search.py) and promoting (tools/dcp_promote_subjects.py). The
 # occasion's default_idiom: dialogue is inherited here (imitative admits it), so no explicit
 # idiom key.
@@ -22,6 +22,11 @@ metre:               [4, 4]
 voice_count:         2
 # The DCP subject-library frame (with metre + harmonic_rhythm + invertible): 4/4 + 1 bar + bar.
 subject_length_bars: 1
+# The subject's length is DRAWN per seed from Bach's measured invention subjects
+# (data/mined/inventions/subject_length.yaml: 4 of 6 one bar, 2 of 6 two bars; #0468), so the frame is
+# 4-4_1bar_bar_2v_line or 4-4_2bar_bar_2v_line. subject_length_bars above is what a brief that pins no length and
+# a reader without the draw sees; a brief that states subject_length_bars pins it.
+subject_length_source: inventions
 # Ruled `false` on 2026-09-15 (a countersubject chosen for its LINE, sg_engaging_subjects_solution.md 4.6), but
 # the line frame's plain-mode solve was measured to plunge, so its countersubject is CONSTRUCTED (4.7, landed
 # 2026-09-16). The operator's blind ear preferred it 11-4 over the invertible frame and ruled its leaps acceptable;

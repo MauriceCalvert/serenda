@@ -227,6 +227,10 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # optional; default "ordinary". The rung the
                                                           # DCP subject draw filters to; "solo" composes
                                                           # a product-A subject on demand.
+                    subject_length_source: STRING         # optional; a data/mined slice whose
+                                                          # subject_length.yaml the seed draws
+                                                          # subject_length_bars from (#0468); a
+                                                          # brief stating subject_length_bars pins it
                     subject_rhythm_source: "inventions" | "canon"
                                                           # optional; default "inventions". WHICH mined
                                                           # table the product-A composer draws its

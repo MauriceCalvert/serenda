@@ -78,6 +78,11 @@ self-labelling:
   notes against 6.79 in the first complex frame.
 - `4-4_1bar_bar_2v_line/` — the invention's LINE frame (`invertible: false`): composed subjects against CONSTRUCTED
   countersubjects (§4.7 of `docs/Tier3_Design/sg_engaging_subjects_solution.md`), every row certified at the octave.
+- `4-4_2bar_bar_2v_line/` — the invention's 2-bar LINE frame (2026-09-17, #0468): the same composer and constructed
+  countersubjects over a 2-bar I→V skeleton (`--length-bars 2 --harmonic-rhythm bar --invertible false`, 100 seeds;
+  85759 pairs, 1306 invertible at all three distances, 0 prizes). The invention draws it when its seed draws a 2-bar
+  subject (`subject_length_source: inventions`, Bach's measured 2 in 6). Blind Bob preferred the 2-bar invention in
+  both pairs heard (C/1000, G/1005).
 - `4-4_1bar_bar_3v/`  — the 3-voice sinfonia frame (subject + CS1 + CS2), design S8, LAYERED onto
   `4-4_1bar_bar_2v` (`--voices 3`). Re-layered 2026-09-16 onto the frame re-swept for #0436/#0391: 497 subjects
   layered, 3,895 candidate triples, 305 admitted (27 prizes), every pair invertible at the octave, tenth and twelfth.

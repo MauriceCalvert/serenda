@@ -99,6 +99,8 @@ All required by the imitative model; the other Forms supply inert defaults, so a
 genre may omit them.
 
 - `subject_length_bars` — length of the generated subject, a positive integer of bars.
+- `subject_length_source` — optional; a `data/mined/<slice>` folder whose `subject_length.yaml` the seed draws
+  the length from (`brief_resolver_subject_length`, #0468). A brief that states `subject_length_bars` pins it.
 - `inversion_distances` — list of inversion steps (values in the valid step set); length must be
   `voice_count - 1`.
 - `stretto` — `none`, `optional`, `expected`, or `required`.

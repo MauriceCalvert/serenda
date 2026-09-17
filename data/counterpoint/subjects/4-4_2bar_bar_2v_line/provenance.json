@@ -1,0 +1,30 @@
+{
+  "source": "D:\\projects\\serenda\\output\\pruned_worktrees\\sg-2bar-invention\\s3\\line2\\4-4_2bar_bar_2v_line\\subject_prizes.yaml",
+  "git_rev": "d8d4542a7741b068dc20e55f184b4f77638ac9e8",
+  "frame": {
+    "metre": [
+      4,
+      4
+    ],
+    "bars": 2,
+    "harmonic_rhythm": "bar",
+    "voice_count": 2,
+    "invertible": false
+  },
+  "subject_source": {
+    "product": "complex",
+    "archetype": "mixed",
+    "rhythm_source": "inventions",
+    "head_rhythms": "distinctive",
+    "countersubject": "constructed"
+  },
+  "subjects": 500,
+  "minor": 257,
+  "sweep_counts": {
+    "pairs_collected": 85759,
+    "invertible_all_three": 1306,
+    "with_stretto": 3,
+    "prize_count": 0,
+    "listed_in_manifest": 500
+  }
+}

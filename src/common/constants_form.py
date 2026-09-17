@@ -108,6 +108,7 @@ SEED_FORM_LEAD_SALT: int = 409  # the woven lead-rotation draw (Phase 4)
 SEED_FORM_METRE_SALT: int = 421  # the composing-metre draw: the seed picks a metre from the
                                  # genre's available mined metres (brief_resolver_metre). Distinct
                                  # from every other stream read against one seed, per the note above.
+SEED_SUBJECT_LENGTH_SALT: int = 443  # the imitative subject-length draw (brief_resolver_subject_length, #0468)
 SEED_EPISODE_HARMONY_SALT: int = 433  # the per-episode half-bar root-motion walk (moving-bass
                                       # progression). Salted further by the episode's gap index so
                                       # each episode of one piece draws an independent sequence.

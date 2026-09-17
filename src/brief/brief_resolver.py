@@ -29,6 +29,7 @@ from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
 from brief.brief_resolver_metre import resolve_metre
+from brief.brief_resolver_subject_length import resolve_subject_length
 from brief.brief_resolver_tempo import resolve_tempo
 from brief.vector_resolver import resolve_vectors
 from surface.surface_recipe import surface_recipe_from_block
@@ -306,7 +307,8 @@ def resolve(
         engrave_metre=engrave_metre,
         engrave_solo=engrave_solo,
         voice_count=genre.voice_count,
-        subject_length_bars=genre.knobs.subject_length_bars,
+        subject_length_bars=resolve_subject_length(
+            merged=merged, brief=brief, seed=journey.seed, declared=genre.knobs.subject_length_bars),
         inversion_distances=list(genre.knobs.inversion_distances),
         stretto=genre.knobs.stretto,
         opening_degree=genre.knobs.opening_degree,

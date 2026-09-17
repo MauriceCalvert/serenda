@@ -13,7 +13,6 @@ from fractions import Fraction
 from common.constants import (
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,
-    MIN_EPISODE_BARS,
 )
 from common.domain import (
     CadenceSpec,
@@ -26,6 +25,7 @@ from common.domain import (
 )
 from planner import arc_planner
 from planner.entry_planner_build import _build_entry
+from planner.entry_planner_grid import DEVELOPMENT_EPISODE_GAP_BARS, abutted
 from planner.entry_planner_lines import _fit_and_assign
 from planner.entry_planner_treatment import treatment_for
 from planner.entry_planner_registers import _registers_for_entry
@@ -109,14 +109,6 @@ def _append_exposition_entries(
         ))
 
 
-# The connective episode between two development re-entries (bars). A real
-# invention re-enters the subject roughly every (subject + a short episode) --
-# BWV 775/780 run ~1 entry per 3 bars -- so the gap is short: episodes are
-# connective tissue, not the 6-9 bar voids the old per-cadence rule left (and which
-# no fill can develop). It equals MIN_EPISODE_BARS -- the tightest renderable gap
-# (a shorter one is < 2 knots and cannot be built) -- so the grid is as dense as
-# the renderer allows.
-DEVELOPMENT_EPISODE_GAP_BARS: int = MIN_EPISODE_BARS
 
 
 def _recap_bar(
@@ -198,11 +190,9 @@ def _append_development_entries(
     dev_index: int = 0
     bar: int = dev_start
     while bar + entry_bars <= peroration_bar:
-        # Never strand a sub-2-bar gap before the peroration: a 1-bar leftover is
-        # an unrenderable episode (< MIN_EPISODE_BARS knots), so abut the peroration
-        # (gap 0) instead -- the gap BEFORE this entry absorbs the extra bar.
-        if 0 < peroration_bar - (bar + entry_bars) < MIN_EPISODE_BARS:
-            bar = peroration_bar - entry_bars
+        # Never strand a sub-2-bar gap before the peroration (`abutted`); without a collision nudge
+        # this walk visits exactly `development_starts`, the grid the key alignment snaps to.
+        bar = abutted(bar=bar, recap=peroration_bar, entry_bars=entry_bars)
         bars_used: range = range(bar, bar + entry_bars)
         # A slot colliding with the reserved final cadence or a placed entry:
         # nudge forward a bar and retry rather than drop the re-entry.

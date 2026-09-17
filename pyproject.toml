@@ -60,6 +60,7 @@ py-modules = [
     "driver_capability",
     "driver_outputs",
     "driver_pipeline",
+    "driver_refusal",
     "driver_reprise",
     "driver_scoring",
     "driver_sidecar",

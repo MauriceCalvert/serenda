@@ -41,11 +41,15 @@ As-built deltas from the original draft (code wins):
 ### `align_journey_to_entries(key_journey: list[tuple[int, str]], pair: GeneratedSubjectPair, voice_count: int, cadences: list[CadenceSpec]) -> list[tuple[int, str]]`
 
 Snap every key ARRIVAL onto a development-entry START bar (exported from
-`entry_planner`; implemented in `entry_planner_spans.py`). A new key must be
-ESTABLISHED by a subject entry in that key, so each tour-key arrival is moved to
-the nearest development-entry start — `dev_start + k*(entry_bars + DEVELOPMENT_EPISODE_GAP_BARS)`,
-ascending and distinct — and the home return to the recap bar (`_recap_bar`, which
-ties the peroration to the tonic return). Then NO entry and NO episode straddles a
+`entry_planner`; implemented in `entry_planner_alignment.py`). A new key must be
+ESTABLISHED by a subject entry in that key, so each arrival is moved to the nearest
+start an entry is actually placed on, ascending and distinct: `development_starts`
+(`dev_start + k*(entry_bars + DEVELOPMENT_EPISODE_GAP_BARS)`, each statement ending by
+the recap, the last abutted to the recap where it would strand a gap shorter than
+`MIN_EPISODE_BARS` -- the grid `_append_development_entries` walks) and the recap bar
+(`_recap_bar`, which ties the peroration to the tonic return). An arrival on a start
+no statement fits (a 2-bar subject one bar before the recap) fell inside an episode
+(#0468). Then NO entry and NO episode straddles a
 key change: every note's degree frame matches its slot's key, so the engraver spells
 it (`output/spelling.py`) and the checker raises no cross-key naturalisation clang
 (the `unwarranted_chromatic` a straddle produced). The journey's KEY SEQUENCE (L017,
