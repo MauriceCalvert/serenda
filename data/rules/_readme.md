@@ -25,48 +25,30 @@ The deprecated `counterpoint_rules.yaml` is a tombstone — a comment pointing a
 
 ### `sg_tunables.yaml` — subject-generator calibration
 
-Loaded at import by `src/theory/sg_constants.py`; every key is consumed by a solver term, a gate,
-or a pool bound (the 2026-07-21 knob diet removed the dead ones). Values are the frozen v8
-behaviour — **editing them changes generator output** (ruling 3). `int`/`float` accessors assert
-per key; three load-time invariants (`assert_knob_invariants`) keep a soft limit below its hard
-cap.
+Loaded at import by `src/theory/sg_constants.py` (`tunable_float`, which asserts the key and its type); the R014
+guard (`assert_r014_ordering`) refuses any key that names a never-relax class. **Editing a value changes output.**
+Every key must have a reader:
 
-- `kopfmotiv_span_fugue` (5) / `kopfmotiv_span_inv` (9) — max kopfmotiv pitch span (diatonic
-  steps) for fugue vs invention subjects. Each must be `>= km_leap_floor_diatonic` or the
-  enumerated head pool is empty.
-- `subject_max_span_diatonic` (14) — total subject span ceiling; `span_soft_limit` must sit below
-  it.
-- `cs_max_descent_diatonic` (3) — max net descent of the countersubject.
-- `tonic_max_recurrence` (2) — tonic repetitions allowed in the subject.
-- `km_tonic_max_count` (1) — tonic occurrences allowed in the kopfmotiv.
-- `km_min_characteristic_leaps` (1) — realised leaps the kopfmotiv must contain.
-- `km_leap_floor_diatonic` (3) — smallest interval counting as such a leap (3 = a fourth).
-- `phase3_subject_cap` (30) — subjects enumerated per kopfmotiv.
-- `figure_weight` (100) — phase-3 CP-SAT reward for figure regularity.
-- `ascending_bonus` (10) — reward for upward direction.
-- `span_bonus` (30) — reward for a wide (soft-limited) range.
-- `leap_bonus` (10) — reward for characteristic leaps (operator-ruled S=40/L=10, OD-2).
-- `span_excess_penalty` (40) — penalty beyond the soft span limit.
-- `span_soft_limit` (10) — preferred max span (diatonic steps).
-- `stepwise_weight` (40) — the single stepwise lever for **both** voices (OD-2 "one lever, two
-  voices"); the subject's effective reward is `round(stepwise_weight * affect step_bias)`, the CS
-  uses it flat.
-- *(Removed 2026-09-17: `line_span_soft_target`, `line_span_excess_penalty`, `line_span_safety_ceiling`. No solver
-  read the first two; the ceiling of 16 is replaced by the countersubject span law, drawn from and capped by
-  Bach's measured spans — `data/mined/_corpus/countersubject_span.yaml`, `counterpoint.span_draw`,
-  `docs/Tier3_Design/counterpoint_solver_legal_set.md` §20.)*
-- `gesture_pool_bias` (0.5) — soft score bonus for a curated head-gesture seed admitted to the
-  kopfmotiv pool, and the shuffled-pool promotion fraction. Operator-ruled 0.5 (S1 audition);
-  written with a decimal because fractional values are meaningful. `0` = gestures not instantiated
-  (byte-identical v8); `1.0` = every surviving gesture outranks every v8 candidate.
-- `contrary_motion_bonus` (30) — countersubject CP-SAT reward for contrary motion.
+- `subject_long_note_fraction_max` (0.6) — the rhythm gate: a subject whose quarter-or-longer notes exceed this
+  fraction is plodding (corpus p90). Read by the corpus subject extractor (`corpus.tools.subject_extract.reject`).
+
+*(Removed 2026-09-17, by audit: the 17 other keys had no reader but their own `sg_constants` export and a load-time
+invariant, the kopfmotiv / continuation / countersubject engine that consumed them having been deleted @`128812bf`
+(2026-08-19) — `kopfmotiv_span_fugue`, `kopfmotiv_span_inv`, `subject_max_span_diatonic`, `cs_max_descent_diatonic`,
+`tonic_max_recurrence`, `km_tonic_max_count`, `km_min_characteristic_leaps`, `km_leap_floor_diatonic`,
+`phase3_subject_cap`, `figure_weight`, `ascending_bonus`, `span_bonus`, `leap_bonus`, `span_excess_penalty`,
+`span_soft_limit`, `stepwise_weight`, `contrary_motion_bonus` — with the invariant that guarded only them,
+`assert_knob_invariants`. Earlier the same day: `line_span_soft_target`, `line_span_excess_penalty`,
+`line_span_safety_ceiling`, replaced by the countersubject span law — `counterpoint.span_draw`,
+`docs/Tier3_Design/counterpoint_solver_legal_set.md` §20. `gesture_pool_bias` retired with the kopfmotiv engine,
+2026-08-19. The live subject composer's compass is `counterpoint.gesture_legal.AMBITUS_CAP_ST`.)*
 
 ### `cs_weights.yaml` — countersubject expressive weights
 
 Loaded by `src/subject_generator/countersubject.py` (`_load_cs_weights`, cached). **Defaults to
 zero for each key when the file or key is absent**, so v8 output stays byte-identical until the
 operator moves a weight; the current file moves them off zero (v1.2 Phase R item 7). Values are
-`int`. Scale reference: `contrary_motion=30`, `leap=20`, `figure=100` (`sg_constants.py`).
+`int`. Scale reference: `contrary_motion=30`, `leap=20`, `figure=100` (the retired `sg_tunables.yaml` weights).
 
 - `suspension_chain_bonus` (60) — reward a chain of linked suspensions above the subject.
 - `suspension_individual_bonus` (40) — reward each single suspension.

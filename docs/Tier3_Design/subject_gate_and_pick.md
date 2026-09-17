@@ -107,6 +107,11 @@ CS suspension/contrary bonuses (`cs_weights.yaml`, out of scope here).
 
 Net: ~34 numbers → ~12, one new; archetype pin becomes an admit-only-that-family gate (boolean).
 
+*(2026-09-17: an audit of `data/rules/sg_tunables.yaml` found every KEEP knob above, and the seven continuation
+weights, read by nothing -- the engine they gated was deleted @`128812bf`, 2026-08-19 -- and deleted them with their
+`sg_constants` exports and `relaxation.assert_knob_invariants`. `subject_long_note_fraction_max`, the ADD, is the one
+key left; the corpus subject extractor reads it.)*
+
 ## 7. Falsifiable checks (each ships a must-reject fixture — E007)
 
 - `check_rhythm_gate_rejects_minim_dominated` — >60% quarter+ rejected; sustained-opening-then-run

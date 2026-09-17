@@ -34,26 +34,10 @@ def _load_tunables() -> dict:
 _TUNABLES: dict = _load_tunables()
 
 # #0001: the R014 relaxation hierarchy is data; assert at load time
-# that the calibration weights respect it (guards every OD-2 sweep).
-# assert_knob_invariants (knob diet 2026-07-21) guards the cross-knob
-# soft-limit-below-hard-cap invariants, so a survivor cannot be silently
-# switched off by a bad edit.
-from theory.relaxation import (  # noqa: E402
-    assert_knob_invariants,
-    assert_r014_ordering,
-)
+# that no tunable prices a never-relax class as a soft weight.
+from theory.relaxation import assert_r014_ordering  # noqa: E402
 
 assert_r014_ordering(tunables=_TUNABLES)
-assert_knob_invariants(tunables=_TUNABLES)
-
-
-def tunable_int(name: str) -> int:
-    assert name in _TUNABLES, f"sg_tunables.yaml is missing key {name!r}"
-    value: object = _TUNABLES[name]
-    assert isinstance(value, int) and not isinstance(value, bool), (
-        f"sg_tunables.yaml key {name!r} must be an integer, got {value!r}"
-    )
-    return value
 
 
 def tunable_float(name: str) -> float:
@@ -72,25 +56,6 @@ def tunable_float(name: str) -> float:
 KM_MIN_NOTES:         int = 3
 KAD_MIN_NOTES:       int = 2
 FORT_MIN_NOTES:       int = 3
-
-# ---------------------------------------------------------------------------
-# Kopfmotiv span limits
-# ---------------------------------------------------------------------------
-
-KOPFMOTIV_SPAN_FUGUE: int = tunable_int("kopfmotiv_span_fugue")
-KOPFMOTIV_SPAN_INV:   int = tunable_int("kopfmotiv_span_inv")
-
-CS_MAX_DESCENT_DIATONIC: int = tunable_int("cs_max_descent_diatonic")
-SUBJECT_MAX_SPAN_DIATONIC: int = tunable_int("subject_max_span_diatonic")
-
-# ---------------------------------------------------------------------------
-# Tonic recurrence
-# ---------------------------------------------------------------------------
-
-TONIC_MAX_RECURRENCE: int = tunable_int("tonic_max_recurrence")
-KM_TONIC_MAX_COUNT:          int = tunable_int("km_tonic_max_count")
-KM_MIN_CHARACTERISTIC_LEAPS: int = tunable_int("km_min_characteristic_leaps")
-KM_LEAP_FLOOR_DIATONIC:      int = tunable_int("km_leap_floor_diatonic")
 
 # ---------------------------------------------------------------------------
 # Rhythm gate (subject_gate_and_pick.md): a subject is minim/quarter-DOMINATED --
@@ -166,25 +131,9 @@ CODETTA_MAX_BARS:        int = 2
 # CP-SAT pipeline constants (T2+)
 # ---------------------------------------------------------------------------
 
-PHASE3_SUBJECT_CAP:       int = tunable_int("phase3_subject_cap")
 CELL_TABLE_MAX_CELLS:     int = 40
 SOLVER_TIME_LIMIT_MS:     int = 800
 CS_SOLVER_TIME_LIMIT_MS:  int = 200
-
-# Objective weights (subject continuation, Phase 3)
-FIGURE_WEIGHT:            int = tunable_int("figure_weight")
-ASCENDING_BONUS:          int = tunable_int("ascending_bonus")
-SPAN_BONUS:               int = tunable_int("span_bonus")
-LEAP_BONUS:               int = tunable_int("leap_bonus")
-SPAN_EXCESS_PENALTY:      int = tunable_int("span_excess_penalty")
-SPAN_SOFT_LIMIT:          int = tunable_int("span_soft_limit")
-# The stepwise lever (v1_4_plan M2, OD-2): ONE knob for BOTH voices (OD-2
-# "one lever, two voices"; the former SUBJECT_STEP_WEIGHT and STEPWISE_BONUS
-# were merged 2026-07-21). The subject's effective stepwise reward is
-# round(STEPWISE_WEIGHT * affect step_bias), so an affect promising more
-# stepwise motion gets proportionally more of it; the CS solve uses it flat
-# (see countersubject.py). 0 = the frozen v8 objective.
-STEPWISE_WEIGHT:          int = tunable_int("stepwise_weight")
 
 # Structural guard, not calibration: cartesian interval resolution per
 # gesture is capped here (current data peaks at 8 instantiations).
@@ -201,7 +150,7 @@ KM_ARCHETYPE_STEER_WEIGHT: float = 1000.0
 
 # Diatonic interval magnitudes that classify a candidate's family profile
 # (#0101). A step is a second, a third is a skip, a leap is >= a fourth (the
-# v8 enumerator's KM_LEAP_FLOOR_DIATONIC). These are the family fingerprints the
+# retired v8 enumerator's leap floor). These are the family fingerprints the
 # positional steer matches enumerated candidates against.
 KM_ARCHETYPE_STEP_INTERVAL:  int = 1  # |diatonic interval| of a scalar step
 KM_ARCHETYPE_THIRD_INTERVAL: int = 2  # |diatonic interval| of a triadic third
@@ -224,10 +173,6 @@ KM_SEQUENCE_TRANSPOSE_INTERVALS: tuple[int, ...] = (2, -2, 1, -1)  # of the rest
 # leapier constructed sequence outranks it, keeping the pinned-sequence head
 # distinct from the pinned-scalar head. In (0, 1).
 KM_SEQUENCE_STEPWISE_FACTOR:   float = 0.5
-
-# Objective weights (countersubject, Phase 4+). The CS stepwise reward is the
-# shared STEPWISE_WEIGHT (one lever, two voices); there is no separate CS knob.
-CONTRARY_MOTION_BONUS:    int = tunable_int("contrary_motion_bonus")
 
 # CS rhythm pre-filtering cap
 CS_RHYTHM_CANDIDATES_MAX: int = 40

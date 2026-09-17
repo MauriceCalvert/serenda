@@ -30,8 +30,8 @@ from counterpoint.vertical import Verticals
 
 # Melodic weights as (soprano, bass): the subject (voice 0) prizes the step and prices a repeat;
 # the countersubject (voice >= 1) steps and leaps equally and repeats free (corpus bass profile).
-W_STEP: tuple[int, int] = (40, 25)          # soprano: old STEPWISE_WEIGHT; bass: == leap
-W_LEAP: tuple[int, int] = (10, 25)          # soprano: old LEAP_BONUS; bass: == step
+W_STEP: tuple[int, int] = (40, 25)          # soprano: the retired SG's stepwise weight; bass: == leap
+W_LEAP: tuple[int, int] = (10, 25)          # soprano: the retired SG's leap bonus; bass: == step
 W_REARTICULATION: tuple[int, int] = (25, 0)  # soprano prices a repeat; the bass may repeat freely
 W_RUN_CONTINUITY: int = 40                   # same-direction continuation across a held note (#0088)
 

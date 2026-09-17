@@ -1,77 +1,22 @@
 # Subject-generator calibration tunables (A001: rules are data).
 #
-# Loaded by src/theory/sg_constants.py at import. These are the guesswork
-# musical calibration values, migrated from Python literals 2026-06-11 with
-# IDENTICAL values (byte-identical output is the migration's acceptance gate).
-# Structural invariants (zone minima, chord tables, valid durations, solver
-# time limits) remain in sg_constants.py — they are not calibration.
+# Loaded by src/theory/sg_constants.py at import (`tunable_float`). Editing a value here CHANGES output.
 #
-# Ruling 3 (v8 freeze) note: editing values here CHANGES generator output.
-# The defaults in this file ARE the frozen v8 behaviour.
-#
-# Every key here is CONSUMED by a solver term, a gate, or a pool bound — the
-# knob diet (docs/Tier3_Design/subject_generator_knob_diet.md, 2026-07-21)
-# removed the dead, cannot-bite, and settled keys. Three load-time invariants
-# (sg_constants.py) keep a survivor from being silently switched off: a soft
-# limit must sit below its hard cap.
-
-# --- Kopfmotiv pitch-span limits (diatonic steps) ---
-kopfmotiv_span_fugue: 5      # max kopfmotiv span for fugue subjects
-kopfmotiv_span_inv: 9        # max kopfmotiv span for invention subjects
-subject_max_span_diatonic: 14  # total subject span ceiling
-cs_max_descent_diatonic: 3   # max net descent of the countersubject
-
-# --- Kopfmotiv character requirements ---
-tonic_max_recurrence: 2      # tonic repetitions allowed in the subject
-km_tonic_max_count: 1        # tonic occurrences allowed in the kopfmotiv
-km_min_characteristic_leaps: 1  # realised leaps the kopfmotiv must contain
-km_leap_floor_diatonic: 3    # smallest interval counting as such a leap (3 = fourth)
+# Every key here must have a reader. The 2026-09-17 audit found 17 of the 18 keys then here read by nothing
+# but their own sg_constants export and a load-time invariant: the kopfmotiv/continuation/countersubject engine
+# that consumed them was deleted @128812bf (2026-08-19, retirement Phases 4/5b/6). They were deleted with their
+# exports and the invariant that guarded only them (theory.relaxation.assert_knob_invariants):
+#   kopfmotiv_span_fugue, kopfmotiv_span_inv, subject_max_span_diatonic, cs_max_descent_diatonic,
+#   tonic_max_recurrence, km_tonic_max_count, km_min_characteristic_leaps, km_leap_floor_diatonic,
+#   phase3_subject_cap, figure_weight, ascending_bonus, span_bonus, leap_bonus, span_excess_penalty,
+#   span_soft_limit, stepwise_weight, contrary_motion_bonus.
+# The live subject composer's compass is counterpoint.gesture_legal.AMBITUS_CAP_ST; a countersubject's span is the
+# countersubject span law (counterpoint.span_draw, docs/Tier3_Design/counterpoint_solver_legal_set.md section 20).
 
 # --- Rhythm gate (subject_gate_and_pick.md) ---
 # Reject a subject whose fraction of quarter-or-longer notes exceeds this. Corpus p90 over
 # 43,793 mined subjects (canonical.db tTheme role=subject; p50=0.0 -- half of real subjects
 # are pure sub-quarter running). Rejects minim/quarter-DOMINATED (plodding) subjects while
-# admitting one sustained OPENING note before a run. Binds the gesture seeds too.
+# admitting one sustained OPENING note before a run. Read by the corpus subject extractor
+# (corpus.tools.subject_extract.reject).
 subject_long_note_fraction_max: 0.6
-
-# --- Kopfmotiv selection / pooling ---
-phase3_subject_cap: 30       # subjects enumerated per kopfmotiv
-
-# --- Subject continuation objective weights (phase 3 CP-SAT) ---
-figure_weight: 100           # figure regularity
-# oscillation_penalty deleted #0005: the k+2 oscillation ban is a hard
-# generator constraint (solver.py, D010), never a priced soft penalty.
-ascending_bonus: 10          # reward upward direction
-span_bonus: 30               # reward wide (soft-limited) range
-# OD-2 verdict landed 2026-06-12 (operator-ruled S=40/L=10 after the
-# audition: the vectors sound alike, so the census decides — every
-# seed's subject >= 0.50 stepwise at these values, vs 0.33 at v8's
-# leap_bonus 20 / step weight 0).
-leap_bonus: 10               # reward characteristic leaps
-span_excess_penalty: 40      # penalty beyond the soft span limit
-span_soft_limit: 10          # preferred max span (diatonic steps)
-# Stepwise lever (v1_4 M2, OD-2): ONE knob, both voices (OD-2 ruling
-# "one lever, two voices"; the former subject_step_weight and stepwise_bonus
-# were merged 2026-07-21, both 40). The subject's effective stepwise reward is
-# round(stepwise_weight * affect step_bias), so Klage (0.60) walks more than
-# Freude; the CS solve uses it flat.
-stepwise_weight: 40
-
-# The line span is no longer a tunable (2026-09-17): the three `line_span_*` keys were a soft target and
-# price no solver read and a safety ceiling of 16 no Bach countersubject approaches. A countersubject's span
-# is the countersubject span law, drawn from and capped by Bach's measured spans
-# (data/mined/_corpus/countersubject_span.yaml, counterpoint.span_draw,
-# docs/Tier3_Design/counterpoint_solver_legal_set.md section 20).
-
-# (The head-gesture vocabulary bias `gesture_pool_bias` was retired with the kopfmotiv
-# engine -- retirement Phase 4, operator ruling 2026-08-19.)
-
-# --- Countersubject objective weights (phase 4+ CP-SAT) ---
-contrary_motion_bonus: 30
-# The CS stepwise reward is the shared stepwise_weight above (one lever, two
-# voices). The suspension CP-SAT terms live solely in data/rules/cs_weights.yaml
-# (suspension_chain_bonus / suspension_individual_bonus, threaded into
-# CounterpointWeights and read by cs_contributions.py). Former dead duplicates
-# here (and oblique_motion_bonus) were removed 2026-06-25 (#0096/#0097): they
-# loaded into sg_constants but no solver consumed them — the single source of
-# truth is cs_weights.yaml.

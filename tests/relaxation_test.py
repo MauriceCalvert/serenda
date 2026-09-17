@@ -5,7 +5,6 @@ import pytest
 
 from theory.relaxation import (
     SG_PENALTY_TIERS,
-    assert_knob_invariants,
     assert_r014_ordering,
     load_relaxation_tiers,
 )
@@ -77,26 +76,3 @@ class CheckOrderingGuardRejects:
             assert_r014_ordering(
                 tunables={"x_knob": 5}, penalty_tiers=synthetic,
             )
-
-
-class CheckKnobInvariants:
-    """The knob-diet cross-knob guard (2026-07-21): a soft limit must sit
-    below its hard cap, or the survivor is silently switched off. Each reject
-    doctors the live tunables to violate exactly one invariant (falsifiable)."""
-
-    def check_live_tunables_pass(self) -> None:
-        assert_knob_invariants(tunables=_TUNABLES)
-
-    def check_span_soft_limit_at_hard_cap_rejected(self) -> None:
-        # span_soft_limit == subject_max_span_diatonic -> excess ceiling 0.
-        bad: dict = dict(_TUNABLES)
-        bad["span_soft_limit"] = bad["subject_max_span_diatonic"]
-        with pytest.raises(AssertionError, match="span_soft_limit"):
-            assert_knob_invariants(tunables=bad)
-
-    def check_kopfmotiv_span_below_leap_floor_rejected(self) -> None:
-        # kopfmotiv_span_fugue < km_leap_floor_diatonic -> empty enumerated pool.
-        bad: dict = dict(_TUNABLES)
-        bad["kopfmotiv_span_fugue"] = bad["km_leap_floor_diatonic"] - 1
-        with pytest.raises(AssertionError, match="kopfmotiv_span_fugue"):
-            assert_knob_invariants(tunables=bad)

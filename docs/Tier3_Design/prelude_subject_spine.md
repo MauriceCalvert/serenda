@@ -100,7 +100,7 @@ the rhythm geometry and every admission parameter; nothing is inferred from the 
 | | `subject_cell_request` (the invention) | `figure_cell_request` (the prelude) |
 |---|---|---|
 | note counts | the kopfmotiv ZONE geometry (`min_zone = bl/3`, `km_dur_cap`) | those whose statement DIVIDES the bar |
-| required leaps | the tunable (`km_min_characteristic_leaps = 1`) | **0** |
+| required leaps | the tunable (`km_min_characteristic_leaps = 1`; *deleted 2026-09-17, read by nothing*) | **0** |
 | sized by | a head sitting in front of two more zones | TILING |
 
 Selected by a new genre field `cell_kind` (default `subject`), because `cell_source` can no longer
