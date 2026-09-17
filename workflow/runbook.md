@@ -329,6 +329,18 @@ samples tune themselves, and read a flute whose bends reach it at full size as E
 python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --publish
 ```
 
+To publish a piece already composed to a folder (the one you auditioned), give the folder:
+
+```
+publish.cmd d:\downloads\serenda\duetto
+```
+
+(`tools/publish_folder.py`.) The folder must hold exactly one `<stem>.human.mid` with its
+`<stem>.brief` and `<stem>.note`. It re-composes the piece from the `.brief`'s own inputs
+through this same publish procedure, then exits 1 unless the bundle's `.note` equals the
+folder's byte for byte, so it never ships a different piece under that name. The `.human.mid`
+and FLAC are re-humanised at the publish condition (0.4).
+
 - Writes `publish/NNN_Title_Key_Mode_Ensemble/` (auto-indexed; `--index N` to force
   a slot, refuses to overwrite). Bundle (eight files, a declared allow-list —
   `publish._BUNDLE_SUFFIXES`): `.note`, `.mid`, `.human.mid`, `.flac`
