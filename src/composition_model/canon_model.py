@@ -102,6 +102,13 @@ class CanonModel(ImitativeModel):
     ) -> list[tuple[int, str]]:
         return key_journey               # one key, nothing to snap
 
+    def final_running_subdivision(
+        self, *, rhythmic_archetype: str, continuous_flow: bool, base_subdivision: int,
+    ) -> Fraction | None:
+        """No final to keep a surface for: a canon appends no close, so its metre draw is never
+        narrowed by one (`brief_resolver_metre`). The same answer `final_cadence_request` gives."""
+        return None
+
     def final_cadence_request(self, *, brief: ResolvedBrief, scoring: Scoring) -> None:
         """No final: a canon stamps no cadence (`plan_spine` returns none), so it appends no close
         and a length request has nothing to narrow by (#0346)."""

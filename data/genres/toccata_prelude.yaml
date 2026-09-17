@@ -5,10 +5,10 @@
 # "fixed-division leaping-bass toccata", the sharpest gap of the three it named, and the one
 # fixed-division piece of the 20 motion preludes (data/mined/motion_preludes/break_grammar.yaml).
 #
-# It shares the `prelude` occasion, Form, slice, walk, cell pool, register authority and consort:
-# the ONLY key that differs is `contract`, so `prelude` is byte-identical and the operator hears
-# the contract alone. Everything below `contract` is prelude.yaml's own setting, restated because
-# a preset carries its keys (see that file for each key's reason).
+# It shares the `prelude` occasion, Form, slice, walk, cell pool, register authority and consort,
+# and restates prelude.yaml's settings because a preset carries its keys (see that file for each
+# key's reason). What differs is commented where it is set: `contract` (the line itself),
+# `default_affect` (a toccata runs), `metre_exclude` (3/8) and `harmonic_rhythm: bar`.
 occasion:            prelude
 form:                device_schedule
 schedule_type:       motion_preludes
@@ -21,22 +21,22 @@ continuous_flow:     true
 # The two-voice contract this line pins (common.constants_two_voice_contract): every spin device
 # wears the leaping bass (realizer.spun_leapbass) and no device swaps the figure between the hands.
 contract:            fixed_leaping_bass
-subject_length_bars: 2
 humanisation_intensity: 0.4
 # Freude (joy): a brisk, bright, running MAJOR affect -- a toccata runs, it does not stroll. The
 # prelude's Zaertlichkeit gives a walking Andante; 850 is a running D-major piece. EAR-GATED (the
 # first audition of this line decides the affect; a tempo is heard, not derived).
 default_affect:      Freude
 metre:               [4, 4]
-# prelude.yaml's four unreachable metres, plus 3/8: a 3/8 bar has ONE beat, so a bass that strikes
-# once per beat strikes once a bar -- a pedal, not a leaping bass. The little 3/8 preludes that
-# run over a moving bass (BWV 935/938) move it in eighths, which is the interlocked engine's
-# territory (B1b), not this contract's.
-metre_exclude:       [[2, 2], [3, 2], [9, 8], [12, 8], [3, 8]]
+# prelude.yaml's metre palette -- the pool's metres, narrowed per piece to those its close can be
+# drawn in -- less 3/8. The 3/8 ruling (B1a) reasoned that a 3/8 bar has ONE beat, so a bass
+# striking once per beat would strike once a bar, a pedal; the little 3/8 preludes over a moving
+# bass (BWV 935/938) move it in eighths, the interlocked engine's territory (B1b, since retired by
+# ear). The code does not do that: `theory.metre_beats` counts 3/8 as THREE eighth beats, so this
+# bass would strike three eighths a bar -- the moving bass the ruling assigned to B1b. The exclusion
+# stands on the ruling; its premise is finding #0476.
+metre_exclude:       [[3, 8]]
 voice_count:         2
 consort:             harpsichord
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
-development_journey_major: [V]
-development_journey_minor: [v]

@@ -1,6 +1,6 @@
 # rhetoric
 
-**The affect / rhetoric layer's data home.** One file here, plus the `affects/` subfolder.
+**The affect / rhetoric layer's data home.** Two files here, plus the `affects/` subfolder.
 An *affect* (the named passion a genre is composed in) supplies mode, tempo character,
 interval vocabulary and a default tension curve; the file here holds the named dramaturgic
 arcs a piece may follow (`tension_curves.yaml`). The affect definitions themselves are one
@@ -30,6 +30,20 @@ episode-tension planning.
   the first pair to `1.0` at the last, strictly ascending; every `tension` in `[0.0, 1.0]`.
   Positions are normalised piece-position (0 = first bar, 1 = last); tension is interpolated
   linearly between control points and sampled once per bar.
+
+## tempo_terms.yaml
+
+**The tempo words and the speed each means** -- the one table `planner.tempo.derive_tempo_bpm` derives a
+piece's playback bpm from (finding #0065), loaded and validated by `planner/tempo_terms.py`. Its words are
+also the closed set an affect's `tempo_term` (or a genre/brief override) may name.
+
+- `reference_notes_per_bar` -- the density the speeds are quoted at (prevailing notes per counted span: the
+  bar of a simple metre, one dotted-quarter beat of a compound one).
+- `terms` -- word -> quarter-note bpm at that density, **slowest first** (the loader refuses a word out of
+  order). The slow end (Grave 54; Largo, Larghetto, Adagio in equal ratios up to Andante 84) was set by ear
+  on 2026-09-17; the file's comments carry each value's history.
+- `alla_breve_floor` -- `{half_bpm, term}`: the ear-set minimum half-note beat of a /2 metre, set on `term`;
+  a slower word is floored below it in proportion, so the slow words keep their order.
 
 ## affects/
 

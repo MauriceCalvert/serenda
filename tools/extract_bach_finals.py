@@ -43,7 +43,7 @@ from bach_finals_features import (
     mode,
     tonic_pc,
 )
-from bach_finals_window import actuated_window, sounding_rows
+from bach_finals_window import actuated_window, body_currency, sounding_rows
 
 
 def _final_gesture(conn: Connection, movement_id: int, key: str,
@@ -97,7 +97,14 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
         "mode": mode(key),
         "metre": [metre[0], metre[1]],
         "tonic_pc": tonic_pc(key),
+        # The window's MEDIAN note: descriptive only -- how far the close broadens. No draw gates on
+        # it: a median folds the held arrival into the motion, so it read Bach's ordinary broadened
+        # close after a 16th body (median an 8th in 86 of the 209 such finals) as a slow one.
         "subdivision": round(median(d for _, d, _ in window), 6),
+        # The BODY the running-final draw gates on (`cadence.finals_surface`, common.currency): the
+        # currency of the music this final closes. The close's own motion is judged at the draw, on
+        # the lines a piece stamps.
+        "body_currency": body_currency(notes, metre[0] / metre[1]),
         "distinctness": round(distinct, 3),
         # The soprano's own range: a genuine top voice moves within ~two octaves.
         # A thick-texture reduction leaves the HI line plunging onto inner voices

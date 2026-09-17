@@ -93,7 +93,7 @@ and `key_set`.
 Validate:
 - `mode` in `{"major", "minor"}`.
 - `notes_per_bar` a `[min, max]` pair of positive ints with `max >= min`.
-- `contour` in `VALID_CONTOURS`; `tempo_term` null or in `VALID_TEMPO_TERMS`.
+- `contour` in `VALID_CONTOURS`; `tempo_term` null or a word of `data/rhetoric/tempo_terms.yaml` (`planner.tempo_terms`).
 - `rhythmic_archetype` in `VALID_RHYTHMIC_ARCH`.
 - `sequenceability_weight` in `[0.0, 1.0]`.
 - `step_bias` and `ascending_bias` in `[0.0, 1.0]`.
@@ -118,6 +118,26 @@ If `subject_modulates` is True, build `answer_key_path` by calling
 `resolve_journey` with the reversed journey (inverted journey: reverse
 the list of Roman numeral labels). If `subject_modulates` is False,
 set `answer_key_path = None`.
+
+**Step 3b — Draw the composing metre** (`brief_resolver_metre`, operator 2026-08-19).
+
+`metre_palette` builds the metres the piece may be drawn in, in pool order:
+
+1. The genre's figure-pool metres (`device_schedule_metre_palette.mined_metres(schedule_type)`)
+   intersected with the metres the corpus profiled a two-voice peer rhythm for
+   (`peer_rhythm_source.profiled_metres`), less the genre's `metre_exclude` rulings. A genre with
+   no figure pool offers its declared `metre` alone.
+2. **The close.** When the Form closes on a retrieved Bach final --
+   `model.final_running_subdivision(rhythmic_archetype, continuous_flow, base_subdivision)` is not
+   None -- only the metres whose final can be drawn remain:
+   `cadence.final_coverage.final_drawable(mode, metre, subdivision, voice_count)`, which reads the
+   draw's own walk. The mode is the home key's (`key_planner.is_major`), the voice count the genre's.
+   These are exactly the inputs `CompositionModel.final_cadence_request` later gives the draw.
+
+An empty palette throws, naming what emptied it -- a declared metre with no final is refused here,
+never left for the final to throw mid-plan. The seed then picks one off
+`random.Random(seed + SEED_FORM_METRE_SALT)`. Guaranteed over the shipped roster by
+`tests/close_coverage_guarantee_test.py` (every genre, every affect, both modes).
 
 **Step 4 — Choose archetype.**
 

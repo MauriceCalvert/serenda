@@ -170,8 +170,11 @@ class CompositionModel(ABC):
 
     # --- Seam 2 (pre): the final cadence, known before the body (#0346) ------
 
-    def final_running_subdivision(self, *, brief: ResolvedBrief) -> Fraction | None:
-        """The surface motion the FINAL must keep, or None for a family-drawn template close.
+    def final_running_subdivision(
+        self, *, rhythmic_archetype: str, continuous_flow: bool, base_subdivision: int,
+    ) -> Fraction | None:
+        """The surface motion the FINAL must keep, or None for a family-drawn template close (or no
+        close at all).
 
         A running piece draws its final from Bach's real finals so the close keeps the surface
         motion (operator ruling 2026-08-21). A CONTINUOUS-FLOW piece qualifies whatever its rhythmic
@@ -179,9 +182,14 @@ class CompositionModel(ABC):
         must be a real Bach cadence too, never a stamped bare octave -- the motion prelude is
         `dotted` yet spins a 16th surface, and a template there is a silent fallback the operator
         ruled out (2026-08-24, "we use Bach's actual cadences"; retrieval itself has no fallback,
-        L030). A model whose final policy differs overrides this."""
-        running: bool = brief.rhythmic_archetype == _RHYTHMIC_RUNNING or brief.continuous_flow
-        return Fraction(1, brief.base_subdivision) if running else None
+        L030). A model whose final policy differs overrides this.
+
+        It takes the three brief values it reads, not the brief, because it is asked TWICE: by
+        `final_cadence_request` from the resolved brief, and by the brief resolver BEFORE the brief
+        exists, to offer only metres whose final can be drawn (`brief_resolver_metre`,
+        `cadence.final_coverage`). One policy, so the metre draw and the close cannot disagree."""
+        running: bool = rhythmic_archetype == _RHYTHMIC_RUNNING or continuous_flow
+        return Fraction(1, base_subdivision) if running else None
 
     def final_cadence_request(
         self, *, brief: ResolvedBrief, scoring: Scoring,
@@ -190,11 +198,22 @@ class CompositionModel(ABC):
         BUILDS its final from it, and the length routes (`--bars` in the driver, the mined total in
         `formal_planner`) narrow a PIECE length to the body by the span it draws, so the close the
         piece appends is the close its length was narrowed by (`planner.cadence_final_draw`). None
-        is a Form that appends no close at all."""
+        is a Form that appends no close at all.
+
+        The voice count the draw reads is the scoring's, and the brief resolver filtered the metre
+        by the brief's: the assert holds them to one number, so a metre the resolver judged drawable
+        is judged at the voice count the close is actually drawn at."""
+        assert len(scoring.assignments) == brief.voice_count, (
+            f"the scoring seats {len(scoring.assignments)} voices but the brief resolved "
+            f"{brief.voice_count}: the metre was filtered for a close at the brief's voice count, so "
+            f"the two must agree -- fix the consort/instrumentation binding")
         return FinalCadenceRequest(
             local_key=brief.home_key, metre=brief.metre, voice_count=len(scoring.assignments),
             final_family=brief.final_family,
-            running_subdivision=self.final_running_subdivision(brief=brief), seed=brief.seed,
+            running_subdivision=self.final_running_subdivision(
+                rhythmic_archetype=brief.rhythmic_archetype, continuous_flow=brief.continuous_flow,
+                base_subdivision=brief.base_subdivision),
+            seed=brief.seed,
         )
 
     # --- Seam 2a: spine ------------------------------------------------------

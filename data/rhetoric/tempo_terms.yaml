@@ -1,0 +1,42 @@
+# The tempo WORDS an affect may name (its `tempo_term`) and the speed each one means -- the one table
+# planner.tempo derives a piece's playback bpm from (finding #0065), loaded and validated by
+# planner/tempo_terms.py. A word not listed here is refused wherever an affect, genre or brief names it.
+#
+# A word's value is a QUARTER-NOTE bpm at the reference density below. planner.tempo moves it by the
+# piece's own density (a denser surface takes the beat slower, gently: sqrt(reference / notes counted))
+# and by its metre, so one word lands at different numbers in different pieces -- never a flat table.
+
+# The density the values are quoted at: this many prevailing notes per counted span (the bar of a
+# simple metre, one dotted-quarter beat of a compound one) -- an eighth-ish running line in 4/4.
+reference_notes_per_bar: 6
+
+# Slowest first; the loader refuses a word out of order, so the words keep their meaning relative to
+# each other. Andante and everything faster sit at the centre of the conventional Affektenlehre band.
+# The SLOW end is set by ear (operator 2026-09-17): Grave was 36, which beat a running 6/8 prelude at
+# dotted-quarter = 24 and a 4/4 one at quarter = 22 -- "ridiculously slow ... silly". Of three renders
+# of one 6/8 Grave prelude (dotted quarter 36, 44, 52) the operator chose 36: quarter = 54 at one
+# dotted-quarter beat of sixteenths, so Grave is 54. Largo, Larghetto and Adagio (48, 58, 68 before)
+# then sit between Grave and Andante in EQUAL RATIOS, since tempo is heard proportionally:
+# 54 * (84 / 54) ^ (k / 4) = 60, 67, 75.
+terms:
+  Grave:       54
+  Largo:       60
+  Larghetto:   67
+  Adagio:      75
+  Andante:     84
+  Maestoso:    88
+  Moderato:   104
+  Allegretto: 116
+  Allegro:    132
+  Vivace:     160
+  Presto:     184
+
+# ALLA BREVE: a /2 metre is felt in half notes, and the density derivation can leave that half beat
+# dragging -- a 2/2 Andante prelude derived half = 25, a dirge. The operator's ear set the half-note
+# beat of a 2/2 Andante to at least 32 (2026-08-19). Applied flat, that floor lifted every slower word
+# to the same half = 32, so a 2/2 Grave, Largo, Larghetto, Adagio and Andante played alike; a word
+# slower than `term` is floored below it instead, in the proportion of their values, so the slow words
+# keep their order (a 2/2 Grave at half = 20.5). `term` and every faster word keep `half_bpm`.
+alla_breve_floor:
+  half_bpm: 32
+  term: Andante

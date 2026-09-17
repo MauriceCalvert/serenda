@@ -258,8 +258,9 @@ S3.6 beam-units table row. Not done now because no live 3/2 genre emits beamed e
 `hornpipe` idiom is `chordal`/`harmonic_rhythm: bar`, so the beam path is never reached — 7 seeds
 engrave with zero beams), making the rows speculative and unverifiable end-to-end. **Trigger:** a
 3/2 genre that produces adjacent beamable eighths; then add the rows + doc and confirm-compose.
-Concretely, the session that lifts `[3, 2]` from `data/genres/prelude.yaml`'s `metre_exclude`
-(its cadential-broadening tolerance) fires it.
+(2026-09-17: `[3, 2]` left `prelude.yaml`'s `metre_exclude` with the close's surface redesign, but
+no prelude figure is in 3/2, so no prelude draws it -- the trigger is still a figure pool that attests
+3/2, or another 3/2 genre with beamable eighths.)
 
 ## YAML editor commit-path defects — requirements for the lab rewrite (parked 2026-07-05, was finding #0109)
 

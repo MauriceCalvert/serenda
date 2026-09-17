@@ -702,10 +702,23 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   absolute MIDI beside the source tonic, with `mode`, `metre`, `subdivision`,
   `distinctness`, `hi_range`, and the final outer pitch classes.
 - **Appropriateness** (`cadence_retrieval.draw_retrieved_final`): mode == , metre == ,
-  surface rhythm ≤ the piece's × tolerance (keeps the running motion), rooted **and**
-  octave-closed (both outer voices land on the tonic), distinct (a real two-line
-  clausula), and soprano-ambit-bounded (drops thick-texture reductions whose HI line
-  plunges onto inner voices). **No fallback (L030):** an unsatisfiable request throws.
+  the SURFACE kept (`cadence/finals_surface.py`), rooted **and** octave-closed (both outer
+  voices land on the tonic), distinct (a real two-line clausula), and soprano-ambit-bounded
+  (drops thick-texture reductions whose HI line plunges onto inner voices). **No fallback
+  (L030):** an unsatisfiable request throws.
+- **The surface (revised 2026-09-17).** Until then the filter admitted a final whose close
+  window's MEDIAN note was at most 1.5× the piece's surface. That measured the held arrival,
+  not the motion: of the 209 finals closing a 16th body, 135 sat above the ceiling (86 with an
+  8th median) -- Bach's ordinary broadened close -- including all nine minor 2/4 finals, so a
+  minor 2/4 prelude threw at its final. The filter now asks two corpus questions in
+  `common.currency` classes: the source movement's BODY runs in the piece's currency (a chorale's
+  8th body or a toccata's 32nds is out; mined as `body_currency`), and the lines the piece will
+  STAMP run at least that fast (judged in the walk on the drawn lines: a chorale prelude's 16ths
+  can sit in the inner voices a two-voice reduction drops). The arrival may broaden as Bach's do.
+- **Prevention.** The walk is a generator the draw and `cadence/final_coverage.final_drawable`
+  share; the brief resolver offers a piece only the metres whose final can be drawn for its mode,
+  surface and voice count (`brief_resolver.md` Step 3b), and
+  `tests/close_coverage_guarantee_test.py` holds every shipped genre, affect and mode to it.
 - **Selection** — the planner (`cadence_planner._retrieved_final_spec`, gated by
   `base.plan_spine` on `rhythmic_archetype == running`) attaches the drawn gesture to a
   `CadenceSpec.retrieved`; `weight`/`octaves`/`template` are unused on that path.

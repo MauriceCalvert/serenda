@@ -72,6 +72,25 @@
   subdivisions:
     0.0625: 0.15
 
+# Compound TRIPLE: three dotted-quarter beats. None is a half-bar, so beats 2 and 3 both take
+# 12/8's plain beat level (0.6, its beats 2 and 4) -- not its half-bar 0.8 -- and the eighths take
+# the compound subdivision level (0.3). Added 2026-09-17 with the 9/8 prelude; without a row every
+# note in 9/8 fell to the flat default weight, downbeats included.
+"9/8":
+  bar_duration: 1.125
+  beats:
+    0.0: 1.0       # beat 1 = primary
+    0.125: 0.3     # subdivision
+    0.25: 0.3      # subdivision
+    0.375: 0.6     # beat 2 = dotted-quarter beat
+    0.5: 0.3       # subdivision
+    0.625: 0.3     # subdivision
+    0.75: 0.6      # beat 3 = dotted-quarter beat
+    0.875: 0.3     # subdivision
+    1.0: 0.3       # subdivision
+  subdivisions:
+    0.0625: 0.15
+
 "2/2":
   bar_duration: 1.0
   beats:

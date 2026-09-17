@@ -216,8 +216,8 @@ genre           ::= form: STRING                          # the retired `composi
                     opening_octave: INT
                     answer_interval: 5 | 8
                     exordium: STRING
-                    development_journey_major: [ROMAN+]
-                    development_journey_minor: [ROMAN+]
+                    development_journey_major: [ROMAN+]   # optional; read only by canon_engine's
+                    development_journey_minor: [ROMAN+]   # `key_plan: journey`
                     archetype_bias: [STRING+]
                     # instrument_profile RETIRED: a genre authors no instrument
                     # profile; physical facts come from the instrument YAML.
@@ -333,7 +333,7 @@ keeps resolving. Every clause above refuses at load with a message naming the fi
 affect          ::= name: STRING                          # read by no production reader (the lab's toolbar)
                     mode: "major" | "minor"
                     key_set: [KEY_STRING+]
-                    tempo_term: STRING | NULL              # optional; one of VALID_TEMPO_TERMS
+                    tempo_term: STRING | NULL              # optional; a word of data/rhetoric/tempo_terms.yaml
                                                           # (common/constants.py); null leaves the
                                                           # score unmarked
                     interval_vocabulary: IntervalVocabulary   # exactly its five fields

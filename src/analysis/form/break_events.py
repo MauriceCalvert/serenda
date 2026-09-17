@@ -24,7 +24,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from statistics import median
 
-from analysis.form.break_windows import WindowNumbers, faster
+from analysis.form.break_windows import WindowNumbers
+from common.currency import faster
 
 SWELL_RATIO: float = 1.25
 LOOSENING_DROP: float = 0.25

@@ -51,8 +51,10 @@ default_affect:      Zaertlichkeit
 # The composing metre is SEED-DRAWN, not fixed (brief_resolver_metre, operator 2026-08-19):
 # the seed picks one of the metres this genre's figure pool attests AND the corpus profiled a
 # two-voice peer rhythm for -- {2/2, 3/4, 3/8, 4/4, 6/8, 9/8} for the preludes pool -- so the
-# phase-bank arch is drawn in simple, compound and simple-triple metres. This `[4, 4]` is the
-# fallback used only where a genre's mine attests no metre; here it is inert.
+# phase-bank arch is drawn in simple, compound and simple-triple metres. A piece that closes on a
+# retrieved Bach final (a running affect) is offered only the metres that final can be drawn in for
+# its mode (cadence.final_coverage): no minor 9/8 close exists at a 16th surface. Every genre must
+# declare `metre`, but this pool is never empty, so the [4, 4] below is unread.
 metre:               [4, 4]
 # 9/8 was retired here (operator ear, 2026-08-19) because its wide bar (nine quavers) looped the
 # thin 3rd/5th PEDAL arpeggio ~13x. The pedal figure now states a real triad and ARCHES across the
@@ -68,12 +70,11 @@ opening_octave:      4
 # A figure genre carries NONE of the imitative subject/answer knobs
 # (subject_length_bars, inversion_distances, stretto, opening_degree,
 # archetype_bias, answer_interval): the arch opens cold on its cell and never
-# states a subject. brief_resolver gates those knobs on the Form.
+# states a subject. PreludeArchModel.resolve_knobs supplies inert defaults.
 
 # Single home key (v1): the arch's travel is its harmonic-function and textural
 # journey -- the tonic-withheld spin, then the dominant and tonic pedals -- not key
 # modulation. The dominant is a GOAL inside the grid (the GATHER phase), never a
-# key area, so `journey_labels` returns the tonic alone and these are inert. They
-# are stated because `resolve_journey` reads them for every genre.
-development_journey_major: [V]
-development_journey_minor: [v]
+# key area, so `journey_labels` returns the tonic alone and no key plan is declared.
+# (The `development_journey_*` keys this file carried until 2026-09-17 were read only by
+# canon_engine's `key_plan: journey`; `resolve_journey` never reads them.)

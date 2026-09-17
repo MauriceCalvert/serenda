@@ -214,6 +214,18 @@ corpus-measured — its OWN session, not a `metre_exclude` edit** — and 9/8, 1
 prelude's composable palette is **{2/4, 3/4, 4/4, 6/8, 3/8}** and `metre_exclude` stays
 `[[2,2],[3,2],[9,8],[12,8]]`.
 
+**Resolved 2026-09-17 (branch `s/close-draw-guarantee`), and the premise corrected.** The close's
+surface filter no longer compares the window's median note with a tolerance: a final qualifies when
+its source BODY runs in the piece's currency and the lines the piece stamps still run that fast
+(`cadence/finals_surface.py`, `cadence_redesign.md` §11). No metre-aware tolerance was needed -- the
+median was measuring the held arrival, and Bach's closes after a 16th body broaden in every metre
+(135 of 209 sat above the old ceiling). 2/2 and 9/8 now have closes and left `metre_exclude`; the
+"9/8 → bare oscillation" risk was prelude_arch's pedal, lifted there on 2026-08-19. 3/2 and 12/8 left
+it too, but the prelude pool promoted on 2026-09-16 attests no figure in either, so neither is
+offered. The metre draw is also now filtered PER PIECE by whether its final can be drawn for its mode
+(`cadence/final_coverage.py`): the "prelude is always major" premise was false (an Em klage prelude,
+seed 34, drew 2/4 and crashed), and minor has no two-voice 9/8 close.
+
 ## Honest ceiling
 
 Even fully fixed, the single-cell tiling Form will not reach Bach's **toccata/fantasia** preludes

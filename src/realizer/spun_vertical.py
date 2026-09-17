@@ -63,8 +63,18 @@ def figure_clear_midi(*, fig_notes: list[RawNote], fig_is_upper: bool) -> int:
     it leads low. The second voice must stay on its own side of this, not merely of the figure
     note sounding with it, or a held note is crossed the moment the figure's rotation sweeps
     past it (L004). Three textures each computed this line for themselves; it is one fact
-    about the bar, so it is computed once (A007)."""
+    about the bar, so it is computed once (A007).
+
+    A chord window the figure never attacks has no extreme, and is refused: the planner prevents it,
+    holding every cell a bar plays to attack each chord window's start (`theory.cell_attack`) -- the
+    drawn head (`spun_seat.cell_seats_spans`), a panel's transform (`device_schedule_seat._rederive_cell`)
+    and a relief breath (`relief_schedule._relieved_bar_statable`)."""
     pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
+    assert pitches, (
+        "a chord window reached a second voice with NO figure note in it: the figure holds a note "
+        "across the harmony change, so it states nothing of this chord. The planner must not plan that "
+        "window -- theory.cell_attack is the rule; the head draw, the panel transforms and the relief "
+        "gate each apply it, so one of them was bypassed -- fix the plan, not the voice")
     return min(pitches) if fig_is_upper else max(pitches)
 
 

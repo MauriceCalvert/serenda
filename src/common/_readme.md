@@ -27,6 +27,8 @@ direction the layering law enforces.
 
 - `note_event.py` — the `.note` / `.mid` output primitive and pitch naming.
 - `keysignature.py` — key-signature inference by tonal profile plus cadence weighting.
+- `currency.py` — the surface CURRENCY: the note-value class a passage is written in, one definition
+  shared by the prelude break-grammar mine and the Bach-finals vocabulary and draw.
 - `range_guard.py` — the born-in-compass exit guard for generators.
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.

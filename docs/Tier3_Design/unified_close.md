@@ -255,6 +255,14 @@ minuet C / bourree D / hornpipe C 16, sarabande Am 27 (the mined route), sinfoni
 
 ### 3.5 Task B — the thin minor 3-voice pool, MEASURED (no filter change)
 
+> **Superseded filter, 2026-09-17** (`cadence_redesign.md` §11, "The surface"). The running-surface
+> ceiling measured below was replaced: a final now qualifies when its source BODY runs in the
+> piece's currency and the lines it stamps still run that fast. Re-read by that filter, the eight
+> finals below called "chorale/aria/tutti closes" split: 56, 588 and 905/1642 have 8th bodies and
+> 1041's stamped close does not run, so all stay out; 636, 945 and 956 close 16th bodies with 16th
+> motion in the stamped lines and are admitted. The minor-4/4 three-voice request now draws from
+> seven finals. The table stands as the measurement of its day.
+
 Minor 4/4 finals in the vocabulary: 71; with ≥ 3 monophonic voices: 38; `_n_voice_appropriate`
 (running surface ≤ 3/32, distinctness, soprano ambit): 14; surviving the walk (grid, rooted full
 triad, fit, landing): **1** (BWV 578, A–E–A). Of the 13 refused, 11 fail `_closes_rooted_triad`

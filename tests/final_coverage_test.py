@@ -1,0 +1,81 @@
+"""Tests for `cadence.final_coverage.final_drawable` -- the predicate the metre draw is filtered by.
+
+Its contract is AGREEMENT with the draw: a request is drawable exactly when
+`cadence_retrieval.draw_retrieved_final` returns a final for it, for every seed. Every positive
+ships beside a request it must REJECT, read off the real committed vocabulary.
+"""
+from fractions import Fraction
+
+import pytest
+
+from cadence import cadence_retrieval as cr
+from cadence.final_coverage import final_drawable
+from planner.cadence_final_draw import final_variant
+
+_SIXTEENTH: Fraction = Fraction(1, 16)
+
+
+def _draw_succeeds(*, mode: str, metre: tuple[int, int], voice_count: int, variant: int) -> bool:
+    """Whether the real draw returns a final (it throws, by L030, when none fits)."""
+    try:  # lawcheck: L001 the draw's no-fallback refusal IS the observable being compared
+        cr.draw_retrieved_final(
+            mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant, voice_count=voice_count)
+    except AssertionError:
+        return False
+    return True
+
+
+def check_a_common_request_is_drawable() -> None:
+    """POSITIVE: a major 4/4 two-voice running piece has closes."""
+    assert final_drawable(mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+
+
+def check_a_metre_with_no_final_is_not_drawable() -> None:
+    """REJECT: the vocabulary holds no 5/4 final at all."""
+    assert not final_drawable(mode="major", metre=(5, 4), subdivision=_SIXTEENTH, voice_count=2)
+
+
+def check_a_real_minor_gap_is_not_drawable() -> None:
+    """REJECT, the mode asymmetry the metre draw exists to see: Bach's 9/8 closes after a 16th body
+    that the draw can stamp are major; there is no minor one at two voices."""
+    assert final_drawable(mode="major", metre=(9, 8), subdivision=_SIXTEENTH, voice_count=2)
+    assert not final_drawable(mode="minor", metre=(9, 8), subdivision=_SIXTEENTH, voice_count=2)
+
+
+def check_voice_count_narrows_the_closes() -> None:
+    """REJECT, the voice-count asymmetry: minor 2/4 closes at two voices, not at three."""
+    assert final_drawable(mode="minor", metre=(2, 4), subdivision=_SIXTEENTH, voice_count=2)
+    assert not final_drawable(mode="minor", metre=(2, 4), subdivision=_SIXTEENTH, voice_count=3)
+
+
+def check_the_seed_34_crash_request_is_now_drawable() -> None:
+    """The Em klage prelude, seed 34: a minor 2/4 two-voice piece on a 16th surface. The median-note
+    surface filter admitted no minor 2/4 final and the draw threw; the body/close currency filter
+    admits Bach's broadened ones."""
+    assert final_drawable(mode="minor", metre=(2, 4), subdivision=_SIXTEENTH, voice_count=2)
+    assert _draw_succeeds(mode="minor", metre=(2, 4), voice_count=2, variant=final_variant(seed=34))
+
+
+def check_drawable_agrees_with_the_draw_for_every_variant() -> None:
+    """THE CONTRACT: over every (mode, metre) the vocabulary holds, at two and three voices, the
+    predicate says yes exactly when the draw returns a final -- for each variant tried, since the
+    walk covers the whole pool from any start."""
+    slices = {(e["mode"], tuple(e["metre"])) for e in cr._library()}
+    for mode, metre in sorted(slices):
+        for voice_count in (2, 3):
+            drawable = final_drawable(
+                mode=mode, metre=metre, subdivision=_SIXTEENTH, voice_count=voice_count)
+            for variant in (0, 7, 1000, 4093):
+                assert _draw_succeeds(
+                    mode=mode, metre=metre, voice_count=voice_count, variant=variant) == drawable, (
+                    mode, metre, voice_count, variant, drawable)
+
+
+def check_a_bad_request_is_refused() -> None:
+    """Defensive: an unknown mode, a one-voice close or a non-positive surface throws."""
+    with pytest.raises(AssertionError):
+        final_drawable(mode="dorian", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+    with pytest.raises(AssertionError):
+        final_drawable(mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=1)
+    with pytest.raises(AssertionError):
+        final_drawable(mode="major", metre=(4, 4), subdivision=Fraction(0), voice_count=2)

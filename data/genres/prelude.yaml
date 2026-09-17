@@ -6,9 +6,10 @@
 # seed recomposes the harmony cycle, figure-shape variant and register contour
 # (seed_must_vary_everything, operator 2026-07-20) -- NOT byte-identical.
 occasion:            prelude
-# T6: the prelude moves onto the device_schedule Form and the mined realizer. The VM claims
-# only spans whose figure_family is `pedal`, so the BODY still renders on the spun engine --
-# this switches the Form, not the surface, and T9 is what claims the body.
+# The prelude composes on the device_schedule Form under the VM realizer (vm_migration.md T6-T10):
+# the VM claims every span -- the pedal gather and the spun body families alike -- and hands a
+# spun span to the spun engine relocated under src/realizer/, which still writes its notes. The
+# route is VM-only: a span with no VM recipe is refused (device_schedule_vm_route).
 # schedule_type grounds the prelude on the MOTION subfamily of the WTC preludes (the
 # operator's ideals BWV 850/856/860/865 + their 16 short moto-perpetuo kin, 20 movements),
 # NOT the all-92 `preludes` pool whose long English-suite/organ members dragged the D.trade
@@ -62,64 +63,53 @@ contract:            swap_dialogue
 # of CONTINUOUS_FLOW_IDIOMS, so the flow this now states explicitly is the flow the
 # piece already had.
 continuous_flow:     true
-# NOTE: inert today -- DeviceScheduleModel.resolve_knobs hardcodes subject_length_bars=1 and
-# ignores the genre YAML, so the note ceiling is 4 either way. Kept as the declared intent;
-# converting those ModelKnobs is L029 work on device_schedule_model.py.
-subject_length_bars: 2
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Mirrors `full` for a fair A/B.
 humanisation_intensity: 0.4
 # Zaertlichkeit (tenderness): the serene, gentle broken-chord arpeggio prelude
 # (the WTC I manner) -- a calm, tender MAJOR flow at a walking Andante.
 default_affect:      Zaertlichkeit
-# The composing metre is SEED-DRAWN, not fixed (brief_resolver_metre, operator 2026-08-19):
-# the seed picks one of the metres this genre's figure pool attests AND the corpus profiled a
-# two-voice peer rhythm for -- {2/4, 3/4, 4/4, 6/8} for the motion_preludes pool. This `[4, 4]`
-# is the fallback used only where a genre's mine attests no metre (a dance); here it is inert,
-# since the pool always attests 4/4 among the draw.
+# The composing metre is SEED-DRAWN, not fixed (brief_resolver_metre, operator 2026-08-19): the
+# seed picks one of the metres this genre's figure pool attests, the corpus profiled a two-voice
+# peer rhythm for, AND the piece's close can be drawn in. Every genre must declare `metre`, but a
+# genre with a figure pool composes in the pool's metres: this pool is never empty, so the [4, 4]
+# below is unread.
 metre:               [4, 4]
 # The figure pool is PROMOTED from the preludes slice's own mined vocabulary (prelude break plan A1,
 # 2026-09-16: 37 figures, every source a prelude; tools/corpus/build_prelude_cells.py --slice
 # preludes). It was sourced CORPUS-WIDE from finding 0330 Stage 2 until then -- and five auditioned
 # seeds drew a pedal exercise, a gigue, a fantasia, a trio sonata and a concerto, none of its ten
 # prelude figures (the retired pool is kept as corpus_wide_cells.yaml, read by no genre). The
-# promoted pool attests {2/2, 2/4, 3/4, 3/8, 4/4, 6/8, 9/8}. Metre widening is Stage 3's
-# SEPARATE axis, enabled ONE metre at a time as each clears its downstream gates.
+# promoted pool attests {2/2, 2/4, 3/4, 3/8, 4/4, 6/8, 9/8}, every one of them profiled. No prelude
+# figure is in 3/2 or 12/8, so neither is ever offered.
 #
-# 6/8 ENABLED (Stage 3, 2026-08-25): its bar length is 6*(1/8) = 3/4 -- the SAME duration as a
-# 3/4 bar -- so cells tile it identically and it adds NO new register reach vs the 3/4 preludes
-# that already compose (no new #0331 physical_leap surface). Prereqs met: the corpus profiles a
-# two-voice 6/8 peer rhythm (861 bars, its two beat-peaks carry the compound lilt), and 6/8 MAJOR
-# has stampable rooted Bach finals (probe: bwv 1046 class at sub=1/16). The prelude is always
-# major (Zaertlichkeit affect, all-major key_set), so the minor-6/8 final gap -- no rooted,
-# narrow-ambit, fast-enough minor 6/8 final in Bach's extracted vocabulary, which would throw --
-# is unreachable here.
+# THE CLOSE decides the rest, per piece (brief_resolver_metre, cadence.final_coverage): a metre is
+# offered only when a Bach final can be drawn in it for the piece's MODE, running note value and
+# voice count. A minor prelude is reachable -- any minor affect, or a minor --home-key -- and the
+# vocabulary is thinner in minor. Measured 2026-09-17 at two voices and a 16th surface: no minor
+# 9/8 close exists, so a minor prelude draws from {2/2, 2/4, 3/4, 3/8, 4/4, 6/8} and a major one
+# from all seven. Until then the palette was cleared against MAJOR closes on the premise that the
+# prelude is always major, and an Em prelude (klage, seed 34) drew 2/4 and threw at its final.
 #
-# 3/8 ENABLED (Stage 3, 2026-08-25): a simple-triple, ONE-in-a-bar quick prelude (the "little
-# prelude" manner -- BWV 935/938 are two-voice 3/8). Best-attested held metre: 7 mined 3/8
-# preludes, 5 two-voice, all 16th-governed runners on the 1/16 grid. Prereqs met: profiled peer
-# rhythm (2070 bars), stampable finals in BOTH modes, and metre-aware tempo (beat_length 3/8, one
-# beat/bar; Andante -> 84 bpm, a brisk presto-ish read, not the 3/4 walking 59). Its bar is
-# HALF-width (3/8), so a ~25-bar 3/8 prelude is a short (~20s) miniature -- the duration was the
-# ear question this cycle. Register/#0331 risk is LOWER than 6/8 (fewer notes per narrow bar).
+# The same work unlocked 2/2 and 9/8, excluded here from 2026-08-25 as UNACHIEVABLE. The close's
+# surface filter then compared the close window's MEDIAN note with 1.5x the piece's surface; Bach's
+# closes BROADEN, the median folds that held arrival into the motion, and every 2/2 and 9/8 close
+# was refused. The filter now asks whether Bach wrote the close for a body running in the piece's
+# currency, and whether the lines the piece stamps still run that fast (cadence.finals_surface) --
+# and both metres have such closes. Their other gates, checked 2026-09-17: 2/2 is profiled (896 bars),
+# keeps the half-bar clock (whose mined basis pools 4/4, 2/4 and 2/2) and takes the alla-breve tempo
+# floor set by ear on prelude_arch (quarter = 64); 9/8 is profiled (356 bars), takes the one-beat
+# 3/8's pace (planner.tempo counts a compound metre's density over one dotted-quarter beat -- counted
+# over the bar, 6/8 and 9/8 played "half speed", operator 2026-09-17), narrows to the bar clock like the
+# other triple metres, and has its own row in data/humanisation/metric_weights.yaml
+# (without one every note fell to the flat default weight). The "9/8 -> bare oscillation" verdict
+# was prelude_arch's pedal arpeggio, lifted there the same day (prelude_arch.yaml). EAR-GATED:
+# neither metre has been heard on this Form yet.
 #
-# UNACHIEVABLE on this Form as it stands (2/2, 3/2, 9/8, 12/8) -- NOT merely unaudited. All four
-# CRASH the compose (confirmed real tracebacks at draw_retrieved_final, 2026-08-25): they are
-# wide/half bars, and Bach's finals for them BROADEN to 8ths (finest note >= 0.125), while the
-# prelude tells the cadence its surface is 16ths (running_subdivision = 1/base_subdivision = 1/16,
-# fixed in device_schedule_model). cadence_retrieval._appropriate then rejects every too-slow final
-# ("the close must move at least as fast as the body", tol 1.5x -> ceiling 3/32 = 0.094), and the
-# handful that pass appropriateness fail _composable_on_grid / _two_voice_fit -- so ZERO finals
-# survive for any of the four at sub=1/16 and draw_retrieved_final THROWS (no fallback, L030).
-#   probed 2026-08-25 (metre&mode -> appr -> stamp+fit): 2/2 maj 23->1->0, min 12->0->0;
-#   3/2 maj 17->0->0, min 6->0->0; 9/8 maj 4->0->0, min 1->0->0; 12/8 maj 17->2->0, min 10->0->0.
-# The wide bar doesn't cadence in 16ths in Bach -- the motion broadens at the close, exactly what
-# the 16th-runner appropriateness filter forbids. Unlocking these needs a metre-aware CADENCE
-# cadential-broadening tolerance (corpus-measured), its OWN session -- not a metre_exclude edit;
-# and 9/8, 12/8 (genuinely wide bars: 9/8, 3/2 whole-note) also carry the retired
-# "9/8 -> bare oscillation" ear risk. See finding 0330 Stage 3.
-# Remove an entry ONLY once that cadence work lands and the metre actually composes.
-metre_exclude:       [[2, 2], [3, 2], [9, 8], [12, 8]]
+# 6/8 (Stage 3, 2026-08-25) is a 3/4-WIDTH bar, so its cells tile as 3/4's do; 3/8 (Stage 3,
+# 2026-08-25) is the one-in-a-bar "little prelude" manner of BWV 935/938 (Andante -> 84 bpm, a
+# ~20 s miniature). Both are ear-approved; finding 0330 holds the history.
+metre_exclude:       []
 voice_count:         2
 # Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
 # already names the prelude among its genres. Required to publish (there is no default-instrument
@@ -131,8 +121,8 @@ consort:             harpsichord
 # on the first half and a drawn second chord on the second, and the running figure re-seats onto it;
 # a bar whose root falls a fifth into the next downbeat holds its chord (measured: 0.60 one-chord
 # against 0.21). The body walk above still plans ONE root per bar -- the downbeat's -- so
-# `body_max_root_run: 1` keeps its meaning. On a metre with no half beat (3/4, 3/8) the brief resolver
-# narrows this to `bar`: Bach's triple-metre preludes keep one chord in about half their bars.
+# `body_max_root_run: 1` keeps its meaning. On a metre with no half beat (3/4, 3/8, 9/8) the brief
+# resolver narrows this to `bar`: Bach's triple-metre preludes keep one chord in about half their bars.
 harmonic_rhythm:     half_bar
 scope:               medium
 opening_octave:      4
@@ -141,11 +131,9 @@ opening_octave:      4
 # (subject_length_bars, inversion_distances, stretto, opening_degree,
 # archetype_bias, answer_interval): the prelude opens cold on its
 # figure and never states a subject (prelude_probe.md S4.2, PD-2; design doc
-# retired at 6d27e2b8). DeviceScheduleModel.resolve_knobs supplies inert defaults.
-
-# The prelude key plan: tonic-framed, no subject/answer exposition pair.
-# INERT (corrected 2026-09-15; this said brief_resolver builds [I] + this + [I]):
-# on form device_schedule, plan_spine owns the key journey (the mined journey) and
-# DeviceScheduleModel.journey_labels returns the tonic alone, so these keys are not read.
-development_journey_major: [V]
-development_journey_minor: [v]
+# retired at 6d27e2b8). DeviceScheduleModel.resolve_knobs supplies inert defaults, so this file
+# declares none of them (`subject_length_bars: 2` stood here, read by nothing, until 2026-09-17).
+#
+# No key plan is declared either: on this Form plan_spine owns the key journey (the mined journey)
+# and DeviceScheduleModel.journey_labels returns the tonic alone. The `development_journey_*` keys
+# this file carried until 2026-09-17 were read only by canon_engine's `key_plan: journey`.

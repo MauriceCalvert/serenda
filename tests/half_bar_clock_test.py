@@ -44,7 +44,7 @@ from realizer.spun_peer import _ranked_peer_positions, peer_onsets_in_bar
 from realizer.spun_refit import _strand_shift, cell_strands, refit_tail, spanning_statement
 from realizer.spun_request import SecondVoiceRequest, window_strikes
 from realizer.spun_rosalia import spin_bar_descend
-from realizer.spun_seat import _attacks_at
+from theory.cell_attack import attacks_at as _attacks_at
 from register.skeleton import key_pos_midi
 from theory.grid_harmony import triad_pcs
 from theory.metre import has_half_bar

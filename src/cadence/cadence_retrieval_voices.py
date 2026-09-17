@@ -12,15 +12,17 @@ The shared low-level filters (`_library`, `_voices_frac`, `_composable_on_grid`,
 `_lands`, `_triad_pcs`) live in `cadence_retrieval`; `draw_retrieved_final` there dispatches here for
 voice_count >= 3 (a function-level import, so this module can read those helpers without a cycle).
 """
+from collections.abc import Iterator
 from fractions import Fraction
+from functools import lru_cache
 
 from common.constants import (
     CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES,
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
-    CADENCE_RUNNING_SUBDIVISION_TOLERANCE,
 )
 from common.domain import RetrievedFinal
 
+from cadence.finals_surface import closes_a_matching_body, keeps_running
 from cadence.cadence_retrieval import (
     _composable_on_grid,
     _lands,
@@ -131,11 +133,10 @@ def _n_voice_appropriate(
     """Appropriateness for an N-voice draw: mode, metre, running surface and a distinct, sane-ambit
     soprano (the stored outer-frame descriptors). The rooted full-triad landing is checked on the
     real voices in the walk (`_closes_rooted_triad`), not from the stored strata frame."""
-    ceiling: float = float(subdivision) * CADENCE_RUNNING_SUBDIVISION_TOLERANCE
     return (
         entry["mode"] == mode
         and tuple(entry["metre"]) == metre
-        and entry["subdivision"] <= ceiling
+        and closes_a_matching_body(entry, subdivision=subdivision)
         and entry["distinctness"] >= CADENCE_RETRIEVAL_MIN_DISTINCTNESS
         and entry["hi_range"] <= CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES
     )
@@ -147,48 +148,59 @@ def draw_voices(
     """The N-voice draw: the true per-actuator voices of a final with AT LEAST ``voice_count``
     monophonic voices, reduced to the essential ``voice_count`` by register (`_reduce_to_n_voices`),
     rooted on a full tonic triad. Taking the richer four- and five-part closes and keeping soprano,
-    bass and the middle voice(s) widens the pool far past the exactly-N-part movements. The walk
-    keeps the first whose reduced voices are stampable, fit and landing."""
-    survivors: list[dict] = sorted(
+    bass and the middle voice(s) widens the pool far past the exactly-N-part movements.
+
+    Two tiers, not two filters (#0347 addendum): prefer a final whose resolution SOUNDS the third --
+    a full triad -- over one that closes on bare octaves, and fall to the full set when none does.
+    The admitted set is identical either way, so this cannot empty a pool; the seeded index stays the
+    tiebreak WITHIN each tier, the same discipline cadence_retrieval uses."""
+    request: dict = dict(mode=mode, metre=metre, subdivision=subdivision, variant=variant,
+                         voice_count=voice_count)
+    drawn: RetrievedFinal | None = (next(voice_finals(**request, require_third=True), None)
+                                    or next(voice_finals(**request, require_third=False), None))
+    assert drawn is not None, (
+        f"no appropriate, STAMPABLE, FIT, LANDING {voice_count}-voice Bach final for mode={mode} "
+        f"metre={metre[0]}/{metre[1]} at a running {subdivision} surface: none with >= {voice_count} "
+        f"monophonic voices closes a body in that currency with the motion reaching its close, or "
+        f"none reduces to voices that are stampable on the grid, root a full tonic triad, stay "
+        f"singable and broaden the close. The brief resolver offers only metres "
+        f"final_coverage.final_drawable admits, so a caller bypassed it -- widen the vocabulary or "
+        f"the brief (no fallback, L030)"
+    )
+    return drawn
+
+
+@lru_cache(maxsize=None)
+def _voice_pool(
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, voice_count: int,
+) -> tuple[dict, ...]:
+    """The appropriate finals with enough monophonic voices, in walk order (movement id)."""
+    return tuple(sorted(
         (e for e in _library()
          if len(_monophonic_voices(e)) >= voice_count
          and _n_voice_appropriate(e, mode=mode, metre=metre, subdivision=subdivision)),
-        key=lambda e: e["movement_id"],
-    )
-    assert survivors, (
-        f"no Bach final has >= {voice_count} monophonic voices closing mode={mode} "
-        f"metre={metre[0]}/{metre[1]} "
-        f"subdivision<={float(subdivision) * CADENCE_RUNNING_SUBDIVISION_TOLERANCE:.4f} "
-        f"(distinct): the vocabulary or the brief needs widening -- no fallback (L030)"
-    )
-    count: int = len(survivors)
-    start: int = variant % count  # lawcheck: L028 plain counts -- an index, not a musical quantity
+        key=lambda e: e["movement_id"]))
 
-    def _walk(*, require_third: bool) -> RetrievedFinal | None:
-        """The seeded walk over the survivors, returning the first STAMPABLE, FIT, LANDING one."""
-        for step in range(count):
-            cand: dict = survivors[(start + step) % count]  # lawcheck: L028 survivor-list index, not a musical quantity
-            lines: tuple = _reduce_to_n_voices(_monophonic_voices(cand), voice_count)
-            if (_composable_on_grid(lines)
-                    and _closes_rooted_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
-                    and _lines_fit(lines)
-                    and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])
-                    and (not require_third
-                         or _sounds_a_third(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"]))):
-                return RetrievedFinal(
-                    bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)
-        return None
 
-    # Two tiers, not two filters (#0347 addendum): prefer a survivor whose resolution SOUNDS the
-    # third -- a full triad -- over one that closes on bare octaves, and fall to the full set when
-    # none does. The admitted set is identical either way, so this cannot empty a pool; the seeded
-    # index stays the tiebreak WITHIN each tier, the same discipline cadence_retrieval uses.
-    drawn: RetrievedFinal | None = _walk(require_third=True) or _walk(require_third=False)
-    if drawn is not None:
-        return drawn
-    assert False, (
-        f"no STAMPABLE, FIT, LANDING {voice_count}-voice Bach final for mode={mode} "
-        f"metre={metre[0]}/{metre[1]}: none of the {count} candidates reduce to voices that are "
-        f"stampable on the grid, root a full tonic triad, stay singable and broaden the close -- "
-        f"widen the vocabulary or the brief (no fallback, L030)"
-    )
+def voice_finals(
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
+    require_third: bool,
+) -> Iterator[RetrievedFinal]:
+    """Every STAMPABLE, FIT, LANDING ``voice_count``-voice final (a full rooted triad, sounding its
+    third when ``require_third``) in the seeded walk order: from the pool index ``variant`` selects,
+    round the whole pool once. Whether it is empty does not depend on ``variant``."""
+    pool: tuple[dict, ...] = _voice_pool(
+        mode=mode, metre=metre, subdivision=subdivision, voice_count=voice_count)
+    count: int = len(pool)
+    for step in range(count):
+        cand: dict = pool[(variant + step) % count]  # lawcheck: L028 pool index, not a musical quantity
+        lines: tuple = _reduce_to_n_voices(_monophonic_voices(cand), voice_count)
+        if (_composable_on_grid(lines)
+                and _closes_rooted_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
+                and _lines_fit(lines)
+                and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])
+                and keeps_running(lines, subdivision=subdivision)
+                and (not require_third
+                     or _sounds_a_third(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"]))):
+            yield RetrievedFinal(
+                bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)

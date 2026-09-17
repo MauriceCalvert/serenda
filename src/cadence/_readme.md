@@ -16,6 +16,20 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
 - `cadence_render_pipeline.py` — `render_cadence` and its private stage helpers.
 - `cadence_voice_geometry.py` — the pure positional and pitch internals of the renderer.
 
+**The retrieved Bach final** (a running piece's close, `docs/Tier3_Design/cadence_redesign.md` §11)
+
+- `cadence_retrieval.py` — `draw_retrieved_final` and the two-voice walk (`outer_frame_finals`):
+  the appropriateness, stampability, fit, landing and running filters over
+  `data/cadences/bach_finals.json`.
+- `cadence_retrieval_voices.py` — the three-or-more-voice walk (`voice_finals`), reducing Bach's
+  richer closes to the piece's voice count.
+- `finals_geometry.py` — the voice lines, landing pair and strata a stored window is read as.
+- `finals_surface.py` — the surface filter: the source body's currency and the stamped lines'
+  running motion.
+- `final_coverage.py` — `final_drawable`, whether a (mode, metre, surface, voice count) request has
+  any final; the brief resolver filters its metre draw through it, so the draw is never asked for a
+  final that does not exist.
+
 ## Outputs
 
 A selected cadence type and its rendered notes at the planned arrival. Standing operator

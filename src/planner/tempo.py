@@ -21,57 +21,46 @@ bpm (the historical default), but no word is fabricated for the page.
 
 import math
 
-from common.constants import DEFAULT_TEMPO_BPM, VALID_TEMPO_TERMS
+from common.constants import DEFAULT_TEMPO_BPM
+from planner.tempo_terms import TempoTerms, load_tempo_terms, tempo_term_names
 from theory.tempo_notation import metronome_per_minute, metronome_unit
 
-# Base quarter-note bpm for each Italian tempo term: the term's "home" speed
-# at the reference context (a simple-quadruple metre with a moderate note
-# density). The context adjustments below move the realised bpm off this base,
-# so two pieces sharing a term but differing in metre/density do NOT land on
-# the same number (that is the flat-table failure the finding rejects). Values
-# sit at the centre of the conventional Affektenlehre band for each word.
-_TERM_BASE_BPM: dict[str, int] = {
-    "Grave":      36,
-    "Largo":      48,
-    "Larghetto":  58,
-    "Adagio":     68,
-    "Andante":    84,
-    "Maestoso":   88,
-    "Moderato":  104,
-    "Allegretto": 116,
-    "Allegro":   132,
-    "Vivace":    160,
-    "Presto":    184,
-}
-
-# The term's base bpm is quoted at a REFERENCE surface density: a bar of ~6 prevailing notes
-# (an eighth-ish running line in a simple metre). The realised bpm scales off that base with the
-# piece's ACTUAL prevailing note value -- its `base_subdivision` grain, scaled by the bar's
-# whole-note fraction -- NOT the affect's generic character density. That generic density was the
-# #0065 bug this corrects: it read the affect's [4,7] for every genre, so a running-sixteenth
-# Allegro invention (~16 notes/bar) inherited a quarter-motion Allegro's bpm (134) and sounded
-# frantic. Now a DENSER surface reads faster at the same notated beat, so the beat is taken slower
-# to keep the surface articulable, and a sparser one faster.
-_REFERENCE_NPB: float = 6.0
+# Each tempo WORD's speed, the reference density it is quoted at and the alla-breve half-beat floor
+# are ear-set musical data: data/rhetoric/tempo_terms.yaml (planner.tempo_terms), which carries each
+# value's history. A word's value is its quarter-note bpm at that reference density -- the context
+# below moves the realised bpm off it, so two pieces sharing a word but differing in metre/density do
+# NOT land on the same number (the flat-table failure the finding rejects). The density read is the
+# piece's ACTUAL prevailing note value (its `base_subdivision` grain over the counted span), NOT the
+# affect's generic character density -- that was the #0065 bug: a running-sixteenth Allegro invention
+# inherited a quarter-motion Allegro's bpm (134) and sounded frantic. A DENSER surface takes the beat
+# slower, to keep the surface articulable, and a sparser one faster.
 
 # The density pull is MULTIPLICATIVE off the term's base and GENTLE -- sqrt(reference / npb) -- so
 # a term keeps its identity through the scaling (a dense bar shades a bpm, it does not cross into
 # the next word). sqrt, not linear, and unclamped, because the honest range is wide: the same
 # Allegro is quarter=132 over a quarter-motion bar and ~81 over a sixteenth-motion one, which the
-# old +/-16 clamp could not span. The metre lives in `npb` (base_subdivision x num/den), so a
-# separate compound-metre shift would double-count and is gone.
+# old +/-16 clamp could not span. The metre lives in `npb` (base_subdivision x the span counted), so
+# a separate compound-metre shift would double-count and is gone.
+
+# The span the density is counted over. A simple metre counts its whole BAR (ear-approved: 4/4 Andante
+# 16ths at quarter=51, 3/4 at 59, 2/4 at 73). A COMPOUND /8 metre counts ONE dotted-quarter BEAT: its
+# bar is a row of those beats, and counting the whole bar slowed every beat as the bar gained beats --
+# Andante 16ths beat dotted-quarter=56 in 3/8, 40 in 6/8, 32 in 9/8, 28 in 12/8. The operator heard the
+# 6/8 and 9/8 as "half speed" against the 4/4 (2026-09-17, flac renders). Counted per beat, every
+# compound metre takes the one-beat 3/8's ear-approved pace (2026-08-25: Andante quarter=84, dotted
+# quarter=56, "brisk"), which is the 4/4 Andante's felt beat (quarter=51) in a dotted unit. 3/8 and
+# every simple metre are unchanged.
+_COMPOUND_BEAT_WHOLE: float = 3 / 8
 
 # Floor/ceiling so a derived bpm is always a playable, MIDI-valid quarter-note pulse.
 _MIN_DERIVED_BPM: int = 20
 _MAX_DERIVED_BPM: int = 240
 
 # Alla breve (a /2 metre) is CUT TIME -- felt in fast half-note beats -- so a slow half-note beat
-# defeats the notation. The per-bar density derivation can leave the QUARTER looking moderate while
-# the HALF drags: a 2/2 Zaertlichkeit derives quarter=51, i.e. half=25/min, a dirge (operator ear
-# 2026-08-19, which set it to ~quarter=64, half=32). Floor the half-note beat for /2 metres ONLY,
-# so a slow TERM in a /4 metre (a 4/4 Grave) keeps its slow beat -- there the drag is the term's
-# intent, not an artefact of a long beat. Operator-eartuned, like the term base values above.
-_ALLA_BREVE_MIN_HALF_BPM: int = 32
+# defeats the notation, and the per-bar density derivation can leave the HALF dragging. The half beat
+# is floored for /2 metres ONLY (the ear-set floor and why it is proportional below its word: the data
+# file's `alla_breve_floor`), so a slow word in a /4 metre (a 4/4 Grave) keeps its slow beat -- there
+# the drag is the word's intent, not an artefact of a long beat.
 _QUARTERS_PER_HALF: int = 2
 
 # Metronome beat-unit names. The beat unit and its rate DEPEND ON THE METRE
@@ -98,13 +87,16 @@ def _beat_unit_name(metre: tuple[int, int] | None) -> str:
 
 
 def _prevailing_notes_per_bar(base_subdivision: int, metre: tuple[int, int]) -> float:
-    """The piece's PREVAILING notes per bar: its grain (`base_subdivision`, notes per whole note)
-    times the bar's whole-note fraction. Sixteenths in 4/4 -> 16, in 3/4 -> 12, in 6/8 -> 12.
+    """The piece's PREVAILING notes per counted span: its grain (`base_subdivision`, notes per whole
+    note) times the span's whole-note length -- the bar in a simple metre, ONE dotted-quarter beat in
+    a compound /8 metre (`_COMPOUND_BEAT_WHOLE`). Sixteenths in 4/4 -> 16, in 3/4 -> 12, in 3/8, 6/8
+    and 9/8 alike -> 6.
 
     This is the surface's fastest running value -- what limits how fast the beat can be taken and
     stay articulable -- read from the GENRE grain, not the affect's generic character density."""
     num, den = metre
-    return base_subdivision * num / den
+    compound: bool = metronome_unit(metre) == ("quarter", 1)
+    return base_subdivision * (_COMPOUND_BEAT_WHOLE if compound else num / den)
 
 
 def derive_tempo_bpm(
@@ -114,7 +106,7 @@ def derive_tempo_bpm(
 ) -> int:
     """Realised quarter-note bpm for a tempo term in its metre/surface-density context.
 
-    Pure and deterministic (A005): no RNG, no I/O. ``tempo_term is None`` (an unmarked piece)
+    Deterministic (A005): no RNG; the tempo-word table is data, read once. ``tempo_term is None`` (an unmarked piece)
     yields the historical default bpm so the piece still plays. A present term rides its base bpm
     scaled by the piece's PREVAILING note value (`base_subdivision`): sqrt(reference / npb), so the
     SAME term lands slower over a denser surface (the finding's anti-flat-table requirement) --
@@ -127,17 +119,19 @@ def derive_tempo_bpm(
     )
     if tempo_term is None:
         return DEFAULT_TEMPO_BPM
-    assert tempo_term in _TERM_BASE_BPM, (
-        f"tempo_term {tempo_term!r} has no base bpm; it must be one of "
-        f"{sorted(_TERM_BASE_BPM)} -- add it to _TERM_BASE_BPM or fix the "
-        f"affect's tempo_term"
+    table: TempoTerms = load_tempo_terms()
+    assert tempo_term in tempo_term_names(), (
+        f"tempo_term {tempo_term!r} has no speed; it must be one of {sorted(tempo_term_names())} -- "
+        f"add it to data/rhetoric/tempo_terms.yaml or fix the affect's tempo_term"
     )
-    base: int = _TERM_BASE_BPM[tempo_term]
+    base: int = table.bpm(tempo_term)
     npb: float = _prevailing_notes_per_bar(base_subdivision, metre)
     assert npb > 0, f"prevailing notes-per-bar must be positive, got {npb} for metre {metre!r}"
-    bpm: int = round(base * math.sqrt(_REFERENCE_NPB / npb))
+    bpm: int = round(base * math.sqrt(table.reference_notes_per_bar / npb))
     if metre[1] == 2:                       # alla breve: floor the half-note beat (see above)
-        bpm = max(bpm, _ALLA_BREVE_MIN_HALF_BPM * _QUARTERS_PER_HALF)
+        ear_base: int = table.bpm(table.alla_breve_term)
+        bpm = max(bpm, round(
+            table.alla_breve_half_bpm * _QUARTERS_PER_HALF * min(base, ear_base) / ear_base))
     if bpm < _MIN_DERIVED_BPM:
         return _MIN_DERIVED_BPM
     if bpm > _MAX_DERIVED_BPM:
@@ -162,9 +156,9 @@ def engraved_tempo_marking(
     for a compound /8 metre, half for /2; ``metre=None`` keeps the quarter."""
     if tempo_term is None:
         return None
-    assert tempo_term in VALID_TEMPO_TERMS, (
-        f"tempo_term {tempo_term!r} not in VALID_TEMPO_TERMS "
-        f"{sorted(VALID_TEMPO_TERMS)}"
+    assert tempo_term in tempo_term_names(), (
+        f"tempo_term {tempo_term!r} is not a tempo word of data/rhetoric/tempo_terms.yaml "
+        f"{sorted(tempo_term_names())}"
     )
     if not metronome:
         return tempo_term

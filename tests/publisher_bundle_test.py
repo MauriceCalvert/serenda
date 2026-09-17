@@ -42,7 +42,7 @@ def check_brief_dump_roundtrip(tmp_path: Path) -> None:
     assert loaded["genre"] == g
     assert loaded["home_key"] == "C"
     # tuple -> list on dump. Compare to the resolved brief's OWN metre, not a golden
-    # constant: prelude metre is seed-drawn ({2/4,3/4,4/4}), so a fixed [4,4] was
+    # constant: prelude metre is seed-drawn (brief_resolver_metre), so a fixed [4,4] was
     # stale (metre-seed-drawn landing 357bdde4).
     assert loaded["metre"] == list(rb.metre)
     assert isinstance(loaded["metre"], list) and len(loaded["metre"]) == 2

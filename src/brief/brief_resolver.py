@@ -20,10 +20,9 @@ from common.constants import (
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     SUBJECT_RHYTHM_DEFAULT,
     SUBJECT_RHYTHM_SOURCES,
-    VALID_TEMPO_TERMS,
 )
 from brief.brief_mined_gate import assert_mined_or_borrowed
-from brief.brief_resolver_genre import resolve_genre, resolved_harmonic_rhythm
+from brief.brief_resolver_genre import GenreResolution, resolve_genre, resolved_harmonic_rhythm
 from brief.brief_resolver_canon import resolve_canon_spec
 from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
@@ -32,6 +31,8 @@ from brief.brief_resolver_metre import resolve_metre
 from brief.brief_resolver_subject_length import resolve_subject_length
 from brief.brief_resolver_tempo import resolve_tempo
 from brief.vector_resolver import resolve_vectors
+from planner.key_planner import is_major
+from planner.tempo_terms import tempo_term_names
 from surface.surface_recipe import surface_recipe_from_block
 
 logger = logging.getLogger(__name__)
@@ -164,18 +165,14 @@ def _resolve_duetto_schedule(*, merged: dict, source: str) -> tuple[tuple[int, .
     return tuple(raw_exchange), deploy_mirror, pseudo, implied
 
 
-def resolve(
-    genres_dir: Path,
-    affects_dir: Path,
-    brief: dict,
-) -> ResolvedBrief:
-    """Load genre and affect files, overlay brief, and return a ResolvedBrief."""
+def resolve_genre_point(*, genres_dir: Path, brief: dict) -> tuple[dict, GenreResolution]:
+    """The brief with its Occasion/Form/Idiom triple pinned, and the genre that triple loads.
 
-    # Pin the Occasion/Form/Idiom triple FIRST (genre_taxonomy.md S4): `genre` is
-    # a shorthand for a point, so expand it (or the explicit --occasion/--form/
-    # --idiom) into a resolved triple, and write the triple back onto the brief so
-    # the genre loader below overlays the resolved Form (as `composition_model`)
-    # and Idiom onto the preset file. A copy -- the caller's dict is not mutated.
+    Pinned FIRST (genre_taxonomy.md S4): `genre` is a shorthand for a point, so expand it (or the
+    explicit --occasion/--form/--idiom) into a resolved triple, and write the triple back onto the
+    brief so the genre loader overlays the resolved Form (as `composition_model`) and Idiom onto
+    the preset file. A copy -- the caller's dict is not mutated. Its own function so a genre is
+    loaded ONE way, by `resolve` and by the roster-wide close-coverage check alike."""
     brief = dict(brief)
     vectors = resolve_vectors(brief=brief, genres_dir=genres_dir)
     brief["genre"] = vectors.preset
@@ -183,8 +180,16 @@ def resolve(
     brief["form"] = vectors.form
     if vectors.idiom is not None:
         brief["idiom"] = vectors.idiom
+    return brief, resolve_genre(genres_dir=genres_dir, brief=brief)
 
-    genre = resolve_genre(genres_dir=genres_dir, brief=brief)
+
+def resolve(
+    genres_dir: Path,
+    affects_dir: Path,
+    brief: dict,
+) -> ResolvedBrief:
+    """Load genre and affect files, overlay brief, and return a ResolvedBrief."""
+    brief, genre = resolve_genre_point(genres_dir=genres_dir, brief=brief)
     merged = genre.merged
     # Where a nested block's refusal says the offending key came from (#0397): the merged dict is the
     # genre file with the brief overlaid, so either may have set it.
@@ -220,7 +225,17 @@ def resolve(
     # is a different metre per seed, not always 4/4), or keeps the genre's declared metre where
     # its mine attests none (a minuet stays 3/4). Drawn HERE, before tempo, because #0065's bpm
     # derivation reads the metre; carried on ResolvedBrief.metre so the executor draws none (A005).
-    metre = resolve_metre(merged=merged, seed=journey.seed)
+    # Only metres whose FINAL can be drawn are offered: the close is asked for with the same mode
+    # derivation, surface policy and voice count `final_cadence_request` later uses.
+    base_subdivision: int = int(merged.get("base_subdivision", 16))
+    metre = resolve_metre(
+        merged=merged, seed=journey.seed,
+        mode="major" if is_major(key=journey.home_key) else "minor",
+        final_surface=genre.model.final_running_subdivision(
+            rhythmic_archetype=affect.rhythmic_archetype, continuous_flow=continuous_flow,
+            base_subdivision=base_subdivision),
+        voice_count=genre.voice_count,
+    )
 
     engrave_metre, engrave_solo = _resolve_engrave(merged)
 
@@ -236,9 +251,9 @@ def resolve(
     # fortspinnung_form, none of which were auditioned; redefining Allegretto would have been a
     # claim about the word rather than about this piece.
     tempo_term: str | None = merged.get("tempo_term") or affect.tempo_term
-    assert tempo_term is None or tempo_term in VALID_TEMPO_TERMS, (
+    assert tempo_term is None or tempo_term in tempo_term_names(), (
         f"genre/brief sets tempo_term {tempo_term!r}, which is not a tempo term; it must be one "
-        f"of {sorted(VALID_TEMPO_TERMS)}. The override names a TERM (the affect's own vocabulary), "
+        f"of {sorted(tempo_term_names())}. The override names a TERM (the affect's own vocabulary), "
         f"never a bpm -- the number is derived from the term, the metre and the density."
     )
     tempo = resolve_tempo(
@@ -294,7 +309,7 @@ def resolve(
         schedule_mold=(None if merged.get("schedule_mold") is None else int(merged["schedule_mold"])),
         realizer=str(merged.get("realizer", "legacy")),
         borrow_mine=borrow_mine,
-        base_subdivision=int(merged.get("base_subdivision", 16)),
+        base_subdivision=base_subdivision,
         surface=surface_recipe_from_block(block=merged.get("surface"), source=genre_source),
         figure_family=genre.figure_family,
         affect=affect_name,

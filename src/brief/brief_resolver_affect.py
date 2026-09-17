@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 from common.domain import IntervalVocabulary
-from common.constants import VALID_TEMPO_TERMS
+from planner.tempo_terms import tempo_term_names
 
 VALID_CHROMATICISM: frozenset = frozenset({"none", "chromatic_passing", "augmented_sixth"})
 VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "mixed"})
@@ -101,10 +101,10 @@ def _parse_affect(*, affect_data: dict, affect_name: str) -> AffectResolution:
     # a hard error, not a silent fallback (the affect YAML is untrusted
     # external data). The bpm is derived from this below, in the planner.
     tempo_term_raw = affect_data.get("tempo_term")
-    if tempo_term_raw is not None and tempo_term_raw not in VALID_TEMPO_TERMS:
+    if tempo_term_raw is not None and tempo_term_raw not in tempo_term_names():
         raise ValueError(
             f"affect {affect_name!r} tempo_term must be null or one of "
-            f"{sorted(VALID_TEMPO_TERMS)}, got {tempo_term_raw!r}; "
+            f"{sorted(tempo_term_names())}, got {tempo_term_raw!r}; "
             f"fix the affect file"
         )
     tempo_term: str | None = tempo_term_raw

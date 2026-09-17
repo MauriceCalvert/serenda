@@ -1763,19 +1763,19 @@
    {
     "name": "prelude",
     "gloss": "The default prelude — a mined motion-prelude device schedule (the WTC moto-perpetuo subfamily) realised by the VM. The Form takes no idiom: its ISA stamps each span's figure family.",
-    "detail": "occasion prelude / form device_schedule; schedule_type motion_preludes; register_slice preludes; realizer vm; cell_source mined; body_max_root_run 1; continuous_flow true; metre [4, 4] (the fallback: the seed draws among the metres the cell pool attests, less metre_exclude [[2, 2], [3, 2], [9, 8], [12, 8]]); voice_count 2; affect Zaertlichkeit; consort harpsichord.",
+    "detail": "occasion prelude / form device_schedule; schedule_type motion_preludes; register_slice preludes; realizer vm; cell_source mined; body_max_root_run 1; continuous_flow true; metre [4, 4] (required but unread: the seed draws among the metres the cell pool attests -- 2/2, 2/4, 3/4, 3/8, 4/4, 6/8, 9/8 -- narrowed per piece to those its Bach final can be drawn in for its mode; metre_exclude empty); voice_count 2; affect Zaertlichkeit; consort harpsichord.",
     "m4d_term": "prelude"
    },
    {
     "name": "toccata_prelude",
     "gloss": "The toccata-prelude line: BWV 850's fixed-division texture as a preset — one unbroken running line over a bass that strikes one chord tone per beat by leap and never takes the figure. The prelude's own walk, cells, journey and register; only the two-voice contract differs.",
-    "detail": "occasion prelude / form device_schedule; contract fixed_leaping_bass (every spin device wears spun_leapbass, no carrier swap); schedule_type motion_preludes; register_slice preludes; realizer vm; cell_source mined; body_max_root_run 1; continuous_flow true; metre [4, 4] fallback, metre_exclude adds [3, 8]; voice_count 2; affect Freude; consort harpsichord.",
+    "detail": "occasion prelude / form device_schedule; contract fixed_leaping_bass (every spin device wears spun_leapbass, no carrier swap); schedule_type motion_preludes; register_slice preludes; realizer vm; cell_source mined; body_max_root_run 1; continuous_flow true; metre [4, 4] unread, the prelude's metre palette less metre_exclude [3, 8]; voice_count 2; affect Freude; consort harpsichord.",
     "m4d_term": "prelude"
    },
    {
     "name": "prelude_arch",
     "gloss": "The Bach WTC 846-family prelude as a PHASE-BANK grammar — one invariant mined cell deployed through contrasting phases (HEAD → SPIN → GATHER → PEDAL → cadence) over a single tonic arch.",
-    "detail": "occasion prelude / form prelude_arch; schedule_type preludes; realizer vm; cell_source mined; metre [4, 4] (the fallback: seed-drawn among the preludes pool's attested metres; metre_exclude empty); voice_count 2; affect Zaertlichkeit.",
+    "detail": "occasion prelude / form prelude_arch; schedule_type preludes; realizer vm; cell_source mined; metre [4, 4] (required but unread: seed-drawn among the preludes pool's attested metres, narrowed to those a retrieved final can close when the affect runs; metre_exclude empty); voice_count 2; affect Zaertlichkeit.",
     "m4d_term": "prelude"
    },
    {

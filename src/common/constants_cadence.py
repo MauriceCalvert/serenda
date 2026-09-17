@@ -45,11 +45,6 @@ CADENCE_WEIGHT_PATH: Path = _ROOT / "data" / "cadences" / "weight.yaml"
 # never touches the gitignored corpus DB.
 CADENCE_BACH_FINALS_PATH: Path = _ROOT / "data" / "cadences" / "bach_finals.json"
 
-# A running final's gesture must share the piece's surface motion, or the close
-# ruptures the texture (the cadenza_grande failure): the drawn gesture's median
-# note is admitted only up to this multiple of the piece's own subdivision.
-CADENCE_RUNNING_SUBDIVISION_TOLERANCE: float = 1.5
-
 # A drawn final must be a genuine two-line clausula, not an outer slice of a
 # thicker texture that happens to coincide: at least this fraction of its frames
 # must sound two distinct pitches.

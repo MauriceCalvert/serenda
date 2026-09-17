@@ -7,28 +7,19 @@ prints 15.8 for 21.0). Pure over already-rebarred rows; the digest's own definit
 so the two readings agree: treble/bass are the highest- and lowest-MEAN streams (#0256), and
 homorhythm is the share of the busiest stream's onsets that coincide with another stream's.
 
-The window's CURRENCY is the fastest duration CLASS carrying at least `CURRENCY_FLOOR_SHARE`
-of the window's onsets. The digest reports the single shortest duration, so one grace note
-(0.0052 wn in 1533's last bars) makes a window a 64th window there; a currency the ear hears
-is a class a run is written in. A triplet 16th (1/24 wn, the 12/8 sextuplet of BWV 856) is
-its own class between the 16th and the 32nd because the staircase 856 climbs passes through
-it; "8th" is the 8th-or-slower floor.
+The window's CURRENCY is `common.currency.currency_class` over the window's onsets: the fastest
+duration CLASS carrying at least its floor share. The digest reports the single shortest
+duration, so one grace note (0.0052 wn in 1533's last bars) makes a window a 64th window there;
+a currency the ear hears is a class a run is written in. The definition lives in `common` because
+the Bach-finals vocabulary measures a close's currency with it too, and the two must agree.
 """
 from __future__ import annotations
 
-from collections import Counter
 from dataclasses import dataclass
 
 from analysis.form.form_windows import WIN_BARS
 from analysis.io.corpus_reader import Row, voices
-
-CURRENCY_FLOOR_SHARE: float = 0.10
-# (class name, shortest whole-note duration still in the class); slowest first, the last
-# class is the floor every faster value clamps to.
-CURRENCY_CLASSES: tuple[tuple[str, float], ...] = (
-    ("8th", 1 / 8), ("16th", 1 / 16), ("16th_triplet", 1 / 24), ("32nd", 0.0),
-)
-_DURATION_TOL: float = 1e-4
+from common.currency import currency_class
 
 
 @dataclass(frozen=True)
@@ -39,34 +30,7 @@ class WindowNumbers:
     treble: int          # onsets of the highest-mean stream (0 never: a window has notes)
     bass: int            # onsets of the lowest-mean stream; 0 when the window holds one stream
     homorhythm: float
-    currency: str        # a CURRENCY_CLASSES name
-
-
-def currency_index(duration: float) -> int:
-    """The class a single duration belongs to (index into CURRENCY_CLASSES)."""
-    assert duration >= 0.0, f"currency_index: a negative duration {duration!r} is not a note"
-    for index, (_name, shortest) in enumerate(CURRENCY_CLASSES):
-        if duration >= shortest - _DURATION_TOL:
-            return index
-    raise AssertionError(f"currency_index: {duration!r} below the 0.0 floor class")
-
-
-def currency_class(durations: list[float]) -> str:
-    """The fastest class carrying at least CURRENCY_FLOOR_SHARE of `durations`."""
-    assert durations, "currency_class: a window with no onsets has no currency"
-    counts: Counter = Counter(currency_index(d) for d in durations)
-    floor: float = CURRENCY_FLOOR_SHARE * len(durations)
-    for index in range(len(CURRENCY_CLASSES) - 1, -1, -1):
-        if counts[index] >= floor:
-            return CURRENCY_CLASSES[index][0]
-    raise AssertionError("currency_class: no class reaches the floor share -- impossible")
-
-
-def faster(a: str, b: str) -> bool:
-    """True when currency class `a` is a faster (shorter) note value than `b`."""
-    names = [name for name, _shortest in CURRENCY_CLASSES]
-    assert a in names and b in names, f"faster: unknown currency class in ({a!r}, {b!r})"
-    return names.index(a) > names.index(b)
+    currency: str        # a common.currency.CURRENCY_NAMES name
 
 
 def window_numbers(*, win: list[Row], lo: int, hi: int) -> WindowNumbers:

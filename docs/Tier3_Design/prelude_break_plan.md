@@ -831,6 +831,37 @@ and `output\pruned_worktrees\prelude-b3-refit\refit_confirm`, the scripts beside
   sounding in 0.91 of first beats, the texture not repeating, the bass's path into the next downbeat), and the
   refit chose each voice's notes independently. The next B3 analysis is that joint beat, measured first.
 
+**B3 defect — a half with no figure attack crashed the peer (found and fixed 2026-09-17,
+`s/close-draw-guarantee`; operator: fix it in this branch).** Two confirming composes refused inside the body with a bare `ValueError: min()
+iterable argument is empty`: prelude C seed 1000 in 2/2, and prelude Cm (klage) seed 1001 in 2/4. Path:
+`spun_gesture._spin_window` → `spun_dialogue._moving_peer` → `spun_peer.spin_bar_peer` →
+`spun_vertical.figure_clear_midi(fig_notes=[])`. B3 already held the DRAWN cell to a rule --
+`spun_seat.cell_seats_spans` refuses a cell that does not attack at each chord window's start, where the figure
+re-seats onto the new chord -- but a bar does not always play the drawn cell. Two transforms double its
+durations after that gate, and a long note doubled can hold across the half with no attack: a RELIEF bar's
+breath (`spun_elaboration.bar_rhythm_cell`; BWV 539's `5/8 1/8 1/8 1/8`, BWV 872's `3/8`) and the terminal
+LIQUIDATION panel's augmentation (`device_schedule_seat._rederive_cell`). Seed 1001 was the second: its last body
+span, bars 36-39, played BWV 922's `1/16 3/16 1/16 3/16` augmented to `1/8 3/8 1/8 3/8` in 2/4, so bar 36's second
+chord got no figure note (established by instrumenting the figure build on that one compose: not a relief bar, the
+cell and span as stated). `_bar_fig_notes` then returns nothing for the window and the moving peer asks for the
+edge pitch of nothing. It is B3's, not the close's: latent on master in every half-bar metre (4/4 and 2/4 since B3
+merged), made more reachable by unlocking 2/2 and by letting minor 2/4 seeds reach the body at all.
+
+*The fix: one rule, applied wherever a bar's cell is decided.* The rule moved to `theory.cell_attack`
+(`attacks_at`, `attacks_every_chord`) and is read by all three: the head draw (unchanged), `_rederive_cell` -- a
+panel's diminution or augmentation is applied only where the transformed cell still attacks every chord window
+start of the panel's bars, else the panel plays the head, as it already did when the duration vocabulary refused
+the transform -- and `relief_schedule._relieved_bar_statable`, which drops a breath that would break it (after the
+draw, so the stream is unchanged). The relief side has corpus backing in a count §10.4 of
+`planner_authority_measurements.md` never drew out: Bach's 218 relief bars carry 217 harmony windows, about ONE
+chord a bar, against about two a running bar (7,754 over 4,027) -- his breath slows the harmony with it. A bar
+holding one chord is attacked at its barline by every cell, so only split bars are affected, and
+`spun_vertical.figure_clear_midi` now refuses an empty figure by name. Confirmed, one compose per change: after
+the relief side, C 2/2 seed 1000 composed (0 errors) and the four pieces that composed before were
+note-identical; after the one rule, all five were note-identical again, and Cm seed 1001 rendered its whole body
+-- to be refused at ENGRAVE by an unrelated, latent speller fault in its bar-20 gather pedal (#0480), which the
+bar-36 crash had hidden.
+
 **B4 — Staircase (E3).** `transform_block_cell` generalised from two block indices to an N-step
 currency plan across the tail blocks (the ground is never climax-eligible), the last step the
 climax. Reachable as ≥ 2 steps only on an 8th-currency seed (about one in four) since 1/64 is not a

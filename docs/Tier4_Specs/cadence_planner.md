@@ -20,7 +20,11 @@ already-fitting set. No fallback (L030). The MODEL decides the motion
 `dotted` yet runs an unbroken 16th surface to one authentic close, so a stamped
 bare-octave there was a silent fallback the operator ruled out, 2026-08-24, "we use
 Bach's actual cadences"); `device_schedule_model` always gives it; the periodic model
-never does. Interior cadences and non-running genres are unchanged.
+and the canon never do. Interior cadences and non-running genres are unchanged. The draw is
+never asked for a final that does not exist: the brief resolver offers only metres
+`cadence.final_coverage.final_drawable` admits for the piece's mode, surface and voice count
+(`brief_resolver.md` Step 3b), and the draw's own throw stays as the guard for a caller that
+bypasses it.
 
 **The final's own stream (finding #0346, 2026-09-15).** The FINAL draws its variant off
 `random.Random(seed + SEED_CADENCE_FINAL_SALT)`, not off `cadence_rng`, so its identity and

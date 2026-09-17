@@ -3,8 +3,10 @@
 `FigurationSpec` gains NO new field (rejects dual-source-of-truth, P4): the realizer join is by
 `start_bar`. `build_resolved_plan` scans the frozen figuration spans and, for each span the
 VM-eligibility policy marks, emits a `SpanRecipe` keyed by that span's `start_bar` (the exact
-join `render_body` looks up). Phase 1 routes ONLY the pedal-GATHER span (`figure_family=="pedal"`)
-whose upper voice runs `F.arpeggio` over the held pedal; body spins + the close stay legacy.
+join `render_body` looks up). Phase 1 routed only the pedal-GATHER span (`figure_family=="pedal"`,
+its upper voice running `F.arpeggio` over the held pedal); T9 claimed the body's spin families
+too, and after T10 every figuration span is VM-eligible (`vm_figure_bars`) -- the close is a
+CadenceSpec and never reaches here.
 
 Implementation resolution (honest, vs S4.4's `blocks` signature): a device block expands into
 one-OR-MANY FigurationSpecs (a trade/develop device splits), so a device-block-keyed SpanRecipe
@@ -47,7 +49,8 @@ class ResolvedPlan:
 
 
 def vm_figure_bars(*, spec: FigurationSpec) -> "tuple[str, ...] | None":
-    """The per-bar figure assignment for a VM-eligible span, or None when the span stays legacy.
+    """The per-bar figure assignment for a VM-eligible span, or None for a family the VM does not
+    claim (which the VM-only route then refuses, `device_schedule_vm_route`).
 
     The pedal-GATHER runs F.arpeggio over the held companion. **T9 widens this to the BODY**:
     a spin span is claimed as `state_subject`, whole-span delegation (S5.6). The close

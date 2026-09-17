@@ -17,6 +17,7 @@ import pytest
 
 from cadence import cadence_retrieval as cr
 from cadence import cadence_retrieval_voices as crv
+from cadence import finals_surface as fs
 from cadence.finals_geometry import (
     identified_verticals,
     pair_distinctness,
@@ -26,6 +27,17 @@ from cadence.finals_geometry import (
 from theory.metre import bar_length
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
+# A final's own running note value, from the currency of the body it closes: the surface a draw "for
+# its own slice" asks at. The 8th class is 8th-or-slower and the 32nd class 32nd-or-faster; each is
+# asked at its named value, which classifies back to it.
+_CURRENCY_VALUE: dict[str, Fraction] = {
+    "8th": Fraction(1, 8), "16th": _SIXTEENTH, "16th_triplet": Fraction(1, 24), "32nd": Fraction(1, 32)}
+
+
+def _own_surface(entry: dict) -> Fraction | None:
+    """The running note value of the body `entry` closes, or None for a final with no measured body."""
+    body: str | None = entry["body_currency"]
+    return None if body is None else _CURRENCY_VALUE[body]
 
 
 def _entry(**over: object) -> dict:
@@ -38,6 +50,7 @@ def _entry(**over: object) -> dict:
     verts = _mk_verticals([tuple(n) for n in hi] + [tuple(n) for n in lo])
     base: dict = {
         "mode": "major", "metre": [4, 4], "subdivision": 0.0625, "bars": 2,
+        "body_currency": "16th",
         "tonic_pc": 0, "final_pc_lo": 0, "final_pc_hi": 0,
         "distinctness": 1.0, "hi_range": 14,
         "verticals": [[o, s, list(p)] for o, s, p in verts],
@@ -72,11 +85,81 @@ def check_wrong_metre_rejected() -> None:
         _entry(metre=[3, 4]), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
 
 
-def check_too_slow_rejected() -> None:
-    """A gesture moving slower than the piece (a quarter-note surface) ruptures a
-    running texture -- rejected."""
+def check_a_close_written_for_a_slower_body_is_rejected() -> None:
+    """A close Bach wrote after an 8th body -- a chorale, an aria, a tutti -- ruptures a 16th texture
+    (operator ruling 2026-08-21), whatever its own window does."""
     assert not cr._appropriate(
+        _entry(body_currency="8th"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+
+
+def check_a_close_written_for_a_faster_body_is_rejected() -> None:
+    """A close from a 32nd toccata belongs to a faster piece: its body is not the piece's."""
+    assert not cr._appropriate(
+        _entry(body_currency="32nd"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+
+
+def check_a_final_with_no_measured_body_is_rejected() -> None:
+    """A movement with nothing before its closing window has no body to match -- never appropriate."""
+    assert not cr._appropriate(
+        _entry(body_currency=None), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+
+
+def check_a_broadened_close_after_a_matching_body_is_appropriate() -> None:
+    """POSITIVE, the Em seed-34 regression: Bach's close after a 16th body HOLDS its arrival, so the
+    window's median note is an 8th or slower (all nine minor 2/4 finals). The old median ceiling
+    (1.5x the surface) refused every one; the body test ignores the median."""
+    assert cr._appropriate(
         _entry(subdivision=0.25), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+
+
+# --- RUNNING: the stamped lines keep the surface, falsified -----------------
+
+# A bar of sixteenths up to a held tonic, and its bass in eighths: the running close.
+_RUN_16: list = [[i / 16, 1 / 16, 72 + i % 3] for i in range(16)] + [[1.0, 1.0, 72]]
+_BASS_8: list = [[i / 8, 1 / 8, 48 + 7 * (i % 2)] for i in range(8)] + [[1.0, 1.0, 48]]
+
+
+def check_a_running_close_keeps_the_surface() -> None:
+    """POSITIVE: sixteenths running into a held arrival -- the arrival broadens, the motion runs."""
+    assert fs.keeps_running(_lines2(_entry(hi=_RUN_16, lo=_BASS_8)), subdivision=_SIXTEENTH)
+
+
+def check_a_close_whose_motion_stops_is_rejected() -> None:
+    """REJECT: both stamped lines move in half notes into the arrival -- homophony after a 16th body,
+    the rupture itself (the baseline fixture's lines)."""
+    assert not fs.keeps_running(_lines2(_entry()), subdivision=_SIXTEENTH)
+
+
+def check_a_close_running_faster_into_the_cadence_keeps_the_surface() -> None:
+    """POSITIVE: a written-out 32nd turn into the cadence (BWV 817/828/831) is still running motion,
+    so stamped lines FASTER than the piece's surface keep it."""
+    turn: list = ([[i / 16, 1 / 16, 74] for i in range(8)]
+                  + [[0.5 + i / 32, 1 / 32, 72 + i % 2] for i in range(8)] + [[1.0, 1.0, 72]])
+    assert fs.keeps_running(_lines2(_entry(hi=turn, lo=_BASS_8)), subdivision=_SIXTEENTH)
+
+
+def check_running_is_judged_on_the_stamped_lines_not_the_window() -> None:
+    """REJECT, the chorale-prelude trap: an INNER voice runs sixteenths while the soprano and bass move
+    in half notes. The window as a whole runs; the two landing voices a two-voice piece stamps do not,
+    and those are what the ear hears -- so the drawn pair is refused."""
+    entry = _entry(voices=[
+        [[0.0, 0.5, 72], [0.5, 0.5, 71], [1.0, 1.0, 72]],                  # soprano
+        [[i / 16, 1 / 16, 64 + i % 3] for i in range(16)] + [[1.0, 1.0, 67]],  # inner: sixteenths
+        [[0.0, 0.5, 48], [0.5, 0.5, 43], [1.0, 1.0, 48]],                  # bass
+    ])
+    window: list = [n for line in cr._voices_frac(entry) for n in line]
+    assert fs.keeps_running((tuple(window),), subdivision=_SIXTEENTH), "the whole window does run"
+    lines = _lines2(entry)
+    assert len(lines) == 2 and [m for _o, _d, m in lines[1]] == [48, 43, 48], lines
+    assert not fs.keeps_running(lines, subdivision=_SIXTEENTH)
+
+
+def check_an_unmeasured_vocabulary_entry_throws() -> None:
+    """A vocabulary predating the surface mine is refused loudly, never read as 'no match'."""
+    stale = _entry()
+    del stale["body_currency"]
+    with pytest.raises(AssertionError, match="extract_bach_finals"):
+        cr._appropriate(stale, mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
 
 
 def check_unrooted_close_rejected() -> None:
@@ -262,8 +345,9 @@ def check_the_vocabulary_holds_appropriate_finals_the_strata_splice() -> None:
     has strata that change voice, and there the two readings differ."""
     spliced = [
         e for e in cr._library()
-        if cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
-                           subdivision=cr._frac(e["subdivision"]), voice_count=2)
+        if _own_surface(e) is not None
+        and cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
+                            subdivision=_own_surface(e), voice_count=2)
         and not _strata_keep_to_one_voice(e)
         and cr._two_voice_lines(e) is not None
         and cr._two_voice_lines(e) != strata_from_window(
@@ -281,11 +365,12 @@ def check_vocabulary_has_appropriate_non_arrival_finals() -> None:
     broadening. If this ever hits zero the skip is vacuous -- but the guard stays."""
     non_arrival_appropriate = [
         e for e in cr._library()
-        if cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
-                           subdivision=cr._frac(e["subdivision"]), voice_count=2)
+        if _own_surface(e) is not None
+        and cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
+                            subdivision=_own_surface(e), voice_count=2)
         and cr._two_voice_lines(e) is not None
         and not cr._lands(cr._two_voice_lines(e), metre=tuple(e["metre"]),
-                          subdivision=cr._frac(e["subdivision"]), bars=e["bars"])
+                          subdivision=_own_surface(e), bars=e["bars"])
     ]
     assert non_arrival_appropriate, "no appropriate-but-non-arrival final -- LANDING skip is vacuous"
 
@@ -350,8 +435,9 @@ def check_vocabulary_has_appropriate_offgrid_finals() -> None:
         e for e in cr._library()
         if cr._two_voice_lines(e) is not None
         and not cr._composable_on_grid(cr._two_voice_lines(e))
+        and _own_surface(e) is not None
         and cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
-                            subdivision=cr._frac(e["subdivision"]), voice_count=2)
+                            subdivision=_own_surface(e), voice_count=2)
     ]
     assert offgrid_appropriate, "no appropriate-but-off-grid final -- skip is vacuous"
 

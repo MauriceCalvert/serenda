@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import dataclasses
 import random
+from fractions import Fraction
 
 from typing import Callable
 
@@ -50,21 +51,37 @@ from planner.figure_slot_schedule import (
     phase_figure_slots,
 )
 from realizer.spun_seat import cell_seats_spans
+from theory.cell_attack import attacks_every_chord
 from theory.metre import bar_length
 
 
-def _rederive_cell(spun: GestureCell, *, probe: GestureCell, head: GestureCell) -> GestureCell:
+def _rederive_cell(
+    spec: FigurationSpec, *, probe: GestureCell, head: GestureCell, grid: HarmonicGrid,
+    bar_length: Fraction,
+) -> GestureCell:
     """The span's cell re-derived onto HEAD, preserving the climax diminution / terminal liquidation a
     panel carried on the PROBE -- so the density wave and closing ritard follow the piece's drawn
     currency instead of being lost when head != probe (finding 0330). A plain span (spun == probe)
     becomes head; the two transformed panels keep their transform, now on head; an unrecognised panel
-    falls to head, exactly as the prior head-rule did. When head == probe this is a value no-op."""
+    falls to head, exactly as the prior head-rule did.
+
+    A transform the head cannot CARRY stays off its panel, which then plays the head: the duration
+    vocabulary refuses it (`can_diminish` / `can_augment`), or the transformed cell would hold a note
+    across a chord change in one of the panel's bars -- no attack at a chord window's start, the
+    half-bar clock's re-seat rule (`theory.cell_attack`) that the drawn head is already held to
+    (`cell_seats_spans`). Augmenting a long-note cell over a split bar broke it: BWV 922's figure
+    doubled to 1/8 3/8 1/8 3/8 in a 2/4 liquidation left the second chord unattacked and every second
+    voice with no figure to seat against (prelude_break_plan.md S5.3, B3 defect 2026-09-17)."""
+    spun: "GestureCell | None" = spec.spun_cell
     if spun == probe:
         return head
-    if can_diminish(cell=probe) and spun == diminish_cell(cell=probe) and can_diminish(cell=head):
-        return diminish_cell(cell=head)
-    if can_augment(cell=probe) and spun == augment_cell(cell=probe) and can_augment(cell=head):
-        return augment_cell(cell=head)
+    for can, transform in ((can_diminish, diminish_cell), (can_augment, augment_cell)):
+        if can(cell=probe) and spun == transform(cell=probe) and can(cell=head):
+            played: GestureCell = transform(cell=head)
+            carried: bool = all(
+                attacks_every_chord(cell=played, bar=b, bar_length=bar_length, grid=grid)
+                for b in range(spec.start_bar, spec.start_bar + spec.bars))
+            return played if carried else head
     return head
 
 # The two RNG streams the companion mechanism owns (A005: seed-derived, distinct from the cell,
@@ -209,7 +226,8 @@ def seat_spun_cell(
     if companion is None:
         return [
             f if f.spun_cell is None
-            else dataclasses.replace(f, spun_cell=_rederive_cell(f.spun_cell, probe=probe, head=head))
+            else dataclasses.replace(f, spun_cell=_rederive_cell(
+                f, probe=probe, head=head, grid=harmonic_grid, bar_length=bl))
             for f in figurations
         ]
     out: list[FigurationSpec] = []
@@ -219,7 +237,8 @@ def seat_spun_cell(
             continue
         if f.spun_cell != probe:   # a transformed panel (climax diminution / liquidation augment)
             out.append(dataclasses.replace(
-                f, spun_cell=_rederive_cell(f.spun_cell, probe=probe, head=head)))
+                f, spun_cell=_rederive_cell(
+                    f, probe=probe, head=head, grid=harmonic_grid, bar_length=bl)))
             continue
         out.extend(_split_by_slot(spec=f, figure_slots=figure_slots, head=head, companion=companion))
     return out

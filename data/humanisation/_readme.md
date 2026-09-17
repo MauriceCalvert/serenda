@@ -17,8 +17,9 @@ Loaded once by `src/humanisation/analysis_metric.py` (`_load_metric_weights`); a
 yields an empty table and every note falls back to `HUMANISATION_DEFAULT_METRIC_WEIGHT`.
 
 Top level is a mapping keyed by metre STRING (`"4/4"`, `"3/4"`, `"2/4"`, `"6/8"`, `"3/8"`,
-`"12/8"`, `"2/2"`). A metre absent from the table gives every note the default weight. Each metre
-value is a mapping:
+`"12/8"`, `"9/8"`, `"2/2"`). A metre absent from the table gives every note the default weight --
+flat, downbeats included, so a metre a genre can draw needs its row (9/8 got one 2026-09-17 with the
+9/8 prelude; hornpipe's 3/2 still has none, finding #0477). Each metre value is a mapping:
 
 - `bar_duration` -- the bar length in whole-note units (`1.0` for 4/4, `0.75` for 3/4). Present
   for reference / documentation; **not read** by `analysis_metric.py`, which is handed the bar

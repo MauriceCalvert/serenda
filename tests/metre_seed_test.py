@@ -2,16 +2,24 @@
 
 Metre stops being a hard-coded genre constant: a genre whose mined figure pool attests several
 metres has the SEED draw one, intersected with the metres the corpus profiled a two-voice peer
-rhythm for. A genre with no figure pool (a dance) keeps its declared metre. The render stack is
-metre-completed for the drawn metres -- cadence templates, the beat-split and beam-unit tables.
+rhythm for, less any `metre_exclude` ruling -- and, for a piece that closes on a retrieved Bach
+final, narrowed to the metres that final can be drawn in for the piece's mode, running note value
+and voice count (`cadence.final_coverage`). A genre with no figure pool (a dance) keeps its declared
+metre. The render stack is metre-completed for the drawn metres -- cadence templates, the
+beat-split and beam-unit tables.
 
 Reject fixtures -- each FAILS on the pre-change behaviour or a wrong shortcut:
 
   * `check_palette_drops_the_unprofiled_metre` fails on a palette that offers every pool metre:
-    8/4 is attested by one Adagio-sourced cell but below the peer-rhythm profiling floor, so the
-    corpus cannot serve it (L021). A version without the peer-rhythm intersection would draw it.
+    the retired corpus-wide pool attests 8/4 from one Adagio-sourced cell, below the peer-rhythm
+    profiling floor, so the corpus cannot serve it (L021).
   * `check_profiled_metres_excludes_8_4` fails if `profiled_metres` returned every metre named in
     the artefact (8/4 appears in its density rows) rather than only the PROFILED ones.
+  * `check_a_minor_piece_is_offered_only_metres_it_can_close_in` fails on the mode-blind palette
+    that crashed the Em seed-34 prelude: it offers 9/8, where no minor two-voice close exists.
+  * `check_the_close_filter_follows_the_voice_count` fails on a palette judged at two voices only.
+  * `check_a_declared_metre_with_no_close_is_refused_at_resolve` fails on a resolver that passes a
+    declared metre through unexamined and leaves the final to throw mid-plan.
   * `check_a_dance_keeps_its_declared_metre` fails on a rule that seed-draws for every genre: a
     minuet is 3/4 by definition and has no figure pool to draw from.
   * `check_a_bad_declared_metre_is_rejected` fails on a resolver that trusts the genre file.
@@ -19,9 +27,11 @@ Reject fixtures -- each FAILS on the pre-change behaviour or a wrong shortcut:
     the tables do not cover must still refuse, not be served a guessed subdivision (A003).
   * `check_8_4_has_no_cadence_template` fails if the dead 8/4 cadences were left in the file.
 """
+from fractions import Fraction
+
 import pytest
 
-from brief.brief_resolver_metre import resolve_metre
+from brief.brief_resolver_metre import metre_palette, resolve_metre
 from cadence.cadence_template import load_cadence_template
 from common.constants import CADENCE_TEMPLATES_PATH
 from composition_model.device_schedule_metre_palette import mined_metres
@@ -29,26 +39,33 @@ from output.beam_units import level_step, primary_span
 from output.rhythm_split import beat_length
 from planner.peer_rhythm_source import profiled_metres
 
-# The `prelude` genre's fields. Its figure pool is mined corpus-wide (finding 0330 Stage 2) for
-# 8th/16th currency diversity, which makes the pool attest compound/half-note metres too; the ones
-# not yet cleared are held back by `metre_exclude` (metre widening is Stage 3, one metre at a time).
-# 6/8 and 3/8 are ENABLED (Stage 3, 2026-08-25 -- both have stampable finals; 3/8 a one-in-a-bar
-# quick triple), so the composable palette is {2/4, 3/4, 4/4, 6/8, 3/8}. The stub mirrors the real
-# genre YAML, exclude and all.
-_MOTION = {"metre": [4, 4], "schedule_type": "motion_preludes",
-           "metre_exclude": [[2, 2], [3, 2], [9, 8], [12, 8]]}
-_ARCH = {"metre": [4, 4], "schedule_type": "preludes"}            # the `prelude_arch` genre's fields
-_DANCE = {"metre": [3, 4]}                                        # a minuet: no figure pool
+_SIXTEENTH: Fraction = Fraction(1, 16)
+# The stub genre fields, one per pool. `_MOTION` mirrors the `prelude` genre (motion_preludes pool,
+# no exclusion ruling); `_ARCH` the `prelude_arch` genre; `_CORPUS_WIDE` the retired corpus-wide pool
+# no genre reads, kept because it still attests the unprofiled 8/4; `_DANCE` a minuet (no pool).
+_MOTION = {"metre": [4, 4], "schedule_type": "motion_preludes", "metre_exclude": []}
+_ARCH = {"metre": [4, 4], "schedule_type": "preludes"}
+_CORPUS_WIDE = {"metre": [4, 4], "schedule_type": "corpus_wide"}
+_DANCE = {"metre": [3, 4]}
+_ALL_PRELUDE_METRES = ((2, 2), (2, 4), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
+
+
+def _draw(merged: dict, seed: int, *, mode: str = "major", surface: Fraction | None = _SIXTEENTH,
+          voices: int = 2) -> tuple[int, int]:
+    return resolve_metre(merged=merged, seed=seed, mode=mode, final_surface=surface, voice_count=voices)
+
+
+def _palette(merged: dict, *, mode: str, surface: Fraction | None = _SIXTEENTH,
+             voices: int = 2) -> tuple[tuple[int, int], ...]:
+    return metre_palette(merged=merged, mode=mode, final_surface=surface, voice_count=voices)
 
 
 def check_mined_metres_are_the_pools_attested_metres() -> None:
     """Each figure pool's distinct source metres (all drawable, so none empties a later draw). The
     motion_preludes pool is promoted from the preludes slice's own vocabulary (prelude break plan
     A1, 2026-09-16; it was corpus-wide from finding 0330 Stage 2 until then), so it attests the
-    metres Bach's PRELUDE figures carry; the `prelude` genre then holds the compound/half-note ones
-    back with a metre_exclude ruling (metre widening is Stage 3)."""
-    assert mined_metres("motion_preludes") == (
-        (2, 2), (2, 4), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
+    metres Bach's PRELUDE figures carry -- no 3/2, no 12/8."""
+    assert mined_metres("motion_preludes") == _ALL_PRELUDE_METRES
     assert mined_metres("preludes") == ((2, 2), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
 
 
@@ -70,55 +87,91 @@ def check_profiled_metres_excludes_8_4() -> None:
 
 
 def check_palette_drops_the_unprofiled_metre() -> None:
-    """THE REJECT FIXTURE. Over many seeds the prelude draws only {2/4, 3/4, 4/4, 6/8, 3/8}. 8/4 is in
-    the pool (`mined_metres` above) yet never drawn because the palette intersects with
-    `profiled_metres`; the metres NOT yet cleared (2/2, 3/2, 9/8, 12/8) are dropped by the genre's
-    `metre_exclude` ruling (Stage 3 enables them one at a time). 6/8 and 3/8 ARE enabled (both have
-    stampable finals), so they -- and only they, among the compound/triple metres -- join the draw."""
-    drawn = {resolve_metre(merged=_MOTION, seed=s) for s in range(1000, 1100)}
-    assert drawn <= {(2, 4), (3, 4), (4, 4), (6, 8), (3, 8)}, f"drew an unsupported metre: {drawn}"
-    assert {(6, 8), (3, 8)} <= drawn, "6/8 and 3/8 are enabled (Stage 3) and must appear in the draw"
+    """THE REJECT FIXTURE for the profile. The corpus-wide pool attests 8/4 (`mined_metres`), yet it
+    is never drawn because the palette intersects with `profiled_metres`. Asked with no close
+    (`final_surface` None) so the peer-rhythm intersection alone decides."""
+    assert (8, 4) in mined_metres("corpus_wide")
+    drawn = {_draw(_CORPUS_WIDE, s, surface=None) for s in range(1000, 1200)}
     assert (8, 4) not in drawn
-    assert (9, 8) not in drawn, "9/8 is still held back (wide bar, final throws at sub=1/16)"
     assert len(drawn) >= 2, "the seed must actually vary the metre, not sit on one"
 
 
+def check_a_major_piece_is_offered_the_whole_prelude_pool() -> None:
+    """POSITIVE: every prelude metre has a major two-voice close at a 16th surface, so a major
+    prelude's palette is the whole pool -- 2/2 and 9/8 included now that the close's surface filter
+    admits Bach's broadened closes (they were excluded as UNACHIEVABLE from 2026-08-25)."""
+    assert _palette(_MOTION, mode="major") == _ALL_PRELUDE_METRES
+    drawn = {_draw(_MOTION, s) for s in range(1000, 1200)}
+    assert drawn == set(_ALL_PRELUDE_METRES), f"a palette metre is never drawn: {sorted(drawn)}"
+
+
+def check_a_minor_piece_is_offered_only_metres_it_can_close_in() -> None:
+    """THE REJECT FIXTURE for the close (the Em seed-34 crash). No minor two-voice 9/8 close exists,
+    so a minor prelude is never offered 9/8 -- a mode-blind palette offers it and the final throws.
+    Every other prelude metre closes in minor, 2/4 (the seed-34 metre) among them."""
+    assert _palette(_MOTION, mode="minor") == ((2, 2), (2, 4), (3, 4), (3, 8), (4, 4), (6, 8))
+    drawn = {_draw(_MOTION, s, mode="minor") for s in range(1000, 1200)}
+    assert (9, 8) not in drawn
+    assert (2, 4) in drawn
+
+
+def check_the_close_filter_follows_the_voice_count() -> None:
+    """REJECT: the vocabulary thins with voices -- at three voices there is no minor 2/2, 2/4, 6/8
+    or 9/8 close, so a three-voice minor prelude is offered {3/4, 3/8, 4/4}."""
+    assert _palette(_MOTION, mode="minor", voices=3) == ((3, 4), (3, 8), (4, 4))
+
+
+def check_a_form_with_no_retrieved_close_is_not_narrowed() -> None:
+    """A piece that closes on a template (or on nothing) draws no Bach final, so the close filter
+    does not apply: a minor palette keeps 9/8. Proves the narrowing above is the close's."""
+    assert (9, 8) in _palette(_MOTION, mode="minor", surface=None)
+
+
+def check_a_declared_metre_with_no_close_is_refused_at_resolve() -> None:
+    """REJECT: a genre with no pool whose declared metre has no Bach final (5/4) is refused by the
+    resolver, naming the gap -- not passed through for the final to throw mid-plan. The same
+    declared metre is kept when the Form draws no retrieved final."""
+    with pytest.raises(AssertionError, match="no metre this genre can render"):
+        _draw({"metre": [5, 4]}, 1000)
+    assert _draw({"metre": [5, 4]}, 1000, surface=None) == (5, 4)
+
+
 def check_resolve_metre_is_deterministic() -> None:
-    """A005: one salted draw, so the same (genre, seed) always yields the same metre."""
+    """A005: one salted draw, so the same (genre, seed, close) always yields the same metre."""
     for s in (1000, 1007, 1042, 1234):
-        assert resolve_metre(merged=_MOTION, seed=s) == resolve_metre(merged=_MOTION, seed=s)
+        assert _draw(_MOTION, s) == _draw(_MOTION, s)
+        assert _draw(_MOTION, s, mode="minor") == _draw(_MOTION, s, mode="minor")
 
 
 def check_a_dance_keeps_its_declared_metre() -> None:
     """A genre with no figure pool draws nothing: a minuet stays 3/4 for every seed. The rule is
     universal in mechanism but moves only genres the corpus gives a choice."""
-    assert {resolve_metre(merged=_DANCE, seed=s) for s in range(1000, 1050)} == {(3, 4)}
+    assert {_draw(_DANCE, s, surface=None) for s in range(1000, 1050)} == {(3, 4)}
 
 
 def check_a_bad_declared_metre_is_rejected() -> None:
-    """The fallback metre is validated defensively: a denominator a piece cannot carry throws,
+    """The declared metre is validated defensively: a denominator a piece cannot carry throws,
     rather than silently reaching the composer."""
     with pytest.raises(AssertionError):
-        resolve_metre(merged={"metre": [4, 3]}, seed=1000)   # denominator 3 not in {2, 4, 8}
+        _draw({"metre": [4, 3]}, 1000)   # denominator 3 not in {2, 4, 8}
 
 
 def check_arch_pool_reaches_the_compound_metres() -> None:
     """prelude_arch's pool attests the compound metres, all profiled, so the universal rule
-    reaches 6/8, 9/8 and simple-triple 3/8 -- not just the simple metres of `prelude`. (The
-    genre then retires 9/8 by a ruling; that is the next fixture.)"""
-    drawn = {resolve_metre(merged=_ARCH, seed=s) for s in range(1000, 1100)}
+    reaches 6/8, 9/8 and simple-triple 3/8 -- not just the simple metres."""
+    drawn = {_draw(_ARCH, s) for s in range(1000, 1100)}
     assert {(3, 8), (6, 8), (9, 8)} <= drawn, f"missing a compound metre: {sorted(drawn)}"
     assert (8, 4) not in drawn
 
 
 def check_metre_exclude_retires_a_metre() -> None:
-    """THE OPERATOR RULING (2026-08-19): prelude_arch retires 9/8 (its wide bar breaks the pedal
-    arpeggio). A `metre_exclude` on the merged genre drops it from the palette while the other
-    compound metres stay -- so this is a targeted retirement, not the whole compound family."""
-    arch_ruled = {**_ARCH, "metre_exclude": [[9, 8]]}
-    drawn = {resolve_metre(merged=arch_ruled, seed=s) for s in range(1000, 1100)}
-    assert (9, 8) not in drawn, "the metre_exclude ruling must retire 9/8"
-    assert {(3, 8), (6, 8)} <= drawn, f"exclusion over-reached: {sorted(drawn)}"
+    """AN OPERATOR RULING (the toccata-prelude's 3/8, prelude_break_plan.md B1a). A `metre_exclude`
+    on the merged genre drops that metre from the palette while the other compound and triple
+    metres stay -- a targeted retirement, not a whole family."""
+    ruled = {**_ARCH, "metre_exclude": [[3, 8]]}
+    drawn = {_draw(ruled, s) for s in range(1000, 1100)}
+    assert (3, 8) not in drawn, "the metre_exclude ruling must retire 3/8"
+    assert {(6, 8), (9, 8)} <= drawn, f"exclusion over-reached: {sorted(drawn)}"
 
 
 def check_alla_breve_beat_is_floored() -> None:
@@ -132,10 +185,25 @@ def check_alla_breve_beat_is_floored() -> None:
     assert derive_tempo_bpm("Grave", (4, 4), 16) < 40, "a 4/4 Grave must stay slow (term, not metre)"
 
 
+def check_a_compound_beat_does_not_drag_as_the_bar_gains_beats() -> None:
+    """REJECT the per-bar reading for compound metres (operator ear 2026-09-17: the 6/8 and 9/8 flacs
+    "half speed" against 4/4). Counted over the whole bar, Andante sixteenths beat dotted-quarter=56 in
+    3/8, 40 in 6/8, 32 in 9/8. Counted over one dotted-quarter beat, every compound metre takes the
+    one-beat 3/8's ear-approved pace (quarter 84) -- and 3/8 itself and every simple metre are
+    unchanged."""
+    from planner.tempo import derive_tempo_bpm
+    one_beat = derive_tempo_bpm("Andante", (3, 8), 16)
+    assert one_beat == 84, "3/8 is the approved anchor and must not move"
+    for metre in ((6, 8), (9, 8), (12, 8)):
+        assert derive_tempo_bpm("Andante", metre, 16) == one_beat, metre
+    assert derive_tempo_bpm("Grave", (6, 8), 16) == derive_tempo_bpm("Grave", (3, 8), 16)
+    assert derive_tempo_bpm("Andante", (3, 4), 16) == 59, "a simple metre keeps its per-bar reading"
+    assert derive_tempo_bpm("Andante", (2, 4), 16) == 73, "a simple metre keeps its per-bar reading"
+
+
 def check_3_8_is_metre_complete_in_the_notation_tables() -> None:
     """3/8 (a prelude_arch metre) resolves in both notation tables the composer touches: one
     dotted-quarter beat to the bar, sixteenths breaking at the beat."""
-    from fractions import Fraction
     assert beat_length((3, 8)) == Fraction(3, 8)
     assert primary_span((3, 8), Fraction(1, 8)) == Fraction(0)
     assert level_step((3, 8), 2) == Fraction(3, 8)

@@ -114,9 +114,16 @@ class DeviceScheduleModel(CompositionModel):
     # --- Seam 1: resolve (inert -- no subject geometry) ----------------------------------
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+        # No subject: inert, schema-valid defaults so the shared ResolvedBrief stays fully typed
+        # (base.ModelKnobs). NOT musical decisions -- no knob is read on this Form's path: the cell
+        # is a mined figure that fits one bar (device_schedule_cells), and generate_pair states no
+        # subject. The genre YAML therefore declares none of them.
+        # lawcheck: L029 inert subject geometry -- no knob here is read on a Form with no subject
         return ModelKnobs(
-            subject_length_bars=1, inversion_distances=[7] * (voice_count - 1),
-            stretto="none", opening_degree=1, archetype_bias=["scalar"],
+            subject_length_bars=1,  # lawcheck: L029 inert -- this Form states no subject, nothing reads it
+            inversion_distances=[7] * (voice_count - 1),  # lawcheck: L029 inert -- no subject to invert
+            stretto="none", opening_degree=1,  # lawcheck: L029 inert -- no exposition to place
+            archetype_bias=["scalar"],  # lawcheck: L029 inert -- the cell is drawn from the mine, not biased
         )
 
     def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:
@@ -158,12 +165,14 @@ class DeviceScheduleModel(CompositionModel):
         bars_of = span_bars_of(brief=brief)
         return max(MIN_BODY_BARS, sum(bars_of(dev) for dev in body_devices(brief=brief)))
 
-    def final_running_subdivision(self, *, brief: ResolvedBrief) -> Fraction | None:
+    def final_running_subdivision(
+        self, *, rhythmic_archetype: str, continuous_flow: bool, base_subdivision: int,
+    ) -> Fraction | None:
         """A device-schedule piece runs unbroken to ONE authentic close, so its final is ALWAYS drawn
         from Bach's real finals -- never a stamped bare octave, the silent fallback the operator ruled
-        out (2026-08-24). The retrieval itself has no fallback (L030): a metre with no fitting Bach
-        final throws, naming the gap, rather than degrading."""
-        return Fraction(1, brief.base_subdivision)
+        out (2026-08-24). The retrieval itself has no fallback (L030); the brief resolver offers only
+        metres whose final can be drawn (`cadence.final_coverage`), so none is ever reached."""
+        return Fraction(1, base_subdivision)
 
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 

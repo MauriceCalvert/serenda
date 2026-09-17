@@ -10,9 +10,7 @@ from analysis.form.break_contract import (
     bass_running_share, busy_shares, contract, overdispersion,
 )
 from analysis.form.break_events import classify
-from analysis.form.break_windows import (
-    WindowNumbers, currency_class, currency_index, faster, piece_windows, window_numbers,
-)
+from analysis.form.break_windows import WindowNumbers, piece_windows, window_numbers
 from analysis.io.corpus_reader import Row
 
 
@@ -34,29 +32,7 @@ def _win(lo: int, *, npb: float, treble: int, bass: int, homo: float, curr: str 
 
 # --- windows ------------------------------------------------------------------------------
 
-def check_currency_index_bins_by_class_floor():
-    assert currency_index(0.25) == 0 and currency_index(0.125) == 0       # 8th or slower
-    assert currency_index(0.0625) == 1                                      # 16th
-    assert currency_index(1 / 24) == 2                                      # triplet 16th
-    assert currency_index(0.03125) == 3 and currency_index(0.0052) == 3    # 32nd floor
-
-
-def check_currency_class_ignores_a_grace_note_below_the_floor_share():
-    durations = [0.0625] * 20 + [0.0052]
-    assert currency_class(durations) == "16th"
-    assert currency_class([0.0625] * 20 + [0.03125] * 3) == "32nd"
-
-
-def check_currency_class_rejects_an_empty_window():
-    with pytest.raises(AssertionError):
-        currency_class([])
-
-
-def check_faster_orders_the_classes_and_rejects_unknown():
-    assert faster("32nd", "16th") and faster("16th_triplet", "16th") and not faster("8th", "16th")
-    with pytest.raises(AssertionError):
-        faster("64th", "16th")
-
+# The currency classes themselves are pinned in surface_currency_test.py (common.currency).
 
 def check_window_numbers_use_the_real_bar_count_and_mean_pitch_streams():
     rows = _bar(33, treble=16, bass=4) + _bar(34, treble=16, bass=4) + _bar(35, treble=16, bass=4)

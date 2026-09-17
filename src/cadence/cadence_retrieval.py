@@ -19,8 +19,9 @@ lines that fit a consort. A four-voice draw is the same machinery over four-voic
 Appropriateness, in order (the filters the operator agreed 2026-08-21):
   * mode           -- major vs minor, hard: a minor close on a major piece is wrong;
   * metre          -- the gesture has to fit the bar;
-  * surface rhythm -- the gesture's motion must match the piece's, or the close
-                      ruptures the running texture (the cadenza_grande failure);
+  * surface        -- a close Bach wrote for a body in the piece's running currency (the source
+                      movement's, stored), or the close ruptures the running texture (the
+                      cadenza_grande failure); its stamped motion is judged in the walk (RUNNING);
   * rooted close   -- the bass lands on the tonic; a two-voice close is the bare OCTAVE (soprano
                       on the tonic too), an N-voice close a FULL tonic triad with every voice
                       sounding at the resolution (no voice dropping out -- a thin close);
@@ -51,6 +52,12 @@ STAMPABILITY it is kept OUT of `_appropriate` deliberately, so the seed->final m
 stable and only a would-be non-arrival draw is redirected -- a piece that already drew a
 landing final is unchanged.
 
+RUNNING (also draw-time). The lines the piece will stamp must still run at least as fast as its
+surface (`finals_surface.keeps_running`): read off the drawn lines, because Bach's window can run
+16ths in the voices a reduction drops while the kept soprano and bass move in quarters. The ARRIVAL
+may broaden as Bach's do -- the filter judges the motion's currency, never the window's median note
+(`finals_surface` holds the corpus measurement).
+
 A TWO-VOICE PAIR (also draw-time). The stored descriptors `_appropriate` reads were measured on
 the outer strata and on every voice's verticals, so they cannot see the drawn pair: the walk passes
 over a window whose final sonority is sounded by ONE voice (no pair to read), and applies the
@@ -62,9 +69,16 @@ seed->final map cannot move.
 No fallback (L030): the skip chooses a different real, appropriate final, never a
 degrade; if NO survivor is stampable and landing (a gap in the vocabulary or the brief),
 that is surfaced by a throw -- never a silent quantise or a stamped-clausula fallback.
+
+PREVENTED, not only detected (D010). Each walk is a generator (`outer_frame_finals`, and
+`cadence_retrieval_voices.voice_finals`) read by the draw AND by `final_coverage.final_drawable`,
+the predicate the brief resolver filters its metre draw through: a piece is only ever given a
+metre its close can be drawn in, for its mode, surface and voice count. The throw here stays as
+the guard for a caller that bypasses the resolver.
 """
 
 import json
+from collections.abc import Iterator
 from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
@@ -73,11 +87,11 @@ from common.constants import (
     CADENCE_BACH_FINALS_PATH,
     CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES,
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
-    CADENCE_RUNNING_SUBDIVISION_TOLERANCE,
 )
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
 from cadence.finals_geometry import landing_voice_lines, pair_distinctness
+from cadence.finals_surface import closes_a_matching_body, keeps_running
 from theory.metre import bar_length
 
 # The onset/duration grid the stored floats round to: musical durations are
@@ -162,14 +176,13 @@ def _appropriate(
     Bach's inventions -- kept strict so a two-voice draw is unchanged); a three-or-more-voice close
     lands on the tonic TRIAD, so its soprano may sit on the third or fifth (the ordinary full-triad
     sinfonia close)."""
-    ceiling: float = float(subdivision) * CADENCE_RUNNING_SUBDIVISION_TOLERANCE
     hi_rel: int = (entry["final_pc_hi"] - entry["tonic_pc"]) % 12  # lawcheck: L028 pc relative to tonic
     soprano_lands: bool = (
         hi_rel == 0 if voice_count == 2 else hi_rel in _triad_pcs(mode))
     return (
         entry["mode"] == mode
         and tuple(entry["metre"]) == metre
-        and entry["subdivision"] <= ceiling
+        and closes_a_matching_body(entry, subdivision=subdivision)
         and entry["final_pc_lo"] == entry["tonic_pc"]   # the bass roots the close
         and soprano_lands
         and entry["distinctness"] >= CADENCE_RETRIEVAL_MIN_DISTINCTNESS
@@ -292,23 +305,41 @@ def draw_retrieved_final(
 def _draw_outer_frame(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
 ) -> RetrievedFinal:
-    """The two-voice outer-frame draw: the landing voices (soprano, bass) of any appropriate final
-    (#0394). The pool and the seeded walk are unchanged; the walk also passes over a final with no
-    two-voice pair to read (A TWO-VOICE PAIR, module docstring)."""
-    survivors: list[dict] = sorted(
+    """The two-voice outer-frame draw: the first final of the seeded walk (`outer_frame_finals`)."""
+    drawn: RetrievedFinal | None = next(
+        outer_frame_finals(mode=mode, metre=metre, subdivision=subdivision, variant=variant), None)
+    assert drawn is not None, (
+        f"no appropriate, STAMPABLE, FIT, LANDING two-voice Bach final for mode={mode} "
+        f"metre={metre[0]}/{metre[1]} at a running {subdivision} surface: none closes a body in that "
+        f"currency with the motion reaching its close, or every one carries sub-1/32 ornament detail, "
+        f"collapses to a unison run / an unplayable leap, runs through the barline, or has no distinct "
+        f"landing pair. The brief resolver offers only metres final_coverage.final_drawable admits, so "
+        f"a caller bypassed it -- widen the vocabulary or the brief (no fallback, L030)"
+    )
+    return drawn
+
+
+@lru_cache(maxsize=None)
+def _outer_frame_pool(*, mode: str, metre: tuple[int, int], subdivision: Fraction) -> tuple[dict, ...]:
+    """The appropriate two-voice finals in walk order (movement id) -- a pure function of the request."""
+    return tuple(sorted(
         (e for e in _library()
          if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision, voice_count=2)),
-        key=lambda e: e["movement_id"],
-    )
-    assert survivors, (
-        f"no Bach final fits mode={mode} metre={metre[0]}/{metre[1]} "
-        f"subdivision<={float(subdivision) * CADENCE_RUNNING_SUBDIVISION_TOLERANCE:.4f} "
-        f"(rooted, distinct): the vocabulary or the brief needs widening -- no fallback (L030)"
-    )
-    count: int = len(survivors)
-    start: int = variant % count  # lawcheck: L028 plain counts -- an index, not a musical quantity
+        key=lambda e: e["movement_id"]))
+
+
+def outer_frame_finals(
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
+) -> Iterator[RetrievedFinal]:
+    """Every STAMPABLE, FIT, LANDING two-voice final -- the landing voices (soprano, bass) of an
+    appropriate final (#0394) -- in the seeded walk order: from the pool index ``variant`` selects,
+    round the whole pool once. The walk passes over a final with no two-voice pair to read (A
+    TWO-VOICE PAIR, module docstring). Empty when nothing survives; since the walk visits every
+    member from any start, whether it is empty does not depend on ``variant``."""
+    pool: tuple[dict, ...] = _outer_frame_pool(mode=mode, metre=metre, subdivision=subdivision)
+    count: int = len(pool)
     for step in range(count):
-        cand: dict = survivors[(start + step) % count]  # lawcheck: L028 survivor-list index, not a musical quantity
+        cand: dict = pool[(variant + step) % count]  # lawcheck: L028 pool index, not a musical quantity
         lines: tuple | None = _two_voice_lines(cand)
         if lines is None or not _pair_is_distinct(cand, lines):
             continue
@@ -316,14 +347,9 @@ def _draw_outer_frame(
                 and _closes_on_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
                 and _lines_fit(lines)
                 and _no_unwarranted_chromatic(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
-                and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])):
-            return RetrievedFinal(
+                and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])
+                and keeps_running(lines, subdivision=subdivision)):
+            yield RetrievedFinal(
                 bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)
-    assert False, (
-        f"no STAMPABLE, FIT, LANDING two-voice Bach final for mode={mode} metre={metre[0]}/{metre[1]}: "
-        f"all {count} appropriate finals carry sub-1/32 ornament detail, collapse to a unison run / an "
-        f"unplayable internal leap, run through the barline without broadening, or have no distinct "
-        f"pair of landing voices -- widen the vocabulary or the brief (no fallback, L030)"
-    )
 
 

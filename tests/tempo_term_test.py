@@ -91,9 +91,10 @@ def check_none_term_prints_no_marking_and_still_plays():
 
 def check_same_term_different_metre_gives_different_bpm():
     """Andante in 4/4 vs Andante in 6/8 (same grain) -> different bpm: the
-    compound metre's smaller whole-note fraction means fewer prevailing notes
-    per bar, so the density factor lifts the beat. Pure planner function, no
-    resolve. Falsifiable: drop the metre from `npb` and both equal the base."""
+    compound metre counts its density over one dotted-quarter beat (6 sixteenths)
+    where 4/4 counts its bar (16), so the density factor lifts the quarter. Pure
+    planner function, no resolve. Falsifiable: drop the metre from `npb` and both
+    equal the base."""
     simple = derive_tempo_bpm("Andante", metre=(4, 4), base_subdivision=16)
     compound = derive_tempo_bpm("Andante", metre=(6, 8), base_subdivision=16)
     assert simple != compound, (
@@ -242,7 +243,7 @@ def check_marking_rejects_unknown_term():
 
 def check_bad_affect_tempo_term_rejected_at_resolve(dirs, tmp_path):
     """The affect YAML is untrusted: a typo'd tempo_term is a hard error at
-    resolve time, not a silent fallback. Falsifiable: widen VALID_TEMPO_TERMS
+    resolve time, not a silent fallback. Falsifiable: add the word to tempo_terms.yaml
     or drop the check and this stops raising. Every other key is legal (the
     affect key set is closed, #0397), so the tempo_term is the only fault."""
     bad_affect = tmp_path / "bogus.yaml"

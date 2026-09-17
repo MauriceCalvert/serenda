@@ -6,6 +6,7 @@ no I/O. See extract_bach_finals.py for how they compose into a vocabulary entry,
 """
 
 from bach_finals_features import WINDOW_BARS
+from common.currency import currency_class
 
 
 def sounding_rows(rows: list, bar_whole: float) -> list:
@@ -49,6 +50,22 @@ def sounding_rows(rows: list, bar_whole: float) -> list:
     return out
 
 
+def window_start(rows: list, bar_whole: float) -> float:
+    """Where the closing window opens: WINDOW_BARS bars before the last sounding note ends."""
+    return max(o + d for _a, o, d, _m in rows) - WINDOW_BARS * bar_whole
+
+
+def body_currency(rows: list, bar_whole: float) -> str | None:
+    """The `common.currency` class of a movement's BODY -- every sounding note that starts before
+    the closing window, the music the final closes -- or None for a movement with nothing before its
+    window. The running-final draw admits a final only for a piece running in this currency
+    (`cadence.finals_surface`). The close's own motion is NOT stored: it is judged at the draw on the
+    lines a piece actually stamps, which a whole-window measure cannot see."""
+    start: float = window_start(rows, bar_whole)
+    body: list[float] = [d for _a, o, d, _m in rows if o < start]
+    return currency_class(body) if body else None
+
+
 def actuated_window(rows: list, bar_whole: float) -> list:
     """The last WINDOW_BARS bars as (actuator, onset, duration, midi), each sustained-in note clipped
     to the window start so the gesture is exactly that span (onsets normalise into it).
@@ -59,7 +76,7 @@ def actuated_window(rows: list, bar_whole: float) -> list:
     one that dropped out earlier still rests through the close (which the >=3-voice draw relies on).
     """
     end: float = max(o + d for _a, o, d, _m in rows)
-    start: float = end - WINDOW_BARS * bar_whole
+    start: float = window_start(rows, bar_whole)
     clipped: list = []
     for actuator, o, d, m in rows:
         if o + d > start:

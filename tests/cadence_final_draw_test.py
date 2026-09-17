@@ -36,8 +36,8 @@ from planner.cadence_planner import build_cadence_spec, plan_cadences
 _SEEDS: range = range(1000, 1012)
 _KEYS: tuple[str, ...] = ("C", "Am")
 _METRES: tuple[tuple[int, int], ...] = ((4, 4), (3, 4))
-# None -> the family-drawn template close; 1/8 -> a retrieved Bach final (every mode x metre above
-# carries at least a dozen tonic-rooted candidates at that motion in bach_finals.json).
+# None -> the family-drawn template close; 1/8 -> a retrieved Bach final (every mode x metre above has
+# drawable finals at that motion: 6 to 19 two-voice finals close an 8th body, measured 2026-09-17).
 _SUBDIVISIONS: tuple[Fraction | None, ...] = (None, Fraction(1, 8))
 _BODY_BARS: int = 24
 _TEMPLATES = CADENCE_TEMPLATES_PATH

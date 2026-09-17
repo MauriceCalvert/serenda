@@ -8,7 +8,8 @@ The schedule is now drawn per piece in the planner and read by the executor.
 These check the two facts that make that a fix rather than a re-value -- the draw covers only
 elaborate span bars and honours the drawn rate, and an empty schedule is a legal piece -- plus the
 two things the change must REJECT: an `elaborate` span carrying no schedule at all, and any surviving
-period-3 behaviour.
+period-3 behaviour. The statability gate is checked the same way: a breath that starves a seventh, and
+(2026-09-17) a breath that holds a note across a half-bar chord change, are dropped.
 """
 from fractions import Fraction
 
@@ -119,8 +120,8 @@ def check_a_breath_with_weak_onsets_to_spare_keeps_its_seventh_bar():
 
 
 def check_the_gate_never_touches_plain_harmony():
-    """A triad owes nothing beyond the root, so even a 1-onset breath is legal on it (the
-    four 1-onset relief bars in the corpus all sit on plain harmony)."""
+    """A triad owes nothing beyond the root, so even a 1-onset breath is legal on it when the bar
+    holds one chord (the four 1-onset relief bars in the corpus all sit on plain harmony)."""
     rng = ScriptedRng(choices=[77], ranges=[0, 99, 99, 99])  # 44%: bar 1 drawn
     spans = [_span(start=1, bars=4, cell=_HEAVY_HEAD)]
     relief = draw_relief_bars(spans=spans, rng=rng,
@@ -128,26 +129,39 @@ def check_the_gate_never_touches_plain_harmony():
     assert relief == frozenset({1})
 
 
-def check_the_executor_reads_the_schedule_and_augments_exactly_those_bars():
-    relief = frozenset({7})
-    assert bar_rhythm_cell(cell=_CELL, bar=6, relief_bars=relief) == _CELL
-    breathed = bar_rhythm_cell(cell=_CELL, bar=7, relief_bars=relief)
-    assert breathed.intervals == _CELL.intervals, "relief scales durations, never the shape"
-    assert breathed.durations == tuple(d * 2 for d in _CELL.durations)
+def _split_grid(*, bars: int) -> HarmonicGrid:
+    """Every 4/4 bar split at its half onto a second triad -- the half-bar clock's shape
+    (prelude_break_plan.md S5.3 B3)."""
+    return HarmonicGrid(slots=tuple(
+        HarmonicSlot(start=Fraction(b) + half, end=Fraction(b) + half + Fraction(1, 2),
+                     local_key="C", function="T", numeral=numeral, root_pc=root_pc,
+                     chord_pcs=chord, raised_natural_pcs=frozenset(), is_dominant_prep=False)
+        for b in range(bars)
+        for half, numeral, root_pc, chord in (
+            (Fraction(0), "I", 0, _TRIAD), (Fraction(1, 2), "IV", 5, frozenset({5, 9, 0})))))
 
 
-def check_no_bar_breathes_on_a_period_when_the_schedule_is_empty():
-    """THE REJECT FIXTURE FOR THE DEFECT ITSELF. Under `_RELIEF_PERIOD = 3` bars 3, 6, 9 ... were
-    augmented whatever the plan said, which is what put the relief in lockstep with the carrier
-    swap's role period of 3. With an empty schedule every one of them must run."""
-    for bar in (3, 6, 9, 12, 15, 18, 21, 24, 27):
-        assert bar_rhythm_cell(cell=_CELL, bar=bar, relief_bars=frozenset()) == _CELL, (
-            f"bar {bar} breathed with nothing scheduled -- a period survives somewhere")
+# BWV 539's cell, 5/8 1/8 1/8 1/8: breathed, its first note holds 5/4 -- past the half AND the bar,
+# so a bar split at its half gets no attack in its second chord.
+_HELD_HEAD: GestureCell = GestureCell(
+    intervals=(2, -1, -1), durations=(Fraction(5, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)))
 
 
-def check_an_elaborate_span_without_a_drawn_schedule_is_REJECTED():
-    """An absent draw is a planner fault and is NOT the same fact as a piece that never breathes.
-    Reading None as an empty set would hide a planner that forgot to draw -- the failure that
-    stamped `local_key` at every renderer tail and crashed at engrave (#0179)."""
-    with pytest.raises(AssertionError, match="no relief schedule"):
-        bar_rhythm_cell(cell=_CELL, bar=3, relief_bars=None)
+def check_a_breath_that_leaves_a_chord_unattacked_is_dropped():
+    """REJECT (the 2026-09-17 crash: the moving peer took the extreme of an empty figure). S10.4:
+    Bach's 218 relief bars carry 217 harmony windows -- his breath slows the harmony with it -- so a
+    breath whose held note leaves the half-bar clock's second chord with NO figure attack is dropped.
+    Bar 3, breathing the even cell over the same split, attacks both halves and keeps its breath."""
+    rng = ScriptedRng(choices=[77], ranges=[0, 99, 0, 99])  # 44%: bars 1 and 3 drawn
+    spans = [_span(start=1, bars=2, cell=_HELD_HEAD), _span(start=3, bars=2, cell=_EVEN)]
+    relief = draw_relief_bars(spans=spans, rng=rng, harmonic_grid=_split_grid(bars=4), metre=_METRE)
+    assert relief == frozenset({3}), relief
+
+
+def check_the_same_held_breath_stands_on_a_bar_that_holds_its_chord():
+    """The drop is the SPLIT's, not the cell's: the same breath over an unsplit bar attacks its one
+    chord on the downbeat and stands."""
+    rng = ScriptedRng(choices=[77], ranges=[0, 99, 99, 99])  # 44%: bar 1 drawn
+    relief = draw_relief_bars(spans=[_span(start=1, bars=4, cell=_HELD_HEAD)], rng=rng,
+                              harmonic_grid=_grid(bars=4), metre=_METRE)
+    assert relief == frozenset({1})

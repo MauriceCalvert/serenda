@@ -11,30 +11,42 @@ Drawn ONCE here, BEFORE tempo (which derives from the metre) and carried on
 other seed draws (home key, archetype, exordium, idiom), on its own salted stream. The palette
 is ``device_schedule_cells.mined_metres``, which returns only metres a cell can be drawn in, so
 this draw cannot pick a metre ``draw_cell`` then fails to satisfy.
+
+The CLOSE is the other thing a metre must be able to carry. A piece whose Form closes on a real
+Bach final (`CompositionModel.final_running_subdivision` not None) is offered only the metres in
+which that final can be drawn for ITS mode, running note value and voice count
+(`cadence.final_coverage.final_drawable`, which reads the draw's own walk). The metre pools were
+cleared against MAJOR closes, while the vocabulary is thinner in minor and thinner again with more
+voices (at a 16th surface: no two-voice minor 9/8 close, no three-voice minor 2/2, 2/4 or 6/8), so
+without this filter a minor piece could draw a metre whose final then threw mid-plan -- the Em
+seed-34 prelude drew 2/4 when no minor 2/4 final passed the surface filter. A declared metre is
+held to the same test, and refused HERE, naming the gap, when it fails.
 """
 from __future__ import annotations
 
 import random
+from fractions import Fraction
 
+from cadence.final_coverage import final_drawable
 from common.constants import PIECE_VALID_METRE_DENOMINATORS, SEED_FORM_METRE_SALT
 from composition_model.device_schedule_metre_palette import mined_metres
 from planner.peer_rhythm_source import profiled_metres
 
 
-def resolve_metre(*, merged: dict, seed: int) -> tuple[int, int]:
-    """The piece's composing metre: the seed's pick from the genre's available mined metres, or
-    the genre's declared metre when its mine attests none.
+def metre_palette(
+    *, merged: dict, mode: str, final_surface: Fraction | None, voice_count: int,
+) -> tuple[tuple[int, int], ...]:
+    """The metres a piece of this genre, mode and voice count may be drawn in, in pool order.
 
-    The palette is the genre's figure-pool metres INTERSECTED with the metres the corpus profiled
-    a two-voice peer rhythm for (`profiled_metres`). Both sides are mined: a metre is offered only
-    where Bach wrote the figure AND the corpus states enough two-voice bars to measure its rhythm.
-    That intersection is what drops 8/4 -- attested by one Adagio-sourced cell but below the
-    peer-rhythm profiling floor -- on corpus grounds, so the seed never draws a metre the renderer
-    would then throw on (L021). A genre with no figure pool (a dance) keeps its declared metre.
+    The figure-pool metres INTERSECTED with the metres the corpus profiled a two-voice peer rhythm
+    for (`profiled_metres`), less the genre's `metre_exclude` rulings. Both sides are mined: a metre
+    is offered only where Bach wrote the figure AND the corpus states enough two-voice bars to
+    measure its rhythm -- which is what drops 8/4 (one Adagio-sourced cell, below the profiling
+    floor). A genre with no figure pool (a dance) offers its declared metre alone.
 
-    Deterministic (A005): one draw off ``seed + SEED_FORM_METRE_SALT``. A single-metre palette
-    (every non-prelude genre today) resolves to that metre for every seed, so this is a no-op
-    wherever the corpus gives no choice."""
+    Then the CLOSE (module docstring): with a `final_surface`, only metres whose final can be drawn
+    for `mode` at that running note value and `voice_count` remain. Never empty -- an empty palette
+    throws, naming what emptied it."""
     declared = merged.get("metre")
     assert (
         isinstance(declared, list)
@@ -43,25 +55,47 @@ def resolve_metre(*, merged: dict, seed: int) -> tuple[int, int]:
         and declared[1] in PIECE_VALID_METRE_DENOMINATORS
     ), (
         f"genre declares metre {declared!r}; it must be a list of two ints with denominator in "
-        f"{sorted(PIECE_VALID_METRE_DENOMINATORS)} (this is the fallback metre when the genre's "
-        f"mine attests none)"
+        f"{sorted(PIECE_VALID_METRE_DENOMINATORS)} (the metre a genre whose mine attests none is "
+        f"composed in)"
     )
-    # An operator RULING may retire a metre a Form cannot carry well (prelude_arch's 9/8: its wide
-    # bar turns the pedal arpeggio into a bare looping oscillation, operator ear 2026-08-19). It is
-    # a per-genre ear verdict, not a tuning, so it lives in the genre YAML.
+    # An operator RULING may retire a metre a Form cannot carry well -- a per-genre ear verdict, not
+    # a tuning, so it lives in the genre YAML (toccata_prelude's 3/8, #0476).
     excluded: set[tuple[int, int]] = {
         (int(m[0]), int(m[1])) for m in merged.get("metre_exclude", []) or []
     }
     pool: tuple[tuple[int, int], ...] = mined_metres(str(merged.get("schedule_type", "") or ""))
     profiled = profiled_metres()
-    palette: tuple[tuple[int, int], ...] = (
-        tuple(m for m in pool if m in profiled and m not in excluded) if pool else ()
+    renderable: tuple[tuple[int, int], ...] = (
+        tuple(m for m in pool if m in profiled and m not in excluded) if pool
+        else ((declared[0], declared[1]),)
     )
-    assert palette or not pool, (
+    assert renderable, (
         f"genre's figure pool attests metres {sorted(pool)}, but after the peer-rhythm profile "
         f"({sorted(profiled)}) and the metre_exclude ruling ({sorted(excluded)}) none remain; a "
         f"spun_dialogue genre cannot render a metre with no peer-rhythm profile (L021), and the "
         f"exclusion must not empty the palette. Re-mine, or relax metre_exclude."
     )
-    choices: tuple[tuple[int, int], ...] = palette or ((declared[0], declared[1]),)
+    closable: tuple[tuple[int, int], ...] = tuple(
+        m for m in renderable
+        if final_surface is None
+        or final_drawable(mode=mode, metre=m, subdivision=final_surface, voice_count=voice_count))
+    assert closable, (
+        f"no metre this genre can render ({sorted(renderable)}) has a Bach final a {mode} "
+        f"{voice_count}-voice piece running at {final_surface} can close on: the close would throw "
+        f"(no fallback, L030). Choose another mode or voice count for this genre, or widen its "
+        f"metres or the finals vocabulary (tools/extract_bach_finals.py)."
+    )
+    return closable
+
+
+def resolve_metre(
+    *, merged: dict, seed: int, mode: str, final_surface: Fraction | None, voice_count: int,
+) -> tuple[int, int]:
+    """The piece's composing metre: the seed's pick from `metre_palette`.
+
+    Deterministic (A005): one draw off ``seed + SEED_FORM_METRE_SALT``. A single-metre palette
+    (every genre with no figure pool) resolves to that metre for every seed, so this is a no-op
+    wherever the corpus gives no choice."""
+    choices: tuple[tuple[int, int], ...] = metre_palette(
+        merged=merged, mode=mode, final_surface=final_surface, voice_count=voice_count)
     return random.Random(seed + SEED_FORM_METRE_SALT).choice(choices)

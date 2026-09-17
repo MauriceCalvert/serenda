@@ -3,11 +3,14 @@
 A device-schedule cell is a FIGURE -- harmony-master, tiled -- drawn from a mined cell vocabulary
 (`data/grammars/device_schedule/<schedule_type>_cells.yaml`): each entry is a source movement's
 invariant cell, rhythm + contour, spin-capable by PROVENANCE (the source demonstrably tiled it).
-`motion_preludes_cells.yaml` is mined CORPUS-WIDE -- every canonical movement's invariant cell,
-filtered to the running figures fit to tile a prelude (`extract_cell_vocab.is_prelude_suitable`),
-built by `tools/corpus/build_prelude_cells.py` (operator ruling 2026-08-19: the ~20 motion-prelude
-movements alone gave only 4 cells, so two seeds routinely drew the SAME figure and sounded
-identical). Other slices (`preludes`) keep the per-slice phase-12 mine.
+`motion_preludes_cells.yaml` is PROMOTED from the preludes slice's own vocabulary -- 37 figures, every
+source a prelude, filtered to the running figures fit to tile a prelude
+(`extract_cell_vocab.is_prelude_suitable`), built by `tools/corpus/build_prelude_cells.py --slice
+preludes` (prelude break plan A1, 2026-09-16). It was mined CORPUS-WIDE from 2026-08-19 (the ~20
+motion-prelude movements alone gave only 4 cells, so two seeds routinely drew the SAME figure), until
+five auditioned seeds drew a pedal exercise, a gigue, a fantasia, a trio sonata and a concerto; that
+pool survives as `corpus_wide_cells.yaml`, read by no genre. Other slices (`preludes`) keep the
+per-slice phase-12 mine.
 
 The subject-generator cell source (a kopfmotiv figure) was RETIRED with its engine (retirement
 Phase 5, operator ruling 2026-08-19): at prelude speed it could emit only uniform [1/16]*n runs --

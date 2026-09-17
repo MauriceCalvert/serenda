@@ -89,7 +89,14 @@ drawn from this vocabulary (operator ruling 2026-08-21; `src/cadence/cadence_ret
 
 - scalar descriptors of the outer frame (`mode`, `metre`, `tonic_pc`, `subdivision`, `distinctness`,
   `hi_range`, `final_pc_hi/lo`, `bars`, `voice_count`, `bwv`), measured on the verticals and the
-  two-voice outer strata;
+  two-voice outer strata. `subdivision` is the window's MEDIAN note and is descriptive only (how far
+  the close broadens): no draw gates on it;
+- **`body_currency`** — the currency (`common.currency` classes: `8th`, `16th`, `16th_triplet`,
+  `32nd`) of the movement body this final closes, every note starting before the window (`null`
+  when nothing precedes it). A running piece draws only a final written after a body in its own
+  currency, and only if the lines it would STAMP still run at least that fast -- judged at the draw
+  on the drawn lines, not stored (`cadence/finals_surface.py`). So Bach's broadened arrival is kept,
+  and a chorale's, a held chord's or a quarter-note close is not;
 - **`verticals`** — per attack `[onset, span, [sounding midi, top→bottom]]`, the readable projection
   of the window (no draw reads it: a sample cannot say which note or voice sounds it, #0352/#0394);
 - **`voices`** — the true per-actuator voice lines (each note `[onset, dur, midi]`), register-sorted
@@ -100,8 +107,11 @@ drawn from this vocabulary (operator ruling 2026-08-21; `src/cadence/cadence_ret
 The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
 and seats each voice into its own instrument's register (`cadence_gesture_render`). Rebuild:
 `python tools/extract_bach_finals.py --db <canonical.db> --out data/cadences/bach_finals.json`.
-The minor-4/4 three-voice pool of this build is ONE final (BWV 578) — a vocabulary defect, not a
-filter one (finding #0347, measured in `unified_close.md` §3.5).
+Which (mode, metre, voice count) requests have any final is measured by
+`cadence.final_coverage.final_drawable`, and the brief resolver offers a piece only the metres it
+admits. Under the currency surface filter (2026-09-17) the minor-4/4 three-voice request draws from
+seven finals; under the former median ceiling it had ONE (BWV 578; finding #0347, `unified_close.md`
+§3.5).
 
 ## `policy.yaml` (LEGACY)
 

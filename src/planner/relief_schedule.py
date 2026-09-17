@@ -33,8 +33,9 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import FIGURE_RELIEF_AUGMENT
-from common.domain import FigurationSpec, HarmonicGrid
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid
 from rng import RngSource
+from theory.cell_attack import attacks_every_chord
 from theory.chord_spelling import quality_tone_pcs
 from theory.metre import bar_length, is_strong_beat_onset
 
@@ -55,17 +56,26 @@ _PERCENT: int = 100
 
 def _relieved_bar_statable(*, span: FigurationSpec, bar: int, grid: HarmonicGrid,
                            metre: tuple[int, int]) -> bool:
-    """Whether *bar*, breathed (its cell augmented by `FIGURE_RELIEF_AUGMENT`), still leaves
-    every quality-bearing slot in it enough WEAK, non-opening onsets to state its quality
-    tones (the spun_weave eligibility, predicted at plan time).
+    """Whether *bar*, breathed (its cell augmented by `FIGURE_RELIEF_AUGMENT`), still ATTACKS at
+    the start of every chord window in it (`theory.cell_attack`, the half-bar clock's re-seat rule),
+    and leaves every quality-bearing slot in it enough WEAK, non-opening onsets to state its quality
+    tones (the spun_weave eligibility) -- both predicted at plan time.
 
-    The corpus rule this encodes (measurements S10.4): Bach DOES breathe on quality-bearing
+    The corpus rules this encodes (measurements S10.4). Bach DOES breathe on quality-bearing
     harmony -- 42.9% of his relief-bar windows are seventh-bearing, so a "no relief on
     sevenths" veto is refuted -- but a breathed quality-bearing bar never starves the chord
     (median 6 busiest-stream onsets, only 1 of 86 under 3), while every 1-onset relief bar in
-    the population sits on PLAIN harmony. So the gate keys on the onsets the breath leaves,
-    never on the chord: this is root_pin.md's feasibility ladder acting on the rhythm plan
-    (the planner changes the plan; the realizer never emits-and-fails)."""
+    the population sits on PLAIN harmony. And his breath slows the harmony with it: the 218
+    relief bars carry 217 harmony windows, about one chord a bar, against about two a running
+    bar (7,754 over 4,027). So a breath that holds a note across a chord change -- the doubled
+    note of a long-note cell over a half-bar split (BWV 539's 5/8, BWV 872's 3/8) -- is the one
+    shape of the two Bach does not write: the figure would carry the old chord's tone into the new
+    one, or state nothing of it, and every second voice seats against the figure's notes in the
+    window (`spun_vertical`).
+    So the gate keys on the onsets the breath leaves, never on the chord: this is root_pin.md's
+    feasibility ladder acting on the rhythm plan (the planner changes the plan; the realizer
+    never emits-and-fails). A whole-bar window always has its downbeat attack, so only a bar
+    whose harmony changes inside it can fail the first test."""
     cell = span.spun_cell
     assert cell is not None, (
         f"bar {bar}: an elaborate span drew a relief candidate before its cell was seated -- "
@@ -84,6 +94,10 @@ def _relieved_bar_statable(*, span: FigurationSpec, bar: int, grid: HarmonicGrid
                 break
             onsets.append(t)
             t = t + d * FIGURE_RELIEF_AUGMENT
+    breath: GestureCell = GestureCell(
+        intervals=cell.intervals, durations=tuple(d * FIGURE_RELIEF_AUGMENT for d in cell.durations))
+    if not attacks_every_chord(cell=breath, bar=bar, bar_length=bl, grid=grid):
+        return False   # the breath holds a note across a chord change (theory.cell_attack)
     for slot in grid.slots:
         if slot.end <= start or slot.start >= end:
             continue

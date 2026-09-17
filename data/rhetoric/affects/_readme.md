@@ -39,7 +39,7 @@ reader, and add it to that reader's group or the load refuses it.
   used `wave` is not a valid contour — an undulating wave reads as mixed.
 - `tempo_term` — an Italian tempo term (`Allegro`, `Grave`, `Maestoso`, ...). **Optional;
   may be null**, which means "leave the score unmarked". When present it must be in
-  `VALID_TEMPO_TERMS` (`common/constants.py`) or the parse throws. The BPM is derived from
+  `data/rhetoric/tempo_terms.yaml`'s words (`planner.tempo_terms`) or the parse throws. The BPM is derived from
   this term in the piece's metre/density context downstream (finding #0065); a genre's own
   `tempo:` overrides.
 - `sequenceability_weight` — float in `[0.0, 1.0]`. How readily the subject may be

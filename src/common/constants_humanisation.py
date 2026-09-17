@@ -7,6 +7,9 @@ plus the tempo vocabulary, and the episode joint-solve / diminution-tiling /
 stretto-delay knobs that followed it (#0042, #0050, #0054, #0057).
 """
 from fractions import Fraction
+from pathlib import Path
+
+from common.constants_root import _ROOT
 
 # ---------------------------------------------------------------------------
 # Humanisation performance layer (docs/Tier5_Guides/humanisation.md)
@@ -37,17 +40,12 @@ HUMANISATION_DEFAULT_INTENSITY: float = 0.4
 # though no tempo word is printed (finding #0065).
 DEFAULT_TEMPO_BPM: int = 96
 
-# The closed set of Italian tempo terms an affect may carry as its tempo
-# *character* (ResolvedBrief.tempo_term, finding #0065). Normative and
-# cross-module: brief_resolver validates the affect YAML against it (faulty
-# external data is rejected at resolve time, not deep in the planner), and the
-# planner's term->bpm ladder is keyed by the same words. ``None`` is NOT a
-# member -- it is the first-class "leave the score unmarked" case, handled
-# outside this set. Keep in sync with planner.tempo._TERM_BASE_BPM.
-VALID_TEMPO_TERMS: frozenset[str] = frozenset({
-    "Grave", "Largo", "Larghetto", "Adagio", "Andante", "Maestoso",
-    "Moderato", "Allegretto", "Allegro", "Vivace", "Presto",
-})
+# The tempo WORDS an affect may carry as its tempo *character* (ResolvedBrief.tempo_term, finding
+# #0065) and the speed each means: one data file, read through planner.tempo_terms. Its keys ARE the
+# closed set of valid words -- brief_resolver validates affect, genre and brief against them. The
+# frozenset that stood here, kept in sync with the planner's code table by hand, is gone (2026-09-17).
+# ``None`` is not a word: it is the first-class "leave the score unmarked" case, handled outside it.
+TEMPO_TERMS_PATH: Path = _ROOT / "data" / "rhetoric" / "tempo_terms.yaml"
 
 # The default performance profile: humanisation is the standard renderer,
 # applied to every composed .mid unless a caller opts out (the .note

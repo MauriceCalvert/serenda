@@ -161,7 +161,9 @@ class PeriodicModel(CompositionModel):
 
     # --- Seam 2 (pre): the final's motion policy (#0346) ------------------------
 
-    def final_running_subdivision(self, *, brief: ResolvedBrief) -> Fraction | None:
+    def final_running_subdivision(
+        self, *, rhythmic_archetype: str, continuous_flow: bool, base_subdivision: int,
+    ) -> Fraction | None:
         """A binary dance closes on its family-drawn template -- the 2-bar close or the 3-bar
         grande -- whatever its affect's rhythmic archetype (a `running` Freude minuet included):
         the gait is not a running surface the close must keep, so it never retrieves a gesture."""
