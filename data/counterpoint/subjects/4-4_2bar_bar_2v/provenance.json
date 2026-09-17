@@ -1,0 +1,29 @@
+{
+  "source": "output\\sweep\\inv2\\4-4_2bar_bar_2v\\subject_prizes.yaml",
+  "git_rev": "8f82ade2eba93d07e7d0af54d2a7d7f50e7bb0fe",
+  "frame": {
+    "metre": [
+      4,
+      4
+    ],
+    "bars": 2,
+    "harmonic_rhythm": "bar",
+    "voice_count": 2,
+    "invertible": true
+  },
+  "subject_source": {
+    "product": "complex",
+    "archetype": "mixed",
+    "rhythm_source": "inventions",
+    "head_rhythms": "distinctive"
+  },
+  "subjects": 500,
+  "minor": 257,
+  "sweep_counts": {
+    "pairs_collected": 61829,
+    "invertible_all_three": 3497,
+    "with_stretto": 3,
+    "prize_count": 0,
+    "listed_in_manifest": 500
+  }
+}
