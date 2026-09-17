@@ -54,6 +54,7 @@ import mido
 
 from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
+from publisher.reaper_hidden_desktop import run_on_hidden_desktop
 from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
 from publisher.rpp_sforzando import Remap, repoint_text
 from publisher.temperament import (
@@ -697,24 +698,10 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
     return specs, base_nodes
 
 
-# SW_HIDE (Win32 ShowWindow cmd): start the render's REAPER with its window hidden.
-# REAPER has no true no-GUI render mode -- -renderproject spins up the app -- so a
-# headless render would otherwise flash to the foreground. Minimised-no-activate
-# (SW_SHOWMINNOACTIVE=7) still let the window/render dialog flash, so we hide it
-# outright; REAPER still renders and self-exits.
-_SW_HIDE: int = 0
-
-
-def _reaper_startupinfo() -> "subprocess.STARTUPINFO | None":
-    """Windows STARTUPINFO that launches REAPER with its window hidden, so a
-    headless render never flashes to the foreground. None off Windows (nothing to
-    suppress, and STARTUPINFO does not exist there)."""
-    if sys.platform != "win32":
-        return None
-    info = subprocess.STARTUPINFO()
-    info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-    info.wShowWindow = _SW_HIDE
-    return info
+# How long a render's REAPER may run on its hidden desktop before it is killed and refused. A render
+# takes seconds to a few minutes (a temperament certificate's probe is the longest); a process past
+# this is a modal dialog no one can see (publisher.reaper_hidden_desktop), not a slow render.
+_RENDER_TIMEOUT_S: int = 1800
 
 
 # Render leveling is a LUFS-I loudness normalise (ITU-R BS.1770-4 INTEGRATED
@@ -818,16 +805,20 @@ def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, bindi
 
 
 def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path) -> None:
-    """Render *rpp_path* headless and refuse unless REAPER wrote *out_flac*."""
+    """Render *rpp_path* headless and refuse unless REAPER wrote *out_flac*. On Windows REAPER runs on
+    a desktop of its own, so neither its main window nor its render dialog reaches the screen
+    (`publisher.reaper_hidden_desktop`; STARTUPINFO SW_HIDE hid only the first window)."""
     reaper_exe: Path = Path(host.executable)
     assert reaper_exe.exists(), (
         f"REAPER not found at {reaper_exe}; fix reaper.yaml executable / install path"
     )
     cmd: list[str] = [str(reaper_exe), *host.launch_flags, host.render_verb, str(rpp_path)]
     logger.info("rendering: %s", " ".join(cmd))
-    completed = subprocess.run(cmd, check=False, startupinfo=_reaper_startupinfo())
-    assert completed.returncode == 0, (
-        f"REAPER exited {completed.returncode}; the render may have failed"
+    returncode: int = (
+        run_on_hidden_desktop(cmd=cmd, timeout_s=_RENDER_TIMEOUT_S) if sys.platform == "win32"
+        else subprocess.run(cmd, check=False).returncode)
+    assert returncode == 0, (
+        f"REAPER exited {returncode}; the render may have failed"
     )
     assert out_flac.exists(), (
         f"REAPER returned 0 but {out_flac} is missing; check the project's render "

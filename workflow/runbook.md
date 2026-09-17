@@ -259,8 +259,10 @@ consort-less fallback: the `--template` clone-one route was deleted (operator ru
 - **Reverb defaults ON** (shared convolution room, St Margaret's IR); `--no-reverb`
   for a dry render.
 - REAPER exe defaults to `C:/Program Files/REAPER (x64)/reaper.exe`
-  (config: `reaper.yaml` `executable:`). It runs headless (`-renderproject`) and
-  exits on its own; the FLAC is written at 24 bits (`reaper.yaml` `render_format`, operator 2026-09-16 --
+  (config: `reaper.yaml` `executable:`). It runs headless (`-renderproject`) on a desktop of its own,
+  so no REAPER window reaches the screen (`publisher.reaper_hidden_desktop`), and exits on its own; a
+  REAPER still running after 30 minutes is a modal dialog no one can see, and is killed and refused --
+  open the `.rpp` in REAPER by hand to see it. The FLAC is written at 24 bits (`reaper.yaml` `render_format`, operator 2026-09-16 --
   a render leaves REAPER quiet, peaks near −19 dBFS, so the meter reading about −25 dB is expected); a
   LUFS-I loudness normalise to −23 LUFS is applied post-render
   (`--no-normalize` to skip).
