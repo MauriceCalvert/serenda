@@ -9,10 +9,10 @@ subject:
   pitch_levels: [0, 2, 4, 7, 7, 5, 5, 7]
   kopfmotiv_notes: 4
 counter_subject:
-  degrees: [3, 4, 3, 3, 2, 3, 2, 3]
-  durations: ['1/4', '1/8', '1/8', '1/4', '1/16', '1/16', '1/16', '1/16']
-  pitch_levels: [0, 1, 0, 0, -1, 0, -1, 0]
-  rhythm: {changes: 3, dovetail: 7}
+  degrees: [3, 4, 5, 4, 3, 4, 5, 4, 5]
+  durations: ['1/8', '1/4', '1/16', '1/16', '1/16', '1/16', '1/16', '3/16', '1/8']
+  pitch_levels: [0, 1, 2, 1, 0, 1, 2, 1, 2]
+  rhythm: {changes: 4, dovetail: 7}
 
 answer:
   optimal: tonal
