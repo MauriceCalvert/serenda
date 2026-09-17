@@ -6,8 +6,9 @@ A gate/integration test: freeze a real octave-invertible S+CS1 (the committed mi
 reference prize01_minor_s522), draw and solve CS2 against them, and assert the solver
 yields a triple that is ADMITTED -- every pair octave-invertible AND the home register
 order counterpoint-clean (the certifier oracle, midi.triple_demo.triple_capabilities).
-Plus falsifiers: the freeze is EXACT (the frozen voices come back unchanged), and an
-impossible seating yields nothing (reject-on-infeasible, #0076).
+Plus falsifiers: the freeze is EXACT (the frozen voices come back unchanged), the frozen pair keeps
+its order and CS2 sits under both, and a CS2 range with no room under the subject yields nothing
+(reject-on-infeasible, #0076).
 """
 
 import random
@@ -40,8 +41,9 @@ _CS1 = FrozenVoice(
 
 
 class _Brief:
-    """The minimum surface _solver_ranges reads (keyboard scoring by voice_count)."""
+    """The minimum surface _solver_ranges reads (the register-neutral domain by voice count and length)."""
     voice_count = 3
+    subject_length_bars = 1
 
 
 def _frame(ranges: dict[int, tuple[int, int]]) -> SolveFrame:
@@ -80,33 +82,50 @@ def check_frozen_voices_are_exact() -> None:
     ranges = _solver_ranges(brief=_Brief())
     solved = solve_layered(
         frame=_frame(ranges), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
-        rng=random.Random(1000), limit=1,
+        rng=random.Random(1000), limit=10,
     )
     assert solved, "the layered solve found nothing to check exactness against"
-    s = solved[0]
-    assert s.voices[0].degrees == _SUBJECT.degrees
-    assert s.voices[0].pitch_levels == _SUBJECT.pitch_levels
-    assert s.voices[0].durations == _SUBJECT.durations
-    assert s.voices[1].degrees == _CS1.degrees
-    assert s.voices[1].pitch_levels == _CS1.pitch_levels
-    assert s.voices[1].durations == _CS1.durations
+    for s in solved:
+        assert s.voices[0].degrees == _SUBJECT.degrees
+        assert s.voices[0].pitch_levels == _SUBJECT.pitch_levels
+        assert s.voices[0].durations == _SUBJECT.durations
+        assert s.voices[1].degrees == _CS1.degrees
+        assert s.voices[1].pitch_levels == _CS1.pitch_levels
+        assert s.voices[1].durations == _CS1.durations
 
 
-def check_impossible_seating_yields_nothing() -> None:
-    """CS2's band placed just ABOVE the subject's compass (still a valid register): CS2 is
-    forced higher than S and CS1 at every cell, so no-crossing (CS2 is the lowest line)
-    cannot hold and every draw is infeasible. The solve rejects the survivor -- the
-    reject-on-infeasible that keeps a 3-voice library to admitted triples (#0076)."""
-    ranges = _solver_ranges(brief=_Brief())
-    # Swap the subject (top band) into the bottom band and CS2 into the top band, so the
-    # frozen subject seats BELOW CS2 everywhere -- no-crossing (CS2 is meant to be the
-    # lowest line) cannot hold, and both bands stay valid registers.
-    bad = {0: ranges[2], 1: ranges[1], 2: ranges[0]}
+def check_the_frozen_pair_keeps_its_order_and_cs2_sits_under_both() -> None:
+    """The ordering seat (law_freeze): in every cell CS1 never sounds above S, and CS2 never above either
+    -- the order the certifier's home arrangement reads. The harpsichord seat put this subject's S and
+    CS1 on one hand's centre, crossed."""
     solved = solve_layered(
-        frame=_frame(bad), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
+        frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
+        rng=random.Random(1000), limit=4,
+    )
+    assert solved, "the layered solve found nothing to check the order of"
+    for s in solved:
+        notes = s.to_notes()
+        lines = [[n for n in notes if n.voice == v] for v in range(3)]
+        for upper, lower in ((0, 1), (0, 2), (1, 2)):
+            for low in lines[lower]:
+                over = [n.pitch for n in lines[upper]
+                        if n.onset <= low.onset < n.onset + n.duration]
+                assert all(low.pitch <= p for p in over), (
+                    f"voice {lower} sounds {low.pitch} above voice {upper} at {low.onset}")
+
+
+def check_a_cs2_range_above_the_subjects_lowest_note_yields_nothing() -> None:
+    """CS2 given only the top five semitones of the domain: the frozen subject seats at its highest
+    placement and spans more than five semitones, so at its lowest note CS2 has no pitch under it,
+    no-crossing cannot hold and every draw is infeasible. The solve rejects the survivor -- the
+    reject-on-infeasible that keeps a 3-voice library to admitted triples (#0076)."""
+    lo, hi = _solver_ranges(brief=_Brief())[0]
+    squeezed = {0: (lo, hi), 1: (lo, hi), 2: (hi - 5, hi)}
+    solved = solve_layered(
+        frame=_frame(squeezed), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
         rng=random.Random(1000), limit=3,
     )
     assert solved == [], (
-        f"a CS2 band above the subject must make no-crossing infeasible, but the solve "
+        f"a CS2 range above the subject's lowest note must make no-crossing infeasible, but the solve "
         f"returned {len(solved)} triples"
     )

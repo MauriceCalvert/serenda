@@ -4,8 +4,8 @@ tenth and twelfth, ideally with viable stretto.
 Per sweep unit the bridge composes a batch of subjects and collects EVERY pair
 their countersubject fills yield (subject_dcp_bridge.collect_pairs_via_solver, the
 complex product -- no first-passer stop). Each collected pair then
-passes the same D013/R015 statement walk and line-span ceiling the
-production gate applies (generate._attempt_pair); its invertibility profile is
+passes the D013/R015 statement walk and the countersubject span law's ceiling
+(`_statement_clean`, counterpoint.span_draw); its invertibility profile is
 MEASURED once at pair export (counterpoint.certify, at 7/9/11 on the realised
 derivative combinations) and READ here via DcpCertification.from_pair, and each is
 scored for stretto: viable_stretto_offsets already restricts delays to the
@@ -37,8 +37,8 @@ from subject_generator.subject_dcp_rhythm_life import (
     DOVETAIL_WEIGHT,
     RHYTHM_VARIETY_WEIGHT,
 )
+from counterpoint.span_draw import span_ceiling
 from subject_generator.subject_dcp_statement_gate import (
-    MAX_LINE_SPAN_DIATONIC,
     cs_meets_onsets_per_bar,
     statement_pair_faults,
 )
@@ -140,11 +140,12 @@ class DcpSubjectResult:
 
 
 def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
-    """The production pair gate (generate._attempt_pair): line-span safety
-    ceiling plus the D013/R015 statement walk in every journey mode."""
-    subject_span: int = max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
+    """The production pair gate: the countersubject span law's ceiling -- the widest span Bach wrote over
+    a subject this long (counterpoint.span_draw, counterpoint_solver_legal_set.md sec 20) -- plus the D013/R015
+    statement walk in every journey mode. The subject's own compass is its composer's law
+    (counterpoint.gesture_legal)."""
     cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
-    if max(subject_span, cs_span) > MAX_LINE_SPAN_DIATONIC:
+    if cs_span > span_ceiling(brief.subject_length_bars):
         return False
     faults: list = statement_pair_faults(
         subject_degrees=pair.subject_degrees,

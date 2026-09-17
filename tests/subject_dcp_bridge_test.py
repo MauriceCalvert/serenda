@@ -1,7 +1,7 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet)
 
 """The DCP->solver bridge resolves the Roman-numeral skeleton to HarmonicSlots with the
-warranted leading tone, threads the keyboard register in, names the final slot's arrival
+warranted leading tone, threads the register-neutral domain in, names the final slot's arrival
 degrees, and drives one COMPLEX (product B) sweep unit end to end."""
 
 from fractions import Fraction
@@ -10,6 +10,7 @@ import pytest
 
 import subject_generator.subject_dcp_bridge as bridge
 from counterpoint.frame import MODE_PLAIN
+from counterpoint.solve_register import neutral_voice_ranges
 from subject_generator.subject_dcp_bridge import _resolve_slots, _solver_ranges
 from subject_generator.subject_dcp_brief import build_search_brief
 
@@ -35,14 +36,16 @@ def check_major_dominant_needs_no_raise() -> None:
     assert slots[-1].end == Fraction(1)
 
 
-def check_register_comes_from_the_keyboard_actuators() -> None:
-    brief = build_search_brief(mode="major", seed=1, length_bars=2, metre=(4, 4),
-                               harmonic_rhythm="half_bar")
-    ranges = _solver_ranges(brief=brief)
-    assert set(ranges) == {0, 1}
-    # voice 0 = right hand (upper) sits above voice 1 = left hand (lower).
-    assert ranges[0][1] > ranges[1][1], "the subject hand should reach higher than the CS hand"
-    assert all(lo < hi for lo, hi in ranges.values())
+def check_the_register_is_neutral_one_shared_range_per_voice_count() -> None:
+    """No hand and no instrument (counterpoint_solver_legal_set.md sec 20): every voice of the sweep's solve shares
+    the register-neutral domain for its voice count and subject length -- the harpsichord's right hand over its
+    left is gone, and a triple no longer gives its two upper voices one hand."""
+    for voice_count in (2, 3):
+        brief = build_search_brief(mode="major", seed=1, length_bars=2, metre=(4, 4),
+                                   harmonic_rhythm="half_bar", voice_count=voice_count)
+        ranges = _solver_ranges(brief=brief)
+        assert ranges == neutral_voice_ranges(n_voices=voice_count, n_bars=2)
+        assert len(set(ranges.values())) == 1, f"the voices' registers differ: {ranges}"
 
 
 # ---- the complex product (sg_engaging_subjects_solution.md 4.3) --------------------------------

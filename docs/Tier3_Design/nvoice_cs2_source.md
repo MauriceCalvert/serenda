@@ -106,8 +106,10 @@ move them onto the realised-grid CP-SAT model.
 
 ### 2.2 The lines
 
-`{S, CS1, CS2}` are three free melodic lines on the fixed cell grid, each within its voice's
-concert-MIDI compass (RH/middle/LH keyboard bands), obeying the full subject-hard law set
+`{S, CS1, CS2}` are three free melodic lines on the fixed cell grid, in one register-neutral domain
+shared by all three and ORDERED S over CS1 over CS2 *(2026-09-17: the RH/middle/LH keyboard bands this
+named are gone -- `counterpoint_solver_legal_set.md` §20)*, each countersubject within the span Bach's
+countersubjects keep, obeying the full subject-hard law set
 (`counterpoint_solver_legal_set.md` §4) on **every sounding pair** — the §5 principle "every pair of
 lines that sound together in any statement is clean", now with three pairs `{(0,1),(0,2),(1,2)}`
 instead of one. CS1 and CS2 are **fixed recurring countersubjects** (not subject copies); the subject
@@ -142,12 +144,15 @@ so the "reactive middle" the ear refused is not in play here — that refusal wa
 
 For each certified `S+CS1` survivor in the committed library (per frame, per seed):
 
-1. Build a **3-voice `SolveFrame`** (`n_voices=3`): voices 0=S, 1=CS1, 2=CS2. Voice 2's compass
-   comes from the keyboard scoring's third assignment
-   (`subject_dcp_bridge._solver_ranges` already loops `scoring.assignments` — voice-count-general).
+1. Build a **3-voice `SolveFrame`** (`n_voices=3`): voices 0=S, 1=CS1, 2=CS2, all three in the
+   register-neutral domain (`counterpoint.solve_register`, `counterpoint_solver_legal_set.md` §20). *(Until
+   2026-09-17 the compass came from the keyboard scoring's hands: S and CS1 both the right hand, CS2 the left,
+   which seated S and CS1 on one centre, crossed on 59% of the 1-bar frame's 16ths, and gave CS2 the left
+   hand's floor to slide to -- median span 14 steps.)*
 2. **Freeze** voices 0 and 1 to the survivor's realised material (attack pattern + diatonic `pos`
-   contour + seating), leaving voice 2 free — the "fixed voices" of `_cand_cs2`, expressed as pinned
-   grid variables.
+   contour), leaving voice 2 free — the "fixed voices" of `_cand_cs2`, expressed as pinned grid
+   variables. S seats at its highest placement in the domain; CS1's octave is a decision of the solve,
+   among the placements that never cross S (`law_freeze`).
 3. Apply the subject-hard laws to the **two new pairs** `(0,2)` and `(1,2)` (parallels, unprepared
    dissonance, exposed second, crossing, physical leap, range) — one `Verticals` per pair via the
    already-parameterised `build_verticals(off0, off1, tag)`.
@@ -160,6 +165,11 @@ For each certified `S+CS1` survivor in the committed library (per frame, per see
    (#0076), and move to the next.
 
 ### 3.2 The CS2 objective
+
+*(2026-09-17: CS2 also draws a SPAN bound per rhythm draw, the span of a Bach countersubject of like density
+over a subject of its length -- `counterpoint.span_draw`, `counterpoint.law_span`,
+`counterpoint_solver_legal_set.md` §20 -- and the triple gate refuses a CS2 wider than the class's widest.
+The objective below is unchanged; the drawn span is what keeps its run reward from carrying CS2 down.)*
 
 `attack_melodic_terms` (the per-attack objective §11.12) is per-voice general — it loops
 `range(n_voices)` and scores CS2's line (step/leap/run/re-articulation) for free, and CS2, the

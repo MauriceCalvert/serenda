@@ -22,8 +22,8 @@ from subject_generator.subject_dcp_rhythm_life import (
     count_rhythm_changes,
     dovetail_score,
 )
+from counterpoint.span_draw import span_ceiling
 from subject_generator.subject_dcp_statement_gate import (
-    MAX_LINE_SPAN_DIATONIC,
     cs_meets_onsets_per_bar,
     statement_pair_faults,
 )
@@ -69,12 +69,13 @@ def cs2_rhythm_life_metrics(pair: GeneratedSubjectPair) -> tuple[int, int]:
 
 def _cs2_statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
     """The triple's two NEW sounding pairs pass the same statement gate CS1 does (design
-    S8 sec 3): the line-span ceiling on CS2, then the D013/R015 statement walk + the #0067
-    crossed-minor-2nd on (subject, CS2) AND (CS1, CS2). statement_pair_faults is cs-role-
-    agnostic (upper role vs lower role), so CS1 takes the upper role against CS2 below it."""
+    S8 sec 3): the countersubject span law's ceiling on CS2 (counterpoint.span_draw), then the
+    D013/R015 statement walk + the #0067 crossed-minor-2nd on (subject, CS2) AND (CS1, CS2).
+    statement_pair_faults is cs-role-agnostic (upper role vs lower role), so CS1 takes the upper
+    role against CS2 below it."""
     assert pair.cs2_pitch_levels is not None and pair.cs2_durations is not None
     cs2_span: int = max(pair.cs2_pitch_levels) - min(pair.cs2_pitch_levels)
-    if cs2_span > MAX_LINE_SPAN_DIATONIC:
+    if cs2_span > span_ceiling(brief.subject_length_bars):
         return False
     if statement_pair_faults(
         subject_degrees=pair.subject_degrees, subject_durations=pair.subject_durations,

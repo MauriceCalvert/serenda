@@ -19,7 +19,7 @@ from theory.leading_tone import leading_tone_alterations
 _ANCHOR_OCT: int = 3          # SUBJECT_ANCHOR_OCT (midi.subject_demo_seat)
 _COMPASS_LO: int = 45
 _COMPASS_HI: int = 90
-_AMBITUS_CAP_ST: int = 19     # a perfect twelfth (probe ear-tuned: bounds the arpeggio wander)
+AMBITUS_CAP_ST: int = 19      # a perfect twelfth (probe ear-tuned: bounds the arpeggio wander); the solver's neutral domain reads it
 _LEAP_CEILING_ST: int = 12    # the stylistic octave leap ceiling (subject_dcp_brief _MAX_LEAP_SEMITONES)
 _AUG2_ST: int = 3             # a diatonic second (|Delta pitch-level| == 1) stretched to 3 semitones
 # Operator ruling 2026-09-15, on hearing subject_C_43_117 (four crotchets, degrees 1-4-6-3): "unacceptable,
@@ -53,7 +53,7 @@ def is_legal(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
     midi, _alt = realise(degrees, pitch_levels, durations, key, metre)
     if any(m < _COMPASS_LO or m > _COMPASS_HI for m in midi):
         return False
-    if max(midi) - min(midi) > _AMBITUS_CAP_ST:
+    if max(midi) - min(midi) > AMBITUS_CAP_ST:
         return False
     if any(abs(midi[i + 1] - midi[i]) > _LEAP_CEILING_ST for i in range(len(midi) - 1)):
         return False

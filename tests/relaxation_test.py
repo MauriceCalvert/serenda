@@ -94,13 +94,6 @@ class CheckKnobInvariants:
         with pytest.raises(AssertionError, match="span_soft_limit"):
             assert_knob_invariants(tunables=bad)
 
-    def check_line_span_target_at_ceiling_rejected(self) -> None:
-        # line_span_soft_target == line_span_safety_ceiling -> cost never bites.
-        bad: dict = dict(_TUNABLES)
-        bad["line_span_soft_target"] = bad["line_span_safety_ceiling"]
-        with pytest.raises(AssertionError, match="line_span_soft_target"):
-            assert_knob_invariants(tunables=bad)
-
     def check_kopfmotiv_span_below_leap_floor_rejected(self) -> None:
         # kopfmotiv_span_fugue < km_leap_floor_diatonic -> empty enumerated pool.
         bad: dict = dict(_TUNABLES)

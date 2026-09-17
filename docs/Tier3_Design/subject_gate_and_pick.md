@@ -100,7 +100,9 @@ melodic score; `gesture_pool_bias`; `KM_ARCHETYPE_STEER_WEIGHT`; `line_span_soft
 
 **KEEP (gates / structural):** span window; `km_tonic_max_count`; `tonic_max_recurrence`;
 `km_min_characteristic_leaps`; `km_leap_floor_diatonic`; `KM_MIN_NOTES`;
-`phase3_subject_cap`; `line_span_safety_ceiling`; `cs_max_descent_diatonic`;
+`phase3_subject_cap`; `line_span_safety_ceiling` *(deleted 2026-09-17 with the other two `line_span_*` keys: a
+countersubject's span is the span law, drawn from and capped by Bach's measured spans --
+`counterpoint_solver_legal_set.md` §20)*; `cs_max_descent_diatonic`;
 CS suspension/contrary bonuses (`cs_weights.yaml`, out of scope here).
 
 Net: ~34 numbers → ~12, one new; archetype pin becomes an admit-only-that-family gate (boolean).

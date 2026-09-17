@@ -4,9 +4,10 @@
 """The line countersubject COMPOSER -- construct, do not solve (sg_engaging_subjects_solution.md 4.7).
 
 One countersubject against one frozen composed subject: a rhythm drawn beat by beat in conversation with the
-subject (cs_build_rhythm), pitches walked beat by beat from Bach's countersubject figures inside the envelope that
-keeps the pair gate and the octave inversion clean (cs_build_walk, cs_build_envelope), the finished line replayed
-through the envelope with its final minor spelling. A draft that will not place, or will not verify, is refused and
+subject (cs_build_rhythm), a span bound drawn from Bach's countersubject spans (span_draw,
+counterpoint_solver_legal_set.md sec 20), pitches walked beat by beat from Bach's countersubject figures within that
+bound and inside the envelope that keeps the pair gate and the octave inversion clean (cs_build_walk,
+cs_build_envelope), the finished line replayed through the envelope with its final minor spelling. A draft that will not place, or will not verify, is refused and
 the composer draws again, up to *attempts* times; nothing is patched (D008). Deterministic in its rng (A005); no
 CP-SAT. The sweep's gates (`evaluate_pair`) remain the authority over the pair it becomes.
 """
@@ -20,6 +21,7 @@ from counterpoint.cs_build_line import CELL, degree_of, line_tones, spelled, sub
 from counterpoint.cs_build_rhythm import draw_rhythm
 from counterpoint.cs_build_table import CsFigureTable
 from counterpoint.cs_build_walk import walk
+from counterpoint.span_draw import draw_span_bound
 
 
 @dataclass(frozen=True)
@@ -46,8 +48,10 @@ def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int],
     for _ in range(attempts):
         beats = draw_rhythm(subject_durations=subject.durations, metre=subject.metre, n_bars=int(bars),
                             table=table, rng=rng)
+        span_bound: int = draw_span_bound(rng=rng, n_bars=int(bars),
+                                          notes=sum(len(beat.onsets) for beat in beats))
         placed = walk(subject=tones, beats=beats, key=subject.home_key, metre=subject.metre,
-                      arrival_degrees=arrival_degrees, table=table, rng=rng)
+                      arrival_degrees=arrival_degrees, table=table, span_bound=span_bound, rng=rng)
         if placed is None:
             continue
         positions, cells = placed

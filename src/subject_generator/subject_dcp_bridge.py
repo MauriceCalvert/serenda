@@ -9,8 +9,10 @@ subjects composed gesture-first, each FROZEN against a countersubject solved acr
 invertibility modes -- or, on a LINE frame, constructed from Bach's countersubject figures. The
 solve FRAME is built here from the DCP brief:
 
- * register comes from the keyboard Scoring's per-hand actuators -- subject = right hand
-   (upper), CS = left hand (lower) -- the actuator plumbing, never authored bands;
+ * the pitch domain is REGISTER-NEUTRAL (counterpoint.solve_register, counterpoint_solver_legal_set.md
+   sec 20): every voice shares one range derived from what a register-free stack needs, and only the
+   voices' order is decided. No instrument enters the sweep -- the harpsichord's hands it once read gave
+   the countersubject a floor to slide to and the triple's two upper voices one centre;
  * the harmonic skeleton (a list of Roman-numeral strings) resolves to HarmonicSlots
    carrying local_key and the warranted leading tone (the only slot facts the solver's
    spelling reads -- root/chord pcs are out of scope, chord_not_stated being off).
@@ -30,6 +32,7 @@ from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
 from counterpoint.gesture_close import triad_degrees
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve_layered import FrozenVoice, solve_layered
+from counterpoint.solve_register import neutral_voice_ranges
 from theory.grid_harmony import (
     alterations_from_chord, dominant_triad_pcs, natural_scale_pcs, triad_pcs,
 )
@@ -38,7 +41,6 @@ from theory.metre import bar_length
 from subject_generator.subject_dcp_complex import collect_complex_pairs
 from subject_generator.subject_dcp_harmony import build_harmonic_skeleton
 
-_KEYBOARD: str = "harpsichord"
 # The diatonic vocabulary build_harmonic_skeleton emits (subject_dcp_harmony:
 # MAJOR/MINOR_PROGRESSIONS + tonic + "V"); the Roman string names its root degree.
 _ROMAN_ROOT_DEGREE: dict[str, int] = {
@@ -49,14 +51,8 @@ _DOMINANT: str = "V"
 
 
 def _solver_ranges(brief: ResolvedBrief) -> dict[int, tuple[int, int]]:
-    """Per-voice concert-MIDI compass from the keyboard Scoring's own actuators
-    (RH = voice 0 upper, LH = voice 1 lower)."""
-    from driver_scoring import keyboard_scoring   # lazy: driver pulls a wide graph
-    scoring = keyboard_scoring(_KEYBOARD, voice_count=brief.voice_count)
-    ranges: dict[int, tuple[int, int]] = {}
-    for v, inst in scoring.assignments.items():
-        ranges[v] = (inst.sounding_low, inst.sounding_high)
-    return ranges
+    """The register-neutral domain for the brief's voice count and subject length: one shared range."""
+    return neutral_voice_ranges(n_voices=brief.voice_count, n_bars=brief.subject_length_bars)
 
 
 def _resolve_slots(
@@ -127,11 +123,12 @@ def layer_cs2_on_survivor(
     pair and solves only the third voice:
 
      * the 3-voice SolveFrame reuses the survivor's OWN harmonic skeleton (the row records
-       the real one it solved over) and the keyboard scoring's THREE bands (`_solver_ranges`
-       returns three iff brief.voice_count == 3); the frozen subject already opens the frame;
-     * `solve_layered` draws *limit* CS2 rhythm templates from the bass mix and solves each
-       octave-invertible against BOTH frozen neighbours (distances (7, 7)); an infeasible
-       draw yields nothing -- reject-on-infeasible (#0076);
+       the real one it solved over) and the register-neutral domain for three voices
+       (`_solver_ranges`); the frozen subject already opens the frame;
+     * `solve_layered` draws *limit* CS2 rhythms from the bass mix, each with a span bound from
+       Bach's countersubject spans, and solves each octave-invertible against BOTH frozen
+       neighbours (distances (7, 7)); an infeasible draw yields nothing -- reject-on-infeasible
+       (#0076);
      * each feasible solve maps back to a cs2-bearing GeneratedSubjectPair, whose ADMISSION
        (every pair octave-invertible + the home tessitura clean) is gated downstream by
        evaluate_pair via counterpoint.certify.certify_triple.

@@ -167,6 +167,86 @@ included), else 1/den; every beat table reads only the beats lying wholly inside
   octave). An augmented second (1 step, 3 st) and a leap wider than an octave (more than 7 steps) are
   excluded and counted.
 
+## countersubject_span.yaml
+
+How wide Bach's countersubject lines range over ONE subject length, and how far apart the lines of
+an exposition sit, through the first THREE entries (2026-09-17). **READ LIVE by the counterpoint
+solver's span law**: `src/counterpoint/span_draw.py` loads its `span_draw` section and every
+countersubject solve draws its span bound from it (`counterpoint_solver_legal_set.md` §20). A
+change to that section changes composed output. Same
+population and same P1 reader as `countersubject_figures.yaml` (it reuses `read_movements` /
+`streams_of` / `metre_of`). Spans are in diatonic steps of the key-transposed sharp spelling (the
+sweep's own line-span arithmetic), distances in semitones. Regenerable: `python
+tools/mine_countersubject_span.py --db <main checkout>/corpus/canonical.db`; the tool's docstring
+states every definition.
+
+**Two entry detectors, one set of measures.** Both locate entries 1-3 and measure the same windows:
+window 2 = [entry 2, +L) with the answer and **cs1** = entry 1's voice; window 3 = [entry 3, +L) with
+the entry, **cs1** = entry 2's voice and **cs2** = entry 1's voice; `subject` = entry 1 over
+[entry 1, entry 2). The skip rules are P1's, applied to every countersubject line of the window;
+window 3 is judged independently of window 2.
+
+- **First-onset census** (the top-level tables, kept for comparability): A, B, C by first sounding
+  onset, L = onset(B) − onset(A). Its window 2 reproduces `countersubject_figures.yaml`'s census (54
+  used, 23 + 1 skipped). It is blind wherever a voice sounds within a beat of the subject: every
+  sinfonia and 9 of 15 inventions skip, so its window-3 tables are the fugues' alone, and in BWV 850
+  and 870 its window 3 sits on free counterpoint, not on the third entry.
+- **Imitation-located entries** (`imitation_located`, the population `span_draw` pools): each actuator
+  reduced to its highest note per onset; a HEAD = the next 4 inter-onset intervals and 4 move signs.
+  The leader is the first actuator (by first onset) whose head at its first onset is stated in
+  another actuator within 4 bars; entry 2 is the earliest such statement, entry 3 the earliest in a
+  third actuator after it. A statement sits a whole number of beats from the leader's first onset
+  and matches the head exactly, or with only the first interval differing (a shortened or
+  lengthened first note, BWV 849). Inversions, sign changes (a tonal answer) and subjects longer
+  than 4 bars are not located: `meta.no_leader` and `meta.lost` name the movements.
+
+**Known corpus defect: a note stored on another voice's actuator.** An entry's first note, or a
+note in unison with another voice, sits on the wrong actuator: BWV 788 (the alto's first note at bar
+3 on the bass), 789 (the alto's unison notes on the soprano, so no leader is found), 792 (the alto's
+first note on the bass, so the entries sit an eighth late) and 801 (the bass entry's first note at
+bar 4 on the soprano). In 801 the bass's relaxed statement is located a bar early (L = 2 bars, not
+3), and the soprano's cs1_w2 span of 14 includes that stray bass note. No window is filtered: the
+defect is fixed at source, not here.
+
+Sections:
+
+- `meta` — `tool`, `git_rev` and `git_worktree_clean` at mining time, the `corpus` stamp,
+  `population`, `per_population`, `definitions` (one line each), `skipped` per window by reason,
+  `used` (all and imitative), `intruders` (an actuator outside the window's voices attacking inside
+  it) and `chordal_onsets` (where the one-note-per-onset reduction had a choice to make).
+- `span`, `span_per_bar` (span / L in bars), `span_by_length` and `span_per_bar_by_length` (split
+  `le_1_bar` / `gt_1_bar`), `line_shape` (semitone span, notes, largest leap, leaps of a seventh or
+  wider, net direction) — each `table -> all|imit -> inventions|sinfonias|fugues|pooled`, the tables
+  being `subject`, `answer_w2`, `cs1_w2`, `entry_w3`, `cs1_w3`, `cs2_w3`. A distribution is `n`,
+  `min`, `q05`…`q95` (type-7 interpolation), `max`, `mean`; a span also carries `over_N` (share with
+  span > N; N = 8, 10, 13 and 16, the last two the retired sweep soft target and safety ceiling,
+  frozen so the census stays comparable) and its `hist`. `imit` keeps the windows whose entering line
+  imitates the first entry's head exactly (4 IOIs and move signs).
+- `vertical` — per adjacent pair of voices ranked by median pitch (`w2_pair`, `w3_upper_pair`,
+  `w3_lower_pair`): the per-window median, minimum and maximum upper-minus-lower distance sampled at
+  every attack of either voice, the median `gap`, and pooled crossed and unison sample shares;
+  `w3_outer` (all three lines' compass in steps and semitones); `w2_order`, `w3_order`,
+  `w3_lowest` and the role pairs, as counts.
+- `entry_order` (first-onset census only) — per population, `<voices>v bass entry <k>`: where the
+  lowest actuator (by whole-movement median) enters.
+- `movements` — every movement's census: entries, register ranks, L, and per window its skip
+  reason or its shapes, pairs, order and flags, so a named piece can be checked by hand.
+- `imitation_located` — the same `meta` (plus `max_search_bars`, `no_leader`, `contributing` windows
+  per population, `relaxed` statements, `head_chordal_onsets`, `lost` per looser rule, `disagree`),
+  the same span / shape / vertical tables, and `movements`, where each movement also lists both
+  detectors' entries side by side (`first_onset`, `imitation`: actuator, 1-based bar, `at` = whole
+  notes into the bar, and the head match) and whether they `agree`.
+- `span_draw` — **the solver's data contract**: `population`, `roles` (`cs1_w2`, `cs1_w3`, `cs2_w3`
+  pooled, one line per movement and role, over the imitation-located windows of all three
+  populations, no window filtered) and `classes`, each `length_bars` (the windows with L in
+  (previous class, length_bars] bars: 1, 2, 4), `n` (= the number of lines) and `lines`: one
+  `[notes, span]` pair per countersubject line (its attacks in the window, its diatonic span), sorted
+  ascending by (notes, span). The solver reads the lines of its length class whose note counts share
+  the tercile of the drawn rhythm's. The loader refuses any other shape.
+- `adjacent_distance_max` — over the same windows (both), the per-window maximum upper-minus-lower
+  semitone distance of any adjacent pair: its largest value with the `bwv`, `window` and `pair` it
+  came from, the `windows` measured, and `q50` / `q90` of that per-window maximum.
+
 ## close_shape.yaml
 
 The piece-CLOSE grammar (how many bars the close runs, and its two-voice final interval).

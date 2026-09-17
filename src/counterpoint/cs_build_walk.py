@@ -13,9 +13,9 @@ drew the beat line independently of the figures between its tones; the moves int
 gap the figure left, and came out 30% steps and 57% leaps -- the hard stop recorded in 4.7.) The beat's further notes
 follow its figure verb (cs_build_figure), the drawn direction first, its mirror second. The line's last note is a
 note move like any other, its targets limited to the chord tones of the final slot. The first note of the line lies
-in the gate's countersubject octave, ordered by the mine's strong-beat attack verticals. Every candidate passes the
-envelope (cs_build_state.LineState.place) or the next is tried; a beat with no admissible candidate fails the draft,
-and the composer draws again.
+in the gate's countersubject octave, ordered by the mine's strong-beat attack verticals. Every candidate keeps the
+draft's span bound and passes the envelope (cs_build_state.LineState.place) or the next is tried; a beat with no
+admissible candidate fails the draft, and the composer draws again.
 """
 import random
 
@@ -103,13 +103,14 @@ def _place_beat(*, line: LineState, struck: CsBeat, arrival_degrees: frozenset[i
 
 
 def walk(*, subject: list[Tone], beats: list[CsBeat], key: str, metre: tuple[int, int],
-         arrival_degrees: frozenset[int], table: CsFigureTable,
+         arrival_degrees: frozenset[int], table: CsFigureTable, span_bound: int,
          rng: random.Random) -> tuple[list[int], list[int]] | None:
-    """The countersubject's positions and note lengths (cells) over *beats*, or None when a beat admits nothing."""
+    """The countersubject's positions and note lengths (cells) over *beats*, within *span_bound* diatonic steps, or
+    None when a beat admits nothing."""
     attacks: list[int] = [onset for beat in beats for onset in beat.onsets]
     total: int = len(beats) * BEAT_SLOTS
     cells: list[int] = [b - a for a, b in zip(attacks, attacks[1:])] + [total - attacks[-1]]
-    line: LineState = LineState(subject=subject, cells=cells, key=key, metre=metre)
+    line: LineState = LineState(subject=subject, cells=cells, key=key, metre=metre, span_bound=span_bound)
     for beat in beats:
         if beat.onsets and not _place_beat(line=line, struck=beat, arrival_degrees=arrival_degrees, table=table,
                                            rng=rng):

@@ -21,7 +21,7 @@ from ortools.sat.python import cp_model
 
 from counterpoint.frame import SolveFrame
 from counterpoint.geometry import CellGeometry, cell_geometry
-from counterpoint.counterpoint_spelling import _POS_SCAN_HI, _POS_SCAN_LO, cell_pos_midi_table
+from counterpoint.counterpoint_spelling import POS_SCAN_HI, POS_SCAN_LO, cell_pos_midi_table
 
 
 @dataclass  # L022-exempt: the model accumulator, mutated in place (mirrors solver BuildState)
@@ -51,7 +51,7 @@ def build_grid(frame: SolveFrame) -> GridModel:
     for v in range(frame.n_voices):
         lo, hi = frame.voice_ranges[v]
         gm.attack.append([model.new_bool_var(f"atk_{v}_{c}") for c in range(geom.n_cells)])
-        gm.pos.append([model.new_int_var(_POS_SCAN_LO, _POS_SCAN_HI, f"pos_{v}_{c}")
+        gm.pos.append([model.new_int_var(POS_SCAN_LO, POS_SCAN_HI, f"pos_{v}_{c}")
                        for c in range(geom.n_cells)])
         gm.midi.append([model.new_int_var(lo, hi, f"mid_{v}_{c}")
                         for c in range(geom.n_cells)])

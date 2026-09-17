@@ -16,7 +16,6 @@ from common.domain import (
     ResolvedBrief,
 )
 from counterpoint.false_relation import simultaneous_false_relations
-from theory.sg_constants import LINE_SPAN_SAFETY_CEILING
 
 
 # The hard faults the statement walk rejects on: the shared DCP pair gate
@@ -159,16 +158,6 @@ def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
     return keys
 
 
-# #0027 Move 4: the line-span constraint is now a RELAXABLE cost in the
-# continuation / CS solve (LINE_SPAN_SOFT_TARGET, priced by
-# LINE_SPAN_EXCESS_PENALTY), so the solve prefers a coupled line and only
-# a sanctioned gesture that cannot be kept narrow widens the hand. The
-# former hard reject at 13 is demoted to a high SAFETY CEILING that fires
-# only on a genuinely unplayable span (a wider subject occupies most of a
-# hand by itself: no octave anchoring can then keep the two voices both
-# coupled, spacing <= 30, and uncrossed, L004). v1 texture calibration.
-MAX_LINE_SPAN_DIATONIC: int = LINE_SPAN_SAFETY_CEILING
-
 # The hard rhythmic-motion floor a promoted countersubject must clear: at least this many
 # attacks PER BAR. Each duration is one onset (the representation carries no ties), so the
 # onset count is len(durations). Two per bar is the minimum that is not a drone; the
@@ -213,13 +202,12 @@ def statement_pair_faults(
     dissonances in EVERY journey-mode key, plus a HOME-key crossed minor 2nd
     (#0067) and a HOME-key simultaneous false relation (#0463).
 
-    Both the pair gate (_attempt_pair) and CS selection
-    (countersubject._cs_realised_clean) call this, so the gate predicate and
-    the predicate the CS solver optimises toward cannot drift -- the drift
-    (selection omitting the crossing and using a wider anchor) is what dropped
-    gesture heads to enumerated fallback (#0028). The optional alterations SOUND the
-    solver's raised leading tone in the realised statement (the DCP sweep passes them);
-    the compose CS-selection caller passes neither, byte-identical to before."""
+    The sweep's pair gate (subject_dcp_search._statement_clean) and the triple's CS2
+    gate (subject_dcp_triple_gate._cs2_statement_clean) both call this, so the two
+    gates cannot drift -- the drift between a gate and a selection that once omitted
+    the crossing and used a wider anchor is what dropped gesture heads to enumerated
+    fallback (#0028). The optional alterations SOUND the solver's raised leading tone
+    in the realised statement (the DCP sweep passes them)."""
     faults: list = []
     for key in _pair_gate_keys(brief=brief):
         faults.extend(_statement_hard_faults(

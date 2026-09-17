@@ -103,7 +103,7 @@ def build_search_brief(
     RNG. *opening_degree* is the swept opening dimension -- the tonic (1) or the
     dominant (5); the subject opens on exactly this degree. *voice_count* is 2 (the
     S+CS1 invention sweep, the default -- byte-identical) or 3 (the sinfonia
-    layered-CS2 sweep, design S8): it selects the keyboard scoring's third band
+    layered-CS2 sweep, design S8): it sizes the register-neutral solver domain
     (_solver_ranges reads brief.voice_count) and keys the library frame folder.
     *invertible* False sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6/4.7): each
     composed subject's countersubject CONSTRUCTED from Bach's countersubject figures, the

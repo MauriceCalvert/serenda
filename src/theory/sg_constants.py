@@ -186,15 +186,6 @@ SPAN_SOFT_LIMIT:          int = tunable_int("span_soft_limit")
 # (see countersubject.py). 0 = the frozen v8 objective.
 STEPWISE_WEIGHT:          int = tunable_int("stepwise_weight")
 
-# #0027 Move 4: line span as a relaxable texture cost (R014). The solve
-# prefers a line within LINE_SPAN_SOFT_TARGET; LINE_SPAN_EXCESS_PENALTY
-# prices each diatonic step beyond it; the hard pair reject is demoted to
-# LINE_SPAN_SAFETY_CEILING (well above the soft target). PROVISIONAL --
-# the weight awaits operator calibration against the R014 hierarchy.
-LINE_SPAN_SOFT_TARGET:     int = tunable_int("line_span_soft_target")
-LINE_SPAN_EXCESS_PENALTY:  int = tunable_int("line_span_excess_penalty")
-LINE_SPAN_SAFETY_CEILING:  int = tunable_int("line_span_safety_ceiling")
-
 # Structural guard, not calibration: cartesian interval resolution per
 # gesture is capped here (current data peaks at 8 instantiations).
 KM_GESTURE_MAX_INSTANTIATIONS: int = 16

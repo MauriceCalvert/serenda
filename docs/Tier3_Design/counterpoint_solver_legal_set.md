@@ -207,7 +207,7 @@ vertical, not the abstract degree.
 | `unprepared_dissonance` | H | every strong-beat vertical class ∉ {0,3,4,7,8,9} is treated (suspension / accented passing / appoggiatura down-step) or absent, with the `≥1/8`-weight and pedal/arpeggiated-tritone exemptions verbatim. **Hard everywhere in the subject** — not cadence-scoped: the whole-piece cadence-only-error tiering does not apply, a subject is clean throughout. |
 | `exposed_second` | H | no literal weak-beat vertical 2nd where a voice is leap-isolated. |
 | `voice_crossing` | H | the lower-index voice not below the higher (a subject's invertible CS never crosses; the whole-piece "warning" tiering does not apply). |
-| `range` | H | every realised note within its voice register (concert MIDI). Requires register in the model. |
+| `range` | H | every realised note within its voice register (concert MIDI). Requires register in the model. *(Superseded 2026-09-17, §20: a subject pair is register-free, so the solve's domain is register-neutral -- one derived range for every voice, only the voices' order decided -- and `range` is no subject law.)* |
 | `literal_repeat` | C | needs an identical ≥2-pitch `(pitch,duration)` cell tripled with an 8-event floor; near-vacuous at ≤3-bar scope — satisfied by construction / melodic-variety selection. |
 | `bar_shape_repeat` | C | needs a contour unchanged for >2 bars; vacuous at ≤3-bar scope. |
 | `span_boundary` (R016) | C | the solve is per-window by construction; no note crosses the end. |
@@ -359,6 +359,7 @@ non-over-rejection, never equality; this is the test that makes "feasible = lega
   layer for now — the same *kind* of vertical constraint, foldable in later.
 - **`range` context.** This needs the concert-MIDI register and actuator compass
   threaded into the solve (today only at realisation) — an input-plumbing task inside the build.
+  *(Superseded 2026-09-17, §20: no instrument enters subject generation; the domain is register-neutral.)*
 
 ## 8. Code location — a fresh package `src/counterpoint/`
 
@@ -439,7 +440,8 @@ The fresh package `src/counterpoint/` is built and green against the §6 conform
   comparison reproduces the detector's sustain-aware common-offset walk exactly — a sustaining
   voice self-exempts via Δ=0), `unprepared_dissonance` (treatment via the resolution recurrences,
   hard everywhere), `exposed_second`, `voice_crossing` (persistent-run threshold matched to the
-  detector); `range` is enforced by the `midi` variable domain.
+  detector); `range` is enforced by the `midi` variable domain *(2026-09-17, §20: the domain is now
+  register-neutral, and `range` no subject law)*.
 - **Co-legality — invertibility modes (§5/§7).** plain / octave / tenth / twelfth / **triple** as
   selectable hard-constraint modes; the library comes out stratified. `library.fill_library`
   records each pair under the strongest mode that yields it.
@@ -490,7 +492,9 @@ audition is the gate*). The next session resumes here.
 `subject_dcp_bridge.collect_pairs_via_solver`, which:
 
 - builds the register from the keyboard `Scoring`'s **per-hand actuators** — subject = right hand
-  `(53,89)`, CS = left hand `(29,65)` (`driver_scoring.keyboard_scoring`,
+  `(53,89)`, CS = left hand `(29,65)` *(SUPERSEDED 2026-09-17, §20: the hands gave every countersubject a floor
+  to slide to and the triple's two upper voices one centre; the domain is register-neutral and no instrument
+  enters the sweep)* (`driver_scoring.keyboard_scoring`,
   read `scoring.assignments[v].sounding_low/high`; the *unioned* `voice_compass()`
   is NOT used — it gives both voices the same wide band);
 - resolves the Roman-numeral skeleton to `HarmonicSlot`s. The solver's spelling reads ONLY
@@ -1634,3 +1638,138 @@ generator's seat/cross-rep decisions read these kinds by KIND, not severity, so 
 unchanged. Laws.md **E010** updated to list them as cadence-scoped. The narrow free-tail masked
 exemption (`_check_masked_resolutions(free_tail_spans=)`, finding 0314) stands alongside this and
 composes with it (free-tail removes the fault; cadence-scope tiers what remains).
+
+
+---
+
+## 20. No instrument in subject generation; a countersubject's span is Bach's (2026-09-17)
+
+**The symptom.** `4-4_1bar_bar_3v` `prize_C_1003_05`'s CS2 was degrees `[5, 1, 5, 7, 1, 6]` at pitch levels
+`[0, 3, 0, -5, -11, -13]`: G3 C4 G3 B2 | C2 A1, a major-seventh drop to within four semitones of the floor, spanning
+16 diatonic steps while CS1 sat at E3-F3 and the subject on C5. It was the rule, not the exception: of that frame's
+288 CS2 lines 183 spanned more than 13 steps and 45 exactly 16 (median 14; 2-bar frame median 15), 59% moved one way,
+60% held a leap of a seventh or wider. The 2-voice frames' countersubjects reached 16 too (1-bar median 7, 2-bar 8).
+
+**The root, traced (four causes, one chain).**
+
+1. **The solve's pitch domain was a harpsichord's hands.** `subject_dcp_bridge._solver_ranges` read
+   `keyboard_scoring("harpsichord", voice_count)`: the bottom voice the left hand (29-65), every voice above it the
+   right hand (53-89). A subject pair is register-free by design -- rows store no MIDI and every consumer seats each
+   line itself -- so the hands decided nothing a row keeps, except that they gave a countersubject a FLOOR.
+2. **The triple's frozen voices were seated crossed.** `law_freeze.seat_line` centred each frozen line on its own
+   range, and S and CS1 shared the right hand's centre: CS1 sounded above S on 58.9% of the 1-bar triple frame's 16ths
+   (204 of 288 rows with CS1's mean above S's), and CS2 was solved under whichever frozen line was lower in each cell.
+   The certifier then judged the triple at its per-clef seat (`theory.stack_seat`), a different arrangement.
+3. **Nothing held a countersubject's span.** The 3-voice solve passes `clamp_span=False` (a stack's outer pair may
+   exceed an octave), and nothing replaced the 2-voice interval clamp. The `line_span_soft_target` 13 and
+   `line_span_excess_penalty` 25 tunables were read by no solver; `line_span_safety_ceiling` 16 was a post-hoc
+   gate no Bach countersubject approaches. And the dead price could never have held a line: under the bass profile a
+   step or leap earns 25 and every same-direction continuation 40 (`objective_attack`), so one more step down paid
+   65 against a price of 25.
+4. **So the objective slid to the floor.** With no register or span cost, a descending run collected continuation
+   rewards down to the left hand's floor -- the seventh drop into A1 is that floor, reached.
+
+The 2-voice solves shared causes 1, 3 and 4: the subject frozen near the right-hand centre, CS1 anywhere in the left
+hand, bounded only by the octave/tenth/twelfth interval clamp (plain mode: not at all). The constructed line
+countersubject (`cs_build_*`) read no instrument but had no span bound either (2-bar line frame: median 8, 11 rows at
+16); its only brake was the mine's continue/turn shares.
+
+**The corpus fact (measured before designing; `tools/mine_countersubject_span.py` ->
+`data/mined/_corpus/countersubject_span.yaml`).** Expositions of the inventions (BWV 772-786), sinfonias (787-801)
+and WTC fugues (846-893), entries located by imitation (the head's four inter-onset intervals and move signs, a whole
+number of beats from the leader's entry), window 2 = the answer's length from its entry (CS1 = the leader), window 3
+= the third entry's (CS1 = the answerer, CS2 = the leader): 69 window-2 and 51 window-3 countersubject lines.
+
+| | n | q50 | q90 | max |
+|---|---|---|---|---|
+| countersubject lines, subject <= 1 bar | 30 | 4 | 6 | 7 |
+| countersubject lines, 1 < subject <= 2 bars | 77 | 6 | 10 | 15 |
+| countersubject lines, 2 < subject <= 4 bars | 64 | 6 | 9 | 14 |
+
+The fugues never exceed 10; the wide lines are keyboard basses (BWV 783 13, 795 15, 788 14; 801's 14 is a corpus
+artefact, a bass note stored on the soprano's actuator, kept and documented in the mine's readme). A countersubject's
+span follows its density: the sparse tercile of the 1-bar class (3-5 notes) spans 1-5 (median 2), the middling (6-8
+notes) 2-6 (median 4.5), the busy (8-18 notes) 2-7 (median 4). Spacing: the widest distance between adjacent voices
+in any window is 33 semitones (BWV 776), per-window maxima q50 18, q90 27.
+
+**The design.**
+
+1. **No instrument; a register-neutral domain (`counterpoint.solve_register`).** Every voice of a sweep solve shares
+   ONE range; only the voices' ORDER is a decision. The range is derived from what a register-free stack needs, so no
+   law is pre-empted by it: an octave of seating slack plus the subject composer's ambitus cap for the top line; an
+   octave plus a countersubject's width for each frozen line under it (its nearest uncrossed placement); two octaves
+   plus a width for the free bottom line (the nearest placement and the octave below, because the literal-interval
+   laws can refuse the nearest where the next is clean). A width is the widest a line of the class's span ceiling can
+   sound (12 per octave plus 1, 3, 4, 6, 8, 9 or 11 for the remainder, minor's raised sixth and seventh included).
+   Domains: 2 voices 29-97 (1 bar) and 22-104 (2 bars); 3 voices 17-110 and 3-124. The free bottom line's reach (37 and
+   51 semitones) holds every spacing Bach wrote (33), so no distance law is needed, and none is added. The position scan
+   (`counterpoint_spelling.POS_SCAN_*`) now covers MIDI 0-127 in every key; the old -40..40 sounded nothing above
+   MIDI 81 in C, which had silently made 8 layerable 1-bar C rows infeasible to layer. `tests/sweep_no_instrument_test`
+   walks the sweep's static import closure (lazy imports included) and refuses any instrument module; the 3-voice
+   layering now reads `LIBRARY_ROOT` from the leaf `subject_dcp_frame`, not the compose-side source whose draw gates
+   load instrument data.
+2. **The ordering seat (`law_freeze`).** The top frozen line seats at its highest whole-octave placement inside the
+   domain; a frozen line under it takes its octave as a MODEL decision among the placements that never cross the line
+   above, so the triple's CS2 is solved in the order the certifier's home arrangement names, and the solve chooses the
+   frozen pair's spacing with it.
+3. **The countersubject span law (`counterpoint.span_draw`, `counterpoint.law_span`).** Every maker of a
+   countersubject draws the span its line must keep: the solved CS1 (`solve_complex`), the solved CS2
+   (`solve_layered`), the constructed line countersubject (`cs_build_compose`, and so `inversion_counter`). The bound
+   is the span of a Bach countersubject drawn from the line's length class, among the lines whose note count shares
+   the tercile of the line's own drawn rhythm. The sweep gates (`subject_dcp_search._statement_clean` on CS1,
+   `subject_dcp_triple_gate._cs2_statement_clean` on CS2) refuse a countersubject wider than the class ceiling, the
+   widest line of the class -- the same data. The three `line_span_*` tunables, their knob invariant and its test are
+   deleted.
+
+**Why a draw, not a priced target or a fixed bound.** A maximised objective drives a line to whatever bound it is
+given -- the measured evidence is the old CS2 piling toward the floor, where the constructed countersubject, which
+optimises nothing, spread like Bach (1-bar line frame median 5). A fixed hard bound would pile every line at it; a
+priced soft target would pile lines at the target, and only if its price beat the per-move rewards the drift is made
+of. The rhythm had the same disease and the same cure (S11.11; `nvoice_cs2_source.md` §8b.2): draw the parameter from
+the corpus and pin it -- D018, a musical decision drawn from a distribution, never a fixed number. The draw is conditioned on density because Bach's spans are: an unconditioned draw would hand
+30% of the solver's 7-8-note 1-bar lines a bound of 1-2 steps, which Bach writes only for 3-5-note lines -- drones.
+
+**What this does not address (recorded, not silent).** The subject's own compass stays its composer's law
+(`gesture_legal`, ambitus 19 semitones: library subjects span at most 11 steps, as Bach's do); the pair gate no longer
+checks it, a check that could never bind. No leap law is added: the seventh drop was a floor, reached, and the re-swept
+library's largest leaps are measured against Bach's (q90 of a line's largest leap about 6.5 steps, a leap of a seventh
+or wider in 15-19% of windows) before any is proposed. The objective's run-continuity reward is unchanged; under a
+drawn span it runs a line inside Bach's compass instead of down the keyboard. The certifier still judges a triple at
+its per-clef seat (`theory.stack_seat`) rather than the solved spacing; the solve now keeps the same ORDER, which the
+old seat did not. The corpus's cross-actuator note storage (BWV 788, 789, 792, 801) is a corpus-build defect.
+
+**Predictions for the re-sweep (the confirming run).** Subjects are composed from the unit seed alone, so every frame
+composes the same subjects; only their countersubjects change.
+
+- 1-bar 2-voice CS1 spans: from median 7 (max 16) to median 4-5, max 7; no row above 7.
+- 2-bar 2-voice CS1 spans: from median 8 (max 16) to median 6-7, max 15, rows above 10 rare (under 10%).
+- Line frames: 1-bar constructed CS median 5 to about 4, max 7; 2-bar median 8 to about 6, max 15.
+- 3-voice CS2 spans: from median 14 (1 bar) / 15 (2 bars) to about 4-5 / 6-7; lines with a leap of a seventh or wider
+  from 60% / 72% to under 25%; one-way lines from 59% to under 15%.
+- Pairs collected fall (narrow draws are infeasible more often); prize and listed counts are not predicted -- a prize
+  is its CS's tenth-and-twelfth invertibility with a stretto the unchanged subject already carries.
+- The sinfonia's draw gate (a line no wider than the trio's narrowest instrument, 23 semitones) now admits nearly every
+  3-voice row (from 100 of 288), so its "no subject admits the itinerary" refusals (10 of 40 seeds) fall.
+
+**Status (2026-09-17).** Built, with rejecting fixtures (`tests/counterpoint/span_law_test.py`,
+`tests/counterpoint/solve_register_test.py`, `tests/sweep_no_instrument_test.py`); 452 tests over the touched
+modules pass. An 8-unit slice of the 1-bar invertible sweep confirmed the first prediction: countersubject spans
+{2: 4, 4: 41, 5: 9, 6: 18, 7: 8} (median 4, maximum 7; the committed frame's median 7, maximum 16), 1,832 pairs, 80
+invertible at the tenth and twelfth. **The full re-sweep is the operator's to run** (ruling 2026-09-17: "no full
+sweep, i'll run it later"); the order and commands are in `data/counterpoint/subjects/_readme.md` under *Re-sweep
+after 2026-09-17*, and the committed frames stay the pre-§20 sweeps until then. The compose baseline for the
+before/after comparison (keys C, G, Am, Dm, seeds 1000-1009, on master `76961d91` with the pre-§20 frames): canon 40
+of 40 composed and error-clean; duetto 7 refused, 29 of 33 clean; invention (1-bar subject) 40 composed, 29 clean;
+invention (2-bar) 2 refused, 30 of 38 clean; sinfonia 13 refused (10 "no subject in the frame's pool admits the
+itinerary", 3 "no compass seat"), 27 of 27 clean. The after-set and blind Bob wait on the re-swept frames.
+
+**The compose-time change, confirmed against that baseline before the re-sweep.** One compose path runs a
+countersubject maker: the inversion entry's free counter-line (`inversion_counter`, the constructed countersubject),
+which now draws its span. Re-composing the same 200 seeds on this code with the pre-§20 frames: canon and sinfonia
+note-identical; duetto and invention changed only in pieces with inversion entries, each first change at the entry or
+in the episode planned against it (the planner reads the counter-line; the prediction that only the invention would
+change was wrong, the duetto shares the entry planner). Refusals and errors: duetto, canon and sinfonia unchanged;
+invention 1-bar 1 refused (was 0), 28 of 39 clean, 13 errors; 2-bar 3 refused (was 2), 29 of 37 clean, 10 errors.
+Both new refusals are the known emit-crossing invariant (a sixteenth crossed on beat 3 of an episode's last bar),
+which already fires on master (invention Dm 2-bar, seed 1000): filed as #0472, with #0471 for the corpus defect the
+mine exposed.

@@ -6,9 +6,11 @@
 
 The product-A subject (gesture-first, checked legal at composition, counterpoint.gesture_compose)
 is FROZEN to voice 0 (law_freeze) and only CS1 (voice 1) is solved: its rhythm drawn from the
-slower BASS mix and pinned, then ONE maximised solve grows its pitch clean and -- per the frame's
-invertibility MODE -- invertible against the frozen subject. The subject is NEVER bent for its
-countersubject (the retired joint S+CS solve did that, the rut's second cause; sg_engaging_subjects 2.2).
+slower BASS mix and pinned, its span bound drawn from Bach's countersubject spans (span_draw, law_span),
+then ONE maximised solve grows its pitch clean and -- per the frame's invertibility MODE -- invertible
+against the frozen subject, inside the register-neutral domain (solve_register) with the subject as its top
+line. The subject is NEVER bent for its countersubject (the retired joint S+CS solve did that, the rut's
+second cause; sg_engaging_subjects 2.2).
 
 The (0,1) pair carries the FULL 2-voice subject-legal set (build_legal_model -- the standard the
 conformance suites certify, so its invertibility profile is comparable across frames), EXCEPT the
@@ -31,11 +33,13 @@ from counterpoint.extract import SolvedPair, extract_pair
 from counterpoint.frame import SolveFrame, VOICE_COUNTERSUBJECT
 from counterpoint.law_freeze import add_frozen_voice
 from counterpoint.law_rhythm import add_attack_pattern
+from counterpoint.law_span import add_line_span
 from counterpoint.laws import build_legal_model
 from counterpoint.objective import add_objective
 from counterpoint.rhythm_draw import draw_durations
 from counterpoint.solve_layered import FrozenVoice
 from counterpoint.solve_pref import max_solver
+from counterpoint.span_draw import draw_span_bound
 
 
 def solve_frozen_subject(
@@ -56,8 +60,11 @@ def solve_frozen_subject(
         gm, vt, md = build_legal_model(cs_frame, leading_tone_voices=(VOICE_COUNTERSUBJECT,))
         add_frozen_voice(gm, 0, degrees=subject.degrees, durations=subject.durations,
                          pitch_levels=subject.pitch_levels, alteration=subject.alteration)
-        add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, durations=draw_durations(
-            rng=rng, budget=frame.span_end, window=cs_window, note_value_share=CS_NOTE_VALUE_SHARE))
+        durations: list[Fraction] = draw_durations(
+            rng=rng, budget=frame.span_end, window=cs_window, note_value_share=CS_NOTE_VALUE_SHARE)
+        add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, durations=durations)
+        add_line_span(gm=gm, v=VOICE_COUNTERSUBJECT, bound=draw_span_bound(
+            rng=rng, n_bars=frame.n_bars, notes=len(durations)))
         add_objective(gm=gm, vt=vt, md=md)
         solver = max_solver()
         if solver.solve(gm.model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):

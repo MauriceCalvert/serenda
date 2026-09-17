@@ -57,17 +57,11 @@ span_soft_limit: 10          # preferred max span (diatonic steps)
 # Freude; the CS solve uses it flat.
 stepwise_weight: 40
 
-# #0027 Move 4: line span (the two voices' coupling width) as a RELAXABLE
-# texture cost, replacing the hard post-hoc reject that dropped wide
-# subjects in generate()._attempt_pair. The solve is gently pushed to keep
-# the line within the soft target; only a sanctioned gesture that cannot be
-# kept narrow widens the hand. The hard reject is demoted to a high safety
-# ceiling. PROVISIONAL weight + target -- awaits operator calibration
-# against the R014 hierarchy and a subjects-tab re-audition (the line-span
-# cost is intentionally output-changing for ALL pairs).
-line_span_soft_target: 13     # preferred max line span (diatonic steps)
-line_span_excess_penalty: 25  # cost per diatonic step beyond the target
-line_span_safety_ceiling: 16  # hard pair reject only past this (was 13)
+# The line span is no longer a tunable (2026-09-17): the three `line_span_*` keys were a soft target and
+# price no solver read and a safety ceiling of 16 no Bach countersubject approaches. A countersubject's span
+# is the countersubject span law, drawn from and capped by Bach's measured spans
+# (data/mined/_corpus/countersubject_span.yaml, counterpoint.span_draw,
+# docs/Tier3_Design/counterpoint_solver_legal_set.md section 20).
 
 # (The head-gesture vocabulary bias `gesture_pool_bias` was retired with the kopfmotiv
 # engine -- retirement Phase 4, operator ruling 2026-08-19.)
@@ -81,7 +75,3 @@ contrary_motion_bonus: 30
 # here (and oblique_motion_bonus) were removed 2026-06-25 (#0096/#0097): they
 # loaded into sg_constants but no solver consumed them — the single source of
 # truth is cs_weights.yaml.
-
-# NOTE: the driver's pair-gate span (max_line_span_diatonic, currently
-# a literal in driver.py) is deliberately NOT here yet — v1_3 item 11
-# relocates the D013 gate; migrate that knob after it lands.

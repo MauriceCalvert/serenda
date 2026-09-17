@@ -27,8 +27,9 @@ from subject_generator.subject_dcp_bridge import _resolve_slots, _solver_ranges
 
 
 class _Brief:
-    """The minimum surface _solver_ranges reads (keyboard scoring by voice_count)."""
+    """The minimum surface _solver_ranges reads (the register-neutral domain by voice count and length)."""
     voice_count = 2
+    subject_length_bars = 1
 
 
 def _frozen_subject():

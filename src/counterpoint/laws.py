@@ -4,7 +4,8 @@ Every hard constraint admits exactly the clean-subject set -- no stricter, no lo
 for the frame and its invertibility mode. The subject standard is deliberately STRICTER
 than check_piece's whole-piece tiers on the contrapuntal warnings (crossing, unprepared
 dissonance, exposed 2nd): those tiers were calibrated on full textures, and a subject is
-not a full texture. `range` is enforced by construction (the midi variable domain);
+not a full texture. `range` is not a subject law: the midi variable domain is register-neutral
+(counterpoint.solve_register), the pair being register-free;
 `chord_not_stated` / `unrooted_arrival` are out of scope (a two-voice subject implies its
 harmony); `literal_repeat` / `bar_shape_repeat` are near-vacuous at <=3-bar scope.
 

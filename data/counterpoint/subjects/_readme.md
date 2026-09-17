@@ -66,6 +66,18 @@ path's `subject_interest`, which rows swept before Session 4 still carry and eve
 with it. A frame keeps the order it was swept with: one swept before 2026-09-15 is grail-first, then
 capability, then head memorability.
 
+**The solve is register-neutral and a countersubject keeps Bach's span (2026-09-17,
+`docs/Tier3_Design/counterpoint_solver_legal_set.md` §20).** No instrument enters a sweep: every voice of a solve
+shares one derived range and only the voices' order is decided (`counterpoint.solve_register`, `law_freeze`); the
+harpsichord's hands the solve once read gave every countersubject a floor to slide to, and the triple's two upper
+voices one centre. Every countersubject -- solved CS1, solved CS2, constructed line countersubject -- draws a span
+bound from Bach's countersubjects of like density over a subject of its length, and the gates refuse one wider than
+the widest Bach wrote (`counterpoint.span_draw`, `data/mined/_corpus/countersubject_span.yaml`: 7 steps over a 1-bar
+subject, 15 over a 2-bar one; the old ceiling was 16). **Every frame below was swept before it and awaits a re-sweep**
+(the order under *Re-sweep after 2026-09-17* below); their numbers are the old sweeps'. The committed 3-voice frame's
+CS2 lines spanned a median 14 steps (Bach's: 4 to 6); an 8-unit slice of the 1-bar invertible frame under the new
+solve gave its countersubjects a median of 4 and a maximum of 7.
+
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:
 
@@ -86,14 +98,19 @@ self-labelling:
   subject (`subject_length_source: inventions`, Bach's measured 2 in 6). Blind Bob preferred the 2-bar invention in
   both pairs heard (C/1000, G/1005).
 - `4-4_1bar_bar_3v/`  — the 3-voice sinfonia frame (subject + CS1 + CS2), design S8, LAYERED onto
-  `4-4_1bar_bar_2v` (`--voices 3`). Re-layered 2026-09-16 onto the frame re-swept for #0436/#0391: 497 subjects
-  layered, 3,895 candidate triples, 305 admitted (27 prizes), every pair invertible at the octave, tenth and twelfth.
+  `4-4_1bar_bar_2v` (`--voices 3`). Re-layered onto the frame re-swept for #0436/#0391 and the tonal answer: 497
+  subjects layered, 3,900 candidate triples, 288 admitted (18 prizes), every pair invertible at the octave, tenth and
+  twelfth.
+- `4-4_2bar_bar_2v/` — the 2-bar invertible frame (a complex sweep, 100 seeds: 61,829 pairs, 0 prizes). The legacy
+  `canon` genre (`form: canon`) draws it.
+- `4-4_2bar_bar_3v/` — the 2-bar 3-voice frame, layered onto `4-4_2bar_bar_2v` (500 subjects layered, 72 admitted, 0
+  prizes). No shipped genre draws it; a sinfonia brief with `subject_length_bars: 2` would.
 
-**Removed 2026-09-16 (operator: "remove everything that wasn't just promoted").** The joint-built frames
-`4-4_2bar_bar_2v` (the 2-bar frame the legacy `canon` genre pinned from), `4-4_2bar_bar_3v`, `3-4_1bar_bar_2v` and the
-earlier `4-4_1bar_bar_3v` are gone; they stay in git history. Consequences, accepted with the ruling: the legacy
-`data/genres/canon.yaml` (`form: canon`, the only canon that reads the library) refuses with no frame, and the three
-weaver anchors (`prize_Am_1013_08`, `prize_C_1010_13`, `prize_C_1022_24`) no longer exist as library rows.
+**Removed 2026-09-16, the 2-bar frames restored 2026-09-17 (`89b97b6d`).** The operator's 2026-09-16 ruling ("remove
+everything that wasn't just promoted") removed the joint-built frames `4-4_2bar_bar_2v`, `4-4_2bar_bar_3v`,
+`3-4_1bar_bar_2v` and the earlier `4-4_1bar_bar_3v`; they stay in git history. `4-4_2bar_bar_2v` and `4-4_2bar_bar_3v`
+came back the next day as complex sweeps, so `data/genres/canon.yaml` composes again. The three weaver anchors
+(`prize_Am_1013_08`, `prize_C_1010_13`, `prize_C_1022_24`) exist in no committed frame.
 
 `cs2_reference/` is a hand-kept reference, not a swept frame.
 
@@ -153,14 +170,15 @@ it samples axis 2 deeply. The two modes are not rivals; they cover different axe
   a few hundred pairs, and finds **essentially no prizes**. All prize variety on these frames
   lives in axis 2, which only seeds reach.
 
-**Both committed 2-voice libraries were built by seed SWEEPS, not `--skeletons`** — the 1-bar by a
-COMPLEX sweep (100 seeds, 2026-09-15), the 2-bar by a joint one (≈500 seeds / ≈400k pairs,
-2026-09-01) — and prize density depends on the frame AND the product:
+**Both committed 2-voice libraries were built by seed SWEEPS, not `--skeletons`** — each by a COMPLEX sweep of 100
+seeds (the 1-bar 2026-09-16, the 2-bar 2026-09-17; the table's 2-bar row is the retired joint frame's, ≈500 seeds /
+≈400k pairs, 2026-09-01) — and prize density depends on the frame AND the product:
 
 | frame | product | pairs | with self-stretto | prizes | prize rate |
 |---|---|---|---|---|---|
-| `4-4_1bar_bar_2v` | complex, 100 seeds | 75,896 | 134 | **70** | 0.09 %/pair |
-| `4-4_2bar_bar_2v` | joint, ≈500 seeds | 398,762 | 1,082 | **161** | 0.04 %/pair |
+| `4-4_1bar_bar_2v` | complex, 100 seeds | 75,896 | 89 | **33** | 0.04 %/pair |
+| `4-4_2bar_bar_2v` | complex, 100 seeds | 61,829 | 3 | **0** | 0 |
+| `4-4_2bar_bar_2v` (retired) | joint, ≈500 seeds | 398,762 | 1,082 | **161** | 0.04 %/pair |
 
 (The first complex 1-bar frame, on distinctive-only heads and with no note floor, held 134 prizes from
 77,866 pairs: denser subjects stretto less often. The joint 1-bar frame before it
@@ -207,7 +225,7 @@ Raise `--seeds` for more distinct prizes; watch the prize count flatten (saturat
 tallies.
 
 **The committed 1-bar library** (≈10 min at `--workers 32`, which needs ≈12 GB of free commit memory;
-70 prizes):
+33 prizes in the sweep before 2026-09-17):
 ```
 .venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\subjects_complex_v3\4-4_1bar_bar_2v
 ```
@@ -266,6 +284,27 @@ old dedup discarded (they are not in the manifest to recover):
 ```
 .venv\Scripts\python.exe tools\dcp_rerank_manifest.py data\counterpoint\subjects\4-4_1bar_bar_2v
 ```
+
+### Re-sweep after 2026-09-17 — every frame, 2-voice first
+
+The register-neutral solve and the span law change every countersubject, so every frame is re-swept, in this
+order, from the checkout root (PowerShell). The 2-voice sweeps are independent; the 3-voice layering reads the
+PROMOTED 2-voice invertible frame, so promote those first. Each sweep composes the same subjects as before (they
+come from the seed alone); only their countersubjects change.
+```
+.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --out output\resweep\4-4_1bar_bar_2v
+.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --invertible false --out output\resweep\4-4_1bar_bar_2v_line
+.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --out output\resweep\4-4_2bar_bar_2v
+.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --invertible false --out output\resweep\4-4_2bar_bar_2v_line
+.venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\resweep
+.venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\resweep3
+.venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\resweep3
+.venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\resweep3
+```
+The last sweeps took about 10, 5, 31 and 3 minutes (2-voice, in that order) and 2 and 10 minutes (3-voice) at 32
+workers, which need about 12 GB of free commit memory. What each frame should show is predicted in §20 of
+`counterpoint_solver_legal_set.md`: countersubject spans at Bach's (1-bar median about 4, never above 7; 2-bar
+median about 6), CS2 no longer a median 14.
 
 ## The knobs — each controls exactly one thing
 

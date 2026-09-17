@@ -15,6 +15,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 from subject_generator.subject_dcp_frame import (
+    LIBRARY_ROOT,
     PRIZES_MANIFEST,
     frame_dirname,
 )
@@ -103,7 +104,6 @@ def run_layered_sweep(
     committed 2-voice frame. *mode* filters which committed survivors are layered."""
     if setup_logging:
         configure_logging(log_file=log_file)
-    from subject_source_dcp import LIBRARY_ROOT
     import yaml
     # The triples layer onto the INVERTIBLE 2-voice frame, never a line frame: triple counterpoint
     # needs every pair octave-invertible (sg_engaging_subjects_solution.md 4.6).

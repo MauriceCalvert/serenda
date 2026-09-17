@@ -51,9 +51,10 @@ cap.
 - `stepwise_weight` (40) — the single stepwise lever for **both** voices (OD-2 "one lever, two
   voices"); the subject's effective reward is `round(stepwise_weight * affect step_bias)`, the CS
   uses it flat.
-- `line_span_soft_target` (13) — preferred max line span (the two voices' coupling width).
-- `line_span_excess_penalty` (25) — cost per diatonic step beyond the target.
-- `line_span_safety_ceiling` (16) — hard pair reject only past this; must exceed the soft target.
+- *(Removed 2026-09-17: `line_span_soft_target`, `line_span_excess_penalty`, `line_span_safety_ceiling`. No solver
+  read the first two; the ceiling of 16 is replaced by the countersubject span law, drawn from and capped by
+  Bach's measured spans — `data/mined/_corpus/countersubject_span.yaml`, `counterpoint.span_draw`,
+  `docs/Tier3_Design/counterpoint_solver_legal_set.md` §20.)*
 - `gesture_pool_bias` (0.5) — soft score bonus for a curated head-gesture seed admitted to the
   kopfmotiv pool, and the shuffled-pool promotion fraction. Operator-ruled 0.5 (S1 audition);
   written with a decimal because fractional values are meaningful. `0` = gestures not instantiated

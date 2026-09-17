@@ -6,11 +6,13 @@
 Additive on the committed 2-voice library (approach B / TV-2): S and CS1 are FROZEN to a
 certified survivor's realised material (law_freeze) and only CS2 (voice 2) is solved -- the
 "fixed voices" of the retired _cand_cs2, expressed as pinned grid variables. CS2's rhythm is
-drawn from the slower BASS mix (rhythm_draw) and pinned, then one maximised solve grows its
-pitch clean and octave-invertible against BOTH frozen neighbours. The two new sounding pairs
-(0,2) and (1,2) each carry the subject-hard laws and per-pair invertibility; the frozen home
-pair (0,1) is already library-certified and is not re-constrained. An infeasible draw yields
-nothing -- reject-on-infeasible keeps a 3-voice library to admitted triples only (#0076).
+drawn from the slower BASS mix (rhythm_draw) and pinned, its span bound drawn from Bach's
+countersubject spans (span_draw, law_span), then one maximised solve grows its pitch clean and
+octave-invertible against BOTH frozen neighbours, inside the register-neutral domain
+(solve_register). The two new sounding pairs (0,2) and (1,2) each carry the subject-hard laws and
+per-pair invertibility; the frozen home pair (0,1) is already library-certified, so it is only
+ORDERED (CS1 never above S, its octave a decision of this solve, law_freeze). An infeasible draw
+yields nothing -- reject-on-infeasible keeps a 3-voice library to admitted triples only (#0076).
 """
 
 import random
@@ -32,12 +34,14 @@ from counterpoint.law_freeze import add_frozen_voice
 from counterpoint.law_leading_tone import add_leading_tone
 from counterpoint.law_parallels import add_parallel_perfect
 from counterpoint.law_rhythm import add_attack_pattern
+from counterpoint.law_span import add_line_span
 from counterpoint.melodic import build_melodic
 from counterpoint.model_grid import GridModel, build_grid
 from counterpoint.objective_attack import attack_melodic_terms
 from counterpoint.objective_attack_duet import duet_attack_terms
 from counterpoint.rhythm_draw import draw_durations
 from counterpoint.solve_pref import max_solver
+from counterpoint.span_draw import draw_span_bound
 from counterpoint.vertical import build_verticals
 from theory.harmony_scale import parse_key
 
@@ -51,11 +55,20 @@ _MODE_FOR_DISTANCE: dict[int, str] = {7: MODE_OCTAVE, 9: MODE_TENTH, 11: MODE_TW
 @dataclass(frozen=True)
 class FrozenVoice:
     """A committed line to pin (the library's S or CS1): degrees + rhythm + contour + colour.
-    The seating octave is chosen at freeze time (law_freeze) to the voice's concert band."""
+    Its octave is decided at freeze time by the voices' order (law_freeze)."""
     degrees: list[int]
     durations: list[Fraction]
     pitch_levels: list[int]
     alteration: list[int] | None = None
+
+
+def _draw_cs2(*, gm: GridModel, rng: random.Random, window: DurationWindow) -> None:
+    """Pin CS2's drawn bass-mix rhythm and the span bound drawn for a line of its note count."""
+    durations: list[Fraction] = draw_durations(
+        rng=rng, budget=gm.frame.span_end, window=window, note_value_share=CS_NOTE_VALUE_SHARE)
+    add_attack_pattern(gm=gm, v=VOICE_CS2, durations=durations)
+    add_line_span(gm=gm, v=VOICE_CS2, bound=draw_span_bound(
+        rng=rng, n_bars=gm.frame.n_bars, notes=len(durations)))
 
 
 def solve_layered(
@@ -81,9 +94,7 @@ def solve_layered(
                          pitch_levels=subject.pitch_levels, alteration=subject.alteration)
         add_frozen_voice(gm, 1, degrees=cs1.degrees, durations=cs1.durations,
                          pitch_levels=cs1.pitch_levels, alteration=cs1.alteration)
-        add_attack_pattern(gm=gm, v=VOICE_CS2, durations=draw_durations(
-            rng=rng, budget=frame.span_end, window=cs_window,
-            note_value_share=CS_NOTE_VALUE_SHARE))
+        _draw_cs2(gm=gm, rng=rng, window=cs_window)
         # CS2 is the one freely-spelled voice; S and CS1 keep their library-certified spelling
         # (law_leading_tone clause C spans only the pairs with CS2). A minor frame only.
         if parse_key(frame.key)[1] == "minor":
@@ -93,9 +104,9 @@ def solve_layered(
             vt = build_verticals(gm=gm, hi=hi, lo=lo, tag=f"h{hi}{lo}")
             # The third sounding voice -- the chord context the fourth relaxation reads
             # (R2.6(a)): a fourth over its third is a 6/3 triad, spared exactly as the checker
-            # spares it. In the home band arrangement CS2 (voice 2) is the bottom, so no voice
-            # sits below a CS2-fourth's lower member and the relaxation cannot fire -- a
-            # faithful mirror of the checker that keeps solver == checker for the joint-3 upgrade.
+            # spares it. In the home order CS2 (voice 2) is the bottom, so no voice sits below a
+            # CS2-fourth's lower member and the relaxation cannot fire -- a faithful mirror of the
+            # checker that keeps solver == checker for the joint-3 upgrade.
             others: tuple[int, ...] = tuple(v for v in range(frame.n_voices) if v not in (hi, lo))
             add_parallel_perfect(gm=gm, vt=vt, md=md, hi=hi, lo=lo)
             add_unprepared_dissonance(gm=gm, vt=vt, md=md, hi=hi, lo=lo, others=others)

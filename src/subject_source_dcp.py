@@ -40,12 +40,10 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import _ROOT, HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO
+from common.constants import HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
-from subject_generator.subject_dcp_frame import PRIZES_MANIFEST, frame_dirname
+from subject_generator.subject_dcp_frame import LIBRARY_ROOT, PRIZES_MANIFEST, frame_dirname
 from subject_source_dcp_select import _select_row
-
-LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
 
 # The smallest voice count the apex-seating weave realizer drives (mirrors
 # composition_model.woven.WOVEN_VOICE_COUNT): at/above it the N-voice imitative sinfonia seats to the

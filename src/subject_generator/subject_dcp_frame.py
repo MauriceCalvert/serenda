@@ -1,4 +1,4 @@
-"""The DCP subject frame-directory + manifest naming (one home, four users).
+"""The DCP subject library root, frame-directory + manifest naming (one home, four users).
 
 A DCP subject is key/mode-free but tied to a FRAME -- metre, subject length in
 bars, harmonic rhythm. That frame names the subfolder a sweep writes into
@@ -14,7 +14,11 @@ reader loads through yaml.CSafeLoader, so a venv whose PyYAML lacks the C
 extension must fail loudly at import rather than silently fall back to the slow
 pure-Python loader on a multi-hundred-megabyte manifest.
 """
+from pathlib import Path
+
 import yaml
+
+from common.constants_root import _ROOT
 
 assert yaml.__with_libyaml__, (
     "PyYAML was built without libyaml -- yaml.CSafeLoader is unavailable, so the DCP "
@@ -31,6 +35,11 @@ assert yaml.__with_libyaml__, (
 #     `subject_all.yaml` (the uncapped complete set) is gone (operator ruling 2026-09-01): the
 #     complete set OOMs structurally and CS2 layers over the CURATED set now.
 PRIZES_MANIFEST: str = "subject_prizes.yaml"
+
+# The committed library every frame folder lives under. Here, in the leaf, so the sweep's 3-voice layering reads
+# the committed 2-voice frame without importing the compose-side source (subject_source_dcp), whose draw gates
+# reach instrument data the register-neutral sweep must not (counterpoint_solver_legal_set.md section 20).
+LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
 
 
 # The folder suffix of a LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6): its

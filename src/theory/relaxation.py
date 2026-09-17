@@ -189,9 +189,7 @@ def assert_knob_invariants(tunables: dict) -> None:
 
     1. span_soft_limit < subject_max_span_diatonic -- else the span-excess
        penalty's excess ceiling is <= 0 and the term never fires.
-    2. line_span_soft_target < line_span_safety_ceiling -- else the relaxable
-       line-span texture cost never bites before the hard pair reject does.
-    3. kopfmotiv_span_{fugue,inv} >= km_leap_floor_diatonic -- else a head
+    2. kopfmotiv_span_{fugue,inv} >= km_leap_floor_diatonic -- else a head
        carrying the mandated characteristic leap (>= the floor) always exceeds
        the span cap, so the enumerated kopfmotiv pool is empty.
 
@@ -212,15 +210,6 @@ def assert_knob_invariants(tunables: dict) -> None:
         f"subject_max_span_diatonic ({subject_max_span}); at or above the hard "
         f"cap the span-excess penalty can never fire (its excess ceiling is 0). "
         f"Lower span_soft_limit or raise subject_max_span_diatonic."
-    )
-
-    line_soft: int = _int("line_span_soft_target")
-    line_ceiling: int = _int("line_span_safety_ceiling")
-    assert line_soft < line_ceiling, (
-        f"line_span_soft_target ({line_soft}) must be below "
-        f"line_span_safety_ceiling ({line_ceiling}); otherwise the relaxable "
-        f"line-span cost never bites before the hard pair reject, re-creating "
-        f"the pre-#0027 hard reject. Lower the target or raise the ceiling."
     )
 
     leap_floor: int = _int("km_leap_floor_diatonic")

@@ -185,8 +185,9 @@ def answer_profile(pair: GeneratedSubjectPair) -> bool:
 # --- The triple certifier (design S8 sec 4.3, nvoice_cs2_source.md) --------------------
 # The three ordered pairs of a triple; each measured by the 2-voice certifier above.
 TRIPLE_PAIRS: tuple[tuple[int, int], ...] = ((0, 1), (0, 2), (1, 2))
-# The home vertical ordering (top-to-bottom line ids): S over CS1 over CS2, the tessitura the
-# solve produced and the full-texture check judges.
+# The home vertical ordering (top-to-bottom line ids): S over CS1 over CS2, the order the layered
+# solve keeps (law_freeze orders the frozen pair, the crossing law puts CS2 under both) and the
+# full-texture check judges at the per-clef seat (theory.stack_seat).
 _HOME_ORDER: tuple[int, ...] = (0, 1, 2)
 # The six vertical orderings, the home order first: the octave-rearrangements the
 # rotating-subject exposition can draw on. Octave-invertibility of every PAIR guarantees the

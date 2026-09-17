@@ -25,11 +25,16 @@ from theory.harmony_scale import (
 )
 from theory.leading_tone import LEADING_TONE_DEGREE, SUBMEDIANT_DEGREE
 
-# Diatonic positions scanned when building a cell's (pos, midi) table. Generous
-# enough for any keyboard register; positions outside the voice compass are
-# dropped by the [lo, hi] filter.
-_POS_SCAN_LO: int = -40
-_POS_SCAN_HI: int = 40
+# Diatonic positions scanned when building a cell's (pos, midi) table, and the domain of the
+# model's position variables. Position 0 is the tonic at MIDI 12 + its pitch class
+# (theory.harmony_scale.diatonic_pos_to_midi), so -14 sounds at or below MIDI 0 and 67 at or above
+# MIDI 127 in every key: the scan covers the whole MIDI compass, and a voice's own [lo, hi] filter
+# (the solver's register-neutral domain, counterpoint.solve_register) decides what it may sound.
+# The former -40..40 was centred on MIDI 12, sounding nothing above 81 in C.
+MIDI_LO: int = 0
+MIDI_HI: int = 127
+POS_SCAN_LO: int = -14
+POS_SCAN_HI: int = 67
 
 
 def tonic_and_mode(key: str) -> tuple[int, str]:
@@ -85,8 +90,11 @@ def cell_pos_midi_table(
     AddAllowedAssignments table at attack cells; on sustain the pos/midi carry. In a minor
     key a degree-6 or degree-7 position contributes BOTH spellings (stage E)."""
     tonic_pc, mode = tonic_and_mode(key)
+    assert MIDI_LO <= lo <= hi <= MIDI_HI, (
+        f"the voice compass [{lo}, {hi}] is not a MIDI range inside [{MIDI_LO}, {MIDI_HI}]; the position scan "
+        f"POS_SCAN_LO..POS_SCAN_HI covers exactly that compass in every key")
     table: list[tuple[int, int]] = []
-    for pos in range(_POS_SCAN_LO, _POS_SCAN_HI + 1):
+    for pos in range(POS_SCAN_LO, POS_SCAN_HI + 1):
         for midi in _spellings(pos=pos, slot=slot, tonic_pc=tonic_pc, mode=mode):
             if lo <= midi <= hi:
                 table.append((pos, midi))
@@ -102,7 +110,7 @@ def degree_positions(degree: int) -> tuple[int, ...]:
     (an octave-periodic set) -- law_leading_tone reifies 'the note sounding here is degree
     N' as membership of gm.pos in this set."""
     assert 1 <= degree <= 7, f"degree {degree} outside 1..7"
-    return tuple(p for p in range(_POS_SCAN_LO, _POS_SCAN_HI + 1) if p % 7 + 1 == degree)  # lawcheck: L028 diatonic position mod 7, +1 -> 1-based degree (an identity, not a period clock)
+    return tuple(p for p in range(POS_SCAN_LO, POS_SCAN_HI + 1) if p % 7 + 1 == degree)  # lawcheck: L028 diatonic position mod 7, +1 -> 1-based degree (an identity, not a period clock)
 
 
 def raised_rows(key: str, lo: int, hi: int) -> list[tuple[int, int]]:
