@@ -12,7 +12,7 @@ The from-scratch chain itself lives in `canonical_full_build` (split under M008)
 phases stay SEPARATELY INVOCABLE (`canonical_decorate`, `canonical_interpret_cli`), and
 this driver is those entry points made automatic: the stamps decide, instead of the
 operator remembering. The stamps record CODE versions only, so no change to the build's
-INPUTS is visible to them (#0471): a source file added, removed, renamed or changed in place,
+INPUTS is visible to them (#0473): a source file added, removed, renamed or changed in place,
 or an edit to the catalogue or the rule YAMLs, plans CURRENT and certify then fails --
 delete canonical.db yourself and the rebuild branch reads the new inputs.
 

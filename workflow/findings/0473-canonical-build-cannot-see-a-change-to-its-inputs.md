@@ -1,5 +1,5 @@
 ---
-id: 471
+id: 473
 slug: canonical-build-cannot-see-a-change-to-its-inputs
 severity: medium
 disposition: open

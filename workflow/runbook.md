@@ -48,7 +48,7 @@ rebuild (deleting the file itself) only when Tier 1 is stale or the file is not 
 canonical corpus. A `-journal`/`-wal` sidecar refuses outright: another session is
 mid-write, or a crashed writer left a corpse — you adjudicate, the driver never guesses.
 The stamps record CODE versions only, so no change to the build's INPUTS is visible to
-them (#0471): a source file added, removed, renamed or changed in place, an edit to
+them (#0473): a source file added, removed, renamed or changed in place, an edit to
 `bach_catalogue.yaml`, or an edit to the rule YAMLs under `src/corpus/tools/canonical/`
 leaves the corpus reading CURRENT, and certify then fails (a roster change fails invariant
 1). After any such change, force the full rebuild by deleting the target first (PowerShell):

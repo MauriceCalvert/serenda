@@ -92,7 +92,7 @@ The operator decides, because both options edit his source folder:
 
 **Operator rulings 2026-09-17:** option 1, split, with the five playback errors REPAIRED; BWV 1007's two older
 sources moved out so all six suites come from one sequencer; the eleven dance seams carried verbatim and filed
-(#0472); the mined slices left frozen through the rebuild.
+(#0474); the mined slices left frozen through the rebuild.
 
 What landed:
 
@@ -114,7 +114,7 @@ What landed:
   is D major, Bourree II of 1009 C minor, Menuet II of 1007 G minor, and the MIDI key signatures never set the
   minor flag. `canonical_catalogue_test`'s pinned shape moves 294/799 -> 299/834.
 - **Docs.** The runbook, `build_canonical.cmd` and `canonical_build.py` said an in-place source edit was the only
-  change the smart build cannot see; no input change is visible to it, so they now say so (#0471 filed for the
+  change the smart build cannot see; no input change is visible to it, so they now say so (#0473 filed for the
   real fix). The runbook's certify command gains its required `--catalogue`, its delete command is PowerShell,
   and "what green looks like" carries this build's numbers.
 
@@ -123,7 +123,7 @@ Verified, predictions written first:
 1. A throwaway build of the 42 files alone: all 42 preferred, and note and bar counts IDENTICAL to the
    2026-09-16 `.note` extraction for all 42, the seam movements included (every drift is under a bar). Metres,
    catalogue keys and genres as authored. 1011 Prelude carries its one metre change (3/8 at bar 27); 1011
-   Gavotte II carries four toggle rows but stays barred. 1012 Gigue is unbarred, as #0472 predicted. Certify
+   Gavotte II carries four toggle rows but stays barred. 1012 Gigue is unbarred, as #0474 predicted. Certify
    failed only invariant 14's two corpus-wide harmony ceilings, which a corpus of 42 one-line movements exceeds
    by construction. A throwaway build of the 32 solo-violin sources behaved the same way.
 2. The full rebuild (worktree `corpus\canonical.db`, 35 min + certify 13 min): **certify GREEN, 0 violations.**
@@ -135,5 +135,5 @@ Verified, predictions written first:
    except the 21 BWV 910-916 toccata sections, which lose `toccata`. That loss is #0383's ruled state being
    restored (operator 2026-09-15, "the refusal stands"): the old DB held genres written outside the build.
 
-Surfaced and filed rather than fixed here: #0471 (the build is blind to input changes), #0472 (dance seams and
-signature toggles), #0473 (the solo-violin movements are keyed by their signatures: G minor reads F major).
+Surfaced and filed rather than fixed here: #0473 (the build is blind to input changes), #0474 (dance seams and
+signature toggles), #0475 (the solo-violin movements are keyed by their signatures: G minor reads F major).

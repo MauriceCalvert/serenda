@@ -10,7 +10,7 @@ REM interpret for a Tier-1-decoration change, and a from-scratch rebuild (deleti
 REM file first) only when Tier 1 itself is stale or the file is not a canonical corpus.
 REM A -journal/-wal sidecar refuses outright: another session mid-write, or a crashed
 REM writer -- you adjudicate, the driver never guesses. The stamps record CODE versions
-REM only, so no INPUT change is visible to them (#0471): a source added, removed, renamed or
+REM only, so no INPUT change is visible to them (#0473): a source added, removed, renamed or
 REM changed in place, or an edit to bach_catalogue.yaml or the canonical rule YAMLs, reads
 REM CURRENT and certify then fails. After any of those, delete %ROOT%\corpus\canonical.db
 REM yourself, then re-run. Certify is the MANDATORY final gate and runs after EVERY convergence, no-op
