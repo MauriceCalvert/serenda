@@ -9,10 +9,11 @@ timing/velocity FEEL, and `data/instruments/` is the physical playability COMPAS
 Loaded by `src/mix/instrument_mix.py` (`load_instrument_mix` -> `build_instrument_mix`) into an
 `InstrumentMix`; a consort references it per voice via its `mix:` stem. `fill` is the played
 length as a fraction of the gap to the next onset in the same voice: `< 1` leaves a re-attack
-gap, `1` releases exactly on the next onset. A fill above 1 is REFUSED at load (finding #0382,
-operator ruling 2026-09-15): it held the note past the next onset, so two notes sounded on the
-voice's MIDI channel, which the render's one-bend-per-channel temperament cannot tune, and the
-loaded patches have no legato trigger for the overlap to select. Every fill / threshold is parsed as an EXACT `Fraction` via
+gap, `1` releases exactly on the next onset, above 1 connects into the next note across a pitch
+change (a repeated pitch releases at its re-attack). Above `MAX_FILL` = 2 is refused at load as an
+authoring slip. (From 2026-09-15 to 2026-09-17 a fill above 1 was refused, finding #0382: the
+render's one-bend-per-channel temperament could not tune two sounding notes. The temperament is
+tuned into the patch since #0469, and the operator lifted the cap.) Every fill / threshold is parsed as an EXACT `Fraction` via
 `Fraction(str(x))`, so `0.60` is `3/5`, never the binary-float approximation -- this is the
 byte-identity the design turns on. External YAML is treated as faulty: a missing label simply
 takes `default_fill`; a bad value throws with a fix-obvious message.
@@ -26,7 +27,7 @@ All keys are optional; each has a default. The top level is a mapping.
   `ARTICULATION_LABELS` set (an unknown label throws, A003 drift guard). Common labels: `legato`,
   `non_legato`, `tenuto`, `staccato`. Each entry:
   - `fill` -- **required within an entry.** A number or `"p/q"` string, parsed to an exact
-    Fraction; must be `> 0` and `<= MAX_FILL` (= 1, #0382). The
+    Fraction; must be `> 0` and `<= MAX_FILL` (= 2). The
     played-length fraction for a note with that label.
   - `velocity_boost` -- optional int, default `0`, in `0..MIDI_DATA_MAX`: velocity ADDED to the
     note-on. Applied to a LEAD note only -- a ducked voice never takes it (render_mix S5.1). Used

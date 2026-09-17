@@ -28,23 +28,25 @@ render_format:     flac24                    # FLAC at 24 bits (flac16 | flac24)
 # It used to live in each fx_source's Sforzando Scala microtuning. That never reached the
 # audio: five renders measured by FFT against their MIDI were all EQUAL temperament, including
 # a GUI render with the scale freshly SET, while Sforzando's globalTuning (the A4=415 reference)
-# does apply. So the render now plays the temperament itself, as a per-note pitch bend on each
-# voice's own channel (src/publisher/temperament.py), anchored on A so the reference pitch the
-# fx_sources set is kept. A render refuses unless its consort holds a current temperament
-# certificate (data/tuning/certificates/, finding #0412): measured once per consort on a probe
-# rendered with and without the bends, it shows every voice follows them at full size in every
-# register, at this reference pitch. tools/certify_temperament.py makes one.
+# does apply, and so does an SFZ region's own tune=. So the render TUNES EACH VOICE'S PATCH
+# (finding #0469, src/publisher/temperament.py): every voice track loads a copy of its fx_source's
+# library patch with every key's tune= set to the sample's own correction plus that key's tempered
+# offset, anchored on A so the reference pitch the fx_sources set is kept. The copy is written
+# beside the library's own ("<patch> (werck3 on C).sfz") by the render itself, so a new machine
+# needs no step; never edit one. From #0366 to #0469 the temperament was a per-note pitch bend
+# instead, which one channel could not give two notes sounding together (a duetto double-stop).
+# A render refuses unless every voice loads its tuned copy and its consort holds a current
+# temperament certificate (data/tuning/certificates/, finding #0412): measured once per consort
+# on a probe rendered through the tuned and the library patches, it shows every voice sounds the
+# offsets at full size in every register, at this reference pitch. tools/certify_temperament.py
+# makes one.
 #   scale             Scala .scl, repo-relative; the canonical data copy
 #   tonic             the pitch class the scale's 1/1 sits on
-#   bend_range_cents  the patches' pitch-wheel span: the SFZ default 200, which every one of the
-#                     21 patches uses (none declares bend_up / bend_down); a render refuses a
-#                     patch that declares a different span.
 #   reference_hz      A4 as every fx_source's Sforzando globalTuning sets it (Baroque 415). The
 #                     render cannot set it; a certificate measures it and refuses another standard.
 tuning:
   scale:             "data/tuning/werck3.scl"
   tonic:             C
-  bend_range_cents:  200
   reference_hz:      415
 fx_sources:
   # One entry per registered instrument, keyed by the instrument's own name (stem
@@ -52,7 +54,8 @@ fx_sources:
   # filename), so an consort binds `instrument: X` / `mix: X` uniformly. Each .rpp
   # holds that instrument's opaque Sforzando plugin state (the SFZ + the A4=415
   # reference pitch + a FLAC <RENDER_CFG>), authored once in REAPER (design 8.2) and
-  # cloned across voices by tools/reaper_render.py. Its Scala setting is inert (#0366).
+  # cloned across voices by tools/reaper_render.py, which repoints each clone at the patch's
+  # tuned copy (#0469). Its Scala setting is inert (#0366).
   # -- keyboards --
   harpsichord:      "src/publisher/fx_sources/harpsichord.rpp"      # VCSL "Harpsichord, English - Normal (down to key 29).sfz" (operator 2026-09-16: "english harpsichord everywhere"; was Flemish Full, whose samples stop at C6). The patch loaded is "... (down to key 29).sfz", written beside the library's own by tools/extend_sfz_downward.py: keys 29-33 (F1-A1) play the lowest A#1 sample transposed down; operator 2026-09-16
   harpsichord_lute: "src/publisher/fx_sources/harpsichord_lute.rpp"   # VCSL "Harpsichord, English - Lute (down to key 29).sfz" (generated like harpsichord's): a REGISTRATION variant of harpsichord (no instrument file of its own; a consort binds instrument: harpsichord, mix: harpsichord_lute) -- flute_harpsichord's obbligato stop (operator 2026-09-16)

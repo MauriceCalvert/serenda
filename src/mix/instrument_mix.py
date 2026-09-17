@@ -7,12 +7,14 @@ onset. This is the portable articulation character -- every number the BFO
 consort tuned by hand on 2026-06-26 lives here as data (A003), not as a constant
 in the writer.
 
-A fill above 1 is REFUSED (``assert_fill``, finding #0382). It used to overlap the
-next note so a sustained library would glide, but none of the loaded patches has
-a legato trigger, and two notes sounding on one voice's MIDI channel cannot both
-be tuned by the render's per-channel temperament bend. The refusal lives on every
-fill the render reads -- an instrument's per-label and default fill, and a
-consort duck's -- so a faulty descriptor fails at load, not inside a render.
+A fill above 1 CONNECTS into the next note: it holds the note past the next onset
+in its own voice (applied only across a pitch change; a repeated pitch releases at
+its re-attack, ``exordium_perf._connection_fill``). A fill above ``MAX_FILL`` (2) is
+refused (``assert_fill``) on every fill the render reads -- an instrument's per-label
+and default fill, and a consort duck's -- so a faulty descriptor fails at load, not
+inside a render. (From 2026-09-15 to 2026-09-17 the ceiling was 1, finding #0382:
+the render's per-channel temperament bend could not tune two sounding notes. The
+temperament is tuned into the patch since #0469, and the operator lifted the cap.)
 
 The loader is defensive against faulty external YAML (CLAUDE.md Coding): a
 missing label simply takes ``default_fill``; a bad value throws with a message
@@ -62,11 +64,9 @@ def assert_fill(fill: Fraction, where: str) -> None:
         f"rest is handled by rest_threshold, not fill 0)"
     )
     assert fill <= MAX_FILL, (
-        f"{where} {fill} exceeds {MAX_FILL}. A fill above 1 holds a note past the next "
-        f"onset in its own voice, so two notes sound on that voice's MIDI channel, and "
-        f"the render tempers each channel with ONE pitch-wheel bend, which cannot tune "
-        f"both (finding #0382). Set it to 1.0: the note then releases exactly on the "
-        f"next onset's tick."
+        f"{where} {fill} exceeds {MAX_FILL}: a fill that large is an authoring slip, "
+        f"not an overlap (1.0 releases exactly on the next onset's tick; a connection "
+        f"into the next note sits just above 1, e.g. 1.02)."
     )
 
 

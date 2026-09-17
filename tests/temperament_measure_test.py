@@ -31,7 +31,7 @@ _PITCHES: tuple[int, ...] = (60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81,
 
 
 def _werckmeister() -> Temperament:
-    return load_temperament(scale=_WERCK3, tonic="C", bend_range_cents=200.0)
+    return load_temperament(scale=_WERCK3, tonic="C")
 
 
 def _separation(offsets: tuple[float, ...]) -> float:

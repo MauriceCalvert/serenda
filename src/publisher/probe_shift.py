@@ -1,9 +1,9 @@
 """How far a probe note moved between its two renders, in cents (#0412).
 
-The temperament probe renders every note twice, once with the declared temperament's bend and once
-without. A sampler plays a bent note by resampling it, so its WHOLE spectrum -- every partial, the
-formants with them -- moves by the same number of cents: on a log-frequency axis the bent window
-is its twin translated. This module finds that translation by cross-correlating the two
+The temperament probe renders every note twice, once through the patch tuned to the declared
+temperament and once through the library's own (#0469). A sampler plays a tuned note by resampling
+it, so its WHOLE spectrum -- every partial, the formants with them -- moves by the same number of
+cents: on a log-frequency axis the tuned window is its twin translated. This module finds that translation by cross-correlating the two
 windows' log-frequency magnitude spectra over the first nine partials.
 
 It reads what a single fundamental cannot. A harpsichord's deep bass barely sounds its
@@ -51,7 +51,7 @@ def spectral_shifts(*, moved: np.ndarray, fixed: np.ndarray, rate: int,
     ``WINDOW_SAMPLES`` long), each pair read about its note's expected fundamental.
 
     NaN marks a pair that cannot be read: a silent window, or a best lag on the edge of the
-    +/-``_LAG_CENTS`` search, which a correct bend never reaches (Werckmeister III's largest
+    +/-``_LAG_CENTS`` search, which a correct tuning never reaches (Werckmeister III's largest
     offset is 11.7 cents, a random detune adds at most 12)."""
     assert moved.shape == fixed.shape and moved.ndim == 2, (
         f"twin windows must pair one to one, got {moved.shape} and {fixed.shape}")

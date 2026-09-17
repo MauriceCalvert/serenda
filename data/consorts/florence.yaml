@@ -28,10 +28,11 @@ balance:
     # the ducked bass was given fill 1.15, overlapping each note into the next to make
     # the sustained library glide, and a gentler detached stroke. The overlap is
     # REVERSED (finding #0382, operator ruling 2026-09-15): no loaded patch has a legato
-    # trigger, so it selected nothing, and two notes sounding on one voice's channel
-    # cannot both be tempered by its one pitch wheel. 1.0 = the note releases exactly
-    # on the next onset's tick, the most connected a line can be without overlap; the
-    # loader refuses a fill above 1. The velocity_trim already softens each onset's bite.
+    # trigger, so it selected nothing (and, until #0469 tuned the temperament into the
+    # patch, one pitch wheel per channel could not temper both). 1.0 = the note releases exactly
+    # on the next onset's tick, the most connected a line can be without overlap. A fill above 1
+    # is allowed again (cap lifted 2026-09-17 by operator ruling, after #0469): restoring 1.15 is an ear call. The
+    # velocity_trim already softens each onset's bite.
     default_fill: 1.0
     articulation:
       staccato: {fill: 0.62}

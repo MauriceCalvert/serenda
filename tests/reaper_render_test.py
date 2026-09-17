@@ -14,8 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 import reaper_render as rr
 from mix.reaper_host import build_reaper_host, ReaperHost
-from publisher.bend_delivery import assert_bends_delivered
-from publisher.temperament import Temperament, load_temperament, temper_midi
+from publisher.temperament import (
+    Temperament, load_temperament, tuned_patch_path, tuned_patch_text,
+)
 
 _BASE: str = (
     '<REAPER_PROJECT 0.1 "7.75" 1 0\n'
@@ -213,7 +214,7 @@ def check_single_voice_render() -> None:
     from mix.reaper_host import load_reaper_host
     _binding, consort_mix = load_consort("harpsichord", voice_count=2)
     specs, _nodes = rr._consort_specs(load_reaper_host(), "harpsichord", consort_mix,
-                                      _two_voice_mid(), 2)
+                                      _two_voice_mid(), 2, None)
     project = _build(_two_voice_mid(), specs)
     assert project.count("<TRACK") == 1
 
@@ -285,7 +286,7 @@ def _host(**over) -> dict:
     # `tuning` is REQUIRED with no default (#0366), so the minimal valid host declares one.
     base: dict = {"executable": "reaper.exe", "fx_sources": {"flute_concert": "f.rpp"},
                   "tuning": {"scale": "data/tuning/werck3.scl", "tonic": "C",
-                             "bend_range_cents": 200, "reference_hz": 415}}
+                             "reference_hz": 415}}
     base.update(over)
     return base
 
@@ -300,23 +301,31 @@ def check_reaper_host_requires_a_temperament() -> None:
 def check_reaper_host_rejects_a_non_scala_temperament() -> None:
     with pytest.raises(AssertionError, match="Scala .scl"):
         build_reaper_host(_host(tuning={"scale": "werck3.txt", "tonic": "C",
-                                        "bend_range_cents": 200, "reference_hz": 415}))
+                                        "reference_hz": 415}))
 
 
 def check_reaper_host_rejects_an_unknown_tonic() -> None:
     with pytest.raises(AssertionError, match="not a pitch name"):
         build_reaper_host(_host(tuning={"scale": "w.scl", "tonic": "H",
-                                        "bend_range_cents": 200, "reference_hz": 415}))
+                                        "reference_hz": 415}))
 
 
 def check_reaper_host_requires_the_reference_pitch() -> None:
     """FALSIFIABLE (#0412): a temperament certificate checks the probe's A4 against the declared
     reference, so a host that declares none -- or a non-positive one -- must not build."""
-    for tuning in ({"scale": "w.scl", "tonic": "C", "bend_range_cents": 200},
-                   {"scale": "w.scl", "tonic": "C", "bend_range_cents": 200, "reference_hz": 0}):
+    for tuning in ({"scale": "w.scl", "tonic": "C"},
+                   {"scale": "w.scl", "tonic": "C", "reference_hz": 0}):
         with pytest.raises(AssertionError, match="reference_hz must be the positive A4"):
             build_reaper_host(_host(tuning=tuning))
     assert build_reaper_host(_host()).tuning.reference_hz == 415.0
+
+
+def check_reaper_host_refuses_a_pitch_wheel_span() -> None:
+    """MUST-REJECT (#0469): the temperament is tuned into each patch, so a leftover
+    bend_range_cents would be read by nothing -- a stale reaper.yaml says so instead."""
+    with pytest.raises(AssertionError, match="bend_range_cents"):
+        build_reaper_host(_host(tuning={"scale": "w.scl", "tonic": "C", "reference_hz": 415,
+                                        "bend_range_cents": 200}))
 
 
 def check_reaper_host_tuning_scale_resolves_against_repo_root() -> None:
@@ -484,17 +493,31 @@ def check_normalize_rejects_digital_silence(tmp_path: Path) -> None:
         rr._normalize_flac(flac)
 
 
-# --- the temperament gate (#0366, #0409, #0412) ---------------------------------------------
-# The render is certified in temperament BEFORE REAPER runs: publisher.bend_delivery reads the
-# event lines the project is built from, and the consort's temperament certificate speaks for its
-# patches (publisher.temperament_certificate) -- each tested in its own file. Here: the gate pairs
-# every rendered voice with the consort index, and so the channel, its certificate was measured on.
+# --- the temperament gate (#0366, #0409, #0412, #0469) --------------------------------------
+# The temperament is tuned into each voice's patch: the render repoints every voice track's
+# Sforzando slot at its library patch's tuned copy, and before REAPER runs refuses a project
+# whose slots name anything else. The certificate speaks for how the tuned patches sound
+# (publisher.temperament_certificate, tested in its own file).
 
 _WERCK3: Path = Path(__file__).resolve().parent.parent / "data" / "tuning" / "werck3.scl"
 
 
 def _werck3() -> Temperament:
-    return load_temperament(scale=_WERCK3, tonic="C", bend_range_cents=200.0)
+    return load_temperament(scale=_WERCK3, tonic="C")
+
+
+def _fx_source(tmp_path: Path) -> tuple[Path, Path]:
+    """A saved fx_source whose Sforzando slot loads a library patch in tmp_path."""
+    from tests.rpp_sforzando_test import _sforzando_block, _write
+    library = tmp_path / "Harpsichord - Normal.sfz"
+    library.write_text("<region>\nsample=h/C4.wav\npitch_keycenter=60\nlokey=60\nhikey=72\n",
+                       encoding="utf-8")
+    return _write(tmp_path, _sforzando_block(library.as_posix())), library
+
+
+def _slots(node: "rr.Node") -> list[str]:
+    from publisher.rpp_sforzando import repoint_text
+    return [s.old for s in repoint_text("\n".join(rr.serialize(node)) + "\n", ())[1]]
 
 
 def check_rendered_indices_name_the_consort_voices_a_render_plays() -> None:
@@ -504,17 +527,28 @@ def check_rendered_indices_name_the_consort_voices_a_render_plays() -> None:
         rr.rendered_indices(3, 4)
 
 
-def check_a_voice_render_is_gated_on_that_voice_and_its_own_channel() -> None:
-    """A --voice 2 render builds one track from voice 2's events, on channel 2, and the gate
-    checks it as consort index 1. FALSIFIABLE: paired with index 0 -- the pairing a --voice
-    render would get if the gate numbered the rendered tracks from 0 -- it is refused."""
+def check_a_voice_track_loads_its_patch_tuned_to_the_temperament(tmp_path: Path) -> None:
+    """HOLD: the voice track's slot names the tuned copy, written beside the library patch and
+    holding it tuned; the library patch is untouched. None -- the probe's reference render --
+    keeps the library patch."""
+    rpp, library = _fx_source(tmp_path)
+    before = library.read_text(encoding="utf-8")
+    (slot,) = _slots(rr._voice_prototype(rpp, _werck3(), {}))
+    assert slot == tuned_patch_path(library, _werck3()).as_posix()
+    assert Path(slot).read_text(encoding="utf-8") == tuned_patch_text(library, _werck3())
+    assert library.read_text(encoding="utf-8") == before
+    assert _slots(rr._voice_prototype(rpp, None, {})) == [library.as_posix()]
+
+
+def check_the_gate_refuses_a_project_loading_an_untuned_patch(tmp_path: Path) -> None:
+    """MUST-REJECT: a voice track still loading the library patch sounds equal temperament,
+    whatever the certificate says; the gate refuses it before the certificate is consulted."""
     from mix.consort import load_consort
     from mix.reaper_host import load_reaper_host
-    _binding, consort_mix = load_consort("harpsichord", voice_count=2)
-    mid = temper_midi(_two_voice_mid(), _werck3())
-    specs, _nodes = rr._consort_specs(load_reaper_host(), "harpsichord", consort_mix, mid, 2)
-    voices = list(zip(rr.rendered_indices(2, 2), (s.voice.event_lines for s in specs)))
-    assert [index for index, _lines in voices] == [1]
-    assert_bends_delivered(voices=voices, temperament=_werck3())
-    with pytest.raises(AssertionError, match="must sound on channel N"):
-        assert_bends_delivered(voices=[(0, voices[0][1])], temperament=_werck3())
+    rpp, _library = _fx_source(tmp_path)
+    binding, consort_mix = load_consort("harpsichord", voice_count=2)
+    untuned = "\n".join(rr.serialize(rr._voice_prototype(rpp, None, {}))) + "\n"
+    with pytest.raises(AssertionError, match="is not tuned to werck3 on C"):
+        rr.assert_render_in_temperament(host=load_reaper_host(), consort_name="harpsichord",
+                                        binding=binding, consort_mix=consort_mix,
+                                        project=untuned, temperament=_werck3())

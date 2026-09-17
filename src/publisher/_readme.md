@@ -80,8 +80,8 @@ instrument compass chart:
 | `score_pdf.py` | engrave the branded LilyPond `.pdf` (+ compressed `.mxl`). |
 | `naming.py` | the `NNN_Title_Key_Mode_Consort` bundle-stem + Roman-month date. |
 | `flac_tags.py` | write Vorbis comments (title / composer "Sérenda" / date) into the FLAC. |
-| `scala.py`, `temperament.py`, `recording_pitch.py`, `temperament_measure.py` | the Werckmeister III temperament: the Scala parser, the per-note pitch-bend retune every render plays it with, where each note of a recording actually sounds (the per-note FFT), and the per-piece diagnostic reading of those pitches voice by voice (see [§5](#5-tuning-werckmeister-iii--a4415)). |
-| `temperament_probe.py`, `probe_shift.py`, `probe_reading.py`, `sfz_keys.py`, `certificate_key.py`, `certificate_io.py`, `temperament_certificate.py`, `bend_delivery.py` | certifying renders in temperament (#0412): the chromatic probe a consort plays once, the paired spectral shift of each probe note between its two renders, the per-band fit and reference pitch read back from them, which keys a patch can sound, what a certificate is keyed by, certificates as repo data (`data/tuning/certificates/`), the rule and the render gate, and the per-piece check that every note is sent its bend on its own channel. |
+| `scala.py`, `temperament.py`, `sfz_temper.py`, `recording_pitch.py`, `temperament_measure.py` | the Werckmeister III temperament: the Scala parser, the tuned patch copy every render loads it through (with `sfz_temper.py`, the key-by-key SFZ tuner, #0469), where each note of a recording actually sounds (the per-note FFT), and the per-piece diagnostic reading of those pitches voice by voice (see [§5](#5-tuning-werckmeister-iii--a4415)). |
+| `temperament_probe.py`, `probe_shift.py`, `probe_reading.py`, `sfz_keys.py`, `certificate_key.py`, `certificate_io.py`, `temperament_certificate.py` | certifying renders in temperament (#0412): the chromatic probe a consort plays once, the paired spectral shift of each probe note between its two renders, the per-band fit and reference pitch read back from them, which keys a patch can sound, what a certificate is keyed by, certificates as repo data (`data/tuning/certificates/`), and the rule and the render gate. |
 | `werck3.scl` | a copy of `data/tuning/werck3.scl` that only the fx_sources' inert Sforzando Scala field names; the render reads the `data/` copy (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `_paths.py` | path bootstrap. The resolved `.brief` in the bundle is compose's own output (`src/brief/brief_dump.py`, written by the driver at the subject draw). |
 
@@ -172,11 +172,16 @@ different places, because only one of them works inside the sampler:
 - **The reference pitch, A4 = 415**, is Sforzando's `globalTuning`, set once in each
   `fx_source` (SETTINGS → Tuning: *Baroque 415*) and inherited by every render. It
   reaches the audio — measured.
-- **The temperament** is played by the render itself, as a per-note pitch bend on each
-  voice's own MIDI channel ([`temperament.py`](temperament.py), wired into
-  `tools/reaper_render.py`), from `reaper.yaml` `tuning:` — the scale
-  (`data/tuning/werck3.scl`, parsed by [`scala.py`](scala.py)), its tonic, and the
-  patches' pitch-wheel span. It is anchored on A, so it never moves the reference pitch.
+- **The temperament** is tuned into each voice's PATCH by the render (finding #0469,
+  [`temperament.py`](temperament.py), wired into `tools/reaper_render.py`), from `reaper.yaml`
+  `tuning:` — the scale (`data/tuning/werck3.scl`, parsed by [`scala.py`](scala.py)) and its
+  tonic. Every voice track loads a copy of its library patch, written beside it as
+  `<patch> (werck3 on C).sfz`, whose every key's `tune=` is the sample's own correction plus
+  the key's tempered offset ([`sfz_temper.py`](sfz_temper.py)). It is anchored on A, so it never
+  moves the reference pitch. Measured 2026-09-17 on the English harpsichord's probe: slope
+  0.998-1.001, 0.003-0.025 ¢ scatter, fractional cents applied. From #0366 to #0469 it was a
+  per-note pitch bend instead, which one channel could not give two simultaneous notes (the
+  duetto's double-stop), and which a ringing tail took from the next note.
 
 **Sforzando's own Scala File field does not reach the audio (finding #0366).** From
 2026-07-08, when this REAPER pipeline replaced the FluidSynth chain, until the fix, every
@@ -189,11 +194,11 @@ one failure that makes no sound of its own — every FLAC from 2026-07-08 to 202
 equal-tempered while the documents said Werckmeister III — so `tools/reaper_render.py` refuses
 to invoke REAPER until two separate questions are answered, each by one authority:
 
-1. **Does this piece send every note its bend, on its own voice's channel?**
-   [`bend_delivery.py`](bend_delivery.py) reads the event lines written into the project: every
-   note-on of voice N sits on MIDI channel N with that channel's wheel at the note's
-   temperament bend. Structural and exact — the transport #0409 verified by hand.
-2. **Does each voice's patch sound those bends, at full size, in every register, at A4 = 415?**
+1. **Does every voice load its patch tuned to the declared temperament?** The Sforzando slots
+   written into the project must each name a tuned copy holding exactly its library patch tuned
+   (`temperament.assert_tuned_patch`): not the library patch, not a copy tuned to another
+   temperament, not a stale or hand-edited copy. Structural and exact.
+2. **Does each tuned patch sound its offsets, at full size, in every register, at A4 = 415?**
    The consort's **temperament certificate**, `data/tuning/certificates/<consort>.yaml`
    ([its readme](../../data/tuning/certificates/_readme.md)), measured once per consort and
    current for exactly its voices, patches and tuning
@@ -205,15 +210,15 @@ detune per note in Sforzando), and the VCSL harpsichord's deep bass is hand-tune
 — its fundamentals there sit at 0.5–4 % of the spectrum, below what a fundamental-peak reading
 accepts. No reading of one piece can separate Werckmeister from equal on such a voice (#0409), and
 the per-piece reading did worse than abstain: it read the VPO flute decisively EQUAL on a render
-whose bends reach it at full size. So each consort plays a **probe** once
+whose tuning reached it at full size. So each consort plays a **probe** once
 ([`temperament_probe.py`](temperament_probe.py)): every key of each voice's sounding compass (its
 instrument's compass cut to the keys its patch has samples for, [`sfz_keys.py`](sfz_keys.py)), in
-octave bands, 40 notes a key, rendered twice through the consort's own tracks — once with the
-declared bends, once with none. Each note is compared with its twin by cross-correlating their
+octave bands, 40 notes a key, rendered twice through the consort's own tracks — once through
+the tuned patches, once through the library's own. Each note is compared with its twin by cross-correlating their
 log-frequency spectra ([`probe_shift.py`](probe_shift.py)), which reads the whole harmonic
 spectrum at once and lets everything the samples do on their own cancel. Per band, the slope of
-those shifts on the declared offsets is 1 for a full-size bend, 0 for no bend, 0.5 for a wheel
-spanning half what the render assumes ([`probe_reading.py`](probe_reading.py)).
+those shifts on the declared offsets is 1 for a tuning sounding at full size, 0 for one that
+never reaches the audio ([`probe_reading.py`](probe_reading.py)).
 
 **The rule.** A band certifies when its slope is within 0.25 of 1 by three standard errors and
 its keys sit on that line to within a quarter of the offsets' RMS; a voice certifies when every
@@ -232,14 +237,14 @@ until a genre binds it (#0421).
 makes or renews a certificate (a minute to a few; renders in `output\temperament_probe\`). A
 missing or stale one refuses the render naming that command; one that does not certify is a
 render defect, which re-certifying cannot cure. Stale means: a consort voice's index, mix or
-compass changed, an fx_source was re-saved or repointed, a patch's `.sfz` changed, or `tuning:`
-changed. The REAPER and Sforzando binaries and the sample WAVs are not keyed — **re-certify by
+compass changed, an fx_source was re-saved or repointed, a library patch's `.sfz` (and so its
+tuned copy) changed, or `tuning:` changed. The REAPER and Sforzando binaries and the sample WAVs are not keyed — **re-certify by
 hand after updating REAPER, Sforzando or a sample library** (operator ruling 2026-09-16). Every
 render names a consort; one with none is refused, naming `--consort`.
 
-The render also refuses, rather than mistunes, the two things one pitch wheel cannot serve:
-concurrent notes on one voice needing different bends, and a patch whose wheel spans other than
-the declared range.
+The tuned copy refuses, rather than mistunes, a patch that moves pitch in a way it does not
+model: `transpose`, `pitch_keytrack`, `note_offset`, `octave_offset`, `pitch`, `#include` or
+`#define` (none of the loaded patches uses one).
 
 ```
 .venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>
@@ -361,7 +366,7 @@ tessitura docs in sync when the instrument set changes.
 | pitch sounds a semitone-ish flat / "wrong" | expected — Werckmeister III at A4=415, not equal-tempered 440 |
 | render refuses: consort "has no temperament certificate" | nothing has measured this consort's patches (#0412) | run the command the refusal names: `tools\certify_temperament.py --consort <consort>` ([§5](#5-tuning-werckmeister-iii--a4415)) |
 | render refuses: certificate "is stale -- key...: certified …, now …" | something the certificate was measured under changed: an fx_source re-saved or repointed, a patch's `.sfz`, a voice's index / mix / compass, or `reaper.yaml` `tuning:` | re-certify that consort (the refusal names the command) |
-| render refuses: certificate "does NOT certify it" | a voice's patch does not sound the bends the render sends at full size (a slope decisively off 1), or sounds another pitch standard | a render defect: report it with the certificate's numbers; re-certifying cannot cure it |
+| render refuses: certificate "does NOT certify it" | a voice's tuned patch does not sound its offsets at full size (a slope decisively off 1), or sounds another pitch standard | a render defect: report it with the certificate's numbers; re-certifying cannot cure it |
 | render refuses: "channel's pitch wheel holds …" / "must sound on channel N" | this piece's bends are not reaching its notes, or a voice plays on another channel than its index | the bend transport is broken (`publisher.temperament.temper_track`, `reaper_render._event_line`); fix it at source |
 | render refuses: "… names no consort" | a `--mid` given no `--consort`, or a genre whose YAML binds no `consort:` (invention, hornpipe, prelude_arch, sarabande) | pass `--consort <name>` -- on `reaper_render.py`, or on `compose.py --render` / `--publish`, which then also composes for that consort |
 | an organ note above key 89 is silent | the organ compass reaches keys its patch has no sample for (#0420's open organ half) | #0420, its own session; meanwhile `certify_temperament.py` prints each voice's silent keys |

@@ -48,10 +48,11 @@ non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
 
 - every `fill` > 0; a `fill <= 0` throws naming the label (a zero-length note is
   never intended — a real rest is handled by `rest_threshold`, not `fill: 0`).
-- `fill` MUST be `<= MAX_FILL` (= 1.0; it was 2.0 until 2026-09-15): a fill above 1
-  holds a note past the next onset in its own voice, two notes on one MIDI channel
-  that the render's per-channel temperament bend cannot both tune (#0382, §5.1).
-  One refusal (`instrument_mix.assert_fill`) guards every fill the render reads.
+- `fill` MUST be `<= MAX_FILL` (= 2.0): above that a fill is an authoring slip, not an
+  overlap. One refusal (`instrument_mix.assert_fill`) guards every fill the render reads.
+  (The ceiling was 1.0 from 2026-09-15 to 2026-09-17, #0382: the render's per-channel
+  temperament bend could not tune a note held into the next. The temperament is tuned
+  into the patch since #0469, and the operator lifted the cap.)
 - `velocity_boost` in `0..MIDI_DATA_MAX`; default 0.
 - every key in `by_label` ∈ `ARTIC_LABELS`; an unknown label throws naming it and
   listing the legal set (A003 drift guard).
@@ -214,37 +215,38 @@ ReaperHost = frozen dataclass:
 TuningSpec = frozen dataclass:            # reaper.yaml `tuning:` -- REQUIRED, no default
     scale:              str    # Scala .scl, repo-relative (resolved against the repo root) or absolute
     tonic:              str    # the pitch class the scale's 1/1 sits on (a KEY_PC name)
-    bend_range_cents:   float  # the patches' pitch-wheel span; > 0 (the SFZ default is 200)
     reference_hz:       float  # A4 as every fx_source's Sforzando globalTuning sets it; > 0 (415)
 ```
 
-Sforzando's own Scala microtuning never reaches the audio (#0366), so `reaper_render` plays the
-temperament as a per-note pitch bend on each voice's channel (`publisher.temperament`), anchored
-on A. The fx_source keeps only the A4 reference pitch (Sforzando's `globalTuning`), which does
+Sforzando's own Scala microtuning never reaches the audio (#0366), so `reaper_render` tunes the
+temperament into each voice's patch (#0469, `publisher.temperament`): every voice track's
+Sforzando slot is repointed at a copy of its library patch, written beside it as
+`<patch> (<scale stem> on <tonic>).sfz`, whose every key's `tune=` is the sample's own correction
+plus the key's tempered offset (`publisher.sfz_temper`), anchored on A. No temperament travels in
+the MIDI; a voice's pitch wheel and its simultaneous notes are free. The fx_source keeps only the A4 reference pitch (Sforzando's `globalTuning`), which does
 apply; `reference_hz` declares it so it can be checked.
 
 **The temperament gate** (#0412) runs before REAPER is invoked, and answers two questions with
 one authority each:
 
-1. *This piece sends every note its bend on its own voice's channel* —
-   `publisher.bend_delivery.assert_bends_delivered` reads the event lines written into the
-   project: every note-on of consort voice N is on MIDI channel N with the wheel at
-   `Temperament.bend(note)`.
-2. *Each voice's patch sounds those bends at full size, in every register it can sound, at
+1. *Every voice loads its patch tuned to the declared temperament* — each Sforzando slot in the
+   project text must name a tuned copy holding exactly its library patch tuned
+   (`publisher.temperament.assert_tuned_patch`).
+2. *Each tuned patch sounds its offsets at full size, in every register it can sound, at
    `reference_hz`* — `publisher.temperament_certificate.assert_certified`: the consort's
    certificate `data/tuning/certificates/<consort>.yaml` must exist, must have been measured
    under the current key (`publisher.certificate_key`: per voice its index, mix, fx_source hash,
-   the hashes of every SFZ file its patch loads, and its sounding compass — the instrument's
+   the hashes of every SFZ file its tuned patch copy loads, and its sounding compass — the instrument's
    compass cut to the keys the patch has samples for; per consort the scale's hash, tonic,
-   `reference_hz`, `bend_range_cents` and the 12 wheel values), and must pass the rule on its
+   `reference_hz` and the 12 offsets), and must pass the rule on its
    stored measurements: every band's slope within 0.25 of 1 by three standard errors with its
    per-key means within a quarter of the offsets' RMS of that line, and every voice's A4 within
    half a semitone of `reference_hz`.
 
 A certificate is measured by `tools/certify_temperament.py --consort <name>`: the consort's
 probe (`publisher.temperament_probe` — octave bands tiling each voice's sounding compass, 40
-notes a key) rendered through the consort's own tracks twice, with the declared bends and with
-none; each note's log-spectral shift against its twin (`publisher.probe_shift`) fitted per band
+notes a key) rendered through the consort's own tracks twice, through the tuned patches and
+through the library's own; each note's log-spectral shift against its twin (`publisher.probe_shift`) fitted per band
 (`publisher.probe_reading`). The per-piece audio reading (`publisher.temperament_measure`,
 `tools/measure_temperament.py`) is a diagnostic only: on a patch whose samples tune themselves
 (VPO's `pitch_random`, a hand-tuned harpsichord bass) it can certify nothing (#0409).
@@ -270,24 +272,24 @@ no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself 
   replacing the fx_source's saved one (all saved at 16-bit); `inherit` was retired 2026-09-16 (operator:
   "render 24bit").
 - `tuning` MUST be present. `tuning.scale` MUST be a 12-degree, octave-closing Scala file
-  that exists **at render time**; `tuning.tonic` a pitch name; `tuning.bend_range_cents > 0`;
-  `tuning.reference_hz > 0`.
-  Every SFZ patch a render loads MUST declare no `bend_up`/`bend_down` span other than
-  `bend_range_cents` (else every bend sounds the wrong size); a violation throws naming it.
-- A render (not `--no-render`) MUST pass the temperament gate above before REAPER runs: a note
-  without its bend or off its voice's channel throws naming the voice and note; a missing or
+  that exists **at render time**; `tuning.tonic` a pitch name; `tuning.reference_hz > 0`; no
+  other key (a leftover `bend_range_cents` throws, #0469).
+  Every library patch a render loads MUST be one the tuner models: a `transpose`,
+  `pitch_keytrack`, `note_offset`, `octave_offset`, `pitch`, `#include` or `#define` throws
+  naming it (else a key's offset would land on another pitch class).
+- A render (not `--no-render`) MUST pass the temperament gate above before REAPER runs: a voice
+  loading anything but its patch's current tuned copy throws naming the patch; a missing or
   stale certificate throws naming the command that certifies; a certificate failing the rule
   throws as a render defect. Fixtures:
-  `tests/bend_delivery_test.py`, `tests/temperament_certificate_test.py` (no bend, a half-size
-  bend, another pitch standard, missing, stale, hand-edited — each rejected; a full-size bend,
-  noise-free and under a VPO-sized random detune, held), `tests/certificate_key_test.py`.
+  `tests/temperament_test.py` and `tests/reaper_render_test.py` (the library patch, a copy tuned
+  to another temperament, a stale or hand-edited copy — each rejected), `tests/sfz_temper_test.py`
+  (each unmodelled opcode rejected), `tests/temperament_certificate_test.py` (no tuning, a
+  half-size one, another pitch standard, missing, stale, hand-edited — each rejected; a full-size
+  tuning, noise-free and under a VPO-sized random detune, held), `tests/certificate_key_test.py`.
 - Every render MUST name a consort: the genre's `consort:`, or `--consort`. A `--mid` without
   `--consort` throws before its MIDI is read; a `--genre` whose brief resolves no consort
   throws before it is composed; each names `--consort <name>`. The consort-less `--template`
   clone-one route is deleted (operator ruling 2026-09-16). Fixtures: `tests/reaper_render_test.py`.
-- A voice whose concurrent notes need different temperament bends on one channel, or that
-  already carries pitch-wheel data, throws: one wheel per channel cannot tune both
-  (performance_render_model.md §9.3).
 - `reverb_bus: None` ⇒ reverb disabled (no aux, sends ignored) — a valid, explicit
   configuration, not an error.
 
@@ -406,24 +408,25 @@ velocity/duration audition path included, not only keyswitch targets (operator
   `velocity_trim` (§4.4);
 - `rest_threshold` and the "leave a note already followed by a real rest" rule are
   unchanged (now read from the instrument, not `_KS_REST_THRESHOLD`);
-- **no fill exceeds 1: a note ends at or before the next onset in its voice**
-  (operator ruling 2026-09-15, #0382). `fill: 1.0` releases exactly on the next
-  onset's tick, and the writer orders `note_off` before `note_on` at one tick, so a
-  voice's channel sounds one note at a time. That is the invariant the render's
-  temperament needs: one pitch-wheel bend per channel cannot tune two sounding
-  notes (`publisher.temperament.temper_track` refuses them). The loader refuses a
-  fill above 1 (`instrument_mix.assert_fill`, §1.1) rather than the render failing
-  deep inside `temper_track`, whose assert stays as the last guard.
-- **history: the connection fill, 2026-06-26 → 2026-09-15.** A `fill > 1` was a
+- **a fill above 1 connects into the next note, across a pitch change only**
+  (the cap is lifted, operator 2026-09-17, after #0469 moved the temperament into the
+  patch). `fill: 1.0` releases exactly on the next onset's tick (the writer orders
+  `note_off` before `note_on` at one tick); a fill above 1 holds the note past it, but
+  a REPEATED pitch is released at its re-attack (`exordium_perf._connection_fill`), and
+  `humanisation.performable.assert_no_stolen_note` refuses any re-attack of a pitch still
+  sounding. Every shipped consort duck and the `harp` mix sit at 1.0 today; restoring a
+  connection (1.02, florence 1.15, harp 1.15) is an ear call.
+- **history: the connection fill, 2026-06-26 → 2026-09-15, capped to 2026-09-17.** A `fill > 1` was a
   CONNECTION into the next note, overlapping so a sustained library would glide
   instead of re-attacking (SINE era). Two refinements followed on 2026-08-15:
   (1) *a repeated pitch released at its re-attack* — the writer had emitted that
   key's `note_on` BEFORE the previous `note_off`, so the sampler's release
   silenced the note that had just started (94 overlaps per `output/canon` piece,
   16 on a repeated pitch, 4–12 ticks each: the "clipped note"), so the fill was
-  ceilinged at 1 on a repeat (`exordium_perf._connection_fill`, now deleted — with
-  every fill ≤ 1 it was an identity) and `humanisation.performable.assert_no_stolen_note`
-  was added on the writer's final event list, where it stays;
+  ceilinged at 1 on a repeat (`exordium_perf._connection_fill`; deleted with #0382's cap as
+  an identity, restored when the cap was lifted) and
+  `humanisation.performable.assert_no_stolen_note` was added on the writer's final event
+  list, where it stays;
   (2) *the connection fill was kept only for SUSTAINED consorts* (operator ear) —
   on a plucked instrument it bought nothing but a blurred note-join, so the three
   harpsichord consorts' duck went to `default_fill: 1.0`, while "the sustained

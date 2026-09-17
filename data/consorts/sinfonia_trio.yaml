@@ -37,8 +37,9 @@ balance:
     # 1.0 = a ducked note releases exactly on the next onset's tick (finding #0382, operator
     # ruling 2026-09-15). The former 1.02 overlapped every ducked note-join by ~6 ms to make a
     # sustained library glide, but no loaded patch has a legato trigger, so the overlap selected
-    # nothing -- and two notes sounding on one voice's channel cannot both be tempered by its one
-    # pitch wheel. The loader refuses a fill above 1.
+    # nothing. (The other reason given then -- two notes on one voice's channel could not both be
+    # tempered by its one pitch wheel -- retired with #0469.) A fill above 1 is allowed again
+    # (cap lifted 2026-09-17 by operator ruling, after #0469): a return to 1.02 is an ear call.
     default_fill: 1.0
     articulation:
       staccato: {fill: 0.55}

@@ -8,8 +8,7 @@ key:
     scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
     tonic: C
     reference_hz: 415.0
-    bend_range_cents: 200.0
-    wheel: [480, 80, 160, 240, 80, 400, 0, 320, 160, 0, 320, 160]
+    offsets_cents: [11.73, 1.955, 3.91, 5.865, 1.955, 9.775, 0.0, 7.82, 3.91, 0.0, 7.82, 3.91]
   voices:
   - index: 0
     mix: flute_concert
@@ -17,26 +16,26 @@ key:
     fx_source: src/publisher/fx_sources/flute_concert.rpp
     fx_source_sha256: f5442c3527748e8a2eec982b2a944a1ba2963f72a6d04d8357f69ba98ea1e6d2
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2.sfz', sha256: 562e71bd3c73882d946e8d2cec3be43e85e78f27470ad4b8587cc89b2860c4a8}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: ed96624a11e0e1f562db939d5e66a533d8c41a567f3d265715726ee3b1888af3}
   - index: 1
     mix: cello
     compass: [36, 74]
     fx_source: src/publisher/fx_sources/cello.rpp
     fx_source_sha256: b86673b9f39aea0494e61d01e3558efbe476eacfabff64041a4aead9d0cb9ac9
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/cello-SOLO-PERF-KS-C6.sfz', sha256: cd7814295dee67cd94d3ddad5cd0c941069df4eafb07455db44a15487b393eaa}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/cello-SOLO-PERF-KS-C6 (werck3 on C).sfz', sha256: b4c44ba75966cb9777759b8374ed705c829ac58f87c153f6eda63c7313c0cba7}
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 415.366
+  a4_hz: 415.447
   bands:
-  - {low: 60, slope: 1.07382, slope_se: 0.03868, fit_rms_cents: 0.7049, pairs: 480}
-  - {low: 72, slope: 0.97065, slope_se: 0.03947, fit_rms_cents: 0.7514, pairs: 480}
-  - {low: 80, slope: 1.01029, slope_se: 0.03637, fit_rms_cents: 0.7737, pairs: 480}
+  - {low: 60, slope: 1.06229, slope_se: 0.03669, fit_rms_cents: 0.81, pairs: 480}
+  - {low: 72, slope: 1.01312, slope_se: 0.03427, fit_rms_cents: 0.8436, pairs: 480}
+  - {low: 80, slope: 1.03033, slope_se: 0.03825, fit_rms_cents: 0.6484, pairs: 480}
 - index: 1
-  a4_hz: 416.464
+  a4_hz: 416.322
   bands:
-  - {low: 36, slope: 0.98117, slope_se: 0.03743, fit_rms_cents: 0.6457, pairs: 480}
-  - {low: 48, slope: 1.03522, slope_se: 0.0383, fit_rms_cents: 0.7579, pairs: 480}
-  - {low: 60, slope: 0.95908, slope_se: 0.03717, fit_rms_cents: 0.558, pairs: 480}
-  - {low: 63, slope: 0.98208, slope_se: 0.03725, fit_rms_cents: 0.7141, pairs: 480}
+  - {low: 36, slope: 1.04488, slope_se: 0.04108, fit_rms_cents: 0.7896, pairs: 480}
+  - {low: 48, slope: 1.01388, slope_se: 0.03823, fit_rms_cents: 0.7472, pairs: 480}
+  - {low: 60, slope: 1.00479, slope_se: 0.03799, fit_rms_cents: 0.647, pairs: 480}
+  - {low: 63, slope: 0.9553, slope_se: 0.03542, fit_rms_cents: 0.8095, pairs: 480}

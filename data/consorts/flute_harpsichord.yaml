@@ -45,10 +45,8 @@ balance:
     level_db: -3.0
     velocity_trim: 6
     # 1.0 = a ducked note releases exactly as the next one attacks: maximum connection with no
-    # overlap, and since finding #0382 (2026-09-15) the most any consort may take -- the loader
-    # refuses a fill above 1, which would hold a note past the next onset on the same voice
-    # channel, two notes the render's one per-channel temperament bend cannot both tune
-    # (render_mix.md section 5.1). Nothing here would overlap in any case: a harpsichord has no
+    # overlap. A fill above 1 is allowed again (cap lifted 2026-09-17 by operator ruling, after #0469; it was refused from
+    # #0382, 2026-09-15), but nothing here would overlap in any case: a harpsichord has no
     # sustained-library glide to trigger and the flute's own mix never fills past 0.96.
     default_fill: 1.0
     articulation:

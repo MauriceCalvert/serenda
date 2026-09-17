@@ -22,13 +22,14 @@ Scala (http://www.huygens-fokker.org/scala/scl_format.html) describes one octave
 ## How the engine uses it
 
 **This file is a live runtime input** (finding #0366). `reaper.yaml` `tuning.scale` names it,
-and every render parses it with `src/publisher/scala.py` (`parse_scala`) and plays the
-temperament as a per-note pitch bend on each voice's own channel
-(`src/publisher/temperament.py`), anchored on A so the fx_sources' A4 = 415 reference pitch is
-kept. Before REAPER runs, every render checks that each note is sent its bend on its own voice's
-channel and that its consort holds a current **temperament certificate** in
+and every render parses it with `src/publisher/scala.py` (`parse_scala`) and tunes each voice's
+patch to it key by key (`src/publisher/temperament.py`, finding #0469): every voice loads a copy
+of its library patch, `<patch> (werck3 on C).sfz`, whose keys carry their tempered offsets,
+anchored on A so the fx_sources' A4 = 415 reference pitch is kept. Before REAPER runs, every
+render checks that each voice loads its current tuned copy and that its consort holds a current
+**temperament certificate** in
 [`certificates/`](certificates/_readme.md) (finding #0412). The certificate hashes this file,
-so editing the scale stales every certificate; re-certify each consort with
+and its offsets are in every tuned copy, so editing the scale stales every certificate; re-certify each consort with
 `tools/certify_temperament.py`. `tools/measure_temperament.py` still prints a per-piece reading
 of any recording, as a diagnostic.
 

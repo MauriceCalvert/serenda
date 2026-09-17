@@ -254,8 +254,8 @@ Stated up front (CLAUDE.md "Designing"):
    Werckmeister bends and with none; each note's log-spectral shift against its twin cancels
    whatever the samples carry of their own, and a per-band slope on the declared offsets reads the
    bend's size. The certificate (`data/tuning/certificates/`) is keyed on everything that decides
-   the sounding tuning, and a render refuses before REAPER runs without a current one, or when a
-   note is not sent its bend on its own voice's channel. Measured: every voice of 16 consorts
+   the sounding tuning, and a render refused before REAPER ran without a current one, or when a
+   note was not sent its bend on its own voice's channel. Measured: every voice of 16 consorts
    follows the bends at full size in every register its patch sounds, the VPO voices that
    randomise their pitch to +/-0.04 and the rest to +/-0.0004, the harpsichord's deep bass
    included (keys 29-40: 0.998). The harp's undamped strings pile up under the probe's repeated
@@ -263,6 +263,19 @@ Stated up front (CLAUDE.md "Designing"):
    #0409's piece A/B slopes (flute 0.42, bass 0.82) were noise. What the samples add of their own
    is now outside the claim by design: the operator accepted the differential "so the samples'
    own tuning cancels".
+   **[2026-09-17, finding #0469] Resolved without MPE: the temperament is tuned into the PATCH.**
+   The per-voice-channel bend could not give two notes sounding together their own bends, and the
+   duetto's pseudo-third double-stop — one voice, two notes, by design — refused to render. A
+   temperament is fixed per key, and an SFZ region's own `tune=` reaches the audio where
+   Sforzando's Scala field does not: measured on the English harpsichord's probe, a copy tuned key
+   by key sounds the offsets at slope 0.998-1.001 with 0.003-0.025 ¢ scatter. So every voice track
+   now loads a copy of its library patch with each key's `tune=` set to the sample's correction
+   plus the key's offset (`publisher.sfz_temper`, `publisher.temperament`). Both collisions named
+   above are gone, not refused: simultaneous notes, ringing tails and vibrato all keep their
+   tuning, because no temperament rides the wheel. The probe now renders through the tuned and
+   the library patches; the render gate checks every voice loads its current tuned copy. The
+   fill cap above (#0382) is lifted by the operator (2026-09-17): a fill above 1 connects again,
+   a repeated pitch still releasing at its re-attack.
 4. **Keyswitch / overlap / CC agreement** is target-specific and fiddly — the
    adapter holds the bugs; it must be falsifiably tested per target.
 5. **The ceiling is real.** Even canonical, evolving bowed tone is where samples

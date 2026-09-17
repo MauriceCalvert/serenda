@@ -7,8 +7,8 @@
 # -KS-C2, violone -KS-C5, cello/bassoon/horn -KS-C6; checked 2026-09-15). This
 # target sends no switch key, so each plays its `sw_default` layer, and articulation
 # is carried by note DURATION alone. None has a legato trigger (no trigger=legato,
-# polyphony or sw_previous), so a note overlapping the next selects nothing -- which
-# is why no fill may exceed 1 (finding #0382). An earlier note here said these
+# polyphony or sw_previous), so a note overlapping the next selects nothing -- one of
+# the reasons #0382 capped every fill at 1 (lifted 2026-09-17). An earlier note here said these
 # patches "auto-select legato/detache by playing"; they do not. Vibrato: no CC; the
 # violin patch adds an SFZ pitch LFO (10 cents, 1 s delay), the cello's is zeroed,
 # the flute and bassoon carry none.

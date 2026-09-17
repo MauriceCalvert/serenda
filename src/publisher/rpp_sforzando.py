@@ -94,23 +94,34 @@ def _repoint_block(
     return lines, slots
 
 
+def repoint_text(
+    text: str,
+    remaps: tuple[Remap, ...],
+    *,
+    check_exists: bool = False,
+) -> tuple[str | None, tuple[SlotResult, ...]]:
+    """Repoint every Sforzando slot in the ``.rpp`` *text* by *remaps*: the rewritten text
+    (None when nothing changed) and the slots found, in file order. Pure. ``check_exists``
+    stamps each slot with whether its target ``.sfz`` is present on disk. Blocks are rewritten
+    LAST-to-FIRST so a splice never invalidates an earlier block's line indices."""
+    lines: list[str] = text.splitlines()
+    found: list[tuple[int, SlotResult]] = []
+    for header, close in reversed(vst_blocks(lines)):
+        lines, slots = _repoint_block(lines, header, close, remaps, check_exists)
+        found.extend((header, s) for s in slots)
+    ordered: tuple[SlotResult, ...] = tuple(s for _, s in sorted(found, key=lambda hs: hs[0]))
+    changed: bool = any(s.changed for s in ordered)
+    return (("\n".join(lines) + "\n") if changed else None), ordered
+
+
 def repoint_file(
     path: Path,
     remaps: tuple[Remap, ...],
     *,
     check_exists: bool = False,
 ) -> FileResult:
-    """Read *path*, repoint every Sforzando slot by *remaps*, and return a
-    ``FileResult``. Pure: computes the rewritten text but never writes it (the caller
-    decides). ``check_exists`` stamps each slot with whether its target ``.sfz`` is
-    present on disk. Blocks are rewritten LAST-to-FIRST so a splice never invalidates
-    an earlier block's line indices."""
-    lines: list[str] = path.read_text(encoding="utf-8").splitlines()
-    found: list[tuple[int, SlotResult]] = []
-    for header, close in reversed(vst_blocks(lines)):
-        lines, slots = _repoint_block(lines, header, close, remaps, check_exists)
-        found.extend((header, s) for s in slots)
-    ordered: list[SlotResult] = [s for _, s in sorted(found, key=lambda hs: hs[0])]
-    changed: bool = any(s.changed for s in ordered)
-    new_text: str | None = ("\n".join(lines) + "\n") if changed else None
-    return FileResult(path=path, slots=tuple(ordered), new_text=new_text)
+    """Read *path* and repoint it by *remaps* (``repoint_text``). Pure: computes the rewritten
+    text but never writes it (the caller decides)."""
+    new_text, slots = repoint_text(path.read_text(encoding="utf-8"), remaps,
+                                   check_exists=check_exists)
+    return FileResult(path=path, slots=slots, new_text=new_text)

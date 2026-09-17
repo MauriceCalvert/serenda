@@ -1,14 +1,14 @@
 """The temperament certificate's rule, and the render gate that requires a certificate (#0412).
 
 A certificate is the evidence, measured once on the consort's probe (``publisher.temperament_probe``)
-rather than on every piece, that each voice's patch sounds the declared temperament's bends at
-their full size in every register it can play, at the declared reference pitch. It stores the
+rather than on every piece, that each voice's tuned patch sounds the declared temperament's offsets
+at their full size in every register it can play, at the declared reference pitch (#0469). It stores the
 MEASUREMENTS (``publisher.certificate_io``) and the key they were measured under
 (``publisher.certificate_key``); the verdict is recomputed from them wherever it is needed, so the
 rule below has one home and a stored verdict can never outlive it.
 
-The rule. A band certifies when its slope is decisively a full-size bend -- within ``_TOLERANCE``
-(0.25, half the gap to a patch bending half as far as the render assumes) of 1 by
+The rule. A band certifies when its slope is decisively the full-size offsets -- within
+``_TOLERANCE`` (0.25, half the gap to a tuning reaching the audio at half size) of 1 by
 ``_STANDARD_ERRORS`` (3) standard errors -- and its per-key means sit on that line to within the
 same fraction of the declared offsets' own RMS: a band the line does not describe has no slope
 worth trusting. A voice certifies when every band does and its declared render sounds A4 within
@@ -17,7 +17,8 @@ is 101.8 cents above 415, A = 430 is 61.5), not an instrument's intonation.
 
 The gate refuses a render whose consort has no certificate, a stale one, or one that fails the
 rule. A missing or stale certificate names the command that re-certifies; a FAILING one is a
-render defect -- the bends do not reach that voice as declared -- which re-certifying cannot cure.
+render defect -- the tuning does not reach that voice as declared -- which re-certifying cannot
+cure.
 """
 from pathlib import Path
 
@@ -38,13 +39,13 @@ _OCTAVE_CENTS: float = 1200.0
 def _band_refusal(band: BandReading, temperament: Temperament) -> str | None:
     keys: str = f"keys {band.low}-{band.low + 11}"
     if abs(band.slope - 1.0) + _STANDARD_ERRORS * band.slope_se >= _TOLERANCE:
-        return (f"{keys} bend by {band.slope:.3f} +/- {band.slope_se:.3f} of the declared "
+        return (f"{keys} move by {band.slope:.3f} +/- {band.slope_se:.3f} of the declared "
                 f"offsets: not decisively the full size (the slope must sit within {_TOLERANCE} "
                 f"of 1 by {_STANDARD_ERRORS:g} standard errors)")
     offsets_rms: float = float(np.sqrt(np.mean(np.square(temperament.offsets_cents))))
     if band.fit_rms_cents >= _TOLERANCE * offsets_rms:
-        return (f"{keys} sit {band.fit_rms_cents:.2f} cents RMS off their fitted bend, more than "
-                f"{_TOLERANCE * offsets_rms:.2f}: the band does not move as one bend")
+        return (f"{keys} sit {band.fit_rms_cents:.2f} cents RMS off their fitted line, more than "
+                f"{_TOLERANCE * offsets_rms:.2f}: the band does not move as one tuning")
     return None
 
 

@@ -126,8 +126,8 @@ def check_stolen_note_guard_rejects_a_repeated_pitch_overlap() -> None:
 
 
 def check_stolen_note_guard_allows_an_overlap_across_a_pitch_change() -> None:
-    # Overlap across a pitch change is not this clause's business (a chord roll may
-    # stagger one). No consort fill makes one since #0382: fills are refused above 1.
+    # Overlap across a pitch change is a consort fill's connection (fill > 1), not this
+    # clause's business.
     _stolen([
         _note(60, Fraction(0), Fraction(1, 4), voice=0),
         _note(62, Fraction(3, 16), Fraction(1, 16), voice=0),

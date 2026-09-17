@@ -1,13 +1,14 @@
 """Fixtures for certifying a consort in temperament by probe (finding #0412).
 
-No REAPER: each fixture synthesises the probe's two renders -- the "declared" one with every note
-moved by a chosen fraction of its Werckmeister III offset, the "equal" one unmoved -- writes them
+No REAPER: each fixture synthesises the probe's two renders -- the "declared" one (the tuned
+patches, #0469) with every note moved by a chosen fraction of its Werckmeister III offset, the
+"equal" one (the library patches) unmoved -- writes them
 as FLAC the way REAPER does, and reads them back through the certificate's own measurement
 (``publisher.probe_reading``) and rule (``publisher.temperament_certificate``).
 
-MUST-REJECT: bends that never arrive (slope 0); a half-size bend, as a patch whose wheel spans
-half what the render assumes would give (slope 0.5); a probe sounding another pitch standard; a
-missing certificate; a stale one; a hand-edited one. MUST-HOLD: a full-size bend certifies --
+MUST-REJECT: a tuning that never reaches the audio (slope 0); a half-size one (slope 0.5); a
+probe sounding another pitch standard; a missing certificate; a stale one; a hand-edited one.
+MUST-HOLD: a full-size tuning certifies --
 noise-free, and under a VPO-sized random detune at the design's pass count, which is the claim
 the probe's size rests on.
 """
@@ -35,14 +36,14 @@ _CONSORT: str = "probe_fixture"
 
 
 def _werckmeister() -> Temperament:
-    return load_temperament(scale=_WERCK3, tonic="C", bend_range_cents=200.0)
+    return load_temperament(scale=_WERCK3, tonic="C")
 
 
 def _key() -> dict:
     """A key document of the shape publisher.certificate_key builds, for one voice."""
     return {"tuning": {"scale": "data/tuning/werck3.scl", "scale_sha256": "0" * 64,
-                       "tonic": "C", "reference_hz": _REFERENCE_HZ, "bend_range_cents": 200.0,
-                       "wheel": [_werckmeister().bend(pc) for pc in range(12)]},
+                       "tonic": "C", "reference_hz": _REFERENCE_HZ,
+                       "offsets_cents": [round(c, 3) for c in _werckmeister().offsets_cents]},
             "voices": [{"index": 0, "mix": "flute_concert", "compass": list(_COMPASS),
                         "fx_source": "src/publisher/fx_sources/flute_concert.rpp",
                         "fx_source_sha256": "1" * 64,

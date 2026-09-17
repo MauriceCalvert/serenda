@@ -6,8 +6,8 @@ The SFZ patch and the A4=415 reference pitch live in each voice's saved REAPER p
 (an fx_source ``.rpp``; ``reaper.yaml`` maps the consort's mix stems to them). The FLAC bit
 depth does not: ``reaper.yaml`` ``render_format`` (24-bit) is written into every project. Nor does the
 TEMPERAMENT: Sforzando's Scala
-microtuning never reaches the audio (#0366), so ``tools/reaper_render.py`` plays
-``reaper.yaml``'s ``tuning`` as a per-note pitch bend.
+microtuning never reaches the audio (#0366), so ``tools/reaper_render.py`` tunes
+``reaper.yaml``'s ``tuning`` into each voice's patch, key by key (#0469).
 
 The default-instrument render was retired 2026-07-08 (operator ruling): there is no
 generic fallback voice, so a piece MUST bind an consort to be rendered -- a piece
@@ -73,7 +73,7 @@ def render_flac(
 ) -> Path:
     """Render ``human_mid`` to ``out_flac`` through the ``consort``'s per-voice
     Sforzando fx_sources (``reaper.yaml``), inheriting each project's A4=415
-    reference pitch and FLAC render format (the temperament is a per-note pitch bend, #0366). ``reverb`` on (default) applies the shared
+    reference pitch and FLAC render format (the temperament is tuned into each voice's patch, #0469). ``reverb`` on (default) applies the shared
     convolution room when reaper.yaml configures one; ``reverb=False`` renders dry.
     ``allow_flat_dynamics`` (default, a velocity-mode .human.mid) lifts reaper_render's
     moving-CC dynamics guard; pass False for a cc-mode render so the guard holds.

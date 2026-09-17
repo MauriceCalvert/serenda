@@ -38,8 +38,9 @@ balance:
     # library glide -- a harpsichord has no glide to trigger, so it bought nothing
     # and blurred every note-join (74 per canon render; operator ear 2026-08-15).
     # On a repeated pitch it was worse than blur: the release of the first note
-    # silenced the second (render_mix.md section 5.1). Since finding #0382
-    # (2026-09-15) no consort may overlap at all: the loader refuses a fill above 1.
+    # silenced the second (render_mix.md section 5.1). From finding #0382
+    # (2026-09-15) to 2026-09-17 no consort could overlap at all; the fill cap is
+    # lifted (#0469), and this stays 1.0 on the 2026-08-15 ear verdict.
     default_fill: 1.0
     articulation:
       staccato: {fill: 0.55}

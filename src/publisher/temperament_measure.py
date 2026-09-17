@@ -11,8 +11,8 @@ It is a per-piece DIAGNOSTIC (tools/measure_temperament.py), no longer the rende
 A piece is too thin to read a voice whose samples tune themselves -- VPO's random detune, a
 harpsichord's hand-tuned bass -- and on such a voice ``is_decisive`` can hand down a wrong
 verdict as readily as none: #0409 read a flute decisively EQUAL on a render whose bends reach it.
-A render is certified instead per consort, on a probe rendered with and without the bends
-(``publisher.temperament_certificate``).
+A render is certified instead per consort, on a probe rendered through the tuned and the library
+patches (``publisher.temperament_certificate``).
 
 Where each note sounds is measured by ``publisher.recording_pitch`` (a Hann-windowed, zero-padded
 FFT per note, the reference pitch FOUND rather than assumed). This module judges those pitches:

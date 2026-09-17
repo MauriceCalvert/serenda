@@ -158,14 +158,15 @@ loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape i
 - `velocity_trim` -- int in `[0, MAX_TRIM]`, default `0`: velocity subtracted from a ducked
   note's attack (softens the onset bite only).
 - `default_fill` -- optional fill as a number or `"p/q"` string (parsed to an EXACT Fraction,
-  `> 0`, `<= MAX_FILL` = 1): the played-length fill a ducked note takes when its label is not in
+  `> 0`, `<= MAX_FILL` = 2): the played-length fill a ducked note takes when its label is not in
   the `articulation` override. REPLACES the instrument mix's own default for ducked notes (the
-  duck cushions). `1.0` = release exactly as the next note sounds, the most connected a note may
-  be. Above 1 is REFUSED at load (finding #0382): it held the note past the next onset, two notes
-  on one voice channel that the render's per-channel temperament bend cannot tune, and today's
-  patches have no legato trigger for the overlap to select. The sustained consorts sat at 1.02
-  (florence 1.15) until 2026-09-15. Absent -> the instrument's own `default_fill`.
+  duck cushions). `1.0` = release exactly as the next note sounds; above 1 CONNECTS into the next
+  note across a pitch change (a repeated pitch still releases at its re-attack). From 2026-09-15
+  to 2026-09-17 a fill above 1 was refused (finding #0382: one temperament bend per voice channel
+  could not tune two sounding notes); the temperament is tuned into the patch since #0469 and the
+  operator lifted the cap. The sustained consorts sat at 1.02 (florence 1.15) until 2026-09-15
+  and are at 1.0 now. Absent -> the instrument's own `default_fill`.
 - `articulation` -- optional map `{label: {fill, velocity_boost}}` (same shape as an instrument
-  mix's `articulation`, same `(0, 1]` fill bound): per-label fill overrides for ducked notes. Each label is validated
+  mix's `articulation`, same `(0, 2]` fill bound): per-label fill overrides for ducked notes. Each label is validated
   against the legal `ARTICULATION_LABELS` set (A003 drift guard). Typically just
   `staccato: {fill: ...}` to soften the ducked detach.

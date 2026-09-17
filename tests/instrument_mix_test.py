@@ -47,24 +47,22 @@ def check_rejects_fill_above_max() -> None:
         _build({"articulation": {"legato": {"fill": 2.5}}})
 
 
-def check_rejects_a_label_fill_above_one() -> None:
-    # FALSIFIABLE (#0382): 1.02 holds the note past the next onset in its own voice, and
-    # one channel's temperament pitch wheel cannot tune two sounding notes.
-    with pytest.raises(AssertionError, match="#0382"):
-        _build({"articulation": {"legato": {"fill": 1.02}}})
+def check_rejects_a_label_or_default_fill_above_two() -> None:
+    # FALSIFIABLE: above MAX_FILL (2) a fill is an authoring slip, on every fill the loader reads.
+    with pytest.raises(AssertionError, match="authoring slip"):
+        _build({"articulation": {"legato": {"fill": 2.01}}})
+    with pytest.raises(AssertionError, match="authoring slip"):
+        _build({"default_fill": 2.01})
 
 
-def check_rejects_a_default_fill_above_one() -> None:
-    with pytest.raises(AssertionError, match="#0382"):
-        _build({"default_fill": 1.02})
-
-
-def check_accepts_a_fill_of_exactly_one() -> None:
-    # The hold: 1.0 releases on the next onset's tick, the most connected a note may be.
+def check_accepts_a_connection_fill_above_one() -> None:
+    # The hold (cap lifted 2026-09-17, #0469): 1.02 and 1.15 connect into the next note,
+    # as the sustained consorts and the harp did before #0382; 2 is the ceiling itself.
     mix = build_instrument_mix(
-        data={**_GOOD, "articulation": {"legato": {"fill": 1.0}}, "default_fill": 1.0},
+        data={**_GOOD, "articulation": {"legato": {"fill": 1.15}}, "default_fill": 1.02},
         name="probe")
-    assert mix.fill_for("legato") == 1 and mix.fill_for(None) == 1
+    assert mix.fill_for("legato") == Fraction(23, 20) and mix.fill_for(None) == Fraction(51, 50)
+    assert build_instrument_mix(data={**_GOOD, "default_fill": 2}, name="probe").fill_for(None) == 2
 
 
 def check_every_shipped_mix_loads() -> None:
@@ -102,8 +100,8 @@ def check_artic_fill_invariants_on_every_path() -> None:
         ArticFill(fill=Fraction(0))
     with pytest.raises(AssertionError):
         ArticFill(fill=Fraction(1, 2), velocity_boost=-1)
-    with pytest.raises(AssertionError, match="#0382"):
-        ArticFill(fill=Fraction(51, 50))
+    with pytest.raises(AssertionError, match="authoring slip"):
+        ArticFill(fill=Fraction(201, 100))
 
 
 def check_shipped_flute_mix_is_exact() -> None:

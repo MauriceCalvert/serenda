@@ -276,19 +276,22 @@ consort-less fallback: the `--template` clone-one route was deleted (operator ru
 - Natural brass: `horn_natural`, `trumpet_natural`.
 
 Listening condition: Werckmeister III, A4=415, harpsichord ensemble, reverb on. The
-temperament is played by `reaper_render` as a per-note pitch bend (`reaper.yaml` `tuning:`)
-and the reference pitch by each fx_source; Sforzando's own Scala field never reached the
-audio (#0366).
+temperament (`reaper.yaml` `tuning:`) is tuned into each voice's patch by `reaper_render`: every
+voice track loads a copy of its library patch with each key's `tune=` set to the sample's own
+correction plus the key's tempered offset, written beside the library's own as
+`<patch> (werck3 on C).sfz` (#0469; the render writes it, so a new machine needs no step, and a
+copy is never edited by hand). The reference pitch is each fx_source's; Sforzando's own Scala
+field never reached the audio (#0366). Chords and double-stops in one voice are in tune.
 
 **Every render is certified in temperament before REAPER runs** (#0412), on two questions:
 
-- *Does this piece send every note its bend, on its own voice's channel?* Read off the event
-  lines written into the project (`publisher.bend_delivery`).
-- *Does each voice's patch sound the bends it is sent, at full size, in every register, at
-  A4 = 415?* The consort's **temperament certificate**, `data/tuning/certificates/<consort>.yaml`,
-  measured once per consort on a probe: every key of every voice's sounding compass, 40 notes a
-  key, rendered with the declared bends and again with none, each note compared with its twin so
-  the samples' own tuning (VPO's `pitch_random`, the harpsichord's hand-tuned bass) cancels.
+- *Does every voice load its patch tuned to the declared temperament?* Read off the Sforzando
+  slots written into the project (`publisher.temperament.assert_tuned_patch`).
+- *Does each tuned patch sound its offsets, at full size, in every register, at A4 = 415?* The
+  consort's **temperament certificate**, `data/tuning/certificates/<consort>.yaml`, measured once
+  per consort on a probe: every key of every voice's sounding compass, 40 notes a key, rendered
+  through the tuned patches and again through the library's own, each note compared with its
+  twin so the samples' own tuning (VPO's `pitch_random`) cancels.
 
 A missing or stale certificate refuses the render and names the command that makes one:
 
@@ -297,8 +300,8 @@ A missing or stale certificate refuses the render and names the command that mak
 ```
 
 A certificate goes stale when its consort's voice index, mix or compass changes, when an
-fx_source is re-saved or repointed, when a patch's `.sfz` changes, or when `reaper.yaml`
-`tuning:` does — the render detects all of these and names the command.
+fx_source is re-saved or repointed, when a library patch's `.sfz` (and so its tuned copy)
+changes, or when `reaper.yaml` `tuning:` does — the render detects all of these and names the command.
 
 **After updating REAPER, Sforzando or a sample library, re-certify every consort by hand**
 (operator ruling 2026-09-16). Those are not keyed, so nothing detects the change: run the command

@@ -13,8 +13,8 @@ tuning of their own. A VPO patch's random detune (pitch_random=12) and a harpsic
 hand-tuned bass are the size of the temperament, so on such a voice a piece reading lands
 wherever the samples put it: #0409 read a VPO flute decisively EQUAL on a render whose bends
 reach it. Renders are gated before REAPER runs, on the consort's temperament certificate --
-measured once on a probe rendered with and without the bends, where the samples' own tuning
-cancels (tools/certify_temperament.py, #0412).
+measured once on a probe rendered through the tuned and the library patches, where the samples'
+own tuning cancels (tools/certify_temperament.py, #0412).
 """
 import argparse
 import sys
@@ -54,8 +54,7 @@ def main() -> int:
                              "reaper_render.py --voice N (default: the mix and every voice)")
     args = parser.parse_args()
     host = load_reaper_host(args.reaper_config) if args.reaper_config else load_reaper_host()
-    temperament = load_temperament(scale=host.tuning.scale_path(), tonic=host.tuning.tonic,
-                                   bend_range_cents=host.tuning.bend_range_cents)
+    temperament = load_temperament(scale=host.tuning.scale_path(), tonic=host.tuning.tonic)
     signal, rate = sf.read(str(args.flac), always_2d=True)
     mono = signal.mean(axis=1)
     mid: mido.MidiFile = mido.MidiFile(str(args.mid))

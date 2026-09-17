@@ -5,8 +5,10 @@
 # it. A staccato is a deliberate damp — a short, muted pluck. The sampled decay
 # does the rest; this file only bounds the played length + attack. Soft targets,
 # ear-tuned. legato/tenuto were 1.15, overlapping the next note; since finding
-# #0382 (operator ruling 2026-09-15) no fill may exceed 1, because two notes held
-# on one voice's channel cannot both be tempered by its one pitch wheel.
+# #0382 (operator ruling 2026-09-15) no fill could exceed 1, because two notes held on one
+# voice's channel could not both be tempered by its one pitch wheel. That reason retired with
+# #0469 (the temperament is tuned into the patch) and the cap is lifted (operator 2026-09-17):
+# a let-ring above 1 is allowed again, and restoring 1.15 is an ear call.
 articulation:
   legato:     {fill: 1.0}
   non_legato: {fill: 0.95}

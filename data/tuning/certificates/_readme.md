@@ -5,7 +5,7 @@ consort's voices sounds `reaper.yaml`'s declared temperament (Werckmeister III o
 declared reference pitch (A4 = 415) (finding #0412). Every render of a consort refuses, before
 REAPER runs, unless this directory holds that consort's certificate, current and certifying.
 
-**Status (2026-09-16):** 16 of the 17 consorts are certified. `harp` is not: its undamped strings
+**Status (2026-09-17):** 16 of the 17 consorts are certified, re-measured through the tuned patches (#0469): each voice loads its library patch tuned key by key, and the probe compares that with the library's own. `harp` is not: its undamped strings
 pile up under the probe's repeated plucks and defeat the reading, and by operator ruling it stays
 uncertified -- so it does not render -- until a genre binds it (#0421, wontfix). The four
 harpsichord certificates (`harpsichord`, `harpsichord3`, `harpsichord4`, `flute_harpsichord`)
@@ -22,16 +22,16 @@ A piece is too thin to read a voice whose samples tune themselves: the VPO strin
 hand-tuned in its samples. Both are the size of the temperament, so no reading of one piece can
 separate Werckmeister from equal temperament on those voices (#0409). The certificate is measured
 instead on a **probe**: every key of every voice's compass, in octave bands, 40 times a key,
-rendered twice through the consort's own tracks — once with the declared bends, once with none —
-and each note compared with its twin, so everything the samples do on their own cancels
+rendered twice through the consort's own tracks — once through each voice's patch tuned to the
+declared temperament, once through the library's own (#0469) — and each note compared with its twin, so everything the samples do on their own cancels
 (`src/publisher/temperament_probe.py`, `probe_shift.py`, `probe_reading.py`).
 
 ## What a file holds
 
 - `consort`, and `key` — the content it was measured under (`src/publisher/certificate_key.py`):
   per voice its index (the MIDI channel), mix, fx_source path and hash, every SFZ file its
-  patch loads with their hashes, and its compass; for the consort the scale file's hash, tonic,
-  reference pitch, wheel span and the 12 wheel values sent.
+  TUNED patch copy loads with their hashes, and its compass; for the consort the scale file's
+  hash, tonic, reference pitch and the 12 tempered offsets.
 - `probe.passes` — notes per key per band.
 - `voices[]` — per voice the A4 its declared render sounds, and per band (`low` = the lowest of
   its 12 keys) the `slope` of the declared-minus-equal shift on the declared offsets, its
@@ -58,6 +58,6 @@ Not keyed, deliberately: pan, send, `level_db`, `duck` and `profile` (none moves
 REAPER and Sforzando binaries and the sample WAVs are outside the key too — **re-certify after
 updating any of them.**
 
-A certificate that does **not** certify is not stale: its voices do not sound the bends the
-render sends. That is a render defect to report, and re-certifying will not cure it. Never edit a
+A certificate that does **not** certify is not stale: its voices' tuned patches do not sound the
+offsets they carry. That is a render defect to report, and re-certifying will not cure it. Never edit a
 certificate by hand; the loader refuses one whose bands do not tile its keyed compass.

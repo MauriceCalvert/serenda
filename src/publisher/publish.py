@@ -31,8 +31,8 @@ _logger: logging.Logger = logging.getLogger("publisher")
 # The audition listening condition (memory: 2026-07-05), fixed for every published
 # render: Werckmeister III / A4=415 at 0.4 humanisation. The SFZ timbre and the A4=415
 # reference pitch live in the consort's Sforzando fx_source projects (reaper.yaml); the
-# temperament is played by the REAPER render as a per-note pitch bend from reaper.yaml
-# `tuning` (#0366). Neither is applied here (the default-instrument render was retired
+# temperament from reaper.yaml `tuning` is tuned by the REAPER render into each voice's patch
+# (#0366, #0469). Neither is applied here (the default-instrument render was retired
 # 2026-07-08).
 _PUBLISH_HUMANISATION: float = 0.4
 _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII (L019)
@@ -184,7 +184,7 @@ def publish_piece(
             f"no default-instrument render (retired 2026-07-08) -- bind "
             f"an consort to publish this piece"
         )
-        render.render_flac(                # Werckmeister III (pitch bend) / A4=415 (fx_source)
+        render.render_flac(                # Werckmeister III (tuned patch) / A4=415 (fx_source)
             human_mid=staging / f"{trace_name}.human.mid",
             out_flac=staged_flac, consort=brief.consort, reverb=reverb,
         )

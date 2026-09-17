@@ -5,8 +5,8 @@ consort's probe runs to hours, so no render is ever held whole. For each band of
 returns the fit a certificate is judged on (``publisher.temperament_certificate``): per key, the
 mean shift of the declared render over the equal one across the key's passes and its standard
 error; across the band's 12 keys, the through-origin slope of those means on the declared
-offsets, its standard error, and how far the means sit from that line. A full-size bend is slope
-1; a bend that never arrives is 0; a patch whose wheel spans half what the render assumes is 0.5.
+offsets, its standard error, and how far the means sit from that line. A patch sounding its tuned
+offsets at full size is slope 1; one whose tuning never reaches the audio is 0 (#0366, #0469).
 
 The reference pitch is read from the declared render alone, per voice, with the per-piece
 measurement (``publisher.recording_pitch``): the differential cannot see it, because both renders
@@ -69,8 +69,8 @@ def _key_shifts(declared: sf.SoundFile, equal: sf.SoundFile, notes: Sequence[Pro
     unread: int = int(np.isnan(shifts).sum())
     assert unread == 0, (
         f"voice {notes[0].voice + 1}, key {notes[0].key}: {unread} of {len(notes)} probe notes "
-        f"could not be read -- silent in a render, or moved further than a declared bend can "
-        f"(a wheel spanning far more than reaper.yaml's bend_range_cents). Listen to the renders.")
+        f"could not be read -- silent in a render, or moved further than any tempered offset "
+        f"can. Listen to the renders.")
     return shifts
 
 
@@ -86,7 +86,7 @@ def band_reading(*, declared: sf.SoundFile, equal: sf.SoundFile, notes: Sequence
     errors: np.ndarray = np.array([s.std(ddof=1) / np.sqrt(len(s)) for s in shifts])
     offsets: np.ndarray = np.array([temperament.offsets_cents[k % _SEMITONES] for k in keys])
     leverage: float = float((offsets ** 2).sum())
-    assert leverage > 0, "the declared temperament bends nothing, so there is no bend to certify"
+    assert leverage > 0, "the declared temperament moves no pitch class, so there is nothing to certify"
     slope: float = float((offsets * means).sum() / leverage)
     return BandReading(
         low=keys[0], slope=slope,

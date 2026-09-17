@@ -5,9 +5,10 @@ Why not the piece. A piece is too thin to read a voice whose samples tune themse
 string patch and the flute set ``pitch_random=12`` (a fresh 0..+12-cent detune on every note --
 unipolar in ARIA/Sforzando), and a real harpsichord's deep bass is hand-tuned in its samples. Both
 are the size of Werckmeister III itself, so a piece's per-pitch-class reading cannot separate the
-two hypotheses (#0409). The probe is rendered TWICE through the consort's own tracks -- once with
-the declared temperament's bends, once with none -- and each note is compared with its twin, so
-everything the samples do on their own cancels and only the bend is left to measure
+two hypotheses (#0409). The probe is rendered TWICE through the consort's own tracks -- once
+through each voice's patch tuned to the declared temperament, once through the library's own
+(#0469) -- and each note is compared with its twin, so everything the samples do on their own
+cancels and only the tuning is left to measure
 (``publisher.probe_shift``).
 
 The design, sized from that noise before any render:
@@ -16,16 +17,14 @@ The design, sized from that noise before any render:
   patch has samples for: ``publisher.certificate_key``) is tiled by octave bands of 12
   consecutive keys from its lowest key, the last band anchored on its highest; every key the
   voice can sound is in a band, and each band holds every pitch class once, so it carries a fit
-  of its own. The harpsichord's sounding [29, 84] is 29-40, 41-52, 53-64, 65-76 and 73-84: its
-  deep bass is judged on its own.
-- **Passes.** Each key sounds ``PROBE_PASSES`` times IN A ROW. A note's tail still sounds when
-  the next note starts, and one pitch wheel serves the whole channel; played back to back, a key
-  is only ever overlapped by its own earlier notes, which carry the same bend, so no tail can pull
-  the reading toward another pitch class's bend.
+  of its own. The harpsichord's sounding [29, 89] is 29-40, 41-52, 53-64, 65-76, 77-88 and
+  78-89: its deep bass is judged on its own.
+- **Passes.** Each key sounds ``PROBE_PASSES`` times IN A ROW, so a note's reading window only
+  ever overlaps the tails of its own key's earlier notes.
 - **Size.** The paired difference of two independent 0..12-cent draws is triangular on +/-12 cents,
   SD 4.90. The mean of 40 pairs is good to 0.77 cents; a band's through-origin slope on the 12
   declared offsets (sum of squares 443 cents^2) to 0.037. The certificate needs the slope within
-  0.25 of 1 by three standard errors (``publisher.temperament_certificate``): a full-size bend
+  0.25 of 1 by three standard errors (``publisher.temperament_certificate``): a full-size tuning
   clears that with 3.8 standard errors to spare, and a half-size one would need a
   9.8-standard-error accident to pass.
 - **Timing.** One note a beat at 120 bpm, 0.5 s, velocity 80 and no controllers; the reading

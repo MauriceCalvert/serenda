@@ -38,7 +38,7 @@ def _positive(value: object) -> bool:
 
 
 # Each band field: its type and the range a measurement can take. A slope may be anything a
-# render does -- a reversed bend reads negative -- so only finiteness is checked there.
+# render does -- a reversed offset reads negative -- so only finiteness is checked there.
 _BAND_FIELDS: dict[str, tuple[type, Callable[[object], bool]]] = {
     "low": (int, _non_negative), "slope": (float, _finite), "slope_se": (float, _non_negative),
     "fit_rms_cents": (float, _non_negative), "pairs": (int, _positive)}

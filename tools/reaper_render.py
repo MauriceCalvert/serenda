@@ -31,10 +31,11 @@ project settings, is rejected (save a project).
 Pass --no-render to only write the .rpp (inspect it before rendering). REAPER runs from
 reaper.yaml's `executable`.
 
-Before REAPER runs, the render must be certified in temperament (#0412): every note is sent its
-bend on its own voice's channel (publisher.bend_delivery), and the consort holds a current
-temperament certificate (publisher.temperament_certificate; tools/certify_temperament.py makes
-one).
+The temperament is tuned into each voice's patch (#0469): every voice track loads a copy of its
+fx_source's library patch with every key tuned to reaper.yaml `tuning:` (publisher.temperament),
+written beside the library's own. Before REAPER runs, the render must be certified in temperament
+(#0412): every voice loads exactly that tuned copy, and the consort holds a current temperament
+certificate (publisher.temperament_certificate; tools/certify_temperament.py makes one).
 
 Format basis: REAPER 7 .rpp text format and the `-renderproject` CLI (verified 2026-06-26).
 """
@@ -51,13 +52,12 @@ from pathlib import Path
 
 import mido
 
-from publisher.bend_delivery import assert_bends_delivered
 from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
 from publisher.reverb_ir import assert_impulse_response_present
-from publisher.rpp_sforzando import repoint_file
+from publisher.rpp_sforzando import Remap, repoint_text
 from publisher.temperament import (
-    Temperament, assert_patch_bends, load_temperament, temper_midi,
+    Temperament, assert_tuned_patch, load_temperament, write_tuned_patch,
 )
 from publisher.temperament_certificate import assert_certified
 
@@ -199,8 +199,8 @@ class _VoiceMidi:
 _EVENT_STATUS: dict[str, int] = {
     "note_on": 0x90, "note_off": 0x80,
     "control_change": 0xb0, "program_change": 0xc0,
-    # The pitch wheel carries the render's temperament (#0366). Until it was listed here a
-    # wheel event was dropped silently, so no bend could ever have reached REAPER.
+    # A performance's pitch wheel passes through (until #0366 listed it, a wheel event was
+    # dropped silently). The temperament no longer rides it: it is tuned into the patch (#0469).
     "pitchwheel": 0xe0,
 }
 _WHEEL_CENTRE: int = 8192   # a 14-bit wheel's rest position; mido's pitch is signed about it
@@ -636,20 +636,22 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     return result.human_mid_path, resolved
 
 
-def _assert_patches_bend(*, rpps: list[Path], temperament: Temperament) -> None:
-    """Every SFZ patch these fx_sources load bends over the span the temperament's bend values
-    assume (#0366). Read-only: ``repoint_file`` with no remaps rewrites nothing."""
-    for rpp in rpps:
-        for slot in repoint_file(rpp, ()).slots:
-            assert_patch_bends(sfz=Path(slot.old), temperament=temperament)
-
-
-def _parsed_first_track(path: str, cache: dict[str, Node]) -> Node:
-    """The first <TRACK> of a saved .rpp, parsed once and memoised by path (so a
-    consort that reuses one fx_source parses it a single time)."""
-    if path not in cache:
-        cache[path] = _first_track_of(parse_rpp(Path(path).read_text(encoding="utf-8")))
-    return cache[path]
+def _voice_prototype(rpp: Path, temperament: Temperament | None, cache: dict[Path, Node]) -> Node:
+    """The first <TRACK> of a saved .rpp with every Sforzando slot repointed at its patch's copy
+    tuned to *temperament* (written beside the library's own if absent or stale, #0469), parsed
+    once and memoised by path. *temperament* None keeps the library patches untuned: only the
+    certificate probe's reference render asks for that."""
+    if rpp not in cache:
+        text: str = rpp.read_text(encoding="utf-8")
+        if temperament is not None:
+            _, slots = repoint_text(text, ())
+            remaps: tuple[Remap, ...] = tuple(
+                (s.old, write_tuned_patch(Path(s.old), temperament).as_posix()) for s in slots)
+            tuned, _ = repoint_text(text, remaps)
+            assert tuned is not None, f"{rpp} loads no Sforzando patch to tune"
+            text = tuned
+        cache[rpp] = _first_track_of(parse_rpp(text))
+    return cache[rpp]
 
 
 def rendered_indices(voice_count: int, only_voice: int | None) -> list[int]:
@@ -662,12 +664,13 @@ def rendered_indices(voice_count: int, only_voice: int | None) -> list[int]:
 
 
 def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
-                    mid: "mido.MidiFile",
-                    only_voice: int | None) -> tuple[list[VoiceTrackSpec], list[Node]]:
+                    mid: "mido.MidiFile", only_voice: int | None,
+                    temperament: Temperament | None) -> tuple[list[VoiceTrackSpec], list[Node]]:
     """Build the per-voice track specs from the consort + reaper.yaml (M4): each
-    voice's base track is its mix's fx_sources `.rpp`, its pan/send from the
-    consort. Returns the specs, in ``rendered_indices`` order, and the base project nodes
-    (the first fx_source's project, for its render settings)."""
+    voice's base track is its mix's fx_sources `.rpp`, loading its patch tuned to
+    *temperament* (``_voice_prototype``), its pan/send from the consort. Returns the specs, in
+    ``rendered_indices`` order, and the base project nodes (the first fx_source's project, for
+    its render settings; its own tracks are replaced by the voices')."""
     voices: list["mido.MidiTrack"] = _voice_tracks(mid)
     assert voices, "the MIDI has no sounding voices to render"
     assert len(voices) == len(consort_mix.mixes), (
@@ -676,7 +679,7 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
     )
     voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
     indices: list[int] = rendered_indices(len(voice_midis), only_voice)
-    cache: dict[str, Node] = {}
+    cache: dict[Path, Node] = {}
     specs: list[VoiceTrackSpec] = []
     for i in indices:
         mix_stem: str = consort_mix.mixes[i].name
@@ -685,7 +688,7 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
             f"reaper.yaml fx_sources[{mix_stem!r}] -> {rpp}, but that file does not "
             f"exist at render time; save the instrument's REAPER project there")
         specs.append(VoiceTrackSpec(
-            prototype=_parsed_first_track(str(rpp), cache), voice=voice_midis[i],
+            prototype=_voice_prototype(rpp, temperament, cache), voice=voice_midis[i],
             pan=consort_mix.pans[i], send=consort_mix.sends[i],
             level_db=consort_mix.levels[i], name=f"Voice {i + 1}"))
     base_path: Path = _resolve_fx(
@@ -769,8 +772,7 @@ def _normalize_flac(out_flac: Path) -> None:
 
 def host_temperament(host: "ReaperHost") -> Temperament:
     """The temperament reaper.yaml's ``tuning:`` declares (#0366)."""
-    return load_temperament(scale=host.tuning.scale_path(), tonic=host.tuning.tonic,
-                            bend_range_cents=host.tuning.bend_range_cents)
+    return load_temperament(scale=host.tuning.scale_path(), tonic=host.tuning.tonic)
 
 
 def consort_key(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
@@ -789,28 +791,30 @@ def consort_key(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
 
 
 def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
-                                 specs: list[VoiceTrackSpec], indices: list[int],
-                                 temperament: Temperament) -> None:
-    """The temperament gate, before REAPER is invoked (#0412). Two questions, one authority each:
+                                 project: str, temperament: Temperament) -> None:
+    """The temperament gate, before REAPER is invoked (#0412, #0469). Two questions, one
+    authority each:
 
-    - does THIS render send every note its bend, on its voice's own channel? -- read off the
-      event lines written into the project (publisher.bend_delivery);
-    - does each voice's PATCH sound the bends it is sent, at full size, in every register, at the
-      declared reference pitch? -- the consort's temperament certificate, measured once on a
-      probe rendered with and without the bends, and current for exactly this consort, these
-      patches and this tuning (publisher.temperament_certificate).
+    - does THIS project load every voice's patch tuned to the declared temperament? -- read off
+      the Sforzando slots written into the project text: each must name a tuned copy holding
+      exactly its library patch tuned key by key (publisher.temperament.assert_tuned_patch);
+    - does each tuned patch SOUND its offsets, at full size, in every register, at the declared
+      reference pitch? -- the consort's temperament certificate, measured once on a probe
+      rendered through the tuned and the library patches, and current for exactly this consort,
+      these patches and this tuning (publisher.temperament_certificate).
 
-    Reading the piece's own audio answered neither for a patch that tunes its own samples: the
-    VPO strings' and flute's random detune and the harpsichord's hand-tuned bass are the size of
-    the temperament, so that reading could not certify them (#0409), and it read a flute whose
-    bends demonstrably arrive as decisively EQUAL. Render-edge IO (A008)."""
-    assert_bends_delivered(voices=[(i, spec.voice.event_lines) for i, spec in zip(indices, specs)],
-                           temperament=temperament)
+    Reading the piece's own audio answers neither for a patch that tunes its own samples: the
+    VPO strings' and flute's random detune are the size of the temperament, so that reading
+    cannot certify them (#0409). Render-edge IO (A008)."""
+    _, slots = repoint_text(project, ())
+    assert slots, "the project loads no Sforzando patch, so no voice has a tuning to check"
+    for slot in slots:
+        assert_tuned_patch(Path(slot.old), temperament)
     assert_certified(consort=consort_name, temperament=temperament, directory=CERTIFICATES_DIR,
                      key=consort_key(host=host, consort_name=consort_name, binding=binding,
                                      consort_mix=consort_mix, temperament=temperament))
-    logger.info("temperament certified: consort %s, %d voice(s) sent their bends", consort_name,
-                len(specs))
+    logger.info("temperament certified: consort %s, %d patch slot(s) tuned to %s", consort_name,
+                len(slots), temperament.label)
 
 
 def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path) -> None:
@@ -886,15 +890,13 @@ def main() -> None:
     mid = mido.MidiFile(str(mid_path))
     if not args.allow_flat_dynamics:
         assert_dynamics_present(mid)
-    # The temperament (#0366). Sforzando's Scala microtuning never reaches the audio, so every
-    # render plays reaper.yaml's temperament itself, as a per-note pitch bend.
+    # The temperament (#0366, #0469). Sforzando's Scala microtuning never reaches the audio, so
+    # every voice loads its patch tuned key by key to reaper.yaml's temperament.
     from mix.reaper_host import load_reaper_host
     host = (load_reaper_host(args.reaper_config) if args.reaper_config
             else load_reaper_host())
     temperament: Temperament = host_temperament(host)
-    mid = temper_midi(mid, temperament)
-    logger.info("temperament %s on %s (pitch-wheel span +/-%g cents)", host.tuning.scale,
-                host.tuning.tonic, host.tuning.bend_range_cents)
+    logger.info("temperament %s, tuned into each voice's patch", temperament.label)
     bpm: float = _tempo_bpm(mid)
     ppq: int = mid.ticks_per_beat
 
@@ -911,11 +913,7 @@ def main() -> None:
     binding, consort_mix = load_consort(
         consort_name, voice_count=voice_count)
     specs, base_nodes = _consort_specs(
-        host, consort_name, consort_mix, mid, args.voice)
-    _assert_patches_bend(
-        rpps=[_resolve_fx(host.fx_source_for(m.name, consort_name))
-              for m in consort_mix.mixes],
-        temperament=temperament)
+        host, consort_name, consort_mix, mid, args.voice, temperament)
     reverb_nodes: list[Node] | None = None
     # Per-consort room SELECTION (finding 0323): the consort's reverb_room names
     # its room; None resolves to the host default reverb_bus (St Margaret's
@@ -952,8 +950,7 @@ def main() -> None:
     # Every render is certified in temperament before REAPER runs (#0412).
     assert_render_in_temperament(
         host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix,
-        specs=specs, indices=rendered_indices(len(consort_mix.mixes), args.voice),
-        temperament=temperament)
+        project=project, temperament=temperament)
     run_reaper(host, rpp_path, out_flac)
     if not args.no_normalize:
         _normalize_flac(out_flac)

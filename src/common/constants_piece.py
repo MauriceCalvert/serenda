@@ -320,12 +320,12 @@ FULL_MIDI_RANGE: tuple[int, int] = (MIDI_DATA_MIN, MIDI_DATA_MAX)
 # instrument-mix / consort loaders AND the lead-timeline resolver, so they
 # live here rather than in one module (tiered-constants ruling: a value reached
 # by two sites is hoisted to the narrowest scope covering both; loader + resolver
-# = common). The dB and trim bounds keep a faulty consort descriptor from driving
-# the duck off a cliff. The fill ceiling is 1 (finding #0382, operator ruling
-# 2026-09-15; it was 2.0): a fill above 1 holds a note past the next onset in its
-# own voice, so two notes sound on that voice's MIDI channel, and the render's
-# temperament -- one pitch-wheel bend per channel -- cannot tune both.
-MAX_FILL: float = 1.0           # played-length / inter-onset ceiling (a real rest != fill 0)
+# = common). A fill above 2.0 is an authoring slip, not a 3x overlap; the dB and
+# trim bounds keep a faulty consort descriptor from driving the duck off a cliff.
+# (The ceiling was 1 from 2026-09-15 to 2026-09-17, finding #0382: one temperament
+# pitch-wheel bend per channel could not tune a note held into the next. The
+# temperament moved into the patch, #0469, and the operator lifted the cap.)
+MAX_FILL: float = 2.0           # played-length / inter-onset ceiling (a real rest != fill 0)
 DUCK_DB_MIN: float = -24.0      # the deepest a duck level ride may pull a voice
 LEAD_DB_MAX: float = 6.0        # the highest a lead level may sit
 MAX_TRIM: int = 32              # the largest duck attack-bite velocity trim

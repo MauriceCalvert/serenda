@@ -7,6 +7,7 @@ so it applies to ANY consort render (operator 2026-07-09); with no `curves`
 byte-identity path). The fill/boost numbers are data now (the instrument mix + the
 consort duck); these pin the structural behaviour, sourcing the values from the
 shipped BFO wind-trio consort so they cannot drift."""
+import dataclasses
 from fractions import Fraction
 
 from exordium.exordium_writer import _Event, _apply_played_length
@@ -90,16 +91,21 @@ def check_no_mix_leaves_lengths_untouched() -> None:
     assert out == events, "no mix -> no fill phrasing (byte-identity)"
 
 
-# --- A ducked note never sounds past the next onset (#0382) ----------------
+# --- The connection fill stops at a repeated pitch ---------------------------
 #
-# Every fill is at most 1, refused above it at load: a note held past the next
-# onset in its own voice puts two sounding notes on that voice's MIDI channel,
-# which the render's one-bend-per-channel temperament cannot tune. The sustained
-# consorts' duck sits at exactly 1.0 (it was 1.02, a glide the loaded patches have
-# no trigger for). These read the shipped sinfonia_trio duck, voice 1 ducking.
+# A duck fill above 1 connects each ducked note into the next (the sustained
+# consorts sat at 1.02 before #0382; the cap was lifted 2026-09-17, #0469). A
+# repeated pitch cannot be connected into -- one key, one string -- and the
+# overlap makes the writer emit that key's note_on BEFORE the previous note_off,
+# so the sampler's release silences the note that just started. These use the
+# shipped sinfonia_trio duck with its default fill set to a 1.02 connection,
+# voice 1 ducking.
 
 _, _TRIO = load_consort("sinfonia_trio", voice_count=3)
-_TRIO_MIX = static_mix_plan(_TRIO, lead_voice=0, total=Fraction(4))
+_CONNECTED = dataclasses.replace(_TRIO, balance=dataclasses.replace(
+    _TRIO.balance, duck=dataclasses.replace(
+        _TRIO.balance.duck, default_fill_override=Fraction(51, 50))))
+_TRIO_MIX = static_mix_plan(_CONNECTED, lead_voice=0, total=Fraction(4))
 
 
 def _pitched(onset: Fraction, pitch: int, channel: int) -> _Event:
@@ -125,10 +131,9 @@ def check_a_ducked_repeated_pitch_releases_by_its_re_attack() -> None:
     )
 
 
-def check_a_ducked_pitch_change_releases_exactly_at_the_next_onset() -> None:
+def check_a_ducked_pitch_change_still_overlaps_for_the_connection() -> None:
     out = _apply_played_length(events=_ducked(72, 74), curves=_LABELLED, mix=_TRIO_MIX)
     first = next(e for e in out if e.onset == Fraction(0))
-    assert first.onset + first.duration == Fraction(1, 4), (
-        "a ducked note at fill 1.0 is held right up to the next onset: no gap, and no "
-        "overlap for one channel's temperament bend to mistune (#0382)"
+    assert first.onset + first.duration > Fraction(1, 4), (
+        "the duck's connection fill (>1) still overlaps across a pitch change"
     )

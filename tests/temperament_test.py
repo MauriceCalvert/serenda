@@ -1,22 +1,21 @@
-"""Tests for the render temperament (publisher.temperament, finding #0366).
+"""Tests for the render temperament (publisher.temperament, findings #0366, #0469).
 
 The temperament used to live in each fx_source's Sforzando microtuning, which provably never
-reached the audio. These pin the replacement: A-anchored per-pitch-class bends from a Scala
-scale, the pitch-wheel events that carry them, and the refusals that stop a render being tuned
-wrongly -- two notes needing different bends on one channel, a voice that already bends, and a
-patch whose wheel spans something other than the declared range.
+reached the audio, and then in per-note pitch bends, which one channel could not give two
+simultaneous notes. These pin the replacement: A-anchored per-pitch-class offsets from a Scala
+scale, the tuned patch copy each render loads (where it lives, that writing it is idempotent),
+and the refusals that stop a render loading a patch tuned wrongly -- the library's own, a copy
+tuned to another temperament, and a stale or hand-edited copy.
 """
 from pathlib import Path
 
-import mido
 import pytest
 
 from publisher.temperament import (
-    Temperament, assert_patch_bends, load_temperament, temper_midi, temper_track,
+    Temperament, assert_tuned_patch, load_temperament, tuned_patch_path, write_tuned_patch,
 )
 
 _WERCK3: Path = Path(__file__).resolve().parent.parent / "data" / "tuning" / "werck3.scl"
-_C, _E, _F_SHARP, _A = 60, 64, 66, 69
 
 
 def _scl(tmp: Path, degrees: list[str], name: str = "t.scl") -> Path:
@@ -26,7 +25,7 @@ def _scl(tmp: Path, degrees: list[str], name: str = "t.scl") -> Path:
 
 
 def _werckmeister() -> Temperament:
-    return load_temperament(scale=_WERCK3, tonic="C", bend_range_cents=200.0)
+    return load_temperament(scale=_WERCK3, tonic="C")
 
 
 # --- the offsets ------------------------------------------------------------
@@ -44,128 +43,94 @@ def check_werckmeister_is_anchored_on_a() -> None:
     assert offsets[7] == pytest.approx(7.82, abs=0.01)         # G
 
 
-def check_an_equal_tempered_scale_bends_nothing(tmp_path: Path) -> None:
+def check_an_equal_tempered_scale_moves_nothing(tmp_path: Path) -> None:
     equal = [f"{100.0 * k:.1f}" for k in range(1, 13)]
-    temperament = load_temperament(scale=_scl(tmp_path, equal), tonic="C", bend_range_cents=200)
+    temperament = load_temperament(scale=_scl(tmp_path, equal), tonic="C")
     assert temperament.offsets_cents == pytest.approx((0.0,) * 12, abs=1e-9)
 
 
 def check_the_tonic_decides_where_the_scale_sits() -> None:
     """Werckmeister on A is a different tuning from Werckmeister on C: its major third lands
     on C#, not E."""
-    on_a = load_temperament(scale=_WERCK3, tonic="A", bend_range_cents=200.0).offsets_cents
+    on_a = load_temperament(scale=_WERCK3, tonic="A").offsets_cents
     assert on_a[1] == pytest.approx(390.225 - 400.0, abs=0.01)   # C# = degree 4 above A
     assert on_a != _werckmeister().offsets_cents
-
-
-def check_bend_scales_cents_onto_the_wheel() -> None:
-    assert _werckmeister().bend(_A) == 0
-    assert _werckmeister().bend(_C) == round(11.73 / 200.0 * 8192)
+    assert (_werckmeister().label, load_temperament(scale=_WERCK3, tonic="A").label) == (
+        "werck3 on C", "werck3 on A")
 
 
 def check_rejects_a_scale_that_is_not_twelve_degrees(tmp_path: Path) -> None:
     seven = ["200.0", "400.0", "500.0", "700.0", "900.0", "1100.0", "1200.0"]
     with pytest.raises(AssertionError, match="12 degrees"):
-        load_temperament(scale=_scl(tmp_path, seven), tonic="C", bend_range_cents=200.0)
+        load_temperament(scale=_scl(tmp_path, seven), tonic="C")
 
 
 def check_rejects_an_unknown_tonic() -> None:
     with pytest.raises(AssertionError, match="not a pitch name"):
-        load_temperament(scale=_WERCK3, tonic="H", bend_range_cents=200.0)
+        load_temperament(scale=_WERCK3, tonic="H")
 
 
-def check_rejects_an_offset_that_does_not_fit_the_wheel(tmp_path: Path) -> None:
-    with pytest.raises(AssertionError, match="does not fit"):
-        load_temperament(scale=_WERCK3, tonic="C", bend_range_cents=5.0)
+def check_rejects_a_label_that_is_not_a_file_name_fragment() -> None:
+    with pytest.raises(AssertionError, match="file-name fragment"):
+        Temperament(offsets_cents=(0.0,) * 12, label="werck3/on C")
 
 
-# --- the pitch-wheel events ---------------------------------------------------
+# --- the tuned patch copy ---------------------------------------------------
 
-def _voice(*events: tuple[str, int, int]) -> mido.MidiTrack:
-    """(kind, note, delta) on channel 1."""
-    track = mido.MidiTrack()
-    for kind, note, delta in events:
-        velocity = 80 if kind == "note_on" else 0
-        track.append(mido.Message(kind, note=note, velocity=velocity, time=delta, channel=1))
-    return track
+def _library(tmp_path: Path) -> Path:
+    patch = tmp_path / "Harpsichord - Normal.sfz"
+    patch.write_text("<group>\ntrigger=attack\n<region>\nsample=h/C4.wav\npitch_keycenter=60\n"
+                     "lokey=60\nhikey=61\n", encoding="utf-8")
+    return patch
 
 
-def _absolute(track: mido.MidiTrack) -> list[tuple[int, str]]:
-    tick, out = 0, []
-    for msg in track:
-        tick += msg.time
-        out.append((tick, msg.type))
-    return out
+def check_the_tuned_copy_sits_beside_its_library_patch_named_for_the_temperament(
+        tmp_path: Path) -> None:
+    """HOLD: beside the library's own, so its relative sample paths resolve."""
+    library = _library(tmp_path)
+    copy = write_tuned_patch(library, _werckmeister())
+    assert copy == tuned_patch_path(library, _werckmeister())
+    assert copy.name == "Harpsichord - Normal (werck3 on C).sfz" and copy.parent == tmp_path
+    text = copy.read_text(encoding="utf-8")
+    assert "tune=11.73" in text and "lokey=60" in text and "lokey=61" in text
+    assert_tuned_patch(copy, _werckmeister())
 
 
-def check_a_bend_precedes_each_note_on_the_same_tick() -> None:
-    track = _voice(("note_on", _C, 120), ("note_off", _C, 240), ("note_on", _E, 0),
-                   ("note_off", _E, 240))
-    tempered = temper_track(track, _werckmeister())
-    assert _absolute(tempered) == [(120, "pitchwheel"), (120, "note_on"), (360, "note_off"),
-                                   (360, "pitchwheel"), (360, "note_on"), (600, "note_off")]
-    wheels = [m for m in tempered if m.type == "pitchwheel"]
-    assert [w.pitch for w in wheels] == [_werckmeister().bend(_C), _werckmeister().bend(_E)]
-    assert all(w.channel == 1 for w in wheels)
+def check_writing_the_copy_again_leaves_it_untouched_and_rewrites_a_stale_one(
+        tmp_path: Path) -> None:
+    library = _library(tmp_path)
+    copy = write_tuned_patch(library, _werckmeister())
+    stamp = copy.stat().st_mtime_ns
+    assert write_tuned_patch(library, _werckmeister()).stat().st_mtime_ns == stamp
+    copy.write_text("<region>\nsample=h/C4.wav\n", encoding="utf-8")
+    write_tuned_patch(library, _werckmeister())
+    assert_tuned_patch(copy, _werckmeister())
 
 
-def check_a_note_needing_the_held_bend_emits_no_redundant_wheel() -> None:
-    track = _voice(("note_on", _C, 0), ("note_off", _C, 240), ("note_on", _C + 12, 0),
-                   ("note_off", _C + 12, 240))
-    assert sum(m.type == "pitchwheel" for m in temper_track(track, _werckmeister())) == 1
+def check_refuses_the_library_patch_itself(tmp_path: Path) -> None:
+    """MUST-REJECT: the library's own patch sounds equal temperament."""
+    with pytest.raises(AssertionError, match="is not tuned to werck3 on C"):
+        assert_tuned_patch(_library(tmp_path), _werckmeister())
 
 
-def check_refuses_concurrent_notes_needing_different_bends() -> None:
-    """FALSIFIABLE: one wheel cannot tune C and E at once, so the chord is refused."""
-    chord = _voice(("note_on", _C, 0), ("note_on", _E, 0), ("note_off", _C, 480),
-                   ("note_off", _E, 0))
-    with pytest.raises(AssertionError, match="different temperament bends"):
-        temper_track(chord, _werckmeister())
+def check_refuses_a_copy_tuned_to_another_temperament(tmp_path: Path) -> None:
+    """MUST-REJECT: Werckmeister on A is not the declared Werckmeister on C."""
+    on_a = write_tuned_patch(_library(tmp_path), load_temperament(scale=_WERCK3, tonic="A"))
+    with pytest.raises(AssertionError, match="is not tuned to werck3 on C"):
+        assert_tuned_patch(on_a, _werckmeister())
 
 
-def check_allows_concurrent_notes_sharing_one_bend() -> None:
-    """F# and A both sit at 0 in Werckmeister on C, so one wheel tunes both."""
-    chord = _voice(("note_on", _F_SHARP, 0), ("note_on", _A, 0), ("note_off", _F_SHARP, 480),
-                   ("note_off", _A, 0))
-    assert sum(m.type == "pitchwheel" for m in temper_track(chord, _werckmeister())) == 1
-
-
-def check_refuses_a_voice_that_already_bends() -> None:
-    """FALSIFIABLE: a bend stream (vibrato) and a temperament bend would clobber each other."""
-    track = _voice(("note_on", _C, 0), ("note_off", _C, 240))
-    track.insert(0, mido.Message("pitchwheel", pitch=300, channel=1, time=0))
-    with pytest.raises(AssertionError, match="already carries pitch-wheel"):
-        temper_track(track, _werckmeister())
-
-
-def check_temper_midi_leaves_the_tempo_track_alone() -> None:
-    mid = mido.MidiFile(ticks_per_beat=480)
-    tempo = mido.MidiTrack()
-    tempo.append(mido.MetaMessage("set_tempo", tempo=500000, time=0))
-    mid.tracks += [tempo, _voice(("note_on", _C, 0), ("note_off", _C, 480))]
-    tempered = temper_midi(mid, _werckmeister())
-    assert tempered.tracks[0] is tempo and tempered.ticks_per_beat == 480
-    assert any(m.type == "pitchwheel" for m in tempered.tracks[1])
-
-
-# --- the patch's wheel span ---------------------------------------------------
-
-def check_a_patch_using_the_sfz_default_span_is_accepted(tmp_path: Path) -> None:
-    sfz = tmp_path / "harpsichord.sfz"
-    sfz.write_text("<region> sample=a.wav pitch_keycenter=60\n", encoding="utf-8")
-    assert_patch_bends(sfz=sfz, temperament=_werckmeister())
-
-
-def check_refuses_a_patch_that_bends_further_than_declared(tmp_path: Path) -> None:
-    """FALSIFIABLE: a 12-semitone wheel would make every tempered offset six times too big.
-    The override hides in an #include, where it is easiest to miss."""
-    (tmp_path / "controls.sfzh").write_text("bend_up=1200 bend_down=-1200\n", encoding="utf-8")
-    sfz = tmp_path / "strings.sfz"
-    sfz.write_text('#include "controls.sfzh"\n<region> sample=a.wav\n', encoding="utf-8")
-    with pytest.raises(AssertionError, match="wrong size"):
-        assert_patch_bends(sfz=sfz, temperament=_werckmeister())
-
-
-def check_refuses_a_patch_that_does_not_exist(tmp_path: Path) -> None:
-    with pytest.raises(AssertionError, match="load no sound"):
-        assert_patch_bends(sfz=tmp_path / "gone.sfz", temperament=_werckmeister())
+def check_refuses_a_stale_or_hand_edited_copy(tmp_path: Path) -> None:
+    """MUST-REJECT: a copy that no longer holds its library patch tuned -- the library changed
+    under it, or someone edited it -- sounds whatever it now says."""
+    library = _library(tmp_path)
+    copy = write_tuned_patch(library, _werckmeister())
+    copy.write_text(copy.read_text(encoding="utf-8").replace("tune=11.73", "tune=0"),
+                    encoding="utf-8")
+    with pytest.raises(AssertionError, match="stale or edited by hand"):
+        assert_tuned_patch(copy, _werckmeister())
+    fresh = write_tuned_patch(library, _werckmeister())
+    library.write_text(library.read_text(encoding="utf-8").replace("hikey=61", "hikey=62"),
+                       encoding="utf-8")
+    with pytest.raises(AssertionError, match="stale or edited by hand"):
+        assert_tuned_patch(fresh, _werckmeister())

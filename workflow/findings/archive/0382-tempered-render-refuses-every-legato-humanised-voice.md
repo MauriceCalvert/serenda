@@ -160,3 +160,11 @@ cannot be certified.
 **What this does not cover.** A released note's sampled release tail still sounds under the next
 note's bend (at most ~12 cents in Werckmeister III, #0366). An instrument that genuinely needs an
 overlap -- a harp's let-ring, a real legato patch -- needs per-note channels (MPE), not a fill.
+
+## Superseded (2026-09-17): the fill cap is lifted
+
+#0469 moved the temperament into each voice's patch, so two notes sounding on one channel are both in
+tune. The operator then lifted this finding's cap ("lift the fill cap"): `MAX_FILL` is 2.0 again and
+`exordium_perf._connection_fill` (a repeated pitch releases at its re-attack) is restored. The shipped
+fills stay at the 1.0 this finding set; restoring a connection is an ear call. The "What this does not
+cover" limits above are gone with the pitch bend: a release tail and a let-ring keep their tuning.

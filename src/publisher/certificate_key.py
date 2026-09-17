@@ -4,19 +4,18 @@ stale instead of silently still in force.
 
 Per voice:
 
-- **its index** -- the MIDI channel it sounds on, and the channel its bends travel on;
+- **its index** -- the MIDI channel it sounds on;
 - **its mix** and **the fx_source it resolves to**, hashed: the saved Sforzando state holds which
-  patch loads, the A4 reference (``globalTuning``) and the instance's pitch-bend range
-  (``pb_range``);
-- **every SFZ file that patch loads**, includes too, hashed: the text holds ``pitch_random``,
-  ``tune=`` and any wheel-span opcode;
+  library patch it names and the A4 reference (``globalTuning``);
+- **every SFZ file its TUNED copy loads** (``publisher.temperament``, #0469), includes too,
+  hashed: the text holds every key's ``tune=`` -- the temperament itself -- and ``pitch_random``;
 - **its sounding compass** -- the registers the probe certified: the instrument's compass, cut
   to the keys its patch has samples for (``publisher.sfz_keys``). A key outside it is either
   beyond the instrument, or silent in every render -- nothing to be in temperament. A wider
   sounding compass is a register nobody measured.
 
-And for the consort: the scale file (hashed), its tonic, the declared reference pitch, the wheel
-span the bends are scaled to, and the 12 wheel values those give -- the bend transport as sent.
+And for the consort: the scale file (hashed), its tonic, the declared reference pitch, and the 12
+offsets the scale gives -- the temperament as tuned.
 
 Deliberately NOT keyed: pan, send, level_db, duck and profile. None can move a pitch, and keying
 them would make every by-ear balance tweak cost a re-certification. The sampler and REAPER
@@ -31,9 +30,9 @@ from common.constants import INSTRUMENTS_DIR
 from playability.playability_schema_loader import load_instrument_reach
 from publisher.rpp_sforzando import repoint_file
 from publisher.sfz_keys import sounding_keys
-from publisher.temperament import Temperament, patch_files
+from publisher.temperament import Temperament, patch_files, tuned_patch_path
 
-_PITCH_CLASSES: int = 12
+_OFFSET_DECIMALS: int = 3
 
 
 @dataclass(frozen=True)
@@ -74,10 +73,15 @@ def sounding_compass(instrument: str, patches: Sequence[Path]) -> tuple[int, int
     return sounding[0], sounding[-1]
 
 
-def _voice_key(slot: VoiceSlot) -> dict:
-    patches: list[Path] = [Path(s.old) for s in repoint_file(_checked(slot), ()).slots]
-    assert patches, (
+def _voice_key(slot: VoiceSlot, temperament: Temperament) -> dict:
+    library: list[Path] = [Path(s.old) for s in repoint_file(_checked(slot), ()).slots]
+    assert library, (
         f"{slot.fx_path} loads no Sforzando patch, so voice {slot.index + 1} has nothing to certify")
+    patches: list[Path] = [tuned_patch_path(p, temperament) for p in library]
+    missing: list[str] = [str(p) for p in patches if not p.is_file()]
+    assert not missing, (
+        f"voice {slot.index + 1}'s tuned patch copies {missing} are not written yet; the render "
+        f"and tools/certify_temperament.py write them before keying a certificate")
     return {"index": slot.index, "mix": slot.mix,
             "compass": list(sounding_compass(slot.instrument, patches)),
             "fx_source": slot.fx_source, "fx_source_sha256": _sha256(slot.fx_path),
@@ -100,6 +104,6 @@ def certificate_key(*, slots: Sequence[VoiceSlot], scale: str, scale_path: Path,
         f"voice slots {[s.index for s in slots]} are not the consort's voices 0..{len(slots) - 1}")
     return {"tuning": {"scale": scale, "scale_sha256": _sha256(scale_path), "tonic": tonic,
                        "reference_hz": float(reference_hz),
-                       "bend_range_cents": float(temperament.bend_range_cents),
-                       "wheel": [temperament.bend(pc) for pc in range(_PITCH_CLASSES)]},
-            "voices": [_voice_key(s) for s in slots]}
+                       "offsets_cents": [round(c, _OFFSET_DECIMALS)
+                                         for c in temperament.offsets_cents]},
+            "voices": [_voice_key(s, temperament) for s in slots]}

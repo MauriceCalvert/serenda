@@ -56,7 +56,17 @@ The fix is a design choice. Each option changes what renders:
   audio; the only route that certifies `vpo_ks` renders.
 - (b) Refuse a keyswitch-mode target at the render gate until (a) exists. `vpo_ks` renders stop.
 - (c) Record in the certificate which layers it measured, and refuse a render whose `.human.mid` switches
-  onto any other layer. This is a structural check beside `publisher.bend_delivery`.
+  onto any other layer. This is a structural check beside the tuned-patch check (`publisher.temperament.assert_tuned_patch`; it was `publisher.bend_delivery` until #0469).
 
 It also needs an inventory of which targets and patches switch layers: `vpo_ks` on every VPO `-KS` patch,
 and whether `sine_baroque` or `berlin_free_orchestra` do the same.
+
+## Update (2026-09-17, #0469): the temperament now reaches every layer; only the layers' own detune is unmeasured
+
+Since #0469 the temperament is tuned into each voice's patch, not sent as pitch bends: every `<region>` of
+the loaded patch, switched layers included, is split per key with `tune=` = its own correction plus the
+key's tempered offset (`publisher.sfz_temper`). So a `vpo_ks` switch lands on a layer that carries the
+temperament by construction, and the certificate key hashes that tuned text (the bend span and wheel values
+it held are gone; it holds the 12 offsets). What this finding still names is narrower: the probe plays only
+the default layer, so a switched layer's OWN tuning -- the bassoon's and oboe's staccato `pitch_random`
+above -- is still unmeasured. Options (a)-(c) stand for that residue.

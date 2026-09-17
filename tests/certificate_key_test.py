@@ -3,8 +3,9 @@
 A certificate stays in force exactly as long as its key does, so the key must change whenever
 anything that decides the sounding tuning does. These build a synthetic fx_source (a Sforzando
 state naming a patch in a temp directory, in REAPER's own frame, via the #0367 fixtures) and show
-the key moving with the patch text, an included file, the fx_source itself, the compass and the
-declared tuning -- and refusing slots that are not the consort's voices in order.
+the key moving with the tuned patch copy the render loads (#0469), the fx_source itself, the
+compass and the declared tuning -- and refusing an unwritten tuned copy, and slots that are not
+the consort's voices in order.
 """
 from pathlib import Path
 
@@ -13,7 +14,8 @@ import pytest
 from publisher.certificate_key import (
     VoiceSlot, certificate_key, instrument_compass, sounding_compass,
 )
-from publisher.temperament import load_temperament
+from publisher.rpp_sforzando import repoint_file
+from publisher.temperament import load_temperament, write_tuned_patch
 from publisher.temperament_certificate import key_difference
 from tests.rpp_sforzando_test import _sforzando_block, _write
 
@@ -21,48 +23,50 @@ _WERCK3: Path = Path(__file__).resolve().parent.parent / "data" / "tuning" / "we
 
 
 def _slot(tmp_path: Path, instrument: str = "flute_concert") -> VoiceSlot:
-    """One voice whose fx_source loads tmp_path/patch.sfz, which includes controls.sfzh."""
-    (tmp_path / "controls.sfzh").write_text("<control>\nset_cc1=64\n", encoding="utf-8")
+    """One voice whose fx_source loads the library patch tmp_path/patch.sfz."""
     patch = tmp_path / "patch.sfz"
-    patch.write_text('#include "controls.sfzh"\n<group>\npitch_random=12\n<region>\n',
-                     encoding="utf-8")
+    patch.write_text("<group>\npitch_random=12\n<region>\nsample=a.wav\n", encoding="utf-8")
     rpp = _write(tmp_path, _sforzando_block(patch.as_posix()))
     return VoiceSlot(index=0, mix="flute_concert", instrument=instrument,
                      fx_source="fx/inst.rpp", fx_path=rpp)
 
 
 def _key(slot: VoiceSlot, *, reference_hz: float = 415.0, tonic: str = "C") -> dict:
-    temperament = load_temperament(scale=_WERCK3, tonic=tonic, bend_range_cents=200.0)
+    """The key, after writing the tuned copy -- as the render and the certifier do."""
+    temperament = load_temperament(scale=_WERCK3, tonic=tonic)
+    for library in repoint_file(slot.fx_path, ()).slots:
+        write_tuned_patch(Path(library.old), temperament)
     return certificate_key(slots=[slot], scale="data/tuning/werck3.scl", scale_path=_WERCK3,
                            tonic=tonic, reference_hz=reference_hz, temperament=temperament)
 
 
 def check_the_same_inputs_give_the_same_key(tmp_path: Path) -> None:
-    """HOLD: nothing changed, nothing stale."""
+    """HOLD: nothing changed, nothing stale; the patch keyed is the tuned copy."""
     slot = _slot(tmp_path)
     assert key_difference(_key(slot), _key(slot)) is None
     assert [p["file"].rsplit("/", 1)[-1] for p in _key(slot)["voices"][0]["patches"]] == [
-        "patch.sfz", "controls.sfzh"]
+        "patch (werck3 on C).sfz"]
 
 
-def check_editing_the_patch_text_stales_the_key(tmp_path: Path) -> None:
-    """MUST-REJECT: pitch_random lives in the patch text."""
+def check_editing_the_library_patch_stales_the_key(tmp_path: Path) -> None:
+    """MUST-REJECT: pitch_random lives in the patch text, and the tuned copy carries it."""
     slot = _slot(tmp_path)
     before = _key(slot)
-    (tmp_path / "patch.sfz").write_text('#include "controls.sfzh"\n<region>\n', encoding="utf-8")
+    (tmp_path / "patch.sfz").write_text("<region>\nsample=a.wav\n", encoding="utf-8")
     assert "patches[0].sha256" in key_difference(before, _key(slot))
 
 
-def check_editing_an_included_file_stales_the_key(tmp_path: Path) -> None:
-    """MUST-REJECT: a wheel-span opcode can hide in an include."""
+def check_a_key_needs_the_tuned_copy_written(tmp_path: Path) -> None:
+    """MUST-REJECT: a key over a tuned copy nobody wrote would hash nothing the render loads."""
     slot = _slot(tmp_path)
-    before = _key(slot)
-    (tmp_path / "controls.sfzh").write_text("bend_up=100\n", encoding="utf-8")
-    assert "patches[1].sha256" in key_difference(before, _key(slot))
+    with pytest.raises(AssertionError, match="not written yet"):
+        certificate_key(slots=[slot], scale="data/tuning/werck3.scl", scale_path=_WERCK3,
+                        tonic="C", reference_hz=415.0,
+                        temperament=load_temperament(scale=_WERCK3, tonic="C"))
 
 
 def check_the_fx_source_compass_and_tuning_each_stale_the_key(tmp_path: Path) -> None:
-    """MUST-REJECT: the saved Sforzando state (patch, reference, pb_range), a wider compass,
+    """MUST-REJECT: the saved Sforzando state (patch, reference), a wider compass,
     another reference pitch, another tonic -- each is a different sounding tuning."""
     slot = _slot(tmp_path)
     before = _key(slot)
@@ -112,7 +116,7 @@ def check_slots_must_be_the_consorts_voices_in_order(tmp_path: Path) -> None:
     slot = _slot(tmp_path)
     swapped = VoiceSlot(index=1, mix=slot.mix, instrument=slot.instrument,
                         fx_source=slot.fx_source, fx_path=slot.fx_path)
-    temperament = load_temperament(scale=_WERCK3, tonic="C", bend_range_cents=200.0)
+    temperament = load_temperament(scale=_WERCK3, tonic="C")
     with pytest.raises(AssertionError, match="not the consort's voices"):
         certificate_key(slots=[swapped, slot], scale="data/tuning/werck3.scl", scale_path=_WERCK3,
                         tonic="C", reference_hz=415.0, temperament=temperament)

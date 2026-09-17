@@ -105,15 +105,16 @@ gap to the next note in the same voice: `< 1` leaves a re-attack gap, `1`
 releases exactly on the next onset. This is where every number tuned by hand
 lives.
 
-No fill may exceed 1 (operator ruling 2026-09-15, #0382; spec §1.1, §5.1). A
-`fill > 1` used to be a CONNECTION into the next note, overlapping so a sustained
-library would glide. The patches loaded today have no legato trigger to glide
-with, and the render tempers each voice channel with one pitch-wheel bend, which
-cannot tune two sounding notes, so the loader now refuses it. (Before that, a
-repeated pitch had already been ceilinged at 1, because an overlap on one key
-makes the writer's `note_on` precede the previous `note_off` and the release
-silences the new note — still guarded by
-`humanisation.performable.assert_no_stolen_note`.)
+A `fill > 1` is a CONNECTION into the next note, overlapping it across a pitch
+change (spec §1.1, §5.1). A repeated pitch is ceilinged at 1, because an overlap on
+one key makes the writer's `note_on` precede the previous `note_off` and the release
+silences the new note (`exordium_perf._connection_fill`, guarded by
+`humanisation.performable.assert_no_stolen_note`). From 2026-09-15 to 2026-09-17 no
+fill could exceed 1 (operator ruling, #0382): the patches loaded then had no legato
+trigger to glide with, and the render tempered each voice channel with one
+pitch-wheel bend, which could not tune two sounding notes. The temperament moved
+into the patch (#0469) and the operator lifted the cap; the shipped fills stay at
+1.0 until the ear asks for a connection.
 
 ```yaml
 # data/humanisation/mix/bfo_solo_flute.yaml

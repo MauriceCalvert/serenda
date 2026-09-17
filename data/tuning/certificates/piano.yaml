@@ -8,8 +8,7 @@ key:
     scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
     tonic: C
     reference_hz: 415.0
-    bend_range_cents: 200.0
-    wheel: [480, 80, 160, 240, 80, 400, 0, 320, 160, 0, 320, 160]
+    offsets_cents: [11.73, 1.955, 3.91, 5.865, 1.955, 9.775, 0.0, 7.82, 3.91, 0.0, 7.82, 3.91]
   voices:
   - index: 0
     mix: piano
@@ -17,31 +16,31 @@ key:
     fx_source: src/publisher/fx_sources/piano.rpp
     fx_source_sha256: 307c23d6ad8aa9ca02a5246fd4a5ac33be09a532313832f5103fe1447cee01e6
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Grand Piano, Steinway B.sfz', sha256: 4cccb40dbbb16742a3308f5c96286e41eb7e2d51c4ad4b8a3418292c4c6b49e3}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Grand Piano, Steinway B (werck3 on C).sfz', sha256: 284dbcf10b0730c8c4a26681d6c559126b13b778131f57b1103c74252541f61f}
   - index: 1
     mix: piano
     compass: [36, 96]
     fx_source: src/publisher/fx_sources/piano.rpp
     fx_source_sha256: 307c23d6ad8aa9ca02a5246fd4a5ac33be09a532313832f5103fe1447cee01e6
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Grand Piano, Steinway B.sfz', sha256: 4cccb40dbbb16742a3308f5c96286e41eb7e2d51c4ad4b8a3418292c4c6b49e3}
+    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Grand Piano, Steinway B (werck3 on C).sfz', sha256: 284dbcf10b0730c8c4a26681d6c559126b13b778131f57b1103c74252541f61f}
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 414.49
+  a4_hz: 414.449
   bands:
-  - {low: 36, slope: 0.99839, slope_se: 2.0e-05, fit_rms_cents: 0.0108, pairs: 480}
-  - {low: 48, slope: 0.99863, slope_se: 1.0e-05, fit_rms_cents: 0.0073, pairs: 480}
-  - {low: 60, slope: 0.99911, slope_se: 1.0e-05, fit_rms_cents: 0.0048, pairs: 480}
-  - {low: 72, slope: 0.99953, slope_se: 2.0e-05, fit_rms_cents: 0.019, pairs: 480}
-  - {low: 84, slope: 0.99858, slope_se: 0.0, fit_rms_cents: 0.011, pairs: 480}
-  - {low: 85, slope: 1.0006, slope_se: 0.0, fit_rms_cents: 0.0094, pairs: 480}
+  - {low: 36, slope: 0.99944, slope_se: 2.0e-05, fit_rms_cents: 0.0117, pairs: 480}
+  - {low: 48, slope: 0.99962, slope_se: 1.0e-05, fit_rms_cents: 0.0079, pairs: 480}
+  - {low: 60, slope: 1.00007, slope_se: 1.0e-05, fit_rms_cents: 0.005, pairs: 480}
+  - {low: 72, slope: 1.00059, slope_se: 2.0e-05, fit_rms_cents: 0.0194, pairs: 480}
+  - {low: 84, slope: 0.99989, slope_se: 0.0, fit_rms_cents: 0.0097, pairs: 480}
+  - {low: 85, slope: 1.0019, slope_se: 0.0, fit_rms_cents: 0.0101, pairs: 480}
 - index: 1
-  a4_hz: 414.49
+  a4_hz: 414.53
   bands:
-  - {low: 36, slope: 0.99839, slope_se: 2.0e-05, fit_rms_cents: 0.0109, pairs: 480}
-  - {low: 48, slope: 0.99862, slope_se: 1.0e-05, fit_rms_cents: 0.0073, pairs: 480}
-  - {low: 60, slope: 0.99912, slope_se: 1.0e-05, fit_rms_cents: 0.0048, pairs: 480}
-  - {low: 72, slope: 0.99953, slope_se: 2.0e-05, fit_rms_cents: 0.019, pairs: 480}
-  - {low: 84, slope: 0.99857, slope_se: 0.0, fit_rms_cents: 0.0109, pairs: 480}
-  - {low: 85, slope: 1.0006, slope_se: 0.0, fit_rms_cents: 0.0094, pairs: 480}
+  - {low: 36, slope: 0.99927, slope_se: 1.0e-05, fit_rms_cents: 0.0101, pairs: 480}
+  - {low: 48, slope: 0.9996, slope_se: 1.0e-05, fit_rms_cents: 0.0067, pairs: 480}
+  - {low: 60, slope: 1.00007, slope_se: 1.0e-05, fit_rms_cents: 0.0048, pairs: 480}
+  - {low: 72, slope: 1.00039, slope_se: 2.0e-05, fit_rms_cents: 0.0186, pairs: 480}
+  - {low: 84, slope: 0.99925, slope_se: 0.0, fit_rms_cents: 0.0132, pairs: 480}
+  - {low: 85, slope: 1.00095, slope_se: 0.0, fit_rms_cents: 0.0063, pairs: 480}

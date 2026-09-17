@@ -118,27 +118,27 @@ def _with_duck(**duck: object) -> dict:
     return {"balance": {**_GOOD["balance"], "duck": {**_GOOD["balance"]["duck"], **duck}}}
 
 
-def check_rejects_a_duck_default_fill_above_one() -> None:
-    # FALSIFIABLE (#0382): the former sustained-consort 1.02 held every ducked note ~6 ms
-    # past the next onset, two notes on one channel that one temperament wheel cannot tune.
-    with pytest.raises(AssertionError, match="#0382"):
-        _build(_with_duck(default_fill=1.02))
+def check_rejects_a_duck_default_fill_above_two() -> None:
+    # FALSIFIABLE: above MAX_FILL (2) a duck fill is an authoring slip.
+    with pytest.raises(AssertionError, match="authoring slip"):
+        _build(_with_duck(default_fill=2.01))
 
 
-def check_rejects_a_duck_articulation_fill_above_one() -> None:
-    with pytest.raises(AssertionError, match="#0382"):
-        _build(_with_duck(articulation={"legato": {"fill": 1.02}}))
+def check_rejects_a_duck_articulation_fill_above_two() -> None:
+    with pytest.raises(AssertionError, match="authoring slip"):
+        _build(_with_duck(articulation={"legato": {"fill": 2.01}}))
 
 
-def check_duck_treatment_refuses_above_one_on_every_path() -> None:
-    with pytest.raises(AssertionError, match="#0382"):
-        DuckTreatment(level_db=-5.0, default_fill_override=Fraction(51, 50))
+def check_duck_treatment_refuses_above_two_on_every_path() -> None:
+    with pytest.raises(AssertionError, match="authoring slip"):
+        DuckTreatment(level_db=-5.0, default_fill_override=Fraction(201, 100))
 
 
-def check_accepts_a_duck_default_fill_of_exactly_one() -> None:
-    # The hold: 1.0 releases each ducked note on the next onset's tick.
-    ens = _build(_with_duck(default_fill=1.0))
-    assert ens.balance.duck.default_fill_override == 1
+def check_accepts_a_duck_connection_fill_above_one() -> None:
+    # The hold (cap lifted 2026-09-17, #0469): the sustained consorts' former 1.02 connects
+    # each ducked note into the next.
+    ens = _build(_with_duck(default_fill=1.02))
+    assert ens.balance.duck.default_fill_override == Fraction(51, 50)
 
 
 def check_every_shipped_consort_loads() -> None:
