@@ -919,6 +919,20 @@ selection; opening degree 3 widened where the genre allows (fork 6). Prediction:
 toward Bach's 75 to 79%; the duetto grail pool grows. Ear gate: the canon A/B the operator asked for in #0349
 ("then re-audition journey and breathing on a good subject").
 
+*Status (2026-09-17, measured).*
+- **Canon currency:** built, auditioned and reverted (2026-09-04). Canons have been closed by operator ruling since
+  2026-09-14.
+- **Duetto grail-directed selection:** DONE by construction. The duetto draws `intricacy: grail`, and the grail rung
+  requires a viable self stretto and a mirror stretto (`subject_source_dcp_select`).
+- **Opening degree 3: NOT WARRANTED for the imitative genres.** Over Bach's 54 imitative P1 expositions (inventions,
+  sinfonias, WTC fugues; canonical.db; main checkout `outputpruned_worktreessg-2bar-inventionmeasure_opening_degree.py`) the subject opens on degree 1 in 36 (67%), 5 in 15 (28%), 3 in 2 (4%, both
+  fugues), 2 in 1, and every measurable invention opens on 1. The 18% share of degree 3 in `subject_geometry.yaml`
+  is the top line of every opening, homophonic ones included, not an imitative subject.
+- **Invention length over 1-2 bars: BLOCKED (#0468).** Bach's measurable invention subjects round up to 4 one-bar
+  and 2 two-bar. A swept 2-bar line frame (4270 invertible) composes inventions that refuse in 2 of 8 and carry 1-3
+  errors in 4 of the other 6. The invention does not yet develop a 2-bar subject, so the length draw waits on
+  #0468.
+
 **Session 4: the ruler floor and the deletions.**
 Compose pieces from the new library and check they sit in Bach's gesture region (`gesture_ruler`, a floor
 never a score, ruling 2026-07-11); delete the retired paths (§5) in their own commit; sweep the docs
