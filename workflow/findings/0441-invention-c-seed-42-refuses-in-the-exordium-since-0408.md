@@ -2,7 +2,7 @@
 id: 441
 slug: invention-c-seed-42-refuses-in-the-exordium-since-0408
 severity: medium
-disposition: open
+disposition: implemented
 scope: exordium, tests
 rules: [L004, L021]
 blocked_by: []
@@ -56,3 +56,21 @@ Two questions, neither #0397's:
 the compass top 89). Reproduced on master with `--subject prize_C_21_36`, so it is this finding's seat screen, not the
 #0436 re-sweep that moved seed 1005's draw onto that row. Its answer is real; the countersubject spans 8 semitones
 above an answer whose top sits near the compass ceiling.
+
+## Resolution (2026-09-17, on master `0cb0b764`)
+
+**Question 1 is answered by #0464 (`36da607b`).** The refusal was right for the exposition as then seated, and the
+fault was upstream. Each voice's octave was chosen alone, so a countersubject that had to clear an answer near the
+compass top found no octave (in C/42, octave 6 met the answer, and octave 3 fell under the floor). #0464 now seats the
+exposition's register as one decision: the answer drops an octave, as Bach's does 2 times in 15, before the subject
+moves.
+- `compose --genre invention --home-key C --seed 42` composes: 34 bars, 0 errors, 2 warnings.
+- `compose --genre duetto --home-key G --seed 1005` composes: 49 bars, 0 errors. Its row `prize_C_21_36` is gone
+  after #0463's re-sweep, but its shape, a countersubject over an answer near the compass top, is exactly the one
+  #0464 seats.
+- `tests/tempo_term_test.py`: 14 passed.
+
+**Question 2, the test's vehicle, is left as it is.** Choosing a roster piece "by property" still composes one
+drawn seed, so it moves the dependence on a seed composing rather than removing it. Any compose-vehicle test has
+that dependence, `compose_brief_output_test` included. The test asserts the tempo path, and a refusal in its vehicle
+is a real regression that the test should surface, as it did here.
