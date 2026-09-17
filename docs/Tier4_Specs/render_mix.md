@@ -520,8 +520,14 @@ generator resolves the bus `.rpp` via `ReaperHost.reverb_room_for(consort_mix.re
 — the consort's `reverb_room:` name through `reverb_rooms`, or `reverb_bus` (the
 default room) when it names none. Only the SELECTION is per-consort; the single-bus
 invariant below is unchanged (one room, fed by all voices — never per-track, which
-would be incompatible rooms). Each room's absolute IR path stays machine-specific and
-baked in its own `.rpp`.
+would be incompatible rooms). Each room's IR is committed in `fx_sources/ir/` beside its
+bus. ReaVerb bakes an absolute path into the bus `.rpp`, which goes stale whenever the
+checkout moves (#0240, #0470), so the generator never trusts it:
+`publisher.reverb_ir.render_bus_text` takes the IR's file name from the chunk, finds it in
+`ir/` beside the bus (refusing if absent), and writes its absolute path on this machine into
+the cloned chunk (only the path and its length fields change; the rewrite is read back).
+Before REAPER runs, the IR is read back out of the generated project and must exist
+(`assert_impulse_response_present`) -- a missing IR hangs a headless render on a modal dialog.
 
 When the resolved bus is set, the generator (`reaper_render.py`):
 

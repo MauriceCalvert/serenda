@@ -94,8 +94,9 @@ reverb_bus:        "src/publisher/fx_sources/reverb_bus.rpp"   # St Margaret's C
 # field (finding 0323), keyed by a logical room name -> committed bus .rpp, exactly as
 # fx_sources maps an instrument name -> its .rpp. Only the SELECTION of which saved bus
 # to clone is per-consort; the single-bus invariant (exactly one aux with sends, section
-# 5.4) is unaffected, and each room's absolute IR path stays machine-specific and baked
-# in its .rpp. The organ consort (data/consorts/organ.yaml) names `reverb_room: organ`;
+# 5.4) is unaffected. Each room's IR is committed in fx_sources/ir/ beside its bus; the
+# absolute path ReaVerb bakes into the .rpp is never trusted -- every render points it at
+# that file on this machine (publisher.reverb_ir, #0470). The organ consort (data/consorts/organ.yaml) names `reverb_room: organ`;
 # every other consort omits the field and renders through reverb_bus (St Margaret's).
 reverb_rooms:
   # Lady Chapel, St Albans Cathedral, T30 ~1.98 s: a larger church tuned for a detached

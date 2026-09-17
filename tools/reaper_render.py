@@ -54,7 +54,7 @@ import mido
 
 from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
-from publisher.reverb_ir import assert_impulse_response_present
+from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
 from publisher.rpp_sforzando import Remap, repoint_text
 from publisher.temperament import (
     Temperament, assert_tuned_patch, load_temperament, write_tuned_patch,
@@ -929,12 +929,12 @@ def main() -> None:
             f"-> {reverb_rpp}, but that file does not exist at render time; save "
             f"the reverb-bus REAPER project there")
         # The bus existing is not its ROOM existing: ReaVerb's IR is an absolute path
-        # buried in the plugin's base64 state, and a missing one hangs a headless
-        # render on a modal dialog -- or renders silently dry past it (#0240). Read it
-        # and refuse here, before REAPER is invoked.
-        logger.info("reverb IR %s (room %s)", assert_impulse_response_present(
-            rpp_path=reverb_rpp), consort_mix.reverb_room or "default")
-        reverb_nodes = parse_rpp(reverb_rpp.read_text(encoding="utf-8"))
+        # buried in the plugin's base64 state, which goes stale whenever the checkout
+        # moves (#0240, #0470). The render points it at the IR of the same name in ir/
+        # beside the bus, on this machine, and never trusts the committed path.
+        bus_text, ir = render_bus_text(rpp_path=reverb_rpp)
+        logger.info("reverb IR %s (room %s)", ir, consort_mix.reverb_room or "default")
+        reverb_nodes = parse_rpp(bus_text)
 
     project: str = build_project(
         base_nodes=base_nodes, specs=specs, out_flac=out_flac, bpm=bpm, ppq=ppq,
@@ -947,6 +947,10 @@ def main() -> None:
     if args.no_render:
         logger.info("--no-render: skipping REAPER; inspect %s", rpp_path)
         return
+    # A missing IR hangs a headless render on a modal dialog, or renders it dry (#0240): read
+    # the IR back out of the project REAPER will open, and refuse before invoking it.
+    if reverb_nodes is not None:
+        assert_impulse_response_present(rpp_text=project, where=str(rpp_path))
     # Every render is certified in temperament before REAPER runs (#0412).
     assert_render_in_temperament(
         host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix,

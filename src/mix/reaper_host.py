@@ -89,8 +89,9 @@ class ReaperHost:
     room SELECTION (finding 0323): the organ consort names ``organ`` -> the Lady Chapel
     bus; everything else omits the field and gets ``reverb_bus`` (St Margaret's). Only
     the SELECTION of which saved bus to clone is per-consort; the single-bus invariant
-    (exactly one aux with sends, section 5.4) is unaffected, and each room's absolute IR
-    path stays machine-specific and baked in its ``.rpp``. ``tuning`` is the temperament
+    (exactly one aux with sends, section 5.4) is unaffected. Each room's IR is committed in
+    ``fx_sources/ir/`` beside its bus, and every render points ReaVerb at it
+    (``publisher.reverb_ir``, #0470) rather than trusting the path baked in the ``.rpp``. ``tuning`` is the temperament
     every render is played in (``TuningSpec``)."""
 
     executable: str

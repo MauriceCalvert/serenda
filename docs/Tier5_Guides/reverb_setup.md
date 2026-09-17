@@ -200,11 +200,14 @@ and save it; the generator clones it into every render.
 ### 4.1 Path baking — do this first
 
 A convolution plugin stores the IR's **absolute path** inside the saved `.rpp`
-(just as the `fx_sources` bake absolute sample-library paths). So the IR must
-already sit at its **permanent** committed location before you load it, or the
-saved project points at a path that vanishes. Put the IR at
-`src/publisher/fx_sources/ir/<name>.wav` in the main checkout, then load it **from
-there** in REAPER.
+(just as the `fx_sources` bake absolute sample-library paths). Put the IR at
+`src/publisher/fx_sources/ir/<name>.wav` and load it **from there** in REAPER. The
+render does not trust the baked path (it went stale on 2026-08-01 and again on
+2026-09-17 when the checkout moved, #0240, #0470): it reads only the IR's **file name**
+from the chunk, finds that file in `ir/` beside the bus, and writes its path on this
+machine into the rendered project (`publisher.reverb_ir.render_bus_text`). So the IR
+must be committed in `ir/` under the same name, and the bus `.rpp` never needs
+re-saving after a move.
 
 ### 4.2 The track
 
@@ -332,6 +335,7 @@ rendering.
 | Muddy / boomy low end           | HPF too low, or too much send           | raise the return HPF; lower sends              |
 | Smeared, washed-out             | IR too reverberant (RT60 too long)      | pick a drier IR / config; lower sends          |
 | Render aborts naming `reverb_bus` | path set but file missing at render   | the `.rpp` must exist at the configured path   |
+| Render aborts: "convolves with 'x.wav', which is not in ...ir" | the bus names an IR not committed in `ir/` beside it | commit the IR there under that name (with attribution, §3.3), or `--no-reverb` |
 | "one shared reverb bus" assert  | more than one aux with sends            | never build a per-track reverb (§5.4)          |
 
 ---

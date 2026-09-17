@@ -1,88 +1,137 @@
-"""Read the impulse-response path out of a saved reverb-bus REAPER project.
+"""The impulse response a reverb-bus REAPER project convolves with: read it, and point it at
+the repo's own copy for a render (#0240, #0470).
 
-ReaVerb stores its IR as an ABSOLUTE, machine-specific path inside an opaque
-base64 VST state chunk, so a grep for the filename cannot see it and a moved
-asset goes undetected. REAPER answers a missing IR with a modal "Replace missing
-file" dialog, which a headless `-renderproject` cannot answer: the render BLOCKS
-FOREVER rather than failing, and a render that gets past the dialog runs on with
-the convolution offline, reports success, and produces a DRY file (#0240). This
-module reads the path so `tools/reaper_render.py` can assert it exists BEFORE
-invoking REAPER -- which turns an infinite hang into a message naming the file.
+ReaVerb stores its IR as an ABSOLUTE, machine-specific path inside an opaque VST state chunk,
+so moving the checkout silently breaks every committed bus. REAPER answers a missing IR with a
+modal "Replace missing file" dialog, which a headless `-renderproject` cannot answer: the
+render BLOCKS FOREVER, or runs on past it with the convolution offline, reports success and
+writes a DRY file (#0240). It broke once on 2026-08-01 (import-root collapse) and again on
+2026-09-17, when the repo moved from `D:\\projects\\Barok\\barok\\source\\serenda` (#0470).
 
-READ-ONLY by design. The chunk is REAPER's to write (operator ruling
-2026-08-01): the asset is re-pointed by opening it in REAPER and re-saving,
-never by hand-patching a length-prefixed field inside the base64.
+So a render never trusts the committed path (operator ruling 2026-09-17, "make it absolutely
+robust", superseding the 2026-08-01 read-only ruling). The IR lives in the repo, in `ir/`
+beside its bus. `render_bus_text` takes the IR's FILE NAME from the committed chunk, finds that
+file there, and returns the bus text with ReaVerb pointed at its absolute path on this machine.
+Before REAPER runs the render reads the path back out of the generated project and refuses
+unless it names an existing file. The committed buses are never rewritten by a render.
 
-Format basis: ReaVerb's state carries a `FILELDR` block -- the tag, a uint32
-block length, a uint32 file-kind field, then the NUL-terminated path. The block
-length is checked against the path it precedes, so a chunk that WAS hand-patched
-is rejected loudly instead of yielding a truncated path.
+The chunk layout (both committed buses, measured 2026-09-17). The block's base64 lines are
+REAPER's usual frame (``publisher.rpp_sforzando_cegp``): a header declaring the state length,
+the state, and a trailer. ReaVerb's state is
+    [40 bytes of parameters] "FILELDR\\0" [u32 block_len] [u32 kind] path "\\0"
+with ``block_len = 4 + len(path) + 1``, and the path is the last thing in the state. A rewrite
+changes only the path, block_len and the header's state length. It refuses any other shape
+rather than guess: two ReaVerbs, no or two FILELDR, a block_len that disagrees with the path,
+bytes after the path's NUL, or a non-ASCII path (the chunk's encoding is not documented). Every
+other byte is kept, and the rewritten block is decoded again and compared before it is returned.
 """
-import base64
+from dataclasses import dataclass
 from pathlib import Path
+
+from publisher.rpp_sforzando_cegp import decode_block, encode_block, vst_blocks
 
 _REAVERB_HEADER: str = '<VST "VST: ReaVerb'
 _IR_TAG: bytes = b"FILELDR\x00"
-_LEN_PREFIX_BYTES: int = 4        # uint32: the FILELDR block length
-_KIND_FIELD_BYTES: int = 4        # uint32: ReaVerb's file-kind field, ahead of the path
-_TERMINATOR_BYTES: int = 1        # the path's trailing NUL
+_U32: int = 4
+_TERMINATOR: bytes = b"\x00"
 _LITTLE: str = "little"
+IR_DIR_NAME: str = "ir"
 
 
-def _reaverb_state_base64(*, rpp_text: str) -> str:
-    """The base64 leaf lines of the project's one ReaVerb instance, concatenated."""
-    lines: list[str] = rpp_text.split("\n")
-    opens: list[int] = [i for i, line in enumerate(lines)
-                        if line.strip().startswith(_REAVERB_HEADER)]
-    assert len(opens) == 1, (
-        f"a reverb bus must hold exactly ONE ReaVerb instance, found {len(opens)}; "
-        f"the shared convolution room is configured once by hand "
-        f"(docs/Tier5_Guides/reverb_setup.md)")
-    body: list[str] = []
-    for line in lines[opens[0] + 1:]:
-        if line.strip() == ">":
-            return "".join(body)
-        body.append(line.strip())
-    assert False, (
-        "the ReaVerb <VST> block is never closed; the reverb-bus .rpp is malformed "
-        "and REAPER did not write it")
+@dataclass(frozen=True)
+class _ReaverbState:
+    """One ReaVerb block cut at its IR path: the line span, the frame parts, the state bytes
+    ahead of the FILELDR tag, the file-kind field, and the path."""
+    header_index: int
+    close_index: int
+    header: bytes
+    trailer: bytes
+    prefix: bytes
+    kind: bytes
+    path: str
+
+
+def _read(lines: list[str]) -> _ReaverbState:
+    """The one ReaVerb block of a project's lines, parsed and checked."""
+    spans: list[tuple[int, int]] = [(h, c) for h, c in vst_blocks(lines)
+                                    if lines[h].strip().startswith(_REAVERB_HEADER)]
+    assert len(spans) == 1, (
+        f"a reverb bus must hold exactly ONE ReaVerb instance, found {len(spans)}; the shared "
+        f"convolution room is configured once by hand (docs/Tier5_Guides/reverb_setup.md)")
+    header_index, close = spans[0]
+    header, state, trailer = decode_block(
+        [lines[i].strip() for i in range(header_index + 1, close)])
+    assert state.count(_IR_TAG) == 1, (
+        f"ReaVerb's state carries {state.count(_IR_TAG)} FILELDR blocks, not one: with none its "
+        f"convolution is empty and every render is DRY; with several the IR is ambiguous. Load "
+        f"one IR in REAPER and re-save the bus")
+    at: int = state.find(_IR_TAG)
+    head: int = at + len(_IR_TAG)
+    block_len: int = int.from_bytes(state[head:head + _U32], _LITTLE)
+    kind: bytes = state[head + _U32:head + 2 * _U32]
+    raw: bytes = state[head + 2 * _U32:]
+    end: int = raw.find(_TERMINATOR)
+    assert end >= 0, "the ReaVerb IR path has no NUL terminator; the VST state is truncated"
+    assert block_len == _U32 + end + len(_TERMINATOR), (
+        f"the ReaVerb FILELDR block claims {block_len} bytes but the path that follows it is "
+        f"{end} characters: the chunk is not REAPER's own. Re-save the bus in REAPER")
+    assert end + len(_TERMINATOR) == len(raw), (
+        f"{len(raw) - end - 1} bytes follow ReaVerb's IR path, a layout publisher.reverb_ir does "
+        f"not know; refusing to read or rewrite it")
+    assert raw[:end].isascii(), (
+        f"the ReaVerb IR path {raw[:end]!r} is not ASCII, and the chunk's text encoding is "
+        f"undocumented; refusing to guess it")
+    return _ReaverbState(header_index=header_index, close_index=close, header=header,
+                         trailer=trailer, prefix=state[:at], kind=kind,
+                         path=raw[:end].decode("ascii"))
 
 
 def impulse_response_path(*, rpp_text: str) -> Path:
-    """The absolute IR path ReaVerb will open, decoded out of its VST state."""
-    state: bytes = base64.b64decode(_reaverb_state_base64(rpp_text=rpp_text))
-    at: int = state.find(_IR_TAG)
-    assert at >= 0, (
-        "the reverb bus names no impulse response: ReaVerb's state carries no "
-        "FILELDR block, so its convolution is empty and every render through this "
-        "bus is DRY. Load the IR in REAPER and re-save the project.")
-    head: int = at + len(_IR_TAG)
-    block_len: int = int.from_bytes(
-        state[head:head + _LEN_PREFIX_BYTES], _LITTLE)
-    raw: bytes = state[head + _LEN_PREFIX_BYTES + _KIND_FIELD_BYTES:]
-    end: int = raw.find(b"\x00")
-    assert end >= 0, (
-        "the ReaVerb IR path has no NUL terminator; the VST state is truncated")
-    assert block_len == _KIND_FIELD_BYTES + end + _TERMINATOR_BYTES, (
-        f"the ReaVerb FILELDR block claims {block_len} bytes but the path that "
-        f"follows it is {end} characters, so the base64 was hand-patched without "
-        f"updating its length prefix. Re-point the IR by opening the project in "
-        f"REAPER and re-saving it (operator ruling 2026-08-01), never by editing "
-        f"the chunk.")
-    return Path(raw[:end].decode("utf-8"))
+    """The IR path ReaVerb will open, decoded out of its VST state."""
+    return Path(_read(rpp_text.split("\n")).path)
 
 
-def assert_impulse_response_present(*, rpp_path: Path) -> Path:
-    """Refuse a reverb render whose IR is missing, BEFORE REAPER is invoked."""
-    ir: Path = impulse_response_path(
-        rpp_text=rpp_path.read_text(encoding="utf-8"))
-    assert ir.exists(), (
-        f"the reverb bus {rpp_path} names an impulse response that is not there:\n"
-        f"    {ir}\n"
-        f"REAPER meets a missing IR with a modal 'Replace missing file' dialog that "
-        f"a headless -renderproject cannot answer, so this render would HANG; "
-        f"dismissed, it renders DRY and still reports success. The path is absolute "
-        f"and machine-specific by design (reaper.yaml S3.1) -- open the bus in "
-        f"REAPER, re-point ReaVerb at the IR, re-save. Or pass --no-reverb to render "
-        f"dry deliberately.")
+def with_impulse_response(*, rpp_text: str, ir: Path) -> str:
+    """*rpp_text* with its ReaVerb pointed at *ir*, every other byte kept."""
+    path: str = str(ir)
+    assert path.isascii() and _TERMINATOR.decode() not in path, (
+        f"IR path {path!r} must be ASCII with no NUL to be written into ReaVerb's chunk; move the "
+        f"checkout to an ASCII path")
+    lines: list[str] = rpp_text.split("\n")
+    old: _ReaverbState = _read(lines)
+    encoded: bytes = path.encode("ascii") + _TERMINATOR
+    state: bytes = (old.prefix + _IR_TAG + (_U32 + len(encoded)).to_bytes(_U32, _LITTLE)
+                    + old.kind + encoded)
+    rewritten: list[str] = encode_block(lines, old.header_index, old.close_index,
+                                        (old.header, state, old.trailer))
+    new: _ReaverbState = _read(rewritten)
+    assert (new.path, new.prefix, new.kind, new.trailer) == (
+        path, old.prefix, old.kind, old.trailer), (
+        "the rewritten ReaVerb block does not read back as the same state with the new IR path; "
+        "rewrite aborted")
+    return "\n".join(rewritten)
+
+
+def render_bus_text(*, rpp_path: Path) -> tuple[str, Path]:
+    """The bus at *rpp_path* as a render uses it: its ReaVerb pointed at the IR of the same file
+    name in ``ir/`` beside the bus, which must exist. Returns (text, that IR). Render-edge IO."""
+    text: str = rpp_path.read_text(encoding="utf-8")
+    name: str = impulse_response_path(rpp_text=text).as_posix().replace("\\", "/").rsplit("/", 1)[-1]
+    ir: Path = (rpp_path.parent / IR_DIR_NAME / name).resolve()
+    assert ir.is_file(), (
+        f"the reverb bus {rpp_path} convolves with {name!r}, which is not in {ir.parent}: the IR "
+        f"lives in the repo beside its bus. Commit it there (with its attribution, "
+        f"reverb_setup.md) or pass --no-reverb to render dry deliberately")
+    return with_impulse_response(rpp_text=text, ir=ir), ir
+
+
+def assert_impulse_response_present(*, rpp_text: str, where: str) -> Path:
+    """Refuse a render whose project names an IR that is not on disk, BEFORE REAPER is invoked:
+    a missing IR hangs the headless render on a modal dialog or renders it dry."""
+    ir: Path = impulse_response_path(rpp_text=rpp_text)
+    assert ir.is_file(), (
+        f"{where} names a reverb impulse response that is not there:\n    {ir}\n"
+        f"REAPER meets a missing IR with a modal 'Replace missing file' dialog that a headless "
+        f"-renderproject cannot answer, so this render would HANG; dismissed, it renders DRY and "
+        f"still reports success. Pass --no-reverb to render dry deliberately")
     return ir

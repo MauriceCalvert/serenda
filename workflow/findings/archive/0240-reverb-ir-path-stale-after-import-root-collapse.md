@@ -160,3 +160,12 @@ same missed corner, same commit.
 The five dry FLACs from 2026-08-01 still need re-rendering; that is an audition action, not a code
 one. And the embedded path remains absolute, so a future move of `fx_sources/` breaks the room
 again -- the difference is that it now breaks LOUDLY, at the first render, naming the file.
+
+## Superseded (2026-09-17, #0470): the render points the bus at the repo's IR
+
+It broke again when the checkout moved to `D:\projects\serenda`, exactly as "What this does not do" above
+predicted. The operator then ruled for fix direction 3 ("make it absolutely robust"), superseding the
+2026-08-01 read-only ruling: `publisher.reverb_ir.render_bus_text` takes the IR's file name from the chunk,
+finds it in `fx_sources/ir/` beside the bus, and rewrites only the path and its length fields in the
+rendered copy, reading the rewrite back before use. The committed bus is never rewritten, and a move no
+longer breaks the room.
