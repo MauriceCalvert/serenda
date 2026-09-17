@@ -7,9 +7,13 @@ REAPER runs, unless this directory holds that consort's certificate, current and
 
 **Status (2026-09-16):** 16 of the 17 consorts are certified. `harp` is not: its undamped strings
 pile up under the probe's repeated plucks and defeat the reading, and by operator ruling it stays
-uncertified -- so it does not render -- until a genre binds it (#0421, wontfix). The harpsichord
-and organ certificates cover the keys their patches sound (29-84 and 36-89); the operator ruled
-to narrow those instruments' compasses to match, which leaves the certificates current (#0420).
+uncertified -- so it does not render -- until a genre binds it (#0421, wontfix). The four
+harpsichord certificates (`harpsichord`, `harpsichord3`, `harpsichord4`, `flute_harpsichord`)
+were re-measured on the VCSL English harpsichord (operator 2026-09-16, "english harpsichord
+everywhere", replacing the Flemish Full) and cover its whole compass, keys 29-89: F1-A1 sound
+from the generated `(down to key 29)` patches (`tools/extend_sfz_downward.py`). The organ
+certificate covers the keys its patch sounds, 36-89, under a compass reaching 96 (#0420's open
+organ half).
 
 ## Why a certificate, not a reading of the piece
 

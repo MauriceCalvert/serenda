@@ -86,8 +86,8 @@ def check_the_keyboard_compass_is_the_whole_keyboard() -> None:
 
 
 def check_the_sounding_compass_stops_where_the_patch_has_no_samples(tmp_path: Path) -> None:
-    """HOLD: the VCSL Flemish harpsichord's case -- a patch mapping keys only up to 84 under a
-    compass reaching 91. The keys above are silent in every render, so the probe reads to 84."""
+    """HOLD: a patch mapping keys only up to 84 under a compass reaching 91 -- the shape of the
+    organ's gap (#0420). The keys above are silent in every render, so the probe reads to 84."""
     patch = tmp_path / "short.sfz"
     patch.write_text("<region> sample=a.wav lokey=40 hikey=84\n", encoding="utf-8")
     assert sounding_compass("flute_concert", [patch]) == (60, 84)

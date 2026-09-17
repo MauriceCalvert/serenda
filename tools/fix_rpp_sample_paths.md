@@ -15,7 +15,7 @@ instrument (recorders, viols, harpsichord, strings, …).
 
 Each instrument is rendered by the **Sforzando** VST3 sampler hosted inside its
 saved `.rpp`. Sforzando remembers *which* `.sfz` patch it loaded as an **absolute
-path** (e.g. `P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, Flemish - Full.sfz`).
+path** (e.g. `P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal (down to key 29).sfz`).
 
 Move a sample library — or check one out on a machine where the libraries live
 somewhere else — and every affected render **silently loads nothing**: no error, no

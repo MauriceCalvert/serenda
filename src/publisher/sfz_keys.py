@@ -2,10 +2,10 @@
 
 A temperament certificate must cover every key a consort voice can sound, and cannot cover a key
 its patch has no sample for: a note there is silent in every render, so it has no pitch to be in
-or out of temperament. The instrument files and the patches disagree at the top of two keyboards
--- the VCSL Flemish harpsichord maps keys 29-84 against a compass reaching 89, the Renaissance
-Organ 36-89 against 96 -- so the probe reads the part of each compass the patch sounds, and the
-certificate records the rest as silent.
+or out of temperament. An instrument file and its patch can disagree -- the Renaissance Organ maps
+keys 36-89 against a compass reaching 96 (#0420), as the VCSL Flemish harpsichord mapped 29-84
+against 89 before the English replaced it -- so the probe reads the part of each compass the patch
+sounds, and the certificate records the rest as silent.
 
 Read from the patch text itself, #includes expanded in place: each region's key range is its own
 ``lokey``/``hikey``/``key``, else its group's, master's or global's, else SFZ's default 0-127. A

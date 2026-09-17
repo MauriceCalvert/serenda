@@ -7,8 +7,9 @@ is its twin translated. This module finds that translation by cross-correlating 
 windows' log-frequency magnitude spectra over the first nine partials.
 
 It reads what a single fundamental cannot. A harpsichord's deep bass barely sounds its
-fundamental: in the VCSL Flemish samples F#0, G#0, A#0, D1 and A#1 put it at 0.5-4 % of the
-spectrum's peak, below the 5 % the per-piece reading needs (``publisher.recording_pitch``), while
+fundamental: in the VCSL Flemish samples (the house harpsichord until 2026-09-16; the English
+that replaced it certifies through the same reading, band slopes 0.998-1.000) F#0, G#0, A#0, D1
+and A#1 put it at 0.5-4 % of the spectrum's peak, below the 5 % the per-piece reading needs (``publisher.recording_pitch``), while
 the energy sits in partials 3-5. Measured on those samples and on the VPO flute's vibrato sample,
 resampled by known amounts, the correlation returns the shift to within 0.01 cents, and 5 ms of
 window jitter moves it by 0.01 cents. Whatever the samples carry of their own -- hand tuning,
