@@ -13,7 +13,9 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
                             full prize span. COMPOSE reads it, and the layered CS2 sweep
                             (--voices 3) reads it too, unioning the prize and subject spans;
                             browsably small.
-    _readme.csv             one row per prize, the browsable index.
+    _readme.csv             one row per library row, the browsable index: the subjects span
+                            in ranked order, then the prizes not listed there; `prize` and
+                            `listed` flag the span (a compose draws only `listed` rows).
     provenance.json         git rev, sweep tallies and `subject_source` of the run that produced
                             the frame.
     prize_<key>_<seed>_<NN>.{mid,note,pdf,yaml}    rendered prize demos.

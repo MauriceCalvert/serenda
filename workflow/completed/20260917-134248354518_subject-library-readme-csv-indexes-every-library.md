@@ -1,0 +1,3 @@
+## 2026-09-17 (13:42) — Subject library _readme.csv indexes every library row, not only prizes
+
+subject_dcp_readme indexed the prize span alone (non-prize rows carried no stem before 2026-09-15), so a compose's drawable `subjects:` span was invisible and the prize-less frames (4-4_2bar_bar_2v, _2v_line, _3v) had header-only indexes. Now one row per library row: the subjects span in ranked order, then prizes not listed there, deduplicated by content (live-sweep rows carry no stem), with `prize` and `listed` flag columns. Regenerated all six committed frames: 1bar_2v 500 (33 prizes), 1bar_2v_line 515 (16 prizes, 15 unlisted), 1bar_3v 288 (18), 2bar_2v 500, 2bar_2v_line 500, 2bar_3v 72. Tests: union/flags, prize-less frame, empty manifest; 62 targeted passed.

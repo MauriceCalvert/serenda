@@ -9,7 +9,7 @@ present in every checkout -- not the gitignored scratch -- and the rendered demo
 travel with it. No curation: the search already ranks and caps its survivors, and
 the committed copy is that search's own record. The provenance names the composer that
 built the rows (the manifest's `subject_source` stamp, `product: unrecorded` on a manifest
-that predates it). A `_readme.csv` prize index (subject_dcp_readme) is written beside them
+that predates it). A `_readme.csv` index of every library row (subject_dcp_readme) is written beside them
 so the library is browsable at a glance.
 """
 import json
@@ -77,7 +77,7 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     (dest / PROVENANCE_NAME).write_text(
         json.dumps(provenance, indent=2), encoding="utf-8")
     _copy_demos(src_dir=src.parent, dest=dest)
-    write_frame_readme(frame_dir=dest)  # the browsable prize index, kept in step
+    write_frame_readme(frame_dir=dest)  # the browsable library index, kept in step
     return frame_dir
 
 

@@ -8,7 +8,7 @@ rehydrates each prize row to its DcpSubjectResult (lossless -- the row carries t
 lines and the harmonic skeleton), renders the prize demo family with the canonical
 `prize_<key>_<seed>_<NN>` stems via the sweep's own write_top_n, stamps those stems into the
 manifest's prize rows, and regenerates the `_readme.csv` index so its `name` column matches the
-rendered files.
+rendered files and the stamped rows.
 
 It then NAMES the `subjects:` span (operator ruling 2026-09-15): every library row carries a
 stem, so a piece can say which subject it played and `--subject` can pin any of them. A name is

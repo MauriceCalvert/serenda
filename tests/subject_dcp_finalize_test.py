@@ -127,15 +127,17 @@ def check_write_top_n_names_every_survivor_but_renders_only_prizes(tmp_path: Pat
 
 
 def check_finalize_writes_a_matching_readme(tmp_path: Path) -> None:
-    """The regenerated `_readme.csv` names the rendered prize file exactly."""
+    """The regenerated `_readme.csv` names every stamped row, and its prize names the rendered prize file exactly."""
     path: Path = _killed_manifest(tmp_path, [_prize_row(), _plain_row()])
 
     finalize_manifest(manifest_path=path, tempo=110)
 
     with (tmp_path / README_CSV_NAME).open(encoding="utf-8", newline="") as fh:
-        names: list[str] = [r["name"] for r in csv.DictReader(fh)]
-    assert names == ["prize_C_42_00"]
-    assert (tmp_path / f"{names[0]}.mid").exists()
+        rows: list[dict] = list(csv.DictReader(fh))
+    prizes: list[str] = [r["name"] for r in rows if r["prize"] == "1"]
+    assert prizes == ["prize_C_42_00"]
+    assert (tmp_path / f"{prizes[0]}.mid").exists()
+    assert all(r["name"].startswith(("prize_", "subject_")) for r in rows), rows
 
 
 def check_finalize_preserves_the_header_tallies(tmp_path: Path) -> None:

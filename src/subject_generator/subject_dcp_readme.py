@@ -1,11 +1,13 @@
 """Build the per-frame `_readme.csv` index of the committed DCP subject library.
 
 The committed store `data/counterpoint/subjects/<frame>/` holds the sweep's
-manifest (`subject_prizes.yaml`) beside the rendered PRIZE demos. This module writes,
-in the same directory, a `_readme.csv` -- one row per prize (the named, rendered
-subjects; non-prize `subjects` rows carry no stem) -- summarising each subject's
-shape and its double-counterpoint capabilities at a glance, so the library is
-browsable without opening the YAML.
+manifest (`subject_prizes.yaml`) beside the rendered demos. This module writes, in the
+same directory, a `_readme.csv` -- one row per LIBRARY row: the `subjects:` span in its
+ranked order (the rows a compose draws), then every prize not listed there -- with
+`prize` / `listed` flags naming the span, summarising each subject's shape and its
+double-counterpoint capabilities at a glance, so the library is browsable without
+opening the YAML. (It indexed the prizes alone while non-prize rows carried no stem;
+every row is named since 2026-09-15, and a prize-less frame then indexed nothing.)
 
 Purely derived from the manifest, no engine import: it runs both at promotion
 time (subject_dcp_promote) and standalone (tools/dcp_subject_readme.py).
@@ -38,7 +40,7 @@ _FIFTH_STEPS: int = 4
 
 # Column order, verbatim, of the emitted `_readme.csv` header.
 _COLUMNS: tuple[str, ...] = (
-    "name", "notes", "csnotes", "ambitus", "leap3", "leap5",
+    "name", "prize", "listed", "notes", "csnotes", "ambitus", "leap3", "leap5",
     "shortest", "longest", "inv8", "inv10", "inv12",
     "strettos", "stretto_richness", "grail_quality", "inversions",
 )
@@ -73,12 +75,13 @@ def _whole_note_decimal(value: Fraction) -> float:
     return round(float(value), _DURATION_DECIMALS)
 
 
-def _row_for_prize(prize: dict) -> dict[str, object]:
-    """One `_readme.csv` row summarising a single prize row of the manifest. The stem
-    names the rendered demo; a live sweep's prize rows are not stem-named until the end
-    (write_top_n assigns stems), so an unnamed prize falls back to its identity
-    (`<mode>_<seed>`) -- the CSV can then be written alongside EVERY manifest rewrite,
-    matching the manifest's own killed-run durability."""
+def _row_for_prize(prize: dict, *, is_prize: bool, listed: bool) -> dict[str, object]:
+    """One `_readme.csv` row summarising a single manifest row, flagged by the spans it sits
+    in (*is_prize*: the prize span; *listed*: the `subjects:` span a compose draws from). The
+    stem names the row; a live sweep's rows are not stem-named until the end (write_top_n
+    assigns stems), so an unnamed row falls back to its identity (`<mode>_<seed>`, not unique
+    within a seed) -- the CSV can then be written alongside EVERY manifest rewrite, matching
+    the manifest's own killed-run durability."""
     stem = prize.get("stem") or f"{prize['home_mode']}_{prize['seed']}"
     subject_degrees: list = prize["subject_degrees"]
     subject_durations: list[str] = prize["subject_durations"]
@@ -94,6 +97,8 @@ def _row_for_prize(prize: dict) -> dict[str, object]:
     invertible: set[int] = {int(x) for x in (prize.get("invertible_at") or [])}
     return {
         "name": stem,
+        "prize": int(is_prize),
+        "listed": int(listed),
         "notes": len(subject_degrees),
         "csnotes": len(cs_degrees),
         "ambitus": max(subject_levels) - min(subject_levels),
@@ -113,17 +118,31 @@ def _row_for_prize(prize: dict) -> dict[str, object]:
     }
 
 
+def _identity(row: dict) -> tuple:
+    """What makes two manifest rows the same library row: the pair's lines, not the stem (a
+    live sweep's rows carry none, and the prize and subjects spans repeat a row verbatim)."""
+    return (row.get("home_mode"), row.get("seed"),
+            tuple(row["subject_degrees"]), tuple(row["subject_durations"]),
+            tuple(row["cs_degrees"]), tuple(row["cs_durations"]))
+
+
 def build_rows(manifest: dict) -> list[dict[str, object]]:
-    """Every prize of *manifest*, as a `_readme.csv` row, in manifest (ranked)
-    order. A prize-less frame (empty grail stratum) is legitimate -- it yields a
+    """Every library row of *manifest*, as a `_readme.csv` row: the `subjects:` span in its
+    ranked order, then each prize not listed there, in prize order -- one row per library row,
+    flagged `prize` and `listed`. An empty manifest (no subjects, no prizes) yields a
     header-only index, not an error."""
-    prizes: list = manifest.get("prizes", [])
-    return [_row_for_prize(p) for p in prizes]
+    subjects: list = manifest.get("subjects") or []
+    prizes: list = manifest.get("prizes") or []
+    prize_ids: set[tuple] = {_identity(p) for p in prizes}
+    listed_ids: set[tuple] = {_identity(s) for s in subjects}
+    ordered: list[dict] = list(subjects) + [p for p in prizes if _identity(p) not in listed_ids]
+    return [_row_for_prize(r, is_prize=_identity(r) in prize_ids, listed=_identity(r) in listed_ids)
+            for r in ordered]
 
 
 def write_frame_readme(*, frame_dir: Path) -> int:
     """Read *frame_dir*/`subject_prizes.yaml`, write *frame_dir*/`_readme.csv` (one
-    row per prize), and return the row count. LF-terminated to match the repo's
+    row per library row), and return the row count. LF-terminated to match the repo's
     normalised text blobs."""
     manifest_path: Path = frame_dir / PRIZES_MANIFEST
     assert manifest_path.is_file(), (

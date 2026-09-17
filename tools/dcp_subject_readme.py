@@ -4,9 +4,10 @@
         [--dest data/counterpoint/subjects] [--frame 4-4_1bar_bar_2v]
 
 For each frame directory under --dest that holds a `subject_prizes.yaml` manifest,
-writes a `_readme.csv` beside it -- one row per prize, columns:
-name, notes, csnotes, ambitus, leap3, leap5, shortest, longest,
-inv8, inv10, inv12, strettos, stretto_richness, inversions.
+writes a `_readme.csv` beside it -- one row per library row (the `subjects:` span in
+ranked order, then the prizes not listed there), columns:
+name, prize, listed, notes, csnotes, ambitus, leap3, leap5, shortest, longest,
+inv8, inv10, inv12, strettos, stretto_richness, grail_quality, inversions.
 
 Promotion (tools/dcp_promote_subjects.py) already regenerates this on every
 promote; this thin facade re-indexes an already-committed library in place
@@ -45,7 +46,7 @@ def main() -> None:
     )
     for frame_dir in frames:
         count: int = write_frame_readme(frame_dir=frame_dir)
-        print(f"indexed {count} prizes -> {frame_dir / '_readme.csv'}")
+        print(f"indexed {count} library rows -> {frame_dir / '_readme.csv'}")
 
 
 if __name__ == "__main__":

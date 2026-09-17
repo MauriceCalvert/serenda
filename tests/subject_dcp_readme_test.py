@@ -1,9 +1,11 @@
 """Tests for the per-frame `_readme.csv` prize index (subject_dcp_readme).
 
-The index is purely derived from the committed manifest -- one row per prize,
-summarising each subject's shape and its double-counterpoint capabilities. The
-tests cover the derived-column arithmetic, the both-voices duration span, a
-prize-less frame (header only), and the falsifiable rejects of malformed rows.
+The index is purely derived from the committed manifest -- one row per library row (the
+`subjects:` span in ranked order, then the prizes not listed there), flagged `prize` and
+`listed`, summarising each subject's shape and its double-counterpoint capabilities. The
+tests cover the derived-column arithmetic, the both-voices duration span, the span union and
+its flags, a prize-less frame (its listed rows, never header-only), an empty manifest (header
+only), and the falsifiable rejects of malformed rows.
 """
 import csv
 from pathlib import Path
@@ -47,6 +49,7 @@ def check_columns_derived_from_a_prize() -> None:
     row: dict = build_rows({"prizes": [_prize()]})[0]
     assert row == {
         "name": "prize_C_37_00",
+        "prize": 1, "listed": 0,
         "notes": 5, "csnotes": 1,
         "ambitus": 7,        # max(0,5,4,7,0) - min = 7
         "leap3": 1,          # diffs |5|,|1|,|3|,|7| -> one 3rd/4th (the 3)
@@ -82,16 +85,34 @@ def check_quality_columns_default_when_absent() -> None:
     assert row["stretto_richness"] == 0.0
 
 
-def check_prizeless_frame_yields_header_only(tmp_path: Path) -> None:
-    """A frame whose grail stratum is empty is legitimate: the index is written
-    with the header and no rows, never refused."""
+def check_the_index_is_every_library_row_once(tmp_path: Path) -> None:
+    """The subjects span in ranked order, then the prize not listed there. A prize that is also listed is ONE row
+    flagged both; the rows compose draws are all present. FALSIFIABLE against the prize-only index, which listed
+    two rows and dropped the listed non-prize."""
+    both: dict = _prize(stem="prize_C_37_00")
+    plain: dict = _prize(stem="subject_C_38_01", seed=38, subject_degrees=[1, 2, 3, 4, 5],
+                         invertible_at=[8], stretto_offsets=[], inversion_stretto_offsets=[])
+    unlisted: dict = _prize(stem="prize_C_39_02", seed=39, subject_degrees=[5, 4, 3, 2, 1])
+    rows: list[dict] = build_rows({"subjects": [both, plain], "prizes": [both, unlisted]})
+    assert [(r["name"], r["prize"], r["listed"]) for r in rows] == [
+        ("prize_C_37_00", 1, 1), ("subject_C_38_01", 0, 1), ("prize_C_39_02", 1, 0)], rows
+
+
+def check_prizeless_frame_indexes_its_listed_rows() -> None:
+    """A frame whose grail stratum is empty (the 2-bar line frame) still indexes the rows a compose draws."""
+    rows: list[dict] = build_rows({"subjects": [_prize(stem="subject_C_37_00")], "prizes": []})
+    assert [(r["name"], r["prize"], r["listed"]) for r in rows] == [("subject_C_37_00", 0, 1)]
+
+
+def check_empty_manifest_yields_header_only(tmp_path: Path) -> None:
+    """A manifest with no rows at all is written with the header and no rows, never refused."""
     (tmp_path / PRIZES_MANIFEST).write_text(
         yaml.safe_dump({"frame": {}, "subjects": [], "prizes": []}), "utf-8")
     count: int = write_frame_readme(frame_dir=tmp_path)
     assert count == 0
     lines: list[str] = (tmp_path / README_CSV_NAME).read_text(
         "utf-8").splitlines()
-    assert len(lines) == 1 and lines[0].startswith("name,notes,csnotes,")
+    assert len(lines) == 1 and lines[0].startswith("name,prize,listed,notes,csnotes,")
 
 
 def check_write_reads_manifest_and_round_trips(tmp_path: Path) -> None:
