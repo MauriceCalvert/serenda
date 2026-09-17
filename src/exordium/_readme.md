@@ -12,7 +12,11 @@ kopfmotiv engine at 128812bf.)
 - `exordium_span_assembly.py`, `exordium_span_events.py` — final assembly and per-event note
   materialisation.
 - `exordium_span_octave.py`, `exordium_span_register.py` — per-event octave choice and
-  per-voice register bands.
+  per-voice register bands. The exposition's register is ONE decision (`seat_exposition`, #0464):
+  the first voice keeps its band octave while the lower voices try the key-octave stack and then
+  one octave below it (Bach's answer seats), and only then does the first voice move, so a
+  counter-subject that cannot clear the answer is seated over a lower answer, never refused and
+  never in a tenor subject.
 
 **Recipes**
 
@@ -28,7 +32,8 @@ kopfmotiv engine at 128812bf.)
 - `exordium_safe_octave.py` — collision-dodging opening-octave search. Only a SEAT is priced: a
   line inside MIDI and its instrument's compass that keeps its register order against every voice
   sharing its body, so the counter-subject is never seated on or under the answer (#0408). No
-  seat refuses, naming each octave's reason.
+  seat returns the refusal naming each octave's reason; the exposition refuses only when no
+  register seats it (#0464).
 
 **The writer facade**
 

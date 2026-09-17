@@ -277,11 +277,14 @@ Replace `_build_exordium_events` with a generic recipe interpreter:
 
 1. Call `load_recipe(brief.exordium)`.
 2. Call `resolve_recipe(recipe, pair, brief)`.
-3. For each `ExordiumEvent`, call `_pick_voice_octave` (generalised
-   from `_pick_subject_octave`) and `_add_voice`.
+3. Seat the events as ONE register decision (#0464, as built:
+   `exordium_span.seat_exposition`): walk the first voice's ranked opening octaves
+   (`_exposition_octaves` -- nearest in band first, inside the compass) and, for each, the lower
+   voices' stack (a key-octave below, then one octave further, `_STACK_DROPS`), and take the
+   first register at which every event seats (`_find_safe_octave` dodges each event against the
+   voices it sounds with).
 4. Return the event list.
 
-The octave-finding logic is extracted into a single function
-`_pick_voice_octave` that takes any degree sequence and finds a
-safe register, replacing the separate `_pick_subject_octave` and
-`_find_safe_cs_octave` functions.
+The octave-finding logic is a single ranking, `_ranked_octaves`, that takes any degree
+sequence (it replaced `_pick_subject_octave`, `_find_safe_cs_octave` and, at #0464,
+`_pick_voice_octave`).

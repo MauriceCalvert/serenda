@@ -52,7 +52,7 @@ CEILING_EXCESS_QUADRATIC: float = 150.0
 FLOOR_DEFICIT_LINEAR: float = 50.0
 
 
-def _least_breach_octave(
+def _ranked_octaves(
     degrees: list[int],
     pitch_levels: list[int],
     home_key: str,
@@ -60,12 +60,13 @@ def _least_breach_octave(
     floor: int,
     ceiling: int,
     preferred: int,
-) -> int:
-    """The opening octave whose line has the least total out-of-band
-    [*floor*, *ceiling*] excess; ties to the octave nearest *preferred*, then the
-    lower octave (deterministic, A005). A probe octave whose line leaves valid MIDI
-    (a low consort line at octave 1) is not a viable seat and is skipped, never
-    crashing the strict converter (#0079)."""
+) -> list[int]:
+    """Every opening octave in [1, 7] whose line sounds in valid MIDI, best first: least total
+    out-of-band [*floor*, *ceiling*] excess, then nearest *preferred*, then the lower octave
+    (deterministic, A005). The in-band octaves of a line are contiguous, so the head is the
+    nearest in-band octave whenever one exists. A probe octave whose line leaves valid MIDI (a
+    low consort line at octave 1) is not a viable seat and is skipped, never crashing the strict
+    converter (#0079)."""
     candidates: list[tuple[int, int, int]] = []  # (excess, |oct-preferred|, oct)
     for octave in range(1, 8):
         line: list[int] | None = degrees_to_midi_or_none(
@@ -77,60 +78,70 @@ def _least_breach_octave(
         excess: int = sum(max(0, floor - p) + max(0, p - ceiling) for p in line)
         candidates.append((excess, abs(octave - preferred), octave))
     assert candidates, (
-        f"_least_breach_octave: no octave in [1, 7] seats the line in valid MIDI "
+        f"_ranked_octaves: no octave in [1, 7] seats the line in valid MIDI "
         f"for band [{floor}, {ceiling}], key {home_key}"
     )
-    return min(candidates)[2]
+    return [octave for _, _, octave in sorted(candidates)]
 
 
-def _pick_voice_octave(
+def _least_breach_octave(
     degrees: list[int],
     pitch_levels: list[int],
     home_key: str,
     opening_degree: int,
-    default_octave: int,
-    floor: int = SUBJECT_MIDI_FLOOR,
-    ceiling: int = SUBJECT_MIDI_CEILING,
+    floor: int,
+    ceiling: int,
+    preferred: int,
 ) -> int:
-    """Choose an opening octave that keeps a voice within its register band.
+    """The opening octave whose line has the least total out-of-band [*floor*, *ceiling*]
+    excess: the head of `_ranked_octaves`."""
+    return _ranked_octaves(
+        degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+        opening_degree=opening_degree, floor=floor, ceiling=ceiling, preferred=preferred,
+    )[0]
 
-    *floor* / *ceiling* are the voice's compass band. They default to the
-    keyboard-wide tessitura band (the single harpsichord body); a consort
-    voice rides its OWN instrument, so the caller passes that instrument's
-    planning band (#0079, A006: reach the instrument through the scoring
-    model). Voice-agnostic (D011): the band is the only register input, so
-    no soprano/bass branching is needed."""
+
+def _exposition_octaves(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    default_octave: int,
+    floor: int,
+    ceiling: int,
+    compass: tuple[int, int],
+) -> list[int]:
+    """The octaves the exposition's first voice may open at, best first (#0464): the nearest
+    octave to *default_octave* that seats the whole line in its band [*floor*, *ceiling*], then
+    the rest by `_ranked_octaves`, kept to the octaves whose line sounds inside the voice's
+    playable *compass* (L003). The band is the voice's register band -- the keyboard-wide
+    tessitura, or a consort voice's own instrument (#0079, A006) -- and the only register input
+    (D011). The exposition is seated as ONE decision -- the caller takes the
+    first octave at which every later event also finds a seat -- so a high key whose
+    in-band octave leaves no room above the answer seats the whole exposition lower, never
+    the answer alone."""
     assert floor < ceiling, (
-        f"_pick_voice_octave: band floor {floor} must be below ceiling "
+        f"_exposition_octaves: band floor {floor} must be below ceiling "
         f"{ceiling}; fix the instrument compass passed by the caller"
     )
-
-    def line_at(octave: int) -> list[int] | None:
-        return degrees_to_midi_or_none(
-            degrees=degrees,
-            pitch_levels=pitch_levels,
-            home_key=home_key,
-            opening_degree=opening_degree,
-            opening_octave=octave,
-        )
-
-    for offset in range(0, 4):
-        for direction in (0, 1, -1):
-            oct: int = default_octave + direction * offset
-            if oct < 1 or oct > 7:
-                continue
-            midi: list[int] | None = line_at(octave=oct)
-            if midi is not None and min(midi) >= floor and max(midi) <= ceiling:
-                return oct
-    # No octave seats the whole line in band (the line is wider than the compass,
-    # or it straddles an edge at the octave grid); take the least-breach octave
-    # (#0079: the former fallback checked only the floor and could park a wide line
-    # above the ceiling).
-    return _least_breach_octave(
+    ranked: list[int] = _ranked_octaves(
         degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
-        opening_degree=opening_degree, floor=floor, ceiling=ceiling,
-        preferred=default_octave,
+        opening_degree=degrees[0], floor=floor, ceiling=ceiling, preferred=default_octave,
     )
+    inside: list[int] = []
+    for octave in ranked:
+        line: list[int] | None = degrees_to_midi_or_none(
+            degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+            opening_degree=degrees[0], opening_octave=octave,
+        )
+        assert line is not None, "_ranked_octaves keeps only lines in valid MIDI"
+        if compass[0] <= min(line) and max(line) <= compass[1]:
+            inside.append(octave)
+    assert inside, (
+        f"_exposition_octaves: no octave seats the opening line inside the compass "
+        f"[{compass[0]}, {compass[1]}], key {home_key}, degrees {degrees}; the subject is wider "
+        f"than the instrument -- fix the subject draw"
+    )
+    return inside
 
 
 def _anchor_octave_in_band(

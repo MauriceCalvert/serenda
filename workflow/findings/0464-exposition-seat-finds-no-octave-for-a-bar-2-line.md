@@ -2,7 +2,7 @@
 id: 464
 slug: exposition-seat-finds-no-octave-for-a-bar-2-line
 severity: medium
-disposition: open
+disposition: implemented
 scope: exordium.exordium_safe_octave._find_safe_octave, exordium.exordium_span_octave.dodge_octave
 rules: [L003, L004, L021]
 blocked_by: []
@@ -69,3 +69,38 @@ to loosen the #0408 seat and not to transpose the answer. That moves the opening
 it goes to the ear.
 
 Measurement: `measure_answer_seat.py`, in the main checkout's `output\pruned_worktrees\f0464-seat-analysis\`.
+
+## Resolution (2026-09-17, branch `s/exposition-seat`)
+
+**The root, traced.** In Em/1105 the failing event is the countersubject (voice 0, bar 2). The drawn pair's
+countersubject descends in semiquavers onto B at beat 4, while the answer holds its top B (an octave above its first
+note). At the key-octave stack the answer spans B3-B4. The countersubject then either meets that held B4 (octave 5,
+B4-G5) or leaves the compass (octave 6, B5-G6, top 91 > 89). No register works while the answer takes the stack and
+the subject keeps its octave. Each voice's octave was chosen on its own, first the subject, then the answer, then the
+countersubject, with no look-ahead.
+
+**The fix: the exposition's register is ONE decision.** `exordium_span.seat_exposition` walks candidate registers
+and takes the first at which EVERY event seats. `_find_safe_octave` and `dodge_octave` now return the refusal
+instead of asserting, and the exposition refuses only when no register seats it.
+- The first voice's opening octaves come from `exordium_octave._exposition_octaves`: its band's nearest first, inside
+  the compass. `_ranked_octaves` is now the one ranking, and `_pick_voice_octave` is retired into it.
+- For each of those octaves the lower voices try the key-octave stack, then one octave further down
+  (`_STACK_DROPS = (0, 1)`). That is Bach's answer seat: a fourth under 9/15, a fifth under 4/15, an octave and a
+  fourth under 2/15, never further.
+
+**The ranking was decided by blind Bob, not by the first design.**
+- **First design:** the stack fixed, lowering the whole exposition. Em/1105 seated at subject E3, answer B2,
+  countersubject G5. Bob: NOT FIT -- "a tenor statement", then a tenth leap into the countersubject.
+- **As built:** keep the subject's band octave and drop the answer first. Em/1105 seats at subject E4-E5, answer
+  B2-B3, countersubject G5 -> B4, a third on from the subject's last note. Bob on bars 1-2: **FIT** ("the upper
+  hand's lift into bar 2 is fine as a line ... the wedge closes with purpose"). He noted the entry's two-and-a-half
+  octave spacing for two beats.
+
+**Verified.**
+- Invention C/1000 is byte-identical to master. Every piece whose first register already seats is unchanged by
+  construction.
+- `tests/exordium_exposition_register_test.py` uses Em/1105's own lines and must reject the old per-voice choice.
+- Targeted tests are green: 28 in the four exordium register modules.
+- Em/1105 now composes 37 bars with 1 error, #0406's close in bar 36 (repro added there). Bob's bars 3-8 NOT FIT
+  (the hands' spacing lurches across entries and episodes) is independent of the exposition, since bars 3+ are
+  byte-identical under both designs. Filed as #0466.

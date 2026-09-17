@@ -27,11 +27,19 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from exordium.exordium_octave import _exposition_octaves
 from exordium.exordium_recipe import load_recipe, resolve_recipe
+from exordium.exordium_safe_octave import NO_SEAT_FIX
 from exordium.exordium_span_assembly import assemble_notes
 from exordium.exordium_span_events import event_notes
 from exordium.exordium_span_octave import choose_octave, dodge_octave
 from exordium.exordium_span_register import band, shares_body
+
+# How many octaves below the key-octave stack a lower voice's first entry may seat. Bach's
+# lower-voice answer at the fifth, over the imitative P1 windows (canonical.db, #0464): a fourth
+# under the subject's first note 9 of 15, a fifth under 4, an octave and a fourth under 2 -- the
+# stack, and one octave below it; never further.
+_STACK_DROPS: tuple[int, ...] = (0, 1)
 
 
 def exordium_raw(
@@ -44,20 +52,82 @@ def exordium_raw(
     degree, midi) notes of the resolved recipe, each event seated at its chosen octave and carrying
     its material's own accidentals, R016-bounded to [0, exposition_end). The one statement of it --
     `render_exordium` spells these, and the harmonic planner reads them to give each chromatic its
-    chord (#0462). Octave choice reads no harmony, so this needs no grid."""
-    shares: dict[int, bool] = shares_body(scoring=scoring)
+    chord (#0462). Octave choice reads no harmony, so this needs no grid.
+
+    The exposition's register is ONE decision (`seat_exposition`, #0464). When no register seats
+    the whole exposition, this refuses naming each register's first unseated event (L021)."""
     recipe = load_recipe(name=brief.exordium)
-    resolved: list[ExordiumEvent] = resolve_recipe(
-        recipe=recipe, pair=pair, brief=brief,
+    return seat_exposition(
+        sounding=[
+            rev for rev in resolve_recipe(recipe=recipe, pair=pair, brief=brief)
+            if rev.material != "silent"
+        ],
+        key=pair.home_key,
+        default_octave=brief.opening_octave,
+        exposition_end=exposition_end,
+        scoring=scoring,
     )
-    key: str = pair.home_key
+
+
+def seat_exposition(
+    *,
+    sounding: list[ExordiumEvent],
+    key: str,
+    default_octave: int,
+    exposition_end: Fraction,
+    scoring: Scoring,
+) -> dict[int, list[tuple[Fraction, Fraction, int, int]]]:
+    """The raw notes of the *sounding* exposition events, seated as ONE register decision (#0464):
+    the first (opening octave, stack drop) at which EVERY event finds a seat.
+
+    The first voice keeps its band's nearest octave as long as any answer seat works: the lower
+    voices stack a key-octave under it, then one octave further down (`_STACK_DROPS`), before
+    the first voice itself moves (`_exposition_octaves` order). A counter-subject that must clear
+    the answer by more than the key-octave stack allows (it falls onto the answer's held top, or
+    a high key leaves no room under the compass) is then seated over a lower answer, not in a
+    tenor subject -- blind Bob, Em/1105 with the whole exposition lowered: "a tenor statement",
+    then a tenth leap into the counter-subject. A piece whose first register already seats is
+    unchanged."""
+    shares: dict[int, bool] = shares_body(scoring=scoring)
+    first: ExordiumEvent = sounding[0]
+    first_floor, first_ceiling = band(scoring=scoring, shares=shares, voice=first.voice)
+    refusals: list[str] = []
+    for first_octave in _exposition_octaves(
+        degrees=first.degrees, pitch_levels=first.pitch_levels, home_key=key,
+        default_octave=default_octave, floor=first_floor, ceiling=first_ceiling,
+        compass=scoring.voice_compass()[first.voice],
+    ):
+        for stack_drop in _STACK_DROPS:
+            seated: dict[int, list[tuple[Fraction, Fraction, int, int]]] | str = _seat_at_octave(
+                sounding=sounding, first_octave=first_octave, stack_drop=stack_drop, key=key,
+                shares=shares, exposition_end=exposition_end, scoring=scoring,
+            )
+            if not isinstance(seated, str):
+                return seated
+            refusals.append(f"opening octave {first_octave}, stack drop {stack_drop}: {seated}")
+    assert False, (
+        f"seat_exposition: no register seats the exposition, key {key}. "
+        f"{' | '.join(refusals)}. {NO_SEAT_FIX}"
+    )
+
+
+def _seat_at_octave(
+    *,
+    sounding: list[ExordiumEvent],
+    first_octave: int,
+    stack_drop: int,
+    key: str,
+    shares: dict[int, bool],
+    exposition_end: Fraction,
+    scoring: Scoring,
+) -> dict[int, list[tuple[Fraction, Fraction, int, int]]] | str:
+    """The exposition's raw notes with its first voice opened at *first_octave* and the lower voices
+    stacked *stack_drop* octaves further down, every event seated in order; or the first unseated
+    event's refusal."""
     raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
     voice_octaves: dict[int, int] = {}
     voice_events: dict[int, list] = {}
-
-    for rev in resolved:
-        if rev.material == "silent":
-            continue
+    for rev in sounding:
         voice_floor, voice_ceiling = band(
             scoring=scoring, shares=shares, voice=rev.voice,
         )
@@ -65,13 +135,14 @@ def exordium_raw(
         octave: int = choose_octave(
             rev=rev,
             key=key,
-            default_octave=brief.opening_octave,
+            first_octave=first_octave,
+            stack_drop=stack_drop,
             voice_octaves=voice_octaves,
             floor=voice_floor,
             ceiling=voice_ceiling,
             is_own_body=is_own_body,
         )
-        octave = dodge_octave(
+        seat: int | str = dodge_octave(
             rev=rev,
             key=key,
             octave=octave,
@@ -81,17 +152,18 @@ def exordium_raw(
             is_own_body=is_own_body,
             scoring=scoring,
         )
-        voice_octaves[rev.voice] = octave
+        if isinstance(seat, str):
+            return f"voice {rev.voice} {rev.material}: {seat}"
+        voice_octaves[rev.voice] = seat
 
         raw, events = event_notes(
             rev=rev,
-            octave=octave,
+            octave=seat,
             key=key,
             exposition_end=exposition_end,
         )
         raw_by_voice.setdefault(rev.voice, []).extend(raw)
         voice_events.setdefault(rev.voice, []).extend(events)
-
     return raw_by_voice
 
 
@@ -118,8 +190,8 @@ def render_exordium(
     cannot recur.
 
     Each voice's octave is seated inside the compass of the instrument
-    actually scored to it (#0079, A006): the first voice picks within its
-    own band, the others anchor the keyboard's octave-per-voice stack into
+    actually scored to it (#0079, A006): the first voice opens at the
+    exposition's one register decision (nearest its own band, #0464), the others anchor the keyboard's octave-per-voice stack into
     THEIR band, and the collision dodge prices floor/ceiling against THAT
     instrument. On the single-body keyboard the per-voice bands reproduce
     the historic placement (byte-identical); on a consort each recorder

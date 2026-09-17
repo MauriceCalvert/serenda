@@ -29,6 +29,13 @@ from exordium.exordium_octave import (
 _GAP_PENALTY_THRESHOLD_ST: float = 24.0
 _COLLISION_PENALTY: float = 1000.0
 _GAP_EXCESS_PENALTY: float = 100.0
+# How a refusal to seat is fixed: the tail of the exposition's no-seat assert (#0464).
+NO_SEAT_FIX: str = (
+    "A seat must sound inside valid MIDI and the instrument's compass (L003) and keep its "
+    "register order against every voice sharing its body, never on or across one (L004, #0408). "
+    "Fix the line or the seat that produced it (the voice it sounds against, the subject draw); "
+    "never seat an unplayable or inverted octave (L021, fallback is a sin)"
+)
 
 
 def _seat_line(
@@ -133,8 +140,10 @@ def _find_safe_octave(
     floor: int = SUBJECT_MIDI_FLOOR,
     ceiling: int = SUBJECT_MIDI_CEILING,
     band_is_hard: bool = False,
-) -> int:
-    """Find an opening octave that avoids collisions with already-rendered events.
+) -> int | str:
+    """The opening octave that avoids collisions with already-rendered events, or -- when no
+    octave is a seat -- the refusal naming each octave's reason, which the exposition reads to seat
+    itself as one decision before anything refuses (#0464).
 
     Only a SEAT is ever priced (`_seat_line`): its line sounds inside valid MIDI and the
     voice's playable *compass* (L003), and keeps its register order against every voice
@@ -153,8 +162,8 @@ def _find_safe_octave(
     leaves band_is_hard False and the historic soft pricing stands --
     byte-identical. Voice-agnostic (D011).
 
-    When NO octave in the sweep is a seat, this refuses naming the line and each
-    octave's reason, rather than returning an unplayable or inverted one (L021)."""
+    When NO octave in the sweep is a seat, this returns the refusal naming the line and each
+    octave's reason, never an unplayable or inverted octave (L021)."""
     assert floor < ceiling, (
         f"_find_safe_octave: band floor {floor} must be below ceiling "
         f"{ceiling}; fix the instrument compass passed by the caller"
@@ -206,15 +215,13 @@ def _find_safe_octave(
     # `best_oct` was pre-seeded from `in_band_octaves` -- a line inside its own instrument's
     # band sounds, and a voice alone on its body has no register order to keep -- so that
     # seat is viable and this does not fire. Otherwise there is no octave to return, and
-    # inventing one would be a fallback (L021): refuse, naming the seat. The sweep revisits the
-    # default octave at every offset (direction 0), so the message names each reason once.
-    assert best_penalty < float("inf") or allowed is not None, (
-        f"_find_safe_octave: no opening octave seats this line -- opening degree {degrees[0]}, "
+    # inventing one would be a fallback (L021): return the refusal, naming each octave's reason.
+    # The sweep revisits the default octave at every offset (direction 0), so the message names
+    # each reason once.
+    if best_penalty < float("inf") or allowed is not None:
+        return best_oct
+    return (
+        f"no opening octave seats this line -- opening degree {degrees[0]}, "
         f"key {home_key}, onset {start}, default octave {default_octave}, compass "
-        f"[{compass[0]}, {compass[1]}]: {'; '.join(dict.fromkeys(not_seats))}. A seat must sound "
-        f"inside valid MIDI and the instrument's compass (L003) and keep its register order "
-        f"against every voice sharing its body, never on or across one (L004, #0408). Fix the "
-        f"line or the seat that produced it (the voice it sounds against, the subject draw); "
-        f"never seat an unplayable or inverted octave (L021, fallback is a sin)"
+        f"[{compass[0]}, {compass[1]}]: {'; '.join(dict.fromkeys(not_seats))}"
     )
-    return best_oct

@@ -121,7 +121,7 @@ def check_shared_body_counter_subject_is_seated_above_the_answer() -> None:
     assert _line(_CS_1005, 2) == [52, 62, 69, 74] and _line(_CS_1005, 3) == [64, 74, 81, 86]
     assert _price(_CS_1005, 2, _ANSWER_1005) < _price(_CS_1005, 3, _ANSWER_1005), (
         "precondition: the inverted seat must be the cheaper price, or this fixture has no teeth")
-    chosen: int = dodge_octave(
+    chosen: int | str = dodge_octave(
         rev=_CS_1005, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1005},
         floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING, is_own_body=False,
         scoring=keyboard_scoring("harpsichord", voice_count=2))
@@ -133,7 +133,7 @@ def check_distinct_bodies_may_cross() -> None:
     order and the cheaper crossed seat stands. Proves the screen is keyed by body, not applied to
     every pair."""
     consort: Scoring = _consort(low=36, high=100)
-    chosen: int = dodge_octave(
+    chosen: int | str = dodge_octave(
         rev=_CS_1005, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1005},
         floor=36, ceiling=100, is_own_body=True, scoring=consort)
     assert chosen == 2, f"a distinct-body pair was screened: octave {chosen}, expected the crossed 2"
@@ -141,17 +141,18 @@ def check_distinct_bodies_may_cross() -> None:
 
 def check_no_seat_refuses_by_name() -> None:
     """Keyboard hands against an answer that climbs to A5: octaves 1-4 meet or cross it and 5-7
-    leave the harpsichord, so there is no seat -- the search refuses, naming each octave's reason,
-    rather than returning the inverted octave 2 it used to pick (L021)."""
+    leave the harpsichord, so there is no seat -- the search returns its refusal, naming each
+    octave's reason, rather than the inverted octave 2 it used to pick (L021); the exposition then
+    tries its next register before it refuses (#0464)."""
     onsets: list[Fraction] = [_ENTRY + o for o in _build_onsets(durations=_CS_1004.durations)]
     assert _breaks_register_order(
         my_midi=_line(_CS_1004, 2), my_onsets=onsets, my_durations=_CS_1004.durations,
         events_above=[], events_below=_ANSWER_1004), "precondition: the old seat inverts the pair"
-    with pytest.raises(AssertionError, match="no opening octave seats this line"):
-        dodge_octave(
-            rev=_CS_1004, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1004},
-            floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING, is_own_body=False,
-            scoring=keyboard_scoring("harpsichord", voice_count=2))
+    refusal: int | str = dodge_octave(
+        rev=_CS_1004, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1004},
+        floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING, is_own_body=False,
+        scoring=keyboard_scoring("harpsichord", voice_count=2))
+    assert isinstance(refusal, str) and "no opening octave seats this line" in refusal, refusal
 
 
 def check_the_register_relation_cannot_be_omitted() -> None:

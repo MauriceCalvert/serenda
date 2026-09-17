@@ -1,8 +1,8 @@
 """Per-event octave choice for the exordium span renderer.
 
 Two steps lifted out of render_exordium (M008): choose_octave picks the opening
-octave for a voice's first event (first voice picks in its band; later voices
-stack one octave below, a consort line anchoring that stack into its own band),
+octave for a voice's first event (the first voice opens at the exposition's one register
+decision, #0464; later voices stack one octave below, a consort line anchoring that stack into its own band),
 and dodge_octave prices the collision avoidance against the already-rendered
 events, among the octaves that keep the event on its instrument and in its
 register order against the voices sharing its body (#0408).
@@ -13,26 +13,26 @@ from fractions import Fraction
 from common import voice_layout
 from common.domain import ExordiumEvent, Scoring
 from common.note_event import NoteEvent as _Event
-from exordium.exordium_writer import (
-    _anchor_octave_in_band,
-    _find_safe_octave,
-    _pick_voice_octave,
-)
+from exordium.exordium_safe_octave import _find_safe_octave
+from exordium.exordium_writer import _anchor_octave_in_band
 
 
 def choose_octave(
     *,
     rev: ExordiumEvent,
     key: str,
-    default_octave: int,
+    first_octave: int,
+    stack_drop: int,
     voice_octaves: dict[int, int],
     floor: int,
     ceiling: int,
     is_own_body: bool,
 ) -> int:
     """The opening octave for *rev* before collision avoidance. A voice that
-    already has an octave keeps it. The first voice picks within its own band;
-    a later voice stacks one octave below the first -- a shared-body keyboard
+    already has an octave keeps it. The first voice opens at *first_octave*, the
+    exposition's one register decision (`exordium_span.seat_exposition`, #0464);
+    a later voice stacks one octave below the first, and *stack_drop* octaves
+    further down when that decision drops the stack -- a shared-body keyboard
     hand takes that blind stack unchanged (historic, byte-identical), while a
     consort line uses the stack only as a PREFERENCE and anchors it into its
     own instrument's band, lifting a voice that would otherwise stack below
@@ -40,18 +40,10 @@ def choose_octave(
     if rev.voice in voice_octaves:
         return voice_octaves[rev.voice]
     if not voice_octaves:
-        return _pick_voice_octave(
-            degrees=rev.degrees,
-            pitch_levels=rev.pitch_levels,
-            home_key=key,
-            opening_degree=rev.degrees[0],
-            default_octave=default_octave,
-            floor=floor,
-            ceiling=ceiling,
-        )
+        return first_octave
     first_voice: int = min(voice_octaves)
     stacked: int = (
-        voice_octaves[first_voice] - (rev.voice - first_voice)
+        voice_octaves[first_voice] - (rev.voice - first_voice) - stack_drop
     )
     if not is_own_body:
         return stacked
@@ -75,10 +67,12 @@ def dodge_octave(
     ceiling: int,
     is_own_body: bool,
     scoring: Scoring,
-) -> int:
+) -> int | str:
     """The collision-avoiding octave: if *rev* overlaps any already-rendered
     event of another voice, re-price the octave against those events; else
-    keep *octave* unchanged (byte-identical off the overlap path).
+    keep *octave* unchanged (byte-identical off the overlap path). When no octave
+    is a seat, the refusal naming each octave's reason instead (#0464: the
+    exposition tries its next register before anything refuses).
 
     The overlap is also the exposition's REGISTER RELATION, and *scoring* is where
     the caller knows it (#0408): a voice sharing *rev*'s body (`voice_bodies`, the

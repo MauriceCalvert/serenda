@@ -133,11 +133,12 @@ class CheckExordiumPickerPrefersTessitura:
             _Event(onset=Fraction(0), duration=Fraction(1, 2),
                    pitch=base4 - 13, channel=1, velocity=80),
         ]
-        chosen: int = _find_safe_octave(
+        chosen: int | str = _find_safe_octave(
             degrees=degrees, pitch_levels=pls, durations=durations,
             other_events=events, home_key="C", default_octave=4,
             compass=_MIDI_COMPASS, events_above=[], events_below=[],
         )
+        assert isinstance(chosen, int), chosen
         midi: list[int] = degrees_to_midi_with_octave(
             degrees=degrees, pitch_levels=pls, home_key="C",
             opening_degree=1, opening_octave=chosen,
@@ -196,11 +197,12 @@ def check_octave_dodge_skips_a_candidate_whose_line_leaves_midi() -> None:
         _Event(onset=Fraction(0), duration=Fraction(1, 2),
                pitch=base4 + 1, channel=1, velocity=80),
     ]
-    chosen: int = _find_safe_octave(
+    chosen: int | str = _find_safe_octave(
         degrees=degrees, pitch_levels=pls, durations=durations,
         other_events=events, home_key="C", default_octave=4,
         compass=_MIDI_COMPASS, events_above=[], events_below=[],
     )
+    assert isinstance(chosen, int), chosen
     assert degrees_to_midi_or_none(
         degrees=degrees, pitch_levels=pls, home_key="C",
         opening_degree=1, opening_octave=chosen,
@@ -210,16 +212,16 @@ def check_octave_dodge_skips_a_candidate_whose_line_leaves_midi() -> None:
 def check_octave_dodge_refuses_when_no_octave_seats_the_line() -> None:
     """The other half of the must-reject: when EVERY octave drives the line out of MIDI
     there is no seat to return. Screening must not become a fallback that hands back an
-    unplayable octave -- the search refuses and names the seat (L003/L021)."""
-    with pytest.raises(AssertionError, match="no opening octave"):
-        _find_safe_octave(
-            # 203 = 29 * 7, so the second note still reads degree 1 (the invariant the
-            # converters assert) while leaving MIDI at every octave of the sweep.
-            degrees=[1, 1], pitch_levels=[0, 203],
-            durations=[Fraction(1, 4), Fraction(1, 4)],
-            other_events=[], home_key="C", default_octave=4,
-            compass=_MIDI_COMPASS, events_above=[], events_below=[],
-        )
+    unplayable octave -- the search returns the refusal, naming the seat (L003/L021)."""
+    refusal: int | str = _find_safe_octave(
+        # 203 = 29 * 7, so the second note still reads degree 1 (the invariant the
+        # converters assert) while leaving MIDI at every octave of the sweep.
+        degrees=[1, 1], pitch_levels=[0, 203],
+        durations=[Fraction(1, 4), Fraction(1, 4)],
+        other_events=[], home_key="C", default_octave=4,
+        compass=_MIDI_COMPASS, events_above=[], events_below=[],
+    )
+    assert isinstance(refusal, str) and "no opening octave" in refusal, refusal
 
 
 def check_register_apex_is_per_voice_over_three_instruments() -> None:

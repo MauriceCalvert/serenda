@@ -92,3 +92,15 @@ judged against the planned iv half of bar 35. The #0394 analysis adds a fact to 
 
 Re-running the repro after #0425 re-anchors the window will tell them apart. Until then this finding is
 blocked on #0394 (to land) and #0425.
+
+## Update 2026-09-17 -- a second key: invention Em/1105
+
+Once #0464 let invention Em/1105 through its exposition (branch `s/exposition-seat`), its only checker error is this
+class: `bar 36 beat 2: unwarranted_chromatic (soprano) -- D#5 in the iv (PD) slot of E minor`. The trace plans bar 36
+as `iv | V` and bar 37 as `V | i`; the close's upper line sounds the leading tone D#5 at beat 2 of the iv half, over a
+bass C3 that moves to D#3 at beat 4. Same shape as Am/1003: a dominant tone of the retrieved gesture judged against the
+fixed half-bar iv annotation. Repro (after #0464 lands):
+
+```
+.venv\Scripts\python.exe tools\compose.py --genre invention --home-key Em --seed 1105 --out output\f0406_em1105 --no-pdf --mechanical
+```

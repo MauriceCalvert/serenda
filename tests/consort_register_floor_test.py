@@ -23,7 +23,7 @@ from common.domain import Instrument, Scoring
 from episode.render_grids import best_octave_shift_into_compass
 from exordium.exordium_writer import (
     _anchor_octave_in_band,
-    _pick_voice_octave,
+    _exposition_octaves,
 )
 from theory.harmony import degrees_to_midi_with_octave
 
@@ -77,11 +77,10 @@ class CheckConsortFloorPrevention:
     def check_first_voice_picks_in_compass(self) -> None:
         # The alto opens the exposition; its octave must seat the whole line
         # inside [65, 88], reached through the scored instrument's band.
-        octave: int = _pick_voice_octave(
+        octave: int = _exposition_octaves(
             degrees=_DEGREES, pitch_levels=_PITCH_LEVELS, home_key=_KEY,
-            opening_degree=_DEGREES[0], default_octave=4,
-            floor=_ALTO[0], ceiling=_ALTO[1],
-        )
+            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO,
+        )[0]
         line: list[int] = _line(opening_octave=octave)
         assert all(_ALTO[0] <= p <= _ALTO[1] for p in line), (
             f"alto exposition line {line} left its compass {_ALTO}"
@@ -146,11 +145,10 @@ class CheckFalsifiability:
         # tenor / bass this dropped the line below the floor -- the defect the
         # prevention checks above must now forbid.
         scoring: Scoring = _consort_scoring()
-        first_octave: int = _pick_voice_octave(
+        first_octave: int = _exposition_octaves(
             degrees=_DEGREES, pitch_levels=_PITCH_LEVELS, home_key=_KEY,
-            opening_degree=_DEGREES[0], default_octave=4,
-            floor=_ALTO[0], ceiling=_ALTO[1],
-        )
+            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO,
+        )[0]
         below_floor_found: bool = False
         for voice in (1, 2):
             blind_octave: int = first_octave - voice
@@ -167,11 +165,10 @@ class CheckFalsifiability:
     def check_anchor_beats_the_blind_stack(self) -> None:
         # On the same input the band anchor must keep the voice in compass
         # where the blind stack did not -- the fix, demonstrated.
-        first_octave: int = _pick_voice_octave(
+        first_octave: int = _exposition_octaves(
             degrees=_DEGREES, pitch_levels=_PITCH_LEVELS, home_key=_KEY,
-            opening_degree=_DEGREES[0], default_octave=4,
-            floor=_ALTO[0], ceiling=_ALTO[1],
-        )
+            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO,
+        )[0]
         for band, voice in ((_TENOR, 1), (_BASS, 2)):
             blind_octave: int = first_octave - voice
             anchored: int = _anchor_octave_in_band(

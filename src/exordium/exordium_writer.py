@@ -27,7 +27,7 @@ from exordium.exordium_octave import (
     _has_collision_with_events,
     _load_tessitura_ceiling,
     _octaves_in_band,
-    _pick_voice_octave,
+    _exposition_octaves,
 )
 from exordium.exordium_safe_octave import _find_safe_octave
 from exordium.exordium_perf import (
