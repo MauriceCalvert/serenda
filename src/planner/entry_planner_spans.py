@@ -26,7 +26,8 @@ from common.domain import (
 )
 from planner import arc_planner
 from planner.entry_planner_build import _build_entry
-from planner.entry_planner_lines import _fit_and_assign, treatment_for
+from planner.entry_planner_lines import _fit_and_assign
+from planner.entry_planner_treatment import treatment_for
 from planner.entry_planner_registers import _registers_for_entry
 from planner.entry_planner_seam import _adjacent_context_notes
 from planner.entry_planner_answer import exposition_key
@@ -46,7 +47,7 @@ def _on_structural_arrival(
     revision 2026-08-22): a modulation onset need not plant the root in the bass,
     but a stretto (subject in both voices, no independent bass) is still
     contrapuntally unwelcome exactly at a key seam, so it must not be proposed
-    there (entry_planner_lines.treatment_for). The harmonic grid is planned AFTER
+    there (entry_planner_treatment.treatment_for). The harmonic grid is planned AFTER
     entries, so the arrival's chord root is unknown here -- the bar is the signal."""
     key_starts: set[int] = {b for b, _ in key_journey}
     return any(

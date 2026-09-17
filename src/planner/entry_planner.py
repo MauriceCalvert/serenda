@@ -12,7 +12,8 @@ here so external callers resolve them unchanged at
 `planner.entry_planner`:
   * entry_planner_octaves   -- explicit (degree, octave) octave assignment
   * entry_planner_registers -- per-entry register derivation and fitting
-  * entry_planner_lines     -- treatment selection and line/octave mapping
+  * entry_planner_treatment -- treatment selection (which device an entry takes)
+  * entry_planner_lines     -- line/octave mapping per treatment
   * entry_planner_seam      -- seam-context notes and add-only fault filter
   * entry_planner_build     -- entry building and the realisation gate
   * entry_planner_spans  -- exposition/development/peroration placement
@@ -32,6 +33,8 @@ from planner.entry_planner_lines import (
     _fit_and_assign,
     _inversion_octaves,
     _line_for_voice,
+)
+from planner.entry_planner_treatment import (
     certified_stretto_delays,
     stretto_viable,
     treatment_for,

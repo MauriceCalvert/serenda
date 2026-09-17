@@ -413,3 +413,8 @@ measure it before it is a finding.
   the #0207 gather deploy (about 1 in 7), which replaces the only body device with `D.pedal`
   (`device_schedule_gather.deploy_pre_cadence_gather` checks `devices[-2]` alone) — a body of
   `MIN_BODY_BARS` on a dominant pedal. Find a seed before filing.
+- **The invention's inversion placement is a clock, not a draw (L028 family 2).** `entry_planner_treatment.treatment_for`
+  inverts every third development entry (`dev_index % INVERSION_DEV_PERIOD`), a modulus on an entry index selecting
+  a musical value. It predates L028 and was moved verbatim under M008 at #0368, justified in place. Measure where Bach
+  places inverted statements in the two-part inventions (position in the development, key area, distance from the
+  previous one) and draw the placement.

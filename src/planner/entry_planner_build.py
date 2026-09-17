@@ -26,7 +26,8 @@ from planner.entry_planner_crossing import (
     deep_inversion_count,
     muddy_crossing_count,
 )
-from planner.entry_planner_lines import _fit_and_assign, certified_stretto_delays
+from planner.entry_planner_lines import _fit_and_assign
+from planner.entry_planner_treatment import certified_stretto_delays
 from planner.entry_planner_mirror import (
     device_proposals,
     is_scheduled_device,

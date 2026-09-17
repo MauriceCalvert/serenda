@@ -72,7 +72,7 @@ def _attest_delayed_imitation(
         verdicts.insert(0, DeviceVerdict(
             "mirror_stretto" if mirror else "self_stretto", False,
             f"the device is scheduled and the subject certifies it, but no {treatment} entry reached the "
-            f"plan -- the planner never placed it (entry_planner_lines.treatment_for refuses it on a "
+            f"plan -- the planner never placed it (entry_planner_treatment.treatment_for refuses it on a "
             f"structural arrival); fix the placement, not the gate",
         ))
     return verdicts

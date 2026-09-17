@@ -2,7 +2,7 @@
 id: 368
 slug: inversion-entry-sounds-an-uncertified-countersubject
 severity: medium
-disposition: open
+disposition: implemented
 scope: planner.entry_planner_lines
 rules: [D012]
 blocked_by: []
@@ -101,3 +101,42 @@ invention Dm 1000 on `a7f4beaa`).
 
 Scripts (main checkout): `output\pruned_worktrees\f0368-bach-inversion-measure\`,
 `measure_inversion_accompaniment.py` (exact) and `mia2.py K TOL` (tolerant).
+
+## Resolution (2026-09-17, branch `s/inversion-free-counter`)
+
+**Ruling taken (operator delegated the decision, 2026-09-17: "make sensible decisions yourself").** The corpus
+supports the second option, and it was built: an inversion entry sets a FREE COUNTER-LINE, constructed against the
+inverted subject, never the countersubject.
+
+**`counterpoint.inversion_counter`.**
+- **The subject it works on** is the renderer's mirror: degrees about the first degree, pitch levels negated. The
+  line is built against it by the line frame's own composer (`cs_build_compose`: Bach's countersubject figures,
+  inside the envelope that keeps the pair gate and the octave inversion clean).
+- **Where it lands:** on a degree consonant with the inverted subject's last note.
+- **Certification:** as a pair would be, octave-invertible (`certify.invertibility_profile`). The counter voice may
+  be seated above a lower-led inverted subject.
+- **Determinism:** the draw is seeded by the subject's own lines in its mode's canonical key. The planner and the
+  renderer therefore read one line in every key (A005).
+- **Capability, not substitution:** a pair against whose inversion nothing constructs admits no inversion entry
+  (`treatment_for`), as a pair without a certified offset admits no stretto.
+
+**Readers.** `entry_planner_lines._line_for_voice` (the counter voice's degrees and pitch levels, which its octaves
+are fitted over) and `entry_renderer_treatments._emit_inversion` (degrees and durations). The woven sinfonia's
+inversions are its own path (`weaver_station`), and sinfonia C/1000 is byte-identical.
+
+**Verified.**
+- `tests/inversion_counter_test.py` checks three things. The line certifies against the inverted subject. The
+  countersubject FAILS that certification (the teeth: the combination the old entry sounded). Am, Dm and Gm get one
+  line.
+- Targeted tests are green: 147 across entry planner, renderer and harmony windows.
+- **Invention Am/Dm/Gm x seeds 1000-1005 against master:** `parallel_perfect` warnings 71 -> 3. Warnings fall on
+  seeds 1001-1005 (e.g. Am/1003 16 -> 4). Errors are unchanged, and nothing new is refused (Gm/1005's episode
+  refusal is master's).
+- **Seed 1000 gains `chord_not_stated`** at bars 9/18/24/27. The entry-window chooser ties iv with VI on coverage and
+  keeps iv, whose root never sounds. The same warnings stood on master before #0463 with the old countersubject.
+  Filed #0467.
+- **Duetto C/1000, Dm/1001 and invention G/1, C/1000:** 0 errors.
+- **Blind Bob, Dm/1001 bars 8-22:** the inversion entries are "the best bars in the passage ... the mirrored line
+  and its counter-line fit, and both hands are clearly heard", no parallels. The passage is NOT FIT for what lies
+  between the entries: downbeat octaves, an entry-seam parallel, and rocking episode basses (evidence added to
+  #0466).

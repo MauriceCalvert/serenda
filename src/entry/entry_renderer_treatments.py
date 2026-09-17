@@ -15,6 +15,7 @@ from common.domain import (
     EntrySpec,
     GeneratedSubjectPair,
 )
+from counterpoint.inversion_counter import CounterLine, inversion_counter, inverted_subject_degrees
 from common.treatment_table import (
     fragment_follower_delay,
     fragment_head_size,
@@ -73,9 +74,8 @@ def _emit_line(
 
 
 def _inverted_degrees(pair: GeneratedSubjectPair) -> list[int]:
-    """Same formula the planner used to assign inversion octaves."""
-    anchor: int = pair.subject_degrees[0]
-    return [((2 * anchor - d - 1) % 7) + 1 for d in pair.subject_degrees]
+    """Same formula the planner used to assign inversion octaves, and the subject the counter-line is built against."""
+    return inverted_subject_degrees(list(pair.subject_degrees))
 
 
 def _emit_statement(
@@ -116,7 +116,8 @@ def _emit_inversion(
     start: Fraction,
     end: Fraction,
 ) -> RawByVoice:
-    """inversion: lead states the inverted subject; the CS voice plays cs1."""
+    """inversion: lead states the inverted subject; the CS voice plays the free counter-line constructed against it
+    (counterpoint.inversion_counter, #0368) -- Bach's practice, never the countersubject."""
     raw_by_voice: RawByVoice = {}
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
         degrees=_inverted_degrees(pair=pair),
@@ -125,9 +126,11 @@ def _emit_inversion(
         key=key, start=start, end=end,
     ))
     if cs_voice is not None:
+        counter: CounterLine | None = inversion_counter(pair)
+        assert counter is not None, "an inversion entry was planned for a pair that admits none (treatment_for)"
         _add(raw_by_voice=raw_by_voice, voice=cs_voice, line=_emit_line(
-            degrees=pair.cs1_degrees,
-            durations=pair.cs1_durations,
+            degrees=list(counter.degrees),
+            durations=list(counter.durations),
             octaves=spec.octaves[cs_voice],
             key=key, start=start, end=end,
         ))

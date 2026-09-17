@@ -92,7 +92,9 @@ far more densely than its cadences allow (the old rule left ~3 entries in 32 bar
 over 6-9 bar static-tonic episodes -- the noodling root). Device chosen by
 `treatment_for("development", tension, voice_count, pair, dev_index)`: prime
 between, INVERSION on a rotating ~1/3 schedule (`INVERSION_DEV_PERIOD`), STRETTO
-near the dramaturgic peak (`STRETTO_DEV_TENSION`); augmentation/diminution are
+near the dramaturgic peak (`STRETTO_DEV_TENSION`); an inversion is admitted only when
+`counterpoint.inversion_counter(pair)` constructs a free counter-line against the inverted subject
+(#0368), else that entry is a statement, as a stretto needs a certified offset; augmentation/diminution are
 fugue devices, not deployed on the invention arc. Lead voice cycles the lead
 schedule. When the chosen treatment is `"stretto"`, set `spec.delay` to the best
 viable offset; for all other treatments, set `spec.delay = None` (domain.md: delay
@@ -155,7 +157,9 @@ on `EntrySpec.register`.
   For each inverted degree `inv_d` at index `i`, find octave `o` that minimises
   `abs(degree_and_octave_to_midi(inv_d, o, local_key, raise_lt) - (2 * anchor_midi - degree_and_octave_to_midi(pair.subject_degrees[i], forward_octaves[i], local_key, raise_lt)))`.
   `spec.octaves[lead_voice] = [o_0, o_1, ..., o_n]` (the inversion octaves).
-  `spec.octaves[cs_voice]` as per statement case.
+  `spec.octaves[cs_voice]` as per statement case, over the FREE COUNTER-LINE's degrees and pitch levels
+  (`counterpoint.inversion_counter`, #0368), never the countersubject's: Bach sets free counterpoint
+  against an inverted subject (19 of 23 tolerant statements, none the countersubject inverted).
   The renderer's `apply_treatment` for inversion reads these stored octaves
   directly; it does not recompute them.
 

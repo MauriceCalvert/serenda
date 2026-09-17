@@ -71,3 +71,14 @@ FIT**, and the faults are this finding's region:
 His root, medium confidence: "the counterpoint works at one inversion only, the octave ... wherever the counter-melody
 moves to another interval, or the lines are free, there's no check on fourths, sevenths or octaves between the hands."
 None of these is a checker error, so E010 lets them through.
+
+## Third repro: invention Dm/1001, bars 8-22 (2026-09-17, after #0368)
+
+Blind Bob: NOT FIT. The inversion entries are "the best bars in the passage"; the faults are between the spans:
+- **Downbeats of bars 10-17**, eight in a row: an octave or double octave each time ("in two-part writing this
+  sounds empty"). The bass doubles the treble's chord roots.
+- **Bar 14 beat 4 -> bar 15 beat 1**, an entry seam: C5/C4 to E5/E4, parallel octaves in similar motion.
+- **Bars 14 and 17, the episodes:** the bass rocks on neighbour notes (E-F-E-F, C-D-C-D, G-A-G-A) under the
+  figure, striking tritones and ninths on the half-beats that neither prepare nor resolve. This is #0439/#0413's
+  territory.
+- **Struck minor ninths:** bar 16 beat 1.5 (C5/B3) and bar 21 beats 1.5 and 3 (B♭4/A3).
