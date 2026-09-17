@@ -37,3 +37,27 @@ against the pedal at all; and whether the 37-38 parallel octave is the seam veto
 .venv\Scripts\python.exe tools\compose.py --genre invention --home-key E --seed 1126 --out output\f0465 --no-pdf --mechanical
 ```
 (Needs #0438's pedal seat. Before it, this seed refused.)
+
+## Root, traced (2026-09-17, master `c6715b4d`)
+
+**The repro has shifted.** After #0463's re-sweep and #0368, invention E/1126 still composes (41 bars, 0 errors), but
+bars 38-39's four prep reps are all `realised by plain certified arpeggio` and no rep holds a pedal (no
+`dominant pedal` trace line). The symptom is the same: bar 38 bass F#2 F#3 A#3 | F#2 F#3 A#3 C#4, and bar 39 both
+hands on B-major chord tones only (B2 B3 B2 B3 B2 B3 D#4 under B4 D#5 F#5 ...), octaves on beats 1-3.
+
+**Why a prep zone gets a pedal for at most the reps the arpeggio declines.**
+- `render_repetition._realise_rep` tries the finding-0314 certified arpeggio FIRST, prep reps included.
+- Its comment promises "the arpeggio rides the top while the bass HOLDS its pedal". The arpeggio does ride the
+  leader on a prep rep (`render_certified_arpeggio`, `arpeggiate_leader = frame.is_prep_rep or ...`), but the other
+  voice is `arpeggio_dovetail_candidates`' ordinary SUPPORT line, which steps through the chord. It is not a pedal.
+- The held dominant pedal (`render_repetition_solve._prep_pedal_win` -> `_pedal_follower`) is reached only on the
+  transform/joint-solve path, after the arpeggio has declined.
+- So the old E/1126 held a pedal for rep 0, the one rep the arpeggio could not seat, and the new one holds none.
+
+**What a fix needs first.**
+- **Bach.** Over the inventions' dominant-preparation zones: does the bass hold one note through the whole zone, or
+  re-strike it per half-bar or per beat? What does the upper voice do over it? `render_certified_arpeggio` cites
+  BWV 779 b12.
+- **Continuity.** A per-rep realisation re-starts at every rep boundary, so a pedal that holds across the zone must
+  be a zone-level decision (the prep span), not a rep-level one.
+- **Seam.** 37:4 -> 38:1 parallel octaves from the original report: re-check on a repro that sounds a pedal.
