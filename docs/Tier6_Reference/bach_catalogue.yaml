@@ -13929,24 +13929,31 @@
   - ordinal: 1
     title: Prelude
     genre: prelude
+    key: G major
   - ordinal: 2
     title: Allemande
     genre: allemande
+    key: G major
   - ordinal: 3
     title: Courante
     genre: courante
+    key: G major
   - ordinal: 4
     title: Sarabande
     genre: sarabande
+    key: G major
   - ordinal: 5
     title: Menuet I
     genre: menuet
+    key: G major
   - ordinal: 6
     title: Menuet II
     genre: menuet
+    key: G minor
   - ordinal: 7
     title: Gigue
     genre: gigue
+    key: G major
 - catalog: BWV
   number: '1008'
   title: Suite for cello No. 2
@@ -13955,6 +13962,35 @@
   key: D minor
   scoring: Vc
   date: 1720 (AMB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+    key: D minor
+  - ordinal: 2
+    title: Allemande
+    genre: allemande
+    key: D minor
+  - ordinal: 3
+    title: Courante
+    genre: courante
+    key: D minor
+  - ordinal: 4
+    title: Sarabande
+    genre: sarabande
+    key: D minor
+  - ordinal: 5
+    title: Menuet I
+    genre: menuet
+    key: D minor
+  - ordinal: 6
+    title: Menuet II
+    genre: menuet
+    key: D major
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
+    key: D minor
 - catalog: BWV
   number: '1009'
   title: Suite for cello No. 3
@@ -13963,6 +13999,35 @@
   key: C major
   scoring: Vc
   date: 1720 (AMB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+    key: C major
+  - ordinal: 2
+    title: Allemande
+    genre: allemande
+    key: C major
+  - ordinal: 3
+    title: Courante
+    genre: courante
+    key: C major
+  - ordinal: 4
+    title: Sarabande
+    genre: sarabande
+    key: C major
+  - ordinal: 5
+    title: Bourree I
+    genre: bourree
+    key: C major
+  - ordinal: 6
+    title: Bourree II
+    genre: bourree
+    key: C minor
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
+    key: C major
 - catalog: BWV
   number: '1010'
   title: Suite for cello No. 4
@@ -13971,6 +14036,35 @@
   key: E♭ major
   scoring: Vc
   date: 1720 (AMB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+    key: E♭ major
+  - ordinal: 2
+    title: Allemande
+    genre: allemande
+    key: E♭ major
+  - ordinal: 3
+    title: Courante
+    genre: courante
+    key: E♭ major
+  - ordinal: 4
+    title: Sarabande
+    genre: sarabande
+    key: E♭ major
+  - ordinal: 5
+    title: Bourree I
+    genre: bourree
+    key: E♭ major
+  - ordinal: 6
+    title: Bourree II
+    genre: bourree
+    key: E♭ major
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
+    key: E♭ major
 - catalog: BWV
   number: '1011'
   title: Suite for cello No. 5
@@ -13979,6 +14073,35 @@
   key: C minor
   scoring: Vc
   date: 1720 (AMB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+    key: C minor
+  - ordinal: 2
+    title: Allemande
+    genre: allemande
+    key: C minor
+  - ordinal: 3
+    title: Courante
+    genre: courante
+    key: C minor
+  - ordinal: 4
+    title: Sarabande
+    genre: sarabande
+    key: C minor
+  - ordinal: 5
+    title: Gavotte I
+    genre: gavotte
+    key: C minor
+  - ordinal: 6
+    title: Gavotte II
+    genre: gavotte
+    key: C minor
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
+    key: C minor
 - catalog: BWV
   number: '1012'
   title: Suite for cello No. 6
@@ -13987,6 +14110,35 @@
   key: D major
   scoring: Vc
   date: 1720 (AMB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+    key: D major
+  - ordinal: 2
+    title: Allemande
+    genre: allemande
+    key: D major
+  - ordinal: 3
+    title: Courante
+    genre: courante
+    key: D major
+  - ordinal: 4
+    title: Sarabande
+    genre: sarabande
+    key: D major
+  - ordinal: 5
+    title: Gavotte I
+    genre: gavotte
+    key: D major
+  - ordinal: 6
+    title: Gavotte II
+    genre: gavotte
+    key: D major
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
+    key: D major
 - catalog: BWV
   number: '1013'
   title: Partita for flute

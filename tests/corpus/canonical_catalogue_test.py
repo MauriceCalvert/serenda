@@ -83,13 +83,16 @@ def check_real_catalogue_parses_to_the_measured_shape() -> None:
     BWV 838 +2 and BWV 563 +2 (both newly enumerated), BWV 988 +31 to a COMPLETE 1..32,
     BWV 1080 +20 as a deliberately SPARSE 1..16 / 21..24 -- see #0274's resolution for why
     the two big works take opposite decisions -- and BWV 1087 +14, newly enumerated because
-    #0275 gave that work its movements at all."""
+    #0275 gave that work its movements at all. Moved 2026-09-17 by the cello-suite split
+    (#0461, 294/799 -> 299/834): BWV 1008-1012 +7 each, newly enumerated, so their split
+    sources carry genre and a per-movement key (Menuet II of 1008 and Bourree II of 1009 differ
+    in mode from their suite)."""
     works = parse_catalogue(_CATALOGUE).works
     movements = sum(len(w.movements) for w in works)
     enumerated = sum(1 for w in works if w.movements)
     assert len(works) == 1497, len(works)
-    assert movements == 799, movements
-    assert enumerated == 294, enumerated
+    assert movements == 834, movements
+    assert enumerated == 299, enumerated
 
 
 def check_real_catalogue_holds_exactly_two_catalogues() -> None:

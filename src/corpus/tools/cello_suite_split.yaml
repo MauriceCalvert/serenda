@@ -1,0 +1,160 @@
+# How the six whole-suite cello sources become 42 per-movement corpus sources (#0461).
+#
+# The operator's sources `bwv1007.mid` .. `bwv1012.mid` (ppq 384, type 1, a meta track and two
+# note tracks, program 42, no markers, repeats written out) each hold a whole suite. The canonical
+# build reads a file with no stated ordinal as ONE movement, so each is cut here into its seven
+# movements (operator ruling 2026-09-17: split, repaired; the whole-suite files leave the source
+# folder). `tools/corpus/split_suite_sources_cli.py` reads this table.
+#
+# Every number is a tick of the SOURCE file. A movement is the concatenation of its `segments`
+# ([start, end), in playback order). A suite's segments and its `removed` ranges together cover
+# the file from tick 0 to the last movement's end exactly once -- the loader refuses a gap or an
+# overlap, so no note can go missing silently.
+#
+# Provenance of the numbers (2026-09-16, verified again 2026-09-17):
+#  - movement starts: first note of each movement, checked against the notes on both sides;
+#    BWV 1007's seven match the corpus's marker-segmented suite bar for bar;
+#  - the last movement's end: the file's last note-off + 1;
+#  - `removed` and the two-segment movements: five repeat signs that jumped back to the wrong
+#    section, found by verbatim-repeat mapping (token = pitch set + IOI), each deleted range an
+#    onset-for-onset copy of the range its `repair` names;
+#  - `pickup`: the A section's upbeat, read off its opening bars and its cadence bar (the
+#    extraction's hand-read table, in sixteenths x 96 ticks). The split file opens bar 1 with
+#    (bar - pickup) ticks of rest, the corpus's padded-bar convention (BWV 1002 Allemande).
+#
+# What is NOT repaired, carried verbatim and recorded in its own finding: eleven section seams in
+# seven dances where a repeated section re-enters off the previous section's bar grid, and the
+# 4/4 signature toggles inside 1011 Gavotte II and 1012 Gigue.
+
+suites:
+  - source: bwv1007.mid
+    work: Cello Suite
+    bwv: 1007
+    number: 1
+    key_token: G
+    removed: [[305184, 314112]]
+    movements:
+      - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 64512]]}
+      - {ordinal: 2, title: Allemande, pickup: 192, segments: [[64512, 163008]]}
+      - {ordinal: 3, title: Courante, pickup: 192, segments: [[163008, 259776]]}
+      - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[259776, 295968]]}
+      - ordinal: 5
+        title: Menuet I
+        pickup: 0
+        segments: [[295968, 305184], [314112, 360192]]
+        repair: >-
+          removed source ticks 305184-314112: a 29-tick G2 stub and a third playing of the
+          Sarabande's B section (a copy of 278208-287088 placed 48 ticks late) between Menuet I's
+          two A sections -- a repeat sign in the source that jumped back to an earlier section
+      - {ordinal: 6, title: Menuet II, pickup: 0, segments: [[360192, 415488]]}
+      - {ordinal: 7, title: Gigue, pickup: 192, segments: [[415488, 493806]]}
+
+  - source: bwv1008.mid
+    work: Cello Suite
+    bwv: 1008
+    number: 2
+    key_token: D
+    removed: [[265920, 293568]]
+    movements:
+      - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 72576]]}
+      - {ordinal: 2, title: Allemande, pickup: 96, segments: [[72576, 146112]]}
+      - {ordinal: 3, title: Courante, pickup: 96, segments: [[146112, 219840]]}
+      - ordinal: 4
+        title: Sarabande
+        pickup: 0
+        segments: [[219840, 265920], [293568, 312000]]
+        repair: >-
+          removed source ticks 265920-293568: a second A A after the first B (the source plays
+          A A B A A B), a copy of 219840-247488 -- a repeat sign in the source that jumped back
+          to an earlier section
+      - {ordinal: 5, title: Menuet I, pickup: 0, segments: [[312000, 367296]]}
+      - {ordinal: 6, title: Menuet II, pickup: 0, segments: [[367296, 422592]]}
+      - {ordinal: 7, title: Gigue, pickup: 192, segments: [[422592, 510126]]}
+
+  - source: bwv1009.mid
+    work: Cello Suite
+    bwv: 1009
+    number: 3
+    key_token: C
+    removed: []
+    movements:
+      - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 101376]]}
+      - {ordinal: 2, title: Allemande, pickup: 288, segments: [[101376, 175200]]}
+      - {ordinal: 3, title: Courante, pickup: 192, segments: [[175200, 368736]]}
+      - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[368736, 424032]]}
+      - {ordinal: 5, title: Bourree I, pickup: 384, segments: [[424032, 510048]]}
+      - {ordinal: 6, title: Bourree II, pickup: 384, segments: [[510048, 583968]]}
+      - {ordinal: 7, title: Gigue, pickup: 192, segments: [[583968, 708366]]}
+
+  - source: bwv1010.mid
+    work: Cello Suite
+    bwv: 1010
+    number: 4
+    key_token: Eb
+    removed: []
+    movements:
+      - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 139776]]}
+      - ordinal: 2
+        title: Allemande
+        pickup: 192
+        segments: [[139776, 225792], [255744, 292608]]
+        repair: >-
+          appended source ticks 255744-292608 as the Allemande's second B: the source plays
+          A A B and then plays the missing B between the Courante's two A sections (a copy of
+          188928-225792) -- a repeat sign in the source that jumped back to an earlier section
+      - ordinal: 3
+        title: Courante
+        pickup: 192
+        segments: [[225792, 255744], [292608, 410112]]
+        repair: >-
+          removed source ticks 255744-292608 (with the stray 4/4 signature at 255744): the
+          Allemande's second B, played between the Courante's two A sections, moved back to the
+          Allemande -- a repeat sign in the source that jumped back to an earlier section
+      - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[410112, 483840]]}
+      - {ordinal: 5, title: Bourree I, pickup: 384, segments: [[483840, 631296]]}
+      - {ordinal: 6, title: Bourree II, pickup: 384, segments: [[631296, 668160]]}
+      - {ordinal: 7, title: Gigue, pickup: 192, segments: [[668160, 861678]]}
+
+  - source: bwv1011.mid
+    work: Cello Suite
+    bwv: 1011
+    number: 5
+    key_token: C
+    removed: [[236064, 291168]]
+    movements:
+      - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 153408]]}
+      - ordinal: 2
+        title: Allemande
+        pickup: 96
+        segments: [[153408, 236064], [291168, 318720]]
+        repair: >-
+          removed source ticks 236064-291168: a second A A after the first B (the source plays
+          A A B A A B), a copy of 153408-208512 -- a repeat sign in the source that jumped back
+          to an earlier section
+      - {ordinal: 3, title: Courante, pickup: 192, segments: [[318720, 429312]]}
+      - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[429312, 475392]]}
+      - {ordinal: 5, title: Gavotte I, pickup: 768, segments: [[475392, 585984]]}
+      - {ordinal: 6, title: Gavotte II, pickup: 768, segments: [[585984, 653568]]}
+      - {ordinal: 7, title: Gigue, pickup: 192, segments: [[653568, 736869]]}
+
+  - source: bwv1012.mid
+    work: Cello Suite
+    bwv: 1012
+    number: 6
+    key_token: D
+    removed: [[282624, 307200]]
+    movements:
+      - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 239616]]}
+      - ordinal: 2
+        title: Allemande
+        pickup: 96
+        segments: [[239616, 282624], [307200, 325632]]
+        repair: >-
+          removed source ticks 282624-307200: a second A A after the first B (the source plays
+          A A B A A B), a copy of 239616-264192 -- a repeat sign in the source that jumped back
+          to an earlier section
+      - {ordinal: 3, title: Courante, pickup: 192, segments: [[325632, 491520]]}
+      - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[491520, 638976]]}
+      - {ordinal: 5, title: Gavotte I, pickup: 768, segments: [[638976, 724992]]}
+      - {ordinal: 6, title: Gavotte II, pickup: 768, segments: [[724992, 798720]]}
+      - {ordinal: 7, title: Gigue, pickup: 192, segments: [[798720, 955374]]}

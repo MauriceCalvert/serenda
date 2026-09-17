@@ -4,6 +4,14 @@ The **corpus writers** — the only tools permitted to change a corpus DB. All o
 the retired `bach.db`, and none of them may touch `canonical.db`, which only the `canonical/`
 pipeline writes.
 
+**Source preparation (the MIDI files the canonical build reads; no DB is touched)**
+
+- `suite_split.py` — cut one movement out of a whole-suite MIDI source as a source file of its
+  own: state in force restated at tick 0, bar 1 padded before an upbeat, a note across a cut
+  refused (#0461).
+- `suite_split_table.py` — read and validate `cello_suite_split.yaml`, the 42-movement cut table
+  for the six cello suites (segments, upbeats, repairs). CLI: `tools/corpus/split_suite_sources_cli.py`.
+
 **Corpus prep (legacy-schema DBs)**
 
 - `setmetadata.py` — set inferred key, optimal transposition and polyphony metadata.

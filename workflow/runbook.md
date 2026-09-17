@@ -47,11 +47,14 @@ a Tier-2 code change, decorate + interpret after a decoration change, and a from
 rebuild (deleting the file itself) only when Tier 1 is stale or the file is not a
 canonical corpus. A `-journal`/`-wal` sidecar refuses outright: another session is
 mid-write, or a crashed writer left a corpse — you adjudicate, the driver never guesses.
-The one staleness the stamps cannot see is a source file changed IN PLACE under an
-unchanged loader; force the full rebuild by deleting the target first:
+The stamps record CODE versions only, so no change to the build's INPUTS is visible to
+them (#0471): a source file added, removed, renamed or changed in place, an edit to
+`bach_catalogue.yaml`, or an edit to the rule YAMLs under `src/corpus/tools/canonical/`
+leaves the corpus reading CURRENT, and certify then fails (a roster change fails invariant
+1). After any such change, force the full rebuild by deleting the target first (PowerShell):
 
-```bash
-del corpus\canonical.db corpus\canonical.db-wal corpus\canonical.db-shm
+```powershell
+Remove-Item corpus\canonical.db, corpus\canonical.db-wal, corpus\canonical.db-shm -ErrorAction SilentlyContinue
 ```
 
 The two steps it runs, if you need them separately (paths relative to the checkout):
@@ -61,7 +64,7 @@ The two steps it runs, if you need them separately (paths relative to the checko
 ```
 
 ```bash
-.venv\Scripts\python.exe tools\corpus\canonical_certify_cli.py --db corpus\canonical.db --sources E:\Music\midi\Bach --exclusions src\corpus\tools\canonical\source_exclusions.yaml
+.venv\Scripts\python.exe tools\corpus\canonical_certify_cli.py --db corpus\canonical.db --sources E:\Music\midi\Bach --exclusions src\corpus\tools\canonical\source_exclusions.yaml --catalogue docs\Tier6_Reference\bach_catalogue.yaml
 ```
 
 `canonical_build.py` runs the merged load pass (parse → identify → segment → elide →
@@ -76,11 +79,13 @@ SQLite's backup API (`sqlite3.Connection.backup`), or checkpoint and delete the 
 sidecars before copying. Related: `rawDuration` in the legacy DBs is a MIDI **gate time**, not
 a notated duration — never read it as note length.
 
-**What green looks like** — the shape of a correct run over the full 1,884 sources:
+**What green looks like** — the shape of a correct run over the full source folder (the
+2026-09-17 build, 1,927 sources after exclusions, the split cello suites of #0461 included;
+about 35 min to build and 13 min to certify):
 
 ```
-tFile: 1,790     tMovement: 1,976     tActuator: 8,268     tNote: 3,532,494
-refused unpositioned: 52   unidentified: 40   multi_work: 2
+tFile: 1,823     tMovement: 1,976     tActuator: 8,201     tNote: 3,516,907
+refused unpositioned: 62   unidentified: 40   multi_work: 2
 certify: GREEN (0 violations)
 ```
 

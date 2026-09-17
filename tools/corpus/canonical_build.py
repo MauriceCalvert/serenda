@@ -11,9 +11,10 @@ corpse -- the operator adjudicates that, never this driver (the rebuild-collisio
 The from-scratch chain itself lives in `canonical_full_build` (split under M008); the
 phases stay SEPARATELY INVOCABLE (`canonical_decorate`, `canonical_interpret_cli`), and
 this driver is those entry points made automatic: the stamps decide, instead of the
-operator remembering. What the stamps cannot see is a source file changed IN PLACE under
-an unchanged loader -- delete canonical.db yourself and the rebuild branch reads the new
-sources.
+operator remembering. The stamps record CODE versions only, so no change to the build's
+INPUTS is visible to them (#0471): a source file added, removed, renamed or changed in place,
+or an edit to the catalogue or the rule YAMLs, plans CURRENT and certify then fails --
+delete canonical.db yourself and the rebuild branch reads the new inputs.
 
 Certify is invoked separately (build_canonical.cmd runs it after EVERY convergence,
 including a no-op one) so the gate can never be "included" and quietly weakened: the plan

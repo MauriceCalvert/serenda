@@ -56,7 +56,7 @@ class MetrePlan:
     origin_tick: int = 0
 
 
-def _bar_ticks(*, num: int, den: int, ppq: int) -> int:
+def bar_ticks(*, num: int, den: int, ppq: int) -> int:
     """One bar of num/den in ticks. Exact: a metre the tick grid cannot express is a fault to
     report, not a rounding to absorb."""
     numerator = _QUARTERS_PER_WHOLE * ppq * num
@@ -80,7 +80,7 @@ def _bar_line_at_or_before(*, events: list, target: int, ppq: int) -> int | None
     for _ in range(_MAX_BARS_WALKED):
         while index + 1 < len(events) and events[index + 1].at_tick <= cursor:
             index += 1
-        step = _bar_ticks(num=events[index].num, den=events[index].den, ppq=ppq)
+        step = bar_ticks(num=events[index].num, den=events[index].den, ppq=ppq)
         if cursor + step > target:
             return cursor
         cursor += step

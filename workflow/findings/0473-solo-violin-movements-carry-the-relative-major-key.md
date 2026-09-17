@@ -1,0 +1,56 @@
+---
+id: 473
+slug: solo-violin-movements-carry-the-relative-major-key
+severity: medium
+disposition: open
+scope: docs/Tier6_Reference/bach_catalogue.yaml (BWV 1001-1005 movement records)
+rules: [L021]
+blocked_by: []
+---
+
+# The solo-violin sonatas and partitas are keyed in the corpus by their key signatures, so the minor movements read as major
+
+## Problem
+
+The movement records for BWV 1001 to 1006 in `bach_catalogue.yaml` carry titles and genres but no `key`.
+A divided work's movement without a catalogue key takes its key from the MIDI key signature in force
+(`plan_key`, authority `midi`). None of these sources sets the minor flag, and Bach writes the G minor
+sonata with one flat. Every movement is therefore stored in the major key that shares its signature:
+
+| Work | Movement(s) | Stored (authority `midi`) | Actual |
+|---|---|---|---|
+| 1001 | Adagio, Fuga, Presto | F major | G minor |
+| 1001 | Siciliana | F major | B♭ major |
+| 1002 | all 8 | D major | B minor |
+| 1003 | Grave, Fuga, Allegro | C major | A minor |
+| 1004 | all 5 | F major | D minor |
+
+1003 Andante (C major), 1005 (C major, and its Largo in F major) and 1006 (E major) come out right, but
+only by accident.
+
+Every Tier-2 layer that reads the movement key inherits the wrong tonic and mode: key areas, degrees,
+harmony, cadences. So would any solo-violin mining, and the operator's partita direction is exactly
+that work. This was already wrong in the 2026-08-03 corpus. The 2026-09-17 rebuild kept it, and it
+surfaced while the cello suites were keyed at source for #0461.
+
+## Repro
+
+```
+SELECT w.catalog_number, m.ordinal, m.title, m.key, m.key_authority
+FROM tMovement m JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work
+WHERE m.preferred = 1 AND w.catalog_number BETWEEN '1001' AND '1004' ORDER BY 1, 2
+```
+
+## Fix sketch
+
+Author a `key` on each movement record of BWV 1001 to 1006, as #0461 did for 1007 to 1012:
+- 1001: g, g, B♭, g;
+- 1002: b throughout;
+- 1003: a, a, C, a;
+- 1004: d throughout;
+- 1005: C, C, F, C;
+- 1006: E throughout.
+
+Then rebuild. `catalogue_agreement.cmd` projects the change first. Update
+`tests/corpus/canonical_catalogue_test.py` only if the movement or work counts move. Adding keys moves
+neither.
