@@ -31,7 +31,8 @@ def _make_pair(
         subject_durations=[Fraction(1, 4)] * 4,
         answer_degrees=[5, 6, 7, 1],
         answer_durations=[Fraction(1, 4)] * 4,
-        answer_type="tonal",
+        # A real answer: the 1-2 head holds no structural dominant (counterpoint.answer.derive_answer_type).
+        answer_type="real",
         cs1_degrees=[3, 2, 1, 7],
         cs1_durations=[Fraction(1, 4)] * 4,
         cs2_degrees=None,

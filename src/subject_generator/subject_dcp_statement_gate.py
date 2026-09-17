@@ -15,6 +15,7 @@ from common.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
 )
+from counterpoint.false_relation import simultaneous_false_relations
 from theory.sg_constants import LINE_SPAN_SAFETY_CEILING
 
 
@@ -210,7 +211,7 @@ def statement_pair_faults(
     """THE single authority for the hard faults the pair gate flags on an
     (upper = subject, lower = cs1) statement: D013 parallels + unprepared
     dissonances in EVERY journey-mode key, plus a HOME-key crossed minor 2nd
-    (#0067).
+    (#0067) and a HOME-key simultaneous false relation (#0463).
 
     Both the pair gate (_attempt_pair) and CS selection
     (countersubject._cs_realised_clean) call this, so the gate predicate and
@@ -235,11 +236,15 @@ def statement_pair_faults(
     # subject -- is the seed-44 clash the operator's ear rejected (verdict
     # 2026-06-20). A crossed MAJOR 2nd (seeds 13/3331) and an uncrossed minor 2nd
     # (subject above CS) are both tolerated; only the crossed semitone offends.
-    faults.extend(_crossed_minor_seconds(notes=realise_statement_notes(
+    home_notes: list = realise_statement_notes(
         subject_degrees=subject_degrees, subject_durations=subject_durations,
         subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
         cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
         key=brief.home_key, metre=metre,
         subject_alteration=subject_alteration, cs_alteration=cs_alteration,
-    )))
+    )
+    faults.extend(_crossed_minor_seconds(notes=home_notes))
+    # A letter sounding in two spellings at once (#0463): the stored alterations are the minor
+    # home key's, so it is judged there too; a major pair carries none and cannot sound one.
+    faults.extend(simultaneous_false_relations(home_notes))
     return faults

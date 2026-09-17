@@ -27,6 +27,7 @@ from fractions import Fraction
 from itertools import permutations
 
 from common.constants_piece import FULL_MIDI_RANGE, PAIR_GATE_HARD_KINDS
+from counterpoint.false_relation import simultaneous_false_relations
 from common.domain import GeneratedSubjectPair
 from theory.stack_seat import seat_triple
 
@@ -104,7 +105,10 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
     ONLY at the OCTAVE inversion (shift a whole octave, `shift % 7 == 0`, so its degrees are
     unchanged): at the tenth and twelfth the shift moves every CS degree, and a raised leading
     tone moved to another degree is no longer a leading tone, so the shifted CS's alteration is
-    dropped. A pair with no alteration (majors, the 1-bar frames) realises byte-identically."""
+    dropped. A pair with no alteration (majors, the 1-bar frames) realises byte-identically. A letter sounded in
+    two spellings at once is NOT judged here (#0463): a derivative is a restatement, which the piece
+    spells from its grid, one mode per slot, and dropping the shifted alteration would invent clashes that
+    never sound. The statement gate and `answer_profile` judge it where the stored spellings sound."""
     from checker.piece_checker import check_piece
     from theory.harmony import realise_statement_voices
     cs_degrees: list[int] = list(pair.cs1_degrees)
@@ -160,7 +164,8 @@ def answer_profile(pair: GeneratedSubjectPair) -> bool:
     octave wherever its step changed and whose accidentals were dropped (#0436). Every answer type is
     realised, a real answer included: the second entry is its own seat, and the distance kinds
     (masked resolution, the exposed second) are seat-dependent, so the statement's certification does
-    not carry over."""
+    not carry over. A letter the answer and the countersubject sound in two spellings at once refuses it
+    (#0463): the exposition sounds exactly this pair."""
     from checker.piece_checker import check_piece
     from counterpoint.answer_transposition import second_entry
     from theory.harmony import realise_statement_voices
@@ -173,8 +178,8 @@ def answer_profile(pair: GeneratedSubjectPair) -> bool:
         (lifted, c_dur, c_pl, base // 7, c_alt),
         (a_deg, a_dur, a_pl, _SUBJECT_ANCHOR_OCT, a_alt),
     ], key=pair.home_key, metre=pair.metre)
-    return not [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
-                if f.kind in PAIR_GATE_HARD_KINDS]
+    return not ([f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
+                 if f.kind in PAIR_GATE_HARD_KINDS] or simultaneous_false_relations(notes))
 
 
 # --- The triple certifier (design S8 sec 4.3, nvoice_cs2_source.md) --------------------

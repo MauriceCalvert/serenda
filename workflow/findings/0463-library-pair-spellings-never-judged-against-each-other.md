@@ -2,7 +2,7 @@
 id: 463
 slug: library-pair-spellings-never-judged-against-each-other
 severity: medium
-disposition: open
+disposition: implemented
 scope: subject_generator.subject_dcp_statement_gate, counterpoint.certify, the constructed countersubject (sg line frame), data/counterpoint/subjects
 rules: [R014, D010]
 blocked_by: []
@@ -84,3 +84,45 @@ same-moment clash only: the 23 same-moment listed rows. Script: `measure_cs_cros
    the proof, and it needs a fixture it must reject (`subject_Am_2_206`'s lines).
 3. **The library.** Re-sweep and promote the affected frames, which needs the operator. Or, if Bach's measurement
    allows the in-bar cross relation, refuse only the same-moment rows.
+
+## Resolution (2026-09-17, branch `s/sg-pair-spelling-blind`, with the tonal-answer correction)
+
+**What landed.** Per Bach's measurement, only the SAME-MOMENT clash is refused: one letter, two spellings, sounding
+together.
+- `counterpoint.false_relation.simultaneous_false_relations` finds it on a realised pair: two voices overlapping in
+  time on one diatonic degree in two pitch classes. It is grid-free, because a library pair realises in one key.
+- It judges the two places the stored spellings SOUND:
+  - `subject_dcp_statement_gate.statement_pair_faults`, the statement in the home key. The CS1-CS2 and S-CS2
+    triple pairs reach it through the same function.
+  - `counterpoint.certify.answer_profile`, the exposition's second entry.
+- It is NOT in `certify._derived_faults`. A derivative at the tenth or twelfth drops the shifted countersubject's
+  alteration, so the detector heard clashes that never sound: the first sweep with it there cut invertible-at-the-tenth
+  from 3861 to 3629. The piece spells restatements from its grid, one mode per slot.
+
+**Why not at source in the constructed countersubject (D010).** It was built there first, as an envelope veto, and
+measured, then withdrawn.
+- A note's minor spelling is only final once its successor is placed, so the walk vetoed candidates on a provisional
+  raise.
+- Every refusal re-routes the composer's shared draws: 207 of 511 line-frame countersubjects changed where about 15
+  rows clashed.
+- Invention refusals rose from 1 to 4 of 18 minor seeds (Am/Dm/Gm x 1000-1005), from episodes that no longer found
+  a certified path.
+- The statement gate already judges every constructed pair (`evaluate_pair` -> `_statement_clean`), so a clashing
+  pair is dropped and its subject keeps its next constructed countersubject. `cs_build_envelope`'s docstring records
+  this.
+
+**Library re-swept and promoted.** All three 1-bar frames, the same chain as the tonal-answer sweep.
+- **Invertible frame:** 3912 -> 3908 invertible; tenth 3861 -> 3851, twelfth 3881 -> 3875; grails 33 unchanged.
+- **Line frame:** 22 of 515 rows changed countersubject, 21 minor and one major (the answer's own accidental
+  against the countersubject). `subject_Am_2_206` is among them. The subjects and pairs collected (95736) are
+  unchanged, and grails stay at 16.
+- **Triple frame:** 292 -> 288 admitted.
+
+**Verified.**
+- `tests/pair_false_relation_test.py`: the row's own lines are refused, and the same lines spelled natural pass.
+  An in-bar false relation that does not sound together also passes.
+- Targeted gate, library and answer tests are green, 538. `exordium_recipe_test`'s fixture declared a tonal answer
+  for a head with no dominant, which the tonal-answer rule now refuses; the fixture is corrected to real.
+- Invention Am/Dm/Gm x seeds 1000-1005, before and after: seeds 1001-1005 are identical. Seed 1000 is error-clean in
+  all three keys with no cross relation (1-2 each before), and nothing new is refused. Gm/1005's episode refusal and
+  the 1-error seeds 1003-1005 are unchanged and not this change's.

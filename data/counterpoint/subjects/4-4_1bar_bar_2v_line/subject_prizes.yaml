@@ -27,9 +27,9 @@ failed_units: []
 pairs_collected: 95736
 invertible_subjects: 4095
 invertible_octave: 4095
-invertible_tenth: 2812
-invertible_twelfth: 2766
-invertible_all_three: 1899
+invertible_tenth: 2792
+invertible_twelfth: 2777
+invertible_all_three: 1888
 with_stretto: 93
 with_inversion_stretto: 369
 prize_count: 16
@@ -1419,22 +1419,23 @@ subjects:
   - stem: subject_Am_0_38
     seed: 0
     home_mode: minor
-    invertible_at: [8]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
-      - {distance: 8, diatonic_shift: 7}
+      - {distance: 8, diatonic_shift: 14}
+      - {distance: 10, diatonic_shift: 16}
+      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [5, 6, 5, 4, 5, 3, 4, 3, 2, 3, 5]
     subject_durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/4']
     subject_pitch_levels: [0, 1, 0, -1, 0, -2, -1, -2, -3, -2, 0]
-    cs_degrees: [7, 3, 2, 1, 7, 1]
-    cs_durations: ['1/8', '1/8', '1/8', '1/8', '1/8', '3/8']
-    cs_pitch_levels: [0, 3, 2, 1, 0, 1]
-    cs_alteration: [1, 0, 0, 0, 1, 0]
+    cs_degrees: [3, 2, 3, 4, 5]
+    cs_durations: ['1/4', '1/8', '1/8', '1/4', '1/4']
+    cs_pitch_levels: [0, -1, 0, 1, 2]
     answer_clean: True
     kopfmotiv_notes: 5
     gesture: 'neighbour(0, 1, 0, -1, 0)+seq(x4)+neighbour+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 5
-    cs_rhythm_changes: 1
+    cs_dovetail: 4
+    cs_rhythm_changes: 2
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -2476,15 +2477,15 @@ subjects:
     subject_degrees: [5, 3, 5, 1, 5, 3, 3, 5, 5, 5]
     subject_durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/4', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, -2, 0, 3, 0, -2, -2, 0, 0, 0]
-    cs_degrees: [3, 4, 3, 4, 3, 4, 3]
-    cs_durations: ['1/8', '1/4', '1/16', '1/16', '1/4', '1/8', '1/8']
-    cs_pitch_levels: [0, 1, 0, 1, 0, 1, 0]
+    cs_degrees: [3, 4, 5, 6, 7, 5, 7, 1]
+    cs_durations: ['1/8', '1/8', '1/8', '1/4', '1/8', '1/8', '1/16', '1/16']
+    cs_pitch_levels: [0, 1, 2, 3, 4, 2, 4, 5]
     answer_clean: True
     kopfmotiv_notes: 6
     gesture: 'arpeggio(0, -2, 0, 3, 0, -2)+seq(x5)+arpeggio+hold(1/4)+close(1/4)'
     harmonic_skeleton: ['I']
     cs_dovetail: 6
-    cs_rhythm_changes: 4
+    cs_rhythm_changes: 3
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -3524,17 +3525,16 @@ subjects:
     subject_degrees: [1, 2, 3, 6, 7, 1, 1, 7, 6, 5]
     subject_durations: ['1/8', '1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, 1, 2, -2, -1, 0, 7, 6, 5, 4]
-    cs_degrees: [1, 6, 7, 1, 7, 1, 7, 6, 7, 1, 2, 1]
-    cs_durations: ['1/16', '1/16', '1/16', '3/16', '1/16', '1/16', '1/8', '1/8', '1/16', '1/16', '1/16', '1/16']
-    cs_pitch_levels: [0, -2, -1, 0, -1, 0, -1, -2, -1, 0, 1, 0]
+    cs_degrees: [6, 1, 6, 5, 6, 5]
+    cs_durations: ['1/4', '1/4', '1/8', '1/4', '1/16', '1/16']
+    cs_pitch_levels: [0, -5, -7, -8, -7, -8]
     subject_alteration: [0, 0, 0, 1, 1, 0, 0, 0, 0, 0]
-    cs_alteration: [0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 3
     gesture: 'scale(0, 1, 2)+seq(x2)+leap_fill+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 8
-    cs_rhythm_changes: 4
+    cs_dovetail: 6
+    cs_rhythm_changes: 3
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -3896,22 +3896,22 @@ subjects:
   - stem: subject_Am_0_137
     seed: 0
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8]
     inversion_shifts:
-      - {distance: 8, diatonic_shift: 21}
-      - {distance: 10, diatonic_shift: 23}
+      - {distance: 8, diatonic_shift: 14}
     subject_degrees: [1, 1, 1, 1, 7, 1, 2, 6, 7, 1, 5, 3]
     subject_durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, 0, 0, 0, -1, 0, 1, -2, -1, 0, 4, 2]
-    cs_degrees: [3, 1, 6, 5, 6, 5, 4, 3]
-    cs_durations: ['1/16', '1/16', '1/4', '1/16', '1/16', '1/8', '1/8', '1/4']
-    cs_pitch_levels: [0, -2, -4, -5, -4, -5, -6, -7]
+    cs_degrees: [3, 1, 2, 1, 7, 1, 2, 1, 3, 4, 5, 3, 1]
+    cs_durations: ['1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/16', '1/8', '1/8', '1/16', '1/16', '1/16', '1/16']
+    cs_pitch_levels: [0, -2, -1, -2, -3, -2, -1, -2, 0, 1, 2, 0, 5]
     subject_alteration: [0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0]
+    cs_alteration: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 4
     gesture: 'hammer(0, 0, 0, 0)+seq(x2)+leap_fill+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 4
+    cs_dovetail: 7
     cs_rhythm_changes: 4
     stretto_richness: 0.0
     inversion_richness: 0.0
@@ -4685,21 +4685,21 @@ subjects:
     home_mode: minor
     invertible_at: [8, 10, 12]
     inversion_shifts:
-      - {distance: 8, diatonic_shift: 21}
+      - {distance: 8, diatonic_shift: 28}
       - {distance: 10, diatonic_shift: 23}
-      - {distance: 12, diatonic_shift: 18}
+      - {distance: 12, diatonic_shift: 25}
     subject_degrees: [5, 7, 2, 5, 2, 1, 5, 5, 3]
     subject_durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/4', '1/8', '1/16', '1/4']
     subject_pitch_levels: [0, 2, 4, 7, 4, 3, 0, 0, -2]
-    cs_degrees: [3, 3, 4, 5, 3]
-    cs_durations: ['3/8', '3/8', '1/8', '1/16', '1/16']
-    cs_pitch_levels: [0, 0, 1, 2, 0]
+    cs_degrees: [3, 4, 5, 4, 3, 4, 5, 4, 3, 2, 1, 5]
+    cs_durations: ['1/8', '1/4', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16']
+    cs_pitch_levels: [0, 1, 2, 1, 0, 1, 2, 1, 0, -1, -2, -5]
     subject_alteration: [0, 1, 0, 0, 0, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 5
     gesture: 'octave_frame(0, 2, 4, 7, 4)+seq(x4)+arpeggio+hold(1/4)+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 5
+    cs_dovetail: 9
     cs_rhythm_changes: 2
     stretto_richness: 0.0
     inversion_richness: 0.0
@@ -5502,20 +5502,20 @@ subjects:
     invertible_at: [8, 10]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 14}
-      - {distance: 10, diatonic_shift: 9}
+      - {distance: 10, diatonic_shift: 16}
     subject_degrees: [5, 6, 7, 6, 3, 4, 5, 4, 4, 3]
     subject_durations: ['1/8', '1/16', '1/16', '1/8', '1/16', '1/8', '1/16', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, 1, 2, 1, -2, -1, 0, -1, -1, -2]
-    cs_degrees: [7, 1, 7, 1]
-    cs_durations: ['1/4', '3/8', '1/16', '5/16']
-    cs_pitch_levels: [0, 1, 0, 1]
-    cs_alteration: [1, 0, 1, 0]
+    cs_degrees: [7, 4, 6, 1, 6, 2, 3, 2, 1]
+    cs_durations: ['1/8', '1/8', '1/8', '1/16', '1/16', '1/8', '1/8', '1/8', '1/8']
+    cs_pitch_levels: [0, -3, -1, 1, -1, -5, -4, -5, -6]
+    cs_alteration: [1, 0, 0, 0, 0, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 4
     gesture: 'neighbour(0, 1, 2, 1)+seq(x3)+neighbour+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 3
-    cs_rhythm_changes: 3
+    cs_dovetail: 5
+    cs_rhythm_changes: 2
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -5625,22 +5625,22 @@ subjects:
   - stem: subject_Am_2_206
     seed: 2
     home_mode: minor
-    invertible_at: [8, 12]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 14}
+      - {distance: 10, diatonic_shift: 16}
       - {distance: 12, diatonic_shift: 11}
     subject_degrees: [1, 2, 3, 4, 5, 6, 2, 5]
     subject_durations: ['1/8', '1/8', '1/8', '1/8', '1/8', '1/8', '1/16', '3/16']
     subject_pitch_levels: [0, 1, 2, 3, 4, 5, 1, 4]
-    cs_degrees: [6, 5, 6, 7, 3, 4, 3]
-    cs_durations: ['3/8', '1/8', '1/4', '1/16', '1/16', '1/16', '1/16']
-    cs_pitch_levels: [0, -1, 0, 1, 4, 5, 4]
-    cs_alteration: [0, 0, 1, 1, 0, 0, 0]
+    cs_degrees: [6, 7, 6, 5, 3]
+    cs_durations: ['1/4', '3/8', '1/4', '1/16', '1/16']
+    cs_pitch_levels: [0, 1, 0, -1, -3]
     answer_clean: True
     kopfmotiv_notes: 6
     gesture: 'scale(0, 1, 2, 3, 4, 5)+seq(x5)+leap_fill+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 4
+    cs_dovetail: 5
     cs_rhythm_changes: 3
     stretto_richness: 0.0
     inversion_richness: 0.0
@@ -5973,23 +5973,23 @@ subjects:
   - stem: subject_Am_5_220
     seed: 5
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 14}
       - {distance: 10, diatonic_shift: 16}
+      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [5, 7, 6, 3, 5, 4, 1, 3, 2, 2, 1, 1]
     subject_durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, 2, 1, -2, 0, -1, -4, -2, -3, -3, -4, -4]
-    cs_degrees: [7, 1, 7, 6, 7, 6, 5, 6, 5]
-    cs_durations: ['1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '7/16', '1/16', '1/16']
-    cs_pitch_levels: [0, 1, 0, -1, 0, -1, -2, -1, -2]
-    cs_alteration: [1, 0, 0, 0, 0, 0, 0, 0, 0]
+    cs_degrees: [3, 4, 3, 4, 5, 4, 3, 2, 3, 2, 1]
+    cs_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/16', '1/16', '1/8']
+    cs_pitch_levels: [0, 1, 0, 1, 2, 1, 0, -1, 0, -1, -2]
     answer_clean: True
     kopfmotiv_notes: 3
     gesture: 'neighbour(0, 2, 1)+seq(x2)+neighbour+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 5
-    cs_rhythm_changes: 3
+    cs_dovetail: 7
+    cs_rhythm_changes: 4
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -6322,23 +6322,24 @@ subjects:
   - stem: subject_Am_2_234
     seed: 2
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 21}
       - {distance: 10, diatonic_shift: 23}
+      - {distance: 12, diatonic_shift: 25}
     subject_degrees: [5, 5, 6, 7, 1, 5]
     subject_durations: ['1/8', '1/8', '1/8', '1/8', '1/4', '1/4']
     subject_pitch_levels: [0, 7, 8, 9, 10, 7]
-    cs_degrees: [7, 1, 7, 1, 7, 6, 5, 4, 4, 5, 7, 1]
-    cs_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/16', '1/16', '1/16', '1/16']
-    cs_pitch_levels: [0, 1, 0, 1, 0, -1, -2, -3, -3, -2, 0, 1]
+    cs_degrees: [3, 7, 1, 7, 1, 7, 6, 1, 3]
+    cs_durations: ['1/16', '1/16', '1/16', '1/16', '1/4', '1/16', '1/16', '1/16', '5/16']
+    cs_pitch_levels: [0, 4, 5, 4, 5, 4, 3, 5, 7]
     subject_alteration: [0, 0, 1, 1, 0, 0]
-    cs_alteration: [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+    cs_alteration: [0, 1, 0, 1, 0, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 4
     gesture: 'octave_frame(0, 7, 8, 9)+seq(x3)+arpeggio+hold(1/4)+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 6
+    cs_dovetail: 7
     cs_rhythm_changes: 3
     stretto_richness: 0.0
     inversion_richness: 0.0
@@ -7189,25 +7190,23 @@ subjects:
   - stem: subject_Am_5_269
     seed: 5
     home_mode: minor
-    invertible_at: [8, 10, 12]
+    invertible_at: [8, 12]
     inversion_shifts:
-      - {distance: 8, diatonic_shift: 28}
-      - {distance: 10, diatonic_shift: 30}
-      - {distance: 12, diatonic_shift: 32}
+      - {distance: 8, diatonic_shift: 21}
+      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [5, 6, 7, 1, 2, 4, 1]
     subject_durations: ['1/4', '1/8', '1/8', '1/8', '1/8', '1/8', '1/8']
     subject_pitch_levels: [0, 1, 2, 3, 4, -1, -4]
-    cs_degrees: [4, 3, 7, 1, 7, 6, 5, 4, 3, 3]
-    cs_durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '3/8', '1/16', '1/16']
-    cs_pitch_levels: [0, -1, -4, -3, -4, -5, -6, -7, -8, -15]
+    cs_degrees: [3, 2, 1, 4, 5]
+    cs_durations: ['1/4', '1/4', '1/8', '1/8', '1/4']
+    cs_pitch_levels: [0, -1, -2, 1, 2]
     subject_alteration: [0, 1, 1, 0, 0, 0, 0]
-    cs_alteration: [0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 5
     gesture: 'scale(0, 1, 2, 3, 4)+seq(x4)+leap_fill+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 6
-    cs_rhythm_changes: 3
+    cs_dovetail: 2
+    cs_rhythm_changes: 2
     stretto_richness: 0.44
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -8545,24 +8544,23 @@ subjects:
   - stem: subject_Am_5_323
     seed: 5
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8, 12]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 21}
-      - {distance: 10, diatonic_shift: 16}
+      - {distance: 12, diatonic_shift: 25}
     subject_degrees: [5, 6, 7, 3, 4, 5, 5, 4, 3, 1]
     subject_durations: ['1/4', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, 1, 2, -2, -1, 0, 7, 6, 5, 3]
-    cs_degrees: [7, 5, 6, 5, 1, 7, 7, 7, 1]
-    cs_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '3/8', '1/16', '1/16']
-    cs_pitch_levels: [0, -2, -1, -2, 1, 0, 0, 0, 1]
+    cs_degrees: [4, 3, 2, 1]
+    cs_durations: ['1/2', '1/8', '1/8', '1/4']
+    cs_pitch_levels: [0, -1, -2, -3]
     subject_alteration: [0, 1, 1, 0, 0, 0, 0, 0, 0, 0]
-    cs_alteration: [1, 0, 0, 0, 0, 1, 1, 1, 0]
     answer_clean: True
     kopfmotiv_notes: 3
     gesture: 'scale(0, 1, 2)+seq(x2)+leap_fill+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 4
-    cs_rhythm_changes: 3
+    cs_dovetail: 3
+    cs_rhythm_changes: 2
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -8673,21 +8671,21 @@ subjects:
     home_mode: minor
     invertible_at: [8, 12]
     inversion_shifts:
-      - {distance: 8, diatonic_shift: 21}
-      - {distance: 12, diatonic_shift: 25}
+      - {distance: 8, diatonic_shift: 14}
+      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [5, 4, 5, 3, 2, 3, 1, 7, 1, 2, 1, 1]
     subject_durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, -1, 0, -2, -3, -2, -4, -5, -4, -3, -4, -4]
-    cs_degrees: [2, 3, 2, 2, 1]
-    cs_durations: ['1/8', '3/8', '1/8', '1/8', '1/4']
-    cs_pitch_levels: [0, 1, 0, -7, -8]
+    cs_degrees: [2, 3, 4, 4, 1, 3]
+    cs_durations: ['1/8', '1/16', '7/16', '1/16', '1/16', '1/4']
+    cs_pitch_levels: [0, 1, 2, 2, -1, 1]
     subject_alteration: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 3
     gesture: 'neighbour(0, -1, 0)+seq(x2)+neighbour+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 4
-    cs_rhythm_changes: 3
+    cs_dovetail: 2
+    cs_rhythm_changes: 4
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -8872,23 +8870,24 @@ subjects:
   - stem: subject_Am_3_336
     seed: 3
     home_mode: minor
-    invertible_at: [8]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 14}
+      - {distance: 10, diatonic_shift: 9}
+      - {distance: 12, diatonic_shift: 11}
     subject_degrees: [1, 2, 1, 7, 1, 1]
     subject_durations: ['1/8', '1/8', '1/8', '1/8', '1/4', '1/4']
     subject_pitch_levels: [0, 1, 0, -1, 0, 0]
-    cs_degrees: [3, 7, 6, 7, 6, 7, 1]
-    cs_durations: ['1/8', '1/8', '1/8', '1/8', '1/4', '1/8', '1/8']
-    cs_pitch_levels: [0, -3, -4, -3, -4, -3, -2]
+    cs_degrees: [6, 5, 4, 3, 4, 3, 4, 3, 1]
+    cs_durations: ['1/4', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/4']
+    cs_pitch_levels: [0, -1, -2, -3, -2, -3, -2, -3, -5]
     subject_alteration: [0, 0, 0, 1, 0, 0]
-    cs_alteration: [0, 0, 0, 0, 1, 1, 0]
     answer_clean: True
     kopfmotiv_notes: 4
     gesture: 'neighbour(0, 1, 0, -1)+seq(x3)+neighbour+hold(1/4)+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 1
-    cs_rhythm_changes: 2
+    cs_dovetail: 5
+    cs_rhythm_changes: 3
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -8997,22 +8996,22 @@ subjects:
   - stem: subject_Am_3_341
     seed: 3
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
-      - {distance: 8, diatonic_shift: 21}
-      - {distance: 10, diatonic_shift: 23}
+      - {distance: 8, diatonic_shift: 14}
+      - {distance: 10, diatonic_shift: 16}
+      - {distance: 12, diatonic_shift: 11}
     subject_degrees: [5, 7, 6, 3, 5, 4, 1, 3, 2, 5]
     subject_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, 2, 1, -2, 0, -1, -4, -2, -3, 0]
-    cs_degrees: [7, 1, 5, 4, 5, 3]
-    cs_durations: ['1/4', '1/8', '3/8', '1/16', '1/16', '1/8']
-    cs_pitch_levels: [0, -6, -9, -10, -9, -11]
-    cs_alteration: [1, 0, 0, 0, 0, 0]
+    cs_degrees: [7, 6, 7, 6, 7, 6, 5, 6, 5, 3]
+    cs_durations: ['1/16', '1/16', '1/16', '1/16', '1/4', '1/16', '1/16', '1/4', '1/16', '1/16']
+    cs_pitch_levels: [0, -1, 0, -1, 0, -1, -2, -1, -2, 3]
     answer_clean: True
     kopfmotiv_notes: 3
     gesture: 'neighbour(0, 2, 1)+seq(x2)+neighbour+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 5
+    cs_dovetail: 7
     cs_rhythm_changes: 4
     stretto_richness: 0.0
     inversion_richness: 0.0
@@ -9022,23 +9021,21 @@ subjects:
   - stem: subject_Am_12_342
     seed: 12
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8]
     inversion_shifts:
-      - {distance: 8, diatonic_shift: 21}
-      - {distance: 10, diatonic_shift: 16}
+      - {distance: 8, diatonic_shift: 28}
     subject_degrees: [1, 1, 7, 6, 6, 5, 5, 5]
     subject_durations: ['1/8', '1/8', '1/8', '1/8', '1/8', '1/8', '1/16', '3/16']
     subject_pitch_levels: [0, 0, -1, -2, -2, -3, 4, 4]
-    cs_degrees: [1, 7, 1, 5]
-    cs_durations: ['1/4', '1/4', '1/4', '1/4']
-    cs_pitch_levels: [0, -1, 0, -3]
-    cs_alteration: [0, 1, 0, 0]
+    cs_degrees: [3, 1, 2, 5, 4, 3, 3, 4, 5, 3]
+    cs_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '3/16', '1/8', '1/8', '1/16', '1/16']
+    cs_pitch_levels: [0, -2, -8, -12, -13, -14, -14, -13, -12, -7]
     answer_clean: True
     kopfmotiv_notes: 6
     gesture: 'hammer(0, 0, -1, -2, -2, -3)+seq(x5)+leap_fill+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 4
-    cs_rhythm_changes: 0
+    cs_dovetail: 6
+    cs_rhythm_changes: 4
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -9097,24 +9094,23 @@ subjects:
   - stem: subject_Am_6_345
     seed: 6
     home_mode: minor
-    invertible_at: [8, 10, 12]
+    invertible_at: [8, 10]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 14}
       - {distance: 10, diatonic_shift: 16}
-      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [5, 2, 5, 3, 7, 3, 5, 5, 3]
     subject_durations: ['1/16', '1/16', '1/16', '1/8', '1/8', '1/8', '1/8', '1/16', '1/4']
     subject_pitch_levels: [0, -3, 0, -2, -5, -2, 0, 0, -2]
-    cs_degrees: [3, 4, 3, 5, 4, 3, 2, 3, 2, 1, 2, 1]
-    cs_durations: ['1/8', '1/8', '1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16']
-    cs_pitch_levels: [0, 1, 0, 2, 1, 0, -1, 0, -1, -2, -1, -2]
+    cs_degrees: [3, 4, 3, 2, 3, 5, 6, 5, 6, 7, 6, 5]
+    cs_durations: ['1/16', '1/16', '1/16', '1/16', '1/4', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/16']
+    cs_pitch_levels: [0, 1, 0, -1, 0, 2, 3, 2, 3, 4, 3, 2]
     subject_alteration: [0, 0, 0, 0, 1, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 3
     gesture: 'arpeggio(0, -3, 0)+seq(x2)+arpeggio+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 11
-    cs_rhythm_changes: 1
+    cs_dovetail: 8
+    cs_rhythm_changes: 4
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -9475,24 +9471,24 @@ subjects:
   - stem: subject_Am_9_360
     seed: 9
     home_mode: minor
-    invertible_at: [8, 12]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 14}
+      - {distance: 10, diatonic_shift: 16}
       - {distance: 12, diatonic_shift: 18}
     subject_degrees: [1, 7, 1, 6, 5, 6, 1]
     subject_durations: ['1/4', '1/8', '1/8', '1/16', '1/8', '1/16', '1/4']
     subject_pitch_levels: [0, -1, 0, -2, -3, -2, 0]
-    cs_degrees: [3, 6, 7, 6, 5, 4, 5, 6, 7, 1, 6, 5]
-    cs_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8']
-    cs_pitch_levels: [0, -4, -3, -4, -5, -6, -5, -4, -3, -2, -4, -5]
+    cs_degrees: [6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 3]
+    cs_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/4', '1/16', '1/16', '1/16', '1/16']
+    cs_pitch_levels: [0, -1, -2, -3, -2, -3, -4, -5, -4, -5, -10]
     subject_alteration: [0, 1, 0, 0, 0, 0, 0]
-    cs_alteration: [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 3
     gesture: 'neighbour(0, -1, 0)+seq(x2)+neighbour+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 5
-    cs_rhythm_changes: 2
+    cs_dovetail: 7
+    cs_rhythm_changes: 3
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -9705,23 +9701,23 @@ subjects:
   - stem: subject_Am_3_369
     seed: 3
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8, 12]
     inversion_shifts:
-      - {distance: 8, diatonic_shift: 14}
-      - {distance: 10, diatonic_shift: 9}
+      - {distance: 8, diatonic_shift: 21}
+      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [5, 6, 7, 6, 5, 1]
     subject_durations: ['1/8', '1/8', '1/8', '1/8', '1/4', '1/4']
     subject_pitch_levels: [0, 1, 2, 1, 0, 3]
-    cs_degrees: [7, 1, 2, 3, 4, 3]
-    cs_durations: ['1/4', '1/4', '1/4', '1/8', '1/16', '1/16']
-    cs_pitch_levels: [0, 1, 2, 3, 4, 3]
-    cs_alteration: [1, 0, 0, 0, 0, 0]
+    cs_degrees: [3, 3, 2, 3, 4, 3, 7, 1, 2, 3]
+    cs_durations: ['1/4', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/8', '1/16', '1/16']
+    cs_pitch_levels: [0, 0, -1, 0, 1, 0, -3, -2, -1, 0]
+    cs_alteration: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 4
     gesture: 'neighbour(0, 1, 2, 1)+seq(x3)+neighbour+hold(1/4)+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 4
-    cs_rhythm_changes: 2
+    cs_dovetail: 6
+    cs_rhythm_changes: 3
     stretto_richness: 0.0
     inversion_richness: 0.47
     grail_quality: 0.0
@@ -9856,24 +9852,24 @@ subjects:
   - stem: subject_Am_0_375
     seed: 0
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 14}
       - {distance: 10, diatonic_shift: 16}
+      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [1, 2, 3, 1, 5, 6, 7, 1, 6, 3, 1]
     subject_durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/8', '1/16', '1/4']
     subject_pitch_levels: [0, 1, 2, 0, 4, -2, -1, 0, -2, 2, 0]
-    cs_degrees: [3, 1, 2, 1, 7, 6, 7, 1]
-    cs_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '7/16', '1/16', '1/16']
-    cs_pitch_levels: [0, -2, -1, -2, -3, -4, -3, -2]
+    cs_degrees: [4, 3, 4, 3, 2, 3, 4, 3, 3, 1]
+    cs_durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/8', '1/8']
+    cs_pitch_levels: [0, -1, 0, -1, -2, -1, 0, -1, -1, -3]
     subject_alteration: [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0]
-    cs_alteration: [0, 0, 0, 0, 0, 1, 1, 0]
     answer_clean: True
     kopfmotiv_notes: 5
     gesture: 'arpeggio(0, 1, 2, 0, 4)+seq(x4)+arpeggio+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 6
-    cs_rhythm_changes: 3
+    cs_dovetail: 7
+    cs_rhythm_changes: 2
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -11330,23 +11326,22 @@ subjects:
   - stem: subject_Am_8_434
     seed: 8
     home_mode: minor
-    invertible_at: [8, 10, 12]
+    invertible_at: [8]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 21}
-      - {distance: 10, diatonic_shift: 23}
-      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [5, 1, 2, 3, 3, 2, 1, 1]
     subject_durations: ['1/8', '1/16', '1/16', '1/16', '1/16', '1/8', '1/4', '1/4']
     subject_pitch_levels: [0, 3, 4, 5, 5, 4, 3, 3]
-    cs_degrees: [3, 4, 6, 7, 6, 7, 6, 1]
-    cs_durations: ['3/8', '1/8', '1/8', '1/8', '1/16', '1/16', '1/16', '1/16']
-    cs_pitch_levels: [0, 1, 3, 4, 3, 4, 3, -2]
+    cs_degrees: [5, 7, 1, 3, 1, 3]
+    cs_durations: ['3/16', '1/16', '1/4', '1/8', '1/8', '1/4']
+    cs_pitch_levels: [0, 2, 3, -2, -4, -2]
+    cs_alteration: [0, 1, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 6
     gesture: 'arpeggio(0, 3, 4, 5, 5, 4)+seq(x5)+arpeggio+hold(1/4)+close(1/4)'
     harmonic_skeleton: ['i']
-    cs_dovetail: 5
-    cs_rhythm_changes: 2
+    cs_dovetail: 3
+    cs_rhythm_changes: 4
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0
@@ -11430,23 +11425,25 @@ subjects:
   - stem: subject_Am_14_438
     seed: 14
     home_mode: minor
-    invertible_at: [8, 10]
+    invertible_at: [8, 10, 12]
     inversion_shifts:
       - {distance: 8, diatonic_shift: 21}
       - {distance: 10, diatonic_shift: 23}
+      - {distance: 12, diatonic_shift: 18}
     subject_degrees: [5, 7, 2, 5, 5, 3, 1, 3]
     subject_durations: ['1/8', '1/16', '1/16', '1/8', '1/4', '1/16', '1/16', '1/4']
     subject_pitch_levels: [0, 2, 4, 7, 7, 5, 3, 5]
-    cs_degrees: [3, 2, 3, 4, 5, 3]
-    cs_durations: ['1/4', '1/4', '1/8', '1/8', '1/8', '1/8']
-    cs_pitch_levels: [0, -1, 0, 1, 2, 0]
+    cs_degrees: [3, 5, 7, 6, 7, 1, 2, 3, 2, 1, 5]
+    cs_durations: ['1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '3/16', '1/8']
+    cs_pitch_levels: [0, 2, 4, 3, 4, 5, 6, 7, 6, 5, 9]
     subject_alteration: [0, 1, 0, 0, 0, 0, 0, 0]
+    cs_alteration: [0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]
     answer_clean: True
     kopfmotiv_notes: 4
     gesture: 'octave_frame(0, 2, 4, 7)+seq(x3)+arpeggio+hold(1/4)+close(1/4)'
     harmonic_skeleton: ['i']
     cs_dovetail: 5
-    cs_rhythm_changes: 1
+    cs_rhythm_changes: 5
     stretto_richness: 0.0
     inversion_richness: 0.47
     grail_quality: 0.0
@@ -12255,21 +12252,20 @@ subjects:
     inversion_shifts:
       - {distance: 8, diatonic_shift: 14}
       - {distance: 10, diatonic_shift: 16}
-      - {distance: 12, diatonic_shift: 18}
+      - {distance: 12, diatonic_shift: 11}
     subject_degrees: [5, 3, 1, 4, 2, 7, 1, 3]
     subject_durations: ['1/4', '1/16', '1/16', '1/16', '1/8', '1/16', '1/8', '1/4']
     subject_pitch_levels: [0, -2, -4, -1, -3, -5, -4, -2]
-    cs_degrees: [3, 4, 3, 6, 7, 6, 7, 1]
-    cs_durations: ['1/8', '1/8', '1/8', '1/8', '5/16', '1/16', '1/16', '1/16']
-    cs_pitch_levels: [0, 1, 0, -4, -3, -4, -3, -2]
+    cs_degrees: [3, 2, 3, 4, 3, 4, 5, 6, 5]
+    cs_durations: ['1/16', '1/16', '1/16', '3/16', '1/16', '1/16', '3/8', '1/16', '1/16']
+    cs_pitch_levels: [0, -1, 0, 1, 0, 1, 2, 3, 2]
     subject_alteration: [0, 0, 0, 0, 0, 1, 0, 0]
-    cs_alteration: [0, 0, 0, 0, 0, 1, 1, 0]
     answer_clean: True
     kopfmotiv_notes: 3
     gesture: 'arpeggio(0, -2, -4)+seq(x2)+arpeggio+close(1/4)'
     harmonic_skeleton: ['i']
     cs_dovetail: 8
-    cs_rhythm_changes: 2
+    cs_rhythm_changes: 4
     stretto_richness: 0.0
     inversion_richness: 0.0
     grail_quality: 0.0

@@ -1,6 +1,6 @@
 {
-  "source": "output\\answer_rule\\sweeps\\tri\\4-4_1bar_bar_3v\\subject_prizes.yaml",
-  "git_rev": "c0c2787c03471c40cfa995183dd5db8816f70817",
+  "source": "output\\f0463\\sweeps\\tri\\4-4_1bar_bar_3v\\subject_prizes.yaml",
+  "git_rev": "fae20e46a2b418f54e564d1eed37e936e37849ee",
   "frame": {
     "metre": [
       4,
@@ -17,13 +17,13 @@
     "rhythm_source": "inventions",
     "head_rhythms": "corpus"
   },
-  "subjects": 283,
-  "minor": 136,
+  "subjects": 288,
+  "minor": 137,
   "sweep_counts": {
-    "pairs_collected": 3894,
-    "invertible_all_three": 283,
-    "with_stretto": 44,
+    "pairs_collected": 3900,
+    "invertible_all_three": 288,
+    "with_stretto": 45,
     "prize_count": 18,
-    "listed_in_manifest": 283
+    "listed_in_manifest": 288
   }
 }

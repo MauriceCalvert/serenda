@@ -609,7 +609,8 @@ unit's rng (A005), no CP-SAT.
    The last note ARRIVES: a note move onto a chord tone of the final slot (the subject's arrival degrees), never a
    re-strike of the note before it (the third hard stop below).
 4. *The envelope: what the pair gate and the octave inversion make illegal, prevented at source* (D010; the gate
-   stays the authority and re-checks everything). A vertical is CONSONANT when it is a diatonic third, sixth or
+   stays the authority and re-checks everything; the simultaneous false relation, #0463, is judged there alone --
+   a walk-time veto reads a provisional spelling and re-routes the shared draws, see `cs_build_envelope`). A vertical is CONSONANT when it is a diatonic third, sixth or
    octave and sounds 0, 3, 4, 8 or 9 semitones (fifths are excluded: an octave inversion turns them into fourths).
    A countersubject note is admitted when (a) it lies strictly below the subject at every offset it sounds through,
    (b) wherever a vertical in its span is not consonant, the gate's own clash detectors are satisfied, in the

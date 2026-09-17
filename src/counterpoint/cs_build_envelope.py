@@ -6,6 +6,12 @@ prevented at source (sg_engaging_subjects_solution.md 4.7 item 4; D010, generato
 authority -- `evaluate_pair` re-checks every constructed pair with the real detectors -- so this is a construction
 rule, not a second checker.
 
+The simultaneous false relation (#0463) is NOT an envelope rule: a note's minor spelling is only final once its
+successor is placed, so a walk-time veto refuses candidates on a provisional raise, and every refusal re-routes the
+composer's shared draws -- measured, it changed 207 of 511 line-frame countersubjects where 15 rows clashed, and
+invention refusals rose from 1 to 4 of 18 minor seeds. The sweep's statement gate refuses a clashing pair, so the
+subject keeps its next constructed countersubject and nothing else moves.
+
 A vertical is CONSONANT when it is a diatonic third, sixth or octave AND sounds 0, 3, 4, 8 or 9 semitones. The
 fifth is left out: the line frame's exposition sounds the countersubject over the answer, an octave inversion
 that turns every fifth into a fourth. A countersubject note is admitted after its prefix when:

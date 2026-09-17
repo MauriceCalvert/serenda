@@ -55,3 +55,19 @@ Read bars 3-8 of the `.note`; the trace lines `L2d Entry` and `L2e Episode` give
 
 It is the register plan across a whole invention body (entries and episodes), not the exposition. It needs a corpus
 measurement of spacing across seams before any design, and it moves every invention, so it goes to the ear.
+
+## Second repro: invention Dm/1000 (2026-09-17, after #0463)
+
+Blind Bob, bars 1-8 of `compose --genre invention --home-key Dm --seed 1000` (0 errors). **Bars 1-2 FIT, bars 3-8 NOT
+FIT**, and the faults are this finding's region:
+- **Bar 3, the first development entry.** The upper hand drops a seventh (C5 -> D4) to restate the subject in bar 1's
+  register, with the lower hand a third under it. The countersubject, moved to another interval, sounds a bare fourth
+  (F4/C4) and a major seventh (A4/B♭3) that "resolves" only because the bass moves.
+- **Bars 4-5, the episode.** One D-F-A-F-D-D figure twice, with ninth/tenth drops, and the bass chatters over the
+  lead in bar 5.
+- **Bar 7 beat 3.5:** F4/E3, a struck, held minor ninth.
+- **Strong-beat octaves:** bar 4 beat 4 -> bar 5 beat 1 (C/C -> D/D) and bar 7 beat 4 -> bar 8 beat 1 (C/C -> B♭/B♭).
+
+His root, medium confidence: "the counterpoint works at one inversion only, the octave ... wherever the counter-melody
+moves to another interval, or the lines are free, there's no check on fourths, sevenths or octaves between the hands."
+None of these is a checker error, so E010 lets them through.
