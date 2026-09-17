@@ -1807,3 +1807,42 @@ amended seat above: each voice's range is only what its seat needs. On the same 
 solved, 1 bar 96 of 96 (93 optimal); an 8-unit 2-bar 2-voice slice collected 1,081 pairs where the shared domain
 collected 916 (same 56 invertible subjects), a 1-bar one 1,833 against 1,832. **Every frame is re-swept again under
 the amendment** (the 2-voice solve changed too): `tools\dcp_resweep_all.cmd`.
+
+**The final library, cross-checked (all six frames re-swept and promoted on `764aad69`).** Every prediction met, the
+2-bar triple recovered, and no row of any frame over its class ceiling.
+
+| frame | countersubject span (median / max) | leap of a 7th or wider | one-way | admitted |
+|---|---|---|---|---|
+| `4-4_1bar_bar_2v` CS1 | 7 / 16 -> **4 / 7** | 10% -> 1% | 11% -> 2% | 500 (33 prizes), 92,722 pairs |
+| `4-4_1bar_bar_2v_line` CS | 5 / 14 -> **4 / 7** | 8% -> 0% | 5% -> 2% | 500 (13 prizes) |
+| `4-4_2bar_bar_2v` CS1 | 8 / 16 -> **6 / 12** | 14% -> 6% | 0% | 500, 81,108 pairs |
+| `4-4_2bar_bar_2v_line` CS | 8 / 16 -> **6 / 14** | 18% -> 7% | 0% | 500 |
+| `4-4_1bar_bar_3v` CS2 | 14 / 16 -> **4 / 7** | 60% -> 2% | 59% -> 7% | 288 -> **391** (18 -> 26 prizes) |
+| `4-4_2bar_bar_3v` CS2 | 15 / 16 -> **6 / 13** | 72% -> 13% | 21% -> 0% | 72 -> **199** (3,991 candidates) |
+
+Against Bach (`countersubject_span.yaml`): his countersubject over a 1-bar subject is median 4, max 7 -- the library
+now reads 4 and 7; over 1-2 bars he is median 6, q90 10, max 15 -- the library 6, 9-10, 12-14. The one gap stands:
+2-bar countersubjects leap a seventh or wider in 5-13% of lines against his 21%.
+
+**Composes (the same 200 seeds as the baseline: keys C, G, Am, Dm, seeds 1000-1009).**
+
+| genre | refused, before -> after | error-clean | errors |
+|---|---|---|---|
+| canon | 0 -> 0 | 40 -> 40 | 0 -> 0 |
+| duetto | 7 -> **2** | 29 -> 26 | 4 -> 48 |
+| invention (1-bar) | 0 -> 2 | 29 -> 26 | 13 -> 47 |
+| invention (2-bar) | 2 -> 4 | 30 -> 23 | 10 -> 46 |
+| sinfonia | 13 -> **0** | 27 -> 33 | 0 -> 14 |
+
+The refusal prediction held: the sinfonia's draw gate (a line no wider than the trio's narrowest instrument) now
+admits every 3-voice row, so its 10 "no subject in the frame's pool admits the itinerary" and 3 compass-seat refusals
+are gone, and the duetto's fell from 7 to 2. The error rise was NOT predicted and is one kind: **122 of the new errors
+are `range`, in 16 pieces, and 15 of those fail on nothing else** -- an episode's figuration realised above the
+voice's compass and above the register frame's own planned apex. Traced (invention G/1002, same subject and the same
+entry-octave plan before and after; only the drawn countersubject changed, and with it the closing episode's figure):
+the defect is in the episode's figure seat, not in the library, and the class is older than the re-sweep (6 such
+errors on the previous library). Filed as **#0481**; fixing it leaves this library ahead of the old one on clean
+pieces. The remaining error kinds move little (unwarranted_chromatic 15 -> 24, span_boundary 4 -> 8, literal_repeat
+2 -> 1).
+
+**Still owed:** blind Bob on sinfonia and invention pairs from the error-clean set, and the operator's ear.
