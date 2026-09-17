@@ -288,9 +288,13 @@ old dedup discarded (they are not in the manifest to recover):
 ### Re-sweep after 2026-09-17 — every frame, 2-voice first
 
 The register-neutral solve and the span law change every countersubject, so every frame is re-swept, in this
-order, from the checkout root (PowerShell). The 2-voice sweeps are independent; the 3-voice layering reads the
-PROMOTED 2-voice invertible frame, so promote those first. Each sweep composes the same subjects as before (they
-come from the seed alone); only their countersubjects change.
+order. **`tools\dcp_resweep_all.cmd` runs the whole sequence in one go** and stops at the first step that fails,
+before anything after it is promoted (`$env:DCP_WORKERS` sets fewer than 32 workers). By hand, from the checkout root
+(PowerShell): the 2-voice sweeps are independent; the 3-voice layering reads the PROMOTED 2-voice invertible frame,
+so promote those first. Each sweep composes the same subjects from the same seeds, but which of them a frame
+LISTS changes, because a subject's rung and rank depend on its countersubjects (the 2026-09-17 re-sweep kept 144 of
+the 1-bar invertible frame's 500 listed subjects; a line frame, which lists each subject's first survivor, kept
+nearly all).
 ```
 .venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --out output\resweep\4-4_1bar_bar_2v
 .venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --invertible false --out output\resweep\4-4_1bar_bar_2v_line
