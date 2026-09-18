@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
+from common.domain_model_plan import ModelPlan
 from common.domain_plan import (
     EntrySpec,
     EpisodeSpec,
@@ -77,3 +78,8 @@ class FormalPlan:
     # Typed loosely, like `close_plan` and `canon`; None where no register artefact covers the
     # genre and on the canon path (its by-construction frame, S4.7).
     register_script:    object | None = None
+    # The drawn MODEL piece's architecture in the drawn key, carried from `PlanSpans.model_plan`
+    # (cello_prelude.md S8.10): a Form that follows one Bach piece (the solo line, ruling R4) plans
+    # from it and its render reads it here instead of drawing it again (A005). None for every Form
+    # that follows no model.
+    model_plan:         ModelPlan | None = None

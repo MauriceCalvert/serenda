@@ -227,8 +227,12 @@ def resolve(
     # derivation reads the metre; carried on ResolvedBrief.metre so the executor draws none (A005).
     # Only metres whose FINAL can be drawn are offered: the close is asked for with the same mode
     # derivation, surface policy and voice count `final_cadence_request` later uses.
+    # A Form that follows a model piece composes in THAT piece's metre instead (`pinned_metre`,
+    # cello_prelude.md S8.10); every other Form pins none and keeps the draw.
     base_subdivision: int = int(merged.get("base_subdivision", 16))
-    metre = resolve_metre(
+    metre = genre.model.pinned_metre(
+        merged=merged, seed=journey.seed, mode=journey.mode,
+    ) or resolve_metre(
         merged=merged, seed=journey.seed,
         mode="major" if is_major(key=journey.home_key) else "minor",
         final_surface=genre.model.final_running_subdivision(

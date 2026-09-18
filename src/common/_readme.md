@@ -11,7 +11,8 @@ direction the layering law enforces.
   episodes, gait, figuration), `domain_harmony.py` (the functional grid),
   `domain_subject.py`, `domain_cadence.py`, `domain_exordium.py`, `domain_note.py`,
   `domain_instrument.py`, `domain_scoring.py`, `domain_surface.py` (the surface-algebra
-  recipe), `domain_arioso.py`.
+  recipe), `domain_arioso.py`, `domain_model_plan.py` (a model piece's architecture in the drawn
+  key -- `FormalPlan.model_plan`, the solo line's plan layer).
 
 **Constants**
 

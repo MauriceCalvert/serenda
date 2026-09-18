@@ -42,8 +42,11 @@ branch in the pipeline.
 - `solo_line.py` — `SoloLineModel`: the solo line (`docs/Tier3_Design/cello_prelude.md` S8), the one
   Form whose piece has no second voice at all — ONE line carrying its own harmony, a chord per bar
   over a planned bass. It draws ONE model plan per piece from the genre's `plan_models:` directory
-  (ruling R4) and takes its length from it; `solo_line_body.py` walks the roots through the
-  promoted degree grammar and realises the line (a skeleton figure until build stage S4).
+  (ruling R4) and takes its length, metre, key journey and spans from it; `solo_line_plan.py` draws
+  the model and instantiates it in the drawn key as a `ModelPlan` (`solo_line_plan_parts.py` reads
+  each part of the model file, `solo_line_trace.py` states it in the trace), and
+  `solo_line_body.py` walks the roots through the promoted degree grammar and realises the line (a
+  skeleton figure until build stage S4).
 
 (The ritornello Form, `RitornelloModel`, was cut entire at 76c3e711; `__init__.py` records it and
 the Forms deleted before it.)

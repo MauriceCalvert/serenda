@@ -707,15 +707,86 @@ choice the mined data does not make for us):
   skeleton walk is diatonic; applied dominants arrive at S3) and two `bar_shape_repeat` (the skeleton keeps one
   contour while the line sits low; the graded distance of S4 replaces it). 137 targeted tests pass, lawcheck is
   clean, and the `.mid` sounds a cello.
-- **S2 — the plan layer.** Model file to phases, key plan, bass anchors and pedal runs, apex and close placement.
-  Gate: the trace's proportions equal the model's, predicted on paper first.
-- **S3 — the walk.** Bar clock, degree grammar, chains per model, beat-3 in-bar changes. Gate: the realised degree
-  and root-motion distributions sit inside Bach's bands.
+- **S2 — the plan layer. DONE 2026-09-18.** Model file to phases, key plan, pedal runs, apex and close placement,
+  carried as `FormalPlan.model_plan`; the model's metre governs through the new `pinned_metre` hook (§8.10).
+  **Gate met:** both models' plan traces equal the prediction line for line (seed 1000 on 1007 in C, seed 1001 on
+  1009 in F, 3/4). The compose surfaced a latent S1 skeleton loop (1001 bars 49-60, one `literal_repeat` error),
+  left for S4's line by design (§8.10 Outcome).
+- **S3 — the walk.** Bar clock, degree grammar, chains per model, beat-3 in-bar changes, and the bass anchor per
+  chord window seated by the role law (§8.3; S2 plans only the model's pedal RUNS). Gate: the realised degree and
+  root-motion distributions sit inside Bach's bands.
 - **S4 — the line.** Tiles, graded distance, re-fit, seam and leap rules, pedal anchor reset. Gate: error-clean
-  surface, and the style statistics (§2.12) of the output inside Bach's bands.
+  surface — including seed 1001's bars 49-60, where the S1 skeleton loops a repeated ii-V-I (§8.10) — and the style
+  statistics (§2.12) of the output inside Bach's bands.
 - **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration test.
 - **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
   ear (the only acceptance gate).
+
+### 8.10 S2, the plan layer: design and prediction (2026-09-18)
+
+**What S2 builds.** The drawn model becomes the piece's plan, in the drawn key, and nothing else changes:
+
+- **Model, then key, then metre.** The model is drawn per seed among the models of the piece's mode (R5 leaves
+  only major ones; a minor piece refuses, naming R5). The key is the resolver's usual draw. The **metre is the
+  model's** (1009 composes in 3/4): a new Form hook, `pinned_metre`, lets a Form that follows a model state its
+  metre at resolve time, before tempo reads it; every other Form returns None and keeps its palette draw.
+- **The key journey is the model's regions**, bar for bar: `journey_labels` returns the region degrees (1007
+  `I V ii I`, 1009 `I V vi I`), so the brief's key path is the model's itinerary in the drawn key, and `plan_spine`
+  places each key at its region's first bar. Nothing is jittered or rescaled.
+- **One figuration span per phase, split where a key region changes inside it** (a span's key is constant by
+  contract): 11 spans on 1007, 13 on 1009.
+- **The model plan is carried whole** — arch, phases, regions, pedal runs with the dominant block, apex and climb,
+  close window and final spacing — as a typed `ModelPlan` on `FormalPlan.model_plan`, so S3, S4 and S6 read it
+  instead of re-drawing (A005). Pitches are carried as the model's own MIDI plus the pitch class in the drawn key;
+  the seat (octave) is S3's role-law decision, not the plan's.
+- **Pedal runs are plan data, not `FigurationSpec.pedal_degree`.** That field defaults to 1 on every span, so it
+  cannot mark a span as holding a pedal (`harmonic_planner_dominant.py` says so), and its readers are other Forms'
+  renderers.
+- **The walk is S1's, unchanged:** one draw over the whole piece from the major-region grammar, sliced per span, each
+  degree read in its bar's key. The harmony therefore changes only by where the keys fall. S3 replaces the walk.
+- **The trace states the plan** (`L1 Model …` lines: model and transposition, arch, phases, keys, pedals, block,
+  apex and climb, close; `L1 Spans`), which is what the gate reads.
+
+**Prediction for the confirming compose** (seeds 1000 and 1001; the draws are pure functions of the seed):
+
+- **Seed 1000 → BWV 1007 in C** (the model's G up 5), 4/4, 42 bars. Journey `C-G-Dm-C`, key journey
+  `C@1 G@5 Dm@11 C@13`. Pedals: I=C 1-5 block, VI=A 8-9, V=G 10-11, I=C 16-18 block, IV=F 21-22 static, V=G 25-26,
+  V=G 32-34 static, V=G 37-41 block (the dominant block, pedal at the tile's END, holding the apex). Apex C at bars
+  39, 40, 42; climb `chromatic_line_over_the_pedal` from bar 37, +9 in 2 bars. Close bars 35-42, final chord bar 42
+  at +16 +24 over the tonic. Spans 1-4 C, 5 G, 6-9 G, 10 G, 11-12 Dm, 13-15 C, then 16-18, 19-24, 25-30, 31-36,
+  37-42 in C. The degree sequence is S1's, bar for bar; bars 5-10 are read in G and 11-12 in D minor.
+- **Seed 1001 → BWV 1009 in F** (the model's C up 5), **3/4**, 88 bars. Journey `F-C-Dm-F`, key journey
+  `F@1 C@8 Dm@14 F@29`. Pedals: I=F 7-8, VII=E 9-10, VI=D 11-12, III=A 22-24 block, VI=D 27-28, VII=E 29-30 static,
+  I=F 31-32, I=F 34-35, V=C 45-61 block (the dominant block, pedal at the tile's START, holding the apex), III=A
+  68-69, I=F 81-85 block. Apex C at bar 48; climb `rising_sequence_then_a_leap` from bar 37, +12 in 11 bars. Close
+  bars 81-88, final chord bar 88 at +7 +16 +24. Spans 1-6 F, 7 F, 8-12 C, 13 C, 14-21 Dm, 22-28 Dm, 29-30 F, then
+  31-36, 37-44, 45-61, 62-67, 68-80, 81-88 in F.
+- **Both: 0 errors.** Every skeleton note is diatonic to its bar's key and inside its bar, so neither the chromatic
+  warrant nor the span boundary can fire. `monotone_pitch_field` stays a warning (1000 sounds 9 pitch classes: C
+  major plus F♯ and B♭; 1001 sounds 8: F major plus B♮); `bar_shape_repeat` warnings may come and go with the
+  skeleton's contour, which S4 replaces.
+
+**Outcome (one confirming compose, `output\s2_confirm` in the worktree).** **The plan layer is exactly as predicted
+on both seeds**: every `L1 Model` line, the journey, the key journey, the 11 and 13 spans, and the per-bar harmony
+(S1's degrees bar for bar, read in G at bars 5-10 and D minor at 11-12 on 1000; in C at 8-13 and D minor at 14-28 on
+1001). Seed 1000 met the rest too: 0 errors, 9 pitch classes, one `bar_shape_repeat`. **Seed 1001 did not, and both
+misses are mine, not the plan's:**
+
+- **It sounds 9 pitch classes, not 8: a C♯ on every V in D minor** (bars 14, 17, 21, 25). The speller raises the
+  leading tone of an arpeggiated minor dominant (`grid_harmony_spelling.spell_lines`), so my "every skeleton note is
+  diatonic" held for the skeleton's raw pitches but not for the spelled ones. Correct harmony, warranted by the slot;
+  nothing to change.
+- **One ERROR, `literal_repeat`: bars 49-60 loop a 3-bar cell four times.** S1's walk drew ii-V-I four times running
+  there (ii→V is 14 of 18 in the grammar, V→I 24 of 27, I→ii 10 of 24), and the skeleton figure is a pure function
+  of degree, key and a direction that locks into the walk's own period — in 3/4 every 3-note triad sits low and
+  rises — so a looping walk is a looping surface, note for note. **This is latent in S1, not made by S2:** S1 drew
+  the same model and walk for seed 1001 (in 4/4), and its gate composed only seed 1000. It is **not patched** here:
+  a skeleton that alternates or re-seats to dodge the checker is a knob turned to make a fault go away (the method's
+  hard stop). The real line removes the mechanism: S4 draws each tile as a graded distance from the last and an
+  exact repeat never crosses a root change (§8.4), and **S4's gate must show seed 1001 bars 49-60 error-clean.**
+
+The C♯ miss and the loop were read off the outputs, not found by re-running; there was no second compose. No Bob or
+Chaz checkpoint: the line is still a skeleton, with no music to judge.
 
 ## 9. Rulings on the design (operator, 2026-09-17)
 

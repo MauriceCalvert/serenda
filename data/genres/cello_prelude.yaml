@@ -6,8 +6,8 @@
 # two-stream break events and their keyboard register frame are all measured wrong for this music
 # (S2.2, S2.9), which is why this is a new Form rather than a knob on `prelude.yaml`.
 #
-# STAGE S1 (S8.9): the pipeline, end to end, on a skeleton figure. The plan, the walk and the real
-# line land at S2, S3 and S4.
+# STAGE S2 (S8.9, S8.10): the drawn model's plan -- its metre, key itinerary, phases, pedal runs, apex
+# and close -- over S1's walk and skeleton figure. The walk and the real line land at S3 and S4.
 occasion:            prelude
 # The solo line: one voice, its own harmony. A technique, not a genre (M009).
 form:                solo_line
@@ -29,7 +29,7 @@ engrave_solo:        true
 # is the scope band the rest of the resolver needs, not the piece length.
 scope:               medium
 # The composing metre: the models are 4/4 (1007) and 3/4 (1009). Declared because every genre must;
-# the drawn model's metre governs from S2.
+# the DRAWN MODEL's metre governs (`pinned_metre`, S8.10), so this value is never composed in on its own.
 metre:               [4, 4]
 # Zaertlichkeit (tenderness): the calm, tender broken-chord flow of the G major prelude.
 default_affect:      Zaertlichkeit

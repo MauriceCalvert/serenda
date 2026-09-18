@@ -239,6 +239,7 @@ def _finalize_plan(
         harmonic_grid=spans.harmonic_grid,
         canon=spans.canon,
         crossing_exempt_pairs=spans.crossing_exempt_pairs,
+        model_plan=spans.model_plan,
         coverage_validated=True,
         figurations=spans.figurations,
         # A model that plans no entries/episodes (the figuration-span and canon Forms)

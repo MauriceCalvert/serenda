@@ -46,7 +46,8 @@ block, the key and the legal set:
 ### Core structure (required, validated)
 
 - `metre` — `[numerator, denominator]`, two ints; denominator in `{2, 4, 8}`. A numerator of 1
-  is an anacrusis marker, never a metre.
+  is an anacrusis marker, never a metre. A Form that follows a model piece composes in that
+  piece's metre instead (`CompositionModel.pinned_metre`; the `solo_line` Form).
 - `voice_count` — `1`, `2`, `3`, or `4`. The imitative planners self-limit to `{2, 3}`; only the
   bar-emergent Forms reach 4. `1` is the `solo_line` Form's (one sounding line carrying its own
   harmony, 2026-09-18); the Forms that need a partner keep their own floor.
@@ -97,9 +98,11 @@ block, the key and the legal set:
 ### Solo-line Form (`form: solo_line`)
 
 - `plan_models` — the directory under `data/models/` whose model plans the piece may follow; the
-  Form draws ONE per piece and takes its architecture (`docs/Tier3_Design/cello_prelude.md` ruling
-  R4). Required by the Form, which refuses without it. A directory name, never a genre name in code
-  (M010).
+  Form draws ONE per piece among the models of the piece's mode and takes its architecture
+  (`docs/Tier3_Design/cello_prelude.md` ruling R4, S8.10): its length, its metre, its key itinerary as
+  the key journey (so `scope` does not truncate it, and a brief `--key_journey` is refused at plan
+  time), its phases, pedal runs, apex and close. Required by the Form, which refuses without it. A
+  directory name, never a genre name in code (M010).
 - `engrave_solo` — `true` engraves every voice on ONE staff whose clef the part's own register
   chooses (`output/staff_clef.py`: bass for a cello line, treble for a violin). Notation only.
 

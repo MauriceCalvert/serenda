@@ -9,8 +9,9 @@ the three coupling seams the (retired) S11 code review identified:
 
   1. resolve  -- which knobs it reads (resolve_knobs), whether it loads an
                 exordium recipe (prepare_exordium), how it builds the key
-                journey (journey_labels), what brief-time warnings it
-                emits (emit_warnings).
+                journey (journey_labels), whether it pins the metre
+                (pinned_metre), what brief-time warnings it emits
+                (emit_warnings).
   2. plan     -- its span grammar and invariant subset (build_spans).
   3. render   -- whether it needs a subject pair (generate_pair) and how it
                 renders its body spans (render_body).
@@ -35,6 +36,7 @@ from common.domain import (
     FormalPlan,
     GeneratedSubjectPair,
     HarmonicGrid,
+    ModelPlan,
     Note,
     ResolvedBrief,
     Scoring,
@@ -89,6 +91,9 @@ class PlanSpans:
     # register inversion is the design, not a fault. Empty everywhere else, so the driver's span
     # grid is byte-identical for every other genre.
     crossing_exempt_pairs: tuple[tuple[int, int], ...] = ()
+    # The drawn model piece's architecture (cello_prelude.md S8.10), for a Form that follows one Bach
+    # piece; the planner hands it to `FormalPlan.model_plan` for the render. None for every other Form.
+    model_plan: ModelPlan | None = None
 
 
 class CompositionModel(ABC):
@@ -139,6 +144,14 @@ class CompositionModel(ABC):
     ) -> None:
         """Brief-time advisory warnings (e.g. L021 stretto/inversion geometry).
         No-op for models without subject geometry."""
+
+    def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int] | None:
+        """The metre this Form composes in whatever the genre declares, or None to let the resolver
+        draw it from the genre's palette (`brief_resolver_metre`). Asked once at resolve time, before
+        tempo reads the metre. A Form that follows a model piece (the solo line, cello_prelude.md
+        S8.10) composes in that piece's metre; every other Form returns None, so its draw is
+        untouched."""
+        return None
 
     # --- Seam 3a: content ----------------------------------------------------
 

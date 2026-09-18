@@ -7,7 +7,9 @@ its declared metre (a minuet is 3/4 by definition), so the rule is universal in 
 moves only the genres the corpus gives a choice.
 
 Drawn ONCE here, BEFORE tempo (which derives from the metre) and carried on
-``ResolvedBrief.metre`` -- the executor draws no metre (A005). It is a sibling of the resolver's
+``ResolvedBrief.metre`` -- the executor draws no metre (A005). A Form that follows a model piece
+pins that piece's metre instead (``CompositionModel.pinned_metre``, asked first by the resolver),
+and this draw is skipped for it. It is a sibling of the resolver's
 other seed draws (home key, archetype, exordium, idiom), on its own salted stream. The palette
 is ``device_schedule_cells.mined_metres``, which returns only metres a cell can be drawn in, so
 this draw cannot pick a metre ``draw_cell`` then fails to satisfy.

@@ -9,25 +9,27 @@ its slot-to-chord-member map across a re-fit, which is exactly what a voice woul
 The Form is a technique, not a genre (M009): any solo melodic instrument can take it. The genre
 file names its model directory (`plan_models:`) and its consort; this module names neither.
 
-STAGE: S1 of section 8.9. The plan is real at the level the stage needs -- one model prelude drawn
-per piece (ruling R4), its bar count, and a degree walk drawn from the promoted grammar (R7) -- and
-the FIGURE is a skeleton (`solo_line_body.bar_figure`). S2 takes the phases, keys, pedals and close
-from the model file; S3 the full walk; S4 the real line. Nothing here appends a stamped close: like
-the canon Form, this model states its own final music (section 8.5) and returns no cadence request.
+STAGE: S2 of section 8.9 (section 8.10). The PLAN is the drawn model's: one Bach piece per
+composition (ruling R4), its metre (`pinned_metre`), its key itinerary as the key journey, one span
+per phase split at the key changes, and the whole architecture carried on `FormalPlan.model_plan`.
+The WALK is S1's (`solo_line_body.walk_degrees`, replaced at S3) and the FIGURE a skeleton
+(`solo_line_body.bar_figure`, replaced at S4). Nothing here appends a stamped close: like the canon
+Form, this model states its own final music (section 8.5) and returns no cadence request.
 """
 from __future__ import annotations
 
-import random
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
 from common.domain import (CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan,
-                           GeneratedSubjectPair, HarmonicGrid, HarmonicSlot, Note, ResolvedBrief,
-                           Scoring)
+                           GeneratedSubjectPair, HarmonicGrid, HarmonicSlot, ModelPlan, Note,
+                           ResolvedBrief, Scoring)
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
-from composition_model.solo_line_body import (bar_figure, bar_onsets, draw_model_plan, model_bars,
-                                              walk_degrees)
+from composition_model.solo_line_body import bar_figure, bar_onsets, walk_degrees
+from composition_model.solo_line_plan import (drawn_model, model_bars, model_labels, model_metre,
+                                              model_plan, plan_spans)
+from composition_model.solo_line_trace import plan_lines, spans_line
 from emission.emit import RawVoices, spell_and_emit
 from planner.harmonic_planner import plan_harmonic_grid
 from register.skeleton import key_pos_midi
@@ -37,7 +39,6 @@ from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
 _SOLO_VOICE = 0
-_MODEL_RNG_SALT = 8101          # this Form's own stream, so the model draw is stable per seed
 _DEGREES_IN_SCALE = 7
 _PITCH_CLASSES = 12
 _INERT_SUBJECT_BARS = 1
@@ -64,12 +65,17 @@ class SoloLineModel(CompositionModel):
     def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:
         return None
 
+    def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int] | None:
+        """The drawn model's metre: 1009's beat tiles need its 3/4 (section 8.4)."""
+        return model_metre(model=drawn_model(slice_name=_models(merged), seed=seed, mode=mode))
+
     def journey_labels(
         self, *, merged: dict, mode_key: str, tonic: str, dominant_label: str,
         answer_interval: int, seed: int, scope: str,
     ) -> list[str]:
-        """One home key at S1. The model file's key itinerary (section 2.3) lands at S2."""
-        return [tonic]
+        """The drawn model's key itinerary, region by region (section 8.2). `scope` does not
+        truncate it: the architecture is the model's whole (ruling R4)."""
+        return model_labels(model=drawn_model(slice_name=_models(merged), seed=seed, mode=mode_key))
 
     def emit_warnings(self, *, merged: dict, stretto: str, archetype: str) -> None:
         return None
@@ -84,17 +90,7 @@ class SoloLineModel(CompositionModel):
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         """The drawn model's own length. Block lengths do not scale with the piece (5 / 4 / 17 bars
         against 42 / 63 / 88), so there is no measured basis for stretching an architecture."""
-        return model_bars(plan=self._model_plan(brief=brief))
-
-    def _model_plan(self, *, brief: ResolvedBrief) -> dict:
-        """The one model prelude this piece follows (ruling R4), drawn from the genre's own
-        directory. Seeded off the piece seed, so every call in a run draws the same plan."""
-        assert brief.plan_models, (
-            "a solo line needs `plan_models:` in its genre file, naming the directory under "
-            "data/models/ whose model plans it may follow (M010: the code never names a genre)")
-        return draw_model_plan(
-            slice_name=brief.plan_models, rng=random.Random(brief.seed + _MODEL_RNG_SALT),
-        )
+        return model_bars(model=_drawn(brief=brief))
 
     def final_running_subdivision(
         self, *, rhythmic_archetype: str, continuous_flow: bool, base_subdivision: int,
@@ -111,7 +107,13 @@ class SoloLineModel(CompositionModel):
         metre: tuple[int, int], templates_path: Path, inversion_interval: int,
         cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
-        return [(1, brief.home_key)], []
+        """Each key at its region's first bar, exactly as the model places it -- no jitter, no
+        rescaling (section 8.10). No cadence is planned: the walk states its own arrivals (S3)."""
+        plan = _plan(brief=brief)
+        assert body_bars == plan.bars, f"the body is {body_bars} bars but {plan.model} is {plan.bars}"
+        for line in plan_lines(plan=plan):
+            tracer.trace_decision(line)
+        return [(r.first_bar, r.key) for r in plan.regions], []
 
     def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
@@ -119,15 +121,23 @@ class SoloLineModel(CompositionModel):
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
-        spec = FigurationSpec(
-            start_bar=1, bars=total_bars, from_key=brief.home_key, lead_voice=_SOLO_VOICE,
-            progression=walk_degrees(bars=total_bars, rng=content_rng),
-        )
+        """One span per phase, split at the key changes, each reading S1's walk in its own key."""
+        plan = _plan(brief=brief)
+        assert total_bars == plan.bars, f"the piece is {total_bars} bars but {plan.model} is {plan.bars}"
+        walk = walk_degrees(bars=total_bars, rng=content_rng)
+        spans = plan_spans(plan=plan)
+        tracer.trace_decision(spans_line(spans=spans))
+        figurations = [
+            FigurationSpec(start_bar=first, bars=last - first + 1, from_key=key, lead_voice=_SOLO_VOICE,
+                           progression=walk[first - 1:last])
+            for first, last, key, _phase in spans
+        ]
         grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
-            total_bars=total_bars, metre=brief.metre, figurations=[spec], tracer=tracer,
+            total_bars=total_bars, metre=brief.metre, figurations=figurations, tracer=tracer,
         )
-        return PlanSpans(entries=[], episodes=[], figurations=[spec], harmonic_grid=grid)
+        return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid,
+                         model_plan=plan)
 
     def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,
@@ -162,6 +172,27 @@ class SoloLineModel(CompositionModel):
         ]
 
 
+def _models(merged: dict) -> str:
+    """The genre's model directory. A solo line with none has no architecture to follow."""
+    found = merged.get("plan_models")
+    assert isinstance(found, str) and found, (
+        "a solo line needs `plan_models:` in its genre file, naming the directory under "
+        "data/models/ whose model plans it may follow (M010: the code never names a genre)")
+    return found
+
+
+def _drawn(*, brief: ResolvedBrief) -> dict:
+    """The one model this piece follows (ruling R4): the same draw the resolver made."""
+    return drawn_model(slice_name=_models({"plan_models": brief.plan_models}), seed=brief.seed,
+                       mode=brief.mode)
+
+
+def _plan(*, brief: ResolvedBrief) -> ModelPlan:
+    """The drawn model in the brief's key, on the key path and metre the resolver took from it."""
+    return model_plan(model=_drawn(brief=brief), home_key=brief.home_key,
+                      key_path=brief.subject_key_path, metre=brief.metre)
+
+
 def _degree_of(*, slot: HarmonicSlot) -> int:
     """The slot's root as a diatonic degree of its own local key (1-7)."""
     to_midi = key_pos_midi(slot.local_key)
@@ -170,4 +201,4 @@ def _degree_of(*, slot: HarmonicSlot) -> int:
             return degree
     assert False, (
         f"the grid's root pitch class {slot.root_pc} is not diatonic in {slot.local_key!r} "
-        f"(bar starting {slot.start}); a solo line's walk states only diatonic roots at S1")
+        f"(bar starting {slot.start}); a solo line's walk states only diatonic roots until S3")

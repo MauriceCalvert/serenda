@@ -58,4 +58,13 @@ from common.domain_plan import (
     TREATMENT_VOCABULARY,
 )
 from common.domain_cadence import CadenceSpec, DramaturgicArc, RetrievedFinal
+from common.domain_model_plan import (
+    ModelPlan,
+    PlanApex,
+    PlanBars,
+    PlanClose,
+    PlanPedal,
+    PlanPhase,
+    PlanRegion,
+)
 from common.domain_form import FormalPlan

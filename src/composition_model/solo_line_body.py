@@ -1,12 +1,12 @@
-"""The solo line's plan material: its model file, its degree walk, and a skeleton figure.
+"""The solo line's body material: its degree walk and a skeleton figure.
 
 A SOLO LINE is one sounding voice that carries its own harmony -- the texture of Bach's cello
-preludes (`docs/Tier3_Design/cello_prelude.md` section 8). Three things live here, all of them
-DATA-driven, because the design's numbers are mined and promoted (ruling R7):
+preludes (`docs/Tier3_Design/cello_prelude.md` section 8). Two things live here, both of them
+DATA-driven, because the design's numbers are mined and promoted (ruling R7). (The model plan, the
+architecture a piece follows, is `solo_line_plan`'s.)
 
-  * the model plan -- one Bach prelude's architecture, drawn per piece (ruling R4). The genre names
-    its directory through `plan_models:`, never this module (M010: code may not name a genre);
-  * the degree walk -- where a root goes next, drawn from the promoted transition counts;
+  * the degree walk -- where a root goes next, drawn from the promoted transition counts (S1's;
+    S3 replaces it with the walk per model);
   * the figure -- S1 SKELETON ONLY. One diatonic arpeggio per bar, alternating direction, seated in
     the instrument's band. It exists so the one-voice pipeline can be proven end to end; section
     8.4's real line (tiles drawn by graded distance, re-fitted, with the seam carrying the leap)
@@ -19,10 +19,10 @@ from fractions import Fraction
 
 import yaml
 
+from common.constants import _ROOT
 from rng import RngSource
 from register.skeleton import key_pos_midi
 
-_MODELS_DIR = ("data", "models")
 _GRAMMAR = ("data", "grammars", "cello_prelude", "walk_degrees.yaml")
 _MAJOR_PATH = ("degree_grammar", "major_regions", "family")
 _DEGREE_NUMERALS = ("I", "II", "III", "IV", "V", "VI", "VII")
@@ -31,48 +31,9 @@ _OCTAVE_POSITIONS = 7               # diatonic positions in an octave
 _SEMITONES_PER_OCTAVE = 12
 
 
-def _repo_root() -> str:
-    return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-
-
-def model_plans(*, slice_name: str) -> tuple[dict, ...]:
-    """Every model plan in `data/models/<slice_name>/`, by filename, newest ruling first.
-
-    The slice is named by the genre file, so this module never names a genre (M010)."""
-    assert slice_name and "/" not in slice_name and "\\" not in slice_name and slice_name not in (
-        ".", ".."), f"plan_models {slice_name!r} must be a plain directory name"
-    root = os.path.join(_repo_root(), *_MODELS_DIR, slice_name)
-    assert os.path.isdir(root), f"no model directory {root!r}; the genre's plan_models names it"
-    names = sorted(n for n in os.listdir(root) if n.endswith(".yaml") and not n.startswith("_"))
-    assert names, f"{root} holds no model plan; a solo line follows one Bach piece (ruling R4)"
-    plans = []
-    for name in names:
-        with open(os.path.join(root, name), encoding="utf-8") as handle:
-            raw = yaml.safe_load(handle)
-        assert isinstance(raw, dict) and isinstance(raw.get("identity"), dict), (
-            f"{name}: a model plan needs an `identity` mapping (bwv, bars, metre, home_mode)")
-        plans.append(raw)
-    return tuple(plans)
-
-
-def draw_model_plan(*, slice_name: str, rng: RngSource) -> dict:
-    """One model plan per piece (ruling R4): the architecture is followed, never recombined."""
-    plans = model_plans(slice_name=slice_name)
-    return plans[rng.randrange(len(plans))]
-
-
-def model_bars(*, plan: dict) -> int:
-    """The model piece's own bar count -- the length a composition following it takes (R4)."""
-    bars = plan["identity"].get("bars")
-    assert isinstance(bars, int) and bars > 0, (
-        f"model {plan['identity'].get('bwv')!r}: `identity.bars` must be the mined bar count, "
-        f"got {bars!r}")
-    return bars
-
-
 def _transitions() -> dict[str, dict[str, int]]:
     """`degree -> {next degree: count}` from the promoted major-region grammar."""
-    path = os.path.join(_repo_root(), *_GRAMMAR)
+    path = os.path.join(_ROOT, *_GRAMMAR)
     with open(path, encoding="utf-8") as handle:
         raw = yaml.safe_load(handle)
     for key in _MAJOR_PATH:
