@@ -37,6 +37,7 @@ from common.domain import (
     FormalPlan,
     GeneratedSubjectPair,
     HarmonicGrid,
+    LineNote,
     ModelPlan,
     Note,
     ResolvedBrief,
@@ -98,6 +99,9 @@ class PlanSpans:
     # The planned bass anchors, one per bar (cello_prelude.md S8.13), handed to `FormalPlan.bass`. Empty
     # for every Form that plans no bass of its own.
     bass: tuple[BassAnchor, ...] = ()
+    # The planned line (cello_prelude.md S8.14), handed to `FormalPlan.line`. Empty for every Form
+    # that lays its surface at render time instead of planning it.
+    line: tuple[LineNote, ...] = ()
 
 
 class CompositionModel(ABC):

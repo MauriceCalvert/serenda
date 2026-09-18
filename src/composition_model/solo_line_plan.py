@@ -21,6 +21,7 @@ import yaml
 from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ModelPlan, PlanRegion
 from composition_model import solo_line_plan_parts as part
 from composition_model.solo_line_bass_grammar import model_bass
+from composition_model.solo_line_figure import model_figure
 from composition_model.solo_line_slice import slice_dir
 from composition_model.solo_line_walk_anchors import NUMERALS
 from planner.harmonic_planner import plan_harmonic_grid
@@ -102,7 +103,7 @@ def model_plan(
         regions=_regions(model=model, key_path=key_path), pedals=pedals, block=block,
         block_tile_end=tile_end, apex=part.apex(model, transpose, where), close=part.close(model, where),
         devices=part.devices(model, where), phase_degrees=_phase_degrees(model=model),
-        bass=model_bass(model=model, where=where))
+        bass=model_bass(model=model, where=where), figure=model_figure(model=model, where=where))
 
 
 def plan_spans(*, plan: ModelPlan) -> tuple[tuple[int, int, str, str], ...]:

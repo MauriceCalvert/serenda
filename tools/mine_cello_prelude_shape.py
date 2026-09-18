@@ -90,6 +90,17 @@ METHOD.
     The interior intervals of every tile are published as the baseline the seam is read against.
   * A SILENT TILE (the held final chord's tail) has no seam and no distance; every such tile is counted.
 
+  M-E THE TILES AS A LINE DRAWS THEM (cello_prelude.md S8.14). Every tile as a TEMPLATE: its onsets in the
+      part's currency from the tile's start; each onset's TOP note as a DIATONIC step above the tile's hand
+      root in the bar's local key (arc.yaml's regions, as chains reads them), counted from the root's step at
+      the octave at or below the tile's lowest note -- so the lowest note sits 0-6 steps up and a template
+      seats on any root of any key; each note's ALTERATION against the key's natural scale (+1: a semitone
+      above its step; every non-scale pitch class of a major or natural-minor scale is one), which carries a
+      chord's own accidental (an applied dominant's raised third) and a chromatic inflection alike; the
+      phase type of its bar and whether it opens the bar. A silent tile is a template with no onsets. The
+      MOVES: every pair's transition by its harmonic context and by whether it crosses a bar line. The
+      SEAMS: every seam's signed size by harmonic context.
+
 VALIDATION. `_HAND_PAIRS` holds tile pairs read from a note dump of the DB before this tool first ran:
 the seam in semitones, whether the landing note is the new tile's lowest, the new tile's coarse family,
 whether the bare contour string is kept, the bar line, the hand root motion and whether the bass is
@@ -120,6 +131,7 @@ from analysis.io.corpus_provenance import require_current_interpret, stamp_of, t
 from analysis.io.corpus_reader import open_ro, pitch_name
 from corpus.tools.canonical.canonical_interpret import INTERPRET_VERSION
 from corpus.tools.canonical.decorate_music import name_to_pc
+from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST
 
 _REPO: Path = Path(__file__).resolve().parents[1]
 _DATA: Path = _REPO / "data" / "mined" / "cello_preludes"
@@ -139,6 +151,9 @@ _BASS: str = "bass"
 _SAME_ROOT: str = "same_root"
 _HELD: str = "root_change_bass_held"
 _MOVES: str = "root_change_bass_moves"
+_CONTEXTS: tuple[str, ...] = (_SAME_ROOT, _HELD, _MOVES)
+_TRANSITIONS: tuple[str, ...] = ("exact_repeat", "refit", "new_shape")
+_DIATONIC_STEPS: int = 7
 _CONTEXTS: tuple[str, ...] = (_SAME_ROOT, _HELD, _MOVES)
 _BAR_LINE_KINDS: tuple[str, ...] = ("pedal", "chord_change", "neither")
 _LETTERS: str = "ABCDEFGHIJ"
@@ -957,8 +972,55 @@ def validate_hand_bars(preludes: dict[str, Prelude]) -> dict:
 # Report
 # ----------------------------------------------------------------------------------------------
 
-def measure(p: Prelude, pairs: list[Pair], succession: dict) -> dict:
+# ----------------------------------------------------------------------------------------------
+# M-E: the tiles as a line draws them
+# ----------------------------------------------------------------------------------------------
+
+def _diatonic(midi: int, key: CH.Key) -> tuple[int, int]:
+    """(diatonic index, alteration) of a pitch in `key`'s natural scale. The index counts scale steps from the
+    key's tonic at MIDI octave 0; a pitch off the scale is the step a semitone below it, raised (+1)."""
+    steps = MAJOR_SCALE_ST if key.mode == "major" else MINOR_SCALE_ST
+    rel = (midi - key.tonic) % _OCTAVE  # lawcheck: L028 pitch-class fold
+    alteration = 0 if rel in steps else 1
+    assert (rel - alteration) % _OCTAVE in steps, f"{midi} is neither on nor a semitone above {key.name}'s scale"  # lawcheck: L028 pitch-class fold
+    step = steps.index((rel - alteration) % _OCTAVE)  # lawcheck: L028 pitch-class fold
+    octave = (midi - alteration - key.tonic - steps[step]) // _OCTAVE  # lawcheck: L028 pitch to octave, one unit
+    return octave * _DIATONIC_STEPS + step, alteration
+
+
+def template_row(p: Prelude, i: int, keys: dict[int, CH.Key]) -> dict:
+    """Tile i as a template: onsets in the currency, diatonic steps above its root, alterations (docstring M-E)."""
+    tile, key = p.tiles[i], keys[p.tiles[i].bar]
+    unit = FIG.currency(p.section.events)
+    marks = [_diatonic(e.top, key) for e in tile.events]
+    root_step, root_alteration = _diatonic(p.root_of(i), key)
+    assert root_alteration == 0, f"{p.label} {p.pos(i)}: the hand root is off {key.name}'s natural scale"
+    low = min((index for index, _a in marks), default=root_step)
+    base = low - (low - root_step) % _DIATONIC_STEPS  # lawcheck: L028 diatonic-degree wrap
+    return {"at": p.pos(i), "bar": tile.bar, "opens_bar": tile.start == p.section.bar_start(tile.bar),
+            "phase": p.phase_of_bar[tile.bar],
+            "onsets": [str((e.onset - tile.start) / unit) for e in tile.events],  # lawcheck: L028 time over time, in currency units
+            "offsets": [index - base for index, _a in marks],
+            "alterations": [alteration for _index, alteration in marks],
+            "multi_stops": sum(1 for e in tile.events if len(e.pitches) > 1)}
+
+
+def stat_moves(pairs: list[Pair]) -> dict:
+    """Every pair's transition by harmonic context and bar position (docstring M-E)."""
+    return {context: {place: {move: sum(1 for q in pairs if q.context == context and q.transition == move
+                                        and q.bar_line == (place == "bar_line")) for move in _TRANSITIONS}
+                      for place in ("bar_line", "inside")} for context in _CONTEXTS}
+
+
+def stat_seam_sizes(pairs: list[Pair]) -> dict:
+    """Every seam's signed size in semitones, by harmonic context (docstring M-E)."""
+    return {context: dict(sorted(Counter(q.seam for q in pairs if q.context == context and q.seam is not None).items()))
+            for context in _CONTEXTS}
+
+
+def measure(p: Prelude, pairs: list[Pair], docs: dict[str, dict]) -> dict:
     rows = [bar_row(p, bar) for bar in range(p.part.bar_lo, p.part.bar_hi + 1)]
+    keys = CH._keys_by_bar(p.part, docs["arc"]["parts"][p.label])
     return {
         "movement": p.movement, "bars": [p.section.bar_lo, p.section.bar_hi],
         "metre": f"{p.section.num}/{p.section.den}", "tile_whole_notes": FIG._fmt(p.tiles[0].length),
@@ -966,7 +1028,7 @@ def measure(p: Prelude, pairs: list[Pair], succession: dict) -> dict:
         "pairs": len(pairs), "hand_spans": len(p.spans),
         "tiles_over_two_hand_spans": [p.pos(i) for i in p.straddling],
         "silent_tiles": [p.pos(i) for i, t in enumerate(p.tiles) if not t.events],
-        "agreement_with_succession_yaml": validate_transitions(p, pairs, succession),
+        "agreement_with_succession_yaml": validate_transitions(p, pairs, docs["succession"]),
         "tiling_partitions_the_surface": validate_tiling(p, pairs),
         "context_counts": _histogram([q.context for q in pairs]),
         "m_b_newness": stat_newness(pairs),
@@ -987,6 +1049,9 @@ def measure(p: Prelude, pairs: list[Pair], succession: dict) -> dict:
         "m_d_interior_intervals": stat_interior_intervals(p),
         "m_d_seam_rows": seam_rows(p, pairs),
         "pair_rows": pair_rows(p, pairs),
+        "m_e_templates": [template_row(p, i, keys) for i in range(len(p.tiles))],
+        "m_e_moves": stat_moves(pairs),
+        "m_e_seam_sizes": stat_seam_sizes(pairs),
     }
 
 
@@ -1001,6 +1066,7 @@ def family_block(preludes: dict[str, Prelude], pairs: dict[str, list[Pair]]) -> 
             "family_moves": stat_family_moves(everything), "slot_0": stat_slot_0(everything),
             "seams": stat_seams(everything),
             "seam_landing": stat_seam_landing(everything), "seam_direction": stat_seam_direction(everything),
+            "m_e_seam_sizes": stat_seam_sizes(everything),
             "new_shapes": len(new),
             "note": "n = 3 pieces on three different tilings (half bar, beat, beat): pooled counts are a "
                     "convenience, and every design number should be read per prelude above."}
@@ -1043,7 +1109,7 @@ def main(argv: list[str]) -> int:
                        "hand_pairs": validate_hand(preludes, pairs),
                        "hand_bar_patterns": validate_hand_bars(preludes)},
         "family": family_block(preludes, pairs),
-        "preludes": {p.label: measure(p, pairs[number], docs["succession"]) for number, p in preludes.items()},
+        "preludes": {p.label: measure(p, pairs[number], docs) for number, p in preludes.items()},
     }
     conn.close()
     args.out.parent.mkdir(parents=True, exist_ok=True)

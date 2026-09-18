@@ -20,6 +20,7 @@ from fractions import Fraction
 
 from common.domain import BassAnchor, HarmonicGrid, ModelPlan
 from composition_model.solo_line_bass_grammar import BassGrammar
+from composition_model.solo_line_draw import pick
 from composition_model.solo_line_bass_rules import Chord, Segment, member_of, segments
 from rng import RngSource
 from theory.grid_harmony import slot_at
@@ -62,13 +63,13 @@ def draw_pitches(*, found: tuple[Segment, ...], grammar: BassGrammar, rng: RngSo
     first = [(w * beta[0][m], m) for m, w, _member in found[0].options if m in beta[0]]
     assert first, (f"no bass honours every fixed anchor from bar 1 to the close: the model's bass counts or "
                    f"the family's band contradict its pedals (bars {found[0].first_bar}-{found[-1].last_bar})")
-    out = [_pick(options=first, rng=rng)]
+    out = [pick(options=first, rng=rng)]
     for index in range(1, len(found)):
         options = [(_arrive(grammar=grammar, segment=found[index], leap=m - out[-1], member=member) * w
                     * beta[index][m], m) for m, w, member in found[index].options if m in beta[index]]
         options = [(w, m) for w, m in options if w > 0]
         assert options, f"bar {found[index].first_bar}: nothing continues a live bass; the passes disagree"
-        out.append(_pick(options=options, rng=rng))
+        out.append(pick(options=options, rng=rng))
     return out
 
 
@@ -89,12 +90,3 @@ def backward(*, found: tuple[Segment, ...], grammar: BassGrammar) -> list[dict[i
 
 def _arrive(*, grammar: BassGrammar, segment: Segment, leap: int, member: str) -> float:
     return line_weight(grammar=grammar, leap=leap, reaching=member if segment.kind == _FREE else None)
-
-
-def _pick(*, options: list[tuple[float, int]], rng: RngSource) -> int:
-    pick = rng.random() * sum(w for w, _m in options)
-    for weight, pitch in options:
-        pick -= weight
-        if pick < 0:
-            return pitch
-    return options[-1][1]

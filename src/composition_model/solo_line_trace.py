@@ -9,6 +9,7 @@ sharp spelling.
 """
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable
 
 from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT
@@ -79,3 +80,23 @@ def _namer(*, home_key: str) -> Callable[[int], str]:
     """Pitch-class names spelled the way the drawn key spells its journey (sharp or flat side)."""
     names = PITCH_CLASS_NAMES if home_key in SHARP_KEYS else PITCH_CLASS_NAMES_FLAT
     return lambda pc: names[pc]
+
+
+def line_lines(*, tiles: tuple, apex_midi: int) -> list[str]:
+    """The `L1 Line` lines (S8.14): the apex seat and the line's top, the moves drawn per harmonic context
+    and bar position, and how often a bar struck the anchor it stands on (S8.15: it is a floor, not a
+    promise)."""
+    sounding = [tile for tile in tiles if tile.pitches]
+    bars: dict[int, list] = {tile.window.seat.bar: [] for tile in sounding}
+    for tile in sounding:
+        bars[tile.window.seat.bar].append(tile)
+    struck = sum(1 for group in bars.values()
+                 if min(p for tile in group for p in tile.pitches) == group[0].window.seat.anchor)
+    moves = Counter(f"{tile.window.context}/{tile.window.place} {tile.move}" for tile in tiles)
+    return [
+        f"L1 Line: apex seat {midi_name(apex_midi)}, top {midi_name(max(p for t in sounding for p in t.pitches))}, "
+        f"{sum(len(t.pitches) for t in sounding)} notes over {len(sounding)} windows, "
+        f"{len(tiles) - len(sounding)} rest(s)",
+        "L1 Line moves: " + " | ".join(f"{name} {n}" for name, n in sorted(moves.items())),
+        f"L1 Line anchors: struck in {struck} of {len(bars)} bars",
+    ]

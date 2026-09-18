@@ -19,6 +19,7 @@ import functools
 from itertools import product
 
 from common.domain import ModelPlan
+from composition_model.solo_line_draw import pick
 from composition_model.solo_line_walk_grammar import WalkGrammar
 from composition_model.solo_line_walk_rules import HOLD, NUMERALS, BarRule, bar_rules, token
 from rng import RngSource
@@ -76,12 +77,7 @@ def _choose(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[dict
     options = [(w * beta[bar + 1][s2], s2) for w, s2 in _successors(rules=rules, grammar=grammar, bar=bar, state=state)
                if s2 in beta[bar + 1]]
     assert options, f"bar {bar + 2}: nothing continues a live walk; the backward pass and the draw disagree"
-    pick = rng.random() * sum(w for w, _s in options)
-    for weight, following in options:
-        pick -= weight
-        if pick < 0:
-            return following
-    return options[-1][1]
+    return pick(options=options, rng=rng)
 
 
 def _states(rule: BarRule) -> list[State]:

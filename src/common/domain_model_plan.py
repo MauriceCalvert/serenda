@@ -17,6 +17,7 @@ in a later layer.
 from dataclasses import dataclass
 
 from common.domain_bass import PlanBass
+from common.domain_figure import PlanFigure
 from common.domain_model_parts import (PITCH_CLASSES, PlanApex, PlanBars, PlanClose, PlanDevice, PlanPedal,
                                        PlanPhase, PlanRegion, assert_tiles)
 
@@ -31,7 +32,8 @@ class ModelPlan:
     bar order and may overlap where Bach's do (a chain inside a sequence shares its links).
     `phase_degrees` names, per arch type, the degrees the model's own span of that type uses (its pedal
     block and its close): a walk keeps those spans to them (S8.11). `bass` is the model's own free bass,
-    the counts its bass anchors are drawn with (S8.13)."""
+    the counts its bass anchors are drawn with (S8.13); `figure` its own tiles, the vocabulary its line is
+    drawn from (S8.14)."""
     model:          str
     metre:          tuple[int, int]
     bars:           int
@@ -48,6 +50,7 @@ class ModelPlan:
     devices:        tuple[PlanDevice, ...]
     phase_degrees:  tuple[tuple[str, tuple[str, ...]], ...]
     bass:           PlanBass
+    figure:         PlanFigure
 
     def __post_init__(self) -> None:
         for spans, what in ((self.arch, "arch"), (self.phases, "phases"), (self.regions, "key regions")):

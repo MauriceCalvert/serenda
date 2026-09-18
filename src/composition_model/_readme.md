@@ -53,8 +53,12 @@ branch in the pipeline.
   makes some of its falling-fifth chords applied dominants, `solo_line_bass.py` draws one bass anchor
   per bar on that grid by the same kind of sampling (the architecture's fixed anchors in
   `solo_line_bass_rules.py`, the family's and the model's weights in `solo_line_bass_grammar.py`), and
-  `solo_line_body.py` realises the line (a skeleton figure until build stage S4, which stands it on the
-  anchors).
+  `solo_line_line.py` draws the LINE that stands on those anchors (S8.14-S8.15): one tile per figure
+  window of the model's own figure, the window's facts in `solo_line_windows.py`, its three moves in
+  `solo_line_move.py`, the model's templates seated on the bar's bass in `solo_line_new_shape.py`, the
+  family's seam weights in `solo_line_seam.py` and the backward pass that keeps the chain joinable in
+  `solo_line_reach.py`. The weighted draw the three layers share is `solo_line_draw.py`. The line is
+  planned, carried on `FormalPlan.line`, and the render only emits it.
 
 (The ritornello Form, `RitornelloModel`, was cut entire at 76c3e711; `__init__.py` records it and
 the Forms deleted before it.)

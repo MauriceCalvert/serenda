@@ -19,7 +19,7 @@ YAML does not carry it, it stays in the doc.
 | `walk_free.yaml` | its second companion — the walk's own FREE grammar (moves and holds outside the devices, at the downbeat), the applied-dominant shares before a falling fifth, and Bach's downbeat grid the walk is judged against | §8.11, §8.12 |
 | `walk_bass.yaml` | its third companion — the family's bass-anchor habits: the band the anchors live in, how a bar line reaches a free anchor (by the member it reaches) or enters a fixed one, the sizes of the lines, the pedal blocks on their open strings and the final on its lowest octave (the model's own member counts are in its model file) | §8.13 |
 | `line.yaml` | layer 3 — the graded tile distance, the exact-repeat rule, the re-fit and what a tile opens on | §8.4 |
-| `line_seam.yaml` | its M007 companion — the seam, the leap anchored to slot 0 and the scale-run joins | §8.4 |
+| `line_seam.yaml` | its M007 companion — the seam (with `sizes_by_context`, every seam the family made by signed size), the leap anchored to slot 0 and the scale-run joins | §8.4, §8.14 |
 | `style.yaml` | the cello idiom AS STYLE (R2) — step sizes, the jump off the bass, the span of a tile, the compass | §2.12 |
 | `style_open_strings.yaml` | its M007 companion — the open-string ROLE law and the pedal tones | §2.12 |
 

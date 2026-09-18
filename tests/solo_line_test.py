@@ -2,15 +2,14 @@
 
 The Form is `solo_line` -- ONE sounding voice carrying its own harmony (cello_prelude.md S8.1).
 These are the S1 gates: what the resolver now admits, how a model is drawn, and what a solo part's
-staff does with a low line (the walk S1 stood in for is tested in solo_line_walk_test.py). Every
-refusal ships the input it must reject (E007); the figure itself is a skeleton until S4 and is
-tested only for its seat.
+staff does with a low line. Every refusal ships the input it must reject (E007). The walk is tested in
+solo_line_walk_test.py, the anchors in solo_line_bass_test.py and the line itself in
+solo_line_line_test.py.
 """
 from __future__ import annotations
 
 import pytest
 
-from composition_model.solo_line_body import bar_figure, bar_onsets
 from composition_model.solo_line_plan import drawn_model, model_bars, model_files
 from fractions import Fraction
 from output.score_types import NotatedNote
@@ -59,34 +58,6 @@ def check_one_model_is_drawn_per_piece_and_the_draw_is_stable() -> None:
     again = [drawn_model(slice_name=MODELS, seed=seed, mode="major") for seed in range(8)]
     assert [d["identity"]["bwv"] for d in drawn] == [a["identity"]["bwv"] for a in again]
     assert len({d["identity"]["bwv"] for d in drawn}) == 2, "both models must be reachable"
-
-
-def check_the_figure_is_seated_inside_the_instrument_band() -> None:
-    for degree in range(1, 8):
-        figure = bar_figure(degree=degree, key="C", notes_per_bar=4, rising=True,
-                            low=_CELLO_LOW, high=_CELLO_HIGH)
-        midis = [m for m, _d in figure]
-        assert _CELLO_LOW <= min(midis) and max(midis) <= _CELLO_HIGH
-        assert [d for _m, d in figure][0] == degree, "the figure opens on its own root"
-        assert midis == sorted(midis), "a rising figure rises"
-
-
-def check_a_falling_figure_is_the_rising_one_reversed() -> None:
-    up = bar_figure(degree=1, key="G", notes_per_bar=4, rising=True, low=_CELLO_LOW, high=_CELLO_HIGH)
-    down = bar_figure(degree=1, key="G", notes_per_bar=4, rising=False,
-                      low=_CELLO_LOW, high=_CELLO_HIGH)
-    assert list(down) == list(reversed(up))
-
-
-def check_a_figure_wider_than_the_band_refuses() -> None:
-    """A band too narrow for the whole bar is a seat that cannot be made, not a note to clip."""
-    with pytest.raises(AssertionError, match="does not fit"):
-        bar_figure(degree=1, key="C", notes_per_bar=8, rising=True, low=60, high=64)
-
-
-def check_the_onsets_divide_the_bar() -> None:
-    onsets = bar_onsets(bar=3, bar_length=Fraction(1), notes_per_bar=4)
-    assert onsets == (Fraction(2), Fraction(9, 4), Fraction(5, 2), Fraction(11, 4))
 
 
 def _line(midis: list[int]) -> tuple[NotatedNote, ...]:

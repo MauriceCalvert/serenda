@@ -84,6 +84,17 @@ disagrees with the mined movement, a drifted value, a dead path, a flipped deriv
 - **`phase_degrees`** is the chord-time share of each degree in the model's own dominant-pedal block and
   close (hand roots). The walk keeps those two spans to the degrees listed, and reaches the arch's close
   by V -> I (S8.11).
+- **`figure`** is the model's own figure vocabulary (cello_prelude.md S8.14). `tile_whole_notes` is the
+  figure WINDOW — 1007's half bar, 1009's beat — and `note_value` the currency its onsets count in.
+  `moves` counts how one tile moved to the next, by harmonic context (same root; root change over a held
+  bass; root change with the bass moving) and by whether the pair crossed a bar line; the line draws its
+  move from that cell. `templates.rows` is every tile of the piece as a line draws it: `onsets` in the
+  currency from the tile's start, `offsets` each note as a diatonic step above the tile's chord root (the
+  lowest 0-6 steps up), `alterations` the notes off the natural scale, `phase` the coarse arch type of its
+  bar and `opens_bar` whether it began one. A row with no onsets is a SILENT tile, and every one of them
+  in the three preludes sits in a bar whose first tile is a struck multi-stop chord held through it
+  (S8.15); the line draws none until S6 writes the chords. `multi_stops` counts the onsets of the tile
+  that were chords — the template records their TOP note only.
 - **`bass`** is the model's own bass outside its pedals, the chains that hold their bass, its step runs and
   its close (census statistic 8): the member each FREE anchor takes against its chord. The anchor chain draws
   the free bars with these counts (S8.13); how a member is reached, the sizes, the band and the seats are the

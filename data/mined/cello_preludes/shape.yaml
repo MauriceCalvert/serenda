@@ -724,6 +724,12 @@ family:
     continues_direction: 307
     observed_share: 0.632
     expected_share_from_the_marginals: 0.518
+  m_e_seam_sizes:
+    same_root: {-18: 3, -17: 4, -16: 7, -14: 4, -12: 5, -11: 4, -10: 10, -9: 8, -8: 3, -7: 22, -6: 6, -5: 5, -4: 13, -3: 17, -2: 66, -1: 19, 0: 9, 1: 40, 2: 35, 3: 11,
+      4: 7, 5: 16, 6: 4, 7: 1, 8: 6, 9: 12, 10: 4, 13: 1, 16: 1, 17: 1}
+    root_change_bass_held: {-17: 1, -16: 2, -14: 2, -12: 2, -11: 4, -10: 4, -9: 3, -8: 1, -7: 2, -5: 1, -4: 1, -2: 1, 1: 1, 2: 3, 3: 1, 5: 1, 6: 2, 8: 1, 17: 1}
+    root_change_bass_moves: {-19: 1, -17: 1, -14: 1, -11: 2, -10: 8, -9: 2, -8: 1, -7: 6, -6: 3, -5: 2, -4: 3, -3: 10, -2: 23, -1: 29, 1: 14, 2: 11, 5: 4, 6: 3, 7: 1,
+      14: 1, 17: 1}
   new_shapes: 384
   note: 'n = 3 pieces on three different tilings (half bar, beat, beat): pooled counts are a convenience, and every design number should be read per prelude above.'
 preludes:
@@ -1439,6 +1445,693 @@ preludes:
         d=7 roles=7 prof=0 Cm-- seam=9 third seventh root seventh third seventh third seventh', '41:1>41:3 exact_repeat same_root leaping>leaping d=0 roles=0 prof=0
         CM-- seam=6 third seventh root seventh third seventh third seventh', '41:3>42:1 new_shape root_change_bass_moves bar leaping>held d=- roles=- prof=- cmR-
         seam=7 root', '42:1>42:3 new_shape same_root held>held d=- roles=- prof=- CmR- seam=- ']
+    m_e_templates:
+    - at: '1:1'
+      bar: 1
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 4, 9, 8, 9, 4, 9, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '1:3'
+      bar: 1
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 4, 9, 8, 9, 4, 9, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '2:1'
+      bar: 2
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 9, 14, 13, 14, 9, 14, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '2:3'
+      bar: 2
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 9, 14, 13, 14, 9, 14, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '3:1'
+      bar: 3
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [3, 9, 13, 12, 13, 9, 13, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '3:3'
+      bar: 3
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [3, 9, 13, 12, 13, 9, 13, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '4:1'
+      bar: 4
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 7, 9, 8, 9, 7, 9, 7]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '4:3'
+      bar: 4
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 7, 9, 8, 9, 7, 9, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '5:1'
+      bar: 5
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 7, 11, 10, 11, 9, 8, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '5:3'
+      bar: 5
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [7, 9, 8, 9, 4, 6, 5, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '6:1'
+      bar: 6
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 6, 7, 6, 7, 6, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '6:3'
+      bar: 6
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 6, 7, 6, 7, 6, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '7:1'
+      bar: 7
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 7, 6, 7, 4, 3, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '7:3'
+      bar: 7
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 3, 4, 0, 2, 1, 0]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '8:1'
+      bar: 8
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 4, 9, 8, 9, 4, 9, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '8:3'
+      bar: 8
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 4, 9, 8, 9, 4, 9, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '9:1'
+      bar: 9
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 9, 10, 11, 10, 9, 8, 7]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '9:3'
+      bar: 9
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [6, 5, 4, 10, 9, 8, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '10:1'
+      bar: 10
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 1, 0, 7, 4, 7, 2, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '10:3'
+      bar: 10
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 1, 2, 4, 3, 2, 1, 0]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '11:1'
+      bar: 11
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [9, 6, 8, 7, 8, 6, 9, 6]
+      alterations: [1, 0, 0, 0, 0, 0, 1, 0]
+      multi_stops: 0
+    - at: '11:3'
+      bar: 11
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [11, 6, 8, 7, 8, 6, 9, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 1, 0]
+      multi_stops: 0
+    - at: '12:1'
+      bar: 12
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 7, 8, 9, 7, 4, 3]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '12:3'
+      bar: 12
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 7, 8, 9, 7, 5, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 1, 0]
+      multi_stops: 0
+    - at: '13:1'
+      bar: 13
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 2, 4, 6, 4, 6, 4]
+      alterations: [1, 0, 1, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '13:3'
+      bar: 13
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 2, 4, 6, 4, 6, 4]
+      alterations: [1, 0, 1, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '14:1'
+      bar: 14
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 1, 0, 2, 1, 2, 3, 1]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '14:3'
+      bar: 14
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [9, 8, 7, 6, 5, 4, 3, 2]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '15:1'
+      bar: 15
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 6, 7, 6, 7, 6, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '15:3'
+      bar: 15
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 6, 7, 6, 7, 6, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '16:1'
+      bar: 16
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 2, 5, 5, 5, 2, 5, 2]
+      alterations: [0, 0, 1, 0, 1, 0, 1, 0]
+      multi_stops: 0
+    - at: '16:3'
+      bar: 16
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 2, 5, 5, 5, 2, 5, 2]
+      alterations: [0, 0, 1, 0, 1, 0, 1, 0]
+      multi_stops: 0
+    - at: '17:1'
+      bar: 17
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 7, 9, 8, 9, 7, 9, 7]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '17:3'
+      bar: 17
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 7, 9, 8, 9, 7, 9, 7]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '18:1'
+      bar: 18
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [3, 9, 13, 12, 13, 9, 13, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '18:3'
+      bar: 18
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [3, 9, 13, 12, 13, 9, 13, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '19:1'
+      bar: 19
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 4, 9, 8, 9, 7, 6, 5]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '19:3'
+      bar: 19
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [11, 10, 9, 8, 7, 6, 5, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '20:1'
+      bar: 20
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 7, 11, 12, 13, 11, 12, 13]
+      alterations: [1, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '20:3'
+      bar: 20
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 7, 11, 12, 13, 11, 12, 13]
+      alterations: [1, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '21:1'
+      bar: 21
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [6, 11, 14, 15, 16, 14, 15, 16]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '21:3'
+      bar: 21
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [6, 11, 14, 15, 16, 14, 15, 16]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '22:1'
+      bar: 22
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6']
+      offsets: [6, 11, 14, 16, 18, 20, 21]
+      alterations: [0, 0, 0, 0, 0, 1, 0]
+      multi_stops: 0
+    - at: '22:3'
+      bar: 22
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 5, 6, 7, 8, 9, 10]
+      alterations: [0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '23:1'
+      bar: 23
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 2, 0, 1, 2, 3, 4, 5]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '23:3'
+      bar: 23
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [6, 4, 2, 3, 4, 5, 6, 7]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '24:1'
+      bar: 24
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [7, 7, 6, 7, 7, 6, 5, 6]
+      alterations: [1, 0, 1, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '24:3'
+      bar: 24
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [13, 11, 9, 8, 7, 4, 5, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '25:1'
+      bar: 25
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 4, 7, 9, 11, 12, 13, 11]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '25:3'
+      bar: 25
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [9, 7, 4, 3, 2, 0, 1, 2]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '26:1'
+      bar: 26
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 7, 9, 11, 14, 15, 16, 14]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '26:3'
+      bar: 26
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [9, 7, 7, 7, 7, 7, 6, 7]
+      alterations: [1, 1, 0, 1, 1, 0, 1, 0]
+      multi_stops: 0
+    - at: '27:1'
+      bar: 27
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [7, 6, 5, 6, 6, 4, 2, 1]
+      alterations: [0, 0, 0, 0, 0, 0, 1, 0]
+      multi_stops: 0
+    - at: '27:3'
+      bar: 27
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 2, 4, 6, 7, 9, 10, 9]
+      alterations: [0, 1, 0, 0, 0, 1, 0, 1]
+      multi_stops: 0
+    - at: '28:1'
+      bar: 28
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [7, 4, 2, 1, 2, 4, 0, 2]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '28:3'
+      bar: 28
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 7, 6, 5, 4, 3, 2, 1]
+      alterations: [0, 0, 1, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '29:1'
+      bar: 29
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 13, 12, 11, 10, 9, 8]
+      alterations: [0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '29:3'
+      bar: 29
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [0, 6, 5, 4, 3, 2, 1, 0]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '30:1'
+      bar: 30
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [6, 12, 11, 10, 9, 8, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '30:3'
+      bar: 30
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 8, 7, 6, 5, 4, 3, 2]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '31:1'
+      bar: 31
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 10, 9, 8, 9, 11, 7, 11]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '31:3'
+      bar: 31
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [1, 4, 2, 4, 3, 4, 1, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '32:1'
+      bar: 32
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 0, 4, 3, 4, 1, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '32:3'
+      bar: 32
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 0, 4, 3, 4, 1, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '33:1'
+      bar: 33
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 0, 4, 1, 4, 2, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '33:3'
+      bar: 33
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [3, 4, 4, 4, 5, 4, 0, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 1
+    - at: '34:1'
+      bar: 34
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [4, 4, 5, 4, 6, 4, 0, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '34:3'
+      bar: 34
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [5, 4, 6, 4, 7, 4, 5, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '35:1'
+      bar: 35
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 0, 1, 0, 2, 0, 0, 0]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 1
+    - at: '35:3'
+      bar: 35
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [8, 7, 7, 7, 8, 7, 6, 7]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 1
+    - at: '36:1'
+      bar: 36
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [7, 7, 6, 7, 7, 7, 5, 7]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 2
+    - at: '36:3'
+      bar: 36
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [6, 7, 5, 7, 6, 7, 4, 7]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '37:1'
+      bar: 37
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [2, 4, 0, 1, 1, 0, 2, 0]
+      alterations: [0, 0, 0, 0, 1, 0, 0, 0]
+      multi_stops: 0
+    - at: '37:3'
+      bar: 37
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [3, 0, 3, 0, 4, 0, 4, 0]
+      alterations: [0, 0, 1, 0, 0, 0, 1, 0]
+      multi_stops: 0
+    - at: '38:1'
+      bar: 38
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [5, 0, 6, 0, 6, 0, 7, 0]
+      alterations: [0, 0, 0, 0, 1, 0, 0, 0]
+      multi_stops: 0
+    - at: '38:3'
+      bar: 38
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [7, 0, 8, 0, 8, 0, 9, 0]
+      alterations: [1, 0, 0, 0, 1, 0, 0, 0]
+      multi_stops: 0
+    - at: '39:1'
+      bar: 39
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [14, 9, 4, 9, 14, 9, 14, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '39:3'
+      bar: 39
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [14, 9, 4, 9, 14, 9, 14, 9]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '40:1'
+      bar: 40
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [10, 4, 0, 4, 10, 4, 10, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '40:3'
+      bar: 40
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [10, 4, 0, 4, 10, 4, 10, 4]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '41:1'
+      bar: 41
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [9, 6, 0, 6, 9, 6, 9, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '41:3'
+      bar: 41
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3', '4', '5', '6', '7']
+      offsets: [9, 6, 0, 6, 9, 6, 9, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '42:1'
+      bar: 42
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 1
+    - at: '42:3'
+      bar: 42
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    m_e_moves:
+      same_root:
+        bar_line: {exact_repeat: 0, refit: 4, new_shape: 10}
+        inside: {exact_repeat: 16, refit: 5, new_shape: 18}
+      root_change_bass_held:
+        bar_line: {exact_repeat: 0, refit: 6, new_shape: 6}
+        inside: {exact_repeat: 0, refit: 0, new_shape: 0}
+      root_change_bass_moves:
+        bar_line: {exact_repeat: 0, refit: 1, new_shape: 14}
+        inside: {exact_repeat: 0, refit: 1, new_shape: 2}
+    m_e_seam_sizes:
+      same_root: {-18: 3, -17: 1, -12: 1, -11: 2, -10: 1, -9: 3, -7: 3, -6: 2, -5: 2, -4: 1, -3: 6, -2: 8, 0: 4, 1: 3, 2: 3, 5: 1, 6: 1, 8: 1, 9: 3, 10: 2, 13: 1}
+      root_change_bass_held: {-11: 3, -9: 1, -7: 2, -5: 1, -4: 1, 3: 1, 6: 1, 8: 1, 17: 1}
+      root_change_bass_moves: {-19: 1, -10: 1, -5: 1, -3: 1, -2: 2, -1: 6, 1: 2, 2: 2, 6: 1, 7: 1}
   BWV 1008:
     movement: 375
     bars: [1, 63]
@@ -2238,6 +2931,1533 @@ preludes:
         held>held d=- roles=- prof=- CmR2 seam=- ', '62:2>62:3 exact_repeat same_root held>held d=0 roles=0 prof=0 CM-- seam=- ', '62:3>63:1 new_shape root_change_bass_moves
         bar held>held d=- roles=- prof=- CmR- seam=- root', '63:1>63:2 new_shape same_root held>held d=- roles=- prof=- CmR2 seam=- ', '63:2>63:3 exact_repeat same_root
         held>held d=0 roles=0 prof=0 CM-- seam=- ']
+    m_e_templates:
+    - at: '1:1'
+      bar: 1
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '2']
+      offsets: [0, 2]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '1:2'
+      bar: 1
+      opens_bar: false
+      phase: opening
+      onsets: ['0']
+      offsets: [4]
+      alterations: [0]
+      multi_stops: 0
+    - at: '1:3'
+      bar: 1
+      opens_bar: false
+      phase: opening
+      onsets: ['1', '2', '3']
+      offsets: [2, 1, 0]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '2:1'
+      bar: 2
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 6, 7]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '2:2'
+      bar: 2
+      opens_bar: false
+      phase: opening
+      onsets: ['0']
+      offsets: [1]
+      alterations: [0]
+      multi_stops: 0
+    - at: '2:3'
+      bar: 2
+      opens_bar: false
+      phase: opening
+      onsets: ['1', '2', '3']
+      offsets: [7, 6, 5]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '3:1'
+      bar: 3
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 6, 8, 9]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '3:2'
+      bar: 3
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '3']
+      offsets: [4, 1]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '3:3'
+      bar: 3
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '4:1'
+      bar: 4
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 4, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '4:2'
+      bar: 4
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '2']
+      offsets: [7, 6]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '4:3'
+      bar: 4
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '2']
+      offsets: [5, 4]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '5:1'
+      bar: 5
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 4, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '5:2'
+      bar: 5
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '3']
+      offsets: [2, 1]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '5:3'
+      bar: 5
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '6:1'
+      bar: 6
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 4, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '6:2'
+      bar: 6
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 3, 4, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '6:3'
+      bar: 6
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [8, 7, 9, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '7:1'
+      bar: 7
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 4, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '7:2'
+      bar: 7
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '3']
+      offsets: [2, 1]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '7:3'
+      bar: 7
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '8:1'
+      bar: 8
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 4, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '8:2'
+      bar: 8
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 3, 4, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '8:3'
+      bar: 8
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [1, 2, 4, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '9:1'
+      bar: 9
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 4, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '9:2'
+      bar: 9
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '3']
+      offsets: [2, 1]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '9:3'
+      bar: 9
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 5, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '10:1'
+      bar: 10
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 4, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '10:2'
+      bar: 10
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 4, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '10:3'
+      bar: 10
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 0, 0]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '11:1'
+      bar: 11
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 1, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '11:2'
+      bar: 11
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 1, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '11:3'
+      bar: 11
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 11, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '12:1'
+      bar: 12
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 6, 7, 9]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '12:2'
+      bar: 12
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 1, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '12:3'
+      bar: 12
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 4, 9, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '13:1'
+      bar: 13
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '2']
+      offsets: [0, 2]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '13:2'
+      bar: 13
+      opens_bar: false
+      phase: excursion
+      onsets: ['0']
+      offsets: [4]
+      alterations: [0]
+      multi_stops: 0
+    - at: '13:3'
+      bar: 13
+      opens_bar: false
+      phase: excursion
+      onsets: ['1', '2', '3']
+      offsets: [3, 2, 1]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '14:1'
+      bar: 14
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 5, 6]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '14:2'
+      bar: 14
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '14:3'
+      bar: 14
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '15:1'
+      bar: 15
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 0, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '15:2'
+      bar: 15
+      opens_bar: false
+      phase: excursion
+      onsets: ['0']
+      offsets: [4]
+      alterations: [0]
+      multi_stops: 0
+    - at: '15:3'
+      bar: 15
+      opens_bar: false
+      phase: excursion
+      onsets: ['1', '2', '3']
+      offsets: [3, 2, 1]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '16:1'
+      bar: 16
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 5, 6]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '16:2'
+      bar: 16
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '16:3'
+      bar: 16
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '17:1'
+      bar: 17
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '17:2'
+      bar: 17
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 7, 8]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '17:3'
+      bar: 17
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '18:1'
+      bar: 18
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 6, 9, 11]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '18:2'
+      bar: 18
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '3']
+      offsets: [6, 5]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '18:3'
+      bar: 18
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 3]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '19:1'
+      bar: 19
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 7, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '19:2'
+      bar: 19
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '3']
+      offsets: [4, 2]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '19:3'
+      bar: 19
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [8, 7, 6, 7]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '20:1'
+      bar: 20
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 4, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '20:2'
+      bar: 20
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '3']
+      offsets: [2, 1]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '20:3'
+      bar: 20
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 5, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '21:1'
+      bar: 21
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '21:2'
+      bar: 21
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 5, 4, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '21:3'
+      bar: 21
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 11, 10, 9]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '22:1'
+      bar: 22
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 9, 8, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '22:2'
+      bar: 22
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 6, 5, 4]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '22:3'
+      bar: 22
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 1, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '23:1'
+      bar: 23
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 6, 7, 8]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '23:2'
+      bar: 23
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [11, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '23:3'
+      bar: 23
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 6, 5, 4]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '24:1'
+      bar: 24
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '24:2'
+      bar: 24
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '24:3'
+      bar: 24
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [11, 9, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '25:1'
+      bar: 25
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 6, 7]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '25:2'
+      bar: 25
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '3']
+      offsets: [1, 0]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '25:3'
+      bar: 25
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 11]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '26:1'
+      bar: 26
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '26:2'
+      bar: 26
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 5, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '26:3'
+      bar: 26
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '27:1'
+      bar: 27
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '27:2'
+      bar: 27
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 5, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '27:3'
+      bar: 27
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 8, 7, 6]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '28:1'
+      bar: 28
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '28:2'
+      bar: 28
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 5, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '28:3'
+      bar: 28
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '29:1'
+      bar: 29
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '29:2'
+      bar: 29
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 5, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '29:3'
+      bar: 29
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '30:1'
+      bar: 30
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 6, 5, 4]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '30:2'
+      bar: 30
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 5, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '30:3'
+      bar: 30
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '31:1'
+      bar: 31
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 4, 6]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '31:2'
+      bar: 31
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 3, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '31:3'
+      bar: 31
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 1, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '32:1'
+      bar: 32
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 6, 7, 8]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '32:2'
+      bar: 32
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '32:3'
+      bar: 32
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '33:1'
+      bar: 33
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 4]
+      alterations: [1, 1, 1, 0]
+      multi_stops: 0
+    - at: '33:2'
+      bar: 33
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 2, 4]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '33:3'
+      bar: 33
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '34:1'
+      bar: 34
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '34:2'
+      bar: 34
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '34:3'
+      bar: 34
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '35:1'
+      bar: 35
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 9]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '35:2'
+      bar: 35
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [11, 9, 6, 9]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '35:3'
+      bar: 35
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '36:1'
+      bar: 36
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '36:2'
+      bar: 36
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 4, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '36:3'
+      bar: 36
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '37:1'
+      bar: 37
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 8, 9, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '37:2'
+      bar: 37
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 6, 7, 8]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '37:3'
+      bar: 37
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 4, 0]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '38:1'
+      bar: 38
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 10, 11, 6]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '38:2'
+      bar: 38
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '38:3'
+      bar: 38
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 7, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '39:1'
+      bar: 39
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 6, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '39:2'
+      bar: 39
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 1, 1, 0]
+      multi_stops: 0
+    - at: '39:3'
+      bar: 39
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 1, 6, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '40:1'
+      bar: 40
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '2']
+      offsets: [2, 7]
+      alterations: [1, 0]
+      multi_stops: 0
+    - at: '40:2'
+      bar: 40
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0']
+      offsets: [6]
+      alterations: [0]
+      multi_stops: 0
+    - at: '40:3'
+      bar: 40
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['1', '2', '3']
+      offsets: [8, 7, 6]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '41:1'
+      bar: 41
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 0, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '41:2'
+      bar: 41
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 4, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '41:3'
+      bar: 41
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '42:1'
+      bar: 42
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '2']
+      offsets: [2, 8]
+      alterations: [1, 0]
+      multi_stops: 0
+    - at: '42:2'
+      bar: 42
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0']
+      offsets: [6]
+      alterations: [0]
+      multi_stops: 0
+    - at: '42:3'
+      bar: 42
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['1', '2', '3']
+      offsets: [8, 7, 6]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '43:1'
+      bar: 43
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 0, 1]
+      alterations: [1, 1, 0, 1]
+      multi_stops: 0
+    - at: '43:2'
+      bar: 43
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 3, 0]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '43:3'
+      bar: 43
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 0, 5, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '44:1'
+      bar: 44
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 4, 2, 4]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '44:2'
+      bar: 44
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 2, 4, 5]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '44:3'
+      bar: 44
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '45:1'
+      bar: 45
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 6, 7]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '45:2'
+      bar: 45
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 6, 7, 8]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '45:3'
+      bar: 45
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '46:1'
+      bar: 46
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 1, 2]
+      alterations: [0, 1, 1, 1]
+      multi_stops: 0
+    - at: '46:2'
+      bar: 46
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 1, 1, 0]
+      multi_stops: 0
+    - at: '46:3'
+      bar: 46
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 4, 2]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '47:1'
+      bar: 47
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 4, 3, 4]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '47:2'
+      bar: 47
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [1, 2, 4, 5]
+      alterations: [0, 1, 1, 1]
+      multi_stops: 0
+    - at: '47:3'
+      bar: 47
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 4]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '48:1'
+      bar: 48
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0']
+      offsets: [2]
+      alterations: [1]
+      multi_stops: 1
+    - at: '48:2'
+      bar: 48
+      opens_bar: false
+      phase: home_stretch
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '48:3'
+      bar: 48
+      opens_bar: false
+      phase: home_stretch
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '49:1'
+      bar: 49
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 6, 7]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '49:2'
+      bar: 49
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 7, 4, 7]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '49:3'
+      bar: 49
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 7, 9, 4]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '50:1'
+      bar: 50
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 6, 7]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '50:2'
+      bar: 50
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '3']
+      offsets: [1, 0]
+      alterations: [0, 0]
+      multi_stops: 0
+    - at: '50:3'
+      bar: 50
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 11]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '51:1'
+      bar: 51
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 7, 5, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '51:2'
+      bar: 51
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 1, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '51:3'
+      bar: 51
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 6, 8]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '52:1'
+      bar: 52
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 5, 4, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '52:2'
+      bar: 52
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 6, 7]
+      alterations: [1, 0, 0, 1]
+      multi_stops: 0
+    - at: '52:3'
+      bar: 52
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '53:1'
+      bar: 53
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 6, 7]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '53:2'
+      bar: 53
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 7, 4, 7]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '53:3'
+      bar: 53
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 7, 9, 4]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '54:1'
+      bar: 54
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '3']
+      offsets: [6, 5]
+      alterations: [0, 0]
+      multi_stops: 1
+    - at: '54:2'
+      bar: 54
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 1, 1]
+      multi_stops: 0
+    - at: '54:3'
+      bar: 54
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '55:1'
+      bar: 55
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '55:2'
+      bar: 55
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '55:3'
+      bar: 55
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 4, 3, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '56:1'
+      bar: 56
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 7, 9, 11]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '56:2'
+      bar: 56
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 4, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '56:3'
+      bar: 56
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [1, 1, 0, 0]
+      multi_stops: 0
+    - at: '57:1'
+      bar: 57
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 7, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '57:2'
+      bar: 57
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '57:3'
+      bar: 57
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '58:1'
+      bar: 58
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '58:2'
+      bar: 58
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 6, 7]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '58:3'
+      bar: 58
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 0, 4, 0]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '59:1'
+      bar: 59
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [2]
+      alterations: [1]
+      multi_stops: 1
+    - at: '59:2'
+      bar: 59
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '59:3'
+      bar: 59
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '60:1'
+      bar: 60
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 1
+    - at: '60:2'
+      bar: 60
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '60:3'
+      bar: 60
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '61:1'
+      bar: 61
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [3]
+      alterations: [0]
+      multi_stops: 1
+    - at: '61:2'
+      bar: 61
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '61:3'
+      bar: 61
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '62:1'
+      bar: 62
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [2]
+      alterations: [1]
+      multi_stops: 1
+    - at: '62:2'
+      bar: 62
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '62:3'
+      bar: 62
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '63:1'
+      bar: 63
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 1
+    - at: '63:2'
+      bar: 63
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '63:3'
+      bar: 63
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    m_e_moves:
+      same_root:
+        bar_line: {exact_repeat: 0, refit: 0, new_shape: 5}
+        inside: {exact_repeat: 7, refit: 8, new_shape: 104}
+      root_change_bass_held:
+        bar_line: {exact_repeat: 0, refit: 0, new_shape: 2}
+        inside: {exact_repeat: 0, refit: 0, new_shape: 0}
+      root_change_bass_moves:
+        bar_line: {exact_repeat: 0, refit: 2, new_shape: 53}
+        inside: {exact_repeat: 0, refit: 2, new_shape: 5}
+    m_e_seam_sizes:
+      same_root: {-16: 1, -10: 2, -9: 1, -8: 1, -7: 9, -6: 2, -5: 2, -4: 6, -3: 2, -2: 18, -1: 12, 1: 14, 2: 6, 3: 9, 4: 5, 5: 10, 6: 3, 7: 1, 8: 1, 9: 4, 10: 2}
+      root_change_bass_held: {-2: 1, 6: 1}
+      root_change_bass_moves: {-14: 1, -11: 2, -10: 6, -9: 2, -8: 1, -7: 1, -6: 2, -5: 1, -4: 1, -2: 14, -1: 17, 1: 6, 2: 2, 6: 1, 17: 1}
   BWV 1009:
     movement: 382
     bars: [1, 88]
@@ -3123,3 +5343,2131 @@ preludes:
         prof=- cmR- seam=-2 fifth fourth third ninth', '87:2>87:3 new_shape same_root stepwise>leaping d=6 roles=3 prof=3 cm-- seam=-2 root fifth third fifth', '87:3>88:1
         new_shape same_root bar leaping>held d=- roles=- prof=- cmR- seam=17 root', '88:1>88:2 new_shape same_root held>held d=- roles=- prof=- CmR- seam=- ', '88:2>88:3
         exact_repeat same_root held>held d=0 roles=0 prof=0 CM-- seam=- ']
+    m_e_templates:
+    - at: '1:1'
+      bar: 1
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '2', '3']
+      offsets: [7, 6, 5]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '1:2'
+      bar: 1
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '1:3'
+      bar: 1
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '2:1'
+      bar: 2
+      opens_bar: true
+      phase: opening
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 0
+    - at: '2:2'
+      bar: 2
+      opens_bar: false
+      phase: opening
+      onsets: ['1', '2', '3']
+      offsets: [1, 2, 3]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '2:3'
+      bar: 2
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '3:1'
+      bar: 3
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '3:2'
+      bar: 3
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '3:3'
+      bar: 3
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '4:1'
+      bar: 4
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '4:2'
+      bar: 4
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '4:3'
+      bar: 4
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '5:1'
+      bar: 5
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '5:2'
+      bar: 5
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '5:3'
+      bar: 5
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '6:1'
+      bar: 6
+      opens_bar: true
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '6:2'
+      bar: 6
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 7, 6, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '6:3'
+      bar: 6
+      opens_bar: false
+      phase: opening
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '7:1'
+      bar: 7
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '7:2'
+      bar: 7
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '7:3'
+      bar: 7
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 7, 4, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '8:1'
+      bar: 8
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '8:2'
+      bar: 8
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '8:3'
+      bar: 8
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 9, 6, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '9:1'
+      bar: 9
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '9:2'
+      bar: 9
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '9:3'
+      bar: 9
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 7, 4, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '10:1'
+      bar: 10
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '10:2'
+      bar: 10
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '10:3'
+      bar: 10
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 7, 4, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '11:1'
+      bar: 11
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '11:2'
+      bar: 11
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '11:3'
+      bar: 11
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 7, 4, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '12:1'
+      bar: 12
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '12:2'
+      bar: 12
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '12:3'
+      bar: 12
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 7, 4, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '13:1'
+      bar: 13
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 5, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '13:2'
+      bar: 13
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '13:3'
+      bar: 13
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '14:1'
+      bar: 14
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 4, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '14:2'
+      bar: 14
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 0, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '14:3'
+      bar: 14
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '15:1'
+      bar: 15
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 6, 4, 2]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '15:2'
+      bar: 15
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 0, 1, 0]
+      multi_stops: 0
+    - at: '15:3'
+      bar: 15
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '16:1'
+      bar: 16
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 7, 4, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '16:2'
+      bar: 16
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '16:3'
+      bar: 16
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '17:1'
+      bar: 17
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 6, 4, 2]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '17:2'
+      bar: 17
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 1, 1, 0]
+      multi_stops: 0
+    - at: '17:3'
+      bar: 17
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '18:1'
+      bar: 18
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '18:2'
+      bar: 18
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 5, 4, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '18:3'
+      bar: 18
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '19:1'
+      bar: 19
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 6, 7, 8]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '19:2'
+      bar: 19
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 4, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '19:3'
+      bar: 19
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 5, 6, 2]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '20:1'
+      bar: 20
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 6, 10]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '20:2'
+      bar: 20
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 0, 2]
+      alterations: [1, 0, 0, 1]
+      multi_stops: 0
+    - at: '20:3'
+      bar: 20
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 6, 5, 2]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '21:1'
+      bar: 21
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '21:2'
+      bar: 21
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '21:3'
+      bar: 21
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '22:1'
+      bar: 22
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '22:2'
+      bar: 22
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '22:3'
+      bar: 22
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 8, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '23:1'
+      bar: 23
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 0, 4, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '23:2'
+      bar: 23
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 0, 4, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '23:3'
+      bar: 23
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 4, 2, 1]
+      alterations: [0, 0, 1, 1]
+      multi_stops: 0
+    - at: '24:1'
+      bar: 24
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 9, 7, 6]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '24:2'
+      bar: 24
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 9, 7, 6]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '24:3'
+      bar: 24
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 9, 7, 5]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '25:1'
+      bar: 25
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 11, 9, 8]
+      alterations: [1, 0, 0, 1]
+      multi_stops: 0
+    - at: '25:2'
+      bar: 25
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 2, 1]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '25:3'
+      bar: 25
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '26:1'
+      bar: 26
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 11, 9, 8]
+      alterations: [0, 0, 1, 1]
+      multi_stops: 0
+    - at: '26:2'
+      bar: 26
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 1, 0]
+      alterations: [1, 0, 0, 0]
+      multi_stops: 0
+    - at: '26:3'
+      bar: 26
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [8, 11, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '27:1'
+      bar: 27
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '27:2'
+      bar: 27
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '27:3'
+      bar: 27
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 9, 7, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '28:1'
+      bar: 28
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '28:2'
+      bar: 28
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '28:3'
+      bar: 28
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 9, 7, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '29:1'
+      bar: 29
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 4, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '29:2'
+      bar: 29
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 4, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '29:3'
+      bar: 29
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 4, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '30:1'
+      bar: 30
+      opens_bar: true
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '30:2'
+      bar: 30
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '30:3'
+      bar: 30
+      opens_bar: false
+      phase: excursion
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 11, 9, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '31:1'
+      bar: 31
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '31:2'
+      bar: 31
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '31:3'
+      bar: 31
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 8, 5, 4]
+      alterations: [1, 0, 1, 0]
+      multi_stops: 0
+    - at: '32:1'
+      bar: 32
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '32:2'
+      bar: 32
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '32:3'
+      bar: 32
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 5, 5, 4]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '33:1'
+      bar: 33
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 1, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '33:2'
+      bar: 33
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 4, 5, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '33:3'
+      bar: 33
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '34:1'
+      bar: 34
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 1, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '34:2'
+      bar: 34
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 4, 5, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '34:3'
+      bar: 34
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '35:1'
+      bar: 35
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '35:2'
+      bar: 35
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '35:3'
+      bar: 35
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 6, 9, 10]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '36:1'
+      bar: 36
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '36:2'
+      bar: 36
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 1, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '36:3'
+      bar: 36
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 0, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '37:1'
+      bar: 37
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 0, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '37:2'
+      bar: 37
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 0, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '37:3'
+      bar: 37
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '38:1'
+      bar: 38
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 9, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '38:2'
+      bar: 38
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 9, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '38:3'
+      bar: 38
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '39:1'
+      bar: 39
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 0, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '39:2'
+      bar: 39
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 0, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '39:3'
+      bar: 39
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '40:1'
+      bar: 40
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 9, 4]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '40:2'
+      bar: 40
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 9, 4]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '40:3'
+      bar: 40
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 5, 4]
+      alterations: [0, 0, 0, 1]
+      multi_stops: 0
+    - at: '41:1'
+      bar: 41
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 0, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '41:2'
+      bar: 41
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 0, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '41:3'
+      bar: 41
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '42:1'
+      bar: 42
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 9, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '42:2'
+      bar: 42
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 9, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '42:3'
+      bar: 42
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 5, 5, 4]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '43:1'
+      bar: 43
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 0, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '43:2'
+      bar: 43
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 0, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '43:3'
+      bar: 43
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '44:1'
+      bar: 44
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 9, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '44:2'
+      bar: 44
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 9, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '44:3'
+      bar: 44
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 4, 5, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '45:1'
+      bar: 45
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 9, 13, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '45:2'
+      bar: 45
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 9, 13, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '45:3'
+      bar: 45
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 9, 13, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '46:1'
+      bar: 46
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 14, 16, 14]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '46:2'
+      bar: 46
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 14, 16, 14]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '46:3'
+      bar: 46
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 14, 16, 14]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '47:1'
+      bar: 47
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 13, 14, 13]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '47:2'
+      bar: 47
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 12, 14, 12]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '47:3'
+      bar: 47
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 11, 14, 11]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '48:1'
+      bar: 48
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 9, 11, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '48:2'
+      bar: 48
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 9, 14, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '48:3'
+      bar: 48
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 9, 11, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '49:1'
+      bar: 49
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 13, 14, 13]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '49:2'
+      bar: 49
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 12, 14, 12]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '49:3'
+      bar: 49
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 11, 14, 11]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '50:1'
+      bar: 50
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [1, 9, 11, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '50:2'
+      bar: 50
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [1, 9, 14, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '50:3'
+      bar: 50
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [1, 9, 11, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '51:1'
+      bar: 51
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 13, 14, 13]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '51:2'
+      bar: 51
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 12, 14, 12]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '51:3'
+      bar: 51
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 11, 14, 11]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '52:1'
+      bar: 52
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 9, 11, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '52:2'
+      bar: 52
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 9, 14, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '52:3'
+      bar: 52
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 9, 11, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '53:1'
+      bar: 53
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 13, 14, 13]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '53:2'
+      bar: 53
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 12, 14, 12]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '53:3'
+      bar: 53
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 11, 14, 11]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '54:1'
+      bar: 54
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 9, 11, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '54:2'
+      bar: 54
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 9, 14, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '54:3'
+      bar: 54
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 9, 11, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '55:1'
+      bar: 55
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 9, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '55:2'
+      bar: 55
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 11, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '55:3'
+      bar: 55
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 9, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '56:1'
+      bar: 56
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 9, 14, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '56:2'
+      bar: 56
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 9, 16, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '56:3'
+      bar: 56
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 9, 14, 9]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '57:1'
+      bar: 57
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 9, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '57:2'
+      bar: 57
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 11, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '57:3'
+      bar: 57
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 6, 9, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '58:1'
+      bar: 58
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 8, 14, 8]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '58:2'
+      bar: 58
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 8, 15, 8]
+      alterations: [0, 1, 1, 1]
+      multi_stops: 0
+    - at: '58:3'
+      bar: 58
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 8, 14, 8]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '59:1'
+      bar: 59
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 9, 13, 9]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '59:2'
+      bar: 59
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 7, 13, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '59:3'
+      bar: 59
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 8, 13, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '60:1'
+      bar: 60
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 9, 13, 9]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '60:2'
+      bar: 60
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 8, 13, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '60:3'
+      bar: 60
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 9, 13, 9]
+      alterations: [0, 1, 0, 1]
+      multi_stops: 0
+    - at: '61:1'
+      bar: 61
+      opens_bar: true
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 7, 9, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '61:2'
+      bar: 61
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 6, 5, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '61:3'
+      bar: 61
+      opens_bar: false
+      phase: pedal_block
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 5, 7, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '62:1'
+      bar: 62
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '62:2'
+      bar: 62
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '62:3'
+      bar: 62
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '63:1'
+      bar: 63
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 4, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '63:2'
+      bar: 63
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '63:3'
+      bar: 63
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 9, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '64:1'
+      bar: 64
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '64:2'
+      bar: 64
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '64:3'
+      bar: 64
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '65:1'
+      bar: 65
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 4, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '65:2'
+      bar: 65
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 8, 7, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '65:3'
+      bar: 65
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 5, 7, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '66:1'
+      bar: 66
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '66:2'
+      bar: 66
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '66:3'
+      bar: 66
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 2, 6, 7]
+      alterations: [0, 1, 0, 0]
+      multi_stops: 0
+    - at: '67:1'
+      bar: 67
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '67:2'
+      bar: 67
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '67:3'
+      bar: 67
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 6, 9, 11]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '68:1'
+      bar: 68
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 2, 5, 7]
+      alterations: [1, 0, 1, 0]
+      multi_stops: 0
+    - at: '68:2'
+      bar: 68
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 2, 5, 7]
+      alterations: [1, 0, 1, 0]
+      multi_stops: 0
+    - at: '68:3'
+      bar: 68
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 2, 5, 7]
+      alterations: [1, 0, 1, 0]
+      multi_stops: 0
+    - at: '69:1'
+      bar: 69
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '69:2'
+      bar: 69
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 0, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '69:3'
+      bar: 69
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 6, 9, 11]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '70:1'
+      bar: 70
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 9, 13]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '70:2'
+      bar: 70
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 9, 13]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '70:3'
+      bar: 70
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 4, 9, 13]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '71:1'
+      bar: 71
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 0, 1, 2]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '71:2'
+      bar: 71
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [3, 4, 5, 6]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '71:3'
+      bar: 71
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [0, 1, 2, 3]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '72:1'
+      bar: 72
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 0, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '72:2'
+      bar: 72
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 4, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '72:3'
+      bar: 72
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 5, 5, 4]
+      alterations: [1, 0, 1, 0]
+      multi_stops: 0
+    - at: '73:1'
+      bar: 73
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 0, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '73:2'
+      bar: 73
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 4, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '73:3'
+      bar: 73
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '74:1'
+      bar: 74
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 0, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '74:2'
+      bar: 74
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 4, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '74:3'
+      bar: 74
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '75:1'
+      bar: 75
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 2, 0, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '75:2'
+      bar: 75
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 3, 4, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '75:3'
+      bar: 75
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '76:1'
+      bar: 76
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '76:2'
+      bar: 76
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [6, 5, 6, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '76:3'
+      bar: 76
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 1, 2, 0]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '77:1'
+      bar: 77
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0']
+      offsets: [2]
+      alterations: [0]
+      multi_stops: 1
+    - at: '77:2'
+      bar: 77
+      opens_bar: false
+      phase: home_stretch
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '77:3'
+      bar: 77
+      opens_bar: false
+      phase: home_stretch
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '78:1'
+      bar: 78
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [2, 14, 13, 12]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '78:2'
+      bar: 78
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '78:3'
+      bar: 78
+      opens_bar: false
+      phase: home_stretch
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '79:1'
+      bar: 79
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 1
+    - at: '79:2'
+      bar: 79
+      opens_bar: false
+      phase: home_stretch
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '79:3'
+      bar: 79
+      opens_bar: false
+      phase: home_stretch
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '80:1'
+      bar: 80
+      opens_bar: true
+      phase: home_stretch
+      onsets: ['0']
+      offsets: [2]
+      alterations: [0]
+      multi_stops: 1
+    - at: '80:2'
+      bar: 80
+      opens_bar: false
+      phase: home_stretch
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '80:3'
+      bar: 80
+      opens_bar: false
+      phase: home_stretch
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '81:1'
+      bar: 81
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 1
+    - at: '81:2'
+      bar: 81
+      opens_bar: false
+      phase: close
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 1
+    - at: '81:3'
+      bar: 81
+      opens_bar: false
+      phase: close
+      onsets: ['0']
+      offsets: [6]
+      alterations: [0]
+      multi_stops: 0
+    - at: '82:1'
+      bar: 82
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 1
+    - at: '82:2'
+      bar: 82
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 2, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '82:3'
+      bar: 82
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 2, 7, 8]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '83:1'
+      bar: 83
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [5]
+      alterations: [1]
+      multi_stops: 1
+    - at: '83:2'
+      bar: 83
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 2, 5, 7]
+      alterations: [1, 0, 1, 0]
+      multi_stops: 0
+    - at: '83:3'
+      bar: 83
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [5, 2, 5, 7]
+      alterations: [1, 0, 1, 0]
+      multi_stops: 0
+    - at: '84:1'
+      bar: 84
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [2]
+      alterations: [0]
+      multi_stops: 1
+    - at: '84:2'
+      bar: 84
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '84:3'
+      bar: 84
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [9, 7, 6, 7]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '85:1'
+      bar: 85
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [4]
+      alterations: [0]
+      multi_stops: 1
+    - at: '85:2'
+      bar: 85
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 4, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 4
+    - at: '85:3'
+      bar: 85
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 5, 4, 5]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 4
+    - at: '86:1'
+      bar: 86
+      opens_bar: true
+      phase: close
+      onsets: ['0', '1', '2', 5/2, '3', 7/2]
+      offsets: [6, 7, 7, 6, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0]
+      multi_stops: 1
+    - at: '86:2'
+      bar: 86
+      opens_bar: false
+      phase: close
+      onsets: ['0', 1/2, '1', 3/2, '2', 5/2, '3', 7/2]
+      offsets: [7, 6, 7, 6, 7, 6, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '86:3'
+      bar: 86
+      opens_bar: false
+      phase: close
+      onsets: ['0', 1/2, '1', 3/2, '2', 5/2, '3', 7/2]
+      offsets: [7, 6, 7, 6, 7, 6, 7, 6]
+      alterations: [0, 0, 0, 0, 0, 0, 0, 0]
+      multi_stops: 0
+    - at: '87:1'
+      bar: 87
+      opens_bar: true
+      phase: close
+      onsets: ['0', '2', '3']
+      offsets: [7, 6, 5]
+      alterations: [0, 0, 0]
+      multi_stops: 0
+    - at: '87:2'
+      bar: 87
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [4, 3, 2, 1]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '87:3'
+      bar: 87
+      opens_bar: false
+      phase: close
+      onsets: ['0', '1', '2', '3']
+      offsets: [7, 4, 2, 4]
+      alterations: [0, 0, 0, 0]
+      multi_stops: 0
+    - at: '88:1'
+      bar: 88
+      opens_bar: true
+      phase: close
+      onsets: ['0']
+      offsets: [0]
+      alterations: [0]
+      multi_stops: 1
+    - at: '88:2'
+      bar: 88
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    - at: '88:3'
+      bar: 88
+      opens_bar: false
+      phase: close
+      onsets: []
+      offsets: []
+      alterations: []
+      multi_stops: 0
+    m_e_moves:
+      same_root:
+        bar_line: {exact_repeat: 0, refit: 1, new_shape: 12}
+        inside: {exact_repeat: 45, refit: 37, new_shape: 94}
+      root_change_bass_held:
+        bar_line: {exact_repeat: 0, refit: 11, new_shape: 9}
+        inside: {exact_repeat: 0, refit: 0, new_shape: 0}
+      root_change_bass_moves:
+        bar_line: {exact_repeat: 1, refit: 3, new_shape: 50}
+        inside: {exact_repeat: 0, refit: 0, new_shape: 0}
+    m_e_seam_sizes:
+      same_root: {-17: 3, -16: 6, -14: 4, -12: 4, -11: 2, -10: 7, -9: 4, -8: 2, -7: 10, -6: 2, -5: 1, -4: 6, -3: 9, -2: 40, -1: 7, 0: 5, 1: 23, 2: 26, 3: 2, 4: 2,
+        5: 5, 8: 4, 9: 5, 16: 1, 17: 1}
+      root_change_bass_held: {-17: 1, -16: 2, -14: 2, -12: 2, -11: 1, -10: 4, -9: 2, -8: 1, 1: 1, 2: 3, 5: 1}
+      root_change_bass_moves: {-17: 1, -10: 1, -7: 5, -6: 1, -4: 2, -3: 9, -2: 7, -1: 6, 1: 6, 2: 7, 5: 4, 6: 1, 14: 1}

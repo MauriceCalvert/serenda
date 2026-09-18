@@ -278,10 +278,109 @@ figure:
   note_value: '1/16'
   unit_bar_coverage: 0.38
   tiles_per_bar: 2
+  tile_whole_notes: '1/2'
   sources:
     unit_bars: figures#movements.1007.sections.0.unit.bars
     unit_notes: figures#movements.1007.sections.0.unit.currency_notes
     note_value: figures#movements.1007.sections.0.currency
     unit_bar_coverage: figures#movements.1007.sections.0.unit.bar_coverage
     tiles_per_bar: shape#preludes.BWV 1007.tiles_per_bar
+    tile_whole_notes: shape#preludes.BWV 1007.tile_whole_notes
+    moves: shape#preludes.BWV 1007.m_e_moves
   derived: {unit: unit_name_from_bars_and_metre}
+  # How the line moves from one tile to the next, by harmonic context and by whether the move crosses a
+  # bar line (cello_prelude.md S8.14): an exact repeat never crosses a bar line, a re-fit keeps the tile
+  # in pitch space under a new chord, a new shape draws one of the templates below.
+  moves: {root_change_bass_held: {bar_line: {exact_repeat: 0, new_shape: 6, refit: 6}, inside: {exact_repeat: 0, new_shape: 0, refit: 0}}, root_change_bass_moves: {bar_line: {exact_repeat: 0, new_shape: 14, refit: 1}, inside: {exact_repeat: 0, new_shape: 2, refit: 1}}, same_root: {bar_line: {exact_repeat: 0, new_shape: 10, refit: 4}, inside: {exact_repeat: 16, new_shape: 18, refit: 5}}}
+  # The model's own TILES as templates: onsets in the currency, each note a diatonic step above the tile's
+  # hand root in its local key (the lowest 0-6 steps up), its alteration against the key's natural scale,
+  # its phase type and whether it opens the bar. The line draws its new shapes from these (R4: the
+  # model's own figure material, drawn and re-seated, never copied bar for bar).
+  templates:
+    row_source: shape#preludes.BWV 1007.m_e_templates
+    row_fields: {at: at, bar: bar, opens_bar: opens_bar, phase: phase, onsets: onsets, offsets: offsets, alterations: alterations, multi_stops: multi_stops}
+    rows:
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '1:1', bar: 1, multi_stops: 0, offsets: [0, 4, 9, 8, 9, 4, 9, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '1:3', bar: 1, multi_stops: 0, offsets: [0, 4, 9, 8, 9, 4, 9, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '2:1', bar: 2, multi_stops: 0, offsets: [4, 9, 14, 13, 14, 9, 14, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '2:3', bar: 2, multi_stops: 0, offsets: [4, 9, 14, 13, 14, 9, 14, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '3:1', bar: 3, multi_stops: 0, offsets: [3, 9, 13, 12, 13, 9, 13, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '3:3', bar: 3, multi_stops: 0, offsets: [3, 9, 13, 12, 13, 9, 13, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '4:1', bar: 4, multi_stops: 0, offsets: [0, 7, 9, 8, 9, 7, 9, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '4:3', bar: 4, multi_stops: 0, offsets: [0, 7, 9, 8, 9, 7, 9, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '5:1', bar: 5, multi_stops: 0, offsets: [2, 7, 11, 10, 11, 9, 8, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '5:3', bar: 5, multi_stops: 0, offsets: [7, 9, 8, 9, 4, 6, 5, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: opening}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '6:1', bar: 6, multi_stops: 0, offsets: [2, 6, 7, 6, 7, 6, 7, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '6:3', bar: 6, multi_stops: 0, offsets: [2, 6, 7, 6, 7, 6, 7, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '7:1', bar: 7, multi_stops: 0, offsets: [2, 4, 7, 6, 7, 4, 3, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '7:3', bar: 7, multi_stops: 0, offsets: [2, 4, 3, 4, 0, 2, 1, 0], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '8:1', bar: 8, multi_stops: 0, offsets: [0, 4, 9, 8, 9, 4, 9, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '8:3', bar: 8, multi_stops: 0, offsets: [0, 4, 9, 8, 9, 4, 9, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '9:1', bar: 9, multi_stops: 0, offsets: [4, 9, 10, 11, 10, 9, 8, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '9:3', bar: 9, multi_stops: 0, offsets: [6, 5, 4, 10, 9, 8, 7, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '10:1', bar: 10, multi_stops: 0, offsets: [2, 1, 0, 7, 4, 7, 2, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '10:3', bar: 10, multi_stops: 0, offsets: [0, 1, 2, 4, 3, 2, 1, 0], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [1, 0, 0, 0, 0, 0, 1, 0], at: '11:1', bar: 11, multi_stops: 0, offsets: [9, 6, 8, 7, 8, 6, 9, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 1, 0], at: '11:3', bar: 11, multi_stops: 0, offsets: [11, 6, 8, 7, 8, 6, 9, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '12:1', bar: 12, multi_stops: 0, offsets: [2, 4, 7, 8, 9, 7, 4, 3], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 1, 0], at: '12:3', bar: 12, multi_stops: 0, offsets: [2, 4, 7, 8, 9, 7, 5, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [1, 0, 1, 0, 0, 0, 0, 0], at: '13:1', bar: 13, multi_stops: 0, offsets: [2, 4, 2, 4, 6, 4, 6, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [1, 0, 1, 0, 0, 0, 0, 0], at: '13:3', bar: 13, multi_stops: 0, offsets: [2, 4, 2, 4, 6, 4, 6, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '14:1', bar: 14, multi_stops: 0, offsets: [2, 1, 0, 2, 1, 2, 3, 1], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '14:3', bar: 14, multi_stops: 0, offsets: [9, 8, 7, 6, 5, 4, 3, 2], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '15:1', bar: 15, multi_stops: 0, offsets: [2, 6, 7, 6, 7, 6, 7, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: excursion}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '15:3', bar: 15, multi_stops: 0, offsets: [2, 6, 7, 6, 7, 6, 7, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: excursion}
+    - {alterations: [0, 0, 1, 0, 1, 0, 1, 0], at: '16:1', bar: 16, multi_stops: 0, offsets: [0, 2, 5, 5, 5, 2, 5, 2], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 1, 0, 1, 0, 1, 0], at: '16:3', bar: 16, multi_stops: 0, offsets: [0, 2, 5, 5, 5, 2, 5, 2], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '17:1', bar: 17, multi_stops: 0, offsets: [4, 7, 9, 8, 9, 7, 9, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '17:3', bar: 17, multi_stops: 0, offsets: [4, 7, 9, 8, 9, 7, 9, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '18:1', bar: 18, multi_stops: 0, offsets: [3, 9, 13, 12, 13, 9, 13, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '18:3', bar: 18, multi_stops: 0, offsets: [3, 9, 13, 12, 13, 9, 13, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '19:1', bar: 19, multi_stops: 0, offsets: [0, 4, 9, 8, 9, 7, 6, 5], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '19:3', bar: 19, multi_stops: 0, offsets: [11, 10, 9, 8, 7, 6, 5, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [1, 0, 0, 0, 0, 0, 0, 0], at: '20:1', bar: 20, multi_stops: 0, offsets: [2, 7, 11, 12, 13, 11, 12, 13], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [1, 0, 0, 0, 0, 0, 0, 0], at: '20:3', bar: 20, multi_stops: 0, offsets: [2, 7, 11, 12, 13, 11, 12, 13], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '21:1', bar: 21, multi_stops: 0, offsets: [6, 11, 14, 15, 16, 14, 15, 16], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '21:3', bar: 21, multi_stops: 0, offsets: [6, 11, 14, 15, 16, 14, 15, 16], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 1, 0], at: '22:1', bar: 22, multi_stops: 0, offsets: [6, 11, 14, 16, 18, 20, 21], onsets: ['0', '1', '2', '3', '4', '5', '6'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0], at: '22:3', bar: 22, multi_stops: 0, offsets: [4, 5, 6, 7, 8, 9, 10], onsets: ['1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '23:1', bar: 23, multi_stops: 0, offsets: [4, 2, 0, 1, 2, 3, 4, 5], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '23:3', bar: 23, multi_stops: 0, offsets: [6, 4, 2, 3, 4, 5, 6, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [1, 0, 1, 0, 0, 0, 0, 0], at: '24:1', bar: 24, multi_stops: 0, offsets: [7, 7, 6, 7, 7, 6, 5, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '24:3', bar: 24, multi_stops: 0, offsets: [13, 11, 9, 8, 7, 4, 5, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '25:1', bar: 25, multi_stops: 0, offsets: [0, 4, 7, 9, 11, 12, 13, 11], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '25:3', bar: 25, multi_stops: 0, offsets: [9, 7, 4, 3, 2, 0, 1, 2], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '26:1', bar: 26, multi_stops: 0, offsets: [4, 7, 9, 11, 14, 15, 16, 14], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [1, 1, 0, 1, 1, 0, 1, 0], at: '26:3', bar: 26, multi_stops: 0, offsets: [9, 7, 7, 7, 7, 7, 6, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 1, 0], at: '27:1', bar: 27, multi_stops: 0, offsets: [7, 6, 5, 6, 6, 4, 2, 1], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 1, 0, 0, 0, 1, 0, 1], at: '27:3', bar: 27, multi_stops: 0, offsets: [0, 2, 4, 6, 7, 9, 10, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '28:1', bar: 28, multi_stops: 0, offsets: [7, 4, 2, 1, 2, 4, 0, 2], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 1, 0, 0, 0, 0, 0], at: '28:3', bar: 28, multi_stops: 0, offsets: [4, 7, 6, 5, 4, 3, 2, 1], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0], at: '29:1', bar: 29, multi_stops: 0, offsets: [0, 13, 12, 11, 10, 9, 8], onsets: ['0', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '29:3', bar: 29, multi_stops: 0, offsets: [0, 6, 5, 4, 3, 2, 1, 0], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '30:1', bar: 30, multi_stops: 0, offsets: [6, 12, 11, 10, 9, 8, 7, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '30:3', bar: 30, multi_stops: 0, offsets: [2, 8, 7, 6, 5, 4, 3, 2], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '31:1', bar: 31, multi_stops: 0, offsets: [4, 10, 9, 8, 9, 11, 7, 11], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '31:3', bar: 31, multi_stops: 0, offsets: [1, 4, 2, 4, 3, 4, 1, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '32:1', bar: 32, multi_stops: 0, offsets: [2, 4, 0, 4, 3, 4, 1, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '32:3', bar: 32, multi_stops: 0, offsets: [2, 4, 0, 4, 3, 4, 1, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '33:1', bar: 33, multi_stops: 0, offsets: [2, 4, 0, 4, 1, 4, 2, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '33:3', bar: 33, multi_stops: 1, offsets: [3, 4, 4, 4, 5, 4, 0, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '34:1', bar: 34, multi_stops: 0, offsets: [4, 4, 5, 4, 6, 4, 0, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '34:3', bar: 34, multi_stops: 0, offsets: [5, 4, 6, 4, 7, 4, 5, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '35:1', bar: 35, multi_stops: 1, offsets: [2, 0, 1, 0, 2, 0, 0, 0], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '35:3', bar: 35, multi_stops: 1, offsets: [8, 7, 7, 7, 8, 7, 6, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '36:1', bar: 36, multi_stops: 2, offsets: [7, 7, 6, 7, 7, 7, 5, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '36:3', bar: 36, multi_stops: 0, offsets: [6, 7, 5, 7, 6, 7, 4, 7], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: home_stretch}
+    - {alterations: [0, 0, 0, 0, 1, 0, 0, 0], at: '37:1', bar: 37, multi_stops: 0, offsets: [2, 4, 0, 1, 1, 0, 2, 0], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: pedal_block}
+    - {alterations: [0, 0, 1, 0, 0, 0, 1, 0], at: '37:3', bar: 37, multi_stops: 0, offsets: [3, 0, 3, 0, 4, 0, 4, 0], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: pedal_block}
+    - {alterations: [0, 0, 0, 0, 1, 0, 0, 0], at: '38:1', bar: 38, multi_stops: 0, offsets: [5, 0, 6, 0, 6, 0, 7, 0], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: pedal_block}
+    - {alterations: [1, 0, 0, 0, 1, 0, 0, 0], at: '38:3', bar: 38, multi_stops: 0, offsets: [7, 0, 8, 0, 8, 0, 9, 0], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: pedal_block}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '39:1', bar: 39, multi_stops: 0, offsets: [14, 9, 4, 9, 14, 9, 14, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: pedal_block}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '39:3', bar: 39, multi_stops: 0, offsets: [14, 9, 4, 9, 14, 9, 14, 9], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: pedal_block}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '40:1', bar: 40, multi_stops: 0, offsets: [10, 4, 0, 4, 10, 4, 10, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: pedal_block}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '40:3', bar: 40, multi_stops: 0, offsets: [10, 4, 0, 4, 10, 4, 10, 4], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: pedal_block}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '41:1', bar: 41, multi_stops: 0, offsets: [9, 6, 0, 6, 9, 6, 9, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: true, phase: pedal_block}
+    - {alterations: [0, 0, 0, 0, 0, 0, 0, 0], at: '41:3', bar: 41, multi_stops: 0, offsets: [9, 6, 0, 6, 9, 6, 9, 6], onsets: ['0', '1', '2', '3', '4', '5', '6', '7'], opens_bar: false, phase: pedal_block}
+    - {alterations: [0], at: '42:1', bar: 42, multi_stops: 1, offsets: [0], onsets: ['0'], opens_bar: true, phase: close}
+    - {alterations: [], at: '42:3', bar: 42, multi_stops: 0, offsets: [], onsets: [], opens_bar: false, phase: close}

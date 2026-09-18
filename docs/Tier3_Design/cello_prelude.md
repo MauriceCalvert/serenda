@@ -6,7 +6,7 @@
   BWV 1007-1012/1. The partita/suite assembly stays parked until one movement type passes his ear.
 - **Sections 1-5 are MEASUREMENTS** (three rounds, each independently verified); **section 6 holds the operator's
   rulings**, section 7 the state of the measurement tools, **section 8 the design** and section 9 the rulings the
-  design still owes. Nothing here has been built.
+  design still owes. Built so far: S0-S3b, S3d and S4a (§8.9's ledger).
 - **Corpus:** `canonical.db` built 2026-09-17 (#0461: the six suites split per movement, catalogued, certify GREEN).
 - **Data:** `data/mined/cello_preludes/`. It has one `provenance.json` and five files, each written by a tool in
   `tools/`:
@@ -729,7 +729,12 @@ choice the mined data does not make for us):
   diminished seventh on V (§8.13, Owed).
 - **S4 — the line.** Tiles, graded distance, re-fit, seam and leap rules, pedal anchor reset. Gate: error-clean
   surface — including seed 1001's bars 6-8 and 81-88, where the skeleton turns a held chord into identical bars
-  (§8.11) — and the style statistics (§2.12) of the output inside Bach's bands.
+  (§8.11) — and the style statistics (§2.12) of the output inside Bach's bands. **S4a (the line itself) DONE
+  2026-09-18** (§8.14, §8.15): one tile per figure window, the move drawn from the model's own counts and the tile
+  seated on its bar's bass, the whole chain by conditioned sampling. Gate met on both models. The 1007 model
+  composes 0 errors (seed 1000); the 1009 model trips only `literal_repeat`, four times — the beat repeated three
+  times inside a 3/4 bar that §2.13 measured on Bach's own 1009 in seven bars — so **S5 lands before S4's
+  error-clean gate is judged**, exactly as §8.14 says. Owed: S4b, S4c.
 - **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration test.
 - **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
   ear (the only acceptance gate).
@@ -1123,6 +1128,181 @@ is byte-identical to `output\s3b_confirm`, and the checker reports 0 errors and 
 cannot stand on one (1009's 4/2 basses at 25-26 and 77, the stepwise inversions of its chains at 62-69); S4 plans
 it where the line sounds it (§8.12), and the anchor chain then gains the member and its step down. After it, the
 RUN into the closing pedal (1009 76-81), which needs V7 and the diminished seventh on V in the vocabulary.
+
+### 8.14 S4, the line: what the measurement adds, and the design (2026-09-18)
+
+**Four facts §8.4 did not use** [MEAS on the notes, HAND on the roots; the shape mine's pair rows]:
+
+- **An exact repeat never crosses a BAR LINE, even under one chord**: 0 of 47 bar-line pairs in 1007 (14 of them
+  under a held chord), 1 of 87 in 1009 (a transposed restatement). Inside the bar it is the commonest move under one
+  chord — 1007 16 of 39, 1009 45 of 176. So "the bar line decides where a change falls" is a law, not a tendency.
+- **The move is set by the harmony and the bar line together** (tile pairs, per model):
+
+  | | 1007 exact / refit / new | 1009 exact / refit / new |
+  |---|---|---|
+  | same root, inside the bar | 16 / 5 / 18 | 45 / 37 / 94 |
+  | same root, at the bar line | 0 / 4 / 10 | 0 / 1 / 12 |
+  | root change over a held bass (bar line) | 0 / 6 / 6 | 0 / 11 / 9 |
+  | root change, bass moves (bar line) | 0 / 1 / 14 | 1 / 3 / 50 |
+  | root change, bass moves (inside) | 0 / 1 / 2 | — |
+
+- **The vocabulary is small and the model's own.** Read as TEMPLATES — the rhythm in the model's currency, and each
+  note as a diatonic step above the tile's hand root in its local key — 1007's 84 tiles are 64 templates (its
+  opening `0 4 9 8 9 4 9 4`, G2 D3 B3 A3 B3 D3 B3 D3, comes back four times), 1009's 264 are 120 (its falling scale
+  `9 8 7 6` thirteen times, its turn `2 0 2 4` twelve). About a fifth of tiles carry an alteration, and most of those
+  are CHORD alterations — an applied dominant's raised third, D♯3 under B7 — which belong to the chord, not the
+  figure.
+- **Cells come back across bars in 1009** (its three tiles a bar, same shapes one bar on 18 times in 87 and two bars
+  on 33 times in 86: the sequences at 9-12 and 37-44, the period-2 pedal block at 45-60), far less in 1007 (8 of 41,
+  the tonic-pedal re-fits). The tile chain below carries the within-bar and bar-line moves; a bar-level cell is not
+  modelled at S4a.
+
+**The design (S4a, the line).** The line is PLANNED with the grid, at `build_spans`, and carried on the plan, so S4c
+can make the grid carry the seventh the line sounds; the render only emits it (as the canon Form does). One TILE per
+figure window of the model (1007's half bar of 8 sixteenths, 1009's beat of 4), drawn as a chain:
+
+- **The context** of window *w* is its harmony against *w − 1* (same root; root change over a held bass; root change
+  with a moving bass — the anchors of S3d decide which) and whether *w* opens a bar. **The move** is drawn from the
+  model's own counts in that cell; an exact repeat is never drawn at a bar line or across a root change.
+- **An EXACT repeat** copies the tile before it. **A RE-FIT** keeps the tile before it in pitch space and moves each
+  note that is no longer a chord tone by the smallest scale step onto one of the new chord (Bach's moved notes go by
+  step, 39 of 43 in 1007) — its bass slot onto the anchor, its contour string kept (81 of 81); a re-fit that cannot
+  keep the contour is not offered. **A NEW SHAPE** is one of the model's own templates, from the same phase type,
+  seated on the window's chord in its local key: its lowest note ON the bar's anchor when its bass member is the
+  anchor's member (the anchor re-struck, as in 0.79 / 0.62 of Bach's windows), otherwise seated above it.
+- **Templates are diatonic.** Every note is a scale step of the local key; a chord alteration comes from the grid
+  when the line is spelled (the emission layer raises the naturals the slot declares), so a figure never carries
+  another chord's accidental onto this one. Bach's chromatic non-chord inflections (the 1007 climb's G♯3 A♯3, bar
+  26's A♯3) are dropped at S4a.
+- **The seam chooses the seating.** Among the seatings a move offers (template and octave), each weighs as the
+  family's seam of that signed size in that context — so the seam falls, three semitones under one chord, two when
+  the bass moves, a leap back to the anchor over a pedal.
+- **Register:** every note between the instrument's floor and the apex; only the apex bars may sound the apex.
+
+**The rest of S4, each its own step and gate:** S4b the pedal devices — the dominant block (1007's pedal at the
+tile's END under a chromatic climb to the apex; 1009's opening each tile under its chain) and the arrival on the
+apex; S4c the SEVENTH, planned in the grid where the line sounds it with weight, and the bass anchor's 4/2.
+
+**What the goal requires that this does not address:** the bar-level cell and its sequences (1009's 9-12, 37-44),
+the chromatic inflections, the multi-stop chords and the close (S6), and bowing, slurs and dynamics (render).
+
+**The checker comes first where it refuses Bach.** §2.13: today's checker refuses all three preludes, and its
+within-bar repetition law fires on the move this design draws most under one chord in 3/4 (1009 repeats a beat
+three times in 7 bars). If the S4a compose trips an error the checker also raises on Bach's own prelude, that error
+is S5's (§8.6), and S5's genre-scoped change lands before S4's error-clean gate is judged; any other error is the
+line's.
+
+### 8.15 S4a as built: four things the measurement settled (2026-09-18)
+
+Writing §8.14 as code forced four questions it had left open. Each was settled by measuring, not by choosing.
+
+- **The re-fit is a ROOT-CHANGE device, and Bach's same-root re-fit is unbuilt.** §8.14's re-fit moves the notes
+  that are no longer chord tones onto the new chord; under ONE root almost nothing is stale, so it yields almost
+  nothing -- only the two non-chord steps that can swap (the 6th and 7th above the root, each a non-chord tone
+  either side). But Bach re-fits under one root often (1007 5 inside + 4 at the bar line, 1009 37 + 1). Reading
+  his pairs against the templates says why: his same-root re-fits keep the SHAPE id -- rhythm, chord sizes and
+  the step/leap profile -- while each slot's chord-tone STATUS changes (1009 22:2>22:3, `9 4 7 8` -> `9 4 8 9`:
+  slot 3 goes root -> non-chord, slot 4 non-chord -> third). Three of the 43 are a plain diatonic shift; the
+  other 40 are not. **There is no measured rule for that yet**, so S4a offers only the re-fit §8.14 defines and
+  states the consequence: inside a bar the line mostly either repeats its tile literally or states a wholly new
+  shape, rather than the small variant Bach spins. That is the largest single gap in S4a's texture and the
+  first thing S4b measures.
+- **Silence is the SHADOW of a struck multi-stop chord**, in 21 of 21 silent tiles across all three preludes:
+  every one of them sits in a bar whose first tile is a single multi-stop chord struck on the downbeat and held
+  (1007 42, 1008 48/59-63, 1009 77/79/80/88). S4a writes no multi-stops (§8.14: they are S6's), so it draws no
+  silent template -- a rest with no chord behind it would be Bach's structural silence scattered at random.
+- **A window whose pool is empty is a REST.** Dropping the silent templates empties exactly one pool in the two
+  models: 1007's `close` + inside-the-bar, whose only tile IS the silence under the held final chord. So the one
+  rest S4a writes is the one Bach wrote, and it falls where he wrote it.
+- **A tile STANDS ON its bar's bass; there is no octave to choose.** §8.14 read loosely offers each template at
+  every octave between the anchor and the ceiling and lets the seam pick one. Built that way it fails at once:
+  the seam prefers small intervals, so the line walks upward from wherever it starts and sits on its ceiling by
+  bar 2, and only 12 of 42 bars ever sound the bass the plan drew them. §8.14's own sentence says otherwise --
+  *its lowest note ON the bar's anchor ..., otherwise seated above it*, and *a leap back to the anchor over a
+  pedal* -- and that is what is built: the base is the LOWEST the template's root allows with no note under the
+  anchor, so the tile's lowest note is the anchor itself where that note takes the anchor's own diatonic class,
+  and the step above it otherwise. A template too wide to fit under the bar's ceiling from there is too wide for
+  that bar and is not offered. What the seam chooses is WHICH TEMPLATE.
+- **A bar OPENS on its bass.** Seating alone still left the bass unstruck in most bars, because the anchor only
+  sounds when the drawn template's lowest note happens to take its class. At a bar line the pool is therefore
+  the templates whose lowest note does take it, when the model has any at that phase -- which reproduces Bach's
+  own choices (1007's bar 2 over the G pedal: his tile's lowest note is the FIFTH of its root, which IS the
+  pedal). Inside the bar the whole pool stands. The bass is then struck in 39 of 1007's 42 bars and 49 of
+  1009's 88, against his own 16 of 18 free bars; his bass is struck 1.2-2.2 times a bar (§2.6), and where the
+  model has no tile of the anchor's class the bar still only clears it.
+- **The per-context seam histogram is too sparse to be a filter, so the three are POOLED.** §8.14 weighs a
+  seating by the family's seam of that size *in that context*, and reads a missing size as a size never made.
+  Their rows hold 344, 34 and 127 seams over 30, 19 and 21 distinct sizes, and the rule refutes itself on the
+  first piece: 1007 in C bar 6 offers exactly one seam, a rising minor third, which the family makes 11 times
+  under one root and, falling, 10 times when the bass moves -- but never rising in that context's 127 samples.
+  The three rows summed ARE the family's whole seam census (the 505 of `seam.family.all_seams_read`), and the
+  context keeps the two jobs it has support for: it conditions the MOVE, and through the bar's anchor it
+  decides which seatings exist at all.
+- **The line is drawn by conditioned sampling, like the walk and the bass.** A seam is a JOIN, so a tile is
+  constrained at BOTH ends, and a window-by-window draw that weighs only the seam it arrives by paints the line
+  into a corner -- it seats a tile ending two octaves above the next bar's bass, and the window after it has
+  nothing the family would ever play. Drawn greedily, 1007 in C composed on 4 seeds of 20 and 1009 in F on 1.
+  So the line takes the treatment `solo_line_walk` and `solo_line_bass` already take: a backward pass
+  (`solo_line_reach`) weighs every way of FINISHING the line from each tile -- the state is the tile's last
+  note, the only thing the next seam reads -- and the forward draw takes each tile in proportion to the seam
+  onto it times that. Both models then compose on every seed. The MOVE and the SEATING are drawn together, each
+  move's fillings normalised within it, so the move keeps the model's own share and the seam only chooses
+  between that move's seatings; a move whose every filling is unreachable is simply not drawn.
+
+**What S4a does not address, beyond §8.14's list:**
+
+- **The bars whose anchor the model cannot strike.** Where no template of the bar's phase takes the anchor's
+  diatonic class -- an anchor that is a non-chord tone under a pedal, mostly -- the bar clears its bass instead
+  of striking it (1009: 39 of 88 bars). The realised share is reported in the `L1 Line` trace, and which window
+  of the bar should strike it is S4b's measurement: 1007's dominant block puts its pedal at the tile's END, not
+  its start (`block_tile_end`), which S4a does not read at all.
+- **The piece's absolute register is the BASS draw's.** The line stands on the anchors, so a pedal seated on the
+  lower of its two seats in the family's band puts the whole passage an octave below Bach's. That is S3d's draw,
+  gated on the members and the move classes but never on the octave, and it is now audible.
+- **No bar-level cell** (§8.14) and **no same-root variant** (above), so 1009's three-tiles-a-bar spinning is
+  drawn tile by tile.
+
+**Gate (S4a).** Every draw: every note between its bar's anchor and the register ceiling, and only an apex bar's
+notes reaching the apex seat; every pitch natural in its bar's own local key, with the degree it carries; an exact
+repeat only inside a bar under one root, and a re-fit only across a root change in one key; every new shape a
+template of its window's own phase and bar position, seated at the one base its root and its bar allow. THE GATE compares
+like with like: per harmonic context and bar position, the moves drawn over 200 draws per model sit inside the
+model's own shares **among the moves that window OFFERED** (a re-fit is not offered where §8.14's rule yields
+none, so those windows are left out of both sides), and the share of windows opening on a chord tone sits inside
+the family's band (`line.yaml` `tile_opening.chord_tone_band`). Every refusal ships the input it must reject.
+
+**Outcome (S4a, 2026-09-18).** Gate met on both models: 37 targeted checks over 200 draws each, 161 neighbouring
+tests green, lawcheck clean. Two confirming composes, C major:
+
+- **seed 1000 (the 1007 model): 42 bars, 656 notes, 0 errors, 0 warnings.** The E010 floor is met on this model.
+- **seed 1001 (the 1009 model): 88 bars, 982 notes, 4 errors, all `literal_repeat`** (bars 29, 38, 71, 73 -- a
+  4-event cell three times inside a 3/4 bar). That is the class §2.13 measured on Bach's own 1009 in seven bars,
+  so by §8.6/§8.14 it is S5's and S4's error-clean gate on this model is judged after S5 lands.
+
+**Bob, on seed 1000** (perceptual only). It reads as a cello prelude. The opening IS 1007's, transposed: `C2 G2 E3
+D3 E3 G2 E3 G2`, and bars 2-5 spin that cell re-fitted onto each new chord, which is the idiom. The dominant block
+at 37-41 produces the pedal alternation inside the tile (`B3 F3 G2 F3 B3 F3 ...`) without being told to -- it falls
+out of seating every tile on the held bass. Bar 21 is a clean falling scale, bar 42 the single struck tonic under
+its rest. Four faults, none of them S4a's own scope:
+
+1. **A foreign colour where the template carries a seventh the grid does not.** Bar 1's second half is `F2 E3 B3 A3
+   B3 E3 B3 E3` over a C chord -- five of its eight notes are non-chord tones, because the template is Bach's over
+   a chord whose seventh his hand root implies and the triad grid does not carry. **That is exactly S4c.**
+2. **No register arc.** The apex seats at C5 and the line never reaches it: the ceiling is a constant and nothing
+   drives the line up to it, so bars 39-40 sit on a repeated cell where Bach climbs chromatically. **S4b.**
+3. **A stutter on a repeated opening note** (bars 20 and 23 open `A3 A3` / `G3 G3`), and, on the 1009 model, a
+   one-note tile repeated three times (its bar 2 becomes `F3 F3 F3`). An exact repeat of a ONE-NOTE tile is inside
+   the model's counts but outside anything Bach writes; it is the `literal_repeat` class S5 scopes, and the
+   narrower rule -- what may be repeated, not how often -- belongs with it.
+4. **The whole piece sits an octave low**: the pedal of bars 1-5 drew C2 rather than C3, and the line stands on it.
+   S3d's octave was never gated (only its members and move classes were), and S4a has made it audible.
+
+**Chaz, on the same piece** (architectural only). The plan/render seam is clean: every note is decided in
+`build_spans` and carried on `FormalPlan.line`, the render only spells and emits (A005), and the same seed draws
+the same line. The one structural gap is that the register arc has no owner -- the apex is a ceiling, not a
+target -- and the one structural risk is the draw ORDER: the bass is drawn without the line, so a bar line whose
+two anchors are further apart than any tile of the bar can bridge has no line at all and rejects the seed (4 of
+200 on 1007 in C, 0 of 200 on 1009 in F).
 
 ## 9. Rulings on the design (operator, 2026-09-17)
 

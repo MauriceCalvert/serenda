@@ -31,7 +31,7 @@ from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_slice import read_grammar
 from composition_model.solo_line_walk import draw_walk
 from composition_model.solo_line_walk_grammar import load_walk_grammar
-from tests.solo_line_fixtures import CASES, DRAWS, MODELS, plan_of, wilson
+from tests.solo_line_fixtures import CASES, DRAWS, MODELS, drawn_grid, plan_of, wilson
 from theory.harmony_scale import parse_key
 from theory.metre import bar_length
 
@@ -41,23 +41,13 @@ _TRIAD = ("root", "third", "fifth")
 _MOVES = ("step_down", "step_up", "leap_down", "leap_up")
 
 
-def _grids(plan: ModelPlan, seed: int):
-    """The walk, applied dominants and grid of one draw, and the stream left for the bass."""
-    rng = random.Random(seed)
-    walk = draw_walk(plan=plan, grammar=load_walk_grammar(slice_name=MODELS), rng=rng)
-    secondaries = applied_dominants(plan=plan, walk=walk, shares=load_applied(slice_name=MODELS), rng=rng)
-    _figurations, grid = walk_grid(plan=plan, walk=walk, secondaries=secondaries,
-                                   key_journey=[(r.first_bar, r.key) for r in plan.regions], cadences=[])
-    return grid, rng
-
-
 @functools.lru_cache(maxsize=None)
 def _draws(bwv: str, home_key: str) -> tuple[ModelPlan, BassGrammar, tuple]:
     plan = plan_of(bwv, home_key)
     grammar = load_bass_grammar(slice_name=MODELS)
     out = []
     for seed in range(DRAWS):
-        grid, rng = _grids(plan, seed)
+        grid, rng = drawn_grid(plan, seed)
         out.append((grid, draw_bass(plan=plan, grid=grid, bar_length=bar_length(plan.metre), grammar=grammar,
                                     compass=grammar.band, rng=rng)))
     return plan, grammar, tuple(out)
@@ -187,7 +177,7 @@ def check_the_draw_is_a_function_of_its_stream() -> None:
     plan = plan_of(*CASES[0])
     grammar = load_bass_grammar(slice_name=MODELS)
     runs = [draw_bass(plan=plan, grid=grid, bar_length=bar_length(plan.metre), grammar=grammar,
-                      compass=grammar.band, rng=rng) for grid, rng in (_grids(plan, 7), _grids(plan, 7))]
+                      compass=grammar.band, rng=rng) for grid, rng in (drawn_grid(plan, 7), drawn_grid(plan, 7))]
     assert runs[0] == runs[1]
 
 

@@ -42,6 +42,17 @@ seam:
     bass_moves_abs_median: {value: 2, source: [by_context, root_change_bass_moves, abs_median]}
     bass_moves_seams_read: {value: 127, source: [by_context, root_change_bass_moves, seams_read]}
     bass_moves_landing_is_lowest: {value: 60, source: [by_context, root_change_bass_moves, landing_is_lowest]}
+  sizes_by_context:
+    note: >-
+      Every seam's signed size in semitones, by harmonic context, pooled: the line weighs each seating it
+      could take by how often the family made that seam in that context (cello_prelude.md S8.14). A size
+      missing from a context was never made there, so a seating that would make it is never drawn.
+    preludes: [BWV 1007, BWV 1008, BWV 1009]
+    basis: meas
+    source_base: [shape.yaml, family, m_e_seam_sizes]
+    same_root: {value: {-18: 3, -17: 4, -16: 7, -14: 4, -12: 5, -11: 4, -10: 10, -9: 8, -8: 3, -7: 22, -6: 6, -5: 5, -4: 13, -3: 17, -2: 66, -1: 19, 0: 9, 1: 40, 2: 35, 3: 11, 4: 7, 5: 16, 6: 4, 7: 1, 8: 6, 9: 12, 10: 4, 13: 1, 16: 1, 17: 1}, source: [same_root]}
+    root_change_bass_held: {value: {-17: 1, -16: 2, -14: 2, -12: 2, -11: 4, -10: 4, -9: 3, -8: 1, -7: 2, -5: 1, -4: 1, -2: 1, 1: 1, 2: 3, 3: 1, 5: 1, 6: 2, 8: 1, 17: 1}, source: [root_change_bass_held]}
+    root_change_bass_moves: {value: {-19: 1, -17: 1, -14: 1, -11: 2, -10: 8, -9: 2, -8: 1, -7: 6, -6: 3, -5: 2, -4: 3, -3: 10, -2: 23, -1: 29, 1: 14, 2: 11, 5: 4, 6: 3, 7: 1, 14: 1, 17: 1}, source: [root_change_bass_moves]}
   continues_direction:
     preludes: [BWV 1007, BWV 1008, BWV 1009]
     basis: meas
