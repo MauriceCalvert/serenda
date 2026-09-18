@@ -6,11 +6,13 @@
 # two-stream break events and their keyboard register frame are all measured wrong for this music
 # (S2.2, S2.9), which is why this is a new Form rather than a knob on `prelude.yaml`.
 #
-# STAGE S4a (S8.9-S8.15): the drawn model's plan -- its metre, key itinerary, phases, pedal runs, apex
-# and close -- with Bach's walk conditioned on it, its applied dominants, one bass anchor per bar, and
-# THE LINE standing on those anchors: one tile per figure window, drawn from the model's own figure
-# vocabulary and seated on the bar's bass. Still owed: the pedal devices and the apex arrival (S4b),
-# the seventh (S4c), the checker (S5), the chords and the close (S6).
+# STAGE S4d (S8.9-S8.15, then sections 10-12.1): the drawn model's plan -- its metre, key itinerary,
+# phases, pedal runs, apex and close -- with Bach's walk conditioned on it, its applied dominants, one
+# bass anchor per bar, and THE LINE standing on those anchors: one CELL per notated beat, its shape
+# drawn from the FAMILY's pooled vocabulary and realised onto the bar's chord by the family's own
+# habits (ruling R8 -- no model's tile is ever copied). Still owed: the FORM drawn from the family's
+# bands (ruling R9, which retires R4), the pedal devices and the apex arrival (S4b), the seventh
+# (S4c), the checker (S5), the chords and the close (S6).
 occasion:            prelude
 # The solo line: one voice, its own harmony. A technique, not a genre (M009).
 form:                solo_line

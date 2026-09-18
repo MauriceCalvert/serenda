@@ -7,6 +7,7 @@ from theory.sg_constants import (
 )
 
 __all__ = [
+    "beat_length",
     "bar_and_beat",
     "bar_length",
     "build_onset_list",
@@ -34,6 +35,13 @@ def slots_per_bar(harmonic_rhythm: str, metre: tuple[int, int]) -> int:
 def bar_length(metre: tuple[int, int]) -> Fraction:
     """Return bar duration in whole-note units."""
     return Fraction(metre[0], metre[1])
+
+
+def beat_length(metre: tuple[int, int]) -> Fraction:
+    """The NOTATED BEAT in whole-note units: a dotted unit in a compound metre, the denominator unit
+    otherwise. It is the unit a felt beat occupies, which is why a figure that spins one cell per beat
+    reads the same length in 4/4 and in 3/4 (docs/Tier3_Design/cello_prelude.md section 11)."""
+    return Fraction(3 if is_compound_metre(metre=metre) else 1, metre[1])
 
 
 def bar_and_beat(onset: Fraction, metre: tuple[int, int]) -> tuple[int, Fraction]:

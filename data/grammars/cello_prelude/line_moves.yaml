@@ -1,0 +1,81 @@
+# HOW ONE CELL MOVES TO THE NEXT at the beat grain -- the move table and the return to the cell two
+# back. The companion (M007) of line_cells.yaml, read with it and under the same contract: every
+# `value` is a verbatim leaf of data/mined/cello_preludes/cells.yaml, named by its `source`, re-derived
+# by tests/analysis/cello_prelude_grammar_test.py. Design: cello_prelude.md section 11.3, section 12.
+# Contract: _readme.md beside this file. Do not hand-edit a value.
+schema_version: 1
+measure: S4d how one cell moves to the next, promoted from the mined cell measurement
+reads: [cells.yaml]
+models_built_first: [BWV 1007, BWV 1009]
+corpus:
+  preludes: &id001 [BWV 1007, BWV 1008, BWV 1009]
+  stamp:
+    value:
+      schema: canonical
+      db_label: canonical.db
+      derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02', 'select@2.0.0@2026-09-17T15:23:02']
+    source: [cells.yaml, meta, corpus]
+moves:
+  note: How one cell moves to the next, by harmonic context and bar position (cello_prelude.md 11.3). An exact repeat never crosses a bar line -- 0 of 32, 0 of 25, 1 of 133, and that one is a transposed restatement -- and a re-fit is offered only across a root change.
+  same_root/bar_line:
+    preludes: *id001
+    basis: meas
+    value: {exact_repeat: 0, refit: 3, new_shape: 29}
+    source: [cells.yaml, family, moves, same_root, bar_line]
+  same_root/inside:
+    preludes: *id001
+    basis: meas
+    value: {exact_repeat: 55, refit: 55, new_shape: 308}
+    source: [cells.yaml, family, moves, same_root, inside]
+  root_change_bass_held/bar_line:
+    preludes: *id001
+    basis: meas
+    value: {exact_repeat: 0, refit: 12, new_shape: 13}
+    source: [cells.yaml, family, moves, root_change_bass_held, bar_line]
+  root_change_bass_held/inside:
+    preludes: *id001
+    basis: meas
+    value: {exact_repeat: 0, refit: 0, new_shape: 0}
+    source: [cells.yaml, family, moves, root_change_bass_held, inside]
+  root_change_bass_moves/bar_line:
+    preludes: *id001
+    basis: meas
+    value: {exact_repeat: 1, refit: 5, new_shape: 127}
+    source: [cells.yaml, family, moves, root_change_bass_moves, bar_line]
+  root_change_bass_moves/inside:
+    preludes: *id001
+    basis: meas
+    value: {exact_repeat: 0, refit: 2, new_shape: 8}
+    source: [cells.yaml, family, moves, root_change_bass_moves, inside]
+returns:
+  note: 'The RETURN to the cell TWO BACK, the period-2 alternation read as a move: at this grain a bar lettered ABAB carries no repeat between adjacent cells at all, and what makes it an alternation is that cell 3 restates cell 1. `shape` is the strength the line draws (the same shape, realised afresh); `exact` is the same pitches. All three preludes write it.'
+  same_root/bar_line:
+    preludes: *id001
+    basis: meas
+    value: {n: 32, exact: 3, shape: 8, profile: 9}
+    source: [cells.yaml, family, returns, same_root/bar_line]
+  same_root/inside:
+    preludes: *id001
+    basis: meas
+    value: {n: 392, exact: 58, shape: 115, profile: 116}
+    source: [cells.yaml, family, returns, same_root/inside]
+  root_change_bass_held/bar_line:
+    preludes: *id001
+    basis: meas
+    value: {n: 25, exact: 4, shape: 11, profile: 11}
+    source: [cells.yaml, family, returns, root_change_bass_held/bar_line]
+  root_change_bass_held/inside:
+    preludes: *id001
+    basis: meas
+    value: {n: 0, exact: 0, shape: 0, profile: 0}
+    source: [cells.yaml, family, returns, root_change_bass_held/inside]
+  root_change_bass_moves/bar_line:
+    preludes: *id001
+    basis: meas
+    value: {n: 133, exact: 0, shape: 19, profile: 19}
+    source: [cells.yaml, family, returns, root_change_bass_moves/bar_line]
+  root_change_bass_moves/inside:
+    preludes: *id001
+    basis: meas
+    value: {n: 10, exact: 0, shape: 3, profile: 3}
+    source: [cells.yaml, family, returns, root_change_bass_moves/inside]

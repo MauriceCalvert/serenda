@@ -1,71 +1,70 @@
-"""The solo line's LINE (S4a, `docs/Tier3_Design/cello_prelude.md` S8.14, S8.15): one tile per figure window.
+"""The solo line's LINE (S4d, `docs/Tier3_Design/cello_prelude.md` sections 11-12; S4a was sections 8.14-8.15).
 
-The line is PLANNED with the grid, not laid at render time, so S4c can make the grid carry the seventh the
-line sounds; `solo_line` hands it to `FormalPlan.line` and the render only emits it. Each window takes one of
-three moves against the window before it (`solo_line_move`) -- an exact repeat of its tile, a re-fit of it onto
-the new chord, or a new shape from the model's own templates (`solo_line_new_shape`).
+After the walk, its applied dominants and the bass anchors, one CELL is drawn per notated beat: an exact
+repeat of the cell before it, a re-fit of it onto the new chord, or a NEW SHAPE -- a rhythm and a contour
+drawn from the FAMILY's own vocabulary and realised into pitches on this window's chord by the family's
+own habits. Under ruling R8 no Bach tile is ever copied, transposed or re-seated: what the output shares
+with the corpus is the shape, and 31 of the family's 65 shapes are written by more than one prelude.
 
-The draw is one chain over the piece, by EXACT conditioned sampling as the walk's and the bass's are: a
-backward pass (`solo_line_reach`) weighs every way of FINISHING the line from each tile, and the forward draw
-takes each tile in proportion to the family's seam onto it times that. The MOVE is the model's own count of it
-in the window's harmonic context and bar position, among the moves the window offers -- each move's fillings
-normalised, so a move with many seatings is not thereby made likelier -- and an exact repeat is offered only
-inside a bar under one root, a re-fit only across a root change in one key, so a cell's other counts are never
-spent. Everything here is NATURAL pitch: the grid raises what each chord declares when the line is spelled.
+The draw is one chain over the piece, by EXACT conditioned sampling as the walk's and the bass's are,
+with one level more than S4a had. `solo_line_cell_weights` reduces a cell's thousands of realisations to
+a matrix over (first note, last note); `solo_line_cell_chain` runs the backward pass over those, carrying
+whether the BAR has yet sounded the anchor it stands on; `solo_line_cell_pick` draws the move, then the
+cell, then its notes. Everything here is NATURAL pitch: the grid raises what each chord declares when the
+line is spelled.
 """
 from __future__ import annotations
 
 from fractions import Fraction
 
-from common.domain import BassAnchor, HarmonicGrid, LineNote, ModelPlan, PlanFigure
-from common.domain_figure import FIGURE_MOVES
+import numpy as np
+
+from common.domain import BassAnchor, HarmonicGrid, LineNote, ModelPlan
+from common.domain_figure import FIGURE_CONTEXTS, FIGURE_MOVES
+from composition_model.solo_line_cell_chain import backward
+from composition_model.solo_line_cell_counts import Habit
+from composition_model.solo_line_cell_grammar import CellGrammar
+from composition_model.solo_line_cell_offer import CellOffer, offer
+from composition_model.solo_line_tiles import to_pos
+from composition_model.solo_line_cell_pick import (cell_weights, draw_cell, exact_weight,
+                                                    pool_masses, shape_masses)
 from composition_model.solo_line_draw import pick
-from composition_model.solo_line_move import Filling, LineTile, fillings
-from composition_model.solo_line_new_shape import offers, pool
-from composition_model.solo_line_reach import onward, tails
-from composition_model.solo_line_seam import SeamWeights, weight
-from composition_model.solo_line_tiles import degree, seat
-from composition_model.solo_line_windows import LineWindow, apex_seat, windows
+from composition_model.solo_line_move import LineTile, exact_repeat
+from composition_model.solo_line_seam import SeamWeights
+from composition_model.solo_line_shape import Shape
+from composition_model.solo_line_tiles import degree
+from composition_model.solo_line_windows import apex_seat, windows
 from rng import RngSource
 
-REST = "rest"                       # a window whose phase and bar position the model never sounds
-_INSIDE = "inside"
+REST = "rest"                       # a window the family's vocabulary cannot fill at all
+_BAR_LINE, _INSIDE = "bar_line", "inside"
+_SAME_ROOT = FIGURE_CONTEXTS[0]
+_EXACT, _REFIT, _NEW = FIGURE_MOVES
 
 
 def draw_line(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...], bar_length: Fraction,
-              seams: SeamWeights, compass: tuple[int, int], rng: RngSource) -> tuple[LineTile, ...]:
-    """One tile per figure window of the piece, in order."""
-    found = windows(plan=plan, grid=grid, bass=bass, bar_length=bar_length,
+              cell: Fraction, seams: SeamWeights, grammar: CellGrammar, habit: Habit,
+              compass: tuple[int, int], rng: RngSource) -> tuple[LineTile, ...]:
+    """One cell per notated beat of the piece, in order, on the one figure habit this piece drew."""
+    found = windows(plan=plan, grid=grid, bass=bass, bar_length=bar_length, cell=cell,
                     apex_midi=apex_seat(apex=plan.apex, compass=compass))
-    shapes = [new_shapes(window=window, figure=plan.figure) for window in found]
-    live = [index for index, offered in enumerate(shapes) if offered]
-    firsts = [tuple(f[0][0] for f in shapes[index]) for index in live]
-    tail = tails(firsts=firsts, ends=[tuple(f[0][-1] for f in shapes[index]) for index in live], seams=seams)
+    offers = tuple(offer(window=window, grammar=grammar) for window in found)
+    beta = backward(offers=offers, seams=seams)
     out: list[LineTile] = []
-    for index, window in enumerate(found):
-        ahead = (live.index(index) + 1) if index in live else len(live)
-        out.append(_tile(window=window, figure=plan.figure, shapes=shapes[index], seams=seams, rng=rng,
-                         before=out[-1] if out and out[-1].pitches else None,
-                         firsts=firsts[ahead] if ahead < len(live) else (),
-                         tail=tail[ahead] if ahead < len(live) else []))
+    touched = False
+    for index, one in enumerate(offers):
+        touched = touched and one.window.place != _BAR_LINE
+        out.append(_tile(offer=one, beta=beta[index], grammar=grammar, habit=habit, seams=seams,
+                         touched=touched,
+                         before=out[-1] if out else None,
+                         two_back=out[-2].shape if len(out) > 1 else None, rng=rng))
+        touched = touched or out[-1].touched
     return tuple(out)
 
 
-def new_shapes(*, window: LineWindow, figure: PlanFigure) -> tuple[Filling, ...]:
-    """The model's own templates for this window, seated. None at all where the model's whole pool for that
-    phase and bar position is silent -- and that window is a rest (S8.15)."""
-    found = offers(figure=figure, seat=window.seat, place=window.place)
-    assert found or not pool(figure=figure, phase=window.seat.phase, opens_bar=window.place != _INSIDE), (
-        f"bar {window.seat.bar} at {window.start}: no template of phase {window.seat.phase!r} fits between the "
-        f"anchor MIDI {window.seat.anchor} and the ceiling {window.seat.ceiling}; the model's figures are too "
-        f"wide for the register this bar leaves them")
-    return tuple((seat(template.offsets, base, window.seat.key),
-                  tuple(onset * figure.currency for onset in template.onsets)) for template, base in found)
-
-
 def line_notes(*, tiles: tuple[LineTile, ...], window: Fraction) -> tuple[LineNote, ...]:
-    """The planned line: every tile's notes at their absolute onsets, each lasting to the next onset of its
-    own window and the last of them to the window's end (the mine's clipped reading, S2.7)."""
+    """The planned line: every cell's notes at their absolute onsets, each lasting to the next onset of
+    its own cell and the last of them to the cell's end (the mine's clipped reading, section 2.7)."""
     return tuple(
         LineNote(onset=tile.window.start + onset, duration=end - onset, midi=midi,
                  degree=degree(midi, tile.window.seat.key))
@@ -73,32 +72,69 @@ def line_notes(*, tiles: tuple[LineTile, ...], window: Fraction) -> tuple[LineNo
         for onset, end, midi in zip(tile.onsets, tile.onsets[1:] + (window,), tile.pitches))
 
 
-def _tile(*, window: LineWindow, figure: PlanFigure, shapes: tuple[Filling, ...], before: LineTile | None,
-          seams: SeamWeights, firsts: tuple[int, ...], tail: list[float], rng: RngSource) -> LineTile:
-    if not shapes:
-        return LineTile(window=window, move=REST, offered=(), pitches=(), onsets=())
-    found = fillings(window=window, before=before, shapes=shapes)
-    offered = tuple(move for move in FIGURE_MOVES if found[move])
-    counts = figure.counts(context=window.context, place=window.place)
-    options = [option for move in offered if counts[move] > 0
-               for option in _weighed(found=found[move], move=move, count=counts[move], seams=seams,
-                                      before=before, firsts=firsts, tail=tail)]
-    assert options, (
-        f"bar {window.seat.bar} at {window.start}: nothing fills this window -- of {offered} the model made "
-        f"{[counts[move] for move in offered]} in the {window.context} context at a {window.place}, and no "
-        f"filling is both seamed onto and left by a seam the family makes (from MIDI "
-        f"{None if before is None else before.pitches[-1]})")
-    move, filling = pick(options=options, rng=rng)
-    return LineTile(window=window, move=move, offered=offered, pitches=filling[0], onsets=filling[1])
+def _tile(*, offer: CellOffer, beta: np.ndarray, grammar: CellGrammar, habit: Habit,
+          seams: SeamWeights, touched: bool, before: LineTile | None, two_back: Shape | None,
+          rng: RngSource) -> LineTile:
+    """One window: the move drawn from the family's counts, then the cell that move offers."""
+    last = before.pitches[-1] if before is not None and before.pitches else None
+    pools = _pools(offer=offer, grammar=grammar, before=before)
+    weights = {move: cell_weights(offer=offer, masses=masses, last_midi=last, touched=touched,
+                                  beta=beta, seams=seams) for move, (masses, _pool) in pools.items()}
+    copied = exact_repeat(window=offer.window, before=before)
+    kept = 0.0 if copied is None else exact_weight(offer=offer, pitches=copied[0], last_midi=last,
+                                                   touched=touched, beta=beta, seams=seams)
+    counts = habit.moves[(offer.window.context, offer.window.place)]
+    options = [(float(counts[move]), move) for move in FIGURE_MOVES if counts[move] > 0
+               and (kept > 0 if move == _EXACT else move in weights and weights[move].sum() > 0)]
+    if not options:
+        return LineTile(window=offer.window, move=REST, offered=(), pitches=(), onsets=())
+    return _filled(offer=offer, move=pick(options=options, rng=rng), weights=weights, pools=pools,
+                   copied=copied, before=before, grammar=grammar, habit=habit,
+                   two_back=two_back, offered=tuple(m for _w, m in options), rng=rng)
 
 
-def _weighed(*, found: tuple[Filling, ...], move: str, count: int, seams: SeamWeights, before: LineTile | None,
-             firsts: tuple[int, ...], tail: list[float]) -> list[tuple[float, tuple[str, Filling]]]:
-    """This move's fillings, each weighed by both its seams and normalised within the move, so the move takes
-    the model's own share of the draw and the seam only chooses between its seatings."""
-    last = None if before is None else before.pitches[-1]
-    weighed = [(weight(seams=seams, seam=None if last is None else pitches[0] - last)
-                * (1.0 if not firsts else onward(seams=seams, last=pitches[-1], firsts=firsts, tail=tail)),
-                (pitches, onsets)) for pitches, onsets in found]
-    total = sum(found for found, _filling in weighed)
-    return [(count * found / total, (move, filling)) for found, filling in weighed if found > 0] if total else []
+def _filled(*, offer: CellOffer, move: str, weights: dict, pools: dict, copied, before: LineTile | None,
+            grammar: CellGrammar, habit: Habit, two_back: Shape | None, offered: tuple[str, ...],
+            rng: RngSource) -> LineTile:
+    """The window filled by the move drawn: the cell before it note for note, or a cell drawn afresh."""
+    if move == _EXACT:
+        assert copied is not None and before is not None, "an exact repeat where the window offers none"
+        return LineTile(window=offer.window, move=move, offered=offered, pitches=copied[0],
+                        onsets=copied[1], shape=before.shape,
+                        touched=min(copied[0]) == offer.seats[0])
+    _masses, pool = pools[move]
+    shape, pitches, sounded = draw_cell(offer=offer, grammar=grammar, habit=habit,
+                                        weights=weights[move], pool=pool,
+                                        two_back=two_back if move == _NEW else None,
+                                        barred=_barred(offer=offer, before=before), rng=rng)
+    return LineTile(window=offer.window, move=move, offered=offered, pitches=pitches,
+                    onsets=tuple(o * grammar.currency for o in shape.onsets), shape=shape,
+                    touched=sounded)
+
+
+def _barred(*, offer: CellOffer, before: LineTile | None) -> tuple[int, ...] | None:
+    """The cell before this one, as positions above the bar's anchor, where the law forbids repeating it.
+
+    An exact repeat never crosses a bar line or a root change -- 0 of 32 and 0 of 25 in the family
+    (section 11.3) -- and the figure mine classes a pair by its OUTPUT, so a re-fit or a new shape that
+    realises the cell before it note for note breaks that law whatever it was drawn as. Measured before
+    this was built: 44 of 25,800 pairs. Inside a bar under one root the repeat is legal and offered as
+    its own move, so nothing is barred there."""
+    if before is None or not before.pitches:
+        return None
+    if offer.window.place == _INSIDE and offer.window.context == _SAME_ROOT:
+        return None
+    if any(pitch not in offer.seats for pitch in before.pitches):
+        return None
+    return tuple(offer.seats.index(pitch) for pitch in before.pitches)
+
+
+def _pools(*, offer: CellOffer, grammar: CellGrammar, before: LineTile | None) -> dict:
+    """Per drawn move, the masses it draws from and the shapes those masses cover. A RE-FIT restates the
+    cell before it, so its pool is that one shape -- the mine's own class, one shape id realised twice --
+    while a NEW SHAPE takes the family's whole pool for this window."""
+    found = {_NEW: (pool_masses(offer=offer), offer.pool)} if offer.pool else {}
+    kept = None if before is None else before.shape
+    if kept is not None and offer.window.seat.key == before.window.seat.key:
+        found[_REFIT] = (shape_masses(offer=offer, grammar=grammar, shape=kept), ((kept, 1),))
+    return found

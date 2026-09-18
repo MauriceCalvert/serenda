@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain_figure import FIGURE_MOVES
+from composition_model.solo_line_shape import Shape
 from composition_model.solo_line_tiles import refits
 from composition_model.solo_line_windows import LineWindow
 
@@ -31,25 +32,26 @@ Filling = tuple[tuple[int, ...], tuple[Fraction, ...]]
 
 @dataclass(frozen=True)
 class LineTile:
-    """One window as the line filled it: the move drawn, the moves it could have drawn, and the filling."""
+    """One window as the line filled it: the move drawn, the moves it could have drawn, and the filling.
+
+    `shape` is the cell's rhythm and contour, which the window two on reads to draw a RETURN; `touched`
+    says whether this cell sounded the bar's own anchor, which the chain carries to the bar's end."""
     window:  LineWindow
     move:    str
     offered: tuple[str, ...]
     pitches: tuple[int, ...]
     onsets:  tuple[Fraction, ...]
+    shape:   "Shape | None" = None
+    touched: bool = False
 
 
-def fillings(*, window: LineWindow, before: LineTile | None,
-             shapes: tuple[Filling, ...]) -> dict[str, tuple[Filling, ...]]:
-    """Per move, the fillings the window offers it. A move no rule allows here offers none."""
-    return {_EXACT: _exact(window=window, before=before), _REFIT: _refit(window=window, before=before),
-            _NEW: shapes}
-
-
-def _exact(*, window: LineWindow, before: LineTile | None) -> tuple[Filling, ...]:
-    if before is None or window.place != _INSIDE or window.context != _SAME_ROOT:
-        return ()
-    return ((before.pitches, before.onsets),)
+def exact_repeat(*, window: LineWindow, before: LineTile | None) -> "Filling | None":
+    """The one CONCRETE filling a window offers: the cell before it, note for note. Offered only inside
+    a bar under one root -- 0 of 32 bar-line pairs and 0 of 25 over a held bass cross into one (section
+    11.3). Every other move is DRAWN and realised (`solo_line_cell_pick`), never copied."""
+    if before is None or not before.pitches or window.place != _INSIDE or window.context != _SAME_ROOT:
+        return None
+    return (before.pitches, before.onsets)
 
 
 def _refit(*, window: LineWindow, before: LineTile | None) -> tuple[Filling, ...]:

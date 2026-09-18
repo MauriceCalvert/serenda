@@ -66,14 +66,17 @@ def apex_seat(*, apex: PlanApex, compass: tuple[int, int]) -> int:
 
 
 def windows(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...], bar_length: Fraction,
-            apex_midi: int) -> tuple[LineWindow, ...]:
-    """Every window of the piece in order, each seated on its bar."""
-    per_bar = bar_length / plan.figure.window
+            cell: Fraction, apex_midi: int) -> tuple[LineWindow, ...]:
+    """Every window of the piece in order, each seated on its bar.
+
+    The window is the family's own CELL -- the notated beat, the one grain all three preludes share
+    (cello_prelude.md section 11), so a 4/4 piece takes four windows to the bar and a 3/4 piece three."""
+    per_bar = bar_length / cell
     assert per_bar.denominator == 1, (
-        f"{plan.model}: a {bar_length} bar does not hold a whole number of {plan.figure.window} tiles")
+        f"{plan.model}: a {bar_length} bar does not hold a whole number of {cell} cells")
     seats = tuple(_seat(plan=plan, grid=grid, anchor=a, bar_length=bar_length, apex_midi=apex_midi) for a in bass)
     return tuple(
-        LineWindow(seat=seat, start=(seat.bar - 1) * bar_length + index * plan.figure.window,
+        LineWindow(seat=seat, start=(seat.bar - 1) * bar_length + index * cell,
                    place=_BAR_LINE if index == 0 else _INSIDE,
                    context=_context(seat=seat, before=before, anchor=anchor) if index == 0 else _SAME_ROOT)
         for seat, before, anchor in zip(seats, (None,) + seats[:-1], (None,) + bass[:-1])

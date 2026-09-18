@@ -10,15 +10,16 @@ The Form is a technique, not a genre (M009): any solo melodic instrument can tak
 file names its corpus slice (`plan_models:`, its models and its grammar) and its consort; this module
 names neither.
 
-STAGE: S4a of section 8.9 (sections 8.10-8.15). The PLAN is the drawn model's: one Bach piece per
+STAGE: S4d of section 8.9 (sections 8.10-8.15, then 11-12). The PLAN is the drawn model's: one Bach piece per
 composition (ruling R4), its metre (`pinned_metre`), its key itinerary as the key journey, one span
 per phase split at the key changes, and the whole architecture carried on `FormalPlan.model_plan`.
 The WALK is `solo_line_walk`: Bach's grammar conditioned on that architecture, the model's own devices
 held as link classes at their bars; `solo_line_quality` then makes some falling-fifth chords APPLIED
 dominants (S3b, section 8.12); `solo_line_bass` plans one BASS ANCHOR per bar on the grid (S3d,
-section 8.13), carried on `FormalPlan.bass`. The LINE is `solo_line_line`: one tile per figure window of the model's own
-figure, drawn by the model's own move counts and seated by the family's seam (S4a, sections 8.14-8.15),
-planned here and carried on `FormalPlan.line` so the render only emits it. The data comes
+section 8.13), carried on `FormalPlan.bass`. The LINE is `solo_line_line`: one CELL per notated beat, its shape drawn
+from the FAMILY's own vocabulary and realised onto this window's chord by the family's habits (S4d,
+sections 11-12, ruling R8: no model's tile is ever copied), planned here and carried on
+`FormalPlan.line` so the render only emits it. The data comes
 from the slice the genre names (`plan_models:`: its models and its grammar), never from a slice named
 here. Nothing here appends a stamped close: like the canon Form, this model states its own final music
 (section 8.5) and returns no cadence request.
@@ -34,6 +35,7 @@ from common.domain import (CadenceSpec, DramaturgicArc, FormalPlan, GeneratedSub
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.solo_line_bass import draw_bass
 from composition_model.solo_line_bass_grammar import load_bass_grammar
+from composition_model.solo_line_cell_grammar import draw_habit, load_cell_grammar
 from composition_model.solo_line_line import draw_line, line_notes
 from composition_model.solo_line_plan import (SOLO_VOICE, drawn_model, model_bars, model_labels,
                                               model_metre, model_plan, plan_spans, walk_grid)
@@ -47,7 +49,7 @@ from emission.emit import RawVoices, spell_and_emit
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from theory.grid_harmony import slot_at
-from theory.metre import bar_length
+from theory.metre import bar_length, beat_length
 from tracer import NULL_TRACER, Tracer
 
 _INERT_SUBJECT_BARS = 1
@@ -146,13 +148,16 @@ class SoloLineModel(CompositionModel):
         bass = draw_bass(plan=plan, grid=grid, bar_length=bar_length(metre=brief.metre),
                          grammar=load_bass_grammar(slice_name=family), compass=compass, rng=content_rng)
         tracer.trace_decision(bass_line(anchors=bass))
+        cell = beat_length(metre=brief.metre)
+        cells = load_cell_grammar(slice_name=family)
         tiles = draw_line(plan=plan, grid=grid, bass=bass, bar_length=bar_length(metre=brief.metre),
-                          seams=load_seams(slice_name=family), compass=compass, rng=content_rng)
+                          cell=cell, seams=load_seams(slice_name=family), grammar=cells,
+                          habit=draw_habit(grammar=cells, seed=brief.seed), compass=compass,
+                          rng=content_rng)
         for text in line_lines(tiles=tiles, apex_midi=apex_seat(apex=plan.apex, compass=compass)):
             tracer.trace_decision(text)
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid,
-                         model_plan=plan, bass=bass,
-                         line=line_notes(tiles=tiles, window=plan.figure.window))
+                         model_plan=plan, bass=bass, line=line_notes(tiles=tiles, window=cell))
 
     def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,

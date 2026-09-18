@@ -1,0 +1,140 @@
+# EACH PRELUDE'S OWN FIGURE HABIT at the beat grain -- how its cells moved, and how often one restated
+# the shape two back. A companion (M007) of line_cells.yaml under the same contract: every `value` is a
+# verbatim leaf of data/mined/cello_preludes/cells.yaml, named by its `source`, re-derived by
+# tests/analysis/cello_prelude_grammar_test.py. Design: cello_prelude.md section 12.
+# WHY THIS IS NOT POOLED: the exact repeat is a habit of a PIECE, not of the family. 1007 repeats a cell
+# in 3 of its 123 same-root windows inside a bar, 1008 in 7 of 119, 1009 in 45 of 176 -- 0.02, 0.06,
+# 0.26. The family mean of 0.13 describes none of them. A composition draws one habit and keeps it.
+# Contract: _readme.md beside this file. Do not hand-edit a value.
+schema_version: 1
+measure: S4d each prelude's own figure habit, promoted from the mined cell measurement
+reads: [cells.yaml]
+models_built_first: [BWV 1007, BWV 1009]
+corpus:
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  stamp:
+    value:
+      schema: canonical
+      db_label: canonical.db
+      derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02', 'select@2.0.0@2026-09-17T15:23:02']
+    source: [cells.yaml, meta, corpus]
+habits:
+  note: 'One block per prelude: how ITS cells moved, and how often ITS cells restated the shape two back. This is the one thing pooling must not do. At the beat grain 1007 repeats a cell in 3 of its 123 same-root windows inside a bar, 1008 in 7 of 119, 1009 in 45 of 176 -- 0.02, 0.06, 0.26 -- so the family mean of 0.13 describes no prelude at all, and a piece drawn from it repeats like none of them.
+    A composition draws ONE habit and keeps it, which is also what makes two pieces on one form differ in texture.'
+  BWV 1007:
+    preludes: [BWV 1007]
+    basis: meas
+    moves.same_root/bar_line:
+      value: {exact_repeat: 0, refit: 2, new_shape: 12}
+      source: [cells.yaml, preludes, BWV 1007, moves, same_root, bar_line]
+    returns.same_root/bar_line:
+      value: {n: 14, exact: 1, shape: 5, profile: 5}
+      source: [cells.yaml, preludes, BWV 1007, returns, same_root/bar_line]
+    moves.same_root/inside:
+      value: {exact_repeat: 3, refit: 10, new_shape: 110}
+      source: [cells.yaml, preludes, BWV 1007, moves, same_root, inside]
+    returns.same_root/inside:
+      value: {n: 119, exact: 37, shape: 60, profile: 60}
+      source: [cells.yaml, preludes, BWV 1007, returns, same_root/inside]
+    moves.root_change_bass_held/bar_line:
+      value: {exact_repeat: 0, refit: 1, new_shape: 2}
+      source: [cells.yaml, preludes, BWV 1007, moves, root_change_bass_held, bar_line]
+    returns.root_change_bass_held/bar_line:
+      value: {n: 3, exact: 0, shape: 0, profile: 0}
+      source: [cells.yaml, preludes, BWV 1007, returns, root_change_bass_held/bar_line]
+    moves.root_change_bass_held/inside:
+      value: {exact_repeat: 0, refit: 0, new_shape: 0}
+      source: [cells.yaml, preludes, BWV 1007, moves, root_change_bass_held, inside]
+    returns.root_change_bass_held/inside:
+      value: {n: 0, exact: 0, shape: 0, profile: 0}
+      source: [cells.yaml, preludes, BWV 1007, returns, root_change_bass_held/inside]
+    moves.root_change_bass_moves/bar_line:
+      value: {exact_repeat: 0, refit: 0, new_shape: 24}
+      source: [cells.yaml, preludes, BWV 1007, moves, root_change_bass_moves, bar_line]
+    returns.root_change_bass_moves/bar_line:
+      value: {n: 24, exact: 0, shape: 11, profile: 11}
+      source: [cells.yaml, preludes, BWV 1007, returns, root_change_bass_moves/bar_line]
+    moves.root_change_bass_moves/inside:
+      value: {exact_repeat: 0, refit: 0, new_shape: 3}
+      source: [cells.yaml, preludes, BWV 1007, moves, root_change_bass_moves, inside]
+    returns.root_change_bass_moves/inside:
+      value: {n: 3, exact: 0, shape: 1, profile: 1}
+      source: [cells.yaml, preludes, BWV 1007, returns, root_change_bass_moves/inside]
+  BWV 1008:
+    preludes: [BWV 1008]
+    basis: meas
+    moves.same_root/bar_line:
+      value: {exact_repeat: 0, refit: 0, new_shape: 5}
+      source: [cells.yaml, preludes, BWV 1008, moves, same_root, bar_line]
+    returns.same_root/bar_line:
+      value: {n: 5, exact: 0, shape: 0, profile: 0}
+      source: [cells.yaml, preludes, BWV 1008, returns, same_root/bar_line]
+    moves.same_root/inside:
+      value: {exact_repeat: 7, refit: 8, new_shape: 104}
+      source: [cells.yaml, preludes, BWV 1008, moves, same_root, inside]
+    returns.same_root/inside:
+      value: {n: 106, exact: 0, shape: 5, profile: 5}
+      source: [cells.yaml, preludes, BWV 1008, returns, same_root/inside]
+    moves.root_change_bass_held/bar_line:
+      value: {exact_repeat: 0, refit: 0, new_shape: 2}
+      source: [cells.yaml, preludes, BWV 1008, moves, root_change_bass_held, bar_line]
+    returns.root_change_bass_held/bar_line:
+      value: {n: 2, exact: 0, shape: 0, profile: 0}
+      source: [cells.yaml, preludes, BWV 1008, returns, root_change_bass_held/bar_line]
+    moves.root_change_bass_held/inside:
+      value: {exact_repeat: 0, refit: 0, new_shape: 0}
+      source: [cells.yaml, preludes, BWV 1008, moves, root_change_bass_held, inside]
+    returns.root_change_bass_held/inside:
+      value: {n: 0, exact: 0, shape: 0, profile: 0}
+      source: [cells.yaml, preludes, BWV 1008, returns, root_change_bass_held/inside]
+    moves.root_change_bass_moves/bar_line:
+      value: {exact_repeat: 0, refit: 2, new_shape: 53}
+      source: [cells.yaml, preludes, BWV 1008, moves, root_change_bass_moves, bar_line]
+    returns.root_change_bass_moves/bar_line:
+      value: {n: 55, exact: 0, shape: 1, profile: 1}
+      source: [cells.yaml, preludes, BWV 1008, returns, root_change_bass_moves/bar_line]
+    moves.root_change_bass_moves/inside:
+      value: {exact_repeat: 0, refit: 2, new_shape: 5}
+      source: [cells.yaml, preludes, BWV 1008, moves, root_change_bass_moves, inside]
+    returns.root_change_bass_moves/inside:
+      value: {n: 7, exact: 0, shape: 2, profile: 2}
+      source: [cells.yaml, preludes, BWV 1008, returns, root_change_bass_moves/inside]
+  BWV 1009:
+    preludes: [BWV 1009]
+    basis: meas
+    moves.same_root/bar_line:
+      value: {exact_repeat: 0, refit: 1, new_shape: 12}
+      source: [cells.yaml, preludes, BWV 1009, moves, same_root, bar_line]
+    returns.same_root/bar_line:
+      value: {n: 13, exact: 2, shape: 3, profile: 4}
+      source: [cells.yaml, preludes, BWV 1009, returns, same_root/bar_line]
+    moves.same_root/inside:
+      value: {exact_repeat: 45, refit: 37, new_shape: 94}
+      source: [cells.yaml, preludes, BWV 1009, moves, same_root, inside]
+    returns.same_root/inside:
+      value: {n: 167, exact: 21, shape: 50, profile: 51}
+      source: [cells.yaml, preludes, BWV 1009, returns, same_root/inside]
+    moves.root_change_bass_held/bar_line:
+      value: {exact_repeat: 0, refit: 11, new_shape: 9}
+      source: [cells.yaml, preludes, BWV 1009, moves, root_change_bass_held, bar_line]
+    returns.root_change_bass_held/bar_line:
+      value: {n: 20, exact: 4, shape: 11, profile: 11}
+      source: [cells.yaml, preludes, BWV 1009, returns, root_change_bass_held/bar_line]
+    moves.root_change_bass_held/inside:
+      value: {exact_repeat: 0, refit: 0, new_shape: 0}
+      source: [cells.yaml, preludes, BWV 1009, moves, root_change_bass_held, inside]
+    returns.root_change_bass_held/inside:
+      value: {n: 0, exact: 0, shape: 0, profile: 0}
+      source: [cells.yaml, preludes, BWV 1009, returns, root_change_bass_held/inside]
+    moves.root_change_bass_moves/bar_line:
+      value: {exact_repeat: 1, refit: 3, new_shape: 50}
+      source: [cells.yaml, preludes, BWV 1009, moves, root_change_bass_moves, bar_line]
+    returns.root_change_bass_moves/bar_line:
+      value: {n: 54, exact: 0, shape: 7, profile: 7}
+      source: [cells.yaml, preludes, BWV 1009, returns, root_change_bass_moves/bar_line]
+    moves.root_change_bass_moves/inside:
+      value: {exact_repeat: 0, refit: 0, new_shape: 0}
+      source: [cells.yaml, preludes, BWV 1009, moves, root_change_bass_moves, inside]
+    returns.root_change_bass_moves/inside:
+      value: {n: 0, exact: 0, shape: 0, profile: 0}
+      source: [cells.yaml, preludes, BWV 1009, returns, root_change_bass_moves/inside]

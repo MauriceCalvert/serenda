@@ -6,7 +6,12 @@
   BWV 1007-1012/1. The partita/suite assembly stays parked until one movement type passes his ear.
 - **Sections 1-5 are MEASUREMENTS** (three rounds, each independently verified); **section 6 holds the operator's
   rulings**, section 7 the state of the measurement tools, **section 8 the design** and section 9 the rulings the
-  design still owes. Built so far: S0-S3b, S3d and S4a (§8.9's ledger).
+  design still owes. Built so far: S0-S3b, S3d, S4a and S4d (§8.9's ledger).
+- **2026-09-18, the direction reset.** The operator heard S4a as *"very close to plagiarism of bwv1007"*
+  and ruled twice: **R8**, the line is drawn from a shape grammar and never from one model's tiles
+  (BUILT, sections 10-12.1); **R9**, the FORM is drawn from the family's bands, which retires R4 (NOT
+  built). Sections 10-12 supersede §8.14's third move and the `figure.templates` half of the model
+  files; everything else in section 8 stands.
 - **Corpus:** `canonical.db` built 2026-09-17 (#0461: the six suites split per movement, catalogued, certify GREEN).
 - **Data:** `data/mined/cello_preludes/`. It has one `provenance.json` and five files, each written by a tool in
   `tools/`:
@@ -735,6 +740,13 @@ choice the mined data does not make for us):
   composes 0 errors (seed 1000); the 1009 model trips only `literal_repeat`, four times — the beat repeated three
   times inside a 3/4 bar that §2.13 measured on Bach's own 1009 in seven bars — so **S5 lands before S4's
   error-clean gate is judged**, exactly as §8.14 says. Owed: S4b, S4c.
+  **S4d (the cell grammar) DONE 2026-09-18** (sections 10-12.1), under operator ruling **R8**: S4a's
+  third move drew the MODEL's own tiles, and the operator read the result as BWV 1007 transposed. The
+  line now draws a SHAPE -- a rhythm and a contour -- from the family's pooled vocabulary at the one
+  grain all three preludes share (the notated beat) and realises it into pitches by the family's own
+  habits, so no Bach tile is copied. Gate met on both models over 200 draws; four of five confirming
+  seeds compose error-clean and warning-clean, the fifth tripping only the `literal_repeat` class S5
+  scopes. `solo_line_new_shape` and `solo_line_reach` are superseded and deleted.
 - **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration test.
 - **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
   ear (the only acceptance gate).
@@ -1313,3 +1325,288 @@ two anchors are further apart than any tile of the bar can bridge has no line at
   engine-wide is a later change with its own ear gate.
 - **R7, promote at S0.** The measurements are distilled into `data/grammars/cello_prelude/` at the first build step,
   with a test proving each promoted number reproduces its mined source.
+
+## 10. Rulings that reset the direction (operator, 2026-09-18)
+
+The S4a confirming compose (seed 1000, the 1007 model in C) went to the operator's ear and came back:
+
+> *"is a good start but it is very close to plagiarism of bwv1007. try to remain general"*
+
+Two decisions followed, and they retire two of section 6's own rulings:
+
+- **R8, the line is drawn from a SHAPE GRAMMAR, never from a model's tiles.** A new shape is a *shape* —
+  a rhythm and a contour — drawn from the family's pooled vocabulary and realised into pitches on the
+  window's own chord by the family's promoted habits. **No Bach tile is ever copied, transposed or
+  re-seated.** This supersedes section 8.14's *"a NEW SHAPE is one of the model's own templates"* and the
+  `figure.templates` half of the model files' figure block.
+- **R9, the FORM is drawn from the family's bands.** Bar count, metre, phase proportions, key itinerary,
+  pedal placement, apex position and close are drawn from what the three preludes measure, not copied
+  from one of them. **This retires R4** (*one prelude per piece*), which section 8.2 built the plan layer on.
+
+R1, R2, R3, R5, R6 and R7 stand. Section 11 is the measurement R8 and R9 rest on; sections 12 and 13
+are the designs.
+
+## 11. M-J: the family's shared cell vocabulary (measured 2026-09-18)
+
+`data/mined/cello_preludes/cells.yaml`, written by `tools/mine_cello_prelude_cells.py`. It exists
+because sections 2.7 and 8.14 read each prelude at ITS OWN figure unit — 1007's half bar of eight
+sixteenths, 1008's and 1009's beat of four. That is the right unit for measuring what a piece does and
+**the wrong unit for a vocabulary a new piece draws from**: at the half bar only 1007 has tiles at all,
+so a 4/4 piece drawing "a tile of its phase" could only ever draw 1007's. That is the plagiarism the
+operator heard, stated as a measurement.
+
+**The grain.** All three preludes are re-tiled at the one grain they share: the **notated beat**, four
+sixteenths in every one of them. 1008 and 1009 are *already* tiled there by `shape.yaml`, so the
+re-grain is checked, not assumed: their cell counts, move tables and seam censuses come back
+**identical** (`agreement_with_shape_yaml`), and eight cells read by eye off a note dump agree on notes,
+profile and diatonic steps, 8 of 8. 1007 is the one prelude re-read, and nothing of its own half-bar
+reading changes.
+
+### 11.1 There is a family vocabulary, and it covers four cells in five [MEAS]
+
+- **598 cells, 65 shapes.** A SHAPE is the onset grid plus the profile token of each interior interval
+  (figures' sign x repeat / step <= 2 st / leap) — **no pitch, no chord, no key**, so two preludes in
+  different keys state the same shape.
+- **31 shapes are written by more than one prelude, and they cover 0.808 of all cells**; 15 are written
+  by all three. Per prelude the vocabulary is nearly the same size (38 / 36 / 37), so no piece is
+  contributing a private dialect.
+- **Nine of the ten (phase x bar position) cells are reached by all three preludes.** The exception is
+  `close/inside` (14 cells, 1009 alone), which is the written-out closing tonic pedal only it writes.
+- **The rhythm is nearly constant**: 542 of 598 cells are four even sixteenths. A shape is therefore in
+  practice a *contour*, and the vocabulary's breadth lives in the profile.
+
+### 11.2 A shape becomes pitches by a rule with almost no slack [MEAS]
+
+The measurement that makes R8 buildable. Per profile token, the interval's size in **diatonic steps of
+the bar's own key**:
+
+| token | n | what it does | arrives on a chord tone |
+|---|---|---|---|
+| `0` | 11 | repeats the pitch, 11 of 11 | 1.00 |
+| `-1` | 405 | **exactly one step down, 396 of 405** | 0.32 |
+| `+1` | 313 | **exactly one step up, 304 of 313** | 0.47 |
+| `-2` | 425 | a leap down of 2-6 steps (188 / 80 / 58 / 68 / 16) | 0.83 |
+| `+2` | 531 | a leap up of 2-6 steps (200 / 72 / 94 / 76 / 50) | 0.72 |
+
+So **a step token has no freedom at all** and a leap token draws its size from one pooled histogram. The
+rest of the realisation is three more pooled tables: the chord MEMBER the first note takes (third 188,
+root 159, fifth 92, seventh 76, fourth 36, ninth 24, sixth 23), the **chord-tone share per slot**
+(0.746 / 0.592 / 0.643 / 0.580), and the cell's SPAN (median 4 diatonic steps, p75 6, p90 9, max 14).
+
+**A cell opens on its own lowest note in only 249 of 598** (0.42), and the lowest note falls at slot 1
+in 142 and slot 3 in 113. Section 8.15's *"a bar OPENS on its bass"* was read at the model's half-bar
+tile and does not survive at this grain: what survives is that the bar's lowest note is the anchor, not
+that the bar's first note is.
+
+### 11.3 The moves, and the one S4a could not see [MEAS]
+
+At the beat grain, per harmonic context and bar position (618 pairs pooled):
+
+| context | place | exact | re-fit | new shape | n |
+|---|---|---|---|---|---|
+| same root | inside the bar | 55 | 55 | 308 | 418 |
+| same root | at the bar line | 0 | 3 | 29 | 32 |
+| root change, bass held | at the bar line | 0 | 12 | 13 | 25 |
+| root change, bass moves | at the bar line | 1 | 5 | 127 | 133 |
+| root change, bass moves | inside the bar | 0 | 2 | 8 | 10 |
+
+**Section 8.14's law survives the re-grain**: an exact repeat never crosses a bar line (0 of 32, 0 of 25,
+1 of 133 — the one is 1009's transposed restatement).
+
+**A fourth move appears that the half-bar reading hid: the RETURN to the cell TWO BACK.** 1007 letters
+16 of its 42 bars `ABAB`, where *every adjacent pair is a new shape* and what makes it an alternation is
+that cell 3 restates cell 1. Counted family-wide, a cell restates the shape two back in **115 of 392**
+windows under one root inside the bar (0.29), and in **11 of 25** across a bar line over a held bass
+(0.44) — the pedal block's period-2 writing. It is not one piece's: all three write it.
+
+This is why the design draws the RETURN as a move rather than modelling a bar pattern. The bar-pattern
+census is published beside it as the cross-check, and it is also the honest reason not to use it: at
+three cells to the bar it rests on 151 bars of two preludes, but **at four cells to the bar it rests on
+1007's 42 bars alone**.
+
+## 12. S4d, the cell grammar: the design R8 asks for (2026-09-18)
+
+**What changes.** Section 8.14's third move — *"a NEW SHAPE is one of the model's own templates,
+seated"* — is replaced. Everything else S4a built stays and is reused: the windows and their seats, the
+harmonic context, the seam grammar, the backward pass, the exact repeat and the re-fit, the bass
+anchors, the walk. This is additive in the way the standing constraint means it: the layer that copied
+is the layer that changes.
+
+- **The window is the CELL**, the notated beat, for every piece. A 4/4 piece gets four windows to the
+  bar where S4a gave it two. The model file's `figure` block stops being read by the line; it stays in
+  the file as the promotion it is, and section 13 gives it its new role.
+- **A new shape draws a SHAPE** — onset grid plus profile tokens — from the family's pooled vocabulary
+  for its own (phase, bar position), in proportion to how often the family wrote it there.
+- **The shape is realised into pitches** by 11.2, note by note in diatonic positions of the window's own
+  key: a `0` repeats, a `+-1` moves exactly one step, a `+-2` draws its size from the family's
+  histogram. Each arriving note weighs by the family's chord-tone share **for its own slot**, against
+  the window's triad; the first note weighs by the family's opening-member table. Every note stays
+  between the bar's anchor and its ceiling, and the bar's lowest note is its anchor.
+- **The moves become four**: exact repeat, RETURN to the cell two back, re-fit, new shape, drawn from
+  11.3's pooled table. An exact repeat is still offered only inside a bar under one root; a return is
+  offered wherever the cell two back exists and its shape can be realised here.
+- **Nothing is enumerated.** A cell admits thousands of realisations, so the draw is the same EXACT
+  conditioned sampling the walk, the bass and the line already use, one level deeper: inside a cell a
+  transfer pass over diatonic positions gives, for every (first note, last note), the total weight of
+  every realisation joining them; over windows the existing backward pass then runs on **positions**
+  instead of on enumerated fillings. The forward draw takes the first note, then the shape, then each
+  interior note, each in proportion to its own weight times the weight of finishing from it.
+
+**What this predicts.** Two pieces on the same chord in the same key will not share a cell except by the
+coincidence the grammar allows; no cell of the output is any Bach cell's pitches; and the realised
+distributions — the move shares, the per-slot chord-tone shares, the span, the opening member — sit
+inside the family's own bands, which is what the gate measures. It also predicts what is LOST: the
+figure no longer carries Bach's chromatic inflections (already true at S4a), and a shape says nothing
+about which member a leap lands on beyond the chord-tone share, so the realiser will write chord tones
+at the family's rate rather than at any one passage's.
+
+**What the goal requires that this does not address.** The bar as a unit of shape organisation is
+modelled only through the return, so a four-cell bar's `ABCD` and `ABAB` are drawn cell by cell rather
+than as a bar; the close's multi-stops and silences are still S6's; and the register arc (S4b) is
+untouched by this and still has no owner.
+
+### 12.1 S4d as built: six things the measurement settled (2026-09-18)
+
+Writing section 12 as code forced six questions it had left open. Each was settled by measuring, and
+four of them were found by the gate rather than by reading the output — which is what the gate is for.
+
+- **A shape's weight must be NORMALISED to its own mass.** A cell of one note is a product of two
+  factors and a cell of four a product of seven, every one of them below one, so a raw mass makes the
+  short shape hundreds of times likelier. Built that way the line spun one and two notes where Bach
+  spins four: 575 notes over 168 cells against his 4-notes-in-542-of-598. Normalising each shape before
+  weighing it by the family's count separates the two questions — how often the family wrote THAT
+  SHAPE, and which of its realisations this register leaves — and the rhythm came back at once (154 of
+  168 cells of four notes, his 0.906 against our 0.917).
+- **The opening table already carries slot 0's chord-tone rate.** The table is a distribution over the
+  seven diatonic steps, so its three triad entries sum to 0.271 + 0.311 + 0.164 = 0.746, which is
+  exactly what the slot table reports. Multiplying the two counts one measurement twice and lifted the
+  realised share to 0.897. The first note weighs by the opening table alone.
+- **A RE-FIT is the mine's own class, and S4a's was a strict subset of it.** The figure mine calls a
+  pair a re-fit when the two cells share a SHAPE id and not an exact one — one rhythm and one contour,
+  realised twice. S4a read it instead as a transformation in pitch space, moving the stale notes of the
+  cell before by a scale step. That offered almost nothing: 3 re-fits drawn where the family writes 13
+  in 100, and the device by which Bach spins one figure through a changing chord was simply missing. A
+  re-fit is now the cell before it, restated on this window's own chord, and the realised shares sit on
+  the family's (0.12 against 0.12).
+- **A note is weighed by what its PROFILE TOKEN lands on, not by its slot's marginal.** A slot's
+  chord-tone share is a marginal over the tokens that reach it, so weighing by it states a consequence
+  as if it were a cause: slot 1's 0.592 against 0.408 is a ratio of 1.45, far too weak to make a leap
+  state a broken chord, and measured that way the leaps landed on chord tones 0.56 of the time against
+  Bach's 0.72 and 0.83. Keyed to the token instead — the measurement that describes what a token does —
+  they land at 0.69 and 0.79. The slot table stays as the gate's reference, which is its proper role.
+- **A token's diatonic sizes must be held to the ones that realise it.** The mined histogram counts what
+  Bach's SEMITONE intervals came to in diatonic steps, and the two readings do not always agree: 8 of
+  the 405 step-down tokens move zero diatonic steps, because a chromatic inflection is a semitone that
+  keeps its scale step, and 4 of the leap-ups move one, an augmented second. A line of natural pitches
+  can state neither — it sounded a repeated note where the shape said step — and the design had already
+  dropped Bach's chromatic inflections. With a step token held to one step and a leap to two or more,
+  each in its own direction, **a realisation walks its shape by construction** and the gate checks it.
+- **The exact repeat is a habit of a PIECE, not of the family — and this is the one place pooling was
+  simply wrong.** At the beat grain 1007 repeats a cell in 3 of its 123 same-root windows inside a bar,
+  1008 in 7 of 119 and 1009 in 45 of 176: 0.02, 0.06, 0.26. The family mean of 0.13 describes no prelude
+  at all, and a piece drawn from it repeats like none of them — it also tripped the checker's
+  `literal_repeat` by stacking three identical cells in a 4/4 bar, which 1007 never does. So a
+  composition draws ONE habit (`line_habits.yaml`) and keeps it, as it draws one model. That is also
+  what makes two pieces on the same form differ in texture the way Bach's three do: 1007's habit
+  alternates (it restates the cell two back half the time), 1008's barely repeats at all, 1009's
+  repeats its beat.
+
+**What S4d does not address, beyond section 12's list.** The step tokens arrive on a chord tone 0.29 and
+0.36 of the time against the family's 0.32 and 0.47: a step's landing is settled by where it left, so
+the realiser cannot weigh it, and closing the gap would mean conditioning a note on the token AFTER it.
+The smallest leap is drawn a little too often (0.51 and 0.47 against 0.45 and 0.38), which is the
+register bound showing through — a third fits where a sixth does not. Both are recorded, neither is
+gated, and neither is patched by a knob.
+
+**Gate (S4d).** 63 checks, 200 draws per model, plus the move-share sweep over every habit against every
+model. Every draw keeps every rule; every bar sounds the anchor it stands on; an exact repeat never
+crosses a bar line or a root change; every cell's shape is one the family wrote and its notes walk that
+shape interval for interval; the moves sit inside the drawn HABIT's bands; a leap lands on a chord tone
+inside the family's band; and a cell that is not carrying the bar's anchor opens where the family opens,
+on all seven steps. The anchor's own pull is asserted separately rather than averaged away: the cells
+that sound it open on the root 0.42 of the time against the family's 0.27.
+
+**Outcome (S4d, 2026-09-18).** Gate met on both models; 551 neighbouring tests pass; lawcheck clean.
+Five confirming composes in C, seeds 1000-1004:
+
+| seed | model | habit | bars | notes | errors | warnings |
+|---|---|---|---|---|---|---|
+| 1000 | 1007 | 1007 | 42 | 645 | 0 | 0 |
+| 1001 | 1009 | 1008 | 88 | 1014 | 0 | 0 |
+| 1002 | 1007 | 1008 | 42 | 649 | 0 | 0 |
+| 1003 | 1007 | 1009 | 42 | 649 | 3 `literal_repeat` | 0 |
+| 1004 | 1007 | 1008 | 42 | 653 | 0 | 1 |
+
+**Four of the five are error-clean and warning-clean**, where S4a's 1009 model carried four errors. Seed
+1003 drew 1009's repeating habit onto a 4/4 form and stacked three identical cells in a bar; that is the
+class section 2.13 measured on Bach's own 1009 in seven bars, so by section 8.6 it is S5's and not the
+line's. **A seventh thing the build settled, found by measuring rather than by reading the output: a
+cell may not repeat the one before it where the law forbids a repeat.** The figure mine classes a pair
+by its OUTPUT -- an exact repeat is a shared exact id -- so a re-fit or a new shape that realises the
+cell before it note for note breaks the same law whatever it was drawn as, and 44 of 25,800 pairs did.
+The identical realisation is one path through the cell, so it is removed exactly: its weight comes off
+the seat it sits in and off its own shape's share of that seat, and the forward draw subtracts it from
+whichever option continues along it (`solo_line_cell_realise.realise`'s `avoid`). No retry, no
+rejection, no knob; the rate is now 0 of 25,800, and the gate checks the PITCHES rather than the move
+label. The `monotone_pitch_field` warning S4a carried is gone: the wider vocabulary sounds ten pitch
+classes where the templates sounded nine.
+
+**The plagiarism is gone, and that is checkable rather than felt.** S4a's seed 1000 opened `C2 G2 E3 D3
+E3 G2 E3 G2`, which is BWV 1007's own first tile transposed; S4d's opens on none of Bach's pitches, and
+the gate asserts that two seeds on one model and key share no cell. What the output now shares with the
+corpus is the SHAPE — a rhythm and a contour — of which 31 of the family's 65 are written by more than
+one prelude, covering four cells in five.
+
+**Bob, blind, on seeds 1000 and 1001** (fed the `.note` file and the rubric, nothing else). **Both: NOT
+fit to audition.** The two readings agree, which makes them worth acting on:
+
+1. **No register arc — the loudest fault, and the same one S4a drew.** On 1000: *"the high point is B4 at
+   bar 6, reached before the piece has earned a thing, then flattened into a plateau by twelve further
+   visits ... the shape is corrugation, not an arch."* On 1001: *"a flat band throughout ... its high
+   point is F♯4, bar 19, reached by leap, left by leap, at 22% of the span ... it wriggles in place,
+   then sinks."* The bar tops confirm it: seed 1000 touches its ceiling of B4 in nine of 42 bars.
+2. **The cell repeated identically reads as a hiccup** — 1001: *"the same four notes twice in a row,
+   bars 2, 8, 37, 48 ... it is not a pattern, it is a hiccup; the ear hears the machine."*
+3. **No close.** 1000 ends on D3, a semiquaver, mid-stride, its tonic undercut by IV; 1001 collapses
+   into the cellar from bar 81 and stops on E2 inside a run. *"It does not end. It runs out."*
+4. **Register thrown about** (1000, bars 3, 13, 26, 42): leaps of 17 to 19 semitones with no strand on
+   either side. Ten intervals of 15 semitones or more in 644.
+5. Two smaller ones: a semiquaver missing at 1001 bar 21 beat 3, and a G♯3/G♮3 false relation three
+   semiquavers apart at its bar 26.
+
+**Chaz, on the same two pieces** (architectural only).
+
+- **Bob 1. Cause: the ceiling is a constant and the climb is unread.** `solo_line_windows._seat` sets
+  `ceiling = apex_midi - (0 if the bar holds the apex else 1)` for every bar of the piece, so the line
+  is bounded but never *aimed*, and the backward pass has no register objective to carry. The plan
+  already holds what is needed and nothing reads it: `PlanApex` carries `climb`, `climb_start_bar`,
+  `climb_semitones` and `climb_bars`, parsed by `solo_line_plan_parts.apex`, and the only reader in the
+  tree is the trace line in `solo_line_trace.plan_lines`. **This is S4b, and it is unwired rather than
+  unbuilt** — the measurement (§2.4) and the plan data are both already there.
+- **Bob 2. Cause: mostly Bach's own rate, partly a mislabelled move.** Measured over 8600 adjacent pairs
+  per habit, identical neighbours occur at 0.023 / 0.042 / 0.159 against the habits' own exact-repeat
+  rates of 0.024 / 0.059 / 0.256 — so the bulk is the corpus reproduced, and what Bob hears as a machine
+  is the missing BAR-LEVEL organisation the design already names (a repeat inside `AAB` reads as a
+  pattern; the same repeat scattered reads as a stutter). The genuine defect is the remainder: 44, 21
+  and 89 of those pairs were drawn as a RE-FIT and realised identically, which the figure mine's own
+  classes forbid — a re-fit has a different exact id by definition. Location:
+  `solo_line_cell_pick.draw_cell` draws the re-fit from the shape's whole mass, which contains the
+  realisation identical to the cell before it. Fix: exclude that one realisation from the re-fit's mass.
+- **Bob 3. Cause: not built.** The close is S6 (§8.5): no module writes the final sonority, so bar 42 is
+  filled from the vocabulary like any other bar.
+- **Bob 4. Cause: the seam census is pooled over the harmonic contexts, deliberately (§8.15).** The
+  pooled table carries 1009's dominant-block seams, 50 of whose 51 fall and whose median is 11
+  semitones; pooled, they license a 17-semitone leap in a bar that has no pedal under it. The plan
+  already distinguishes the case (`plan.pedals`, `plan.block`), so the fix is to condition the seam on
+  the pedal block rather than to narrow the table.
+- **Bob 5.** The dropped semiquaver is a 3-note shape drawn mid-stream: the vocabulary pools three
+  preludes of different note density, and 56 of the family's 598 cells are shorter than four notes. The
+  false relation is the grid raising an applied dominant's third inside a bar whose other cells sound
+  the natural; the line writes natural pitch and has no rule against sounding both spellings of one
+  class inside a bar (the same class as the two-voice engine's same-moment cross relation).
+
+**What this settles about the two rulings.** R8 is done and the plagiarism is gone; R9 is not started.
+Bob's verdict is that the piece is still not fit, and four of his five faults are stages this ruling
+never touched — S4b (unwired), S6 (unbuilt), the seam's pooling (S4a's, recorded) and the bar-level
+organisation (§12's own named gap). **The next work is S4b, and it is the smallest of them: the climb is
+measured, promoted and carried on the plan, and only the ceiling reads the apex.**

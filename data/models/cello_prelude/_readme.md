@@ -84,7 +84,12 @@ disagrees with the mined movement, a drifted value, a dead path, a flipped deriv
 - **`phase_degrees`** is the chord-time share of each degree in the model's own dominant-pedal block and
   close (hand roots). The walk keeps those two spans to the degrees listed, and reaches the arch's close
   by V -> I (S8.11).
-- **`figure`** is the model's own figure vocabulary (cello_prelude.md S8.14). `tile_whole_notes` is the
+- **`figure`** is the model's own figure vocabulary (cello_prelude.md S8.14). **The LINE no longer reads
+  it** (ruling R8, 2026-09-18): a cell's shape is drawn from the FAMILY's pooled vocabulary in
+  `data/grammars/cello_prelude/line_cells.yaml`, measured at the notated beat, because at the model's
+  own tile size only one prelude has tiles at all and a 4/4 piece could draw nobody else's. The block
+  stays here as the promotion it is, proved against the mine by this directory's test, and `cells.yaml`
+  re-reads the same tiles per prelude at the family's grain. `tile_whole_notes` is the
   figure WINDOW — 1007's half bar, 1009's beat — and `note_value` the currency its onsets count in.
   `moves` counts how one tile moved to the next, by harmonic context (same root; root change over a held
   bass; root change with the bass moving) and by whether the pair crossed a bar line; the line draws its
