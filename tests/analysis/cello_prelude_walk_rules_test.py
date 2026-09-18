@@ -23,14 +23,14 @@ from composition_model.solo_line_walk import State, step
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from composition_model.solo_line_walk_rules import bar_rules
 from planner.key_journey_resolver import resolve_journey
+from tests.solo_line_fixtures import MODELS
 
 _CENSUS = Path(__file__).resolve().parents[2] / "data" / "mined" / "cello_preludes" / "census.yaml"
-_MODELS = "cello_prelude"
 
 
 def _bach(bwv: str) -> tuple[object, list[int]]:
     """The model in its OWN key (no transposition) and Bach's downbeat roots, one per bar."""
-    model = next(m for m in model_files(slice_name=_MODELS) if m["identity"]["bwv"] == bwv)
+    model = next(m for m in model_files(slice_name=MODELS) if m["identity"]["bwv"] == bwv)
     home = model["identity"]["home_key"].split()[0]
     plan = model_plan(model=model, home_key=home, key_path=resolve_journey(home, model_labels(model=model)),
                       metre=model_metre(model=model))
@@ -53,7 +53,7 @@ def check_bachs_walk_is_a_draw_the_walk_can_make(bwv: str) -> None:
     """Every link allowed, every region closed on its V->I, and positive weight all the way."""
     plan, roots = _bach(bwv)
     rules = bar_rules(plan=plan)
-    grammar = load_walk_grammar(slice_name=_MODELS)
+    grammar = load_walk_grammar(slice_name=MODELS)
     state: State = (roots[0], False, None, 0)
     for bar in range(len(rules) - 1):
         stepped = step(rule=rules[bar], following=rules[bar + 1], grammar=grammar, state=state, root=roots[bar + 1])

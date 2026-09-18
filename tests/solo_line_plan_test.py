@@ -20,14 +20,14 @@ from composition_model.solo_line_plan import (drawn_model, model_files, model_la
                                               model_plan, plan_spans)
 from composition_model.solo_line_trace import plan_lines, spans_line
 from planner.key_journey_resolver import resolve_journey
+from tests.solo_line_fixtures import MODELS
 
-_MODELS = "cello_prelude"
-_MERGED = {"plan_models": _MODELS}
+_MERGED = {"plan_models": MODELS}
 
 
 def _model(bwv: str) -> dict:
     """A fresh copy of one committed model file, safe to mutate into a must-reject fixture."""
-    return copy.deepcopy(next(m for m in model_files(slice_name=_MODELS) if m["identity"]["bwv"] == bwv))
+    return copy.deepcopy(next(m for m in model_files(slice_name=MODELS) if m["identity"]["bwv"] == bwv))
 
 
 def _plan(model: dict, home_key: str) -> ModelPlan:
@@ -87,7 +87,7 @@ def check_the_form_takes_its_metre_and_keys_from_the_drawn_model() -> None:
     is the same model, so the two can never disagree."""
     form = get_model("solo_line")
     for seed in range(1000, 1012):
-        model = drawn_model(slice_name=_MODELS, seed=seed, mode="major")
+        model = drawn_model(slice_name=MODELS, seed=seed, mode="major")
         assert form.pinned_metre(merged=_MERGED, seed=seed, mode="major") == model_metre(model=model)
         assert form.journey_labels(
             merged=_MERGED, mode_key="major", tonic="I", dominant_label="V", answer_interval=5,
@@ -140,7 +140,7 @@ def check_a_malformed_model_bass_block_refuses(mutate, message: str) -> None:
 def check_a_minor_piece_refuses_until_its_model_is_built() -> None:
     """Ruling R5: the 1008 minor model waits for an ear pass, so a minor piece has nothing to follow."""
     with pytest.raises(AssertionError, match="no minor model"):
-        drawn_model(slice_name=_MODELS, seed=1000, mode="minor")
+        drawn_model(slice_name=MODELS, seed=1000, mode="minor")
 
 
 def check_a_key_path_off_the_models_itinerary_refuses() -> None:

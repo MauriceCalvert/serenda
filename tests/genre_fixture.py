@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import yaml
+
 _GENRES = Path(__file__).resolve().parent.parent / "data" / "genres"
 
 
@@ -31,3 +33,15 @@ def a_composable_genre() -> str:
     genres = roster_genres()
     assert genres, "no composable genre in data/genres/; the roster is empty"
     return genres[0]
+
+
+def plan_slice(*, form: str) -> str:
+    """The one corpus slice the roster's genres on the `form` technique name with `plan_models:` -- the
+    directory of model plans (`data/models/<slice>/`) and grammar (`data/grammars/<slice>/`) that Form
+    follows. Read from the roster, never written in a test (M010); a second slice on one Form makes a test
+    pinned to one ambiguous, so it refuses and the test must be parameterised."""
+    docs = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(_GENRES.glob("*.yaml"))]
+    slices = sorted({d["plan_models"] for d in docs if isinstance(d, dict) and d.get("form") == form
+                     and d.get("plan_models")})
+    assert len(slices) == 1, f"the roster names slices {slices} on the {form!r} Form; parameterise the test"
+    return slices[0]

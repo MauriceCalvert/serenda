@@ -15,9 +15,9 @@ from composition_model.solo_line_plan import drawn_model, model_bars, model_file
 from fractions import Fraction
 from output.score_types import NotatedNote
 from output.staff_assign import assign_staves
+from tests.solo_line_fixtures import MODELS
 
 _CELLO_LOW, _CELLO_HIGH = 36, 74          # data/instruments/cello.yaml
-_MODELS = "cello_prelude"
 
 
 def check_a_one_voice_count_is_admitted() -> None:
@@ -37,13 +37,13 @@ def check_a_voice_count_outside_one_to_four_still_refuses(voice_count) -> None:
 
 def check_the_models_are_the_major_ones_the_ruling_admits() -> None:
     """Ruling R5: the 1008 minor model waits for an ear pass, so the directory holds two."""
-    plans = model_files(slice_name=_MODELS)
+    plans = model_files(slice_name=MODELS)
     assert [p["identity"]["bwv"] for p in plans] == ["1007", "1009"]
     assert [model_bars(model=p) for p in plans] == [42, 88]
 
 
 def check_a_model_directory_that_is_a_path_refuses() -> None:
-    for name in ("../models", "cello_prelude/..", ".", ".."):
+    for name in ("../models", f"{MODELS}/..", ".", ".."):
         with pytest.raises(AssertionError, match="plain directory name"):
             model_files(slice_name=name)
 
@@ -55,8 +55,8 @@ def check_a_missing_model_directory_refuses() -> None:
 
 def check_one_model_is_drawn_per_piece_and_the_draw_is_stable() -> None:
     """Ruling R4: a piece follows ONE model. The same seed draws the same one every call."""
-    drawn = [drawn_model(slice_name=_MODELS, seed=seed, mode="major") for seed in range(8)]
-    again = [drawn_model(slice_name=_MODELS, seed=seed, mode="major") for seed in range(8)]
+    drawn = [drawn_model(slice_name=MODELS, seed=seed, mode="major") for seed in range(8)]
+    again = [drawn_model(slice_name=MODELS, seed=seed, mode="major") for seed in range(8)]
     assert [d["identity"]["bwv"] for d in drawn] == [a["identity"]["bwv"] for a in again]
     assert len({d["identity"]["bwv"] for d in drawn}) == 2, "both models must be reachable"
 

@@ -23,16 +23,16 @@ from composition_model.solo_line_plan import model_files, model_labels, model_me
 from composition_model.solo_line_plan_parts import midi
 from planner.key_journey_resolver import resolve_journey
 from theory.harmony_scale import parse_key
+from tests.solo_line_fixtures import MODELS
 
 _CENSUS = Path(__file__).resolve().parents[2] / "data" / "mined" / "cello_preludes" / "census.yaml"
-_MODELS = "cello_prelude"
 _TRIAD = ("root", "third", "fifth")
 _PITCH_CLASSES = 12
 
 
 def _bach(bwv: str) -> tuple[object, list[tuple[int, int, str, str]]]:
     """The model in its OWN key and Bach's anchor of every bar: (bar, MIDI, member, context)."""
-    model = next(m for m in model_files(slice_name=_MODELS) if m["identity"]["bwv"] == bwv)
+    model = next(m for m in model_files(slice_name=MODELS) if m["identity"]["bwv"] == bwv)
     home = model["identity"]["home_key"].split()[0]
     plan = model_plan(model=model, home_key=home, key_path=resolve_journey(home, model_labels(model=model)),
                       metre=model_metre(model=model))
@@ -60,7 +60,7 @@ def check_bachs_lines_all_carry_weight(bwv: str) -> None:
     """Every line into a free anchor weighs something for the member it reaches, and every line entering a
     fixed anchor (a pedal's first bar, the close's, a root chain's bar) weighs something as an entry."""
     plan, anchors = _bach(bwv)
-    grammar = load_bass_grammar(slice_name=_MODELS)
+    grammar = load_bass_grammar(slice_name=MODELS)
     close = next(a.first_bar for a in plan.arch if a.name == "close")
     rooted = {b for d in plan.devices if d.bass == "root" for b in range(d.first_bar, d.last_bar + 1)}
     starts = {p.first_bar for p in plan.pedals}
@@ -81,7 +81,7 @@ def check_bachs_lines_all_carry_weight(bwv: str) -> None:
 @pytest.mark.parametrize("bwv", ["1007", "1009"])
 def check_bachs_anchors_sit_in_the_band_and_his_blocks_on_their_strings(bwv: str) -> None:
     plan, anchors = _bach(bwv)
-    grammar = load_bass_grammar(slice_name=_MODELS)
+    grammar = load_bass_grammar(slice_name=MODELS)
     close = next(a.first_bar for a in plan.arch if a.name == "close")
     low, high = grammar.band
     assert all(low <= m <= high for bar, m, _member, _ctx in anchors if bar < close), f"BWV {bwv}: an anchor off the band"
@@ -95,7 +95,7 @@ def check_bachs_anchors_sit_in_the_band_and_his_blocks_on_their_strings(bwv: str
 @pytest.mark.parametrize("bwv", ["1007", "1009"])
 def check_bachs_close_stands_on_the_tonics_lowest_seat(bwv: str) -> None:
     plan, anchors = _bach(bwv)
-    grammar = load_bass_grammar(slice_name=_MODELS)
+    grammar = load_bass_grammar(slice_name=MODELS)
     tonic = parse_key(plan.home_key)[0]
     seat = next(m for m in range(grammar.band[0], grammar.band[1] + 1) if m % _PITCH_CLASSES == tonic)
     assert anchors[-1][1] == seat, f"BWV {bwv}: the final bass {anchors[-1][1]} is not the tonic's lowest seat {seat}"

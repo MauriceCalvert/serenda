@@ -2,9 +2,10 @@
 realised share is held to (`docs/Tier3_Design/cello_prelude.md` S8.11-S8.13).
 
 The slice is the corpus family whose model plans and grammar these tests exercise -- `data/models/<slice>/`
-and `data/grammars/<slice>/`, promoted from `data/mined/cello_preludes/` -- named here once. A gate holds a
-share realised over many draws to Bach's own share for that model, widened to two standard errors at his
-own count: a WILSON interval, so a share of 0 keeps a band.
+and `data/grammars/<slice>/`, promoted from `data/mined/cello_preludes/` -- read from the genre roster
+(M010: a test never names a genre). A gate holds a share realised over many draws to Bach's own share for
+that model, widened to two standard errors at his own count: a WILSON interval, so a share of 0 keeps a
+band.
 
 NOT collected (no `_test` suffix).
 """
@@ -16,8 +17,9 @@ import math
 from common.domain import ModelPlan
 from composition_model.solo_line_plan import model_files, model_labels, model_metre, model_plan
 from planner.key_journey_resolver import resolve_journey
+from tests.genre_fixture import plan_slice
 
-MODELS = "cello_prelude"
+MODELS = plan_slice(form="solo_line")
 # Each major model in a key it is not written in: 1007 (G) in C, 1009 (C) in F.
 CASES = (("1007", "C"), ("1009", "F"))
 DRAWS = 200
