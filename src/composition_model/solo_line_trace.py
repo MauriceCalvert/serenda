@@ -35,6 +35,8 @@ def plan_lines(*, plan: ModelPlan) -> list[str]:
         f"L1 Model close: window {_bars(plan.close.first_bar, plan.close.last_bar)}, final chord bar "
         f"{plan.close.final_bar} at " + " ".join(f"+{i}" for i in plan.close.final_intervals)
         + " over the tonic",
+        "L1 Model devices: " + (" | ".join(
+            f"{d.kind} {'+'.join(d.classes)} {_bars(d.first_bar, d.last_bar)}" for d in plan.devices) or "none"),
     ]
 
 

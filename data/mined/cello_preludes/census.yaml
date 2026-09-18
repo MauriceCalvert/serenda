@@ -29,6 +29,7 @@ meta:
     chains: {path: data/mined/cello_preludes/chains.yaml, sha256: 4f8016021d5e98d101afdcbb6a970a5ca6ffa6d0071a7d4d4211f08ced531ebe, stamp: asserted equal}
     implied_harmony: {path: data/mined/cello_preludes/implied_harmony.yaml, sha256: 9af7d6b4cd39e0fff15ccf6fb1764e2b08c573408fdf27c9dbc8132051b12ac5, stamp: asserted
         equal}
+    plan: {path: data/mined/cello_preludes/plan.yaml, sha256: 9b38dacfc14b81afca51813da2931074633b142948b5c9ff45c75c6086de5763, stamp: asserted equal}
   harmonic_authority: the hand root grid _HAND_ROOTS in tools/mine_cello_prelude_chains.py, imported, never copied; the reader is scored, never trusted
   parameters:
     member_min_weight_share: 0.1
@@ -223,6 +224,34 @@ family:
   undecidable: 12
   lowest_degree_counts: {root: 81, third: 32, fifth: 33, seventh: 18, non_chord: 12}
   bars_with_an_in_bar_change: 9
+  downbeat_free_holds:
+    major:
+      I: {held: 6, changed: 13}
+      II: {held: 1, changed: 7}
+      III: {held: 0, changed: 1}
+      IV: {held: 0, changed: 2}
+      V: {held: 10, changed: 11}
+      VI: {held: 0, changed: 2}
+    minor:
+      I: {held: 1, changed: 15}
+      II: {held: 0, changed: 3}
+      IV: {held: 0, changed: 5}
+      V: {held: 4, changed: 18}
+      VI: {held: 0, changed: 2}
+  downbeat_free_moves:
+    major:
+      I: {II: 7, IV: 2, V: 3, VI: 1}
+      II: {I: 1, III: 1, V: 5}
+      III: {I: 1}
+      IV: {III: 1, V: 1}
+      V: {I: 9, II: 1, III: 1}
+      VI: {V: 2}
+    minor:
+      I: {II: 2, IV: 4, V: 7, VI: 2}
+      II: {I: 1, V: 2}
+      IV: {I: 1, V: 4}
+      V: {I: 13, II: 2, IV: 1, VI: 2}
+      VI: {V: 2}
   sevenths: {spans_with_a_seventh: 87, prepared: 54, resolves_down: 76, prepared_and_resolves: 48, next_root_differs: 86, minor_seventh: 80, major_seventh: 7}
   reader: {reader_has_a_chord: 175, root_agree: 130, quality_scored_where_roots_agree: 121, quality_agree: 101, root_and_quality_agree: 101}
 preludes:
@@ -375,6 +404,33 @@ preludes:
       rows: [3.1 D C4 prepared resolves, 6.1 A G3 prepared resolves, 9.1 A G3 prepared resolves, 11.1 E D3 prepared resolves, 13.1 B A3 prepared resolves, 15.1 D
           C3 prepared resolves, 16.1 G F3 unprepared resolves, 18.1 D C4 unprepared resolves, 20.1 A G3 prepared resolves, 21.1 D C2 unprepared unresolved, 26.3 A
           G3 prepared resolves, 28.1 D C3 unprepared resolves, 36.1 A G3 prepared resolves, 41.1 D C4 unprepared resolves]
+    downbeats:
+      bars: 42
+      grid: 1:G/I 2:C/IV 3:D/V 4:G/I 5:E/II 6:A/V 7:D/I 8:E/II 9:A/V 10:D/I 11:E/V 12:A/I 13:B/III 14:E/VI 15:D/V 16:G/I 17:C/IV 18:D/V 19:G/I 20:A/II 21:D/V 22:D/V
+        23:D/V 24:D/V 25:D/V 26:G/I 27:A/II 28:D/V 29:D/V 30:D/V 31:D/V 32:D/V 33:D/V 34:D/V 35:A/II 36:A/II 37:D/V 38:D/V 39:G/I 40:D/V 41:D/V 42:G/I
+      degree_counts: {I: 10, II: 6, III: 1, IV: 2, V: 22, VI: 1}
+      links: 28
+      link_counts: {falling_fifth: 17, falling_step: 1, falling_third: 1, rising_fifth: 2, rising_step: 7}
+      bar_lines: 41
+      held: 13
+      static_pedal_bar_lines: 3
+      device_bar_lines: 10
+      free_by_mode:
+        major:
+          I: {changed: 5}
+          II: {changed: 4, held: 1}
+          IV: {changed: 1}
+          V: {changed: 7, held: 9}
+          VI: {changed: 1}
+        minor: {}
+      free_moves_by_mode:
+        major:
+          I: {II: 3, IV: 1, V: 1}
+          II: {V: 4}
+          IV: {V: 1}
+          V: {I: 6, II: 1}
+          VI: {V: 1}
+        minor: {}
     rows:
     - where: '1.1'
       bars: '1'
@@ -2769,6 +2825,36 @@ preludes:
           resolves, 29.3 E D4 prepared resolves, 30.1 A G3 prepared resolves, 32.1 E D3 prepared resolves, 35.1 A G3 unprepared resolves, 39.1 A G3 prepared resolves,
         42.1 E D4 prepared resolves, 43.1 A G4 unprepared resolves, 45.1 D C#4 prepared resolves, 47.1 E D4 prepared resolves, 48.1 A G2 unprepared unresolved, 50.1
           A G3 prepared resolves, 54.1 A G3 unprepared resolves, 56.1 A G3 unprepared resolves, 59.1 A G3 prepared resolves]
+    downbeats:
+      bars: 63
+      grid: 1:D/I 2:A/V 3:A/V 4:D/I 5:A#/VI 6:E/VII 7:A/III 8:D/VI 9:G/II 10:A/III 11:G/II 12:C/V 13:F/I 14:D/V 15:G/I 16:E/V 17:F/VI 18:E/V 19:A/I 20:D/IV 21:E/V
+        22:F/VI 23:E/V 24:A/I 25:D/V 26:G/I 27:A#/VI 28:D/I 29:F/III 30:A/V 31:D/I 32:E/II 33:A/V 34:D/I 35:A/V 36:D/I 37:G/IV 38:D/I 39:A/V 40:A/V 41:D/I 42:E/II
+        43:A/V 44:A/V 45:D/I 46:A/V 47:E/II 48:A/V 49:G/IV 50:A/V 51:D/I 52:D/I 53:G/IV 54:A/V 55:D/I 56:A/V 57:D/I 58:G/IV 59:A/V 60:D/I 61:A/V 62:A/V 63:D/I
+      degree_counts: {I: 20, II: 5, III: 3, IV: 5, V: 24, VI: 5, VII: 1}
+      links: 57
+      link_counts: {falling_fifth: 29, falling_step: 4, falling_third: 3, rising_fifth: 8, rising_step: 9, rising_third: 4}
+      bar_lines: 62
+      held: 5
+      static_pedal_bar_lines: 1
+      device_bar_lines: 17
+      free_by_mode:
+        major:
+          II: {changed: 1}
+        minor:
+          I: {changed: 13, held: 1}
+          II: {changed: 2}
+          IV: {changed: 5}
+          V: {changed: 16, held: 4}
+          VI: {changed: 2}
+      free_moves_by_mode:
+        major:
+          II: {III: 1}
+        minor:
+          I: {II: 2, IV: 4, V: 6, VI: 1}
+          II: {V: 2}
+          IV: {I: 1, V: 4}
+          V: {I: 12, II: 1, IV: 1, VI: 2}
+          VI: {V: 2}
     rows:
     - where: '1.1'
       bars: '1'
@@ -7541,6 +7627,44 @@ preludes:
         63.1 D C3 unprepared resolves, 64.1 G F3 prepared resolves, 66.1 D C3 prepared resolves, 68.1 C A#2 unprepared resolves, 70.1 G F3 unprepared resolves, 73.1
           D C4 unprepared resolves, 74.1 E D4 unprepared resolves, 75.1 F E4 unprepared unresolved, 76.1 G F2 unprepared resolves, 79.1 A G2 prepared unresolved,
         80.1 G F3 unprepared resolves, 85.1 E D3 unprepared resolves]
+    downbeats:
+      bars: 88
+      grid: 1:C/I 2:C/I 3:G/V 4:C/I 5:G/V 6:C/I 7:C/I 8:D/V 9:B/III 10:E/VI 11:A/II 12:D/V 13:G/I 14:G/VII 15:A/I 16:D/IV 17:E/V 18:A/I 19:B/II 20:E/V 21:B/II 22:A/I
+        23:E/V 24:A/I 25:F/VI 26:E/V 27:A/I 28:A/I 29:G/V 30:G/V 31:C/I 32:C/I 33:D/II 34:C/I 35:D/II 36:G/V 37:C/I 38:A/VI 39:D/II 40:B/VII 41:E/III 42:C/I 43:F/IV
+        44:D/II 45:G/V 46:C/I 47:D/II 48:G/V 49:C/I 50:F/IV 51:B/VII 52:E/III 53:A/VI 54:D/II 55:G/V 56:C/I 57:G/V 58:C/I 59:D/II 60:D/II 61:G/V 62:A/VI 63:D/II 64:G/V
+        65:C/I 66:D/II 67:G/V 68:C/I 69:F/IV 70:G/V 71:C/I 72:C/I 73:D/II 74:E/III 75:F/IV 76:G/V 77:G/V 78:C/I 79:A/VI 80:G/V 81:C/I 82:C/I 83:C/I 84:F/IV 85:E/III
+        86:C/I 87:C/I 88:C/I
+      degree_counts: {I: 32, II: 14, III: 5, IV: 6, V: 22, VI: 6, VII: 3}
+      links: 74
+      link_counts: {falling_fifth: 40, falling_step: 6, falling_third: 8, rising_fifth: 5, rising_step: 15}
+      bar_lines: 87
+      held: 13
+      static_pedal_bar_lines: 1
+      device_bar_lines: 58
+      free_by_mode:
+        major:
+          I: {changed: 8, held: 6}
+          II: {changed: 2}
+          III: {changed: 1}
+          IV: {changed: 1}
+          V: {changed: 4, held: 1}
+          VI: {changed: 1}
+        minor:
+          I: {changed: 2}
+          II: {changed: 1}
+          V: {changed: 2}
+      free_moves_by_mode:
+        major:
+          I: {II: 4, IV: 1, V: 2, VI: 1}
+          II: {I: 1, V: 1}
+          III: {I: 1}
+          IV: {III: 1}
+          V: {I: 3, III: 1}
+          VI: {V: 1}
+        minor:
+          I: {V: 1, VI: 1}
+          II: {I: 1}
+          V: {I: 1, II: 1}
     rows:
     - where: '1.1'
       bars: 1-2

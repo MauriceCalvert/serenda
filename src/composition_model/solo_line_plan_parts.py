@@ -10,12 +10,15 @@ from __future__ import annotations
 import re
 
 from common.constants import KEY_PC, PIECE_VALID_METRE_DENOMINATORS
-from common.domain import PlanApex, PlanBars, PlanClose, PlanPedal, PlanPhase
+from common.domain import PlanApex, PlanBars, PlanClose, PlanDevice, PlanPedal, PlanPhase
+from theory.root_motion import LINK_CLASSES
 
 _PITCH = re.compile(r"^([A-G][#b]?)(-?[0-9])$")
 _KEY = re.compile(r"^([A-G][#b]?) (major|minor)$")
 _METRE = re.compile(r"^([0-9]+)/([0-9]+)$")
 _AT_BAR = re.compile(r"^([0-9]+):[0-9]+$")
+_POSITION = re.compile(r"^([0-9]+)\.([0-9]+):[A-G][#b]?$")
+_DOWNBEAT = 1
 _HARMONY = {"pedal": True, "static": False}
 _PITCH_CLASSES = 12
 _MIDI_OCTAVE_OFFSET = 1          # MIDI numbers octaves from -1: C4 = (4 + 1) * 12 = 60
@@ -113,6 +116,34 @@ def apex(model: dict, transpose: int, where: str) -> PlanApex:
         climb=need(climb, "method", str, where), climb_start_bar=need(climb, "start_bar", int, where),
         climb_semitones=need(climb, "gain_semitones", int, where),
         climb_bars=need(climb, "bars_to_apex", int, where))
+
+
+def devices(model: dict, where: str) -> tuple[PlanDevice, ...]:
+    """The model's hand chains and period-2 runs, in bar order (cello_prelude.md S8.11). A model may
+    have none of either (1007 has no chain), so an empty row list is legal here."""
+    chains = need(need(need(model, "chains", dict, where), "hand", dict, where), "rows", list, where)
+    runs = need(need(model, "sequences", dict, where), "rows", list, where)
+    found = [_device(kind="chain", classes=(need(r, "class", str, where),), row=r, where=where) for r in chains]
+    found += [_device(kind="sequence", classes=tuple(need(r, "classes", str, where).split("+")), row=r,
+                      where=where) for r in runs]
+    return tuple(sorted(found, key=lambda d: (d.first_bar, d.last_bar)))
+
+
+def _device(*, kind: str, classes: tuple[str, ...], row: dict, where: str) -> PlanDevice:
+    assert all(c in LINK_CLASSES for c in classes), (
+        f"{where}: {kind} classes {classes} are not all root-motion classes {LINK_CLASSES}")
+    positions: list[int] = []
+    for token in need(row, "roots", str, where).split():
+        match = _POSITION.match(token)
+        assert match, f"{where}: device chord {token!r} is not like '9.1:B'"
+        assert int(match.group(2)) == _DOWNBEAT, (
+            f"{where}: the device chord {token} falls off the downbeat; the walk holds one chord per bar "
+            f"(S8.11), so an in-bar device needs the beat-3 clock (S3c) first")
+        positions.append(int(match.group(1)))
+    assert len(positions) == need(row, "chords", int, where), (
+        f"{where}: a {kind} of {row['chords']} chords lists {len(positions)} positions")
+    return PlanDevice(kind=kind, classes=classes, first_bar=need(row, "first_bar", int, where),
+                      last_bar=need(row, "last_bar", int, where), positions=tuple(positions))
 
 
 def close(model: dict, where: str) -> PlanClose:

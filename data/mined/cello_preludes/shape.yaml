@@ -22,7 +22,7 @@ meta:
     here
   inputs:
     arc: {path: data/mined/cello_preludes/arc.yaml, sha256: 9aaedecd145fc363eeadfc8133fdecf11561691827b98c3a76031e2b95e08942}
-    census: {path: data/mined/cello_preludes/census.yaml, sha256: ccaef653870cd0b0db0051848463321583e560b59a0d4753c3453fc1d801d298}
+    census: {path: data/mined/cello_preludes/census.yaml, sha256: 6f9a39286b8be977998f48d8986518d6536dc2c731d87a6bfa39a5fc1f27f7f6}
     chains: {path: data/mined/cello_preludes/chains.yaml, sha256: 4f8016021d5e98d101afdcbb6a970a5ca6ffa6d0071a7d4d4211f08ced531ebe}
     figures: {path: data/mined/cello_preludes/figures.yaml, sha256: 51d91e57dcff954104086a2e2f834841b27711d3f04ab8ffa7439295f456aef6}
     implied_harmony: {path: data/mined/cello_preludes/implied_harmony.yaml, sha256: 9af7d6b4cd39e0fff15ccf6fb1764e2b08c573408fdf27c9dbc8132051b12ac5}

@@ -1,17 +1,16 @@
 """The solo line (S1): one voice admitted, its plan material drawn, its figure seated, its clef read.
 
 The Form is `solo_line` -- ONE sounding voice carrying its own harmony (cello_prelude.md S8.1).
-These are the S1 gates: what the resolver now admits, what the model's plan material does with the
-promoted data, and what a solo part's staff does with a low line. Every refusal ships the input it
-must reject (E007); the figure itself is a skeleton until S4 and is tested only for its seat.
+These are the S1 gates: what the resolver now admits, how a model is drawn, and what a solo part's
+staff does with a low line (the walk S1 stood in for is tested in solo_line_walk_test.py). Every
+refusal ships the input it must reject (E007); the figure itself is a skeleton until S4 and is
+tested only for its seat.
 """
 from __future__ import annotations
 
-import random
-
 import pytest
 
-from composition_model.solo_line_body import bar_figure, bar_onsets, walk_degrees
+from composition_model.solo_line_body import bar_figure, bar_onsets
 from composition_model.solo_line_plan import drawn_model, model_bars, model_files
 from fractions import Fraction
 from output.score_types import NotatedNote
@@ -60,19 +59,6 @@ def check_one_model_is_drawn_per_piece_and_the_draw_is_stable() -> None:
     again = [drawn_model(slice_name=_MODELS, seed=seed, mode="major") for seed in range(8)]
     assert [d["identity"]["bwv"] for d in drawn] == [a["identity"]["bwv"] for a in again]
     assert len({d["identity"]["bwv"] for d in drawn}) == 2, "both models must be reachable"
-
-
-def check_the_walk_states_one_root_per_bar_from_the_promoted_grammar() -> None:
-    degrees = walk_degrees(bars=40, rng=random.Random(3))
-    assert len(degrees) == 40, "one chord per bar (S2.2)"
-    assert degrees[0] == 1, "the walk opens on the tonic"
-    assert all(1 <= d <= 7 for d in degrees)
-    assert walk_degrees(bars=40, rng=random.Random(3)) == degrees, "the walk is seeded"
-
-
-def check_a_walk_of_no_bars_refuses() -> None:
-    with pytest.raises(AssertionError, match="at least one bar"):
-        walk_degrees(bars=0, rng=random.Random(1))
 
 
 def check_the_figure_is_seated_inside_the_instrument_band() -> None:

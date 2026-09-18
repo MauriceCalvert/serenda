@@ -92,6 +92,19 @@ INPUTS -- REUSED, never re-derived (A007); each asserted to carry this DB's corp
    the previous span. RESOLVED = the next span strikes a pitch 1 or 2 semitones below it, at that exact
    pitch, so the resolution is in the same register (strands' resolution frame). Both are also counted
    over ANY seventh pitch of the span, and split by whether the next hand root differs.
+6. DOWNBEATS. The hand grid read at every bar's DOWNBEAT: the root of the hand span sounding there, its
+   degree in THAT bar's local key (chains' `roman`, as its hand grammar reads a root), and each bar line
+   HELD (the next downbeat sounds the same root, whatever the key calls it) or CHANGED. The links between
+   successive distinct downbeat roots are classed by chains' own `_motion_pcs`. Two contexts are marked
+   because a composition fixes them itself: a bar line inside a STATIC bass pedal (`plan.yaml`
+   `g5_bass.pedal_edges`, harmony `static`: the chord cannot change there) and one inside a hand DEVICE
+   (a chain or a period-2 run of `chains.yaml`'s primary hand reading: its holds are part of the device).
+   Every other bar line is FREE, and the free ones are counted by the mode of the leaving chord's key and
+   the degree they leave: how often a chord of that degree is held across the bar line, and where it goes
+   when it moves (the arriving root read in ITS bar's key, as the hand grammar reads a move across a region
+   seam). These are the solo line walk's own grammar (cello_prelude.md S8.11): the devices carry their own
+   links at the model's bars, so the free walk must be measured where the devices are not -- the span
+   transition table counts both, and the chains' falling fifths would be drawn twice.
 
 VALIDATION. `_HAND_SPANS` holds spans read from a note dump of the DB: which of root / third / fifth /
 seventh sound at all, the lowest note with its degree, and the weighted quality, each scored against the
@@ -106,7 +119,7 @@ import argparse
 import hashlib
 import sqlite3
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -116,6 +129,7 @@ import yaml
 import mine_cello_prelude_chains as CH
 import mine_cello_prelude_harmony as HARM
 import mine_cello_prelude_strands as STR
+from analysis.harmony.journey_mine import roman
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
 from analysis.io.corpus_reader import open_ro, pitch_name
 from common.constants import PITCH_CLASS_NAMES
@@ -126,7 +140,7 @@ _REPO: Path = Path(__file__).resolve().parents[1]
 _DATA: Path = _REPO / "data" / "mined" / "cello_preludes"
 _OUT: Path = _DATA / "census.yaml"
 _INPUTS: dict[str, Path] = {"implied_harmony": _DATA / "implied_harmony.yaml", "arc": _DATA / "arc.yaml",
-                            "chains": _DATA / "chains.yaml"}
+                            "chains": _DATA / "chains.yaml", "plan": _DATA / "plan.yaml"}
 _FAMILY: tuple[str, ...] = ("1007", "1008", "1009")
 _OCTAVE: int = 12
 _ROUND: int = 3
@@ -283,6 +297,7 @@ class Prelude:
     chain_part: CH.Part
     spans: tuple[Span, ...]
     windows: tuple[STR.Window, ...]
+    keys: dict[int, CH.Key]
 
 
 def _load_yaml(name: str) -> dict:
@@ -310,6 +325,9 @@ def _check_inputs(docs: dict[str, dict], stamp: dict, ids: dict[str, int]) -> No
             f"this DB says {movement}")
         assert docs["chains"]["meta"]["movement_ids"].get(label) == movement, (
             f"{_INPUTS['chains']}: {label} is movement {docs['chains']['meta']['movement_ids'].get(label)}, "
+            f"this DB says {movement}")
+        assert docs["plan"]["meta"]["movement_ids"].get(label) == movement, (
+            f"{_INPUTS['plan']}: {label} is movement {docs['plan']['meta']['movement_ids'].get(label)}, "
             f"this DB says {movement}")
 
 
@@ -372,7 +390,8 @@ def build(conn: sqlite3.Connection, number: str, movement: int, docs: dict[str, 
     keys = CH._keys_by_bar(chain_part, docs["arc"]["parts"][f"BWV {number}"])
     tones = _tones(harm, levels, raw)
     return Prelude(number=number, label=f"BWV {number}", movement=movement, part=part, chain_part=chain_part,
-                   spans=tuple(_spans(number, chain_part, keys, tones)), windows=tuple(STR._chord_windows(part, block)))
+                   spans=tuple(_spans(number, chain_part, keys, tones)), windows=tuple(STR._chord_windows(part, block)),
+                   keys=keys)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -824,10 +843,89 @@ def validate_in_bar_settlements(preludes: dict[str, Prelude]) -> list[dict]:
 
 
 # ----------------------------------------------------------------------------------------------
+# 6. Downbeats
+# ----------------------------------------------------------------------------------------------
+
+def _downbeat_roots(p: Prelude) -> list[tuple[int, int, CH.Key]]:
+    """(bar, root pc, the bar's own local key) of the hand span sounding at each bar's downbeat."""
+    out: list[tuple[int, int, CH.Key]] = []
+    for bar in range(p.chain_part.bar_lo, p.chain_part.bar_hi + 1):
+        at = p.chain_part.bar_start(bar)
+        sounding = [s for s in p.spans if s.start <= at < s.end]
+        assert len(sounding) == 1, f"{p.label} bar {bar}: {len(sounding)} hand spans sound at its downbeat"
+        out.append((bar, sounding[0].root, p.keys[bar]))
+    return out
+
+
+def _bar_spans(rows: list[dict]) -> list[tuple[int, int]]:
+    return [(int(r["bars"][0]), int(r["bars"][1])) for r in rows]
+
+
+def _inside(line: int, spans: list[tuple[int, int]]) -> bool:
+    """The bar line after bar `line` lies inside one of the spans."""
+    return any(lo <= line and line + 1 <= hi for lo, hi in spans)
+
+
+def stat_downbeats(p: Prelude, docs: dict[str, dict]) -> dict:
+    """The downbeat grid, its links, and each bar line held or changed, by context (docstring 6)."""
+    grid = _downbeat_roots(p)
+    tokens = [roman(root_pc=pc, tonic_pc=key.tonic, tonic_mode=key.mode, token_mode="major") for _b, pc, key in grid]
+    hand = docs["chains"]["validation"]["hand_roots"][p.label]["hand_reading"]
+    devices = _bar_spans(hand["chains"]) + _bar_spans(hand["period_2_runs"])
+    static = [(int(r["bars"][0]), int(r["bars"][1])) for r in docs["plan"]["g5_bass"][p.label]["pedal_edges"]["pedals"]
+              if r["harmony"] == "static"]
+    free: dict[str, dict[str, Counter]] = {"major": defaultdict(Counter), "minor": defaultdict(Counter)}
+    moves: dict[str, dict[str, Counter]] = {"major": defaultdict(Counter), "minor": defaultdict(Counter)}
+    held_lines = 0
+    for (bar, pc, key), (_nb, npc, _nk), token, arriving in zip(grid, grid[1:], tokens, tokens[1:]):
+        held = pc == npc
+        held_lines += int(held)
+        if _inside(bar, static) or _inside(bar, devices):
+            continue
+        free[key.mode][token]["held" if held else "changed"] += 1
+        if not held:
+            moves[key.mode][token][arriving] += 1
+    distinct = [(pc, key) for i, (_b, pc, key) in enumerate(grid) if i == 0 or grid[i - 1][1] != pc]
+    motions = Counter(CH._motion_pcs(a, ka, b, kb) for (a, ka), (b, kb) in zip(distinct, distinct[1:]))
+    return {"bars": len(grid),
+            "grid": " ".join(f"{b}:{PITCH_CLASS_NAMES[pc]}/{t}" for (b, pc, _k), t in zip(grid, tokens)),
+            "degree_counts": dict(sorted(Counter(tokens).items())),
+            "links": sum(motions.values()), "link_counts": dict(sorted(motions.items())),
+            "bar_lines": len(grid) - 1, "held": held_lines,
+            "static_pedal_bar_lines": sum(1 for b, *_ in grid[:-1] if _inside(b, static)),
+            "device_bar_lines": sum(1 for b, *_ in grid[:-1] if _inside(b, devices)),
+            "free_by_mode": {mode: {t: dict(sorted(c.items())) for t, c in sorted(by.items())}
+                             for mode, by in free.items()},
+            "free_moves_by_mode": {mode: {t: dict(sorted(c.items())) for t, c in sorted(by.items())}
+                                   for mode, by in moves.items()}}
+
+
+def _pooled_free_holds(blocks: list[dict]) -> dict:
+    """The family's free bar lines by mode and leaving degree: held and changed counts, pooled."""
+    out: dict[str, dict[str, Counter]] = {"major": defaultdict(Counter), "minor": defaultdict(Counter)}
+    for b in blocks:
+        for mode, by in b["downbeats"]["free_by_mode"].items():
+            for token, counts in by.items():
+                out[mode][token].update(counts)
+    return {mode: {t: {"held": c["held"], "changed": c["changed"]} for t, c in sorted(by.items())}
+            for mode, by in out.items()}
+
+
+def _pooled_free_moves(blocks: list[dict]) -> dict:
+    """The family's free moves by mode, leaving degree and arriving degree, pooled."""
+    out: dict[str, dict[str, Counter]] = {"major": defaultdict(Counter), "minor": defaultdict(Counter)}
+    for b in blocks:
+        for mode, by in b["downbeats"]["free_moves_by_mode"].items():
+            for token, counts in by.items():
+                out[mode][token].update(counts)
+    return {mode: {t: dict(sorted(c.items())) for t, c in sorted(by.items())} for mode, by in out.items()}
+
+
+# ----------------------------------------------------------------------------------------------
 # Report
 # ----------------------------------------------------------------------------------------------
 
-def measure(p: Prelude) -> dict:
+def measure(p: Prelude, docs: dict[str, dict]) -> dict:
     """Every statistic for one prelude, plus the row per hand span."""
     rows = [span_row(p, i) for i in range(len(p.spans))]
     return {"movement": p.movement, "bars": [p.chain_part.bar_lo, p.chain_part.bar_hi],
@@ -838,7 +936,7 @@ def measure(p: Prelude) -> dict:
             "lowest_note": stat_lowest_degrees(rows), "quality": stat_qualities(rows),
             "quality_weight_floor_sensitivity": stat_sensitivity(p),
             "reader_disagreement": stat_reader_disagreement(rows), "in_bar_changes": stat_in_bar(p, rows),
-            "sevenths": stat_sevenths(rows), "rows": rows}
+            "sevenths": stat_sevenths(rows), "downbeats": stat_downbeats(p, docs), "rows": rows}
 
 
 def family(measured: dict[str, dict]) -> dict:
@@ -862,6 +960,8 @@ def family(measured: dict[str, dict]) -> dict:
             "lowest_degree_counts": {d: sum(b["lowest_note"]["degree_counts"][d] for b in blocks)
                                      for d in _LOWEST_DEGREES},
             "bars_with_an_in_bar_change": sum(b["in_bar_changes"]["bars_with_an_in_bar_change"] for b in blocks),
+            "downbeat_free_holds": _pooled_free_holds(blocks),
+            "downbeat_free_moves": _pooled_free_moves(blocks),
             "sevenths": {k: sum(b["sevenths"][k] for b in blocks)
                          for k in ("spans_with_a_seventh", "prepared", "resolves_down", "prepared_and_resolves",
                                    "next_root_differs", "minor_seventh", "major_seventh")},
@@ -881,10 +981,10 @@ def main(argv: list[str]) -> int:
     stamp = to_json(stamp_of(conn, str(args.db)))
     ids = STR._select(conn, _FAMILY)
     docs = {"implied_harmony": STR._harmony_doc(conn, args.db, ids), "arc": _load_yaml("arc"),
-            "chains": _load_yaml("chains")}
+            "chains": _load_yaml("chains"), "plan": _load_yaml("plan")}
     _check_inputs(docs, stamp, ids)
     preludes = {number: build(conn, number, movement, docs) for number, movement in sorted(ids.items())}
-    measured = {number: measure(p) for number, p in preludes.items()}
+    measured = {number: measure(p, docs) for number, p in preludes.items()}
     rows = {number: block["rows"] for number, block in measured.items()}
     doc = {
         "meta": {"measure": "M-A the chord census on the HAND-READ roots",

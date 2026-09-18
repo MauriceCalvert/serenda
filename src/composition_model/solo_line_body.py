@@ -1,75 +1,22 @@
-"""The solo line's body material: its degree walk and a skeleton figure.
+"""The solo line's body material: the skeleton figure.
 
 A SOLO LINE is one sounding voice that carries its own harmony -- the texture of Bach's cello
-preludes (`docs/Tier3_Design/cello_prelude.md` section 8). Two things live here, both of them
-DATA-driven, because the design's numbers are mined and promoted (ruling R7). (The model plan, the
-architecture a piece follows, is `solo_line_plan`'s.)
-
-  * the degree walk -- where a root goes next, drawn from the promoted transition counts (S1's;
-    S3 replaces it with the walk per model);
-  * the figure -- S1 SKELETON ONLY. One diatonic arpeggio per bar, alternating direction, seated in
-    the instrument's band. It exists so the one-voice pipeline can be proven end to end; section
-    8.4's real line (tiles drawn by graded distance, re-fitted, with the seam carrying the leap)
-    lands at S4 and replaces `bar_figure` alone.
+preludes (`docs/Tier3_Design/cello_prelude.md` section 8). The model plan it follows is
+`solo_line_plan`'s and its harmonic walk `solo_line_walk`'s; what lives here is the FIGURE, and it is
+an S1 SKELETON ONLY: one diatonic arpeggio per bar, alternating direction, seated in the instrument's
+band. It exists so the one-voice pipeline can be proven end to end; section 8.4's real line (tiles
+drawn by graded distance, re-fitted, with the seam carrying the leap) lands at S4 and replaces
+`bar_figure` alone.
 """
 from __future__ import annotations
 
-import os
 from fractions import Fraction
 
-import yaml
-
-from common.constants import _ROOT
-from rng import RngSource
 from register.skeleton import key_pos_midi
 
-_GRAMMAR = ("data", "grammars", "cello_prelude", "walk_degrees.yaml")
-_MAJOR_PATH = ("degree_grammar", "major_regions", "family")
-_DEGREE_NUMERALS = ("I", "II", "III", "IV", "V", "VI", "VII")
 _TRIAD_STEPS = (0, 2, 4)            # diatonic positions of a triad above its root
 _OCTAVE_POSITIONS = 7               # diatonic positions in an octave
 _SEMITONES_PER_OCTAVE = 12
-
-
-def _transitions() -> dict[str, dict[str, int]]:
-    """`degree -> {next degree: count}` from the promoted major-region grammar."""
-    path = os.path.join(_ROOT, *_GRAMMAR)
-    with open(path, encoding="utf-8") as handle:
-        raw = yaml.safe_load(handle)
-    for key in _MAJOR_PATH:
-        assert isinstance(raw, dict) and key in raw, f"{path}: no `{'.'.join(_MAJOR_PATH)}` block"
-        raw = raw[key]
-    table = {n: raw[f"{n}_to"]["value"] for n in _DEGREE_NUMERALS if f"{n}_to" in raw}
-    assert table, f"{path}: the major-region grammar states no transition"
-    return table
-
-
-def walk_degrees(*, bars: int, rng: RngSource) -> tuple[int, ...]:
-    """One root degree per bar, walked through the promoted counts (one chord per bar, S2.2).
-
-    The walk starts on the tonic and draws each next degree in proportion to how often Bach's
-    hand-read roots make that move. A degree the table does not leave returns to the tonic."""
-    assert bars > 0, f"a solo line needs at least one bar, got {bars}"
-    table = _transitions()
-    degrees = [1]
-    while len(degrees) < bars:
-        options = table.get(_DEGREE_NUMERALS[degrees[-1] - 1], {})
-        if not options:
-            degrees.append(1)
-            continue
-        names = sorted(options)
-        weights = [int(options[n]) for n in names]
-        assert all(w > 0 for w in weights), f"a transition count must be positive: {options}"
-        pick = rng.randrange(sum(weights))
-        running = 0
-        chosen = names[-1]
-        for name, weight in zip(names, weights):
-            running += weight
-            if pick < running:
-                chosen = name
-                break
-        degrees.append(_DEGREE_NUMERALS.index(chosen) + 1)
-    return tuple(degrees)
 
 
 def bar_figure(

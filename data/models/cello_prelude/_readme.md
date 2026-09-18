@@ -75,7 +75,15 @@ disagrees with the mined movement, a drifted value, a dead path, a flipped deriv
   a non-empty `silence` is a rest, `modal_ioi: 1/32` is the trill (1009 bar 86), `figure_class` is
   the bar's figure. `final_chord` gives the last sonority's spacing above the bass.
 - **`chains`** is the hand-read chain coverage: chains of four or more chords moving the same way.
-  1007 has none; they belong to the 1009 model.
+  1007 has none; they belong to the 1009 model. `chains.hand` lists them as rows (class, bars, chord
+  count, each root at its `bar.beat` position in the model's own key, the bass class).
+- **`sequences`** are the period-2 runs of the hand grid: a two-chord cell restated at a constant step,
+  `classes` naming its two link classes in order. With the chains they are the model's HARMONIC DEVICES:
+  the solo line's walk holds their link classes at these bars and draws their roots (cello_prelude.md
+  S8.11), so a piece on this model keeps Bach's sequences without copying his roots.
+- **`phase_degrees`** is the chord-time share of each degree in the model's own dominant-pedal block and
+  close (hand roots). The walk keeps those two spans to the degrees listed, and reaches the arch's close
+  by V -> I (S8.11).
 
 ## What these files deliberately do NOT carry
 

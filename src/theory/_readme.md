@@ -10,6 +10,9 @@ decisions are made here, only computations.
 - `harmony_degrees.py` — degree arithmetic and pitch levels.
 - `harmony_intervals.py` — invertible-counterpoint consonance.
 - `harmony_scale.py` — key parsing and diatonic position → MIDI.
+- `root_motion.py` — the class of a move from one chord root to the next (falling fifth, rising step,
+  ...; a key's own diminished fifth reads as a fifth): ONE definition, shared by the cello-prelude
+  mines and the solo line's walk.
 - `harmony_seat.py` — compass seating on the octave grid and pitch-level bounds.
 - `harmony_realise.py` — realise degree / pitch-level voices into tied MIDI statements.
 - `grid_harmony.py`, `grid_harmony_spelling.py` — pure harmonic-grid query and coordinated

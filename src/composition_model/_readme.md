@@ -44,9 +44,11 @@ branch in the pipeline.
   over a planned bass. It draws ONE model plan per piece from the genre's `plan_models:` directory
   (ruling R4) and takes its length, metre, key journey and spans from it; `solo_line_plan.py` draws
   the model and instantiates it in the drawn key as a `ModelPlan` (`solo_line_plan_parts.py` reads
-  each part of the model file, `solo_line_trace.py` states it in the trace), and
-  `solo_line_body.py` walks the roots through the promoted degree grammar and realises the line (a
-  skeleton figure until build stage S4).
+  each part of the model file, `solo_line_trace.py` states it in the trace), `solo_line_walk.py` draws
+  the harmonic walk -- Bach's free grammar (`solo_line_walk_grammar.py`) conditioned on the model's
+  anchors (`solo_line_walk_anchors.py`) and bar-line rules (`solo_line_walk_rules.py`), by exact
+  conditioned sampling -- and `solo_line_body.py` realises the line (a skeleton figure until build
+  stage S4).
 
 (The ritornello Form, `RitornelloModel`, was cut entire at 76c3e711; `__init__.py` records it and
 the Forms deleted before it.)

@@ -9,11 +9,12 @@ its slot-to-chord-member map across a re-fit, which is exactly what a voice woul
 The Form is a technique, not a genre (M009): any solo melodic instrument can take it. The genre
 file names its model directory (`plan_models:`) and its consort; this module names neither.
 
-STAGE: S2 of section 8.9 (section 8.10). The PLAN is the drawn model's: one Bach piece per
+STAGE: S3a of section 8.9 (sections 8.10, 8.11). The PLAN is the drawn model's: one Bach piece per
 composition (ruling R4), its metre (`pinned_metre`), its key itinerary as the key journey, one span
 per phase split at the key changes, and the whole architecture carried on `FormalPlan.model_plan`.
-The WALK is S1's (`solo_line_body.walk_degrees`, replaced at S3) and the FIGURE a skeleton
-(`solo_line_body.bar_figure`, replaced at S4). Nothing here appends a stamped close: like the canon
+The WALK is `solo_line_walk`: Bach's grammar conditioned on that architecture, the model's own devices
+held as link classes at their bars. The FIGURE is still a skeleton (`solo_line_body.bar_figure`,
+replaced at S4). Nothing here appends a stamped close: like the canon
 Form, this model states its own final music (section 8.5) and returns no cadence request.
 """
 from __future__ import annotations
@@ -26,10 +27,12 @@ from common.domain import (CadenceSpec, DramaturgicArc, FigurationSpec, FormalPl
                            GeneratedSubjectPair, HarmonicGrid, HarmonicSlot, ModelPlan, Note,
                            ResolvedBrief, Scoring)
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
-from composition_model.solo_line_body import bar_figure, bar_onsets, walk_degrees
+from composition_model.solo_line_body import bar_figure, bar_onsets
 from composition_model.solo_line_plan import (drawn_model, model_bars, model_labels, model_metre,
                                               model_plan, plan_spans)
 from composition_model.solo_line_trace import plan_lines, spans_line
+from composition_model.solo_line_walk import draw_walk
+from composition_model.solo_line_walk_grammar import load_walk_grammar
 from emission.emit import RawVoices, spell_and_emit
 from planner.harmonic_planner import plan_harmonic_grid
 from register.skeleton import key_pos_midi
@@ -121,10 +124,11 @@ class SoloLineModel(CompositionModel):
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
-        """One span per phase, split at the key changes, each reading S1's walk in its own key."""
+        """One span per phase, split at the key changes, each carrying the harmonic walk (S3a: Bach's
+        grammar conditioned on the model's architecture) as degrees of its own key."""
         plan = _plan(brief=brief)
         assert total_bars == plan.bars, f"the piece is {total_bars} bars but {plan.model} is {plan.bars}"
-        walk = walk_degrees(bars=total_bars, rng=content_rng)
+        walk = draw_walk(plan=plan, grammar=load_walk_grammar(), rng=content_rng)
         spans = plan_spans(plan=plan)
         tracer.trace_decision(spans_line(spans=spans))
         figurations = [

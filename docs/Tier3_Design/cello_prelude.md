@@ -589,7 +589,8 @@ same register, a leading tone rises in register (§2.11). Those are checks, not 
   material, at about 1 bar in 20 (§2.10). The half-bar clock is not used.
 - **Degrees** are drawn from the grammar in §2.2 (V→I 24/27 in major, 20/25 in minor; II→V 14/18; I to II, V, IV).
   Chains of four or more falling fifths belong to the 1008 and 1009 models only; the 1007 model gets cells of at most
-  two links.
+  two links. *(Revised at S3a, §8.11: the model's chains and period-2 sequences are held at its bars as link classes,
+  and the free bars are drawn from the grammar measured OUTSIDE them, conditioned on the architecture's anchors.)*
 - **Chord members are planned by weight, not presence** (§2.10): the fifth may be absent (it is in 50 of 176 spans),
   the root may be absent in a rootless dominant, and the third is the member that carries the identity.
 - **The bass is a plan of anchors**: one anchor per chord window, re-struck 1.2-2.2 times a bar, root under about
@@ -714,10 +715,12 @@ choice the mined data does not make for us):
   left for S4's line by design (§8.10 Outcome).
 - **S3 — the walk.** Bar clock, degree grammar, chains per model, beat-3 in-bar changes, and the bass anchor per
   chord window seated by the role law (§8.3; S2 plans only the model's pedal RUNS). Gate: the realised degree and
-  root-motion distributions sit inside Bach's bands.
+  root-motion distributions sit inside Bach's bands. **S3a (the walk of roots) DONE 2026-09-18** (§8.11): Bach's free
+  grammar conditioned on the model's anchors and devices, gate met on both models. Next: S3b chord quality by
+  weight, S3c the beat-3 changes, S3d the bass anchors.
 - **S4 — the line.** Tiles, graded distance, re-fit, seam and leap rules, pedal anchor reset. Gate: error-clean
-  surface — including seed 1001's bars 49-60, where the S1 skeleton loops a repeated ii-V-I (§8.10) — and the style
-  statistics (§2.12) of the output inside Bach's bands.
+  surface — including seed 1001's bars 6-8 and 81-88, where the skeleton turns a held chord into identical bars
+  (§8.11) — and the style statistics (§2.12) of the output inside Bach's bands.
 - **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration test.
 - **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
   ear (the only acceptance gate).
@@ -777,7 +780,7 @@ misses are mine, not the plan's:**
   diatonic" held for the skeleton's raw pitches but not for the spelled ones. Correct harmony, warranted by the slot;
   nothing to change.
 - **One ERROR, `literal_repeat`: bars 49-60 loop a 3-bar cell four times.** S1's walk drew ii-V-I four times running
-  there (ii→V is 14 of 18 in the grammar, V→I 24 of 27, I→ii 10 of 24), and the skeleton figure is a pure function
+  there (ii→V is 14 of 18 in the grammar, V→I 24 of 27, I→ii 10 of 27), and the skeleton figure is a pure function
   of degree, key and a direction that locks into the walk's own period — in 3/4 every 3-note triad sits low and
   rises — so a looping walk is a looping surface, note for note. **This is latent in S1, not made by S2:** S1 drew
   the same model and walk for seed 1001 (in 4/4), and its gate composed only seed 1000. It is **not patched** here:
@@ -787,6 +790,125 @@ misses are mine, not the plan's:**
 
 The C♯ miss and the loop were read off the outputs, not found by re-running; there was no second compose. No Bob or
 Chaz checkpoint: the line is still a skeleton, with no music to judge.
+
+### 8.11 S3, the walk: what the measurement adds, and the design (2026-09-18)
+
+**Three facts §8.3 did not use,** all on the hand grid read at each bar's downbeat:
+
+- **Most of the harmony is schemata, not free succession** [HAND, `chains.yaml` `hand_reading.chains` and
+  `period_2_runs`]. Besides the chains, the grid carries *period-2 runs* — a two-chord cell restated at a constant
+  step: falling fifth + rising step, V→I pairs climbing by step (1007 bars 9-14 and 16-21; 1009 bars 12-20, 57-63,
+  68-73); rising fifth + falling fifth, the I-V oscillation (1009 bars 1-6); falling step + falling fifth (1009
+  25-31); falling fifth + falling third in legs rising by step, the climb (1009 36-45). With the chains they carry
+  about a third of 1007's chord changes and about two thirds of 1009's. §8.3's walk ("degrees drawn from the
+  grammar") reproduces the link statistics and none of this order — the operator's standing steer is gestures,
+  not statistics.
+- **The architecture's harmonic anchors hold on both models' grids** [HAND]: every static pedal sits under a held V
+  (3 of 3); every pedal run with changing harmony opens on a chord whose triad holds the pedal (16 of 16); every
+  region's first root is diatonic in both the key it leaves and the key it enters — a pivot (6 of 6); every region
+  contains a V→I in its own key (8 of 8); the dominant block opens on V and the apex bar's chord holds the apex's
+  pitch class (2 of 2 each); the piece reaches the arch's close by V→I — V on the bar before the close, I on its
+  first bar (1007 bars 41-42, 1009 bars 80-81); and the block and the close keep to the degrees the model's own
+  block and close use (1007: block V and I, close I; 1009: close I, III and IV), which the grid's downbeats obey bar
+  for bar.
+- **A held chord is a prolongation of I or V** [HAND]: of the 18 downbeat bar lines where the chord does not change,
+  16 hold I or V (one holds ii, one is the 1009 bar 13-14 pivot on G). A hold is a property of the degree, not a
+  coin per bar.
+
+And one defect in the S0 grammar, fixed: `walk_degrees.yaml`'s `root_motion` had promoted the M2 reader's link
+classes (`parts.<bwv>.link_classes`) under `basis: hand`; it now carries the hand reading (1007: 30 links, falling
+fifth 0.600; 1009: 74 links, 0.541), which is what §2.2 states.
+
+**The walk (S3a) — the design that follows.** One chord per bar, drawn as a Markov chain over degrees CONDITIONED on
+the architecture: exact conditioned sampling (backward messages over the bars, then a forward draw), so every anchor
+holds and every free bar follows Bach's grammar as far as the anchors let it.
+
+- **Grammar: the FREE moves and holds** — Bach's downbeat bar lines outside the static pedals and the devices, by
+  mode and leaving degree: where the chord went and how often it stayed (a new census statistic, promoted to
+  `walk_free.yaml`). Not the span transition table in `walk_degrees.yaml`: that counts the chains' and sequences'
+  own links too, and the devices already sound theirs at the model's bars, so drawing free bars from it would
+  sound the falling fifths twice. The free table is less fifth-bound (falling fifth 16 of 36 free moves in major,
+  against 59 of 98 in the span table) and keeps the falling steps and thirds Bach's free bars use.
+- **The model's devices at the model's bars, as class patterns, never as roots.** Each hand chain and period-2 run of
+  the model constrains the LINKS inside it — the class of each root change, and a hold where Bach holds — so its
+  degrees follow from its first root, which is drawn under the anchors. The devices are promoted into the model
+  files (`chains.hand` and `sequences`).
+- **Anchors:** bar 1 and the final bar on I; the FINAL CADENCE (V on the bar before the arch's close, I on its first
+  bar); a static pedal held on V; a changing-harmony pedal run opening on a chord whose triad holds the pedal; the
+  dominant block opening on V; the apex bar's chord holding the apex; the block and the close keeping to the
+  model's own degrees there (`phase_degrees`, promoted into the model files); a V→I inside every region; a region's
+  first chord a pivot, reached by the key it leaves.
+- **Why the last two anchors were added before the confirming compose:** the first gate run passed, but working out
+  the walk seed 1000 would draw showed the 1007 block walking V III I I I with no cadence into the final bar (41 I
+  held into 42), and seed 1001's closing tonic pedal carrying five bars of V. The averages were inside Bach's bands;
+  the ending was not his. Both anchors are his, 2 of 2.
+- **No run of one link class past two links outside the model's devices** (a chain is four or more chords; 1007 has
+  none, so a 1007 piece has none).
+
+What varies between two pieces on one model: every free bar and the first root of every device (within its anchors),
+then at S3b-S3d the chord qualities, the beat-3 changes and the bass. What does not: the keys, the pedals, where the
+devices fall and their classes, the block, the apex bar and the close.
+
+**The rest of S3, each its own step and gate:** S3b chord quality by weight (the applied dominant on a root that
+falls a fifth: §2.13 measured that this one reading takes the chromatic faults on a root grid from 111 to 27); S3c
+the beat-3 in-bar changes (the 1007 model's three); S3d the bass anchor per chord window, seated by the role law.
+
+**Gate (S3a):** the sampler asserts every anchor and device on every draw (tested with fixtures it must refuse), and
+Bach's own downbeat grid must be a draw it can make (every root admitted, every link allowed, positive weight). Over
+200 draws per model, the pooled share of each link class and of each downbeat degree sits inside Bach's own share
+for that model widened to two standard errors at his own count (a Wilson interval, so a share of 0 keeps a band).
+
+**Prediction for the measuring run** (1007 in C, 1009 in F; worked on paper from the free table's stationary
+distribution — I 0.35, V 0.37, II 0.17, III 0.06, IV 0.04, VI 0.02 — plus each model's forced bars):
+
+- **1007:** both of its sequences are FORCED to Bach's roots by their anchors (bar 11's two-bar A-minor region must be
+  V-I, and the static V at 21 fixes the second from its end), so 19 of 42 bars are fixed and 23 are free. Links ≈
+  falling fifth 0.49 (band 0.42-0.77), rising step 0.30 (0.13-0.44), rising fifth / falling step ≈ 0.07, falling
+  third ≈ 0.04, no tritone. Degrees ≈ V 0.42 — the tightest margin, against a band starting at 0.375, because
+  Bach holds V longer than the free table does outside the static pedals — I 0.33, II 0.12, III and IV about 0.05,
+  VI 0.03, VII 0.
+- **1009:** the devices fix most link classes, so the link shares sit near Bach's (falling fifth ≈ 0.54). The roots
+  inside the devices VARY: the chain over the dominant pedal can start on three roots (its apex bar admits I, III
+  or V), the chain at 9-13 on at least two. Degrees ≈ I 0.30, V 0.25, II 0.15, III 0.06, IV 0.07, VI 0.08,
+  VII 0.03 — all inside.
+- Both: every draw keeps every rule; more than half of 200 draws are distinct.
+
+**Outcome of the first measuring run (before the last two anchors):** inside every band, and close to the prediction —
+1007 falling fifth 0.517, rising step 0.268, V 0.422, I 0.325, II 0.122; 1009 falling fifth 0.566, I 0.328, V 0.279,
+VII 0.034; all 200 draws distinct on both. Two detail misses, both about how far a device's roots vary: the 1009
+chain at 9-13 is FORCED to Bach's start (its E start cannot be reached from bar 7 by any free move, its G start
+leaves the V region without its V→I), and the chain over the dominant pedal starts on 2 roots, not 3. The free
+table is sparse where a device begins, so fewer starts survive than the anchors alone allow.
+
+**Prediction for the second run (with the final cadence and the block/close degrees):** the block and the close
+tighten toward Bach's — 1007's block becomes V {V,I} I {V,I} V with its close I, so V rises to about 0.45 and III
+falls to about 0.03; 1009's close keeps to I, III and IV after V→I at bars 80-81, so I rises to about 0.34 and V
+falls to about 0.26. The link shares barely move. Every draw keeps every rule; the draws stay distinct.
+
+**Outcome of the second run — the S3a gate met:** 1007 V 0.446, I 0.327, III 0.042, falling fifth 0.534; 1009 I
+0.341, V 0.263, falling fifth 0.566; every share inside Bach's band, every draw keeps every rule, all 200 draws
+distinct on both models, and Bach's own downbeat grid is a draw the walk can make on both
+(`tests/analysis/cello_prelude_walk_rules_test.py`).
+
+**Prediction for the confirming compose** (the walks are pure functions of the seed, computed beforehand): seed 1000
+(1007 in C) plays `I II V I | G: II V I II V I | Dm: V I | C: III VI V I IV V I II V V I I V I V I II V I V V V I I
+V V I I V I` — the block at 37-42 is V V I I V I, the final cadence V→I. Seed 1001 (1009 in F) keeps Bach's opening
+and chain at 9-13 (both forced), starts the chain over the dominant pedal on V (bar 47), and closes with eight bars
+of I (81-88) after V→I at 80-81. Checker: **1000, 0 errors** — its only three-bar hold, the static V at 32-34, gives
+a four-note skeleton figure that alternates direction, so no bar repeats three times; **1001, exactly 1 error, a
+`literal_repeat` at 81-88** — in 3/4 the skeleton's three-note tonic triad sits low and rises every bar, so eight
+held bars are eight identical ones. That is the skeleton again (S4's gate), not the walk: Bach holds the tonic
+through 81-83 and 86-88 himself. `monotone_pitch_field` warns at 9 pitch classes on both (the minor dominant's raised
+leading tone adds C♯); `bar_shape_repeat` warnings come from the skeleton contour.
+
+**Outcome (one compose, `output\s3a_confirm` in the worktree):** the traces are the predicted walks bar for bar —
+every device line, 1000's block V V I I V I into its final I, 1001's close. Seed 1000 as predicted: 0 errors, 9
+pitch classes. **Seed 1001 had one error more than predicted: a second `literal_repeat`, bars 6-8.** The walk holds
+the F chord from bar 6 through bar 8 — bar 8 opens the C region on F, IV of C, the same chord as I of F: a pivot by
+hold, which the rules allow and Bach makes himself (1009 bars 13-14, G held from G major into A minor). My
+prediction listed held chords by degree AND key, so a hold across a key change escaped it; the walk did what it is
+built to do, and the three identical bars are the skeleton's, like 81-88. No second compose. **S4's gate now names
+seed 1001 bars 6-8 and 81-88** (the S2 loop at 49-60 is gone with S1's walk).
 
 ## 9. Rulings on the design (operator, 2026-09-17)
 

@@ -80,8 +80,10 @@ degree_grammar:
     preludes: [BWV 1007, BWV 1008, BWV 1009]
     basis: hand
     note: >-
-      Pooled minor regions, carried for the 1008 model that R5 defers -- 1008's own key plan plus
-      the minor regions inside the two majors. Not used by a major piece.
+      Pooled minor regions: 1008's own key plan plus the minor regions inside the two majors (1007's
+      ii, 1009's fifteen-bar vi). Every row is promoted -- S0 had left out VI, VII and III as "not used
+      by a major piece", which the majors' own minor regions contradict (1009 bar 25-26 is VI -> V).
+      The walk itself draws its free bars from walk_free.yaml, measured outside the devices.
     source_base: [chains.yaml, family, transitions_hand_roots, minor_regions]
     transitions: {value: 70, source: [transitions]}
     V: {value: 25, source: [from, V, n]}
@@ -92,26 +94,35 @@ degree_grammar:
     IV_to: {value: {V: 6, I: 1}, source: [from, IV, to]}
     II: {value: 6, source: [from, II, n]}
     II_to: {value: {V: 5, I: 1}, source: [from, II, to]}
+    VI: {value: 5, source: [from, VI, n]}
+    VI_to: {value: {V: 3, I: 1, VII: 1}, source: [from, VI, to]}
+    VII: {value: 2, source: [from, VII, n]}
+    VII_to: {value: {III: 1, VI: 1}, source: [from, VII, to]}
+    III: {value: 1, source: [from, III, n]}
+    III_to: {value: {II: 1}, source: [from, III, to]}
 
 # ------------------------------------------------------------- root motion and the chains of four
 root_motion:
+  note: >-
+    The link classes between consecutive HAND roots (the grid's chord changes, in-bar changes
+    included). Re-promoted 2026-09-18 from the hand reading: S0 had cited `parts.<bwv>.link_classes`,
+    which the mined file's header puts on the M2 chord reader (1007: 37 links, falling fifth 0.405)
+    while labelling it hand. The hand reading is the authority (cello_prelude.md S2.2, S7).
   BWV 1007:
     preludes: [BWV 1007]
     basis: hand
     note: falling fifths never run past two links here; the cell is rising step + fifth down + fifth down.
-    source_base: [chains.yaml, parts, BWV 1007, link_classes]
-    links: {value: 37, source: [links]}
-    counts: {value: {falling_fifth: 15, rising_fifth: 2, rising_step: 6, falling_step: 4, falling_third: 4, rising_third: 4, tritone: 2}, source: [counts]}
-    shares: {value: {falling_fifth: 0.405, rising_fifth: 0.054, rising_step: 0.162, falling_step: 0.108, falling_third: 0.108, rising_third: 0.108,
-        tritone: 0.054}, source: [shares]}
+    source_base: [chains.yaml, validation, hand_roots, BWV 1007, hand_reading]
+    links: {value: 30, source: [links]}
+    shares: {value: {falling_fifth: 0.6, rising_fifth: 0.1, rising_step: 0.233, falling_step: 0.033, falling_third: 0.033, rising_third: 0.0,
+        tritone: 0.0}, source: [link_shares]}
   BWV 1009:
     preludes: [BWV 1009]
     basis: hand
-    source_base: [chains.yaml, parts, BWV 1009, link_classes]
-    links: {value: 81, source: [links]}
-    counts: {value: {falling_fifth: 39, rising_fifth: 8, rising_step: 13, falling_step: 8, falling_third: 10, rising_third: 3, tritone: 0}, source: [counts]}
-    shares: {value: {falling_fifth: 0.481, rising_fifth: 0.099, rising_step: 0.16, falling_step: 0.099, falling_third: 0.123, rising_third: 0.037,
-        tritone: 0.0}, source: [shares]}
+    source_base: [chains.yaml, validation, hand_roots, BWV 1009, hand_reading]
+    links: {value: 74, source: [links]}
+    shares: {value: {falling_fifth: 0.541, rising_fifth: 0.068, rising_step: 0.203, falling_step: 0.081, falling_third: 0.108, rising_third: 0.0,
+        tritone: 0.0}, source: [link_shares]}
 chains:
   note: >-
     A chain is four or more chords moving by one class. It is a device of the 1009 model, absent

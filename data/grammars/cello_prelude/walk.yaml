@@ -137,7 +137,7 @@ bass:
     restated_in_each_figure_window: {value: 0.792, source: [strands.yaml, family_ranges, bass_restated_in_each_figure_window, per_part, BWV 1007], basis: meas}
     opens_the_chord_window: {value: 0.449, source: [strands.yaml, family_ranges, bass_opens_the_chord_window, per_part, BWV 1007], basis: meas}
     is_the_root: {value: 0.426, source: [strands.yaml, family_ranges, bass_root, per_part, BWV 1007], basis: reader}
-    pedal_block: {value: D3 37-41, source: [chains.yaml, parts, BWV 1007, apex_block], basis: hand}
+    pedal_block: {value: D3 37-41, source: [chains.yaml, parts, BWV 1007, apex_block], basis: meas}
     final_home_return_bar: {value: 13, source: [chains.yaml, parts, BWV 1007, final_home_return_bar], basis: reader}
     phase_types: {value: {opening: ['1-5'], excursion: ['6-15'], home_stretch: ['16-36'], pedal_block: ['37-41'], close: ['42']},
       source: [chains.yaml, parts, BWV 1007, phase_types], basis: reader}
@@ -147,7 +147,7 @@ bass:
     restated_in_each_figure_window: {value: 0.617, source: [strands.yaml, family_ranges, bass_restated_in_each_figure_window, per_part, BWV 1009], basis: meas}
     opens_the_chord_window: {value: 0.467, source: [strands.yaml, family_ranges, bass_opens_the_chord_window, per_part, BWV 1009], basis: meas}
     is_the_root: {value: 0.422, source: [strands.yaml, family_ranges, bass_root, per_part, BWV 1009], basis: reader}
-    pedal_block: {value: G2 45-61, source: [chains.yaml, parts, BWV 1009, apex_block], basis: hand}
+    pedal_block: {value: G2 45-61, source: [chains.yaml, parts, BWV 1009, apex_block], basis: meas}
     final_home_return_bar: {value: 29, source: [chains.yaml, parts, BWV 1009, final_home_return_bar], basis: reader}
     phase_types: {value: {opening: ['1-6'], excursion: ['7-30'], home_stretch: ['31-44', '62-80'], pedal_block: ['45-61'], close: ['81-88']},
       source: [chains.yaml, parts, BWV 1009, phase_types], basis: reader}

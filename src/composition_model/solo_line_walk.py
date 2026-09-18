@@ -1,0 +1,140 @@
+"""The solo line's HARMONIC WALK (S3a): one chord root per bar, drawn from Bach's grammar CONDITIONED on the
+model's architecture (`docs/Tier3_Design/cello_prelude.md` S8.11).
+
+The grammar is the hand grid's own: how often a degree moves to each other degree (the family transition
+counts, major and minor regions apart) and how often it is held across a free bar line (the census's
+downbeat holds). The architecture is `solo_line_walk_rules`: the anchors, the model's devices as link
+classes at their own bars, the run cap, the pivots and every region's V->I.
+
+The draw is EXACT conditioned sampling. A backward pass gives, for every bar and walk state, the weight of
+every way of finishing the piece that honours every rule after it; the forward draw then takes each next
+chord in proportion to its grammar weight times that weight. So every anchor holds on every draw, and the
+free bars follow the grammar exactly as far as the anchors let them -- never a draw that is patched, never
+a retry. A state is the root, whether the region's V->I has sounded, the last link's class and how long its
+run is (a hold is no link: it keeps both). A weight is rescaled bar by bar; only its ratios matter.
+"""
+from __future__ import annotations
+
+import functools
+from itertools import product
+
+from common.domain import ModelPlan
+from composition_model.solo_line_walk_grammar import WalkGrammar
+from composition_model.solo_line_walk_rules import HOLD, NUMERALS, BarRule, bar_rules, token
+from rng import RngSource
+from theory.root_motion import LINK_CLASSES, TRITONE, link_class
+
+_RUN_CAP = 2            # links of one class outside a device: four chords one way is a chain (S8.11)
+_RUN_PAST = 3           # a run is only ever compared with the cap, so every length past it is one state
+_CLASSES: tuple[str | None, ...] = (None,) + LINK_CLASSES + (TRITONE,)
+_DOMINANT, _TONIC = "V", "I"
+
+State = tuple[int, bool, "str | None", int]
+
+
+def draw_walk(*, plan: ModelPlan, grammar: WalkGrammar, rng: RngSource) -> tuple[int, ...]:
+    """One degree (1-7) per bar, each in its own bar's key: the piece's harmonic walk."""
+    rules = bar_rules(plan=plan)
+    roots = walk_roots(rules=rules, grammar=grammar, beta=backward(rules=rules, grammar=grammar), rng=rng)
+    return tuple(NUMERALS.index(token(root=root, key=rule.key)) + 1 for root, rule in zip(roots, rules))
+
+
+def walk_roots(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[dict[State, float]],
+               rng: RngSource) -> list[int]:
+    """One root (pitch class) per bar, drawn forward through the backward weights `beta`."""
+    start: State = (rules[0].roots[0], False, None, 0)
+    assert start in beta[0], (
+        "no walk honours every anchor and device from bar 1 -- the architecture cannot be realised with "
+        "this grammar (a rule in solo_line_walk_rules contradicts the promoted data)")
+    roots = [start[0]]
+    state = start
+    for bar in range(len(rules) - 1):
+        state = _choose(rules=rules, grammar=grammar, beta=beta, bar=bar, state=state, rng=rng)
+        roots.append(state[0])
+    return roots
+
+
+def backward(*, rules: tuple[BarRule, ...], grammar: WalkGrammar) -> list[dict[State, float]]:
+    """For every bar, the (rescaled) weight of finishing the piece from each live state."""
+    beta: list[dict[State, float]] = [{} for _ in rules]
+    beta[-1] = {s: 1.0 for s in _states(rules[-1]) if _alive(rules[-1], s)}
+    for bar in range(len(rules) - 2, -1, -1):
+        found: dict[State, float] = {}
+        for state in (s for s in _states(rules[bar]) if _alive(rules[bar], s)):
+            total = sum(w * beta[bar + 1].get(s2, 0.0)
+                        for w, s2 in _successors(rules=rules, grammar=grammar, bar=bar, state=state))
+            if total > 0:
+                found[state] = total
+        top = max(found.values(), default=1.0)
+        beta[bar] = {s: v / top for s, v in found.items()}
+    return beta
+
+
+def _choose(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[dict[State, float]],
+            bar: int, state: State, rng: RngSource) -> State:
+    """The next state, in proportion to its grammar weight times the weight of finishing from it."""
+    options = [(w * beta[bar + 1][s2], s2) for w, s2 in _successors(rules=rules, grammar=grammar, bar=bar, state=state)
+               if s2 in beta[bar + 1]]
+    assert options, f"bar {bar + 2}: nothing continues a live walk; the backward pass and the draw disagree"
+    pick = rng.random() * sum(w for w, _s in options)
+    for weight, following in options:
+        pick -= weight
+        if pick < 0:
+            return following
+    return options[-1][1]
+
+
+def _states(rule: BarRule) -> list[State]:
+    return list(product(rule.roots, (False, True), _CLASSES, range(_RUN_PAST + 1)))
+
+
+def _alive(rule: BarRule, state: State) -> bool:
+    """A region's last bar is only reached once its V->I has sounded."""
+    return state[1] or not rule.closes
+
+
+def _successors(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, bar: int,
+                state: State) -> list[tuple[float, State]]:
+    out = []
+    for root in rules[bar + 1].roots:
+        stepped = step(rule=rules[bar], following=rules[bar + 1], grammar=grammar, state=state, root=root)
+        if stepped is not None:
+            out.append(stepped)
+    return out
+
+
+def step(*, rule: BarRule, following: BarRule, grammar: WalkGrammar, state: State,
+         root: int) -> tuple[float, State] | None:
+    """The weight and the next state of moving from `state` at one bar to `root` at the next, or None
+    when a rule forbids it. Read the leaving chord in its key and the arriving one in its own, as the
+    mined table counts a move across a region seam."""
+    here, heard, last, run = state
+    heard = heard and following.region == rule.region
+    mode, leaving = rule.key[1], _token(here, rule.key)
+    if root == here:
+        free = rule.link is None and HOLD not in rule.refused
+        weight = grammar.hold(mode, leaving) if free else float(rule.link == HOLD)
+        return (weight, (root, heard, last, run)) if weight > 0 else None
+    cls = _link(here, rule.key, root, following.key)
+    forced = rule.link is not None
+    if (rule.link == HOLD or (forced and cls != rule.link)) or (not forced and cls in rule.refused):
+        return None
+    run = min(run + 1, _RUN_PAST) if cls == last else 1
+    if run > _RUN_CAP and not rule.in_device:
+        return None
+    arriving = _token(root, following.key)
+    weight = 1.0 if forced else (1.0 - grammar.hold(mode, leaving)) * grammar.move(mode, leaving, arriving)
+    cadence = leaving == _DOMINANT and arriving == _TONIC and following.region == rule.region
+    return (weight, (root, heard or cadence, cls, run)) if weight > 0 else None
+
+
+@functools.lru_cache(maxsize=None)
+def _token(root: int, key: tuple[int, str]) -> str:
+    found = token(root=root, key=key)
+    assert found is not None, f"root {root} is not on the natural scale of {key}; bar_rules admits no such root"
+    return found
+
+
+@functools.lru_cache(maxsize=None)
+def _link(root_a: int, key_a: tuple[int, str], root_b: int, key_b: tuple[int, str]) -> str:
+    return link_class(root_a=root_a, key_a=key_a, root_b=root_b, key_b=key_b)

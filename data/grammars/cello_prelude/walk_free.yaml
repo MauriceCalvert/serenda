@@ -1,0 +1,59 @@
+# THE FREE WALK of a solo-cello prelude -- how a chord moves or holds on a bar line that neither the
+# model's devices nor a static pedal fixes, and Bach's own downbeat grid the walk is judged against.
+# Layer 2 of docs/Tier3_Design/cello_prelude.md S8.11 (build stage S3a). A companion of walk.yaml
+# (M007), read with it and under the same contract: every `value` is a verbatim leaf of
+# data/mined/cello_preludes/, named by its `source`, and re-derived by
+# tests/analysis/cello_prelude_grammar_test.py. Contract: _readme.md beside this file.
+# Everything here is read at each bar's DOWNBEAT on the hand grid -- the census's statistic 6 -- because
+# the walk draws one chord per bar.
+schema_version: 1
+measure: S3a the free walk and the downbeat reference, promoted from the census's downbeat statistic
+reads: [census.yaml]
+models_built_first: [BWV 1007, BWV 1009]
+
+corpus:
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  stamp: {value: {schema: canonical, db_label: canonical.db, derivations: ['decorate@2.0.0@2026-09-17T15:23:02',
+        'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
+        'select@2.0.0@2026-09-17T15:23:02']}, source: [census.yaml, meta, corpus]}
+
+# ----------------------------------------------- the walk's own grammar: free moves and free holds
+free_grammar:
+  note: >-
+    The downbeat bar lines OUTSIDE the static pedals and the hand devices, by the mode of the leaving
+    chord's key and the degree it leaves. `moves` is where it went (the arriving degree in its OWN bar's
+    key, as the hand grammar reads a region seam); `holds` how often it stayed. The walk draws its free
+    bars from these alone: the devices carry their own links at the model's bars, and the span table in
+    walk_degrees.yaml counts both, so drawing from it would sound the chains' falling fifths twice. A
+    degree missing from `holds` was never left freely, so it is never held; one missing from `moves` is
+    never left by a free move.
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: hand
+  moves: {value: {major: {I: {II: 7, IV: 2, V: 3, VI: 1}, II: {I: 1, III: 1, V: 5}, III: {I: 1}, IV: {III: 1, V: 1}, V: {I: 9, II: 1,
+          III: 1}, VI: {V: 2}}, minor: {I: {II: 2, IV: 4, V: 7, VI: 2}, II: {I: 1, V: 2}, IV: {I: 1, V: 4}, V: {I: 13, II: 2, IV: 1,
+          VI: 2}, VI: {V: 2}}}, source: [census.yaml, family, downbeat_free_moves]}
+  holds: {value: {major: {I: {held: 6, changed: 13}, II: {held: 1, changed: 7}, III: {held: 0, changed: 1}, IV: {held: 0, changed: 2},
+        V: {held: 10, changed: 11}, VI: {held: 0, changed: 2}}, minor: {I: {held: 1, changed: 15}, II: {held: 0, changed: 3}, IV: {held: 0,
+          changed: 5}, V: {held: 4, changed: 18}, VI: {held: 0, changed: 2}}}, source: [census.yaml, family, downbeat_free_holds]}
+
+# ----------------------------------------------- the downbeat grid per model, for the walk's gate
+downbeats:
+  note: >-
+    Bach's own chord on every downbeat (hand), by degree of the bar's key, and the classes of the
+    links between successive distinct downbeat roots. The walk is judged against these (S8.11).
+  BWV 1007:
+    preludes: [BWV 1007]
+    basis: hand
+    source_base: [census.yaml, preludes, BWV 1007, downbeats]
+    bars: {value: 42, source: [bars]}
+    degree_counts: {value: {I: 10, II: 6, III: 1, IV: 2, V: 22, VI: 1}, source: [degree_counts]}
+    links: {value: 28, source: [links]}
+    link_counts: {value: {falling_fifth: 17, falling_step: 1, falling_third: 1, rising_fifth: 2, rising_step: 7}, source: [link_counts]}
+  BWV 1009:
+    preludes: [BWV 1009]
+    basis: hand
+    source_base: [census.yaml, preludes, BWV 1009, downbeats]
+    bars: {value: 88, source: [bars]}
+    degree_counts: {value: {I: 32, II: 14, III: 5, IV: 6, V: 22, VI: 6, VII: 3}, source: [degree_counts]}
+    links: {value: 74, source: [links]}
+    link_counts: {value: {falling_fifth: 40, falling_step: 6, falling_third: 8, rising_fifth: 5, rising_step: 15}, source: [link_counts]}

@@ -12,7 +12,8 @@ direction the layering law enforces.
   `domain_subject.py`, `domain_cadence.py`, `domain_exordium.py`, `domain_note.py`,
   `domain_instrument.py`, `domain_scoring.py`, `domain_surface.py` (the surface-algebra
   recipe), `domain_arioso.py`, `domain_model_plan.py` (a model piece's architecture in the drawn
-  key -- `FormalPlan.model_plan`, the solo line's plan layer).
+  key -- `FormalPlan.model_plan`, the solo line's plan layer) with its parts in `domain_model_parts.py`
+  (arch, phase, region, pedal, apex, close and harmonic device).
 
 **Constants**
 

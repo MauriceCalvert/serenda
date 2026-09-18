@@ -199,6 +199,46 @@ chains:
     bars: chains#family.chain_coverage_hand.BWV 1009.bars
     share: chains#family.chain_coverage_hand.BWV 1009.share
     runs: chains#family.chain_coverage_hand.BWV 1009.chains
+  # The same chains as rows of the primary hand reading: the link class, the bars, the chord count,
+  # each root at its position (`bar.beat:root`, in the model's own key) and the bass class. The walk
+  # holds a chain's LINK CLASSES at these positions, never its roots (cello_prelude.md S8.11).
+  hand:
+    row_source: chains#validation.hand_roots.BWV 1009.hand_reading.chains
+    row_fields: {class: class, first_bar: bars.0, last_bar: bars.1, chords: chords, roots: roots, bass: bass.class}
+    rows:
+    - {class: falling_fifth, first_bar: 9, last_bar: 13, chords: 5, roots: '9.1:B 10.1:E 11.1:A 12.1:D 13.1:G', bass: root}
+    - {class: falling_fifth, first_bar: 47, last_bar: 56, chords: 10, roots: '47.1:D 48.1:G 49.1:C 50.1:F 51.1:B 52.1:E 53.1:A 54.1:D 55.1:G 56.1:C',
+      bass: held_pedal}
+    - {class: falling_fifth, first_bar: 62, last_bar: 65, chords: 4, roots: '62.1:A 63.1:D 64.1:G 65.1:C', bass: inversion_stepwise}
+    - {class: falling_fifth, first_bar: 66, last_bar: 69, chords: 4, roots: '66.1:D 67.1:G 68.1:C 69.1:F', bass: inversion_stepwise}
+    - {class: rising_step, first_bar: 71, last_bar: 76, chords: 5, roots: '71.1:C 73.1:D 74.1:E 75.1:F 76.1:G', bass: root}
+
+# The period-2 runs of the primary hand reading: a two-chord cell restated at a constant step,
+# `classes` naming its two link classes in order (the first link's, then the second's): the I-V
+# oscillation of the opening, the V->I pairs climbing by step, and the climb's legs rising by step
+# (falling fifth + falling third). Held, like the chains, as link classes, never as roots.
+sequences:
+  row_source: chains#validation.hand_roots.BWV 1009.hand_reading.period_2_runs
+  row_fields: {classes: classes, first_bar: bars.0, last_bar: bars.1, chords: chords, roots: roots}
+  rows:
+  - {classes: rising_fifth+falling_fifth, first_bar: 1, last_bar: 6, chords: 5, roots: '1.1:C 3.1:G 4.1:C 5.1:G 6.1:C'}
+  - {classes: falling_fifth+rising_step, first_bar: 12, last_bar: 20, chords: 8, roots: '12.1:D 13.1:G 15.1:A 16.1:D 17.1:E 18.1:A 19.1:B 20.1:E'}
+  - {classes: falling_step+falling_fifth, first_bar: 25, last_bar: 31, chords: 5, roots: '25.1:F 26.1:E 27.1:A 29.1:G 31.1:C'}
+  - {classes: falling_fifth+falling_third, first_bar: 36, last_bar: 45, chords: 10, roots: '36.1:G 37.1:C 38.1:A 39.1:D 40.1:B 41.1:E 42.1:C 43.1:F
+      44.1:D 45.1:G'}
+  - {classes: falling_fifth+rising_step, first_bar: 57, last_bar: 63, chords: 6, roots: '57.1:G 58.1:C 59.1:D 61.1:G 62.1:A 63.1:D'}
+  - {classes: falling_fifth+rising_step, first_bar: 68, last_bar: 73, chords: 5, roots: '68.1:C 69.1:F 70.1:G 71.1:C 73.1:D'}
+
+# The degrees the model's own dominant-pedal block and close spend their chord time on (hand roots,
+# as shares). A walk on this model keeps its block and its close to these degrees -- here the block
+# carries its chain through every degree, the close stays on I, III and IV -- and reaches the close by
+# V -> I (cello_prelude.md S8.11).
+phase_degrees:
+  pedal_block: {V: 0.294, I: 0.235, II: 0.235, III: 0.059, IV: 0.059, VI: 0.059, VII: 0.059}
+  close: {I: 0.75, III: 0.125, IV: 0.125}
+  sources:
+    pedal_block: chains#parts.BWV 1009.hand_grammar.root_degrees_by_phase_type.pedal_block.degrees
+    close: chains#parts.BWV 1009.hand_grammar.root_degrees_by_phase_type.close.degrees
 
 # The close: the last 8 bars, bar by bar. `multistops` > 0 is a chord, `silence` non-empty is a
 # rest, `modal_ioi` 1/32 is the trill (bar 86), `figure_class` is the bar's figure. This model

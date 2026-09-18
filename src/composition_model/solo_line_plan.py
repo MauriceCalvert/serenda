@@ -21,6 +21,7 @@ import yaml
 from common.constants import _ROOT
 from common.domain import ModelPlan, PlanRegion
 from composition_model import solo_line_plan_parts as part
+from composition_model.solo_line_walk_anchors import NUMERALS
 from planner.key_journey_resolver import resolve_journey
 from theory.harmony_scale import parse_key
 
@@ -99,7 +100,8 @@ def model_plan(
         model=where, metre=tuple(metre), bars=model_bars(model=model), home_key=home_key,
         transpose=transpose, arch=part.arch(model, where), phases=part.phases(model, where),
         regions=_regions(model=model, key_path=key_path), pedals=pedals, block=block,
-        block_tile_end=tile_end, apex=part.apex(model, transpose, where), close=part.close(model, where))
+        block_tile_end=tile_end, apex=part.apex(model, transpose, where), close=part.close(model, where),
+        devices=part.devices(model, where), phase_degrees=_phase_degrees(model=model))
 
 
 def plan_spans(*, plan: ModelPlan) -> tuple[tuple[int, int, str, str], ...]:
@@ -123,6 +125,20 @@ def _regions(*, model: dict, key_path: list[str]) -> tuple[PlanRegion, ...]:
                    last_bar=part.need(r, "last_bar", int, where),
                    entry=tuple(str(e) for e in part.need(r, "entry", list, where)))
         for r, key in zip(found, key_path, strict=True))
+
+
+def _phase_degrees(*, model: dict) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """Per arch type the model lists, the degrees its own span of that type uses (their shares are the
+    promoted evidence; the walk reads only which degrees appear)."""
+    where = _where(model=model)
+    block = part.need(model, "phase_degrees", dict, where)
+    found = []
+    for name in sorted(k for k in block if k != "sources"):
+        shares = part.need(block, name, dict, where)
+        assert shares and set(shares) <= set(NUMERALS), (
+            f"{where}: phase_degrees.{name} must name degrees among {NUMERALS}, got {sorted(shares)}")
+        found.append((name, tuple(sorted(shares))))
+    return tuple(found)
 
 
 def _key_at(*, plan: ModelPlan, bar: int) -> str:

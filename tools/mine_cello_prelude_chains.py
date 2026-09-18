@@ -111,6 +111,7 @@ from corpus.tools.canonical.canonical_interpret import INTERPRET_VERSION
 from corpus.tools.canonical.decorate_music import name_to_pc
 from theory.chord_spelling import QUALITY_OFFSETS, SEVENTH_QUALITIES
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_HARMONIC_ST, MINOR_SCALE_ST
+from theory.root_motion import LINK_CLASSES, TRITONE, class_by_semitones, link_class
 
 _REPO: Path = Path(__file__).resolve().parents[1]
 _DATA: Path = _REPO / "data" / "mined" / "cello_preludes"
@@ -133,17 +134,10 @@ _MIN_LINKS: int = 3                  # a chain is >= 3 successive links of one c
 _MIN_ALTERNATING_LINKS: int = 4      # a period-2 run alternates two classes over >= 4 links
 _CONTEXT_REACH_BARS: int = 1         # a cadence / tonicisation "near" a bar lies within this many bars
 _ROUND: int = 3
-_CLASSES: tuple[str, ...] = ("falling_fifth", "rising_fifth", "rising_step", "falling_step", "falling_third",
-                             "rising_third")
-_TRITONE: str = "tritone"
-_MOTION_BY_SEMITONES: dict[int, str] = {1: "rising_step", 2: "rising_step", 3: "rising_third", 4: "rising_third",
-                                        5: "falling_fifth", 7: "rising_fifth", 8: "falling_third",
-                                        9: "falling_third", 10: "falling_step", 11: "falling_step"}
-_TRITONE_SEMITONES: int = 6
-# The key's own diatonic diminished fifth, (mode, root above tonic, next root above tonic) -> class.
-_DIATONIC_TRITONE: dict[tuple[str, int, int], str] = {
-    ("major", 5, 11): "falling_fifth", ("major", 11, 5): "rising_fifth",
-    ("minor", 8, 2): "falling_fifth", ("minor", 2, 8): "rising_fifth"}
+# The root-motion classes are ONE definition in src/theory/root_motion.py, shared with the solo line's
+# walk, which holds these same classes at a model's bars (cello_prelude.md S8.11).
+_CLASSES: tuple[str, ...] = LINK_CLASSES
+_TRITONE: str = TRITONE
 _APPLIED_DOMINANT_MOTION: int = 5    # semitones up to the next root: a fifth below
 _APPLIED_LEADING_MOTION: int = 1     # semitones up to the next root: a semitone above
 _LEADING_TONE_BELOW: int = 1         # a root's leading tone lies a semitone below it
@@ -575,15 +569,8 @@ def _label(span: Span) -> str:
 
 
 def _motion_pcs(root_a: int, key_a: Key, root_b: int, key_b: Key) -> str:
-    up = (root_b - root_a) % _PC  # lawcheck: L028 pitch-class interval fold
-    if up != _TRITONE_SEMITONES:
-        return _MOTION_BY_SEMITONES[up]
-    for key in (key_b, key_a):
-        here = ((root_a - key.tonic) % _PC, (root_b - key.tonic) % _PC)  # lawcheck: L028 pitch-class fold
-        found = _DIATONIC_TRITONE.get((key.mode, here[0], here[1]))
-        if found is not None:
-            return found
-    return _TRITONE
+    return link_class(root_a=root_a, key_a=(key_a.tonic, key_a.mode), root_b=root_b,
+                      key_b=(key_b.tonic, key_b.mode))
 
 
 def _motion(a: Run, b: Run) -> str:
@@ -969,7 +956,7 @@ def stat_sevenths_inversions(spans: list[Span]) -> dict:
             per[run.token][f"inversion_{_INVERSION[run.inversion]}"] += 1
             if run.seventh and i + 1 < len(seg) and seg[i + 1].root != run.root:
                 up = (seg[i + 1].root - run.root) % _PC  # lawcheck: L028 pitch-class interval fold
-                leaving[_MOTION_BY_SEMITONES.get(up, _TRITONE)] += 1
+                leaving[class_by_semitones(up)] += 1
     return {"per_token": {t: dict(sorted(c.items())) for t, c in sorted(per.items(), key=lambda kv: -kv[1]["runs"])},
             "root_motion_leaving_a_seventh_chord": dict(sorted(leaving.items(), key=lambda kv: -kv[1]))}
 
