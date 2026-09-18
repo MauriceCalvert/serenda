@@ -28,6 +28,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.domain import (
+    BassAnchor,
     CadenceSpec,
     DramaturgicArc,
     EntrySpec,
@@ -94,6 +95,9 @@ class PlanSpans:
     # The drawn model piece's architecture (cello_prelude.md S8.10), for a Form that follows one Bach
     # piece; the planner hands it to `FormalPlan.model_plan` for the render. None for every other Form.
     model_plan: ModelPlan | None = None
+    # The planned bass anchors, one per bar (cello_prelude.md S8.13), handed to `FormalPlan.bass`. Empty
+    # for every Form that plans no bass of its own.
+    bass: tuple[BassAnchor, ...] = ()
 
 
 class CompositionModel(ABC):

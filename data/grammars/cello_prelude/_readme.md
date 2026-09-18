@@ -10,13 +10,14 @@ mined file named in each entry's `source:` and asserts the two agree. A number t
 traced to a mined leaf does not belong in these files — if the design doc states it and the mined
 YAML does not carry it, it stays in the doc.
 
-## The seven files (three grammars and their M007 companions)
+## The eight files (three grammars and their M007 companions)
 
 | File | What it decides | Design section |
 |---|---|---|
 | `walk.yaml` | layer 2 — the bar clock, which chord members must sound, the bass anchors and the phase degrees | §8.3 |
 | `walk_degrees.yaml` | its M007 companion — the degree-transition grammar, the root motion and the chains | §8.3 |
 | `walk_free.yaml` | its second companion — the walk's own FREE grammar (moves and holds outside the devices, at the downbeat), the applied-dominant shares before a falling fifth, and Bach's downbeat grid the walk is judged against | §8.11, §8.12 |
+| `walk_bass.yaml` | its third companion — the family's bass-anchor habits: the band the anchors live in, how a bar line reaches a free anchor (by the member it reaches) or enters a fixed one, the sizes of the lines, the pedal blocks on their open strings and the final on its lowest octave (the model's own member counts are in its model file) | §8.13 |
 | `line.yaml` | layer 3 — the graded tile distance, the exact-repeat rule, the re-fit and what a tile opens on | §8.4 |
 | `line_seam.yaml` | its M007 companion — the seam, the leap anchored to slot 0 and the scale-run joins | §8.4 |
 | `style.yaml` | the cello idiom AS STYLE (R2) — step sizes, the jump off the bass, the span of a tile, the compass | §2.12 |

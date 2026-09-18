@@ -13,7 +13,8 @@ direction the layering law enforces.
   `domain_instrument.py`, `domain_scoring.py`, `domain_surface.py` (the surface-algebra
   recipe), `domain_arioso.py`, `domain_model_plan.py` (a model piece's architecture in the drawn
   key -- `FormalPlan.model_plan`, the solo line's plan layer) with its parts in `domain_model_parts.py`
-  (arch, phase, region, pedal, apex, close and harmonic device).
+  (arch, phase, region, pedal, apex, close and harmonic device), and `domain_bass.py` (the model's own free
+  bass, `PlanBass`, and the planned bass anchor of each bar, `BassAnchor` -- `FormalPlan.bass`).
 
 **Constants**
 

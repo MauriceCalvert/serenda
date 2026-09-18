@@ -119,17 +119,19 @@ def apex(model: dict, transpose: int, where: str) -> PlanApex:
 
 
 def devices(model: dict, where: str) -> tuple[PlanDevice, ...]:
-    """The model's hand chains and period-2 runs, in bar order (cello_prelude.md S8.11). A model may
-    have none of either (1007 has no chain), so an empty row list is legal here."""
+    """The model's hand chains and period-2 runs, in bar order (cello_prelude.md S8.11), each chain with
+    the class of its bass (S8.13). A model may have none of either (1007 has no chain), so an empty row
+    list is legal here."""
     chains = need(need(need(model, "chains", dict, where), "hand", dict, where), "rows", list, where)
     runs = need(need(model, "sequences", dict, where), "rows", list, where)
-    found = [_device(kind="chain", classes=(need(r, "class", str, where),), row=r, where=where) for r in chains]
+    found = [_device(kind="chain", classes=(need(r, "class", str, where),), row=r, where=where,
+                     bass=need(r, "bass", str, where)) for r in chains]
     found += [_device(kind="sequence", classes=tuple(need(r, "classes", str, where).split("+")), row=r,
-                      where=where) for r in runs]
+                      where=where, bass=None) for r in runs]
     return tuple(sorted(found, key=lambda d: (d.first_bar, d.last_bar)))
 
 
-def _device(*, kind: str, classes: tuple[str, ...], row: dict, where: str) -> PlanDevice:
+def _device(*, kind: str, classes: tuple[str, ...], row: dict, where: str, bass: str | None) -> PlanDevice:
     assert all(c in LINK_CLASSES for c in classes), (
         f"{where}: {kind} classes {classes} are not all root-motion classes {LINK_CLASSES}")
     positions: list[int] = []
@@ -143,7 +145,7 @@ def _device(*, kind: str, classes: tuple[str, ...], row: dict, where: str) -> Pl
     assert len(positions) == need(row, "chords", int, where), (
         f"{where}: a {kind} of {row['chords']} chords lists {len(positions)} positions")
     return PlanDevice(kind=kind, classes=classes, first_bar=need(row, "first_bar", int, where),
-                      last_bar=need(row, "last_bar", int, where), positions=tuple(positions))
+                      last_bar=need(row, "last_bar", int, where), positions=tuple(positions), bass=bass)
 
 
 def close(model: dict, where: str) -> PlanClose:

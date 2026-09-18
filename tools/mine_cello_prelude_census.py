@@ -111,6 +111,24 @@ INPUTS -- REUSED, never re-derived (A007); each asserted to carry this DB's corp
    major -- else PLAIN. The degree V is left out (the planner makes the key's own dominant a dominant
    wherever it resolves), and so is a span whose third never sounds (nothing says whether it was raised).
    The solo line draws its applied dominants from these shares (cello_prelude.md S8.12).
+8. BASS ANCHORS. One anchor per BAR, the solo line's chord window. In a bar of a bass pedal run (`plan.yaml`
+   `g5_bass.pedal_edges`, either harmony) the anchor is the pedal's pitch. Elsewhere it is the LOWEST note
+   struck in the bar that is a TRIAD member of the hand span sounding at it -- root, third or fifth by its
+   interval, read WITHOUT the weight floor (a rising bass of single weak sixteenths is still the bass, BWV
+   1009 bars 72-75) -- or that span's DECIDED seventh; a passing note below it is not the anchor (BWV 1007
+   bar 28's E2 on the last sixteenth). Each bar has a CONTEXT: `close` from the first bar of the close phase
+   (`chains.yaml` `phase_types`), else `pedal`, else `device` inside a primary hand chain whose bass class
+   holds the bass (root, held_pedal, mostly_pedal, inversion_stepwise), else `free`; and a free bar inside a
+   RUN -- three or more successive bar lines stepping (1-2 semitones) one way, before the close phase or into
+   it -- is `run`, because the run is a device, not a free habit (BWV 1009 bars 76-81, G2 down to C2). A bar
+   line is a STEP or a LEAP, up or down; the same pitch is a REPEAT, counted apart. Per prelude: the member of
+   every FREE anchor against its span; every line INTO a free anchor, by the member it reaches and its class;
+   every line ENTERING a fixed anchor -- a pedal run's first bar, the close's first bar, a bar of a chain whose
+   bass is its root -- by its class, whatever precedes it; the size of every moving line of both kinds; the
+   band of anchors outside the close; every pedal BLOCK and whether its pitch class is an open string and it
+   sits ON that string; and the final bar's anchor. The move is counted by the member it reaches because the
+   two are tied: a falling step lands on an inversion, a root is reached by a leap. The solo line draws its
+   bass from these (cello_prelude.md S8.13).
 
 VALIDATION. `_HAND_SPANS` holds spans read from a note dump of the DB: which of root / third / fifth /
 seventh sound at all, the lowest note with its degree, and the weighted quality, each scored against the
@@ -126,6 +144,7 @@ import hashlib
 import sqlite3
 import sys
 from collections import Counter, defaultdict
+from itertools import groupby
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -134,6 +153,7 @@ import yaml
 
 import mine_cello_prelude_chains as CH
 import mine_cello_prelude_harmony as HARM
+import mine_cello_prelude_register as REG
 import mine_cello_prelude_strands as STR
 from analysis.harmony.journey_mine import roman
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
@@ -186,6 +206,16 @@ _SUS4: str = "sus4"
 _QUALITIES: tuple[str, ...] = ("major", "minor", "diminished", "major_flat5", "dom7", "minor7", "halfdim7",
                                "dom7_flat5", "major7", "minor_major7", "dim_major7", _SUS4, _UNDECIDABLE)
 # The reader's quality vocabulary, mapped onto this census's names (theory.chord_spelling qualities).
+# Statistic 8: a bar line moving the anchor by at most this many semitones is a STEP, beyond it a LEAP.
+_STEP_SEMITONES: int = 2
+_TRIAD_INTERVALS: dict[int, str] = {0: "root", 3: "third", 4: "third", 6: "fifth", 7: "fifth"}
+_ANCHOR_MEMBERS: tuple[str, ...] = ("root", "third", "fifth", "seventh")
+# A primary hand chain HOLDS its bass under these classes (chains' `_bass_class`); `mixed` does not.
+_HELD_BASS: frozenset[str] = frozenset({"root", "held_pedal", "mostly_pedal", "inversion_stepwise"})
+_FREE, _PEDAL, _DEVICE, _CLOSE, _RUN = "free", "pedal", "device", "close", "run"
+_MOVES: tuple[str, ...] = ("step_down", "step_up", "leap_down", "leap_up")
+_RUN_MOVES: int = 3                  # a RUN is at least this many successive steps one way
+_ROOT_CHAIN: str = "root"            # the chain bass class whose bass stands on each chord's root
 _READER_QUALITY: dict[str, str] = {"major": "major", "minor": "minor", "diminished": "diminished",
                                    "dom7": "dom7", "minor7": "minor7",
                                    "halfdim7": "halfdim7", "major7": "major7",
@@ -963,6 +993,148 @@ def _pooled_free_moves(blocks: list[dict]) -> dict:
 
 
 # ----------------------------------------------------------------------------------------------
+# 8. Bass anchors
+# ----------------------------------------------------------------------------------------------
+
+def _decided_sevenths(p: Prelude) -> dict[int, int | None]:
+    """Span index -> the seventh interval its WEIGHTED census decided, or None."""
+    out: dict[int, int | None] = {}
+    for span in p.spans:
+        intervals = stat_intervals(span)
+        total = sum(row["weight"] for row in intervals.values())
+        out[span.index] = stat_chosen(intervals, stat_sounding(intervals, total, _MEMBER_MIN_WEIGHT_SHARE))["seventh"]
+    return out
+
+
+def _anchor_member(midi: int, span: Span, sevenths: dict[int, int | None]) -> str | None:
+    """A triad member by interval, the span's decided seventh, or None."""
+    step = _interval(midi, span.root)
+    if step in _TRIAD_INTERVALS:
+        return _TRIAD_INTERVALS[step]
+    return "seventh" if sevenths[span.index] == step else None
+
+
+def _bar_contexts(p: Prelude, docs: dict[str, dict]) -> tuple[dict[int, str], dict[int, int], set[int], set[int], int]:
+    """Per bar: its context; the pedal's MIDI pitch in a pedal run; the first bars of the pedal runs; the bars of
+    a chain standing on its roots; and the close phase's first bar."""
+    close = docs["chains"]["parts"][p.label]["phase_types"]["close"]
+    assert len(close) == 1, f"{p.label}: the close phase must be one span, got {close}"
+    close_first = int(str(close[0]).split("-")[0])
+    rows = docs["plan"]["g5_bass"][p.label]["pedal_edges"]["pedals"]
+    pedals = {bar: CH._pitch_midi(r["pitch"]) for r in rows for bar in range(r["bars"][0], r["bars"][1] + 1)}
+    hand = docs["chains"]["validation"]["hand_roots"][p.label]["hand_reading"]["chains"]
+    devices = {bar for r in hand if r["bass"]["class"] in _HELD_BASS for bar in range(r["bars"][0], r["bars"][1] + 1)}
+    rooted = {bar for r in hand if r["bass"]["class"] == _ROOT_CHAIN for bar in range(r["bars"][0], r["bars"][1] + 1)}
+    contexts = {bar: _CLOSE if bar >= close_first else _PEDAL if bar in pedals else _DEVICE if bar in devices
+                else _FREE for bar in range(p.chain_part.bar_lo, p.chain_part.bar_hi + 1)}
+    return contexts, pedals, {r["bars"][0] for r in rows}, rooted, close_first
+
+
+def _bar_anchor(p: Prelude, bar: int, pedal: int | None, sevenths: dict[int, int | None]) -> tuple[int, str, bool]:
+    """(anchor MIDI, its member or non_chord, whether it is the bar's plain lowest note)."""
+    lo = p.chain_part.bar_start(bar)
+    struck = [(t, s) for s in p.spans for t in s.tones if lo <= t.onset < lo + p.chain_part.bar_len]
+    assert struck, f"{p.label} bar {bar}: no note is struck"
+    lowest = min(t.midi for t, _s in struck)
+    if pedal is not None:
+        downbeat = next(s for s in p.spans if s.start <= lo < s.end)
+        return pedal, _anchor_member(pedal, downbeat, sevenths) or "non_chord", pedal == lowest
+    members = [(t, _anchor_member(t.midi, s, sevenths)) for t, s in struck]
+    chosen = [(t, m) for t, m in members if m is not None]
+    assert chosen, f"{p.label} bar {bar}: no triad member or decided seventh is struck"
+    tone, member = min(chosen, key=lambda tm: (tm[0].midi, tm[0].onset))
+    return tone.midi, member, tone.midi == lowest
+
+
+def _move_class(step: int) -> str:
+    if step == 0:
+        return "same"
+    return ("step" if abs(step) <= _STEP_SEMITONES else "leap") + ("_up" if step > 0 else "_down")
+
+
+def _runs(anchors: dict[int, tuple[int, str, bool]], contexts: dict[int, str], close_first: int) -> list[dict]:
+    """Every maximal run of `_RUN_MOVES` or more successive steps one way, before the close or into it, that
+    holds a free bar (a run wholly inside a chain is the chain's own)."""
+    signs = {bar: 0 if _move_class(anchors[bar + 1][0] - anchors[bar][0]) not in ("step_up", "step_down")
+             else (1 if anchors[bar + 1][0] > anchors[bar][0] else -1) for bar in contexts if bar + 1 <= close_first}
+    out: list[dict] = []
+    for sign, group in groupby(sorted(signs), key=lambda bar: signs[bar]):
+        lines = list(group)
+        bars = range(lines[0], lines[-1] + 2)
+        if sign and len(lines) >= _RUN_MOVES and any(contexts[bar] == _FREE for bar in bars):
+            out.append({"bars": [lines[0], lines[-1] + 1], "direction": "up" if sign > 0 else "down",
+                        "moves": len(lines)})
+    return out
+
+
+def stat_anchors(p: Prelude, docs: dict[str, dict]) -> dict:
+    """The bass anchor of every bar; the free anchors' members; the lines into them by the member they reach;
+    the entries into fixed anchors; the runs (docstring 8)."""
+    contexts, pedals, starts, rooted, close_first = _bar_contexts(p, docs)
+    sevenths = _decided_sevenths(p)
+    anchors = {bar: _bar_anchor(p, bar, pedals.get(bar), sevenths) for bar in contexts}
+    runs = _runs(anchors, contexts, close_first)
+    for run in runs:
+        contexts.update({bar: _RUN for bar in range(run["bars"][0], run["bars"][1] + 1) if contexts[bar] == _FREE})
+    free = [bar for bar, ctx in contexts.items() if ctx == _FREE]
+    moves = {bar: anchors[bar][0] - anchors[bar - 1][0] for bar in contexts if bar - 1 in contexts}
+    fixed = [bar for bar in moves if (contexts[bar] == _CLOSE and bar == close_first) or (
+        contexts[bar] == _PEDAL and bar in starts) or (contexts[bar] == _DEVICE and bar in rooted)]
+    into_free = {m: Counter(_move_class(moves[bar]) for bar in free if bar in moves and anchors[bar][1] == m)
+                 for m in _ANCHOR_MEMBERS}
+    inside = [anchors[bar][0] for bar, ctx in contexts.items() if ctx != _CLOSE]
+    opens = {midi % _OCTAVE for midi in REG._CELLO}  # lawcheck: L028 pitch-class fold of a MIDI number
+    blocks = [{"pitch": r["pitch"], "bars": r["bars"], "open_class": CH._pitch_midi(r["pitch"]) % _OCTAVE in opens,
+               "on_open_string": CH._pitch_midi(r["pitch"]) in REG._CELLO}
+              for r in docs["plan"]["g5_bass"][p.label]["pedal_edges"]["pedals"] if r["block"]]
+    final = anchors[p.chain_part.bar_hi][0]
+    plain = [bar for bar, ctx in contexts.items() if ctx != _PEDAL]
+    return {"close_first_bar": close_first,
+            "bars": " ".join(f"{bar}:{pitch_name(m)}/{member}/{contexts[bar]}" for bar, (m, member, _l) in anchors.items()),
+            "anchor_is_the_bar_low": {"bars": len(plain), "yes": sum(1 for bar in plain if anchors[bar][2])},
+            "runs": runs,
+            "free_bars": len(free),
+            "free_members": {m: sum(1 for bar in free if anchors[bar][1] == m) for m in _ANCHOR_MEMBERS},
+            "into_free": {m: {c: into_free[m][c] for c in _MOVES} for m in _ANCHOR_MEMBERS},
+            "repeats_into_free": sum(into_free[m]["same"] for m in _ANCHOR_MEMBERS),
+            "into_fixed": {c: sum(1 for bar in fixed if _move_class(moves[bar]) == c) for c in _MOVES},
+            "repeats_into_fixed": sum(1 for bar in fixed if moves[bar] == 0),
+            "sizes": dict(sorted(Counter(abs(moves[bar]) for bar in fixed + [b for b in free if b in moves]
+                                         if moves[bar]).items())),
+            "band": [pitch_name(min(inside)), pitch_name(max(inside))],
+            "blocks": blocks,
+            "final": {"pitch": pitch_name(final), "lowest_octave": final - REG._CELLO[0] < _OCTAVE}}
+
+
+def _pooled_anchors(blocks: list[dict]) -> dict:
+    """The family's lines into free anchors by member and class, its entries into fixed anchors, its sizes,
+    band, blocks on open strings and finals on their lowest octave."""
+    sizes: Counter = Counter()
+    into_fixed: Counter = Counter()
+    into_free: dict[str, Counter] = {m: Counter() for m in _ANCHOR_MEMBERS}
+    for b in blocks:
+        sizes.update(b["bass_anchors"]["sizes"])
+        into_fixed.update(b["bass_anchors"]["into_fixed"])
+        for m in _ANCHOR_MEMBERS:
+            into_free[m].update(b["bass_anchors"]["into_free"][m])
+    bands = [b["bass_anchors"]["band"] for b in blocks]
+    low = min(CH._pitch_midi(lo) for lo, _hi in bands)
+    high = max(CH._pitch_midi(hi) for _lo, hi in bands)
+    pedal_blocks = [row for b in blocks for row in b["bass_anchors"]["blocks"]]
+    return {"into_free": {m: {c: into_free[m][c] for c in _MOVES} for m in _ANCHOR_MEMBERS},
+            "repeats_into_free": sum(b["bass_anchors"]["repeats_into_free"] for b in blocks),
+            "into_fixed": {c: into_fixed[c] for c in _MOVES},
+            "repeats_into_fixed": sum(b["bass_anchors"]["repeats_into_fixed"] for b in blocks),
+            "step_sizes": {size: sizes[size] for size in sorted(sizes) if 0 < size <= _STEP_SEMITONES},
+            "leap_sizes": {size: sizes[size] for size in sorted(sizes) if size > _STEP_SEMITONES},
+            "band": [pitch_name(low), pitch_name(high)],
+            "blocks_of_an_open_class": sum(1 for row in pedal_blocks if row["open_class"]),
+            "blocks_on_their_open_string": sum(1 for row in pedal_blocks if row["open_class"] and row["on_open_string"]),
+            "finals": len(blocks),
+            "finals_on_their_lowest_octave": sum(1 for b in blocks if b["bass_anchors"]["final"]["lowest_octave"])}
+
+
+# ----------------------------------------------------------------------------------------------
 # Report
 # ----------------------------------------------------------------------------------------------
 
@@ -978,7 +1150,7 @@ def measure(p: Prelude, docs: dict[str, dict]) -> dict:
             "quality_weight_floor_sensitivity": stat_sensitivity(p),
             "reader_disagreement": stat_reader_disagreement(rows), "in_bar_changes": stat_in_bar(p, rows),
             "sevenths": stat_sevenths(rows), "downbeats": stat_downbeats(p, docs),
-            "applied_dominants": stat_applied(p, rows), "rows": rows}
+            "applied_dominants": stat_applied(p, rows), "bass_anchors": stat_anchors(p, docs), "rows": rows}
 
 
 def family(measured: dict[str, dict]) -> dict:
@@ -1005,6 +1177,7 @@ def family(measured: dict[str, dict]) -> dict:
             "downbeat_free_holds": _pooled_free_holds(blocks),
             "downbeat_free_moves": _pooled_free_moves(blocks),
             "applied_dominants": _pooled_applied(blocks),
+            "bass_anchors": _pooled_anchors(blocks),
             "sevenths": {k: sum(b["sevenths"][k] for b in blocks)
                          for k in ("spans_with_a_seventh", "prepared", "resolves_down", "prepared_and_resolves",
                                    "next_root_differs", "minor_seventh", "major_seventh")},

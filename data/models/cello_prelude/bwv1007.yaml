@@ -18,6 +18,7 @@ mined:
   shape: data/mined/cello_preludes/shape.yaml
   texture: data/mined/cello_preludes/texture.yaml
   figures: data/mined/cello_preludes/figures.yaml
+  census: data/mined/cello_preludes/census.yaml
 
 identity:
   mined_part: BWV 1007
@@ -215,6 +216,16 @@ phase_degrees:
   sources:
     pedal_block: chains#parts.BWV 1007.hand_grammar.root_degrees_by_phase_type.pedal_block.degrees
     close: chains#parts.BWV 1007.hand_grammar.root_degrees_by_phase_type.close.degrees
+
+# The model's own BASS: the member each FREE anchor takes against its chord -- free of its pedals, the
+# chains that hold their bass, its step runs and its close (census statistic 8). The anchor chain draws its
+# free bars with these counts; HOW a member is reached is the family's (walk_bass.yaml), because a falling
+# step lands on an inversion and a root is reached by a leap (cello_prelude.md S8.13). Here the free anchors move through inversions -- a third under 8 of 17, the
+# applied dominants' leading tones among them (C#3 under A7, D#3 under B7).
+bass:
+  members: {root: 5, third: 8, fifth: 4, seventh: 0}
+  sources:
+    members: census#preludes.BWV 1007.bass_anchors.free_members
 
 # The close: the last 8 bars, bar by bar. `multistops` > 0 is a chord, `silence` non-empty is a
 # rest, `modal_ioi` 1/32 would be a trill (this model has none), `figure_class` is the bar's

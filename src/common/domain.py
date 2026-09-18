@@ -68,4 +68,5 @@ from common.domain_model_parts import (
     PlanRegion,
 )
 from common.domain_model_plan import ModelPlan
+from common.domain_bass import BassAnchor, PlanBass
 from common.domain_form import FormalPlan

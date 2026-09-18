@@ -109,7 +109,32 @@ def check_the_trace_states_the_plan() -> None:
         "L1 Spans: 1-4 C tonic_pedal_head | 5 G tonic_pedal_head | 6-9 G spin_in_V")
 
 
+def check_the_plan_carries_the_models_bass() -> None:
+    """S8.13: each chain keeps the class of its bass, a sequence names none, and the model's own count of
+    its free anchors' members rides on the plan for the anchor chain."""
+    plan = _plan(_model("1009"), "F")
+    assert [d.bass for d in plan.devices if d.kind == "chain"] == [
+        "root", "held_pedal", "inversion_stepwise", "inversion_stepwise", "root"]
+    assert all(d.bass is None for d in plan.devices if d.kind == "sequence")
+    assert dict(plan.bass.members) == {"root": 20, "third": 3, "fifth": 2, "seventh": 2}
+    devices = next(line for line in plan_lines(plan=plan) if line.startswith("L1 Model devices"))
+    assert "chain falling_fifth 9-13 bass root" in devices and "sequence rising_fifth+falling_fifth 1-6 |" in devices
+
+
 # --- refusals: each ships the input it must reject ---------------------------------------------
+
+
+@pytest.mark.parametrize("mutate, message", [
+    (lambda m: m["chains"]["hand"]["rows"][0].update(bass="walking"), "only a chain names one"),
+    (lambda m: m["chains"]["hand"]["rows"][0].pop("bass"), "no `bass`"),
+    (lambda m: m.pop("bass"), "no `bass`"),
+    (lambda m: m["bass"]["members"].pop("seventh"), "must count each of"),
+])
+def check_a_malformed_model_bass_block_refuses(mutate, message: str) -> None:
+    model = _model("1009")
+    mutate(model)
+    with pytest.raises(AssertionError, match=message):
+        _plan(model, "F")
 
 
 def check_a_minor_piece_refuses_until_its_model_is_built() -> None:

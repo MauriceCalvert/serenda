@@ -13,6 +13,9 @@ from dataclasses import dataclass
 
 PITCH_CLASSES = 12
 _DEVICE_KINDS = {"chain": 1, "sequence": 2}     # a kind -> how many link classes it alternates
+# How a hand chain's bass moves (the chains mine's `_bass_class`): on its roots, held as a pedal (wholly or
+# mostly), stepping through inversions, or none of these.
+_CHAIN_BASS = ("root", "held_pedal", "mostly_pedal", "inversion_stepwise", "mixed")
 
 
 def assert_span(*, first_bar: int, last_bar: int, what: str) -> None:
@@ -117,12 +120,14 @@ class PlanDevice:
     """One harmonic device of the model at its own bars (S8.11): a `chain` (four or more chords moving by
     one link class) or a `sequence` (a period-2 run: two classes alternating, the first link's class
     first). `positions` are the bars its chords fall on, in order; a bar of the device that is not a
-    position holds the chord before it. The walk holds the CLASSES here, never Bach's roots."""
+    position holds the chord before it. The walk holds the CLASSES here, never Bach's roots. A chain may
+    name how its BASS moves (`_CHAIN_BASS`); the bass anchors stand on a `root` chain's roots (S8.13)."""
     kind:      str
     classes:   tuple[str, ...]
     first_bar: int
     last_bar:  int
     positions: tuple[int, ...]
+    bass:      str | None = None
 
     def __post_init__(self) -> None:
         assert_span(first_bar=self.first_bar, last_bar=self.last_bar, what=f"{self.kind} device")
@@ -132,6 +137,8 @@ class PlanDevice:
             self.positions[-1] == self.last_bar) and all(a < b for a, b in zip(self.positions, self.positions[1:])), (
             f"a device's chords must rise from its first bar to its last, got {self.positions} in "
             f"{self.first_bar}-{self.last_bar}")
+        assert self.bass is None or (self.kind == "chain" and self.bass in _CHAIN_BASS), (
+            f"a {self.kind}'s bass class {self.bass!r}: only a chain names one, among {_CHAIN_BASS}")
 
     def link_class(self, link: int) -> str:
         """The class of the move from position `link` to position `link + 1`."""

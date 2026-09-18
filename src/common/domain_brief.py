@@ -203,9 +203,10 @@ class ResolvedBrief:
     # not off a slice (register_authority_specs.md S4.7/S4.8). Read from the genre YAML
     # `register_slice:` (M010: membership is data, never a genre name in code -- finding #0339).
     register_slice:         str = ""
-    # The directory under `data/models/` whose model plans a Form may follow, named by the genre
-    # YAML's `plan_models:` (M010: membership is DATA, never a genre name in code). The solo line
-    # follows ONE of them per piece (cello_prelude.md ruling R4).
+    # The corpus slice whose model plans (`data/models/<slice>/`) and promoted grammar
+    # (`data/grammars/<slice>/`) a Form follows, named by the genre YAML's `plan_models:` (M010:
+    # membership is DATA, never a genre name in code). The solo line follows ONE of its models per
+    # piece (cello_prelude.md ruling R4).
     plan_models:            str = ""
     # The longest run of ONE root the body's harmonic walk admits (harmonic_grammar._forbidden_next).
     # Defaults 2 -- Bach's own tail, keeping first-class prolongation -- so every genre that does not

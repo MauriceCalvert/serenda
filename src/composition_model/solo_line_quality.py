@@ -14,18 +14,15 @@ difference, and it is the line's to sound (S4).
 """
 from __future__ import annotations
 
-import os
-
-import yaml
-
-from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT, _ROOT
+from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT
 from common.domain import ModelPlan
+from composition_model.solo_line_slice import read_grammar
 from composition_model.solo_line_walk_anchors import NUMERALS, natural_scale
 from planner.key_journey_resolver import SHARP_KEYS
 from rng import RngSource
 from theory.harmony_scale import parse_key
 
-_TABLE = ("data", "grammars", "cello_prelude", "walk_free.yaml")
+_TABLE = "walk_free.yaml"
 _PERFECT_FALLING_FIFTH = 5          # semitones UP to the next root: a perfect fifth below
 _KEY_DOMINANT = "V"
 _PITCH_CLASSES = 12
@@ -48,9 +45,9 @@ def parse_applied(raw: dict) -> dict[str, dict[str, float]]:
     return shares
 
 
-def load_applied() -> dict[str, dict[str, float]]:
-    with open(os.path.join(_ROOT, *_TABLE), encoding="utf-8") as handle:
-        return parse_applied(yaml.safe_load(handle)["applied"]["counts"]["value"])
+def load_applied(*, slice_name: str) -> dict[str, dict[str, float]]:
+    """The slice grammar's applied-dominant shares."""
+    return parse_applied(read_grammar(slice_name=slice_name, name=_TABLE)["applied"]["counts"]["value"])
 
 
 def applied_dominants(*, plan: ModelPlan, walk: tuple[int, ...], shares: dict[str, dict[str, float]],

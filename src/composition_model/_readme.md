@@ -41,14 +41,20 @@ branch in the pipeline.
   tonic pedal → terminal cadence). Renders through the VM; draws an arpeggio-contour cell.
 - `solo_line.py` — `SoloLineModel`: the solo line (`docs/Tier3_Design/cello_prelude.md` S8), the one
   Form whose piece has no second voice at all — ONE line carrying its own harmony, a chord per bar
-  over a planned bass. It draws ONE model plan per piece from the genre's `plan_models:` directory
-  (ruling R4) and takes its length, metre, key journey and spans from it; `solo_line_plan.py` draws
-  the model and instantiates it in the drawn key as a `ModelPlan` (`solo_line_plan_parts.py` reads
-  each part of the model file, `solo_line_trace.py` states it in the trace), `solo_line_walk.py` draws
-  the harmonic walk -- Bach's free grammar (`solo_line_walk_grammar.py`) conditioned on the model's
-  anchors (`solo_line_walk_anchors.py`) and bar-line rules (`solo_line_walk_rules.py`), by exact
-  conditioned sampling -- `solo_line_quality.py` makes some of its falling-fifth chords applied
-  dominants, and `solo_line_body.py` realises the line (a skeleton figure until build stage S4).
+  over a planned bass. Its data is the corpus SLICE the genre names with `plan_models:`
+  (`solo_line_slice.py`: the slice's models under `data/models/<slice>/`, its promoted grammar under
+  `data/grammars/<slice>/`, never a slice named in code). It draws ONE model plan per piece (ruling R4)
+  and takes its length, metre, key journey and spans from it; `solo_line_plan.py` draws the model,
+  instantiates it in the drawn key as a `ModelPlan` and builds the grid the walk carries (`walk_grid`;
+  `solo_line_plan_parts.py` reads each part of the model file, `solo_line_trace.py` states the plan and
+  the bass in the trace), `solo_line_walk.py` draws the harmonic walk -- Bach's free grammar
+  (`solo_line_walk_grammar.py`) conditioned on the model's anchors (`solo_line_walk_anchors.py`) and
+  bar-line rules (`solo_line_walk_rules.py`), by exact conditioned sampling -- `solo_line_quality.py`
+  makes some of its falling-fifth chords applied dominants, `solo_line_bass.py` draws one bass anchor
+  per bar on that grid by the same kind of sampling (the architecture's fixed anchors in
+  `solo_line_bass_rules.py`, the family's and the model's weights in `solo_line_bass_grammar.py`), and
+  `solo_line_body.py` realises the line (a skeleton figure until build stage S4, which stands it on the
+  anchors).
 
 (The ritornello Form, `RitornelloModel`, was cut entire at 76c3e711; `__init__.py` records it and
 the Forms deleted before it.)

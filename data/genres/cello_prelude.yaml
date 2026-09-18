@@ -6,8 +6,9 @@
 # two-stream break events and their keyboard register frame are all measured wrong for this music
 # (S2.2, S2.9), which is why this is a new Form rather than a knob on `prelude.yaml`.
 #
-# STAGE S2 (S8.9, S8.10): the drawn model's plan -- its metre, key itinerary, phases, pedal runs, apex
-# and close -- over S1's walk and skeleton figure. The walk and the real line land at S3 and S4.
+# STAGE S3d (S8.9-S8.13): the drawn model's plan -- its metre, key itinerary, phases, pedal runs, apex
+# and close -- with Bach's walk conditioned on it, its applied dominants and one bass anchor per bar,
+# under S1's skeleton figure. The real line lands at S4.
 occasion:            prelude
 # The solo line: one voice, its own harmony. A technique, not a genre (M009).
 form:                solo_line
@@ -18,8 +19,9 @@ voice_count:         1
 # One chord per bar, hand-measured at 0.91 / 0.89 / 0.98 of bars against the keyboard preludes'
 # 0.13-0.23 in 4/4 (S2.2). The half-bar clock is NOT used here.
 harmonic_rhythm:     bar
-# The model plans this genre may follow, one per piece (ruling R4): data/models/cello_prelude/.
-# Major models only for now (ruling R5); the 1008 minor model waits for an ear pass.
+# The corpus slice this genre follows: its model plans (data/models/cello_prelude/, one per piece,
+# ruling R4) and its promoted grammar (data/grammars/cello_prelude/). Major models only for now
+# (ruling R5); the 1008 minor model waits for an ear pass.
 plan_models:         cello_prelude
 consort:             cello_solo
 # One staff. The clef is chosen from the line's own register, so a cello line reads in bass clef.

@@ -49,7 +49,7 @@ def check_a_model_directory_that_is_a_path_refuses() -> None:
 
 
 def check_a_missing_model_directory_refuses() -> None:
-    with pytest.raises(AssertionError, match="no model directory"):
+    with pytest.raises(AssertionError, match="no models directory"):
         model_files(slice_name="no_such_slice")
 
 

@@ -6,6 +6,7 @@
 
 from dataclasses import dataclass, field
 from fractions import Fraction
+from common.domain_bass import BassAnchor
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
 from common.domain_model_plan import ModelPlan
@@ -83,3 +84,6 @@ class FormalPlan:
     # from it and its render reads it here instead of drawing it again (A005). None for every Form
     # that follows no model.
     model_plan:         ModelPlan | None = None
+    # The planned bass, one anchor per bar (cello_prelude.md S8.13), carried from `PlanSpans.bass`: the
+    # line stands on it (S4). Empty for every Form that plans no bass of its own.
+    bass:               tuple[BassAnchor, ...] = ()

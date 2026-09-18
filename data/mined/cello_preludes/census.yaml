@@ -263,6 +263,22 @@ family:
       I: {applied: 2, plain: 5}
       II: {applied: 2, plain: 2}
       VII: {applied: 2, plain: 0}
+  bass_anchors:
+    into_free:
+      root: {step_down: 1, step_up: 3, leap_down: 14, leap_up: 19}
+      third: {step_down: 5, step_up: 0, leap_down: 6, leap_up: 4}
+      fifth: {step_down: 2, step_up: 0, leap_down: 6, leap_up: 2}
+      seventh: {step_down: 2, step_up: 0, leap_down: 1, leap_up: 0}
+    repeats_into_free: 1
+    into_fixed: {step_down: 12, step_up: 11, leap_down: 10, leap_up: 6}
+    repeats_into_fixed: 0
+    step_sizes: {1: 17, 2: 19}
+    leap_sizes: {3: 9, 4: 6, 5: 16, 6: 2, 7: 16, 8: 4, 9: 4, 10: 4, 11: 1, 12: 2, 13: 3, 14: 1}
+    band: [C2, A3]
+    blocks_of_an_open_class: 8
+    blocks_on_their_open_string: 7
+    finals: 3
+    finals_on_their_lowest_octave: 3
   sevenths: {spans_with_a_seventh: 87, prepared: 54, resolves_down: 76, prepared_and_resolves: 48, next_root_differs: 86, minor_seventh: 80, major_seventh: 7}
   reader: {reader_has_a_chord: 175, root_agree: 130, quality_scored_where_roots_agree: 121, quality_agree: 101, root_and_quality_agree: 101}
 preludes:
@@ -448,6 +464,41 @@ preludes:
         II: {applied: 2, plain: 2}
         III: {applied: 1}
       minor: {}
+    bass_anchors:
+      close_first_bar: 42
+      bars: 1:G2/root/pedal 2:G2/fifth/pedal 3:G2/non_chord/pedal 4:G2/root/pedal 5:G2/third/pedal 6:C#3/third/free 7:D3/root/free 8:E2/root/pedal 9:E2/fifth/pedal
+        10:D3/root/pedal 11:D3/seventh/pedal 12:C3/third/free 13:D#3/third/free 14:G2/third/free 15:F#2/third/free 16:G2/root/pedal 17:G2/fifth/pedal 18:G2/non_chord/pedal
+        19:D2/fifth/free 20:C#2/third/free 21:C2/seventh/pedal 22:C2/seventh/pedal 23:D3/root/free 24:A2/fifth/free 25:D2/root/pedal 26:D2/fifth/pedal 27:A2/root/free
+        28:F#2/third/free 29:D2/root/free 30:B2/third/free 31:A2/fifth/free 32:D3/root/pedal 33:D3/root/pedal 34:D3/root/pedal 35:A3/root/free 36:E3/fifth/free 37:D3/root/pedal
+        38:D3/root/pedal 39:D3/fifth/pedal 40:D3/root/pedal 41:D3/root/pedal 42:G2/root/close
+      anchor_is_the_bar_low: {bars: 18, 'yes': 16}
+      runs: []
+      free_bars: 17
+      free_members: {root: 5, third: 8, fifth: 4, seventh: 0}
+      into_free:
+        root: {step_down: 0, step_up: 1, leap_down: 1, leap_up: 3}
+        third: {step_down: 3, step_up: 0, leap_down: 2, leap_up: 3}
+        fifth: {step_down: 1, step_up: 0, leap_down: 3, leap_up: 0}
+        seventh: {step_down: 0, step_up: 0, leap_down: 0, leap_up: 0}
+      repeats_into_free: 0
+      into_fixed: {step_down: 2, step_up: 1, leap_down: 3, leap_up: 2}
+      repeats_into_fixed: 0
+      sizes: {1: 5, 2: 3, 3: 2, 4: 1, 5: 4, 6: 1, 7: 4, 8: 1, 9: 1, 10: 2, 14: 1}
+      band: [C2, A3]
+      blocks:
+      - pitch: G2
+        bars: [1, 5]
+        open_class: true
+        on_open_string: true
+      - pitch: G2
+        bars: [16, 18]
+        open_class: true
+        on_open_string: true
+      - pitch: D3
+        bars: [37, 41]
+        open_class: true
+        on_open_string: true
+      final: {pitch: G2, lowest_octave: true}
     rows:
     - where: '1.1'
       bars: '1'
@@ -2882,6 +2933,49 @@ preludes:
         I: {applied: 1, plain: 5}
         II: {applied: 2, plain: 1}
         VII: {applied: 2}
+    bass_anchors:
+      close_first_bar: 59
+      bars: 1:D3/root/free 2:C#3/third/free 3:E3/fifth/free 4:A2/fifth/free 5:A#2/root/pedal 6:A#2/fifth/pedal 7:A2/root/device 8:D3/root/device 9:G2/root/device
+        10:A2/root/pedal 11:A2/non_chord/pedal 12:G2/fifth/device 13:F2/root/device 14:D2/root/free 15:G2/root/free 16:E2/root/free 17:A2/third/run 18:B2/fifth/run
+        19:C3/third/run 20:D3/root/pedal 21:D3/seventh/pedal 22:D3/non_chord/pedal 23:G#2/third/device 24:A2/root/device 25:F#2/third/device 26:G2/root/device 27:A#2/root/free
+        28:D3/root/free 29:F3/root/free 30:A2/root/free 31:D3/root/free 32:A2/non_chord/pedal 33:A2/root/pedal 34:D3/root/free 35:A2/root/free 36:D3/root/pedal 37:D3/fifth/pedal
+        38:D3/root/free 39:A2/root/free 40:C#2/third/free 41:D3/root/free 42:G#2/third/free 43:A3/root/pedal 44:A3/root/pedal 45:A3/fifth/pedal 46:A3/root/pedal 47:G#3/third/free
+        48:G2/seventh/free 49:D3/fifth/free 50:C#3/third/pedal 51:C#3/non_chord/pedal 52:F#2/third/free 53:D2/fifth/free 54:C#2/third/run 55:D2/root/run 56:E2/fifth/run
+        57:F2/third/run 58:G2/root/run 59:A2/root/close 60:A2/fifth/close 61:A2/root/close 62:A2/root/close 63:D2/root/close
+      anchor_is_the_bar_low: {bars: 46, 'yes': 43}
+      runs:
+      - bars: [17, 20]
+        direction: up
+        moves: 3
+      - bars: [54, 59]
+        direction: up
+        moves: 5
+      free_bars: 24
+      free_members: {root: 14, third: 5, fifth: 4, seventh: 1}
+      into_free:
+        root: {step_down: 0, step_up: 0, leap_down: 5, leap_up: 7}
+        third: {step_down: 2, step_up: 0, leap_down: 3, leap_up: 0}
+        fifth: {step_down: 0, step_up: 0, leap_down: 2, leap_up: 2}
+        seventh: {step_down: 0, step_up: 0, leap_down: 1, leap_up: 0}
+      repeats_into_free: 1
+      into_fixed: {step_down: 4, step_up: 4, leap_down: 2, leap_up: 3}
+      repeats_into_fixed: 0
+      sizes: {1: 5, 2: 5, 3: 5, 4: 2, 5: 8, 6: 1, 7: 4, 8: 2, 13: 3}
+      band: [C#2, A3]
+      blocks:
+      - pitch: D3
+        bars: [20, 22]
+        open_class: true
+        on_open_string: true
+      - pitch: A3
+        bars: [43, 46]
+        open_class: true
+        on_open_string: true
+      - pitch: A2
+        bars: [59, 62]
+        open_class: true
+        on_open_string: false
+      final: {pitch: D2, lowest_octave: true}
     rows:
     - where: '1.1'
       bars: '1'
@@ -7702,6 +7796,49 @@ preludes:
       minor:
         I: {applied: 1}
         II: {plain: 1}
+    bass_anchors:
+      close_first_bar: 81
+      bars: 1:E2/third/free 2:C2/root/free 3:G2/root/free 4:C3/root/free 5:G3/root/free 6:E3/third/free 7:C3/root/pedal 8:C3/non_chord/pedal 9:B2/root/pedal 10:B2/fifth/pedal
+        11:A2/root/pedal 12:A2/fifth/pedal 13:G2/root/device 14:G3/root/free 15:A2/root/free 16:D3/root/free 17:E3/root/free 18:A2/root/free 19:F2/fifth/free 20:E2/root/free
+        21:D#3/third/free 22:E3/fifth/pedal 23:E3/root/pedal 24:E3/fifth/pedal 25:D#3/seventh/free 26:D3/seventh/free 27:A2/root/pedal 28:A2/root/pedal 29:B2/third/pedal
+        30:B2/third/pedal 31:C3/root/pedal 32:C3/root/pedal 33:D3/root/free 34:C3/root/pedal 35:C3/non_chord/pedal 36:G2/root/free 37:C2/root/free 38:A2/root/free
+        39:D2/root/free 40:B2/root/free 41:E2/root/free 42:C3/root/free 43:F2/root/free 44:D3/root/free 45:G2/root/pedal 46:G2/fifth/pedal 47:G2/non_chord/pedal 48:G2/root/pedal
+        49:G2/fifth/pedal 50:G2/non_chord/pedal 51:G2/non_chord/pedal 52:G2/third/pedal 53:G2/seventh/pedal 54:G2/non_chord/pedal 55:G2/root/pedal 56:G2/fifth/pedal
+        57:G2/root/pedal 58:G2/fifth/pedal 59:G2/non_chord/pedal 60:G2/non_chord/pedal 61:G2/root/pedal 62:C#3/third/device 63:C3/seventh/device 64:B2/third/device
+        65:G2/fifth/device 66:F#2/third/device 67:G2/root/device 68:E2/third/pedal 69:E2/non_chord/pedal 70:D2/fifth/free 71:C2/root/device 72:C3/root/device 73:D3/root/device
+        74:E3/root/device 75:F3/root/device 76:G2/root/device 77:F2/seventh/run 78:E2/third/run 79:D#2/fifth/run 80:D2/fifth/run 81:C2/root/close 82:C2/root/close
+        83:C2/root/close 84:C2/fifth/close 85:C2/non_chord/close 86:C4/root/close 87:E2/third/close 88:C2/root/close
+      anchor_is_the_bar_low: {bars: 52, 'yes': 47}
+      runs:
+      - bars: [76, 81]
+        direction: down
+        moves: 5
+      free_bars: 27
+      free_members: {root: 20, third: 3, fifth: 2, seventh: 2}
+      into_free:
+        root: {step_down: 1, step_up: 2, leap_down: 8, leap_up: 9}
+        third: {step_down: 0, step_up: 0, leap_down: 1, leap_up: 1}
+        fifth: {step_down: 1, step_up: 0, leap_down: 1, leap_up: 0}
+        seventh: {step_down: 2, step_up: 0, leap_down: 0, leap_up: 0}
+      repeats_into_free: 0
+      into_fixed: {step_down: 6, step_up: 6, leap_down: 5, leap_up: 1}
+      repeats_into_fixed: 0
+      sizes: {1: 7, 2: 11, 3: 2, 4: 3, 5: 4, 7: 8, 8: 1, 9: 3, 10: 2, 11: 1, 12: 2}
+      band: [C2, G3]
+      blocks:
+      - pitch: E3
+        bars: [22, 24]
+        open_class: false
+        on_open_string: false
+      - pitch: G2
+        bars: [45, 61]
+        open_class: true
+        on_open_string: true
+      - pitch: C2
+        bars: [81, 85]
+        open_class: true
+        on_open_string: true
+      final: {pitch: C2, lowest_octave: true}
     rows:
     - where: '1.1'
       bars: 1-2

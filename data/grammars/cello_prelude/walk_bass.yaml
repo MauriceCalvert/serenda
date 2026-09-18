@@ -1,0 +1,66 @@
+# THE BASS ANCHORS of a solo-cello prelude -- the family's habits the anchor chain draws with: the band
+# the anchors live in, how a bar line reaches an anchor, the sizes of the lines, where the pedal blocks sit
+# and where the final bass sits. Layer 2 of docs/Tier3_Design/cello_prelude.md S8.13 (build stage S3d).
+# A companion of walk.yaml (M007), read with it and under the same contract: every `value` is a verbatim
+# leaf of data/mined/cello_preludes/, named by its `source`, and re-derived by
+# tests/analysis/cello_prelude_grammar_test.py. Contract: _readme.md beside this file.
+# The MODEL's own number -- the member its free anchors take -- is promoted into the model files (`bass`),
+# because a piece follows one model (R4). Everything here is the census's statistic 8, one anchor per bar.
+schema_version: 1
+measure: S3d the bass anchors, promoted from the census's bass-anchor statistic
+reads: [census.yaml]
+models_built_first: [BWV 1007, BWV 1009]
+
+corpus:
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  stamp: {value: {schema: canonical, db_label: canonical.db, derivations: ['decorate@2.0.0@2026-09-17T15:23:02',
+        'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
+        'select@2.0.0@2026-09-17T15:23:02']}, source: [census.yaml, meta, corpus]}
+
+# ------------------------------------------------------------------ where the anchors live
+register:
+  note: >-
+    The lowest and highest anchor outside the close, pooled. At a fixed register the open-string octave
+    is chance (style_open_strings.yaml), so the role law is a law of register per role, and Bach's bass
+    register is the instrument's, not the key's: every anchor of every key is seated inside this band.
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: meas
+  band: {value: [C2, A3], source: [census.yaml, family, bass_anchors, band]}
+
+# ------------------------------------------------------------- how a bar line reaches an anchor
+bar_lines:
+  note: >-
+    Every bar line before the close (its entry included), pooled, outside the step RUNS -- a run is a
+    device (1009 bars 76-81, 1008 17-20 and 54-59), not a free habit. `into_free` counts the lines that
+    reach a FREE anchor by the member reached and the class of the move (a STEP is 1-2 semitones, a LEAP
+    more, up or down): the two are tied -- a falling step lands on an inversion, a root is reached by a
+    leap -- so a free anchor's member and its move are drawn together. `into_fixed` counts the lines
+    ENTERING a fixed anchor (a pedal run's first bar, the close's first bar, a bar of a chain standing on
+    its roots), whatever precedes it. A repeated pitch is a pedal, never a free habit: 1008's one repeat
+    is counted apart and never drawn. `steps` and `leaps` are the sizes of all those moving lines.
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: meas
+  source_base: [census.yaml, family, bass_anchors]
+  into_free: {value: {root: {step_down: 1, step_up: 3, leap_down: 14, leap_up: 19}, third: {step_down: 5, step_up: 0, leap_down: 6,
+        leap_up: 4}, fifth: {step_down: 2, step_up: 0, leap_down: 6, leap_up: 2}, seventh: {step_down: 2, step_up: 0, leap_down: 1,
+        leap_up: 0}}, source: [into_free]}
+  repeats_into_free: {value: 1, source: [repeats_into_free]}
+  into_fixed: {value: {step_down: 12, step_up: 11, leap_down: 10, leap_up: 6}, source: [into_fixed]}
+  repeats_into_fixed: {value: 0, source: [repeats_into_fixed]}
+  steps: {value: {1: 17, 2: 19}, source: [step_sizes]}
+  leaps: {value: {3: 9, 4: 6, 5: 16, 6: 2, 7: 16, 8: 4, 9: 4, 10: 4, 11: 1, 12: 2, 13: 3, 14: 1}, source: [leap_sizes]}
+
+# ------------------------------------------------------------- the pedal blocks and the final bass
+seats:
+  note: >-
+    A pedal BLOCK whose pitch class is an open string sits on that string (5 of 5 in the major models;
+    1008's closing A2 is the family's one exception), and the final bar's anchor is the tonic on its
+    lowest octave above the instrument's floor. The short pedals follow no open-string law: 1009's
+    two-bar pedals descend C3 B2 A2.
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: meas
+  source_base: [census.yaml, family, bass_anchors]
+  blocks_of_an_open_class: {value: 8, source: [blocks_of_an_open_class]}
+  blocks_on_their_open_string: {value: 7, source: [blocks_on_their_open_string]}
+  finals: {value: 3, source: [finals]}
+  finals_on_their_lowest_octave: {value: 3, source: [finals_on_their_lowest_octave]}

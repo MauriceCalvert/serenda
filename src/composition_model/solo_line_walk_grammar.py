@@ -1,7 +1,7 @@
 """The solo line's walk GRAMMAR: how a chord moves and holds on a FREE bar line (cello_prelude.md S8.11).
 
-Split from `solo_line_walk` (M008). One promoted table, `data/grammars/cello_prelude/walk_free.yaml`
-`free_grammar`: Bach's downbeat bar lines outside the static pedals and the model's devices, by the mode of
+Split from `solo_line_walk` (M008). One promoted table, the slice grammar's `walk_free.yaml` `free_grammar`
+(`data/grammars/<slice>/`, the slice the genre names -- `solo_line_slice`): Bach's downbeat bar lines outside the static pedals and the model's devices, by the mode of
 the leaving chord's key and the degree it leaves -- where it moved (`moves`) and how often it stayed
 (`holds`). It is measured where the walk draws: the devices carry their own links at the model's bars, so a
 table that also counted them would draw their falling fifths twice. Every row is checked at load -- its
@@ -9,15 +9,12 @@ moves must add up to the times it changed -- so a mis-promoted table fails here,
 """
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 
-import yaml
-
-from common.constants import _ROOT
+from composition_model.solo_line_slice import read_grammar
 from composition_model.solo_line_walk_rules import NUMERALS
 
-_GRAMMAR = ("data", "grammars", "cello_prelude", "walk_free.yaml")
+_GRAMMAR = "walk_free.yaml"
 _MODES = ("major", "minor")
 
 
@@ -38,12 +35,10 @@ class WalkGrammar:
         return self.moves[mode].get(degree, {}).get(to, 0) / left if left else 0.0
 
 
-def load_walk_grammar() -> WalkGrammar:
-    """The promoted free grammar, every row checked against its own count."""
-    path = os.path.join(_ROOT, *_GRAMMAR)
-    with open(path, encoding="utf-8") as handle:
-        raw = yaml.safe_load(handle)
-    block = raw["free_grammar"]
+def load_walk_grammar(*, slice_name: str) -> WalkGrammar:
+    """The slice's promoted free grammar, every row checked against its own count."""
+    path = f"{slice_name}/{_GRAMMAR}"
+    block = read_grammar(slice_name=slice_name, name=_GRAMMAR)["free_grammar"]
     moves = {mode: {d: dict(row) for d, row in block["moves"]["value"][mode].items()} for mode in _MODES}
     counts = {mode: dict(block["holds"]["value"][mode]) for mode in _MODES}
     for mode in _MODES:

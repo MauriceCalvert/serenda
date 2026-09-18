@@ -240,6 +240,7 @@ def _finalize_plan(
         canon=spans.canon,
         crossing_exempt_pairs=spans.crossing_exempt_pairs,
         model_plan=spans.model_plan,
+        bass=spans.bass,
         coverage_validated=True,
         figurations=spans.figurations,
         # A model that plans no entries/episodes (the figuration-span and canon Forms)

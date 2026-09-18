@@ -3,16 +3,20 @@
 `docs/Tier3_Design/cello_prelude.md` S8.10: the plan layer's gate reads these lines -- the model drawn
 and its transposition, the arch, the phases, the key regions, the pedal runs and the dominant block, the
 apex and its climb, the close, and the spans the Form planned from them. Every bar is 1-based, as the
-model file states it; a pitch is named by its pitch class in the drawn key, because its seat is decided
-later (S8.3).
+model file states it; a plan pitch is named by its pitch class in the drawn key, because its seat is
+decided later -- by the bass anchors (S8.13), whose `L1 Bass` line names each seated pitch in the internal
+sharp spelling.
 """
 from __future__ import annotations
 
 from collections.abc import Callable
 
 from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT
-from common.domain import ModelPlan, PlanPedal
+from common.domain import BassAnchor, ModelPlan, PlanPedal
+from common.note_event import midi_name
 from planner.key_journey_resolver import SHARP_KEYS
+
+_HELD = ("pedal", "close")  # anchor kinds held across bars, traced once per run
 
 
 def plan_lines(*, plan: ModelPlan) -> list[str]:
@@ -36,8 +40,23 @@ def plan_lines(*, plan: ModelPlan) -> list[str]:
         f"{plan.close.final_bar} at " + " ".join(f"+{i}" for i in plan.close.final_intervals)
         + " over the tonic",
         "L1 Model devices: " + (" | ".join(
-            f"{d.kind} {'+'.join(d.classes)} {_bars(d.first_bar, d.last_bar)}" for d in plan.devices) or "none"),
+            f"{d.kind} {'+'.join(d.classes)} {_bars(d.first_bar, d.last_bar)}"
+            + (f" bass {d.bass}" if d.bass else "") for d in plan.devices) or "none"),
     ]
+
+
+def bass_line(*, anchors: tuple[BassAnchor, ...]) -> str:
+    """The `L1 Bass` line: each run of one anchor -- a pedal, the close -- once with its bars, every other
+    bar with the member of its chord it sounds. A seated pitch is named in the internal sharp spelling."""
+    runs: list[list[BassAnchor]] = []
+    for anchor in anchors:
+        if runs and anchor.kind in _HELD and (runs[-1][-1].midi, runs[-1][-1].kind) == (anchor.midi, anchor.kind):
+            runs[-1].append(anchor)
+            continue
+        runs.append([anchor])
+    return "L1 Bass: " + " | ".join(
+        f"{_bars(run[0].bar, run[-1].bar)} {midi_name(run[0].midi)} "
+        + (run[0].kind if run[0].kind in _HELD else run[0].member) for run in runs)
 
 
 def spans_line(*, spans: tuple[tuple[int, int, str, str], ...]) -> str:

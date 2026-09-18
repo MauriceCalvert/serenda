@@ -84,14 +84,20 @@ disagrees with the mined movement, a drifted value, a dead path, a flipped deriv
 - **`phase_degrees`** is the chord-time share of each degree in the model's own dominant-pedal block and
   close (hand roots). The walk keeps those two spans to the degrees listed, and reaches the arch's close
   by V -> I (S8.11).
+- **`bass`** is the model's own bass outside its pedals, the chains that hold their bass, its step runs and
+  its close (census statistic 8): the member each FREE anchor takes against its chord. The anchor chain draws
+  the free bars with these counts (S8.13); how a member is reached, the sizes, the band and the seats are the
+  family's (`walk_bass.yaml`), because a falling step lands on an inversion and a root is reached by a leap.
+  The chains' own bass class (`chains.hand` rows) fixes a ROOT chain's bass on its roots.
 
 ## What these files deliberately do NOT carry
 
 Not invented, not promoted — each owed to a later stage or another file:
 
-- **Chord quality, inversion and sevenths.** The M2 chord reader is 0.63 strict / 0.67 on roots
+- **Chord quality and sevenths.** The M2 chord reader is 0.63 strict / 0.67 on roots
   (S0, S7), so no quality label is design-grade. The models carry no `chords_above`; the degree
-  grammar belongs to `data/grammars/cello_prelude/walk.yaml`.
+  grammar belongs to `data/grammars/cello_prelude/walk.yaml`. The inversion is read only as the bass
+  anchor's member (`bass`, on the hand roots).
 - **The bar clock and the in-bar (beat-3) chord change.** Measured family-wide, not per model.
 - **Figure vocabulary, seam sizes, leap and span, open-string role.** The line and style grammars.
 - **Tempo, bowing, slurs, dynamics** — not in the corpus at all.

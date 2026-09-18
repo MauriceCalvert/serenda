@@ -9,9 +9,7 @@ reject (E007).
 """
 from __future__ import annotations
 
-import copy
 import functools
-import math
 import random
 from fractions import Fraction
 from pathlib import Path
@@ -20,37 +18,27 @@ import pytest
 import yaml
 
 from common.domain import FigurationSpec
-from composition_model.solo_line_plan import model_files, model_labels, model_metre, model_plan
 from composition_model.solo_line_quality import applied_dominants, load_applied, parse_applied
 from composition_model.solo_line_walk import backward, walk_roots
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from composition_model.solo_line_walk_rules import NUMERALS, bar_rules, token
 from planner.harmonic_planner import plan_harmonic_grid
-from planner.key_journey_resolver import resolve_journey
+from tests.solo_line_fixtures import CASES, DRAWS, MODELS, plan_of, wilson
 from theory.harmony_scale import parse_key
 
-_DRAWS = 200
-_Z = 2.0
-_CASES = (("1007", "C"), ("1009", "F"))
-_TABLE = Path(__file__).resolve().parents[1] / "data" / "grammars" / "cello_prelude" / "walk_free.yaml"
-
-
-def _plan(bwv: str, home_key: str):
-    model = copy.deepcopy(next(m for m in model_files(slice_name="cello_prelude") if m["identity"]["bwv"] == bwv))
-    return model_plan(model=model, home_key=home_key, key_path=resolve_journey(home_key, model_labels(model=model)),
-                      metre=model_metre(model=model))
+_TABLE = Path(__file__).resolve().parents[1] / "data" / "grammars" / MODELS / "walk_free.yaml"
 
 
 @functools.lru_cache(maxsize=None)
 def _draws(bwv: str, home_key: str):
     """The bar rules, and per draw: the walk as degrees, its roots, and the applied dominants drawn after it."""
-    plan = _plan(bwv, home_key)
+    plan = plan_of(bwv, home_key)
     rules = bar_rules(plan=plan)
-    grammar = load_walk_grammar()
+    grammar = load_walk_grammar(slice_name=MODELS)
     beta = backward(rules=rules, grammar=grammar)
-    shares = load_applied()
+    shares = load_applied(slice_name=MODELS)
     out = []
-    for seed in range(_DRAWS):
+    for seed in range(DRAWS):
         rng = random.Random(seed)
         roots = walk_roots(rules=rules, grammar=grammar, beta=beta, rng=rng)
         walk = tuple(NUMERALS.index(token(root=r, key=rules[i].key)) + 1 for i, r in enumerate(roots))
@@ -58,14 +46,7 @@ def _draws(bwv: str, home_key: str):
     return rules, out
 
 
-def _wilson(count: int, n: int) -> tuple[float, float]:
-    share = count / n
-    centre = (share + _Z * _Z / (2 * n)) / (1 + _Z * _Z / n)
-    half = _Z * math.sqrt(share * (1 - share) / n + _Z * _Z / (4 * n * n)) / (1 + _Z * _Z / n)
-    return centre - half, centre + half
-
-
-@pytest.mark.parametrize("bwv, home_key", _CASES)
+@pytest.mark.parametrize("bwv, home_key", CASES)
 def check_every_applied_chord_is_the_dominant_of_the_next(bwv: str, home_key: str) -> None:
     _rules, draws = _draws(bwv, home_key)
     for walk, roots, applied in draws:
@@ -76,7 +57,7 @@ def check_every_applied_chord_is_the_dominant_of_the_next(bwv: str, home_key: st
             assert NUMERALS[walk[bar - 1] - 1] != "V", "the key's own V is the planner's, never an applied one"
 
 
-@pytest.mark.parametrize("bwv, home_key", _CASES)
+@pytest.mark.parametrize("bwv, home_key", CASES)
 def check_the_applied_shares_sit_inside_bachs_bands(bwv: str, home_key: str) -> None:
     """THE S3b GATE: per mode and degree, the share of eligible chords the draws make applied."""
     bach = yaml.safe_load(_TABLE.read_text(encoding="utf-8"))["applied"]["counts"]["value"]
@@ -97,15 +78,15 @@ def check_the_applied_shares_sit_inside_bachs_bands(bwv: str, home_key: str) -> 
         if counts is None:
             assert made[(mode, degree)] == 0, f"{mode} {degree}: Bach has no share, so it is never applied"
             continue
-        low, high = _wilson(counts["applied"], counts["applied"] + counts["plain"])
+        low, high = wilson(counts["applied"], counts["applied"] + counts["plain"])
         share = made[(mode, degree)] / n
         assert low <= share <= high, f"{mode} {degree}: {share:.3f} of {n} outside Bach's [{low:.3f}, {high:.3f}]"
 
 
 def check_a_degree_bach_never_applied_is_never_applied() -> None:
     """Bach's major-key vii before a falling fifth is never applied (0 of 2), so no draw makes one."""
-    assert load_applied()["major"]["VII"] == 0.0
-    for bwv, home_key in _CASES:
+    assert load_applied(slice_name=MODELS)["major"]["VII"] == 0.0
+    for bwv, home_key in CASES:
         rules, draws = _draws(bwv, home_key)
         for walk, _roots, applied in draws:
             for bar in applied:

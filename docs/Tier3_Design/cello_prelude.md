@@ -596,7 +596,10 @@ same register, a leading tone rises in register (§2.11). Those are checks, not 
 - **The bass is a plan of anchors**: one anchor per chord window, re-struck 1.2-2.2 times a bar, root under about
   half the windows. Pedals are runs of one anchor under a changing chord; they are entered by step and left by leap,
   with the tritone-to-an-applied-dominant exit available as a device (§2.6). The anchor seats on an open string by
-  the role law (§2.12): D3 first, then G2 and A3; C2 and G2 never in the top role.
+  the role law (§2.12): D3 first, then G2 and A3; C2 and G2 never in the top role. *(Revised at S3d, §8.13: at a
+  fixed register the open octave is chance (§2.12), so the role law is a law of register per role — the anchors
+  live in Bach's own bass band, C2-A3, whatever the key — and the open string is a law of the pedal BLOCKS, which
+  sit on it 5 times of 5 in the major models.)*
 
 ### 8.4 Layer 3: the line
 
@@ -717,7 +720,13 @@ choice the mined data does not make for us):
   chord window seated by the role law (§8.3; S2 plans only the model's pedal RUNS). Gate: the realised degree and
   root-motion distributions sit inside Bach's bands. **S3a (the walk of roots) DONE 2026-09-18** (§8.11): Bach's free
   grammar conditioned on the model's anchors and devices, gate met on both models. **S3b (the applied dominants)
-  DONE 2026-09-18** (§8.12). Next: S3c the beat-3 changes, S3d the bass anchors.
+  DONE 2026-09-18** (§8.12). **S3d (the bass anchors) DONE 2026-09-18** (§8.13): one anchor per bar on the grid,
+  the move tied to the member it reaches; gate met on both models at the second design, after the first failed on
+  1009's falling steps. **S3c (the beat-3 changes) is moved after S4**: it concerns the 1007 model alone (three bars
+  of Bach's 42, none in 1009), and the line reads its chords per figure window, so a half-bar change lands in it
+  without any change to S4. Next: S4, which plans the chord's seventh where the line sounds it; the bass then gains
+  the seventh (the 4/2), and the run into 1009's closing pedal follows once the vocabulary holds V7 and the
+  diminished seventh on V (§8.13, Owed).
 - **S4 — the line.** Tiles, graded distance, re-fit, seam and leap rules, pedal anchor reset. Gate: error-clean
   surface — including seed 1001's bars 6-8 and 81-88, where the skeleton turns a held chord into identical bars
   (§8.11) — and the style statistics (§2.12) of the output inside Bach's bands.
@@ -946,6 +955,174 @@ Seed 1000: V/V at bar 29, 0 errors, 9 pitch classes with its warning. Seed 1001:
 change the prediction did not name: the raised thirds at 38 and 44 alter the skeleton's interval pattern, so one
 `bar_shape_repeat` run (from 45) now reads as two (from 36 and 42) — a non-gating contour warning of the figure S4
 replaces.
+
+### 8.13 S3d, the bass anchors: what the measurement adds, and the design (2026-09-18)
+
+**The anchor, measured** [MEAS on the notes, HAND on the roots; census statistic 8]. One anchor per bar — the walk's
+chord window. In a bar of a pedal run it is the pedal. Elsewhere it is the lowest note struck in the bar that is a
+triad member of the hand chord sounding at it (root, third or fifth, read without the weight floor: 1009's rising
+roots at bars 72-75 are single weak sixteenths, and they are the bass) or that chord's weighted seventh. It is the
+bar's plain lowest note in most bars; where it is not, the lowest note is a passing tone at the bar's end on its
+way to the next anchor (1007 bar 28's E2 on the last sixteenth, over the F♯2 third) — the join S4 draws, not a bass.
+
+**Five facts §8.3 did not use:**
+
+- **At a fixed register the open-string octave is chance** (§2.12, ratio 1.07), so the role law is a law of REGISTER
+  per role. Bach's bass register does not move with the key: the anchors outside the close span C2-A3 in the family
+  (1007 C2-A3, 1008 C♯2-A3, 1009 C2-G3), and both major preludes span C2-G4 in G and in C (§2.8). The anchors are
+  seated in that band in every key, never transposed with the model.
+- **The open string is a law of the pedal BLOCKS**: every block pedal whose pitch class is an open string sits on
+  that string — G2, G2 and D3 in 1007, G2 and C2 in 1009 (5 of 5; 7 of 8 in the family, 1008's closing A2 the one
+  exception). The short pedals do not: 1009's two-bar pedals sit on C3, B2 and A2, a stepwise descent, not on C2
+  and A3.
+- **The final bar's anchor is the tonic at its lowest seat** — G2, D2, C2 (3 of 3) — and 1009's closing tonic pedal
+  runs into it.
+- **A free anchor never repeats the bar before or after it** (0 of 23 free bar lines in 1007, 0 of 37 in 1009): a
+  repeated bass across a bar line IS a pedal, and the pedals are the model's.
+- **The free anchors carry the model's character.** Outside the pedals, the devices that hold their bass and the
+  close: 1007's 17 free anchors are third 8, root 5, fifth 4 (its bass moves through inversions: C♯3 under A7, D♯3
+  under B7, F♯2 under D7); 1009's 31 are root 20, third 4, fifth 4, seventh 3. Their bar lines fall more than they
+  rise — step down 6, step up 2, leap down 8, leap up 7 in 1007; 11, 3, 13, 10 in 1009 — and the leaps are fourths
+  and fifths above all (family: 16 fourths, 14 fifths, 14 thirds of 62 leaps, none past 14 semitones).
+
+**The design (S3d).** The anchors are one conditioned chain over pitches, sampled exactly as the walk is (backward
+messages, then a forward draw), over SEGMENTS: a pedal run is one segment (every bar on one pitch), the arch's close
+is one segment, every other bar is its own.
+
+- **Fixed by the architecture:** a block pedal of an open-string class sits on its open string; the close sits on the
+  tonic's lowest seat in the band (so 1009's closing pedal is the final bass); a bar of a device whose bass is its
+  ROOT (1009's chains at 9-13 and 71-76) takes the root. The chains' bass class is promoted with them.
+- **Drawn inside the band:** the octave of every other pedal run, and the member and octave of every free bar —
+  a triad member of the bar's own chord in the grid (an applied dominant's raised third included).
+- **Weights:** the member by the model's own free counts; the bar line by the model's own four classes (a step is 1-2
+  semitones) times the family's share of that size; no repeat across a segment boundary; nothing past 14 semitones.
+  The per-model numbers are promoted into the model files (`bass`), the family's into `walk_bass.yaml`.
+- **Carried and traced, not yet sounded:** a `BassAnchor` per bar (pitch, member of its chord, and whether a pedal,
+  the close or a root device fixed it) on `FormalPlan.bass`, traced as `L1 Bass`. The realiser reads it at S4; the
+  skeleton figure stays until then, so the composed notes do not change.
+
+**What the goal requires that this does not address:**
+
+- **The seventh in the bass.** 1009 puts it there in 3 of 31 free bars (the 4/2 resolving down by step, 25-26, 77),
+  and its two `inversion_stepwise` chains (62-69) walk down chromatically through 6/5s and 4/2s. The grid carries
+  triads (§8.12 left the seventh to the line), so those bars are drawn as free bars until the grid carries the
+  seventh by weight; the anchor chain then gains the member and its step down.
+- **Where in the bar the anchor is struck and how often** (slot 0 in about half the bars; restated in 0.79 / 0.62 of
+  figure windows, §2.6): the line's, S4.
+- **The apex's seat**, which must agree with the block pedal's seat (the climb over the block): S4.
+- **No separate weight for an applied dominant's leading tone in the bass** (1007: 3 of 3 free) or for the pedal edges
+  (entered by step, left by leap, §2.6): one member table and one move table carry them on average only; the gate
+  reports both as diagnostics.
+- **No step runs.** A first-order chain does not draw 1009's stepwise run into its closing pedal (76-81); it is a
+  diagnostic here and, if the ear misses it, a device.
+
+**Gate (S3d).** Every draw: every anchor inside the band; every pedal bar on its run's pitch; every open-class block
+on its open string; the close on the final seat; no repeat across a segment boundary; every free anchor a triad
+member of its bar's chord; every root-device bar on its root (each with a fixture it must refuse). Bach's own free
+anchors are admitted by the rules (a triad member of his chord, or one of the three sevenths, which are counted
+apart) and every one of his free bar lines has positive weight. Over 200 draws per model, the free anchors' member
+shares (root, third, fifth — Bach's counts without his sevenths) and the free bar lines' four class shares sit
+inside Bach's own per-model shares widened to two standard errors at his counts (Wilson).
+
+**Prediction for the gate run** (worked on paper from the weights; a free bar offers its chord's three members in
+one or two octaves of the band). After a root, a falling fifth offers the new root a fourth up or a fifth down (a
+leap of weight about 1.8 each, times the root's count) against the third a minor third down (1.0) or a sixth up
+(0.5); a rising step offers the root a step up (0.9) against the third a fourth up or a fifth down (1.8 each). So
+1007's thirds (8 of its 17) come mostly on the rising steps and its roots on the falling fifths — third ≈ 0.45, root
+≈ 0.30, fifth ≈ 0.25 — while 1009's root count (20 of 28) wins nearly every move: root ≈ 0.70, third and fifth
+≈ 0.15. Bar lines: leaps outnumber steps on both models, the fifths leap up and down at equal weight, the steps
+fall more than they rise — 1007 step down ≈ 0.25, step up ≈ 0.10, each leap class ≈ 0.33; 1009 steps ≈ 0.25 in
+all, step down ≈ 0.18 against a band from 0.17 (the tightest margin), leaps ≈ 0.75. Every draw keeps every rule;
+Bach's own anchors pass every rule check.
+
+**Outcome of the first gate run — FAILED, on the margin named:** every rule held on every draw, Bach's anchors
+passed every check, and every share sat inside its band but one: **1009's falling steps, 0.110 against
+[0.173, 0.461].** A full stop, and two defects behind it, both mine:
+
+- **The weights were independent where Bach's are not.** A falling step lands on an inversion, never on a root:
+  over the family's lines into free anchors, a ROOT is reached by a falling step 1 time in 40 (by a leap 33
+  times), a third 7 times in 20, a fifth 4 in 14, a seventh 3 in 4. Multiplying a member weight by a move weight
+  loses that tie, so 1009's roots (20 of its 28) took the moves and starved the steps. The prediction said so in
+  its own words ("the root count wins nearly every move") and still forecast 0.18 — it was inconsistent with
+  itself.
+- **Two devices were counted as free habits.** 7 of 1009's 11 falling steps sit in the two devices this design
+  does not draw: the 4/2 sevenths (bars 24-26) and the stepwise run into the closing pedal (G2 F2 E2 D♯2 D2 C2,
+  bars 76-81, §2.6). S3a's own lesson — measure the free grammar outside the devices — applied here and was not
+  applied. The run cannot be drawn on this grid at all: its D♯2 stands on a diminished seventh applied to V and
+  its F2 on V7, neither of which the chord vocabulary holds yet.
+
+**The redesign (second design).** Measured and drawn outside both devices, with the move tied to the member:
+
+- **A step RUN is a device**: three or more successive bar lines stepping one way, read on Bach's own anchors
+  (census statistic 8, context `run` where no pedal, chain or close already holds the bar): 1009's 76-81 alone in
+  the major models (72-75 lies inside its rooted chain). Its bars are drawn as free bars until the chord vocabulary
+  can carry it, and are left out of every free count.
+- **Into a FREE anchor**, the weight is the model's count of that member × the family's share of the move class
+  among the lines reaching that member × the family's share of the size within the class. **Into a FIXED anchor**
+  (a pedal's first bar, the close, a root chain's bar), whatever precedes it: the family's share of the class
+  among the lines entering a fixed anchor × the size share. The first bar weighs its member only. A repeat is
+  never drawn (0 of 60 free lines in the major models; 1008's one repeat is counted apart), and a size the family
+  never moved weighs nothing. The model file keeps only the members (its character: 1007's inversions, 1009's
+  roots); the move tables are the family's (`walk_bass.yaml`), because how a member is reached is the bass idiom.
+- **The gate compares like with like:** the free members (Bach's without his sevenths), the classes of the lines
+  into free anchors (without the lines reaching his sevenths), and the classes of the lines into fixed anchors,
+  each against Bach's own per-model counts at the same bars.
+
+**Prediction for the second gate run** (paper, from the family's conditional shares): after the run is set aside,
+Bach's 1009 reaches its free non-seventh anchors by a falling step only 2 times in 24 — a step down to a fifth at
+bar 70 and to a root at 20 — so the gate's 1009 band is low, and the chain, drawing roots 80% of the time and
+reaching a root by a leap 82% of the time, lands near it: step down ≈ 0.09, step up ≈ 0.10, leaps ≈ 0.40 each way.
+1007's thirds bring its steps: step down ≈ 0.20, step up ≈ 0.08, leaps ≈ 0.36 each way. The entries into fixed
+anchors step more than they leap on 1009 (its pedal pairs descend by step and its rooted chain rises by step:
+steps ≈ 0.6) and leap more on 1007 (≈ 0.6). Members as before: 1007 third ≈ 0.45, root ≈ 0.30, fifth ≈ 0.25;
+1009 root ≈ 0.80. Every draw keeps every rule; Bach's anchors pass every check.
+
+**Outcome of the second gate run — the S3d gate met, with three quantitative misses** (200 draws per model; the
+test's first attempt refused itself on a harness error, counting a line into bar 1, which its own population
+guard caught). Every rule held on every draw, Bach's anchors passed every check, all 200 bass lines distinct on
+both models, and every share sits inside Bach's band:
+
+| | members root / third / fifth | into free: step ↓ / step ↑ / leap ↓ / leap ↑ | into fixed: step ↓ / step ↑ / leap ↓ / leap ↑ |
+|---|---|---|---|
+| 1007 in C | 0.39 / 0.31 / 0.30 | 0.11 / 0.05 / 0.39 / 0.46 | 0.31 / 0.11 / 0.38 / 0.21 |
+| Bach 1007 | 5 / 8 / 4 of 17 | 4 / 1 / 6 / 6 of 17 | 2 / 1 / 3 / 2 of 8 |
+| 1009 in F | 0.82 / 0.09 / 0.09 | 0.03 / 0.07 / 0.45 / 0.45 | 0.19 / 0.37 / 0.28 / 0.16 |
+| Bach 1009 | 20 / 3 / 2 of 25 | 2 / 2 / 10 / 10 of 24 | 6 / 6 / 5 / 1 of 18 |
+
+The misses against the paper numbers are all the same one: **the chain under-draws 1007's thirds (0.31 against a
+predicted 0.45) and, with them, the falling steps** (1007 into free 0.11 against 0.20; 1009 0.03 against 0.09;
+both within a few points of their band's floor). The paper weighed one bar at a time; on the drawn walks the
+falling fifths dominate, and after a root the next root is a fourth or a fifth away, the two leap sizes that carry
+half the family's leaps, so it outweighs the third its member count favours. Bach's 1007 gets its thirds from
+the applied dominants' leading tones and from bass lines stepping into pedals (C♯3, D♯3, C♯2, F♯2), i.e. from
+chords this walk draws differently. Inside every band, so no weight is moved: a weight tuned to the gate is the
+knob-tweak the method forbids. Diagnostics, not gated: pedals are entered by step 0.48 (1007) and 0.46 (1009) of
+the time, against Bach's 3 of 7 and 9 of 11; left by a leap 0.72 and 0.42 (Bach 6 of 7, 3 of 11); 1009's run
+bars 76-81 are drawn free and step down on 7% of their lines — the run, as designed, is not there yet.
+
+**Prediction for the confirming compose** (the anchors are pure functions of the seed, computed beforehand through
+the same streams): seed 1000 (1007 in C) traces `L1 Bass: 1-5 C2 pedal | 6 D3 root | 7 G3 root | 8-9 A3 pedal |
+10-11 G3 pedal | 12 D3 root | 13 G2 third | 14 C3 third | 15 B2 third | 16-18 C2 pedal | 19 G2 fifth | 20 D3 root |
+21-22 F2 pedal | 23 C3 root | 24 E3 third | 25-26 G2 pedal | 27 B2 third | 28 C3 root | 29 D2 root | 30 B2 third |
+31 E3 third | 32-34 G3 pedal | 35 C3 root | 36 E3 third | 37-41 G2 pedal | 42 C2 close` — both tonic blocks and
+the dominant block on their open strings (C2, C2, G2), the V/V at 29 on its root. Seed 1001 (1009 in F) traces
+its two-bar pedals descending F3 E3 D3 by step into C3 at 13 (Bach's C3 B2 A2 G2), the III block on the open A3,
+B♭/D → A/C♯ → the D pedal at 25-28, the rooted chain rising F2 F3 G2 A2 A♯2 C3 (71-76, the held chord leaping its
+octave as Bach's does), the dominant block on the open C2 and the close on F2. The `L1 Model devices` line of 1001
+names each chain's bass (`bass root`, `held_pedal`, `inversion_stepwise`); 1007's has none to name. Nothing else
+moves: the realiser does not read the anchors until S4 and the anchors draw last on the planner's own content
+stream, so every `.note` and `.mid` is byte-identical to S3b's and the checker says what it said then — seed 1000
+0 errors and 5 warnings, seed 1001 the skeleton's 2 errors (bars 6-8, 81-88) and 10 warnings.
+
+**Outcome — the compose as predicted** (`output\s3d_confirm` in the worktree): both `L1 Bass` lines equal the
+prediction token for token, 1001's devices line names its chains' basses, every `.note`, `.mid`, `.ly` and `.mxl`
+is byte-identical to `output\s3b_confirm`, and the checker reports 0 errors and 5 warnings on seed 1000, 2 errors
+(the skeleton's literal repeats at 6-8 and 81-88) and 10 warnings on seed 1001.
+
+**Owed, in order:** the SEVENTH — the grid carries triads, so the line cannot sound a planned seventh and the bass
+cannot stand on one (1009's 4/2 basses at 25-26 and 77, the stepwise inversions of its chains at 62-69); S4 plans
+it where the line sounds it (§8.12), and the anchor chain then gains the member and its step down. After it, the
+RUN into the closing pedal (1009 76-81), which needs V7 and the diminished seventh on V in the vocabulary.
 
 ## 9. Rulings on the design (operator, 2026-09-17)
 

@@ -18,15 +18,18 @@ import random
 
 import yaml
 
-from common.constants import _ROOT
-from common.domain import ModelPlan, PlanRegion
+from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ModelPlan, PlanRegion
 from composition_model import solo_line_plan_parts as part
+from composition_model.solo_line_bass_grammar import model_bass
+from composition_model.solo_line_slice import slice_dir
 from composition_model.solo_line_walk_anchors import NUMERALS
+from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_journey_resolver import resolve_journey
 from theory.harmony_scale import parse_key
+from tracer import NULL_TRACER, Tracer
 
-_MODELS_DIR = ("data", "models")
 _MODEL_RNG_SALT = 8101          # the model draw's own stream, so every hook that asks draws the same one
+SOLO_VOICE = 0                  # the one voice a solo line writes
 _PITCH_CLASSES = 12
 
 
@@ -34,10 +37,7 @@ def model_files(*, slice_name: str) -> tuple[dict, ...]:
     """Every model file in `data/models/<slice_name>/`, in filename order.
 
     The directory is named by the genre file, so this module never names a genre (M010)."""
-    assert slice_name and "/" not in slice_name and "\\" not in slice_name and slice_name not in (
-        ".", ".."), f"plan_models {slice_name!r} must be a plain directory name"
-    root = os.path.join(_ROOT, *_MODELS_DIR, slice_name)
-    assert os.path.isdir(root), f"no model directory {root!r}; the genre's plan_models names it"
+    root = slice_dir(kind="models", slice_name=slice_name)
     names = sorted(n for n in os.listdir(root) if n.endswith(".yaml") and not n.startswith("_"))
     assert names, f"{root} holds no model file; a solo line follows one Bach piece (ruling R4)"
     found = []
@@ -101,7 +101,8 @@ def model_plan(
         transpose=transpose, arch=part.arch(model, where), phases=part.phases(model, where),
         regions=_regions(model=model, key_path=key_path), pedals=pedals, block=block,
         block_tile_end=tile_end, apex=part.apex(model, transpose, where), close=part.close(model, where),
-        devices=part.devices(model, where), phase_degrees=_phase_degrees(model=model))
+        devices=part.devices(model, where), phase_degrees=_phase_degrees(model=model),
+        bass=model_bass(model=model, where=where))
 
 
 def plan_spans(*, plan: ModelPlan) -> tuple[tuple[int, int, str, str], ...]:
@@ -114,6 +115,19 @@ def plan_spans(*, plan: ModelPlan) -> tuple[tuple[int, int, str, str], ...]:
         for first, following in zip(cuts, cuts[1:] + [phase.last_bar + 1]):
             out.append((first, following - 1, _key_at(plan=plan, bar=first), phase.name))
     return tuple(out)
+
+
+def walk_grid(
+    *, plan: ModelPlan, walk: tuple[int, ...], secondaries: dict[int, tuple[str, str]],
+    key_journey: list[tuple[int, str]], cadences: list[CadenceSpec], tracer: Tracer = NULL_TRACER,
+) -> tuple[list[FigurationSpec], HarmonicGrid]:
+    """The figuration spans carrying the walk -- one per `plan_spans` span, as degrees of its own key --
+    and the harmonic grid they build with the applied dominants (S8.11, S8.12)."""
+    figurations = [FigurationSpec(start_bar=first, bars=last - first + 1, from_key=key, lead_voice=SOLO_VOICE,
+                                  progression=walk[first - 1:last]) for first, last, key, _phase in plan_spans(plan=plan)]
+    return figurations, plan_harmonic_grid(
+        key_journey=key_journey, cadences=cadences, entries=[], episodes=[], total_bars=plan.bars,
+        metre=plan.metre, figurations=figurations, tracer=tracer, secondaries=secondaries)
 
 
 def _regions(*, model: dict, key_path: list[str]) -> tuple[PlanRegion, ...]:

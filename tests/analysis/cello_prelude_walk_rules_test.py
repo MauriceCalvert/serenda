@@ -53,7 +53,7 @@ def check_bachs_walk_is_a_draw_the_walk_can_make(bwv: str) -> None:
     """Every link allowed, every region closed on its V->I, and positive weight all the way."""
     plan, roots = _bach(bwv)
     rules = bar_rules(plan=plan)
-    grammar = load_walk_grammar()
+    grammar = load_walk_grammar(slice_name=_MODELS)
     state: State = (roots[0], False, None, 0)
     for bar in range(len(rules) - 1):
         stepped = step(rule=rules[bar], following=rules[bar + 1], grammar=grammar, state=state, root=roots[bar + 1])

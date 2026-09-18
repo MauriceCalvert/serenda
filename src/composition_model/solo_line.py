@@ -7,16 +7,20 @@ nor a two-voice texture with a voice dropped -- section 2.10 measured that the f
 its slot-to-chord-member map across a re-fit, which is exactly what a voice would keep.
 
 The Form is a technique, not a genre (M009): any solo melodic instrument can take it. The genre
-file names its model directory (`plan_models:`) and its consort; this module names neither.
+file names its corpus slice (`plan_models:`, its models and its grammar) and its consort; this module
+names neither.
 
-STAGE: S3a of section 8.9 (sections 8.10, 8.11). The PLAN is the drawn model's: one Bach piece per
+STAGE: S3d of section 8.9 (sections 8.10-8.13). The PLAN is the drawn model's: one Bach piece per
 composition (ruling R4), its metre (`pinned_metre`), its key itinerary as the key journey, one span
 per phase split at the key changes, and the whole architecture carried on `FormalPlan.model_plan`.
 The WALK is `solo_line_walk`: Bach's grammar conditioned on that architecture, the model's own devices
 held as link classes at their bars; `solo_line_quality` then makes some falling-fifth chords APPLIED
-dominants (S3b, section 8.12). The FIGURE is still a skeleton (`solo_line_body.bar_figure`,
-replaced at S4). Nothing here appends a stamped close: like the canon
-Form, this model states its own final music (section 8.5) and returns no cadence request.
+dominants (S3b, section 8.12); `solo_line_bass` plans one BASS ANCHOR per bar on the grid (S3d,
+section 8.13), carried on `FormalPlan.bass`. The FIGURE is still a skeleton
+(`solo_line_body.bar_figure`, replaced at S4, which stands the line on the anchors). The data comes
+from the slice the genre names (`plan_models:`: its models and its grammar), never from a slice named
+here. Nothing here appends a stamped close: like the canon Form, this model states its own final music
+(section 8.5) and returns no cadence request.
 """
 from __future__ import annotations
 
@@ -24,26 +28,26 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
-from common.domain import (CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan,
-                           GeneratedSubjectPair, HarmonicGrid, HarmonicSlot, ModelPlan, Note,
-                           ResolvedBrief, Scoring)
+from common.domain import (CadenceSpec, DramaturgicArc, FormalPlan, GeneratedSubjectPair, HarmonicSlot,
+                           ModelPlan, Note, ResolvedBrief, Scoring)
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
+from composition_model.solo_line_bass import draw_bass
+from composition_model.solo_line_bass_grammar import load_bass_grammar
 from composition_model.solo_line_body import bar_figure, bar_onsets
-from composition_model.solo_line_plan import (drawn_model, model_bars, model_labels, model_metre,
-                                              model_plan, plan_spans)
+from composition_model.solo_line_plan import (SOLO_VOICE, drawn_model, model_bars, model_labels,
+                                              model_metre, model_plan, plan_spans, walk_grid)
 from composition_model.solo_line_quality import applied_dominants, load_applied
-from composition_model.solo_line_trace import plan_lines, spans_line
+from composition_model.solo_line_trace import bass_line, plan_lines, spans_line
 from composition_model.solo_line_walk import draw_walk
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from emission.emit import RawVoices, spell_and_emit
-from planner.harmonic_planner import plan_harmonic_grid
 from register.skeleton import key_pos_midi
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from theory.grid_harmony import slot_at
+from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
-_SOLO_VOICE = 0
 _DEGREES_IN_SCALE = 7
 _PITCH_CLASSES = 12
 _INERT_SUBJECT_BARS = 1
@@ -127,35 +131,33 @@ class SoloLineModel(CompositionModel):
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
         """One span per phase, split at the key changes, each carrying the harmonic walk (S3a: Bach's
-        grammar conditioned on the model's architecture) as degrees of its own key."""
+        grammar conditioned on the model's architecture) as degrees of its own key; then the bass anchors
+        on the grid that walk builds (S3d)."""
         plan = _plan(brief=brief)
         assert total_bars == plan.bars, f"the piece is {total_bars} bars but {plan.model} is {plan.bars}"
-        walk = draw_walk(plan=plan, grammar=load_walk_grammar(), rng=content_rng)
-        secondaries = applied_dominants(plan=plan, walk=walk, shares=load_applied(), rng=content_rng)
-        spans = plan_spans(plan=plan)
-        tracer.trace_decision(spans_line(spans=spans))
-        figurations = [
-            FigurationSpec(start_bar=first, bars=last - first + 1, from_key=key, lead_voice=_SOLO_VOICE,
-                           progression=walk[first - 1:last])
-            for first, last, key, _phase in spans
-        ]
-        grid: HarmonicGrid = plan_harmonic_grid(
-            key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
-            total_bars=total_bars, metre=brief.metre, figurations=figurations, tracer=tracer,
-            secondaries=secondaries,
-        )
+        family = _models({"plan_models": brief.plan_models})
+        walk = draw_walk(plan=plan, grammar=load_walk_grammar(slice_name=family), rng=content_rng)
+        secondaries = applied_dominants(plan=plan, walk=walk, shares=load_applied(slice_name=family),
+                                        rng=content_rng)
+        tracer.trace_decision(spans_line(spans=plan_spans(plan=plan)))
+        figurations, grid = walk_grid(plan=plan, walk=walk, secondaries=secondaries, key_journey=key_journey,
+                                      cadences=cadences, tracer=tracer)
+        bass = draw_bass(plan=plan, grid=grid, bar_length=bar_length(metre=brief.metre),
+                         grammar=load_bass_grammar(slice_name=family),
+                         compass=scoring.voice_compass()[SOLO_VOICE], rng=content_rng)
+        tracer.trace_decision(bass_line(anchors=bass))
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid,
-                         model_plan=plan)
+                         model_plan=plan, bass=bass)
 
     def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,
         pair: GeneratedSubjectPair | None, scoring: Scoring,
         bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
-        low, high = scoring.voice_compass()[_SOLO_VOICE]
+        low, high = scoring.voice_compass()[SOLO_VOICE]
         per_bar = brief.metre[0]
         middle = (low + high) // 2
-        raw: RawVoices = {_SOLO_VOICE: []}
+        raw: RawVoices = {SOLO_VOICE: []}
         last: int = low
         for bar in range(1, plan.total_bars + 1):
             slot = slot_at(grid=plan.harmonic_grid, onset=(bar - 1) * bar_length)
@@ -165,7 +167,7 @@ class SoloLineModel(CompositionModel):
             )
             last = figure[-1][0]        # where the bar left the line: high bars pull down (S2.12)
             onsets = bar_onsets(bar=bar, bar_length=bar_length, notes_per_bar=per_bar)
-            raw[_SOLO_VOICE].extend(
+            raw[SOLO_VOICE].extend(
                 # lawcheck: L028 a bar divided by the notes in it IS their duration, one unit
                 (onset, bar_length / per_bar, midi, degree)
                 for onset, (midi, degree) in zip(onsets, figure)
@@ -181,11 +183,12 @@ class SoloLineModel(CompositionModel):
 
 
 def _models(merged: dict) -> str:
-    """The genre's model directory. A solo line with none has no architecture to follow."""
+    """The genre's corpus slice. A solo line with none has no architecture to follow."""
     found = merged.get("plan_models")
     assert isinstance(found, str) and found, (
-        "a solo line needs `plan_models:` in its genre file, naming the directory under "
-        "data/models/ whose model plans it may follow (M010: the code never names a genre)")
+        "a solo line needs `plan_models:` in its genre file, naming the corpus slice whose model plans "
+        "(data/models/<slice>/) and grammar (data/grammars/<slice>/) it follows (M010: the code never "
+        "names a genre)")
     return found
 
 
