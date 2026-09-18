@@ -1,0 +1,28 @@
+# Temperament certificate (finding #0412), written by tools/certify_temperament.py.
+# Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
+# re-certify instead.
+consort: cello_solo
+key:
+  tuning:
+    scale: data/tuning/werck3.scl
+    scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
+    tonic: C
+    reference_hz: 415.0
+    offsets_cents: [11.73, 1.955, 3.91, 5.865, 1.955, 9.775, 0.0, 7.82, 3.91, 0.0, 7.82, 3.91]
+  voices:
+  - index: 0
+    mix: cello
+    compass: [36, 74]
+    fx_source: src/publisher/fx_sources/cello.rpp
+    fx_source_sha256: b86673b9f39aea0494e61d01e3558efbe476eacfabff64041a4aead9d0cb9ac9
+    patches:
+    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/cello-SOLO-PERF-KS-C6 (werck3 on C).sfz', sha256: b4c44ba75966cb9777759b8374ed705c829ac58f87c153f6eda63c7313c0cba7}
+probe: {passes: 40}
+voices:
+- index: 0
+  a4_hz: 416.322
+  bands:
+  - {low: 36, slope: 1.04488, slope_se: 0.04108, fit_rms_cents: 0.7896, pairs: 480}
+  - {low: 48, slope: 1.01388, slope_se: 0.03823, fit_rms_cents: 0.7472, pairs: 480}
+  - {low: 60, slope: 1.00479, slope_se: 0.03799, fit_rms_cents: 0.647, pairs: 480}
+  - {low: 63, slope: 0.9553, slope_se: 0.03542, fit_rms_cents: 0.8095, pairs: 480}
