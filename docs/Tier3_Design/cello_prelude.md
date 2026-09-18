@@ -343,15 +343,18 @@ Measured on the hand roots, independently reproduced to the unit.
 - **Neither the bar line nor the harmony makes the change bigger** [MEAS, negative]: the distance is the same at a bar
   line as inside the bar, and the same under a root change as under one chord. The bar line decides *where* a change
   is placed, not *how big* it is.
-- **The tile seam falls while the interior is balanced** [MEAS]: interior intervals 851 down / 901 up (0.486 down);
-  seams 315 down / 188 up (0.63 down).
+- **The tile seam falls while the interior is balanced** [MEAS]: interior intervals 851 down / 901 up (0.486 down,
+  the sum of the three preludes' leaves); seams **312 down / 184 up / 9 repeat** of the 505 seams read (0.63 down).
+  The verifier counts 315 / 188 because its tiling also reads the 8 seams that span a silent tile; the mined file's
+  figures are the ones promoted to `data/grammars/cello_prelude/line_seam.yaml`.
 - **The seam's SIZE is set by the bass** [MEAS]: median absolute seam interval 3 semitones under the same root, 2
   when the root changes and the bass moves with it, **9 when the bass holds a pedal** (landing on the tile's lowest
   note 23 of 34). When a pedal holds, the tile leaps back to its anchor.
 - **Over a pedal the tile resets to the anchor, and which end of the tile the pedal occupies decides the direction**
-  [HAND]: 1009 bars 45-61, 50 seams, 49 down, median 11, 48 landing on the tile's lowest note (the G2 opens each
-  tile); 1007 bars 37-41, 9 seams, 9 up, median 9, 6 landing on the highest (the D3 ends each tile). The same device,
-  mirrored.
+  [HAND]: 1009 bars 45-61, **51 seams, 50 down**, median 11, 49 landing on the tile's lowest note (the G2 opens each
+  tile); 1007 bars 37-41, **10 seams, 9 up**, median 8, 6 landing on the highest (the D3 ends each tile). The same
+  device, mirrored. (These are `shape.yaml`'s counts, as promoted into the model files; earlier drafts of this
+  paragraph were one seam short in each.)
 - **1009's pedal chain has an exactly periodic two-bar figure grammar** [HAND]: bars 47/49/51/53 are ABB' and bars
   48/50/52/54-58/60 are AA'A. A bar line inside a bass pedal makes one shape hold for the whole bar in all three
   preludes.
@@ -439,7 +442,9 @@ These were 2026-09-16 readings from raw MIDI with crude methods; do not design o
 
 ## 4. Against the engine today
 
-From the 2026-09-17 inventory. Each fact above that the engine cannot express:
+From the 2026-09-17 inventory. Each fact above that the engine cannot express. (S1, 2026-09-18, closed four of
+them: `voice_count: 1` is admitted, the `cello_solo` consort exists, a solo staff reads its clef from its register,
+and `cello.yaml` carries `gm_program`. The rest stand until their stage, §8.9.)
 
 - **One line.** A one-voice piece is refused at resolve (`voice_count` 2-4). Every prelude realiser is a two-voice
   keyboard texture. The `D.solo` block and the retired rondo `tacet` companion drop a voice after planning, which is
@@ -633,22 +638,41 @@ prelude. Three changes, each falsifiable and each shipping the fixture it must r
    a chromatic line alternating with a pedal (1007 bars 37-39) never finds its resolution. It must look past the
    alternating anchor. This is a defect for any alternating texture, not only for cello.
 3. **Add the single-line harmony checks that replace the ten dead pair checks**, calibrated so Bach passes:
-   - a sounded seventh resolves down by step in the same register, within one span (Bach 76 of 87; genuinely
-     unresolved 1 of 87);
-   - a leading tone rises in register (59 of 63);
-   - the span states its root, **exempting the rootless dominant** (9 of 176 spans never sound it);
-   - accented dissonance is capped per bar (Bach's ceiling is 4);
+   - a sounded seventh resolves down by step — **with pitch-class tolerance (an octave away counts) and a two-span
+     delay window**. The strict form ("down by step, same register, within one span") fails Bach 11 times of 87; only
+     the tolerant form reaches the 1-of-87 figure;
+   - a leading tone rises — same tolerance (63 sounded, 4 unresolved in register, 1 genuinely);
+   - the span states its root, **exempting the rootless dominant**;
+   - accented dissonance capped per bar;
    - the figure-window's slot 0 carries a chord tone as a **band** (0.83-0.88), never as a hard rule.
 
    A calibration test runs these checks over Bach's three lines from the corpus and fails if any of them refuses him.
 
+**Three calibration questions S5 must settle before writing these checks** (the S0 seam map found them; each is a
+choice the mined data does not make for us):
+
+- **Which "states its root" reading.** Three numbers exist for the same claim: 9 spans (the census's attack reading,
+  doc §2.13), 12 (the checker's `_sounding`, which admits a note sustained into the slot) and 24 (the census's
+  presence reading, §2.10). The check cannot be calibrated until one reading is chosen; the attack reading is the one
+  the rest of this document uses.
+- **The accented-dissonance cap has no margin and a circular source.** Bach's ceiling is exactly 4 in a bar, so a cap
+  of 4 passes him with nothing to spare; and the mined figure reads each span's chord members *from the notes*, while
+  a checker reads the *planned* chord. The cap must be re-derived against a planned grid, or stated as a warning.
+- **The repetition scoping needs two mechanisms, not one.** "Count repeats across bars, not within one" spares all ten
+  of BWV 1009's `literal_repeat` errors (a 4-event cell × 3 = exactly one 3/4 bar) but NOT BWV 1007 bars 31-33, where
+  an 8-event half-bar cell × 3 spans 1.5 bars. The bariolage needs its own exemption, alongside the within-bar one.
+- **The chromatic fix reaches at most 11 of the 27 residual faults.** The other 15 are wrong-quality slots in a
+  *constructed* plan, not a checker defect. The calibration test must run against the engine's own planned quality,
+  never a grid built to make the test pass.
+
 ### 8.7 Instrument, consort, engraving, render
 
-- `cello.yaml`: add `gm_program` 42, and the rolled-chord allowance of R3 (up to 4 notes at the close and at a
+- `cello.yaml`: add `gm_program` 42 (**done at S1**), and the rolled-chord allowance of R3 (up to 4 notes at the close and at a
   cadence, 2 elsewhere). The string-reach model stays **inert** under R2 — the idiom is copied as style (§2.12), not
   enforced as geometry.
-- A `cello_solo` consort with one voice, and its temperament certificate.
-- `engrave_solo` gains a bass-clef staff (it is treble-only today).
+- A `cello_solo` consort with one voice (**done at S1**), and its temperament certificate (owed, S6).
+- `engrave_solo` gains a bass-clef staff. **Done at S1:** a solo staff reads its clef from the part's own register
+  (`output/staff_clef.py`), so a cello line engraves in bass clef.
 - Render through the VPO cello patch with `--target vpo`; the rolled chord needs a bowed-roll setting, which today
   exists only for the pianoteq target.
 
@@ -667,12 +691,22 @@ prelude. Three changes, each falsifiable and each shipping the fixture it must r
 
 ### 8.9 Build stages, each with its gate
 
-- **S0 — promote the grammar.** Distil the mined data into `data/grammars/cello_prelude/{walk,line,style}.yaml` and
-  author the three model files. No engine change. Gate: a test proves each promoted number reproduces its mined
-  source.
-- **S1 — one voice end to end.** Admit `voice_count: 1` at resolve and scoring, add the `cello_solo` consort, a
-  one-staff bass-clef layout, and the genre's checker profile. Gate: a trivial one-line piece composes, checks and
-  renders; targeted tests.
+- **S0 — promote the grammar. DONE 2026-09-18.** `data/grammars/cello_prelude/` holds 348 sourced entries carrying
+  982 promoted numbers across six files (walk, walk_degrees, line, line_seam, style, style_open_strings), and
+  `data/models/cello_prelude/{bwv1007,bwv1009}.yaml` hold the two major models' architecture (ruling R5).
+  `tests/analysis/cello_prelude_{grammar,model}_test.py` re-open the mined file each entry cites and fail on any
+  disagreement, on a rounded value, on a bare number outside an entry, and on a model whose phases do not tile its
+  piece. No engine change.
+- **S1 — one voice end to end. DONE 2026-09-18.** `voice_count: 1` is admitted at resolve (the one hard refusal on
+  this path); the `solo_line` Form is registered with its bar geometry; `data/genres/cello_prelude.yaml` and the
+  `cello_solo` consort exist; `cello.yaml` gains `gm_program: 42`; a solo staff now reads its clef from the part's
+  own register (`output/staff_clef.py`), so a cello line engraves in bass clef instead of on permanent ledger lines.
+  The model draws ONE model plan per piece and walks its roots through the promoted degree grammar; the FIGURE is a
+  skeleton until S4.
+  **Gate met:** seed 1000 composes 42 bars, 168 notes, **0 errors**, 3 warnings — `monotone_pitch_field` (the
+  skeleton walk is diatonic; applied dominants arrive at S3) and two `bar_shape_repeat` (the skeleton keeps one
+  contour while the line sits low; the graded distance of S4 replaces it). 137 targeted tests pass, lawcheck is
+  clean, and the `.mid` sounds a cello.
 - **S2 — the plan layer.** Model file to phases, key plan, bass anchors and pedal runs, apex and close placement.
   Gate: the trace's proportions equal the model's, predicted on paper first.
 - **S3 — the walk.** Bar clock, degree grammar, chains per model, beat-3 in-bar changes. Gate: the realised degree

@@ -21,6 +21,7 @@ from output.mx_measure import (
     voice_run,
 )
 from output.mx_front_matter import front_matter, initial_clefs
+from output.staff_clef import marked_clef
 from output.mx_support import duration_to_divisions, sub
 from output.musicxml_file import write_document
 from output.score_types import NotatedNote, ScoreHeader
@@ -177,11 +178,12 @@ def write_musicxml(
     if config.policy == "single_staff":
         # One unbraced part, every voice on staff 1 (a solo melodic instrument).
         # grand_staff=False => staves=1, no <staff> element, both voices looped
-        # with a <backup> between them; the treble clef is the part's only clef.
+        # with a <backup> between them; the part's ONE clef is the one the layout read off its
+        # register (staff_assign), treble for a violin part and bass for a cello line.
         root.append(_part_list(header, [("P1", "", False)]))
         root.append(_build_part(
             part_id="P1", voices=voices, notes=notes, tags=tags, header=header,
-            geometry=geometry, grand_staff=False, clefs={1: "treble"},
+            geometry=geometry, grand_staff=False, clefs={1: marked_clef(tuple(t.clef_here for t in tags))},
             opener_indices=set(), extended=extended, vacancies=None,
             hide_rests=hidden_rest_indices(notes, [t.staff_index for t in tags]),
             bar_directions=bar_directions,

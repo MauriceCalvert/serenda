@@ -12,6 +12,9 @@ Two files sit at this root; two subfolders hold their own stacks.
 
 - **`device_schedule/`** — the live device-schedule grammars, figure-realisation recipes and cell
   vocabularies for the schedule Forms (preludes, motion_preludes, inventions). See its `_readme.md`.
+- **`cello_prelude/`** — the solo cello prelude's promoted walk, line and style grammar (each with
+  its M007 companion), every number a verbatim copy of a `data/mined/cello_preludes/` leaf and
+  re-proved by `tests/analysis/cello_prelude_grammar_test.py`. See its `_readme.md`.
 
 ## `close_shape.yaml` — the corpus-wide close
 

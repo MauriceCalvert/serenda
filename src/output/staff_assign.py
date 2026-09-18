@@ -11,23 +11,15 @@ never migrate). `one_per_voice` (distinct bodies) is trivial: one staff
 per voice, the clef from the voice's own register, no migration.
 """
 
-from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import Scoring
 from output.bar_geometry import BarGeometry
 from output.score_types import NotatedNote
+from output.layout_types import StaffAssignment
+from output.staff_clef import solo_assignment
 from output.staff_excursion import committed_excursions, home_staff
 from output.staff_geometry import default_clef
-
-
-@dataclass(frozen=True)
-class StaffAssignment:
-    staff_index:  list[int]         # 1 upper / 2 lower (1 for one_per_voice)
-    clef:         list[str]         # clef in force at each note
-    clef_here:    list[str | None]  # printed clef change AT this note
-    voice_number: list[int]         # the ONE numbering scheme (S3.3)
-    homes:        dict[int, int]    # voice -> home staff
 
 
 def _one_per_voice(notes: tuple[NotatedNote, ...], split: int) -> StaffAssignment:
@@ -51,21 +43,6 @@ def _one_per_voice(notes: tuple[NotatedNote, ...], split: int) -> StaffAssignmen
         clef_here=clef_here,
         voice_number=[n.voice + 1 for n in notes],
         homes={v: 1 for v in clefs},
-    )
-
-
-def _single_staff(notes: tuple[NotatedNote, ...]) -> StaffAssignment:
-    """single_staff (S3.2): every voice on ONE treble staff -- a solo melodic
-    instrument, never a keyboard body. No migration and no clef change: low
-    notes fall on treble ledger lines, and two voices SHARE staff 1 with the
-    S3.3 voice numbers (voice v -> number v+1) so a run over a sustained tone
-    opposes stems where they overlap (engrave_solo, operator 2026-08-20)."""
-    return StaffAssignment(
-        staff_index=[1] * len(notes),
-        clef=["treble"] * len(notes),
-        clef_here=[None] * len(notes),
-        voice_number=[n.voice + 1 for n in notes],
-        homes={v: 1 for v in {n.voice for n in notes}},
     )
 
 
@@ -174,7 +151,7 @@ def assign_staves(
     if policy == "one_per_voice":
         return _one_per_voice(notes, split)
     if policy == "single_staff":
-        return _single_staff(notes)
+        return solo_assignment(notes, split)
     assert policy == "grand_staff", f"unknown layout policy {policy!r}"
     return _grand_staff(
         notes=notes, scoring=scoring, split=split, hysteresis=hysteresis,

@@ -1,0 +1,67 @@
+# grammars/cello_prelude
+
+**The solo-cello prelude's promoted grammar** — build stage S0 of `docs/Tier3_Design/cello_prelude.md`
+§8.9, under operator ruling **R7** (*promote at S0, with a test proving each promoted number
+reproduces its mined source*).
+
+Nothing here is authored. Every number is a **verbatim copy of a leaf in
+`data/mined/cello_preludes/`**, and `tests/analysis/cello_prelude_grammar_test.py` re-opens the
+mined file named in each entry's `source:` and asserts the two agree. A number that cannot be
+traced to a mined leaf does not belong in these files — if the design doc states it and the mined
+YAML does not carry it, it stays in the doc.
+
+## The six files (three grammars, each with its M007 companion)
+
+| File | What it decides | Design section |
+|---|---|---|
+| `walk.yaml` | layer 2 — the bar clock, which chord members must sound, the bass anchors and the phase degrees | §8.3 |
+| `walk_degrees.yaml` | its M007 companion — the degree-transition grammar, the root motion and the chains | §8.3 |
+| `line.yaml` | layer 3 — the graded tile distance, the exact-repeat rule, the re-fit and what a tile opens on | §8.4 |
+| `line_seam.yaml` | its M007 companion — the seam, the leap anchored to slot 0 and the scale-run joins | §8.4 |
+| `style.yaml` | the cello idiom AS STYLE (R2) — step sizes, the jump off the bass, the span of a tile, the compass | §2.12 |
+| `style_open_strings.yaml` | its M007 companion — the open-string ROLE law and the pedal tones | §2.12 |
+
+A file splits into a companion in this directory at about 200 lines (M007); the test walks **every**
+`*.yaml` here, so a split never drops a number from the gate.
+
+Layer 1 (the model preludes themselves) is **not** here: R4 gives each piece one named model, and
+those files live at `data/models/cello_prelude/` (authored at S0 with this grammar).
+
+## Which preludes a number comes from
+
+R1 makes the family BWV 1007, 1008 and 1009; **R5 builds the two major models first (1007 and
+1009)**, so those two carry the per-model tables. A family-pooled number includes 1008 and is
+marked: every sourced entry carries a `preludes:` list, or inherits one from the nearest mapping
+above it that has one. Read it before using a number for a major piece.
+
+## The entry contract (what the test enforces)
+
+A **sourced entry** is any mapping carrying both `value` and (`source` or `sources`):
+
+```yaml
+falling_fifth_V_to_I:
+  value: 24
+  source: [chains.yaml, family, transitions_hand_roots, major_regions, from, V, to, I]
+```
+
+- `value` — the mined leaf, **verbatim**. Rounding is forbidden: the mined file's own precision is
+  the stated precision, and the test compares for equality. A `value` may be a scalar, a list or a
+  whole mapping (a distribution is promoted as one entry and compared element by element).
+- `source` — a path: the mined **file name** first, then one key (or list index) per level. A path
+  that does not resolve is a failure, not a miss.
+- `source_base` — on any mapping: a file-plus-prefix every descendant entry's `source` is appended
+  to. An entry whose own `source` starts with a `*.yaml` name ignores the base and is absolute.
+- `sources` + `combine: sum` — for a family number the mined data holds only per prelude. The test
+  sums the named leaves (integers only) and asserts the promoted value equals the sum.
+- `preludes` — the works behind the number, on the entry or inherited from above.
+- `basis` — `hand`, `meas` or `reader`, the confidence tag of `cello_prelude.md` §0. **A `reader`
+  entry rests on the M2 chord reader (0.63 strict / 0.67 on roots): it is context, never a rule.**
+- `note` — prose. Prose and structure may not carry a bare number: outside `schema_version`, every
+  number in these files is the `value` of a sourced entry, and the test walks the tree to prove it.
+
+## Regenerating
+
+The mined files regenerate from the corpus (`tools/mine_cello_prelude_*.py --db <main>\corpus\canonical.db`),
+and each entry's `corpus:` stamp pins this grammar to the generation it was promoted from. If a
+re-mine moves a number, the test fails and the promotion is re-done deliberately — that is the
+point of the promotion step, exactly as `data/grammars/_readme.md` describes for `close_shape.yaml`.

@@ -35,7 +35,7 @@ block, the key and the legal set:
 - `occasion` — the social/functional occasion (`minuet`, `invention`, `prelude`, `canon`, …).
   Defaults to the genre stem when absent.
 - `form` — **the composition model**, one of the registered set (`imitative`, `periodic`,
-  `device_schedule`, `canon`, `canon_engine`, `prelude_arch`). Selects which model composes the body and which
+  `device_schedule`, `canon`, `canon_engine`, `prelude_arch`, `solo_line`). Selects which model composes the body and which
   knobs below are live. Defaults to `imitative`. The retired spelling `composition_model:` is a
   hard error naming the fix.
 - `idiom` — the surface idiom (`chordal`, `dialogue`, …). Optional; may be `None`. The schedule
@@ -47,8 +47,9 @@ block, the key and the legal set:
 
 - `metre` — `[numerator, denominator]`, two ints; denominator in `{2, 4, 8}`. A numerator of 1
   is an anacrusis marker, never a metre.
-- `voice_count` — `2`, `3`, or `4`. The imitative planners self-limit to `{2, 3}`; only the
-  bar-emergent Forms reach 4.
+- `voice_count` — `1`, `2`, `3`, or `4`. The imitative planners self-limit to `{2, 3}`; only the
+  bar-emergent Forms reach 4. `1` is the `solo_line` Form's (one sounding line carrying its own
+  harmony, 2026-09-18); the Forms that need a partner keep their own floor.
 - `harmonic_rhythm` — one of `bar`, `half_bar`, `beat`: how often the harmony may change.
 - `scope` — one of `short`, `medium`, `extended`: the length band (truncates the key journey).
 - `opening_octave` — the octave the opening material is seated in. Optional, default `4`.
@@ -93,6 +94,15 @@ block, the key and the legal set:
   through every key arrival; only the final PAC closes hard). Optional; defaults from whether
   `idiom` is a continuous-flow idiom.
 
+### Solo-line Form (`form: solo_line`)
+
+- `plan_models` — the directory under `data/models/` whose model plans the piece may follow; the
+  Form draws ONE per piece and takes its architecture (`docs/Tier3_Design/cello_prelude.md` ruling
+  R4). Required by the Form, which refuses without it. A directory name, never a genre name in code
+  (M010).
+- `engrave_solo` — `true` engraves every voice on ONE staff whose clef the part's own register
+  chooses (`output/staff_clef.py`: bass for a cello line, treble for a violin). Notation only.
+
 ### Imitative Form (`form: imitative`) — the subject/answer geometry
 
 All required by the imitative model; the other Forms supply inert defaults, so a non-imitative
@@ -135,7 +145,7 @@ genre may omit them.
 
 Legal and read, but set by no shipped preset: `lead_strategy`, `instrumentation`, `bass_drone`,
 `final_family`, `tempo_term`, `base_subdivision`, `title`, `figure_family` (an inert label since T10),
-`engrave_metre`, `engrave_solo`, `surface`, the `schedule_r` / `schedule_lambda` / `schedule_mold`
+`engrave_metre`, `surface`, the `schedule_r` / `schedule_lambda` / `schedule_mold`
 fine-tuning knobs, and `draw_chord_quality` (an imitative genre's grid draws its chord qualities from the
 mined table, as the prelude's does; set by no preset until each genre's ear A/B is heard, #0384). Shipped presets also set keys this page does not detail -- `intricacy`,
 `subject_rhythm_source`, `confirm_key_seams`, `register_slice`, `body_max_root_run`, `metre_exclude`,

@@ -1,0 +1,11 @@
+## 2026-09-18 (09:34) — Cello prelude S0 + S1: grammar promoted, one voice end to end
+
+Solo cello prelude, build stages S0 and S1 of docs/Tier3_Design/cello_prelude.md S8.9 (design + facts on master @092fe065).
+
+S0 -- promote the grammar (ruling R7). data/grammars/cello_prelude/ holds 348 sourced entries carrying 982 numbers across six files (walk, walk_degrees, line, line_seam, style, style_open_strings); data/models/cello_prelude/{bwv1007,bwv1009}.yaml hold the two major models' architecture (R5: 1008 waits for an ear pass). tests/analysis/cello_prelude_grammar_test.py re-opens the mined file each entry cites and fails on any disagreement, a rounded value, or a bare number outside an entry; cello_prelude_model_test.py fails a model whose phases do not tile its piece. The seam counts in the doc were corrected to the mined file's (312 down / 184 up / 9 repeat of 505; pedal seams 51/50 and 10/9). The S0 seam map also surfaced four calibration questions S5 must settle before writing the single-line checks (root-statement reading, the accented-dissonance cap, two repetition exemptions, the chromatic fix's reach) -- recorded in S8.6.
+
+S1 -- one voice end to end. voice_count: 1 admitted at resolve (brief_resolver_genre); new Form solo_line (src/composition_model/solo_line.py + solo_line_body.py) registered in MODELS and legality.yaml, bar geometry in formal_planner; it draws ONE model plan per piece and walks its roots through the promoted degree grammar; the figure is a skeleton until S4. Genre data/genres/cello_prelude.yaml (plan_models: names the model directory, M010); consort cello_solo; cello.yaml gm_program 42. output/staff_clef.py: a solo staff reads its clef from the part's register, so the cello engraves in bass clef; StaffAssignment moved to output/layout_types.py (M008).
+
+Gate met: seed 1000 composes 42 bars, 168 notes, 0 errors, 3 warnings (monotone_pitch_field -- the skeleton walk is diatonic, applied dominants arrive at S3; two bar_shape_repeat -- the skeleton keeps one contour, S4's graded distance replaces it). 137 targeted tests green, lawcheck clean, the .mid sounds a cello.
+
+Next: S2, the plan layer -- the drawn model's phases, key itinerary, pedal runs, climb and close become the Form's spans, key journey and bass-anchor plan. Gate: the plan trace's proportions equal the model's, predicted on paper first.

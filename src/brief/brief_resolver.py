@@ -301,6 +301,7 @@ def resolve(
         composition_model=genre.composition_model,
         schedule_type=str(merged.get("schedule_type", "")),
         register_slice=str(merged.get("register_slice", "")),
+        plan_models=str(merged.get("plan_models", "")),
         body_max_root_run=int(merged.get("body_max_root_run", 2)),
         cell_source=str(merged.get("cell_source", "mined")),
         cell_kind=str(merged.get("cell_kind", "figure")),
@@ -368,10 +369,11 @@ def resolve(
 def _resolve_engrave(merged: dict) -> tuple[tuple[int, int] | None, bool]:
     """The two NOTATION-ONLY render flags (split from resolve, M008): `engrave_metre` re-bars the
     whole-note compose bar onto a finer engraved metre (a solo perpetuo reads 2/4, not the cut-time
-    the seed drew), and `engrave_solo` puts every voice on one treble staff (a solo instrument, not
-    a keyboard grand staff). Both default off, so a genre naming neither is byte-identical. Defensive:
-    engrave_metre must be a two-int list whose bar evenly subdivides the compose bar (build_score_source
-    asserts the integer ratio)."""
+    the seed drew), and `engrave_solo` puts every voice on ONE staff whose clef the part's own
+    register chooses (a solo instrument, not a keyboard grand staff; output/staff_clef.py). Both
+    default off, so a genre naming neither is byte-identical. Defensive: engrave_metre must be a
+    two-int list whose bar evenly subdivides the compose bar (build_score_source asserts the integer
+    ratio)."""
     raw = merged.get("engrave_metre")
     engrave_metre = None if raw is None else (int(raw[0]), int(raw[1]))
     assert engrave_metre is None or (

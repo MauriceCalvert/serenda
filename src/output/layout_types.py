@@ -26,6 +26,15 @@ class BeamLevel:
 
 
 @dataclass(frozen=True)
+class StaffAssignment:
+    staff_index:  list[int]         # 1 upper / 2 lower (1 for one_per_voice)
+    clef:         list[str]         # clef in force at each note
+    clef_here:    list[str | None]  # printed clef change AT this note
+    voice_number: list[int]         # the ONE numbering scheme (S3.3)
+    homes:        dict[int, int]    # voice -> home staff
+
+
+@dataclass(frozen=True)
 class LayoutTag:
     staff_index:    int                    # 1 upper / 2 lower
     stem:           str                    # "up" | "down" | "none"

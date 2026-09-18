@@ -1,0 +1,249 @@
+# MODEL PRELUDE: BWV 1007/1 (G major, 4/4, 42 bars) -- the ARCHITECTURE a composition follows
+# in a new key (operator ruling R4: one model per piece, devices never recombined).
+#
+# THIS FILE IS A PROMOTION, NOT A MEASUREMENT (ruling R7, build stage S0). Every value below is
+# copied from `data/mined/cello_preludes/`, and `tests/analysis/cello_prelude_model_test.py`
+# re-reads each cited path and fails if a value here disagrees with its mined source. Nothing
+# the mined data does not carry is stated: what is missing is missing on purpose (the readme
+# lists what is owed). Do not hand-edit a value; fix the mine, re-run it, re-promote, re-test.
+#
+# THE FILE CONTRACT -- `sources:`, `derived:`, `row_source:`/`row_fields:`, the derived rules and
+# what the models deliberately do not carry -- is written down ONCE, in `_readme.md` beside this
+# file. Bars are 1-based; `at` = (bar - 1) / bars, exactly as the mined files define it.
+model: bwv1007
+mined:
+  arc: data/mined/cello_preludes/arc.yaml
+  plan: data/mined/cello_preludes/plan.yaml
+  chains: data/mined/cello_preludes/chains.yaml
+  shape: data/mined/cello_preludes/shape.yaml
+  texture: data/mined/cello_preludes/texture.yaml
+  figures: data/mined/cello_preludes/figures.yaml
+
+identity:
+  mined_part: BWV 1007
+  bwv: '1007'
+  movement: 368
+  metre: 4/4
+  bars: 42
+  home_key: G major
+  home_mode: major
+  backbone: I -> V -> ii -> I
+  sources:
+    movement: arc#parts.BWV 1007.movement
+    metre: arc#parts.BWV 1007.metre
+    bars: arc#parts.BWV 1007.length_bars
+    home_key: arc#parts.BWV 1007.home_key
+    backbone: arc#parts.BWV 1007.backbone
+  derived: {bwv: bwv_number_of_part_key, home_mode: mode_word_of_key}
+
+# The coarse architecture: five phase TYPES, which tile bars 1-42 exactly.
+arch:
+  source: chains#parts.BWV 1007.phase_types
+  rows:
+  - {type: opening, first_bar: 1, last_bar: 5}
+  - {type: excursion, first_bar: 6, last_bar: 15}
+  - {type: home_stretch, first_bar: 16, last_bar: 36}
+  - {type: pedal_block, first_bar: 37, last_bar: 41}
+  - {type: close, first_bar: 42, last_bar: 42}
+
+# The fine phase list, in order; it tiles bars 1-42 exactly. `name` is the mined name; `arch`
+# names the coarse types the phase covers (the last phase covers both the block and the close).
+phases:
+  row_source: arc#parts.BWV 1007.phases
+  row_fields: {name: name, first_bar: bars.0, last_bar: bars.1, at: at, end_at: end_at}
+  row_derived: {arch: arch_types_overlapping}
+  rows:
+  - {name: tonic_pedal_head, first_bar: 1, last_bar: 5, at: 0.0, end_at: 0.119, arch: [opening]}
+  - {name: spin_in_V, first_bar: 6, last_bar: 9, at: 0.119, end_at: 0.214, arch: [excursion]}
+  - {name: modulating_spin, first_bar: 10, last_bar: 15, at: 0.214, end_at: 0.357, arch: [excursion]}
+  - {name: pedal_on_I, first_bar: 16, last_bar: 18, at: 0.357, end_at: 0.429, arch: [home_stretch]}
+  - {name: home_spin, first_bar: 19, last_bar: 24, at: 0.429, end_at: 0.571, arch: [home_stretch]}
+  - {name: home_spin, first_bar: 25, last_bar: 30, at: 0.571, end_at: 0.714, arch: [home_stretch]}
+  - {name: upper_reiterated_pedal_on_II, first_bar: 31, last_bar: 36, at: 0.714, end_at: 0.857, arch: [home_stretch]}
+  - {name: dominant_pedal_to_close, first_bar: 37, last_bar: 42, at: 0.857, end_at: 1.0, arch: [pedal_block, close]}
+
+# The key itinerary as degrees of the home key. The regions tile bars 1-42 exactly.
+# `departure_bar` is the first bar of the first non-home REGION, which is not the bar of the
+# gesture that leaves: cello_prelude.md S2.5 reads 1007 departing through an applied V6/5 of V at
+# bar 6 (C#3), into a region the key reader dates from bar 5. Plan the leaving gesture from the
+# region's own first bars, never by taking `departure_bar` as the bar the chromatic note falls on.
+key_itinerary:
+  departure_bar: 5
+  final_home_return_bar: 13
+  sources:
+    departure_bar: arc#parts.BWV 1007.events.first_departure.bars.0
+    final_home_return_bar: arc#parts.BWV 1007.events.final_home_return.bar
+  row_source: arc#parts.BWV 1007.regions
+  row_fields: {degree: relation, key: key, first_bar: bars.0, last_bar: bars.1, status: status, entry: entry, at: at, end_at: end_at}
+  rows:
+  - {degree: I, key: G major, first_bar: 1, last_bar: 4, status: home, entry: [], at: 0.0, end_at: 0.095}
+  - {degree: V, key: D major, first_bar: 5, last_bar: 10, status: confirmed, entry: [applied_dominant, pivot], at: 0.095, end_at: 0.238}
+  - {degree: ii, key: A minor, first_bar: 11, last_bar: 12, status: confirmed, entry: [applied_dominant], at: 0.238, end_at: 0.286}
+  - {degree: I, key: G major, first_bar: 13, last_bar: 42, status: home, entry: [applied_dominant, pivot], at: 0.286, end_at: 1.0}
+
+# The highest note of the piece.
+apex:
+  pitch: G4
+  bars: [39, 40, 42]
+  first_at: 0.905
+  sources:
+    pitch: arc#parts.BWV 1007.register.apex
+    bars: arc#parts.BWV 1007.register.apex_bars
+    first_at: arc#parts.BWV 1007.register.apex_first_at
+
+# Every bass pedal run, in order. `harmony: pedal` = the chord changes above it, `static` = it
+# does not. `strike_bar`/`strike_slot` is the run's first strike (slot = onset within the bar):
+# the bass is re-struck, never held. `holds_apex` says whether the piece's highest note is inside.
+pedals:
+  row_source: plan#g5_bass.BWV 1007.pedal_edges.pedals
+  row_fields: {pitch: pitch, degree: degree_home, first_bar: bars.0, last_bar: bars.1, at: at, harmony: harmony, block: block, tonic: tonic, dominant: dominant, strike_bar: first_strike.bar, strike_slot: first_strike.slot, phase: phase}
+  row_derived: {holds_apex: apex_bar_inside_span}
+  rows:
+  - {pitch: G2, degree: I, first_bar: 1, last_bar: 5, at: 0.0, harmony: pedal, block: true, tonic: true, dominant: false, strike_bar: 1, strike_slot: 0, phase: tonic_pedal_head, holds_apex: false}
+  - {pitch: E2, degree: VI, first_bar: 8, last_bar: 9, at: 0.167, harmony: pedal, block: false, tonic: false, dominant: false, strike_bar: 8, strike_slot: 0, phase: spin_in_V, holds_apex: false}
+  - {pitch: D3, degree: V, first_bar: 10, last_bar: 11, at: 0.214, harmony: pedal, block: false, tonic: false, dominant: true, strike_bar: 10, strike_slot: 2, phase: modulating_spin, holds_apex: false}
+  - {pitch: G2, degree: I, first_bar: 16, last_bar: 18, at: 0.357, harmony: pedal, block: true, tonic: true, dominant: false, strike_bar: 16, strike_slot: 0, phase: pedal_on_I, holds_apex: false}
+  - {pitch: C2, degree: IV, first_bar: 21, last_bar: 22, at: 0.476, harmony: static, block: false, tonic: false, dominant: false, strike_bar: 21, strike_slot: 0, phase: home_spin, holds_apex: false}
+  - {pitch: D2, degree: V, first_bar: 25, last_bar: 26, at: 0.571, harmony: pedal, block: false, tonic: false, dominant: true, strike_bar: 25, strike_slot: 0, phase: home_spin, holds_apex: false}
+  - {pitch: D3, degree: V, first_bar: 32, last_bar: 34, at: 0.738, harmony: static, block: false, tonic: false, dominant: true, strike_bar: 32, strike_slot: 2, phase: upper_reiterated_pedal_on_II, holds_apex: false}
+  - {pitch: D3, degree: V, first_bar: 37, last_bar: 41, at: 0.857, harmony: pedal, block: true, tonic: false, dominant: true, strike_bar: 37, strike_slot: 2, phase: dominant_pedal_to_close, holds_apex: true}
+  # The one dominant-pedal block: it carries the apex and runs into the close. `occupies_tile`
+  # says which end of the figure tile the pedal sits at -- here the END, so the seam leaps UP
+  # away from it onto the tile's highest note (9 of 10 seams up, 6 landing on the highest).
+  dominant_block:
+    run: 7
+    pitch: D3
+    first_bar: 37
+    last_bar: 41
+    length_bars: 5
+    at: 0.857
+    end_at: 0.976
+    apex_bars_inside: [39, 40]
+    occupies_tile: end
+    seams: {n: 10, up: 9, down: 1, abs_median: 8, landing_is_lowest: 0, landing_is_highest: 6}
+    sources:
+      pitch: arc#parts.BWV 1007.home_dominant_pedals.last.pitch
+      first_bar: arc#parts.BWV 1007.home_dominant_pedals.last.bars.0
+      last_bar: arc#parts.BWV 1007.home_dominant_pedals.last.bars.1
+      length_bars: arc#parts.BWV 1007.home_dominant_pedals.last.length_bars
+      at: arc#parts.BWV 1007.home_dominant_pedals.last.at
+      end_at: arc#parts.BWV 1007.home_dominant_pedals.last.end_at
+      apex_bars_inside: arc#parts.BWV 1007.home_dominant_pedals.last.apex_bars_inside
+      seams.n: shape#preludes.BWV 1007.m_d_seams.by_phase.pedal_block.n
+      seams.up: shape#preludes.BWV 1007.m_d_seams.by_phase.pedal_block.up
+      seams.down: shape#preludes.BWV 1007.m_d_seams.by_phase.pedal_block.down
+      seams.abs_median: shape#preludes.BWV 1007.m_d_seams.by_phase.pedal_block.abs_median
+      seams.landing_is_lowest: shape#preludes.BWV 1007.m_d_seams.by_phase.pedal_block.landing_is_lowest
+      seams.landing_is_highest: shape#preludes.BWV 1007.m_d_seams.by_phase.pedal_block.landing_is_highest
+    derived: {occupies_tile: tile_end_from_seam_landing}
+
+# The climb to the apex. `method` is the design's NAME for what the evidence below shows
+# (cello_prelude.md S2.4, hand-read); everything under it is mined. Here: a chromatic line over
+# the pedal -- half of the moves toward the apex are chromatic, no sequence runs under it, and
+# the apex is reached by a 16-link rising chain from the pedal's own first strike, 15 of whose
+# links are semitones. The piece then ends on the apex: there is no retreat.
+climb:
+  method: chromatic_line_over_the_pedal
+  method_stated_in: docs/Tier3_Design/cello_prelude.md S2.4
+  start_bar: 37
+  gain_semitones: 9
+  bars_to_apex: 2
+  start_at: 0.857
+  start_phase: dominant_pedal_to_close
+  sources:
+    start_bar: plan#g6_climb.BWV 1007.climb.width_2.start_envelope_bars.1
+    gain_semitones: plan#g6_climb.BWV 1007.climb.width_2.gain_semitones
+    bars_to_apex: plan#g6_climb.BWV 1007.climb.width_2.bars_to_apex
+    start_at: plan#g6_climb.BWV 1007.climb.width_2.start_at
+    start_phase: plan#g6_climb.BWV 1007.climb.width_2.start_phase
+  evidence:
+    chromatic_share_of_toward_moves: 0.5
+    sequences_overlapping: []
+    register_leaps_between_bar_highs: ['37->38 +8']
+    chain_links: 16
+    chain_semitone_links: 15
+    chain_from_pitch: D3
+    chain_from_bar: 37
+    apex_strike_bar: 39
+    apex_strike_slot: 0
+    sources:
+      chromatic_share_of_toward_moves: plan#g6_climb.BWV 1007.climb.width_2.how.chromatic_share_of_toward_moves
+      sequences_overlapping: plan#g6_climb.BWV 1007.climb.width_2.how.sequences_overlapping
+      register_leaps_between_bar_highs: plan#g6_climb.BWV 1007.climb.width_2.how.register_leaps_between_bar_highs
+      chain_links: plan#g6_climb.BWV 1007.apex_chains.rising_chain_into_first_strike.links
+      chain_semitone_links: plan#g6_climb.BWV 1007.apex_chains.rising_chain_into_first_strike.semitone_links
+      chain_from_pitch: plan#g6_climb.BWV 1007.apex_chains.rising_chain_into_first_strike.starts_at.pitch
+      chain_from_bar: plan#g6_climb.BWV 1007.apex_chains.rising_chain_into_first_strike.starts_at.bar
+      apex_strike_bar: plan#g6_climb.BWV 1007.apex_chains.apex_first_strike.bar
+      apex_strike_slot: plan#g6_climb.BWV 1007.apex_chains.apex_first_strike.slot
+
+# Chains of four or more chords moving the same way, on the HAND root grid. This model has NONE:
+# 1007's falling fifths never run more than two links. A composition on this model gets cells,
+# not chains (cello_prelude.md S8.3).
+chains:
+  bars: '0/42'
+  share: 0.0
+  runs: []
+  sources:
+    bars: chains#family.chain_coverage_hand.BWV 1007.bars
+    share: chains#family.chain_coverage_hand.BWV 1007.share
+    runs: chains#family.chain_coverage_hand.BWV 1007.chains
+
+# The close: the last 8 bars, bar by bar. `multistops` > 0 is a chord, `silence` non-empty is a
+# rest, `modal_ioi` 1/32 would be a trill (this model has none), `figure_class` is the bar's
+# figure. 1007 closes out of the dominant block straight onto one held final chord; it writes no
+# closing tonic pedal (`late_tonic_pedals` is empty, and that is a measured absence).
+close:
+  first_bar: 35
+  last_bar: 42
+  window_bars: 8
+  late_tonic_pedals: []
+  sources:
+    first_bar: arc#parts.BWV 1007.close.0.bar
+    last_bar: arc#parts.BWV 1007.close.7.bar
+    window_bars: arc#meta.parameters.close_bars
+    late_tonic_pedals: arc#parts.BWV 1007.events.late_tonic_bass_pedals
+  row_source: arc#parts.BWV 1007.close
+  row_fields: {bar: bar, at: at, figure_class: figure_class, onsets: onsets, multistops: multistops, modal_ioi: modal_ioi, silence: silence, lo: lo, hi: hi}
+  rows:
+  - {bar: 35, at: 0.81, figure_class: mixed, onsets: 16, multistops: 2, modal_ioi: '1/16', silence: [], lo: G3, hi: C4}
+  - {bar: 36, at: 0.833, figure_class: arpeggio, onsets: 16, multistops: 2, modal_ioi: '1/16', silence: [], lo: E3, hi: A3}
+  - {bar: 37, at: 0.857, figure_class: alternation, onsets: 16, multistops: 0, modal_ioi: '1/16', silence: [], lo: D3, hi: A#3}
+  - {bar: 38, at: 0.881, figure_class: alternation, onsets: 16, multistops: 0, modal_ioi: '1/16', silence: [], lo: D3, hi: F#4}
+  - {bar: 39, at: 0.905, figure_class: arpeggio, onsets: 16, multistops: 0, modal_ioi: '1/16', silence: [], lo: D3, hi: G4}
+  - {bar: 40, at: 0.929, figure_class: arpeggio, onsets: 16, multistops: 0, modal_ioi: '1/16', silence: [], lo: D3, hi: G4}
+  - {bar: 41, at: 0.952, figure_class: arpeggio, onsets: 16, multistops: 0, modal_ioi: '1/16', silence: [], lo: D3, hi: F#4}
+  - {bar: 42, at: 0.976, figure_class: held, onsets: 1, multistops: 1, modal_ioi: null, silence: [], lo: G2, hi: G4}
+  # The last sound: the root-position tonic with its root two octaves above the bass. No fifth.
+  final_chord:
+    at: '42:1'
+    position: 0.976
+    pitches: G2+B3+G4
+    notes: 3
+    lowest: G2
+    intervals_from_lowest: [16, 24]
+    open_strings_sounding: [G2]
+    sources:
+      at: texture#g7_multistops.final_chord.BWV 1007.last_multistop.at
+      position: texture#g7_multistops.final_chord.BWV 1007.last_multistop.position
+      pitches: texture#g7_multistops.final_chord.BWV 1007.last_multistop.pitches
+      notes: texture#g7_multistops.final_chord.BWV 1007.last_multistop.notes
+      lowest: texture#g7_multistops.final_chord.BWV 1007.last_multistop.lowest
+      intervals_from_lowest: texture#g7_multistops.final_chord.BWV 1007.last_multistop.intervals_from_lowest
+      open_strings_sounding: texture#g7_multistops.final_chord.BWV 1007.last_multistop.open_strings_sounding
+
+# The figure window: half a bar of 8 sixteenths, 2 tiles to the bar.
+figure:
+  unit: half_bar
+  unit_bars: '1/2'
+  unit_notes: 8
+  note_value: '1/16'
+  unit_bar_coverage: 0.38
+  tiles_per_bar: 2
+  sources:
+    unit_bars: figures#movements.1007.sections.0.unit.bars
+    unit_notes: figures#movements.1007.sections.0.unit.currency_notes
+    note_value: figures#movements.1007.sections.0.currency
+    unit_bar_coverage: figures#movements.1007.sections.0.unit.bar_coverage
+    tiles_per_bar: shape#preludes.BWV 1007.tiles_per_bar
+  derived: {unit: unit_name_from_bars_and_metre}

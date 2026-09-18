@@ -8,6 +8,11 @@
 
 name: cello
 
+# General MIDI program 42 (Cello). Without it the working `.mid` sounds the keyboard default
+# (program 6) whatever the consort says -- harmless in a render, which plays the sampled patch, but
+# wrong the moment anyone listens to the `.mid` itself. Added 2026-09-18 with the solo-cello line.
+gm_program: 42
+
 actuators:
   - name: bow
     range: [36, 74]

@@ -1,0 +1,36 @@
+# The solo-cello prelude (docs/Tier3_Design/cello_prelude.md).
+#
+# Three measured rounds on BWV 1007, 1008 and 1009 say what this music is: ONE line that states a
+# chord per bar over a planned bass and re-hears its own figure as the harmony turns underneath it
+# (S8.1). The keyboard prelude genres are untouched beside it -- their half-bar clock, their
+# two-stream break events and their keyboard register frame are all measured wrong for this music
+# (S2.2, S2.9), which is why this is a new Form rather than a knob on `prelude.yaml`.
+#
+# STAGE S1 (S8.9): the pipeline, end to end, on a skeleton figure. The plan, the walk and the real
+# line land at S2, S3 and S4.
+occasion:            prelude
+# The solo line: one voice, its own harmony. A technique, not a genre (M009).
+form:                solo_line
+idiom:               broken_chord
+
+# One voice. The Form's whole point, and the reason `voice_count: 1` was admitted at resolve.
+voice_count:         1
+# One chord per bar, hand-measured at 0.91 / 0.89 / 0.98 of bars against the keyboard preludes'
+# 0.13-0.23 in 4/4 (S2.2). The half-bar clock is NOT used here.
+harmonic_rhythm:     bar
+# The model plans this genre may follow, one per piece (ruling R4): data/models/cello_prelude/.
+# Major models only for now (ruling R5); the 1008 minor model waits for an ear pass.
+plan_models:         cello_prelude
+consort:             cello_solo
+# One staff. The clef is chosen from the line's own register, so a cello line reads in bass clef.
+engrave_solo:        true
+
+# Bach's three are 42, 63 and 88 bars; the model file's own length decides a piece (S8.2), so this
+# is the scope band the rest of the resolver needs, not the piece length.
+scope:               medium
+# The composing metre: the models are 4/4 (1007) and 3/4 (1009). Declared because every genre must;
+# the drawn model's metre governs from S2.
+metre:               [4, 4]
+# Zaertlichkeit (tenderness): the calm, tender broken-chord flow of the G major prelude.
+default_affect:      Zaertlichkeit
+humanisation_intensity: 0.4

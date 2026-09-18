@@ -15,6 +15,7 @@ from annotation.model import Annotation
 from output import annotation_ly
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
+from output.staff_clef import marked_clef
 from output.ly_score_frame import layout_block, file_preamble, global_spine
 from output.ly_staves import filler_tokens, shared_voice_slots, staff_block
 from output.ly_voice import voice_music
@@ -86,6 +87,10 @@ def write_lilypond(
     skip_clef: set[int] = set()
     if config.policy == "one_per_voice":
         opening_clefs, skip_clef = _opening_clefs(notes, tags, voices)
+    if single:
+        # A solo part's ONE clef rides on its first note (staff_assign): it becomes the staff's
+        # clef below, and is skipped inline so the score does not print two clefs at the start.
+        skip_clef = {i for i, t in enumerate(tags) if t.clef_here is not None}
     slots: dict[int, int] = (
         shared_voice_slots(notes, tags, sounding_only=single) if shared else {}
     )
@@ -128,13 +133,17 @@ def _score_body(
     voices: list[int], opening_clefs: dict[int, str], annotation: Annotation | None,
 ) -> list[str]:
     """The staff topology inside ``\\score`` (split from write_lilypond, M008): a braced PianoStaff
-    (grand_staff), ONE treble Staff carrying every voice (single_staff / solo -- the \\voiceOne/
-    \\voiceTwo spans already ride in `music`, no PianoStaff/StaffGroup/bass), or a bracketed
+    (grand_staff), ONE Staff carrying every voice in the clef its register chose (single_staff / solo
+    -- the \\voiceOne/\\voiceTwo spans already ride in `music`, no PianoStaff/StaffGroup), or a bracketed
     StaffGroup of one Staff per voice (one_per_voice)."""
     if config.policy == "grand_staff":
         return _grand_body(notes, tags, geometry, music, homes, voices, annotation)
     if config.policy == "single_staff":
-        return staff_block("solo", [music[v] for v in voices], "treble")
+        # The staff's one clef is what the layout read off the part's register (staff_assign):
+        # treble for a violin part, bass for a cello line. It was hard-coded treble until
+        # 2026-09-18, which put a cello on permanent ledger lines.
+        return staff_block("solo", [music[v] for v in voices],
+                           marked_clef(tuple(t.clef_here for t in tags)))
     lines: list[str] = ["  \\new StaffGroup <<"]
     for v in voices:
         lines.extend(staff_block(f"p{v}", [music[v]], opening_clefs[v]))

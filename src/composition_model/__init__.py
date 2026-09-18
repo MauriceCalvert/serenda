@@ -15,6 +15,7 @@ from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
 from composition_model.prelude_arch import PreludeArchModel
+from composition_model.solo_line import SoloLineModel
 
 # The closed Form set (genre_taxonomy.md S5.1). Keys MUST match each strategy's `name`
 # and the `form:` values a genre YAML may declare. Genre-less Form families were deleted
@@ -39,6 +40,10 @@ MODELS: dict[str, CompositionModel] = {
         # descending fifths, tonic withheld) -> GATHER (dominant pedal) -> PEDAL (tonic
         # pedal) -> terminal cadence. Renders through the VM; draws an arpeggio-contour cell.
         PreludeArchModel(),
+        # The solo line (cello_prelude.md S8): ONE voice carrying its own harmony -- a chord per
+        # bar over a planned bass, the figure re-heard as the harmony turns underneath it. The one
+        # Form whose piece has no second voice at all.
+        SoloLineModel(),
     )
 }
 

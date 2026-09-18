@@ -20,7 +20,8 @@ interchange floor, LilyPond as the finish.
 **Layout resolution** — physical position decides, never voice identity:
 
 - `staff_layout.py`, `staff_assign.py`, `staff_excursion.py`, `staff_geometry.py` — staff
-  assignment by register, with excursions and ledger arithmetic.
+  assignment by register, with excursions and ledger arithmetic; `staff_clef.py` — a solo
+  (`single_staff`) part's ONE clef, read off its register and shared by the layout and both writers.
 - `stem_assign.py` — stem direction by position; `beam_assign.py`, `beam_units.py` — beam roles
   and groups; `chord_group.py` — same-voice chords; `cross_staff.py` — cross-staff flagging.
 - `bar_geometry.py` — bar arithmetic with anacrusis; `rhythm_split.py` — beat-revealing duration

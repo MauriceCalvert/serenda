@@ -39,6 +39,11 @@ branch in the pipeline.
 - `prelude_arch.py` — `PreludeArchModel`: the WTC 846 phase-bank grammar (HEAD → SPIN,
   carrier-swapped descending fifths with tonic withheld → GATHER, dominant pedal → PEDAL,
   tonic pedal → terminal cadence). Renders through the VM; draws an arpeggio-contour cell.
+- `solo_line.py` — `SoloLineModel`: the solo line (`docs/Tier3_Design/cello_prelude.md` S8), the one
+  Form whose piece has no second voice at all — ONE line carrying its own harmony, a chord per bar
+  over a planned bass. It draws ONE model plan per piece from the genre's `plan_models:` directory
+  (ruling R4) and takes its length from it; `solo_line_body.py` walks the roots through the
+  promoted degree grammar and realises the line (a skeleton figure until build stage S4).
 
 (The ritornello Form, `RitornelloModel`, was cut entire at 76c3e711; `__init__.py` records it and
 the Forms deleted before it.)

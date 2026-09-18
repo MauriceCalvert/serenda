@@ -154,8 +154,13 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
     # that did (its two lines over the full Vordersatz triad) was culled at ca21c0b0.
     # The imitative planners self-limit to {2,3} (entry_planner_sequence), so only a
     # bar-emergent Form could reach 4.
-    if voice_count not in {2, 3, 4}:
-        raise ValueError(f"voice_count must be 2, 3, or 4, got {voice_count!r}")
+    # 1 joined them 2026-09-18 with the `solo_line` Form (cello_prelude.md S8.1): ONE sounding
+    # line that carries its own harmony -- the texture of Bach's cello preludes, which is neither
+    # merged voices nor a voice-dropped duet. Every pair-scoped rule downstream no-ops at one voice
+    # rather than refusing it (piece_checker's `_all_voice_pairs([0])` is empty), and the Forms that
+    # genuinely need a partner keep their own floor (keyboard_scoring, plan_episodes, the DCP solver).
+    if voice_count not in {1, 2, 3, 4}:
+        raise ValueError(f"voice_count must be 1, 2, 3, or 4, got {voice_count!r}")
 
     # The Form axis (genre_taxonomy.md S2/S4). The genre YAML field is `form:`
     # (a stale `composition_model:` was already refused in _load_and_overlay, naming

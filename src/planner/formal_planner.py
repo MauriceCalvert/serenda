@@ -129,6 +129,11 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     "canon_engine": 8,
     # The arch's floor is DERIVED from its own phase budgets, never authored here.
     "prelude_arch": ARCH_MIN_BODY_BARS,
+    # solo_line self-sizes via body_bars: the piece follows ONE Bach prelude's architecture and
+    # takes its length (cello_prelude.md ruling R4, S8.2 -- the blocks are 5, 4 and 17 bars against
+    # pieces of 42, 63 and 88, so a stretched architecture has no measured basis). This floor is
+    # the required registry entry, not the sizer; the shortest model in the family is 42 bars.
+    "solo_line": 8,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
@@ -142,6 +147,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "canon_engine": (16, 24),
     # The arch mirrors the prelude occasion's body range; BWV 846 itself is 35 bars.
     "prelude_arch": (30, 40),
+    # solo_line authors body_bars from its drawn model; this range is the required registry entry,
+    # not the sizer. It spans the family's own lengths (42, 63, 88 bars).
+    "solo_line": (42, 88),
 }
 
 

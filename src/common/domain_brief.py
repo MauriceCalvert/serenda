@@ -156,9 +156,10 @@ class ResolvedBrief:
     # the compose bar (build_score_source asserts the integer ratio). Read from the genre YAML
     # `engrave_metre:`. None (default) = engrave in the compose metre, so every genre is unchanged.
     engrave_metre:          tuple[int, int] | None = None
-    # SOLO engraving (notation ONLY): when True the score puts EVERY voice on one treble staff (a
-    # solo melodic instrument, not a keyboard grand staff) -- voice 0 the line, the sparse companion
-    # / cadence voice sharing the staff with opposed stems. The audio and the 2-voice compose stream
+    # SOLO engraving (notation ONLY): when True the score puts EVERY voice on ONE staff (a solo
+    # melodic instrument, not a keyboard grand staff), its clef read off the part's own register
+    # (output/staff_clef.py: treble for a violin, bass for a cello) -- voice 0 the line, the sparse
+    # companion / cadence voice sharing the staff with opposed stems. The audio and the compose stream
     # are untouched. Read from the genre YAML `engrave_solo:`. Defaults False (grand-staff/one-per-
     # voice as before), so every existing genre is byte-identical.
     engrave_solo:           bool = False
@@ -202,6 +203,10 @@ class ResolvedBrief:
     # not off a slice (register_authority_specs.md S4.7/S4.8). Read from the genre YAML
     # `register_slice:` (M010: membership is data, never a genre name in code -- finding #0339).
     register_slice:         str = ""
+    # The directory under `data/models/` whose model plans a Form may follow, named by the genre
+    # YAML's `plan_models:` (M010: membership is DATA, never a genre name in code). The solo line
+    # follows ONE of them per piece (cello_prelude.md ruling R4).
+    plan_models:            str = ""
     # The longest run of ONE root the body's harmonic walk admits (harmonic_grammar._forbidden_next).
     # Defaults 2 -- Bach's own tail, keeping first-class prolongation -- so every genre that does not
     # set it is byte-identical. The prelude sets 1 (operator 2026-08-16): its spun figure re-seats to

@@ -19,11 +19,15 @@ doubt (CLAUDE.md coding rules).
   entry point that selects everything below.
 - `taxonomy/` — the legality matrix (which Forms/Idioms each occasion admits) and the suite
   sets.
+- `models/` — model ARCHITECTURES, one file per model piece, grouped in a directory a genre
+  names with `plan_models:`. A Form that follows a model draws one per piece and keeps its bar
+  count, phases, key itinerary, pedals and close (`cello_prelude/`, the solo-line Form).
 
 ### The grammar (how a body is built)
 
 - `grammars/` — the **live** (promoted) grammars composition reads: the device-schedule stacks
-  and cell vocabularies (`device_schedule/`), and the shared length/close-shape data.
+  and cell vocabularies (`device_schedule/`), the solo cello prelude's walk / line / style
+  grammar (`cello_prelude/`), and the shared length/close-shape data.
 - `mined/` — the analysis pipeline's output, one folder per corpus **slice**: the mined
   device-schedule grammar, figure recipes, and cell vocabulary a slice speaks, plus the digests
   that produced them. Promotion into `grammars/` is a separate, deliberate act. `_corpus/` holds

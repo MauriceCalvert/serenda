@@ -66,6 +66,13 @@ forms:
   # VALID_IDIOMS 2026-09-15 (#0375).
   periodic:
     legal_idioms: [chordal, broken_chord, walking_bass, batterie]
+  # The solo line (cello_prelude.md S8, operator 2026-09-17): ONE sounding voice carrying its own
+  # harmony -- a chord per bar over a planned bass, the figure re-heard as the harmony turns under
+  # it. A technique, not a genre (M009): any solo melodic instrument may take it. Its surface is
+  # the broken chord it measures in Bach's cello preludes (S2.7: the leaping family is 0.32-0.48
+  # of bars, scales most of the rest).
+  solo_line:
+    legal_idioms: [broken_chord]
   # The device_schedule Form (grammar_yaml_schema.md, operator 2026-07-14): the mined
   # per-type device Markov schedule walked with the R length knob + lambda fidelity dial.
   # It takes NO idiom (#0306, 2026-08-16). The device ISA owns the surface -- it stamps the
@@ -109,7 +116,7 @@ occasions:
   # --- free -----------------------------------------------------------------
   # `prelude_arch` (vm_migration.md S5.6) is the occasion's SECOND Form -- the WTC 846 phase
   # bank -- alongside the default mined device walk. `device_schedule` stays the default.
-  prelude:   {group: free, default_form: device_schedule, legal_forms: [device_schedule, prelude_arch]}
+  prelude:   {group: free, default_form: device_schedule, legal_forms: [device_schedule, prelude_arch, solo_line]}
   # `fantaisie` (the Telemann TWV 33 keyboard fantaisies, telemann_fantaisie_genre.md) was retired
   # 2026-09-15 with its culled presets (header). The English sectional `fantasia` left with the
   # sectional Form.

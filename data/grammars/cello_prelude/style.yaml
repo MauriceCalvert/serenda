@@ -1,0 +1,148 @@
+# THE CELLO IDIOM AS STYLE (operator ruling R2) -- step sizes per figure family, the jump off the
+# bass, the open-string ROLE law, the span of a tile and the compass. docs/Tier3_Design/
+# cello_prelude.md S2.12. PROMOTED at S0 under ruling R7: every `value` is a verbatim leaf of
+# data/mined/cello_preludes/, named by its `source`, re-derived by
+# tests/analysis/cello_prelude_grammar_test.py. Contract: _readme.md beside this file.
+# NO string, position or stretch model is promoted here, and none may be built from these numbers:
+# R2 copies Bach's habits as style, which is why the 2026-08-31 excision of physical leap limits
+# stands. Nothing in this file reads harmony, so the M2 chord reader cannot reach it.
+# COMPANION (M007): style_open_strings.yaml carries the open-string ROLE law and the pedal tones.
+schema_version: 1
+measure: S0 the cello idiom as style, promoted from the mined cello-prelude measurements
+reads: [style.yaml]
+models_built_first: [BWV 1007, BWV 1009]
+
+corpus:
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  stamp: {value: {schema: canonical, db_label: canonical.db, derivations: ['decorate@2.0.0@2026-09-17T15:23:02',
+        'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
+        'select@2.0.0@2026-09-17T15:23:02']}, source: [style.yaml, meta, corpus]}
+parameters:
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: meas
+  open_strings: {value: [C2, G2, D3, A3], source: [style.yaml, meta, parameters, open_strings]}
+  beyond_a_fifth_semitones: {value: 7, source: [style.yaml, meta, parameters, beyond_a_fifth_semitones]}
+
+# --------------------------------------------- the step to draw, by the tile's own figure family
+step_sizes:
+  note: >-
+    Absolute melodic interval in semitones inside a tile, per figure family; draw from the
+    quantiles, never from the mean. `beyond_a_fifth_share` is the leap rate the family carries.
+    The engine's arpeggio/alternation boundary splits ONE broken-chord idea, so `leaping` is that
+    whole family.
+  family:
+    preludes: [BWV 1007, BWV 1008, BWV 1009]
+    basis: meas
+    source_base: [style.yaml, family, figures, by_family]
+    tiles: {value: 402, source: [style.yaml, family, figures, tiles]}
+    steps: {value: 2280, source: [style.yaml, family, figures, steps]}
+    leaping: {value: {n: 1173, min: 0, p10: 2, p25: 3, p50: 5, p75: 8, p90: 10, max: 17, mean: 5.414}, source: [leaping, absolute]}
+    leaping_beyond_a_fifth: {value: 0.254, source: [leaping, beyond_a_fifth_share]}
+    leaping_beyond_an_octave: {value: 0.038, source: [leaping, beyond_an_octave_share]}
+    stepwise: {value: {n: 725, min: 0, p10: 1, p25: 1, p50: 2, p75: 2, p90: 4, max: 22, mean: 2.48}, source: [stepwise, absolute]}
+    stepwise_beyond_a_fifth: {value: 0.061, source: [stepwise, beyond_a_fifth_share]}
+    mixed: {value: {n: 366, min: 0, p10: 1, p25: 2, p50: 2, p75: 4, p90: 8, max: 19, mean: 3.434}, source: [mixed, absolute]}
+    mixed_beyond_a_fifth: {value: 0.104, source: [mixed, beyond_a_fifth_share]}
+    held: {value: {n: 16, min: 0, p10: 0, p25: 0, p50: 1, p75: 2, p90: 3, max: 19, mean: 2.0}, source: [held, absolute]}
+  BWV 1007:
+    preludes: [BWV 1007]
+    basis: meas
+    source_base: [style.yaml, preludes, BWV 1007, figures]
+    tile_families: {value: {leaping: {tiles: 42, share: 0.506, onsets: 335}, stepwise: {tiles: 21, share: 0.253, onsets: 166}, mixed: {tiles: 19,
+          share: 0.229, onsets: 152}, held: {tiles: 1, share: 0.012, onsets: 1}}, source: [census, by_family]}
+    leaping: {value: {n: 335, min: 0, p10: 1, p25: 3, p50: 6, p75: 8, p90: 10, max: 17, mean: 5.603}, source: [steps_by_family, leaping, absolute]}
+    leaping_beyond_a_fifth: {value: 0.293, source: [steps_by_family, leaping, beyond_a_fifth_share]}
+    stepwise: {value: {n: 166, min: 0, p10: 1, p25: 1, p50: 2, p75: 2, p90: 4, max: 22, mean: 2.319}, source: [steps_by_family, stepwise, absolute]}
+    stepwise_beyond_a_fifth: {value: 0.042, source: [steps_by_family, stepwise, beyond_a_fifth_share]}
+    mixed: {value: {n: 152, min: 0, p10: 1, p25: 2, p50: 2, p75: 5, p90: 7, max: 19, mean: 3.605}, source: [steps_by_family, mixed, absolute]}
+    mixed_beyond_a_fifth: {value: 0.099, source: [steps_by_family, mixed, beyond_a_fifth_share]}
+  BWV 1009:
+    preludes: [BWV 1009]
+    basis: meas
+    note: 1009 has no mixed tile at all; its third family is `held`.
+    source_base: [style.yaml, preludes, BWV 1009, figures]
+    tile_families: {value: {leaping: {tiles: 154, share: 0.602, onsets: 616}, stepwise: {tiles: 90, share: 0.352, onsets: 367}, held: {tiles: 12,
+          share: 0.047, onsets: 12}}, source: [census, by_family]}
+    leaping: {value: {n: 616, min: 1, p10: 2, p25: 3, p50: 5, p75: 8, p90: 10, max: 17, mean: 5.857}, source: [steps_by_family, leaping, absolute]}
+    leaping_beyond_a_fifth: {value: 0.286, source: [steps_by_family, leaping, beyond_a_fifth_share]}
+    stepwise: {value: {n: 367, min: 0, p10: 1, p25: 1, p50: 2, p75: 2, p90: 3, max: 20, mean: 2.381}, source: [steps_by_family, stepwise, absolute]}
+    stepwise_beyond_a_fifth: {value: 0.052, source: [steps_by_family, stepwise, beyond_a_fifth_share]}
+    held: {value: {n: 11, min: 0, p10: 0, p25: 0, p50: 1, p75: 2, p90: 2, max: 19, mean: 2.364}, source: [steps_by_family, held, absolute]}
+
+# ------------------------------------------------------------------ the jump OFF the bass note
+bass_to_next:
+  note: >-
+    Signed semitones from the tile's lowest note to the note struck after it -- the jump off the
+    floor, drawn separately from the rest of the tile and INDEPENDENT of its family: leaping +7,
+    mixed +4, stepwise +2 with a long tail (p90 +10) for the scales that open with a leap.
+  family:
+    preludes: [BWV 1007, BWV 1008, BWV 1009]
+    basis: meas
+    source_base: [style.yaml, family, figures]
+    pooled: {value: {n: 399, min: -19, p10: -1, p25: 2, p50: 5, p75: 8, p90: 11, max: 22, mean: 5.025}, source: [bass_to_next, signed]}
+    leaping: {value: {n: 216, min: -10, p10: 2, p25: 4, p50: 7, p75: 9, p90: 12, max: 17, mean: 6.671}, source: [bass_to_next_by_family, leaping, signed]}
+    stepwise: {value: {n: 129, min: -3, p10: -2, p25: 1, p50: 2, p75: 4, p90: 10, max: 22, mean: 2.93}, source: [bass_to_next_by_family, stepwise, signed]}
+    mixed: {value: {n: 38, min: -2, p10: 2, p25: 3, p50: 4, p75: 8, p90: 9, max: 10, mean: 5.316}, source: [bass_to_next_by_family, mixed, signed]}
+  BWV 1007:
+    preludes: [BWV 1007]
+    basis: meas
+    source_base: [style.yaml, preludes, BWV 1007, figures, bass_to_next_over_the_tile]
+    bass_on_slot_0_share: {value: 0.53, source: [bass_on_slot_0_share]}
+    bass_slot_histogram: {value: {'0': 44, '1': 8, '2': 15, '4': 2, '5': 2, '6': 8, '7': 4}, source: [bass_slot_histogram]}
+    leaping: {value: {n: 42, min: 2, p10: 3, p25: 5, p50: 7, p75: 10, p90: 11, max: 14, mean: 7.214}, source: [by_family, leaping, signed]}
+    stepwise: {value: {n: 21, min: -2, p10: -1, p25: 1, p50: 3, p75: 9, p90: 10, max: 22, mean: 5.048}, source: [by_family, stepwise, signed]}
+    mixed: {value: {n: 19, min: -2, p10: 2, p25: 3, p50: 4, p75: 8, p90: 9, max: 10, mean: 5.211}, source: [by_family, mixed, signed]}
+  BWV 1009:
+    preludes: [BWV 1009]
+    basis: meas
+    source_base: [style.yaml, preludes, BWV 1009, figures, bass_to_next_over_the_tile]
+    bass_on_slot_0_share: {value: 0.438, source: [bass_on_slot_0_share]}
+    bass_slot_histogram: {value: {'0': 112, '1': 58, '2': 27, '3': 57, '1/2': 2}, source: [bass_slot_histogram]}
+    leaping: {value: {n: 154, min: -10, p10: 1, p25: 4, p50: 7, p75: 9, p90: 12, max: 17, mean: 6.714}, source: [by_family, leaping, signed]}
+    stepwise: {value: {n: 90, min: -3, p10: -2, p25: -2, p50: 2, p75: 2, p90: 10, max: 20, mean: 2.311}, source: [by_family, stepwise, signed]}
+
+# -------------------------------------------------------------- how far a single tile may reach
+tile_span:
+  note: >-
+    The semitone distance from a tile's lowest to its highest note -- the register a tile is
+    allowed to cover, per family. `held` is one sustained note against a moving partner, so its
+    span is the interval to that partner, not a reach.
+  family:
+    preludes: [BWV 1007, BWV 1008, BWV 1009]
+    basis: meas
+    source_base: [style.yaml, family, figures, tile_span_by_family]
+    leaping: {value: {n: 216, min: 3, p10: 6, p25: 8, p50: 10, p75: 16, p90: 19, max: 26, mean: 12.037}, source: [leaping, absolute]}
+    stepwise: {value: {n: 129, min: 1, p10: 3, p25: 5, p50: 5, p75: 10, p90: 14, max: 22, mean: 7.264}, source: [stepwise, absolute]}
+    mixed: {value: {n: 38, min: 5, p10: 8, p25: 12, p50: 15, p75: 16, p90: 18, max: 18, mean: 13.263}, source: [mixed, absolute]}
+  BWV 1007:
+    preludes: [BWV 1007]
+    basis: meas
+    source_base: [style.yaml, preludes, BWV 1007, figures, tile_span_by_family]
+    leaping: {value: {n: 42, min: 3, p10: 6, p25: 8, p50: 15, p75: 17, p90: 17, max: 26, mean: 12.833}, source: [leaping, all_pitches, absolute]}
+    stepwise: {value: {n: 21, min: 4, p10: 5, p25: 8, p50: 9, p75: 10, p90: 12, max: 22, mean: 9.19}, source: [stepwise, all_pitches, absolute]}
+    mixed: {value: {n: 19, min: 5, p10: 5, p25: 8, p50: 12, p75: 17, p90: 18, max: 18, mean: 12.632}, source: [mixed, all_pitches, absolute]}
+    largest: {value: 26, source: [leaping, largest]}
+  BWV 1009:
+    preludes: [BWV 1009]
+    basis: meas
+    source_base: [style.yaml, preludes, BWV 1009, figures, tile_span_by_family]
+    leaping: {value: {n: 154, min: 4, p10: 6, p25: 7, p50: 9, p75: 16, p90: 19, max: 24, mean: 11.584}, source: [leaping, all_pitches, absolute]}
+    stepwise: {value: {n: 90, min: 1, p10: 3, p25: 4, p50: 5, p75: 6, p90: 13, max: 20, mean: 5.978}, source: [stepwise, all_pitches, absolute]}
+    largest: {value: 24, source: [leaping, largest]}
+
+compass:
+  note: >-
+    The sounding compass of the whole line. Both major models live inside C2-G4, which the engine's
+    cello (MIDI 36-74) covers; only the 3- and 4-note final chord does not.
+  BWV 1007:
+    preludes: [BWV 1007]
+    basis: meas
+    source_base: [style.yaml, preludes, BWV 1007, surface]
+    compass: {value: [C2, G4], source: [compass]}
+    onset_groups: {value: 654, source: [onset_groups_kept]}
+  BWV 1009:
+    preludes: [BWV 1009]
+    basis: meas
+    source_base: [style.yaml, preludes, BWV 1009, surface]
+    compass: {value: [C2, G4], source: [compass]}
+    onset_groups: {value: 975, source: [onset_groups_kept]}
