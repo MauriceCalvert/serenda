@@ -24,6 +24,7 @@ from common.constants_taxonomy import (
 )
 
 from common.constants_piece import (
+    DEFAULT_CC_RESOLUTION_PER_WHOLE,
     DUCK_DB_MIN,
     FIGURATION_DENOM_MIN,
     FRAME_DENOM_MAX,

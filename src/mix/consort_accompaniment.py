@@ -7,7 +7,7 @@ sounds beside one or more solo bodies (one actuator each):
 
 - B1, the keyboard plays its lighter registration when its mix declares one
   (``accompanying_registration``, ``data/humanisation/mix/``): the harpsichord's is its lute stop;
-- B2, every keyboard voice sits ``_KEYBOARD_UNDER_DB`` under, on top of its seat (the left-hand rule's,
+- B2, every keyboard voice sits ``accompanying_keyboard_db`` under, on top of its seat (the left-hand rule's,
   ``mix.consort_keyboard_seat``: a keyboard's hands author none);
 - B3, the solo voices never duck.
 
@@ -19,20 +19,20 @@ project (mixes, levels) read the same values.
 from dataclasses import dataclass
 
 from common.constants import DUCK_DB_MIN
+from mix.balance_house import duck_depth_for, load_house_balance
 from mix.consort_descriptor import Consort, ConsortVoice
 from mix.consort_keyboard_seat import seated_levels
 from mix.consort_stereo import is_keyboard
 from mix.instrument_mix import InstrumentMix, load_instrument_mix
 
-_KEYBOARD_UNDER_DB: float = -6.0
-
 
 @dataclass(frozen=True)
 class DerivedBalance:
-    """Each voice's render mix, static level seat and duck, voice-index-ordered."""
+    """Each voice's render mix, static level seat, duck flag and duck DEPTH, voice-index-ordered."""
     mixes: tuple[InstrumentMix, ...]
     levels: tuple[float, ...]
     ducks: tuple[bool, ...]
+    duck_depths: tuple[float, ...]
 
 
 def derive_balance(consort: Consort, bodies: tuple[tuple[int, ...], ...]) -> DerivedBalance:
@@ -45,11 +45,17 @@ def derive_balance(consort: Consort, bodies: tuple[tuple[int, ...], ...]) -> Der
         f"not which of two accompanies. Bind one keyboard, or ask the operator for a rule")
     accompanying: tuple[int, ...] = keyboards[0] if len(bodies) > 1 and keyboards else ()
     seats: tuple[float, ...] = seated_levels(consort, bodies)
+    mixes: tuple[InstrumentMix, ...] = tuple(
+        _voice_mix(consort, voice, voice.index in accompanying) for voice in consort.voices)
     return DerivedBalance(
-        mixes=tuple(_voice_mix(consort, voice, voice.index in accompanying) for voice in consort.voices),
+        mixes=mixes,
         levels=tuple(_voice_level(consort, voice.index, seats[voice.index], voice.index in accompanying)
                      for voice in consort.voices),
-        ducks=tuple(not accompanying or voice.index in accompanying for voice in consort.voices))
+        ducks=tuple(not accompanying or voice.index in accompanying for voice in consort.voices),
+        duck_depths=tuple(duck_depth_for(voice=voice.duck_depth_db,
+                                         consort=consort.balance.duck.depth_db,
+                                         instrument=mixes[voice.index].duck_depth_db)
+                          for voice in consort.voices))
 
 
 def _voice_mix(consort: Consort, voice: ConsortVoice, accompanies: bool) -> InstrumentMix:
@@ -68,9 +74,10 @@ def _voice_mix(consort: Consort, voice: ConsortVoice, accompanies: bool) -> Inst
 
 def _voice_level(consort: Consort, index: int, seat: float, accompanies: bool) -> float:
     """B2: the voice's seat, under by the accompaniment step when it accompanies."""
-    level: float = seat + (_KEYBOARD_UNDER_DB if accompanies else 0.0)
+    under: float = load_house_balance().accompanying_keyboard_db
+    level: float = seat + (under if accompanies else 0.0)
     assert level >= DUCK_DB_MIN, (
         f"consort {consort.name!r} voice {index}: its seat {seat} dB with the "
-        f"accompaniment's {_KEYBOARD_UNDER_DB} dB lands at {level}, below the mix floor {DUCK_DB_MIN}; "
+        f"accompaniment's {under} dB lands at {level}, below the mix floor {DUCK_DB_MIN}; "
         f"raise the voice's level_db")
     return level

@@ -10,9 +10,8 @@
 #
 # The LEFT-hand seat (render_mix section 5.3) is derived, never authored: the bass -- voice 3, the
 # last register seat, where driver_scoring.keyboard_scoring puts the left hand (surface_frame's
-# keyboard_4voice agrees) -- sits -3.0 dB under the other three, so the plucked low strings do not
-# dominate (the global left-hand rule for every keyboard, operator "yes" 2026-09-16, from the seat
-# unified across the harpsichord consorts 2026-07-12). A track gain, not a velocity trim -- the
+# keyboard_4voice agrees) -- sits at unity like the other three:
+# the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier. A track gain, not a velocity trim -- the
 # Sforzando harpsichord ignores note velocity -- and it only bites under reaper_render's UNIFORM
 # loudness normalise (LUFS-I; a peak-normalise would re-pin the loudest bass note and undo the seat).
 # Until 2026-09-16 the seat was authored on voice 1, an inner right-hand voice (operator "fix bug").
@@ -27,7 +26,6 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: -5.0
     velocity_trim: 6
     # 1.0 = the ducked note releases exactly as the next plucks: maximum
     # connection with no overlap, matching the instrument mix's own

@@ -5,8 +5,9 @@
 # composes a single line that carries its own harmony (cello_prelude.md S8.1), so there is no
 # partner to place, to balance against or to leave out of the render.
 #
-# Balance: nothing to duck. One sounding body means no lead/duck ride -- both levels sit at 0 dB,
-# exactly as violin_solo neutralises its own (operator ear 2026-07-12, "volume varies wildly"), and
+# Balance: nothing to duck. One sounding body means no lead/duck ride -- `depth_db: 0.0` never pulls
+# the voice under the lead at 0 dB, exactly as violin_solo neutralises its own (operator ear
+# 2026-07-12, "volume varies wildly"), and
 # the pan is the global stereo rule's answer for a single body: centre.
 voices:
   - {index: 0, instrument: cello, profile: cello, mix: cello, send: 0.15}
@@ -16,7 +17,7 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: 0.0
+    depth_db: 0.0    # no duck: one sounding body, nothing to recede behind
     velocity_trim: 0
     default_fill: 0.80
     articulation:

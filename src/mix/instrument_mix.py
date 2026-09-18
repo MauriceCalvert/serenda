@@ -36,6 +36,7 @@ import yaml
 
 from common.constants import MAX_FILL, MIDI_DATA_MAX, MIDI_DATA_MIN, _ROOT
 from humanisation.articulation import ARTICULATION_LABELS
+from mix.balance_house import assert_duck_depth
 
 _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
 
@@ -126,9 +127,17 @@ class InstrumentMix:
     # instruments (the harpsichord's lute stop; the balance rule, mix.consort_accompaniment), or
     # None: the instrument keeps this mix everywhere.
     accompanying_registration: str | None = None
+    # How far below the leading voice THIS INSTRUMENT sits when it follows, in dB -- the
+    # per-instrument duck depth (operator ruling 2026-09-18, "adjustable for each instrument
+    # and voice"). None authors none: the house depth applies unless the consort or the voice
+    # authors one (mix.balance_house.duck_depth_for). An instrument that speaks through the
+    # texture rather than over it wants a shallower depth than one that masks its partners.
+    duck_depth_db: float | None = None
 
     def __post_init__(self) -> None:
         n: str = self.name
+        if self.duck_depth_db is not None:
+            assert_duck_depth(self.duck_depth_db, f"instrument mix {n!r}: duck_depth_db")
         assert self.accompanying_registration is None or (
             isinstance(self.accompanying_registration, str)
             and self.accompanying_registration not in ("", n)), (
@@ -231,7 +240,16 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         rest_threshold=fraction_field(rest_raw, f"instrument mix {name!r} rest_threshold"),
         keyswitch=keyswitch,
         accompanying_registration=data.get("accompanying_registration"),
+        duck_depth_db=_optional_depth(data.get("duck_depth_db"), name),
     )
+
+
+def _optional_depth(raw: Any, name: str) -> float | None:
+    """An instrument's authored duck depth, or None when the file carries none."""
+    if raw is None:
+        return None
+    assert_duck_depth(raw, f"instrument mix {name!r}: duck_depth_db")
+    return float(raw)
 
 
 def load_instrument_mix(name: str) -> InstrumentMix:

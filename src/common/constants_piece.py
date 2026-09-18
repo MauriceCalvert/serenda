@@ -330,6 +330,12 @@ DUCK_DB_MIN: float = -24.0      # the deepest a duck level ride may pull a voice
 LEAD_DB_MAX: float = 6.0        # the highest a lead level may sit
 MAX_TRIM: int = 32              # the largest duck attack-bite velocity trim
 MAX_RAMP_MS: float = 2000.0     # the longest lead<->duck handoff ramp (ms, tempo-indep)
+# The house CC-emission grid, in points per whole note: a 16th-note grid. A render TARGET may name
+# its own (`cc_resolution_per_whole`); this is what both it and a target-less render default to.
+# Reached by the target loader and by the level-ride writer -- which emits the mix ride for EVERY
+# render since #0482, including the velocity-path ones that name no target -- so it is hoisted
+# here rather than kept private to either (the tiered-constants ruling).
+DEFAULT_CC_RESOLUTION_PER_WHOLE: int = 16
 
 # Default concert-pitch range used when no per-voice ranges are given
 # (harpsichord sounding range, data/instruments/harpsichord.yaml).

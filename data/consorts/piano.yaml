@@ -3,9 +3,9 @@
 # Both voices bind the SAME piano instrument / mix / fx_source (reaper.yaml ->
 # src/publisher/fx_sources/piano.rpp, VCSL "Grand Piano, Steinway B", Werckmeister III
 # / A4=415, FLAC); reaper_render clones the one saved track per hand's MIDI
-# channel. The LEFT hand (voice 1, the bass) sits -3 dB under the right, derived by the
-# global left-hand rule for every keyboard (render_mix.md section 5.3; operator "yes" 2026-09-16,
-# from the 2026-07-12 seat matching the harpsichord). pan derived by register (render_mix.md
+# channel. Both hands sit at unity, derived by
+# the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
+# pan derived by register (render_mix.md
 # section 5.3): right hand +0.35, left -0.35. Uniform
 # room send; ear-tunable at audition.
 voices:
@@ -17,7 +17,6 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: -5.0
     velocity_trim: 6
     # 1.0, not the former 1.02: a ducked note releases on the next onset's tick (#0382, operator
     # 2026-09-15; no loaded patch has a legato trigger, so the overlap selected nothing). A fill

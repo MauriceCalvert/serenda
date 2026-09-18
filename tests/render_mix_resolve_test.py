@@ -70,7 +70,7 @@ def check_stretto_subject_voice_is_not_ducked() -> None:
     entries = [_entry(bar=1, lead_voice=0, entry_bars=2),
                _entry(bar=1, lead_voice=1, entry_bars=2)]   # the stretto pair
     plan = resolve_mix_plan(
-        _EM, phrase_grid=grid, entries=entries,
+        _EM, phrase_grid=grid, entries=entries, figurations=[],
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
     # inside the entry span [0, 2): BOTH subject voices are LEAD
     assert plan.is_lead(0, Fraction(1, 2)), "the timeline lead stays lead"
@@ -89,7 +89,7 @@ def check_subject_statement_leads_outright_and_ducks_the_other_voice() -> None:
     entries = [_entry(bar=1, lead_voice=0, entry_bars=1),
                _entry(bar=7, lead_voice=1, entry_bars=3)]
     plan = resolve_mix_plan(
-        _EM, phrase_grid=grid, entries=entries,
+        _EM, phrase_grid=grid, entries=entries, figurations=[],
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(9))
     assert plan.is_lead(1, Fraction(13, 2)), "the subject voice leads during 7-9"
     assert not plan.is_lead(0, Fraction(13, 2)), (
@@ -114,8 +114,8 @@ def check_entry_lead_intervals_merge_per_voice() -> None:
 
 def check_ramp_clamps_to_half_the_shorter_span() -> None:
     # LEAD [0,1] -> DUCK [1, 1.5]: a big ramp_whole clamps to min(dA,dB)/2 = 0.25
-    runs = [(Fraction(0), Fraction(1), True), (Fraction(1), Fraction(3, 2), False)]
-    ride = _build_ride(runs, lead_db=0.0, duck_db=-5.0, ramp_whole=Fraction(2))
+    runs = [(Fraction(0), Fraction(1), 0.0), (Fraction(1), Fraction(3, 2), -5.0)]
+    ride = _build_ride(runs, ramp_whole=Fraction(2))
     onsets = [o for o, _db in ride.points]
     assert Fraction(3, 4) in onsets and Fraction(5, 4) in onsets, (
         "h_eff must clamp to min(dA,dB)/2 = 1/4 (the boundary at 1 +/- 1/4)"
@@ -127,10 +127,10 @@ def check_ramp_clamps_to_half_the_shorter_span() -> None:
 
 def check_adjacent_handoffs_do_not_overlap() -> None:
     # LEAD[0,1] DUCK[1,2] LEAD[2,3] with a SMALL ramp -> each span keeps a plateau
-    runs = [(Fraction(0), Fraction(1), True),
-            (Fraction(1), Fraction(2), False),
-            (Fraction(2), Fraction(3), True)]
-    ride = _build_ride(runs, lead_db=0.0, duck_db=-5.0, ramp_whole=Fraction(1, 5))
+    runs = [(Fraction(0), Fraction(1), 0.0),
+            (Fraction(1), Fraction(2), -5.0),
+            (Fraction(2), Fraction(3), 0.0)]
+    ride = _build_ride(runs, ramp_whole=Fraction(1, 5))
     onsets = [o for o, _db in ride.points]
     assert onsets == sorted(set(onsets)), "breakpoints strictly increasing, no overlap"
     # the duck span [1,2] has a flat plateau at its centre (ramps are 1/20 wide)
@@ -146,15 +146,21 @@ def check_ramp_whole_conversion() -> None:
 # --- row 9: the ownership rule (level ride per voice) ----------------------
 
 
-def check_duck_voice_rides_lower_than_lead_voice() -> None:
-    # No entries (a subject-free render): the timeline foregrounds voice 0, so
-    # voice 0 rides at lead level (0 dB) and voice 1 ducks (-5 dB) for the phrase.
+def check_duck_voice_sounds_lower_than_lead_voice() -> None:
+    # No entries (a subject-free render): the timeline foregrounds voice 0, so voice 0 sounds at
+    # its seat and voice 1 sounds at least its duck depth under it. This consort seats voice 1 at
+    # -7.0 by ear -- already past the 3 dB house depth -- so the ride adds nothing and the
+    # SOUNDING levels, seat plus ride, are what the invariant is stated in (section 5.3).
     grid = _grid(1)
     plan = resolve_mix_plan(
-        _EM, phrase_grid=grid, entries=[],
+        _EM, phrase_grid=grid, entries=[], figurations=[],
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(1))
-    assert plan.level_rides[0].sample_db(Fraction(1, 2)) == 0.0
-    assert plan.level_rides[1].sample_db(Fraction(1, 2)) == -5.0
+    at: Fraction = Fraction(1, 2)
+    lead: float = _EM.levels[0] + plan.level_rides[0].sample_db(at)
+    follow: float = _EM.levels[1] + plan.level_rides[1].sample_db(at)
+    assert lead == 0.0
+    assert follow <= lead - _EM.duck_depths[1], (lead, follow, _EM.duck_depths)
+    assert follow == min(_EM.levels[1], lead - _EM.duck_depths[1])
 
 
 def check_level_ride_realises_to_cc7_only() -> None:

@@ -31,7 +31,6 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: -5.0
     velocity_trim: 6
     default_fill: 0.62
     articulation:

@@ -18,7 +18,7 @@ from typing import Any
 
 import yaml
 
-from common.constants import _ROOT
+from common.constants import DEFAULT_CC_RESOLUTION_PER_WHOLE, _ROOT
 from humanisation.target import RenderTarget
 
 _TARGETS_DIR: Path = _ROOT / "data" / "humanisation" / "targets"
@@ -29,7 +29,7 @@ _DEFAULT_DYNAMIC_MODE: str = "velocity"
 _DEFAULT_ARTIC_MODE: str = "duration"
 _DEFAULT_CHORD_ROLL_MS: float = 0.0
 _DEFAULT_CHORD_ROLL_DIRECTION: str = "up"
-_DEFAULT_CC_RESOLUTION_PER_WHOLE: int = 16
+_DEFAULT_CC_RESOLUTION_PER_WHOLE: int = DEFAULT_CC_RESOLUTION_PER_WHOLE
 _VALID_ROLL_DIRECTIONS: frozenset[str] = frozenset({"up", "down"})
 
 

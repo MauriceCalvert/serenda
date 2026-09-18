@@ -157,7 +157,12 @@ balance:
   lead:                       # the foreground voice in a span
     level_db: 0.0
   duck:                       # every non-leading voice in that span
-    level_db: -5.0            # OWNS the balance: this is the whole loudness drop
+    depth_db: 3.0             # OWNS the balance: how far UNDER THE LEADING VOICE it sits.
+                              # Omit it for the house depth (data/humanisation/balance.yaml).
+                              # It was an absolute `level_db: -5.0` until 2026-09-18, which the
+                              # static seat was added to -- so one number meant a different
+                              # audible depth per seat, and every consort had copied THIS
+                              # example without auditioning it (render_mix.md 4.3)
     velocity_trim: 14         # attack BITE only, kept small (§8.5) — not a 2nd fader
     articulation_override:    # and more legato, so it cushions instead of clashing
       default_fill: 1.0       # held right up to the next onset. Never above 1
@@ -201,8 +206,8 @@ balance:
   the lead timeline that never reaches `lead`; no special case is needed.
 
 This is the layer the operator asked for: "instruments going quieter when
-another is leading." The *amount* is data (`duck.level_db`); the *timing* is the
-composition's.
+another is leading." The *amount* is data (the resolved `depth_db`, authorable per voice, per
+consort, per instrument and house-wide); the *timing* is the composition's.
 
 ## 5. The lead timeline — who leads when (the high level)
 
@@ -395,11 +400,11 @@ decisions to pin, then what is deliberately out of scope.
 
 5. **The duck's three attenuators — resolved: one owner each (agreed
    2026-06-26).** A ducked note is potentially attenuated three ways — note-on
-   velocity (`velocity_trim`), mix level (`duck.level_db`), and the player's own
+   velocity (`velocity_trim`), mix level (`duck.depth_db`), and the player's own
    `dynamic` curve — and on a SINE keyswitch target both velocity and CC1 move
    perceived loudness (CC1 = dynamics on SINE), so naively they compound to
    inaudible. Ownership rule:
-   - **`level_db` owns balance.** The lead/accompaniment loudness relief is
+   - **`depth_db` owns balance.** The lead/accompaniment loudness relief is
      delivered *entirely* by the mix-level ride. To change the balance, change
      `level_db` and nothing else.
    - **`velocity_trim` owns attack bite only.** It softens the ducked voice's

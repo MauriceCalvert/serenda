@@ -262,7 +262,7 @@ def check_keyswitch_uses_per_voice_instrument_map(tmp_path: Path) -> None:
     v1 = InstrumentMix(name="lo", keyswitch={"staccato": 88})
     span = ((Fraction(0), Fraction(4)),)
     mix = MixPlan(voices={0: VoicePhrasing(v0, span), 1: VoicePhrasing(v1, span)},
-                  duck=DuckTreatment(level_db=0.0))
+                  duck=DuckTreatment(depth_db=0.0))
     events = [
         _Event(onset=Fraction(0), duration=Fraction(1, 8), pitch=72,
                channel=0, velocity=80),
@@ -295,7 +295,7 @@ def check_non_ks_voice_in_ks_consort_arms_nothing(tmp_path: Path) -> None:
     from mix.mix_resolve_types import MixPlan, VoicePhrasing
     v0 = InstrumentMix(name="novks")   # no keyswitch map
     span = ((Fraction(0), Fraction(4)),)
-    mix = MixPlan(voices={0: VoicePhrasing(v0, span)}, duck=DuckTreatment(level_db=0.0))
+    mix = MixPlan(voices={0: VoicePhrasing(v0, span)}, duck=DuckTreatment(depth_db=0.0))
     events = [_Event(onset=Fraction(0), duration=Fraction(1, 8), pitch=72,
                      channel=0, velocity=80)]
     curves = {0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),

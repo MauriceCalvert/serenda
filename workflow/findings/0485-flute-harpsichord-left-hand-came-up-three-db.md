@@ -1,0 +1,53 @@
+---
+id: 485
+slug: flute-harpsichord-left-hand-came-up-three-db
+severity: low
+disposition: open
+scope: data/consorts/flute_harpsichord.yaml, mix.consort_keyboard_seat (the seat the accompaniment rule stacks on)
+rules: []
+blocked_by: []
+---
+
+# flute_harpsichord's left hand came up 3 dB when the global keyboard seat went to unity
+
+## Problem
+
+The global left-hand seat (`keyboard_bass_seat_db`) went from `-3.0` to `0.0` on 2026-09-18, by
+the operator's ear, once the duck began following the carrier (#0483) and the seat was found to be
+double-counting the duck depth. The accompaniment rule (render_mix.md section 5.3, rule B2) stacks
+its `accompanying_keyboard_db` ON TOP of that seat, so `flute_harpsichord`'s two hands derive
+
+- **before**: right hand `-6.0`, left hand `-9.0`
+- **after**:  right hand `-6.0`, left hand `-6.0`
+
+The left hand is 3 dB louder against the flute than it was. That `-6 / -9` pair was approved by
+the operator's ear as a whole on 2026-09-16, in a four-round A/B
+(`d:\downloads\serenda\sinfonia_flute_harpsichord_balance`, `listening_notes.txt`), so this is an
+ear-approved mix changed by a ruling made on a different consort.
+
+It is not obviously wrong — the same ruling's reasoning applies, and the hands' `-6` seat is
+already twice the house duck depth behind the flute, so section 4.3's `min` leaves their ride flat
+either way. But it was not re-auditioned, and it is not the operator's decision until he hears it.
+
+## Repro
+
+```
+python -c "from mix.consort_loader import load_consort; print(load_consort('flute_harpsichord', voice_count=3)[1].levels)"
+# (0.0, -6.0, -6.0)   -- was (0.0, -6.0, -9.0) before 2026-09-18
+```
+
+A render for the ear: `compose.py --genre sinfonia --consort flute_harpsichord --seed 1000 --render`.
+
+## Suspected root
+
+Nothing is broken; two global rules compose, and one of them moved. The question is only whether
+the composed result still sounds like the balance he chose.
+
+## What it touches
+
+`flute_harpsichord` alone — it is the only consort where a keyboard accompanies solo instruments.
+
+If the answer is that the left hand must go back down, the lever is a **per-voice
+`duck_depth_db`** on that hand (or an authored seat, were the left-hand rule to release its
+claim), NOT the global `keyboard_bass_seat_db`: that key is now carrying the operator's
+2026-09-18 harpsichord ruling and must not be moved to fix a different consort.

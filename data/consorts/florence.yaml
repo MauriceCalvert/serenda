@@ -22,7 +22,6 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: -5.0
     velocity_trim: 6
     # Legato bass viol (operator 2026-07-09, "the viola needs to be more legato"):
     # the ducked bass was given fill 1.15, overlapping each note into the next to make

@@ -11,7 +11,8 @@ violin_solo (centred), harp (its authored seat kept).
 """
 import pytest
 
-from mix import consort_accompaniment
+from mix import consort_accompaniment, consort_keyboard_seat
+from mix.balance_house import HouseBalance, load_house_balance
 from mix.consort import build_consort, load_consort
 from mix.consort_accompaniment import DerivedBalance, derive_balance
 from mix.consort_descriptor import Consort
@@ -39,6 +40,16 @@ def _keyboard(count: int, instrument: str = "harpsichord") -> Consort:
 
 def _balance(consort: Consort) -> DerivedBalance:
     return derive_balance(consort, consort_bodies(consort))
+
+
+# The ear-tuned house dB values these rules APPLY (data/humanisation/balance.yaml). Read, never
+# pinned: restating an ear-tuned number in a test only breaks when the ear changes.
+_SEAT: float = load_house_balance().keyboard_bass_seat_db
+_ACCOMP_LEVELS: tuple[float, ...] = (
+    0.0,
+    load_house_balance().accompanying_keyboard_db,
+    load_house_balance().accompanying_keyboard_db + _SEAT,
+)
 
 
 # --- S1: one body --------------------------------------------------------------------------------------
@@ -116,7 +127,7 @@ def check_a_keyboard_beside_a_placeholder_still_spreads_as_one_body() -> None:
     consort: Consort = _consort(*[("harpsichord", "harpsichord", None, None)] * 2,
                                 ("harpsichord", "harpsichord", None, None, _PLACEHOLDER))
     assert derive_pans(consort) == (0.35, -0.35, 0.0)
-    assert _balance(consort).levels == (0.0, -3.0, 0.0)
+    assert _balance(consort).levels == (0.0, _SEAT, 0.0)
 
 
 def check_violin_solo_centres_its_violin_and_keeps_its_levels_and_ducks() -> None:
@@ -145,20 +156,38 @@ def check_refuses_a_placeholder_that_is_not_a_bool() -> None:
 
 
 # --- K: the left-hand seat ---------------------------------------------------------------------------------
+#
+# The seat and the accompaniment step are ear-tuned DATA (data/humanisation/balance.yaml), so these
+# fixtures read them rather than pin the numbers -- a test that restates an ear-tuned dB value only
+# breaks when the ear changes, which is not a defect. What stays falsifiable is the SHAPE: which voice
+# takes the seat, that the others sit at unity, that the harp is not a keyboard, and that an authored
+# level_db on a hand is refused. NOTE: while `keyboard_bass_seat_db` is 0.0 (its value since
+# 2026-09-18) "the seat lands on the body's LOWEST voice" is not falsifiable here -- every seat is
+# unity. `check_the_seat_lands_on_the_register_bass` pins it against an explicit non-zero value so the
+# rule keeps a falsifier whatever the house data says.------------------------------------------------------------------------------
 
 
-def check_a_keyboard_duet_seats_its_left_hand_three_under() -> None:
-    assert _balance(_keyboard(2)).levels == (0.0, -3.0)
+def check_a_keyboard_duet_seats_its_left_hand_under() -> None:
+    assert _balance(_keyboard(2)).levels == (0.0, _SEAT)
 
 
 def check_a_keyboard_seats_only_its_lowest_voice() -> None:
-    assert _balance(_keyboard(3)).levels == (0.0, 0.0, -3.0)
-    assert _balance(_keyboard(4, instrument="organ")).levels == (0.0, 0.0, 0.0, -3.0)
+    assert _balance(_keyboard(3)).levels == (0.0, 0.0, _SEAT)
+    assert _balance(_keyboard(4, instrument="organ")).levels == (0.0, 0.0, 0.0, _SEAT)
+
+
+def check_the_seat_lands_on_the_register_bass(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The rule's shape, against an explicit non-zero seat so it stays falsifiable whatever the
+    house data holds: only the body's LOWEST voice is seated, never a position in the file."""
+    house = HouseBalance(duck_depth_db=3.0, keyboard_bass_seat_db=-4.5,
+                         accompanying_keyboard_db=-6.0)
+    monkeypatch.setattr(consort_keyboard_seat, "load_house_balance", lambda: house)
+    assert _balance(_keyboard(4)).levels == (0.0, 0.0, 0.0, -4.5)
 
 
 def check_harpsichord4_seats_the_real_bass_and_keeps_its_spread() -> None:
     mix = load_consort("harpsichord4", voice_count=4)[1]
-    assert mix.levels == (0.0, 0.0, 0.0, -3.0)
+    assert mix.levels == (0.0, 0.0, 0.0, _SEAT)
     assert mix.pans[0] == 0.35 and mix.pans[3] == pytest.approx(-0.35)
 
 
@@ -195,21 +224,21 @@ def _flute_and_hands(instrument: str = "harpsichord") -> Consort:
 def check_an_accompanying_harpsichord_plays_its_lute_stop_six_under_and_the_solo_never_ducks() -> None:
     balance: DerivedBalance = _balance(_flute_and_hands())
     assert [m.name for m in balance.mixes] == ["flute_concert", "harpsichord_lute", "harpsichord_lute"]
-    assert balance.levels == (0.0, -6.0, -9.0)
+    assert balance.levels == _ACCOMP_LEVELS
     assert balance.ducks == (False, True, True)
 
 
 def check_a_keyboard_declaring_no_registration_keeps_its_mix_but_still_sits_under() -> None:
     balance: DerivedBalance = _balance(_flute_and_hands(instrument="organ"))
     assert [m.name for m in balance.mixes] == ["flute_concert", "organ", "organ"]
-    assert balance.levels == (0.0, -6.0, -9.0)
+    assert balance.levels == _ACCOMP_LEVELS
 
 
 def check_a_lone_keyboard_keeps_its_mix_seats_and_duck() -> None:
     balance: DerivedBalance = _balance(_consort(("harpsichord", "harpsichord", None, None),
                                                 ("harpsichord", "harpsichord", None, None)))
     assert [m.name for m in balance.mixes] == ["harpsichord", "harpsichord"]
-    assert balance.levels == (0.0, -3.0) and balance.ducks == (True, True)
+    assert balance.levels == (0.0, _SEAT) and balance.ducks == (True, True)
 
 
 def check_solo_instruments_alone_keep_their_duck() -> None:
@@ -254,6 +283,6 @@ def check_refuses_a_registration_naming_its_own_mix() -> None:
 def check_flute_harpsichord_derives_the_ears_ab_choice() -> None:
     mix = load_consort("flute_harpsichord", voice_count=3)[1]
     assert [m.name for m in mix.mixes] == ["flute_concert", "harpsichord_lute", "harpsichord_lute"]
-    assert mix.levels == (0.0, -6.0, -9.0)
+    assert mix.levels == _ACCOMP_LEVELS
     assert mix.ducks == (False, True, True)
     assert mix.pans == (-0.5, 0.5, 0.5)

@@ -1,9 +1,14 @@
 """The per-voice dB level ride (render_mix spec section 4.3).
 
-Tile the piece into LEAD / DUCK role runs, step between the two levels along the
-runs with a linear ramp centred on each boundary, and convert the tempo-
-independent ramp width from milliseconds to whole-notes. The clamp to half of
-each adjacent run keeps every run a flat plateau and never lets two ramps overlap.
+Step along the voice's level runs -- ``(lo, hi, level_db)``, built by
+``mix.mix_resolve_reference.ride_runs`` from who is LEADING at each moment -- with a linear
+ramp centred on each boundary, and convert the tempo-independent ramp width from
+milliseconds to whole-notes. The clamp to half of each adjacent run keeps every run a flat
+plateau and never lets two ramps overlap.
+
+The runs carry their dB VALUE rather than a lead/duck flag (operator ruling 2026-09-18): a
+following voice's level depends on who it is following, not on its own role alone, so the
+two-level step this module used to make is decided upstream (``mix_resolve_reference``).
 """
 from fractions import Fraction
 
@@ -17,44 +22,19 @@ from mix.mix_resolve_types import LevelRide
 _MIN_RAMP_WHOLE: Fraction = Fraction(1, HUMANISATION_TICKS_PER_WHOLE)
 
 
-def _role_runs(
-    lead_spans: tuple[tuple[Fraction, Fraction], ...],
-    total: Fraction,
-) -> list[tuple[Fraction, Fraction, bool]]:
-    """Tile ``[0, total)`` into ``(lo, hi, is_lead)`` runs from the merged lead
-    spans -- the gaps between (and around) them are DUCK."""
-    runs: list[tuple[Fraction, Fraction, bool]] = []
-    cursor: Fraction = Fraction(0)
-    for lo, hi in lead_spans:
-        if lo > cursor:
-            runs.append((cursor, lo, False))
-        runs.append((lo, hi, True))
-        cursor = hi
-    if cursor < total:
-        runs.append((cursor, total, False))
-    if not runs:
-        runs.append((Fraction(0), total, False))
-    return runs
-
-
 def _build_ride(
-    runs: list[tuple[Fraction, Fraction, bool]],
+    runs: list[tuple[Fraction, Fraction, float]],
     *,
-    lead_db: float,
-    duck_db: float,
     ramp_whole: Fraction,
 ) -> LevelRide:
-    """The dB level ride for one voice (spec section 4.3): step between the lead
-    and duck levels along the role runs, each role change a linear ramp centred on
-    the boundary with half-width ``h_eff = min(ramp_whole/2, dA/2, dB/2)``. The
-    clamp to half of EACH adjacent run guarantees two ramps never overlap and every
-    run keeps a flat plateau at its level (a fast handoff just gets a steeper ramp,
-    never a click or an overshoot)."""
-    levels: list[tuple[Fraction, Fraction, float]] = [
-        (lo, hi, lead_db if is_lead else duck_db) for lo, hi, is_lead in runs
-    ]
+    """The dB level ride for one voice (spec section 4.3): step along the voice's level
+    runs, each change a linear ramp centred on the boundary with half-width
+    ``h_eff = min(ramp_whole/2, dA/2, dB/2)``. The clamp to half of EACH adjacent run
+    guarantees two ramps never overlap and every run keeps a flat plateau at its level (a
+    fast handoff just gets a steeper ramp, never a click or an overshoot)."""
+    assert runs, "_build_ride: the level runs must tile the piece, got none"
     merged: list[tuple[Fraction, Fraction, float]] = []
-    for lo, hi, lv in levels:
+    for lo, hi, lv in runs:
         if merged and merged[-1][2] == lv and merged[-1][1] == lo:
             plo, _phi, plv = merged[-1]
             merged[-1] = (plo, hi, plv)

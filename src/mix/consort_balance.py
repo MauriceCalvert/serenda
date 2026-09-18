@@ -10,11 +10,11 @@ from fractions import Fraction
 from typing import Any
 
 from common.constants import (
-    DUCK_DB_MIN,
     LEAD_DB_MAX,
     MAX_RAMP_MS,
     MAX_TRIM,
 )
+from mix.balance_house import assert_duck_depth
 from mix.instrument_mix import (
     ArticFill,
     InstrumentMix,
@@ -44,26 +44,27 @@ class LeadTreatment:
 @dataclass(frozen=True)
 class DuckTreatment:
     """Every non-leading voice's treatment in a span (spec section 2). The three
-    attenuators are disentangled (the ownership rule, section 4.4): ``level_db``
+    attenuators are disentangled (the ownership rule, section 4.4): ``depth_db``
     OWNS the balance (the whole loudness relief), ``velocity_trim`` is attack
     bite only, and the dynamic CC1 shape is never touched. ``articulation`` +
     ``default_fill`` REPLACE the instrument's table for a ducked note (the duck
-    cushions: more legato, gentler staccato), per the design section 4 example."""
+    cushions: more legato, gentler staccato), per the design section 4 example.
 
-    level_db: float
+    ``depth_db`` is how far BELOW THE LEADING VOICE a following voice sits, positive
+    (section 4.3) -- a CONTRAST, never a subtraction from the voice's own seat, so one
+    number means one audible depth however each voice is seated. ``None`` authors none:
+    the voice's own, or the instrument's, or the house depth applies
+    (``mix.balance_house.duck_depth_for``). It replaced an absolute ``level_db`` on
+    2026-09-18, which double-counted the seat: a seated hand ducked to seat + level."""
+
+    depth_db: float | None = None
     velocity_trim: int = 0
     articulation_override: dict[str, ArticFill] | None = None
     default_fill_override: Fraction | None = None
 
     def __post_init__(self) -> None:
-        assert isinstance(self.level_db, (int, float)) and not isinstance(
-            self.level_db, bool
-        ), f"duck.level_db must be a number, got {self.level_db!r}"
-        assert DUCK_DB_MIN <= self.level_db <= 0.0, (
-            f"duck.level_db {self.level_db} is outside [{DUCK_DB_MIN}, 0] -- it "
-            f"pulls the voice DOWN in the mix (a positive value would push it up, "
-            f"which is the lead's job)"
-        )
+        if self.depth_db is not None:
+            assert_duck_depth(self.depth_db, "balance.duck.depth_db")
         assert isinstance(self.velocity_trim, int) and not isinstance(
             self.velocity_trim, bool
         ), f"duck.velocity_trim must be an int, got {self.velocity_trim!r}"
@@ -106,6 +107,19 @@ class Balance:
         )
 
 
+def _depth_field(duck_raw: dict, name: str) -> float | None:
+    """The consort-level duck depth, or None when it authors none (the instrument's or
+    the house depth then applies). An absolute ``level_db`` is REFUSED by name: it was
+    the pre-2026-09-18 key and means the opposite sign against a different reference."""
+    assert "level_db" not in duck_raw, (
+        f"consort {name!r}: balance.duck authors `level_db`, retired 2026-09-18. The duck is a "
+        f"DEPTH below the leading voice, not an absolute level added to the voice's seat: write "
+        f"`depth_db: 3.0` for 3 dB under the leader, or delete the key for the house depth "
+        f"(data/humanisation/balance.yaml; render_mix.md section 4.3)")
+    raw: Any = duck_raw.get("depth_db")
+    return None if raw is None else float(raw)
+
+
 def _build_balance(raw: Any, name: str) -> Balance:
     assert isinstance(raw, dict), (
         f"consort {name!r}: 'balance' must be a mapping, got {type(raw).__name__}"
@@ -122,7 +136,7 @@ def _build_balance(raw: Any, name: str) -> Balance:
         ramp_ms=float(raw.get("ramp_ms", 0.0)),
         lead=LeadTreatment(level_db=float(lead_raw.get("level_db", 0.0))),
         duck=DuckTreatment(
-            level_db=float(duck_raw.get("level_db", 0.0)),
+            depth_db=_depth_field(duck_raw, name),
             velocity_trim=int(duck_raw.get("velocity_trim", 0)),
             articulation_override=duck_artic or None,
             default_fill_override=(

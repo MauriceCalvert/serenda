@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from common.constants import DUCK_DB_MIN, LEAD_DB_MAX
+from mix.balance_house import assert_duck_depth
 from mix.consort_balance import Balance, _build_balance
 from mix.instrument_mix import InstrumentMix
 
@@ -45,6 +46,13 @@ class ConsortVoice:
     ``violin_solo`` composes its violin against). It changes nothing composed or rendered: the stereo
     and balance rules count SOUNDING bodies only, so a placeholder places no body and sits centre.
 
+    ``duck_depth_db`` is THIS VOICE's duck depth -- how far below the leading voice it sits
+    when it follows, in dB, positive (render_mix section 4.3). ``None`` authors none and the
+    consort's, the instrument's or the house depth applies, in that order
+    (``mix.balance_house.duck_depth_for``). It is the most specific of the four levels, for the
+    line that must recede less (or more) than the rest of its body: the operator's
+    2026-09-18 ruling that ducking be "adjustable for each instrument and voice".
+
     ``actuator`` names ONE hand of a multi-actuator instrument (``right_hand`` of the
     harpsichord) when a consort mixes a keyboard with other instruments: that hand is
     the voice's compass (docs/Tier3_Design/consort_hand_binding.md). ``None`` is a
@@ -60,6 +68,7 @@ class ConsortVoice:
     level_db: float | None = None
     actuator: str | None = None
     placeholder: bool = False
+    duck_depth_db: float | None = None
 
     def __post_init__(self) -> None:
         assert isinstance(self.index, int) and not isinstance(self.index, bool), (
@@ -82,6 +91,8 @@ class ConsortVoice:
             f"consort voice {self.index}: send {self.send} is outside [0, 1]"
         )
         self._check_level_db()
+        if self.duck_depth_db is not None:
+            assert_duck_depth(self.duck_depth_db, f"consort voice {self.index}: duck_depth_db")
         assert isinstance(self.placeholder, bool), (
             f"consort voice {self.index}: placeholder must be true or false, got {self.placeholder!r}"
         )
@@ -166,9 +177,9 @@ class ConsortBinding:
 @dataclass(frozen=True)
 class ConsortMix:
     """The ONLY thing the render layer receives (spec section 2.1): the per-voice
-    profiles / instrument mixes / pans / sends / static level seats / ducks, the balance,
-    and the convolution ROOM selection. ``pans`` are derived by the stereo rule and
-    ``mixes`` / ``levels`` / ``ducks`` by the accompaniment rule (``mix.consort_stereo``,
+    profiles / instrument mixes / pans / sends / static level seats / ducks / duck DEPTHS,
+    the balance, and the convolution ROOM selection. ``pans`` are derived by the stereo rule and
+    ``mixes`` / ``levels`` / ``ducks`` / ``duck_depths`` by the accompaniment rule (``mix.consort_stereo``,
     ``mix.consort_accompaniment``); ``profiles`` and ``sends`` are as authored. No
     instrument-compass data -- those are the planner's, on ``ConsortBinding``. All tuples
     are voice-index-ordered.
@@ -184,6 +195,7 @@ class ConsortMix:
     sends: tuple[float, ...]
     levels: tuple[float, ...]
     ducks: tuple[bool, ...]
+    duck_depths: tuple[float, ...]
     balance: Balance
     reverb_room: str | None = None
 
@@ -230,6 +242,7 @@ def build_consort(data: dict, name: str) -> Consort:
             level_db=None if "level_db" not in rv else float(rv["level_db"]),
             actuator=rv.get("actuator"),
             placeholder=rv.get("placeholder", False),
+            duck_depth_db=None if "duck_depth_db" not in rv else float(rv["duck_depth_db"]),
         ))
     voices.sort(key=lambda v: v.index)
     raw_room: Any = data.get("reverb_room")

@@ -72,6 +72,7 @@ def load_consort(name: str, *, voice_count: int) -> tuple[ConsortBinding, Consor
         sends=tuple(v.send for v in consort.voices),
         levels=balance.levels,
         ducks=balance.ducks,
+        duck_depths=balance.duck_depths,
         balance=consort.balance,
         reverb_room=consort.reverb_room,
     )

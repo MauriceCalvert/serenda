@@ -77,6 +77,8 @@ ConsortVoice = frozen dataclass:
     send:       float        # in [0, 1]; reverb send = depth (§5.4)
     level_db:   float | None # in [DUCK_DB_MIN, LEAD_DB_MAX]; AUTHORED static loudness seat (§5.3); None = unity.
                              # Refused on a keyboard's hand: the left-hand rule derives those seats (§5.3)
+    duck_depth_db: float|None# in [0, -DUCK_DB_MIN]; THIS VOICE's duck depth under the leader (§4.3);
+                             # None = none authored, the consort's / instrument's / house depth applies
     actuator:   str | None   # one hand of a multi-actuator instrument (COMPOSE — A005); None = none named
     placeholder: bool        # default false; a compose-time partner the consort is not auditioned with:
                              # the §5.3 rules count sounding bodies only. Render-side; silences nothing
@@ -84,7 +86,7 @@ ConsortVoice = frozen dataclass:
     # load; the global rules of §5.3 derive them, and the final mix and level, onto ConsortMix.
 
 DuckTreatment = frozen dataclass:
-    level_db:      float                       # in [DUCK_DB_MIN, 0]; OWNS balance
+    depth_db:      float | None                # in [0, -DUCK_DB_MIN]; OWNS balance; None = the house depth
     velocity_trim: int                         # in [0, MAX_TRIM]; attack bite only
     articulation_override: dict[str, ArticFill] | None   # overlay on the duck's InstrumentMix
     default_fill_override:  Fraction | None     # overlay on default_fill when ducked
@@ -127,6 +129,15 @@ perturb the engraved octave/compass (the A005 boundary, §2.1).
 Constants (`common/constants.py` if they carry normative force across the loader
 and the resolver, else module-private): `DUCK_DB_MIN = -24.0`, `LEAD_DB_MAX = 6.0`,
 `MAX_TRIM = 32`, `MAX_RAMP_MS = 2000.0`.
+
+The dB values the global rules APPLY are not constants at all — they are data, in
+`data/humanisation/balance.yaml`, read by `mix/balance_house.py` (operator ruling 2026-09-18,
+*"ducking must be data in a yaml, adjustable for each instrument and voice, not hard-coded"*):
+the house `duck_depth_db`, and the two seats of §5.3 (`keyboard_bass_seat_db`,
+`accompanying_keyboard_db`). The duck depth resolves most-specific-first — the consort VOICE's
+`duck_depth_db`, else the CONSORT's `balance.duck.depth_db`, else the INSTRUMENT mix's
+`duck_depth_db`, else the house value, which always exists. The two seats are the rules' own
+and stay unauthorable per consort.
 
 ### 2.1 The loader split (the A005-boundary contract — MUST be machine-enforced)
 
@@ -179,10 +190,14 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
   `placeholder`; so do four or
   more instrument bodies (no stereo rule), a body whose voices are not adjacent seats, two keyboards
   beside a solo instrument, and an accompanying seat pushed below `DUCK_DB_MIN`.
-- `balance.duck.level_db` in `[DUCK_DB_MIN, 0]`; `lead.level_db` in
+- `balance.duck.depth_db` in `[0, -DUCK_DB_MIN]` (absent = the house depth); `lead.level_db` in
   `[0, LEAD_DB_MAX]`; `velocity_trim` in `[0, MAX_TRIM]`; `ramp_ms` in
   `[0, MAX_RAMP_MS]`. `velocity_trim` near `MAX_TRIM` is legal but the working
-  value is small (§5.1, the ownership rule keeps balance in `level_db`).
+  value is small (§5.1, the ownership rule keeps balance in `depth_db`).
+- `balance.duck.level_db` — the retired pre-2026-09-18 key — throws by NAME. It was an absolute
+  level the voice's seat was added to, the opposite sign against a different reference, so a
+  descriptor still carrying it is refused rather than silently re-read as a depth. So does a
+  NEGATIVE `depth_db` (or `duck_depth_db`) anywhere: a depth is a distance below the leader.
 - `articulation_override` keys ⊆ `ARTIC_LABELS` (same guard as §1.1).
 - `balance.duck.default_fill` and every `articulation_override` fill in `(0, MAX_FILL]`
   (the §1.1 fill guard; the duck default had no upper bound before #0382).
@@ -320,9 +335,20 @@ lead_timeline: list[(span_lo, span_hi, leader)]
 
 - `phrase_grid` is `driver._phrase_bounds` (exact `Fraction` spans, contiguous
   over `[0, total)`).
-- A phrase before the first entry takes the first entry's lead voice; a genre with no
-  entries leads with voice 0 throughout. The timeline is therefore **total and
-  gapless**.
+- A phrase before the first entry takes the first entry's lead voice. The timeline is
+  **total and gapless**.
+- **A genre with no entries reads its CARRIER instead** (`mix/mix_resolve_carrier.py`,
+  finding #0483, 2026-09-18). A figuration model publishes `entries=[]` — `PlanSpans` has the
+  imitative model fill entries and the figuration models "do the reverse" — so the rule above
+  used to collapse the whole prelude and toccata-prelude line to "voice 0 throughout", straight
+  through the carrier swap, whose entire subject is which hand holds the figure. Each
+  `FigurationSpec` carries the `lead_role` its device scheduled (`soprano` / `bass`, from
+  `device_schedule_device_isa._swap_roles`); those spans become the same `(lo, hi, leader)`
+  timeline, `soprano` naming the layout's top seat and `bass` its REGISTER bass. A bar no span
+  covers — the appended final cadence, an anacrusis — holds the carrier beside it, so this
+  timeline is total and gapless too. `FigurationSpec.lead_voice` is **not** that record: it is
+  the figuring upper voice and is pinned to `0` on every device-schedule span.
+- Entries win where a model publishes both; only an entry-less plan reads carriers.
 - **Per-voice duck exemption** (operator ruling 2026-09-15, `flute_harpsichord`: "flute
   can't duck here"). A consort voice whose `ConsortMix.ducks` entry is false is LEAD over the
   whole piece whatever the timeline says: its fills and velocity are its instrument's own and its
@@ -361,11 +387,36 @@ elsewhere; outside subject statements it leads normally.
 
 ### 4.3 The mix-level ride + ramp clamp
 
-Per voice, a breakpoint curve in the **dB domain** (reusing the performance
-layer's breakpoint machinery, but valued in `level_db`, not `[0,1]`):
+**The duck is a CONTRAST against whoever is leading, not a step to an authored level**
+(operator ruling 2026-09-18, from the harpsichord renders — *"the follow hand ducks too
+much"*). Until then the curve stepped to one authored `duck.level_db` and §5.3's static seat
+was added on top, so ONE authored number meant as many audible depths as the consort had
+seats: on the two-hand harpsichord (right hand seated `0`, left `-3`) a `-5` duck put the
+following right hand at `-5` and the following LEFT hand at `-8`, and the same handoff read
+`8 dB` one way and `2 dB` the other.
 
-- the curve steps to `balance.lead.level_db` over LEAD spans and
-  `balance.duck.level_db` over DUCK spans for that voice;
+Per voice, a breakpoint curve in the **dB domain** (reusing the performance
+layer's breakpoint machinery, but valued in `level_db`, not `[0,1]`), over the common
+refinement of every voice's lead spans — on each atomic interval the set of leading voices,
+and so the reference, is constant (`mix/mix_resolve_reference.py`):
+
+```
+ref(t)       = max over the voices LEADING at t of (levels[i] + balance.lead.level_db)
+follow(i,t)  = min( levels[i], ref(t) - depth(i) )       # never ducks UP past its own seat
+ride(i,t)    = follow(i,t) - levels[i]                   # what the VOLENV / CC7 carries
+```
+
+- the curve steps to `balance.lead.level_db` over LEAD spans and to `ride(i,t)` over DUCK
+  spans for that voice;
+- `depth(i)` is the voice's resolved duck depth (§2, most-specific-first);
+- the ride is **relative to the voice's seat** because the seat is a separate gain stage at the
+  render edge (VOLPAN against VOLENV, §5.2/§5.3); returning the absolute level would count the
+  seat twice;
+- the `min` with the voice's own seat is what keeps an ear-tuned accompaniment seat intact: a
+  voice already further back than `depth` needs no further relief, and its ride goes flat. A
+  keyboard seated `-6` under a soloist therefore stays at `-6` and no longer stacks to `-9`;
+- a moment with NO leading voice throws (the role is total by §4.2), never picks a level;
+- a ride past `DUCK_DB_MIN` throws, naming the depth and the seats that produced it;
 - at each role change (a *handoff* at boundary `b` between adjacent spans of
   durations `dA`, `dB`), the step is a linear ramp centred on `b` with half-width
 
@@ -383,7 +434,7 @@ layer's breakpoint machinery, but valued in `level_db`, not `[0,1]`):
 
 The three attenuators are disentangled — each owns exactly one thing:
 
-- **`level_db` owns balance** — the mix-level ride of §4.3 is the *whole* loudness
+- **`depth_db` owns balance** — the mix-level ride of §4.3 is the *whole* loudness
   relief. Nothing else attenuates for balance.
 - **`velocity_trim` owns attack bite** — a DUCK note's `note_on` velocity is
   `max(1, velocity - velocity_trim)`; kept small, never a second fader.
@@ -443,23 +494,44 @@ The static `_LEAD_VOICE_CHANNEL` pin is **deleted**; the role comes from §4.
 
 ### 5.2 Mix level → automation / CC
 
-- **REAPER host**: the §4.3 dB ride is written as a track **`<VOLENV>`** envelope
+- **REAPER host**: the §4.3 dB ride is written as a track **`<VOLENV2>`** envelope
   in the generated `.rpp` — points `(time_s, gain)` with `gain = 10**(level_db/20)`.
-  Exact, visible, and outside the loudness contest (design item 7).
+  Exact, visible, and outside the loudness contest (design item 7). It must be `VOLENV2`, the
+  track's MAIN (post-fader) volume envelope: `<VOLENV>` is REAPER's PRE-FX lane, and every voice
+  track is a virtual instrument whose audio is GENERATED by the FX chain, so a pre-FX envelope
+  has no input signal to scale. It was `<VOLENV>` from the start, so no REAPER render of any
+  consort carried the duck until 2026-09-18 (finding #0484).
+- **Plateaus are held, not interpolated through.** The point stream collapses each run of equal
+  values to its FIRST **and LAST** point. A MIDI receiver holds the last value it was sent, so
+  the closing point is redundant there; an envelope INTERPOLATES between points, so without it
+  the level slides continuously to the next breakpoint instead of sitting flat and stepping at
+  the handoff (#0484: measured as a 1.4 dB drift across the ten bars before a carrier swap).
 - **non-REAPER MIDI target**: the same ride densifies to `level_cc` (CC7),
   `value = round(127 * 10**(level_db/20))` clamped `0..127`, via the existing
-  `_dynamic_cc_points` machinery. CC7 only when no REAPER host is in play.
+  `_dynamic_cc_points` machinery.
+- **The two are one path.** `reaper_render` is handed a `.human.mid`, not a `MixPlan`, so it
+  builds the `<VOLENV>` by STRIPPING CC7 out of that MIDI. The ride is therefore written as CC7
+  by every render that has one, **whatever the target, including none** — a target-less render
+  takes the house `DEFAULT_CC_RESOLUTION_PER_WHOLE` grid, the value a target defaults to anyway.
+  Until 2026-09-18 the CC7 write was gated on `target is not None` (the gate meant for the
+  DYNAMIC CC1 curve), and since the velocity-path instruments never name a target — a harpsichord
+  render is `--allow-flat-dynamics` precisely because it has no CC stream — the whole ride
+  vanished silently from every harpsichord, organ, clavichord and piano render ever made
+  (finding #0482).
 
 ### 5.3 The static VOLPAN seat (pan + level)
 
 `ConsortMix.pans[i]` → the track's `VOLPAN` **pan** field, and `ConsortMix.levels[i]` → the track's
 `VOLPAN` **volume** field (linear `10**(level_db/20)`, `0.0 dB` = unity), in the generated
 `.rpp`. Both are **static** — they never change with the lead; the dynamic role
-ride is the separate `<VOLENV>` (§5.2), and the two **compose multiplicatively**
-(a seated voice that is also ducked lands at `seat + duck` dB). The static seat is
+ride is the separate `<VOLENV>` (§5.2), and the two **compose multiplicatively**: a voice
+SOUNDS at `seat + ride` dB. That composition is why §4.3's ride is computed relative to the
+seat rather than as an absolute level — and why, before 2026-09-18, one authored duck level
+meant a different audible depth for every differently-seated voice. The static seat is
 the only loudness lever on a velocity-deaf instrument (the Sforzando harpsichord
-ignores note velocity, so `duck.velocity_trim` is inaudible there); it is what
-seats a keyboard's left hand `-3.0 dB` under the right (rule K below).
+ignores note velocity, so `duck.velocity_trim` is inaudible there); it is where a keyboard's
+hands are seated (rule K below), though since 2026-09-18 that seat is unity and the ride carries
+the hand balance.
 
 #### The global stereo and balance rules (operator rulings 2026-09-16)
 
@@ -492,9 +564,12 @@ In a consort of several bodies every voice of a body takes the body's position (
 
 **Left-hand seat** (`src/mix/consort_keyboard_seat.py`), rule **K**: a keyboard body of two or more voices
 (the class S1's register spread applies to) seats its bass -- the body's lowest register seat, where
-`keyboard_scoring` puts the left hand -- `-3 dB` under its other voices, which sit at `0 dB`
-(`harpsichord`, `organ`, `piano`, `clavichord`: `0 / -3`; `harpsichord3`: `0 / 0 / -3`; `harpsichord4`:
-`0 / 0 / 0 / -3`). The rule owns every seat of such a body, so an authored `level_db` on any of its voices
+`keyboard_scoring` puts the left hand -- `keyboard_bass_seat_db` under its other voices. That value is
+**`0.0` since 2026-09-18** (operator's ear), so the rule seats every hand of a keyboard body at
+`0 dB` and the DUCK carries the whole hand balance: whichever hand leads sits at unity, the other
+`depth_db` under (§4.3). It held `-3 dB` until then, which double-counted the duck once the duck
+began following the carrier — the seat and the depth were measuring the same thing. The rule stays, as the one
+place a keyboard's seats are decided. The rule owns every seat of such a body, so an authored `level_db` on any of its voices
 is refused. Every other voice keeps its authored `level_db` (unity when none): the `harp` declares one
 actuator, so its authored `-3 dB` left-hand seat stands; `baroque_recorder_duo`'s bass recorder `-7 dB`.
 
@@ -505,12 +580,16 @@ solo (single-actuator) bodies:
   (`accompanying_registration` in `data/humanisation/mix/<mix>.yaml`: `harpsichord` -> `harpsichord_lute`);
   a mix declaring none keeps its mix. The declaration is render data, beside the mix it lightens, not in
   the compose-side instrument file (A005).
-- **B2** every keyboard voice's level is its seat (rule K) **-6 dB** (right hand `0 -> -6`,
-  left hand `-3 -> -9`).
+- **B2** every keyboard voice's level is its seat (rule K) plus `accompanying_keyboard_db` (data,
+  **-6 dB**): right hand `0 -> -6`, left hand `-3 -> -9`. Since 2026-09-18 that seat is the WHOLE
+  relief while a soloist leads — §4.3's `min` sees the hand is already further back than the duck
+  depth and leaves its ride flat, where it used to stack a second `-3` to `-9 / -12`.
 - **B3** every solo voice's duck is false (§4.1).
 
 Everywhere else each voice keeps its authored `mix`, its seat and its duck. Two keyboards beside a
-solo instrument are refused. Of these fields only the mix is keyed by the temperament certificate, and
+solo instrument are refused. Both dB values above are read from `data/humanisation/balance.yaml`
+(`mix/balance_house.py`), not written in the rules' code (operator ruling 2026-09-18); they stay
+GLOBAL, so no consort authors either. Of these fields only the mix is keyed by the temperament certificate, and
 the derived mix is the one the certificate was measured with.
 
 ### 5.4 The shared reverb bus (single-instance invariant)
@@ -573,10 +652,11 @@ past the engraving boundary like the rest of the performance layer (design §7).
    `rest_threshold: 0`; `rest_threshold: 1`. Accepts a fill of exactly `1.0`, and
    every shipped `data/humanisation/mix/*.yaml`.
 2. **Consort loader rejects**: `len(voices) != voice_count` (names both); a
-   duplicate/missing `index`; an authored `pan` or `duck`; a `send: -0.1`; a `duck.level_db: 4`
-   (positive); a missing `instrument`/`profile`/`mix` file; a `duck.default_fill:
+   duplicate/missing `index`; an authored `pan` or `duck`; a `send: -0.1`; a `duck.level_db`
+   at all (the key retired 2026-09-18); a NEGATIVE `duck.depth_db` or voice `duck_depth_db`;
+   a missing `instrument`/`profile`/`mix` file; a `duck.default_fill:
    1.02` and a duck `articulation` fill of 1.02 (#0382). Accepts a duck
-   `default_fill: 1.0`, and every shipped `data/consorts/*.yaml`.
+   `default_fill: 1.0`, a `depth_db: 0.0` (never duck), and every shipped `data/consorts/*.yaml`.
 3. **Loader split**: `ConsortBinding` exposes no render attribute; the
    `Scoring`-building function type-rejects an `ConsortMix`. (The A005-boundary
    guard, §2.1.)

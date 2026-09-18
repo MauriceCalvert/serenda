@@ -3,9 +3,10 @@
 the accompaniment balance rule (render_mix.md section 5.3): a solo instrument beside a keyboard never ducks.
 
 The must-reject fixture refuses an authored `duck`; the hold fixture keeps the exempt flute's level ride
-at the lead level through a span a harpsichord hand leads, while the hands still duck; and every
-shipped consort that exempts no voice resolves exactly as the PRE-CHANGE resolver did (the oracle below
-reproduces it from its own public parts, never stored output -- E008).
+at the lead level through a span a harpsichord hand leads; and every shipped consort obeys the CONTRAST
+invariant of render_mix.md section 4.3 -- a following voice sits exactly its duck depth under the
+leading voice, unless its own seat already puts it further back than that (operator ruling 2026-09-18).
+The invariant is computed from the consort's own seats and depths, never from stored output (E008).
 """
 import dataclasses
 from fractions import Fraction
@@ -16,14 +17,12 @@ import yaml
 
 from common.constants import _ROOT
 from common.domain import EntrySpec
+from mix.balance_house import load_house_balance
 from mix.consort import ConsortMix, ConsortVoice, build_consort, load_consort
 from mix.resolve import (
     MixPlan,
     VoicePhrasing,
-    _build_ride,
     _merge_intervals,
-    _ramp_whole,
-    _role_runs,
     _voice_lead_spans,
     entry_lead_intervals,
     lead_timeline,
@@ -32,6 +31,9 @@ from mix.resolve import (
 )
 
 _CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
+# The ear-tuned house depth (data/humanisation/balance.yaml). Read, never pinned: restating an
+# ear-tuned dB value in a test only breaks when the ear changes, which is not a defect.
+_DEPTH: float = load_house_balance().duck_depth_db
 _BAR: Fraction = Fraction(1)
 _TEMPO: int = 81
 
@@ -70,13 +72,14 @@ def _flute_harpsichord() -> ConsortMix:
 def check_flute_harpsichord_exempts_only_the_flute() -> None:
     mix: ConsortMix = _flute_harpsichord()
     assert mix.ducks == (False, True, True)
-    assert mix.balance.duck.level_db == -3.0
+    # the consort authors no depth of its own: every voice takes the house 3 dB (2026-09-18)
+    assert mix.balance.duck.depth_db is None and mix.duck_depths == (_DEPTH,) * 3
 
 
 def _plan(mix: ConsortMix) -> MixPlan:
     # voice 0 enters at bar 1, the right hand (voice 1) at bar 2, the left hand (voice 2) at bar 3.
     return resolve_mix_plan(mix, phrase_grid=_grid(4),
-                            entries=[_entry(1, 0), _entry(2, 1), _entry(3, 2)],
+                            entries=[_entry(1, 0), _entry(2, 1), _entry(3, 2)], figurations=[],
                             bar_length=_BAR, tempo_bpm=_TEMPO, total=Fraction(4))
 
 
@@ -86,7 +89,10 @@ def check_the_exempt_flute_stays_at_lead_level_through_a_hand_led_span() -> None
     lead_db: float = mix.balance.lead.level_db
     assert all(db == lead_db for _onset, db in plan.level_rides[0].points), plan.level_rides[0]
     assert plan.is_lead(0, Fraction(3, 2)), "bar 2 is the right hand's entry; the flute still leads"
-    assert min(db for _onset, db in plan.level_rides[1].points) == mix.balance.duck.level_db
+    # The right hand is seated -6.0 dB under the flute by the accompaniment rule -- already twice the
+    # 3 dB house depth behind the leader -- so the duck has nothing left to take and its ride is flat.
+    # Before 2026-09-18 the depth was subtracted from the seat instead, landing the hand at -9.0.
+    assert all(db == 0.0 for _onset, db in plan.level_rides[1].points), plan.level_rides[1]
 
 
 def check_without_the_exemption_the_flute_would_duck() -> None:
@@ -94,7 +100,11 @@ def check_without_the_exemption_the_flute_would_duck() -> None:
     # to the duck level once the right hand takes the subject.
     mix: ConsortMix = dataclasses.replace(_flute_harpsichord(), ducks=(True, True, True))
     plan: MixPlan = _plan(mix)
-    assert min(db for _onset, db in plan.level_rides[0].points) == mix.balance.duck.level_db
+    # The flute is seated at unity, so it must ride down its depth under whichever hand leads.
+    # Both hands derive the same accompaniment seat (the global keyboard seat went to unity on
+    # 2026-09-18), so the deepest point of the flute's ride is that seat minus the depth.
+    seat: float = min(mix.levels)
+    assert min(db for _onset, db in plan.level_rides[0].points) == seat - _DEPTH
     assert not plan.is_lead(0, Fraction(5, 2))
 
 
@@ -104,47 +114,55 @@ def check_the_static_plan_keeps_an_exempt_voice_leading() -> None:
     assert plan.voices[2].lead_spans == ()
 
 
-# --- byte identity: every consort that exempts no voice resolves as before -------------------------
+# --- the contrast invariant: every consort ducks to a fixed depth under the leader ----------------
 
 
-def _pre_change_plan(mix: ConsortMix, entries: list[EntrySpec], total: Fraction) -> MixPlan:
-    """The pre-change `resolve_mix_plan` body, reproduced from its public parts as the oracle."""
-    timeline = lead_timeline(entries, _grid(int(total)), _BAR)
-    exempt = entry_lead_intervals(entries, _BAR)
-    all_exempt = _merge_intervals([span for spans in exempt.values() for span in spans])
-    ramp: Fraction = _ramp_whole(mix.balance.ramp_ms, _TEMPO)
-    voices: dict[int, VoicePhrasing] = {}
-    rides: dict = {}
-    for i, instrument in enumerate(mix.mixes):
-        spans = _voice_lead_spans(voice=i, timeline=timeline, exempt=exempt.get(i, ()),
-                                  all_exempt=all_exempt, total=total)
-        voices[i] = VoicePhrasing(instrument=instrument, lead_spans=spans)
-        rides[i] = _build_ride(_role_runs(spans, total), lead_db=mix.balance.lead.level_db,
-                               duck_db=mix.balance.duck.level_db, ramp_whole=ramp)
-    return MixPlan(voices=voices, duck=mix.balance.duck, level_rides=rides)
-
-
-def _consorts_exempting_no_voice() -> list[tuple[str, int]]:
+def _consorts() -> list[tuple[str, int]]:
     out: list[tuple[str, int]] = []
     for path in sorted(_CONSORTS_DIR.glob("*.yaml")):
         count: int = len(yaml.safe_load(path.read_text(encoding="utf-8"))["voices"])
-        if all(load_consort(path.stem, voice_count=count)[1].ducks):
-            out.append((path.stem, count))
+        out.append((path.stem, count))
     return out
 
 
-def check_only_flute_harpsichord_exempts_a_voice() -> None:
-    stems: set[str] = {stem for stem, _count in _consorts_exempting_no_voice()}
-    shipped: set[str] = {p.stem for p in _CONSORTS_DIR.glob("*.yaml")}
-    assert shipped - stems == {"flute_harpsichord"}, shipped - stems
+def _effective(mix: ConsortMix, plan: MixPlan, voice: int, at: Fraction) -> float:
+    """What the voice actually sounds at: its static seat and its ride compose multiplicatively
+    (render_mix.md section 5.3), so the audible level is their sum in dB."""
+    return mix.levels[voice] + plan.level_rides[voice].sample_db(at)
 
 
-@pytest.mark.parametrize(("stem", "voice_count"), _consorts_exempting_no_voice())
-def check_every_other_consort_resolves_as_before(stem: str, voice_count: int) -> None:
+@pytest.mark.parametrize(("stem", "voice_count"), _consorts())
+def check_a_following_voice_sits_its_depth_under_the_leader(stem: str, voice_count: int) -> None:
     _binding, mix = load_consort(stem, voice_count=voice_count)
-    assert mix.ducks == (True,) * voice_count
     entries: list[EntrySpec] = [_entry(bar, (bar - 1) % voice_count) for bar in (1, 2, 3)]
     total: Fraction = Fraction(4)
-    got: MixPlan = resolve_mix_plan(mix, phrase_grid=_grid(4), entries=entries,
-                                    bar_length=_BAR, tempo_bpm=_TEMPO, total=total)
-    assert got == _pre_change_plan(mix, entries, total), stem
+    plan: MixPlan = resolve_mix_plan(mix, phrase_grid=_grid(4), entries=entries, figurations=[],
+                                     bar_length=_BAR, tempo_bpm=_TEMPO, total=total)
+    for at in (Fraction(1, 2), Fraction(3, 2), Fraction(5, 2), Fraction(7, 2)):
+        leading: list[int] = [v for v in range(voice_count) if plan.is_lead(v, at)]
+        assert leading, f"{stem}: no voice leads at {at}"
+        reference: float = max(_effective(mix, plan, v, at) for v in leading)
+        for voice in range(voice_count):
+            if voice in leading:
+                continue
+            expected: float = min(mix.levels[voice], reference - mix.duck_depths[voice])
+            assert _effective(mix, plan, voice, at) == pytest.approx(expected), (
+                f"{stem} voice {voice} at {at}: a following voice sits {mix.duck_depths[voice]} dB "
+                f"under the leading {reference} dB, or at its own seat {mix.levels[voice]} when that "
+                f"is already further back")
+
+
+def check_a_zero_depth_consort_never_rides(stem: str = "", voice_count: int = 0) -> None:
+    """The falsifier: a consort authoring `depth_db: 0.0` keeps a dead flat ride, so the invariant
+    above is not vacuously true of every consort."""
+    flat: list[str] = [name for name, count in _consorts()
+                       if all(d == 0.0 for d in load_consort(name, voice_count=count)[1].duck_depths)]
+    assert flat, "no consort authors depth_db 0.0; the invariant test has no zero-depth control"
+    for name in flat:
+        count: int = dict(_consorts())[name]
+        _binding, mix = load_consort(name, voice_count=count)
+        plan: MixPlan = resolve_mix_plan(
+            mix, phrase_grid=_grid(4), entries=[_entry(bar, (bar - 1) % count) for bar in (1, 2, 3)], figurations=[],
+            bar_length=_BAR, tempo_bpm=_TEMPO, total=Fraction(4))
+        for voice in range(count):
+            assert {db for _onset, db in plan.level_rides[voice].points} == {0.0}, (name, voice)

@@ -10,7 +10,7 @@
 # The point of a SOLO audition is NO duck: a lead/duck ride would have the violin
 # drop ~5 dB to make room for a partner that isn't in the render (operator ear
 # 2026-07-12, "volume varies wildly"). So the balance is neutralised --
-#   * lead and duck BOTH at 0 dB  -> a flat level, no CC7 ride;
+#   * lead at 0 dB, duck `depth_db: 0.0` -> a flat level, no CC7 ride;
 #   * velocity_trim 0             -> the duck never bites the attack; and
 #   * the duck's per-label fills MIRROR the violin instrument fills, so the violin
 #     detaches the same whether the balance model calls it lead or duck.
@@ -32,7 +32,7 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: 0.0
+    depth_db: 0.0    # no duck: one sounding body, nothing to recede behind
     velocity_trim: 0
     default_fill: 0.80
     articulation:

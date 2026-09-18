@@ -3,9 +3,9 @@
 # fx_source (reaper.yaml -> src/publisher/fx_sources/organ.rpp, VCSL "Renaissance
 # Organ", Werckmeister III / A4=415, FLAC); reaper_render clones the one saved
 # track per hand's MIDI channel. Pipes sustain and are velocity-flat, so the ONLY
-# balance lever is the static seat: the LEFT hand (voice 1, the bass) sits -3 dB
-# under the right, derived by the global left-hand rule for every keyboard (render_mix.md section
-# 5.3; operator "yes" 2026-09-16, from the 2026-07-12 seat matching the harpsichord). pan is derived
+# balance lever is LEVEL -- the static seat and the duck ride. Both hands are seated at unity by
+# the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
+# pan is derived
 # by register (render_mix.md section 5.3): right hand +0.35, left -0.35. Uniform room send.
 #
 # The organ renders through the Lady Chapel (St Albans) room, not the St Margaret's
@@ -22,7 +22,6 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: -5.0
     velocity_trim: 6
     default_fill: 0.7
     articulation:

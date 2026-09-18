@@ -1,7 +1,7 @@
 """Checks for the REAPER project generator (tools/reaper_render.py): the .rpp text
 tree round-trips a plugin FX chain verbatim, the MIDI is encoded on each voice's
 own channel, a per-voice base track is cloned with its FX state copied and
-per-instance ids dropped (M4), the mix-level CC7 ride becomes a <VOLENV> (M4), and
+per-instance ids dropped (M4), the mix-level CC7 ride becomes a <VOLENV2> (M4), and
 one shared reverb bus receives a send per voice (M5). The headless render itself
 needs REAPER and is exercised by hand; here only the generated text is checked."""
 import sys
@@ -153,7 +153,7 @@ def check_voice_event_lines_keep_the_source_channel() -> None:
     assert "E 360 82 48 00" in lines
 
 
-# --- M4: per-voice base + VOLENV + pan -------------------------------------
+# --- M4: per-voice base + VOLENV2 + pan ------------------------------------
 
 
 def check_one_instrument_on_every_voice_clones_its_track_per_voice() -> None:
@@ -180,13 +180,17 @@ def check_per_voice_base_uses_distinct_prototypes() -> None:
 
 def check_cc7_becomes_a_volenv_and_is_stripped() -> None:
     vm = rr._voice_event_lines(rr._voice_tracks(_two_voice_mid(with_cc7=True))[0])
-    assert vm.level_points, "CC7 captured as level points for the VOLENV"
+    assert vm.level_points, "CC7 captured as level points for the VOLENV2"
     assert not any("b0 07" in ln for ln in vm.event_lines), (
-        "CC7 must be STRIPPED from the MIDI (realised as VOLENV, not doubled)"
+        "CC7 must be STRIPPED from the MIDI (realised as VOLENV2, not doubled)"
     )
     specs = _specs(_two_voice_mid(with_cc7=True), [_prototype(_BASE)] * 2)
     project = _build(_two_voice_mid(with_cc7=True), specs)
-    assert "<VOLENV" in project and "PT " in project, "the ride becomes a <VOLENV>"
+    assert "<VOLENV2" in project and "PT " in project, "the ride becomes a <VOLENV2>"
+    assert project.count("<VOLENV") == project.count("<VOLENV2"), (
+        "every level envelope must be a <VOLENV2>; a bare <VOLENV> is REAPER's PRE-FX lane, "
+        "and these tracks generate their audio in the FX chain, so it has no signal to "
+        "scale -- the ride was inaudible in every render until #0484")
 
 
 def check_pan_sets_volpan() -> None:

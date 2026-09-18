@@ -19,6 +19,7 @@ from mix.consort import (
     load_consort,
     validate_consort_libraries,
 )
+from mix.balance_house import load_house_balance
 from mix.instrument_mix import InstrumentMix
 
 _CONSORTS_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "consorts"
@@ -37,7 +38,7 @@ _GOOD: dict = {
     "balance": {
         "ramp_ms": 120.0,
         "lead": {"level_db": 0.0},
-        "duck": {"level_db": -5.0, "velocity_trim": 14, "default_fill": 1.0,
+        "duck": {"depth_db": 5.0, "velocity_trim": 14, "default_fill": 1.0,
                  "articulation": {"staccato": {"fill": 0.55}}},
     },
 }
@@ -124,6 +125,23 @@ def check_rejects_a_duck_default_fill_above_two() -> None:
         _build(_with_duck(default_fill=2.01))
 
 
+def check_rejects_a_retired_absolute_duck_level() -> None:
+    # The must-reject fixture for the 2026-09-18 model change: `level_db` under `duck` meant an
+    # absolute level the seat was added to, the opposite reference from today's depth under the
+    # leader. A descriptor still carrying it is refused by name rather than silently re-read.
+    with pytest.raises(AssertionError, match="retired 2026-09-18"):
+        _build({"balance": {"ramp_ms": 120.0, "lead": {"level_db": 0.0},
+                            "duck": {"level_db": -5.0}}})
+
+
+def check_rejects_a_negative_duck_depth() -> None:
+    # A depth is how far BELOW the leader a voice sits, so it is positive; a negative value is
+    # someone writing the retired level under the new key.
+    with pytest.raises(AssertionError, match="it is a DEPTH below the leading voice"):
+        _build({"balance": {"ramp_ms": 120.0, "lead": {"level_db": 0.0},
+                            "duck": {"depth_db": -3.0}}})
+
+
 def check_rejects_a_duck_articulation_fill_above_two() -> None:
     with pytest.raises(AssertionError, match="authoring slip"):
         _build(_with_duck(articulation={"legato": {"fill": 2.01}}))
@@ -131,7 +149,7 @@ def check_rejects_a_duck_articulation_fill_above_two() -> None:
 
 def check_duck_treatment_refuses_above_two_on_every_path() -> None:
     with pytest.raises(AssertionError, match="authoring slip"):
-        DuckTreatment(level_db=-5.0, default_fill_override=Fraction(201, 100))
+        DuckTreatment(depth_db=5.0, default_fill_override=Fraction(201, 100))
 
 
 def check_accepts_a_duck_connection_fill_above_one() -> None:
@@ -196,12 +214,14 @@ def check_load_splits_into_two_surfaces() -> None:
     # separately by check_level_db_defaults_to_unity (a fixture that omits level_db),
     # so pointing this at the real -7.0 seat does not lose the default coverage.
     assert mix.levels == (0.0, -7.0)
-    # the render surface carries the duck treatment (M3 re-apportioned: -5 dB level
-    # ride + a 6-velocity bite; default_fill 0.62 is the tighter duck fill of commit
-    # 6a5bfea1, so a non-staccato ducked note fills 62% of its IOI -- a gentler accomp,
-    # not the old >1 overlap-glide. staccato keeps its own 0.55 from the articulation
-    # override). Stale-with-the-same-commit as the -7.0 seat above (finding 0324).
-    assert mix.balance.duck.level_db == -5.0
+    # the render surface carries the duck treatment (the house 3 dB depth under the leading
+    # voice -- the consort authors none since 2026-09-18 -- plus a 6-velocity bite;
+    # default_fill 0.62 is the tighter duck fill of commit 6a5bfea1, so a non-staccato ducked
+    # note fills 62% of its IOI -- a gentler accomp, not the old >1 overlap-glide. staccato
+    # keeps its own 0.55 from the articulation override). Stale-with-the-same-commit as the
+    # -7.0 seat above (finding 0324).
+    depth: float = load_house_balance().duck_depth_db
+    assert mix.balance.duck.depth_db is None and mix.duck_depths == (depth, depth)
     assert mix.balance.duck.velocity_trim == 6
     assert mix.balance.duck.fill_for("staccato", mix.mixes[1]) == Fraction(55, 100)
     assert mix.balance.duck.fill_for("legato", mix.mixes[1]) == Fraction(62, 100)
@@ -233,13 +253,16 @@ def check_reverb_room_rejects_empty_name() -> None:
         _build({"reverb_room": ""})
 
 
-def check_harpsichord_seats_the_bass_below_the_treble() -> None:
-    # the real harpsichord consort: the left hand (voice 1) is seated -3.0 dB under
-    # the right by the global left-hand rule (mix.consort_keyboard_seat, operator 2026-09-16).
-    # Falsifiable: drop the rule from consort_accompaniment and levels[1] returns to 0.0.
+def check_harpsichord_seats_both_hands_alike_and_leaves_balance_to_the_duck() -> None:
+    # Superseded 2026-09-18 (operator's ear): the left hand was seated -3.0 dB under the right,
+    # but that seat and the 3 dB duck depth were measuring the SAME 3 dB, so once the duck began
+    # following the carrier the seat double-counted it on a soprano-led bar and pinned the left
+    # hand down on a bass-led one. The hands are seated ALIKE now and the ride carries the
+    # balance: whichever hand leads sits at unity, the other its depth under.
     _binding, mix = load_consort("harpsichord", voice_count=2)
-    assert mix.levels == (0.0, -3.0)
-    assert mix.levels[1] < mix.levels[0], "the bass hand sits under the treble"
+    assert mix.levels == (0.0, 0.0), "neither hand carries a standing seat any more"
+    depth: float = load_house_balance().duck_depth_db
+    assert mix.duck_depths == (depth, depth), "the hand balance is the duck's, and it is symmetric"
 
 
 def check_rejects_voice_count_mismatch() -> None:

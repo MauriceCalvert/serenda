@@ -57,7 +57,7 @@ had no actuator field, and humanisation asserted one profile.
   group's result -- a note's timing and gate depend only on its own context, its own voice and its profile.
   The dynamics window is fitted per group: the window is the instrument's, and the existing single mapping
   over all voices preserved the balance between voices of ONE instrument, which a group still does. Balance
-  across different instruments belongs to the consort's `level_db` seats and duck (render_mix.md §4.4).
+  across different instruments belongs to the consort's `level_db` seats and duck depth (render_mix.md §4.4).
 - **One ensemble, one tempo.** The rubato arch and the final ritardando are tempo terms: cumulative, keyed to
   phrase position and to the piece's end, independent of the voice. Two voices on two tempo arches would
   drift apart at every cadence, so a consort's profiles must agree on every `rubato_*` field and on whether
@@ -128,9 +128,23 @@ its left hand; each voice's profile and mix its own instrument's; `balance.duck.
 
 **Operator verdict** on the first render: "the flute is drowned out by the harpsichord". Rulings the same
 day: "flute can't duck here" -- build a per-voice duck exemption, for this consort only; and "-5dB seems like a
-lot in any case, maybe -3dB is enough?" -- this consort's duck is -3.0, replacing the -5.0 first guess
+lot in any case, maybe -3dB is enough?" -- this consort's duck became -3.0, replacing the -5.0 first guess
 (render_mix_model.md, "first-guess and await an operator audition") that every consort copied and nobody
-auditioned. The other fourteen consorts keep -5.0 until he rules on a house default.
+auditioned.
+
+**Superseded 2026-09-18**, on the same complaint heard in the harpsichord renders ("the follow hand ducks
+too much"). The depth is now a HOUSE value for every consort (`data/humanisation/balance.yaml`) and no
+consort authors it; and the duck is a depth below the LEADING voice rather than an absolute level the
+voice's seat is added to (render_mix.md §4.3). For THIS consort that means the hands no longer take the
+duck on top of their accompaniment seat: already twice the house depth behind the flute, they
+sit at their seat and their ride goes flat. The extra -3.0 they used to stack, landing them at -9.0 /
+-12.0, was the over-ducking the ruling removes.
+
+**Second change, 2026-09-18, NOT re-auditioned.** The global left-hand seat went to unity the same day
+(the duck follows the carrier now and carries the hand balance itself), so this consort's hands derive
+as **-6.0 / -6.0** rather than -6.0 / -9.0: the left hand comes up 3 dB against the flute. The -6/-9 pair
+was ear-approved as a whole on 2026-09-16, so this needs his ear before it is trusted. The lever if it
+is wrong is a per-voice `duck_depth_db`, not the global seat.
 
 **Bob (isolated; fed only the `.note` and the rubric).** *Verdict: not fit.* In his order: (1) it goes nowhere --
 one cadence in 28 bars and not one accidental; the self-returning subject is stated seven times on G (bars 1-4,

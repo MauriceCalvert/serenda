@@ -23,15 +23,23 @@
 #   alone left it "still drowned". So a keyboard accompanying solo instruments plays its lighter
 #   registration (the harpsichord mix declares `harpsichord_lute`, its LUTE stop, choice "h"), sits 6 dB
 #   under ("do it with -6dB harpsichord") on top of its own seats, and the solo flute never ducks
-#   ("flute can't duck here", 2026-09-15). Derived here: mix harpsichord_lute on both hands, right hand
-#   -6.0, left hand -9.0 (the global left-hand rule's -3.0 seat, 2026-09-16, plus the 6), flute duck false;
+#   ("flute can't duck here", 2026-09-15). Derived here: mix harpsichord_lute on both hands, BOTH hands
+#   -6.0, flute duck false. CHANGED 2026-09-18 and NOT re-auditioned: the left hand was -9.0 while the
+#   global left-hand seat was -3.0, and that seat is unity now (the duck carries the hand balance
+#   instead), so the left hand comes UP 3 dB here. The -6/-9 pair was ear-approved as a whole on
+#   2026-09-16; if -6/-6 is wrong, the fix is a per-voice `duck_depth_db` on the left hand, not the
+#   global seat back.
 # - pan: two bodies, the upper (the flute) left at -0.5, the harpsichord (one instrument, both hands) right
 #   at +0.5 ("shouldn't the 2 instruments be more separated stereo?" ... "F is good").
 # send: the flute forward and drier (the duo treble seat, 0.15), the harpsichord at its house 0.25 on both
 # hands (one instrument, one distance).
-# The hands' duck is -3.0 dB (operator 2026-09-15, "-5dB seems like a lot"): -3.0 replaces the -5.0 first
-# guess every consort copied from render_mix_model.md, which was never auditioned. Other consorts keep
-# -5.0 until he rules on a house default.
+# The hands take the HOUSE duck depth under whoever leads (data/humanisation/balance.yaml).
+# This consort was where the operator first rejected the un-auditioned -5.0 every descriptor had copied
+# from render_mix_model.md ("-5dB seems like a lot", 2026-09-15); on 2026-09-18 he made 3.0 the house
+# default for every consort, so the number is no longer authored here. NOTE what the 2026-09-18 change
+# to a leader-relative duck does to THIS mix: a following hand ducks to `min(seat, lead - 3.0)`, and
+# both hands are already seated far below the flute (-6.0 / -9.0), so they now sit at their seat and
+# the extra -3.0 they used to take on top is gone. Their ride is flat while the flute leads.
 voices:
   - {index: 0, instrument: flute_concert,                     profile: flute_concert, mix: flute_concert, send: 0.15}
   - {index: 1, instrument: harpsichord, actuator: right_hand, profile: harpsichord,   mix: harpsichord, send: 0.25}
@@ -42,7 +50,6 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: -3.0
     velocity_trim: 6
     # 1.0 = a ducked note releases exactly as the next one attacks: maximum connection with no
     # overlap. A fill above 1 is allowed again (cap lifted 2026-09-17 by operator ruling, after #0469; it was refused from

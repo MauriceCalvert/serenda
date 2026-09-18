@@ -1,0 +1,45 @@
+# The HOUSE balance numbers -- the dB values the global render-mix rules apply to every
+# consort (docs/Tier4_Specs/render_mix.md sections 4.3 and 5.3). They are DATA, not Python
+# constants (operator ruling 2026-09-18: "ducking must be data in a yaml, adjustable for
+# each instrument and voice, not hard-coded"); until then `duck_depth_db` was a per-consort
+# `balance.duck.level_db` copied from an example, and the two seats were module-private
+# floats in mix/consort_keyboard_seat.py and mix/consort_accompaniment.py.
+#
+# GLOBAL on purpose. These stay in ONE file, not per consort: the seats and the duck were
+# made global rules by the operator on 2026-09-16 ("make these as global rules, applied
+# everywhere") so a consort cannot quietly drift from the house balance. A consort, an
+# instrument or a single voice OVERRIDES the duck depth where it must (the resolution
+# order is in mix/balance_house.py); the seats are the rules' own and are never authored.
+
+# How far BELOW the leading voice a following voice sits -- the lead<->duck contrast, in dB.
+# Positive: it is a depth, not a level. The duck is a CONTRAST against whoever holds the
+# material, never a subtraction from the voice's own seat, so one number means one audible
+# depth for every voice however it is seated (render_mix.md section 4.3).
+#
+# 2.0 is the operator's ear on the first render where the duck was ever AUDIBLE (2026-09-18,
+# "3db is a bit too much. make it 2"). Every earlier number for this was judged through a
+# render that carried no ride at all (#0482, #0484), so this is the first one he has actually
+# heard: 3.0 came from the flute+harpsichord A/B of 2026-09-15 ("-5dB seems like a lot"),
+# and the -5.0 before it was never auditioned anywhere -- it was the example value in
+# docs/Tier3_Design/render_mix_model.md that all sixteen consorts had copied.
+duck_depth_db: 2.0
+
+# The global LEFT-HAND rule (operator "yes", 2026-09-16, generalising the harpsichord seat
+# unified on 2026-07-12): every keyboard body's bass voice sits this far under its other
+# voices, so the plucked or piped low strings do not dominate. A static track gain, not a
+# velocity trim -- the Sforzando harpsichord ignores note velocity.
+#
+# 0.0 since 2026-09-18, by the operator's ear: "bars 1-10 should be rh 0db, lh -3db because rh
+# is leading, bars 11-14 should be rh -3db lh 0db because lh is leading. if that means raising
+# the seat, fine". The -3.0 it held and the 3.0 duck depth were measuring the SAME 3 dB -- both
+# were ear-tuned on renders where the left hand follows for the whole piece, so he approved -3
+# twice, once as each. With the duck following the carrier (#0483) the seat double-counted it on
+# every soprano-led bar AND pinned the left hand down on every bass-led one. The duck alone now
+# does the work: whichever hand LEADS sits at unity, the other by the depth above. A keyboard whose bass
+# genuinely needs a standing seat wants a per-voice `duck_depth_db`, not this key back.
+keyboard_bass_seat_db: 0.0
+
+# The global ACCOMPANIMENT rule (operator "do it with -6dB harpsichord", 2026-09-15, made
+# global 2026-09-16): every voice of a keyboard accompanying solo instruments sits this far
+# under, on top of the left-hand seat above.
+accompanying_keyboard_db: -6.0

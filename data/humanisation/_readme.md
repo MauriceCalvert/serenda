@@ -6,8 +6,25 @@ timing and dynamics, articulation, and the render-engine dialect. The engraved m
 deterministic (A005); this whole tree governs only the sanctioned performance pass on top of it
 (2026-06-22 ruling).
 
-This folder holds ONE file directly -- `metric_weights.yaml` -- plus four subfolders. Read the
-subfolder's own `_readme.md` for its schema.
+This folder holds TWO files directly -- `metric_weights.yaml` and `balance.yaml` -- plus four
+subfolders. Read the subfolder's own `_readme.md` for its schema.
+
+## balance.yaml
+
+**The house render-mix balance numbers** -- the dB values the global rules of `render_mix.md`
+section 5.3 apply to EVERY consort, kept as data rather than as constants in the rules' code
+(operator ruling 2026-09-18: *"ducking must be data in a yaml, adjustable for each instrument and
+voice, not hard-coded"*). Three keys, all required:
+
+- `duck_depth_db` -- how far below the LEADING voice a following voice sits (positive; 3.0). The
+  default a consort, an instrument mix or a single voice may override, most specific first
+  (`mix/balance_house.py`).
+- `keyboard_bass_seat_db` -- the global left-hand seat (-3.0).
+- `accompanying_keyboard_db` -- the step a keyboard takes under the soloists it accompanies (-6.0).
+
+Loaded by `src/mix/balance_house.py`, its only reader. A missing file, a missing key or an unknown
+key throws naming the file: there is no default to fall back to, because the seats and the depth
+are the rules themselves.
 
 ## metric_weights.yaml
 

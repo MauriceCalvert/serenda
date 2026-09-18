@@ -229,6 +229,7 @@ def _write_performance_render(
             consort_mix=consort_mix,
             phrase_grid=phrase_grid,
             entries=plan.entries,
+            figurations=plan.figurations,
             bar_length=bl,
             tempo_bpm=tempo,
             total=plan.total_bars * bl,

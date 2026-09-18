@@ -9,7 +9,7 @@
 #
 # Both voices seat in the violin compass at compose time, so the bass root lands on the G/D strings
 # (>= 55) instead of the cello's D3. No duck ride (it is one instrument, not a lead/accompaniment
-# balance): lead and duck both at 0 dB, velocity_trim 0. The duck's per-label fills detach the bass
+# balance): lead at 0 dB and duck `depth_db: 0.0`, velocity_trim 0. The duck's per-label fills detach the bass
 # (staccato) so the kick reads short under the legato arpeggio.
 voices:
   - {index: 0, instrument: violin, profile: violin, mix: violin, send: 0.15}
@@ -20,7 +20,7 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: 0.0
+    depth_db: 0.0    # no duck: one sounding body, nothing to recede behind
     velocity_trim: 0
     default_fill: 0.45
     articulation:

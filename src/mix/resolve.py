@@ -26,15 +26,17 @@ here so the whole resolver surface stays importable from ``mix.resolve``.
 from fractions import Fraction
 
 from common.domain import EntrySpec
+from common.domain_plan_figuration import FigurationSpec
 from mix.consort import Balance, ConsortMix
 from mix.instrument_mix import InstrumentMix
 from mix.mix_resolve_intervals import _merge_intervals, _subtract_intervals
+from mix.mix_resolve_carrier import carrier_timeline
+from mix.mix_resolve_reference import ride_runs
 from mix.mix_resolve_ride import (
     _MIN_RAMP_WHOLE,
     _build_ride,
     _dedupe_increasing,
     _ramp_whole,
-    _role_runs,
 )
 from mix.mix_resolve_timeline import (
     _voice_lead_spans,
@@ -52,8 +54,9 @@ __all__ = [
     "_dedupe_increasing",
     "_merge_intervals",
     "_ramp_whole",
-    "_role_runs",
     "_subtract_intervals",
+    "carrier_timeline",
+    "ride_runs",
     "_voice_lead_spans",
     "entry_lead_intervals",
     "lead_timeline",
@@ -93,20 +96,31 @@ def resolve_mix_plan(
     *,
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     entries: list[EntrySpec],
+    figurations: list[FigurationSpec],
     bar_length: Fraction,
     tempo_bpm: int,
     total: Fraction,
 ) -> MixPlan:
     """The M3 resolver (spec section 4): build each voice's LEAD spans from the
     lead timeline (the most-recent subject entry per phrase) plus the
-    subject-statement exemption, and its dB level ride. The duck follows whoever
+    subject-statement exemption -- or, for a model that publishes figurations instead of entries,
+    from the carrier role its devices scheduled (``mix.mix_resolve_carrier``, #0483) -- and its dB
+    level ride. The duck follows whoever
     holds the material -- the structural, time-varying balance the operator asked
     for. A voice the consort marks ``duck: false`` leads over the whole piece instead
     (section 4.2), so its ride stays flat at the lead level; the other voices' spans are
-    untouched. Pure (deterministic past the A005 boundary, section 6)."""
+    untouched. The ride itself is a CONTRAST against the leading voice's seat, not a step
+    to an authored absolute level (``mix.mix_resolve_reference``, operator ruling
+    2026-09-18). Pure (deterministic past the A005 boundary, section 6)."""
     assert total > 0, f"resolve_mix_plan: total must be > 0, got {total}"
-    timeline: list[tuple[Fraction, Fraction, int]] = lead_timeline(
-        entries, phrase_grid, bar_length)
+    # Who leads comes from whichever record the model publishes: subject ENTRIES (the imitative
+    # model), else the figuration spans' CARRIER roles (#0483 -- a figuration model publishes no
+    # entries, and reading only entries left the whole prelude line leading with voice 0).
+    timeline: list[tuple[Fraction, Fraction, int]] = (
+        carrier_timeline(figurations, bar_length=bar_length, total=total,
+                         voice_count=len(consort_mix.mixes))
+        if figurations and not entries
+        else lead_timeline(entries, phrase_grid, bar_length))
     exempt_by_voice: dict[int, tuple[tuple[Fraction, Fraction], ...]] = (
         entry_lead_intervals(entries, bar_length))
     # The union of every voice's subject statements: where ANY voice speaks the
@@ -116,17 +130,18 @@ def resolve_mix_plan(
         [span for spans in exempt_by_voice.values() for span in spans])
     balance: Balance = consort_mix.balance
     ramp_whole: Fraction = _ramp_whole(balance.ramp_ms, tempo_bpm)
-    voices: dict[int, VoicePhrasing] = {}
-    rides: dict[int, LevelRide] = {}
-    for i, instrument in enumerate(consort_mix.mixes):
-        lead_spans: tuple[tuple[Fraction, Fraction], ...] = (
-            _voice_lead_spans(
+    spans_by_voice: dict[int, tuple[tuple[Fraction, Fraction], ...]] = {
+        i: (_voice_lead_spans(
                 voice=i, timeline=timeline, exempt=exempt_by_voice.get(i, ()),
                 all_exempt=all_exempt, total=total)
             if consort_mix.ducks[i] else ((Fraction(0), total),))
-        voices[i] = VoicePhrasing(instrument=instrument, lead_spans=lead_spans)
-        rides[i] = _build_ride(
-            _role_runs(lead_spans, total),
-            lead_db=balance.lead.level_db, duck_db=balance.duck.level_db,
-            ramp_whole=ramp_whole)
+        for i in range(len(consort_mix.mixes))}
+    voices: dict[int, VoicePhrasing] = {
+        i: VoicePhrasing(instrument=instrument, lead_spans=spans_by_voice[i])
+        for i, instrument in enumerate(consort_mix.mixes)}
+    runs: dict[int, list[tuple[Fraction, Fraction, float]]] = ride_runs(
+        spans_by_voice, seats=consort_mix.levels, depths=consort_mix.duck_depths,
+        lead_db=balance.lead.level_db, total=total)
+    rides: dict[int, LevelRide] = {
+        i: _build_ride(runs[i], ramp_whole=ramp_whole) for i in runs}
     return MixPlan(voices=voices, duck=balance.duck, level_rides=rides)

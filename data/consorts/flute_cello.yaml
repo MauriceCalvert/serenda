@@ -22,7 +22,6 @@ balance:
   lead:
     level_db: 0.0
   duck:
-    level_db: -5.0
     velocity_trim: 6
     # 1.0, not the former 1.02: a ducked note releases on the next onset's tick (#0382, operator
     # 2026-09-15; no loaded patch has a legato trigger, so the overlap selected nothing). A fill

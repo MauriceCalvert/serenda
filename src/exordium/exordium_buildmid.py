@@ -23,7 +23,7 @@ from exordium.exordium_shape import shape_for_render
 from exordium.exordium_ccrender import (
     _append_dynamic_cc,
     _append_keyswitch,
-    _append_level_cc,
+    _append_ride,
 )
 
 
@@ -112,13 +112,7 @@ def _build_channel_track(
             raw=raw, ch=ch, chan_events=chan_events,
             curve=voice_curves.dynamic, target=target,
         )
-    # The mix-level ride (the duck) as CC7, when the resolver built one for
-    # this voice (M3). Empty at M1/M2 -- no ride -> no CC7 -> byte-identical.
-    if target is not None and mix is not None and ch in mix.level_rides:
-        _append_level_cc(
-            raw=raw, ch=ch, ride=mix.level_rides[ch],
-            total=piece_end, resolution=target.cc_resolution_per_whole,
-        )
+    _append_ride(raw=raw, ch=ch, mix=mix, target=target, piece_end=piece_end)
     raw.sort(key=lambda x: (x[0], x[1]))
     track = mido.MidiTrack()
     prev: int = 0

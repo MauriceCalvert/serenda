@@ -64,18 +64,22 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
   -0.5 / +0.5, the bass body 0.0. Four or more: refused. A body's voices share its position.
 - **Balance** (`src/mix/consort_accompaniment.py`). Where one keyboard accompanies solo instruments, the
   keyboard plays its mix's `accompanying_registration` if it declares one (harpsichord -> harpsichord_lute),
-  every keyboard voice sits 6 dB under its seat, and the solo voices never duck.
+  every keyboard voice sits 6 dB under its seat, and the solo voices never duck. A hand seated that far
+  back takes no further duck (below): 6 dB is already past the house depth.
 - **Left-hand seat** (`src/mix/consort_keyboard_seat.py`). A keyboard body of two or more voices (the class
   the register spread applies to) seats its bass -- its lowest register seat, where `keyboard_scoring`
-  puts the left hand -- -3 dB under its other voices, which sit at unity. The rule owns those seats, so a
+  puts the left hand -- `keyboard_bass_seat_db` under its other voices. That value is UNITY since
+  2026-09-18 (operator's ear), so every hand of a keyboard body seats at 0 dB and the DUCK carries
+  the hand balance: whichever hand leads sits at unity, the other `depth_db` under. The
+  rule owns those seats, so a
   `level_db` authored on any hand of such a body is refused. Every other voice keeps its authored
   `level_db`: the harp declares one actuator, so its -3 dB left-hand seat stays authored.
 
 | consort | pans | levels (dB) | derived mix / duck |
 |---|---|---|---|
-| `harpsichord`, `clavichord`, `organ`, `piano` | +0.35 / -0.35 | 0 / -3 | as authored / all duck |
-| `harpsichord3` | +0.35 / 0.0 / -0.35 | 0 / 0 / -3 | as authored / all duck |
-| `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / -3 | as authored / all duck |
+| `harpsichord`, `clavichord`, `organ`, `piano` | +0.35 / -0.35 | 0 / 0 | as authored / all duck |
+| `harpsichord3` | +0.35 / 0.0 / -0.35 | 0 / 0 / 0 | as authored / all duck |
+| `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored (harp 0 / -3) | as authored / all duck |
 | `violin_solo` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
 | every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `baroque_recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
@@ -123,12 +127,18 @@ optional with unity defaults.
   **refused** on a hand of a keyboard body of two or more voices, whose seats the left-hand rule derives;
   the voice's STATIC loudness seat, applied at the render edge as the track VOLPAN volume
   (render_mix S5.3). It is a seat like send, NOT the dynamic balance ride below -- the two
-  compose multiplicatively (a seated voice that is also ducked lands at seat + duck dB). It exists
+  compose multiplicatively: a voice SOUNDS at seat + ride dB, which is why the duck is measured
+  against the leading voice rather than subtracted from this seat (below). It exists
   because some instruments have no touch dynamic (the Sforzando harpsichord ignores note
   velocity), so a track gain is the only way to seat one hand gentler.
 - `placeholder` -- optional bool, default `false`: the voice is a compose-time partner the consort is not
   auditioned with, so the stereo and balance rules leave it out of every body (it sits centre). It is
   render-side only and silences nothing.
+- `duck_depth_db` -- optional float in `[0, 24]`: how far under the LEADING voice this one sits when it
+  follows. The most specific of the four levels the depth resolves through (voice, then the consort's
+  `balance.duck.depth_db`, then the instrument mix's `duck_depth_db`, then the house
+  `data/humanisation/balance.yaml`); omit it unless this line must recede more or less than the rest of
+  its body. Operator ruling 2026-09-18: ducking is data, per instrument and per voice.
 - `duck` -- **refused.** Derived by the balance rule above: a solo instrument a keyboard accompanies
   never ducks -- it plays as the lead throughout (its instrument's own fills and velocity, its level
   ride flat at `balance.lead.level_db`) however the lead moves among the other voices (render_mix
@@ -150,11 +160,17 @@ and every other voice is DUCKED (attenuated to make room), with a `ramp_ms` hand
 
 ### balance.duck (`DuckTreatment`)
 
-The three attenuators are disentangled (the ownership rule, S4.4): `level_db` owns the whole
+The three attenuators are disentangled (the ownership rule, S4.4): `depth_db` owns the whole
 loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape is never touched.
 
-- `level_db` -- float in `[DUCK_DB_MIN, 0.0]`, default `0.0`: how far a ducked voice is pulled
-  DOWN (a positive value is rejected -- pushing up is the lead's job). Consorts use `-5.0`.
+- `depth_db` -- optional float in `[0, 24]`: how far under the LEADING voice a following voice sits,
+  positive. It is a CONTRAST, not a subtraction from the voice's own seat, so one number means one
+  audible depth however each voice is seated -- and a voice whose seat already puts it further back
+  than the depth is left alone, its ride flat. Omit it for the house depth
+  (`data/humanisation/balance.yaml`); every consort but the solo rigs does. `0.0` never ducks at all
+  (`cello_solo`, `violin_solo`, `violin_duo`: one sounding body, nothing to recede behind).
+  The retired `level_db` -- an absolute level the seat was added to, until 2026-09-18 -- is refused
+  by name.
 - `velocity_trim` -- int in `[0, MAX_TRIM]`, default `0`: velocity subtracted from a ducked
   note's attack (softens the onset bite only).
 - `default_fill` -- optional fill as a number or `"p/q"` string (parsed to an EXACT Fraction,

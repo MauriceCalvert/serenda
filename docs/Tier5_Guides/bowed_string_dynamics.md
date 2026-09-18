@@ -333,8 +333,8 @@ Auditioning one voice of a contrapuntal piece has two hazards, both handled by
   a **cello** as an unsounded, register-separating lower voice; render only voice
   0 (`reaper_render --voice 1`).
 - **The phantom duck.** The consort-balance **duck** (a CC7 level ride) drops the
-  soloed voice ~5 dB to make room for a partner that isn't in the render — audible
-  as wild level swings. The rig **neutralises** it: lead and duck both at 0 dB
+  soloed voice under a partner that isn't in the render — audible
+  as wild level swings. The rig **neutralises** it: `depth_db: 0.0` against a lead at 0 dB
   (flat CC7 = no ride), `velocity_trim: 0`, and the duck's per-label fills mirror
   the instrument's, so the violin detaches identically whether the balance calls
   it lead or duck.
